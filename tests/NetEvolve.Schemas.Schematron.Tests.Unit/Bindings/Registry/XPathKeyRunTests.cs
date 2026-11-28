@@ -2,9 +2,11 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
 
 using System;
 using System.Threading.Tasks;
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -72,5 +74,56 @@ public class XPathKeyRunTests
         await Assert.That(run.Keys).IsSameReferenceAs(keys);
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(value).IsTrue();
+    }
+
+    private static readonly SchematronSchema XsltSchema = new(
+        new DocumentLocation("formats.sch", 1, 1),
+        null,
+        [],
+        [],
+        [],
+        [],
+        null,
+        null,
+        null,
+        null,
+        null,
+        SchematronEdition.Iso2016,
+        null,
+        "xslt2",
+        [],
+        [],
+        [],
+        []
+    );
+
+    private sealed class GermanFormats : IXPathDecimalFormatProvider
+    {
+        public bool TryGetDecimalFormat(XPathQName name, out XPathDecimalFormat? format)
+        {
+            format = new XPathDecimalFormat { DecimalSeparator = ',', GroupingSeparator = '.' };
+            return true;
+        }
+    }
+
+    [Test]
+    public async Task DecimalFormats_AssignedAfterAnEvaluation_ReachTheExistingContextsAndCanBeCleared()
+    {
+        _ = PipelineBindings.Registry.TryResolve(XsltSchema, out var resolved, out _);
+        var binding = (XPathQueryBinding)resolved;
+        var expression = Compile(binding, "format-number(1234.5, '#.##0,00') = '1.234,50'");
+        using var run = Begin(binding);
+        var formats = new GermanFormats();
+        _ = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out _);
+
+        run.DecimalFormats = formats;
+        var assigned = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out var withFormats);
+        run.DecimalFormats = null;
+        var cleared = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out var withoutFormats);
+
+        await Assert.That(assigned).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(withFormats).IsTrue();
+        await Assert.That(run.DecimalFormats).IsNull();
+        await Assert.That(cleared == QueryStatus.Ok && withoutFormats).IsFalse();
     }
 }
