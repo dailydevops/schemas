@@ -91,6 +91,16 @@ internal static class XsltSequenceConstructor
     )
     {
         var element = new XPathNode(node);
+        if (!XsltUseWhen.TryIsExcluded(context, element, out var excluded))
+        {
+            return false;
+        }
+
+        if (excluded)
+        {
+            return true;
+        }
+
         if (XsltElementReader.IsXslt(node, FallbackLocalName) && IsXsltElement(node.Parent))
         {
             // A processor that knows the instruction ignores its xsl:fallback children (XSLT 2.0 section 18.2).
