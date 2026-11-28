@@ -221,6 +221,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is limited to text and the key is the `select` attribute ([#682](https://github.com/dailydevops/schemas/issues/682)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
+| `xsl:fork` | instruction | 5 | Without streaming the branches run in document order and their results are concatenated ([#30](https://github.com/dailydevops/schemas/issues/30)); the content is `xsl:fallback` elements and either `xsl:sequence` branches only or `xsl:for-each-group` branches only, with at least one branch (`XTSE0010`). |
 | `xsl:decimal-format` | declaration | 1 | `exponent-separator` is not supported ([#836](https://github.com/dailydevops/schemas/issues/836)). |
 | `xsl:key` | declaration | 2 | `match` and `use` as attribute or as content. `composite` is not supported ([#779](https://github.com/dailydevops/schemas/issues/779)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:strip-space` | declaration | 5 | Strips the whitespace-only text nodes of the validated instance; see below. |
@@ -263,7 +264,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
 | `xsl:assert` | DEF-15 ([#27](https://github.com/dailydevops/schemas/issues/27)) |
 | `xsl:merge`, `xsl:merge-source`, `xsl:merge-key`, `xsl:merge-action` | DEF-17 ([#29](https://github.com/dailydevops/schemas/issues/29)) |
-| `xsl:fork` | DEF-18 ([#30](https://github.com/dailydevops/schemas/issues/30)) |
 | `xsl:source-document` | DEF-19 ([#31](https://github.com/dailydevops/schemas/issues/31)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |

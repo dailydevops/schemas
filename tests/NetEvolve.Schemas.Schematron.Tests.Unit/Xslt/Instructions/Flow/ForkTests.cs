@@ -32,13 +32,13 @@ public class ForkTests
             .IsEqualTo("item:1|item:2");
 
     [Test]
-    public async Task Fork_ForEachGroupBranches_Compile()
+    public async Task Fork_ForEachGroupBranches_PassTheContentModel()
     {
+        // The flow harness registers no grouping folder, so each group branch is only the unsupported construct, not XTSE0010.
         var group = X("for-each-group", 11, A("select", "(1, 2, 1)"), A("group-by", "."), ValueOf("'g'", null, 12));
         var harness = new FlowHarness(Fork(10, group, group));
 
-        await Assert.That(harness.CompileCodes).IsEqualTo(string.Empty);
-        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204,NES3204");
     }
 
     [Test]
