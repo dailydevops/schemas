@@ -245,11 +245,8 @@ internal sealed class PatternBuilder(
 
     // A variable reference that starts a pattern: alone, or as the first step of a relative path (XSLT 3.0 section 5.5).
     private static VariableReference? VariableStart(Expression expression) =>
-        (
-            expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path
-                ? path.Steps[0]
-                : expression
-        ) as VariableReference;
+        (expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path ? path.Steps[0] : expression)
+        as VariableReference;
 
     private bool TryBuildKeyPath(
         Expression expression,
@@ -264,9 +261,11 @@ internal sealed class PatternBuilder(
         var arguments = function == "id" ? 1 : 2;
         if (
             call is FunctionCall fc
-            && fc.Arguments.Count != arguments
-            || !IsKeyArgument(fc.Arguments[0])
-            || (arguments == 2 && !IsKeyArgument(fc.Arguments[1]))
+            && (
+                fc.Arguments.Count != arguments
+                || !IsKeyArgument(fc.Arguments[0])
+                || (arguments == 2 && !IsKeyArgument(fc.Arguments[1]))
+            )
         )
         {
             problem = new SchematronProblem(

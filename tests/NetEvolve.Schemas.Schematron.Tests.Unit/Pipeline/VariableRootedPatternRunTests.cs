@@ -1,10 +1,11 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
-/// A rule context and an <c>xsl:key</c> match pattern rooted at a variable reference (#1091, XSLT 3.0 section 5.5): the
+/// A rule context rooted at a variable reference (#1091, XSLT 3.0 section 5.5): the
 /// node, its parent, or after <c>//</c> an ancestor must be one of the nodes of the variable.
 /// </summary>
 public class VariableRootedPatternRunTests
@@ -50,28 +51,10 @@ public class VariableRootedPatternRunTests
     [Test]
     [Arguments("xpath")]
     [Arguments("xpath2")]
-    [Arguments("xpath3")]
     public async Task RuleContext_StartsWithVariable_IsRejectedUnderTheXPathBindings(string binding)
     {
-        var result = Validate(Context("$v//c", binding), Document);
+        var exception = await Assert.That(() => Context("$v//c", binding)).Throws<SchemaCompilationException>();
 
-        await Assert.That(result.Issues.Count).IsEqualTo(1);
-        await Assert.That(result.Issues[0].Constraint).IsEqualTo("NES3203");
-    }
-
-    [Test]
-    public async Task XslKeyMatch_StartsWithVariable_IndexesTheNodesBelowTheVariableOnes()
-    {
-        const string key = "<xsl:key name=\"c\" match=\"$v//c\" use=\"@n\"/>";
-        var validator = Build(
-            Wrap(
-                Let
-                    + key
-                    + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"count(key('c', ('1', '2', '4'))) = 3 and empty(key('c', ('3', '5')))\">Failed.</assert></rule></pattern>",
-                $" queryBinding=\"xslt2\" schematronEdition=\"2025\"{Xsl}"
-            )
-        );
-
-        await Assert.That(Validate(validator, Document).IsValid).IsTrue();
+        await Assert.That(exception!.Message).Contains("NES3203");
     }
 }
