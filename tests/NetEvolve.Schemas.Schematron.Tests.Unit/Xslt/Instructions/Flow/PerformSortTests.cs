@@ -1,10 +1,13 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions.FunctionTree;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow.Fl;
 
 /// <summary>
@@ -87,5 +90,83 @@ public class PerformSortTests
         var harness = new FlowHarness(PerformSort("(1, 2)", 10, Sort(".", null, 11), Seq("3", 12)));
 
         await Assert.That(harness.CompileCodes).IsEqualTo("NES3003/XTSE1040");
+    }
+
+    [Test]
+    public async Task PerformSort_ReportsTheSlotsOfSelectBodyAndKeys()
+    {
+        var harness = new FlowHarness(PerformSort("$a", 10, Sort("$b", null, 11)), "a", "b", "c");
+
+        await Assert.That(((IXsltSlotReader)harness.Executable!).ReferencedSlots.ToArray()).IsEquivalentTo([0, 1]);
+    }
+
+    [Test]
+    public async Task PerformSort_BodySlots_AreReported()
+    {
+        var harness = new FlowHarness(PerformSort(null, 10, Sort(".", null, 11), Seq("$c", 12)), "a", "b", "c");
+
+        await Assert.That(((IXsltSlotReader)harness.Executable!).ReferencedSlots.ToArray()).IsEquivalentTo([2]);
+    }
+
+    [Test]
+    public async Task PerformSort_FailingSelect_ReturnsTheProblem()
+    {
+        var harness = new FlowHarness(PerformSort("1 idiv 0", 10, Sort(".", null, 11)));
+
+        await Assert.That(harness.Execute()).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("FOAR0001");
+    }
+
+    [Test]
+    public async Task PerformSort_FailingBody_ReturnsTheProblem()
+    {
+        var harness = new FlowHarness(PerformSort(null, 10, Sort(".", null, 11), Seq("1 idiv 0", 12)));
+
+        await Assert
+            .That(harness.Execute(new ItemSequenceSink(SinkTestSupport.NewTable())))
+            .IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("FOAR0001");
+    }
+
+    [Test]
+    public async Task PerformSort_FailingKey_ReturnsTheProblem()
+    {
+        var harness = new FlowHarness(PerformSort("(1, 2)", 10, Sort("1 idiv 0", null, 11)));
+
+        await Assert.That(harness.Execute()).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("FOAR0001");
+    }
+
+    [Test]
+    public async Task PerformSort_MoreItemsThanTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var harness = new FlowHarness(PerformSort("(1, 2, 3, 4)", 10, Sort(".", null, 11)));
+        harness.Frame.MaxSequenceLength = 3;
+
+        var status = harness.Execute();
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(harness.Sink.Events.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task PerformSort_SequenceConstructor_OverATextSink_IsTheUnsupportedConstructError()
+    {
+        var harness = new FlowHarness(PerformSort(null, 10, Sort(".", null, 11), Seq("(1, 2)", 12)));
+        using var text = new TextSink(100);
+
+        var status = harness.Execute(text);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    public async Task PerformSort_SelectWithFallbackAndWhitespace_Compiles()
+    {
+        var element = PerformSort("(2, 1)", 10, Sort(".", null, 11), "  ", X("fallback", 12), "\n");
+
+        await Assert.That(Sorted(element)).IsEqualTo("item:1|item:2");
     }
 }
