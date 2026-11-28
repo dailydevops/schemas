@@ -55,9 +55,10 @@ public static class XmlTreePump
         var target = sink.Names;
         var root = node.Index;
         var index = root;
+        var slot = -1;
         while (true)
         {
-            var kind = Open(tree, index, root, ref sink, target);
+            var kind = Open(tree, index, root, ref sink, target, ref slot);
             var child = kind is XmlNodeKind.Document or XmlNodeKind.Element
                 ? tree.GetFirstChild(index)
                 : XmlTree.NoNode;
@@ -92,7 +93,8 @@ public static class XmlTreePump
         int index,
         int root,
         ref TSink sink,
-        XmlNameTable target
+        XmlNameTable target,
+        ref int slot
     )
         where TSink : IXmlSink
     {
@@ -103,7 +105,7 @@ public static class XmlTreePump
                 sink.StartDocument(default);
                 break;
             case XmlNodeKind.Element:
-                OpenElement(tree, index, root, ref sink, target);
+                OpenElement(tree, index, root, ref sink, target, ref slot);
                 break;
             case XmlNodeKind.Text:
                 sink.Text(tree.GetValueSpan(index), XmlTextKind.Text);
@@ -149,11 +151,12 @@ public static class XmlTreePump
         int index,
         int root,
         ref TSink sink,
-        XmlNameTable target
+        XmlNameTable target,
+        ref int slot
     )
         where TSink : IXmlSink
     {
-        sink.StartElement(Map(tree, tree.GetName(index), target), tree.GetPosition(index));
+        sink.StartElement(Map(tree, tree.GetName(index), target), tree.GetPositionForward(index, ref slot));
 
         // The root of a pump declares everything in scope; below it only changes against the parent are declared.
         var parent = index == root ? XmlTree.NoNode : tree.GetParent(index);

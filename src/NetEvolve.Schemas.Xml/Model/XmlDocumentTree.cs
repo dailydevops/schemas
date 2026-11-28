@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xml.Model;
+﻿namespace NetEvolve.Schemas.Xml.Model;
 
 using System;
 using System.Collections.Generic;
@@ -134,6 +134,33 @@ public sealed class XmlDocumentTree : XmlTree
 
         var slot = Array.BinarySearch(_positionRows, index);
         return slot < 0 ? default : _positions[slot];
+    }
+
+    // Cursor variant for callers that visit elements in ascending row order: the first call searches, later calls advance.
+    // The caller starts with slot = -1 and passes the same variable to every call; the index must be in range.
+    internal XmlPosition GetPositionForward(int index, ref int slot)
+    {
+        var rows = _positionRows;
+        if (rows is null || _positions is null)
+        {
+            return default;
+        }
+
+        if (slot < 0)
+        {
+            slot = Array.BinarySearch(rows, index);
+            if (slot < 0)
+            {
+                slot = ~slot;
+            }
+        }
+
+        while (slot < rows.Length && rows[slot] < index)
+        {
+            slot++;
+        }
+
+        return slot < rows.Length && rows[slot] == index ? _positions[slot] : default;
     }
 
     /// <summary>Looks up the element registered for an ID value; the first registration in document order wins.</summary>
