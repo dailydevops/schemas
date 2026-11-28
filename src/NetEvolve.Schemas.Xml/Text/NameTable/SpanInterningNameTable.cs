@@ -20,7 +20,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
     private const int MaxBuckets = 1 << 30;
 
     private readonly int _maxDistinctNames;
-    private readonly NameHash _hash;
+    private readonly NameHash? _hash;
     private string[] _strings;
     private int[] _hashes;
     private int[] _buckets; // symbol + 1; zero is an empty slot
@@ -32,13 +32,12 @@ public sealed class SpanInterningNameTable : XmlNameTable
     /// <param name="initialCapacity">The number of names the table holds before it first grows; at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxDistinctNames"/> or <paramref name="initialCapacity"/> is less than one.</exception>
     public SpanInterningNameTable(int maxDistinctNames, int initialCapacity = 64)
-        : this(maxDistinctNames, initialCapacity, Fnv1a) { }
+        : this(maxDistinctNames, initialCapacity, null) { }
 
-    internal SpanInterningNameTable(int maxDistinctNames, int initialCapacity, NameHash hash)
+    internal SpanInterningNameTable(int maxDistinctNames, int initialCapacity, NameHash? hash)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxDistinctNames, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(initialCapacity, 1);
-        ArgumentNullException.ThrowIfNull(hash);
 
         _maxDistinctNames = maxDistinctNames;
         _hash = hash;
@@ -54,7 +53,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
         _strings = new string[Math.Min(capacity, buckets / 2)];
         _hashes = new int[_strings.Length];
         _strings[0] = string.Empty;
-        _hashes[0] = _hash(ReadOnlySpan<char>.Empty);
+        _hashes[0] = ComputeHash(ReadOnlySpan<char>.Empty);
         _count = 1;
         Insert(_hashes[0], 0);
     }
@@ -68,7 +67,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
     /// <inheritdoc />
     public override XmlNameTableStatus TryIntern(ReadOnlySpan<char> text, out XmlSymbol symbol)
     {
-        var hash = _hash(text);
+        var hash = ComputeHash(text);
         if (Find(text, hash, out symbol))
         {
             return XmlNameTableStatus.Ok;
@@ -106,7 +105,8 @@ public sealed class SpanInterningNameTable : XmlNameTable
     }
 
     /// <inheritdoc />
-    public override bool TryGet(ReadOnlySpan<char> text, out XmlSymbol symbol) => Find(text, _hash(text), out symbol);
+    public override bool TryGet(ReadOnlySpan<char> text, out XmlSymbol symbol) =>
+        Find(text, ComputeHash(text), out symbol);
 
     /// <inheritdoc />
     public override string GetString(XmlSymbol symbol)
@@ -130,6 +130,8 @@ public sealed class SpanInterningNameTable : XmlNameTable
 
     /// <inheritdoc />
     public override void Freeze() => _frozen = true;
+
+    private int ComputeHash(ReadOnlySpan<char> text) => _hash is null ? Fnv1a(text) : _hash(text);
 
     private bool Find(ReadOnlySpan<char> text, int hash, out XmlSymbol symbol)
     {
