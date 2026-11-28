@@ -43,7 +43,8 @@ public class AttributeSetTests
     public async Task Element_WithTheSet_HasItsAttributes()
     {
         var validator = Inline(
-            Set("s", Attr("x", "1") + Attr("y", "2")) + Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>"),
+            Set("s", Attr("x", "1") + Attr("y", "2"))
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
             "$t/e/@x = '1' and $t/e/@y = '2'"
         );
 
@@ -80,7 +81,7 @@ public class AttributeSetTests
         var validator = Inline(
             Set("s1", Attr("x", "first") + Attr("y", "only"))
                 + Set("s2", Attr("x", "second"))
-                + Var("<xsl:element name=\"e\" use-attribute-sets=\"s1 s2\"/>"),
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s1 s2\"/>"),
             "$t/e/@x = 'second' and $t/e/@y = 'only'"
         );
 
@@ -93,7 +94,7 @@ public class AttributeSetTests
         var validator = Inline(
             Set("inner", Attr("x", "inner") + Attr("y", "inner"))
                 + Set("outer", Attr("x", "outer"), "inner")
-                + Var("<xsl:element name=\"e\" use-attribute-sets=\"outer\"/>"),
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"outer\"/>"),
             "$t/e/@x = 'outer' and $t/e/@y = 'inner'"
         );
 
@@ -104,7 +105,7 @@ public class AttributeSetTests
     public async Task Set_DeclaredAfterItsUse_IsFound()
     {
         var validator = Inline(
-            Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>") + Set("s", Attr("x", "late")),
+            Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>") + Set("s", Attr("x", "late")),
             "$t/e/@x = 'late'"
         );
 
@@ -131,7 +132,7 @@ public class AttributeSetTests
         var validator = Inline(
             Set("s", Attr("x", "1") + Attr("y", "1"))
                 + Set("s", Attr("x", "2"))
-                + Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>"),
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
             "$t/e/@x = '2' and $t/e/@y = '1'"
         );
 
@@ -149,7 +150,7 @@ public class AttributeSetTests
                 Principal(
                     "<xsl:import href=\"lib.xsl\"/>"
                         + Set("s", Attr("x", "high"))
-                        + Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>"),
+                        + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
                     "$t/e/@x = 'high' and $t/e/@y = 'low'"
                 )
             )
@@ -165,7 +166,7 @@ public class AttributeSetTests
         var validator = Inline(
             "<xsl:variable name=\"n\" select=\"21 * 2\"/>"
                 + Set("s", "<xsl:attribute name=\"x\" select=\"$n\"/>")
-                + Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>"),
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
             "$t/e/@x = '42'"
         );
 
@@ -176,7 +177,7 @@ public class AttributeSetTests
     public async Task Set_WithAPrefixedName_IsFoundByItsExpandedName()
     {
         var validator = Inline(
-            Set("f:s", Attr("x", "1")) + Var("<xsl:element name=\"e\" use-attribute-sets=\"f:s\"/>"),
+            Set("f:s", Attr("x", "1")) + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"f:s\"/>"),
             "$t/e/@x = '1'"
         );
 
@@ -196,7 +197,8 @@ public class AttributeSetTests
     {
         var failure = BuildFailure(
             Principal(
-                Set("s", Attr("x", "1"), "s") + Var("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>"),
+                Set("s", Attr("x", "1"), "s")
+                    + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
                 "true()"
             )
         );
@@ -216,7 +218,7 @@ public class AttributeSetTests
     public async Task UseAttributeSets_WithoutADeclaration_IsXtse0710()
     {
         var failure = BuildFailure(
-            Principal(Var("<xsl:element name=\"e\" use-attribute-sets=\"missing\"/>"), "true()")
+            Principal(Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"missing\"/>"), "true()")
         );
 
         await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE0710")).IsTrue();
