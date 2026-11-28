@@ -7,15 +7,15 @@
   },
   {
     "name": "Base64ParseBenchmarks.ParseBase64(Size=Typical)",
-    "meanNs": 148.2,
+    "meanNs": 42.9,
     "allocatedBytes": 73,
-    "baselineRatio": 2.9
+    "baselineRatio": 0.7
   },
   {
     "name": "Base64ParseBenchmarks.ParseBase64(Size=Long)",
-    "meanNs": 10756.4,
+    "meanNs": 2130.4,
     "allocatedBytes": 3127,
-    "baselineRatio": 4.2
+    "baselineRatio": 0.7
   },
   {
     "name": "DateTimeParseBenchmarks.ParseDateTime(Size=Short)",
