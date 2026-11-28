@@ -88,4 +88,24 @@ public class GroupCompositeTests
             .That(harness.Result())
             .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTTE1100");
     }
+
+    [Test]
+    [Arguments("group-by")]
+    [Arguments("group-adjacent")]
+    public async Task Composite_KeyOfAnUnsupportedType_IsAnEvaluationProblem(string attribute)
+    {
+        var harness = new GroupHarness(Composite(attribute, "yes", "date:2020-01-01"), "i=a", "xslt3");
+
+        await Assert.That(harness.Result()).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed);
+        await Assert.That(harness.Output).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task GroupAdjacent_Composite_MoreKeysThanTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var harness = new GroupHarness(Composite("group-adjacent", "yes", "@k, @j, @k, @j"), "i=a/x", "xslt3");
+        harness.Frame.MaxSequenceLength = 3;
+
+        await Assert.That(harness.Result()).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
 }
