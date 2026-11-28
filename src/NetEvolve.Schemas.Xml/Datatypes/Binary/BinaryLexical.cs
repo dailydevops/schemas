@@ -9,6 +9,11 @@ internal static class BinaryLexical
 #if !NETSTANDARD2_0
     // Below this length the call into the runtime decoder costs more than the loop.
     private const int RuntimeDecoderLength = 32;
+
+    // The runtime decoder skips all four; XSD base64Binary allows only single spaces.
+    private static readonly System.Buffers.SearchValues<char> Whitespace = System.Buffers.SearchValues.Create(
+        " \t\r\n"
+    );
 #endif
 
     /// <summary>Checks a lexical form and counts its octets.</summary>
@@ -21,6 +26,43 @@ internal static class BinaryLexical
         kind == BinaryKind.HexBinary
             ? ScanHex(lexical, out octets, out offset)
             : ScanBase64(lexical, out octets, out offset);
+
+#if !NETSTANDARD2_0
+    /// <summary>Decodes a plain canonical base64 form with the runtime decoder alone, without the scalar scan.</summary>
+    /// <param name="lexical">The lexical form.</param>
+    /// <param name="result">The octets when the form is plain and valid.</param>
+    /// <returns><see langword="false"/> for anything else; the caller then runs <see cref="Scan"/> for the exact error.</returns>
+    internal static bool TryDecodePlainBase64(ReadOnlySpan<char> lexical, out byte[] result)
+    {
+        result = [];
+        if (lexical.Length < RuntimeDecoderLength || (lexical.Length & 3) != 0 || lexical.IndexOfAny(Whitespace) >= 0)
+        {
+            return false;
+        }
+
+        var padding = 0;
+        if (lexical[lexical.Length - 1] == '=')
+        {
+            padding = lexical[lexical.Length - 2] == '=' ? 2 : 1;
+        }
+
+        // The runtime does not enforce the zero unused bits before the padding.
+        if (padding > 0 && Base64Index(lexical[lexical.Length - 1 - padding]) % (padding == 1 ? 4 : 16) != 0)
+        {
+            return false;
+        }
+
+        var octets = (lexical.Length / 4 * 3) - padding;
+        var buffer = new byte[octets];
+        if (!Convert.TryFromBase64Chars(lexical, buffer, out var decoded) || decoded != octets)
+        {
+            return false;
+        }
+
+        result = buffer;
+        return true;
+    }
+#endif
 
     /// <summary>Decodes a form that passed <see cref="Scan"/>.</summary>
     internal static byte[] Decode(ReadOnlySpan<char> lexical, BinaryKind kind, int octets)

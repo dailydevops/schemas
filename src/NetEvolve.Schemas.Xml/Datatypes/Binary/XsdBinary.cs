@@ -24,6 +24,13 @@ public readonly struct XsdBinary : IEquatable<XsdBinary>
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)BinaryKind.HexBinary);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)BinaryKind.Base64Binary);
+#if !NETSTANDARD2_0
+        if (kind == BinaryKind.Base64Binary && BinaryLexical.TryDecodePlainBase64(lexical, out var plain))
+        {
+            return new ParseResult<XsdBinary>(new XsdBinary(plain));
+        }
+#endif
+
         var error = BinaryLexical.Scan(lexical, kind, out var octets, out var offset);
         return error == DatatypeError.None
             ? new ParseResult<XsdBinary>(Map(lexical, kind, octets))

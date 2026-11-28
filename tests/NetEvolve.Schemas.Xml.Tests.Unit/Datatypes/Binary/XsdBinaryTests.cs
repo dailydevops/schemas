@@ -130,6 +130,59 @@ public class XsdBinaryTests
         await Assert.That(result.Value.ToArray().AsSpan().SequenceEqual(expected)).IsTrue();
     }
 
+    // Long forms take the runtime decoder first, which is more lenient than XSD: these must still be rejected, with the scan's offset.
+    [Test]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVG\tQUJD", 32, DatatypeError.InvalidCharacter)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVG\r\nQUJD", 32, DatatypeError.InvalidCharacter)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVG QUJD", 0, DatatypeError.None)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVG", 0, DatatypeError.None)]
+    public async Task Base64_LongForms_KeepTheXsdWhitespaceRules(string lexical, int offset, DatatypeError error)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+
+        var result = XsdBinary.Parse(lexical, BinaryKind.Base64Binary);
+
+        await Assert.That(result.Error).IsEqualTo(error);
+        await Assert.That(result.Success).IsEqualTo(error == DatatypeError.None);
+        if (error != DatatypeError.None)
+        {
+            await Assert.That(result.ErrorOffset).IsEqualTo(offset);
+        }
+    }
+
+    [Test]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDRQ==", true)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDRR==", false)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREU=", true)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREV=", false)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVG====", false)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDRE==", false)]
+    public async Task Base64_LongForms_RequireZeroUnusedBitsBeforePadding(string lexical, bool valid)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+
+        await Assert.That(XsdBinary.Parse(lexical, BinaryKind.Base64Binary).Success).IsEqualTo(valid);
+    }
+
+    [Test]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVG!UJD", 48, DatatypeError.InvalidCharacter)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQ", 33, DatatypeError.InvalidLexicalForm)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJD=EVG", 52, DatatypeError.InvalidLexicalForm)]
+    public async Task Base64_LongForms_FallBackToTheScanForTheExactError(
+        string lexical,
+        int offset,
+        DatatypeError error
+    )
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+
+        var result = XsdBinary.Parse(lexical, BinaryKind.Base64Binary);
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Error).IsEqualTo(error);
+        await Assert.That(result.ErrorOffset).IsEqualTo(offset);
+    }
+
     [Test]
     [Arguments("0FB8", 2)]
     [Arguments("0fb8", 2)]
