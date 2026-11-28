@@ -251,4 +251,152 @@ public class AttributeSetTests
 
         await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XPST0003")).IsTrue();
     }
+
+    private static string UseElement(string sets = "s") =>
+        Var($"<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"{sets}\"/>");
+
+    [Test]
+    [Arguments("visibility=\"private\"")]
+    [Arguments("streamable=\"yes\"")]
+    public async Task Set_WithAnXslt30Attribute_IsRejected(string attribute)
+    {
+        var failure = BuildFailure(
+            Principal($"<xsl:attribute-set name=\"s\" {attribute}>{Attr("x", "1")}</xsl:attribute-set>", "true()")
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+        await Assert
+            .That(
+                failure.Issues.Any(issue => issue.Message.Contains(attribute.Split('=')[0], StringComparison.Ordinal))
+            )
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Set_WithAnUnboundPrefix_IsXtse0020()
+    {
+        var failure = BuildFailure(Principal(Set("zz:s", Attr("x", "1")), "true()"));
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE0020")).IsTrue();
+    }
+
+    [Test]
+    public async Task Set_WithCharacterData_IsXtse0010()
+    {
+        var failure = BuildFailure(Principal("<xsl:attribute-set name=\"s\">text</xsl:attribute-set>", "true()"));
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE0010")).IsTrue();
+    }
+
+    [Test]
+    public async Task Set_WithAForeignElementChild_IsXtse0010()
+    {
+        var failure = BuildFailure(Principal("<xsl:attribute-set name=\"s\"><other/></xsl:attribute-set>", "true()"));
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE0010")).IsTrue();
+    }
+
+    [Test]
+    public async Task Attribute_WithUseWhenFalse_IsLeftOutOfTheSet()
+    {
+        var validator = Inline(
+            Set("s", Attr("x", "1") + "<xsl:attribute name=\"y\" use-when=\"false()\">2</xsl:attribute>")
+                + UseElement(),
+            "$t/e/@x = '1' and empty($t/e/@y)"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Attribute_WithABrokenUseWhen_FailsTheBuild()
+    {
+        var failure = BuildFailure(
+            Principal(Set("s", "<xsl:attribute name=\"y\" use-when=\"1 +\">2</xsl:attribute>") + UseElement(), "true()")
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task Attribute_OfTheSet_WithALocalVariable_Builds()
+    {
+        var validator = Inline(
+            Set(
+                "s",
+                "<xsl:attribute name=\"x\"><xsl:variable name=\"v\" select=\"5\"/><xsl:value-of select=\"$v\"/></xsl:attribute>"
+            )
+                + Var(
+                    "<xsl:variable name=\"w\" select=\"7\"/><xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"><xsl:value-of select=\"$w\"/></xsl:element>"
+                ),
+            "$t/e/@x = '5' and $t/e = '7'"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task UsedSet_WithAnAttributeThatDoesNotCompile_FailsTheBuild()
+    {
+        var failure = BuildFailure(
+            Principal(Set("s", "<xsl:attribute name=\"x\" select=\"1 +\"/>") + UseElement(), "true()")
+        );
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XPST0003")).IsTrue();
+    }
+
+    [Test]
+    public async Task Declarations_InTwoImportedModules_RankByImportOrder()
+    {
+        string Module(string value) =>
+            $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Set("s", Attr("x", value))}</xsl:stylesheet>";
+        var validator = Builder(
+                Principal("<xsl:import href=\"a.xsl\"/><xsl:import href=\"b.xsl\"/>" + UseElement(), "$t/e/@x = 'b'")
+            )
+            .WithResolver(
+                new InMemoryResourceResolver()
+                    .Add("file:///a.xsl", Encoding.UTF8.GetBytes(Module("a")))
+                    .Add("file:///b.xsl", Encoding.UTF8.GetBytes(Module("b")))
+            )
+            .BuildNow();
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Sets_InADiamond_AreNotACycle()
+    {
+        var validator = Inline(
+            Set("base", Attr("x", "1"))
+                + Set("l", Attr("y", "1"), "base")
+                + Set("r", Attr("z", "1"), "base")
+                + Set("top", Attr("w", "1"), "l r")
+                + UseElement("top"),
+            "$t/e/@x = '1' and $t/e/@y = '1' and $t/e/@z = '1' and $t/e/@w = '1'"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Set_UsingAnUnknownSet_IsXtse0710()
+    {
+        var failure = BuildFailure(Principal(Set("s", Attr("x", "1"), "missing"), "true()"));
+
+        await Assert.That(failure.Issues.Any(issue => issue.Constraint == "XTSE0710")).IsTrue();
+    }
+
+    [Test]
+    public async Task Copy_OfATextNode_WithTheSet_CopiesTheTextWithoutAttributes()
+    {
+        var validator = Inline(
+            Set("s", Attr("x", "1"))
+                + "<xsl:function name=\"f:c\" as=\"xs:string\"><xsl:param name=\"e\" as=\"node()\"/>"
+                + "<xsl:variable name=\"r\"><xsl:for-each select=\"$e\"><xsl:copy use-attribute-sets=\"s\"/></xsl:for-each></xsl:variable>"
+                + "<xsl:sequence select=\"string($r)\"/></xsl:function>",
+            "f:c(text()) = 'hi'"
+        );
+
+        await Assert.That(Validate(validator, "<a>hi</a>").IsValid).IsTrue();
+    }
 }
