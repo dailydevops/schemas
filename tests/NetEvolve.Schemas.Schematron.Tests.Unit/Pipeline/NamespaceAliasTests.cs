@@ -72,7 +72,7 @@ public class NamespaceAliasTests
         var result = Run(
             "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>"
                 + "<xsl:function name=\"f:make\"><axsl:template/></xsl:function>",
-            "not(f:make()/namespace::*[. = 'urn:alias']) and f:make()/namespace::xsl = 'http://www.w3.org/1999/XSL/Transform'"
+            "not('axsl' = in-scope-prefixes(f:make())) and namespace-uri-for-prefix('xsl', f:make()) = 'http://www.w3.org/1999/XSL/Transform'"
         );
 
         await Assert.That(result.IsValid).IsTrue();
@@ -108,13 +108,16 @@ public class NamespaceAliasTests
     [Test]
     public async Task DefaultNamespace_AsResultPrefix_IsTheNamespaceOfTheResult()
     {
-        var result = Run(
-            "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"#default\"/>"
-                + "<xsl:function name=\"f:make\"><axsl:template/></xsl:function>",
-            "namespace-uri(f:make()) = 'urn:f' and name(f:make()) = 'template'"
+        var validator = FromModule(
+            Sheet(
+                "xmlns=\"urn:out\" xmlns:axsl=\"urn:alias\"",
+                "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"#default\"/>"
+                    + "<xsl:function name=\"f:make\"><axsl:template/></xsl:function>"
+            ),
+            "namespace-uri(f:make()) = 'urn:out' and name(f:make()) = 'template'"
         );
 
-        await Assert.That(result.IsValid).IsTrue();
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
     }
 
     [Test]

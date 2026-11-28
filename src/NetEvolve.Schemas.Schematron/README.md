@@ -228,6 +228,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:strip-space` | declaration | 5 | Strips the whitespace-only text nodes of the validated instance; see below. |
 | `xsl:preserve-space` | declaration | 5 | Overrides `xsl:strip-space` by import precedence, then priority, then position; see below. |
 | `xsl:global-context-item` | declaration | 5 | Checks the validated document against `as` (default `item()`) unless `use` is `absent`; see below. |
+| `xsl:namespace-alias` | declaration | 4 | Rewrites the namespace and the prefix of literal result elements, their attributes, and their namespace nodes; the declaration of the higher import precedence wins, two at one precedence are `XTSE0810`. `xsl:element`, `xsl:attribute`, and `xsl:namespace` are not aliased. `#default` in the Schematron schema itself designates the namespace of the XSLT element, so use a prefix there. |
 | `xsl:element` | instruction | 4 | |
 | `xsl:attribute` | instruction | 4 | |
 | `xsl:attribute-set` | declaration | 4 | The sets of one name merge by import precedence and document order; `use-attribute-sets` on `xsl:element`, `xsl:copy`, and literal result elements and on a set expands nested sets first. A set reached through several paths (a diamond) applies at every path, so the later application overrides attributes set in between. The sets see the global variables only; `visibility` and `streamable` are not supported. |
@@ -272,7 +273,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:source-document` | DEF-19 ([#31](https://github.com/dailydevops/schemas/issues/31)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |
-| `xsl:namespace-alias` | DEF-23 ([#35](https://github.com/dailydevops/schemas/issues/35)) |
 | `xsl:where-populated`, `xsl:on-empty`, `xsl:on-non-empty` | DEF-25 ([#37](https://github.com/dailydevops/schemas/issues/37)) |
 | `xsl:map`, `xsl:map-entry` | DEF-26 ([#38](https://github.com/dailydevops/schemas/issues/38)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
