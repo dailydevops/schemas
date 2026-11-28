@@ -48,6 +48,10 @@ internal static class Fl
     internal static XmlElem ForEach(string? select, int line, params object[] content) =>
         Build("for-each", line, [("select", select)], content);
 
+    /// <summary>An <c>xsl:perform-sort</c>.</summary>
+    internal static XmlElem PerformSort(string? select, int line, params object[] content) =>
+        Build("perform-sort", line, [("select", select)], content);
+
     /// <summary>An <c>xsl:sort</c>.</summary>
     internal static XmlElem Sort(
         string? select,

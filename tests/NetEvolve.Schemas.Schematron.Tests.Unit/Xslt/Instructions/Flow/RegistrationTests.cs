@@ -27,10 +27,11 @@ public class RegistrationTests
     [Arguments("choose", "Instruction")]
     [Arguments("for-each", "Instruction")]
     [Arguments("message", "Instruction")]
+    [Arguments("perform-sort", "Instruction")]
     [Arguments("when", "Child")]
     [Arguments("otherwise", "Child")]
     [Arguments("sort", "Child")]
-    public async Task Registration_RegistersTheNineElementsWithTheirPositions(string local, string position)
+    public async Task Registration_RegistersTheTenElementsWithTheirPositions(string local, string position)
     {
         var builder = new XsltRegistryBuilder();
         Registration.Register(builder);
