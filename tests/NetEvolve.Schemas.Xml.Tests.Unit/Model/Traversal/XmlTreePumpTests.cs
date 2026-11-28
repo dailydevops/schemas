@@ -295,4 +295,83 @@ public class XmlTreePumpTests
 
         await Assert.That(() => XmlTreePump.Pump(tree.Document, ref sink)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task Pump_Document_PassesTheRecordedPositionOfEveryElement()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var sink = new RecordingXmlSink(names);
+
+        XmlTreePump.Pump(tree.Document, sink);
+
+        var expected = new List<XmlPosition>();
+        for (var row = 0; row < tree.Count; row++)
+        {
+            if (tree.GetKind(row) == XmlNodeKind.Element)
+            {
+                expected.Add(tree.GetPosition(row));
+            }
+        }
+
+        var actual = sink.Events.Where(e => e.Kind == XmlEventKind.StartElement).Select(e => e.Position).ToList();
+        await Assert.That(actual.SequenceEqual(expected)).IsTrue();
+        await Assert.That(actual[1]).IsEqualTo(new XmlPosition(2, 3, 20));
+    }
+
+    [Test]
+    public async Task Pump_Subtree_PassesThePositionOfALaterElement()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var last = Enumerable.Range(0, tree.Count).Last(r => tree.GetKind(r) == XmlNodeKind.Element);
+        var c = new XmlNode(tree, last);
+        var sink = new RecordingXmlSink(names);
+
+        XmlTreePump.Pump(c, sink);
+
+        await Assert.That(sink.Events[0].Position).IsEqualTo(new XmlPosition(3, 5, 40));
+    }
+
+    [Test]
+    public async Task Pump_TreeWithoutPositions_PassesDefaultPositions()
+    {
+        var (names, script) = Sample();
+        using var builder = new XmlTreeBuilder(names, trackPositions: false);
+        Replay(script, builder);
+        var tree = builder.Complete();
+        var sink = new RecordingXmlSink(names);
+
+        XmlTreePump.Pump(tree.Document, sink);
+
+        await Assert
+            .That(sink.Events.Where(e => e.Kind == XmlEventKind.StartElement).All(e => e.Position == default))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task GetPositionForward_AdvancesTheSlotAndMatchesGetPosition()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var slot = -1;
+
+        for (var row = 0; row < tree.Count; row++)
+        {
+            if (tree.GetKind(row) == XmlNodeKind.Element)
+            {
+                await Assert.That(tree.GetPositionForward(row, ref slot)).IsEqualTo(tree.GetPosition(row));
+            }
+        }
+    }
+
+    [Test]
+    public async Task GetPositionForward_NonElementRow_ReturnsDefault()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var slot = -1;
+
+        await Assert.That(tree.GetPositionForward(0, ref slot)).IsEqualTo(default(XmlPosition));
+    }
 }
