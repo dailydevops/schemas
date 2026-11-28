@@ -175,7 +175,7 @@ public class PatternXslt30Tests
     [Arguments("(a|$v)[@k]", "step-kind", 1, 4)]
     [Arguments("()", "step-kind", 1, 1)]
     [Arguments("(a|ancestor::b)[@k]", "axis", 1, 4)]
-    [Arguments("a intersect id('x')", "step-kind", 1, 13)]
+    [Arguments("a intersect $x", "step-kind", 1, 13)]
     [Arguments("(a|b)[1]", "predicate", 1, 7)]
     [Arguments("(a|b)[@k][last()]", "predicate", 1, 11)]
     [Arguments("(a|b)[position() = 1]", "predicate", 1, 7)]

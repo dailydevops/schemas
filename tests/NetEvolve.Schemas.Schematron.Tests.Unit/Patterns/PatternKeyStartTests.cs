@@ -74,6 +74,33 @@ public class PatternKeyStartTests
     }
 
     [Test]
+    public async Task TryCompile_IdStart_BuildsAPlanWithPriorityHalf()
+    {
+        await Assert.That(Describe("id('x')/a")).IsEqualTo("0.5|Element|a|id('x')");
+        await Assert.That(Describe("id($v)")).IsEqualTo("0.5|" + AllKinds + "||id($v)");
+    }
+
+    [Test]
+    [Arguments("id()", 1, 1)]
+    [Arguments("id('a', 'b')", 1, 1)]
+    [Arguments("id(@a)", 1, 1)]
+    public async Task TryCompile_IdStartOutsideIdKeyPattern_ReportsUnsupportedPattern(
+        string pattern,
+        int line,
+        int column
+    )
+    {
+        var matcher = new PatternMatcher(new PatternTestBinding(true));
+
+        var compiled = matcher.TryCompile(pattern, PatternUse.RuleContext, Scope, out _, out var problem);
+
+        await Assert.That(compiled).IsFalse();
+        await Assert.That(problem.Constraint).IsEqualTo("id");
+        await Assert.That(problem.Location.Line).IsEqualTo(line);
+        await Assert.That(problem.Location.Column).IsEqualTo(column);
+    }
+
+    [Test]
     public async Task TryCompile_KeyStartUnderAnXPathBinding_StaysUnsupported()
     {
         var matcher = new PatternMatcher(new PatternTestBinding());

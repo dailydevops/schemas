@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// Limitation (DEF-60): the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding, so also under <c>xslt</c> and <c>xslt2</c>, which is a superset of
-/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285). Patterns rooted at a variable reference are not supported. A key start (<c>key('name', 'value')</c>,
+/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285). Patterns rooted at a variable reference are not supported. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
 /// alone or followed by a relative path) is built under an XSLT binding only: the call is compiled as a node expression
 /// and evaluated against the key index of the run (#780).
 /// </remarks>
@@ -229,13 +229,13 @@ internal sealed class PatternBuilder(
         return TryBuildSteps(path?.Root ?? PathRoot.Relative, raw, null, prefilter, out alternative, out problem);
     }
 
-    // The call of key() that starts a pattern: alone, or as the first step of a relative path (XSLT 2.0 IdKeyPattern).
+    // The call of key() or id() that starts a pattern: alone, or as the first step of a relative path (XSLT 2.0 IdKeyPattern).
     private static FunctionCall? KeyCall(Expression expression)
     {
         var first = expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path
             ? path.Steps[0]
             : expression;
-        return first is FunctionCall { Name: { Prefix: null, LocalName: "key" } } call ? call : null;
+        return first is FunctionCall { Name: { Prefix: null, LocalName: "key" or "id" } } call ? call : null;
     }
 
     private bool TryBuildKeyPath(
@@ -247,13 +247,19 @@ internal sealed class PatternBuilder(
     )
     {
         alternative = null!;
-        if (call.Arguments.Count != 2 || !IsKeyArgument(call.Arguments[0]) || !IsKeyArgument(call.Arguments[1]))
+        var function = call.Name.LocalName;
+        var arguments = function == "id" ? 1 : 2;
+        if (
+            call.Arguments.Count != arguments
+            || !IsKeyArgument(call.Arguments[0])
+            || (arguments == 2 && !IsKeyArgument(call.Arguments[1]))
+        )
         {
             problem = new SchematronProblem(
                 SchematronDiagnosticCodes.PatternUnsupported,
-                "The call of key() that starts a pattern takes two arguments, each a string literal or a variable reference.",
+                $"The call of {function}() that starts a pattern takes {(function == "id" ? "one argument" : "two arguments, each")} a string literal or a variable reference.",
                 locator.Locate(call.Location.Offset),
-                "key"
+                function
             );
             return false;
         }

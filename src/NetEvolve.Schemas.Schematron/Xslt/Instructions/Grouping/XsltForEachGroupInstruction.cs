@@ -19,7 +19,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <remarks>
 /// Limitations: only the codepoint collation is supported, so another <c>collation</c> is the unsupported construct error (DEF-43,
 /// #55); the XSLT 3.0 attribute <c>composite</c> is the unsupported construct error below the xslt3 binding and is not allowed with a
-/// pattern; the pattern is limited to the subset of the shared matcher (DEF-60, DEF-55); the attributes are constants, not attribute value templates
+/// pattern; the pattern is limited to the subset of the shared matcher (DEF-60); the attributes are constants, not attribute value templates
 /// (#681). A pattern is compiled with <see cref="PatternUse.RuleContext"/>, the use of a match pattern of an instruction, because the
 /// matcher has no use of its own for grouping and makes no difference between its uses yet.
 /// </remarks>
