@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Regex;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
 /// The functions in scope for the expressions of one binding: the XPath catalog under the host flags of the binding, the core library
-/// of this folder (<c>current</c>, <c>system-property</c>, <c>function-available</c>, <c>element-available</c>, <c>type-available</c>, the two XSLT 3.0 functions <c>snapshot</c> and <c>copy-of</c>, and the two grouping functions <c>current-group</c> and <c>current-grouping-key</c>), the document functions of
+/// of this folder (<c>current</c>, <c>system-property</c>, <c>function-available</c>, <c>element-available</c>, <c>type-available</c>, the two XSLT 3.0 functions <c>snapshot</c> and <c>copy-of</c>, the two grouping functions <c>current-group</c> and <c>current-grouping-key</c>, and the two merge functions <c>current-merge-group</c> and <c>current-merge-key</c> of the <c>xslt3</c> binding), the document functions of
 /// <see cref="XsltDocumentFunctions"/> (<c>document</c>, <c>doc</c>, <c>doc-available</c>, <c>unparsed-text</c>,
 /// <c>unparsed-text-available</c>, bound to the base URI of the expressions), and the stylesheet functions. An XSLT binding sets the
 /// XSLT 2.0 host flag of the XPath package, which makes <c>generate-id</c> visible there; this folder holds no second implementation
@@ -66,6 +67,7 @@ internal sealed class XsltFunctionScope
             new ElementAvailableFunction(statics, instructions ?? (() => XsltRegistryCatalog.Shared.Default)),
             new TypeAvailableFunction(statics),
             .. XsltGroupingFunctions.Create(binding),
+            .. XsltMergeFunctions.Create(binding),
             new RegexGroupFunction(),
         ];
         if (string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))

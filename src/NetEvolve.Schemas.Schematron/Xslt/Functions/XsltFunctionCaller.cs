@@ -70,6 +70,12 @@ internal sealed class XsltFunctionCaller
     /// <summary>Gets the number of calls that are active now.</summary>
     internal int Depth { get; private set; }
 
+    /// <summary>
+    /// Gets or sets the current merge group and key of the <c>xsl:merge</c> that is running, or <see langword="null"/> outside one. The
+    /// body of a function starts without it and the caller of the function gets it back when the call ends.
+    /// </summary>
+    internal XsltMergeState? Merge { get; set; }
+
     /// <summary>Calls a function.</summary>
     /// <param name="function">The function.</param>
     /// <param name="arguments">The arguments as evaluated, one sequence each; their number is the arity.</param>
@@ -105,7 +111,9 @@ internal sealed class XsltFunctionCaller
         // The body of a function has no focus (XSLT 2.0 section 10.3): a call from inside an iteration must not see the focus
         // of the iteration, and the iteration gets its focus back when the call ends.
         var callerFocus = _frame.Focus;
+        var callerMerge = Merge;
         _frame.Focus = XsltFunctionFocus.None;
+        Merge = null;
         try
         {
             Save(function, saved);
@@ -133,6 +141,7 @@ internal sealed class XsltFunctionCaller
         finally
         {
             _frame.Focus = callerFocus;
+            Merge = callerMerge;
             if (entered)
             {
                 _run.ExitFunction();
