@@ -42,4 +42,7 @@ internal sealed class XPathQueryExpression : QueryExpression
     internal string? DeclaredType { get; }
 
     internal override ReadOnlySpan<int> ReferencedSlots => _slots;
+
+    internal override QueryExpression At(DocumentLocation location) =>
+        new XPathQueryExpression(Expression, location, _slots, Names, DeclaredType);
 }
