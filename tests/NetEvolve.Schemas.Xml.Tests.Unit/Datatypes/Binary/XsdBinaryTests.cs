@@ -165,6 +165,25 @@ public class XsdBinaryTests
     }
 
     [Test]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVG!UJD", 48, DatatypeError.InvalidCharacter)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQ", 33, DatatypeError.InvalidLexicalForm)]
+    [Arguments("QUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJDREVGQUJD=EVG", 52, DatatypeError.InvalidLexicalForm)]
+    public async Task Base64_LongForms_FallBackToTheScanForTheExactError(
+        string lexical,
+        int offset,
+        DatatypeError error
+    )
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+
+        var result = XsdBinary.Parse(lexical, BinaryKind.Base64Binary);
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Error).IsEqualTo(error);
+        await Assert.That(result.ErrorOffset).IsEqualTo(offset);
+    }
+
+    [Test]
     [Arguments("0FB8", 2)]
     [Arguments("0fb8", 2)]
     [Arguments("DEADBEEF", 4)]
