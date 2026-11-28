@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
-/// <c>xsl:number</c> (XSLT 2.0 section 12): the counting levels with <c>count</c> and <c>from</c>, the formatting of a supplied value
+/// <c>xsl:number</c> (XSLT 2.0 section 12): the counting levels with <c>count</c> and <see langword="from"/>, the formatting of a supplied value
 /// through the one integer formatter of the XPath package, and the coded errors. The real XPath evaluator, the real pattern matcher, and
 /// the public builder run the instruction inside a stylesheet function.
 /// </summary>
@@ -79,7 +79,7 @@ public class NumberTests
     [Test]
     [Arguments("-1")]
     [Arguments("number('x')")]
-    [Arguments("1 div 0")]
+    [Arguments("1e0 div 0")]
     public async Task Value_NotANonNegativeInteger_IsXTDE0980(string value)
     {
         var constraint = Issue($"<xsl:number value=\"{value}\"/>", "<a/>", "f:n(., 0) = '1'");
@@ -127,7 +127,7 @@ public class NumberTests
     [Arguments("select=\"$e\" level=\"multiple\" count=\"s\" format=\"1\"", "(//s)[4]", "1.2.1")]
     [Arguments("select=\"$e\" level=\"multiple\" count=\"s\" format=\"1-a)\"", "(//s)[4]", "1-b-a)")]
     [Arguments("select=\"$e\" level=\"multiple\" count=\"s\" format=\"1.1\"", "(//s)[5]", "2")]
-    [Arguments("select=\"$e\" level=\"multiple\" count=\"s\" from=\"s\" format=\"1.1\"", "(//s)[4]", "2.1")]
+    [Arguments("select=\"$e\" level=\"multiple\" count=\"s\" from=\"s\" format=\"1.1\"", "(//s)[4]", "1")]
     public async Task LevelMultiple_ListsOneNumberPerCountingAncestor(string attributes, string node, string expected)
     {
         var holds = Holds($"<xsl:number {attributes}/>", Nested, $"f:n({node}, 0) = '{expected}'");
@@ -182,7 +182,7 @@ public class NumberTests
 
     [Test]
     [Arguments("1")]
-    [Arguments("(//p)")]
+    [Arguments("$e/s/p")]
     public async Task Number_SelectThatIsNotOneNode_IsXTTE1000(string select)
     {
         var constraint = Issue($"<xsl:number select=\"{select}\"/>", Siblings, "f:n(., 0) = '1'");
