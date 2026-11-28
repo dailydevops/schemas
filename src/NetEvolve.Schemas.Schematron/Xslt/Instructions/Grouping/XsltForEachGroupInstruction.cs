@@ -18,8 +18,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: only the codepoint collation is supported, so another <c>collation</c> is the unsupported construct error (DEF-43,
-/// #55); the XSLT 3.0 attribute <c>composite</c> is the unsupported construct error under every binding (DEF-54, #66); the pattern
-/// is limited to the subset of the shared matcher (DEF-60, DEF-55); the attributes are constants, not attribute value templates
+/// #55); the XSLT 3.0 attribute <c>composite</c> is the unsupported construct error below the xslt3 binding and is not allowed with a
+/// pattern; the pattern is limited to the subset of the shared matcher (DEF-60, DEF-55); the attributes are constants, not attribute value templates
 /// (#681). A pattern is compiled with <see cref="PatternUse.RuleContext"/>, the use of a match pattern of an instruction, because the
 /// matcher has no use of its own for grouping and makes no difference between its uses yet.
 /// </remarks>
@@ -28,6 +28,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
     private const string CodepointCollation = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
     private const string AttributeConstraint = "XTSE1080";
     private const string CollationConstraint = "XTSE1090";
+    private static readonly string[] Booleans = ["yes", "no", "true", "false", "1", "0"];
     private static readonly string[] GroupingAttributes =
     [
         "group-by",
@@ -71,8 +72,8 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             ok = false;
         }
 
-        ok &= TryRejectComposite(context);
-        ok &= TryCompileGrouping(context, binding, out var grouping);
+        ok &= TryReadComposite(context, binding, out var composite);
+        ok &= TryCompileGrouping(context, binding, composite, out var grouping);
 
         var keys = new List<XsltSortKey>();
         ok &= XsltSortInstruction.TryReadKeys(context, keys, out var first);
@@ -93,26 +94,49 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool TryRejectComposite(XsltCompileContext context)
+    // The XSLT 3.0 attribute composite: a boolean that only the xslt3 binding knows (DEF-54, #66).
+    private static bool TryReadComposite(XsltCompileContext context, IQueryBinding binding, out bool composite)
     {
+        composite = false;
         if (!XsltElementReader.TryGetAttribute(context.Element, "composite", out _))
         {
             return true;
         }
 
-        XsltProblems.Report(
-            context.Problems,
-            SchematronDiagnosticCodes.XsltUnsupported,
-            "The composite attribute of xsl:for-each-group is an XSLT 3.0 feature and is not supported (DEF-54, #66).",
-            context.Element
-        );
-        return false;
+        if (!string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The composite attribute of xsl:for-each-group is an XSLT 3.0 feature and needs the xslt3 query binding.",
+                context.Element
+            );
+            return false;
+        }
+
+        if (
+            !FlowCompile.TryReadChoice(
+                context,
+                context.Element,
+                "composite",
+                "xsl:for-each-group",
+                Booleans,
+                out var value
+            )
+        )
+        {
+            return false;
+        }
+
+        composite = value is "yes" or "true" or "1";
+        return true;
     }
 
     // Exactly one of the four attributes (XTSE1080); the collation is for the two that compare keys (XTSE1090).
     private static bool TryCompileGrouping(
         XsltCompileContext context,
         IQueryBinding binding,
+        bool composite,
         out XsltGrouping? grouping
     )
     {
@@ -147,7 +171,19 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return false;
         }
 
-        return TryCompileChosen(context, binding, which, texts[which], out grouping) & ok;
+        if (composite && which >= 2)
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The composite attribute of xsl:for-each-group needs a group-by or a group-adjacent attribute.",
+                element,
+                CollationConstraint
+            );
+            return false;
+        }
+
+        return TryCompileChosen(context, binding, which, texts[which], composite, out grouping) & ok;
     }
 
     // The key expression of group-by (0) and group-adjacent (1), or the pattern of group-starting-with (2) and group-ending-with (3).
@@ -156,6 +192,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         IQueryBinding binding,
         int which,
         string text,
+        bool composite,
         out XsltGrouping? grouping
     )
     {
@@ -169,7 +206,9 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             }
 
             grouping =
-                which == 0 ? new XsltGroupByGrouping(key, location) : new XsltGroupAdjacentGrouping(key, location);
+                which == 0
+                    ? new XsltGroupByGrouping(key, location, composite)
+                    : new XsltGroupAdjacentGrouping(key, location, composite);
             return true;
         }
 
