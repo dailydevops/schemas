@@ -21,18 +21,14 @@ public class PerformSortTests
     }
 
     [Test]
-    public async Task PerformSort_Select_SortsAscendingByDefault()
-    {
+    public async Task PerformSort_Select_SortsAscendingByDefault() =>
         await Assert.That(Sorted(PerformSort("(3, 1, 2)", 10, Sort(null, null, 11)))).IsEqualTo("item:1|item:2|item:3");
-    }
 
     [Test]
-    public async Task PerformSort_Descending_ReversesTheOrder()
-    {
+    public async Task PerformSort_Descending_ReversesTheOrder() =>
         await Assert
             .That(Sorted(PerformSort("(3, 1, 2)", 10, Sort(".", "descending", 11))))
             .IsEqualTo("item:3|item:2|item:1");
-    }
 
     [Test]
     public async Task PerformSort_MultipleKeys_TheSecondBreaksTies()
@@ -74,10 +70,8 @@ public class PerformSortTests
     }
 
     [Test]
-    public async Task PerformSort_EmptyInput_ProducesNothing()
-    {
+    public async Task PerformSort_EmptyInput_ProducesNothing() =>
         await Assert.That(Sorted(PerformSort("()", 10, Sort(".", null, 11)))).IsEqualTo(string.Empty);
-    }
 
     [Test]
     public async Task PerformSort_WithoutSortKey_IsACompileError()

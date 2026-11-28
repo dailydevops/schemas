@@ -7,7 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// <summary>
 /// The registration file of the flow instructions: its module initializer stages <see cref="Register"/> into the shared catalog
 /// (design #150 EP-10, option A), so no shared list names the folder. The folder registers <c>xsl:value-of</c>, <c>xsl:text</c>,
-/// <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>, and <c>xsl:message</c> (instructions), and <c>xsl:when</c>,
+/// <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>, <c>xsl:perform-sort</c>, and <c>xsl:message</c> (instructions), and <c>xsl:when</c>,
 /// <c>xsl:otherwise</c>, and <c>xsl:sort</c> (structural children of their parents).
 /// </summary>
 /// <remarks>
@@ -40,6 +40,7 @@ internal static class Registration
         builder.Add(new XsltOtherwiseInstruction());
         builder.Add(new XsltForEachInstruction());
         builder.Add(new XsltSortInstruction());
+        builder.Add(new XsltPerformSortInstruction());
         builder.Add(new XsltMessageInstruction());
         builder.AddSynthetic(XsltSyntheticElement.UnknownInstruction, new XsltFallbackInstruction());
     }

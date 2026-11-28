@@ -220,6 +220,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:for-each` | instruction | 1 | |
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is limited to text and the key is the `select` attribute ([#682](https://github.com/dailydevops/schemas/issues/682)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
+| `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:decimal-format` | declaration | 1 | `exponent-separator` is not supported ([#836](https://github.com/dailydevops/schemas/issues/836)). |
 | `xsl:key` | declaration | 2 | `match` and `use` as attribute or as content. `composite` is not supported ([#779](https://github.com/dailydevops/schemas/issues/779)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:element` | instruction | 4 | |
@@ -259,7 +260,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:accumulator`, `xsl:accumulator-rule` | DEF-12 ([#24](https://github.com/dailydevops/schemas/issues/24)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
 | `xsl:assert` | DEF-15 ([#27](https://github.com/dailydevops/schemas/issues/27)) |
-| `xsl:perform-sort` | DEF-16 ([#28](https://github.com/dailydevops/schemas/issues/28)) |
 | `xsl:merge`, `xsl:merge-source`, `xsl:merge-key`, `xsl:merge-action` | DEF-17 ([#29](https://github.com/dailydevops/schemas/issues/29)) |
 | `xsl:fork` | DEF-18 ([#30](https://github.com/dailydevops/schemas/issues/30)) |
 | `xsl:source-document` | DEF-19 ([#31](https://github.com/dailydevops/schemas/issues/31)) |
