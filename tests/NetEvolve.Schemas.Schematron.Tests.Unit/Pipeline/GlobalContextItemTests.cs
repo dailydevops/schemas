@@ -51,7 +51,7 @@ public class GlobalContextItemTests
     [Test]
     [Arguments("<xsl:global-context-item use=\"absent\" as=\"item()\"/>", "XTSE3089")]
     [Arguments("<xsl:global-context-item use=\"maybe\"/>", "XTSE0020")]
-    [Arguments("<xsl:global-context-item as=\"1 +\"/>", "NES3006")]
+    [Arguments("<xsl:global-context-item as=\"1 +\"/>", "NES3202")]
     [Arguments("<xsl:global-context-item/><xsl:global-context-item use=\"required\"/>", "XTSE3087")]
     public async Task Declaration_ThatIsInvalid_FailsTheBuild(string declarations, string code)
     {
