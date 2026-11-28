@@ -47,8 +47,8 @@ public class UseWhenTests
     [Test]
     public async Task Function_WithStaticSystemPropertyCondition_PicksTheMatchingDeclaration() =>
         await Holds(
-            "<xsl:function name=\"f:x\" use-when=\"system-property('xsl:version') = '2.0'\"><xsl:param name=\"n\"/><xsl:sequence select=\"1\"/></xsl:function>"
-                + "<xsl:function name=\"f:x\" use-when=\"system-property('xsl:version') != '2.0'\"><xsl:param name=\"n\"/><xsl:sequence select=\"2\"/></xsl:function>",
+            "<xsl:function xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"f:x\" use-when=\"system-property('xsl:version') = '2.0'\"><xsl:param name=\"n\"/><xsl:sequence select=\"1\"/></xsl:function>"
+                + "<xsl:function xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"f:x\" use-when=\"system-property('xsl:version') != '2.0'\"><xsl:param name=\"n\"/><xsl:sequence select=\"2\"/></xsl:function>",
             "f:x(0) = 1 or f:x(0) = 2"
         );
 
@@ -77,7 +77,7 @@ public class UseWhenTests
     [Test]
     public async Task Choose_BranchWithFalseCondition_IsDropped() =>
         await Holds(
-            "<xsl:function name=\"f:x\"><xsl:choose><xsl:when test=\"true()\" use-when=\"false()\"><xsl:sequence select=\"1\"/></xsl:when><xsl:otherwise><xsl:sequence select=\"2\"/></xsl:otherwise></xsl:choose></xsl:function>",
+            "<xsl:function name=\"f:x\"><xsl:choose><xsl:when test=\"true()\" use-when=\"false()\"><xsl:sequence select=\"1\"/></xsl:when><xsl:when test=\"false()\"><xsl:sequence select=\"3\"/></xsl:when><xsl:otherwise><xsl:sequence select=\"2\"/></xsl:otherwise></xsl:choose></xsl:function>",
             "f:x() = 2"
         );
 
@@ -94,7 +94,7 @@ public class UseWhenTests
             "file:///schemas/rules.sch"
         );
 
-        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure.Message).Contains("NES3300");
     }
 
     [Test]
@@ -110,6 +110,6 @@ public class UseWhenTests
             "file:///schemas/rules.sch"
         );
 
-        await Assert.That(failure).IsNotNull();
+        await Assert.That(failure.Message).Contains("NES3202");
     }
 }
