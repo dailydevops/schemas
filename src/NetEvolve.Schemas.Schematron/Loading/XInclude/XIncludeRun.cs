@@ -471,11 +471,11 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         var at = At(include.Position);
         var parse = include.Parse ?? "xml";
         var text = string.Equals(parse, "text", StringComparison.Ordinal);
-        if (include.XPointer is not null)
+        if (include.XPointer is not null && text)
         {
             Fail(
-                SchematronDiagnosticCodes.Unsupported,
-                "The xpointer attribute of xi:include is not supported yet.",
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The xpointer attribute of xi:include must not be used with parse='text'.",
                 include.Position
             );
         }
@@ -490,8 +490,12 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         else if (include.Href is null)
         {
             Fail(
-                SchematronDiagnosticCodes.AttributeMissing,
-                "The xi:include element has no href attribute.",
+                include.XPointer is null
+                    ? SchematronDiagnosticCodes.AttributeMissing
+                    : SchematronDiagnosticCodes.Unsupported,
+                include.XPointer is null
+                    ? "The xi:include element has no href attribute."
+                    : "The xpointer attribute of xi:include without href, which addresses the including document, is not supported yet.",
                 include.Position
             );
         }
@@ -503,10 +507,42 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.Position
             );
         }
-        else
+        else if (include.XPointer is null || PreparePointer(include, at))
         {
             Load(include, text, at);
         }
+    }
+
+    /// <summary>Parses the pointer before the load: a syntax error is a resource error, a pointer without a supported part is fatal.</summary>
+    private bool PreparePointer(IncludeState include, DocumentLocation at)
+    {
+        if (!XPointerExpression.TryParse(include.XPointer!, out var pointer, out var error))
+        {
+            include.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The xpointer '" + include.XPointer + "' is not valid: " + error,
+                    at
+                )
+            );
+        }
+        else if (!pointer!.HasSupportedPart)
+        {
+            Fail(
+                SchematronDiagnosticCodes.Unsupported,
+                "The xpointer '"
+                    + include.XPointer
+                    + "' uses no supported scheme; only shorthand pointers and the element() scheme are supported.",
+                include.Position
+            );
+        }
+        else
+        {
+            include.Pointer = pointer;
+            return true;
+        }
+
+        return false;
     }
 
     private void Load(IncludeState include, bool text, DocumentLocation at)
@@ -578,17 +614,31 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.Position
             );
         }
-        else if (IncludeFetcher.TryParse(content.Span, "document", systemId, at, out var document, out var problem))
-        {
-            Splice(document, systemId, include.Position);
-        }
-        else
+        else if (!IncludeFetcher.TryParse(content.Span, "document", systemId, at, out var document, out var problem))
         {
             include.Fail(in problem);
         }
+        else if (include.Pointer is null)
+        {
+            Splice(document, default, systemId, include.Position);
+        }
+        else if (include.Pointer.TryEvaluate(document, out var selected))
+        {
+            Splice(document, selected, systemId, include.Position);
+        }
+        else
+        {
+            include.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The xpointer '" + include.XPointer + "' addresses no element in the document '" + systemId + "'.",
+                    at
+                )
+            );
+        }
     }
 
-    private void Splice(XmlNode document, string systemId, XmlPosition site)
+    private void Splice(XmlNode document, XmlNode selected, string systemId, XmlPosition site)
     {
         var outerBase = _base;
         var outerIncluding = _includingBase;
@@ -607,9 +657,17 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _fixedPosition = site;
         }
 
-        for (var child = document.FirstChild; !child.IsEmpty && !_failed; child = child.NextSibling)
+        if (!selected.IsEmpty)
         {
-            XmlTreePump.Pump(child, this);
+            // The pump of a subtree declares every namespace in scope at its root, which is the namespace fixup.
+            XmlTreePump.Pump(selected, this);
+        }
+        else
+        {
+            for (var child = document.FirstChild; !child.IsEmpty && !_failed; child = child.NextSibling)
+            {
+                XmlTreePump.Pump(child, this);
+            }
         }
 
         if (_failed)

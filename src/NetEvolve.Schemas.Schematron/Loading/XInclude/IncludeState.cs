@@ -30,6 +30,9 @@ internal sealed class IncludeState
 
     internal string? XPointer { get; set; }
 
+    /// <summary>Gets or sets the parsed <see cref="XPointer"/>, set once it is known to have a supported part.</summary>
+    internal XPointerExpression? Pointer { get; set; }
+
     internal string? Encoding { get; set; }
 
     /// <summary>Gets or sets a value indicating whether an <c>xi:fallback</c> child was seen.</summary>

@@ -220,8 +220,9 @@ loader, because the resolver is not public API.
   when the merged tree equals the reference result: names compare as expanded names, attributes in ascending order, and
   namespace declarations and the document type are ignored. An `error` case passes when the input is not well formed or the
   resolver reports a problem.
-- **Exclusions:** cases with the feature `xpointer-scheme`, `unexpanded-entities`, or `unparsed-entities`, and the four cases
-  that read a live http resource, are skipped with their reason.
+- **Exclusions:** cases with the feature `xpointer-scheme` (the `xpointer()` scheme, #1542), `unexpanded-entities`, or
+  `unparsed-entities`, and the four cases that read a live http resource, are skipped with their reason. Shorthand pointers and the
+  `element()` scheme (#70) are supported and run; the cases that need more of XPointer stay in the baseline, linked to #1542.
 - **Baseline:** `tests/conformance/baselines/xinclude/<contributor>.txt` lists the failed cases of one contributor folder.
   `known-failure-links.tsv` links each entry to its issue and reason, separated by tabs; an entry without a line, or a line
   without an entry, fails the test.

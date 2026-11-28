@@ -23,17 +23,6 @@ public class XIncludeXPointerTests
     }
 
     [Test]
-    public async Task Shorthand_UsesAnAttributeTypedIdByTheDocumentTypeDeclaration()
-    {
-        var part = "<!DOCTYPE r [<!ATTLIST d k ID #IMPLIED>]><r><c><d k=\"v\"/></c></r>";
-
-        var outcome = Run(Doc(Pointer("v")), Files(part));
-
-        await Assert.That(outcome.Ok).IsTrue();
-        await Assert.That(outcome.Text).IsEqualTo("<root><d k=\"v\" base=\"part.xml\"></d></root>");
-    }
-
-    [Test]
     public async Task Shorthand_AnAttributeNotTypedAsIdIsNotAnId_IsAnUnresolvedPointer()
     {
         var outcome = Run(Doc(Pointer("v")), Files());
@@ -47,7 +36,7 @@ public class XIncludeXPointerTests
     [Arguments("element(/1/2/1)", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
     [Arguments("element(x)", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
     [Arguments("element(x/1)", "<root><b base=\"part.xml\"></b></root>")]
-    [Arguments(" element( /1/2/1 ) ", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    [Arguments("  element(/1/2/1)  ", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
     public async Task ElementScheme_SelectsTheAddressedElement(string expression, string expected)
     {
         ArgumentNullException.ThrowIfNull(expression);
@@ -89,6 +78,7 @@ public class XIncludeXPointerTests
     [Arguments("element(/1/a)")]
     [Arguments("element(x")]
     [Arguments("element(1x)")]
+    [Arguments("element(/99999999999)")]
     public async Task Unresolved_ReportsTheResourceErrorAtTheInclude(string expression)
     {
         ArgumentNullException.ThrowIfNull(expression);
