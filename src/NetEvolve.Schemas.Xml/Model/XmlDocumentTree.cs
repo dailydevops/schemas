@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Model;
+namespace NetEvolve.Schemas.Xml.Model;
 
 using System;
 using System.Collections.Generic;
