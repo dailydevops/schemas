@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// Limitation (DEF-60): the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding, so also under <c>xslt</c> and <c>xslt2</c>, which is a superset of
-/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285). Patterns rooted at a variable reference are not supported. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
+/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285). A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
 /// alone or followed by a relative path) is built under an XSLT binding only: the call is compiled as a node expression
 /// and evaluated against the key index of the run (#780).
 /// </remarks>
@@ -137,6 +137,11 @@ internal sealed class PatternBuilder(
                     return TryBuildKeyPath(expression, keyCall, prefilter, out alternative, out problem);
                 }
 
+                if (extended && VariableStart(expression) is { } variable)
+                {
+                    return TryBuildKeyPath(expression, variable, prefilter, out alternative, out problem);
+                }
+
                 if (extended && !PatternProfile.Checker.Accepts(expression, out var violation))
                 {
                     problem = new SchematronProblem(
@@ -238,21 +243,30 @@ internal sealed class PatternBuilder(
         return first is FunctionCall { Name: { Prefix: null, LocalName: "key" or "id" } } call ? call : null;
     }
 
+    // A variable reference that starts a pattern: alone, or as the first step of a relative path (XSLT 3.0 section 5.5).
+    private static VariableReference? VariableStart(Expression expression) =>
+        (
+            expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path
+                ? path.Steps[0]
+                : expression
+        ) as VariableReference;
+
     private bool TryBuildKeyPath(
         Expression expression,
-        FunctionCall call,
+        Expression call,
         Prefilter prefilter,
         out PatternAlternative alternative,
         out SchematronProblem problem
     )
     {
         alternative = null!;
-        var function = call.Name.LocalName;
+        var function = (call as FunctionCall)?.Name.LocalName ?? string.Empty;
         var arguments = function == "id" ? 1 : 2;
         if (
-            call.Arguments.Count != arguments
-            || !IsKeyArgument(call.Arguments[0])
-            || (arguments == 2 && !IsKeyArgument(call.Arguments[1]))
+            call is FunctionCall fc
+            && fc.Arguments.Count != arguments
+            || !IsKeyArgument(fc.Arguments[0])
+            || (arguments == 2 && !IsKeyArgument(fc.Arguments[1]))
         )
         {
             problem = new SchematronProblem(
