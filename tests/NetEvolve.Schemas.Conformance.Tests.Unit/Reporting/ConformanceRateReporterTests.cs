@@ -123,8 +123,7 @@ public class ConformanceRateReporterTests
         await Assert
             .That(text)
             .IsEqualTo(
-                "- :x: **P** (net10.0): 7 of 10 passed (70.0%), 1 failed, 2 pending, 6 skipped\n"
-                    + "  - `b` `r0`: x\n"
+                "- :x: **P** (net10.0): 7 of 10 passed (70.0%), 1 failed, 2 pending, 6 skipped\n" + "  - `b` `r0`: x\n"
             );
     }
 

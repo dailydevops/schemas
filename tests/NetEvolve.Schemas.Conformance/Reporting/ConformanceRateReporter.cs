@@ -318,13 +318,7 @@ public static class ConformanceRateReporter
 
     // Failed cases split into baselined known failures (pending) and regressions; the rate counts both as failed.
     [StructLayout(LayoutKind.Auto)]
-    private readonly record struct Totals(
-        int Passed,
-        int Baselined,
-        int Regressions,
-        int UnexpectedPasses,
-        int Skipped
-    )
+    private readonly record struct Totals(int Passed, int Baselined, int Regressions, int UnexpectedPasses, int Skipped)
     {
         public int Applicable => Passed + Baselined + Regressions;
 
