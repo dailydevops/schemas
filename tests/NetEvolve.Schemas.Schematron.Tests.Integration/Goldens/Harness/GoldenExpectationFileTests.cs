@@ -46,7 +46,7 @@ public class GoldenExpectationFileTests
         {
             var result = GoldenExpectationFile.Load(path);
 
-            await Assert.That(result).HasCount(2);
+            await Assert.That(result).Count().IsEqualTo(2);
             await Assert.That(result[0].Source).IsEqualTo(new GoldenDocumentSource("golden-rules", "docs/a.xml"));
             await Assert.That(result[0].ExpectedValid).IsFalse();
             await Assert.That(result[0].ExpectedRuleIds).IsEquivalentTo(["BR-01", "BR-02"]);
@@ -71,7 +71,7 @@ public class GoldenExpectationFileTests
 
             await Assert.That(ruleSet.Name).IsEqualTo("rules-a");
             await Assert.That(ruleSet.Validator).IsSameReferenceAs(validator);
-            await Assert.That(ruleSet.Expectations).HasCount(2);
+            await Assert.That(ruleSet.Expectations).Count().IsEqualTo(2);
         }
         finally
         {
