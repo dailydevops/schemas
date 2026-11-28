@@ -20,10 +20,14 @@ internal sealed class XsltGroup
     /// <param name="key">The atomic grouping key.</param>
     internal XsltGroup(in XdmItem key) => Key = XdmSequence.Create(in key);
 
+    /// <summary>Initializes a new instance of the <see cref="XsltGroup"/> class with a composite grouping key.</summary>
+    /// <param name="key">The grouping key, a sequence of atomic values.</param>
+    internal XsltGroup(XdmSequence key) => Key = key;
+
     /// <summary>Gets the positions of the items of the group in the population, zero-based.</summary>
     internal List<int> Members { get; } = [];
 
-    /// <summary>Gets the grouping key as a sequence of one item, or <see langword="null"/> when the group has none.</summary>
+    /// <summary>Gets the grouping key as a sequence (one item unless the key is composite), or <see langword="null"/> when the group has none.</summary>
     internal XdmSequence? Key { get; }
 
     /// <summary>Gets the items of the group as a sequence.</summary>

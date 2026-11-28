@@ -84,4 +84,35 @@ internal abstract class XsltGrouping
 
         return QueryStatus.Ok;
     }
+
+    /// <summary>
+    /// Turns the keys of one item of a composite grouping (XSLT 3.0 section 14.3) into the text under which two key sequences are equal
+    /// when they are equal item by item, and into the key sequence for <c>current-grouping-key()</c>. Every key text is prefixed with its
+    /// length, so no two different sequences share a text.
+    /// </summary>
+    /// <param name="frame">The frame, which receives the problem.</param>
+    /// <param name="keys">The values that the key expression gave.</param>
+    /// <param name="key">The sequence of the atomic keys.</param>
+    /// <param name="text">The text of the whole key.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when the type of a key is not supported.</returns>
+    protected QueryStatus TryCompositeKey(XsltFrame frame, ItemBuffer keys, out XdmSequence key, out string text)
+    {
+        var atoms = new XdmItem[keys.Count];
+        var builder = new System.Text.StringBuilder();
+        key = XdmSequence.Empty;
+        text = string.Empty;
+        for (var i = 0; i < atoms.Length; i++)
+        {
+            if (TryKey(frame, keys.Get(i), out atoms[i], out var part) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            _ = builder.Append(part.Length).Append(':').Append(part);
+        }
+
+        key = XdmSequence.Create(atoms);
+        text = builder.ToString();
+        return QueryStatus.Ok;
+    }
 }
