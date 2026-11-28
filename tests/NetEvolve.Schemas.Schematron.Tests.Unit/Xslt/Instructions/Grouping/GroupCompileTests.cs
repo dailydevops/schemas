@@ -12,7 +12,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Grouping.
 
 /// <summary>
 /// The compile of <c>xsl:for-each-group</c> (XSLT 2.0 section 14.3): the four grouping attributes are mutually exclusive, the
-/// collation is the codepoint collation, the XSLT 3.0 attribute <c>composite</c> is the unsupported construct error, the expressions
+/// collation is the codepoint collation, the XSLT 3.0 attribute <c>composite</c> needs the xslt3 binding, the expressions
 /// and the pattern compile in the scope of the element, and every problem is reported without stopping the compile.
 /// </summary>
 public class GroupCompileTests
@@ -123,22 +123,10 @@ public class GroupCompileTests
     }
 
     [Test]
-    [Arguments("yes")]
-    [Arguments("no")]
-    public async Task Compile_Composite_IsTheUnsupportedConstructError(string value)
-    {
-        var harness = new GroupHarness(
-            Group(10, [("select", "*"), ("group-by", "@k"), ("composite", value)], Members(11))
-        );
-
-        await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.XsltUnsupported));
-    }
-
-    [Test]
+    [Arguments("xslt")]
+    [Arguments("xslt1")]
     [Arguments("xslt2")]
-    [Arguments("xslt3")]
-    public async Task Compile_Composite_IsTheUnsupportedConstructError_UnderEveryXsltBinding(string binding)
+    public async Task Compile_Composite_BelowXslt3_IsTheUnsupportedConstructError(string binding)
     {
         var harness = new GroupHarness(
             Group(10, [("select", "*"), ("group-adjacent", "@k"), ("composite", "yes")], Members(11)),
@@ -146,7 +134,55 @@ public class GroupCompileTests
             binding
         );
 
+        await Assert.That(harness.Executable).IsNull();
         await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.XsltUnsupported));
+    }
+
+    [Test]
+    [Arguments("group-by", "yes")]
+    [Arguments("group-by", "no")]
+    [Arguments("group-adjacent", "true")]
+    [Arguments("group-adjacent", "false")]
+    [Arguments("group-by", "1")]
+    [Arguments("group-by", "0")]
+    public async Task Compile_Composite_UnderXslt3_Compiles(string attribute, string value)
+    {
+        var harness = new GroupHarness(
+            Group(10, [("select", "*"), (attribute, "@k"), ("composite", value)], Members(11)),
+            string.Empty,
+            "xslt3"
+        );
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Compile_Composite_WithAnInvalidValue_IsTheInvalidAttributeError()
+    {
+        var harness = new GroupHarness(
+            Group(10, [("select", "*"), ("group-by", "@k"), ("composite", "maybe")], Members(11)),
+            string.Empty,
+            "xslt3"
+        );
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.AttributeInvalid));
+    }
+
+    [Test]
+    [Arguments("group-starting-with")]
+    [Arguments("group-ending-with")]
+    public async Task Compile_CompositeYes_WithAPattern_IsTheInvalidAttributeError(string attribute)
+    {
+        var harness = new GroupHarness(
+            Group(10, [("select", "*"), (attribute, "i"), ("composite", "yes")], Members(11)),
+            string.Empty,
+            "xslt3"
+        );
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.AttributeInvalid, "XTSE1090"));
     }
 
     [Test]
