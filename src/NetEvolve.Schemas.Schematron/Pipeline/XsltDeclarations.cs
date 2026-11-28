@@ -79,6 +79,49 @@ internal sealed class XsltDeclarations
         return functions.Count == 0 ? binding : host.WithFunctions(functions);
     }
 
+    /// <summary>Removes the declarations whose <c>use-when</c> condition is false (XSLT 2.0 section 3.12, #40).</summary>
+    /// <param name="schema">The effective schema.</param>
+    /// <param name="modules">The linked modules.</param>
+    /// <param name="binding">The binding that compiles and runs the conditions.</param>
+    /// <param name="problems">The sink of the problems.</param>
+    /// <param name="kept">The declarations that stay.</param>
+    /// <returns><see langword="false"/> when a condition did not compile or failed.</returns>
+    internal static bool TryFilter(
+        SchematronSchema schema,
+        XsltModuleSet modules,
+        IQueryBinding binding,
+        IProblemSink problems,
+        out XsltModuleSet kept
+    )
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(modules);
+        ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(problems);
+
+        var step = new XsltDeclarations(schema, binding, []);
+        var ok = true;
+        var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
+        foreach (var declaration in modules.Declarations)
+        {
+            var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
+            ok &= XsltUseWhen.TryIsExcluded(
+                declaration.Element,
+                binding,
+                step.Scope(declaration.Element),
+                sink,
+                out var excluded
+            );
+            if (!excluded)
+            {
+                selected.Add(declaration);
+            }
+        }
+
+        kept = selected.Count == modules.Declarations.Count ? modules : new XsltModuleSet(selected);
+        return ok;
+    }
+
     /// <summary>Compiles the declarations that are not functions: the globals, the keys, and the decimal formats.</summary>
     /// <param name="schema">The effective schema.</param>
     /// <param name="modules">The linked modules.</param>

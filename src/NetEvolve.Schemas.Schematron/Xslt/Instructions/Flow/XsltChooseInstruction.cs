@@ -44,7 +44,19 @@ internal sealed class XsltChooseInstruction : IXsltInstruction
             }
             else if (child.Kind == XmlNodeKind.Element)
             {
-                ok &= TryReadChild(context, new XPathNode(child), branches, ref otherwise, ref slotEnd);
+                var branch = new XPathNode(child);
+                if (!XsltUseWhen.TryIsExcluded(context, branch, out var excluded))
+                {
+                    ok = false;
+                    continue;
+                }
+
+                if (excluded)
+                {
+                    continue;
+                }
+
+                ok &= TryReadChild(context, branch, branches, ref otherwise, ref slotEnd);
             }
         }
 

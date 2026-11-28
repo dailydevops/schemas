@@ -122,6 +122,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         switch (local)
         {
             case "version":
+            case "use-when": // a false condition removed the element before this compile (#40)
             case ExcludeResultPrefixes:
                 return true;
             case "inherit-namespaces":

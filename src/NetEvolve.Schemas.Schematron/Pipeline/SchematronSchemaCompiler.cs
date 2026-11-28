@@ -79,12 +79,19 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         // Declarations that the resolver linked are compiled; without a module set the XSLT children of the schema are not supported.
         // The per-schema derivation (stylesheet function signatures) wraps the resolved binding first, so the recorder stays the outer layer.
         var linked = resolved.AllowsXsltInstructions && modules.Declarations.Count > 0;
+        var conditions = true;
+        if (linked)
+        {
+            // A declaration with a false use-when never compiles and never reaches a table (XSLT 2.0 section 3.12, #40).
+            conditions = XsltDeclarations.TryFilter(effective, modules, resolved, problems, out modules);
+        }
+
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );
 
         ScopePlan plan;
-        var ok = linked || CheckDeclarations(effective, binding, problems);
+        var ok = conditions && (linked || CheckDeclarations(effective, binding, problems));
         if (!linked)
         {
             ok &= CheckParameters(effective, settings, null, problems);
