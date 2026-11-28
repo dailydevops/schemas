@@ -292,7 +292,7 @@ internal sealed class PlanRun
         var scope = Snapshot(slot, declaredType, baseUri);
         if (_binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out var expression, out var problem))
         {
-            return expression;
+            return expression.At(location);
         }
 
         problem = problem.At(location);
