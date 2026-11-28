@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
+namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
@@ -147,6 +147,11 @@ internal static class ValidationRun
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                 cancellationToken
             );
+        }
+
+        if (program.XsltTables is { DecimalFormats.Count: > 0 } formatTables && run is IXsltFunctionRun formatRun)
+        {
+            formatRun.DecimalFormats = formatTables.DecimalFormats;
         }
 
         foreach (var parameter in parameters)
