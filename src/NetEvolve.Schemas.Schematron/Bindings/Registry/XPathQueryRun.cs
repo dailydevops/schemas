@@ -48,6 +48,7 @@ internal sealed class XPathQueryRun
     private bool _nested;
     private object? _functions;
     private IXPathKeyProvider? _keys;
+    private IXPathDecimalFormatProvider? _decimalFormats;
     private XdmSequence[] _values = new XdmSequence[16];
     private bool[] _bound = new bool[16];
     private readonly Stack<(XdmSequence? Group, XdmSequence? Key, XPathRegexGroups? Regex)> _saved = new();
@@ -95,6 +96,20 @@ internal sealed class XPathQueryRun
             foreach (var context in _contexts)
             {
                 context.Host.Keys = value;
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public IXPathDecimalFormatProvider? DecimalFormats
+    {
+        get => _decimalFormats;
+        set
+        {
+            _decimalFormats = value;
+            foreach (var context in _contexts)
+            {
+                context.Host.DecimalFormats = value ?? NoDecimalFormats.Instance;
             }
         }
     }
@@ -450,7 +465,7 @@ internal sealed class XPathQueryRun
     // The host slots that every evaluation of the run starts with; the public reset clears them, so they are set again after it.
     private void Prepare(XPathEvaluationContext context)
     {
-        context.Host.DecimalFormats = NoDecimalFormats.Instance;
+        context.Host.DecimalFormats = _decimalFormats ?? NoDecimalFormats.Instance;
         context.Host.HostState = _functions;
         context.Host.Keys = _keys;
     }
