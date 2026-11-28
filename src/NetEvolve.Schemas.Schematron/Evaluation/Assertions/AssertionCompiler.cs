@@ -146,7 +146,7 @@ internal static class AssertionCompiler
     {
         if (binding.TryCompile(text.AsSpan(), kind, scope, out var compiled, out var problem))
         {
-            expression = compiled;
+            expression = compiled.At(location);
             return true;
         }
 
