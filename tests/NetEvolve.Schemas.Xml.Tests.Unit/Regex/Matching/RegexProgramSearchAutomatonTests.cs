@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Xml.Regex.Matching;
 using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xml.Regex.XPathDialect;
+using NetEvolve.Schemas.Xml.Tests.Unit.Regex.Operations;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
@@ -244,5 +245,27 @@ public class RegexProgramSearchAutomatonTests
                 await Assert.That(program.Match(input.AsSpan(), limits)).IsEqualTo(Reference(program, input, limits));
             }
         }
+    }
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(60)]
+    [Arguments(126)]
+    [Arguments(127)]
+    [Arguments(128)]
+    [Arguments(129)]
+    [Arguments(200)]
+    public async Task Match_PatternAroundTheStackBufferLimit_FindsTheLeftmostMatch(int repeat)
+    {
+        // Programs of up to 128 instructions simulate on a stack buffer, larger ones on a rented array.
+        var program = Compile(RegexOps.Repeat("a", repeat));
+        var input = "b" + RegexOps.Repeat("a", repeat) + "b";
+
+        var result = program.Match(input.AsSpan(), RegexStepLimits.Default, out _);
+
+        await Assert.That(result).IsEqualTo(RegexMatchResult.Match);
+        await Assert
+            .That(program.Match(input.AsSpan(0, repeat), RegexStepLimits.Default, out _))
+            .IsEqualTo(RegexMatchResult.NoMatch);
     }
 }

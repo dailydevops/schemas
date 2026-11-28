@@ -68,7 +68,8 @@ public sealed partial class RegexProgram
         var size = _program.Length;
         if (size <= StackProgramSize)
         {
-            Span<int> stack = stackalloc int[(8 * StackProgramSize) + 2];
+            // Sized to the program: the runtime zeroes the whole stack allocation on every call.
+            Span<int> stack = stackalloc int[(8 * size) + 2];
             return Simulate(input, startIndex, effective.MaxNfaSteps, stack, out index, out length, out steps);
         }
 
