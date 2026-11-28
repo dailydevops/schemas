@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
+using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 
 /// <summary>The tables that the declarations of all modules merge into, after the import precedence was applied.</summary>
 internal sealed class XsltModuleTables
@@ -14,7 +15,8 @@ internal sealed class XsltModuleTables
         XsltGlobalTable globals,
         XsltKeyTable keys,
         XsltDecimalFormatTable decimalFormats,
-        IReadOnlyDictionary<int, XsltGlobalContent>? globalContents = null
+        IReadOnlyDictionary<int, XsltGlobalContent>? globalContents = null,
+        XsltWhitespaceTable? whitespace = null
     )
     {
         ArgumentNullException.ThrowIfNull(functions);
@@ -27,6 +29,7 @@ internal sealed class XsltModuleTables
         Keys = keys;
         DecimalFormats = decimalFormats;
         GlobalContents = globalContents ?? new Dictionary<int, XsltGlobalContent>();
+        Whitespace = whitespace ?? XsltWhitespaceTable.Empty;
     }
 
     /// <summary>Gets the stylesheet functions by expanded name and arity.</summary>
@@ -40,6 +43,9 @@ internal sealed class XsltModuleTables
 
     /// <summary>Gets the compiled sequence constructors of the globals that have one, by the slot of the global (#1160).</summary>
     internal IReadOnlyDictionary<int, XsltGlobalContent> GlobalContents { get; }
+
+    /// <summary>Gets the whitespace declarations, merged with the import precedence applied.</summary>
+    internal XsltWhitespaceTable Whitespace { get; }
 
     /// <summary>Gets the decimal formats, merged by name with the import precedence applied.</summary>
     internal XsltDecimalFormatTable DecimalFormats { get; }

@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -52,6 +53,7 @@ internal static class XsltModuleCompiler
         var globals = new XsltGlobalTableBuilder();
         var keys = new List<XsltKeyComponent>();
         var decimals = new XsltDecimalFormatTableBuilder();
+        var whitespace = new XsltWhitespaceTable.Builder();
         var compiled = new Dictionary<XPathNode, XsltExecutable?>();
         var winners = new Dictionary<string, Winner>(StringComparer.Ordinal);
         var ok = true;
@@ -66,11 +68,29 @@ internal static class XsltModuleCompiler
 
             ok &=
                 executable is not null
-                && Merge(declaration, executable, first, functions, globals, keys, decimals, winners, problems);
+                && Merge(
+                    declaration,
+                    executable,
+                    first,
+                    functions,
+                    globals,
+                    keys,
+                    decimals,
+                    whitespace,
+                    winners,
+                    problems
+                );
         }
 
         ok &= decimals.TryBuild(problems, out var formats);
-        tables = new XsltModuleTables(functions.Build(), globals.Build(), XsltKeyTable.Create(keys), formats);
+        tables = new XsltModuleTables(
+            functions.Build(),
+            globals.Build(),
+            XsltKeyTable.Create(keys),
+            formats,
+            null,
+            whitespace.Build()
+        );
         return ok;
     }
 
@@ -107,6 +127,7 @@ internal static class XsltModuleCompiler
         XsltGlobalTableBuilder globals,
         List<XsltKeyComponent> keys,
         XsltDecimalFormatTableBuilder decimals,
+        XsltWhitespaceTable.Builder whitespace,
         Dictionary<string, Winner> winners,
         IProblemSink problems
     )
@@ -145,6 +166,10 @@ internal static class XsltModuleCompiler
             case XsltDecimalFormatDeclaration format:
                 // The formats of one name merge attribute by attribute with the precedence, so every placement is added.
                 decimals.Add(format, declaration.Precedence);
+                return true;
+            case XsltWhitespaceDeclaration stripping:
+                // Every placement is added, so the precedence of each decides; the table resolves the match of an element name.
+                whitespace.Add(stripping, declaration.Precedence);
                 return true;
             default:
                 problems.Add(

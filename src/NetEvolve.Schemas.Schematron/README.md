@@ -223,6 +223,8 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:decimal-format` | declaration | 1 | `exponent-separator` is not supported ([#836](https://github.com/dailydevops/schemas/issues/836)). |
 | `xsl:key` | declaration | 2 | `match` and `use` as attribute or as content. `composite` is not supported ([#779](https://github.com/dailydevops/schemas/issues/779)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
+| `xsl:strip-space` | declaration | 5 | Strips the whitespace-only text nodes of the validated instance; see below. |
+| `xsl:preserve-space` | declaration | 5 | Overrides `xsl:strip-space` by import precedence, then priority, then position; see below. |
 | `xsl:element` | instruction | 4 | |
 | `xsl:attribute` | instruction | 4 | |
 | `xsl:copy` | instruction | 4 | |
@@ -267,12 +269,13 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |
 | `xsl:attribute-set` | DEF-22 ([#34](https://github.com/dailydevops/schemas/issues/34)) |
 | `xsl:namespace-alias` | DEF-23 ([#35](https://github.com/dailydevops/schemas/issues/35)) |
-| `xsl:strip-space`, `xsl:preserve-space` | DEF-24 ([#36](https://github.com/dailydevops/schemas/issues/36)) |
 | `xsl:where-populated`, `xsl:on-empty`, `xsl:on-non-empty` | DEF-25 ([#37](https://github.com/dailydevops/schemas/issues/37)) |
 | `xsl:map`, `xsl:map-entry` | DEF-26 ([#38](https://github.com/dailydevops/schemas/issues/38)) |
 | `xsl:context-item`, `xsl:global-context-item` | DEF-29 ([#41](https://github.com/dailydevops/schemas/issues/41)) |
 
 An XSLT element that neither XSLT 2.0 nor 3.0 defines runs its `xsl:fallback` children in its place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
+
+`xsl:strip-space` and `xsl:preserve-space` follow XSLT 2.0 section 4.3 for the validated instance: the `elements` attribute takes `*`, `prefix:*`, `*:local`, a QName, and `Q{uri}local` and `Q{uri}*`; an unprefixed name is in no namespace; the declaration with the higher import precedence wins, then the higher priority (QName 0, a namespace or local name wildcard -0.25, `*` -0.5), then the one that occurs last; `xml:space="preserve"` on an ancestor keeps the whitespace until a closer `xml:space="default"`. The rules and `xsl:key` then see the tree without the stripped whitespace-only text nodes, so a rule context on `text()` or a position of a text node counts the remaining nodes only. The stripped copy keeps the positions of the elements but no attribute type facts of a document type declaration. Documents that `document()` and `doc()` load are not stripped yet ([#1531](https://github.com/dailydevops/schemas/issues/1531)).
 
 The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `xsl:transform`) are not registry entries either, see above; the build handles them in the linker ([#832](https://github.com/dailydevops/schemas/issues/832)). Further, a registered construct raises `NES3204` for an attribute or form that is left out:
 
