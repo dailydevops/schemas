@@ -162,6 +162,14 @@ public sealed class XmlDocumentTree : XmlTree
             ? _text.AsSpan(_textStarts[index], _textStarts[index + 1] - _textStarts[index])
             : _other.AsSpan(_otherStarts[index], _otherStarts[index + 1] - _otherStarts[index]);
 
+    /// <summary>Gets the string value of a node without allocating: the one slice of the text of a document or element, otherwise <see cref="GetValueSpan(int)"/>.</summary>
+    /// <param name="index">The node index, not a namespace node.</param>
+    /// <returns>The characters of the string value.</returns>
+    internal ReadOnlySpan<char> GetStringValueSpan(int index) =>
+        (XmlNodeKind)_kinds[index] is XmlNodeKind.Document or XmlNodeKind.Element
+            ? _text.AsSpan(_textStarts[index], _textStarts[_ends[index]] - _textStarts[index])
+            : GetValueSpan(index);
+
     /// <summary>Gets the namespace URI symbol bound by a namespace node.</summary>
     /// <param name="index">The index of a namespace node.</param>
     /// <returns>The symbol.</returns>

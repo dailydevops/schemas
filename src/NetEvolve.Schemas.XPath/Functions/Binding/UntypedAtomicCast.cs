@@ -47,6 +47,16 @@ internal static class UntypedAtomicCast
         return status == CastStatus.Ok ? result : throw XPathErrors.Exception(status.ToErrorCode());
     }
 
+    /// <summary>Casts a lexical form to <c>xs:double</c> without a string or an item; the casting table gives the same value and error.</summary>
+    /// <param name="lexical">The lexical form of the <c>xs:untypedAtomic</c> value.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="XPathException">The lexical form is invalid (FORG0001), or beyond the digit cap (FOCA0001).</exception>
+    internal static double ToDouble(ReadOnlySpan<char> lexical)
+    {
+        var status = PrimitiveConversions.ToDouble(lexical, out var value);
+        return status == CastStatus.Ok ? value : throw XPathErrors.Exception(status.ToErrorCode());
+    }
+
     /// <summary>Gets the handle of the cast target that an item type names.</summary>
     /// <param name="target">The item type.</param>
     /// <returns>The handle; <see langword="null"/> for <c>item()</c>, <c>node()</c>, <c>xs:anyAtomicType</c>, <c>xs:untypedAtomic</c>, and <c>numeric</c>.</returns>

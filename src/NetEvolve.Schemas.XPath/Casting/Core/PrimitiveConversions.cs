@@ -127,6 +127,17 @@ internal static class PrimitiveConversions
         return CastStatus.Ok;
     }
 
+    /// <summary>Parses a lexical form as <c>xs:double</c> without a string or an item.</summary>
+    /// <param name="lexical">The lexical form.</param>
+    /// <param name="value">The value, zero on a failure.</param>
+    /// <returns>The status, the one that the item overload gives for the same text.</returns>
+    public static CastStatus ToDouble(ReadOnlySpan<char> lexical, out double value)
+    {
+        var parsed = DoubleType.Parse(lexical);
+        value = parsed.Success ? parsed.Value : 0;
+        return parsed.Success ? CastStatus.Ok : Failure(parsed.Error, CastStatus.DecimalOverflow);
+    }
+
     /// <summary>Converts to <c>xs:double</c>.</summary>
     /// <param name="source">The source value.</param>
     /// <param name="result">The result.</param>

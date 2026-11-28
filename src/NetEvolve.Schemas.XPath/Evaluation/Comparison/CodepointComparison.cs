@@ -21,6 +21,15 @@ internal static class CodepointComparison
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
 
+        return Compare(first.AsSpan(), second.AsSpan());
+    }
+
+    /// <summary>Compares two character spans by codepoint.</summary>
+    /// <param name="first">The first characters.</param>
+    /// <param name="second">The second characters.</param>
+    /// <returns>Less than zero when the first characters precede the second, zero when they are equal, greater than zero otherwise.</returns>
+    public static int Compare(ReadOnlySpan<char> first, ReadOnlySpan<char> second)
+    {
         var length = first.Length < second.Length ? first.Length : second.Length;
         for (var i = 0; i < length; i++)
         {

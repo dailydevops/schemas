@@ -59,7 +59,7 @@ internal static class NumericComparison
     }
 
     // The IEEE operators, not CompareTo: the latter orders NaN below every number and equal to itself.
-    private static bool Holds(ComparisonRelation relation, double a, double b) =>
+    internal static bool Holds(ComparisonRelation relation, double a, double b) =>
         relation switch
         {
             ComparisonRelation.Equal => a == b,

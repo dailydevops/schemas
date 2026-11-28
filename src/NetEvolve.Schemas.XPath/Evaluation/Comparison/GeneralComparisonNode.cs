@@ -1,10 +1,14 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -86,8 +90,51 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var left = XPathAtomization.Atomize(_left.Evaluate(context), context.Annotations);
-        var right = XPathAtomization.Atomize(_right.Evaluate(context), context.Annotations);
+        var left = _left.Evaluate(context);
+        var right = _right.Evaluate(context);
+        var leftCount = left.Count;
+        var rightCount = right.Count;
+
+        // A function item (an array) atomizes to several items, and a typed annotation source may type a node: both take the atomizing route.
+        if (
+            !ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance)
+            || HasFunction(left, leftCount)
+            || HasFunction(right, rightCount)
+        )
+        {
+            return EvaluateAtomized(
+                XPathAtomization.Atomize(left, context.Annotations),
+                XPathAtomization.Atomize(right, context.Annotations),
+                context
+            );
+        }
+
+        for (var i = 0; i < leftCount; i++)
+        {
+            var leftItem = left[i];
+            var leftIsText = TryGetUntypedText(leftItem, out var leftText);
+            for (var j = 0; j < rightCount; j++)
+            {
+                var rightItem = right[j];
+                var holds = leftIsText
+                    ? TryGetUntypedText(rightItem, out var rightText)
+                        ? HoldsText(leftText, rightText)
+                        : HoldsTextAndItem(leftText, Atomize(rightItem), true, context)
+                    : TryGetUntypedText(rightItem, out var text)
+                        ? HoldsTextAndItem(text, Atomize(leftItem), false, context)
+                        : Holds(Atomize(leftItem), Atomize(rightItem), context);
+                if (holds)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool EvaluateAtomized(XdmSequence left, XdmSequence right, XPathEvaluationContext context)
+    {
         var leftCount = left.Count;
         var rightCount = right.Count;
 
@@ -103,6 +150,83 @@ internal sealed class GeneralComparisonNode : ExecutableNode
         }
 
         return false;
+    }
+
+    private static bool HasFunction(in XdmSequence sequence, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            if (sequence[i].Kind == XdmItemKind.Function)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The nodes that atomize to xs:untypedAtomic under the untyped annotation source, read as characters of their tree.
+    private static bool TryGetUntypedText(in XdmItem item, out ReadOnlySpan<char> text)
+    {
+        if (
+            item.IsNode
+            && item.TryGetNode(out var node)
+            && node.Kind is XdmNodeKind.Document or XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.Text
+            && node.Node.Tree is XmlDocumentTree tree
+        )
+        {
+            text = tree.GetStringValueSpan(node.Node.Index);
+            return true;
+        }
+
+        text = default;
+        return false;
+    }
+
+    private static XdmItem Atomize(in XdmItem item) =>
+        item.IsNode && item.TryGetNode(out var node) ? node.TypedValue() : item;
+
+    // Two xs:untypedAtomic operands are compared as strings.
+    private bool HoldsText(ReadOnlySpan<char> left, ReadOnlySpan<char> right) =>
+        _relation switch
+        {
+            ComparisonRelation.Equal => left.SequenceEqual(right),
+            ComparisonRelation.NotEqual => !left.SequenceEqual(right),
+            _ => ComparisonRelations.Holds(_relation, CodepointComparison.Compare(left, right)),
+        };
+
+    // The same casts and comparisons as ComparisonOperands.CastUntypedAtomic followed by the operator table, for the pairs that need
+    // no table: a string or URI, and a number. Every other pair takes the table route with the materialized string.
+    private bool HoldsTextAndItem(
+        ReadOnlySpan<char> text,
+        in XdmItem other,
+        bool textIsLeft,
+        XPathEvaluationContext context
+    )
+    {
+        if (other.TypeId == XdmTypeId.XsString || other.TypeId == XdmTypeId.AnyUri)
+        {
+            _ = other.TryGetString(out var value) || other.TryGetAnyUri(out value);
+            var order = textIsLeft ? 1 : -1;
+            return _relation switch
+            {
+                ComparisonRelation.Equal => text.SequenceEqual(value.AsSpan()),
+                ComparisonRelation.NotEqual => !text.SequenceEqual(value.AsSpan()),
+                _ => ComparisonRelations.Holds(_relation, order * CodepointComparison.Compare(text, value.AsSpan())),
+            };
+        }
+
+        if (other.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble)
+        {
+            var number = UntypedAtomicCast.ToDouble(text);
+            _ = NumericPromotion.TryToDouble(other, out var otherNumber);
+            return textIsLeft
+                ? NumericComparison.Holds(_relation, number, otherNumber)
+                : NumericComparison.Holds(_relation, otherNumber, number);
+        }
+
+        var untyped = XdmItem.FromUntypedAtomic(text.ToString());
+        return textIsLeft ? Holds(untyped, other, context) : Holds(other, untyped, context);
     }
 
     private bool Holds(XdmItem left, XdmItem right, XPathEvaluationContext context)
