@@ -194,7 +194,14 @@ internal sealed class XsltDeclarations
             problems,
             out var compiled
         );
-        tables = new XsltModuleTables(compiled.Functions, globals.Globals, globals.Keys, globals.DecimalFormats);
+        tables = new XsltModuleTables(
+            compiled.Functions,
+            globals.Globals,
+            globals.Keys,
+            globals.DecimalFormats,
+            null,
+            globals.Whitespace
+        );
         return ok;
     }
 
@@ -270,7 +277,8 @@ internal sealed class XsltDeclarations
                 tables.Globals,
                 tables.Keys,
                 tables.DecimalFormats,
-                contents
+                contents,
+                tables.Whitespace
             );
         }
 

@@ -16,13 +16,13 @@ public class WhitespaceDeclarationBuildTests
     [Test]
     [Arguments("<xsl:strip-space elements=\"a *:b c:* Q{urn:x}d Q{urn:x}* *\" xmlns:c=\"urn:c\"/>")]
     [Arguments("<xsl:preserve-space elements=\"a\"/>")]
+    [Arguments("<xsl:strip-space elements=\"\"/>")]
     public async Task Elements_ThatAreNameTests_Build(string declaration) =>
         await Assert.That(Build(Schema(declaration))).IsNotNull();
 
     [Test]
     [Arguments("<xsl:strip-space/>", "NES3005")]
     [Arguments("<xsl:preserve-space/>", "NES3005")]
-    [Arguments("<xsl:strip-space elements=\"\"/>", "NES3006")]
     [Arguments("<xsl:strip-space elements=\"1a\"/>", "NES3006")]
     [Arguments("<xsl:strip-space elements=\"a:\"/>", "NES3006")]
     [Arguments("<xsl:strip-space elements=\"Q{urn:x\"/>", "NES3006")]

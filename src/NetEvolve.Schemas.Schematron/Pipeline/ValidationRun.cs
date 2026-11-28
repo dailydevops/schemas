@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
+using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -106,6 +107,12 @@ internal static class ValidationRun
         {
             Fail(collector, events, failure, systemId);
             return collector.ToResult();
+        }
+
+        if (program.XsltTables is { Whitespace.HasStrip: true } stripping)
+        {
+            // The rules and the keys see the source tree of the stylesheet, which is the tree without the stripped nodes (#36).
+            tree = XsltWhitespaceStripper.Strip(tree, stripping.Whitespace);
         }
 
         var document = new XPathNode(tree.Document);
