@@ -131,7 +131,7 @@ public class PatternParenthesizedPrefixTests
     [Test]
     [Arguments("(a|b)/$v", "step-kind", 1, 7)]
     [Arguments("(a|b)/ancestor::c", "axis", 1, 7)]
-    [Arguments("(a|$v)/c", "step-kind", 1, 4)]
+    [Arguments("(a|$v[1])/c", "step-kind", 1, 4)]
     [Arguments("(a|b)[1]/c", "predicate", 1, 7)]
     [Arguments("(a|b)[position() = 1]/c", "predicate", 1, 7)]
     public async Task TryCompile_FormOutsideTheSubsetAroundAPrefix_ReportsUnsupportedPattern(

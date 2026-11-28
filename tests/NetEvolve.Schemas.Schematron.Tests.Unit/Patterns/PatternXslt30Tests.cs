@@ -171,11 +171,10 @@ public class PatternXslt30Tests
 
     // Forms that stay outside the subset under an XSLT binding, with the rule and the position in the pattern text.
     [Test]
-    [Arguments("$v/a", "step-kind", 1, 1)]
-    [Arguments("(a|$v)[@k]", "step-kind", 1, 4)]
+    [Arguments("(a|$v[1])[@k]", "step-kind", 1, 4)]
     [Arguments("()", "step-kind", 1, 1)]
     [Arguments("(a|ancestor::b)[@k]", "axis", 1, 4)]
-    [Arguments("a intersect $x", "step-kind", 1, 13)]
+    [Arguments("a intersect $x[1]", "step-kind", 1, 13)]
     [Arguments("(a|b)[1]", "predicate", 1, 7)]
     [Arguments("(a|b)[@k][last()]", "predicate", 1, 11)]
     [Arguments("(a|b)[position() = 1]", "predicate", 1, 7)]
