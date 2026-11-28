@@ -38,6 +38,12 @@ internal interface IXsltFunctionRun : IQueryRun
     IXPathKeyProvider? Keys { get; set; }
 
     /// <summary>
+    /// Gets or sets the decimal formats of this run, which the XPath function <c>format-number</c> reads (#882); <see langword="null"/>
+    /// leaves the run with the empty set, so only the default format applies.
+    /// </summary>
+    IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+
+    /// <summary>
     /// Makes the problem of a failed call the problem of the run: the <see cref="IQueryRun.GetProblem"/> of the evaluation that made
     /// the call reports it, and not a generic one.
     /// </summary>
