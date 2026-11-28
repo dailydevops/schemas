@@ -97,7 +97,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         ArgumentNullException.ThrowIfNullOrEmpty(id);
 
         var element = _depth == 0 ? XmlTree.NoNode : _open[_depth - 1];
-        if (element == XmlTree.NoNode || (XmlNodeKind)_kinds.WrittenSpan[element] != XmlNodeKind.Element)
+        if (element == XmlTree.NoNode || KindOf(element) != XmlNodeKind.Element)
         {
             throw new InvalidOperationException("An ID can only be registered while an element is open.");
         }
@@ -124,7 +124,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     public void EndDocument()
     {
         FlushTag();
-        if (_depth != 1 || (XmlNodeKind)_kinds.WrittenSpan[_open[0]] != XmlNodeKind.Document)
+        if (_depth != 1 || KindOf(_open[0]) != XmlNodeKind.Document)
         {
             throw new InvalidOperationException("EndDocument requires an open document node and no open element.");
         }
@@ -160,7 +160,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
         FlushTag();
-        if (_depth == 0 || (XmlNodeKind)_kinds.WrittenSpan[_open[_depth - 1]] != XmlNodeKind.Element)
+        if (_depth == 0 || KindOf(_open[_depth - 1]) != XmlNodeKind.Element)
         {
             throw new InvalidOperationException("Attributes belong to an open element.");
         }
@@ -194,7 +194,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     {
         FlushTag();
         _openText = XmlTree.NoNode;
-        if (_depth == 0 || (XmlNodeKind)_kinds.WrittenSpan[_open[_depth - 1]] != XmlNodeKind.Element)
+        if (_depth == 0 || KindOf(_open[_depth - 1]) != XmlNodeKind.Element)
         {
             throw new InvalidOperationException("EndElement requires an open element.");
         }
@@ -254,7 +254,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
             throw new InvalidOperationException("The tree has no nodes.");
         }
 
-        if (_depth > 1 || (_depth == 1 && (XmlNodeKind)_kinds.WrittenSpan[_open[0]] != XmlNodeKind.Document))
+        if (_depth > 1 || (_depth == 1 && KindOf(_open[0]) != XmlNodeKind.Document))
         {
             throw new InvalidOperationException("The tree has an open element.");
         }
@@ -345,7 +345,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
                 continue;
             }
 
-            switch ((XmlNodeKind)kinds[i])
+            switch ((XmlNodeKind)(kinds[i] & XmlDocumentTree.KindMask))
             {
                 case XmlNodeKind.Namespace:
                     break;
@@ -400,6 +400,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         return result;
     }
 
+    private XmlNodeKind KindOf(int row) => (XmlNodeKind)(_kinds.WrittenSpan[row] & XmlDocumentTree.KindMask);
+
     private int Parent() => _depth == 0 ? XmlTree.NoNode : _open[_depth - 1];
 
     private void Push(int row)
@@ -436,6 +438,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     }
 
     // Materializes the in-scope namespace nodes of the element whose start tag is open, once, before its first attribute.
+    // An element below another element that declares nothing adds no rows: it shares the rows of its nearest owning ancestor.
     private void FlushTag()
     {
         if (!_inTag)
@@ -447,16 +450,30 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         var element = _open[_depth - 1];
         var parent = _parents.WrittenSpan[element];
         var declared = _declared.WrittenSpan;
+        var inside = parent >= 0 && KindOf(parent) == XmlNodeKind.Element;
+        if (inside && declared.Length == 0)
+        {
+            return;
+        }
+
+        // The first element of a tree owns its scope even when it is empty; so does every element that declares or undeclares.
+        _kinds.RefAt(element) |= XmlDocumentTree.OwnerFlag;
 
         _scope.Clear();
-        if (parent >= 0 && (XmlNodeKind)_kinds.WrittenSpan[parent] == XmlNodeKind.Element)
+        if (inside)
         {
             var kinds = _kinds.WrittenSpan;
             var parents = _parents.WrittenSpan;
             var names = _names.WrittenSpan;
+            var owner = parent;
+            while ((kinds[owner] & XmlDocumentTree.OwnerFlag) == 0)
+            {
+                owner = parents[owner];
+            }
+
             for (
-                var row = parent + 1;
-                row < kinds.Length && (XmlNodeKind)kinds[row] == XmlNodeKind.Namespace && parents[row] == parent;
+                var row = owner + 1;
+                row < kinds.Length && (XmlNodeKind)kinds[row] == XmlNodeKind.Namespace && parents[row] == owner;
                 row++
             )
             {

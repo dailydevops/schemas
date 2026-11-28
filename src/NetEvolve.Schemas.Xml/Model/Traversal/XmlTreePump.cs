@@ -158,6 +158,13 @@ public static class XmlTreePump
     {
         sink.StartElement(Map(tree, tree.GetName(index), target), tree.GetPositionForward(index, ref slot));
 
+        // An element below the root that does not own a scope has the bindings of its parent, so it declares nothing.
+        if (index != root && !tree.IsNamespaceOwner(index))
+        {
+            WriteAttributes(tree, index, ref sink, target);
+            return;
+        }
+
         // The root of a pump declares everything in scope; below it only changes against the parent are declared.
         var parent = index == root ? XmlTree.NoNode : tree.GetParent(index);
         if (parent != XmlTree.NoNode && tree.GetKind(parent) != XmlNodeKind.Element)
@@ -189,6 +196,12 @@ public static class XmlTreePump
             }
         }
 
+        WriteAttributes(tree, index, ref sink, target);
+    }
+
+    private static void WriteAttributes<TSink>(XmlDocumentTree tree, int index, ref TSink sink, XmlNameTable target)
+        where TSink : IXmlSink
+    {
         for (var at = tree.GetFirstAttribute(index); at != XmlTree.NoNode; at = tree.GetNextAttribute(at))
         {
             sink.Attribute(Map(tree, tree.GetName(at), target), tree.GetValueSpan(at));
