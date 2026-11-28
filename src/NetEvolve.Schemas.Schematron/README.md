@@ -232,7 +232,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:document` | instruction | 4 | |
 | literal result element | instruction | 4 | Has no XSLT name; the registry holds one entry for it. |
 | text node | instruction | 4 | Character data of a sequence constructor; the registry holds one entry for it. |
-| `xsl:for-each-group` | instruction | 5 | `group-by`, `group-adjacent`, `group-starting-with`, and `group-ending-with`. `composite` is not supported (DEF-54, [#66](https://github.com/dailydevops/schemas/issues/66)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
+| `xsl:for-each-group` | instruction | 5 | `group-by`, `group-adjacent`, `group-starting-with`, and `group-ending-with`. `composite="yes"` with `group-by` and `group-adjacent` needs the `xslt3` binding and groups by the whole key sequence (below `xslt3` it is the unsupported construct error); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:analyze-string` | instruction | 5 | `regex` and `flags` are attribute value templates; `xsl:fallback` inside it is ignored. A regex that is invalid, has invalid flags, or matches the zero-length string is a dynamic error when the instruction runs (XTDE1140, XTDE1145, XTDE1150). `regex-group()` reads the groups of the current matching substring, also inside `xsl:function`; a function body starts with no groups. |
 | `xsl:matching-substring` | child of `xsl:analyze-string` | 5 | |
 | `xsl:non-matching-substring` | child of `xsl:analyze-string` | 5 | |
@@ -285,7 +285,6 @@ The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `
 | An attribute value template with an expression in the attributes of the flow instructions | [#681](https://github.com/dailydevops/schemas/issues/681) |
 | `data-type` other than text, and content as the key of `xsl:sort` | [#682](https://github.com/dailydevops/schemas/issues/682) |
 | A collation other than the codepoint collation on `xsl:sort`, `xsl:for-each-group`, and `xsl:key` | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |
-| `composite` on `xsl:for-each-group` | DEF-54 ([#66](https://github.com/dailydevops/schemas/issues/66)) |
 | `composite` on `xsl:key` | [#779](https://github.com/dailydevops/schemas/issues/779) |
 | `static` on `xsl:variable` and `xsl:param` | DEF-28 ([#40](https://github.com/dailydevops/schemas/issues/40)) |
 | `exponent-separator` on `xsl:decimal-format` | [#836](https://github.com/dailydevops/schemas/issues/836) |

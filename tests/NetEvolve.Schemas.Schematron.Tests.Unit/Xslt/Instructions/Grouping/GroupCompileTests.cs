@@ -167,7 +167,7 @@ public class GroupCompileTests
         );
 
         await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.AttributeInvalid));
+        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.AttributeInvalid, "XTSE0020"));
     }
 
     [Test]

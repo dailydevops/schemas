@@ -22,11 +22,7 @@ public class GroupCompositeTests
     [Test]
     public async Task GroupBy_Composite_GroupsItemsByTheWholeKeySequence()
     {
-        var harness = new GroupHarness(
-            Composite("group-by", "yes", "@k, @j"),
-            "i=a/x i=a/y i=a/x i=b/x",
-            "xslt3"
-        );
+        var harness = new GroupHarness(Composite("group-by", "yes", "@k, @j"), "i=a/x i=a/y i=a/x i=b/x", "xslt3");
 
         await Assert.That(harness.Result()).IsEqualTo("a x:i=a/x i=a/x;a y:i=a/y;b x:i=b/x;");
     }

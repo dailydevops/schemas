@@ -19,6 +19,7 @@
       "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/group-adjacent.sch",
       "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/group-starting-with.sch",
       "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/group-ending-with.sch",
+      "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/group-composite.sch",
       "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/analyze-string.sch"
     ]
   }

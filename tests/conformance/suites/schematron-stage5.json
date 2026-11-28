@@ -40,6 +40,16 @@
       ]
     },
     {
+      "schema": "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/group-composite.sch",
+      "documents": [
+        { "document": "group-composite/within-limit.xml", "valid": true, "rules": ["batch-pairs"] },
+        { "document": "group-composite/overloaded.xml", "valid": false, "rules": ["batch-pairs"] },
+        { "document": "group-composite/repeated-in-row.xml", "valid": false, "rules": ["batch-runs"] },
+        { "document": "group-composite/alternating.xml", "valid": true, "rules": ["batch-runs"] },
+        { "document": "group-composite/no-batch.xml", "valid": true, "rules": [] }
+      ]
+    },
+    {
       "schema": "tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/Stage5Grouping/analyze-string.sch",
       "documents": [
         { "document": "analyze-string/valid-dates.xml", "valid": true, "rules": ["note-dates"] },
