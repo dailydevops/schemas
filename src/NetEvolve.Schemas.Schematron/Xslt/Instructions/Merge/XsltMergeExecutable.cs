@@ -42,7 +42,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         var slots = new SlotSet().Add(action);
         foreach (var source in sources)
         {
-            _ = slots.Add(source.ForEachItem).Add(source.Select);
+            _ = slots.Add(source.ForEachItem).Add(source.ForEachSource).Add(source.Loader).Add(source.Select);
             foreach (var key in source.Keys)
             {
                 _ = slots.Add(key);
@@ -99,6 +99,11 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
     private QueryStatus TryReadSource(XsltFrame frame, int index, List<MergeInput> inputs)
     {
         var source = _sources[index];
+        if (source.ForEachSource is not null)
+        {
+            return TryReadDocuments(frame, index, source, inputs);
+        }
+
         if (source.ForEachItem is null)
         {
             return TryReadInput(frame, index, frame.Focus, inputs);
@@ -122,6 +127,49 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             if (TryReadInput(frame, index, focus, inputs) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
+            }
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    // for-each-source: every URI is loaded through document(), so through the resolver and its limits, and its document node is the
+    // focus of select.
+    private QueryStatus TryReadDocuments(XsltFrame frame, int index, MergeSource source, List<MergeInput> inputs)
+    {
+        using var uris = new ItemBuffer(frame.MaxSequenceLength);
+        if (frame.Run.TryEvaluate(source.ForEachSource!, frame.Focus, uris) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (uris.Overflow)
+        {
+            return Limit(frame, "for-each-source of an xsl:merge-source");
+        }
+
+        for (var i = 0; i < uris.Count; i++)
+        {
+            var uri = uris.Get(i);
+            using var documents = new ItemBuffer(frame.MaxSequenceLength);
+            if (
+                frame.Run.TryEvaluate(source.Loader!, QueryFocus.ForItem(in uri, i + 1, -1, uris), documents)
+                == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            for (var d = 0; d < documents.Count; d++)
+            {
+                var document = documents.Get(d);
+                if (
+                    TryReadInput(frame, index, QueryFocus.ForItem(in document, d + 1, -1, documents), inputs)
+                    == QueryStatus.Problem
+                )
+                {
+                    return QueryStatus.Problem;
+                }
             }
         }
 

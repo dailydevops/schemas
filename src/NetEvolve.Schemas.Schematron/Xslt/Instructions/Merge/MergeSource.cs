@@ -7,6 +7,8 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 internal sealed class MergeSource(
     string? name,
     QueryExpression? forEachItem,
+    QueryExpression? forEachSource,
+    QueryExpression? loader,
     QueryExpression select,
     bool sortBeforeMerge,
     XsltSortKey[] keys
@@ -17,6 +19,12 @@ internal sealed class MergeSource(
 
     /// <summary>Gets <c>for-each-item</c>: every item is a merge input of its own, or <see langword="null"/> for one input.</summary>
     internal QueryExpression? ForEachItem { get; } = forEachItem;
+
+    /// <summary>Gets <c>for-each-source</c>: every URI is loaded as a document and is a merge input of its own, or <see langword="null"/>.</summary>
+    internal QueryExpression? ForEachSource { get; } = forEachSource;
+
+    /// <summary>Gets <c>document(.)</c>, evaluated with every URI of <see cref="ForEachSource"/> as the context item, or <see langword="null"/>.</summary>
+    internal QueryExpression? Loader { get; } = loader;
 
     /// <summary>Gets <see langword="select"/>, evaluated once per input; its items are the input sequence.</summary>
     internal QueryExpression Select { get; } = select;
