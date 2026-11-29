@@ -28,14 +28,26 @@ public class RuleContextSizeTests
     [Test]
     [Arguments("<r><a/><a/><a/></r>", "a", "last() = 3")]
     [Arguments("<r><a/><b/><a/></r>", "a", "last() = 2")]
-    [Arguments("<r><a/><b/><a/></r>", "*", "last() = 3")]
+    [Arguments("<r><a/><b/><a/></r>", "r/*", "last() = 3")]
     [Arguments("<r><a/></r>", "a", "last() = 1")]
     [Arguments("<a/>", "a", "last() = 1")]
+    [Arguments("<a/>", "/", "last() = 1")]
     [Arguments("<a x='1' y='2' z='3'/>", "@*", "last() = 3")]
     [Arguments("<a x='1' y='2' z='3'/>", "@x", "last() = 1")]
     [Arguments("<r><a/><a/></r>", "a[last() = 2]", "last() = 2")]
     public async Task Last_InAnAssertion_IsTheNumberOfMatchingSiblings(string instance, string context, string test) =>
         await Assert.That(Messages(Rule(test, context), instance)).IsEqualTo(string.Empty);
+
+    [Test]
+    public async Task Last_WhenASiblingFailsTheContext_DoesNotCountIt()
+    {
+        var schema = Wrap(
+            "<ns prefix=\"xs\" uri=\"http://www.w3.org/2001/XMLSchema\"/><pattern id=\"p\"><rule context=\"a[xs:integer(@v) = 1]\"><assert test=\"last() = 2\">fail</assert></rule></pattern>",
+            " queryBinding=\"xslt2\" schematronEdition=\"2025\""
+        );
+
+        await Assert.That(Messages(schema, "<r><a v='1'/><a v='x'/><a v='1'/></r>")).DoesNotContain("fail");
+    }
 
     [Test]
     public async Task Last_ForEveryNodeOfTheMatchSet_IsTheSame() =>
