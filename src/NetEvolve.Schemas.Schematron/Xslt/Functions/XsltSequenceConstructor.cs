@@ -211,7 +211,7 @@ internal static class XsltSequenceConstructor
     }
 
     // A prefixed name is kept as {namespace}local, so a reference resolves by expanded QName (XPath 2.0 section 3.1.2).
-    private static string VariableKeyOf(XPathNode element, IReadOnlyList<SchematronNamespace> namespaces)
+    internal static string VariableKeyOf(XPathNode element, IReadOnlyList<SchematronNamespace> namespaces)
     {
         var name = XsltElementReader.NameOrEmpty(element);
         return
