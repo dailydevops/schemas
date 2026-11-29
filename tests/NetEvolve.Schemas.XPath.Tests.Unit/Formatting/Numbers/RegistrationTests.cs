@@ -24,6 +24,10 @@ public class RegistrationTests
     [Arguments(2, XPathVersion.V31, XPathHostRequirements.None, true)]
     [Arguments(3, XPathVersion.V31, XPathHostRequirements.None, true)]
     [Arguments(2, XPathVersion.V30, XPathHostRequirements.Xslt20Host, true)]
+    [Arguments(2, XPathVersion.V20, XPathHostRequirements.Xslt30Host, true)]
+    [Arguments(3, XPathVersion.V20, XPathHostRequirements.Xslt30Host, true)]
+    [Arguments(2, XPathVersion.V20, XPathHostRequirements.Xslt20Host | XPathHostRequirements.Xslt30Host, true)]
+    [Arguments(1, XPathVersion.V20, XPathHostRequirements.Xslt30Host, false)]
     [Arguments(1, XPathVersion.V31, XPathHostRequirements.None, false)]
     [Arguments(4, XPathVersion.V31, XPathHostRequirements.None, false)]
     public async Task FormatNumber_IsFoundOnlyForTheXslt20HostAndForXPath30AndLater(
@@ -71,4 +75,52 @@ public class RegistrationTests
         await Assert.That(xpath.MinArity).IsEqualTo(2);
         await Assert.That(xpath.MaxArity).IsEqualTo(3);
     }
+
+    // The XSLT 3.0 host flag selects the function with the 3.1 rules (FODF codes) in a 2.0 static context, and it wins over the XSLT 2.0 one.
+    [Test]
+    public async Task FormatNumber_UnderTheXslt30Host_IsTheFunctionWithTheVersion31Rules()
+    {
+        const XPathHostRequirements host = XPathHostRequirements.Xslt20Host | XPathHostRequirements.Xslt30Host;
+        _ = FormatNumberHarness.TryResolve(2, out var both, XPathVersion.V20, host);
+        _ = FormatNumberHarness.TryResolve(2, out var only30, XPathVersion.V20, XPathHostRequirements.Xslt30Host);
+
+        await Assert.That(both).IsSameReferenceAs(only30);
+        await Assert.That(both!.Versions).IsEqualTo(XPathVersionMask.V20);
+        await Assert.That(both.HostRequirements).IsEqualTo(XPathHostRequirements.Xslt30Host);
+    }
+
+    [Test]
+    public async Task FormatNumber_UnderTheXslt30Host_ReadsTheExponentSeparator()
+    {
+        var formats = new FormatNumberHarness.Formats().Add(
+            "fortran",
+            new XPathDecimalFormat { ExponentSeparator = 'E' }
+        );
+        const XPathHostRequirements host = XPathHostRequirements.Xslt20Host | XPathHostRequirements.Xslt30Host;
+
+        await Assert
+            .That(FormatNumberHarness.Run(XPathVersion.V20, host, "decimal:1234.5678", "00.000E0", "fortran", formats))
+            .IsEqualTo("12.346E2");
+        await Assert
+            .That(FormatNumberHarness.Run(XPathVersion.V20, host, "decimal:1.5", "0.0E0", "fortran", formats))
+            .IsEqualTo("1.5E0");
+
+        // The XSLT 2.0 function keeps ignoring it: the picture has no exponent there, so the E is a passive character and the picture is invalid.
+        await Assert
+            .That(
+                FormatNumberHarness.Run(
+                    XPathVersion.V20,
+                    XPathHostRequirements.Xslt20Host,
+                    "decimal:1.5",
+                    "0.0E0",
+                    "fortran",
+                    formats
+                )
+            )
+            .IsNotEqualTo("1.5E0");
+    }
+
+    [Test]
+    public async Task Xslt30Host_IsTheNextFlag_AndNoSlot() =>
+        await Assert.That((int)XPathHostRequirements.Xslt30Host).IsEqualTo(64);
 }
