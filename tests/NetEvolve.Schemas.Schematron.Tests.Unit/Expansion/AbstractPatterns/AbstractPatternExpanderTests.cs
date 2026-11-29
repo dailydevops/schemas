@@ -647,6 +647,167 @@ public class AbstractPatternExpanderTests
         await Assert.That(patterns[0].Rules[0].IsAbstract).IsTrue();
     }
 
+    private static SchematronAssert AssertWith(string[] diagnosticIds, string[] propertyIds) =>
+        new(At(30), "false()", "a1", [], null, null, null, diagnosticIds, propertyIds, Message());
+
+    private static SchematronPattern WithReferences(string[] diagnosticIds, string[] propertyIds) =>
+        Abstract("abs", null, null, Rule("/", null, null, null, AssertWith(diagnosticIds, propertyIds)));
+
+    private static (IReadOnlyList<SchematronPatternBase> Patterns, bool Ok) RunWithSchema(
+        SchematronDiagnostics? diagnostics,
+        SchematronProperties? properties,
+        params SchematronPatternBase[] patterns
+    )
+    {
+        var ok = AbstractPatternExpander.TryExpand(
+            patterns,
+            diagnostics,
+            properties,
+            new FakeProblemSink(),
+            out var expanded
+        );
+        return (expanded, ok);
+    }
+
+    [Test]
+    public async Task Substitution_InDiagnosticAndProperty_EachInstanceCarriesItsOwnContent()
+    {
+        var diagnostics = new SchematronDiagnostics(
+            At(50),
+            [new SchematronDiagnostic(At(51), "d1", null, null, null, null, Message(ValueOf("$p")))]
+        );
+        var properties = new SchematronProperties(
+            At(52),
+            [new SchematronProperty(At(53), "p1", null, null, null, null, null, Message(ValueOf("$p")))]
+        );
+        var abs = WithReferences(["d1"], ["p1"]);
+
+        var (patterns, ok) = RunWithSchema(
+            diagnostics,
+            properties,
+            abs,
+            Instance("i1", "abs", 40, Param("p", "'a'", 41)),
+            Instance("i2", "abs", 42, Param("p", "'b'", 43))
+        );
+
+        await Assert.That(ok).IsTrue();
+        var first = FirstAssertion(patterns[0]);
+        var second = FirstAssertion(patterns[1]);
+        await Assert.That(((SchematronValueOf)first.InstanceDiagnostics![0].Message.Parts[0]).Select).IsEqualTo("'a'");
+        await Assert.That(((SchematronValueOf)second.InstanceDiagnostics![0].Message.Parts[0]).Select).IsEqualTo("'b'");
+        await Assert.That(((SchematronValueOf)first.InstanceProperties![0].Message.Parts[0]).Select).IsEqualTo("'a'");
+        await Assert.That(((SchematronValueOf)second.InstanceProperties![0].Message.Parts[0]).Select).IsEqualTo("'b'");
+        await Assert.That(diagnostics.Items[0].Id).IsEqualTo("d1");
+        await Assert.That(first.DiagnosticIds[0]).IsEqualTo("d1");
+    }
+
+    [Test]
+    public async Task Substitution_DiagnosticWithoutParameterReference_IsShared()
+    {
+        var diagnostics = new SchematronDiagnostics(
+            At(50),
+            [new SchematronDiagnostic(At(51), "d1", null, null, null, null, Message(Text("fixed")))]
+        );
+
+        var (patterns, _) = RunWithSchema(
+            diagnostics,
+            null,
+            WithReferences(["d1"], []),
+            Instance("i1", "abs", 40, Param("p", "'a'", 41))
+        );
+
+        await Assert.That(FirstAssertion(patterns[0]).InstanceDiagnostics).IsNull();
+    }
+
+    [Test]
+    public async Task Substitution_DanglingDiagnosticReference_KeepsTheDeclarations()
+    {
+        var diagnostics = new SchematronDiagnostics(
+            At(50),
+            [new SchematronDiagnostic(At(51), "d1", null, null, null, null, Message(ValueOf("$p")))]
+        );
+
+        var (patterns, _) = RunWithSchema(
+            diagnostics,
+            null,
+            WithReferences(["missing"], []),
+            Instance("i1", "abs", 40, Param("p", "'a'", 41))
+        );
+
+        await Assert.That(FirstAssertion(patterns[0]).InstanceDiagnostics).IsNull();
+    }
+
+    [Test]
+    public async Task Substitution_DanglingPropertyReference_KeepsTheDeclarations()
+    {
+        var properties = new SchematronProperties(
+            At(52),
+            [new SchematronProperty(At(53), "p1", null, null, null, null, null, Message(ValueOf("$p")))]
+        );
+
+        var (patterns, _) = RunWithSchema(
+            null,
+            properties,
+            WithReferences([], ["missing"]),
+            Instance("i1", "abs", 40, Param("p", "'a'", 41))
+        );
+
+        await Assert.That(FirstAssertion(patterns[0]).InstanceProperties).IsNull();
+    }
+
+    [Test]
+    public async Task Substitution_PropertyWithoutParameterReference_IsShared()
+    {
+        var properties = new SchematronProperties(
+            At(52),
+            [
+                new SchematronProperty(At(53), "p0", null, null, null, null, null, Message(Text("other"))),
+                new SchematronProperty(At(54), "p1", null, null, null, null, null, Message(Text("fixed"))),
+            ]
+        );
+
+        var (patterns, _) = RunWithSchema(
+            null,
+            properties,
+            WithReferences([], ["p1"]),
+            Instance("i1", "abs", 40, Param("p", "'a'", 41))
+        );
+
+        await Assert.That(FirstAssertion(patterns[0]).InstanceProperties).IsNull();
+    }
+
+    [Test]
+    public async Task Substitution_SecondDiagnosticAndCopyOf_AreSubstitutedAndFirstIsKept()
+    {
+        var diagnostics = new SchematronDiagnostics(
+            At(50),
+            [
+                new SchematronDiagnostic(At(51), "d0", null, null, null, null, Message(Text("fixed"))),
+                new SchematronDiagnostic(
+                    At(52),
+                    "d1",
+                    null,
+                    null,
+                    null,
+                    null,
+                    Message(new SchematronCopyOf(At(1), "$p"))
+                ),
+            ]
+        );
+
+        var (patterns, _) = RunWithSchema(
+            diagnostics,
+            null,
+            WithReferences(["d0", "d1"], []),
+            Instance("i1", "abs", 40, Param("p", "'a'", 41))
+        );
+
+        var result = FirstAssertion(patterns[0]).InstanceDiagnostics!;
+        await Assert.That(result.Count).IsEqualTo(2);
+        await Assert.That(result[0]).IsSameReferenceAs(diagnostics.Items[0]);
+        await Assert.That(((SchematronCopyOf)result[1].Message.Parts[0]).Select).IsEqualTo("'a'");
+    }
+
     [Test]
     public async Task TryExpand_NullArguments_Throw()
     {

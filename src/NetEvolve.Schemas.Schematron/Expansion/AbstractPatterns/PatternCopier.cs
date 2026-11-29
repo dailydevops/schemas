@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Expansion.AbstractPatterns;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 
@@ -12,13 +13,22 @@ internal sealed class PatternCopier
 {
     private readonly SubstitutionTable _table;
     private readonly DocumentLocation _site;
+    private readonly SchematronDiagnostics? _diagnostics;
+    private readonly SchematronProperties? _properties;
 
-    internal PatternCopier(SubstitutionTable table, DocumentLocation site)
+    internal PatternCopier(
+        SubstitutionTable table,
+        DocumentLocation site,
+        SchematronDiagnostics? diagnostics = null,
+        SchematronProperties? properties = null
+    )
     {
         ArgumentNullException.ThrowIfNull(table);
 
         _table = table;
         _site = site;
+        _diagnostics = diagnostics;
+        _properties = properties;
     }
 
     internal IReadOnlyList<SchematronLet> Lets(IReadOnlyList<SchematronLet> lets)
@@ -95,6 +105,8 @@ internal sealed class PatternCopier
             )
             {
                 BaseUri = assert.BaseUri,
+                InstanceDiagnostics = Diagnostics(assert.DiagnosticIds),
+                InstanceProperties = Properties(assert.PropertyIds),
             },
             SchematronReport report => new SchematronReport(
                 report.Location,
@@ -110,9 +122,129 @@ internal sealed class PatternCopier
             )
             {
                 BaseUri = report.BaseUri,
+                InstanceDiagnostics = Diagnostics(report.DiagnosticIds),
+                InstanceProperties = Properties(report.PropertyIds),
             },
             _ => item,
         };
+
+    // The referenced diagnostics in the order of the ids, each substituted; null when no message changed, so the assertion shares the declarations.
+    private List<SchematronDiagnostic>? Diagnostics(IReadOnlyList<string> ids)
+    {
+        var items = _diagnostics?.Items;
+        if (items is null || ids.Count == 0)
+        {
+            return null;
+        }
+
+        var changed = false;
+        var result = new List<SchematronDiagnostic>(ids.Count);
+        foreach (var id in ids)
+        {
+            var found = FindDiagnostic(items, id);
+            if (found is null)
+            {
+                return null;
+            }
+
+            var message = Message(found.Message);
+            if (ReferenceEquals(message, found.Message))
+            {
+                result.Add(found);
+                continue;
+            }
+
+            changed = true;
+            result.Add(
+                new SchematronDiagnostic(
+                    found.Location,
+                    found.Id,
+                    found.Role,
+                    found.Fpi,
+                    found.Icon,
+                    found.See,
+                    message
+                )
+                {
+                    BaseUri = found.BaseUri,
+                }
+            );
+        }
+
+        return changed ? result : null;
+    }
+
+    private List<SchematronProperty>? Properties(IReadOnlyList<string> ids)
+    {
+        var items = _properties?.Items;
+        if (items is null || ids.Count == 0)
+        {
+            return null;
+        }
+
+        var changed = false;
+        var result = new List<SchematronProperty>(ids.Count);
+        foreach (var id in ids)
+        {
+            var found = FindProperty(items, id);
+            if (found is null)
+            {
+                return null;
+            }
+
+            var message = Message(found.Message);
+            if (ReferenceEquals(message, found.Message))
+            {
+                result.Add(found);
+                continue;
+            }
+
+            changed = true;
+            result.Add(
+                new SchematronProperty(
+                    found.Location,
+                    found.Id,
+                    found.Role,
+                    found.Scheme,
+                    found.Fpi,
+                    found.Icon,
+                    found.See,
+                    message
+                )
+                {
+                    BaseUri = found.BaseUri,
+                }
+            );
+        }
+
+        return changed ? result : null;
+    }
+
+    private static SchematronDiagnostic? FindDiagnostic(IReadOnlyList<SchematronDiagnostic> items, string id)
+    {
+        foreach (var item in items)
+        {
+            if (string.Equals(item.Id, id, StringComparison.Ordinal))
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    private static SchematronProperty? FindProperty(IReadOnlyList<SchematronProperty> items, string id)
+    {
+        foreach (var item in items)
+        {
+            if (string.Equals(item.Id, id, StringComparison.Ordinal))
+            {
+                return item;
+            }
+        }
+
+        return null;
+    }
 
     private SchematronMessage Message(SchematronMessage message)
     {
@@ -155,6 +287,9 @@ internal sealed class PatternCopier
             case SchematronName { Path: { } path } name:
                 var substituted = _table.Apply(path);
                 return ReferenceEquals(substituted, path) ? part : new SchematronName(name.Location, substituted);
+            case SchematronCopyOf copyOf:
+                var copied = _table.Apply(copyOf.Select);
+                return ReferenceEquals(copied, copyOf.Select) ? part : new SchematronCopyOf(copyOf.Location, copied);
             case SchematronEmphasis emphasis:
                 var emphasized = Parts(emphasis.Parts);
                 return ReferenceEquals(emphasized, emphasis.Parts)

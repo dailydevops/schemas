@@ -29,6 +29,18 @@ internal static class AbstractPatternExpander
         IReadOnlyList<SchematronPatternBase> patterns,
         IProblemSink problems,
         out IReadOnlyList<SchematronPatternBase> expanded
+    ) => TryExpand(patterns, null, null, problems, out expanded);
+
+    /// <summary>
+    /// Expands the instances; an assertion of an instance that references a diagnostic or property with a parameter reference gets
+    /// its own substituted copy of it, so instances with different values report their own text (#1072).
+    /// </summary>
+    internal static bool TryExpand(
+        IReadOnlyList<SchematronPatternBase> patterns,
+        SchematronDiagnostics? diagnostics,
+        SchematronProperties? properties,
+        IProblemSink problems,
+        out IReadOnlyList<SchematronPatternBase> expanded
     )
     {
         ArgumentNullException.ThrowIfNull(patterns);
@@ -56,7 +68,7 @@ internal static class AbstractPatternExpander
             {
                 result.Add(pattern);
             }
-            else if (PatternInstance.TryCreate(pattern, catalog, problems, out var instance))
+            else if (PatternInstance.TryCreate(pattern, catalog, diagnostics, properties, problems, out var instance))
             {
                 result.Add(instance);
             }
