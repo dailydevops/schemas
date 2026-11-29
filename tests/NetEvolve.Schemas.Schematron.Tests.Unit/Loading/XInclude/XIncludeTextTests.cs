@@ -42,6 +42,19 @@ public class XIncludeTextTests
     }
 
     [Test]
+    public async Task Utf16WithoutBom_IsDetectedFromTheFirstCharacters_WithoutAnEncodingAttribute()
+    {
+        // XML appendix F: "<?" in UTF-16 shows the byte order even without a byte order mark.
+        var little = RunText(Encoding.Unicode.GetBytes("<?xml version=\"1.0\"?>"), null);
+        var big = RunText(Encoding.BigEndianUnicode.GetBytes("<?xml version=\"1.0\"?>"), null);
+
+        await Assert.That(little.Ok).IsTrue();
+        await Assert.That(big.Ok).IsTrue();
+        await Assert.That(little.Text).IsEqualTo("<root>&lt;?xml version=\"1.0\"?&gt;</root>");
+        await Assert.That(big.Text).IsEqualTo("<root>&lt;?xml version=\"1.0\"?&gt;</root>");
+    }
+
+    [Test]
     public async Task EncodingAttribute_Utf8_RemovesABom()
     {
         var outcome = RunText(WithBom([0xEF, 0xBB, 0xBF], Encoding.UTF8.GetBytes("x")), "UTF-8");
