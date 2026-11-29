@@ -183,23 +183,27 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
 
         var top = Top;
-        if (top.Kind == FrameKind.Include)
+        var isBase = name.Local == _baseName && name.NamespaceUri == _xmlNamespace;
+        if (isBase && top.Kind is FrameKind.Include or FrameKind.Plain)
+        {
+            // The xml:base of an element, an xi:include included, is resolved against the base of its parent.
+            var resolved = UriReference.Resolve(value.ToString(), EffectiveBase(_stack.Count - 2)).Uri
+                ?? value.ToString();
+            _stack[_stack.Count - 1] = top.WithBase(resolved);
+            if (top.Kind == FrameKind.Plain)
+            {
+                _baseSeen = true;
+                // The xml:base of an included top-level element is relative to the including document.
+                PutAttribute(name, top.FixBase ? RelativeToIncluding(resolved).AsSpan() : value);
+            }
+        }
+        else if (top.Kind == FrameKind.Include)
         {
             Collect(top.Include!, name, value);
         }
         else if (top.Kind == FrameKind.Plain)
         {
-            if (top.FixBase && name.Local == _baseName && name.NamespaceUri == _xmlNamespace)
-            {
-                // The xml:base of an included top-level element is relative to the included document.
-                _baseSeen = true;
-                var resolved = UriReference.Resolve(value.ToString(), _base).Uri ?? value.ToString();
-                _builder.Attribute(name, RelativeToIncluding(resolved).AsSpan());
-            }
-            else
-            {
-                PutAttribute(name, value);
-            }
+            PutAttribute(name, value);
         }
     }
 
@@ -549,7 +553,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     {
         var status = _owner.TryFetch(
             include.Href!,
-            _base,
+            EffectiveBase(_stack.Count - 1),
             at,
             _cancellationToken,
             out var content,
@@ -647,8 +651,9 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         var outerPosition = _fixedPosition;
 
         _path.Add(systemId);
-        _stack.Add(new Frame(FrameKind.Content, false, null, false));
-        _includingBase = Uri.TryCreate(outerBase, UriKind.Absolute, out var including) ? including : null;
+        var parentBase = EffectiveBase(_stack.Count - 2);
+        _stack.Add(new Frame(FrameKind.Content, false, null, false).WithBase(systemId));
+        _includingBase = Uri.TryCreate(parentBase, UriKind.Absolute, out var including) ? including : null;
         _base = systemId;
         _documentBase = _stack.Count;
         if (!_positionFixed)
@@ -696,6 +701,20 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         return relative.IsAbsoluteUri ? absolute : Uri.UnescapeDataString(relative.OriginalString);
     }
 
+    /// <summary>Gets the base URI in effect at a frame: the nearest <c>xml:base</c> or included document at or below it.</summary>
+    private string? EffectiveBase(int index)
+    {
+        for (; index >= 0; index--)
+        {
+            if (_stack[index].Base is { } found)
+            {
+                return found;
+            }
+        }
+
+        return _base;
+    }
+
     private bool IsOnPath(string systemId)
     {
         foreach (var entry in _path)
@@ -726,13 +745,19 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     private readonly struct Frame
     {
-        internal Frame(FrameKind kind, bool active, IncludeState? include, bool fixBase)
+        internal Frame(FrameKind kind, bool active, IncludeState? include, bool fixBase, string? baseUri = null)
         {
             Kind = kind;
             Active = active;
             Include = include;
             FixBase = fixBase;
+            Base = baseUri;
         }
+
+        /// <summary>Gets the base URI this frame sets, or <see langword="null"/> when it inherits the base of its parent.</summary>
+        internal string? Base { get; }
+
+        internal Frame WithBase(string baseUri) => new(Kind, Active, Include, FixBase, baseUri);
 
         internal FrameKind Kind { get; }
 

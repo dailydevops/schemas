@@ -6,7 +6,7 @@ using System.Text;
 
 /// <summary>Decodes the bytes of an <c>xi:include</c> element with <c>parse="text"</c>.</summary>
 /// <remarks>
-/// Limitation: the encodings are a fixed set, UTF-8, UTF-16 (with and without byte order), US-ASCII, and ISO-8859-1, so every
+/// Limitation: the encodings are a fixed set, UTF-8, UTF-16 (with and without byte order; unmarked text is detected by its leading &lt;? characters), US-ASCII, and ISO-8859-1, so every
 /// target framework decodes alike; another name is <c>SCH-UNSUPPORTED</c>. A byte sequence the encoding forbids and a character
 /// XML does not allow are <c>SCH-MODULE-INVALID</c>. Line ends are kept as they are.
 /// </remarks>
@@ -84,9 +84,14 @@ internal static class XIncludeText
         switch (name?.ToUpperInvariant())
         {
             case null:
+                // Without a byte order mark, "<?" in UTF-16 shows the byte order (XML appendix F).
+                var littleUnmarked =
+                    bytes.Length >= 4 && bytes[0] == 0x3C && bytes[1] == 0 && bytes[2] == 0x3F && bytes[3] == 0;
+                var bigUnmarked =
+                    bytes.Length >= 4 && bytes[0] == 0 && bytes[1] == 0x3C && bytes[2] == 0 && bytes[3] == 0x3F;
                 encoding =
-                    little ? Utf16Little
-                    : big ? Utf16Big
+                    little || littleUnmarked ? Utf16Little
+                    : big || bigUnmarked ? Utf16Big
                     : Utf8;
                 skip =
                     little || big ? 2
