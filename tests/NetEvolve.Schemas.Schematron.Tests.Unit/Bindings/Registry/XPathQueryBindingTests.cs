@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The XPath bindings on the real XPath engine (SCH-55, #311): compiling with the variables of a scope, the slots an expression
@@ -123,6 +124,58 @@ public class XPathQueryBindingTests
         var compiled = TryCompileIn(Xpath2(), "1 + 1 = 2", ScopeWith());
 
         await Assert.That(compiled).IsTrue();
+    }
+
+    private sealed class CountingSizeSource(int size) : IFocusSizeSource
+    {
+        public int Calls { get; private set; }
+
+        public int GetSize()
+        {
+            Calls++;
+            return size;
+        }
+    }
+
+    private static bool EvaluateWithSource(IQueryRun run, QueryExpression expression, int position, IFocusSizeSource source)
+    {
+        var item = XdmItem.FromNode(Document);
+        var status = run.TryEvaluateBoolean(expression, QueryFocus.ForItem(in item, position, -1, source), out var value);
+
+        return status == QueryStatus.Ok ? value : throw new InvalidOperationException(run.GetProblem().Message);
+    }
+
+    [Test]
+    public async Task Evaluate_LastWithSizeSource_IsTheSizeOfTheSourceAskedOnce()
+    {
+        var binding = Xpath2();
+        var source = new CountingSizeSource(5);
+        using var run = Begin();
+
+        var result = EvaluateWithSource(run, Compile(binding, "last() = 5 and last() + 1 = 6 and position() = 2"), 2, source);
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(source.Calls).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Evaluate_WithoutLast_NeverAsksTheSizeSource()
+    {
+        var source = new CountingSizeSource(5);
+        using var run = Begin();
+
+        var result = EvaluateWithSource(run, Compile(Xpath2(), "position() = 2"), 2, source);
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(source.Calls).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Evaluate_LastWithoutSizeSource_IsThePosition()
+    {
+        using var run = Begin();
+
+        await Assert.That(EvaluateWithSource(run, Compile(Xpath2(), "last() = 3"), 3, null!)).IsTrue();
     }
 
     [Test]

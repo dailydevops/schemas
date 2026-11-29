@@ -54,6 +54,51 @@ public class XPathExpressionEvaluateTests
     }
 
     [Test]
+    public async Task Evaluate_LazySize_IsAskedOnceAndOnlyByLast()
+    {
+        var calls = 0;
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(
+            XdmItem.FromInteger(2),
+            2,
+            () =>
+            {
+                calls++;
+                return 5;
+            }
+        );
+
+        var withoutLast = ApiFixture.Render(ApiFixture.Compile("position()").Evaluate(context));
+        var callsBefore = calls;
+        var twice = ApiFixture.Render(ApiFixture.Compile("last() + last()").Evaluate(context));
+
+        await Assert.That(withoutLast).IsEqualTo("2");
+        await Assert.That(callsBefore).IsEqualTo(0);
+        await Assert.That(twice).IsEqualTo("10");
+        await Assert.That(calls).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Evaluate_LazySizeBelowPosition_IsRaisedToThePosition()
+    {
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromInteger(1), 3, static () => -1);
+
+        await Assert.That(ApiFixture.Render(ApiFixture.Compile("last()").Evaluate(context))).IsEqualTo("3");
+    }
+
+    [Test]
+    public async Task SetContextItem_LazySizeInvalidArguments_Throw()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(() => context.SetContextItem(XdmItem.FromInteger(1), 1, null!)).Throws<ArgumentNullException>();
+        await Assert
+            .That(() => context.SetContextItem(XdmItem.FromInteger(1), 0, static () => 1))
+            .Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
     public async Task Evaluate_Variable_IsTheValueBoundOnTheContext()
     {
         var expression = ApiFixture.Compile("$x * 2", ApiFixture.Builder().WithVariable(X).Build());
