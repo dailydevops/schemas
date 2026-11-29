@@ -53,6 +53,7 @@ internal sealed class EmbeddedContent : IEmbeddedContent
     public QueryStatus TryBindLetContent(
         IQueryRun run,
         int slot,
+        string? declaredType,
         IReadOnlyList<SchematronNode> content,
         out SchematronProblem problem,
         string? baseUri = null
@@ -76,8 +77,57 @@ internal sealed class EmbeddedContent : IEmbeddedContent
             return QueryStatus.Problem;
         }
 
+        return declaredType is null
+            ? Bind(values, slot, document, out problem)
+            : TryBindTyped(run, slot, declaredType, document, out problem);
+    }
+
+    private static QueryStatus Bind(IXsltFunctionRun values, int slot, XdmItem document, out SchematronProblem problem)
+    {
         values.SetValue(slot, XdmSequence.Create(document));
+        problem = default;
         return QueryStatus.Ok;
+    }
+
+    // With an as type the value is the item sequence of the content (XSLT 2.0 section 9.3): the children of the built document, with
+    // adjacent text already one node. The types of the scopes are atomic, so a single element or text node converts through its
+    // string value (atomization gives untyped atomic) and any other count is a cardinality error.
+    private static QueryStatus TryBindTyped(
+        IQueryRun run,
+        int slot,
+        string declaredType,
+        XdmItem document,
+        out SchematronProblem problem
+    )
+    {
+        if (run is not IParameterRun typed || !document.TryGetNode(out var root))
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The run cannot convert the content of a variable to a declared type.",
+                default
+            );
+            return QueryStatus.Problem;
+        }
+
+        var child = root.Node.FirstChild;
+        if (
+            !child.IsEmpty
+            && child.NextSibling.IsEmpty
+            && typed.TryBindParameter(slot, child.StringValue, declaredType, default) == QueryStatus.Ok
+        )
+        {
+            problem = default;
+            return QueryStatus.Ok;
+        }
+
+        problem = new SchematronProblem(
+            SchematronDiagnosticCodes.LetType,
+            $"The content of the variable is not a single item that converts to the declared type '{declaredType}'.",
+            default,
+            "XPTY0004"
+        );
+        return QueryStatus.Problem;
     }
 
     /// <summary>Gets or sets the compiled sequence constructors of the globals, by slot (#1160); <see langword="null"/> when there are none.</summary>

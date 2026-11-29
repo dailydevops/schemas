@@ -36,7 +36,7 @@ public class LetContentTreeTests
     )
     {
         using var run = new MiniRun();
-        var status = new EmbeddedContent().TryBindLetContent(run, 4, content, out var problem);
+        var status = new EmbeddedContent().TryBindLetContent(run, 4, null, content, out var problem);
         XdmItem document = default;
         if (run.TryGetValue(4, out var value) && value.Count == 1)
         {
@@ -86,7 +86,7 @@ public class LetContentTreeTests
     {
         using var run = new MiniRun();
 
-        _ = new EmbeddedContent().TryBindLetContent(run, 4, [Element(string.Empty, "root")], out _);
+        _ = new EmbeddedContent().TryBindLetContent(run, 4, null, [Element(string.Empty, "root")], out _);
 
         _ = run.TryGetValue(4, out var value);
 
@@ -195,8 +195,8 @@ public class LetContentTreeTests
         using var run = new MiniRun();
         SchematronNode[] content = [Element(string.Empty, "root")];
 
-        _ = embedded.TryBindLetContent(run, 1, content, out _);
-        _ = embedded.TryBindLetContent(run, 2, content, out _);
+        _ = embedded.TryBindLetContent(run, 1, null, content, out _);
+        _ = embedded.TryBindLetContent(run, 2, null, content, out _);
 
         _ = run.TryGetValue(1, out var first);
         _ = run.TryGetValue(2, out var second);
@@ -212,7 +212,7 @@ public class LetContentTreeTests
     {
         using var run = new PlainRun();
 
-        var status = new EmbeddedContent().TryBindLetContent(run, 0, [Text("x")], out var problem);
+        var status = new EmbeddedContent().TryBindLetContent(run, 0, null, [Text("x")], out var problem);
 
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
@@ -227,6 +227,7 @@ public class LetContentTreeTests
         var status = embedded.TryBindLetContent(
             run,
             0,
+            null,
             [Element("urn:a", "one", null, Element("urn:b", "two", null, Element("urn:c", "three")))],
             out var problem
         );
@@ -241,8 +242,8 @@ public class LetContentTreeTests
         var embedded = new EmbeddedContent();
         using var run = new MiniRun();
 
-        await Assert.That(() => embedded.TryBindLetContent(null!, 0, [], out _)).Throws<ArgumentNullException>();
-        await Assert.That(() => embedded.TryBindLetContent(run, 0, null!, out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => embedded.TryBindLetContent(null!, 0, null, [], out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => embedded.TryBindLetContent(run, 0, null, null!, out _)).Throws<ArgumentNullException>();
         await Assert.That(() => new EmbeddedContent(null!)).Throws<ArgumentNullException>();
     }
 

@@ -261,19 +261,13 @@ internal sealed class PlanRun
     }
 
     // A let with element content has no expression to compile: its value is a temporary tree that the binder builds when the slot is
-    // read. The name is visible to the later values at once. An as type is not supported with content yet (SCH-84, #289).
+    // read. The name is visible to the later values at once. With an as type the value is the converted item (#853).
     private void DeclareContent(SchematronLet let, int slot, ScopeLevel level, List<VariableSlot> into)
     {
         _names[slot] = let.Name;
-        if (let.DeclaredType is not null)
+        var declared = DeclaredType(let);
+        if (let.DeclaredType is not null && declared is null)
         {
-            var problem = new SchematronProblem(
-                SchematronDiagnosticCodes.Unsupported,
-                $"The variable '{let.Name}' has element content and the type '{let.DeclaredType}'; a type is not supported with element content.",
-                let.Location
-            );
-            _problems.Add(in problem);
-            _ok = false;
             return;
         }
 
@@ -284,7 +278,7 @@ internal sealed class PlanRun
                 level,
                 let.Location,
                 null,
-                null,
+                declared,
                 null,
                 content: let.Content,
                 baseUri: let.BaseUri
