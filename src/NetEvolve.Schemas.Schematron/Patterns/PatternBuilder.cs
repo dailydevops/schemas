@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// for an extended pattern (XSLT binding): there the XSLT 3.0 forms are built here and every path is checked here.
 /// </summary>
 /// <remarks>
-/// Limitation (DEF-60): the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
+/// Limitation (DEF-60): a predicate pattern (<c>.[@k]</c>, #72) is built as the context item pattern with predicates; the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding, so also under <c>xslt</c> and <c>xslt2</c>, which is a superset of
 /// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285), and a parenthesized pattern of single steps further inside a path (<c>a/(b | c)/d</c>, <c>a//(b | c)</c>) is built as a parent chain around it (#1494); a parenthesized step with several steps (<c>a/(b/c)</c>) is reported as unsupported. A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
 /// alone or followed by a relative path) is built under an XSLT binding only: the call is compiled as a node expression
@@ -126,7 +126,17 @@ internal sealed class PatternBuilder(
             }
             case ParenthesizedExpression { Inner: { } inner } when extended:
                 return TryBuildNode(inner, prefilter, out alternative, out problem);
-            case FilterExpression { Primary: ParenthesizedExpression { Inner: not null } } filter when extended:
+            case ContextItemExpression when extended:
+                // Every node of every kind can match the context item pattern.
+                prefilter.Kinds |= QueryNodeKinds.Document | QueryNodeKinds.Element | QueryNodeKinds.Attribute;
+                prefilter.Kinds |= QueryNodeKinds.Text | QueryNodeKinds.Comment | QueryNodeKinds.ProcessingInstruction;
+                prefilter.AnyName = true;
+                alternative = new AnyNodePatternAlternative();
+                return true;
+            case FilterExpression
+            {
+                Primary: ParenthesizedExpression { Inner: not null } or ContextItemExpression
+            } filter when extended:
                 return TryBuildFiltered(filter, prefilter, out alternative, out problem);
             case PathExpression { Steps.Count: > 1 } path when extended && LastParenthesized(path) > 0:
                 return TryBuildParenthesizedStep(path, prefilter, out alternative, out problem);
@@ -179,7 +189,7 @@ internal sealed class PatternBuilder(
             {
                 problem = new SchematronProblem(
                     SchematronDiagnosticCodes.PatternUnsupported,
-                    "A predicate of a parenthesized pattern must not read a position or the size.",
+                    "A predicate of a parenthesized or predicate pattern must not read a position or the size.",
                     locator.Locate(predicate.Location.Offset),
                     PredicateRule
                 );

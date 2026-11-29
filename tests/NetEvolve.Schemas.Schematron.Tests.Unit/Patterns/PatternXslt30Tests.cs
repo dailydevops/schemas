@@ -53,6 +53,32 @@ public class PatternXslt30Tests
         string expected
     ) => await Assert.That(Keys(pattern)).IsEqualTo(expected);
 
+    // A predicate pattern (XSLT 3.0 section 5.5): any node, of any kind, for which every predicate holds.
+    [Test]
+    [Arguments(".[@n]", "a1 a2")]
+    [Arguments(".[@n = '2']", "a2")]
+    [Arguments(".[@n][@n = '1']", "a1")]
+    [Arguments(".[@k = 'y']", "")]
+    [Arguments(".[@k] | p:e", "b2 e")]
+    [Arguments(".[@n] except a[@n = '1']", "a2")]
+    [Arguments(".[@n] intersect .[@n = '1']", "a1")]
+    [Arguments("(.[@k])[@k = 'x']", "b2")]
+    [Arguments(".[true()]", "doc head root rootId a1 a1n t1 b1 b2 b2k c pi a2 a2n a2b e")]
+    [Arguments(".", "doc head root rootId a1 a1n t1 b1 b2 b2k c pi a2 a2n a2b e")]
+    public async Task Matches_PredicatePattern_MatchesEveryNodeWhosePredicatesHold(string pattern, string expected) =>
+        await Assert.That(Keys(pattern)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Compile_PredicatePattern_PrefiltersNothingAndHasPriorityOneHalf()
+    {
+        var compiled = Compile(new PatternMatcher(new PatternTestBinding(true)), ".[@n]");
+
+        await Assert.That(compiled.CandidateNames.Length).IsEqualTo(0);
+        await Assert.That(compiled.NodeKinds.HasFlag(QueryNodeKinds.Attribute)).IsTrue();
+        await Assert.That(compiled.NodeKinds.HasFlag(QueryNodeKinds.Document)).IsTrue();
+        await Assert.That(Priorities(".[@n]")).IsEqualTo("0.5");
+    }
+
     // intersect matches both patterns, except the left but not the right one; both bind tighter than a union.
     [Test]
     [Arguments("a intersect a[@n = '2']", "a2")]
@@ -151,6 +177,7 @@ public class PatternXslt30Tests
     [Arguments("a intersect b", "set-operator", 1, 2)]
     [Arguments("a except b", "set-operator", 1, 2)]
     [Arguments("a | (b)[@k]", "step-kind", 1, 5)]
+    [Arguments(".[@k]", "step-kind", 1, 1)]
     public async Task TryCompile_Xslt30FormUnderXPathBinding_ReportsUnsupportedPattern(
         string pattern,
         string rule,
@@ -176,6 +203,8 @@ public class PatternXslt30Tests
     [Arguments("(a|ancestor::b)[@k]", "axis", 1, 4)]
     [Arguments("a intersect $x[1]", "step-kind", 1, 13)]
     [Arguments("(a|b)[1]", "predicate", 1, 7)]
+    [Arguments(".[1]", "predicate", 1, 3)]
+    [Arguments(".[last()]", "predicate", 1, 3)]
     [Arguments("(a|b)[@k][last()]", "predicate", 1, 11)]
     [Arguments("(a|b)[position() = 1]", "predicate", 1, 7)]
     [Arguments("(a|b)[1 + 1]", "predicate", 1, 7)]
@@ -266,6 +295,21 @@ public class PatternXslt30Tests
 
             await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.PatternUnsupported);
         }
+    }
+
+    // A predicate pattern with real XPath predicates: the attribute and the element of the instance both fire.
+    [Test]
+    public async Task Validate_PredicatePatternRuleContext_FiresForEveryNodeKindThatHolds()
+    {
+        var schema = PipelineFixture.Wrap(
+            "<pattern id=\"p\"><rule context=\".[@k or self::b[@k]]\"><assert test=\"false()\">Hit.</assert></rule></pattern>",
+            " queryBinding=\"xslt3\""
+        );
+        var validator = PipelineFixture.Build(schema);
+
+        var result = PipelineFixture.Validate(validator, "<a k=\"1\"><b k=\"2\"/><c/></a>");
+
+        await Assert.That(result.Issues.Count).IsEqualTo(2);
     }
 
     // The Peppol-shaped rule: a union of two roots with a predicate over a global variable, under queryBinding xslt2.
