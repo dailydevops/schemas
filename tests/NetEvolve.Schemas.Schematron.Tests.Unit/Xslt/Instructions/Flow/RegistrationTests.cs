@@ -29,6 +29,8 @@ public class RegistrationTests
     [Arguments("message", "Instruction")]
     [Arguments("perform-sort", "Instruction")]
     [Arguments("fork", "Instruction")]
+    [Arguments("map", "Instruction")]
+    [Arguments("map-entry", "Instruction")]
     [Arguments("when", "Child")]
     [Arguments("otherwise", "Child")]
     [Arguments("sort", "Child")]
