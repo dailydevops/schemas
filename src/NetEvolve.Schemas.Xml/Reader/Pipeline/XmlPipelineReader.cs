@@ -126,6 +126,10 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     /// <inheritdoc />
     public XmlReadStatus Pump<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         var status = _parser.Pump(ref sink);
         if (status == XmlReadStatus.NeedMoreData && _pending is not null)

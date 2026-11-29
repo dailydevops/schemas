@@ -18,5 +18,10 @@ public interface IXmlReader
     /// <param name="sink">The sink; passed by reference so a mutable struct sink keeps its state.</param>
     /// <returns>The status of the pump.</returns>
     XmlReadStatus Pump<TSink>(ref TSink sink)
-        where TSink : IXmlSink;
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    ;
 }

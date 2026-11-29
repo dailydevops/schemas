@@ -61,6 +61,10 @@ internal abstract class XmlSequenceFeeder : IDisposable
     /// <returns><see cref="XmlReadStatus.Completed"/> or <see cref="XmlReadStatus.Error"/>; a further call returns the same status.</returns>
     internal XmlReadStatus Pump<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         if (_status is { } done)
         {
@@ -93,6 +97,10 @@ internal abstract class XmlSequenceFeeder : IDisposable
 
     private XmlReadStatus PumpCore<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         Start();
         while (true)

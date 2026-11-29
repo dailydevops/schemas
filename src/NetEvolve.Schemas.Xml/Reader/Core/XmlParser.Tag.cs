@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -191,6 +192,10 @@ internal sealed partial class XmlParser
 
     private bool FinishStartTag<TSink>(ref TSink sink, bool isEmpty)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         _inTag = false;
         if (!ApplyAttributeDeclarations())
@@ -209,8 +214,15 @@ internal sealed partial class XmlParser
         sink.StartElement(name, _startPosition);
 
         // Only a sink of a reference type is offered the declaration facts: a boxed copy of a struct sink would lose its state.
+#if NET9_0_OR_GREATER
+        var infoSink =
+            _attributeDeclarations is not null && !typeof(TSink).IsValueType
+                ? Unsafe.As<TSink, object>(ref sink) as IXmlAttributeInfoSink
+                : null;
+#else
         var infoSink =
             _attributeDeclarations is not null && !typeof(TSink).IsValueType ? sink as IXmlAttributeInfoSink : null;
+#endif
         for (var i = 0; i < _attributeCount; i++)
         {
             if (_attributes[i].IsDeclaration)
@@ -273,6 +285,10 @@ internal sealed partial class XmlParser
 
     private bool EndTagEnd<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         EndText();
         EventPosition = _endTagPosition;
