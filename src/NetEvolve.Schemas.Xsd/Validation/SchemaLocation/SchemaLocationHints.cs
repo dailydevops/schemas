@@ -301,7 +301,12 @@ internal sealed class SchemaLocationHints
             }
         }
 
-        return model.Extend(compilation.Set!.WithParent(model.Schema), compilation.Components, _reporter);
+        return model.Extend(
+            compilation.Set!.WithParent(model.Schema),
+            compilation.Components,
+            _reporter,
+            compilation.Substitutions
+        );
     }
 
     // A component that the model already has under the same name is an error; the built-in types are the same objects everywhere.

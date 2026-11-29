@@ -1,9 +1,7 @@
 1.0/addA006/addA006.v
-1.0/addA008/addA008.v
 1.0/addB163/addB163.v
 1.0/addC001/addC001
 1.0/addC001/addC001.v
-1.0/adda007/adda007.v
 1.0/isDefault078/isDefault078
 1.0/isDefault078/isDefault078.v
 1.1/addA006/addA006.v
