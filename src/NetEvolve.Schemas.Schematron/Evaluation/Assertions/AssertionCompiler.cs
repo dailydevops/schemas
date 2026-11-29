@@ -298,7 +298,7 @@ internal static class AssertionCompiler
         var compiled = new CompiledMessage[ids.Count];
         for (var i = 0; i < ids.Count; i++)
         {
-            var found = Find(schema, ids[i], isProperty);
+            var found = Find(assertion, schema, ids[i], isProperty);
             if (found is null)
             {
                 var problem = new SchematronProblem(
@@ -344,11 +344,11 @@ internal static class AssertionCompiler
         string? Fpi,
         string? Icon,
         string? See
-    )? Find(SchematronSchema schema, string id, bool isProperty)
+    )? Find(SchematronAssertion assertion, SchematronSchema schema, string id, bool isProperty)
     {
         if (isProperty)
         {
-            var properties = schema.Properties?.Items;
+            var properties = assertion.InstanceProperties ?? schema.Properties?.Items;
             for (var i = 0; properties is not null && i < properties.Count; i++)
             {
                 if (string.Equals(properties[i].Id, id, StringComparison.Ordinal))
@@ -368,7 +368,7 @@ internal static class AssertionCompiler
             return null;
         }
 
-        var diagnostics = schema.Diagnostics?.Items;
+        var diagnostics = assertion.InstanceDiagnostics ?? schema.Diagnostics?.Items;
         for (var i = 0; diagnostics is not null && i < diagnostics.Count; i++)
         {
             if (string.Equals(diagnostics[i].Id, id, StringComparison.Ordinal))
