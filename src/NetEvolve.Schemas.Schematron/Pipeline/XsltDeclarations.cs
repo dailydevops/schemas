@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
+using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
@@ -589,6 +590,8 @@ internal sealed class XsltDeclarations
             }
         }
 
-        return new QueryStaticScope(namespaces, _variableNames, _schema.Location.Source, _schema.Edition);
+        // The base of the element: an xml:base on it or an ancestor, composed over the document URI of its tree (#1499).
+        var baseUri = SchemaBase.Text(element.BaseUri()) ?? _schema.Location.Source;
+        return new QueryStaticScope(namespaces, _variableNames, baseUri, _schema.Edition);
     }
 }

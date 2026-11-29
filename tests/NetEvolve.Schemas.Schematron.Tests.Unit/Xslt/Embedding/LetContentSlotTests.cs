@@ -34,7 +34,8 @@ public class LetContentSlotTests
             IQueryRun run,
             int slot,
             IReadOnlyList<SchematronNode> content,
-            out SchematronProblem problem
+            out SchematronProblem problem,
+            string? baseUri = null
         )
         {
             Binds++;
@@ -68,7 +69,8 @@ public class LetContentSlotTests
             IQueryRun run,
             int slot,
             IReadOnlyList<SchematronNode> content,
-            out SchematronProblem problem
+            out SchematronProblem problem,
+            string? baseUri = null
         )
         {
             problem = new SchematronProblem(

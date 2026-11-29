@@ -22,18 +22,23 @@ internal static class LetContentTree
     /// <param name="content">The content of the <see langword="let"/>.</param>
     /// <param name="document">The document node when the result is <see langword="true"/>.</param>
     /// <param name="problem">The problem, without a location, when the result is <see langword="false"/>.</param>
+    /// <param name="baseUri">The base URI of the tree, <see langword="null"/> or a relative URI for none (#1499).</param>
     /// <returns><see langword="false"/> when a name could not be interned or a node was not allowed.</returns>
     internal static bool TryBuild(
         XmlNameTable names,
         IReadOnlyList<SchematronNode> content,
         out XdmItem document,
-        out SchematronProblem problem
+        out SchematronProblem problem,
+        string? baseUri = null
     )
     {
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(content);
 
-        using var sink = new TreeContentSink(names);
+        using var sink = new TreeContentSink(
+            names,
+            Uri.TryCreate(baseUri, UriKind.Absolute, out var documentUri) ? documentUri : null
+        );
         var pass = new Pass(sink);
         var writer = ContentWriter.ForDocument(sink, sink.Content);
         pass.Write(content, writer);

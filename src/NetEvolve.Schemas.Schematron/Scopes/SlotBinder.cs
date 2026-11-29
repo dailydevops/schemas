@@ -375,7 +375,10 @@ internal sealed class SlotBinder : ISlotBinder
                 )
             );
         }
-        else if (_embedded.TryBindLetContent(_run, slot, declaration.Content!, out var problem) == QueryStatus.Ok)
+        else if (
+            _embedded.TryBindLetContent(_run, slot, declaration.Content!, out var problem, declaration.BaseUri)
+            == QueryStatus.Ok
+        )
         {
             Mark(slot, Bound);
         }

@@ -15,7 +15,8 @@ internal sealed class GlobalDeclaration
         bool isParameter,
         bool isRequired,
         DocumentLocation location,
-        object? contentSource = null
+        object? contentSource = null,
+        string? baseUri = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -27,7 +28,11 @@ internal sealed class GlobalDeclaration
         IsRequired = isRequired;
         Location = location;
         ContentSource = contentSource;
+        BaseUri = baseUri;
     }
+
+    /// <summary>Gets the base URI of the declaration, <see langword="null"/> for the system identifier of the schema (#1499).</summary>
+    internal string? BaseUri { get; }
 
     /// <summary>Gets the name as written; it is the key of the caller value of a parameter.</summary>
     internal string Name { get; }
