@@ -126,6 +126,19 @@ internal static class Fl
     internal static XmlElem NextIteration(int line, params object[] content) =>
         Build("next-iteration", line, [], content);
 
+    /// <summary>An <c>xsl:param</c> of an <c>xsl:iterate</c> with an <see langword="as"/> attribute and content.</summary>
+    internal static XmlElem IterParamTyped(
+        string name,
+        string? select,
+        string? type,
+        int line,
+        params object[] content
+    ) => Build("param", line, [("name", name), ("select", select), ("as", type)], content);
+
+    /// <summary>An <c>xsl:with-param</c> with content.</summary>
+    internal static XmlElem WithParamContent(string name, string? select, int line, params object[] content) =>
+        Build("with-param", line, [("name", name), ("select", select)], content);
+
     /// <summary>An <c>xsl:with-param</c>.</summary>
     internal static XmlElem WithParam(string name, string? select, int line) =>
         Build("with-param", line, [("name", name), ("select", select)], []);
