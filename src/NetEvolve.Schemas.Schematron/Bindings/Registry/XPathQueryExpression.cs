@@ -17,7 +17,8 @@ internal sealed class XPathQueryExpression : QueryExpression
         DocumentLocation location,
         int[] slots,
         XPathQName[] names,
-        string? declaredType
+        string? declaredType,
+        SequenceTypeCheck? typeCheck = null
     )
     {
         ArgumentNullException.ThrowIfNull(expression);
@@ -29,6 +30,7 @@ internal sealed class XPathQueryExpression : QueryExpression
         _slots = slots;
         Names = names;
         DeclaredType = declaredType;
+        TypeCheck = typeCheck;
     }
 
     internal XPathExpression Expression { get; }
@@ -41,8 +43,11 @@ internal sealed class XPathQueryExpression : QueryExpression
 
     internal string? DeclaredType { get; }
 
+    /// <summary>Gets the bound type when <see cref="DeclaredType"/> is a sequence type beyond the four atomic ones (#392).</summary>
+    internal SequenceTypeCheck? TypeCheck { get; }
+
     internal override ReadOnlySpan<int> ReferencedSlots => _slots;
 
     internal override QueryExpression At(DocumentLocation location) =>
-        new XPathQueryExpression(Expression, location, _slots, Names, DeclaredType);
+        new XPathQueryExpression(Expression, location, _slots, Names, DeclaredType, TypeCheck);
 }

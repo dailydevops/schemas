@@ -175,7 +175,20 @@ internal sealed class XPathQueryRun
             return QueryStatus.Problem;
         }
 
-        if (query.DeclaredType is { } type && !Satisfies(in sequence, type))
+        if (query.TypeCheck is { } check)
+        {
+            if (!check.TryConvert(in sequence, out sequence))
+            {
+                _problem = new SchematronProblem(
+                    SchematronDiagnosticCodes.LetType,
+                    $"The value of the variable does not match the declared type '{query.DeclaredType}'.",
+                    query.Location,
+                    "XPTY0004"
+                );
+                return QueryStatus.Problem;
+            }
+        }
+        else if (query.DeclaredType is { } type && !Satisfies(in sequence, type))
         {
             _problem = new SchematronProblem(
                 SchematronDiagnosticCodes.LetType,
@@ -187,6 +200,33 @@ internal sealed class XPathQueryRun
         }
 
         Store(slot, sequence);
+        return QueryStatus.Ok;
+    }
+
+    public QueryStatus TryBindConverted(
+        int slot,
+        in XdmSequence value,
+        QueryExpression typeSource,
+        string constraint,
+        in DocumentLocation location
+    )
+    {
+        ArgumentNullException.ThrowIfNull(typeSource);
+        ArgumentNullException.ThrowIfNull(constraint);
+
+        var query = Cast(typeSource);
+        if (query.TypeCheck is not { } check || !check.TryConvert(in value, out var converted))
+        {
+            _problem = new SchematronProblem(
+                SchematronDiagnosticCodes.LetType,
+                $"The value cannot be converted to the declared type '{query.DeclaredType}'.",
+                location,
+                constraint
+            );
+            return QueryStatus.Problem;
+        }
+
+        Store(slot, converted);
         return QueryStatus.Ok;
     }
 

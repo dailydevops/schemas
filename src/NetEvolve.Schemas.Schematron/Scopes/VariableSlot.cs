@@ -18,7 +18,8 @@ internal sealed class VariableSlot
         bool isParameter = false,
         IReadOnlyList<SchematronNode>? content = null,
         bool hasGlobalContent = false,
-        string? baseUri = null
+        string? baseUri = null,
+        QueryExpression? typeSource = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -35,6 +36,7 @@ internal sealed class VariableSlot
         Content = content;
         HasGlobalContent = hasGlobalContent;
         BaseUri = baseUri;
+        TypeSource = typeSource;
     }
 
     internal string Name { get; }
@@ -74,4 +76,10 @@ internal sealed class VariableSlot
 
     /// <summary>Gets the base URI that an <c>xml:base</c> sets for the declaration, or <see langword="null"/> for none (#1499).</summary>
     internal string? BaseUri { get; }
+
+    /// <summary>
+    /// Gets an expression compiled in the scope of the declaration with a declared type beyond the four atomic ones, or <see langword="null"/>;
+    /// the run converts a caller value or element content with the sequence type it carries (#392).
+    /// </summary>
+    internal QueryExpression? TypeSource { get; }
 }

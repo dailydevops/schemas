@@ -18,6 +18,7 @@ internal interface IEmbeddedContent
     /// <param name="content">The element content of the <see langword="let"/>, as the parser kept it.</param>
     /// <param name="problem">The problem when the result is <see cref="QueryStatus.Problem"/>.</param>
     /// <param name="baseUri">The base URI that an <c>xml:base</c> sets for the <see langword="let"/>, <see langword="null"/> for none (#1499).</param>
+    /// <param name="typeSource">For a declared type beyond the four atomic ones (#392): an expression compiled with that type, <see langword="null"/> otherwise.</param>
     /// <returns><see cref="QueryStatus.Ok"/> when the slot is bound.</returns>
     QueryStatus TryBindLetContent(
         IQueryRun run,
@@ -25,7 +26,8 @@ internal interface IEmbeddedContent
         string? declaredType,
         IReadOnlyList<SchematronNode> content,
         out SchematronProblem problem,
-        string? baseUri = null
+        string? baseUri = null,
+        QueryExpression? typeSource = null
     );
 
     /// <summary>

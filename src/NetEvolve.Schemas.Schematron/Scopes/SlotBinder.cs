@@ -382,7 +382,8 @@ internal sealed class SlotBinder : ISlotBinder
                 declaration.DeclaredType,
                 declaration.Content!,
                 out var problem,
-                declaration.BaseUri
+                declaration.BaseUri,
+                declaration.TypeSource
             ) == QueryStatus.Ok
         )
         {
