@@ -116,6 +116,26 @@ internal static class ValidationRun
         }
 
         var document = new XPathNode(tree.Document);
+        if (
+            program.XsltTables?.GlobalContextItem is { } contextItem
+            && !contextItem.TryMatch(in document, out var mismatch)
+        )
+        {
+            Fail(
+                collector,
+                events,
+                new ValidationIssue(
+                    mismatch.Code,
+                    IssueSeverity.Error,
+                    mismatch.Message,
+                    mismatch.Location,
+                    mismatch.Constraint
+                ),
+                systemId
+            );
+            return collector.ToResult();
+        }
+
         using var run = program.Binding.BeginRun(program.Resources, cancellationToken);
         var problems = new EvaluationProblems(collector, events, systemId);
         var embedded = new EmbeddedContent(context.Names)
