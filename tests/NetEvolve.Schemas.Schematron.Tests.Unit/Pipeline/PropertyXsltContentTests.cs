@@ -92,4 +92,24 @@ public class PropertyXsltContentTests
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
+
+    [Test]
+    public async Task ValueOf_WhoseSelectFailsAtRunTime_DropsTheProperty()
+    {
+        var (sink, result) = Run(Schema("a <xsl:value-of select=\"error()\"/>"), "<a id=\"7\"/>");
+
+        await Assert.That(sink.Texts).IsEmpty();
+        await Assert.That(result.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task ValueOf_ReadingAGlobalThatFails_DropsTheProperty()
+    {
+        var (sink, _) = Run(
+            Schema("<xsl:value-of select=\"$g\"/>", "<xsl:variable name=\"g\" select=\"error()\"/>"),
+            "<a id=\"7\"/>"
+        );
+
+        await Assert.That(sink.Texts).IsEmpty();
+    }
 }
