@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Annotations;
 
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Evaluation.Annotations;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Model;
@@ -199,5 +200,28 @@ public class AnnotationGuardTests
         sink.Begin(text);
 
         await Assert.That(sink.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Compiler_DynamicReference_IsLocatedAtTheElementThatCarriesTheAttribute()
+    {
+        var binding = new XPathQueryBinding("xpath2", false);
+        var scope = new QueryStaticScope([], ["r"], null, SchematronEdition.Iso2016);
+        var location = new DocumentLocation("file:///s.sch", 4, 5);
+
+        var ok = AnnotationCompiler.TryCompile(
+            "$r",
+            null,
+            null,
+            location,
+            scope,
+            binding,
+            new FakeProblemSink(),
+            out var compiled
+        );
+
+        await Assert.That(ok).IsTrue();
+        var expression = (XPathQueryExpression)compiled.Role!.Expression!;
+        await Assert.That(expression.Location).IsEqualTo(location);
     }
 }

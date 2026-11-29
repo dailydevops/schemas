@@ -301,7 +301,7 @@ internal sealed class PatternEvaluator
 
                 if (!deferred || _run.GetProblem().Constraint != UnboundVariable)
                 {
-                    ReportContextError(i);
+                    ReportContextError(i, rule.Scope.Rule.Location);
                 }
             }
 
@@ -371,9 +371,15 @@ internal sealed class PatternEvaluator
     private static string Text(XmlNameTable table, XmlSymbol symbol) =>
         table.TryGetString(symbol, out var text) && text is not null ? text : string.Empty;
 
-    private void ReportContextError(int ruleIndex)
+    private void ReportContextError(int ruleIndex, DocumentLocation ruleLocation)
     {
+        // A predicate of the context has no location of its own; the problem is at the rule that holds it.
         var problem = _run.GetProblem();
+        if (problem.Location.Line == 0)
+        {
+            problem = problem.At(ruleLocation);
+        }
+
         if (_contextErrors.Increment(ruleIndex, problem.Constraint) <= MaxReportedContextErrors)
         {
             _problems.Add(in problem);
