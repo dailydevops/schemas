@@ -186,6 +186,31 @@ public class XIncludeInclusionTests
     }
 
     [Test]
+    public async Task Href_IsResolvedAgainstTheXmlBaseOfAnAncestor()
+    {
+        var files = new FakeResources().Add("file:///a/sub/p.xml", "<p/>");
+        var xml = $"<root xmlns:xi=\"{Xi}\" xml:base=\"sub/\">{Inc("p.xml")}</root>";
+
+        var outcome = Run(xml, files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(files.Requests).IsEquivalentTo(["file:///a/sub/p.xml"]);
+        await Assert.That(Dump(FirstChildElement(outcome.Document))).IsEqualTo("<p base=\"p.xml\"></p>");
+    }
+
+    [Test]
+    public async Task Href_IsResolvedAgainstTheXmlBaseOfTheIncludeElement()
+    {
+        var files = new FakeResources().Add("file:///a/sub/p.xml", "<p/>");
+
+        var outcome = Run(Doc(Inc("p.xml", " xml:base=\"sub/\"")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(files.Requests).IsEquivalentTo(["file:///a/sub/p.xml"]);
+        await Assert.That(Dump(FirstChildElement(outcome.Document))).IsEqualTo("<p base=\"sub/p.xml\"></p>");
+    }
+
+    [Test]
     public async Task Base_WithoutIncludingDocumentIdentifier_StaysAbsolute()
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
