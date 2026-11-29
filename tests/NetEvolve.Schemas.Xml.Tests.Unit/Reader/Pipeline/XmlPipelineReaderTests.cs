@@ -58,6 +58,24 @@ public class XmlPipelineReaderTests
     }
 
     [Test]
+    public async Task Create_String_GivesTheEventStreamOfTheSpanOverload()
+    {
+        using var fromSpan = XmlPipelineReader.Create(Document.AsSpan());
+        using var fromString = XmlPipelineReader.Create(Document);
+
+        var (expectedStatus, expectedSink) = Pump(fromSpan);
+        var (status, sink) = Pump(fromString);
+
+        await Assert.That(status).IsEqualTo(expectedStatus);
+        await Assert.That(Dump(sink)).IsEquivalentTo(Dump(expectedSink), CollectionOrdering.Matching);
+        await Assert.That(fromString.Position).IsEqualTo(fromSpan.Position);
+    }
+
+    [Test]
+    public async Task Create_NullString_ThrowsArgumentNullException() =>
+        await Assert.That(() => XmlPipelineReader.Create((string)null!)).Throws<ArgumentNullException>();
+
+    [Test]
     public async Task Pump_IntoRecordingSink_EmitsEventsInDocumentOrder()
     {
         using var reader = XmlPipelineReader.Create("<a x=\"1\"><b/>t</a>".AsSpan());

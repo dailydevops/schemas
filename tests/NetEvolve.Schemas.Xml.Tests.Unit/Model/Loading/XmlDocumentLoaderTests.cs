@@ -28,6 +28,7 @@ public class XmlDocumentLoaderTests
     public enum InputKind
     {
         CharSpan,
+        StringInput,
         ByteSpan,
         CharMemory,
         ByteMemory,
@@ -38,6 +39,10 @@ public class XmlDocumentLoaderTests
         StreamWhole,
         StreamByteWise,
     }
+
+    [Test]
+    public async Task Load_NullString_ThrowsArgumentNullException() =>
+        await Assert.That(() => XmlDocumentLoader.Load((string)null!)).Throws<ArgumentNullException>();
 
     public static IEnumerable<Func<InputKind>> Kinds() =>
         [.. Enum.GetValues<InputKind>().Select(kind => (Func<InputKind>)(() => kind))];
@@ -58,6 +63,8 @@ public class XmlDocumentLoaderTests
         {
             case InputKind.CharSpan:
                 return Task.FromResult(XmlDocumentLoader.Load(xml.AsSpan(), options, baseUri));
+            case InputKind.StringInput:
+                return Task.FromResult(XmlDocumentLoader.Load(xml, options, baseUri));
             case InputKind.ByteSpan:
                 return Task.FromResult(XmlDocumentLoader.Load(bytes.AsSpan(), options, baseUri));
             case InputKind.CharMemory:
