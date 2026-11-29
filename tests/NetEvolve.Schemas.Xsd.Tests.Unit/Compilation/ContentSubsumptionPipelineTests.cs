@@ -26,7 +26,7 @@ public class ContentSubsumptionPipelineTests
     [Arguments("sequence", "<xs:any notQName=\"t:a\"/>", "<xs:any notQName=\"t:a t:b\"/>")]
     [Arguments("choice", "<xs:any notQName=\"t:a\"/>", "<xs:any notQName=\"t:a t:b\"/>")]
     [Arguments("sequence", "<xs:any/>", "<xs:any notNamespace=\"urn:x\"/>")]
-    [Arguments("sequence", "<xs:any/>", "<xs:element name=\"a\"/>")]
+    [Arguments("sequence", "<xs:any processContents=\"skip\"/>", "<xs:element name=\"a\"/>")]
     [Arguments("choice", "<xs:element name=\"a\"/><xs:element name=\"b\"/>", "<xs:element name=\"a\"/>")]
     public async Task Version11_RestrictionThatIsSubsumed_IsValid(string compositor, string baseContent, string content)
     {
