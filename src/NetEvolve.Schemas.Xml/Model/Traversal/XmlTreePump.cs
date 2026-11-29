@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Model.Traversal;
 
 using System;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>Pumps a document or an element subtree of the model into a sink.</summary>
@@ -41,13 +42,21 @@ public static class XmlTreePump
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="default"/> or <paramref name="sink"/> is a <see langword="null"/> reference.</exception>
     public static void Pump<TSink>(XmlNode node, ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
 
         // A struct sink cannot be null; skipping the check for it keeps the call from boxing.
         if (!typeof(TSink).IsValueType)
         {
+#if NET9_0_OR_GREATER
+            ArgumentNullException.ThrowIfNull(Unsafe.As<TSink, object?>(ref sink));
+#else
             ArgumentNullException.ThrowIfNull(sink);
+#endif
         }
 
         // XmlTree can only be derived inside this assembly, and XmlDocumentTree is its only implementation.
@@ -97,6 +106,10 @@ public static class XmlTreePump
         ref int slot
     )
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         var kind = tree.GetKind(index);
         switch (kind)
@@ -127,6 +140,10 @@ public static class XmlTreePump
 
     private static void Close<TSink>(XmlDocumentTree tree, int index, ref TSink sink, XmlNameTable target)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         switch (tree.GetKind(index))
         {
@@ -155,6 +172,10 @@ public static class XmlTreePump
         ref int slot
     )
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         sink.StartElement(Map(tree, tree.GetName(index), target), tree.GetPositionForward(index, ref slot));
 
@@ -201,6 +222,10 @@ public static class XmlTreePump
 
     private static void WriteAttributes<TSink>(XmlDocumentTree tree, int index, ref TSink sink, XmlNameTable target)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         for (var at = tree.GetFirstAttribute(index); at != XmlTree.NoNode; at = tree.GetNextAttribute(at))
         {

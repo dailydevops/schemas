@@ -125,6 +125,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// <inheritdoc />
     public XmlReadStatus Pump<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         if (!TryStart(sink.Names, out var early))
         {
@@ -303,6 +307,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     private bool Finish<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         if (_phase == Phase.Epilog)
         {
@@ -317,6 +325,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     private bool Handle<TSink>(ref TSink sink, in XmlToken token, ReadOnlySpan<char> span)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         var position = _frameCount > 0 ? _referencePosition : _tokenizer.TokenPosition;
         EventPosition = position;
@@ -382,6 +394,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     // Starts the document with the first token; returns true when the token was the XML declaration and is fully handled.
     private bool StartDocument<TSink>(ref TSink sink, in XmlToken token, ReadOnlySpan<char> span)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         _phase = Phase.Prolog;
         if (token.Kind != XmlTokenKind.Declaration)
@@ -415,6 +431,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         XmlPosition position
     )
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         if (_phase != Phase.Content)
         {
@@ -449,6 +469,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     private bool EmitComment<TSink>(ref TSink sink, ReadOnlySpan<char> text, XmlPosition position)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         EndText();
         if (!_nodes.TryCharge(1))
@@ -467,6 +491,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         XmlPosition position
     )
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         EndText();
         if (!_nodes.TryCharge(1))
@@ -492,6 +520,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     private bool EmitDoctype<TSink>(ref TSink sink, ReadOnlySpan<char> span, XmlPosition position)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         if (_phase != Phase.Prolog || _doctypeSeen)
         {
