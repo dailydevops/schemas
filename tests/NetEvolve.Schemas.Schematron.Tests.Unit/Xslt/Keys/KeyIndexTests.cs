@@ -434,6 +434,41 @@ public class KeyIndexTests
     }
 
     [Test]
+    public async Task Lookup_CompositeKeyValueOfAnUnsupportedType_IsReportedByTheIndexBuild()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "date:2020-01-01", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", Str("a"))).IsEqualTo("problem:");
+        await Assert.That(provider.GetProblem().Message).Contains("'k'");
+        await Assert.That(provider.GetProblem().Message).Contains("not supported");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeValueOfAnUnsupportedType_IsReported()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")));
+
+        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("date:2020-01-01"));
+
+        await Assert.That(found).IsEqualTo("problem:");
+        await Assert.That(provider.GetProblem().Message).Contains("not supported");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeValueWithNaN_FindsNothing()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("dbl:NaN"))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
     public async Task Lookup_AMatchThatFails_IsTheProblemOfTheRun_AndTheIndexIsNotKept()
     {
         var fixture = new KeyFixture();
