@@ -338,14 +338,12 @@ public class SortTests
     }
 
     [Test]
-    [Arguments("data-type", "number")]
     [Arguments("collation", "urn:other")]
     [Arguments("lang", "de")]
     public async Task Sort_TemplateWithAnUnsupportedValue_FailsAtRunTime(string attribute, string value)
     {
         var sort = attribute switch
         {
-            "data-type" => Sort(".", null, 11, null, "{$v}"),
             "collation" => Sort(".", null, 11, null, null, "{$v}"),
             _ => Sort(".", null, 11, null, null, null, "{$v}"),
         };
@@ -358,6 +356,15 @@ public class SortTests
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
         await Assert.That(problem.Location.Line).IsEqualTo(11);
+    }
+
+    [Test]
+    public async Task Sort_DataTypeTemplateWithNumber_SortsNumerically()
+    {
+        var harness = Loop("('10', '9', '100')", [Sort(".", null, 11, null, "{$t}")], ".", "t");
+        harness.Bind("t", XdmSequence.Create(XdmItem.FromString("number")));
+
+        await Assert.That(await Output(harness)).IsEqualTo("910100");
     }
 
     [Test]

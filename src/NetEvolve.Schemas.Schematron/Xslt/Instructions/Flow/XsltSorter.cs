@@ -164,18 +164,15 @@ internal static class XsltSorter
         }
 
         var item = buffer.Get(0);
-        if (SortValue.TryCreate(in item, asText, asNumber, out value))
-        {
-            return QueryStatus.Ok;
-        }
-
-        return frame.Fail(
-            new SchematronProblem(
-                SchematronDiagnosticCodes.EvaluationFailed,
-                $"A sort key value of kind {item.Kind} has no text form yet (limitation).",
-                sort.Location
-            )
-        );
+        return SortValue.TryCreate(in item, asText, asNumber, out value)
+            ? QueryStatus.Ok
+            : frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"A sort key value of kind {item.Kind} has no text form yet (limitation).",
+                    sort.Location
+                )
+            );
     }
 
     // A key with a sequence constructor runs it with the focus of the item; the focus of the caller is restored in every case.
