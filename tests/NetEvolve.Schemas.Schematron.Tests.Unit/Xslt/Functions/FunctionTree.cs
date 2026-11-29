@@ -123,6 +123,10 @@ internal static class FunctionTree
             {
                 Write(builder, child, false);
             }
+            else if (item is XmlComment comment)
+            {
+                builder.Comment(comment.Value);
+            }
             else
             {
                 builder.Text((string)item, XmlTextKind.Text);

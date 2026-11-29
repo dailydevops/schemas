@@ -105,6 +105,8 @@ internal sealed class XsltPerformSortExecutable : XsltExecutable, IXsltSlotReade
     }
 
     // The constructor can build nodes, so it runs into an item sink on the name table of a temporary tree of the output sink.
+    // Unlike a variable value, the items are not stored in the run (they are pushed to the sink right away), so the run needs no
+    // temporary tree hooks (IXsltFunctionRun); the output sink check in TryBeginTree is the only one that applies.
     private QueryStatus TryRunBody(XsltFrame frame, ISequenceSink sink, ItemBuffer items)
     {
         if (!ConstructionOutput.TryBeginTree(frame, sink, _location, out var probe))
