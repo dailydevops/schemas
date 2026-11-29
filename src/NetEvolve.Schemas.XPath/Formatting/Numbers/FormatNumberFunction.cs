@@ -14,9 +14,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>format-number</c> in two arities (Functions and Operators 3.1, 4.7.2; XSLT 2.0, 16.4): the number formatted with a picture string
-/// and a decimal format. There are two instances in the default catalog with disjoint version masks: the XPath 3.0 and 3.1 function (the 3.1
-/// rules, FODF codes, no host flag) and the XSLT 2.0 function (the XSLT 2.0 rules, XTDE codes, visible in a 2.0 static context only under
-/// <see cref="XPathHostRequirements.Xslt20Host"/>). The empty sequence as the number is NaN.
+/// and a decimal format. There are three instances in the default catalog: the XPath 3.0 and 3.1 function (the 3.1 rules, FODF codes, no host
+/// flag), the XSLT 2.0 function (the XSLT 2.0 rules, XTDE codes, visible in a 2.0 static context only under
+/// <see cref="XPathHostRequirements.Xslt20Host"/>), and the XSLT 3.0 function (the 3.1 rules, FODF codes, visible in a 2.0 static context only
+/// under <see cref="XPathHostRequirements.Xslt30Host"/>). The empty sequence as the number is NaN.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,9 +37,10 @@ internal sealed class FormatNumberFunction : XPathFunction
     private const int InitialLength = 256;
 
     private readonly bool _xslt20;
+    private readonly bool _xslt30;
     private readonly INamespaceContext _namespaces;
 
-    private FormatNumberFunction(bool xslt20, INamespaceContext? namespaces)
+    private FormatNumberFunction(bool xslt20, bool xslt30, INamespaceContext? namespaces)
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "format-number"),
             2,
@@ -51,26 +53,40 @@ internal sealed class FormatNumberFunction : XPathFunction
         )
     {
         _xslt20 = xslt20;
+        _xslt30 = xslt30;
         _namespaces = namespaces ?? NoNamespaceContext.Instance;
     }
 
     /// <summary>Gets the language versions in which the function is visible: XPath 2.0 for the XSLT 2.0 function, XPath 3.0 and 3.1 for the other.</summary>
     public override XPathVersionMask Versions =>
-        _xslt20 ? XPathVersionMask.V20 : XPathVersionMask.V30 | XPathVersionMask.V31;
+        _xslt20 || _xslt30 ? XPathVersionMask.V20 : XPathVersionMask.V30 | XPathVersionMask.V31;
 
-    /// <summary>Gets the host flag: the XSLT 2.0 function is visible only when the host sets <see cref="XPathHostRequirements.Xslt20Host"/>.</summary>
+    /// <summary>
+    /// Gets the host flag: the XSLT 2.0 function is visible only when the host sets <see cref="XPathHostRequirements.Xslt20Host"/>, the
+    /// XSLT 3.0 function only when it sets <see cref="XPathHostRequirements.Xslt30Host"/>.
+    /// </summary>
     public override XPathHostRequirements HostRequirements =>
-        _xslt20 ? XPathHostRequirements.Xslt20Host : XPathHostRequirements.None;
+        _xslt20 ? XPathHostRequirements.Xslt20Host
+        : _xslt30 ? XPathHostRequirements.Xslt30Host
+        : XPathHostRequirements.None;
 
     /// <summary>Creates the function of XPath 3.0 and 3.1: the 3.1 rules and the FODF error codes.</summary>
     /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
     /// <returns>The function.</returns>
-    public static FormatNumberFunction ForXPath3(INamespaceContext? namespaces = null) => new(false, namespaces);
+    public static FormatNumberFunction ForXPath3(INamespaceContext? namespaces = null) => new(false, false, namespaces);
+
+    /// <summary>
+    /// Creates the function of the XSLT 3.0 host in a 2.0 static context: the 3.1 rules and the FODF error codes, so the exponent separator
+    /// of the decimal format is read.
+    /// </summary>
+    /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
+    /// <returns>The function.</returns>
+    public static FormatNumberFunction ForXslt30(INamespaceContext? namespaces = null) => new(false, true, namespaces);
 
     /// <summary>Creates the function of the XSLT 2.0 host: the XSLT 2.0 rules and the XTDE error codes.</summary>
     /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
     /// <returns>The function.</returns>
-    public static FormatNumberFunction ForXslt20(INamespaceContext? namespaces = null) => new(true, namespaces);
+    public static FormatNumberFunction ForXslt20(INamespaceContext? namespaces = null) => new(true, false, namespaces);
 
     /// <inheritdoc />
     /// <exception cref="XPathException">

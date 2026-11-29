@@ -32,4 +32,11 @@ public enum XPathHostRequirements
     /// visible in a 2.0 static context (for example <c>generate-id</c>); it is a flag and not a slot, so no function raises XPDY0002 for it.
     /// </summary>
     Xslt20Host = 32,
+
+    /// <summary>
+    /// The XSLT 3.0 host flag: the host evaluates under the rules of XSLT 3.0 in a 2.0 static context, so <c>format-number</c> follows the
+    /// picture rules of Functions and Operators 3.1 and reads <see cref="Abstractions.XPathDecimalFormat.ExponentSeparator"/>; it is a flag
+    /// and not a slot, so no function raises XPDY0002 for it, and a host sets it together with <see cref="Xslt20Host"/>.
+    /// </summary>
+    Xslt30Host = 64,
 }

@@ -204,7 +204,10 @@ internal sealed class FunctionRegistry
     }
 
     private static bool Overlaps(XPathFunction a, XPathFunction b) =>
-        a.MinArity <= b.MaxArity && b.MinArity <= a.MaxArity && (a.Versions & b.Versions) != XPathVersionMask.None;
+        a.MinArity <= b.MaxArity
+        && b.MinArity <= a.MaxArity
+        && (a.Versions & b.Versions) != XPathVersionMask.None
+        && a.HostRequirements == b.HostRequirements;
 
     private static bool Matches(
         XPathFunction function,
