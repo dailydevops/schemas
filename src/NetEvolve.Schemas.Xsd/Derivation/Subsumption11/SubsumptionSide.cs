@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
+using NetEvolve.Schemas.Xsd.Substitution;
 
 /// <summary>
 /// One content model of a subsumption check: the particle compiled into a counting automaton, the particle and the term of every
@@ -30,9 +31,17 @@ internal sealed class SubsumptionSide
     private readonly List<Particle> _particles = [];
     private readonly List<IXsdComponent> _terms = [];
 
-    private SubsumptionSide(Particle root, Dictionary<XPathQName, int> ids, List<XPathQName> names)
+    private readonly SubstitutionGroups? _groups;
+
+    private SubsumptionSide(
+        Particle root,
+        Dictionary<XPathQName, int> ids,
+        List<XPathQName> names,
+        SubstitutionGroups? groups
+    )
     {
         Root = root;
+        _groups = groups;
         _ids = ids;
         _names = names;
     }
@@ -62,14 +71,20 @@ internal sealed class SubsumptionSide
     /// <param name="root">The content particle.</param>
     /// <param name="ids">The shared table of element name ids.</param>
     /// <param name="names">The names in the order of their ids.</param>
+    /// <param name="groups">The substitution groups: a global element declaration that heads one stands for its members; <see langword="null"/> compares it as itself.</param>
     /// <returns>The side; its <see cref="Status"/> tells whether it can be compared.</returns>
-    internal static SubsumptionSide Build(Particle root, Dictionary<XPathQName, int> ids, List<XPathQName> names)
+    internal static SubsumptionSide Build(
+        Particle root,
+        Dictionary<XPathQName, int> ids,
+        List<XPathQName> names,
+        SubstitutionGroups? groups = null
+    )
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(names);
 
-        var side = new SubsumptionSide(root, ids, names);
+        var side = new SubsumptionSide(root, ids, names, groups);
         side.Construct();
         return side;
     }
@@ -149,7 +164,8 @@ internal sealed class SubsumptionSide
             var member = members[j];
             var term = member.Term!;
             _ = Leaf(member, term);
-            names[j] = term is ElementDeclaration element ? [IdOf(element.Name)] : [];
+            // ponytail: a position compares the head, not the member that matched; add per-member positions if that misjudges a member.
+            names[j] = term is ElementDeclaration element ? NamesOf(element) : [];
             wildcards[j] = term as IWildcard;
             minimums[j] = member.MinOccurs;
             var max = member.MaxOccurs;
@@ -206,6 +222,19 @@ internal sealed class SubsumptionSide
 
         switch (particle.Term is ModelGroupDefinition definition ? definition.ModelGroup : particle.Term)
         {
+            case ElementDeclaration element when MembersOf(element) is { } members:
+                var alternatives = new List<AutomatonParticle>(members.Count);
+                foreach (var member in members)
+                {
+                    if (!Leaf(particle, member))
+                    {
+                        return null;
+                    }
+
+                    alternatives.Add(AutomatonParticle.Element(1, 1, IdOf(member.Name)));
+                }
+
+                return AutomatonParticle.Choice(particle.MinOccurs, particle.MaxOccurs, alternatives.ToArray());
             case ElementDeclaration element:
                 return Leaf(particle, element)
                     ? AutomatonParticle.Element(particle.MinOccurs, particle.MaxOccurs, IdOf(element.Name))
@@ -234,6 +263,45 @@ internal sealed class SubsumptionSide
                 Status = SideStatus.NotComparable;
                 return null;
         }
+    }
+
+    // The instance members of a substitution group that the declaration heads; null when it stands for itself.
+    private List<ElementDeclaration>? MembersOf(ElementDeclaration element)
+    {
+        if (_groups is null || !element.IsGlobal)
+        {
+            return null;
+        }
+
+        var instances = _groups.GetInstanceElements(element);
+        if (instances.Count == 0 || (instances.Count == 1 && ReferenceEquals(instances[0], element)))
+        {
+            return null;
+        }
+
+        var members = new List<ElementDeclaration>(instances.Count);
+        foreach (var instance in instances)
+        {
+            members.Add((ElementDeclaration)instance);
+        }
+
+        return members;
+    }
+
+    private int[] NamesOf(ElementDeclaration element)
+    {
+        if (MembersOf(element) is not { } members)
+        {
+            return [IdOf(element.Name)];
+        }
+
+        var ids = new int[members.Count];
+        for (var i = 0; i < ids.Length; i++)
+        {
+            ids[i] = IdOf(members[i].Name);
+        }
+
+        return ids;
     }
 
     private bool Leaf(Particle particle, IXsdComponent term)
