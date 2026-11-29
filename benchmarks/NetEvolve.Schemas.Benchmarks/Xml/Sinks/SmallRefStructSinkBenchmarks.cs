@@ -1,6 +1,7 @@
-namespace NetEvolve.Schemas.Benchmarks.Xml.Reader;
+namespace NetEvolve.Schemas.Benchmarks.Xml.Sinks;
 
 using BenchmarkDotNet.Attributes;
+using NetEvolve.Schemas.Benchmarks.Xml.Reader;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Text.NameTable;
