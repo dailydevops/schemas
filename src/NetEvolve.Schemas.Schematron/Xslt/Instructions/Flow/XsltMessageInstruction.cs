@@ -22,11 +22,11 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// built elsewhere, by a template reached through <c>xsl:apply-templates</c> or <c>xsl:call-template</c>, or by a function body,
 /// still use the text sink and fail with NES3204.</para>
 /// <para>Limitations: the structure of a message is not kept, the message is the string value of the constructed content; the
-/// <c>terminate</c> value is a constant (#681); where the messages of a validation run go is #683.</para>
+/// <c>terminate</c> value is an attribute value template (#681); where the messages of a validation run go is #683.</para>
 /// </remarks>
 internal sealed class XsltMessageInstruction : IXsltInstruction
 {
-    private static readonly string[] YesNo = ["yes", "no"];
+    internal static readonly string[] YesNo = ["yes", "no"];
     private static readonly string[] Constructors =
     [
         "element",
@@ -51,7 +51,15 @@ internal sealed class XsltMessageInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        var ok = FlowCompile.TryReadChoice(context, element, "terminate", "xsl:message", YesNo, out var terminate);
+        var ok = FlowCompile.TryReadChoiceTemplate(
+            context,
+            element,
+            "terminate",
+            "xsl:message",
+            YesNo,
+            out var terminate,
+            out var terminateTemplate
+        );
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "select", out var text))
         {
@@ -69,6 +77,7 @@ internal sealed class XsltMessageInstruction : IXsltInstruction
             body,
             string.Equals(terminate, "yes", StringComparison.Ordinal),
             ConstructsNodes(element),
+            terminateTemplate,
             slotEnd,
             XsltElementResolver.LocationOf(element, null)
         );

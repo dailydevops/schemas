@@ -18,8 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Limitation: only the atomic kinds that <c>AtomicText</c> converts have a text form (the XPath package offers no casting to string for
-/// the others yet, #624); another kind is an evaluation failure. The parser is the first of the package and serves the constructions
-/// of this folder; the flow instructions keep constant attributes until #681.
+/// the others yet, #624); another kind is an evaluation failure. The parser serves the constructions of this folder and the flow
+/// instructions <c>xsl:value-of</c>, <c>xsl:message</c>, and <c>xsl:sort</c> (#681).
 /// </remarks>
 internal sealed class AttributeValueTemplate
 {

@@ -154,8 +154,14 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             for (var k = 0; k < width; k++)
             {
                 if (
-                    XsltSorter.TryEvaluateKey(frame, source.Keys[k], in keyFocus, key, out var value)
-                    == QueryStatus.Problem
+                    XsltSorter.TryEvaluateKey(
+                        frame,
+                        source.Keys[k],
+                        source.Keys[k].AsText,
+                        in keyFocus,
+                        key,
+                        out var value
+                    ) == QueryStatus.Problem
                 )
                 {
                     return QueryStatus.Problem;

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 
 /// <summary>
 /// <c>xsl:value-of</c>: evaluates the <see langword="select"/> expression, or runs the content, into a <see cref="JoinSink"/> that
@@ -13,6 +14,7 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly QueryExpression? _select;
     private readonly XsltBodyExecutable? _body;
     private readonly string _separator;
+    private readonly AttributeValueTemplate? _separatorTemplate;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -20,12 +22,14 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
     /// <param name="select">The <see langword="select"/> expression, or <see langword="null"/>.</param>
     /// <param name="body">The content, or <see langword="null"/>.</param>
     /// <param name="separator">The text between two items.</param>
+    /// <param name="separatorTemplate">The separator as a template with an expression, or <see langword="null"/> when <paramref name="separator"/> is the value.</param>
     /// <param name="location">The location of the element, for a problem.</param>
     /// <param name="slotEnd">The first slot above every slot of the content.</param>
     internal XsltValueOfExecutable(
         QueryExpression? select,
         XsltBodyExecutable? body,
         string separator,
+        AttributeValueTemplate? separatorTemplate,
         DocumentLocation location,
         int slotEnd
     )
@@ -35,9 +39,14 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
         _select = select;
         _body = body;
         _separator = separator;
+        _separatorTemplate = separatorTemplate;
         _location = location;
         SlotEnd = slotEnd;
-        _slots = new SlotSet().Add(select).Add(body).ToArray();
+        _slots = new SlotSet()
+            .Add(select)
+            .Add(body)
+            .Add(separatorTemplate is null ? default : separatorTemplate.ReferencedSlots)
+            .ToArray();
     }
 
     /// <inheritdoc />
@@ -52,7 +61,16 @@ internal sealed class XsltValueOfExecutable : XsltExecutable, IXsltSlotReader, I
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
-        using var join = new JoinSink(sink, _separator);
+        var separator = _separator;
+        if (
+            _separatorTemplate is not null
+            && _separatorTemplate.TryEvaluate(frame, in _location, out separator) == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
+
+        using var join = new JoinSink(sink, separator);
         var status = _select is not null
             ? frame.Run.TryEvaluate(_select, frame.Focus, join)
             : _body!.TryExecute(frame, join);
