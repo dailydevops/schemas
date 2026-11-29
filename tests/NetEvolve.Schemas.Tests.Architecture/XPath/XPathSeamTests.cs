@@ -30,6 +30,10 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Formatting.Numbers",
         // The Schematron xsl:analyze-string walks its input with the match-segment iterator and the pattern cache of the regex functions, instead of a second regex traversal (SCH-69, #287, XP-24, #266).
         "NetEvolve.Schemas.XPath.Functions.Regex",
+        // The Schematron key index keys date, time, and duration values by the timeline instant of the XPath temporal code, so that its keys agree with eq (SCH-778, #778).
+        "NetEvolve.Schemas.XPath.Evaluation.Temporal",
+        // ... and QName values by the expanded name of XdmQName, which ignores the prefix like eq does (#778).
+        "NetEvolve.Schemas.XPath.Xdm.Values",
     ];
 
     private static readonly string[] AllowedFriends =
