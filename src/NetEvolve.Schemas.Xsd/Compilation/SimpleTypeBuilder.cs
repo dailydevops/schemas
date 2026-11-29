@@ -108,7 +108,9 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             );
         }
 
-        return Construct(node, unit, default, XsdDerivationMethod.None);
+        var type = Construct(node, unit, default, XsdDerivationMethod.None);
+        _context.AnonymousTypes.Add(type);
+        return type;
     }
 
     private SimpleTypeDefinition Construct(

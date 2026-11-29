@@ -160,7 +160,7 @@ Every `Validate` and `ValidateAsync` call runs one pass over the events of the r
 
 A `Stream` input is read completely into pooled memory (up to `MaxInputSize`) before the run starts: the pass over the events is single, but the input is not parsed incrementally.
 
-`IXsdValidator.ValidateTree` takes a document tree of the `NetEvolve.Schemas.Xml` package and returns an `XsdAnnotatedResult`: the `Result` with the issues, which equal those of the streaming path for the same content, and the `Document`, a copy of the tree whose nodes carry the annotations. `TryGetAnnotation` reads the validity, the type name (an anonymous type has no name), whether the element is nilled, and the typed value of a node. The copy also holds what the schema adds: a defaulted attribute is an attribute node after the specified ones, and `IsSpecified` is `false` for it.
+`IXsdValidator.ValidateTree` takes a document tree of the `NetEvolve.Schemas.Xml` package and returns an `XsdAnnotatedResult`: the `Result` with the issues, which equal those of the streaming path for the same content, and the `Document`, a copy of the tree whose nodes carry the annotations. `TryGetAnnotation` reads the validity, the type name (an anonymous type gets a synthetic name: the namespace `urn:netevolve:schemas:xsd:anonymous:` plus the escaped system identifier of its schema document, and the local name `type-n` for its position among the anonymous types of that document), whether the element is nilled, and the typed value of a node. The copy also holds what the schema adds: a defaulted attribute is an attribute node after the specified ones, and `IsSpecified` is `false` for it.
 
 ```csharp
 var tree = XmlDocumentLoader.Load("<order><quantity>12</quantity></order>".AsSpan());

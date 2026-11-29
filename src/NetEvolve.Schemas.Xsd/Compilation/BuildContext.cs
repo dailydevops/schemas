@@ -119,6 +119,9 @@ internal sealed class BuildContext
     /// <summary>Gets the components that no registry lists but that have references to bind: anonymous types.</summary>
     public List<IReferencingComponent> Anonymous { get; } = [];
 
+    /// <summary>Gets every anonymous simple and complex type that was built, in build order; the run numbers them per document.</summary>
+    public List<IXsdComponent> AnonymousTypes { get; } = [];
+
     /// <summary>Gets the element declarations whose anonymous type is still to be built, with the unit that holds them.</summary>
     public Queue<KeyValuePair<ElementDeclaration, UnitScope>> PendingElements { get; } = new();
 

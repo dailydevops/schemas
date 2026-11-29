@@ -222,7 +222,7 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
     private static XsdTypeName NameOf(IXsdComponent? type) =>
         type is { } named && named.Name != default
             ? new XsdTypeName(named.Name.NamespaceName, named.Name.LocalName, false)
-            : XsdTypeName.Anonymous;
+            : XsdTypeName.ForAnonymous(type);
 
     // A complex type decides by its content type; xs:anyType is mixed; every other type is a simple type.
     private static XsdTypedValueKind KindOfElement(IXsdComponent? type) =>

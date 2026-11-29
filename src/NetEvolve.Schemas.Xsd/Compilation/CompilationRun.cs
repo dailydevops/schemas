@@ -26,6 +26,7 @@ using NetEvolve.Schemas.Xsd.IdentityConstraints.Definitions;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.References;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 using NetEvolve.Schemas.Xsd.Validation.Core;
@@ -229,6 +230,7 @@ internal sealed class CompilationRun
         if (!HasGateErrors(units))
         {
             Build(units, cancellationToken);
+            NumberAnonymousTypes();
             _listeners = ScanListeners(units);
             cancellationToken.ThrowIfCancellationRequested();
             Resolve();
@@ -521,6 +523,47 @@ internal sealed class CompilationRun
             else
             {
                 AddConstraints(child, unit);
+            }
+        }
+    }
+
+    // One sequence per schema document in start-tag order (line, then column); a chameleon document included twice keeps build order.
+    private void NumberAnonymousTypes()
+    {
+        var counters = new Dictionary<string, int>(StringComparer.Ordinal);
+        var ordered = new List<(IXsdComponent Type, int Index)>(_context.AnonymousTypes.Count);
+        for (var i = 0; i < _context.AnonymousTypes.Count; i++)
+        {
+            ordered.Add((_context.AnonymousTypes[i], i));
+        }
+
+        ordered.Sort(
+            static (x, y) =>
+            {
+                var byLine = x.Type.Location.Line.CompareTo(y.Type.Location.Line);
+                if (byLine != 0)
+                {
+                    return byLine;
+                }
+
+                var byColumn = x.Type.Location.Column.CompareTo(y.Type.Location.Column);
+                return byColumn != 0 ? byColumn : x.Index.CompareTo(y.Index);
+            }
+        );
+
+        foreach (var (type, _) in ordered)
+        {
+            var source = type.Location.Source ?? string.Empty;
+            _ = counters.TryGetValue(source, out var count);
+            counters[source] = ++count;
+            switch (type)
+            {
+                case ComplexTypeDefinition complex:
+                    complex.AnonymousOrdinal = count;
+                    break;
+                case SimpleTypeDefinition simple:
+                    simple.AnonymousOrdinal = count;
+                    break;
             }
         }
     }
