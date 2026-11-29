@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// value is its text (SCH-84, #289).
 /// </summary>
 /// <remarks>Not thread-safe: one sink per message builder, started again for every <c>xsl:copy-of</c>.</remarks>
-internal sealed class CopyOfSink : ISequenceSink
+internal sealed class CopyOfSink : IFragmentSink
 {
     private TextSink? _text;
     private IFindingContentBuilder? _content;
@@ -61,10 +61,14 @@ internal sealed class CopyOfSink : ISequenceSink
     }
 
     /// <inheritdoc />
-    public IXmlSink BeginTree() =>
-        throw new InvalidOperationException("A copy into the text of a property never builds a temporary tree.");
+    public IXmlSink BeginTree() => _content!.BeginTree();
 
     /// <inheritdoc />
-    public XdmItem EndTree(IXmlSink tree) =>
-        throw new InvalidOperationException("A copy into the text of a property never builds a temporary tree.");
+    public XdmItem EndTree(IXmlSink tree) => _content!.EndTree(tree);
+
+    /// <inheritdoc />
+    public IXmlSink BeginFragment() => _content!.BeginFragment();
+
+    /// <inheritdoc />
+    public XdmItem EndFragment(IXmlSink tree) => _content!.EndFragment(tree);
 }

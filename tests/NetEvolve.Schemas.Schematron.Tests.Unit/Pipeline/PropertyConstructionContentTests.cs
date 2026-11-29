@@ -57,7 +57,7 @@ public class PropertyConstructionContentTests
         content.WriteChildren(tree);
         tree.EndElement(name);
         tree.EndDocument();
-        return NodeDump.Of(tree.Complete().Document.FirstChild.FirstChild);
+        return NodeDump.Of(tree.Complete().Document.FirstChild);
     }
 
     private static (ContentSink Sink, ValidationResult Result) Run(string property, string instance = "<a id=\"7\"/>")
@@ -80,7 +80,7 @@ public class PropertyConstructionContentTests
         var (sink, _) = Run("<xsl:element name=\"e\"><xsl:value-of select=\"@id\"/></xsl:element>");
 
         await Assert.That(sink.Texts).IsEquivalentTo(["7"]);
-        await Assert.That(sink.Holders.Single()).Contains("<e>7</e>");
+        await Assert.That(sink.Holders.Single()).Contains("<e xmlns='http://purl.oclc.org/dsdl/schematron'>7</e>");
     }
 
     [Test]
@@ -97,7 +97,7 @@ public class PropertyConstructionContentTests
         var (sink, _) = Run("<xsl:attribute name=\"k\">v</xsl:attribute>");
 
         await Assert.That(sink.Texts).IsEquivalentTo(["v"]);
-        await Assert.That(sink.Holders.Single()).Contains("k=\"v\"");
+        await Assert.That(sink.Holders.Single()).Contains("k='v'");
     }
 
     [Test]

@@ -17,7 +17,16 @@ internal sealed partial class CoreParseRun
     private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
 
     private static readonly string[] UnsupportedCopyOfAttributes = ["type", "validation"];
-    private static readonly string[] KeptXsltInstructions = ["value-of"];
+    private static readonly string[] KeptXsltInstructions =
+    [
+        "value-of",
+        "element",
+        "attribute",
+        "text",
+        "comment",
+        "processing-instruction",
+        "copy",
+    ];
 
     private readonly XmlNameTable _names;
     private readonly XmlDocumentTree? _positions;
