@@ -362,10 +362,15 @@ public class XPathQueryBindingTests
     [Arguments("()", "xs:integer", false)]
     [Arguments("r/a", "xs:string", false)]
     [Arguments("xs:date('2020-01-01')", "xs:string", false)]
-    [Arguments("xs:date('2020-01-01')", "xs:date", false)]
+    [Arguments("xs:date('2020-01-01')", "xs:date", true)]
+    [Arguments("xs:date('2020-01-01')", "xs:dateTime", false)]
+    [Arguments("(1, 2)", "xs:integer+", true)]
+    [Arguments("()", "xs:integer?", true)]
+    [Arguments("r/a", "element()*", true)]
+    [Arguments("r/a", "xs:string*", true)]
     [Arguments("5", "xs:boolean", false)]
     [Arguments("xs:float(1)", "xs:double", true)]
-    [Arguments("1.5", "xs:decimal", false)]
+    [Arguments("1.5", "xs:decimal", true)]
     public async Task Evaluate_DeclaredType_FollowsTheFunctionConversionRules(string text, string type, bool accepted)
     {
         using var run = Begin();
@@ -374,6 +379,19 @@ public class XPathQueryBindingTests
         var status = run.TryBindVariable(0, value, new QueryFocus(Document, 1, 1));
 
         await Assert.That(status == QueryStatus.Ok).IsEqualTo(accepted);
+    }
+
+    [Test]
+    [Arguments("xs:nonsense")]
+    [Arguments("xs:integer xs:integer")]
+    [Arguments("xs:integer or true()")]
+    public async Task Compile_UnbindableDeclaredType_IsAStaticProblem(string type)
+    {
+        var ok = Xpath2()
+            .TryCompile("1".AsSpan(), QueryExpressionKind.Value, Scope(null, type), out _, out var problem);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
     }
 
     [Test]

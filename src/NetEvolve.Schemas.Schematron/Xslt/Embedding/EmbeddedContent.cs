@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -56,7 +57,8 @@ internal sealed class EmbeddedContent : IEmbeddedContent
         string? declaredType,
         IReadOnlyList<SchematronNode> content,
         out SchematronProblem problem,
-        string? baseUri = null
+        string? baseUri = null,
+        QueryExpression? typeSource = null
     )
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -77,8 +79,8 @@ internal sealed class EmbeddedContent : IEmbeddedContent
             return QueryStatus.Problem;
         }
 
-        return declaredType is null
-            ? Bind(values, slot, document, out problem)
+        return declaredType is null ? Bind(values, slot, document, out problem)
+            : typeSource is not null ? TryBindConverted(run, slot, typeSource, document, out problem)
             : TryBindTyped(run, slot, declaredType, document, out problem);
     }
 
@@ -87,6 +89,43 @@ internal sealed class EmbeddedContent : IEmbeddedContent
         values.SetValue(slot, XdmSequence.Create(document));
         problem = default;
         return QueryStatus.Ok;
+    }
+
+    // A type beyond the four atomic ones (#392): the value is the sequence of the children of the built document, and the function
+    // conversion rules of the type apply (atomization for an atomic type, a kind test matches the nodes as they are).
+    private static QueryStatus TryBindConverted(
+        IQueryRun run,
+        int slot,
+        QueryExpression typeSource,
+        XdmItem document,
+        out SchematronProblem problem
+    )
+    {
+        if (run is not IParameterRun typed || !document.TryGetNode(out var root))
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The run cannot convert the content of a variable to a declared type.",
+                default
+            );
+            return QueryStatus.Problem;
+        }
+
+        var children = new List<XdmItem>();
+        for (var child = root.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            children.Add(XdmItem.FromNode(new XPathNode(child)));
+        }
+
+        var sequence = XdmSequence.Create(children.ToArray());
+        if (typed.TryBindConverted(slot, in sequence, typeSource, "XPTY0004", default) == QueryStatus.Ok)
+        {
+            problem = default;
+            return QueryStatus.Ok;
+        }
+
+        problem = typed.GetProblem();
+        return QueryStatus.Problem;
     }
 
     // With an as type the value is the item sequence of the content (XSLT 2.0 section 9.3): the children of the built document, with

@@ -261,6 +261,19 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
 
         var statics = StaticContextOf(scope, out var activeHost);
 
+        // The four atomic types of the first release keep their dedicated check; any other sequence type is bound here (#392).
+        SequenceTypeCheck? typeCheck = null;
+        if (
+            scope.DeclaredType is { } declared
+            && !SequenceTypeCheck.IsCanonicalAtomic(declared)
+            && !SequenceTypeCheck.TryCreate(declared, statics, out typeCheck, out var typeDiagnostic)
+        )
+        {
+            expression = null!;
+            problem = StaticProblem(declared, scope, typeDiagnostic);
+            return false;
+        }
+
         var result = XPathExpression.TryCompile(text, statics, activeHost);
         if (!result.Success)
         {
@@ -275,7 +288,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
             new DocumentLocation(scope.BaseUri, 0, 0),
             slots,
             names,
-            scope.DeclaredType
+            scope.DeclaredType,
+            typeCheck
         );
         problem = default;
         return true;
