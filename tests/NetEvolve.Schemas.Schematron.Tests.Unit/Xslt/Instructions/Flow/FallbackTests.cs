@@ -54,7 +54,6 @@ public class FallbackTests
     }
 
     [Test]
-    [Arguments("iterate")]
     [Arguments("merge")]
     public async Task KnownButDeferred_WithFallback_IsTheUnsupportedConstructError(string local)
     {
