@@ -36,6 +36,12 @@ internal sealed class DocumentPool
 
     internal DocumentPool() { }
 
+    /// <summary>
+    /// Gets or sets a filter that every document gets once, right after it is loaded and before it is pooled, so the same absolute URI
+    /// stays the same node (the whitespace declarations of a stylesheet, XSLT 2.0 section 4.3). <see langword="null"/> keeps the tree as loaded.
+    /// </summary>
+    internal Func<XmlDocumentTree, XmlDocumentTree>? Filter { get; set; }
+
     /// <summary>Gets the pool of a context, creating it on first use.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The pool.</returns>
@@ -92,6 +98,11 @@ internal sealed class DocumentPool
         }
 
         var loaded = Load(resolver, reference, baseUri, absolute, options);
+        if (loaded is not null && Filter is { } filter)
+        {
+            loaded = filter(loaded);
+        }
+
         _documents[absolute] = loaded;
         return loaded;
     }

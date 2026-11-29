@@ -178,6 +178,16 @@ internal static class ValidationRun
             functionRun.FunctionCalls = host;
         }
 
+        if (
+            program.XsltTables is { Whitespace.HasStrip: true } documentStripping
+            && run is IXsltFunctionRun documentRun
+        )
+        {
+            // Documents of document() and doc() get the same declarations as the instance, once per URI (#1531).
+            var whitespace = documentStripping.Whitespace;
+            documentRun.DocumentFilter = loaded => XsltWhitespaceStripper.Strip(loaded, whitespace);
+        }
+
         if (program.XsltTables is { Keys.Count: > 0 } keyTables && run is IXsltFunctionRun keyRun)
         {
             // One provider per run: its indexes belong to the documents of this run.

@@ -8,6 +8,7 @@ using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -72,6 +73,13 @@ internal sealed class XPathQueryRun
 
     /// <inheritdoc />
     public XPathRegexGroups? RegexGroups { get; set; }
+
+    /// <inheritdoc />
+    public Func<XmlDocumentTree, XmlDocumentTree>? DocumentFilter
+    {
+        get => _documents.Filter;
+        set => _documents.Filter = value;
+    }
 
     /// <inheritdoc />
     public object? FunctionCalls

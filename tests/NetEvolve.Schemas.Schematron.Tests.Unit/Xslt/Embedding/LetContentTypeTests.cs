@@ -101,6 +101,11 @@ public class LetContentTypeTests
 
         public IXPathDecimalFormatProvider? DecimalFormats { get; set; }
 
+        public System.Func<
+            NetEvolve.Schemas.Xml.Model.XmlDocumentTree,
+            NetEvolve.Schemas.Xml.Model.XmlDocumentTree
+        >? DocumentFilter { get; set; }
+
         public QueryStatus TryEvaluateBoolean(QueryExpression expression, in QueryFocus focus, out bool value) =>
             throw new NotSupportedException();
 

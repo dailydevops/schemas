@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
+using System;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -42,6 +44,12 @@ internal interface IXsltFunctionRun : IQueryRun
     /// leaves the run with the empty set, so only the default format applies.
     /// </summary>
     IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+
+    /// <summary>
+    /// Gets or sets the filter that every document loaded by <c>document()</c> and <c>doc()</c> passes once (the whitespace declarations
+    /// of the stylesheet, #1531); <see langword="null"/> keeps the documents as loaded.
+    /// </summary>
+    Func<XmlDocumentTree, XmlDocumentTree>? DocumentFilter { get; set; }
 
     /// <summary>
     /// Makes the problem of a failed call the problem of the run: the <see cref="IQueryRun.GetProblem"/> of the evaluation that made
