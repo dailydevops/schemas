@@ -31,7 +31,7 @@ public class ConditionalContentTests
     }
 
     [Test]
-    public async Task WherePopulated_Atomic_ZeroLengthStringIsKept_AsAnItem()
+    public async Task WherePopulated_AtomicItem_IsKept()
     {
         var harness = new ConstructionHarness(
             "<xsl:where-populated><xsl:sequence select=\"1\"/></xsl:where-populated>"

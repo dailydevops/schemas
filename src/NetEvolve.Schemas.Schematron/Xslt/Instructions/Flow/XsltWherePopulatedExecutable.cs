@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 /// <summary>
 /// <c>xsl:where-populated</c> (XSLT 3.0 section 8.4.1): runs its sequence constructor into an item sink and passes on the items that
 /// are not deemed empty, so an element without children or a zero-length text node is dropped.
+/// An <c>xsl:attribute</c> or <c>xsl:namespace</c> in the body is not supported yet (#814).
 /// </summary>
 internal sealed class XsltWherePopulatedExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
