@@ -1,3 +1,1 @@
 imaq-include-xml-04
-imaq-pex1-01
-imaq-pex11-05

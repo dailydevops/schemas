@@ -284,30 +284,6 @@ public class XIncludeErrorTests
     }
 
     [Test]
-    public async Task IncludeAsTheDocumentElement_ReportsElementMisplaced()
-    {
-        var outcome = Run(
-            $"<xi:include xmlns:xi=\"{Xi}\" href=\"p.xml\"/>",
-            new FakeResources().Add("file:///a/p.xml", "<p/>")
-        );
-
-        await AssertSingle(outcome, SchematronDiagnosticCodes.ElementMisplaced, 1, 1);
-    }
-
-    [Test]
-    public async Task IncludeAsTheDocumentElementOfAnIncludedDocument_ReportsElementMisplaced()
-    {
-        var files = new FakeResources()
-            .Add("file:///a/lib.xml", $"<xi:include xmlns:xi=\"{Xi}\" href=\"p.xml\"/>")
-            .Add("file:///a/p.xml", "<p/>");
-
-        var outcome = Run(Doc(Inc("lib.xml")), files);
-
-        await AssertSingle(outcome, SchematronDiagnosticCodes.ElementMisplaced);
-        await Assert.That(outcome.Problems[0].Location.Source).IsEqualTo("file:///a/lib.xml");
-    }
-
-    [Test]
     public async Task FallbackOutsideAnInclude_ReportsElementMisplaced()
     {
         var outcome = Run(Doc("\n  " + Fallback("<f/>")), new FakeResources());

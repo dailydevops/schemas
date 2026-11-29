@@ -39,6 +39,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly XmlSymbol _parseName;
     private readonly XmlSymbol _xpointerName;
     private readonly XmlSymbol _encodingName;
+    private readonly XmlSymbol _acceptName;
     private readonly XmlName _xmlBase;
     private string? _base;
     private Uri? _includingBase;
@@ -79,6 +80,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _parseName = names.Intern("parse".AsSpan());
         _xpointerName = names.Intern("xpointer".AsSpan());
         _encodingName = names.Intern("encoding".AsSpan());
+        _acceptName = names.Intern("accept".AsSpan());
         _xmlBase = names.Intern("xml".AsSpan(), "base".AsSpan(), XmlNamespace.AsSpan());
     }
 
@@ -385,15 +387,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     {
         if (local == _includeName)
         {
-            if (_stack.Count == _documentBase)
-            {
-                Fail(
-                    SchematronDiagnosticCodes.ElementMisplaced,
-                    "The xi:include element must not be the document element.",
-                    position
-                );
-            }
-            else if (Top.Kind == FrameKind.Include)
+            if (_stack.Count > 0 && Top.Kind == FrameKind.Include)
             {
                 Fail(
                     SchematronDiagnosticCodes.ElementMisplaced,
@@ -420,7 +414,12 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         else if (local == _fallbackName)
         {
             var include = _stack.Count == _documentBase || Top.Kind != FrameKind.Include ? null : Top.Include;
-            if (include is null || include.HasFallback)
+            if (include is null && IsSuppressed())
+            {
+                // XInclude 3.2: a fallback that is not used must not generate errors, even if it is broken.
+                _skip = 1;
+            }
+            else if (include is null || include.HasFallback)
             {
                 Fail(
                     SchematronDiagnosticCodes.ElementMisplaced,
@@ -467,6 +466,10 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             include.Encoding = value.ToString();
         }
+        else if (name.Local == _acceptName)
+        {
+            include.Accept = value.ToString();
+        }
     }
 
     /// <summary>Reads the attributes of an <c>xi:include</c> element, loads its resource, and merges it.</summary>
@@ -491,6 +494,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.Position
             );
         }
+        else if (include.Accept is not null && !IsPrintableAscii(include.Accept))
+        {
+            Fail(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The accept attribute of xi:include must only hold the characters #x20 through #x7E.",
+                include.Position
+            );
+        }
         else if (include.Href is null)
         {
             Fail(
@@ -500,6 +511,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.XPointer is null
                     ? "The xi:include element has no href attribute."
                     : "The xpointer attribute of xi:include without href, which addresses the including document, is not supported yet.",
+                include.Position
+            );
+        }
+        else if (UriReference.Resolve(include.Href, _base).Code == CoreDiagnosticCodes.ResourceReferenceInvalid)
+        {
+            Fail(
+                CoreDiagnosticCodes.ResourceReferenceInvalid,
+                "The reference '" + include.Href + "' is not a valid IRI reference.",
                 include.Position
             );
         }
@@ -515,6 +534,19 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Load(include, text, at);
         }
+    }
+
+    private static bool IsPrintableAscii(string value)
+    {
+        foreach (var c in value)
+        {
+            if (c is < ' ' or > '~')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Parses the pointer before the load: a syntax error is a resource error, a pointer without a supported part is fatal.</summary>
