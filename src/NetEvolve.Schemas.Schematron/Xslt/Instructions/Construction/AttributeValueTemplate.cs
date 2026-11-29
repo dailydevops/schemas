@@ -249,7 +249,9 @@ internal sealed class AttributeValueTemplate
         XsltProblems.Report(
             context.Problems,
             SchematronDiagnosticCodes.AttributeInvalid,
-            $"The attribute '{attributeName}' of the element {reason}.",
+            attributeName.Length == 0
+                ? $"The text value template of the element {reason}."
+                : $"The attribute '{attributeName}' of the element {reason}.",
             element,
             constraint
         );
