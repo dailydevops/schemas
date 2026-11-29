@@ -113,7 +113,8 @@ internal static class XsltGlobalCompile
                 isParameter,
                 required,
                 XsltElementResolver.LocationOf(element, null),
-                hasContent ? element : null
+                hasContent ? element : null,
+                context.Scope.BaseUri
             )
         );
         return true;

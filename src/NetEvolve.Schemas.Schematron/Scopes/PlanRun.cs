@@ -197,7 +197,7 @@ internal sealed class PlanRun
 
             var value = global.Value is null
                 ? null
-                : Compile(global.Value, global.Location, schemaCount, global.DeclaredType);
+                : Compile(global.Value, global.Location, schemaCount, global.DeclaredType, global.BaseUri);
             if (global.Value is null || value is not null)
             {
                 into.Add(
@@ -277,7 +277,19 @@ internal sealed class PlanRun
             return;
         }
 
-        into.Add(new VariableSlot(let.Name, slot, level, let.Location, null, null, null, content: let.Content));
+        into.Add(
+            new VariableSlot(
+                let.Name,
+                slot,
+                level,
+                let.Location,
+                null,
+                null,
+                null,
+                content: let.Content,
+                baseUri: let.BaseUri
+            )
+        );
     }
 
     // Compiles a value in the scope of its position: everything declared before slot, and nothing after it.

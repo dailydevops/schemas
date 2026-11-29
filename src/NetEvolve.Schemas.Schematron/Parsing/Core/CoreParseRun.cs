@@ -79,7 +79,7 @@ internal sealed partial class CoreParseRun
         _rejectXslt = IsXsltBinding(Attribute(element, "queryBinding"));
         ReadContainerChildren(element, parts, isLibrary: false);
 
-        return new SchematronSchema(
+        var schema = new SchematronSchema(
             Location(element),
             parts.Title,
             parts.Paragraphs.ToArray(),
@@ -100,6 +100,7 @@ internal sealed partial class CoreParseRun
             parts.Foreign.ToArray(),
             parts.Includes.ToArray()
         );
+        return WithBase(schema, element);
     }
 
     private void ReadContainerChildren(XmlNode element, ContainerParts parts, bool isLibrary)

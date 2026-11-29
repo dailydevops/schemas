@@ -17,7 +17,8 @@ internal sealed class VariableSlot
         SchematronProblem? staticProblem,
         bool isParameter = false,
         IReadOnlyList<SchematronNode>? content = null,
-        bool hasGlobalContent = false
+        bool hasGlobalContent = false,
+        string? baseUri = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -33,6 +34,7 @@ internal sealed class VariableSlot
         IsParameter = isParameter;
         Content = content;
         HasGlobalContent = hasGlobalContent;
+        BaseUri = baseUri;
     }
 
     internal string Name { get; }
@@ -69,4 +71,7 @@ internal sealed class VariableSlot
     /// whose compiled body the <see cref="IEmbeddedContent"/> of the run holds.
     /// </summary>
     internal bool HasGlobalContent { get; }
+
+    /// <summary>Gets the base URI that an <c>xml:base</c> sets for the declaration, or <see langword="null"/> for none (#1499).</summary>
+    internal string? BaseUri { get; }
 }

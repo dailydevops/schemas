@@ -33,7 +33,10 @@ internal sealed partial class ResolveRun
                     schema.Phases,
                     schemaParts.Rules.ToArray(),
                     schemaParts.Foreign.ToArray()
-                );
+                )
+                {
+                    BaseUri = schema.BaseUri,
+                };
             case SchematronLibrary library:
                 var libraryParts = RebuildContainer(library);
                 return new SchematronLibrary(
