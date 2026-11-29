@@ -705,6 +705,20 @@ internal sealed class XsltDeclarations
         return executable is not null;
     }
 
+    // The condition of an xsl:include or xsl:import runs on the binding the schema names, before the schema is compiled: it sees no
+    // variable, so a static parameter or variable is not part of it. A binding that is not registered is reported by the compiler.
+    internal static XsltReferenceCondition? ReferenceCondition(SchematronSchema schema) =>
+        PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
+            ? (XPathNode element, string? systemId, IProblemSink sink, out bool excluded) =>
+                XsltUseWhen.TryIsExcluded(
+                    element,
+                    binding,
+                    Scope(schema, element, []),
+                    new XsltModuleProblemSink(sink, systemId),
+                    out excluded
+                )
+            : null;
+
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.
     private QueryStaticScope Scope(XPathNode element) => Scope(_schema, element, _variableNames);
 

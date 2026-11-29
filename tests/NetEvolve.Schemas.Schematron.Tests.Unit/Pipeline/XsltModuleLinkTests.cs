@@ -4,7 +4,11 @@ using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Loading.Inclusion;
+using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -101,6 +105,29 @@ public class XsltModuleLinkTests
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
         await Assert.That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ResourceNotFound)).IsFalse();
+    }
+
+    [Test]
+    public async Task ReferenceConditionOfAnUnregisteredBinding_IsNull()
+    {
+        var parsed = InclusionFixture.Parse(Wrap(Pattern, " queryBinding=\"bogus\""));
+
+        await Assert.That(XsltDeclarations.ReferenceCondition(parsed.Schema)).IsNull();
+    }
+
+    [Test]
+    public async Task ResolverWithoutAReferenceCondition_LoadsAnExcludedReference()
+    {
+        var parsed = InclusionFixture.Parse(
+            Wrap("<xsl:include " + Xsl + " href=\"missing.xsl\" use-when=\"false()\"/>" + Pattern)
+        );
+        var problems = new FakeProblemSink();
+        var loader = new ModuleLoader(new InMemoryResourceResolver(), ValidationLimits.Default);
+
+        var ok = new ModelResolver(_ => null).TryResolve(parsed, loader, problems, out _);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problems.Problems.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceNotFound);
     }
 
     [Test]
