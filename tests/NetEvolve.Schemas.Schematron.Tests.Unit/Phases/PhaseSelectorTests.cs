@@ -186,18 +186,17 @@ public class PhaseSelectorTests
     }
 
     [Test]
-    [Arguments("x", null)]
-    [Arguments(null, "y")]
-    public async Task PhaseWithFromOrWhen_ReportsUnsupported_EvenWhenNotSelected(string? from, string? when)
+    [Arguments("x")]
+    public async Task PhaseWithFrom_ReportsUnsupported_EvenWhenNotSelected(string? from)
     {
-        var schema = Schema(null, [Phase("gated", [], null, from, when)], Pattern("p1"));
+        var schema = Schema(null, [Phase("gated", [], null, from)], Pattern("p1"));
 
         var (ok, _, problems) = Run(schema, "#ALL");
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problems.Problems.Count).IsEqualTo(1);
         await Assert.That(problems.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(problems.Problems[0].Message).Contains(from is null ? "when" : "from");
+        await Assert.That(problems.Problems[0].Message).Contains("from");
     }
 
     [Test]

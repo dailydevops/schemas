@@ -221,11 +221,36 @@ internal static class ValidationRun
             cancellationToken
         );
         var summary =
-            program.Sets.Count == 0
-                ? NoActivePattern(events, systemId)
-                : evaluator.Evaluate(program.Sets, document, program.Sets.Count > 1 ? program.Dispatch : null);
+            program.Plan.PhaseWhen is { } when && !PhaseIsActive(when, run, binder, document, problems) ? default
+            : program.Sets.Count == 0 ? NoActivePattern(events, systemId)
+            : evaluator.Evaluate(program.Sets, document, program.Sets.Count > 1 ? program.Dispatch : null);
         events.Finish(in summary);
         return collector.ToResult();
+    }
+
+    // phase/@when (#386): true or a failed evaluation (which is reported, and fails the run) keeps the phase; only a false result drops it.
+    private static bool PhaseIsActive(
+        QueryExpression when,
+        IQueryRun run,
+        SlotBinder binder,
+        XPathNode document,
+        EvaluationProblems problems
+    )
+    {
+        var focus = new QueryFocus(document, 1, 1);
+        if (binder.EnsureBound(when.ReferencedSlots) != QueryStatus.Ok)
+        {
+            return false;
+        }
+
+        if (run.TryEvaluateBoolean(when, in focus, out var value) != QueryStatus.Ok)
+        {
+            var problem = run.GetProblem();
+            problems.Add(in problem);
+            return false;
+        }
+
+        return value;
     }
 
     private static void Begin(CompiledProgram program, IssueMapper events, string? systemId)

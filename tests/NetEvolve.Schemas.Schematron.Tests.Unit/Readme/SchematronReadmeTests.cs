@@ -485,7 +485,6 @@ public class SchematronReadmeTests
 
     [Test]
     [Arguments("<sch:phase id=\"p\" from=\"order\"><sch:active pattern=\"a\"/></sch:phase>", "p")]
-    [Arguments("<sch:phase id=\"p\" when=\"true()\"><sch:active pattern=\"a\"/></sch:phase>", "p")]
     public async Task UnsupportedSchematronConstruct_IsRejectedAtBuild(
         string fragment,
         string phase,
