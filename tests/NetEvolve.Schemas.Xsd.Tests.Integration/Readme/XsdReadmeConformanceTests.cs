@@ -23,52 +23,70 @@ public class XsdReadmeConformanceTests
         "tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt";
 
     [Test]
-    public async Task Readme_StatesTheRowOfTheSchemaTests(CancellationToken cancellationToken)
+    [Arguments(XstsVersions.V10)]
+    [Arguments(XstsVersions.V11)]
+    public async Task Readme_StatesTheRowOfTheSchemaTests(string version, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var applicable = await Applicable(XstsKind.Schema, cancellationToken);
-        var failed = Failures(SchemaFailures);
+        ArgumentNullException.ThrowIfNull(version);
+        var applicable = await Applicable(XstsKind.Schema, version, cancellationToken);
+        var failed = Failures(SchemaFailures, version);
 
         await Assert.That(failed).IsGreaterThan(0);
         await Assert.That(ReadmeSamples.ReadText(Readme)).Contains(Row("Schema tests", applicable, failed));
     }
 
     [Test]
-    public async Task Readme_StatesTheRowOfTheInstanceTests(CancellationToken cancellationToken)
+    [Arguments(XstsVersions.V10)]
+    [Arguments(XstsVersions.V11)]
+    public async Task Readme_StatesTheRowOfTheInstanceTests(string version, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var applicable = await Applicable(XstsKind.Instance, cancellationToken);
-        var failed = Failures(InstanceFailures);
+        ArgumentNullException.ThrowIfNull(version);
+        var applicable = await Applicable(XstsKind.Instance, version, cancellationToken);
+        var failed = Failures(InstanceFailures, version);
 
         await Assert.That(failed).IsGreaterThan(0);
         await Assert.That(ReadmeSamples.ReadText(Readme)).Contains(Row("Instance tests", applicable, failed));
     }
 
     [Test]
-    public async Task Readme_StatesTheTotalAndTheExcludedCasesOfXsd10(CancellationToken cancellationToken)
+    [Arguments(XstsVersions.V10)]
+    [Arguments(XstsVersions.V11)]
+    public async Task Readme_StatesTheTotalAndTheExcludedCasesOfTheVersion(
+        string version,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(version);
         var selection = await XstsSuite.LoadSelectionAsync(cancellationToken);
-        var applicable = selection.Selected.Count(c => c.Version == XstsVersions.V10);
-        var failed = Failures(SchemaFailures) + Failures(InstanceFailures);
-        var excluded = selection.Excluded.Count(c => c.Id.StartsWith(XstsVersions.V10 + "/", StringComparison.Ordinal));
+        var applicable = selection.Selected.Count(c => c.Version == version);
+        var failed = Failures(SchemaFailures, version) + Failures(InstanceFailures, version);
+        var excluded = selection.Excluded.Count(c => c.Id.StartsWith(version + "/", StringComparison.Ordinal));
         var readme = ReadmeSamples.ReadText(Readme);
 
         await Assert.That(readme).Contains(Row("Both", applicable, failed));
-        await Assert.That(readme).Contains($"{excluded.ToString(CultureInfo.InvariantCulture)} excluded cases");
+        await Assert
+            .That(readme)
+            .Contains($"{excluded.ToString(CultureInfo.InvariantCulture)} excluded cases of XSD {version}");
     }
 
-    private static async Task<int> Applicable(XstsKind kind, CancellationToken cancellationToken)
+    private static async Task<int> Applicable(XstsKind kind, string version, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XstsSuite.LoadSelectionAsync(cancellationToken);
-        return selection.Selected.Count(c => c.Version == XstsVersions.V10 && c.Case.Kind == kind);
+        return selection.Selected.Count(c => c.Version == version && c.Case.Kind == kind);
     }
 
     // One line per case; the lines that start with a hash are the header.
-    private static int Failures(string relativePath) =>
+    private static int Failures(string relativePath, string version) =>
         ReadmeSamples
-            .ReadText(relativePath)
+            .ReadText(
+                string.Equals(version, XstsVersions.V11, StringComparison.Ordinal)
+                    ? relativePath.Replace("known-failures.txt", "known-failures-11.txt", StringComparison.Ordinal)
+                    : relativePath
+            )
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Count(line => line[0] != '#');
 
