@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 /// </summary>
 /// <remarks>
 /// Every resource is read through a <see cref="SandboxedFileSystemResourceResolver"/> rooted at the suite. A case that needs the
-/// <c>xpointer()</c> scheme (#1542) or the unparsed and unexpanded entities of a document type declaration (the tree keeps
+/// unparsed and unexpanded entities of a document type declaration (the tree keeps
 /// neither) is skipped with its reason. An <c>error</c> case passes when the input is not well formed or the resolver reports a
 /// problem; a <c>success</c> case passes when the merged tree equals the reference result.
 /// </remarks>
@@ -21,7 +21,6 @@ internal static class XIncludeRunner
 {
     private static readonly Dictionary<string, string> Unsupported = new(StringComparer.Ordinal)
     {
-        ["xpointer-scheme"] = "Needs the xpointer() scheme, which is not supported (#1542).",
         ["unexpanded-entities"] = "Needs unexpanded entity references, which the tree does not keep.",
         ["unparsed-entities"] = "Needs unparsed entities and notations, which the tree does not keep (#731).",
     };

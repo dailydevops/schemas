@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
@@ -103,28 +104,212 @@ public class XIncludeXPointerTests
     }
 
     [Test]
-    [Arguments("xpointer(/r)")]
-    [Arguments("xmlns(p=urn:p) foo(bar)")]
-    public async Task UnsupportedScheme_ReportsTheExplicitError_EvenWithAFallback(string expression)
+    [Arguments("")]
+    [Arguments(" href=\"\"")]
+    public async Task WithoutHref_AddressesTheIncludingDocument_WithoutLoading(string href)
     {
-        ArgumentNullException.ThrowIfNull(expression);
+        ArgumentNullException.ThrowIfNull(href);
         var files = Files();
 
-        var outcome = Run(Doc("\n  " + Pointer(expression, Fallback("<f/>"))), files);
+        var outcome = Run(Doc("<a xml:id=\"x\"><b/></a><xi:include" + href + " xpointer=\"x\"/>"), files);
 
-        await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported, 2, 3);
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a id=\"x\"><b></b></a><a id=\"x\"><b></b></a></root>");
         await Assert.That(files.Requests.Count).IsEqualTo(0);
     }
 
     [Test]
-    public async Task WithoutHref_ReportsUnsupportedWithoutLoading()
+    public async Task WithoutHref_InAnIncludedDocument_AddressesThatDocument()
+    {
+        var part = "<r xmlns:xi=\"" + Xi + "\"><a xml:id=\"x\"/><xi:include xpointer=\"element(/1/1)\"/></r>";
+
+        var outcome = Run(Doc(Inc("part.xml")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).Contains("<a id=\"x\"></a><a id=\"x\"></a></r>");
+    }
+
+    [Test]
+    [Arguments("element(/1)")]
+    [Arguments("element(/1/1)")]
+    public async Task WithoutHref_ThatIncludesItself_ReportsACycle(string expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+
+        var outcome = Run(Doc("<xi:include xpointer=\"" + expression + "\"/>"), Files());
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle);
+    }
+
+    [Test]
+    public async Task WithoutHref_ChainOfMoreThanTheNestingCap_ReportsTheDepthLimit()
+    {
+        var body = new System.Text.StringBuilder("<xi:include xpointer=\"n0\"/>");
+        for (var i = 0; i < 300; i++)
+        {
+            body.Append("<e xml:id=\"n")
+                .Append(i)
+                .Append("\"><xi:include xpointer=\"n")
+                .Append(i + 1)
+                .Append("\"/></e>");
+        }
+
+        var outcome = Run(Doc(body.ToString()), Files(), ValidationLimits.Default.WithMaxDepth(5_000));
+
+        await AssertSingle(outcome, CoreDiagnosticCodes.DepthLimitExceeded);
+    }
+
+    [Test]
+    public async Task WithoutHref_AddressingNothing_UsesTheFallback()
+    {
+        var outcome = Run(Doc("<xi:include xpointer=\"nope\">" + Fallback("<f/>") + "</xi:include>"), Files());
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><f></f></root>");
+    }
+
+    [Test]
+    public async Task Parts_OnlyUnknownSchemes_IsAResourceError_ThatUsesTheFallback()
     {
         var files = Files();
 
-        var outcome = Run(Doc("\n  <xi:include xpointer=\"element(/1)\"/>"), files);
+        var outcome = Run(Doc(Pointer("foo(bar) baz(1)", Fallback("<f/>"))), files);
 
-        await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported, 2, 3);
-        await Assert.That(files.Requests.Count).IsEqualTo(0);
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><f></f></root>");
+    }
+
+    [Test]
+    public async Task Parts_OnlyUnknownSchemes_WithoutFallback_ReportsAnUnresolvedPointer()
+    {
+        var outcome = Run(Doc(Pointer("foo(bar)")), Files());
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task Selection_InheritsTheXmlBaseOfItsAncestors()
+    {
+        var part = "<r xml:base=\"http://example.com/d/\"><a/></r>";
+
+        var outcome = Run(Doc(Pointer("element(/1/1)")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a base=\"http://example.com/d/\"></a></root>");
+    }
+
+    [Test]
+    [Arguments("xpointer(/r/c/d)", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    [Arguments("xpointer(//d[@k='v'])", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    [Arguments("xpointer(/r/a/b)", "<root><b base=\"part.xml\"></b></root>")]
+    [Arguments("xpointer(//*[@xml:id='x'])", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
+    [Arguments("xpointer(//c|//a)", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
+    [Arguments("xpointer(//nope) element(/1/2/1)", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    [Arguments("xpointer(/r/a/@xml:id) xpointer(/r/c)", "<root><c base=\"part.xml\"><d k=\"v\"></d></c></root>")]
+    [Arguments("  xpointer( /r/c/d )  ", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    [Arguments("xpointer(//d[@k='v^)'])  xpointer(//d[@k='v'])", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
+    public async Task XpointerScheme_SelectsTheFirstElementOfTheFirstSuccessfulPart(string expression, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+
+        var outcome = Run(Doc(Pointer(expression)), Files());
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task XmlnsScheme_BindsThePrefixForTheFollowingParts()
+    {
+        var part = "<r xmlns:n=\"urn:n\"><n:a/><a/></r>";
+
+        var outcome = Run(Doc(Pointer("xmlns(p=urn:n) xpointer(//p:a)")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a base=\"part.xml\"></a></root>");
+    }
+
+    [Test]
+    [Arguments("xpointer(//p:a) xmlns(p=urn:n)")]
+    [Arguments("xmlns(p=urn:n)")]
+    [Arguments("xmlns(p=urn:other) xpointer(//p:a)")]
+    [Arguments("xpointer(/)")]
+    [Arguments("xpointer(count(//*))")]
+    [Arguments("xpointer(/r/@nope)")]
+    [Arguments("xpointer(//nope)")]
+    public async Task XpointerScheme_AddressingNoElement_IsAnUnresolvedPointer(string expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+        var part = "<r xmlns:n=\"urn:n\"><n:a/></r>";
+
+        var outcome = Run(Doc("\n  " + Pointer(expression)), Files(part));
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid, 2, 3);
+    }
+
+    [Test]
+    [Arguments("xpointer(/r/)")]
+    [Arguments("xpointer()")]
+    [Arguments("xpointer(//p:a)")]
+    [Arguments("xmlns(p)")]
+    [Arguments("xmlns(=urn:n)")]
+    [Arguments("xmlns(1p=urn:n)")]
+    [Arguments("xpointer(/r")]
+    public async Task XpointerScheme_Malformed_IsAResourceError_ThatUsesTheFallback(string expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+
+        var outcome = Run(Doc("a" + Pointer(expression, Fallback("<f/>")) + "b"), Files());
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root>a<f></f>b</root>");
+    }
+
+    [Test]
+    public async Task XpointerScheme_WithoutHref_AddressesTheIncludingDocument()
+    {
+        var outcome = Run(
+            Doc("<a xml:id=\"x\"><b/></a><xi:include xpointer=\"xmlns(t=urn:t) xpointer(/t:root/t:a/t:b)\"/>"),
+            Files()
+        );
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a id=\"x\"><b></b></a><b></b></root>");
+    }
+
+    [Test]
+    public async Task XpointerScheme_SelectingTheIncludeItself_ReportsACycle()
+    {
+        var outcome = Run(Doc("<xi:include xpointer=\"xpointer(/*/*[1])\"/>"), Files());
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle);
+    }
+
+    [Test]
+    public async Task WithoutHref_ChainOfSameDocumentIncludes_ResolvesTheBaseOfTheAncestorsOnce()
+    {
+        var part =
+            "<r xmlns:xi=\""
+            + Xi
+            + "\" xml:base=\"sub/\"><a xml:id=\"x\"><xi:include xpointer=\"y\"/></a><b xml:id=\"y\"/></r>";
+
+        var outcome = Run(Doc(Inc("part.xml", " xpointer=\"x\"")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).Contains("<a id=\"x\" base=\"sub/\"><b id=\"y\"></b></a>");
+        await Assert.That(outcome.Text).DoesNotContain("sub/sub/");
+    }
+
+    [Test]
+    public async Task WithoutHref_SelectionBelowAnXmlBaseAncestor_KeepsItsBaseOnTheCopy()
+    {
+        var part =
+            "<r xmlns:xi=\"" + Xi + "\"><s xml:base=\"sub/\"><a xml:id=\"x\"/></s><xi:include xpointer=\"x\"/></r>";
+
+        var outcome = Run(Doc(Inc("part.xml")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).Contains("<a id=\"x\" base=\"sub/\"></a></r>");
     }
 
     [Test]
