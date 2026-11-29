@@ -144,7 +144,7 @@ internal static class ValidationRun
             CancellationToken = cancellationToken,
         };
         var binder = new SlotBinder(program.Plan, run, new QueryFocus(document, 1, 1), problems, embedded);
-        if (program.XsltTables is { Functions.Count: > 0 } tables && run is IXsltFunctionRun functionRun)
+        if (program.XsltTables is { } tables && run is IXsltFunctionRun functionRun)
         {
             // The slots of the functions lie above every slot of the plan, so the run grows its slot table on the first bind.
             var caller = new XsltFunctionCaller(
