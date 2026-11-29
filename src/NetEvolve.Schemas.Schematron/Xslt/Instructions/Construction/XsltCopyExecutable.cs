@@ -17,16 +17,23 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
 {
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
+    private readonly XsltExecutable? _attributeSets;
     private readonly int[] _slots;
 
-    internal XsltCopyExecutable(XsltBodyExecutable body, DocumentLocation location, int slotEnd)
+    internal XsltCopyExecutable(
+        XsltBodyExecutable body,
+        DocumentLocation location,
+        int slotEnd,
+        XsltExecutable? attributeSets = null
+    )
     {
         ArgumentNullException.ThrowIfNull(body);
 
         _body = body;
         _location = location;
+        _attributeSets = attributeSets;
         SlotEnd = slotEnd;
-        _slots = new SlotSet().Add(body).ToArray();
+        _slots = new SlotSet().Add(body).Add(attributeSets).ToArray();
     }
 
     /// <inheritdoc />
@@ -84,7 +91,8 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
             ),
             namespaces.ToArray(),
             [],
-            _body
+            _body,
+            _attributeSets
         );
     }
 }

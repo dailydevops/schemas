@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
@@ -10,8 +12,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// constructor.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>use-attribute-sets</c> (#34), <c>type</c> and <c>validation</c> (#23), and <c>inherit-namespaces="no"</c> (#813)
-/// are the unsupported construct error.
+/// Limitations: <c>type</c> and <c>validation</c> (#23) and <c>inherit-namespaces="no"</c> (#813) are the unsupported construct
+/// error. The attribute sets of <c>use-attribute-sets</c> (#34) run before the content, so the content can override them.
 /// </remarks>
 internal sealed class XsltElementInstruction : IXsltInstruction
 {
@@ -29,14 +31,9 @@ internal sealed class XsltElementInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        var ok = ConstructionCompile.CheckUnsupported(
-            context,
-            element,
-            "xsl:element",
-            "use-attribute-sets",
-            "validation",
-            "type"
-        );
+        var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:element", "validation", "type");
+        _ = XsltElementReader.TryGetAttribute(element, "use-attribute-sets", out var used);
+        ok &= XsltAttributeSetUse.TryCompile(context, used, out var sets, out var setsEnd);
         ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:element");
         ok &= NameTemplate.TryCompile(context, true, out var name);
         ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
@@ -45,7 +42,13 @@ internal sealed class XsltElementInstruction : IXsltInstruction
             return false;
         }
 
-        executable = new XsltElementExecutable(name, body, XsltElementResolver.LocationOf(element, null), slotEnd);
+        executable = new XsltElementExecutable(
+            name,
+            body,
+            XsltElementResolver.LocationOf(element, null),
+            Math.Max(slotEnd, setsEnd),
+            sets
+        );
         return true;
     }
 }

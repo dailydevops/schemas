@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
@@ -11,8 +13,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// instruction node is copied as it is, and an atomic value is returned, without running the content.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>use-attribute-sets</c> (#34), <c>type</c> and <c>validation</c> (#23), and <c>copy-namespaces="no"</c> and
-/// <c>inherit-namespaces="no"</c> (#813) are the unsupported construct error.
+/// Limitations: <c>type</c> and <c>validation</c> (#23), and <c>copy-namespaces="no"</c> and <c>inherit-namespaces="no"</c> (#813) are
+/// the unsupported construct error. The attribute sets of <c>use-attribute-sets</c> (#34) apply to a copied element only.
 /// </remarks>
 internal sealed class XsltCopyInstruction : IXsltInstruction
 {
@@ -30,14 +32,9 @@ internal sealed class XsltCopyInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        var ok = ConstructionCompile.CheckUnsupported(
-            context,
-            element,
-            "xsl:copy",
-            "use-attribute-sets",
-            "validation",
-            "type"
-        );
+        var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:copy", "validation", "type");
+        _ = XsltElementReader.TryGetAttribute(element, "use-attribute-sets", out var used);
+        ok &= XsltAttributeSetUse.TryCompile(context, used, out var sets, out var setsEnd);
         ok &= ConstructionCompile.TryReadSwitch(context, element, "copy-namespaces", "xsl:copy");
         ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:copy");
         ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
@@ -46,7 +43,12 @@ internal sealed class XsltCopyInstruction : IXsltInstruction
             return false;
         }
 
-        executable = new XsltCopyExecutable(body, XsltElementResolver.LocationOf(element, null), slotEnd);
+        executable = new XsltCopyExecutable(
+            body,
+            XsltElementResolver.LocationOf(element, null),
+            Math.Max(slotEnd, setsEnd),
+            sets
+        );
         return true;
     }
 }

@@ -406,7 +406,7 @@ public class SchematronReadmeTests
             await Assert.That(HasStage(row![2])).IsTrue().Because("xsl:" + local);
         }
 
-        await Assert.That(rows).IsEqualTo(30);
+        await Assert.That(rows).IsEqualTo(31);
     }
 
     [Test]

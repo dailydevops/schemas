@@ -14,7 +14,8 @@ internal sealed class XsltCompileContext
         Func<XPathNode, XsltExecutable?> compileChild,
         IProblemSink problems,
         IQueryBinding? binding = null,
-        Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null
+        Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null,
+        IXsltAttributeSets? attributeSets = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -27,6 +28,7 @@ internal sealed class XsltCompileContext
         Problems = problems;
         Binding = binding;
         _compileChildIn = compileChildIn;
+        AttributeSets = attributeSets;
     }
 
     internal XPathNode Element { get; }
@@ -43,6 +45,12 @@ internal sealed class XsltCompileContext
     /// instruction with an expression needs it. Design #150 EP-12 carries it on the scope; until the scope has it, the context does.
     /// </summary>
     internal IQueryBinding? Binding { get; }
+
+    /// <summary>
+    /// Gets the attribute sets of the stylesheet that <c>use-attribute-sets</c> names (#34), or <see langword="null"/> when the compiler
+    /// gave none, which is the stylesheet without an attribute set.
+    /// </summary>
+    internal IXsltAttributeSets? AttributeSets { get; }
 
     /// <summary>
     /// Compiles a child element in a scope that the parent extended, for example with the parameters of a function or a local

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -17,7 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// XSLT namespace (its value is an attribute value template), and the content of the sequence constructor.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>xsl:use-attribute-sets</c> (#34), <c>xsl:type</c> and <c>xsl:validation</c> (#23),
+/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23),
 /// <c>xsl:extension-element-prefixes</c>, <c>xsl:default-collation</c>, and <c>xsl:xpath-default-namespace</c> (#815), and
 /// <c>xsl:inherit-namespaces="no"</c> (#813) are the unsupported construct error. The excluded namespaces are the XSLT namespace and
 /// those that <c>exclude-result-prefixes</c> designates on the element and its ancestors; an invalid token of an ancestor is not
@@ -48,10 +49,17 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         var ok = TryCollectExcluded(context, element, excluded);
 
         var attributes = new List<LiteralAttribute>();
+        string? used = null;
         for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
             ok &= TryReadAttribute(context, element, attribute, names, attributes);
+            if (IsUseAttributeSets(attribute, names))
+            {
+                used = attribute.StringValue;
+            }
         }
+
+        ok &= XsltAttributeSetUse.TryCompile(context, used, out var sets, out var setsEnd);
 
         var namespaces = new List<NamespaceBinding>();
         for (var ns = node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
@@ -82,10 +90,19 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             attributes.ToArray(),
             body,
             XsltElementResolver.LocationOf(element, null),
-            slotEnd
+            Math.Max(slotEnd, setsEnd),
+            sets
         );
         return true;
     }
+
+    private static bool IsUseAttributeSets(XmlNode attribute, XmlNameTable names) =>
+        string.Equals(names.GetString(attribute.Name.Local), "use-attribute-sets", StringComparison.Ordinal)
+        && string.Equals(
+            names.GetString(attribute.Name.NamespaceUri),
+            XsltInstructionRegistry.Namespace,
+            StringComparison.Ordinal
+        );
 
     private static bool TryReadAttribute(
         XsltCompileContext context,
@@ -127,15 +144,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                 return true;
             case "inherit-namespaces":
                 return ConstructionCompile.TryAcceptSwitch(context, element, written, "literal result", value);
-            case "use-attribute-sets":
-                ConstructionCompile.ReportUnsupported(
-                    context,
-                    element,
-                    written,
-                    "literal result",
-                    ConstructionCompile.AttributeSetReason
-                );
-                return false;
+            case "use-attribute-sets": // expanded by the compile of the element
+                return true;
             case "type":
             case "validation":
                 ConstructionCompile.ReportUnsupported(

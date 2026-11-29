@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
@@ -26,13 +27,24 @@ internal sealed class XsltDeclarations
     private readonly IQueryBinding _binding;
     private readonly IXsltInstructionRegistry _registry;
     private readonly IReadOnlyList<string> _variableNames;
+    private readonly XsltAttributeSets? _attributeSets;
 
-    private XsltDeclarations(SchematronSchema schema, IQueryBinding binding, IReadOnlyList<string> variableNames)
+    private XsltDeclarations(
+        SchematronSchema schema,
+        IQueryBinding binding,
+        IReadOnlyList<string> variableNames,
+        XsltModuleSet? modules = null
+    )
     {
         _schema = schema;
         _binding = binding;
         _registry = XsltRegistryCatalog.Shared.Default;
         _variableNames = variableNames;
+
+        // The instructions that use an attribute set compile in the second pass and later, where the names of the plan are known (#34).
+        _attributeSets = modules is null
+            ? null
+            : new XsltAttributeSets(XsltAttributeSetTable.Create(modules), TryCompileAttribute);
     }
 
     /// <summary>
@@ -186,7 +198,7 @@ internal sealed class XsltDeclarations
             names.Add(string.Empty);
         }
 
-        var step = new XsltDeclarations(schema, binding, names);
+        var step = new XsltDeclarations(schema, binding, names, modules);
         var ok = XsltModuleCompiler.TryCompile(
             Select(modules, functions: true),
             step._registry,
@@ -251,7 +263,7 @@ internal sealed class XsltDeclarations
                 names.Add(string.Empty);
             }
 
-            var step = new XsltDeclarations(schema, binding, names);
+            var step = new XsltDeclarations(schema, binding, names, modules);
             var instruction = new ContentInstruction(slot);
             var compiled = step.Compile(
                 declaration.Element,
@@ -351,12 +363,17 @@ internal sealed class XsltDeclarations
         }
     }
 
+    // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
         foreach (var declaration in modules.Declarations)
         {
-            if (XsltElementReader.IsXslt(declaration.Element.Node, "function") == functions)
+            var node = declaration.Element.Node;
+            if (
+                (XsltElementReader.IsXslt(node, "function") || XsltElementReader.IsXslt(node, "attribute-set"))
+                == functions
+            )
             {
                 selected.Add(declaration);
             }
@@ -399,7 +416,15 @@ internal sealed class XsltDeclarations
             return Compile(child, resolved, inner, systemId, problems);
         }
 
-        var context = new XsltCompileContext(element, scope, child => Child(child, scope), problems, _binding, Child);
+        var context = new XsltCompileContext(
+            element,
+            scope,
+            child => Child(child, scope),
+            problems,
+            _binding,
+            Child,
+            _attributeSets
+        );
         if (instruction.TryCompile(context, out var executable, out var problem))
         {
             return executable;
@@ -412,6 +437,55 @@ internal sealed class XsltDeclarations
         }
 
         return null;
+    }
+
+    // Compiles an xsl:attribute of an attribute set in the module of the set. The set sees the globals and no local variable of the
+    // instruction that uses it, so the slots above the globals stay reserved and their names are hidden.
+    private bool TryCompileAttribute(
+        XPathNode attribute,
+        string? systemId,
+        List<string> names,
+        IProblemSink problems,
+        out XsltExecutable? executable
+    )
+    {
+        executable = null;
+        var sink = new XsltModuleProblemSink(problems, systemId);
+        var outer = Scope(attribute);
+        var visible = new string[names.Count];
+        for (var i = 0; i < visible.Length; i++)
+        {
+            visible[i] = i < _variableNames.Count ? names[i] : string.Empty;
+        }
+
+        var scope = new QueryStaticScope(outer.Namespaces, visible, outer.BaseUri, outer.Edition);
+        if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded))
+        {
+            return false;
+        }
+
+        if (excluded)
+        {
+            return true;
+        }
+
+        if (
+            !XsltElementResolver.TryResolve(
+                _registry,
+                attribute,
+                XsltPosition.Instruction,
+                systemId,
+                out var instruction,
+                out var found
+            )
+        )
+        {
+            sink.Add(in found);
+            return false;
+        }
+
+        executable = Compile(attribute, instruction, scope, systemId, sink);
+        return executable is not null;
     }
 
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.

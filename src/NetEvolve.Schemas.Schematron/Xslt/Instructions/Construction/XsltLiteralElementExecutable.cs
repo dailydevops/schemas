@@ -16,6 +16,7 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
     private readonly LiteralAttribute[] _attributes;
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
+    private readonly XsltExecutable? _attributeSets;
     private readonly int[] _slots;
 
     internal XsltLiteralElementExecutable(
@@ -24,7 +25,8 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
         LiteralAttribute[] attributes,
         XsltBodyExecutable body,
         DocumentLocation location,
-        int slotEnd
+        int slotEnd,
+        XsltExecutable? attributeSets = null
     )
     {
         ArgumentNullException.ThrowIfNull(namespaces);
@@ -36,8 +38,9 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
         _attributes = attributes;
         _body = body;
         _location = location;
+        _attributeSets = attributeSets;
         SlotEnd = slotEnd;
-        var slots = new SlotSet().Add(body);
+        var slots = new SlotSet().Add(body).Add(attributeSets);
         foreach (var attribute in attributes)
         {
             _ = slots.Add(attribute.Template.ReferencedSlots);
@@ -70,6 +73,15 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
             values[i] = new PendingAttribute(attribute.Prefix, attribute.Local, attribute.Uri, value);
         }
 
-        return ElementConstruction.Construct(frame, sink, _location, in _name, _namespaces, values, _body);
+        return ElementConstruction.Construct(
+            frame,
+            sink,
+            _location,
+            in _name,
+            _namespaces,
+            values,
+            _body,
+            _attributeSets
+        );
     }
 }

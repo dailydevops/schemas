@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 /// <summary>
 /// The static errors and the unsupported constructs of the construction instructions: every problem is located and coded, and a
-/// construct of the schema-aware, attribute-set, and namespace-alias features is the unsupported XSLT construct error.
+/// construct of the schema-aware and namespace-alias features is the unsupported XSLT construct error.
 /// </summary>
 public class ConstructionCompileTests
 {
@@ -48,13 +48,11 @@ public class ConstructionCompileTests
     }
 
     [Test]
-    [Arguments("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>")]
     [Arguments("<xsl:element name=\"e\" validation=\"strip\"/>")]
     [Arguments("<xsl:element name=\"e\" type=\"xs:string\"/>")]
     [Arguments("<xsl:element name=\"e\" inherit-namespaces=\"no\"/>")]
     [Arguments("<xsl:attribute name=\"a\" validation=\"lax\"/>")]
     [Arguments("<xsl:attribute name=\"a\" type=\"xs:string\"/>")]
-    [Arguments("<xsl:copy use-attribute-sets=\"s\"/>")]
     [Arguments("<xsl:copy validation=\"strict\"/>")]
     [Arguments("<xsl:copy type=\"xs:string\"/>")]
     [Arguments("<xsl:copy copy-namespaces=\"no\"/>")]
@@ -64,7 +62,6 @@ public class ConstructionCompileTests
     [Arguments("<xsl:copy-of select=\"1\" copy-namespaces=\"no\"/>")]
     [Arguments("<xsl:document validation=\"strip\"/>")]
     [Arguments("<xsl:document type=\"xs:string\"/>")]
-    [Arguments("<out xsl:use-attribute-sets=\"s\"/>")]
     [Arguments("<out xsl:validation=\"strip\"/>")]
     [Arguments("<out xsl:type=\"xs:string\"/>")]
     [Arguments("<out xsl:inherit-namespaces=\"no\"/>")]
@@ -77,6 +74,37 @@ public class ConstructionCompileTests
 
         await Assert.That(harness.Executable).IsNull();
         await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
+    }
+
+    [Test]
+    [Arguments("<xsl:element name=\"e\" use-attribute-sets=\"s\"/>")]
+    [Arguments("<xsl:copy use-attribute-sets=\"s\"/>")]
+    [Arguments("<out xsl:use-attribute-sets=\"s\"/>")]
+    public async Task UseAttributeSets_WithoutADeclaredSet_IsXtse0710(string fragment)
+    {
+        var harness = new ConstructionHarness(fragment);
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3006/XTSE0710");
+    }
+
+    [Test]
+    [Arguments("<xsl:element name=\"e\" use-attribute-sets=\"p:s\"/>")]
+    [Arguments("<xsl:copy use-attribute-sets=\"1s\"/>")]
+    public async Task UseAttributeSets_WithAnInvalidName_IsXtse0280(string fragment)
+    {
+        var harness = new ConstructionHarness(fragment);
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3006/XTSE0280");
+    }
+
+    [Test]
+    public async Task UseAttributeSets_WithoutAName_IsAccepted()
+    {
+        var harness = new ConstructionHarness("<xsl:element name=\"e\" use-attribute-sets=\"\"/>");
+
+        await Assert.That(harness.Executable).IsNotNull();
     }
 
     [Test]

@@ -18,6 +18,7 @@ internal static class ElementConstruction
     /// <param name="namespaces">The namespace nodes of the instruction.</param>
     /// <param name="attributes">The attributes of the instruction; the content may add more.</param>
     /// <param name="body">The content.</param>
+    /// <param name="attributeSets">The attributes of the named attribute sets, which run before the attributes of the instruction (#34), or <see langword="null"/>.</param>
     /// <returns>The status; the problem is read with <see cref="XsltFrame.TakeProblem"/>.</returns>
     internal static QueryStatus Construct(
         XsltFrame frame,
@@ -26,7 +27,8 @@ internal static class ElementConstruction
         in ExpandedName name,
         NamespaceBinding[] namespaces,
         PendingAttribute[] attributes,
-        XsltExecutable body
+        XsltExecutable body,
+        XsltExecutable? attributeSets = null
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -46,12 +48,18 @@ internal static class ElementConstruction
             _ = writer.TryAddNamespace(binding.Prefix, binding.Uri);
         }
 
-        foreach (var attribute in attributes)
+        // A later attribute of one name replaces an earlier one, so the set comes first and the attributes of the instruction win.
+        var status = attributeSets is null ? QueryStatus.Ok : attributeSets.TryExecute(frame, writer);
+        if (status == QueryStatus.Ok)
         {
-            _ = writer.TryAddAttribute(attribute.Prefix, attribute.Local, attribute.Uri, attribute.Value);
+            foreach (var attribute in attributes)
+            {
+                _ = writer.TryAddAttribute(attribute.Prefix, attribute.Local, attribute.Uri, attribute.Value);
+            }
+
+            status = body.TryExecute(frame, writer);
         }
 
-        var status = body.TryExecute(frame, writer);
         writer.Finish();
         ConstructionOutput.Complete(sink, owned, status == QueryStatus.Ok && writer.Problem is null);
         if (status == QueryStatus.Problem)
