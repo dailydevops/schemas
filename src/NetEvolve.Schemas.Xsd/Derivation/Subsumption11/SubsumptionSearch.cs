@@ -48,6 +48,9 @@ internal sealed class SubsumptionSearch
     /// <summary>The number of different zones of one pair of positions that are kept before their hull is widened.</summary>
     internal const int WidenAfter = 64;
 
+    /// <summary>The number of different zones of one pair of positions that are kept when they are not the points of one line, which counters that sum up (the members of a substitution group) reach.</summary>
+    internal const int WidenScatteredAfter = 8192;
+
     /// <summary>The ceiling of the bounds that all zones of one check hold together, which limits its memory.</summary>
     internal const long MaxCells = 1L << 23;
 
@@ -347,6 +350,13 @@ internal sealed class SubsumptionSearch
             return;
         }
 
+        var next = NextPoint(pair.Zones);
+        if (next is null && pair.Zones.Count <= WidenScatteredAfter)
+        {
+            Enqueue(restrictionSource, baseSource, zone, exact);
+            return;
+        }
+
         var hull = pair.Zones[0];
         for (var i = 1; i < pair.Zones.Count; i++)
         {
@@ -355,7 +365,7 @@ internal sealed class SubsumptionSearch
 
         // The values of a loop that two counters run in step are points on a line, and the hull of a line is exact; the
         // widened zone then reaches the largest values at once.
-        if (NextPoint(pair.Zones) is { } next)
+        if (next is not null)
         {
             hull = hull.Widen(next, _caps);
         }

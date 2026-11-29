@@ -49,7 +49,6 @@ msMeta-DataTypes_w3c	1.1/hexBinary_enumeration001_1305/hexBinary_enumeration001_
 msMeta-DataTypes_w3c	1.1/hexBinary_enumeration003_1307/hexBinary_enumeration003_1307.i	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-Element_w3c	1.1/elemZ016/elemZ016.i	-	The validator reports NES4604 (The value 'Address' is already the ID of another element or attribute) where the suite expects a valid instance.
 msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011.i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
-msMeta-Particles_w3c	1.1/particlesZ008/particlesZ008.v	-	The schema does not build: see the schema test of the same case.
 msMeta-Regex_w3c	1.1/reF20/reF20.i	-	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
 msMeta-Regex_w3c	1.1/reF21/reF21.i	-	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
 msMeta-Regex_w3c	1.1/reF22/reF22.i	-	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).

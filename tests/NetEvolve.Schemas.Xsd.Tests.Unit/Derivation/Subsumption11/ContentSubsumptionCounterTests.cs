@@ -142,4 +142,11 @@ public class ContentSubsumptionCounterTests
             line: 4
         );
     }
+
+    [Test]
+    public async Task Sequence_OfThreeCounters_UnderALoop_IsSubsumedByTheChoiceOfThem() =>
+        await AssertSubsumed(
+            Seq([El("e1", 1, 10), El("e2", 2, 10), El("e3", 3, 10)], 1, 3),
+            Cho([El("e1", 1, 10), El("e2", 2, 10), El("e3", 3, 10)], 1, 10)
+        );
 }

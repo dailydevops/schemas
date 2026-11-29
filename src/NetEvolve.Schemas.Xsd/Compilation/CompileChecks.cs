@@ -65,6 +65,7 @@ internal static class CompileChecks
         CheckTypeTables(context, derivation, reporter);
         var groups = CheckSubstitutionGroups(context, derivation, version, reporter);
         particles?.Substitutions = groups;
+        subsumption?.Substitutions = groups;
         CheckContents(context, version, reporter);
         CheckRestrictions(context, particles, subsumption, reporter);
         CheckRedefinitions(context, derivation, particles, definitions, restrictions, reporter);

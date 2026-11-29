@@ -5,9 +5,5 @@
 1.1/particlesHa145/particlesHa145
 1.1/particlesHa184/particlesHa184
 1.1/particlesK006/particlesK006
-1.1/particlesV001/particlesV001
-1.1/particlesZ008/particlesZ008
-1.1/particlesZ008/particlesZ008.v
-1.1/particlesZ028/particlesZ028
 1.1/particlesZ031/particlesZ031
 1.1/particlesZ033_g/particlesZ033_g
