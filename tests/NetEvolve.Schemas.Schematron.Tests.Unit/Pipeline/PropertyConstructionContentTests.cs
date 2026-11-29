@@ -140,6 +140,8 @@ public class PropertyConstructionContentTests
         var (sink, _) = Run("<x:e xmlns:x=\"urn:x\" k=\"{@id}\">t</x:e>");
 
         await Assert.That(sink.Texts).IsEquivalentTo(["t"]);
-        await Assert.That(sink.Holders.Single()).Contains("<x:e xmlns:x='urn:x' k='7'>t</x:e>");
+        await Assert
+            .That(sink.Holders.Single())
+            .Contains("<x:e xmlns='http://purl.oclc.org/dsdl/schematron' xmlns:x='urn:x' k='7'>t</x:e>");
     }
 }
