@@ -16,8 +16,9 @@ internal sealed class CopySink : IFragmentSink
     private readonly XsltFrame _frame;
     private readonly ISequenceSink _inner;
     private readonly DocumentLocation _location;
+    private readonly bool _copyNamespaces;
 
-    internal CopySink(XsltFrame frame, ISequenceSink inner, DocumentLocation location)
+    internal CopySink(XsltFrame frame, ISequenceSink inner, DocumentLocation location, bool copyNamespaces = true)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(inner);
@@ -25,6 +26,7 @@ internal sealed class CopySink : IFragmentSink
         _frame = frame;
         _inner = inner;
         _location = location;
+        _copyNamespaces = copyNamespaces;
     }
 
     /// <inheritdoc />
@@ -50,7 +52,8 @@ internal sealed class CopySink : IFragmentSink
             return;
         }
 
-        Failed = ConstructionOutput.PushCopy(_frame, _inner, in item, _location) == QueryStatus.Problem;
+        Failed =
+            ConstructionOutput.PushCopy(_frame, _inner, in item, _location, _copyNamespaces) == QueryStatus.Problem;
     }
 
     /// <inheritdoc />

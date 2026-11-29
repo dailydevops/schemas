@@ -12,6 +12,7 @@ internal sealed class XsltElementExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
     private readonly XsltExecutable? _attributeSets;
+    private readonly bool _inheritNamespaces;
     private readonly int[] _slots;
 
     internal XsltElementExecutable(
@@ -19,7 +20,8 @@ internal sealed class XsltElementExecutable : XsltExecutable, IXsltSlotReader, I
         XsltBodyExecutable body,
         DocumentLocation location,
         int slotEnd,
-        XsltExecutable? attributeSets = null
+        XsltExecutable? attributeSets = null,
+        bool inheritNamespaces = true
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -29,6 +31,7 @@ internal sealed class XsltElementExecutable : XsltExecutable, IXsltSlotReader, I
         _body = body;
         _location = location;
         _attributeSets = attributeSets;
+        _inheritNamespaces = inheritNamespaces;
         SlotEnd = slotEnd;
         _slots = new SlotSet().Add(name.ReferencedSlots).Add(body).Add(attributeSets).ToArray();
     }
@@ -47,6 +50,16 @@ internal sealed class XsltElementExecutable : XsltExecutable, IXsltSlotReader, I
 
         return _name.TryResolve(frame, _location, out var name) == QueryStatus.Problem
             ? QueryStatus.Problem
-            : ElementConstruction.Construct(frame, sink, _location, in name, [], [], _body, _attributeSets);
+            : ElementConstruction.Construct(
+                frame,
+                sink,
+                _location,
+                in name,
+                [],
+                [],
+                _body,
+                _attributeSets,
+                _inheritNamespaces
+            );
     }
 }

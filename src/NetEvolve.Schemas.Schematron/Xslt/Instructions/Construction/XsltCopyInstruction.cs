@@ -13,8 +13,9 @@ using NetEvolve.Schemas.XPath.Api;
 /// instruction node is copied as it is, and an atomic value is returned, without running the content.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>type</c> and <c>validation</c> (#23), and <c>copy-namespaces="no"</c> and <c>inherit-namespaces="no"</c> (#813) are
-/// the unsupported construct error. The attribute sets of <c>use-attribute-sets</c> (#34) apply to a copied element only.
+/// <c>copy-namespaces="no"</c> leaves the namespace nodes of the source out (only the namespaces that the names need are declared), and
+/// <c>inherit-namespaces="no"</c> keeps the element children of the copy from inheriting its namespace nodes. Limitations: <c>type</c>
+/// and <c>validation</c> (#23) are the unsupported construct error. The attribute sets of <c>use-attribute-sets</c> (#34) apply to a copied element only.
 /// </remarks>
 internal sealed class XsltCopyInstruction : IXsltInstruction
 {
@@ -35,8 +36,8 @@ internal sealed class XsltCopyInstruction : IXsltInstruction
         var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:copy", "validation", "type");
         _ = XsltElementReader.TryGetAttribute(element, "use-attribute-sets", out var used);
         ok &= XsltAttributeSetUse.TryCompile(context, used, out var sets, out var setsEnd);
-        ok &= ConstructionCompile.TryReadSwitch(context, element, "copy-namespaces", "xsl:copy");
-        ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:copy");
+        ok &= ConstructionCompile.TryReadSwitch(context, element, "copy-namespaces", "xsl:copy", out var copy);
+        ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:copy", out var inherit);
         ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
         if (!ok)
         {
@@ -47,7 +48,9 @@ internal sealed class XsltCopyInstruction : IXsltInstruction
             body,
             XsltElementResolver.LocationOf(element, null),
             Math.Max(slotEnd, setsEnd),
-            sets
+            sets,
+            copy,
+            inherit
         );
         return true;
     }

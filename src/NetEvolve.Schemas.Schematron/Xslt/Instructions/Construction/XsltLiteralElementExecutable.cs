@@ -17,6 +17,7 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
     private readonly XsltExecutable? _attributeSets;
+    private readonly bool _inheritNamespaces;
     private readonly int[] _slots;
 
     internal XsltLiteralElementExecutable(
@@ -26,7 +27,8 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
         XsltBodyExecutable body,
         DocumentLocation location,
         int slotEnd,
-        XsltExecutable? attributeSets = null
+        XsltExecutable? attributeSets = null,
+        bool inheritNamespaces = true
     )
     {
         ArgumentNullException.ThrowIfNull(namespaces);
@@ -39,6 +41,7 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
         _body = body;
         _location = location;
         _attributeSets = attributeSets;
+        _inheritNamespaces = inheritNamespaces;
         SlotEnd = slotEnd;
         var slots = new SlotSet().Add(body).Add(attributeSets);
         foreach (var attribute in attributes)
@@ -81,7 +84,8 @@ internal sealed class XsltLiteralElementExecutable : XsltExecutable, IXsltSlotRe
             _namespaces,
             values,
             _body,
-            _attributeSets
+            _attributeSets,
+            _inheritNamespaces
         );
     }
 }
