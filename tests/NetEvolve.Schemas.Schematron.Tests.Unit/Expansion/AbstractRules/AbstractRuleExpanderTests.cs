@@ -287,4 +287,19 @@ public class AbstractRuleExpanderTests
             .Throws<ArgumentNullException>();
         await Assert.That(() => AbstractRuleExpander.TryExpand([], [], null!, out _)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task Extends_TwoRulesOfOneAbstractRule_NumberTheCopiedAssertionsAndKeepTheOwnOnes()
+    {
+        var abstractRule = Rule("shared", 2, true, null, Assert1("a1", 3));
+        var first = Rule("c1", 5, false, null, Assert1("own", 6), Extends("shared", 7));
+        var second = Rule("c2", 8, false, null, Extends("shared", 9));
+
+        var (ok, patterns, _) = Run([], Pattern(1, abstractRule, first, second));
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[0]).Expansion).IsEqualTo(0);
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[1]).Expansion).IsEqualTo(1);
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[1].Items[0]).Expansion).IsEqualTo(2);
+    }
 }
