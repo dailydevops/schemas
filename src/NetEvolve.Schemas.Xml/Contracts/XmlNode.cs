@@ -60,6 +60,7 @@ public readonly struct XmlNode : IEquatable<XmlNode>
     public XmlNode NextAttribute => Wrap(_tree!.GetNextAttribute(Index));
 
     /// <summary>Gets the first in-scope namespace node; empty for none.</summary>
+    /// <remarks>An element without own namespace declarations shares the namespace nodes of its nearest ancestor that declares, so the <see cref="Parent"/> of a namespace node is that ancestor, not necessarily the element it was reached from.</remarks>
     public XmlNode FirstNamespace => Wrap(_tree!.GetFirstNamespace(Index));
 
     /// <summary>Gets the next in-scope namespace node; empty for none.</summary>

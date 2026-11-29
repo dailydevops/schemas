@@ -47,6 +47,10 @@ internal sealed class PooledBuffer<T> : IDisposable
     /// <summary>Gets the capacity of the current backing array.</summary>
     internal int Capacity => Array().Length;
 
+    /// <summary>Gets a reference to a written element, for the one in-place change of the row column.</summary>
+    /// <param name="index">The index of a written element.</param>
+    internal ref T RefAt(int index) => ref Array()[index];
+
     /// <summary>Gets the written elements.</summary>
     internal ReadOnlySpan<T> WrittenSpan => new(Array(), 0, _length);
 

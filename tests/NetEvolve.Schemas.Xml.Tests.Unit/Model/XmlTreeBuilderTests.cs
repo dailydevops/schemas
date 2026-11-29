@@ -204,9 +204,9 @@ public class XmlTreeBuilderTests
             var list = new List<string>();
             for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
             {
-                if (ns.Kind != XmlNodeKind.Namespace || ns.Parent != element)
+                if (ns.Kind != XmlNodeKind.Namespace || !IsSelfOrAncestor(ns.Parent, element))
                 {
-                    throw new InvalidOperationException("Namespace node must belong to its element.");
+                    throw new InvalidOperationException("Namespace node must belong to its element or an ancestor.");
                 }
 
                 list.Add(tree.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
@@ -216,6 +216,19 @@ public class XmlTreeBuilderTests
             return [.. list];
         }
 
+        static bool IsSelfOrAncestor(XmlNode candidate, XmlNode element)
+        {
+            for (var current = element; !current.IsEmpty; current = current.Parent)
+            {
+                if (current == candidate)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         var ea = tree.Document.FirstChild;
         var eb = ea.FirstChild;
         var ec = eb.FirstChild;
@@ -223,6 +236,136 @@ public class XmlTreeBuilderTests
         await Assert.That(Scope(ea)).IsEquivalentTo(["=urn:d", "p=urn:p"]);
         await Assert.That(Scope(eb)).IsEquivalentTo(["=urn:d", "p=urn:p2", "q=urn:q"]);
         await Assert.That(Scope(ec)).IsEquivalentTo(["p=urn:p2", "q=urn:q"]);
+    }
+
+    // <a xmlns="urn:d" xmlns:p="urn:p"><b><c/></b><d xmlns:q="urn:q"/></a>
+    private static XmlDocumentTree BuildInheriting()
+    {
+        using var b = new XmlTreeBuilder();
+        b.StartDocument(default);
+        var n = b.Names;
+        b.StartElement(Name(b, "a"), default);
+        b.NamespaceDeclaration(n.Intern(""), n.Intern("urn:d"));
+        b.NamespaceDeclaration(n.Intern("p"), n.Intern("urn:p"));
+        b.EndAttributes();
+        Element(b, "b", () => Element(b, "c"));
+        b.StartElement(Name(b, "d"), default);
+        b.NamespaceDeclaration(n.Intern("q"), n.Intern("urn:q"));
+        b.EndAttributes();
+        b.EndElement(Name(b, "d"));
+        b.EndElement(Name(b, "a"));
+        b.EndDocument();
+        return b.Complete();
+    }
+
+    private static string[] ScopeOf(XmlDocumentTree tree, XmlNode element)
+    {
+        var list = new List<string>();
+        for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+        {
+            list.Add(tree.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+        }
+
+        list.Sort(StringComparer.Ordinal);
+        return [.. list];
+    }
+
+    [Test]
+    public async Task Namespaces_ElementWithoutDeclarations_AddsNoNamespaceRows()
+    {
+        var tree = BuildInheriting();
+
+        // document, a, 2 namespace rows of a, b, c, d, 3 namespace rows of d
+        await Assert.That(tree.Count).IsEqualTo(10);
+    }
+
+    [Test]
+    public async Task Namespaces_ElementWithoutDeclarations_SharesTheNodesOfTheDeclaringAncestor()
+    {
+        var tree = BuildInheriting();
+        var a = tree.Document.FirstChild;
+        var b = a.FirstChild;
+        var c = b.FirstChild;
+        var d = b.NextSibling;
+
+        await Assert.That(b.FirstNamespace.Index).IsEqualTo(a.FirstNamespace.Index);
+        await Assert.That(c.FirstNamespace.Index).IsEqualTo(a.FirstNamespace.Index);
+        await Assert.That(ScopeOf(tree, b)).IsEquivalentTo(["=urn:d", "p=urn:p"]);
+        await Assert.That(ScopeOf(tree, c)).IsEquivalentTo(["=urn:d", "p=urn:p"]);
+        await Assert.That(ScopeOf(tree, d)).IsEquivalentTo(["=urn:d", "p=urn:p", "q=urn:q"]);
+    }
+
+    [Test]
+    public async Task Namespaces_UndeclarationEmptiesTheScope_DescendantsInheritTheEmptyScope()
+    {
+        // <a xmlns="urn:d"><b xmlns=""><c/></b><e/></a>
+        using var builder = new XmlTreeBuilder();
+        var n = builder.Names;
+        builder.StartElement(Name(builder, "a"), default);
+        builder.NamespaceDeclaration(n.Intern(""), n.Intern("urn:d"));
+        builder.EndAttributes();
+        builder.StartElement(Name(builder, "b"), default);
+        builder.NamespaceDeclaration(n.Intern(""), n.Intern(""));
+        builder.EndAttributes();
+        Element(builder, "c");
+        builder.EndElement(Name(builder, "b"));
+        Element(builder, "e");
+        builder.EndElement(Name(builder, "a"));
+        var tree = builder.Complete();
+
+        var a = tree.Document;
+        var b = a.FirstChild;
+        var c = b.FirstChild;
+        var e = b.NextSibling;
+
+        await Assert.That(ScopeOf(tree, a)).IsEquivalentTo(["=urn:d"]);
+        await Assert.That(ScopeOf(tree, b)).IsEmpty();
+        await Assert.That(ScopeOf(tree, c)).IsEmpty();
+        await Assert.That(ScopeOf(tree, e)).IsEquivalentTo(["=urn:d"]);
+    }
+
+    [Test]
+    public async Task Namespaces_RedeclarationBelowShared_ShadowsOnlyInItsSubtree()
+    {
+        // <a xmlns:p="urn:1"><b><c xmlns:p="urn:2"><d/></c></b><e/></a>
+        using var builder = new XmlTreeBuilder();
+        var n = builder.Names;
+        builder.StartElement(Name(builder, "a"), default);
+        builder.NamespaceDeclaration(n.Intern("p"), n.Intern("urn:1"));
+        builder.EndAttributes();
+        builder.StartElement(Name(builder, "b"), default);
+        builder.EndAttributes();
+        builder.StartElement(Name(builder, "c"), default);
+        builder.NamespaceDeclaration(n.Intern("p"), n.Intern("urn:2"));
+        builder.EndAttributes();
+        Element(builder, "d");
+        builder.EndElement(Name(builder, "c"));
+        builder.EndElement(Name(builder, "b"));
+        Element(builder, "e");
+        builder.EndElement(Name(builder, "a"));
+        var tree = builder.Complete();
+
+        var a = tree.Document;
+        var b = a.FirstChild;
+        var c = b.FirstChild;
+        var d = c.FirstChild;
+        var e = b.NextSibling;
+
+        await Assert.That(ScopeOf(tree, b)).IsEquivalentTo(["p=urn:1"]);
+        await Assert.That(ScopeOf(tree, c)).IsEquivalentTo(["p=urn:2"]);
+        await Assert.That(ScopeOf(tree, d)).IsEquivalentTo(["p=urn:2"]);
+        await Assert.That(ScopeOf(tree, e)).IsEquivalentTo(["p=urn:1"]);
+    }
+
+    [Test]
+    public async Task Namespaces_OwnerElement_KeepsKindAndStringValue()
+    {
+        var tree = BuildInheriting();
+        var a = tree.Document.FirstChild;
+
+        await Assert.That(a.Kind).IsEqualTo(XmlNodeKind.Element);
+        await Assert.That(tree.Document.StringValue).IsEqualTo(string.Empty);
+        await Assert.That(a.FirstChild.Kind).IsEqualTo(XmlNodeKind.Element);
     }
 
     [Test]

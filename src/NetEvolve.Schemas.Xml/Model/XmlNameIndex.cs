@@ -31,7 +31,7 @@ internal sealed class XmlNameIndex
         var starts = new int[Buckets + 1];
         for (var row = 0; row < kinds.Length; row++)
         {
-            if ((XmlNodeKind)kinds[row] == kind)
+            if ((XmlNodeKind)(kinds[row] & XmlDocumentTree.KindMask) == kind)
             {
                 starts[BucketOf(names[row].Local) + 1]++;
             }
@@ -47,7 +47,7 @@ internal sealed class XmlNameIndex
         starts.AsSpan(0, Buckets).CopyTo(next);
         for (var row = 0; row < kinds.Length; row++)
         {
-            if ((XmlNodeKind)kinds[row] == kind)
+            if ((XmlNodeKind)(kinds[row] & XmlDocumentTree.KindMask) == kind)
             {
                 rows[next[BucketOf(names[row].Local)]++] = row;
             }
