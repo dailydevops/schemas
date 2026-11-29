@@ -42,6 +42,7 @@ internal sealed class XPathQueryRun
     private static readonly XPathErrorCode UnsetContext = new("XPDY0002");
 
     private readonly List<XPathEvaluationContext> _contexts = [];
+    private readonly DocumentPool _documents = new();
     private readonly QueryResources _resources;
     private readonly CancellationToken _cancellationToken;
     private int _level;
@@ -468,6 +469,7 @@ internal sealed class XPathQueryRun
         context.Host.DecimalFormats = _decimalFormats ?? NoDecimalFormats.Instance;
         context.Host.HostState = _functions;
         context.Host.Keys = _keys;
+        context.Host.Documents = _documents;
     }
 
     private void SetFocus(XPathEvaluationContext context, in QueryFocus focus)

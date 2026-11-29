@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
