@@ -37,6 +37,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     private readonly XsltFrame _frame;
     private readonly Dictionary<(XPathNode Root, XPathQName Name), Dictionary<string, XsltKeyBucket>> _indexes = [];
     private readonly HashSet<(XPathNode Root, XPathQName Name)> _building = [];
+    private readonly HashSet<Dictionary<string, XsltKeyBucket>> _composites = [];
     private ItemSequenceSink? _spare;
     private XmlTree? _lastTree;
     private XPathQName _lastName;
@@ -153,6 +154,11 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
             _lastIndex = index;
         }
 
+        if (_composites.Contains(index))
+        {
+            return LookupComposite(in name, in values, index, in node, subtree, out nodes);
+        }
+
         // One value without a subtree gives the bucket as it is: in document order, without duplicates, and already a sequence.
         if (values.Count == 1 && !subtree)
         {
@@ -195,6 +201,18 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         if (!_table.TryGet(in name, out var declarations))
         {
             return Fail("XTDE1260", $"The key '{name}' is not declared by an xsl:key element.");
+        }
+
+        var composite = declarations[0].Composite;
+        foreach (var declaration in declarations)
+        {
+            if (declaration.Composite != composite)
+            {
+                return Fail(
+                    "XTSE1222",
+                    $"The declarations of the key '{name}' do not all have the same composite value."
+                );
+            }
         }
 
         var root = node;
@@ -241,6 +259,11 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         }
 
         _indexes.Add((root, name), index);
+        if (composite)
+        {
+            _ = _composites.Add(index);
+        }
+
         IndexBuilds++;
         return QueryStatus.Ok;
     }
@@ -460,6 +483,11 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         // The sequence is a copy, so the sink serves the next node; a nested build during the evaluation above had its own.
         sink.Reset();
         _spare = sink;
+        if (declaration.Composite)
+        {
+            return TryAddComposite(declaration, in node, index, values);
+        }
+
         for (var i = 0; i < values.Count; i++)
         {
             var result = XsltKeyValue.TryGetKey(values[i], out var key);
@@ -481,6 +509,83 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
 
                 bucket.Add(node);
             }
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    private QueryStatus TryAddComposite(
+        XsltKeyComponent declaration,
+        in XPathNode node,
+        Dictionary<string, XsltKeyBucket> index,
+        XdmSequence values
+    )
+    {
+        var result = TryCompositeKey(values, out var key);
+        if (result == XsltKeyValueStatus.Unsupported)
+        {
+            return Fail(
+                null,
+                $"The key value of the key '{declaration.DisplayName}' has a type that is not supported as a key value."
+            );
+        }
+
+        if (result == XsltKeyValueStatus.Ok)
+        {
+            if (!index.TryGetValue(key, out var bucket))
+            {
+                bucket = new XsltKeyBucket();
+                index.Add(key, bucket);
+            }
+
+            bucket.Add(node);
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    // A composite key is the whole sequence; every part is prefixed with its length, so no two different sequences share a text.
+    // A NaN part equals nothing, so a sequence with one is never found.
+    private static XsltKeyValueStatus TryCompositeKey(XdmSequence values, out string key)
+    {
+        var builder = new System.Text.StringBuilder();
+        key = string.Empty;
+        for (var i = 0; i < values.Count; i++)
+        {
+            var status = XsltKeyValue.TryGetKey(values[i], out var part);
+            if (status != XsltKeyValueStatus.Ok)
+            {
+                return status;
+            }
+
+            _ = builder.Append(part.Length).Append(':').Append(part);
+        }
+
+        key = builder.ToString();
+        return XsltKeyValueStatus.Ok;
+    }
+
+    private QueryStatus LookupComposite(
+        in XPathQName name,
+        in XdmSequence values,
+        Dictionary<string, XsltKeyBucket> index,
+        in XPathNode node,
+        bool subtree,
+        out XdmSequence nodes
+    )
+    {
+        nodes = XdmSequence.Empty;
+        var status = TryCompositeKey(values, out var key);
+        if (status == XsltKeyValueStatus.Unsupported)
+        {
+            return Fail(null, $"The type of a value of the key '{name}' is not supported as a key value.");
+        }
+
+        if (status == XsltKeyValueStatus.Ok && index.TryGetValue(key, out var bucket))
+        {
+            var found = new List<XPathNode>();
+            AddNodes(found, bucket.Nodes, in node, subtree);
+            nodes = ToSequence(found, false);
         }
 
         return QueryStatus.Ok;

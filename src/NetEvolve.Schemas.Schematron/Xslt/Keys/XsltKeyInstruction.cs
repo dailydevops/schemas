@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: only the codepoint collation is supported (DEF-43, #55), so another <c>collation</c> is XTSE1210 as an explicit
-/// error; the XSLT 3.0 attribute <c>composite</c> is reported as not supported (#779); <c>match</c> is limited to the pattern subset of the
+/// error; the XSLT 3.0 attribute <c>composite</c> needs the xslt3 query binding (#779); <c>match</c> is limited to the pattern subset of the
 /// shared matcher, so <c>id()</c> inside it is the unsupported-pattern error (#67); <c>key()</c> may start the pattern (#780).
 /// The compile scope of the element is the scope the compiler gives a declaration: the schema-level
 /// names, as for <c>xsl:function</c> (design #150), so <c>match</c> and <c>use</c> see no phase, pattern, or rule variable.
@@ -26,6 +26,8 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
 {
     /// <summary>The URI of the codepoint collation, the only collation of the package.</summary>
     internal const string CodepointCollation = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
+
+    private static readonly string[] Booleans = ["yes", "no", "true", "false", "1", "0"];
 
     private const string ContentConstraint = "XTSE1205";
     private const string CollationConstraint = "XTSE1210";
@@ -46,7 +48,7 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
         problem = default;
         var ok = TryReadName(context, out var name, out var written);
         ok &= TryReadCollation(context);
-        ok &= TryRejectComposite(context);
+        ok &= TryReadComposite(context, out var composite);
         ok &= TryCompileMatch(context, out var match);
         ok &= TryCompileValue(context, out var use, out var body);
         if (!ok)
@@ -61,7 +63,8 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
                 match!,
                 use,
                 body,
-                XsltElementResolver.LocationOf(context.Element, null)
+                XsltElementResolver.LocationOf(context.Element, null),
+                composite
             )
         );
         return true;
@@ -117,20 +120,33 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
         return false;
     }
 
-    private static bool TryRejectComposite(XsltCompileContext context)
+    // The XSLT 3.0 attribute composite: a boolean that only the xslt3 binding knows (#779).
+    private static bool TryReadComposite(XsltCompileContext context, out bool composite)
     {
+        composite = false;
         if (!XsltElementReader.TryGetAttribute(context.Element, "composite", out _))
         {
             return true;
         }
 
-        XsltProblems.Report(
-            context.Problems,
-            SchematronDiagnosticCodes.XsltUnsupported,
-            "The composite attribute of xsl:key is an XSLT 3.0 feature and is not supported.",
-            context.Element
-        );
-        return false;
+        if (!string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal))
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The composite attribute of xsl:key is an XSLT 3.0 feature and needs the xslt3 query binding.",
+                context.Element
+            );
+            return false;
+        }
+
+        if (!FlowCompile.TryReadChoice(context, context.Element, "composite", "xsl:key", Booleans, out var value))
+        {
+            return false;
+        }
+
+        composite = value is "yes" or "true" or "1";
+        return true;
     }
 
     private static bool TryCompileMatch(XsltCompileContext context, out CompiledPattern? match)
