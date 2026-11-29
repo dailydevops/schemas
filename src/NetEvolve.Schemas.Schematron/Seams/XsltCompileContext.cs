@@ -16,7 +16,8 @@ internal sealed class XsltCompileContext
         IQueryBinding? binding = null,
         Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null,
         IXsltAttributeSets? attributeSets = null,
-        IXsltNamespaceAliases? namespaceAliases = null
+        IXsltNamespaceAliases? namespaceAliases = null,
+        IXsltTemplateSignatures? templates = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -31,6 +32,7 @@ internal sealed class XsltCompileContext
         _compileChildIn = compileChildIn;
         AttributeSets = attributeSets;
         NamespaceAliases = namespaceAliases;
+        Templates = templates;
     }
 
     internal XPathNode Element { get; }
@@ -50,6 +52,9 @@ internal sealed class XsltCompileContext
 
     /// <summary>Gets the namespace aliases of the stylesheet, which the literal result element applies (#35), or <see langword="null"/> when the compiler gave none.</summary>
     internal IXsltNamespaceAliases? NamespaceAliases { get; }
+
+    /// <summary>Gets the named templates of the stylesheet, which <c>xsl:call-template</c> resolves (#15), or <see langword="null"/> when the compiler gave none.</summary>
+    internal IXsltTemplateSignatures? Templates { get; }
 
     /// <summary>
     /// Gets the attribute sets of the stylesheet that <c>use-attribute-sets</c> names (#34), or <see langword="null"/> when the compiler

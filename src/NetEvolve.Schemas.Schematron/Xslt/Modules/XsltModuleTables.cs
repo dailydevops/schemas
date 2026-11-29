@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 
 /// <summary>The tables that the declarations of all modules merge into, after the import precedence was applied.</summary>
@@ -20,7 +21,8 @@ internal sealed class XsltModuleTables
         IReadOnlyDictionary<int, XsltGlobalContent>? globalContents = null,
         XsltWhitespaceTable? whitespace = null,
         XsltGlobalContextItemDeclaration? globalContextItem = null,
-        XsltAccumulatorTable? accumulators = null
+        XsltAccumulatorTable? accumulators = null,
+        XsltTemplateTable? templates = null
     )
     {
         ArgumentNullException.ThrowIfNull(functions);
@@ -36,10 +38,14 @@ internal sealed class XsltModuleTables
         Whitespace = whitespace ?? XsltWhitespaceTable.Empty;
         GlobalContextItem = globalContextItem;
         Accumulators = accumulators ?? XsltAccumulatorTable.Empty;
+        Templates = templates ?? XsltTemplateTable.Empty;
     }
 
     /// <summary>Gets the stylesheet functions by expanded name and arity.</summary>
     internal XsltFunctionTable Functions { get; }
+
+    /// <summary>Gets the named templates by expanded name, with the import precedence applied.</summary>
+    internal XsltTemplateTable Templates { get; }
 
     /// <summary>Gets the global variables and parameters.</summary>
     internal XsltGlobalTable Globals { get; }

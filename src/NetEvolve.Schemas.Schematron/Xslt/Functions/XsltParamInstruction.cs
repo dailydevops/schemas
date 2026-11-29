@@ -15,8 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// stylesheet module as its parent, is read by <see cref="XsltGlobalCompile"/> and compiled by the planner of the scopes.
 /// </summary>
 /// <remarks>
-/// Limitation: the <c>xsl:param</c> of a template is not compiled here; the registry holds one entry per name, so the template
-/// package extends the positions of this entry together with the registration file.
+/// The <c>xsl:param</c> of a named template (#15) is read by <c>xsl:template</c> itself, like the parameter of a function, so the entry
+/// keeps its positions.
 /// </remarks>
 internal sealed class XsltParamInstruction : IXsltInstruction
 {

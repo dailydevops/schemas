@@ -12,13 +12,14 @@ using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// Compiles the declarations of a <see cref="XsltModuleSet"/> and merges them into the function, global, key, and decimal format tables with the
 /// import precedence of their placement (XSLT 2.0 sections 3.10.2, 9.5, 10.3, and 16.3). The registry classifies every element as a
-/// declaration, so an XSLT element that is not registered, such as <c>xsl:template</c>, is the unsupported-construct error located
+/// declaration, so an XSLT element that is not registered, such as <c>xsl:apply-templates</c>, is the unsupported-construct error located
 /// in the module that holds it. A declaration that the registry knows but no table takes is reported the same way.
 /// </summary>
 /// <remarks>
@@ -56,6 +57,7 @@ internal static class XsltModuleCompiler
         ArgumentNullException.ThrowIfNull(problems);
 
         var functions = new XsltFunctionTableBuilder();
+        var templates = new XsltTemplateTableBuilder();
         var globals = new XsltGlobalTableBuilder();
         var keys = new List<XsltKeyComponent>();
         var decimals = new XsltDecimalFormatTableBuilder(xslt3);
@@ -87,6 +89,7 @@ internal static class XsltModuleCompiler
                     executable,
                     first,
                     functions,
+                    templates,
                     globals,
                     keys,
                     decimals,
@@ -108,7 +111,8 @@ internal static class XsltModuleCompiler
             null,
             whitespace.Build(),
             contextItems.Count > 0 ? contextItems[0] : null,
-            accumulators.Build()
+            accumulators.Build(),
+            templates.Build()
         );
         return ok;
     }
@@ -188,6 +192,7 @@ internal static class XsltModuleCompiler
         XsltExecutable executable,
         bool first,
         XsltFunctionTableBuilder functions,
+        XsltTemplateTableBuilder templates,
         XsltGlobalTableBuilder globals,
         List<XsltKeyComponent> keys,
         XsltDecimalFormatTableBuilder decimals,
@@ -206,6 +211,16 @@ internal static class XsltModuleCompiler
                 var name = function.Component.Name;
                 key = "f|" + name.NamespaceName + "|" + name.LocalName + "|" + function.Component.Arity;
                 if (functions.TryAdd(function.Component, declaration.Precedence, out problem))
+                {
+                    Track(winners, key, declaration);
+                    return true;
+                }
+
+                break;
+            case XsltTemplateDeclaration template:
+                var templateName = template.Component.Name;
+                key = "t|" + templateName.NamespaceName + "|" + templateName.LocalName;
+                if (templates.TryAdd(template.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
                     return true;
