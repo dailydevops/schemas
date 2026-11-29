@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 
+using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -28,18 +29,7 @@ internal sealed class XsltMergeChildInstruction : IXsltInstruction
 
     /// <inheritdoc />
     public bool TryCompile(XsltCompileContext context, out XsltExecutable executable, out SchematronProblem problem)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-
-        executable = null!;
-        problem = default;
-        XsltProblems.Report(
-            context.Problems,
-            SchematronDiagnosticCodes.ElementMisplaced,
-            $"The xsl:{_localName} element is allowed only inside xsl:merge.",
-            context.Element,
-            "XTSE0010"
-        );
-        return false;
-    }
+        // The resolver reports a child outside of xsl:merge as misplaced before it compiles it, and xsl:merge reads its children itself.
+        =>
+        throw new InvalidOperationException($"The xsl:{_localName} element is compiled by xsl:merge only.");
 }

@@ -141,6 +141,74 @@ public class MergeCompileTests
         await Assert.That(Compile(Action)).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
 
     [Test]
+    public async Task MergeSource_OutsideAMerge_IsMisplaced() =>
+        await Assert.That(Compile(Source)).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task MergeKey_OutsideAMerge_IsMisplaced() =>
+        await Assert
+            .That(Compile("<xsl:merge-key select=\".\"/>"))
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task Merge_WithTextContent_IsMisplaced() =>
+        await Assert
+            .That(Compile(Merge("text" + Source + Action)))
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task Merge_WithAnotherElement_IsMisplaced() =>
+        await Assert
+            .That(Compile(Merge(Source + "<xsl:sequence select=\".\"/>" + Action)))
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task Merge_WithTwoActions_IsMisplaced() =>
+        await Assert
+            .That(Compile(Merge(Source + Action + Action)))
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task MergeSource_WithTextContent_IsMisplaced() =>
+        await Assert
+            .That(
+                Compile(
+                    Merge(
+                        "<xsl:merge-source select=\"(1, 2)\">text<xsl:merge-key select=\".\"/></xsl:merge-source>"
+                            + Action
+                    )
+                )
+            )
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task MergeSource_WithAnotherElement_IsMisplaced() =>
+        await Assert
+            .That(
+                Compile(
+                    Merge(
+                        "<xsl:merge-source select=\"(1, 2)\"><xsl:sequence select=\".\"/><xsl:merge-key select=\".\"/></xsl:merge-source>"
+                            + Action
+                    )
+                )
+            )
+            .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
+    public async Task MergeSource_WithAFailingUseWhen_IsInvalid() =>
+        await Assert
+            .That(
+                Compile(
+                    Merge(
+                        "<xsl:merge-source use-when=\"1 idiv 0\" select=\"(1, 2)\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+                            + Source
+                            + Action
+                    )
+                )
+            )
+            .IsNotEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+
+    [Test]
     public async Task Registry_HoldsTheMergeInstructionAndItsThreeChildren()
     {
         var registry = XsltRegistryCatalog.Shared.Default;

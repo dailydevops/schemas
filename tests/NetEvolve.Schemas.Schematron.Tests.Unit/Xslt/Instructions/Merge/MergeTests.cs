@@ -53,6 +53,16 @@ public class MergeTests
         + "<xsl:merge-source select=\"$a\"><xsl:merge-key select=\"substring(., 1, 1)\"/><xsl:merge-key select=\"substring(., 2, 1)\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"concat(string-join(for $k in current-merge-key() return string($k), '.'), '=', count(current-merge-group()))\"/></xsl:merge-action>"
         + "</xsl:merge></xsl:function>"
+        + "<xsl:function name=\"f:badkey\" as=\"item()*\"><xsl:merge><xsl:merge-source select=\"(1)\"><xsl:merge-key select=\"1 idiv 0\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\".\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        + "<xsl:function name=\"f:badselect\" as=\"item()*\"><xsl:merge><xsl:merge-source select=\"1 idiv 0\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\".\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        + "<xsl:function name=\"f:badeach\" as=\"item()*\"><xsl:merge><xsl:merge-source for-each-item=\"1 idiv 0\" select=\".\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\".\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        + "<xsl:function name=\"f:badeachselect\" as=\"item()*\"><xsl:merge><xsl:merge-source for-each-item=\"(1)\" select=\"1 idiv 0\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\".\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        + "<xsl:function name=\"f:fallback\" as=\"xs:string*\"><xsl:merge><xsl:merge-source select=\"(1)\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:fallback/><xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action></xsl:merge></xsl:function>"
         + "<xsl:function name=\"f:outside\" as=\"item()*\"><xsl:sequence select=\"current-merge-group()\"/></xsl:function>"
         + "<xsl:function name=\"f:outside-key\" as=\"item()*\"><xsl:sequence select=\"current-merge-key()\"/></xsl:function>"
         + "<xsl:function name=\"f:unknown\" as=\"item()*\"><xsl:param name=\"a\"/>"
@@ -153,4 +163,26 @@ public class MergeTests
     [Test]
     public async Task Merge_NestedMerge_GivesTheOuterActionItsOwnKeyAgain() =>
         await Holds("string-join(f:outer((1, 2), (7, 8)), ',') = '1/7,1/8,end1,2/7,2/8,end2'");
+
+    [Test]
+    public async Task Merge_KeysOfTypesThatDoNotCompare_AreTheDynamicError() =>
+        await Fails("count(f:two(('a'), (1))) = 0");
+
+    [Test]
+    public async Task Merge_KeysOfOneInputThatDoNotCompare_AreTheDynamicError() =>
+        await Fails("count(f:two(('a', 1), ())) = 0");
+
+    [Test]
+    public async Task Merge_SortBeforeMergeOfKeysThatDoNotCompare_IsTheDynamicError() =>
+        await Fails("count(f:presort(('a', 1), ())) = 0");
+
+    [Test]
+    [Arguments("f:badkey()")]
+    [Arguments("f:badselect()")]
+    [Arguments("f:badeach()")]
+    [Arguments("f:badeachselect()")]
+    public async Task Merge_ExpressionThatFails_IsTheDynamicError(string call) => await Fails($"count({call}) = 0");
+
+    [Test]
+    public async Task Merge_FallbackChild_IsIgnored() => await Holds("string-join(f:fallback(), ',') = '1'");
 }
