@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Definitions;
+using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
@@ -26,7 +27,8 @@ internal sealed class SchemaCompilation
         IReadOnlyList<IXsdComponent>? components = null,
         ComplexTypeAssertions? assertions = null,
         FacetAssertions? facetAssertions = null,
-        bool hasTypeAlternatives = false
+        bool hasTypeAlternatives = false,
+        SubstitutionGroups? substitutions = null
     )
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -40,6 +42,7 @@ internal sealed class SchemaCompilation
         Assertions = assertions;
         FacetAssertions = facetAssertions;
         HasTypeAlternatives = hasTypeAlternatives;
+        Substitutions = substitutions;
     }
 
     private static IReadOnlyDictionary<
@@ -73,6 +76,9 @@ internal sealed class SchemaCompilation
 
     /// <summary>Gets a value indicating whether an element declaration has type alternatives (XSD 1.1), so the validator keeps the inherited attributes.</summary>
     public bool HasTypeAlternatives { get; }
+
+    /// <summary>Gets the substitution groups of the set, <see langword="null"/> when the schema has an error.</summary>
+    internal SubstitutionGroups? Substitutions { get; }
 
     /// <summary>Gets a value indicating whether the schema names an ID, IDREF, IDREFS, or NOTATION type, so the ID listener has work.</summary>
     public bool NeedsIdListener => _listeners.HasFlag(ListenerKinds.Ids);
