@@ -14,10 +14,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// built only through the tree events of the sink and copied only through the Xml pump.
 /// </summary>
 /// <remarks>
-/// Limitations: the Xml tree builder starts every temporary tree with a document node, so an element, comment, processing instruction,
-/// or text node that an item sink returns is the child of a document node, not parentless; an attribute or namespace node cannot be
-/// returned by an item sink at all and is the unsupported construct error (#814). A sink that has no tree (the text of a message) gets
-/// the same error for any node that needs one.
+/// An element, comment, processing instruction, attribute, or namespace node that an item sink returns is parentless: it is the root of
+/// its own tree (a fragment of the Xml tree builder), as XSLT 2.0 requires; only the nodes that an <c>xsl:document</c> or a copy of a
+/// document node returns have a document node. A sink that has no tree (the text of a message) gets the unsupported construct error for
+/// any node that needs one.
 /// </remarks>
 internal static class ConstructionOutput
 {
@@ -137,7 +137,7 @@ internal static class ConstructionOutput
         }
 
         target = null!;
-        if (!TryBeginTree(frame, sink, location, out var tree))
+        if (!TryBeginTree(frame, sink, location, out var tree, true))
         {
             return false;
         }
@@ -152,12 +152,14 @@ internal static class ConstructionOutput
     /// <param name="sink">The sink.</param>
     /// <param name="location">The location of the instruction.</param>
     /// <param name="tree">The events of the tree when the result is <see langword="true"/>.</param>
+    /// <param name="fragment">Whether the tree has no document node, so its node is parentless.</param>
     /// <returns><see langword="false"/> when the problem was recorded.</returns>
     internal static bool TryBeginTree(
         XsltFrame frame,
         ISequenceSink sink,
         in DocumentLocation location,
-        out IXmlSink tree
+        out IXmlSink tree,
+        bool fragment = false
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -168,7 +170,7 @@ internal static class ConstructionOutput
         {
             try
             {
-                tree = sink.BeginTree();
+                tree = fragment ? FragmentSinks.Begin(sink) : sink.BeginTree();
                 return true;
             }
             catch (InvalidOperationException)
@@ -198,15 +200,11 @@ internal static class ConstructionOutput
             return;
         }
 
-        var document = sink.EndTree(owned);
-        if (!push)
+        var node = FragmentSinks.End(sink, owned);
+        if (push)
         {
-            return;
+            sink.Item(in node);
         }
-
-        // The node that was built is the first child of the document node of the temporary tree.
-        _ = document.TryGetNode(out var node);
-        sink.Item(XdmItem.FromNode(new XPathNode(node.Node.FirstChild)));
     }
 
     /// <summary>Reports the problem that a sink recorded, located at the instruction that wrote last.</summary>
@@ -252,7 +250,18 @@ internal static class ConstructionOutput
             return Surface(frame, sink, location);
         }
 
-        return NotElementContent(frame, sink, location, "An attribute node");
+        return sink.Kind == SequenceSinkKind.Items
+            ? PushRootNode(
+                frame,
+                sink,
+                XmlNodeKind.Attribute,
+                attribute.Prefix,
+                attribute.Local,
+                attribute.Uri,
+                attribute.Value,
+                location
+            )
+            : NotElementContent(frame, sink, location, "An attribute node");
     }
 
     /// <summary>Pushes a namespace node as content.</summary>
@@ -277,7 +286,18 @@ internal static class ConstructionOutput
             return Surface(frame, sink, location);
         }
 
-        return NotElementContent(frame, sink, location, "A namespace node");
+        return sink.Kind == SequenceSinkKind.Items
+            ? PushRootNode(
+                frame,
+                sink,
+                XmlNodeKind.Namespace,
+                binding.Prefix,
+                string.Empty,
+                binding.Uri,
+                binding.Uri,
+                location
+            )
+            : NotElementContent(frame, sink, location, "A namespace node");
     }
 
     /// <summary>Pushes a comment node.</summary>
@@ -369,15 +389,32 @@ internal static class ConstructionOutput
         var xml = node.Node;
         if (xml.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
-            return NotElementContent(
-                frame,
-                sink,
-                location,
-                xml.Kind == XmlNodeKind.Attribute ? "An attribute node" : "A namespace node"
-            );
+            var names = xml.Tree!.Names;
+            var name = xml.Name;
+            return xml.Kind == XmlNodeKind.Attribute
+                ? PushRootNode(
+                    frame,
+                    sink,
+                    XmlNodeKind.Attribute,
+                    names.GetString(name.Prefix),
+                    names.GetString(name.Local),
+                    names.GetString(name.NamespaceUri),
+                    xml.StringValue,
+                    location
+                )
+                : PushRootNode(
+                    frame,
+                    sink,
+                    XmlNodeKind.Namespace,
+                    names.GetString(name.Local),
+                    string.Empty,
+                    xml.StringValue,
+                    xml.StringValue,
+                    location
+                );
         }
 
-        if (!TryBeginTree(frame, sink, location, out var tree))
+        if (!TryBeginTree(frame, sink, location, out var tree, xml.Kind != XmlNodeKind.Document))
         {
             return QueryStatus.Problem;
         }
@@ -393,7 +430,48 @@ internal static class ConstructionOutput
         return QueryStatus.Ok;
     }
 
-    // A tree sink that is not the content of an element is the content of a document; an item sink would have to return a parentless node.
+    // An attribute or namespace node of an item sink is the only node of a tree without a document node. A namespace node has the
+    // prefix as its name and the URI as its value.
+    private static QueryStatus PushRootNode(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XmlNodeKind kind,
+        string prefix,
+        string local,
+        string uri,
+        string value,
+        in DocumentLocation location
+    )
+    {
+        if (!TryBeginTree(frame, sink, location, out var tree, true))
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (
+            !TryIntern(tree.Names, prefix, out var prefixSymbol, out var problem)
+            || !TryIntern(tree.Names, local, out var localSymbol, out problem)
+            || !TryIntern(tree.Names, uri, out var uriSymbol, out problem)
+        )
+        {
+            Complete(sink, tree, false);
+            return frame.Fail(new SchematronProblem(problem.Code, problem.Message, location, problem.Constraint));
+        }
+
+        if (kind == XmlNodeKind.Attribute)
+        {
+            tree.Attribute(new XmlName(prefixSymbol, localSymbol, uriSymbol), value.AsSpan());
+        }
+        else
+        {
+            tree.NamespaceDeclaration(prefixSymbol, uriSymbol);
+        }
+
+        Complete(sink, tree, true);
+        return QueryStatus.Ok;
+    }
+
+    // A tree sink that is not the content of an element is the content of a document.
     private static QueryStatus NotElementContent(
         XsltFrame frame,
         ISequenceSink sink,
@@ -405,6 +483,6 @@ internal static class ConstructionOutput
             : Unsupported(
                 frame,
                 location,
-                what + " cannot be constructed outside the content of an element yet (limitation, #814)."
+                what + " cannot be constructed here (limitation); the sink returns no parentless node."
             );
 }
