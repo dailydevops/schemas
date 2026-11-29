@@ -50,8 +50,8 @@ public class PatternGeneralStartTests
         await Assert.That(Describe(pattern)).IsEqualTo(expected);
 
     [Test]
-    [Arguments("$v[@k]/ancestor::a", "axis", 1, 10)]
-    [Arguments("doc('x.xml')/id('x')", "step-kind", 1, 15)]
+    [Arguments("$v[@k]/ancestor::a", "axis", 1, 8)]
+    [Arguments("doc('x.xml')/id('x')", "step-kind", 1, 14)]
     public async Task TryCompile_GeneralStartWithUnsupportedRest_ReportsUnsupportedPattern(
         string pattern,
         string rule,

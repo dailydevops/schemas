@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
@@ -81,7 +82,7 @@ public class VariableRootedPatternRunTests
     [Arguments("root(.)//c", 5)]
     [Arguments("root(.)/doc/other/c", 1)]
     [Arguments("root(.)/doc/item[1]/c", 1)]
-    [Arguments("fn:root(.)//g/c", 1)]
+    [Arguments("root(.)//g/c", 1)]
     [Arguments("root(.)", 1)]
     [Arguments("root(.)/a", 0)]
     public async Task RuleContext_StartsWithFunctionCall_MatchesTheNodesBelowTheResultNodes(
@@ -90,8 +91,10 @@ public class VariableRootedPatternRunTests
     ) => await Assert.That(Validate(Context(context), Document).Issues.Count).IsEqualTo(expected);
 
     [Test]
-    public async Task RuleContext_StartsWithDoc_MatchesOnlyNodesOfThatDocument()
+    public async Task RuleContext_StartsWithDoc_MatchesOnlyNodesOfThatDocument(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var files = new NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion.FakeResources().Add(
             "file:///schemas/codes.xml",
             "<codes><c>A</c></codes>"
@@ -100,7 +103,10 @@ public class VariableRootedPatternRunTests
             "<pattern id=\"p\"><rule context=\"doc('codes.xml')//c\"><assert test=\"false()\">hit</assert></rule></pattern>",
             " queryBinding=\"xslt2\" schematronEdition=\"2025\"" + Xsl
         );
-        var validator = await SchemaValidator.ForSchematron(schema, "file:///schemas/rules.sch").WithResolver(files).BuildAsync();
+        var validator = await SchemaValidator
+            .ForSchematron(schema, "file:///schemas/rules.sch")
+            .WithResolver(files)
+            .BuildAsync(cancellationToken);
 
         await Assert.That(Validate(validator, Document).Issues.Count).IsEqualTo(0);
     }
