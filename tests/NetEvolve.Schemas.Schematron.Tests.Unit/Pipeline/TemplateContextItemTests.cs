@@ -158,4 +158,45 @@ public class TemplateContextItemTests
 
         await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains(constraint);
     }
+
+    [Test]
+    public async Task Absent_HidesTheContextItemFromParameterDefaults()
+    {
+        var validator = Inline(
+            "<xsl:template name=\"t\"><xsl:context-item use=\"absent\"/><xsl:param name=\"x\" select=\".\"/><xsl:sequence select=\"$x\"/></xsl:template>"
+                + Run("42"),
+            "f:run() = 1"
+        );
+
+        var result = Validate(validator, "<a/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(Messages(result)).Contains("XPDY0002");
+    }
+
+    [Test]
+    public async Task Parameters_AfterTheContextItem_AreKnownToTheCall()
+    {
+        var declarations =
+            "<xsl:template name=\"t\"><xsl:context-item as=\"xs:integer\"/><xsl:param name=\"x\" required=\"yes\"/><xsl:sequence select=\"$x\"/></xsl:template>"
+            + "<xsl:function name=\"f:run\"><xsl:for-each select=\"42\"><xsl:call-template name=\"t\"/></xsl:for-each></xsl:function>";
+
+        var failure = Capture(() => _ = Inline(declarations, "true()"));
+
+        await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains("XTSE0690");
+    }
+
+    [Test]
+    [Arguments("<xsl:template name=\"t\"><xsl:sequence select=\"1\"/><xsl:context-item/></xsl:template>")]
+    [Arguments("<xsl:function name=\"f:run\"><xsl:context-item/><xsl:sequence select=\"1\"/></xsl:function>")]
+    public async Task ContextItem_OutsideTheHeadOfATemplate_IsReported(string declarations)
+    {
+        ArgumentNullException.ThrowIfNull(declarations);
+
+        var failure = Capture(() => _ = Inline(declarations, "true()"));
+
+        await Assert
+            .That(failure.Issues.Select(issue => issue.Message))
+            .Contains(m => m.Contains("context-item", StringComparison.Ordinal));
+    }
 }
