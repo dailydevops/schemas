@@ -40,7 +40,7 @@ internal static class XsltUseWhen
         ArgumentNullException.ThrowIfNull(problems);
 
         excluded = false;
-        if (!TryGetCondition(element, out var text))
+        if (!TryGetStandardAttribute(element, UseWhen, out var text))
         {
             return true;
         }
@@ -86,7 +86,12 @@ internal static class XsltUseWhen
             || TryIsExcluded(child, context.Binding, context.Scope, context.Problems, out excluded);
     }
 
-    private static bool TryGetCondition(XPathNode element, out string text)
+    /// <summary>Reads a standard attribute: unprefixed on an XSLT element, in the XSLT namespace on any other element.</summary>
+    /// <param name="element">The element; a node of another kind has no attribute.</param>
+    /// <param name="localName">The local name of the attribute.</param>
+    /// <param name="text">The value when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the element has the attribute.</returns>
+    internal static bool TryGetStandardAttribute(XPathNode element, string localName, out string text)
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
 
@@ -116,7 +121,7 @@ internal static class XsltUseWhen
                     StringComparison.Ordinal
                 );
             if (
-                string.Equals(names.GetString(name.Local), UseWhen, StringComparison.Ordinal)
+                string.Equals(names.GetString(name.Local), localName, StringComparison.Ordinal)
                 && (isXslt ? name.NamespaceUri.IsEmpty : inXslt)
             )
             {

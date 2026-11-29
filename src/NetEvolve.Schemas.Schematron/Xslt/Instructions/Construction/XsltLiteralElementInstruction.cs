@@ -139,6 +139,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         switch (local)
         {
             case "version":
+            case "expand-text": // read by the text nodes below the element (#26)
             case "use-when": // a false condition removed the element before this compile (#40)
             case ExcludeResultPrefixes:
                 return true;
