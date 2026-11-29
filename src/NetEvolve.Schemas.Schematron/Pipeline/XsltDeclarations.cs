@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
@@ -71,8 +72,10 @@ internal sealed class XsltDeclarations
 
         var seen = new HashSet<(XPathQName Name, int Arity)>();
         var functions = new List<XPathHostFunction>();
+        var accumulators = false;
         foreach (var declaration in modules.Declarations)
         {
+            accumulators |= XsltElementReader.IsXslt(declaration.Element.Node, "accumulator");
             if (
                 XsltElementReader.IsXslt(declaration.Element.Node, "function")
                 && XsltFunctionInstruction.TryReadSignature(
@@ -86,6 +89,12 @@ internal sealed class XsltDeclarations
             {
                 functions.Add(new XsltUserFunction(name, arity));
             }
+        }
+
+        if (accumulators)
+        {
+            functions.Add(new XsltAccumulatorFunction(after: false, schema.Namespaces));
+            functions.Add(new XsltAccumulatorFunction(after: true, schema.Namespaces));
         }
 
         return functions.Count == 0 ? binding : host.WithFunctions(functions);
@@ -215,7 +224,8 @@ internal sealed class XsltDeclarations
             globals.DecimalFormats,
             null,
             globals.Whitespace,
-            globals.GlobalContextItem
+            globals.GlobalContextItem,
+            compiled.Accumulators
         );
         return ok;
     }
@@ -294,7 +304,8 @@ internal sealed class XsltDeclarations
                 tables.DecimalFormats,
                 contents,
                 tables.Whitespace,
-                tables.GlobalContextItem
+                tables.GlobalContextItem,
+                tables.Accumulators
             );
         }
 
@@ -435,8 +446,11 @@ internal sealed class XsltDeclarations
         {
             var node = declaration.Element.Node;
             if (
-                (XsltElementReader.IsXslt(node, "function") || XsltElementReader.IsXslt(node, "attribute-set"))
-                == functions
+                (
+                    XsltElementReader.IsXslt(node, "function")
+                    || XsltElementReader.IsXslt(node, "attribute-set")
+                    || XsltElementReader.IsXslt(node, "accumulator")
+                ) == functions
             )
             {
                 selected.Add(declaration);
