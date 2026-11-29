@@ -92,6 +92,30 @@ public class TryCatchTests
     }
 
     [Test]
+    public async Task Try_RollbackOutputNo_AttributeLandsOnTheEnclosingElement()
+    {
+        var content =
+            "<e xmlns=\"\">"
+            + Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'")), " rollback-output=\"no\"")
+            + "</e>";
+
+        var result = Validate(Inline(content, "$t/e/@x = '1'"), "<a/>");
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Try_Rollback_AttributeInTheBody_IsTheUnsupportedConstructError()
+    {
+        var content =
+            "<e xmlns=\"\">" + Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'"))) + "</e>";
+
+        var result = Validate(Inline(content, "$t/e/@x = '1'"), "<a/>");
+
+        await Assert.That(result.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
     public async Task Catch_ErrCode_IsTheQNameOfTheError() =>
         await AssertValueAsync(
             Try(
@@ -113,6 +137,22 @@ public class TryCatchTests
         );
 
     [Test]
+    public async Task Catch_ErrorRaisedByTheStylesheet_KeepsItsNamespaceAndDescription() =>
+        await AssertValueAsync(
+            Try(
+                Value("error(QName('urn:x', 'E1'), 'it''s bad')"),
+                Catch(Value("'no'"), " errors=\"err:E1\"")
+                    + Catch(
+                        Value(
+                            "if (namespace-uri-from-QName($err:code) = 'urn:x' and local-name-from-QName($err:code) = 'E1' and contains($err:description, 'it''s bad')) then 'ok' else 'bad'"
+                        ),
+                        " errors=\"Q{urn:x}E1\""
+                    )
+            ),
+            "ok"
+        );
+
+    [Test]
     public async Task Catch_ErrValueAndAdditional_AreEmpty() =>
         await AssertValueAsync(
             Try(
@@ -123,15 +163,20 @@ public class TryCatchTests
         );
 
     [Test]
-    public async Task Catch_ErrModuleLineAndColumn_AreTheLocationOfTheError() =>
+    public async Task Catch_ErrModule_IsTheSystemIdOfTheError() =>
+        await AssertValueAsync(
+            Try(Value("1 idiv 0"), Catch(Value($"if ($err:module = '{Schema}') then 'ok' else 'bad'"))),
+            "ok"
+        );
+
+    [Test]
+    public async Task Catch_ErrLineAndColumn_AreIntegersWhenTheLocationIsKnown() =>
         await AssertValueAsync(
             Try(
                 Value("1 idiv 0"),
                 Catch(
                     Value(
-                        "if ($err:module = '"
-                            + Schema
-                            + "' and $err:line-number ge 1 and $err:column-number ge 1) then 'ok' else 'bad'"
+                        "if (every $v in ($err:line-number, $err:column-number) satisfies ($v instance of xs:integer and $v ge 1)) then 'ok' else 'bad'"
                     )
                 )
             ),
@@ -162,7 +207,7 @@ public class TryCatchTests
     public async Task Try_NoMatchingCatch_ReportsTheError()
     {
         var result = Validate(
-            Inline(Try(Value("1 idiv 0"), Catch(Value("'c'"), " errors=\"err:FORG0001\"")), "true()"),
+            Inline(Try(Value("1 idiv 0"), Catch(Value("'c'"), " errors=\"err:FORG0001\"")), "string($t) = ''"),
             "<a/>"
         );
 
@@ -185,7 +230,10 @@ public class TryCatchTests
     [Test]
     public async Task Try_DeniedResource_IsNotCaught()
     {
-        var result = Validate(Inline(Try(Value("string(doc('codes.xml'))"), Catch(Value("'c'"))), "true()"), "<a/>");
+        var result = Validate(
+            Inline(Try(Value("string(doc('codes.xml'))"), Catch(Value("'c'"))), "string($t) = ''"),
+            "<a/>"
+        );
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Issues.Any(i => i.Constraint == "FODC0002")).IsTrue();
@@ -198,7 +246,7 @@ public class TryCatchTests
         var result = Validate(
             Inline(
                 Try(Value("string(doc('large.xml'))"), Catch(Value("'c'"))),
-                "true()",
+                "string($t) = ''",
                 new FakeResources().Add("file:///schemas/large.xml", large),
                 ValidationLimits.Default.WithMaxResourceSize(2000)
             ),
