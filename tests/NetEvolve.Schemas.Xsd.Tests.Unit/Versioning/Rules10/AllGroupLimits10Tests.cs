@@ -269,10 +269,7 @@ public class AllGroupLimits10Tests
     public async Task AllGroupWithTwoElementsOfTheSameName_IsAmbiguousInVersion11Mode()
     {
         var fixture = Build(
-            "<xs:group name=\"g\"><xs:all>
-<xs:element name=\"a\" type=\"xs:int\"/>
-<xs:element name=\"a\" type=\"xs:int\"/>
-</xs:all></xs:group>"
+            "<xs:group name=\"g\"><xs:all>\n<xs:element name=\"a\" type=\"xs:int\"/>\n<xs:element name=\"a\" type=\"xs:int\"/>\n</xs:all></xs:group>"
         );
 
         await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(1);
