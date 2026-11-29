@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
@@ -84,11 +85,10 @@ public sealed class UnionEnumerationFacet : ILexicalFacet
         var parsed = new List<TValue>(values.Count);
         foreach (var value in values)
         {
+            // Every listed value was accepted by TryGetMemberIndex through Validate, which parses first, so Parse succeeds.
             var result = type.Parse(value.AsSpan());
-            if (result.Success)
-            {
-                parsed.Add(result.Value);
-            }
+            Debug.Assert(result.Success, "A value accepted by its member must parse.");
+            parsed.Add(result.Value);
         }
 
         return new ValueSlot<TValue>(type, new EnumerationFacet<TValue>(type, parsed));
