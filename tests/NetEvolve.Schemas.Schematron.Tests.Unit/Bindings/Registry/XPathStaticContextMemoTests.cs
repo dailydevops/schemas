@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
 
 using System;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
