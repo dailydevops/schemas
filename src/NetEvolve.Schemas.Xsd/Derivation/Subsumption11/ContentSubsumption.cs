@@ -48,8 +48,9 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// skip wildcard, it is bound by the keyword of the wildcard (a global element declaration of the restriction is its own
 /// governing declaration for a wildcard of the base). A wildcard of the base subsumes a local element declaration whatever its
 /// process contents, so a restriction that the XSTS accepts stays valid. Limitations: the
-/// names that <c>##defined</c> refers to and that neither model declares are not told apart; an element declaration is compared
-/// as itself, not as the substitution group it heads (#817); identity constraints (clause 4.3, #818) and type tables (clause 4.6,
+/// names that <c>##defined</c> refers to and that neither model declares are not told apart; a global element declaration that heads a
+/// substitution group is compared as the choice of its instance members when <see cref="Substitutions"/> is set (a position of an
+/// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) and type tables (clause 4.6,
 /// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
 /// in the value space of the element types; both models are read with the priority of an element declaration over a wildcard, see <see cref="SubsumptionSearch"/>, and
 /// the counters of a loop that are not run in step are decided only up to <see cref="SubsumptionSearch.WidenAfter"/> values per
@@ -109,6 +110,15 @@ internal sealed class ContentSubsumption
         ArgumentNullException.ThrowIfNull(restriction);
         ArgumentNullException.ThrowIfNull(baseParticle);
 
+        // A group that is too large to expand, or an expansion that exceeds the work limit, is compared as the heads again.
+        var outcome = Check(restriction, baseParticle, Substitutions);
+        return outcome.Verdict == SubsumptionVerdict.Undecided && Substitutions is not null
+            ? Check(restriction, baseParticle, null)
+            : outcome;
+    }
+
+    private SubsumptionOutcome Check(Particle restriction, Particle baseParticle, SubstitutionGroups? groups)
+    {
         // The expansion needs finite structures; the resolver reports a circular group definition.
         if (ParticleStructure.IsCircular(restriction) || ParticleStructure.IsCircular(baseParticle))
         {
@@ -117,8 +127,8 @@ internal sealed class ContentSubsumption
 
         var ids = new Dictionary<XPathQName, int>();
         var names = new List<XPathQName>();
-        var side = SubsumptionSide.Build(restriction, ids, names);
-        var baseSide = SubsumptionSide.Build(baseParticle, ids, names);
+        var side = SubsumptionSide.Build(restriction, ids, names, groups);
+        var baseSide = SubsumptionSide.Build(baseParticle, ids, names, groups);
         if (side.Status == SideStatus.NotComparable || baseSide.Status == SideStatus.NotComparable)
         {
             return new(SubsumptionVerdict.NotCompared, ParticleViolation.None, 0);
