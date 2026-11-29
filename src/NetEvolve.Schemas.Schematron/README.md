@@ -218,7 +218,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:when` | child of `xsl:choose` | 1 | |
 | `xsl:otherwise` | child of `xsl:choose` | 1 | |
 | `xsl:for-each` | instruction | 1 | |
-| `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is limited to text and the key is the `select` attribute ([#682](https://github.com/dailydevops/schemas/issues/682)); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
+| `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is `text` or `number` (a QName value is not supported); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:fork` | instruction | 5 | Without streaming the branches run in document order and their results are concatenated ([#30](https://github.com/dailydevops/schemas/issues/30)); the content is `xsl:fallback` elements and either `xsl:sequence` branches only or `xsl:for-each-group` branches only, with at least one branch (`XTSE0010`). |
@@ -291,7 +291,6 @@ The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `
 | `type` and `validation` on the construction instructions and on literal result elements | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | A `xsl:default-collation` other than the codepoint collation, and extension instructions designated by `xsl:extension-element-prefixes`, on a literal result element | [#1576](https://github.com/dailydevops/schemas/issues/1576) |
 | An attribute value template with an expression in the attributes of `xsl:for-each-group` | [#1578](https://github.com/dailydevops/schemas/issues/1578) |
-| `data-type` other than text, and content as the key of `xsl:sort` | [#682](https://github.com/dailydevops/schemas/issues/682) |
 | A collation other than the codepoint collation on `xsl:sort`, `xsl:for-each-group`, and `xsl:key` | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |
 | `static` on `xsl:variable` and `xsl:param` | DEF-28 ([#40](https://github.com/dailydevops/schemas/issues/40)) |
 

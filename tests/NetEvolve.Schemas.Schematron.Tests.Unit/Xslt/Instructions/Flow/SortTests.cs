@@ -401,7 +401,7 @@ public class SortTests
     public async Task Sort_DataTypeNumber_NaNAndEmptyKeysSortFirst_AndKeepTheirOrder()
     {
         var nan = Loop("('b', '2', 'a', '1')", [Sort(".", null, 11, null, "number")]);
-        var empty = Loop("(3, 2, 1)", [Sort(".[. != 2]", null, 11, null, "number")]);
+        var empty = Loop("(3, 2, 1)", [Sort("if (. = 2) then () else .", null, 11, null, "number")]);
 
         await Assert.That(await Output(nan)).IsEqualTo("ba12");
         await Assert.That(await Output(empty)).IsEqualTo("213");
@@ -441,7 +441,7 @@ public class SortTests
                     null,
                     null,
                     null,
-                    Seq("number(substring(., 1, string-length(.) - 1))", 12)
+                    Seq("substring(., 1, string-length(.) - 1)", 12)
                 ),
                 Sort("substring(., string-length(.))", null, 13),
             ]

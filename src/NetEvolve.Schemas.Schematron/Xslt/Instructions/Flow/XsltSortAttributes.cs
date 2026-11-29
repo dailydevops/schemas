@@ -66,11 +66,19 @@ internal sealed class XsltSortAttributes
     /// <param name="location">The location of the <c>xsl:sort</c>, for a problem.</param>
     /// <param name="descending">The effective direction when the status is <see cref="QueryStatus.Ok"/>.</param>
     /// <param name="asText">Whether the effective data type is text.</param>
+    /// <param name="asNumber">Whether the effective data type is number.</param>
     /// <returns>The status; the problem is read with <see cref="XsltFrame.TakeProblem"/>.</returns>
-    internal QueryStatus TryResolve(XsltFrame frame, in DocumentLocation location, out bool descending, out bool asText)
+    internal QueryStatus TryResolve(
+        XsltFrame frame,
+        in DocumentLocation location,
+        out bool descending,
+        out bool asText,
+        out bool asNumber
+    )
     {
         descending = false;
         asText = false;
+        asNumber = false;
         if (
             TryResolve(frame, in location, "order", in _order, Orders, out var order) == QueryStatus.Problem
             || TryResolve(frame, in location, "stable", in _stable, YesNo, out _) == QueryStatus.Problem
@@ -93,6 +101,7 @@ internal sealed class XsltSortAttributes
 
         descending = string.Equals(order, "descending", StringComparison.Ordinal);
         asText = string.Equals(dataType, "text", StringComparison.Ordinal);
+        asNumber = string.Equals(dataType, "number", StringComparison.Ordinal);
         return QueryStatus.Ok;
     }
 

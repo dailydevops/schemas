@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
+using NetEvolve.Schemas.XPath.Functions.Numerics;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -29,10 +30,18 @@ internal readonly struct SortValue
     /// <summary>Classifies an atomized key item.</summary>
     /// <param name="item">The item: a node, whose string value is the key, or an atomic value.</param>
     /// <param name="asText">Whether <c>data-type="text"</c> converts every value to a string.</param>
+    /// <param name="asNumber">Whether <c>data-type="number"</c> converts every value to <c>xs:double</c> by the rules of <c>fn:number</c>.</param>
     /// <param name="value">The value when the result is <see langword="true"/>.</param>
     /// <returns><see langword="false"/> when the item has no string form under <paramref name="asText"/> (limitation of <see cref="AtomicText"/>).</returns>
-    internal static bool TryCreate(in XdmItem item, bool asText, out SortValue value)
+    internal static bool TryCreate(in XdmItem item, bool asText, bool asNumber, out SortValue value)
     {
+        if (asNumber)
+        {
+            var source = item.TryGetNode(out var n) ? XdmItem.FromUntypedAtomic(n.StringValue()) : item;
+            value = new SortValue(SortCategory.Number, NumberFunction.ToDouble(in source), null);
+            return true;
+        }
+
         if (item.TryGetNode(out var node))
         {
             value = new SortValue(SortCategory.Text, default, node.StringValue());

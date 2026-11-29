@@ -204,7 +204,11 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
         for (var i = 0; i < first.Length; i++)
         {
-            if (first[i].Descending != other[i].Descending || first[i].AsText != other[i].AsText)
+            if (
+                first[i].Descending != other[i].Descending
+                || first[i].AsText != other[i].AsText
+                || first[i].AsNumber != other[i].AsNumber
+            )
             {
                 return false;
             }
@@ -386,8 +390,11 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
 
         key = new XsltSortKey(
             select!,
+            null,
+            0,
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
+            string.Equals(dataType, "number", StringComparison.Ordinal),
             XsltElementResolver.LocationOf(element, null)
         );
         return true;
