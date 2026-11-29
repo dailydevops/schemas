@@ -172,6 +172,32 @@ public class XPathQueryBindingTests
         await Assert.That(source.Calls).IsEqualTo(1);
     }
 
+    private sealed class ThrowingSizeSource : IFocusSizeSource
+    {
+        public int GetSize() => throw new InvalidOperationException("size");
+    }
+
+    [Test]
+    public async Task Evaluate_LastWithThrowingSizeSource_Throws()
+    {
+        using var run = Begin();
+        var expression = Compile(Xpath2(), "last() = 5");
+
+        await Assert
+            .That(() => EvaluateWithSource(run, expression, 1, new ThrowingSizeSource()))
+            .Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task Evaluate_WithoutLast_DoesNotAskAThrowingSizeSource()
+    {
+        using var run = Begin();
+
+        await Assert
+            .That(EvaluateWithSource(run, Compile(Xpath2(), "position() = 1"), 1, new ThrowingSizeSource()))
+            .IsTrue();
+    }
+
     [Test]
     public async Task Evaluate_WithoutLast_NeverAsksTheSizeSource()
     {
