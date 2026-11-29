@@ -92,4 +92,11 @@ internal static class Fl
     /// <summary>An <c>xsl:variable</c> with a <see langword="select"/>.</summary>
     internal static XmlElem Var(string name, string select, int line) =>
         Build("variable", line, [("name", name), ("select", select)], []);
+
+    /// <summary>An <c>xsl:map</c>.</summary>
+    internal static XmlElem MapOf(int line, params object[] content) => Build("map", line, [], content);
+
+    /// <summary>An <c>xsl:map-entry</c>.</summary>
+    internal static XmlElem MapEntry(string? key, string? select, int line, params object[] content) =>
+        Build("map-entry", line, [("key", key), ("select", select)], content);
 }

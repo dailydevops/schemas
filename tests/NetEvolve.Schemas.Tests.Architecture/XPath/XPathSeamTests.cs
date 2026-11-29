@@ -32,6 +32,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Functions.Regex",
         // The Schematron key index keys date, time, and duration values by the timeline instant of the XPath temporal code, so that its keys agree with eq (SCH-778, #778).
         "NetEvolve.Schemas.XPath.Evaluation.Temporal",
+        // The Schematron xsl:map and xsl:map-entry build and merge the XPath map value with its key rules, and test the function items of the sequence for maps, instead of a second map type (#38).
+        "NetEvolve.Schemas.XPath.Xdm.Maps",
         // ... and QName values by the expanded name of XdmQName, which ignores the prefix like eq does (#778).
         "NetEvolve.Schemas.XPath.Xdm.Values",
     ];
