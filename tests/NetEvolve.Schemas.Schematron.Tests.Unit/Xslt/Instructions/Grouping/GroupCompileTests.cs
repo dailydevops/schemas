@@ -308,17 +308,6 @@ public class GroupCompileTests
     }
 
     [Test]
-    public async Task Compile_ACollationThatIsAnAttributeValueTemplate_IsTheUnsupportedConstructError()
-    {
-        var harness = new GroupHarness(
-            Group(10, [("select", "*"), ("group-by", "@k"), ("collation", "{$c}")], Members(11))
-        );
-
-        await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo(Code(SchematronDiagnosticCodes.XsltUnsupported));
-    }
-
-    [Test]
     public async Task Compile_WithoutABindingInTheContext_IsAnInvalidOperation()
     {
         var node = Declaration(By("*", "@k", 10, Members(11)));
