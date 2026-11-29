@@ -141,20 +141,14 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         return builder.Build();
     }
 
-    public bool TryCompile(
-        ReadOnlySpan<char> text,
-        QueryExpressionKind kind,
-        QueryStaticScope scope,
-        out QueryExpression expression,
-        out SchematronProblem problem
-    )
+    /// <summary>Gets the static context of the expressions in <paramref name="scope"/>, with the host functions of this binding.</summary>
+    /// <param name="scope">The compile-time scope.</param>
+    /// <param name="activeHost">The slots and flags that the host provides.</param>
+    /// <returns>The static context.</returns>
+    internal XPathStaticContext StaticContextOf(QueryStaticScope scope, out XPathHostRequirements activeHost)
     {
-        ArgumentNullException.ThrowIfNull(scope);
-
-        var source = text.ToString();
-
         var statics = CreateStaticContext(scope, _xpath10Compatibility);
-        var activeHost = XPathEngine.AllSlots;
+        activeHost = XPathEngine.AllSlots;
         if (_extension is not null)
         {
             statics = _extension(this, statics, out activeHost);
@@ -167,6 +161,23 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
                 .WithLibrary(new XPathFunctionLibrary("stylesheet-functions", _functions))
                 .Build();
         }
+
+        return statics;
+    }
+
+    public bool TryCompile(
+        ReadOnlySpan<char> text,
+        QueryExpressionKind kind,
+        QueryStaticScope scope,
+        out QueryExpression expression,
+        out SchematronProblem problem
+    )
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+
+        var source = text.ToString();
+
+        var statics = StaticContextOf(scope, out var activeHost);
 
         var result = XPathExpression.TryCompile(text, statics, activeHost);
         if (!result.Success)
