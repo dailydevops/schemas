@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Compilation.Optimization;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -18,8 +19,10 @@ internal static class BuiltInCall
     /// <param name="arity">The number of arguments.</param>
     /// <returns><see langword="true"/> when the node is a call of the built-in function with that many arguments.</returns>
     public static bool Is(ExecutableNode node, string localName, int arity) =>
-        node is CallNode { Function: not HostFunctionAdapter } call
-        && call.Arguments.Count == arity
-        && call.Function.Name.LocalName == localName
-        && call.Function.Name.NamespaceName == FunctionNamespace;
+        (arity == 0 && localName == "position" && node is FocusPositionNode)
+        || (arity == 0 && localName == "last" && node is FocusSizeNode)
+        || node is CallNode { Function: not HostFunctionAdapter } call
+            && call.Arguments.Count == arity
+            && call.Function.Name.LocalName == localName
+            && call.Function.Name.NamespaceName == FunctionNamespace;
 }

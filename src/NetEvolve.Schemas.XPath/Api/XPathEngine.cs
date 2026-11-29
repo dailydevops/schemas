@@ -18,10 +18,13 @@ using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Nodes;
+using NetEvolve.Schemas.XPath.Functions.Numerics;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The composition root of the package: it fills the operator tables, registers the lowerings of every folder, binds a function call
@@ -174,6 +177,19 @@ internal static class XPathEngine
         for (var i = 0; i < arity; i++)
         {
             arguments[i] = context.Lower(node.Arguments[i]);
+        }
+
+        // The built-in focus and constant functions need no call protocol; a host function of the same name is a HostFunctionAdapter and never matches.
+        switch (function)
+        {
+            case PositionFunction when arity == 0:
+                return new FocusPositionNode();
+            case LastFunction when arity == 0:
+                return new FocusSizeNode();
+            case TrueFunction when arity == 0:
+                return new ConstantNode(XdmSequence.Create(XdmItem.FromBoolean(true)));
+            case FalseFunction when arity == 0:
+                return new ConstantNode(XdmSequence.Create(XdmItem.FromBoolean(false)));
         }
 
         // A constructor function resolves the prefix of a lexical QName against the static context, as cast as does (#644).
