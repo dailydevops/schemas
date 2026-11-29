@@ -12,8 +12,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: the first-item-only behavior of backwards compatible mode is not implemented, the instruction always follows XSLT
-/// 2.0 (#298); <c>disable-output-escaping</c> is not
-/// supported and not read.
+/// 2.0 (#298); <c>disable-output-escaping</c> is not supported and not read.
 /// </remarks>
 internal sealed class XsltValueOfInstruction : IXsltInstruction
 {

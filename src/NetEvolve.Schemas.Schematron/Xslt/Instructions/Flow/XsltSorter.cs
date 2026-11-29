@@ -50,18 +50,29 @@ internal static class XsltSorter
             order[i] = i;
         }
 
-        var descending = new bool[width];
-        var asText = new bool[width];
+        bool[]? descending = null;
+        bool[]? asText = null;
         for (var k = 0; k < width; k++)
         {
             var sort = keys[k];
+            if (sort.Attributes is not { } attributes)
+            {
+                continue;
+            }
+
+            if (descending is null || asText is null)
+            {
+                descending = new bool[width];
+                asText = new bool[width];
+                for (var j = 0; j < width; j++)
+                {
+                    descending[j] = keys[j].Descending;
+                    asText[j] = keys[j].AsText;
+                }
+            }
+
             var location = sort.Location;
-            descending[k] = sort.Descending;
-            asText[k] = sort.AsText;
-            if (
-                sort.Attributes is { } attributes
-                && attributes.TryResolve(frame, in location, out descending[k], out asText[k]) == QueryStatus.Problem
-            )
+            if (attributes.TryResolve(frame, in location, out descending[k], out asText[k]) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
             }
@@ -76,7 +87,14 @@ internal static class XsltSorter
             beforeItem?.Invoke(i);
             for (var k = 0; k < width; k++)
             {
-                var status = TryEvaluateKey(frame, keys[k], asText[k], in focus, key, out values[(i * width) + k]);
+                var status = TryEvaluateKey(
+                    frame,
+                    keys[k],
+                    asText?[k] ?? keys[k].AsText,
+                    in focus,
+                    key,
+                    out values[(i * width) + k]
+                );
                 if (status == QueryStatus.Problem)
                 {
                     return QueryStatus.Problem;
@@ -206,10 +224,10 @@ internal static class XsltSorter
     private sealed class KeyComparer
     {
         private readonly XsltSortKey[] _keys;
-        private readonly bool[] _descending;
+        private readonly bool[]? _descending;
         private readonly SortValue[] _values;
 
-        internal KeyComparer(XsltSortKey[] keys, bool[] descending, SortValue[] values)
+        internal KeyComparer(XsltSortKey[] keys, bool[]? descending, SortValue[] values)
         {
             _keys = keys;
             _descending = descending;
@@ -265,7 +283,7 @@ internal static class XsltSorter
                 var order = CompareValues(_values[(a * width) + k], _values[(b * width) + k], k);
                 if (order != 0)
                 {
-                    return _descending[k] ? -order : order;
+                    return (_descending?[k] ?? _keys[k].Descending) ? -order : order;
                 }
             }
 
