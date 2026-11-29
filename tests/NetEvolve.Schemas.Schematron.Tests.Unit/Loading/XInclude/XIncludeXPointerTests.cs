@@ -249,6 +249,16 @@ public class XIncludeXPointerTests
     }
 
     [Test]
+    public async Task XpointerScheme_FatalErrorInASelectedNode_StopsTheSplice()
+    {
+        var part = "<r xmlns:xi=\"" + Xi + "\"><a><xi:include/></a><b/></r>";
+
+        var outcome = Run(Doc(Pointer("xpointer(//a|//b)")), Files(part));
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.AttributeMissing);
+    }
+
+    [Test]
     public async Task XmlnsScheme_BindsThePrefixForTheFollowingParts()
     {
         var part = "<r xmlns:n=\"urn:n\"><n:a/><a/></r>";
@@ -265,6 +275,7 @@ public class XIncludeXPointerTests
     [Arguments("xmlns(p=urn:other) xpointer(//p:a)")]
     [Arguments("xpointer(/r/a/@xml:id|/r/c)")]
     [Arguments("xpointer(count(//*))")]
+    [Arguments("xpointer(error())")]
     [Arguments("xpointer(/r/@nope)")]
     [Arguments("xpointer(//nope)")]
     public async Task XpointerScheme_AddressingNoElement_IsAnUnresolvedPointer(string expression)
