@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
+using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -30,13 +31,17 @@ internal sealed class XsltDeclarations
     private readonly IReadOnlyList<string> _variableNames;
     private readonly XsltAttributeSets? _attributeSets;
 
+    private readonly XsltNamespaceAliasTable _aliases;
+
     private XsltDeclarations(
         SchematronSchema schema,
         IQueryBinding binding,
         IReadOnlyList<string> variableNames,
+        XsltNamespaceAliasTable aliases,
         XsltModuleSet? modules = null
     )
     {
+        _aliases = aliases;
         _schema = schema;
         _binding = binding;
         _registry = XsltRegistryCatalog.Shared.Default;
@@ -120,7 +125,7 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var step = new XsltDeclarations(schema, binding, []);
+        var step = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
         var ok = true;
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
         foreach (var declaration in modules.Declarations)
@@ -163,7 +168,7 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var step = new XsltDeclarations(schema, binding, []);
+        var step = new XsltDeclarations(schema, binding, [], AliasesOf(modules));
         return XsltModuleCompiler.TryCompile(
             Select(modules, functions: false),
             step._registry,
@@ -208,7 +213,7 @@ internal sealed class XsltDeclarations
             names.Add(string.Empty);
         }
 
-        var step = new XsltDeclarations(schema, binding, names, modules);
+        var step = new XsltDeclarations(schema, binding, names, AliasesOf(modules), modules);
         var ok = XsltModuleCompiler.TryCompile(
             Select(modules, functions: true),
             step._registry,
@@ -263,6 +268,7 @@ internal sealed class XsltDeclarations
         var contents = new Dictionary<int, XsltGlobalContent>();
         var next = Math.Max(plan.SlotCount, tables.Functions.SlotEnd);
         var ok = true;
+        var aliases = AliasesOf(modules);
         foreach (var declaration in modules.Declarations)
         {
             if (!TryFindContentGlobal(declaration, tables, plan, out var slot))
@@ -276,7 +282,7 @@ internal sealed class XsltDeclarations
                 names.Add(string.Empty);
             }
 
-            var step = new XsltDeclarations(schema, binding, names, modules);
+            var step = new XsltDeclarations(schema, binding, names, aliases, modules);
             var instruction = new ContentInstruction(slot);
             var compiled = step.Compile(
                 declaration.Element,
@@ -340,7 +346,13 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(problems);
 
         executable = null!;
-        var step = new XsltDeclarations(schema, binding, scope.VariableNames, modules);
+        var step = new XsltDeclarations(
+            schema,
+            binding,
+            scope.VariableNames,
+            modules is null ? XsltNamespaceAliasTable.Empty : AliasesOf(modules),
+            modules
+        );
         if (
             !XsltElementResolver.TryResolve(
                 step._registry,
@@ -438,6 +450,25 @@ internal sealed class XsltDeclarations
     private static bool IsXslt3(IQueryBinding binding) =>
         string.Equals(binding.Name, "xslt3", StringComparison.Ordinal);
 
+    // The aliases are read before any body compiles, because a literal result element needs them; a declaration that does not read is
+    // left out here and reported by its own compile.
+    private static XsltNamespaceAliasTable AliasesOf(XsltModuleSet modules)
+    {
+        var aliases = new List<(XsltNamespaceAliasDeclaration, int)>();
+        foreach (var declaration in modules.Declarations)
+        {
+            if (
+                XsltElementReader.IsXslt(declaration.Element.Node, "namespace-alias")
+                && XsltNamespaceAliasInstruction.TryRead(declaration.Element, out var alias, out _)
+            )
+            {
+                aliases.Add((alias, declaration.Precedence));
+            }
+        }
+
+        return aliases.Count == 0 ? XsltNamespaceAliasTable.Empty : new XsltNamespaceAliasTable(aliases);
+    }
+
     // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
@@ -502,7 +533,8 @@ internal sealed class XsltDeclarations
             problems,
             _binding,
             Child,
-            _attributeSets
+            _attributeSets,
+            _aliases
         );
         if (instruction.TryCompile(context, out var executable, out var problem))
         {

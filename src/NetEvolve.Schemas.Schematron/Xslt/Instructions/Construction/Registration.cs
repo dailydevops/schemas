@@ -12,8 +12,8 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// result element and the text node of a sequence constructor (design #150 EP-9).
 /// </summary>
 /// <remarks>
-/// Limitation: <c>xsl:value-of</c> and <c>xsl:text</c> belong to the flow folder, <c>xsl:attribute-set</c> and
-/// <c>xsl:namespace-alias</c> are not supported (#34, #35), and the schema-aware <c>type</c> and <c>validation</c> attributes are
+/// Limitation: <c>xsl:value-of</c> and <c>xsl:text</c> belong to the flow folder, <c>xsl:attribute-set</c> is not
+/// supported (#34), <c>xsl:namespace-alias</c> belongs to the namespace alias folder (#35), and the schema-aware <c>type</c> and <c>validation</c> attributes are
 /// the unsupported construct error (#23).
 /// </remarks>
 internal static class Registration

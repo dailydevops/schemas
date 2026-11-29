@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
@@ -24,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// element namespace of the expressions of the element and its descendants, <c>xsl:extension-element-prefixes</c> adds to the excluded
 /// namespaces; extension instructions themselves are not supported. The excluded namespaces are the XSLT namespace and
 /// those that <c>exclude-result-prefixes</c> designates on the element and its ancestors; an invalid token of an ancestor is not
-/// reported here, the module that holds the ancestor owns that check. Namespace aliasing (#35) is not supported.
+/// reported here, the module that holds the ancestor owns that check. The namespaces of the names and of the namespace nodes are rewritten by the aliases of the context (#35).
 /// </remarks>
 internal sealed class XsltLiteralElementInstruction : IXsltInstruction
 {
@@ -49,6 +50,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         var node = element.Node;
         var names = element.Tree!.Names;
         var name = node.Name;
+        var aliases = context.NamespaceAliases ?? (IXsltNamespaceAliases)XsltNamespaceAliasTable.Empty;
         var excluded = new List<string>();
         var ok = TryCollectExcluded(context, element, excluded);
 
@@ -57,7 +59,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         string? used = null;
         for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
-            ok &= TryReadAttribute(context, element, attribute, names, attributes, ref inherit);
+            ok &= TryReadAttribute(context, element, attribute, names, attributes, aliases, ref inherit);
             if (IsUseAttributeSets(attribute, names))
             {
                 used = attribute.StringValue;
@@ -75,7 +77,11 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                 && !excluded.Contains(uri)
             )
             {
-                namespaces.Add(new NamespaceBinding(names.GetString(ns.Name.Local), uri));
+                namespaces.Add(
+                    aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+                        ? new NamespaceBinding(aliasPrefix, aliasUri)
+                        : new NamespaceBinding(names.GetString(ns.Name.Local), uri)
+                );
             }
         }
 
@@ -85,12 +91,15 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             return false;
         }
 
+        var elementName = new ExpandedName(
+            names.GetString(name.Prefix),
+            names.GetString(name.Local),
+            names.GetString(name.NamespaceUri)
+        );
         executable = new XsltLiteralElementExecutable(
-            new ExpandedName(
-                names.GetString(name.Prefix),
-                names.GetString(name.Local),
-                names.GetString(name.NamespaceUri)
-            ),
+            aliases.TryGetResult(elementName.Uri, out var elementPrefix, out var elementUri)
+                ? new ExpandedName(elementPrefix, elementName.Local, elementUri)
+                : elementName,
             namespaces.ToArray(),
             attributes.ToArray(),
             body,
@@ -116,6 +125,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         XmlNode attribute,
         XmlNameTable names,
         List<LiteralAttribute> attributes,
+        IXsltNamespaceAliases aliases,
         ref bool inherit
     )
     {
@@ -135,7 +145,11 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             return false;
         }
 
-        attributes.Add(new LiteralAttribute(prefix, local, uri, template));
+        attributes.Add(
+            aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+                ? new LiteralAttribute(aliasPrefix, local, aliasUri, template)
+                : new LiteralAttribute(prefix, local, uri, template)
+        );
         return true;
     }
 

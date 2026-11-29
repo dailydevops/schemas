@@ -15,7 +15,8 @@ internal sealed class XsltCompileContext
         IProblemSink problems,
         IQueryBinding? binding = null,
         Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null,
-        IXsltAttributeSets? attributeSets = null
+        IXsltAttributeSets? attributeSets = null,
+        IXsltNamespaceAliases? namespaceAliases = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -29,6 +30,7 @@ internal sealed class XsltCompileContext
         Binding = binding;
         _compileChildIn = compileChildIn;
         AttributeSets = attributeSets;
+        NamespaceAliases = namespaceAliases;
     }
 
     internal XPathNode Element { get; }
@@ -45,6 +47,9 @@ internal sealed class XsltCompileContext
     /// instruction with an expression needs it. Design #150 EP-12 carries it on the scope; until the scope has it, the context does.
     /// </summary>
     internal IQueryBinding? Binding { get; }
+
+    /// <summary>Gets the namespace aliases of the stylesheet, which the literal result element applies (#35), or <see langword="null"/> when the compiler gave none.</summary>
+    internal IXsltNamespaceAliases? NamespaceAliases { get; }
 
     /// <summary>
     /// Gets the attribute sets of the stylesheet that <c>use-attribute-sets</c> names (#34), or <see langword="null"/> when the compiler
