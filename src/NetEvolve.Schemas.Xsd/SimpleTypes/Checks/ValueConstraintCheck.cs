@@ -16,12 +16,12 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <summary>
 /// Checks that the default or fixed value of an element or attribute is valid for its type (Structures sections 3.2.6 and 3.3.6):
 /// the value is assessed against the simple type, or, for an element of a complex type, against its simple content; a complex type
-/// with element-only or empty content, or with mixed content whose particle cannot be empty, cannot have a value constraint.
+/// with element-only or empty content, or with mixed content whose particle cannot be empty, cannot have a value constraint. A type that is ID or derived from ID cannot carry a value constraint
+/// (a-props-correct 3 and 4, e-props-correct 5), in both XSD versions.
 /// </summary>
 /// <remarks>
-/// Limitations: the value is assessed through the assessor, which evaluates the own facets of a user-defined simple type;
-/// a type that is ID or derived from ID by restriction cannot carry a value constraint (a-props-correct, e-props-correct); the lexical value is not converted to its canonical
-/// form, as the specification does not need it for the check. An attribute use is checked against the type of its declaration; the
+/// Limitations: the value is assessed through the assessor, which evaluates the own facets of a user-defined simple type; the lexical value is not converted to its
+/// canonical form, as the specification does not need it for the check. An attribute use is checked against the type of its declaration; the
 /// agreement of a use with the value constraint of its declaration is checked when the use is built.
 /// </remarks>
 internal static class ValueConstraintCheck
