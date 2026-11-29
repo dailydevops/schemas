@@ -111,7 +111,11 @@ internal sealed class EmbeddedContent : IEmbeddedContent
         }
 
         var child = root.Node.FirstChild;
-        if (!child.IsEmpty && child.NextSibling.IsEmpty && typed.TryBindParameter(slot, child.StringValue, declaredType, default) == QueryStatus.Ok)
+        if (
+            !child.IsEmpty
+            && child.NextSibling.IsEmpty
+            && typed.TryBindParameter(slot, child.StringValue, declaredType, default) == QueryStatus.Ok
+        )
         {
             problem = default;
             return QueryStatus.Ok;
