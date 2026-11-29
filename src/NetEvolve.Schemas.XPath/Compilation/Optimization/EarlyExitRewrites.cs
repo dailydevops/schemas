@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Compilation.Optimization;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
@@ -86,6 +87,9 @@ internal static class EarlyExitRewrites
                 Cap(comparison.Left, comparison.Right);
                 break;
             case GeneralComparisonNode comparison:
+                Cap(comparison.Left, comparison.Right);
+                break;
+            case CompatibilityGeneralComparisonNode comparison:
                 Cap(comparison.Left, comparison.Right);
                 break;
             default:

@@ -41,6 +41,9 @@ internal sealed class CompatibilityUnaryNode : ExecutableNode
         _table = table;
     }
 
+    /// <summary>Gets the operand.</summary>
+    public ExecutableNode Operand => _operand;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">The type of the operand has no operator (XPTY0004).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)

@@ -55,6 +55,12 @@ internal sealed class CompatibilityArithmeticNode : ExecutableNode
         _table = table;
     }
 
+    /// <summary>Gets the left operand.</summary>
+    public ExecutableNode Left => _left;
+
+    /// <summary>Gets the right operand.</summary>
+    public ExecutableNode Right => _right;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">The pair of operand types has no operator (XPTY0004), or the operator raises a dynamic error (FOAR0001, FOAR0002, FODT0001, FODT0002, FOCA0005).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)

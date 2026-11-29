@@ -183,8 +183,23 @@ internal static class XPathEngine
         }
 
         // In XPath 1.0 compatibility mode the node of the mode converts the arguments first (XPath 2.0, 3.1.5).
-        return statics.XPath10Compatibility
+        // A call whose parameters are all sequences keeps the plain node: the conversion changes nothing, and the rewrites of the optimizer match it.
+        return statics.XPath10Compatibility && TakesSingleItem(function, arity)
             ? new CompatibilityCallNode(function, arguments)
             : new CallNode(function, arguments);
+    }
+
+    // CompatibilityFunctionConversion.Convert is the identity for every occurrence but one item and an optional item.
+    private static bool TakesSingleItem(XPathFunction function, int arity)
+    {
+        for (var i = 0; i < arity; i++)
+        {
+            if (function.ParameterTypeAt(i).Occurrence is Occurrence.ExactlyOne or Occurrence.ZeroOrOne)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
