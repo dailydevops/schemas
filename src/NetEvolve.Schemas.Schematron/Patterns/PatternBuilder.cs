@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// Limitation (DEF-60): a predicate pattern (<c>.[@k]</c>, #72) is built as the context item pattern with predicates; the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding, so also under <c>xslt</c> and <c>xslt2</c>, which is a superset of
-/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285), and a parenthesized pattern of single steps further inside a path (<c>a/(b | c)/d</c>, <c>a//(b | c)</c>) is built as a parent chain around it (#1494); a parenthesized step with several steps (<c>a/(b/c)</c>) is reported as unsupported. A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
+/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285), and a parenthesized pattern of single steps further inside a path (<c>a/(b | c)/d</c>, <c>a//(b | c)</c>) is built as a parent chain around it (#1494); a parenthesized step with several steps (<c>a/(b/c)</c>) is reported as unsupported. A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. The same holds for a variable reference with predicates (<c>$v[@k]/a</c>) and for any other function call (<c>doc('x.xml')//a</c>, <c>root(.)/a</c>, #1641): the start is evaluated with the candidate node as the context item, and a positional predicate counts within the sequence of the start. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
 /// alone or followed by a relative path) is built under an XSLT binding only: the call is compiled as a node expression
 /// and evaluated against the key index of the run (#780).
 /// </remarks>
@@ -256,9 +256,33 @@ internal sealed class PatternBuilder(
     }
 
     // A variable reference that starts a pattern: alone, or as the first step of a relative path (XSLT 3.0 section 5.5).
-    private static VariableReference? VariableStart(Expression expression) =>
-        (expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path ? path.Steps[0] : expression)
-        as VariableReference;
+    // Also a variable reference with predicates, any other function call, or such a call with predicates (#1641): the start
+    // is compiled as a whole, so a positional predicate counts within the sequence of the variable or call.
+    private static Expression? VariableStart(Expression expression)
+    {
+        var first = expression is PathExpression { Root: PathRoot.Relative, Steps.Count: > 0 } path
+            ? path.Steps[0]
+            : expression;
+        return first switch
+        {
+            VariableReference or FunctionCall => first,
+            FilterExpression { Primary: VariableReference or FunctionCall } => first,
+            _ => null,
+        };
+    }
+
+    // The span of a filter expression covers its primary only, so the end is the closing bracket after the last predicate.
+    private int StartEnd(Expression start)
+    {
+        if (start is not FilterExpression { Predicates.Count: > 0 } filter)
+        {
+            return start.Location.Offset + start.Location.Length;
+        }
+
+        var last = filter.Predicates[filter.Predicates.Count - 1];
+        var from = last.Location.Offset + last.Location.Length;
+        return from + text.AsSpan(from).IndexOf(']') + 1;
+    }
 
     private bool TryBuildKeyPath(
         Expression expression,
@@ -272,7 +296,7 @@ internal sealed class PatternBuilder(
         var function = (call as FunctionCall)?.Name.LocalName ?? string.Empty;
         var arguments = function == "id" ? 1 : 2;
         if (
-            call is FunctionCall fc
+            call is FunctionCall { Name: { Prefix: null, LocalName: "key" or "id" } } fc
             && (
                 fc.Arguments.Count != arguments
                 || !IsKeyArgument(fc.Arguments[0])
@@ -315,7 +339,7 @@ internal sealed class PatternBuilder(
             return false;
         }
 
-        var source = text.Substring(call.Location.Offset, call.Location.Length);
+        var source = text.Substring(call.Location.Offset, StartEnd(call) - call.Location.Offset);
         if (!binding.TryCompile(source.AsSpan(), QueryExpressionKind.Nodes, scope, out var keyStart, out problem))
         {
             return false;

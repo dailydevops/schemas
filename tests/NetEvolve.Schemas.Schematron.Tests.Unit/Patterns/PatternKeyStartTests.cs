@@ -53,8 +53,6 @@ public class PatternKeyStartTests
     [Arguments("a | key(@k, 'v')", "key", 1, 5)]
     [Arguments("key('k', 'v')/ancestor::a", "axis", 1, 15)]
     [Arguments("key('k', 'v')/id('x')", "step-kind", 1, 15)]
-    [Arguments("key('k', 'v')[1]", "step-kind", 1, 1)]
-    [Arguments("fn:key('k', 'v')", "step-kind", 1, 1)]
     public async Task TryCompile_KeyStartOutsideIdKeyPattern_ReportsUnsupportedPattern(
         string pattern,
         string rule,
