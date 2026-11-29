@@ -689,6 +689,11 @@ internal sealed partial class CoreParseRun
                 return ParseXsltContent(element);
             }
 
+            if ((allowed & CoreInline.XsltContent) != CoreInline.None && IsLiteralResultElement(element))
+            {
+                return ParseXsltContent(element);
+            }
+
             RejectXslt(element, host);
             return null;
         }
@@ -745,6 +750,9 @@ internal sealed partial class CoreParseRun
         && _hasXsltNamespace
         && element.Name.NamespaceUri == _xsltNamespace
         && Array.IndexOf(KeptXsltInstructions, LocalName(element)) >= 0;
+
+    // Under an XSLT binding an element outside the XSLT namespace in a property is a literal result element (#855).
+    private bool IsLiteralResultElement(XmlNode element) => _rejectXslt && element.Name.NamespaceUri != _xsltNamespace;
 
     // The part keeps the source element; the build compiles it. The Schematron inline elements do not nest in it yet: inside an
     // instruction they would be literal result elements, so they are misplaced here and not silently empty.

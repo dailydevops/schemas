@@ -16,6 +16,9 @@ internal sealed class CopyOfSink : IFragmentSink
     private TextSink? _text;
     private IFindingContentBuilder? _content;
 
+    private IFindingContentBuilder Started =>
+        _content ?? throw new InvalidOperationException("The sink was not started with Begin.");
+
     /// <inheritdoc />
     public SequenceSinkKind Kind => SequenceSinkKind.Items;
 
@@ -61,14 +64,14 @@ internal sealed class CopyOfSink : IFragmentSink
     }
 
     /// <inheritdoc />
-    public IXmlSink BeginTree() => _content!.BeginTree();
+    public IXmlSink BeginTree() => Started.BeginTree();
 
     /// <inheritdoc />
-    public XdmItem EndTree(IXmlSink tree) => _content!.EndTree(tree);
+    public XdmItem EndTree(IXmlSink tree) => Started.EndTree(tree);
 
     /// <inheritdoc />
-    public IXmlSink BeginFragment() => _content!.BeginFragment();
+    public IXmlSink BeginFragment() => Started.BeginFragment();
 
     /// <inheritdoc />
-    public XdmItem EndFragment(IXmlSink tree) => _content!.EndFragment(tree);
+    public XdmItem EndFragment(IXmlSink tree) => Started.EndFragment(tree);
 }
