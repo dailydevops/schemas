@@ -92,6 +92,18 @@ public class MatchingTemplateTests
     }
 
     [Test]
+    public async Task Conflict_OfThreeTemplates_ChoosesTheLastAndReportsTheLastTwo()
+    {
+        var validator = Inline(Tpl("b", "first") + Tpl("b", "second") + Tpl("b", "third"), "third");
+
+        var result = Validate(validator, "<a><b/></a>");
+
+        var warnings = result.Issues.Where(issue => issue.Constraint == "XTRE0540").ToList();
+        await Assert.That(result.IsValid).IsTrue();
+        await Assert.That(warnings.Count).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Conflict_IsReportedAgainByTheNextRun()
     {
         var validator = Inline(Tpl("b", "first") + Tpl("b", "second"), "second");
