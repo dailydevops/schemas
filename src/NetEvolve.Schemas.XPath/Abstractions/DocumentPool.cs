@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Functions.Documents;
+namespace NetEvolve.Schemas.XPath.Abstractions;
 
 using System;
 using System.Collections.Generic;
@@ -9,12 +9,12 @@ using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
-using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 
 /// <summary>
-/// The document pool of one evaluation context (XPath 2.0, 2.1.2, available documents; Functions and Operators 1.0, 15.5.4): the same
+/// The document pool of one evaluation context, or of one run when the host assigns it to every context (XPath 2.0, 2.1.2, available documents; Functions and Operators 1.0, 15.5.4): the same
 /// absolute URI yields the identical document node, so <c>fn:doc</c> is stable and the resolver is asked once per URI. A load that fails
 /// is remembered too, so <c>fn:doc-available</c> and <c>fn:doc</c> agree. The decoded texts of the text functions are pooled the same
 /// way, by URI and encoding, so <c>fn:unparsed-text-available</c> and <c>fn:unparsed-text</c> agree. The pool also counts every resolver
@@ -34,7 +34,7 @@ internal sealed class DocumentPool
     private readonly Dictionary<string, (string? Text, XPathErrorCode Error)> _texts = new(StringComparer.Ordinal);
     private int _requests;
 
-    private DocumentPool() { }
+    internal DocumentPool() { }
 
     /// <summary>Gets the pool of a context, creating it on first use.</summary>
     /// <param name="context">The evaluation context.</param>
@@ -44,7 +44,7 @@ internal sealed class DocumentPool
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return Pools.GetValue(context, static _ => new DocumentPool());
+        return context.Host.Documents ?? Pools.GetValue(context, static _ => new DocumentPool());
     }
 
     /// <summary>Counts one resolver request against the limit of external resources.</summary>

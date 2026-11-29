@@ -43,6 +43,12 @@ public sealed class XPathHostSlots
     /// <summary>Gets or sets the sink of <c>fn:trace</c>: the label and the traced value. Internal until the host seam is decided (#884).</summary>
     internal Action<string, XdmSequence>? Trace { get; set; }
 
+    /// <summary>
+    /// Gets or sets the document pool that replaces the pool of the context, so that several contexts of one run share the documents
+    /// that <c>fn:doc</c> and <c>fn:document</c> load. Internal: the Schematron run assigns it.
+    /// </summary>
+    internal DocumentPool? Documents { get; set; }
+
     /// <summary>Empties every slot.</summary>
     public void Clear()
     {
@@ -54,5 +60,6 @@ public sealed class XPathHostSlots
         Keys = null;
         HostState = null;
         Trace = null;
+        Documents = null;
     }
 }
