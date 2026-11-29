@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System.Linq;
 using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -60,5 +61,6 @@ public class VariableRootedKeyMatchRunTests
         var result = Validate(validator, Document);
 
         await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).Contains("is circular");
     }
 }
