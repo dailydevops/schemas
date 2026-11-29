@@ -217,33 +217,35 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             var value = XsltStandardScope.Read(current, names, ExcludeResultPrefixes);
             if (value is not null)
             {
-                ok &= Exclude(context, element, current, value, current == element.Node, excluded);
+                ok &= Exclude(context, element, current, value, current == element.Node, excluded, false);
             }
 
             var extension = XsltStandardScope.Read(current, names, ExtensionElementPrefixes);
             if (extension is not null)
             {
-                ok &= ExcludeExtension(context, element, current, extension, current == element.Node, excluded);
+                ok &= Exclude(context, element, current, extension, current == element.Node, excluded, true);
             }
         }
 
         return ok;
     }
 
+    // Also serves extension-element-prefixes, whose namespaces are not copied to the result either (XSLT 2.0 section 11.1.3).
     private static bool Exclude(
         XsltCompileContext context,
         XPathNode element,
         XmlNode owner,
         string value,
         bool report,
-        List<string> excluded
+        List<string> excluded,
+        bool extension
     )
     {
         var ok = true;
         var ownerNode = new XPathNode(owner);
         foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
-            if (string.Equals(token, "#all", StringComparison.Ordinal))
+            if (!extension && string.Equals(token, "#all", StringComparison.Ordinal))
             {
                 for (var ns = owner.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
                 {
@@ -263,46 +265,13 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                 XsltProblems.Report(
                     context.Problems,
                     SchematronDiagnosticCodes.AttributeInvalid,
-                    isDefault
-                        ? "The value #default of exclude-result-prefixes needs a default namespace."
+                    extension ? $"The prefix '{token}' of extension-element-prefixes is not bound to a namespace."
+                        : isDefault ? "The value #default of exclude-result-prefixes needs a default namespace."
                         : $"The prefix '{token}' of exclude-result-prefixes is not bound to a namespace.",
                     element,
-                    isDefault ? "XTSE0809" : "XTSE0808"
-                );
-                ok = false;
-            }
-        }
-
-        return ok;
-    }
-
-    // The namespaces of extension-element-prefixes are not copied to the result either (XSLT 2.0 section 11.1.3).
-    private static bool ExcludeExtension(
-        XsltCompileContext context,
-        XPathNode element,
-        XmlNode owner,
-        string value,
-        bool report,
-        List<string> excluded
-    )
-    {
-        var ok = true;
-        var ownerNode = new XPathNode(owner);
-        foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
-        {
-            var prefix = string.Equals(token, "#default", StringComparison.Ordinal) ? string.Empty : token;
-            if (XsltElementReader.TryResolvePrefix(ownerNode, prefix, out var uri))
-            {
-                excluded.Add(uri);
-            }
-            else if (report)
-            {
-                XsltProblems.Report(
-                    context.Problems,
-                    SchematronDiagnosticCodes.AttributeInvalid,
-                    $"The prefix '{token}' of extension-element-prefixes is not bound to a namespace.",
-                    element,
-                    "XTSE1430"
+                    extension ? "XTSE1430"
+                        : isDefault ? "XTSE0809"
+                        : "XTSE0808"
                 );
                 ok = false;
             }

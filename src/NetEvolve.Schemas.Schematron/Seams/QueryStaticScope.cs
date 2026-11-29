@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 
@@ -55,7 +56,7 @@ internal sealed class QueryStaticScope
     internal QueryStaticScope WithDefaultElementNamespace(string? namespaceName)
     {
         var value = string.IsNullOrEmpty(namespaceName) ? null : namespaceName;
-        return string.Equals(value, DefaultElementNamespace, System.StringComparison.Ordinal)
+        return string.Equals(value, DefaultElementNamespace, StringComparison.Ordinal)
             ? this
             : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value);
     }
