@@ -112,6 +112,7 @@ internal static class ValidationRun
         if (program.XsltTables is { Whitespace.HasStrip: true } stripping)
         {
             // The rules and the keys see the source tree of the stylesheet, which is the tree without the stripped nodes (#36).
+            // The original tree needs no release: it owns managed arrays and shares the name table, and the loader disposed its pooled buffers (#1541).
             tree = XsltWhitespaceStripper.Strip(tree, stripping.Whitespace);
         }
 
