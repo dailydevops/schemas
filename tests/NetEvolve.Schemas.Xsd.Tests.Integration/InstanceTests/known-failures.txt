@@ -8,10 +8,8 @@ ibmMeta-anyAttribute	1.0/s3_10_6ii04/s3_10_6v04i	-	The test group has no version
 ibmMeta-wildcard	1.0/s3_10_1ii08/s3_10_1ii08i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 ibmMeta-wildcard	1.0/s3_10_1ii09/s3_10_1ii09i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 msMeta-Additional_w3c	1.0/addA006/addA006.v	#1477	The hinted schema documents import each other, so the namespace is loaded twice and reported as duplicate declarations.
-msMeta-Additional_w3c	1.0/addA008/addA008.v	#1478	The hinted schema document imports the head of a substitution group, and the substitution member is not accepted in the instance.
 msMeta-Additional_w3c	1.0/addB163/addB163.v	#1479	The schema location hint comes after the first use of its namespace in the instance, which the validator reports as an error.
 msMeta-Additional_w3c	1.0/addC001/addC001.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-msMeta-Additional_w3c	1.0/adda007/adda007.v	#1478	The hinted schema document imports the head of a substitution group, and the substitution member is not accepted in the instance.
 msMeta-Additional_w3c	1.0/isDefault078/isDefault078.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 msMeta-AttributeGroup_w3c	1.0/attgD003/attgD003.v	-	The instance has more attributes on one element than the default MaxAttributesPerElement allows.
 msMeta-DataTypes_w3c	1.0/anyURI_a002_1337/anyURI_a002_1337.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.

@@ -562,7 +562,8 @@ internal sealed class CompilationRun
                     ? null
                     : new ComplexTypeAssertions(_context.ComplexTypeAssertions),
                 _context.SimpleTypeAssertions.Count == 0 ? null : new FacetAssertions(_context.SimpleTypeAssertions),
-                _context.FoundElements.Exists(static e => e.TypeTable is not null)
+                _context.FoundElements.Exists(static e => e.TypeTable is not null),
+                _substitutions
             )
             : new SchemaCompilation(null, null, result);
     }

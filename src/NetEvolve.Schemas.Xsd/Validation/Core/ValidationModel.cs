@@ -93,11 +93,13 @@ internal sealed class ValidationModel
     /// <param name="overlay">The schema set of the overlay, chained to the set of this model.</param>
     /// <param name="components">The registered components of the overlay.</param>
     /// <param name="reporter">The reporter for content models that exceed an internal ceiling.</param>
+    /// <param name="substitutions">The substitution groups of the overlay; <see langword="null"/> for none.</param>
     /// <returns>The model.</returns>
     internal ValidationModel Extend(
         XsdSchemaSet overlay,
         IReadOnlyList<IXsdComponent> components,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        SubstitutionGroups? substitutions = null
     )
     {
         ArgumentNullException.ThrowIfNull(overlay);
@@ -106,6 +108,7 @@ internal sealed class ValidationModel
 
         var builder = new Builder(reporter, _ids, _names, _programs)
         {
+            Substitutions = substitutions,
             Schema = overlay,
             AllGroups11 = overlay.Version == XsdVersion.V11,
         };
