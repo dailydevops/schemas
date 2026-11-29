@@ -18,15 +18,18 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// XSLT namespace (its value is an attribute value template), and the content of the sequence constructor.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23),
-/// <c>xsl:extension-element-prefixes</c>, <c>xsl:default-collation</c>, and <c>xsl:xpath-default-namespace</c> (#815), and
-/// <c>xsl:inherit-namespaces="no"</c> (#813) are the unsupported construct error. The excluded namespaces are the XSLT namespace and
+/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23), <c>xsl:default-collation</c> without the codepoint collation, and
+/// <c>xsl:inherit-namespaces="no"</c> (#813) are the unsupported construct error. <c>xsl:xpath-default-namespace</c> sets the default
+/// element namespace of the expressions of the element and its descendants, <c>xsl:extension-element-prefixes</c> adds to the excluded
+/// namespaces; extension instructions themselves are not supported. The excluded namespaces are the XSLT namespace and
 /// those that <c>exclude-result-prefixes</c> designates on the element and its ancestors; an invalid token of an ancestor is not
 /// reported here, the module that holds the ancestor owns that check. Namespace aliasing (#35) is not supported.
 /// </remarks>
 internal sealed class XsltLiteralElementInstruction : IXsltInstruction
 {
     private const string ExcludeResultPrefixes = "exclude-result-prefixes";
+    private const string ExtensionElementPrefixes = "extension-element-prefixes";
+    private const string CodepointCollationUri = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
 
     /// <inheritdoc />
     public XPathQName Name => default;
@@ -156,9 +159,15 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                     ConstructionCompile.SchemaReason
                 );
                 return false;
-            case "extension-element-prefixes":
+            case ExtensionElementPrefixes: // its namespaces join the excluded ones, see TryCollectExcluded
+            case XsltStandardScope.XPathDefaultNamespace: // applied to the scope of the element, see XsltStandardScope
+                return true;
             case "default-collation":
-            case "xpath-default-namespace":
+                if (IsCodepointCollation(value))
+                {
+                    return true;
+                }
+
                 ConstructionCompile.ReportUnsupported(
                     context,
                     element,
@@ -179,6 +188,21 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         }
     }
 
+    // The default collation is a list of URIs of which the first supported one counts; only the codepoint collation is supported, and it
+    // is the collation that every expression uses anyway.
+    private static bool IsCodepointCollation(string value)
+    {
+        foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (string.Equals(token, CodepointCollationUri, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // The namespaces that exclude-result-prefixes designates on the element and on its ancestors (XSLT 2.0 section 11.1.3).
     private static bool TryCollectExcluded(XsltCompileContext context, XPathNode element, List<string> excluded)
     {
@@ -190,41 +214,20 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             current = current.Parent
         )
         {
-            var value = ReadExclude(current, names);
+            var value = XsltStandardScope.Read(current, names, ExcludeResultPrefixes);
             if (value is not null)
             {
                 ok &= Exclude(context, element, current, value, current == element.Node, excluded);
             }
-        }
 
-        return ok;
-    }
-
-    // The attribute is in the XSLT namespace unless its parent is an XSLT element.
-    private static string? ReadExclude(XmlNode node, XmlNameTable names)
-    {
-        var inXslt = string.Equals(
-            names.GetString(node.Name.NamespaceUri),
-            XsltInstructionRegistry.Namespace,
-            StringComparison.Ordinal
-        );
-        for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
-        {
-            var name = attribute.Name;
-            if (
-                string.Equals(names.GetString(name.Local), ExcludeResultPrefixes, StringComparison.Ordinal)
-                && string.Equals(
-                    names.GetString(name.NamespaceUri),
-                    inXslt ? string.Empty : XsltInstructionRegistry.Namespace,
-                    StringComparison.Ordinal
-                )
-            )
+            var extension = XsltStandardScope.Read(current, names, ExtensionElementPrefixes);
+            if (extension is not null)
             {
-                return attribute.StringValue;
+                ok &= ExcludeExtension(context, element, current, extension, current == element.Node, excluded);
             }
         }
 
-        return null;
+        return ok;
     }
 
     private static bool Exclude(
@@ -265,6 +268,41 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                         : $"The prefix '{token}' of exclude-result-prefixes is not bound to a namespace.",
                     element,
                     isDefault ? "XTSE0809" : "XTSE0808"
+                );
+                ok = false;
+            }
+        }
+
+        return ok;
+    }
+
+    // The namespaces of extension-element-prefixes are not copied to the result either (XSLT 2.0 section 11.1.3).
+    private static bool ExcludeExtension(
+        XsltCompileContext context,
+        XPathNode element,
+        XmlNode owner,
+        string value,
+        bool report,
+        List<string> excluded
+    )
+    {
+        var ok = true;
+        var ownerNode = new XPathNode(owner);
+        foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var prefix = string.Equals(token, "#default", StringComparison.Ordinal) ? string.Empty : token;
+            if (XsltElementReader.TryResolvePrefix(ownerNode, prefix, out var uri))
+            {
+                excluded.Add(uri);
+            }
+            else if (report)
+            {
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The prefix '{token}' of extension-element-prefixes is not bound to a namespace.",
+                    element,
+                    "XTSE1430"
                 );
                 ok = false;
             }

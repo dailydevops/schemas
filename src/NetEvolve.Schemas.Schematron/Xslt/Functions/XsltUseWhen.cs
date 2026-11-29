@@ -45,7 +45,13 @@ internal static class XsltUseWhen
             return true;
         }
 
-        var staticScope = new QueryStaticScope(scope.Namespaces, [], scope.BaseUri, scope.Edition);
+        var staticScope = new QueryStaticScope(
+            scope.Namespaces,
+            [],
+            scope.BaseUri,
+            scope.Edition,
+            defaultElementNamespace: scope.DefaultElementNamespace
+        );
         if (
             !binding.TryCompile(
                 text.AsSpan(),
