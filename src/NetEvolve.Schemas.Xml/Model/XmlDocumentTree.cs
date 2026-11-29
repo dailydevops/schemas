@@ -11,8 +11,9 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Rows are stored in document order: an element row is followed by its namespace rows, its attribute rows and then its
-/// descendants, so the row index is the document-order key and a subtree is the half-open range
+/// Rows are stored in document order: an element row is followed by its namespace rows (only an element that declares a
+/// namespace, and the first element of a tree, owns any; every other element shares the rows of its nearest owning ancestor),
+/// its attribute rows and then its descendants, so the row index is the document-order key and a subtree is the half-open range
 /// <c>[index, end)</c>. A tree built without a document node (a fragment) starts with its first top-level node at row 0;
 /// <see cref="XmlTree.Document"/> then returns that node.
 /// </para>
@@ -31,6 +32,10 @@ public sealed class XmlDocumentTree : XmlTree
 {
     private const string XmlNamespaceUri = "http://www.w3.org/XML/1998/namespace";
     private const int NotSpecified = 0x80;
+
+    // The kind column holds the node kind in the low seven bits; the high bit marks an element that owns a namespace scope.
+    internal const byte KindMask = 0x7F;
+    internal const byte OwnerFlag = 0x80;
 
     // The walks that ask for the elements of one name before the index is built; the build costs about one walk of the whole tree.
     private const int IndexAfterRequests = 2;
@@ -107,7 +112,7 @@ public sealed class XmlDocumentTree : XmlTree
             && names.TryGet(XmlNamespaceUri.AsSpan(), out _xmlNamespace);
     }
 
-    /// <summary>Gets the number of nodes (rows) of this tree, namespace and attribute nodes included.</summary>
+    /// <summary>Gets the number of nodes (rows) of this tree, namespace and attribute nodes included; an element without own namespace declarations has no namespace rows, see <see cref="XmlNode.FirstNamespace"/>.</summary>
     public int Count => _kinds.Length;
 
     /// <inheritdoc />
@@ -185,7 +190,7 @@ public sealed class XmlDocumentTree : XmlTree
     /// <param name="index">The node index.</param>
     /// <returns>The characters.</returns>
     internal ReadOnlySpan<char> GetValueSpan(int index) =>
-        (XmlNodeKind)_kinds[index] == XmlNodeKind.Text
+        KindOf(index) == XmlNodeKind.Text
             ? _text.AsSpan(_textStarts[index], _textStarts[index + 1] - _textStarts[index])
             : _other.AsSpan(_otherStarts[index], _otherStarts[index + 1] - _otherStarts[index]);
 
@@ -193,7 +198,7 @@ public sealed class XmlDocumentTree : XmlTree
     /// <param name="index">The node index, not a namespace node.</param>
     /// <returns>The characters of the string value.</returns>
     internal ReadOnlySpan<char> GetStringValueSpan(int index) =>
-        (XmlNodeKind)_kinds[index] is XmlNodeKind.Document or XmlNodeKind.Element
+        KindOf(index) is XmlNodeKind.Document or XmlNodeKind.Element
             ? _text.AsSpan(_textStarts[index], _textStarts[_ends[index]] - _textStarts[index])
             : GetValueSpan(index);
 
@@ -218,13 +223,11 @@ public sealed class XmlDocumentTree : XmlTree
     protected internal override bool GetIsSpecified(int index) => _facts is null || (_facts[index] & NotSpecified) == 0;
 
     /// <inheritdoc />
-    protected internal override XmlNodeKind GetKind(int index) => (XmlNodeKind)_kinds[index];
+    protected internal override XmlNodeKind GetKind(int index) => KindOf(index);
 
     /// <inheritdoc />
     protected internal override XmlName GetName(int index) =>
-        (XmlNodeKind)_kinds[index] == XmlNodeKind.Namespace
-            ? new XmlName(default, _names[index].Local, default)
-            : _names[index];
+        KindOf(index) == XmlNodeKind.Namespace ? new XmlName(default, _names[index].Local, default) : _names[index];
 
     /// <inheritdoc />
     protected internal override int GetParent(int index) => _parents[index];
@@ -235,7 +238,7 @@ public sealed class XmlDocumentTree : XmlTree
     /// <inheritdoc />
     protected internal override int GetNextSibling(int index)
     {
-        if ((XmlNodeKind)_kinds[index] is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+        if (KindOf(index) is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
             return NoNode;
         }
@@ -282,10 +285,27 @@ public sealed class XmlDocumentTree : XmlTree
     protected internal override int GetNextAttribute(int index) => Adjacent(index, XmlNodeKind.Attribute);
 
     /// <inheritdoc />
-    protected internal override int GetFirstNamespace(int index) =>
-        (XmlNodeKind)_kinds[index] == XmlNodeKind.Element
-            ? AdjacentOf(index, index + 1, XmlNodeKind.Namespace)
-            : NoNode;
+    protected internal override int GetFirstNamespace(int index)
+    {
+        if (KindOf(index) != XmlNodeKind.Element)
+        {
+            return NoNode;
+        }
+
+        // The first element of a tree always owns a scope, so the walk ends at the latest there.
+        var owner = index;
+        while (!IsNamespaceOwner(owner))
+        {
+            owner = _parents[owner];
+        }
+
+        return AdjacentOf(owner, owner + 1, XmlNodeKind.Namespace);
+    }
+
+    /// <summary>Tells whether an element row owns namespace rows, or the empty scope that an undeclaration leaves; any other element has the scope of its parent.</summary>
+    /// <param name="index">The index of an element.</param>
+    /// <returns><see langword="true"/> for an owner.</returns>
+    internal bool IsNamespaceOwner(int index) => (_kinds[index] & OwnerFlag) != 0;
 
     /// <inheritdoc />
     protected internal override int GetNextNamespace(int index) => Adjacent(index, XmlNodeKind.Namespace);
@@ -293,7 +313,7 @@ public sealed class XmlDocumentTree : XmlTree
     /// <inheritdoc />
     protected internal override string GetStringValue(int index)
     {
-        switch ((XmlNodeKind)_kinds[index])
+        switch (KindOf(index))
         {
             case XmlNodeKind.Document:
             case XmlNodeKind.Element:
@@ -317,7 +337,7 @@ public sealed class XmlDocumentTree : XmlTree
         List<string>? chain = null;
         for (var current = index; current >= 0; current = _parents[current])
         {
-            if ((XmlNodeKind)_kinds[current] != XmlNodeKind.Element)
+            if (KindOf(current) != XmlNodeKind.Element)
             {
                 continue;
             }
@@ -369,13 +389,13 @@ public sealed class XmlDocumentTree : XmlTree
             : baseUri;
     }
 
+    private XmlNodeKind KindOf(int index) => (XmlNodeKind)(_kinds[index] & KindMask);
+
     private int Adjacent(int index, XmlNodeKind kind) =>
-        (XmlNodeKind)_kinds[index] == kind ? AdjacentOf(_parents[index], index + 1, kind) : NoNode;
+        KindOf(index) == kind ? AdjacentOf(_parents[index], index + 1, kind) : NoNode;
 
     private int AdjacentOf(int parent, int candidate, XmlNodeKind kind) =>
-        candidate < _kinds.Length && (XmlNodeKind)_kinds[candidate] == kind && _parents[candidate] == parent
-            ? candidate
-            : NoNode;
+        candidate < _kinds.Length && KindOf(candidate) == kind && _parents[candidate] == parent ? candidate : NoNode;
 
     private string? FindXmlBase(int element)
     {

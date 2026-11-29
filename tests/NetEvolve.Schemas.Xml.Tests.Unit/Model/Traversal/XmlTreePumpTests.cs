@@ -153,6 +153,40 @@ public class XmlTreePumpTests
             .IsTrue();
     }
 
+    // <a xmlns:p="urn:p"><b><c/></b></a>: b and c declare nothing and share the bindings of a.
+    [Test]
+    public async Task Pump_ElementsWithoutDeclarations_EmitNoDeclarationsBelowTheRoot()
+    {
+        var n = new SpanInterningNameTable(1000);
+        var a = n.Intern("", "a", "");
+        var b = n.Intern("", "b", "");
+        var c = n.Intern("", "c", "");
+        var script = new List<XmlEventRecord>
+        {
+            Ev(XmlEventKind.StartDocument),
+            Ev(XmlEventKind.StartElement, a, new XmlPosition(1, 1, 0)),
+            Ns(n.Intern("p"), n.Intern("urn:p")),
+            Ev(XmlEventKind.EndAttributes),
+            Ev(XmlEventKind.StartElement, b, new XmlPosition(1, 20, 19)),
+            Ev(XmlEventKind.EndAttributes),
+            Ev(XmlEventKind.StartElement, c, new XmlPosition(1, 23, 22)),
+            Ev(XmlEventKind.EndAttributes),
+            Ev(XmlEventKind.EndElement, c),
+            Ev(XmlEventKind.EndElement, b),
+            Ev(XmlEventKind.EndElement, a),
+            Ev(XmlEventKind.EndDocument),
+        };
+        var tree = Build(n, script);
+        var whole = new RecordingXmlSink(n);
+        var subtree = new RecordingXmlSink(n);
+
+        XmlTreePump.Pump(tree.Document, whole);
+        XmlTreePump.Pump(tree.Document.FirstChild.FirstChild.FirstChild, subtree);
+
+        await Assert.That(whole.Events.SequenceEqual(script)).IsTrue();
+        await Assert.That(subtree.Events.Count(e => e.Kind == XmlEventKind.NamespaceDeclaration)).IsEqualTo(1);
+    }
+
     [Test]
     public async Task Pump_IntoSinkWithOtherNameTable_TranslatesSymbols()
     {
