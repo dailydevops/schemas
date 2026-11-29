@@ -55,6 +55,8 @@ internal static class AbstractPatternExpander
             }
         }
 
+        // The ordinal of an expansion counts the instances of its definition in document order (design #137 AP-13).
+        var expansions = new Dictionary<string, int>(StringComparer.Ordinal);
         var result = new List<SchematronPatternBase>(patterns.Count);
         var failed = false;
         foreach (var pattern in patterns)
@@ -68,7 +70,17 @@ internal static class AbstractPatternExpander
             {
                 result.Add(pattern);
             }
-            else if (PatternInstance.TryCreate(pattern, catalog, diagnostics, properties, problems, out var instance))
+            else if (
+                PatternInstance.TryCreate(
+                    pattern,
+                    catalog,
+                    diagnostics,
+                    properties,
+                    problems,
+                    Next(expansions, pattern.IsA),
+                    out var instance
+                )
+            )
             {
                 result.Add(instance);
             }
@@ -80,5 +92,12 @@ internal static class AbstractPatternExpander
 
         expanded = failed ? patterns : result;
         return !failed;
+    }
+
+    private static int Next(Dictionary<string, int> expansions, string definition)
+    {
+        _ = expansions.TryGetValue(definition, out var count);
+        expansions[definition] = ++count;
+        return count;
     }
 }

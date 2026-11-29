@@ -655,13 +655,39 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         Close(_names.Error);
     }
 
-    // A generated or expanded identifier holds a hash sign, which no NCName holds, so it never reaches the id attribute.
+    // A generated identifier holds a hash sign, which no NCName holds, so it never reaches the id attribute.
+    // An expanded one ({authorId}#i{N}, design #137 AP-13) writes its author id, which is an NCName.
     private void WriteId(ReadOnlySpan<char> id)
     {
-        if (!id.IsEmpty && id.IndexOf('#') < 0)
+        var hash = id.IndexOf('#');
+        if (hash > 0 && IsExpansionSuffix(id.Slice(hash + 1)))
+        {
+            id = id.Slice(0, hash);
+            hash = -1;
+        }
+
+        if (!id.IsEmpty && hash < 0)
         {
             _xml.Attribute(_names.Id, id);
         }
+    }
+
+    private static bool IsExpansionSuffix(ReadOnlySpan<char> suffix)
+    {
+        if (suffix.Length < 2 || suffix[0] != 'i')
+        {
+            return false;
+        }
+
+        foreach (var c in suffix.Slice(1))
+        {
+            if (c is < '0' or > '9')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // The language in effect, written as xml:lang so that lang() finds it; empty means none.

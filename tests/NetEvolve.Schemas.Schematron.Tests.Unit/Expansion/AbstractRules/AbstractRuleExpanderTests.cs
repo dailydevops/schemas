@@ -287,4 +287,38 @@ public class AbstractRuleExpanderTests
             .Throws<ArgumentNullException>();
         await Assert.That(() => AbstractRuleExpander.TryExpand([], [], null!, out _)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task Extends_TwoRulesOfOneAbstractRule_NumberTheCopiedAssertionsAndKeepTheOwnOnes()
+    {
+        var abstractRule = Rule("shared", 2, true, null, Assert1("a1", 3));
+        var first = Rule("c1", 5, false, null, Assert1("own", 6), Extends("shared", 7));
+        var second = Rule("c2", 8, false, null, Extends("shared", 9));
+
+        var (ok, patterns, _) = Run([], Pattern(1, abstractRule, first, second));
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[0]).Expansion).IsEqualTo(0);
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[1]).Expansion).IsEqualTo(1);
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[1].Items[0]).Expansion).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Extends_ReportAndNumberedAssertion_NumberTheReportAndKeepTheNumberedOne()
+    {
+        var report = new SchematronReport(At(3), "true()", "r1", [], null, null, null, [], [], FakeModel.Message("r1"));
+        var numbered = Assert1("n1", 4);
+        numbered.Expansion = 9;
+        var abstractRule = Rule("shared", 2, true, null, report, numbered);
+        var user = Rule("c1", 5, false, null, Extends("shared", 6));
+
+        var (ok, patterns, _) = Run([], Pattern(1, abstractRule, user));
+
+        await Assert.That(ok).IsTrue();
+        var items = patterns[0].Rules[0].Items;
+        await Assert.That(items[0]).IsTypeOf<SchematronReport>();
+        await Assert.That(((SchematronAssertion)items[0]).Expansion).IsEqualTo(1);
+        await Assert.That(((SchematronAssertion)items[0]).Id).IsEqualTo("r1");
+        await Assert.That(((SchematronAssertion)items[1]).Expansion).IsEqualTo(9);
+    }
 }
