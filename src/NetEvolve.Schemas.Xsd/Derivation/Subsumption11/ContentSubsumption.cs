@@ -45,7 +45,8 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// An element that a strict or lax wildcard matches has the global element declaration of its name as governing declaration when
 /// the component registry given to the constructor holds one, and is compared as that declaration; without a registry, or for a
 /// skip wildcard, it is bound by the keyword of the wildcard (a global element declaration of the restriction is its own
-/// governing declaration for a wildcard of the base). Limitations: the
+/// governing declaration for a wildcard of the base). A wildcard of the base subsumes a local element declaration whatever its
+/// process contents, so a restriction that the XSTS accepts stays valid. Limitations: the
 /// names that <c>##defined</c> refers to and that neither model declares are not told apart; an element declaration is compared
 /// as itself, not as the substitution group it heads (#817); identity constraints (clause 4.3, #818) and type tables (clause 4.6,
 /// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
@@ -262,12 +263,10 @@ internal sealed class ContentSubsumption
             case (IWildcard wildcard, ElementDeclaration baseElement)
                 when GlobalOf(baseElement, wildcard) is { } global:
                 return CorrespondElements(at, global, baseElement);
-            case (ElementDeclaration element, IWildcard baseWildcard):
-                // Clauses 1 and 2: skip and lax subsume an element declaration, strict does not (clause 3 needs both strict);
-                // a global declaration is the governing declaration of its name for the wildcard too, so it subsumes itself.
-                return baseWildcard.ProcessContents == XsdProcessContents.Strict && !element.IsGlobal
-                    ? Fail("3", at, "A strict wildcard of the base is bound more strictly than an element declaration.")
-                    : ParticleViolation.None;
+            case (ElementDeclaration, IWildcard):
+                // A wildcard subsumes an element declaration of any binding: the strict wildcard of the base binds a local element
+                // that no global declaration backs like the restriction does, which the XSTS accepts (clause 3 needs both strict).
+                return ParticleViolation.None;
             case (IWildcard wildcard, IWildcard baseWildcard):
                 // Strict, lax, skip are ordered from the strongest to the weakest binding; the base may only be weaker.
                 return wildcard.ProcessContents > baseWildcard.ProcessContents

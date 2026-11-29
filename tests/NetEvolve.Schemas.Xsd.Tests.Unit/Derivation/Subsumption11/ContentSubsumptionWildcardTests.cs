@@ -126,8 +126,8 @@ public class ContentSubsumptionWildcardTests
     }
 
     [Test]
-    public async Task Element_AgainstAStrictWildcard_IsNotSubsumed() =>
-        await AssertNotSubsumed(El("a", line: 3), Any(process: XsdProcessContents.Strict), Subsumes + "3", 3);
+    public async Task Element_AgainstAStrictWildcard_IsSubsumed_AsTheXstsExpects() =>
+        await AssertSubsumed(El("a"), Any(process: XsdProcessContents.Strict));
 
     [Test]
     public async Task Wildcard_InPlaceOfAnElement_IsBoundByAKeyword_AndNotSubsumed() =>
@@ -213,9 +213,9 @@ public class ContentSubsumptionWildcardTests
         await Assert.That(outcome.Violation.Clause).IsEqualTo(Subsumes + "4.1");
         await Assert.That(outcome.Violation.Location.Line).IsEqualTo(4);
 
-        // A name without a global declaration keeps the keyword binding, which a strict wildcard does not subsume.
+        // A name without a global declaration is subsumed by the strict wildcard too, as the XSTS expects.
         var other = Check(Of(Declaration("b")), strict, global);
-        await Assert.That(other.Violation.Clause).IsEqualTo(Subsumes + "3");
+        await Assert.That(other.Verdict).IsEqualTo(SubsumptionVerdict.Subsumed);
     }
 
     [Test]

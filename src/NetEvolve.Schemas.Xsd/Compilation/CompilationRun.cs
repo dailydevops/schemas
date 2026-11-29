@@ -15,6 +15,7 @@ using NetEvolve.Schemas.Xsd.ContentModels.Determinism;
 using NetEvolve.Schemas.Xsd.ContentModels.Determinism11;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Derivation.Particles10;
+using NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
 using NetEvolve.Schemas.Xsd.Derivation.Types;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -63,6 +64,7 @@ internal sealed class CompilationRun
     private readonly TypeDerivationCheck _derivation;
     private readonly IDeterminismCheck _determinism;
     private readonly ParticleRestriction? _particleRestriction;
+    private readonly ContentSubsumption? _subsumption;
     private readonly List<ModelGroupDefinition> _definitions = [];
     private readonly List<RedefinitionRestriction> _restrictions = [];
     private ListenerKinds _listeners;
@@ -97,6 +99,10 @@ internal sealed class CompilationRun
         _determinism = version == XsdVersion.V10 ? new DeterminismChecker() : new DeterminismChecker11();
         _particleRestriction =
             version == XsdVersion.V10 ? new ParticleRestriction(new TypeDerivationOk(version), values) : null;
+        _subsumption =
+            version == XsdVersion.V10
+                ? null
+                : new ContentSubsumption(new TypeDerivationOk(version), values, registry: _registry);
     }
 
     /// <summary>
@@ -223,7 +229,8 @@ internal sealed class CompilationRun
                 _definitions,
                 _restrictions,
                 _version,
-                _reporter
+                _reporter,
+                _subsumption
             );
         }
 

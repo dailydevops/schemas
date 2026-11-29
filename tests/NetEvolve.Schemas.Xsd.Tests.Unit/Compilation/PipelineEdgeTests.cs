@@ -20,7 +20,7 @@ public class PipelineEdgeTests
         var compilation = Compile(
             Schema(
                 "<xs:complexType name=\"c\"><xs:all><xs:element name=\"a\" maxOccurs=\"2\"/></xs:all></xs:complexType>"
-                    + "<xs:complexType name=\"d\"><xs:complexContent><xs:restriction base=\"t:b\"><xs:sequence><xs:element name=\"x\"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>"
+                    + "<xs:complexType name=\"d\"><xs:complexContent><xs:restriction base=\"t:b\"><xs:sequence><xs:element name=\"y\"/></xs:sequence></xs:restriction></xs:complexContent></xs:complexType>"
                     + "<xs:complexType name=\"b\"><xs:sequence><xs:element name=\"y\"/></xs:sequence></xs:complexType>"
             ),
             XsdVersion.V11
