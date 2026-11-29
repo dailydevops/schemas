@@ -31,7 +31,10 @@ internal static class FrenchCtcRunner
             var testSet = "stage3-" + ruleSet.Name;
             try
             {
-                _ = SchemaValidator.ForSchematron(File.ReadAllBytes(path), new Uri(path).AbsoluteUri).Build();
+                _ = SchemaValidator
+                    .ForSchematron(File.ReadAllBytes(path), new Uri(path).AbsoluteUri)
+                    .WithGlobalPatternLets(true)
+                    .Build();
                 results.Add(new CaseResult(id, testSet, CaseOutcome.Pass));
             }
             catch (Exception exception) when (exception is not (OperationCanceledException or OutOfMemoryException))
