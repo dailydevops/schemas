@@ -27,8 +27,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// again (a diamond) only once, and so counts it once.
 /// </para>
 /// <para>
-/// Limitations: <c>xml:base</c> and <c>xml:lang</c> are not applied (decision Q10 of design #106, section 11 of design #137):
-/// the base URI of a loaded module is its system identifier. A document that is not well formed is reported with
+/// The base URI of a loaded module is its system identifier; the parser applies it, and the language of the reference, as the
+/// fixup of <c>xml:base</c> and <c>xml:lang</c> to the content that sets none. A document that is not well formed is reported with
 /// <see cref="SchematronDiagnosticCodes.ModuleInvalid"/>; the reader limits are the reader defaults.
 /// </para>
 /// </remarks>

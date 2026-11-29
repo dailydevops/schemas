@@ -187,6 +187,13 @@ internal sealed partial class ResolveRun : IProblemSink
             _edition,
             _xsltBinding,
             target,
+            loaded.SystemId,
+            site switch
+            {
+                SchematronInclude include => include.Language,
+                SchematronExtends extends => extends.Language,
+                _ => null,
+            },
             this,
             out var fragment,
             out var rootName

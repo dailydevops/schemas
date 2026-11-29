@@ -30,6 +30,8 @@ internal sealed partial class CoreParseRun
     private SchematronEdition _edition;
     private bool _rejectXslt;
     private bool _failed;
+    private string? _fragmentBase;
+    private string? _fragmentLanguage;
 
     internal CoreParseRun(XmlTree tree, string? systemId, IProblemSink problems)
     {
@@ -565,7 +567,8 @@ internal sealed partial class CoreParseRun
             }
         }
 
-        return null;
+        // An included module is its own base: the fixup an XInclude performs with xml:base.
+        return _fragmentBase;
     }
 
     // The nearest xml:lang of the element and its ancestors; an empty value resets the language, so it is returned as written.
@@ -586,7 +589,8 @@ internal sealed partial class CoreParseRun
             }
         }
 
-        return null;
+        // An included module without xml:lang is in the language in effect at the include.
+        return _fragmentLanguage;
     }
 
     // The message of an assertion, a report and a diagnostic. A property keeps its white space text (see ParseMessage).

@@ -245,6 +245,8 @@ public class CoreParserInclusionTests
             edition,
             false,
             target,
+            null,
+            null,
             problems,
             out var fragment,
             out var name
@@ -286,6 +288,8 @@ public class CoreParserInclusionTests
             SchematronEdition.Iso2025,
             false,
             target,
+            null,
+            null,
             problems,
             out var fragment,
             out var name
@@ -308,6 +312,8 @@ public class CoreParserInclusionTests
             SchematronEdition.Iso2016,
             false,
             FragmentTarget.Container,
+            null,
+            null,
             problems,
             out var fragment,
             out _
@@ -327,6 +333,8 @@ public class CoreParserInclusionTests
             SchematronEdition.Iso2025,
             false,
             FragmentTarget.Container,
+            null,
+            null,
             new FakeProblemSink(),
             out _,
             out var name
@@ -347,6 +355,8 @@ public class CoreParserInclusionTests
             SchematronEdition.Iso2025,
             false,
             FragmentTarget.Container,
+            null,
+            null,
             problems,
             out _,
             out _
