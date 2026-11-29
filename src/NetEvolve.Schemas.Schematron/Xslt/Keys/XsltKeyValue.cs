@@ -2,17 +2,22 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Keys;
 
 using System;
 using System.Globalization;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Turns a key value into the text that the index compares with ordinal equality: the codepoint collation for strings, and the value
-/// equality of <c>eq</c> for numbers and booleans (XSLT 2.0 section 16.3). A node is atomized first. A string, an untyped value, and
-/// an <c>xs:anyURI</c> compare as strings; every numeric type compares as one number; a string never equals a number.
+/// equality of <c>eq</c> for numbers, booleans, dates and times, durations, and QNames (XSLT 2.0 section 16.3). A node is atomized
+/// first. A string, an untyped value, and an <c>xs:anyURI</c> compare as strings; every numeric type compares as one number; a
+/// string never equals a number. A date and time type is keyed by its type and its position on the timeline, the same position that
+/// <c>eq</c> compares; the three duration types are keyed by their months and seconds; a QName by its local name and namespace.
 /// </summary>
 /// <remarks>
 /// Limitations: numbers other than <c>xs:integer</c> compare as <c>xs:double</c>, so two values that differ only beyond the 53 bits of a
-/// double are one key; the types date, time, duration, and QName are not key values yet and are reported as not supported (#778).
+/// double are one key; a date or time value without a timezone is read in UTC, the implicit timezone of the evaluation context that
+/// this package never changes; the types NOTATION, hexBinary, base64Binary, and function items are not key values and are reported as
+/// not supported.
 /// </remarks>
 internal static class XsltKeyValue
 {
@@ -46,6 +51,27 @@ internal static class XsltKeyValue
         if (item.TryGetBoolean(out var boolean))
         {
             key = boolean ? "B1" : "B0";
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (item.TryGetTemporal(out var moment))
+        {
+            // The kind is part of the key because a date never equals a dateTime; the instant is the one that eq compares.
+            key = "T" + (int)item.Kind + ":" + TemporalValues.Instant(in moment, 0).ToString();
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (item.TryGetDuration(out var duration))
+        {
+            // The three duration types compare by months and seconds alone, so P1Y equals P12M and P1D equals PT24H.
+            key = "D" + duration.Months.ToString(CultureInfo.InvariantCulture) + ":" + duration.Seconds.ToString();
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (item.TryGetQName(out var name))
+        {
+            // The prefix does not count; a local name has no brace, so the pair is unambiguous.
+            key = "Q" + name!.Name.LocalName + "{" + name.Name.NamespaceName;
             return XsltKeyValueStatus.Ok;
         }
 

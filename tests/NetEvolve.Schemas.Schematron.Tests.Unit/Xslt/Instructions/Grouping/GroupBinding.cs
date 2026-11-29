@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
@@ -471,6 +472,10 @@ internal sealed class GroupBinding : IQueryBinding
                     "bool" => XdmItem.FromBoolean(string.Equals(value, "true", StringComparison.Ordinal)),
                     "date" => XdmItem.FromDateTime(
                         XsdDateTime.Parse(value, XsdDateTimeKind.Date, XsdVersion.V10).Value
+                    ),
+                    "hex" => XdmItem.FromBinary(
+                        XsdBinary.Parse(value.AsSpan(), BinaryKind.HexBinary).Value,
+                        BinaryKind.HexBinary
                     ),
                     _ => throw new FormatException($"The type '{type}' is not known."),
                 }

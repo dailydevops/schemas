@@ -63,7 +63,7 @@ public class GroupAdjacentTests
     [Test]
     public async Task GroupAdjacent_KeyOfAnUnsupportedType_IsAnEvaluationProblem()
     {
-        var harness = new GroupHarness(Adjacent("date:2020-01-01", ".", 10, Members(11)));
+        var harness = new GroupHarness(Adjacent("hex:0A", ".", 10, Members(11)));
 
         await Assert.That(harness.Result()).IsEqualTo(Problem(SchematronDiagnosticCodes.EvaluationFailed));
     }
