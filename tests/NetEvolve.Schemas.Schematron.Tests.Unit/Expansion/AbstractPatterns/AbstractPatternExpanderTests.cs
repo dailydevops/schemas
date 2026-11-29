@@ -818,4 +818,16 @@ public class AbstractPatternExpanderTests
             .Throws<ArgumentNullException>();
         await Assert.That(() => AbstractPatternExpander.TryExpand([], null!, out _)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task TryExpand_TwoInstancesOfOneDefinition_NumberTheirAssertionsInDocumentOrder()
+    {
+        var definition = Abstract("abs", null, null, Rule("ctx", items: Assert1("true()")));
+
+        var (ok, patterns, _) = Run(definition, Instance("i1", "abs", 40), Instance("i2", "abs", 50));
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[0]).Expansion).IsEqualTo(1);
+        await Assert.That(((SchematronAssertion)patterns[1].Rules[0].Items[0]).Expansion).IsEqualTo(2);
+    }
 }

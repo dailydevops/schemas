@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
 
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
+using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
@@ -74,6 +75,22 @@ public class RuleSetCompilerTests
         using var h = new PatternHarness(schema, E("a"));
 
         await Assert.That(h.Sets[0].Rules[1].Assertions[1].Constraint).IsEqualTo("#p1.r2.a2");
+    }
+
+    private static SchematronAssert Copied(int expansion) =>
+        new(AssertionModel.Next(), "true", "a1", [], null, null, null, [], [], AssertionModel.Message("m"))
+        {
+            Expansion = expansion,
+        };
+
+    [Test]
+    public async Task Compile_ExpandedAssertions_CarryTheExpansionOrdinalIntoTheConstraint()
+    {
+        var schema = Schema(Pattern("p1", Rule("r", "a", Copied(1))), Pattern("p2", Rule("r", "a", Copied(2))));
+        using var h = new PatternHarness(schema, E("a"));
+
+        await Assert.That(h.Sets[0].Rules[0].Assertions[0].Constraint).IsEqualTo("a1#i1");
+        await Assert.That(h.Sets[1].Rules[0].Assertions[0].Constraint).IsEqualTo("a1#i2");
     }
 
     [Test]

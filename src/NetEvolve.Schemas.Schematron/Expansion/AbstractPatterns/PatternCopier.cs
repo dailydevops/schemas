@@ -15,10 +15,12 @@ internal sealed class PatternCopier
     private readonly DocumentLocation _site;
     private readonly SchematronDiagnostics? _diagnostics;
     private readonly SchematronProperties? _properties;
+    private readonly int _expansion;
 
     internal PatternCopier(
         SubstitutionTable table,
         DocumentLocation site,
+        int expansion,
         SchematronDiagnostics? diagnostics = null,
         SchematronProperties? properties = null
     )
@@ -29,6 +31,7 @@ internal sealed class PatternCopier
         _site = site;
         _diagnostics = diagnostics;
         _properties = properties;
+        _expansion = expansion;
     }
 
     internal IReadOnlyList<SchematronLet> Lets(IReadOnlyList<SchematronLet> lets)
@@ -107,6 +110,7 @@ internal sealed class PatternCopier
                 BaseUri = assert.BaseUri,
                 InstanceDiagnostics = Diagnostics(assert.DiagnosticIds),
                 InstanceProperties = Properties(assert.PropertyIds),
+                Expansion = _expansion,
             },
             SchematronReport report => new SchematronReport(
                 report.Location,
@@ -124,6 +128,7 @@ internal sealed class PatternCopier
                 BaseUri = report.BaseUri,
                 InstanceDiagnostics = Diagnostics(report.DiagnosticIds),
                 InstanceProperties = Properties(report.PropertyIds),
+                Expansion = _expansion,
             },
             _ => item,
         };

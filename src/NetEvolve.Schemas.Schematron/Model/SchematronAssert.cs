@@ -18,4 +18,11 @@ public sealed class SchematronAssert : SchematronAssertion
         SchematronMessage message
     )
         : base(location, test, id, flags, role, severity, subject, diagnosticIds, propertyIds, message) { }
+
+    internal override SchematronAssertion WithExpansion(int expansion) =>
+        new SchematronAssert(Location, Test, Id, Flags, Role, Severity, Subject, DiagnosticIds, PropertyIds, Message)
+        {
+            BaseUri = BaseUri,
+            Expansion = expansion,
+        };
 }

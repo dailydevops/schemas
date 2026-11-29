@@ -297,11 +297,10 @@ public class SvrlReportSinkTests
     }
 
     [Test]
-    [Arguments("a1#i2")]
     [Arguments("#p1.r1.a1")]
     [Arguments("r1#a2")]
     [Arguments("")]
-    public async Task Svrl_GeneratedOrExpandedId_IsNotWrittenToIdAttribute(string id)
+    public async Task Svrl_GeneratedId_IsNotWrittenToIdAttribute(string id)
     {
         var text = Write(s =>
         {
@@ -317,6 +316,26 @@ public class SvrlReportSinkTests
         await Assert.That(assert.Attribute("id")).IsNull();
         await Assert.That(assert.Attribute("location")!.Value).IsEqualTo("/");
         await Assert.That(assert.Attribute("test")!.Value).IsEqualTo("true()");
+    }
+
+    [Test]
+    [Arguments("a1#i2", "a1")]
+    [Arguments("a1#i12", "a1")]
+    [Arguments("a1#ix", null)]
+    [Arguments("a1#i", null)]
+    [Arguments("#i2", null)]
+    public async Task Svrl_ExpandedId_WritesTheAuthorId(string id, string? expected)
+    {
+        var text = Write(s =>
+        {
+            SvrlRuns.Begin(s, "#ALL", SchematronEdition.Iso2016);
+            SvrlRuns.Pattern(s, "p");
+            SvrlRuns.FiredRule(s, "r", "a");
+            SvrlRuns.Assert(s, id, "m");
+            SvrlRuns.Finish(s, false);
+        });
+
+        await Assert.That(Root(text).Element(Svrl + "failed-assert")!.Attribute("id")?.Value).IsEqualTo(expected);
     }
 
     [Test]

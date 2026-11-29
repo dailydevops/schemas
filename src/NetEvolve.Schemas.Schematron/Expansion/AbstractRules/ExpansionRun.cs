@@ -15,6 +15,9 @@ internal sealed class ExpansionRun
     // A null body is a failed abstract rule: its problem was reported once, later uses stay silent.
     private readonly Dictionary<string, RuleBody?> _bodies = new(StringComparer.Ordinal);
 
+    // The number of extends that copied each abstract rule so far: the expansion ordinal of the next copy (design #137 AP-13).
+    private readonly Dictionary<string, int> _expansions = new(StringComparer.Ordinal);
+
     private readonly HashSet<string> _visiting = new(StringComparer.Ordinal);
     private readonly IProblemSink _problems;
 
@@ -114,7 +117,7 @@ internal sealed class ExpansionRun
 
     private SchematronRule ExpandRule(SchematronRule rule)
     {
-        var body = Merge(rule);
+        var body = Merge(rule, true);
         return body is null || ReferenceEquals(body.Items, rule.Items)
             ? rule
             : new SchematronRule(
@@ -138,7 +141,7 @@ internal sealed class ExpansionRun
 
     // The lets and items of the rule with every extends by id replaced by the expanded body of its target.
     // ponytail: recursion depth is the longest extends chain (bounded by the rules in the document); iterate if that proves too deep.
-    private RuleBody? Merge(SchematronRule rule)
+    private RuleBody? Merge(SchematronRule rule, bool outermost)
     {
         if (!HasRuleExtends(rule))
         {
@@ -164,7 +167,14 @@ internal sealed class ExpansionRun
             }
 
             lets.AddRange(body.Lets);
-            items.AddRange(body.Items);
+            if (outermost)
+            {
+                AddNumbered(items, body.Items, target);
+            }
+            else
+            {
+                items.AddRange(body.Items);
+            }
         }
 
         if (!ok)
@@ -175,6 +185,19 @@ internal sealed class ExpansionRun
 
         lets.AddRange(rule.Lets);
         return new RuleBody(lets, items);
+    }
+
+    // The assertions of one extends are copies: each gets the next ordinal of its abstract rule, unless a pattern expansion numbered it.
+    private void AddNumbered(List<SchematronNode> items, IReadOnlyList<SchematronNode> body, string target)
+    {
+        _ = _expansions.TryGetValue(target, out var expansion);
+        _expansions[target] = ++expansion;
+        foreach (var item in body)
+        {
+            items.Add(
+                item is SchematronAssertion { Expansion: 0 } assertion ? assertion.WithExpansion(expansion) : item
+            );
+        }
     }
 
     private RuleBody? Target(string id, SchematronExtends extends)
@@ -225,7 +248,7 @@ internal sealed class ExpansionRun
             return null;
         }
 
-        var body = Merge(target);
+        var body = Merge(target, false);
         _ = _visiting.Remove(id);
         _bodies[id] = body;
         return body;

@@ -15,8 +15,8 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// </summary>
 /// <remarks>
 /// The ordinal of the pattern in the assertion identifier counts every non-abstract pattern and group of the schema, so a phase
-/// never renumbers it (design #137 AP-13). Limitation: the expansion ordinal of an assertion copied from an abstract definition is
-/// 0 here, because the effective model does not carry it yet.
+/// never renumbers it (design #137 AP-13). An assertion copied from an abstract pattern or rule carries the ordinal of its expansion
+/// from the expander, which the identifier turns into the <c>#i{N}</c> suffix.
 /// </remarks>
 internal static class RuleSetCompiler
 {
@@ -131,7 +131,7 @@ internal static class RuleSetCompiler
 
             // An assertion that does not compile still counts, so the ordinals after it stay the ones the author sees.
             ordinal++;
-            var position = new AssertionPosition(patternOrdinal, ruleOrdinal, ordinal);
+            var position = new AssertionPosition(patternOrdinal, ruleOrdinal, ordinal, assertion.Expansion);
             if (
                 AssertionCompiler.TryCompile(
                     assertion,

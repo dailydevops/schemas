@@ -62,4 +62,12 @@ public abstract class SchematronAssertion : SchematronNode
     internal IReadOnlyList<SchematronDiagnostic>? InstanceDiagnostics { get; set; }
 
     internal IReadOnlyList<SchematronProperty>? InstanceProperties { get; set; }
+
+    /// <summary>Gets the one-based ordinal of the expansion that copied this assertion, 0 for an authored one.</summary>
+    internal int Expansion { get; set; }
+
+    /// <summary>Creates a copy of this assertion that carries the given expansion ordinal.</summary>
+    /// <param name="expansion">The one-based ordinal of the expansion.</param>
+    /// <returns>The copy.</returns>
+    internal abstract SchematronAssertion WithExpansion(int expansion);
 }
