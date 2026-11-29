@@ -102,6 +102,36 @@ public class AttributeSetTests
     }
 
     [Test]
+    public async Task Set_ReachedThroughADiamond_IsAppliedAtEveryPath_TheLaterApplicationOverrides()
+    {
+        // Literal reading of XSLT 3.0 sections 4.3.3 and 10.2: a = b c, b = d, c = d expands to d b d c a, so the second
+        // application of d replaces the x that b set in between (the same as Saxon).
+        var validator = Inline(
+            Set("d", Attr("x", "d"))
+                + Set("b", Attr("x", "b"), "d")
+                + Set("c", Attr("y", "c"), "d")
+                + Set("a", Attr("z", "a"), "b c")
+                + UseElement("a"),
+            "$t/e/@x = 'd' and $t/e/@y = 'c' and $t/e/@z = 'a'"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Copy_OfATextNode_WithTheSet_IgnoresTheSet()
+    {
+        var validator = Inline(
+            Set("s", Attr("x", "1"))
+                + "<xsl:function name=\"f:c\" as=\"node()\"><xsl:param name=\"e\" as=\"element()\"/>"
+                + "<xsl:for-each select=\"$e/text()\"><xsl:copy use-attribute-sets=\"s\"/></xsl:for-each></xsl:function>",
+            "f:c(.) instance of text() and string(f:c(.)) = 'hi'"
+        );
+
+        await Assert.That(Validate(validator, "<a>hi</a>").IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task Set_DeclaredAfterItsUse_IsFound()
     {
         var validator = Inline(
