@@ -117,4 +117,25 @@ public class PropertyXsltContentParseTests
         await Assert.That(problems.Count).IsEqualTo(0);
         await Assert.That(Parts(schema)[0]).IsTypeOf<SchematronXsltContent>();
     }
+
+    [Test]
+    public async Task LiteralResultElement_InAProperty_IsKeptWithItsSourceElement()
+    {
+        var (schema, problems) = Parse(null, Foreign("e", 3, 20, "t"));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
+        await Assert.That(Parts(schema)[0]).IsTypeOf<SchematronXsltContent>();
+    }
+
+    [Test]
+    [Arguments("xpath")]
+    [Arguments("xpath2")]
+    public async Task LiteralResultElement_UnderAnXPathBinding_IsSkipped(string binding)
+    {
+        var (schema, problems) = Parse(binding, "text", Foreign("e", 3, 20, "t"));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
+        await Assert.That(Parts(schema).Count).IsEqualTo(1);
+        await Assert.That(Parts(schema)[0]).IsTypeOf<SchematronText>();
+    }
 }
