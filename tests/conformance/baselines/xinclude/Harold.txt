@@ -12,9 +12,7 @@ harold-12
 harold-13
 harold-14
 harold-21
-harold-22
 harold-28
-harold-29
 harold-34
 harold-40
 harold-41
@@ -26,8 +24,6 @@ harold-60
 harold-63
 harold-64
 harold-65
-harold-66
-harold-67
 harold-68
 harold-72
 harold-73
@@ -37,4 +33,3 @@ harold-79
 harold-92
 harold-93
 harold-95
-harold-96
