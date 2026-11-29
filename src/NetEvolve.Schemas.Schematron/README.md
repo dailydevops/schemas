@@ -282,7 +282,7 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:where-populated`, `xsl:on-empty`, `xsl:on-non-empty` | DEF-25 ([#37](https://github.com/dailydevops/schemas/issues/37)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
-An XSLT element that neither XSLT 2.0 nor 3.0 defines runs its `xsl:fallback` children in its place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
+An XSLT element that neither XSLT 2.0 nor 3.0 defines, and an extension instruction (an element in a namespace that `extension-element-prefixes` designates; the engine implements no extension namespace, [#1576](https://github.com/dailydevops/schemas/issues/1576)), run their `xsl:fallback` children in their place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
 
 `xsl:strip-space` and `xsl:preserve-space` follow XSLT 2.0 section 4.3 for the validated instance: the `elements` attribute takes `*`, `prefix:*`, `*:local`, a QName, and `Q{uri}local` and `Q{uri}*`; an unprefixed name is in no namespace; the declaration with the higher import precedence wins, then the higher priority (QName 0, a namespace or local name wildcard -0.25, `*` -0.5), then the one that occurs last; `xml:space="preserve"` on an ancestor keeps the whitespace until a closer `xml:space="default"`. The rules and `xsl:key` then see the tree without the stripped whitespace-only text nodes, so a rule context on `text()` or a position of a text node counts the remaining nodes only. The stripped copy keeps the positions of the elements but no attribute type facts of a document type declaration. Documents that `document()` and `doc()` load are not stripped yet ([#1531](https://github.com/dailydevops/schemas/issues/1531)).
 
@@ -293,7 +293,7 @@ The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `
 | Attribute or form | Tracking |
 | --- | --- |
 | `type` and `validation` on the construction instructions and on literal result elements | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
-| A `xsl:default-collation` other than the codepoint collation, and extension instructions designated by `xsl:extension-element-prefixes`, on a literal result element | [#1576](https://github.com/dailydevops/schemas/issues/1576) |
+| A `xsl:default-collation` other than the codepoint collation on a literal result element: the engine registers the codepoint collation only, so no other collation exists to select | [#1576](https://github.com/dailydevops/schemas/issues/1576) |
 | A collation other than the codepoint collation on `xsl:sort`, `xsl:for-each-group`, and `xsl:key` | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |
 | `static` on `xsl:variable` and `xsl:param` | DEF-28 ([#40](https://github.com/dailydevops/schemas/issues/40)) |
 

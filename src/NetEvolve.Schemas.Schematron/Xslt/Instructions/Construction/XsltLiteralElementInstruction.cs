@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23) and <c>xsl:default-collation</c> without the codepoint collation
 /// are the unsupported construct error. <c>xsl:xpath-default-namespace</c> sets the default
 /// element namespace of the expressions of the element and its descendants, <c>xsl:extension-element-prefixes</c> adds to the excluded
-/// namespaces; extension instructions themselves are not supported. The excluded namespaces are the XSLT namespace and
+/// namespaces; an element in such a namespace is an extension instruction, which the resolver replaces by its <c>xsl:fallback</c> children (NES3204 without one). The excluded namespaces are the XSLT namespace and
 /// those that <c>exclude-result-prefixes</c> designates on the element and its ancestors; an invalid token of an ancestor is not
 /// reported here, the module that holds the ancestor owns that check. The namespaces of the names and of the namespace nodes are rewritten by the aliases of the context (#35).
 /// </remarks>

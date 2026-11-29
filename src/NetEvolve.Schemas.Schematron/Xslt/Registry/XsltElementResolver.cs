@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Registry;
 
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -57,6 +58,26 @@ internal static class XsltElementResolver
                 problem = default;
                 return true;
             case XsltElementClass.NotXslt:
+                if (IsExtensionInstruction(element, namespaceUri, where))
+                {
+                    // XSLT 2.0 section 18.2: no extension is available, so the xsl:fallback children run, or the instruction fails.
+                    if (
+                        HasFallback(element)
+                        && registry.TryGetSynthetic(XsltSyntheticElement.UnknownInstruction, out instruction)
+                    )
+                    {
+                        problem = default;
+                        return true;
+                    }
+
+                    problem = new SchematronProblem(
+                        SchematronDiagnosticCodes.XsltUnsupported,
+                        $"The extension instruction '{local}' is not supported and has no xsl:fallback.",
+                        LocationOf(element, moduleSystemId)
+                    );
+                    return false;
+                }
+
                 if (registry.TryGetSynthetic(XsltSyntheticElement.LiteralResultElement, out instruction))
                 {
                     problem = default;
@@ -119,6 +140,47 @@ internal static class XsltElementResolver
             "The XSLT construct 'text node' is not supported.",
             LocationOf(new XPathNode(text.Node.Parent), moduleSystemId)
         );
+        return false;
+    }
+
+    // An element in a namespace that extension-element-prefixes designates on it or on an ancestor is an extension instruction
+    // (XSLT 2.0 section 14.3); an unbound prefix is reported by the literal result element, not here.
+    private static bool IsExtensionInstruction(XPathNode element, string namespaceUri, XsltPosition where)
+    {
+        if ((where & XsltPosition.Instruction) == XsltPosition.None || namespaceUri.Length == 0)
+        {
+            return false;
+        }
+
+        var names = element.Tree!.Names;
+        for (
+            var current = element.Node;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            current = current.Parent
+        )
+        {
+            var value = XsltStandardScope.Read(current, names, "extension-element-prefixes");
+            if (value is null)
+            {
+                continue;
+            }
+
+            var owner = new XPathNode(current);
+            foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (
+                    XsltElementReader.TryResolvePrefix(
+                        owner,
+                        string.Equals(token, "#default", StringComparison.Ordinal) ? string.Empty : token,
+                        out var uri
+                    ) && string.Equals(uri, namespaceUri, StringComparison.Ordinal)
+                )
+                {
+                    return true;
+                }
+            }
+        }
+
         return false;
     }
 
