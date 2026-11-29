@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
@@ -202,6 +203,31 @@ public class TryCatchTests
     [Arguments("Q{http://www.w3.org/2005/xqt-errors}FOAR0001")]
     public async Task Catch_ErrorsAttribute_NameTestsMatch(string errors) =>
         await AssertValueAsync(Try(Value("1 idiv 0"), Catch(Value("'c'"), $" errors=\"{errors}\"")), "c");
+
+    [Test]
+    public async Task Try_FallbackChild_IsIgnored() =>
+        await AssertValueAsync(
+            "<xsl:try><xsl:fallback>x</xsl:fallback>" + Value("'a'") + Catch(Value("'c'")) + "</xsl:try>",
+            "a"
+        );
+
+    [Test]
+    public async Task Try_CatchExcludedByUseWhen_IsDropped() =>
+        await AssertValueAsync(
+            "<xsl:try>"
+                + Value("1 idiv 0")
+                + Catch(Value("'x'"), " use-when=\"false()\"")
+                + Catch(Value("'c'"))
+                + "</xsl:try>",
+            "c"
+        );
+
+    [Test]
+    public async Task Catch_UndeclaredPrefixInErrors_FailsTheCompilation() =>
+        await Assert
+            .That(() => Inline(Try(Value("1"), Catch(Value("'c'"), " errors=\"nope:X\"")), "true()"))
+            .Throws<SchemaCompilationException>()
+            .WithMessageContaining("The prefix 'nope' in the errors attribute", StringComparison.Ordinal);
 
     [Test]
     public async Task Try_NoMatchingCatch_ReportsTheError()

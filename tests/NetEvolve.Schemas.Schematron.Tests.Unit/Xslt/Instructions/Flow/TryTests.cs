@@ -168,6 +168,32 @@ public class TryTests
     }
 
     [Test]
+    [Arguments(" ")]
+    [Arguments("p:x")]
+    [Arguments("Q{urn:x}")]
+    [Arguments("a:b:c")]
+    [Arguments("Q{urn:x")]
+    public async Task Catch_InvalidErrorsAttribute_IsACompileError(string errors)
+    {
+        var harness = new FlowHarness(Try(10, Seq("1", 11), Catch(12, A("errors", errors), Seq("2", 13))));
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).StartsWith("NES3006/");
+    }
+
+    [Test]
+    public async Task Catch_ErrorsAttributeWithWildcardPrefixAndNoPrefix_Matches() =>
+        await Assert
+            .That(Run(Try(10, Seq("1 idiv 0", 11), Catch(12, A("errors", "*:FOAR0001"), Seq("'c'", 13)))))
+            .IsEqualTo("item:c");
+
+    [Test]
+    public async Task Catch_ErrorsAttributeWithoutNamespace_DoesNotMatchAnErrError() =>
+        await Assert
+            .That(Run(Try(10, Seq("1 idiv 0", 11), Catch(12, A("errors", "FOAR0001"), Seq("'c'", 13)))))
+            .IsEqualTo("problem:FOAR0001");
+
+    [Test]
     public async Task Catch_OutsideATry_IsMisplaced()
     {
         var harness = new FlowHarness(Catch(10, Seq("1", 11)));
