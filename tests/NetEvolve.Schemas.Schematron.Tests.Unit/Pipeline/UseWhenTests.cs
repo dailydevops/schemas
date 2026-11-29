@@ -82,6 +82,27 @@ public class UseWhenTests
         );
 
     [Test]
+    public async Task Instruction_WithTrueCondition_IsKeptInTheBody() =>
+        await Holds(
+            "<xsl:function name=\"f:x\"><xsl:sequence select=\"1\"/><xsl:sequence select=\"2\" use-when=\"true()\"/></xsl:function>",
+            "count(f:x()) = 2"
+        );
+
+    [Test]
+    public async Task Choose_BranchWithTrueCondition_IsKept() =>
+        await Holds(
+            "<xsl:function name=\"f:x\"><xsl:choose><xsl:when test=\"true()\" use-when=\"true()\"><xsl:sequence select=\"1\"/></xsl:when><xsl:otherwise><xsl:sequence select=\"2\"/></xsl:otherwise></xsl:choose></xsl:function>",
+            "f:x() = 1"
+        );
+
+    [Test]
+    public async Task LiteralResultElement_WithTheUnprefixedUseWhenAttribute_KeepsItAsAnOrdinaryAttribute() =>
+        await Holds(
+            "<xsl:function name=\"f:x\"><a use-when=\"false()\"/></xsl:function>",
+            "count(f:x()) = 1 and f:x()/@use-when = 'false()'"
+        );
+
+    [Test]
     public async Task Condition_ReadingTheContextItem_FailsTheBuild()
     {
         var failure = BuildFailure(
