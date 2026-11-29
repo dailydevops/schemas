@@ -508,6 +508,90 @@ public class ModelResolverTests
     }
 
     [Test]
+    public async Task Include_FromSubfolder_SetsTheBaseUriOfTheIncludedRoot()
+    {
+        var files = new FakeResources().Add("file:///a/sub/r.sch", Rule("included", AssertEl("1")));
+
+        var outcome = Resolve(Schema(Pattern("p", Include("sub/r.sch"))), files, systemId: "file:///a/root.sch");
+
+        var rule = outcome.Schema.Patterns[0].Rules[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(rule.BaseUri).IsEqualTo("file:///a/sub/r.sch");
+        await Assert.That(rule.Items[0].BaseUri).IsEqualTo("file:///a/sub/r.sch");
+        await Assert.That(outcome.Schema.Patterns[0].BaseUri).IsNull();
+    }
+
+    [Test]
+    public async Task Include_WithXmlBaseInTheModule_KeepsTheExplicitBase()
+    {
+        var module =
+            $"<rule xmlns=\"{Ns}\" xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" context=\"c\" xml:base=\"http://other.example/x/\"><assert test=\"1\">m</assert></rule>";
+        var files = new FakeResources().Add("file:///a/sub/r.sch", module);
+
+        var outcome = Resolve(Schema(Pattern("p", Include("sub/r.sch"))), files, systemId: "file:///a/root.sch");
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Patterns[0].Rules[0].BaseUri).IsEqualTo("http://other.example/x/");
+    }
+
+    [Test]
+    public async Task Include_PropagatesTheLanguageOfTheIncludeSite()
+    {
+        var files = new FakeResources().Add("file:///s/r.sch", Rule("c", AssertEl("1")));
+
+        var outcome = Resolve(
+            Schema(
+                Pattern("p", Include("r.sch")),
+                " xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
+            ),
+            files
+        );
+
+        var assertion = (SchematronAssertion)outcome.Schema.Patterns[0].Rules[0].Items[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(assertion.Message.Language).IsEqualTo("de");
+    }
+
+    [Test]
+    public async Task Extends_Href_FixesUpBaseUriAndLanguageOfTheMergedContent()
+    {
+        var files = new FakeResources().Add(
+            "file:///a/sub/lib.sch",
+            Library("<rules><rule abstract=\"true\" id=\"ar\">" + AssertEl("fromLibrary") + "</rule></rules>")
+        );
+        var root = Schema(
+            Pattern("p", Rule("x", "<extends href=\"sub/lib.sch\"/>")),
+            Edition2025 + " xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
+        );
+
+        var outcome = Resolve(root, files, systemId: "file:///a/root.sch");
+
+        var assertion = (SchematronAssertion)outcome.Schema.Patterns[0].Rules[0].Items[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(assertion.BaseUri).IsEqualTo("file:///a/sub/lib.sch");
+        await Assert.That(assertion.Message.Language).IsEqualTo("de");
+    }
+
+    [Test]
+    public async Task Include_ModuleLanguage_WinsOverTheIncludeSite()
+    {
+        var module =
+            $"<rule xmlns=\"{Ns}\" xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" context=\"c\" xml:lang=\"fr\"><assert test=\"1\">m</assert></rule>";
+        var files = new FakeResources().Add("file:///s/r.sch", module);
+
+        var outcome = Resolve(
+            Schema(
+                Pattern("p", Include("r.sch")),
+                " xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
+            ),
+            files
+        );
+
+        var assertion = (SchematronAssertion)outcome.Schema.Patterns[0].Rules[0].Items[0];
+        await Assert.That(assertion.Message.Language).IsEqualTo("fr");
+    }
+
+    [Test]
     public async Task Include_RelativeReferenceWithoutAbsoluteBase_ReportsNes0101()
     {
         var outcome = Resolve(Schema(Include("x.sch")), new FakeResources(), systemId: null);

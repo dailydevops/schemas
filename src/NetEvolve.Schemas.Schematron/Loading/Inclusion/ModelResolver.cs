@@ -33,8 +33,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>extends</c>, and a document that is not well formed are <c>SCH-MODULE-INVALID</c>; a cycle closed by an <c>include</c> is
 /// <c>SCH-INCLUDE-CYCLE</c>, one closed by an <c>extends</c> is <c>SCH-ABSTRACT-INVALID</c>; a by-id <c>extends</c> inside a
 /// library rule that is reached by <c>href</c> is looked up in the including document by the expansion stage; the
-/// resolver takes no cancellation token, so loads are not cancellable; <c>xml:base</c> and <c>xml:lang</c> are not
-/// applied (decision Q10 of design #106). The XSLT-namespace children of included libraries are kept in the foreign children of
+/// resolver takes no cancellation token, so loads are not cancellable; included content without
+/// <c>xml:base</c> takes its own system identifier as base URI and content without <c>xml:lang</c> takes the language in effect at the
+/// <c>include</c> or <c>extends</c> (the fixup of an XInclude; an explicit attribute wins). The XSLT-namespace children of included libraries are kept in the foreign children of
 /// the schema at the position of the <c>include</c>; the module set of design #150 does not exist yet.
 /// </para>
 /// </remarks>
