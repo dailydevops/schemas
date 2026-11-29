@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Embedding;
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Model;
@@ -98,5 +99,22 @@ public class PropertyXsltContentParseTests
 
         await Assert.That(problems.Count).IsEqualTo(1);
         await Assert.That(problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+    }
+
+    [Test]
+    [Arguments("element")]
+    [Arguments("attribute")]
+    [Arguments("text")]
+    [Arguments("comment")]
+    [Arguments("processing-instruction")]
+    [Arguments("copy")]
+    public async Task ConstructionInstruction_InAProperty_IsKept(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var (schema, problems) = Parse(null, Xsl(name, 3, 20));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
+        await Assert.That(Parts(schema)[0]).IsTypeOf<SchematronXsltContent>();
     }
 }

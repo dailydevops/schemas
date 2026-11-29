@@ -88,4 +88,18 @@ public class CopyOfSinkTests
         await Assert.That(() => sink.Begin(null!, content)).Throws<ArgumentNullException>();
         await Assert.That(() => sink.Begin(text, null!)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task BeginTree_AndEndTree_BuildATemporaryTreeThroughTheContent()
+    {
+        using var text = new TextSink(100);
+        using var content = new EmbeddedContent().BeginFindingContent();
+        var sink = new CopyOfSink();
+        sink.Begin(text, content);
+
+        var tree = sink.BeginTree();
+        var document = sink.EndTree(tree);
+
+        await Assert.That(document.IsNode).IsTrue();
+    }
 }
