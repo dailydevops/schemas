@@ -40,35 +40,35 @@ public sealed class AnonymousTypeNameTests
     public async Task TypeName_AnonymousTypes_AreNumberedInDocumentOrderPerDocument(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var names = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
+        var (r, a, n, b) = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
 
-        await Assert.That(names.R.IsAnonymous).IsTrue();
-        await Assert.That(names.R.NamespaceName).IsEqualTo(Prefix + "urn%3Atest%3Aa.xsd");
-        await Assert.That(names.R.LocalName).IsEqualTo("type-1");
-        await Assert.That(names.A.LocalName).IsEqualTo("type-2");
-        await Assert.That(names.N.LocalName).IsEqualTo("type-3");
-        await Assert.That(names.B.LocalName).IsEqualTo("type-4");
+        await Assert.That(r.IsAnonymous).IsTrue();
+        await Assert.That(r.NamespaceName).IsEqualTo(Prefix + "urn%3Atest%3Aa.xsd");
+        await Assert.That(r.LocalName).IsEqualTo("type-1");
+        await Assert.That(a.LocalName).IsEqualTo("type-2");
+        await Assert.That(n.LocalName).IsEqualTo("type-3");
+        await Assert.That(b.LocalName).IsEqualTo("type-4");
     }
 
     [Test]
     public async Task TypeName_AnonymousType_IsStableAcrossBuilds(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var first = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
-        var second = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
+        var (_, _, _, first) = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
+        var (_, _, _, second) = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
 
-        await Assert.That(second.B).IsEqualTo(first.B);
+        await Assert.That(second).IsEqualTo(first);
     }
 
     [Test]
     public async Task TypeName_AnonymousType_WithoutSystemId_HasTheEmptyDocument(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var names = await NamesAsync(Schema, null, cancellationToken);
+        var (r, _, _, _) = await NamesAsync(Schema, null, cancellationToken);
 
-        await Assert.That(names.R.IsAnonymous).IsTrue();
-        await Assert.That(names.R.LocalName).StartsWith("type-");
-        await Assert.That(names.R.NamespaceName).StartsWith(Prefix);
+        await Assert.That(r.IsAnonymous).IsTrue();
+        await Assert.That(r.LocalName).StartsWith("type-");
+        await Assert.That(r.NamespaceName).StartsWith(Prefix);
     }
 
     private static async Task<(XsdTypeName R, XsdTypeName A, XsdTypeName N, XsdTypeName B)> NamesAsync(

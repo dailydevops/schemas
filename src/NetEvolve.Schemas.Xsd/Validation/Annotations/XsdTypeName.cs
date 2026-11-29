@@ -3,18 +3,45 @@
 namespace NetEvolve.Schemas.Xsd;
 
 using System;
+using System.Globalization;
+using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
+using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 /// <summary>The expanded name of a type annotation.</summary>
 /// <remarks>
-/// Limitation: an anonymous type has no name yet. The design proposes a synthetic name that numbers the anonymous types of a schema
-/// document, and a component carries neither its document nor that number, so <see cref="IsAnonymous"/> is <see langword="true"/> and both
-/// names are empty until the component model supplies them (#792). The typed value and the data model type of such a node are not affected,
-/// because they follow the nearest built-in ancestor.
+/// An anonymous type gets an implementation-defined synthetic name, <see cref="IsAnonymous"/> stays <see langword="true"/>: the namespace is
+/// <c>urn:netevolve:schemas:xsd:anonymous:</c> plus the escaped system identifier of the schema document (empty for a document without one),
+/// the local name is <c>type-n</c>, where <c>n</c> is the one-based position of the type among all anonymous simple and complex types of that
+/// document in start-tag order. Adding an unrelated document does not change it. A chameleon document included twice numbers its types once
+/// per inclusion in build order. A type that was not compiled from a document keeps empty names. The typed value and the data model type of
+/// such a node follow the nearest built-in ancestor.
 /// </remarks>
 public readonly struct XsdTypeName : IEquatable<XsdTypeName>
 {
     /// <summary>The name of an anonymous type.</summary>
     internal static readonly XsdTypeName Anonymous = new(string.Empty, string.Empty, true);
+
+    /// <summary>Derives the synthetic name of an anonymous type: <c>urn:netevolve:schemas:xsd:anonymous:</c> plus the escaped document system identifier, and <c>type-n</c>.</summary>
+    internal static XsdTypeName ForAnonymous(IXsdComponent? type)
+    {
+        var ordinal = type switch
+        {
+            ComplexTypeDefinition complex => complex.AnonymousOrdinal,
+            SimpleTypeDefinition simple => simple.AnonymousOrdinal,
+            _ => 0,
+        };
+
+        return ordinal == 0
+            ? Anonymous
+            : new XsdTypeName(
+                AnonymousNamespacePrefix + Uri.EscapeDataString(type!.Location.Source ?? string.Empty),
+                "type-" + ordinal.ToString(CultureInfo.InvariantCulture),
+                true
+            );
+    }
+
+    private const string AnonymousNamespacePrefix = "urn:netevolve:schemas:xsd:anonymous:";
 
     private readonly string? _namespaceName;
     private readonly string? _localName;
