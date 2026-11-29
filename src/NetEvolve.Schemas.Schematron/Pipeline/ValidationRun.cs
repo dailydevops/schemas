@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.NameTable;
@@ -167,6 +168,11 @@ internal static class ValidationRun
                     new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                     cancellationToken
                 );
+            }
+
+            if (tables.Templates.Count > 0)
+            {
+                host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder);
             }
 
             functionRun.FunctionCalls = host;
