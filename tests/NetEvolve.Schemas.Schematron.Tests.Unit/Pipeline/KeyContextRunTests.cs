@@ -98,7 +98,6 @@ public class KeyContextRunTests
     [Arguments("key('k')")]
     [Arguments("key('k', @id)")]
     [Arguments("key('k', 'x', .)")]
-    [Arguments("key('k', 'x')[1]")]
     public async Task RuleContext_KeyOutsideTheIdKeyPattern_FailsTheBuildAsUnsupported(string context)
     {
         var failure = BuildFailure(

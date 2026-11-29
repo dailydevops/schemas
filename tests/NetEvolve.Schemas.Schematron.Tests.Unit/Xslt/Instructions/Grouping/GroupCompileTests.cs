@@ -213,7 +213,7 @@ public class GroupCompileTests
     [Test]
     public async Task Compile_APatternBeyondTheSubsetOfTheSharedMatcher_IsTheUnsupportedPatternError()
     {
-        var harness = new GroupHarness(Ending("*", "$v[1]", 10, Members(11)));
+        var harness = new GroupHarness(Ending("*", "ancestor::a", 10, Members(11)));
 
         await Assert.That(harness.Executable).IsNull();
         await Assert.That(harness.CompileCodes).StartsWith(SchematronDiagnosticCodes.PatternUnsupported.ToString());
