@@ -367,10 +367,10 @@ internal sealed class XsltDeclarations
         }
     }
 
-    // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
     private static bool IsXslt3(IQueryBinding binding) =>
         string.Equals(binding.Name, "xslt3", StringComparison.Ordinal);
 
+    // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
