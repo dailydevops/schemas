@@ -35,6 +35,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     private readonly XmlNameTable _names;
     private readonly CancellationToken _cancellationToken;
     private readonly XsltFrame _frame;
+    private readonly IXsltFunctionRun? _slots;
     private readonly Dictionary<(XPathNode Root, XPathQName Name), Dictionary<string, XsltKeyBucket>> _indexes = [];
     private readonly HashSet<(XPathNode Root, XPathQName Name)> _building = [];
     private readonly HashSet<Dictionary<string, XsltKeyBucket>> _composites = [];
@@ -74,6 +75,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         _names = names;
         _cancellationToken = cancellationToken;
         _frame = new XsltFrame(run, cancellationToken);
+        _slots = run as IXsltFunctionRun;
     }
 
     /// <summary>Gets the number of indexes built so far: one per key name and document that was looked up.</summary>
@@ -469,7 +471,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         else
         {
             _frame.Focus = focus;
-            status = declaration.Body!.TryExecute(_frame, sink);
+            status = TryExecuteBody(declaration, sink);
         }
 
         if (status == QueryStatus.Problem)
@@ -512,6 +514,43 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         }
 
         return QueryStatus.Ok;
+    }
+
+    // The locals of a body share their slots with the functions, and an index build may start inside a function call: like a call,
+    // the build saves the slots of the body and restores them, so the locals of the caller stay as they were.
+    private QueryStatus TryExecuteBody(XsltKeyComponent declaration, ItemSequenceSink sink)
+    {
+        var count = _slots is null ? 0 : declaration.SlotEnd - declaration.SlotBase;
+        if (count <= 0)
+        {
+            return declaration.Body!.TryExecute(_frame, sink);
+        }
+
+        var saved = new (bool Bound, XdmSequence Value)[count];
+        for (var i = 0; i < count; i++)
+        {
+            saved[i] = _slots!.TryGetValue(declaration.SlotBase + i, out var value) ? (true, value) : default;
+        }
+
+        try
+        {
+            return declaration.Body!.TryExecute(_frame, sink);
+        }
+        finally
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if (saved[i].Bound)
+                {
+                    var value = saved[i].Value;
+                    _slots!.SetValue(declaration.SlotBase + i, in value);
+                }
+                else
+                {
+                    _slots!.ClearValue(declaration.SlotBase + i);
+                }
+            }
+        }
     }
 
     private QueryStatus TryAddComposite(

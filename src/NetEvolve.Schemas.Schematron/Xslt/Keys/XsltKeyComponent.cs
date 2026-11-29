@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Keys;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
@@ -22,7 +23,9 @@ internal sealed class XsltKeyComponent
         QueryExpression? use,
         XsltBodyExecutable? body,
         DocumentLocation location,
-        bool composite = false
+        bool composite = false,
+        int slotBase = int.MaxValue,
+        int slotEnd = int.MaxValue
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -35,7 +38,20 @@ internal sealed class XsltKeyComponent
         Body = body;
         Location = location;
         Composite = composite;
-        _referencedSlots = new SlotSet().Add(match.ReferencedSlots).Add(use).Add(body).ToArray();
+        SlotBase = slotBase;
+        SlotEnd = slotEnd;
+
+        // The local variables of the body are bound by the body itself; only the slots below them belong to the schema level.
+        var referenced = new List<int>();
+        foreach (var slot in new SlotSet().Add(match.ReferencedSlots).Add(use).Add(body).ToArray())
+        {
+            if (slot < slotBase)
+            {
+                referenced.Add(slot);
+            }
+        }
+
+        _referencedSlots = referenced.ToArray();
     }
 
     /// <summary>Gets the expanded name; an unprefixed name has no namespace.</summary>
@@ -58,6 +74,12 @@ internal sealed class XsltKeyComponent
 
     /// <summary>Gets the location of the <c>xsl:key</c> element.</summary>
     internal DocumentLocation Location { get; }
+
+    /// <summary>Gets the first slot of the local variables of the body; the slots up to <see cref="SlotEnd"/> are its own.</summary>
+    internal int SlotBase { get; }
+
+    /// <summary>Gets the first slot above the local variables of the body.</summary>
+    internal int SlotEnd { get; }
 
     /// <summary>Gets the variable slots that the match pattern and the key value read, which the index build binds first.</summary>
     internal ReadOnlySpan<int> ReferencedSlots => _referencedSlots;

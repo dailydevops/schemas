@@ -50,7 +50,8 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
         ok &= TryReadCollation(context);
         ok &= TryReadComposite(context, out var composite);
         ok &= TryCompileMatch(context, out var match);
-        ok &= TryCompileValue(context, out var use, out var body);
+        var slotBase = context.Scope.VariableNames.Count;
+        ok &= TryCompileValue(context, out var use, out var body, out var slotEnd);
         if (!ok)
         {
             return false;
@@ -64,7 +65,9 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
                 use,
                 body,
                 XsltElementResolver.LocationOf(context.Element, null),
-                composite
+                composite,
+                slotBase,
+                slotEnd
             )
         );
         return true;
@@ -183,11 +186,13 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
     private static bool TryCompileValue(
         XsltCompileContext context,
         out QueryExpression? use,
-        out XsltBodyExecutable? body
+        out XsltBodyExecutable? body,
+        out int slotEnd
     )
     {
         use = null;
         body = null;
+        slotEnd = context.Scope.VariableNames.Count;
         var element = context.Element;
         var hasUse = XsltElementReader.TryGetAttribute(element, "use", out var text);
         var hasContent = XsltVariableInstruction.HasContent(element);
@@ -207,6 +212,6 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
 
         return hasUse
             ? FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out use)
-            : FlowCompile.TryCompileBody(context, element.Node.FirstChild, out body, out _);
+            : FlowCompile.TryCompileBody(context, element.Node.FirstChild, out body, out slotEnd);
     }
 }

@@ -21,7 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// The compile step of the XSLT declarations of a schema (design #150 EP-14): it owns the scope, the binding, and the compile context
 /// that <see cref="XsltModuleCompiler"/> leaves to the caller. The declarations compile in two passes because a function sees the
 /// slots of the global variables, which the planner assigns from the globals that won the import precedence: the first pass compiles
-/// everything except <c>xsl:function</c>, the planner runs over its globals, and the second pass compiles the functions in a scope
+/// everything except <c>xsl:function</c> and <c>xsl:key</c>, the planner runs over its globals, and the second pass compiles the functions and the keys (whose match patterns may start at a global variable) in a scope
 /// with the names of the plan.
 /// </summary>
 internal sealed class XsltDeclarations
@@ -149,7 +149,7 @@ internal sealed class XsltDeclarations
         return ok;
     }
 
-    /// <summary>Compiles the declarations that are not functions: the globals, the keys, and the decimal formats.</summary>
+    /// <summary>Compiles the declarations of the first pass: the globals and the decimal formats.</summary>
     /// <param name="schema">The effective schema.</param>
     /// <param name="modules">The linked modules.</param>
     /// <param name="binding">The binding that compiles the expressions.</param>
@@ -226,7 +226,7 @@ internal sealed class XsltDeclarations
         tables = new XsltModuleTables(
             compiled.Functions,
             globals.Globals,
-            globals.Keys,
+            compiled.Keys,
             globals.DecimalFormats,
             null,
             globals.Whitespace,
@@ -470,7 +470,7 @@ internal sealed class XsltDeclarations
         return aliases.Count == 0 ? XsltNamespaceAliasTable.Empty : new XsltNamespaceAliasTable(aliases);
     }
 
-    // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
+    // The second pass holds the declarations that are compiled in the scope of the plan: the functions, the attribute sets, the accumulators, and the keys.
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
@@ -482,6 +482,7 @@ internal sealed class XsltDeclarations
                     XsltElementReader.IsXslt(node, "function")
                     || XsltElementReader.IsXslt(node, "attribute-set")
                     || XsltElementReader.IsXslt(node, "accumulator")
+                    || XsltElementReader.IsXslt(node, "key")
                 ) == functions
             )
             {
