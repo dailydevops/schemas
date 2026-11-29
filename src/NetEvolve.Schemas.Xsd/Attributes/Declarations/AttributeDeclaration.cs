@@ -11,8 +11,8 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// Attribute Declaration Properties Correct as a located issue.
 /// </summary>
 /// <remarks>
-/// Limitations: that a value constraint is valid for the type, and that no attribute has an ID type with a value constraint
-/// (a-props-correct 3 and 4), is not checked because the simple type definition cannot validate a lexical value yet.
+/// A value constraint is checked for validity against the type and, for an ID type, for absence (a-props-correct 3 and 4) by
+/// <c>ValueConstraintCheck</c> during compilation; the factories here do not check it.
 /// </remarks>
 internal sealed class AttributeDeclaration : IXsdComponent
 {
