@@ -268,7 +268,7 @@ internal sealed class PlanRun
                 continue;
             }
 
-            var declared = DeclaredType(let);
+            var declared = DeclaredType(let, out _);
             var value = Compile(let.Value, let.Location, slot, declared, let.BaseUri);
             var problem = ConstantProblem(let, declared);
             _names[slot] = let.Name;
@@ -291,7 +291,7 @@ internal sealed class PlanRun
     private void DeclareContent(SchematronLet let, int slot, ScopeLevel level, List<VariableSlot> into)
     {
         _names[slot] = let.Name;
-        var declared = DeclaredType(let);
+        var declared = DeclaredType(let, out var typeSource);
         if (let.DeclaredType is not null && declared is null)
         {
             return;
@@ -307,7 +307,8 @@ internal sealed class PlanRun
                 declared,
                 null,
                 content: let.Content,
-                baseUri: let.BaseUri
+                baseUri: let.BaseUri,
+                typeSource: typeSource
             )
         );
     }
@@ -333,8 +334,11 @@ internal sealed class PlanRun
         return null;
     }
 
-    private string? DeclaredType(SchematronLet let)
+    // The four atomic types are canonical (xs:integer and so on). Any other sequence type is kept as written, after the binding has bound
+    // it once on an empty sequence: a type it cannot bind (unknown prefix or name, schema-aware type, bad syntax) is NES3007 (#392).
+    private string? DeclaredType(SchematronLet let, out QueryExpression? typeSource)
     {
+        typeSource = null;
         if (let.DeclaredType is null)
         {
             return null;
@@ -345,9 +349,19 @@ internal sealed class PlanRun
             return supported;
         }
 
+        var written = let.DeclaredType.Trim();
+        if (
+            written.Length > 0
+            && _binding.TryCompile("()".AsSpan(), QueryExpressionKind.Value, Snapshot(0, written), out var probe, out _)
+        )
+        {
+            typeSource = probe.At(let.Location);
+            return written;
+        }
+
         var problem = new SchematronProblem(
             SchematronDiagnosticCodes.Unsupported,
-            $"The type '{let.DeclaredType}' of the variable '{let.Name}' is not supported; only xs:string, xs:boolean, xs:double, and xs:integer are checked.",
+            $"The type '{let.DeclaredType}' of the variable '{let.Name}' is not a sequence type that is supported; schema-aware types are not checked.",
             let.Location
         );
         _problems.Add(in problem);
@@ -357,7 +371,11 @@ internal sealed class PlanRun
 
     private SchematronProblem? ConstantProblem(SchematronLet let, string? declared)
     {
-        if (declared is null || !ConstantValue.TryGetType(let.Value.AsSpan(), _schema.Namespaces, out var constant))
+        if (
+            declared is null
+            || !ConstantValue.IsAtomicType(declared)
+            || !ConstantValue.TryGetType(let.Value.AsSpan(), _schema.Namespaces, out var constant)
+        )
         {
             return null;
         }

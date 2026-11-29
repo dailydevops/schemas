@@ -26,6 +26,12 @@ internal static class ConstantValue
     private const string XmlSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
     private const string XmlSchemaPrefix = "xs";
 
+    /// <summary>Determines whether a declared type is one of the four canonical atomic types that this class checks on constants.</summary>
+    /// <param name="declared">The declared type as handed on by the planner.</param>
+    /// <returns><see langword="true"/> for <c>xs:string</c>, <c>xs:boolean</c>, <c>xs:double</c>, and <c>xs:integer</c>.</returns>
+    internal static bool IsAtomicType(string declared) =>
+        declared is "xs:string" or "xs:boolean" or "xs:double" or "xs:integer";
+
     /// <summary>Determines whether the <see langword="as"/> type is one of the supported types: <c>xs:string</c>, <c>xs:boolean</c>, <c>xs:double</c>, and <c>xs:integer</c>.</summary>
     /// <param name="written">The <see langword="as"/> attribute as written.</param>
     /// <param name="namespaces">The <c>ns</c> elements of the schema.</param>

@@ -102,14 +102,14 @@ public class AsTypeTests
     [Test]
     public async Task UnsupportedAsType_ReportsUnsupported_NamingTheType()
     {
-        var let = Let("d", "count(//a)", "xs:date");
+        var let = Let("d", "count(//a)", "xs:nonsense");
         var f = Create(Schema(lets: [let]));
 
         await Assert.That(f.Ok).IsFalse();
         await Assert.That(f.Problems.Problems.Count).IsEqualTo(1);
         await Assert.That(f.Problems.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
         await Assert.That(f.Problems.Problems[0].Location).IsEqualTo(let.Location);
-        await Assert.That(f.Problems.Problems[0].Message).Contains("xs:date");
+        await Assert.That(f.Problems.Problems[0].Message).Contains("xs:nonsense");
     }
 
     [Test]
@@ -236,21 +236,21 @@ public class AsTypeTests
     }
 
     [Test]
-    public async Task SupportedType_PrefixXsBoundToAnotherNamespace_IsUnsupported()
+    public async Task SupportedType_PrefixXsBoundToAnotherNamespace_IsLeftToTheBinding()
     {
         var f = Create(Schema(lets: [Let("n", "count(//a)", "xs:integer")], namespaces: [Ns("xs", "urn:other")]));
 
-        await Assert.That(f.Ok).IsFalse();
-        await Assert.That(Codes(f.Problems)).IsEqualTo("NES3007");
+        await Assert.That(f.Ok).IsTrue();
+        await Assert.That(f.Binding.Compiled.Last().Scope.DeclaredType).IsEqualTo("xs:integer");
     }
 
     [Test]
-    public async Task SupportedType_UnboundPrefix_IsUnsupported()
+    public async Task SupportedType_UnboundPrefix_IsKeptAsWrittenForTheBinding()
     {
         var f = Create(Schema(lets: [Let("n", "count(//a)", "xsd:integer")]));
 
-        await Assert.That(f.Ok).IsFalse();
-        await Assert.That(Codes(f.Problems)).IsEqualTo("NES3007");
+        await Assert.That(f.Ok).IsTrue();
+        await Assert.That(f.Binding.Compiled.Last().Scope.DeclaredType).IsEqualTo("xsd:integer");
     }
 
     [Test]

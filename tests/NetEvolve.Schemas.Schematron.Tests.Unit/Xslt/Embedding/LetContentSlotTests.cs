@@ -140,7 +140,7 @@ public class LetContentSlotTests
     [Test]
     public async Task Plan_OfAContentLetWithAnUnsupportedType_IsTheUnsupportedError()
     {
-        var fixture = ScopeFixture.Create(Schema(lets: [ContentLet("tree", "xs:date")]));
+        var fixture = ScopeFixture.Create(Schema(lets: [ContentLet("tree", "xs:nonsense")]));
 
         await Assert.That(fixture.Ok).IsFalse();
         await Assert.That(ScopeFixture.Codes(fixture.Problems)).IsEqualTo("NES3007");

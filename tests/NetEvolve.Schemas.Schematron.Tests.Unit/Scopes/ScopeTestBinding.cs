@@ -35,6 +35,13 @@ internal sealed class ScopeTestBinding : IQueryBinding
         Compiled.Add((source, scope));
         expression = null!;
         problem = default;
+        if (scope.DeclaredType is { } declared && declared.Contains("nonsense", StringComparison.Ordinal))
+        {
+            // Stands for a sequence type that the real binding cannot bind.
+            problem = new SchematronProblem(SchematronDiagnosticCodes.ExpressionInvalid, "unknown type", default);
+            return false;
+        }
+
         var slots = new List<int>();
         var at = source.IndexOf('$', StringComparison.Ordinal);
         while (at >= 0)

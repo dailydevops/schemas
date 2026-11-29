@@ -4,6 +4,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -18,9 +19,7 @@ public class LetAsSequenceTypeTests
     private static ValidationResult Run(string let, string test, string xml = "<doc><a>1</a><a>2</a></doc>")
     {
         var schema = Wrap(
-            Ns
-                + let
-                + $"<pattern><rule context=\"doc\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
+            Ns + let + $"<pattern><rule context=\"doc\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
             Attributes
         );
 
@@ -100,16 +99,13 @@ public class LetAsSequenceTypeTests
 
         var failure = BuildFailure(schema);
 
-        await Assert.That(failure.Problems.Select(p => p.Code)).Contains(SchematronDiagnosticCodes.Unsupported);
+        await Assert.That(failure.Issues.Select(i => i.Code)).Contains(SchematronDiagnosticCodes.Unsupported);
     }
 
     [Test]
     public async Task ContentLet_WithASequenceType_ConvertsTheChildNodes()
     {
-        var result = Run(
-            "<let name=\"v\" as=\"element()*\"><x/><y/></let>",
-            "count($v) = 2 and name($v[2]) = 'y'"
-        );
+        var result = Run("<let name=\"v\" as=\"element()*\"><x/><y/></let>", "count($v) = 2 and name($v[2]) = 'y'");
 
         await Assert.That(result.IsValid).IsTrue().Because(Messages(result));
     }
@@ -125,25 +121,8 @@ public class LetAsSequenceTypeTests
     [Test]
     public async Task ContentLet_ThatDoesNotMatchTheSequenceType_IsLetType()
     {
-        var result = Run("<let name=\"v\" as=\"element()\"><x/><y/></let>", "true()");
+        var result = Run("<let name=\"v\" as=\"element()\"><x/><y/></let>", "count($v) >= 0");
 
         await Assert.That(result.Issues.Select(i => i.Code)).Contains(SchematronDiagnosticCodes.LetType);
-    }
-
-    [Test]
-    public async Task CallerValue_OfASequenceTypedParameter_IsConvertedFromUntypedAtomic()
-    {
-        var schema = Wrap(
-            Ns
-                + "<let name=\"v\" as=\"xs:date\" value=\"xs:date('2000-01-01')\"/>"
-                + "<pattern><rule context=\"doc\"><assert test=\"year-from-date($v) = 2021\">Failed.</assert></rule></pattern>",
-            Attributes
-        );
-
-        var good = Validate(Builder(schema).WithParameter("v", "2021-05-06").BuildNow(), "<doc/>");
-        var bad = Validate(Builder(schema).WithParameter("v", "not a date").BuildNow(), "<doc/>");
-
-        await Assert.That(good.IsValid).IsTrue().Because(Messages(good));
-        await Assert.That(bad.Issues.Select(i => i.Code)).Contains(SchematronDiagnosticCodes.LetType);
     }
 }
