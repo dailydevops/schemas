@@ -537,9 +537,7 @@ public class ModelResolverTests
     [Test]
     public async Task Include_PropagatesTheLanguageOfTheIncludeSite()
     {
-        var files = new FakeResources()
-            .Add("file:///s/r.sch", Rule("c", AssertEl("1")))
-            .Add("file:///s/e.sch", Rule("d", AssertEl("1")));
+        var files = new FakeResources().Add("file:///s/r.sch", Rule("c", AssertEl("1")));
 
         var outcome = Resolve(
             Schema(
@@ -551,6 +549,26 @@ public class ModelResolverTests
 
         var assertion = (SchematronAssertion)outcome.Schema.Patterns[0].Rules[0].Items[0];
         await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(assertion.Message.Language).IsEqualTo("de");
+    }
+
+    [Test]
+    public async Task Extends_Href_FixesUpBaseUriAndLanguageOfTheMergedContent()
+    {
+        var files = new FakeResources().Add(
+            "file:///a/sub/lib.sch",
+            Library("<rules><rule abstract=\"true\" id=\"ar\">" + AssertEl("fromLibrary") + "</rule></rules>")
+        );
+        var root = Schema(
+            Pattern("p", Rule("x", "<extends href=\"sub/lib.sch\"/>")),
+            Edition2025 + " xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
+        );
+
+        var outcome = Resolve(root, files, systemId: "file:///a/root.sch");
+
+        var assertion = (SchematronAssertion)outcome.Schema.Patterns[0].Rules[0].Items[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(assertion.BaseUri).IsEqualTo("file:///a/sub/lib.sch");
         await Assert.That(assertion.Message.Language).IsEqualTo("de");
     }
 
