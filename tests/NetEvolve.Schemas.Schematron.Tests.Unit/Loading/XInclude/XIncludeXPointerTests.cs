@@ -117,13 +117,60 @@ public class XIncludeXPointerTests
     }
 
     [Test]
-    public async Task WithoutHref_ReportsUnsupportedWithoutLoading()
+    [Arguments("")]
+    [Arguments(" href=\"\"")]
+    public async Task WithoutHref_AddressesTheIncludingDocument_WithoutLoading(string href)
+    {
+        ArgumentNullException.ThrowIfNull(href);
+        var files = Files();
+
+        var outcome = Run(Doc("<a xml:id=\"x\"><b/></a><xi:include" + href + " xpointer=\"x\"/>"), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a id=\"x\"><b></b></a><a id=\"x\"><b></b></a></root>");
+        await Assert.That(files.Requests.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task WithoutHref_InAnIncludedDocument_AddressesThatDocument()
+    {
+        var part = "<r xmlns:xi=\"" + Xi + "\"><a xml:id=\"x\"/><xi:include xpointer=\"element(/1/1)\"/></r>";
+
+        var outcome = Run(Doc(Inc("part.xml")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).Contains("<a id=\"x\"></a><a id=\"x\"></a></r>");
+    }
+
+    [Test]
+    [Arguments("element(/1)")]
+    [Arguments("element(/1/1)")]
+    public async Task WithoutHref_ThatIncludesItself_ReportsACycle(string expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+
+        var outcome = Run(Doc("<xi:include xpointer=\"" + expression + "\"/>"), Files());
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle);
+    }
+
+    [Test]
+    public async Task WithoutHref_AddressingNothing_UsesTheFallback()
+    {
+        var outcome = Run(Doc("<xi:include xpointer=\"nope\">" + Fallback("<f/>") + "</xi:include>"), Files());
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><f></f></root>");
+    }
+
+    [Test]
+    public async Task WithoutHref_UnsupportedScheme_ReportsUnsupportedWithoutLoading()
     {
         var files = Files();
 
-        var outcome = Run(Doc("\n  <xi:include xpointer=\"element(/1)\"/>"), files);
+        var outcome = Run(Doc("<xi:include xpointer=\"foo(bar)\"/>"), files);
 
-        await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported, 2, 3);
+        await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported);
         await Assert.That(files.Requests.Count).IsEqualTo(0);
     }
 
