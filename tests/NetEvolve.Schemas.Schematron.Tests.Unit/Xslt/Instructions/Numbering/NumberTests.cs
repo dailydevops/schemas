@@ -287,4 +287,57 @@ public class NumberTests
 
         await Assert.That(constraint).IsEqualTo("XTTE0990");
     }
+
+    [Test]
+    [Arguments("select=\"$e\" count=\"@*\"", "/a/@k3", "3")]
+    [Arguments("select=\"$e\" level=\"multiple\" count=\"@*\"", "/a/@k2", "2")]
+    [Arguments("select=\"$e\" level=\"any\" count=\"@*\"", "/a/@k3", "1")]
+    public async Task Levels_CountAttributesAmongTheirSiblingAttributes(string attributes, string node, string expected)
+    {
+        var holds = Holds(
+            $"<xsl:number {attributes}/>",
+            "<a k1=\"1\" k2=\"2\" k3=\"3\"/>",
+            $"f:n({node}, 0) = '{expected}'"
+        );
+
+        await Assert.That(holds).IsTrue();
+    }
+
+    [Test]
+    [Arguments("select=\"$e\" from=\"zzz\" count=\"p\"")]
+    [Arguments("select=\"$e\" from=\"zzz\" count=\"s\" level=\"multiple\"")]
+    [Arguments("select=\"$e\" from=\"zzz\" count=\"p\" level=\"any\"")]
+    [Arguments("select=\"$e\" from=\"s\" count=\"p\" level=\"multiple\"")]
+    [Arguments("select=\"$e\" from=\"t\" count=\"p\"")]
+    [Arguments("select=\"$e\" from=\"a\" count=\"s\" level=\"multiple\" format=\"1.1\"")]
+    public async Task Levels_WithAFromThatMatchesNoAncestorOrEveryOne_Evaluate(string attributes)
+    {
+        var holds = Holds($"<xsl:number {attributes}/>", Siblings, "string-length(f:n((//p)[3], 0)) >= 0");
+
+        await Assert.That(holds).IsTrue();
+    }
+
+    [Test]
+    public async Task Number_SelectedNodeIsTheDocumentNode_Evaluates()
+    {
+        var holds = Holds("<xsl:number select=\"$e\" level=\"multiple\"/>", Siblings, "string-length(f:n(/, 0)) >= 0");
+
+        await Assert.That(holds).IsTrue();
+    }
+
+    [Test]
+    [Arguments("\U0001D7D8\U0001D7D9", "")]
+    [Arguments("\U0001D7D9", " grouping-separator=\",\" grouping-size=\"3\"")]
+    [Arguments("\U0001F600\U0001D7D9\U0001F600", "")]
+    [Arguments("\U0001F600", "")]
+    public async Task Value_FormatTokensOutsideTheBasicPlane_Evaluate(string format, string extra)
+    {
+        var holds = Holds(
+            $"<xsl:number value=\"1234567\" format=\"{format}\"{extra}/>",
+            "<a/>",
+            "string-length(f:n(., 0)) > 0"
+        );
+
+        await Assert.That(holds).IsTrue();
+    }
 }
