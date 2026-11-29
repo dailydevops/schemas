@@ -270,7 +270,7 @@ internal sealed class PatternBuilder(
         {
             problem = new SchematronProblem(
                 SchematronDiagnosticCodes.PatternUnsupported,
-                $"The call of {function}() that starts a pattern takes {(function == "id" ? "one argument" : "two arguments, each")} a string literal or a variable reference.",
+                $"The call of {function}() that starts a pattern takes {(function == "id" ? "one argument that is" : "two arguments, each of which is")} a string literal or a variable reference.",
                 locator.Locate(call.Location.Offset),
                 function
             );
