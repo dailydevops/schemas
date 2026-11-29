@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The core control flow of validation (design #150 EP-1 to EP-3 and EP-16): every active pattern makes one pass over the instance
@@ -55,6 +56,7 @@ internal sealed class PatternEvaluator
     private readonly EvaluationProblems _problems;
     private readonly CancellationToken _cancellationToken;
     private readonly ContextErrorCounter _contextErrors = new();
+    private readonly RuleContextSize _ruleSize;
     private int _visited;
     private int _traversals;
 
@@ -84,6 +86,7 @@ internal sealed class PatternEvaluator
         ArgumentNullException.ThrowIfNull(problems);
 
         _matcher = matcher;
+        _ruleSize = new RuleContextSize(matcher, run);
         _run = run;
         _binder = binder;
         _assertions = assertions;
@@ -330,7 +333,9 @@ internal sealed class PatternEvaluator
     // Resolves the dynamic role and flags of the rule, delivers the event, then evaluates the assertions in document order.
     private bool Fire(CompiledRule rule, in XPathNode node)
     {
-        var focus = new QueryFocus(node, 1, 1);
+        // last() is the number of siblings the rule context matches; it is counted only when last() is evaluated.
+        _ruleSize.Begin(rule.Context, in node);
+        var focus = QueryFocus.ForItem(XdmItem.FromNode(node), 1, -1, _ruleSize);
         _binder.BeginFiring(rule.Scope, in focus);
         _assertions.Annotations.BeginRule(rule.Annotations);
         var (role, flags) = _assertions.Annotations.ResolveRuleEvent(
