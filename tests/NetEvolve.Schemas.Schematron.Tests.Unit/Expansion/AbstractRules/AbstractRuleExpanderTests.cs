@@ -302,4 +302,23 @@ public class AbstractRuleExpanderTests
         await Assert.That(((SchematronAssertion)patterns[0].Rules[0].Items[1]).Expansion).IsEqualTo(1);
         await Assert.That(((SchematronAssertion)patterns[0].Rules[1].Items[0]).Expansion).IsEqualTo(2);
     }
+
+    [Test]
+    public async Task Extends_ReportAndNumberedAssertion_NumberTheReportAndKeepTheNumberedOne()
+    {
+        var report = new SchematronReport(At(3), "true()", "r1", [], null, null, null, [], [], FakeModel.Message("r1"));
+        var numbered = Assert1("n1", 4);
+        numbered.Expansion = 9;
+        var abstractRule = Rule("shared", 2, true, null, report, numbered);
+        var user = Rule("c1", 5, false, null, Extends("shared", 6));
+
+        var (ok, patterns, _) = Run([], Pattern(1, abstractRule, user));
+
+        await Assert.That(ok).IsTrue();
+        var items = patterns[0].Rules[0].Items;
+        await Assert.That(items[0]).IsTypeOf<SchematronReport>();
+        await Assert.That(((SchematronAssertion)items[0]).Expansion).IsEqualTo(1);
+        await Assert.That(((SchematronAssertion)items[0]).Id).IsEqualTo("r1");
+        await Assert.That(((SchematronAssertion)items[1]).Expansion).IsEqualTo(9);
+    }
 }
