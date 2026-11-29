@@ -236,12 +236,12 @@ public class AsTypeTests
     }
 
     [Test]
-    public async Task SupportedType_PrefixXsBoundToAnotherNamespace_IsLeftToTheBinding()
+    public async Task SupportedType_PrefixXsBoundToAnotherNamespace_IsNotCanonical()
     {
         var f = Create(Schema(lets: [Let("n", "count(//a)", "xs:integer")], namespaces: [Ns("xs", "urn:other")]));
 
         await Assert.That(f.Ok).IsTrue();
-        await Assert.That(f.Binding.Compiled.Last().Scope.DeclaredType).IsEqualTo("xs:integer");
+        await Assert.That(f.Binding.Compiled.Last().Scope.DeclaredType).IsNotEqualTo("xs:integer");
     }
 
     [Test]

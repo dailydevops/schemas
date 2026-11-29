@@ -344,12 +344,18 @@ internal sealed class PlanRun
             return null;
         }
 
-        if (ConstantValue.TryGetSupportedType(let.DeclaredType, _schema.Namespaces, out var supported))
+        var written = let.DeclaredType.Trim();
+        if (ConstantValue.TryGetSupportedType(written, _schema.Namespaces, out var supported))
         {
             return supported;
         }
 
-        var written = let.DeclaredType.Trim();
+        // A spelling that only looks canonical (xs bound to another namespace) must not take the canonical shortcut in the binding.
+        if (ConstantValue.IsAtomicType(written))
+        {
+            written += " ";
+        }
+
         if (
             written.Length > 0
             && _binding.TryCompile("()".AsSpan(), QueryExpressionKind.Value, Snapshot(0, written), out var probe, out _)

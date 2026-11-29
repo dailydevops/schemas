@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System;
+using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -30,8 +31,7 @@ internal sealed class SequenceTypeCheck
     /// <summary>Determines whether a declared type is one of the four canonical atomic types that have a dedicated check.</summary>
     /// <param name="declared">The declared type, canonical when it is one of the four.</param>
     /// <returns><see langword="true"/> for <c>xs:string</c>, <c>xs:boolean</c>, <c>xs:double</c>, and <c>xs:integer</c>.</returns>
-    internal static bool IsCanonicalAtomic(string declared) =>
-        declared is "xs:string" or "xs:boolean" or "xs:double" or "xs:integer";
+    internal static bool IsCanonicalAtomic(string declared) => ConstantValue.IsAtomicType(declared);
 
     /// <summary>Parses and binds a sequence type.</summary>
     /// <param name="text">The type as written.</param>
