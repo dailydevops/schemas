@@ -30,58 +30,94 @@ internal static class SchemaDocumentParser
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
+    /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
-    internal static SchemaDocument Parse(ReadOnlySpan<char> schema, string? baseUri, XsdIssueReporter reporter)
+    internal static SchemaDocument Parse(
+        ReadOnlySpan<char> schema,
+        string? baseUri,
+        XsdIssueReporter reporter,
+        SchemaSinkFilter? filter = null
+    )
     {
         ArgumentNullException.ThrowIfNull(reporter);
 
         using var reader = XmlPipelineReader.Create(schema, ReaderOptions);
-        return Parse(reader, baseUri, reporter);
+        return Parse(reader, baseUri, reporter, filter);
     }
 
     /// <summary>Parses a schema document given as bytes; the encoding follows XML 1.0 Appendix F.</summary>
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
+    /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
-    internal static SchemaDocument Parse(ReadOnlySpan<byte> schema, string? baseUri, XsdIssueReporter reporter)
+    internal static SchemaDocument Parse(
+        ReadOnlySpan<byte> schema,
+        string? baseUri,
+        XsdIssueReporter reporter,
+        SchemaSinkFilter? filter = null
+    )
     {
         ArgumentNullException.ThrowIfNull(reporter);
 
         using var reader = XmlPipelineReader.Create(schema, ReaderOptions);
-        return Parse(reader, baseUri, reporter);
+        return Parse(reader, baseUri, reporter, filter);
     }
 
     /// <summary>Parses a schema document read from a stream.</summary>
     /// <param name="schema">The stream, read to its end and left open.</param>
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
+    /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
-    internal static SchemaDocument Parse(Stream schema, string? baseUri, XsdIssueReporter reporter)
+    internal static SchemaDocument Parse(
+        Stream schema,
+        string? baseUri,
+        XsdIssueReporter reporter,
+        SchemaSinkFilter? filter = null
+    )
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(reporter);
 
         using var buffer = new MemoryStream();
         schema.CopyTo(buffer);
-        return Parse(new ReadOnlySpan<byte>(buffer.GetBuffer(), 0, (int)buffer.Length), baseUri, reporter);
+        return Parse(new ReadOnlySpan<byte>(buffer.GetBuffer(), 0, (int)buffer.Length), baseUri, reporter, filter);
     }
 
     /// <summary>Parses a schema document from a reader.</summary>
     /// <param name="reader">The reader, holding the whole document.</param>
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
+    /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
-    internal static SchemaDocument Parse(IXmlReader reader, string? baseUri, XsdIssueReporter reporter)
+    internal static SchemaDocument Parse(
+        IXmlReader reader,
+        string? baseUri,
+        XsdIssueReporter reporter,
+        SchemaSinkFilter? filter = null
+    )
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(reporter);
 
         var sink = new SchemaSyntaxSink(baseUri, reporter);
         sink.UsePositions(reader as IXmlPositionSource);
-        var status = reader.Pump(ref sink);
+        var status = filter is null ? reader.Pump(ref sink) : PumpFiltered(reader, sink, filter, baseUri, reporter);
         return status == XmlReadStatus.Completed
             ? new SchemaDocument(baseUri, sink.Root, null, true, sink.InvalidLanguages)
             : new SchemaDocument(baseUri, null, reader.Diagnostic, false);
+    }
+
+    private static XmlReadStatus PumpFiltered(
+        IXmlReader reader,
+        SchemaSyntaxSink sink,
+        SchemaSinkFilter filter,
+        string? baseUri,
+        XsdIssueReporter reporter
+    )
+    {
+        var outer = filter(sink, baseUri, reporter);
+        return reader.Pump(ref outer);
     }
 }

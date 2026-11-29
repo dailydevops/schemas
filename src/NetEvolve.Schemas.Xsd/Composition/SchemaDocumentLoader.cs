@@ -74,6 +74,7 @@ internal sealed class SchemaDocumentLoader
     // Tests a namespace that an earlier schema of the run already provides; an import of it is not loaded again.
     private readonly Func<string, bool>? _isProvided;
     private CancellationToken _cancellationToken;
+    private readonly SchemaSinkFilter? _filter;
     private ResourceLoader _loader;
     private bool _limitReported;
 
@@ -81,7 +82,8 @@ internal sealed class SchemaDocumentLoader
         IResourceResolver resolver,
         ValidationLimits limits,
         ValidationIssueCollector collector,
-        Func<string, bool>? isProvided = null
+        Func<string, bool>? isProvided = null,
+        SchemaSinkFilter? filter = null
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -93,6 +95,7 @@ internal sealed class SchemaDocumentLoader
         _limits = limits;
         _collector = collector;
         _isProvided = isProvided;
+        _filter = filter;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -465,7 +468,12 @@ internal sealed class SchemaDocumentLoader
         {
             systemId = result.SystemId is null ? null : WithoutFragment(result.SystemId);
             root = SchemaDocumentParser
-                .Parse(result.Content.Span, systemId, new XsdIssueReporter(new ValidationIssueCollector(_limits)))
+                .Parse(
+                    result.Content.Span,
+                    systemId,
+                    new XsdIssueReporter(new ValidationIssueCollector(_limits)),
+                    _filter
+                )
                 .Root;
         }
 
@@ -621,7 +629,7 @@ internal sealed class SchemaDocumentLoader
 
     private SchemaDocument? Parse(ReadOnlySpan<byte> content, string? baseUri, SchemaSyntaxNode node)
     {
-        var document = SchemaDocumentParser.Parse(content, baseUri, _reporter);
+        var document = SchemaDocumentParser.Parse(content, baseUri, _reporter, _filter);
         if (document.Root is null && document.ReadError is not null)
         {
             _reporter.Report(
