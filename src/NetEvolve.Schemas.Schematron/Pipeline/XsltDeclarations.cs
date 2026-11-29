@@ -346,7 +346,13 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(problems);
 
         executable = null!;
-        var step = new XsltDeclarations(schema, binding, scope.VariableNames, modules);
+        var step = new XsltDeclarations(
+            schema,
+            binding,
+            scope.VariableNames,
+            modules is null ? XsltNamespaceAliasTable.Empty : AliasesOf(modules),
+            modules
+        );
         if (
             !XsltElementResolver.TryResolve(
                 step._registry,
