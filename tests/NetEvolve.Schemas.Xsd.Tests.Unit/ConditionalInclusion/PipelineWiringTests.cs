@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.ConditionalInclusion;
 
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Assembly;
@@ -103,22 +104,24 @@ public class PipelineWiringTests
     }
 
     [Test]
-    public async Task Build_ExcludedIncludeIsNotLoaded()
+    public async Task Build_ExcludedIncludeIsNotLoaded(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var root = Schema("<xs:include schemaLocation=\"missing.xsd\" vc:maxVersion=\"1.0\"/>");
 
         var validator = await SchemaValidator
             .ForXsd()
             .WithResolver(new MapResolver())
             .AddSchema(root.AsMemory(), AssemblyFixture.SchemaId)
-            .BuildAsync();
+            .BuildAsync(cancellationToken);
 
         await Assert.That(validator).IsNotNull();
     }
 
     [Test]
-    public async Task Build_ExcludedBlockOfAnIncludedDocument_IsRemoved()
+    public async Task Build_ExcludedBlockOfAnIncludedDocument_IsRemoved(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var included = Schema("<xs:element name=\"e\" type=\"xs:error\" vc:maxVersion=\"1.0\"/>");
         var root = Schema("<xs:include schemaLocation=\"inc.xsd\"/>");
         var resolver = new MapResolver().Add("file:///inc.xsd", included);
@@ -127,7 +130,7 @@ public class PipelineWiringTests
             .ForXsd()
             .WithResolver(resolver)
             .AddSchema(root.AsMemory(), AssemblyFixture.SchemaId)
-            .BuildAsync();
+            .BuildAsync(cancellationToken);
 
         await Assert.That(validator).IsNotNull();
     }
