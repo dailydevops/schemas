@@ -164,6 +164,36 @@ public class XIncludeXPointerTests
     }
 
     [Test]
+    public async Task Parts_OnlyUnknownSchemes_IsAResourceError_ThatUsesTheFallback()
+    {
+        var files = Files();
+
+        var outcome = Run(Doc(Pointer("foo(bar) baz(1)", Fallback("<f/>"))), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><f></f></root>");
+    }
+
+    [Test]
+    public async Task Parts_OnlyUnknownSchemes_WithoutFallback_ReportsAnUnresolvedPointer()
+    {
+        var outcome = Run(Doc(Pointer("foo(bar)")), Files());
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task Selection_InheritsTheXmlBaseOfItsAncestors()
+    {
+        var part = "<r xml:base=\"http://example.com/d/\"><a/></r>";
+
+        var outcome = Run(Doc(Pointer("element(/1/1)")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><a base=\"http://example.com/d/\"></a></root>");
+    }
+
+    [Test]
     public async Task WithoutHref_UnsupportedScheme_ReportsUnsupportedWithoutLoading()
     {
         var files = Files();
