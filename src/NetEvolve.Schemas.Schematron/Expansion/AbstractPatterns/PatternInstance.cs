@@ -51,11 +51,7 @@ internal static class PatternInstance
             return false;
         }
 
-        instance = Build(
-            site,
-            definition,
-            new PatternCopier(table, site.Location, expansion, diagnostics, properties)
-        );
+        instance = Build(site, definition, new PatternCopier(table, site.Location, expansion, diagnostics, properties));
         return true;
     }
 

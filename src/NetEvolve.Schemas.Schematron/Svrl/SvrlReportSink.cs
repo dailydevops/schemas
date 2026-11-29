@@ -593,9 +593,9 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
     private void WriteId(ReadOnlySpan<char> id)
     {
         var hash = id.IndexOf('#');
-        if (hash > 0 && IsExpansionSuffix(id[(hash + 1)..]))
+        if (hash > 0 && IsExpansionSuffix(id.Slice(hash + 1)))
         {
-            id = id[..hash];
+            id = id.Slice(0, hash);
             hash = -1;
         }
 
@@ -612,7 +612,7 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
             return false;
         }
 
-        foreach (var c in suffix[1..])
+        foreach (var c in suffix.Slice(1))
         {
             if (c is < '0' or > '9')
             {
