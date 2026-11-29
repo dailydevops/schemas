@@ -37,8 +37,6 @@ public class MergeCompileTests
             .IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
 
     [Test]
-    [Arguments("for-each-source=\"'a.xml'\"")]
-    [Arguments("streamable=\"yes\"")]
     [Arguments("use-accumulators=\"a\"")]
     [Arguments("validation=\"strict\"")]
     public async Task MergeSource_WithAnUnsupportedAttribute_IsTheUnsupportedConstructError(string attribute)
@@ -51,7 +49,7 @@ public class MergeCompileTests
     }
 
     [Test]
-    [Arguments("data-type=\"number\"")]
+    [Arguments("data-type=\"decimal\"")]
     [Arguments("collation=\"urn:other\"")]
     [Arguments("lang=\"en\"")]
     public async Task MergeKey_WithAnUnsupportedAttribute_IsTheUnsupportedConstructError(string attribute)
@@ -61,6 +59,24 @@ public class MergeCompileTests
             $"<xsl:merge-source select=\"(1, 2)\"><xsl:merge-key select=\".\" {attribute}/></xsl:merge-source>";
 
         await Assert.That(Compile(Merge(source + Action))).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    public async Task MergeSource_WithForEachItemAndForEachSource_IsAttributeInvalid()
+    {
+        var source =
+            "<xsl:merge-source select=\"(1, 2)\" for-each-item=\"(1)\" for-each-source=\"'a.xml'\"><xsl:merge-key select=\".\"/></xsl:merge-source>";
+
+        await Assert.That(Compile(Merge(source + Action))).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task MergeSource_WithAnInvalidStreamableValue_IsAttributeInvalid()
+    {
+        var source =
+            "<xsl:merge-source select=\"(1, 2)\" streamable=\"maybe\"><xsl:merge-key select=\".\"/></xsl:merge-source>";
+
+        await Assert.That(Compile(Merge(source + Action))).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
     }
 
     [Test]
