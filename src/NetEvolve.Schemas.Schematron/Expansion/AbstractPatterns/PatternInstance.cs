@@ -14,6 +14,7 @@ internal static class PatternInstance
         SchematronDiagnostics? diagnostics,
         SchematronProperties? properties,
         IProblemSink problems,
+        int expansion,
         out SchematronPatternBase instance
     )
     {
@@ -50,7 +51,11 @@ internal static class PatternInstance
             return false;
         }
 
-        instance = Build(site, definition, new PatternCopier(table, site.Location, diagnostics, properties));
+        instance = Build(
+            site,
+            definition,
+            new PatternCopier(table, site.Location, expansion, diagnostics, properties)
+        );
         return true;
     }
 
