@@ -38,8 +38,7 @@ internal static class XsltElementReader
             }
         }
 
-        value = string.Empty;
-        return false;
+        return XsltShadowAttributes.TryGet(element.Node, name, false, out value);
     }
 
     /// <summary>Reads the required <c>name</c> attribute of a variable or parameter, a QName kept as written; a problem is reported.</summary>

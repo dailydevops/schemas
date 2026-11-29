@@ -116,7 +116,7 @@ public class ShadowAttributeTests
     public async Task LiteralResultElement_ShadowedExpandText_ExpandsTheText() =>
         await Holds(
             Param("on", "'yes'")
-                + "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a xsl:_expand-text=\"{$on}\">{1 + 1}</a></xsl:variable><xsl:sequence select=\"string($v/a)\"/></xsl:function>",
+                + "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a xmlns=\"\" xsl:_expand-text=\"{$on}\">{1 + 1}</a></xsl:variable><xsl:sequence select=\"string($v/a)\"/></xsl:function>",
             "f:x() = '2'"
         );
 
@@ -124,14 +124,14 @@ public class ShadowAttributeTests
     public async Task LiteralResultElement_ShadowedXPathDefaultNamespace_AppliesTheNamespace() =>
         await Holds(
             Param("ns", "'urn:d'")
-                + "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><d:a xmlns:d=\"urn:d\"/></xsl:variable><xsl:sequence xsl:_xpath-default-namespace=\"{$ns}\" select=\"count($v/a)\"/></xsl:function>",
+                + "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><d:a xmlns:d=\"urn:d\"/></xsl:variable><xsl:sequence _xpath-default-namespace=\"{$ns}\" select=\"count($v/a)\"/></xsl:function>",
             "f:x() = 1"
         );
 
     [Test]
     public async Task LiteralResultElement_ShadowedStandardAttribute_IsAccepted() =>
         await Holds(
-            "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a xsl:_version=\"{'3.0'}\"/></xsl:variable><xsl:sequence select=\"count($v/a)\"/></xsl:function>",
+            "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a xmlns=\"\" xsl:_version=\"{'3.0'}\"/></xsl:variable><xsl:sequence select=\"count($v/a)\"/></xsl:function>",
             "f:x() = 1"
         );
 
@@ -145,13 +145,16 @@ public class ShadowAttributeTests
     [Test]
     public async Task LiteralResultElement_UnprefixedUnderscoreAttribute_IsAnOrdinaryAttribute() =>
         await Holds(
-            "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a _b=\"{1 + 1}\"/></xsl:variable><xsl:sequence select=\"string($v/a/@_b)\"/></xsl:function>",
+            "<xsl:function name=\"f:x\"><xsl:variable name=\"v\"><a xmlns=\"\" _b=\"{1 + 1}\"/></xsl:variable><xsl:sequence select=\"string($v/a/@_b)\"/></xsl:function>",
             "f:x() = '2'"
         );
 
     [Test]
     public async Task ShadowAttribute_WithThePlainAttribute_FailsTheBuild() =>
-        await Fails("<xsl:function name=\"f:x\"><xsl:sequence select=\"1\" _select=\"2\"/></xsl:function>", "XTSE0020");
+        await Fails(
+            "<xsl:function name=\"f:x\"><xsl:sequence select=\"1\" _select=\"2\"/></xsl:function>",
+            "shadow attribute '_select'"
+        );
 
     [Test]
     public async Task ShadowAttribute_ReadingANonStaticVariable_FailsTheBuild() =>
@@ -173,13 +176,17 @@ public class ShadowAttributeTests
 
     [Test]
     public async Task ShadowAttribute_WithAnUnclosedBracket_FailsTheBuild() =>
-        await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"{1\"/></xsl:function>", "XTSE0350");
+        await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"{1\"/></xsl:function>", "left curly bracket");
 
     [Test]
     public async Task ShadowAttribute_WithAnUnopenedBracket_FailsTheBuild() =>
-        await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"1}\"/></xsl:function>", "XTSE0370");
+        await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"1}\"/></xsl:function>", "right curly bracket");
 
     [Test]
     public async Task ShadowAttribute_WithAnExpressionThatDoesNotParse_FailsTheBuild() =>
         await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"{1 +}\"/></xsl:function>", "NES3");
+
+    [Test]
+    public async Task ShadowAttribute_WithAValueThatHasNoTextForm_FailsTheBuild() =>
+        await Fails("<xsl:function name=\"f:x\"><xsl:sequence _select=\"{concat#2}\"/></xsl:function>", "NES3");
 }
