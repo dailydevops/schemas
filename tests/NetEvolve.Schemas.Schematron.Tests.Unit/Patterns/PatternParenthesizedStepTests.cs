@@ -59,6 +59,22 @@ public class PatternParenthesizedStepTests
     }
 
     [Test]
+    [Arguments("//(a)")]
+    [Arguments("root/(a/b)/(c)")]
+    [Arguments("root/(a/b)/(c)/d")]
+    [Arguments("root/(a)/parent::b")]
+    [Arguments("root/(a)/b/following::c")]
+    public async Task TryCompile_ParenthesizedStepWithAnUnsupportedNeighbor_ReportsUnsupportedPattern(string pattern)
+    {
+        var matcher = new PatternMatcher(new PatternTestBinding(true));
+
+        var compiled = matcher.TryCompile(pattern, PatternUse.RuleContext, Scope, out _, out var problem);
+
+        await Assert.That(compiled).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.PatternUnsupported);
+    }
+
+    [Test]
     public async Task TryCompile_ParenthesizedMiddleStepUnderXPathBinding_ReportsUnsupportedPattern()
     {
         var matcher = new PatternMatcher(new PatternTestBinding());
