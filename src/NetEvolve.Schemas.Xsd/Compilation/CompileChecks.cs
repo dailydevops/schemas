@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xsd.Composition;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Declarations11;
 using NetEvolve.Schemas.Xsd.Derivation.Particles10;
+using NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
 using NetEvolve.Schemas.Xsd.Derivation.Types;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -40,6 +41,7 @@ internal static class CompileChecks
     /// <param name="restrictions">The groups and attribute groups that were redefined without a self-reference.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="subsumption">The content model subsumption step of XSD 1.1, <see langword="null"/> when the pipeline does not compose it.</param>
     /// <returns>The substitution groups of the global element declarations.</returns>
     internal static SubstitutionGroups Run(
         BuildContext context,
@@ -48,7 +50,8 @@ internal static class CompileChecks
         IReadOnlyList<ModelGroupDefinition> definitions,
         IReadOnlyList<RedefinitionRestriction> restrictions,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        ContentSubsumption? subsumption = null
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -63,7 +66,7 @@ internal static class CompileChecks
         var groups = CheckSubstitutionGroups(context, derivation, version, reporter);
         particles?.Substitutions = groups;
         CheckContents(context, version, reporter);
-        CheckRestrictions(context, particles, reporter);
+        CheckRestrictions(context, particles, subsumption, reporter);
         CheckRedefinitions(context, derivation, particles, definitions, restrictions, reporter);
         for (var i = 0; i < definitions.Count; i++)
         {
@@ -265,14 +268,15 @@ internal static class CompileChecks
     }
 
     // Particle Valid (Restriction) of XSD 1.0 is a step that the pipeline composes for 1.0 only; XSD 1.1 checks the restriction by
-    // subsumption (XSD-78, #360). A pipeline without the step checks nothing here (design #146 DP-15).
+    // content model subsumption (cos-content-act-restrict). A pipeline without the step checks nothing here (design #146 DP-15).
     private static void CheckRestrictions(
         BuildContext context,
         ParticleRestriction? particles,
+        ContentSubsumption? subsumption,
         XsdIssueReporter reporter
     )
     {
-        if (particles is null)
+        if (particles is null && subsumption is null)
         {
             return;
         }
@@ -288,7 +292,14 @@ internal static class CompileChecks
                 && parent.ContentParticle is { } original
             )
             {
-                particles.Report(restriction, original, reporter);
+                if (particles is not null)
+                {
+                    particles.Report(restriction, original, reporter);
+                }
+                else
+                {
+                    subsumption!.Report(restriction, original, reporter);
+                }
             }
         }
     }

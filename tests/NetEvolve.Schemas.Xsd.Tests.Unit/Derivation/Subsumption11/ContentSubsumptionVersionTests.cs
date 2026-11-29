@@ -41,13 +41,13 @@ public class ContentSubsumptionVersionTests
     }
 
     [Test]
-    public async Task ElementAgainstAStrictWildcard_IsInvalidIn11AndValidIn10()
+    public async Task ElementAgainstAStrictWildcard_IsValidInBoth()
     {
-        // The binding of the base is strict, which no element declaration subsumes (clause 2); the table checks the namespace only.
+        // The XSTS accepts the restriction, so the strict binding of the base is not compared with a local element.
         var restriction = El("a");
         var baseParticle = Any(process: XsdProcessContents.Strict);
 
-        await AssertNotSubsumed(restriction, baseParticle, "cos-content-act-restrict.2.subsumes.3");
+        await AssertSubsumed(restriction, baseParticle);
         await Assert.That(TableAccepts(restriction, baseParticle)).IsTrue();
     }
 
