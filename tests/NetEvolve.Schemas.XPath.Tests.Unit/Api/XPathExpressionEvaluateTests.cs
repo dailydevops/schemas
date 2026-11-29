@@ -58,15 +58,11 @@ public class XPathExpressionEvaluateTests
     {
         var calls = 0;
         using var context = new XPathEvaluationContext();
-        context.SetContextItem(
-            XdmItem.FromInteger(2),
-            2,
-            () =>
-            {
-                calls++;
-                return 5;
-            }
-        );
+        context.SetContextItem(XdmItem.FromInteger(2), 2, () =>
+        {
+            calls++;
+            return 5;
+        });
 
         var withoutLast = ApiFixture.Render(ApiFixture.Compile("position()").Evaluate(context));
         var callsBefore = calls;
@@ -92,7 +88,9 @@ public class XPathExpressionEvaluateTests
     {
         using var context = new XPathEvaluationContext();
 
-        await Assert.That(() => context.SetContextItem(XdmItem.FromInteger(1), 1, null!)).Throws<ArgumentNullException>();
+        await Assert
+            .That(() => context.SetContextItem(XdmItem.FromInteger(1), 1, null!))
+            .Throws<ArgumentNullException>();
         await Assert
             .That(() => context.SetContextItem(XdmItem.FromInteger(1), 0, static () => 1))
             .Throws<ArgumentOutOfRangeException>();

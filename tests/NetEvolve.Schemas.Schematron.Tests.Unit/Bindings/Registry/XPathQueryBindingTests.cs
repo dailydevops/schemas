@@ -137,10 +137,19 @@ public class XPathQueryBindingTests
         }
     }
 
-    private static bool EvaluateWithSource(IQueryRun run, QueryExpression expression, int position, IFocusSizeSource source)
+    private static bool EvaluateWithSource(
+        IQueryRun run,
+        QueryExpression expression,
+        int position,
+        IFocusSizeSource source
+    )
     {
         var item = XdmItem.FromNode(Document);
-        var status = run.TryEvaluateBoolean(expression, QueryFocus.ForItem(in item, position, -1, source), out var value);
+        var status = run.TryEvaluateBoolean(
+            expression,
+            QueryFocus.ForItem(in item, position, -1, source),
+            out var value
+        );
 
         return status == QueryStatus.Ok ? value : throw new InvalidOperationException(run.GetProblem().Message);
     }
@@ -152,7 +161,12 @@ public class XPathQueryBindingTests
         var source = new CountingSizeSource(5);
         using var run = Begin();
 
-        var result = EvaluateWithSource(run, Compile(binding, "last() = 5 and last() + 1 = 6 and position() = 2"), 2, source);
+        var result = EvaluateWithSource(
+            run,
+            Compile(binding, "last() = 5 and last() + 1 = 6 and position() = 2"),
+            2,
+            source
+        );
 
         await Assert.That(result).IsTrue();
         await Assert.That(source.Calls).IsEqualTo(1);

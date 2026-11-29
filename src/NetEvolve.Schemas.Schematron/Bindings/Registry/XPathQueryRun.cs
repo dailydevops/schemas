@@ -483,7 +483,15 @@ internal sealed class XPathQueryRun
 
         var item = focus.Item;
         var position = Math.Max(focus.Position, 1);
-        context.SetContextItem(in item, position, Math.Max(focus.ResolveSize(), position));
+        if (focus.SizeSource is { } sizeSource)
+        {
+            // The size source can count every item, so the size is asked only when last() is evaluated, and once.
+            context.SetContextItem(in item, position, sizeSource.GetSize);
+        }
+        else
+        {
+            context.SetContextItem(in item, position, Math.Max(focus.Size, position));
+        }
         context.Host.CurrentItem = item;
     }
 

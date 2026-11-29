@@ -42,6 +42,9 @@ internal readonly struct QueryFocus
     internal static QueryFocus ForItem(in XdmItem item, int position, int size, IFocusSizeSource? sizeSource = null) =>
         new(item, item.TryGetNode(out var node) ? node : default, position, size, sizeSource);
 
+    /// <summary>Gets the source that answers the size on demand, or <see langword="null"/> when the size is known or has no source.</summary>
+    internal IFocusSizeSource? SizeSource => Size >= 0 ? null : _sizeSource;
+
     /// <summary>Gets the size of the context: <see cref="Size"/> when it is known, otherwise the answer of the size source, otherwise -1.</summary>
     /// <returns>The size, or -1 when it is not known.</returns>
     internal int ResolveSize() => Size >= 0 ? Size : _sizeSource?.GetSize() ?? -1;
