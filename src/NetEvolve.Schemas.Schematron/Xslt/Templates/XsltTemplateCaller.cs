@@ -109,16 +109,16 @@ internal sealed class XsltTemplateCaller
                 return frame.Fail(problem);
             }
 
+            // use="absent": the parameter defaults and the body run without a context item.
+            if (template.ContextItem is { Use: XsltContextItemUse.Absent })
+            {
+                frame.Focus = default;
+            }
+
             var status = Bind(template, frame, sink, arguments);
             if (status != QueryStatus.Ok)
             {
                 return status;
-            }
-
-            // use="absent": the body runs without a context item.
-            if (template.ContextItem is { Use: XsltContextItemUse.Absent })
-            {
-                frame.Focus = default;
             }
 
             return template.Body.TryExecute(frame, sink);
