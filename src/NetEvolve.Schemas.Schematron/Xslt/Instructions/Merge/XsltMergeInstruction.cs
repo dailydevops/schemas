@@ -17,8 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitations (#1549): <c>for-each-source</c>, <c>streamable="yes"</c>, <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> on
-/// <c>xsl:merge-source</c>; <c>data-type</c> other than text, a sequence constructor in place of <see langword="select"/> on <c>xsl:merge-key</c>
+/// Limitations (#1549): <c>use-accumulators</c>, <c>validation</c>, and <c>type</c> on
+/// <c>xsl:merge-source</c>; <c>data-type</c> other than text and number, a sequence constructor in place of <see langword="select"/> on <c>xsl:merge-key</c>
 /// (#682); a collation other than the codepoint collation (DEF-43, #55); attribute value templates (#681). <c>xsl:fallback</c> inside
 /// the instruction is ignored. The corresponding merge keys of all sources must agree in <c>order</c> and <c>data-type</c>.
 /// </remarks>
@@ -229,6 +229,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             YesNo,
             out var sortBefore
         );
+        ok &= FlowCompile.TryReadChoice(context, element, "streamable", "xsl:merge-source", YesNo, out _);
         ok &= CheckUnsupported(context, element);
 
         QueryExpression? select = null;
@@ -253,6 +254,34 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             ok &= FlowCompile.TryCompileExpression(context, itemText, QueryExpressionKind.Value, out forEachItem);
         }
 
+        QueryExpression? forEachSource = null;
+        QueryExpression? loader = null;
+        if (XsltElementReader.TryGetAttribute(element, "for-each-source", out var sourceText))
+        {
+            if (forEachItem is not null)
+            {
+                Report(
+                    context,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    "The xsl:merge-source element has either for-each-item or for-each-source, not both (XTSE3195).",
+                    element,
+                    null
+                );
+                ok = false;
+            }
+            else
+            {
+                // Every URI is the context item of document(.), which resolves it against the schema base URI and loads it through the resolver.
+                ok &= FlowCompile.TryCompileExpression(
+                    context,
+                    sourceText,
+                    QueryExpressionKind.Value,
+                    out forEachSource
+                );
+                ok &= FlowCompile.TryCompileExpression(context, "document(.)", QueryExpressionKind.Value, out loader);
+            }
+        }
+
         ok &= TryReadKeys(context, element, out var keys);
         if (!ok)
         {
@@ -262,6 +291,8 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
         source = new MergeSource(
             name?.Trim(),
             forEachItem,
+            forEachSource,
+            loader,
             select!,
             sortBefore is "yes" or "true" or "1",
             keys.ToArray()
@@ -272,18 +303,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
     private static bool CheckUnsupported(XsltCompileContext context, XPathNode element)
     {
         string? reason = null;
-        if (XsltElementReader.TryGetAttribute(element, "for-each-source", out _))
-        {
-            reason = "The for-each-source attribute of xsl:merge-source is not supported yet (#1549).";
-        }
-        else if (
-            XsltElementReader.TryGetAttribute(element, "streamable", out var streamable)
-            && streamable.Trim() is "yes" or "true" or "1"
-        )
-        {
-            reason = "The streamable attribute of xsl:merge-source is not supported with the value yes (#1549).";
-        }
-        else if (XsltElementReader.TryGetAttribute(element, "use-accumulators", out _))
+        if (XsltElementReader.TryGetAttribute(element, "use-accumulators", out _))
         {
             reason = "The use-accumulators attribute of xsl:merge-source is not supported (#1549).";
         }
@@ -394,7 +414,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             0,
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
-            false,
+            string.Equals(dataType, "number", StringComparison.Ordinal),
             XsltElementResolver.LocationOf(element, null)
         );
         return true;
@@ -410,9 +430,9 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
     )
     {
         string? reason = null;
-        if (dataType is not null && !string.Equals(dataType, "text", StringComparison.Ordinal))
+        if (dataType is not null && dataType is not ("text" or "number"))
         {
-            reason = $"The data-type '{dataType}' is not supported; only text is (#682).";
+            reason = $"The data-type '{dataType}' is not supported; text and number are (#682).";
         }
         else if (collation is not null && !string.Equals(collation, CodepointCollation, StringComparison.Ordinal))
         {

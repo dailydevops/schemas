@@ -1,8 +1,11 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Merge;
 
+using System.Text;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -47,6 +50,19 @@ public class MergeTests
         + "<xsl:merge-source for-each-item=\"$sets\" select=\"for $t in tokenize(., ',') return xs:integer($t)\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action>"
         + "</xsl:merge></xsl:function>"
+        // for-each-source: every URI is a document and a merge input of its own; the action lists the keys.
+        + "<xsl:function name=\"f:files\" as=\"xs:string*\"><xsl:param name=\"uris\"/>"
+        + "<xsl:merge>"
+        + "<xsl:merge-source for-each-source=\"$uris\" streamable=\"yes\" select=\"list/i\"><xsl:merge-key select=\"xs:integer(.)\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\"concat(current-merge-key(), ':', count(current-merge-group()))\"/></xsl:merge-action>"
+        + "</xsl:merge></xsl:function>"
+        // data-type number: '9' sorts before '10' although the text order is the other one.
+        + "<xsl:function name=\"f:numbers\" as=\"xs:string*\"><xsl:param name=\"a\"/><xsl:param name=\"b\"/>"
+        + "<xsl:merge>"
+        + "<xsl:merge-source select=\"$a\"><xsl:merge-key select=\".\" data-type=\"number\"/></xsl:merge-source>"
+        + "<xsl:merge-source select=\"$b\"><xsl:merge-key select=\".\" data-type=\"number\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action>"
+        + "</xsl:merge></xsl:function>"
         // Two keys.
         + "<xsl:function name=\"f:pairs\" as=\"xs:string*\"><xsl:param name=\"a\"/>"
         + "<xsl:merge>"
@@ -80,7 +96,7 @@ public class MergeTests
         + "<xsl:merge-action><xsl:sequence select=\"concat($k, '/', string(current-merge-key()))\"/></xsl:merge-action></xsl:merge>"
         + "<xsl:sequence select=\"concat('end', string(current-merge-key()))\"/></xsl:merge-action></xsl:merge></xsl:function>";
 
-    private static ISchematronValidator Inline(string test) =>
+    private static ISchematronValidator Inline(string test, IResourceResolver? resolver = null) =>
         Builder(
                 Wrap(
                     "<ns prefix=\"f\" uri=\"urn:f\"/><ns prefix=\"xs\" uri=\"http://www.w3.org/2001/XMLSchema\"/>"
@@ -90,6 +106,7 @@ public class MergeTests
                 ),
                 "file:///schemas/merge.sch"
             )
+            .WithResolver(resolver ?? DenyAllResourceResolver.Instance)
             .BuildNow();
 
     private static async Task Holds(string test)
@@ -106,6 +123,63 @@ public class MergeTests
         await Assert.That(result.IsValid).IsFalse().Because(test);
         await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
     }
+
+    private static InMemoryResourceResolver Lists() =>
+        new InMemoryResourceResolver()
+            .Add("file:///schemas/a.xml", Encoding.UTF8.GetBytes("<list><i>1</i><i>3</i></list>"))
+            .Add("file:///schemas/b.xml", Encoding.UTF8.GetBytes("<list><i>2</i><i>3</i><i>10</i></list>"));
+
+    [Test]
+    public async Task Merge_ForEachSource_LoadsEveryUriAsOneInput()
+    {
+        var result = Validate(
+            Inline("string-join(f:files(('a.xml', 'file:///schemas/b.xml')), ',') = '1:1,2:1,3:2,10:1'", Lists()),
+            "<doc/>"
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Merge_ForEachSource_WithNoUri_NeverRunsTheAction()
+    {
+        var result = Validate(Inline("count(f:files(())) = 0", Lists()), "<doc/>");
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Merge_ForEachSource_UnderTheDefaultResolver_IsAnEvaluationError() =>
+        await Fails("count(f:files('a.xml')) = 0");
+
+    [Test]
+    public async Task Merge_ForEachSource_OfAnUnknownDocument_IsAnEvaluationError()
+    {
+        var result = Validate(Inline("count(f:files('missing.xml')) = 0", Lists()), "<doc/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
+    }
+
+    [Test]
+    public async Task Merge_ForEachSource_WithAFailingExpression_IsAnEvaluationError() =>
+        await Fails("count(f:files(1 idiv 0)) = 0");
+
+    [Test]
+    public async Task Merge_ForEachSource_MoreUrisThanTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var result = Validate(
+            Inline($"count(f:files(1 to {XsltFrame.DefaultMaxSequenceLength + 1})) = 0", Lists()),
+            "<doc/>"
+        );
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Merge_DataTypeNumber_OrdersByNumericValue() =>
+        await Holds("string-join(f:numbers(('9', '10'), ('9.5', '11')), ',') = '9,9.5,10,11'");
 
     [Test]
     public async Task Merge_TwoSources_InterleavesByKeyAndGroupsEqualKeys() =>
