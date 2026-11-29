@@ -2,10 +2,6 @@
 1.1/all009/all008.xsd
 1.1/all010/all008.xsd
 1.1/all011/all008.xsd
-1.1/all221/all221.xsd
-1.1/all222/all222.xsd
-1.1/all225/all225.xsd
-1.1/all226/all226.xsd
 1.1/all240/all240.xsd
 1.1/all241/all241.xsd
 1.1/all242/all242.xsd
