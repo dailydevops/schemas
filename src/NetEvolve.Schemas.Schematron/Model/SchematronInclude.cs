@@ -25,6 +25,9 @@ internal sealed class SchematronInclude : SchematronNode
 
     internal string Href { get; }
 
+    // The xml:lang in effect at the include, handed to the included content that sets none itself.
+    internal string? Language { get; set; }
+
     internal int Index { get; }
 
     internal int LetIndex { get; }

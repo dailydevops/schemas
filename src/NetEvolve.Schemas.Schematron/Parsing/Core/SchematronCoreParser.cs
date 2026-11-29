@@ -68,6 +68,8 @@ internal static class SchematronCoreParser
     /// <param name="edition">The edition of the including schema.</param>
     /// <param name="xsltBinding"><see langword="true"/> when the including schema has an XSLT query binding.</param>
     /// <param name="target">The place the document replaces.</param>
+    /// <param name="fragmentBase">The base URI of nodes without <c>xml:base</c> (the module itself), or <see langword="null"/>.</param>
+    /// <param name="fragmentLanguage">The language of nodes without <c>xml:lang</c> (the one in effect at the reference), or <see langword="null"/>.</param>
     /// <param name="problems">Receives the problems, in document order; none for <see cref="FragmentStatus.Unsupported"/> and <see cref="FragmentStatus.WrongRoot"/>.</param>
     /// <param name="fragment">The model, <see langword="null"/> unless the status is <see cref="FragmentStatus.Parsed"/>.</param>
     /// <param name="rootName">The local name of the root element.</param>
@@ -78,6 +80,8 @@ internal static class SchematronCoreParser
         SchematronEdition edition,
         bool xsltBinding,
         FragmentTarget target,
+        string? fragmentBase,
+        string? fragmentLanguage,
         IProblemSink problems,
         out SchematronNode? fragment,
         out string rootName
@@ -91,6 +95,8 @@ internal static class SchematronCoreParser
             edition,
             xsltBinding,
             target,
+            fragmentBase,
+            fragmentLanguage,
             out fragment,
             out rootName
         );

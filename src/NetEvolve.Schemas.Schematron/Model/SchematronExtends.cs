@@ -13,4 +13,7 @@ internal sealed class SchematronExtends : SchematronNode
     internal string? Rule { get; }
 
     internal string? Href { get; }
+
+    // The xml:lang in effect at the extends, handed to the included content that sets none itself.
+    internal string? Language { get; set; }
 }

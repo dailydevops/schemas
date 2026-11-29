@@ -22,6 +22,8 @@ internal sealed partial class CoreParseRun
         SchematronEdition edition,
         bool xsltBinding,
         FragmentTarget target,
+        string? fragmentBase,
+        string? fragmentLanguage,
         out SchematronNode? fragment,
         out string rootName
     )
@@ -30,6 +32,8 @@ internal sealed partial class CoreParseRun
         rootName = string.Empty;
         _edition = edition;
         _rejectXslt = xsltBinding;
+        _fragmentBase = fragmentBase;
+        _fragmentLanguage = fragmentLanguage;
         if (!TryGetRoot(start, out var root))
         {
             return FragmentStatus.Failed;
@@ -98,7 +102,10 @@ internal sealed partial class CoreParseRun
     {
         var href = Required(element, "href");
         RejectChildren(element, "include");
-        return new SchematronInclude(Location(element), href, index, letIndex, parameterIndex, foreignIndex);
+        return new SchematronInclude(Location(element), href, index, letIndex, parameterIndex, foreignIndex)
+        {
+            Language = InheritedLanguage(element),
+        };
     }
 
     private SchematronExtends ParseExtends(XmlNode element)
@@ -115,6 +122,6 @@ internal sealed partial class CoreParseRun
         }
 
         RejectChildren(element, "extends");
-        return new SchematronExtends(Location(element), rule, href);
+        return new SchematronExtends(Location(element), rule, href) { Language = InheritedLanguage(element) };
     }
 }
