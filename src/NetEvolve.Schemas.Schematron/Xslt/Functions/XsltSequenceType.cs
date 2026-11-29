@@ -86,6 +86,11 @@ internal sealed class XsltSequenceType
         }
     }
 
+    /// <summary>Checks a value against the type without any conversion (XPath 2.0 section 2.5.4).</summary>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> when the value matches.</returns>
+    internal bool Matches(in XdmSequence value) => _matcher.Matches(in value);
+
     /// <summary>Converts a value by the function conversion rules and checks it against the type.</summary>
     /// <param name="value">The value.</param>
     /// <param name="converted">The converted value when the result is <see langword="true"/>.</param>

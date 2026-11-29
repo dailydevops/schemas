@@ -212,7 +212,8 @@ internal sealed class XsltDeclarations
             globals.Keys,
             globals.DecimalFormats,
             null,
-            globals.Whitespace
+            globals.Whitespace,
+            globals.GlobalContextItem
         );
         return ok;
     }
@@ -290,7 +291,8 @@ internal sealed class XsltDeclarations
                 tables.Keys,
                 tables.DecimalFormats,
                 contents,
-                tables.Whitespace
+                tables.Whitespace,
+                tables.GlobalContextItem
             );
         }
 

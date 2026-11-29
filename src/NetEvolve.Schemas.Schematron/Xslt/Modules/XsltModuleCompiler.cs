@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
+using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
@@ -55,6 +56,7 @@ internal static class XsltModuleCompiler
         var keys = new List<XsltKeyComponent>();
         var decimals = new XsltDecimalFormatTableBuilder();
         var whitespace = new XsltWhitespaceTable.Builder();
+        var contextItems = new List<XsltGlobalContextItemDeclaration>();
         var compiled = new Dictionary<XPathNode, XsltExecutable?>();
         var winners = new Dictionary<string, Winner>(StringComparer.Ordinal);
         var ok = true;
@@ -78,6 +80,7 @@ internal static class XsltModuleCompiler
                     keys,
                     decimals,
                     whitespace,
+                    contextItems,
                     winners,
                     problems
                 );
@@ -90,7 +93,8 @@ internal static class XsltModuleCompiler
             XsltKeyTable.Create(keys),
             formats,
             null,
-            whitespace.Build()
+            whitespace.Build(),
+            contextItems.Count > 0 ? contextItems[0] : null
         );
         return ok;
     }
@@ -129,6 +133,7 @@ internal static class XsltModuleCompiler
         List<XsltKeyComponent> keys,
         XsltDecimalFormatTableBuilder decimals,
         XsltWhitespaceTable.Builder whitespace,
+        List<XsltGlobalContextItemDeclaration> contextItems,
         Dictionary<string, Winner> winners,
         IProblemSink problems
     )
@@ -175,6 +180,28 @@ internal static class XsltModuleCompiler
                 // Every placement is added, so the precedence of each decides; the table resolves the match of an element name.
                 whitespace.Add(stripping, declaration.Precedence);
                 return true;
+            case XsltGlobalContextItemDeclaration contextItem:
+                // A module placed twice is the same declaration; a second declaration element is XTSE3087.
+                if (!first)
+                {
+                    return true;
+                }
+
+                if (contextItems.Count == 0)
+                {
+                    contextItems.Add(contextItem);
+                    return true;
+                }
+
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.ElementMisplaced,
+                        $"The stylesheet declares more than one xsl:global-context-item; the second is in {DescribeModule(declaration.SystemId)} (XTSE3087).",
+                        XsltElementResolver.LocationOf(declaration.Element, declaration.SystemId),
+                        "XTSE3087"
+                    )
+                );
+                return false;
             default:
                 problems.Add(
                     new SchematronProblem(

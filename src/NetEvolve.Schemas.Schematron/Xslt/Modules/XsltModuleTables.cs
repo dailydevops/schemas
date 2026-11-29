@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
@@ -16,7 +17,8 @@ internal sealed class XsltModuleTables
         XsltKeyTable keys,
         XsltDecimalFormatTable decimalFormats,
         IReadOnlyDictionary<int, XsltGlobalContent>? globalContents = null,
-        XsltWhitespaceTable? whitespace = null
+        XsltWhitespaceTable? whitespace = null,
+        XsltGlobalContextItemDeclaration? globalContextItem = null
     )
     {
         ArgumentNullException.ThrowIfNull(functions);
@@ -30,6 +32,7 @@ internal sealed class XsltModuleTables
         DecimalFormats = decimalFormats;
         GlobalContents = globalContents ?? new Dictionary<int, XsltGlobalContent>();
         Whitespace = whitespace ?? XsltWhitespaceTable.Empty;
+        GlobalContextItem = globalContextItem;
     }
 
     /// <summary>Gets the stylesheet functions by expanded name and arity.</summary>
@@ -46,6 +49,9 @@ internal sealed class XsltModuleTables
 
     /// <summary>Gets the whitespace declarations, merged with the import precedence applied.</summary>
     internal XsltWhitespaceTable Whitespace { get; }
+
+    /// <summary>Gets the <c>xsl:global-context-item</c> declaration, or <see langword="null"/> when the modules have none.</summary>
+    internal XsltGlobalContextItemDeclaration? GlobalContextItem { get; }
 
     /// <summary>Gets the decimal formats, merged by name with the import precedence applied.</summary>
     internal XsltDecimalFormatTable DecimalFormats { get; }
