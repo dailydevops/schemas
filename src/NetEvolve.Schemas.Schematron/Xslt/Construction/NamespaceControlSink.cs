@@ -78,6 +78,12 @@ internal sealed class NamespaceControlSink : IXmlSink
         if (_copyNamespaces)
         {
             Start(_target, name, position, !_root || _inheritRoot);
+            if (_root && _inheritRoot && name.NamespaceUri.IsEmpty)
+            {
+                // The copy of an element in no namespace must not take over a default namespace of its new parent.
+                _target.NamespaceDeclaration(default, default);
+            }
+
             return;
         }
 
@@ -164,12 +170,13 @@ internal sealed class NamespaceControlSink : IXmlSink
     public void Doctype(in XmlDoctypeInfo doctype) => _target.Doctype(in doctype);
 
     // Declares the namespace of a name when no binding of its prefix to it is in scope; an element in no namespace undeclares a
-    // default namespace that is in scope.
+    // default namespace that is in scope. A root that inherits from its target cannot see the default namespace of the target here,
+    // so it always undeclares (no namespace node is created when there is nothing to undeclare).
     private void Fixup(XmlSymbol prefix, XmlSymbol uri, bool isElement)
     {
         if (uri.IsEmpty)
         {
-            if (isElement && !Lookup(default).IsEmpty)
+            if (isElement && (!Lookup(default).IsEmpty || (_root && _inheritRoot)))
             {
                 Declare(default, default);
             }

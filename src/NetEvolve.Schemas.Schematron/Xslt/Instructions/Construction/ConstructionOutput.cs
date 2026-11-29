@@ -93,7 +93,11 @@ internal static class ConstructionOutput
     {
         ArgumentNullException.ThrowIfNull(target);
 
-        if (!inheritNamespaces || !copyNamespaces)
+        if (
+            !inheritNamespaces
+            || !copyNamespaces
+            || (node.Kind == XmlNodeKind.Element && node.Name.NamespaceUri.IsEmpty)
+        )
         {
             target = new NamespaceControlSink(target, inheritNamespaces, copyNamespaces);
         }
