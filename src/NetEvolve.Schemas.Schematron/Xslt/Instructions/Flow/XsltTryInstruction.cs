@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <summary>
 /// <c>xsl:try</c> (XSLT 3.0 section 8.3): a sequence constructor or a <see langword="select"/>, then one or more <c>xsl:catch</c>
 /// elements; only <c>xsl:fallback</c> may follow the first catch (<c>XTSE0010</c>), and a <see langword="select"/> excludes content
-/// (<c>XTSE3140</c>). The attribute <c>rollback-output</c> is <c>yes</c> or <c>no</c> and defaults to <c>yes</c>.
+/// (<c>XTSE3140</c> on <c>xsl:try</c>, <c>XTSE3150</c> on <c>xsl:catch</c>). The attribute <c>rollback-output</c> is <c>yes</c> or <c>no</c> and defaults to <c>yes</c>.
 /// </summary>
 /// <remarks>
 /// Limitation: the variables <c>err:value</c> and <c>err:additional</c> are always the empty sequence, because the XPath run reports no
@@ -24,6 +24,7 @@ internal sealed class XsltTryInstruction : IXsltInstruction
     private const string CatchLocalName = "catch";
     private const string FallbackLocalName = "fallback";
     private const string ContentConstraint = "XTSE3140";
+    private const string CatchContentConstraint = "XTSE3150";
     private const string PrefixConstraint = "XTSE0280";
 
     private static readonly string[] Booleans = ["yes", "no", "true", "false", "1", "0"];
@@ -185,7 +186,7 @@ internal sealed class XsltTryInstruction : IXsltInstruction
                     SchematronDiagnosticCodes.ElementMisplaced,
                     "An xsl:catch element has either a select attribute or content, not both.",
                     catchNode,
-                    ContentConstraint
+                    CatchContentConstraint
                 );
                 ok = false;
             }
