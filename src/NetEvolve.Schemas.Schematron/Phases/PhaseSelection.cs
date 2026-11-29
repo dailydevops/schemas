@@ -9,12 +9,14 @@ internal sealed class PhaseSelection
     internal PhaseSelection(
         string effectivePhase,
         IReadOnlyList<SchematronPatternBase> patterns,
-        IReadOnlyList<SchematronLet> lets
+        IReadOnlyList<SchematronLet> lets,
+        SchematronPhase? phase = null
     )
     {
         EffectivePhase = effectivePhase;
         Patterns = patterns;
         Lets = lets;
+        Phase = phase;
     }
 
     /// <summary>Gets the resolved phase id, or <c>#ALL</c>.</summary>
@@ -22,6 +24,9 @@ internal sealed class PhaseSelection
 
     /// <summary>Gets the active, non-abstract patterns and groups in document order.</summary>
     internal IReadOnlyList<SchematronPatternBase> Patterns { get; }
+
+    /// <summary>Gets the selected phase, or <see langword="null"/> for <c>#ALL</c>.</summary>
+    internal SchematronPhase? Phase { get; }
 
     /// <summary>Gets the variables declared by the selected phase; empty for <c>#ALL</c>.</summary>
     internal IReadOnlyList<SchematronLet> Lets { get; }
