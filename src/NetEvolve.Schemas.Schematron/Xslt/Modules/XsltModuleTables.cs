@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
@@ -18,7 +19,8 @@ internal sealed class XsltModuleTables
         XsltDecimalFormatTable decimalFormats,
         IReadOnlyDictionary<int, XsltGlobalContent>? globalContents = null,
         XsltWhitespaceTable? whitespace = null,
-        XsltGlobalContextItemDeclaration? globalContextItem = null
+        XsltGlobalContextItemDeclaration? globalContextItem = null,
+        XsltAccumulatorTable? accumulators = null
     )
     {
         ArgumentNullException.ThrowIfNull(functions);
@@ -33,6 +35,7 @@ internal sealed class XsltModuleTables
         GlobalContents = globalContents ?? new Dictionary<int, XsltGlobalContent>();
         Whitespace = whitespace ?? XsltWhitespaceTable.Empty;
         GlobalContextItem = globalContextItem;
+        Accumulators = accumulators ?? XsltAccumulatorTable.Empty;
     }
 
     /// <summary>Gets the stylesheet functions by expanded name and arity.</summary>
@@ -40,6 +43,9 @@ internal sealed class XsltModuleTables
 
     /// <summary>Gets the global variables and parameters.</summary>
     internal XsltGlobalTable Globals { get; }
+
+    /// <summary>Gets the accumulators, merged by name with the import precedence applied.</summary>
+    internal XsltAccumulatorTable Accumulators { get; }
 
     /// <summary>Gets the key declarations.</summary>
     internal XsltKeyTable Keys { get; }

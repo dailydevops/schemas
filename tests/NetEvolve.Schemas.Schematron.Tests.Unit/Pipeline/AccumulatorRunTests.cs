@@ -115,9 +115,11 @@ public class AccumulatorRunTests
     public async Task CallFromAFunctionBody_DoesNotDisturbTheParameters()
     {
         const string declarations =
-            "<xsl:function name=\"f:n\"><xsl:param name=\"p\"/><xsl:sequence select=\"$p * 100 + accumulator-after('c')\"/></xsl:function>"
+            "<ns prefix=\"f\" uri=\"urn:f\"/>"
+            + "<xsl:function name=\"f:n\"><xsl:param name=\"p\"/><xsl:param name=\"e\"/>"
+            + "<xsl:sequence select=\"$e/accumulator-after('c') + $p * 100\"/></xsl:function>"
             + Count;
-        var validator = Inline("doc", "f:n(3) = 304", declarations);
+        var validator = Inline("doc", "f:n(3, .) = 304", declarations);
 
         await Assert.That(Validate(validator, Document).IsValid).IsTrue();
     }
