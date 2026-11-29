@@ -165,4 +165,17 @@ public class GroupAttributeTemplateTests
 
         await Assert.That(harness.Output).IsEqualTo("c:i=c;b:i=b;a:i=a;");
     }
+
+    [Test]
+    public async Task Composite_TemplateWithAnInvalidKeyExpression_DoesNotCompile()
+    {
+        var harness = new GroupHarness(
+            Group(10, [("select", "*"), ("group-by", "@k +"), ("composite", "{$v}")], Members(11)),
+            "",
+            "xslt3",
+            ["v"]
+        );
+
+        await Assert.That(harness.Executable).IsNull();
+    }
 }
