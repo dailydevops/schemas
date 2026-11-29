@@ -86,7 +86,33 @@ internal sealed class PlanRun
             patterns.Add(PlanPattern(pattern, patternStart, ruleStart));
         }
 
-        plan = new ScopePlan(globals, phaseLets, patterns, globalScope, patternStart, ruleStart, _names.Length);
+        QueryExpression? when = null;
+        if (selection.Phase is { When: { Length: > 0 } text } phase)
+        {
+            // The phase variables are visible; the pattern block is not. A compile problem fails the build.
+            Clear(patternStart);
+            var scope = Snapshot(patternStart, null);
+            if (
+                _binding.TryCompile(
+                    text.AsSpan(),
+                    QueryExpressionKind.Boolean,
+                    scope,
+                    out var compiled,
+                    out var problem
+                )
+            )
+            {
+                when = compiled.At(phase.Location);
+            }
+            else
+            {
+                problem = problem.At(phase.Location);
+                _problems.Add(in problem);
+                _ok = false;
+            }
+        }
+
+        plan = new ScopePlan(globals, phaseLets, patterns, globalScope, patternStart, ruleStart, _names.Length, when);
         return _ok;
     }
 

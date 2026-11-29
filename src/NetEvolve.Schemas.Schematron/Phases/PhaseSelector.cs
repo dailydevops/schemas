@@ -8,8 +8,9 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// <summary>
 /// Resolves the requested phase of a built schema (design #137 AP-8): <c>#ALL</c> activates every non-abstract pattern and group,
 /// <c>#DEFAULT</c> means <c>defaultPhase</c> or <c>#ALL</c>, any other name is a phase id. <c>#ANY</c> is an ordinary unknown name
-/// (<c>SCH-PHASE-UNKNOWN</c>). <c>phase/@from</c> and <c>phase/@when</c> are deferred (#385, #386): a phase that carries one is
-/// <c>SCH-UNSUPPORTED</c>, whether or not it is selected, because the parser keeps both as raw text. Active patterns keep schema
+/// (<c>SCH-PHASE-UNKNOWN</c>). <c>phase/@from</c> is deferred (#385): a phase that carries one is
+/// <c>SCH-UNSUPPORTED</c>, whether or not it is selected, because the parser keeps it as raw text. <c>phase/@when</c> (#386) is not checked here: the
+/// planner compiles it for the selected phase and a run evaluates it. Active patterns keep schema
 /// document order and an <c>active</c> element naming an abstract pattern activates nothing; an id that names no pattern or group is
 /// <c>SCH-IDREF-UNRESOLVED</c>. Limitation: the problems are raised in the compile stage, not the load stage of the design.
 /// </summary>
@@ -34,7 +35,6 @@ internal static class PhaseSelector
         foreach (var phase in schema.Phases)
         {
             ok &= Check(phase, "from", phase.From, problems);
-            ok &= Check(phase, "when", phase.When, problems);
         }
 
         var name = requested;
@@ -71,7 +71,7 @@ internal static class PhaseSelector
 
         ok &= TryActivate(schema, selected, problems, out var patterns);
 
-        selection = new PhaseSelection(selected.Id, patterns, selected.Lets);
+        selection = new PhaseSelection(selected.Id, patterns, selected.Lets, selected);
         return ok;
     }
 
