@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -132,10 +133,7 @@ public class MergeTests
     public async Task Merge_ForEachSource_LoadsEveryUriAsOneInput()
     {
         var result = Validate(
-            Inline(
-                "string-join(f:files(('a.xml', 'file:///schemas/b.xml')), ',') = '1:1,2:1,3:2,10:1'",
-                Lists()
-            ),
+            Inline("string-join(f:files(('a.xml', 'file:///schemas/b.xml')), ',') = '1:1,2:1,3:2,10:1'", Lists()),
             "<doc/>"
         );
 
