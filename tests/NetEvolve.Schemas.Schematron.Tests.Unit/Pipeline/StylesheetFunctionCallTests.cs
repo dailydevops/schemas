@@ -214,6 +214,51 @@ public class StylesheetFunctionCallTests
         await Assert.That(issue.Message).Contains("f:len");
     }
 
+    private static string TypedFn(string asType) =>
+        $"<xsl:function name=\"f:t\" as=\"xs:boolean\"><xsl:param name=\"x\" as=\"{asType}\"/><xsl:sequence select=\"true()\"/></xsl:function>";
+
+    [Test]
+    [Arguments("xs:int")]
+    [Arguments("xs:long")]
+    [Arguments("xs:token")]
+    [Arguments("xs:gYear")]
+    public async Task Call_AtomizesANodeArgument_ForADerivedAtomicType(string asType)
+    {
+        ArgumentNullException.ThrowIfNull(asType);
+        var value = asType is "xs:token" ? "abc" : "2024";
+        var validator = FromModule(TypedFn(asType), "f:t(b)");
+
+        await Assert.That(Validate(validator, $"<a><b>{value}</b></a>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Call_CastsAnUntypedAtomicArgument_ForADerivedAtomicType()
+    {
+        var validator = FromModule(TypedFn("xs:int"), "f:t(xs:untypedAtomic('7'))");
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Call_WithAnUncastableUntypedAtomicArgument_FailsWithFORG0001()
+    {
+        var validator = FromModule(TypedFn("xs:int"), "f:t(b)");
+
+        var issue = Validate(validator, "<a><b>x</b></a>").Issues.Single();
+
+        await Assert.That(issue.Constraint).IsEqualTo("FORG0001");
+    }
+
+    [Test]
+    public async Task Call_WithAKindTestWithAName_ChecksTheNodeWithoutAtomization()
+    {
+        var validator = FromModule(TypedFn("element(b)"), "f:t(b)");
+        var failing = FromModule(TypedFn("element(c)"), "f:t(b)");
+
+        await Assert.That(Validate(validator, "<a><b/></a>").IsValid).IsTrue();
+        await Assert.That(Validate(failing, "<a><b/></a>").Issues.Single().Constraint).IsEqualTo("XPTY0004");
+    }
+
     [Test]
     public async Task Call_ThatFailsInTheBody_ReportsTheProblemOfTheCallee()
     {

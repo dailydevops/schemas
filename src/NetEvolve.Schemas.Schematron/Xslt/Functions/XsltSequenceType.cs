@@ -16,19 +16,16 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// XPath package; this class only parses the text and chooses the conversion.
 /// </summary>
 /// <remarks>
-/// Limitations: the item types are the built-in ones (schema-aware types await DEF-11, #23); the conversion (atomization, the cast
-/// of <c>xs:untypedAtomic</c>, and the type promotion) covers the item types <c>item()</c>, <c>node()</c>, and the built-in atomic
-/// types that the XPath conversion names, and any other item type, such as a kind test with a name or a type derived from a built-in
-/// one, is only matched without conversion (#635).
+/// Limitation: the item types are the built-in ones (schema-aware types await DEF-11, #23). Atomization, the cast of
+/// <c>xs:untypedAtomic</c>, and the type promotion apply to every built-in atomic type, derived ones included; a kind test is
+/// matched without atomization.
 /// </remarks>
 internal sealed class XsltSequenceType
 {
-    private const string XmlSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
-
     private readonly SequenceTypeMatcher _matcher;
-    private readonly XPathParameterType? _conversion;
+    private readonly XPathParameterType _conversion;
 
-    private XsltSequenceType(string text, SequenceTypeMatcher matcher, XPathParameterType? conversion)
+    private XsltSequenceType(string text, SequenceTypeMatcher matcher, XPathParameterType conversion)
     {
         Text = text;
         _matcher = matcher;
@@ -76,7 +73,7 @@ internal sealed class XsltSequenceType
         try
         {
             var matcher = SequenceTypeMatcher.Create(syntax, context);
-            type = new XsltSequenceType(text, matcher, ConversionOf(syntax, context));
+            type = new XsltSequenceType(text, matcher, XPathParameterType.FromSequenceType(syntax, context));
             return true;
         }
         catch (XPathException exception)
@@ -100,17 +97,14 @@ internal sealed class XsltSequenceType
     {
         converted = value;
         diagnostic = default;
-        if (_conversion is { } conversion)
+        try
         {
-            try
-            {
-                converted = FunctionConversion.Convert(in value, conversion, UntypedAnnotationSource.Instance);
-            }
-            catch (XPathException exception)
-            {
-                diagnostic = exception.Diagnostic;
-                return false;
-            }
+            converted = FunctionConversion.Convert(in value, _conversion, UntypedAnnotationSource.Instance);
+        }
+        catch (XPathException exception)
+        {
+            diagnostic = exception.Diagnostic;
+            return false;
         }
 
         if (_matcher.Matches(in converted))
@@ -126,54 +120,5 @@ internal sealed class XsltSequenceType
             0
         );
         return false;
-    }
-
-    private static XPathParameterType? ConversionOf(SequenceType syntax, XPathStaticContext context)
-    {
-        if (syntax.ItemType is null)
-        {
-            return null;
-        }
-
-        var item = syntax.ItemType switch
-        {
-            AnyItemType => XPathItemType.Item,
-            KindItemType { Test: AnyKindTest } => XPathItemType.Node,
-            AtomicType atomic => AtomicItemType(atomic.Name, context),
-            _ => null,
-        };
-        return item is { } found ? new XPathParameterType(found, syntax.Occurrence) : null;
-    }
-
-    private static XPathItemType? AtomicItemType(QualifiedName name, XPathStaticContext context)
-    {
-        if (
-            name.Prefix is null
-            || !context.TryResolveNamespace(name.Prefix, out var uri)
-            || !string.Equals(uri, XmlSchemaNamespace, StringComparison.Ordinal)
-        )
-        {
-            return null;
-        }
-
-        return name.LocalName switch
-        {
-            "anyAtomicType" => XPathItemType.AnyAtomic,
-            "untypedAtomic" => XPathItemType.UntypedAtomic,
-            "string" => XPathItemType.String,
-            "boolean" => XPathItemType.Boolean,
-            "integer" => XPathItemType.Integer,
-            "decimal" => XPathItemType.Decimal,
-            "float" => XPathItemType.Float,
-            "double" => XPathItemType.Double,
-            "anyURI" => XPathItemType.AnyUri,
-            "dateTime" => XPathItemType.DateTime,
-            "date" => XPathItemType.Date,
-            "time" => XPathItemType.Time,
-            "duration" => XPathItemType.Duration,
-            "yearMonthDuration" => XPathItemType.YearMonthDuration,
-            "dayTimeDuration" => XPathItemType.DayTimeDuration,
-            _ => null,
-        };
     }
 }
