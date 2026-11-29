@@ -245,8 +245,8 @@ public class XIncludeErrorTests
 
     [Test]
     [Arguments(" xpointer=\"element(/1)\"")]
-    [Arguments(" href=\"p.xml\" xpointer=\"x\"")]
-    public async Task Xpointer_ReportsTheExplicitUnsupportedError_EvenWithAFallback(string attributes)
+    [Arguments(" href=\"p.xml\" xpointer=\"xpointer(/p)\"")]
+    public async Task Xpointer_Unsupported_ReportsTheExplicitUnsupportedError_EvenWithAFallback(string attributes)
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
 
