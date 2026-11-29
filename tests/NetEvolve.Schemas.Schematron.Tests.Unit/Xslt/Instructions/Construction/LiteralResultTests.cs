@@ -42,13 +42,13 @@ public class LiteralResultTests
     public async Task LiteralResultElement_AttributeValueTemplate_EvaluatesTheExpressionsAndTheEscapes()
     {
         var harness = new ConstructionHarness(
-            "<out a=\"p{$x}q{$y}r\" b=\"{{x}}\" c=\"{'}'}\" d=\"{(1,2)}\" e=\"{()}\"/>",
+            "<out a=\"p{$x}q{$y}r\" b=\"{{1}}\" c=\"{'}'}\" d=\"{(1,2)}\" e=\"{()}\"/>",
             variables: ["x", "y"]
         );
         harness.Bind("x", XdmSequence.Create(XdmItem.FromString("1")));
         harness.Bind("y", XdmSequence.Create(XdmItem.FromInteger(2)));
 
-        await Assert.That(harness.Tree()).IsEqualTo("<out a='p1q2r' b='{x}' c='}' d='1 2' e=''/>");
+        await Assert.That(harness.Tree()).IsEqualTo("<out a='p1q2r' b='{1}' c='}' d='1 2' e=''/>");
     }
 
     [Test]
@@ -90,6 +90,83 @@ public class LiteralResultTests
 
         await Assert.That(harness.Tree()).IsEqualTo("<out xmlns:ex='urn:ex'/>");
     }
+
+    [Test]
+    public async Task LiteralResultElement_ExtensionElementPrefixes_OnTheElement_LeavesTheNamespaceOut()
+    {
+        var harness = new ConstructionHarness(
+            "<out xsl:extension-element-prefixes=\"f\"/>",
+            rootAttributes: string.Empty
+        );
+
+        await Assert.That(harness.Tree()).IsEqualTo("<out xmlns:ex='urn:ex'/>");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_ExtensionElementPrefixes_OnTheStylesheetRoot_AppliesToTheDescendants()
+    {
+        var harness = new ConstructionHarness("<out><in/></out>", rootAttributes: "extension-element-prefixes=\"ex\"");
+
+        await Assert.That(harness.Tree()).IsEqualTo("<out xmlns:f='urn:f'><in/></out>");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_ExtensionElementPrefixes_UnboundPrefix_IsXtse1430()
+    {
+        var harness = new ConstructionHarness(
+            "<out xsl:extension-element-prefixes=\"nope\"/>",
+            rootAttributes: string.Empty
+        );
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).EndsWith("/XTSE1430");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_DefaultCollation_Codepoint_IsAccepted()
+    {
+        var harness = new ConstructionHarness(
+            "<out xsl:default-collation=\"urn:other http://www.w3.org/2005/xpath-functions/collation/codepoint\"/>"
+        );
+
+        await Assert.That(harness.Tree()).IsEqualTo("<out/>");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_XPathDefaultNamespace_OnTheElement_IsTheDefaultOfItsTemplates()
+    {
+        var harness = new ConstructionHarness("<out a=\"{1}\" xsl:xpath-default-namespace=\"urn:x\"/>");
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(DefaultOf(harness, "1")).IsEqualTo("urn:x");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_XPathDefaultNamespace_OnAnAncestor_AppliesToTheDescendants()
+    {
+        var harness = new ConstructionHarness(
+            "<out><in xsl:xpath-default-namespace=\"urn:in\" a=\"{2}\"/><next a=\"{3}\"/></out>",
+            rootAttributes: "xpath-default-namespace=\"urn:root\""
+        );
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(DefaultOf(harness, "2")).IsEqualTo("urn:in");
+        await Assert.That(DefaultOf(harness, "3")).IsEqualTo("urn:root");
+    }
+
+    [Test]
+    public async Task LiteralResultElement_XPathDefaultNamespace_Empty_ResetsTheDefault()
+    {
+        var harness = new ConstructionHarness(
+            "<out a=\"{1}\" xsl:xpath-default-namespace=\"\"/>",
+            rootAttributes: "xpath-default-namespace=\"urn:root\""
+        );
+
+        await Assert.That(DefaultOf(harness, "1")).IsNull();
+    }
+
+    private static string? DefaultOf(ConstructionHarness harness, string expression) =>
+        harness.Binding.Compiled.Find(entry => entry.Text == expression).Scope.DefaultElementNamespace;
 
     [Test]
     public async Task LiteralResultElement_ExcludeResultPrefixes_OnTheStylesheetRoot_AppliesToTheDescendants()
