@@ -416,7 +416,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         return true;
     }
 
-    private ReadOnlySpan<char> InlineSpan(in XmlToken token)
+    private ReadOnlySpan<char> InlineSpan(scoped in XmlToken token)
     {
         _inline[0] = token.Char0;
         _inline[1] = token.Char1;
