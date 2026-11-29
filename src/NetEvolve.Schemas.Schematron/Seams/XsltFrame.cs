@@ -38,6 +38,9 @@ internal sealed class XsltFrame
     /// <summary>Gets or sets the focus; the default focus has no item. An instruction that sets the focus restores the one it found.</summary>
     internal QueryFocus Focus { get; set; }
 
+    /// <summary>Gets or sets the signal channel of the innermost running <c>xsl:iterate</c>, or <see langword="null"/> outside one.</summary>
+    internal XsltIteration? Iteration { get; set; }
+
     /// <summary>Gets or sets the diagnostic channel of <c>xsl:message</c>; <see langword="null"/> drops the messages.</summary>
     internal IXsltMessageSink? Messages { get; set; }
 

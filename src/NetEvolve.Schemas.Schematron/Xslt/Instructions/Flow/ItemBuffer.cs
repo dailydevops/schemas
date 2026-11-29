@@ -50,6 +50,10 @@ internal sealed class ItemBuffer : ISequenceSink, IFocusSizeSource, IDisposable
         return _items[index];
     }
 
+    /// <summary>Copies the held items into a sequence.</summary>
+    /// <returns>The sequence.</returns>
+    internal XdmSequence ToSequence() => XdmSequence.Create(_items.AsSpan(0, _count));
+
     /// <summary>Empties the buffer and keeps its array.</summary>
     internal void Reset()
     {

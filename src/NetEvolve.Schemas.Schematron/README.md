@@ -222,6 +222,10 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:fork` | instruction | 5 | Without streaming the branches run in document order and their results are concatenated ([#30](https://github.com/dailydevops/schemas/issues/30)); the content is `xsl:fallback` elements and either `xsl:sequence` branches only or `xsl:for-each-group` branches only, with at least one branch (`XTSE0010`). |
+| `xsl:iterate` | instruction | 5 | `select`, the `xsl:param` children (initial value from `select`, `as` limited to `xs:string`, `xs:boolean`, `xs:double`, and `xs:integer`; `required` and `tunnel` are not supported), an optional `xsl:on-completion`, and the body. The loop runs under the `xsl:for-each` item limit ([#20](https://github.com/dailydevops/schemas/issues/20)). |
+| `xsl:on-completion` | child of `xsl:iterate` | 5 | Runs without a focus when the items are used up, not after `xsl:break`; `select` or a sequence constructor. |
+| `xsl:break` | instruction | 5 | Only in tail position of the body of `xsl:iterate`, also through `xsl:if` and `xsl:choose` (`XTSE3120`); `select` or a sequence constructor. |
+| `xsl:next-iteration` | instruction | 5 | Only in tail position (`XTSE3120`); its `xsl:with-param` children name parameters of the loop (`XTSE3130`), take `select` only, and are all evaluated before any is bound; a parameter that is not supplied keeps its value. |
 | `xsl:map` | instruction | 5 | The content must produce maps only (XTTE3375); the result merges their entries and a shared key is the dynamic error XTDE3365. `on-duplicates` is not supported and raises `NES3204` ([#38](https://github.com/dailydevops/schemas/issues/38)). |
 | `xsl:map-entry` | instruction | 5 | `key` is an expression that must give one atomic item (a node is not atomized); the value is `select` or the sequence constructor, not both (XTSE3280) ([#38](https://github.com/dailydevops/schemas/issues/38)). |
 | `xsl:try` | instruction | 5 | The body or the `select` attribute, then one or more `xsl:catch` ([#21](https://github.com/dailydevops/schemas/issues/21)). The output of the body is held back and dropped when a dynamic error is caught (`rollback-output="no"` writes straight through); `xsl:attribute` and `xsl:namespace` directly in the body need `rollback-output="no"`. Limit violations, denied resources, and cancellation are never caught. |
@@ -268,7 +272,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:apply-imports` | DEF-05 ([#17](https://github.com/dailydevops/schemas/issues/17)) |
 | `xsl:next-match` | DEF-06 ([#18](https://github.com/dailydevops/schemas/issues/18)) |
 | `xsl:number` | DEF-07 ([#19](https://github.com/dailydevops/schemas/issues/19)) |
-| `xsl:iterate`, `xsl:break`, `xsl:next-iteration`, `xsl:on-completion` | DEF-08 ([#20](https://github.com/dailydevops/schemas/issues/20)) |
 | `xsl:evaluate` | DEF-10 ([#22](https://github.com/dailydevops/schemas/issues/22)) |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
