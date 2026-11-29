@@ -6,7 +6,7 @@ using System;
 /// Receives the items and the text of one property in order and completes them into an <see cref="IFindingContent"/>. A builder that was
 /// not completed releases what it holds when it is disposed.
 /// </summary>
-internal interface IFindingContentBuilder : ISequenceSink, IDisposable
+internal interface IFindingContentBuilder : IFragmentSink, IDisposable
 {
     /// <summary>Sets whether the elements pushed from now on keep the namespace nodes of their source (<c>copy-namespaces</c> of <c>xsl:copy-of</c>).</summary>
     bool CopyNamespaces { set; }

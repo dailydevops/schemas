@@ -68,14 +68,29 @@ public class CopyOfSinkTests
     }
 
     [Test]
-    public async Task Tree_IsAProgrammingError()
+    public async Task Content_IsAProgrammingError()
     {
         var sink = new CopyOfSink();
-        using var content = new EmbeddedContent().BeginFindingContent();
 
         await Assert.That(() => sink.Content).Throws<InvalidOperationException>();
-        await Assert.That(() => sink.BeginTree()).Throws<InvalidOperationException>();
-        await Assert.That(() => sink.EndTree(content.BeginTree())).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task BeginFragment_AndEndFragment_BuildAParentlessNodeThroughTheContent()
+    {
+        using var text = new TextSink(100);
+        using var content = new EmbeddedContent().BeginFindingContent();
+        var sink = new CopyOfSink();
+        sink.Begin(text, content);
+
+        var tree = sink.BeginFragment();
+        var name = tree.Names.Intern(string.Empty, "e", string.Empty);
+        tree.StartElement(name, default);
+        tree.EndAttributes();
+        tree.EndElement(name);
+        var node = sink.EndFragment(tree);
+
+        await Assert.That(node.IsNode).IsTrue();
     }
 
     [Test]
@@ -87,5 +102,31 @@ public class CopyOfSinkTests
 
         await Assert.That(() => sink.Begin(null!, content)).Throws<ArgumentNullException>();
         await Assert.That(() => sink.Begin(text, null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task BeginTree_AndEndTree_BuildATemporaryTreeThroughTheContent()
+    {
+        using var text = new TextSink(100);
+        using var content = new EmbeddedContent().BeginFindingContent();
+        var sink = new CopyOfSink();
+        sink.Begin(text, content);
+
+        var tree = sink.BeginTree();
+        var document = sink.EndTree(tree);
+
+        await Assert.That(document.IsNode).IsTrue();
+    }
+
+    [Test]
+    public async Task TreeMembers_BeforeBegin_AreAProgrammingError()
+    {
+        var sink = new CopyOfSink();
+        using var content = new EmbeddedContent().BeginFindingContent();
+
+        await Assert.That(() => sink.BeginTree()).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.BeginFragment()).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.EndTree(content.BeginTree())).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.EndFragment(content.BeginFragment())).Throws<InvalidOperationException>();
     }
 }
