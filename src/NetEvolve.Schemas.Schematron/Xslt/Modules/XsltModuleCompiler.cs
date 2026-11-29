@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
@@ -166,6 +167,9 @@ internal static class XsltModuleCompiler
             case XsltDecimalFormatDeclaration format:
                 // The formats of one name merge attribute by attribute with the precedence, so every placement is added.
                 decimals.Add(format, declaration.Precedence);
+                return true;
+            case XsltAttributeSetDeclaration:
+                // The sets of a name merge when an instruction uses them, from the table of the module set (#34).
                 return true;
             case XsltWhitespaceDeclaration stripping:
                 // Every placement is added, so the precedence of each decides; the table resolves the match of an element name.

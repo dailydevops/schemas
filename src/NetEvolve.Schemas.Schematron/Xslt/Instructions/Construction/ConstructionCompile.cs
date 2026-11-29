@@ -14,7 +14,6 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal static class ConstructionCompile
 {
     internal const string SchemaReason = "schema-aware construction needs xsl:import-schema (#23)";
-    internal const string AttributeSetReason = "attribute sets are not supported (#34)";
     internal const string NamespaceReason = "the control of namespace inheritance is not supported (#813)";
     internal const string StandardReason =
         "this standard attribute is not supported on a literal result element (#815)";
@@ -136,7 +135,7 @@ internal static class ConstructionCompile
     /// <param name="context">The compile context.</param>
     /// <param name="element">The element.</param>
     /// <param name="elementName">The element as written in a message.</param>
-    /// <param name="attributes">The attributes to look for: <c>type</c>, <c>validation</c>, or <c>use-attribute-sets</c>.</param>
+    /// <param name="attributes">The attributes to look for: <c>type</c> or <c>validation</c>.</param>
     /// <returns><see langword="false"/> when one of them is present.</returns>
     internal static bool CheckUnsupported(
         XsltCompileContext context,
@@ -154,15 +153,7 @@ internal static class ConstructionCompile
         {
             if (XsltElementReader.TryGetAttribute(element, attribute, out _))
             {
-                ReportUnsupported(
-                    context,
-                    element,
-                    attribute,
-                    elementName,
-                    string.Equals(attribute, "use-attribute-sets", StringComparison.Ordinal)
-                        ? AttributeSetReason
-                        : SchemaReason
-                );
+                ReportUnsupported(context, element, attribute, elementName, SchemaReason);
                 ok = false;
             }
         }
