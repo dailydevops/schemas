@@ -189,7 +189,7 @@ internal sealed class PatternBuilder(
             {
                 problem = new SchematronProblem(
                     SchematronDiagnosticCodes.PatternUnsupported,
-                    "A predicate of a parenthesized pattern must not read a position or the size.",
+                    "A predicate of a parenthesized or predicate pattern must not read a position or the size.",
                     locator.Locate(predicate.Location.Offset),
                     PredicateRule
                 );
