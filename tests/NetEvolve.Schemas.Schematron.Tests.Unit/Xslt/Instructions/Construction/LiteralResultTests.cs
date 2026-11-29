@@ -42,13 +42,13 @@ public class LiteralResultTests
     public async Task LiteralResultElement_AttributeValueTemplate_EvaluatesTheExpressionsAndTheEscapes()
     {
         var harness = new ConstructionHarness(
-            "<out a=\"p{$x}q{$y}r\" b=\"{{1}}\" c=\"{'}'}\" d=\"{(1,2)}\" e=\"{()}\"/>",
+            "<out a=\"p{$x}q{$y}r\" b=\"{{x}}\" c=\"{'}'}\" d=\"{(1,2)}\" e=\"{()}\"/>",
             variables: ["x", "y"]
         );
         harness.Bind("x", XdmSequence.Create(XdmItem.FromString("1")));
         harness.Bind("y", XdmSequence.Create(XdmItem.FromInteger(2)));
 
-        await Assert.That(harness.Tree()).IsEqualTo("<out a='p1q2r' b='{1}' c='}' d='1 2' e=''/>");
+        await Assert.That(harness.Tree()).IsEqualTo("<out a='p1q2r' b='{x}' c='}' d='1 2' e=''/>");
     }
 
     [Test]
