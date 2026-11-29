@@ -135,6 +135,40 @@ public class SinkKindTests
     }
 
     [Test]
+    [Arguments("<xsl:message select=\"1 idiv 0\"><out/></xsl:message>")]
+    [Arguments("<xsl:message><out><xsl:value-of select=\"1 idiv 0\"/></out></xsl:message>")]
+    [Arguments("<xsl:message><out/><xsl:attribute name=\"a\">v</xsl:attribute></xsl:message>")]
+    [Arguments("<xsl:message select=\"1 idiv 0\"/>")]
+    [Arguments("<xsl:message><xsl:value-of select=\"1 idiv 0\"/></xsl:message>")]
+    public async Task Message_WithAFailingContent_IsAProblemAndSendsNoMessage(string fragment)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+        var harness = new ConstructionHarness(fragment);
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
+
+        var status = harness.Execute(new RecordingSink());
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(messages.Texts.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Message_OfPlainText_LongerThanTheLimit_IsTheCodedLimitError()
+    {
+        var harness = new ConstructionHarness("<xsl:message>abcdef</xsl:message>");
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
+        harness.Frame.MaxMessageLength = 4;
+
+        var status = harness.Execute(new RecordingSink());
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(messages.Texts.Count).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task Construction_InTheContentOfAMessage_WithTerminate_SendsTheMessageThenFails()
     {
         var harness = new ConstructionHarness("<xsl:message terminate=\"yes\"><out>t</out></xsl:message>");
