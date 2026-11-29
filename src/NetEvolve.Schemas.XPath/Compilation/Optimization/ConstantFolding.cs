@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Compilation.Optimization;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
+using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
@@ -29,6 +30,10 @@ internal static class ConstantFolding
         {
             ArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
             UnaryArithmeticNode { Operand: ConstantNode } => Fold(node),
+            CompatibilityArithmeticNode { Left: ConstantNode, Right: ConstantNode } => Fold(node),
+            CompatibilityUnaryNode { Operand: ConstantNode } => Fold(node),
+            CompatibilityGeneralComparisonNode { Left: ConstantNode left, Right: ConstantNode right }
+                when IsNumber(left, right) => Fold(node),
             ValueComparisonNode { Left: ConstantNode left, Right: ConstantNode right } when IsNumber(left, right) =>
                 Fold(node),
             GeneralComparisonNode { Left: ConstantNode left, Right: ConstantNode right } when IsNumber(left, right) =>

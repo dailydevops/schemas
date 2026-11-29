@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Compatibility;
 
 using System;
-using System.Buffers;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -57,9 +56,8 @@ internal sealed class CompatibilityCallNode : ExecutableNode
             return _function.Call(context, default);
         }
 
-        // Pooled and cleared, because a pooled array must not keep sequences alive.
-        var pool = ArrayPool<XdmSequence>.Shared;
-        var values = pool.Rent(count);
+        // Cached and cleared, because a cached array must not keep sequences alive.
+        var values = SmallArrayCache<XdmSequence>.Rent(count);
         try
         {
             for (var i = 0; i < count; i++)
@@ -75,7 +73,7 @@ internal sealed class CompatibilityCallNode : ExecutableNode
         }
         finally
         {
-            pool.Return(values, clearArray: true);
+            SmallArrayCache<XdmSequence>.Return(values, count);
         }
     }
 }
