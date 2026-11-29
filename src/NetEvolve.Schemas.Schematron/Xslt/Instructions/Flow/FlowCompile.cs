@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -13,10 +14,10 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// an attribute whose value is a constant. Every problem is reported through the context; the compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitation: an attribute value template (XSLT 2.0 section 5.6) is not evaluated. The attributes of the flow instructions that are
-/// templates in XSLT 2.0 (<c>separator</c>, <c>terminate</c>, <c>order</c>, <c>stable</c>, <c>data-type</c>, <c>collation</c>,
-/// <c>lang</c>, and <c>case-order</c>) accept a value without an expression; the escapes <c>{{</c> and <c>}}</c> are read, and an
-/// expression between curly brackets is reported as not supported (#681).
+/// Limitation: the attributes that stay constants (<see cref="TryReadConstant"/>, used by <c>xsl:key</c> and <c>xsl:for-each-group</c>)
+/// accept a value without an expression; the escapes <c>{{</c> and <c>}}</c> are read, and an expression between curly brackets is
+/// reported as not supported. <c>separator</c>, <c>terminate</c>, and the attributes of <c>xsl:sort</c> are attribute value templates
+/// (<see cref="TryReadTemplate"/>, #681).
 /// </remarks>
 internal static class FlowCompile
 {
@@ -177,6 +178,95 @@ internal static class FlowCompile
             ),
         };
         Report(context, code, message, element, constraint);
+        return false;
+    }
+
+    /// <summary>Reads an attribute that is an attribute value template (XSLT 2.0 section 5.6).</summary>
+    /// <param name="context">The compile context; it receives the problem.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <param name="constant">The value with the curly bracket escapes resolved when it has no expression, else <see langword="null"/>.</param>
+    /// <param name="template">The template when the value has an expression, else <see langword="null"/>.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool TryReadTemplate(
+        XsltCompileContext context,
+        XPathNode element,
+        string name,
+        out string? constant,
+        out AttributeValueTemplate? template
+    )
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(name);
+
+        constant = null;
+        template = null;
+        if (!XsltElementReader.TryGetAttribute(element, name, out var raw))
+        {
+            return true;
+        }
+
+        if (!AttributeValueTemplate.TryCompile(context, element, name, raw, out var compiled))
+        {
+            return false;
+        }
+
+        if (compiled.IsConstant)
+        {
+            constant = compiled.Constant;
+        }
+        else
+        {
+            template = compiled;
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads an attribute template that must be one of a few words; a constant is checked now, a template after its evaluation (<see cref="FlowTemplate"/>).</summary>
+    /// <param name="context">The compile context; it receives the problem.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="name">The attribute name.</param>
+    /// <param name="elementName">The element as written in a message.</param>
+    /// <param name="allowed">The permitted values.</param>
+    /// <param name="value">The constant without surrounding white space, or <see langword="null"/> for an absent attribute or a template.</param>
+    /// <param name="template">The template, or <see langword="null"/>.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool TryReadChoiceTemplate(
+        XsltCompileContext context,
+        XPathNode element,
+        string name,
+        string elementName,
+        string[] allowed,
+        out string? value,
+        out AttributeValueTemplate? template
+    )
+    {
+        ArgumentNullException.ThrowIfNull(allowed);
+
+        if (!TryReadTemplate(context, element, name, out value, out template))
+        {
+            return false;
+        }
+
+        if (value is null)
+        {
+            return true;
+        }
+
+        value = value.Trim();
+        if (Array.IndexOf(allowed, value) >= 0)
+        {
+            return true;
+        }
+
+        Report(
+            context,
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The value '{value}' of the attribute '{name}' of the {elementName} element is none of: {string.Join(", ", allowed)}.",
+            element,
+            InvalidValueConstraint
+        );
         return false;
     }
 

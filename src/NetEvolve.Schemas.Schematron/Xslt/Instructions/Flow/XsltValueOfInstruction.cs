@@ -12,8 +12,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: the first-item-only behavior of backwards compatible mode is not implemented, the instruction always follows XSLT
-/// 2.0 (#298); the <c>separator</c> is a constant, not an attribute value template (#681); <c>disable-output-escaping</c> is not
-/// supported and not read.
+/// 2.0 (#298); <c>disable-output-escaping</c> is not supported and not read.
 /// </remarks>
 internal sealed class XsltValueOfInstruction : IXsltInstruction
 {
@@ -35,7 +34,13 @@ internal sealed class XsltValueOfInstruction : IXsltInstruction
         var element = context.Element;
         var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var selectText);
         var hasContent = XsltVariableInstruction.HasContent(element);
-        var ok = FlowCompile.TryReadConstant(context, element, "separator", "xsl:value-of", out var separator);
+        var ok = FlowCompile.TryReadTemplate(
+            context,
+            element,
+            "separator",
+            out var separator,
+            out var separatorTemplate
+        );
         if (hasSelect == hasContent)
         {
             XsltProblems.Report(
@@ -71,6 +76,7 @@ internal sealed class XsltValueOfInstruction : IXsltInstruction
             select,
             body,
             separator ?? (hasSelect ? " " : string.Empty),
+            separatorTemplate,
             XsltElementResolver.LocationOf(element, null),
             slotEnd
         );

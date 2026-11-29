@@ -18,8 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <remarks>
 /// Limitations: the codepoint collation is the only collation (DEF-43, #55), so <c>lang</c> and <c>case-order</c> are
 /// unsupported unless a <c>collation</c> is given, which makes XSLT 2.0 ignore them; <c>data-type</c> is <c>text</c> or absent,
-/// <c>number</c> is #682; a sort key written as a sequence constructor is #682; the attributes are constants, not attribute value
-/// templates (#681). The sort is always stable, which <c>stable="no"</c> permits.
+/// <c>number</c> is #682; a sort key written as a sequence constructor is #682; the attributes are attribute value templates
+/// (#681), and a template is checked after its evaluation. The sort is always stable, which <c>stable="no"</c> permits.
 /// </remarks>
 internal sealed class XsltSortInstruction : IXsltInstruction
 {
@@ -86,14 +86,30 @@ internal sealed class XsltSortInstruction : IXsltInstruction
     private static bool TryRead(XsltCompileContext context, XPathNode element, bool isFirst, out XsltSortKey key)
     {
         key = null!;
-        var ok = FlowCompile.TryReadChoice(context, element, "order", "xsl:sort", Orders, out var order);
-        ok &= FlowCompile.TryReadChoice(context, element, "stable", "xsl:sort", YesNo, out var stable);
-        ok &= FlowCompile.TryReadConstant(context, element, "data-type", "xsl:sort", out var dataType);
-        ok &= FlowCompile.TryReadConstant(context, element, "collation", "xsl:sort", out var collation);
-        ok &= FlowCompile.TryReadConstant(context, element, "lang", "xsl:sort", out var lang);
-        ok &= FlowCompile.TryReadConstant(context, element, "case-order", "xsl:sort", out var caseOrder);
+        var ok = FlowCompile.TryReadChoiceTemplate(
+            context,
+            element,
+            "order",
+            "xsl:sort",
+            Orders,
+            out var order,
+            out var orderTemplate
+        );
+        ok &= FlowCompile.TryReadChoiceTemplate(
+            context,
+            element,
+            "stable",
+            "xsl:sort",
+            YesNo,
+            out var stable,
+            out var stableTemplate
+        );
+        ok &= FlowCompile.TryReadTemplate(context, element, "data-type", out var dataType, out var dataTypeTemplate);
+        ok &= FlowCompile.TryReadTemplate(context, element, "collation", out var collation, out var collationTemplate);
+        ok &= FlowCompile.TryReadTemplate(context, element, "lang", out var lang, out var langTemplate);
+        ok &= FlowCompile.TryReadTemplate(context, element, "case-order", out var caseOrder, out var caseOrderTemplate);
 
-        if (stable is not null && !isFirst)
+        if ((stable is not null || stableTemplate is not null) && !isFirst)
         {
             FlowCompile.Report(
                 context,
@@ -105,7 +121,17 @@ internal sealed class XsltSortInstruction : IXsltInstruction
             ok = false;
         }
 
-        ok &= CheckSupported(context, element, dataType, collation, lang, caseOrder);
+        // The combination of the four is checked after the evaluation when any of them is a template.
+        var dynamic =
+            dataTypeTemplate is not null
+            || collationTemplate is not null
+            || langTemplate is not null
+            || caseOrderTemplate is not null;
+        if (!dynamic)
+        {
+            ok &= CheckSupported(context, element, dataType, collation, lang, caseOrder);
+        }
+
         ok &= TryCompileSelect(context, element, out var select);
         if (!ok)
         {
@@ -116,7 +142,22 @@ internal sealed class XsltSortInstruction : IXsltInstruction
             select,
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            orderTemplate is null
+            && stableTemplate is null
+            && dataTypeTemplate is null
+            && collationTemplate is null
+            && langTemplate is null
+            && caseOrderTemplate is null
+                ? null
+                : new XsltSortAttributes(
+                    new(order, orderTemplate),
+                    new(stable, stableTemplate),
+                    new(dataType, dataTypeTemplate),
+                    new(collation, collationTemplate),
+                    new(lang, langTemplate),
+                    new(caseOrder, caseOrderTemplate)
+                )
         );
         return true;
     }
@@ -129,6 +170,19 @@ internal sealed class XsltSortInstruction : IXsltInstruction
         string? lang,
         string? caseOrder
     )
+    {
+        var reason = UnsupportedReason(dataType, collation, lang, caseOrder);
+        if (reason is null)
+        {
+            return true;
+        }
+
+        FlowCompile.Report(context, SchematronDiagnosticCodes.XsltUnsupported, reason, element, null);
+        return false;
+    }
+
+    /// <summary>Tells why a combination of effective values is not supported, or <see langword="null"/> when it is.</summary>
+    internal static string? UnsupportedReason(string? dataType, string? collation, string? lang, string? caseOrder)
     {
         string? reason = null;
         if (dataType is not null && !string.Equals(dataType, "text", StringComparison.Ordinal))
@@ -145,13 +199,7 @@ internal sealed class XsltSortInstruction : IXsltInstruction
                 "The lang and case-order attributes need a collation other than the codepoint collation, which is not supported (DEF-43, #55).";
         }
 
-        if (reason is null)
-        {
-            return true;
-        }
-
-        FlowCompile.Report(context, SchematronDiagnosticCodes.XsltUnsupported, reason, element, null);
-        return false;
+        return reason;
     }
 
     // The key is the select attribute, or the item itself when there is none; content in place of select is not supported yet.

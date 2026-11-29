@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow.Fl;
 
 /// <summary>
@@ -131,12 +132,34 @@ public class MessageTests
     }
 
     [Test]
-    public async Task Message_TerminateTemplate_IsUnsupported()
+    [Arguments("yes", false, 1)]
+    [Arguments("no", true, 1)]
+    public async Task Message_TerminateTemplate_IsEvaluatedAtRunTime(string value, bool ok, int sent)
     {
         var harness = new FlowHarness(Message("'x'", "{$t}", 10), "t");
+        harness.Bind("t", XdmSequence.Create(XdmItem.FromString(value)));
 
-        await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
+        var status = harness.Execute();
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(status).IsEqualTo(ok ? QueryStatus.Ok : QueryStatus.Problem);
+        await Assert.That(harness.Messages.Texts.Count).IsEqualTo(sent);
+    }
+
+    [Test]
+    public async Task Message_TerminateTemplate_InvalidEffectiveValue_IsXtde0030()
+    {
+        var harness = new FlowHarness(Message("'x'", "{$t}", 10), "t");
+        harness.Bind("t", XdmSequence.Create(XdmItem.FromString("maybe")));
+
+        var status = harness.Execute();
+
+        var problem = harness.Frame.TakeProblem();
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
+        await Assert.That(problem.Constraint).IsEqualTo("XTDE0030");
+        await Assert.That(problem.Location.Line).IsEqualTo(10);
+        await Assert.That(harness.Messages.Texts.Count).IsEqualTo(0);
     }
 
     [Test]

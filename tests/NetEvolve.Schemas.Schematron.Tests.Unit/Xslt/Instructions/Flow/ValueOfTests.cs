@@ -189,18 +189,54 @@ public class ValueOfTests
     }
 
     [Test]
-    public async Task ValueOf_SeparatorWithBraces_IsTheAttributeValueTemplateEscapeOrUnsupported()
+    public async Task ValueOf_SeparatorWithBraces_IsTheAttributeValueTemplateEscapeOrAStaticError()
     {
         var escaped = new FlowHarness(ValueOf("(1, 2)", "{{-}}", 10));
-        var template = new FlowHarness(ValueOf("(1, 2)", "{$x}", 10), "x");
         var open = new FlowHarness(ValueOf("(1, 2)", "a{b", 10));
         var close = new FlowHarness(ValueOf("(1, 2)", "a}b", 10));
 
         _ = escaped.Execute();
 
         await Assert.That(escaped.Sink.Joined()).IsEqualTo("1{-}2");
-        await Assert.That(template.CompileCodes).IsEqualTo("NES3204");
         await Assert.That(open.CompileCodes).IsEqualTo("NES3006/XTSE0350");
         await Assert.That(close.CompileCodes).IsEqualTo("NES3006/XTSE0370");
+    }
+
+    [Test]
+    public async Task ValueOf_SeparatorTemplate_IsEvaluatedFromTheVariable()
+    {
+        var harness = new FlowHarness(ValueOf("(1, 2)", "a{$x}b", 10), "x");
+        harness.Bind("x", XdmSequence.Create(XdmItem.FromString("-")));
+
+        _ = harness.Execute();
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(harness.Sink.Joined()).IsEqualTo("1a-b2");
+    }
+
+    [Test]
+    public async Task ValueOf_SeparatorTemplate_UsesTheFocusOfTheInstruction()
+    {
+        var harness = new FlowHarness(ForEach("('x', 'y')", 9, ValueOf("(1, 2)", "{.}", 10)));
+
+        _ = harness.Execute();
+
+        await Assert.That(harness.Sink.Joined()).IsEqualTo("1x21y2");
+    }
+
+    [Test]
+    public async Task ValueOf_SeparatorTemplate_ReportsItsSlots()
+    {
+        var harness = new FlowHarness(ValueOf("(1, 2)", "{$b}", 10), "a", "b");
+
+        await Assert.That(((IXsltSlotReader)harness.Executable!).ReferencedSlots.ToArray()).IsEquivalentTo([1]);
+    }
+
+    [Test]
+    public async Task ValueOf_SeparatorTemplate_FailingExpression_IsTheProblem()
+    {
+        var harness = new FlowHarness(ValueOf("(1, 2)", "{1 idiv 0}", 10));
+
+        await Assert.That(harness.Execute()).IsEqualTo(QueryStatus.Problem);
     }
 }

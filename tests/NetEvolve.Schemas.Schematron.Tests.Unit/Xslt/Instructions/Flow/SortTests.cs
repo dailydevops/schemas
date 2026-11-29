@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -264,12 +265,118 @@ public class SortTests
     }
 
     [Test]
-    public async Task Sort_OrderTemplate_IsUnsupported()
+    [Arguments("descending", "cba")]
+    [Arguments("ascending", "abc")]
+    public async Task Sort_OrderTemplate_IsEvaluatedAtRunTime(string value, string expected)
     {
-        var harness = Loop("(1, 2)", [Sort(".", "{$d}", 11)], ".", "d");
+        var harness = Loop("('b', 'c', 'a')", [Sort(".", "{$d}", 11)], ".", "d");
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromString(value)));
 
-        await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(await Output(harness)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Sort_OrderTemplate_UsesTheFocusOfTheEnclosingInstruction()
+    {
+        var inner = ForEach("('b', 'c', 'a')", 20, Sort(".", "{.}", 21), ValueOf(".", null, 22));
+        var harness = new FlowHarness(ForEach("('ascending', 'descending')", 10, inner));
+
+        _ = harness.Execute();
+
+        await Assert.That(harness.Sink.Joined()).IsEqualTo("abccba");
+    }
+
+    [Test]
+    [Arguments("order", "sideways")]
+    [Arguments("stable", "maybe")]
+    [Arguments("case-order", "middle-first")]
+    [Arguments("data-type", "bogus")]
+    public async Task Sort_TemplateWithInvalidEffectiveValue_IsXtde0030(string attribute, string value)
+    {
+        var sort = attribute switch
+        {
+            "order" => Sort(".", "{$v}", 11),
+            "stable" => Sort(".", null, 11, "{$v}"),
+            "case-order" => Sort(".", null, 11, null, null, Codepoint, null, "{$v}"),
+            _ => Sort(".", null, 11, null, "{$v}"),
+        };
+        var harness = Loop("(1, 2)", [sort], ".", "v");
+        harness.Bind("v", XdmSequence.Create(XdmItem.FromString(value)));
+
+        var status = harness.Execute();
+
+        var problem = harness.Frame.TakeProblem();
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(problem.Constraint).IsEqualTo("XTDE0030");
+        await Assert.That(problem.Location.Line).IsEqualTo(11);
+        await Assert.That(harness.Sink.Events.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Sort_TemplatesOfTheSupportedValues_Run()
+    {
+        var harness = Loop(
+            "('b', 'a')",
+            [Sort(".", "{$v}", 11, "{$s}", "{$t}", "{$c}", "{$l}", "{$o}")],
+            ".",
+            "v",
+            "s",
+            "t",
+            "c",
+            "l",
+            "o"
+        );
+        harness.Bind("v", XdmSequence.Create(XdmItem.FromString("ascending")));
+        harness.Bind("s", XdmSequence.Create(XdmItem.FromString("yes")));
+        harness.Bind("t", XdmSequence.Create(XdmItem.FromString("text")));
+        harness.Bind("c", XdmSequence.Create(XdmItem.FromString(Codepoint)));
+        harness.Bind("l", XdmSequence.Create(XdmItem.FromString("de")));
+        harness.Bind("o", XdmSequence.Create(XdmItem.FromString("upper-first")));
+
+        await Assert.That(await Output(harness)).IsEqualTo("ab");
+    }
+
+    [Test]
+    [Arguments("data-type", "number")]
+    [Arguments("collation", "urn:other")]
+    [Arguments("lang", "de")]
+    public async Task Sort_TemplateWithAnUnsupportedValue_FailsAtRunTime(string attribute, string value)
+    {
+        var sort = attribute switch
+        {
+            "data-type" => Sort(".", null, 11, null, "{$v}"),
+            "collation" => Sort(".", null, 11, null, null, "{$v}"),
+            _ => Sort(".", null, 11, null, null, null, "{$v}"),
+        };
+        var harness = Loop("(1, 2)", [sort], ".", "v");
+        harness.Bind("v", XdmSequence.Create(XdmItem.FromString(value)));
+
+        var status = harness.Execute();
+
+        var problem = harness.Frame.TakeProblem();
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
+        await Assert.That(problem.Location.Line).IsEqualTo(11);
+    }
+
+    [Test]
+    public async Task Sort_TemplateSlots_AreReported()
+    {
+        var harness = Loop("(1, 2)", [Sort(".", "{$b}", 11)], ".", "a", "b");
+        var each = (IXsltSlotReader)harness.Executable!;
+
+        await Assert.That(each.ReferencedSlots.ToArray()).Contains(1);
+    }
+
+    [Test]
+    public async Task Sort_BracketErrorsInAnAttribute_AreStaticErrors()
+    {
+        var open = Loop("(1, 2)", [Sort(".", "a{b", 11)]);
+        var close = Loop("(1, 2)", [Sort(".", "a}b", 11)]);
+
+        await Assert.That(open.CompileCodes).IsEqualTo("NES3006/XTSE0350");
+        await Assert.That(close.CompileCodes).IsEqualTo("NES3006/XTSE0370");
     }
 
     [Test]
