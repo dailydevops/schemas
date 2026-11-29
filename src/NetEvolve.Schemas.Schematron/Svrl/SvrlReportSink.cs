@@ -53,8 +53,8 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
 
     private readonly SpanInterningNameTable _table = new(MaxDistinctNames);
     private readonly SvrlNames _names;
-    private readonly XmlWriter _xml;
-    private readonly bool _isStream;
+    private XmlWriter _xml;
+    private bool _isStream;
     private readonly SvrlBuffer _head = new();
     private readonly SvrlBuffer _body = new();
     private readonly bool[] _hasChild = new bool[MaxDepth];
@@ -91,6 +91,42 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
 
         Options = options ?? SvrlWriterOptions.Default;
         _names = new SvrlNames(_table);
+        _xml = new XmlWriter(output, _table, new XmlWriterOptions(encoding: Options.Encoding));
+        _isStream = true;
+    }
+
+    /// <summary>Prepares the sink for another run that writes through a buffer writer, keeping its name table and SVRL names.</summary>
+    /// <param name="output">The new output.</param>
+    /// <remarks>
+    /// Valid only before <see cref="Begin"/> or after <see cref="Finish"/> (for a stream run after <see cref="CompleteAsync"/>).
+    /// The options stay as they were. The name table keeps the prefixes of earlier schemas, bounded by an internal limit.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException">The sink is disposed.</exception>
+    /// <exception cref="InvalidOperationException">A run is active, or a stream run ended without <see cref="CompleteAsync"/>.</exception>
+    public void Reset(IBufferWriter<byte> output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+
+        PrepareReset();
+        _xml = new XmlWriter(output, _table, new XmlWriterOptions(encoding: Options.Encoding));
+        _isStream = false;
+    }
+
+    /// <summary>Prepares the sink for another run that buffers and writes to a stream at <see cref="CompleteAsync"/>, keeping its name table and SVRL names.</summary>
+    /// <param name="output">The new output. The caller keeps ownership.</param>
+    /// <remarks>
+    /// Valid only before <see cref="Begin"/> or after <see cref="Finish"/> (for a stream run after <see cref="CompleteAsync"/>).
+    /// The options stay as they were. The name table keeps the prefixes of earlier schemas, bounded by an internal limit.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="output"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ObjectDisposedException">The sink is disposed.</exception>
+    /// <exception cref="InvalidOperationException">A run is active, or a stream run ended without <see cref="CompleteAsync"/>.</exception>
+    public void Reset(Stream output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+
+        PrepareReset();
         _xml = new XmlWriter(output, _table, new XmlWriterOptions(encoding: Options.Encoding));
         _isStream = true;
     }
@@ -298,6 +334,37 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         _xml.Dispose();
         _head.Dispose();
         _body.Dispose();
+    }
+
+    private void PrepareReset()
+    {
+        ThrowIfDisposed();
+        if (_begun && !_ended)
+        {
+            throw new InvalidOperationException("A run is active; Reset is valid only before Begin or after Finish.");
+        }
+
+        if (_ended && !IsCompleted)
+        {
+            throw new InvalidOperationException(
+                "The stream run ended but was not completed; call CompleteAsync first."
+            );
+        }
+
+        _xml.Dispose();
+        _head.Clear();
+        ClearBody();
+        Array.Clear(_hasChild, 0, _hasChild.Length);
+        _depth = 0;
+        _headBase = 0;
+        _begun = false;
+        _ended = false;
+        _patternOpen = false;
+        _overflowed = false;
+        _namespacesWritten = false;
+        _document = string.Empty;
+        _namespaces = [];
+        IsCompleted = false;
     }
 
     private void ThrowIfDisposed()

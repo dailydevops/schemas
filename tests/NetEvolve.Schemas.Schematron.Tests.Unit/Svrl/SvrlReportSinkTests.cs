@@ -466,7 +466,7 @@ public class SvrlReportSinkTests
     public async Task Svrl_Reset_BeforeBegin_IsAllowed()
     {
         var output = new ArrayBufferWriter<byte>();
-        using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());
+        using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>(), Indented);
 
         sink.Reset(output);
         SvrlRuns.Fixed(sink);
@@ -488,7 +488,7 @@ public class SvrlReportSinkTests
     public async Task Svrl_Reset_AfterDispose_Throws()
     {
         var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());
-        sink.Dispose();
+        await sink.DisposeAsync();
 
         await Assert.That(() => sink.Reset(new ArrayBufferWriter<byte>())).Throws<ObjectDisposedException>();
     }
@@ -503,7 +503,9 @@ public class SvrlReportSinkTests
     }
 
     [Test]
-    public async Task Svrl_Reset_ToAStream_WritesAtCompleteAsync_AndBackToABufferWriter()
+    public async Task Svrl_Reset_ToAStream_WritesAtCompleteAsync_AndBackToABufferWriter(
+        CancellationToken cancellationToken
+    )
     {
         var first = new ArrayBufferWriter<byte>();
         var stream = new MemoryStream();
@@ -514,7 +516,7 @@ public class SvrlReportSinkTests
         sink.Reset(stream);
         SvrlRuns.Fixed(sink);
         await Assert.That(sink.IsCompleted).IsFalse();
-        await sink.CompleteAsync();
+        await sink.CompleteAsync(cancellationToken);
 
         await Assert.That(stream.ToArray()).IsEquivalentTo(first.WrittenSpan.ToArray());
 
@@ -538,7 +540,7 @@ public class SvrlReportSinkTests
     {
         var first = new ArrayBufferWriter<byte>();
         var second = new ArrayBufferWriter<byte>();
-        using var sink = new SvrlReportSink(first);
+        using var sink = new SvrlReportSink(first, Indented);
         SvrlRuns.Begin(sink, "#ALL", SchematronEdition.Iso2016);
         SvrlRuns.Pattern(sink, "other");
         SvrlRuns.Assert(sink, "a9", "left over");
