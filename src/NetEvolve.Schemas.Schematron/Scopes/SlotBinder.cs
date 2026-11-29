@@ -383,8 +383,7 @@ internal sealed class SlotBinder : ISlotBinder
                 declaration.Content!,
                 out var problem,
                 declaration.BaseUri
-            )
-            == QueryStatus.Ok
+            ) == QueryStatus.Ok
         )
         {
             Mark(slot, Bound);

@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Embedding;
 
+using System;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -88,5 +90,56 @@ public class LetContentTypeTests
 
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.LetType);
+    }
+
+    // A run that holds values but cannot convert a string to a declared type.
+    private sealed class UntypedRun : IXsltFunctionRun
+    {
+        public object? FunctionCalls { get; set; }
+
+        public IXPathKeyProvider? Keys { get; set; }
+
+        public IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+
+        public QueryStatus TryEvaluateBoolean(QueryExpression expression, in QueryFocus focus, out bool value) =>
+            throw new NotSupportedException();
+
+        public QueryStatus TryEvaluate(QueryExpression expression, in QueryFocus focus, ISequenceSink sink) =>
+            throw new NotSupportedException();
+
+        public QueryStatus TryBindVariable(int slot, QueryExpression value, in QueryFocus focus) =>
+            throw new NotSupportedException();
+
+        public void BindVariable(int slot, string value) => throw new NotSupportedException();
+
+        public SchematronProblem GetProblem() => default;
+
+        public void FailWith(in SchematronProblem problem) { }
+
+        public void SetValue(int slot, in XdmSequence value) { }
+
+        public bool TryGetValue(int slot, out XdmSequence value)
+        {
+            value = default;
+            return false;
+        }
+
+        public void ClearValue(int slot) { }
+
+        public void EnterFunction() { }
+
+        public void ExitFunction() { }
+
+        public void Dispose() { }
+    }
+
+    [Test]
+    public async Task Bind_OnARunWithoutConversion_IsUnsupported()
+    {
+        using var run = new UntypedRun();
+        var status = new EmbeddedContent().TryBindLetContent(run, 0, "xs:string", [Text("a")], out var problem);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
     }
 }
