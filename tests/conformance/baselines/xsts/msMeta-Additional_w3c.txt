@@ -5,7 +5,6 @@
 1.0/isDefault078/isDefault078
 1.0/isDefault078/isDefault078.v
 1.1/addA006/addA006.v
-1.1/addA008/addA008.v
 1.1/addB078/addB078
 1.1/addB078A/addB078A
 1.1/addB078B/addB078B
@@ -17,7 +16,6 @@
 1.1/addB163/addB163.v
 1.1/addC001/addC001
 1.1/addC001/addC001.v
-1.1/adda007/adda007.v
 1.1/isDefault060_2/isDefault060_2
 1.1/isDefault069/isDefault069
 1.1/isDefault078/isDefault078
