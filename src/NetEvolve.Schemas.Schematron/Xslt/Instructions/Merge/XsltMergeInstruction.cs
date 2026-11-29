@@ -394,7 +394,7 @@ internal sealed class XsltMergeInstruction : IXsltInstruction
             0,
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
-            string.Equals(dataType, "number", StringComparison.Ordinal),
+            false,
             XsltElementResolver.LocationOf(element, null)
         );
         return true;
