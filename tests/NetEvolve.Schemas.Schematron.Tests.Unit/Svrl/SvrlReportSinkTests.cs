@@ -507,6 +507,8 @@ public class SvrlReportSinkTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var first = new ArrayBufferWriter<byte>();
         var stream = new MemoryStream();
         var third = new ArrayBufferWriter<byte>();
