@@ -11,6 +11,8 @@ internal static class PatternInstance
     internal static bool TryCreate(
         SchematronPatternBase site,
         IReadOnlyDictionary<string, SchematronPatternBase> catalog,
+        SchematronDiagnostics? diagnostics,
+        SchematronProperties? properties,
         IProblemSink problems,
         out SchematronPatternBase instance
     )
@@ -48,7 +50,7 @@ internal static class PatternInstance
             return false;
         }
 
-        instance = Build(site, definition, new PatternCopier(table, site.Location));
+        instance = Build(site, definition, new PatternCopier(table, site.Location, diagnostics, properties));
         return true;
     }
 

@@ -56,4 +56,10 @@ public abstract class SchematronAssertion : SchematronNode
 
     /// <summary>Gets the message.</summary>
     public SchematronMessage Message { get; }
+
+    // The diagnostics and properties of an abstract pattern instance with the parameters substituted, in the order of the ids; null
+    // when the assertion uses the declarations of the schema as they are (#1072).
+    internal IReadOnlyList<SchematronDiagnostic>? InstanceDiagnostics { get; set; }
+
+    internal IReadOnlyList<SchematronProperty>? InstanceProperties { get; set; }
 }

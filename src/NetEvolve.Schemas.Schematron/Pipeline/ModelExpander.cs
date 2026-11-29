@@ -26,7 +26,13 @@ internal sealed class ModelExpander : IModelExpander
 
         var schema = model.Schema;
         var rules = AbstractRuleExpander.TryExpand(schema.Rules, schema.Patterns, problems, out var withRules);
-        var patterns = AbstractPatternExpander.TryExpand(withRules, problems, out var expanded);
+        var patterns = AbstractPatternExpander.TryExpand(
+            withRules,
+            schema.Diagnostics,
+            schema.Properties,
+            problems,
+            out var expanded
+        );
 
         effective = rules && patterns ? WithPatterns(schema, expanded) : schema;
         return rules && patterns;
