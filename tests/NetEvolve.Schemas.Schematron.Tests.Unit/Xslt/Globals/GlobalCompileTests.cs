@@ -129,14 +129,36 @@ public class GlobalCompileTests
     }
 
     [Test]
-    public async Task Variable_WithTheStaticAttribute_IsNotSupportedBecauseItBelongsToDef28()
+    public async Task Variable_WithTheStaticAttribute_CompilesAsAnOrdinaryGlobal()
     {
         var fixture = new GlobalFixture();
 
         var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "1"), A("static", "yes")));
 
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(global!.Declaration.Value).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task Variable_WithAStaticAttributeAndContent_IsNotSupported()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("static", "yes"), "text"));
+
         await Assert.That(global).IsNull();
         await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3204");
+        await Assert.That(fixture.Problems.Problems[0].Message).Contains("static");
+    }
+
+    [Test]
+    public async Task Variable_WithAnInvalidStaticAttribute_IsRejected()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "1"), A("static", "maybe")));
+
+        await Assert.That(global).IsNull();
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("static");
     }
 
