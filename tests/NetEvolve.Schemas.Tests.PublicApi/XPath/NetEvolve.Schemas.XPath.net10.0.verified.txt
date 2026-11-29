@@ -113,6 +113,7 @@ namespace NetEvolve.Schemas.XPath.Api
         DecimalFormats = 8,
         Keys = 16,
         Xslt20Host = 32,
+        Xslt30Host = 64,
     }
     public readonly struct XPathQName : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathQName>
     {

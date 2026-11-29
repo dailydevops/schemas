@@ -9,8 +9,10 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// (#123, AP8, option B), so no shared list names the group. The group holds <c>format-number</c>.
 /// </summary>
 /// <remarks>
-/// <c>format-number</c> is registered twice with disjoint version masks, like <c>generate-id</c>: for XPath 3.0 and 3.1 without a host
-/// flag, and for XPath 2.0 under <see cref="XPathHostRequirements.Xslt20Host"/>. In plain XPath 2.0 the function is not found (XPST0017).
+/// <c>format-number</c> is registered for XPath 3.0 and 3.1 without a host flag, and twice for XPath 2.0: under
+/// <see cref="XPathHostRequirements.Xslt20Host"/> with the XSLT 2.0 rules, and under <see cref="XPathHostRequirements.Xslt30Host"/> with
+/// the 3.1 rules. A host that sets both flags gets the XSLT 3.0 function, which is registered first. In plain XPath 2.0 the function is
+/// not found (XPST0017).
 /// </remarks>
 internal static class Registration
 {
@@ -28,6 +30,7 @@ internal static class Registration
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Add(FormatNumberFunction.ForXPath3());
+        builder.Add(FormatNumberFunction.ForXslt30());
         builder.Add(FormatNumberFunction.ForXslt20());
     }
 }

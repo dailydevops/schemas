@@ -13,6 +13,7 @@ does:
 | ------------------------ | ------------------------------------------ | ----------------- | ------------------- | -------------- |
 | `FormatNumberFunction.ForXslt20` | XPath 2.0 with the XSLT 2.0 host flag (`XPathHostRequirements.Xslt20Host`) | XSLT 2.0 (16.4)   | `XTDE1280`, `XTDE1310` | `xs:string`    |
 | `FormatNumberFunction.ForXPath3` | XPath 3.0 and 3.1, no flag                | F&O 3.1 (4.7)     | `FODF1280`, `FODF1310` | `xs:string?`   |
+| `FormatNumberFunction.ForXslt30` | XPath 2.0 with the XSLT 3.0 host flag (`XPathHostRequirements.Xslt30Host`) | F&O 3.1 (4.7)     | `FODF1280`, `FODF1310` | `xs:string?`   |
 
 In plain XPath 2.0 without the flag the call is not bound, which the compiler reports as `XPST0017`.
 

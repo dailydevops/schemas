@@ -72,6 +72,8 @@ internal sealed class XsltFunctionScope
         ];
         if (string.Equals(binding.Name, "xslt3", StringComparison.Ordinal))
         {
+            // The XSLT 3.0 host flag: format-number follows the 3.1 picture rules and reads the exponent separator of a decimal format.
+            ActiveHost |= XPathHostRequirements.Xslt30Host;
             // The two streaming functions of XSLT 3.0 exist for this binding only (SCH-21).
             CoreFunctions =
             [

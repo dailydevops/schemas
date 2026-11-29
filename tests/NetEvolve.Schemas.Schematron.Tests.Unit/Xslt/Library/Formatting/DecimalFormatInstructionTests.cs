@@ -108,7 +108,7 @@ public class DecimalFormatInstructionTests
             )
         );
 
-        await Assert.That(XsltDecimalFormatDeclaration.Attributes.Count).IsEqualTo(10);
+        await Assert.That(XsltDecimalFormatDeclaration.Attributes.Count).IsEqualTo(11);
         string[] expected = [",", ".", "p", "m", "٠", "_", "|", "~", "inf", "none"];
         for (var i = 0; i < expected.Length; i++)
         {
@@ -123,10 +123,11 @@ public class DecimalFormatInstructionTests
 
         var declaration = fixture.CompileOne(Format(null, 10, "percent", "p"));
 
-        await Assert.That(declaration!.Values.Count).IsEqualTo(10);
+        await Assert.That(declaration!.Values.Count).IsEqualTo(11);
         await Assert.That(declaration.Values[2]).IsEqualTo("p");
         await Assert.That(declaration.Values[0]).IsNull();
         await Assert.That(declaration.Values[9]).IsNull();
+        await Assert.That(declaration.Values[10]).IsNull();
     }
 
     [Test]
@@ -179,17 +180,49 @@ public class DecimalFormatInstructionTests
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("zero-digit");
     }
 
-    // Limitation: exponent-separator is an XSLT 3.0 attribute and the XSLT 2.0 rules of format-number do not read it.
+    // exponent-separator is an XSLT 3.0 attribute: the xslt2 binding, and a compile without a binding, report it as not supported.
     [Test]
-    public async Task Compile_ExponentSeparator_IsTheUnsupportedError()
+    [Arguments(null)]
+    [Arguments("xslt2")]
+    [Arguments("xslt")]
+    public async Task Compile_ExponentSeparator_BelowXslt3_IsTheUnsupportedError(string? binding)
     {
-        var fixture = new FormatFixture();
+        var fixture = new FormatFixture(binding);
 
         var declaration = fixture.CompileOne(Format(null, 10, "exponent-separator", "x"));
 
         await Assert.That(declaration).IsNull();
         await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported.ToString());
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("exponent-separator");
+    }
+
+    [Test]
+    public async Task Compile_ExponentSeparator_UnderXslt3_IsKeptAsTheEleventhAttribute()
+    {
+        var fixture = new FormatFixture("xslt3");
+
+        var declaration = fixture.CompileOne(Format("sci", 10, "exponent-separator", "x"));
+
+        await Assert.That(fixture.Problems.Problems).IsEmpty();
+        await Assert.That(XsltDecimalFormatDeclaration.Attributes.Count).IsEqualTo(11);
+        await Assert.That(XsltDecimalFormatDeclaration.Attributes[10]).IsEqualTo("exponent-separator");
+        await Assert.That(declaration!.Values[10]).IsEqualTo("x");
+        await Assert.That(declaration.Values[0]).IsNull();
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("xx")]
+    public async Task Compile_ExponentSeparator_ThatIsNotOneCharacter_IsXtse0020(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        var fixture = new FormatFixture("xslt3");
+
+        var declaration = fixture.CompileOne(Format(null, 10, "exponent-separator", value));
+
+        await Assert.That(declaration).IsNull();
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0020");
     }
 
     [Test]
