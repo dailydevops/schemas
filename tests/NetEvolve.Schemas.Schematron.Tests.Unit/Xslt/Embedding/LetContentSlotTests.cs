@@ -127,9 +127,18 @@ public class LetContentSlotTests
     }
 
     [Test]
-    public async Task Plan_OfAContentLetWithAType_IsTheUnsupportedError()
+    public async Task Plan_OfAContentLetWithASupportedType_KeepsTheType()
     {
         var fixture = ScopeFixture.Create(Schema(lets: [ContentLet("tree", "xs:string")]));
+
+        await Assert.That(fixture.Ok).IsTrue();
+        await Assert.That(fixture.Plan.Globals[0].DeclaredType).IsEqualTo("xs:string");
+    }
+
+    [Test]
+    public async Task Plan_OfAContentLetWithAnUnsupportedType_IsTheUnsupportedError()
+    {
+        var fixture = ScopeFixture.Create(Schema(lets: [ContentLet("tree", "xs:date")]));
 
         await Assert.That(fixture.Ok).IsFalse();
         await Assert.That(ScopeFixture.Codes(fixture.Problems)).IsEqualTo("NES3007");
