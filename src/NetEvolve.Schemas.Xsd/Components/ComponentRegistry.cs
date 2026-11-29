@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Components;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -87,6 +88,18 @@ internal sealed class ComponentRegistry : IComponentRegistry
 
         component = null;
         return false;
+    }
+
+    /// <inheritdoc />
+    public IEnumerable<XPathQName> NamesOf(XsdComponentKind kind)
+    {
+        if (!XsdSymbolSpaces.TryOf(kind, out var space))
+        {
+            return [];
+        }
+
+        var own = _spaces[(int)space].Keys;
+        return _parent is null ? own : new HashSet<XPathQName>(_parent.NamesOf(kind)).Concat(own);
     }
 
     /// <summary>Looks a component up in a symbol space.</summary>

@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Xsd.Components;
 
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
@@ -95,6 +96,18 @@ internal sealed class XsdSchemaSet
 
         component = null;
         return false;
+    }
+
+    /// <summary>Lists the names of a symbol space, those of the parent set included.</summary>
+    /// <param name="kind">The kind, which selects the symbol space.</param>
+    /// <returns>The names.</returns>
+    internal IEnumerable<XPathQName> NamesOf(XsdComponentKind kind) =>
+        XsdSymbolSpaces.TryOf(kind, out var space) ? NamesOf(space) : [];
+
+    private IEnumerable<XPathQName> NamesOf(XsdSymbolSpace space)
+    {
+        var own = _spaces[(int)space].Keys;
+        return Parent is null ? own : Parent.NamesOf(space).Union(own);
     }
 
     /// <summary>Looks a component up in a symbol space, the parent first.</summary>

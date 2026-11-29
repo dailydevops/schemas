@@ -419,6 +419,8 @@ internal sealed class ValidationModel
 
     private sealed class SchemaElementNames(XsdSchemaSet schema) : IDeclaredNames
     {
+        public IEnumerable<XPathQName> AllNames => schema.NamesOf(XsdComponentKind.ElementDeclaration);
+
         public bool Contains(XPathQName name) => schema.TryGet(XsdComponentKind.ElementDeclaration, name, out _);
     }
 }

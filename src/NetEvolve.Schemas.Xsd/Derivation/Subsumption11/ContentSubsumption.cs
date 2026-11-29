@@ -127,8 +127,9 @@ internal sealed class ContentSubsumption
 
         var ids = new Dictionary<XPathQName, int>();
         var names = new List<XPathQName>();
-        var side = SubsumptionSide.Build(restriction, ids, names, groups);
-        var baseSide = SubsumptionSide.Build(baseParticle, ids, names, groups);
+        var defined = _registry is null ? null : DeclaredNames.Of(_registry, XsdComponentKind.ElementDeclaration);
+        var side = SubsumptionSide.Build(restriction, ids, names, groups, defined);
+        var baseSide = SubsumptionSide.Build(baseParticle, ids, names, groups, defined);
         if (side.Status == SideStatus.NotComparable || baseSide.Status == SideStatus.NotComparable)
         {
             return new(SubsumptionVerdict.NotCompared, ParticleViolation.None, 0);
@@ -205,6 +206,7 @@ internal sealed class ContentSubsumption
             _ = namespaces.Add(name.NamespaceName);
         }
 
+        var wildcards = new List<IWildcard>();
         foreach (var terms in new[] { side.Terms, baseSide.Terms })
         {
             foreach (var term in terms)
@@ -214,6 +216,7 @@ internal sealed class ContentSubsumption
                     continue;
                 }
 
+                wildcards.Add(wildcard);
                 var constraint = NegatedWildcard.ConstraintOf(wildcard);
                 foreach (var space in constraint.Namespaces)
                 {
@@ -226,6 +229,39 @@ internal sealed class ContentSubsumption
                     {
                         symbols.Add(disallowed);
                     }
+                }
+            }
+        }
+
+        // The names of ##definedSibling stand for themselves. Of the names of ##defined that no model names, one per namespace is enough:
+        // a wildcard cannot tell two of them apart, but it tells them from the other names of the namespace.
+        var defined = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var wildcard in wildcards)
+        {
+            if (wildcard is not NegatedWildcard negated)
+            {
+                continue;
+            }
+
+            foreach (var name in negated.SiblingNames?.AllNames ?? [])
+            {
+                if (known.Add(name))
+                {
+                    symbols.Add(name);
+                    _ = namespaces.Add(name.NamespaceName);
+                }
+            }
+        }
+
+        foreach (var wildcard in wildcards)
+        {
+            foreach (var name in (wildcard as NegatedWildcard)?.DefinedNames?.AllNames ?? [])
+            {
+                if (!known.Contains(name) && defined.Add(name.NamespaceName))
+                {
+                    _ = known.Add(name);
+                    symbols.Add(name);
+                    _ = namespaces.Add(name.NamespaceName);
                 }
             }
         }

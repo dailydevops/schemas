@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Fakes;
 
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 
@@ -18,6 +19,12 @@ internal sealed class FakeComponentRegistry : IComponentRegistry
     {
         _log.Add($"Add:{component.Kind}:{component.Name.LocalName}");
         _components[(component.Kind, component.Name)] = component;
+    }
+
+    public IEnumerable<XPathQName> NamesOf(XsdComponentKind kind)
+    {
+        _log.Add($"NamesOf:{kind}");
+        return _components.Keys.Where(key => key.Item1 == kind).Select(key => key.Item2);
     }
 
     public bool TryGet(XsdComponentKind kind, XPathQName name, out IXsdComponent? component)
