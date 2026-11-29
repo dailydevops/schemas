@@ -22,10 +22,4 @@ internal sealed class CompiledAnnotations
     internal CompiledAnnotation? Flags { get; }
 
     internal CompiledAnnotation? Severity { get; }
-
-    /// <summary>Gets the static role for an event; a dynamic role is left empty because the events are delivered before any assertion fires.</summary>
-    internal string StaticRole => Role?.Text ?? string.Empty;
-
-    /// <summary>Gets the static flags for an event, tokens joined with one space; a dynamic value is left empty.</summary>
-    internal string StaticFlags => Flags?.Text ?? string.Empty;
 }

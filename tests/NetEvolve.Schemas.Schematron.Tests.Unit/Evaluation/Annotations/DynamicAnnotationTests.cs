@@ -367,14 +367,15 @@ public class DynamicAnnotationTests
         _ = h.Evaluate();
 
         // The rule role fails (empty sequence); the attribute of the rule wins, so it is omitted and the pattern role is not used.
+        // The failure is reported at the event and again per finding (a failed value is not remembered).
         await Assert.That(h.Log.Details.Count).IsEqualTo(2);
         await Assert.That(h.Log.Details[0].Role).IsEqualTo(string.Empty);
         await Assert.That(h.Log.Details[1].Role).IsEqualTo(string.Empty);
-        await Assert.That(h.Log.Errors.Count).IsEqualTo(2);
+        await Assert.That(h.Log.Errors.Count).IsEqualTo(3);
     }
 
     [Test]
-    public async Task FiredRuleAndActivePattern_LeaveADynamicValueEmpty_AndNeverEvaluateIt()
+    public async Task FiredRuleAndActivePattern_ResolveADynamicValueAtDelivery_EvenWhenNoAssertionFires()
     {
         var schema = Schema(
             PatternWith("p", "$pr", [Let("pr")], RuleWith("r", "a", "$rr", ["$rf"], [Let("rr"), Let("rf")], Passing()))
@@ -386,11 +387,11 @@ public class DynamicAnnotationTests
 
         _ = h.Evaluate();
 
-        // Decision: the events carry static values only, so nothing is evaluated when no assertion fires.
-        await Assert.That(h.Log.PatternRoles[0]).IsEqualTo(string.Empty);
-        await Assert.That(h.Log.Rules[0].Role).IsEqualTo(string.Empty);
-        await Assert.That(h.Log.Rules[0].Flags).IsEqualTo(string.Empty);
-        await Assert.That(h.Binding.Evaluated).IsEquivalentTo(["true"]);
+        // #809 option A: the events carry the resolved values, read at delivery in the order pattern role, rule role, rule flag.
+        await Assert.That(h.Log.PatternRoles[0]).IsEqualTo("x");
+        await Assert.That(h.Log.Rules[0].Role).IsEqualTo("y");
+        await Assert.That(h.Log.Rules[0].Flags).IsEqualTo("z");
+        await Assert.That(h.Binding.Evaluated).IsEquivalentTo(["$pr", "$rr", "$rf", "true"]);
     }
 
     [Test]

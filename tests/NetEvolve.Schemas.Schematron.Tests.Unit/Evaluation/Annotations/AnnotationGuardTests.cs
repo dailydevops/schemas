@@ -83,29 +83,6 @@ public class AnnotationGuardTests
     }
 
     [Test]
-    public async Task CompiledAnnotations_StaticValues_AreTheEventValues_AndDynamicOnesAreEmpty()
-    {
-        var expression = new AssertionTestExpression("$a", QueryExpressionKind.Value, []);
-        var fixedAnnotations = new CompiledAnnotations(
-            CompiledAnnotation.CreateStatic(AnnotationKind.Role, "r", default),
-            CompiledAnnotation.CreateStatic(AnnotationKind.Flag, "a b", default),
-            null
-        );
-        var dynamicAnnotations = new CompiledAnnotations(
-            CompiledAnnotation.CreateDynamic(AnnotationKind.Role, "$a", expression, default),
-            CompiledAnnotation.CreateDynamic(AnnotationKind.Flag, "$a", expression, default),
-            null
-        );
-
-        await Assert.That(fixedAnnotations.StaticRole).IsEqualTo("r");
-        await Assert.That(fixedAnnotations.StaticFlags).IsEqualTo("a b");
-        await Assert.That(dynamicAnnotations.StaticRole).IsEqualTo(string.Empty);
-        await Assert.That(dynamicAnnotations.StaticFlags).IsEqualTo(string.Empty);
-        await Assert.That(CompiledAnnotations.None.StaticRole).IsEqualTo(string.Empty);
-        await Assert.That(CompiledAnnotations.None.StaticFlags).IsEqualTo(string.Empty);
-    }
-
-    [Test]
     public async Task ResolvedAnnotations_NullArguments_Throw()
     {
         await Assert.That(() => new ResolvedAnnotations(null!, "", "")).Throws<ArgumentNullException>();

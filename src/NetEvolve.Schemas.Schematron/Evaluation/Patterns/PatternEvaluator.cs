@@ -26,8 +26,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>Finish</c> to the composition, which also builds the instance tree: the returned summary is what <c>Finish</c> reports.
 /// </para>
 /// <para>
-/// Limitations: the events carry the static <c>role</c> and <c>flag</c> only, a dynamic value is resolved on the findings (see <see cref="AnnotationEvaluator"/>).
-/// <c>visit-each</c> and <c>documents</c> are SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
+/// The events carry the resolved <c>role</c> and <c>flag</c> of the element itself, a dynamic value is read at delivery (see <see cref="AnnotationEvaluator"/>).
+/// Limitations: <c>visit-each</c> and <c>documents</c> are SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
 /// the rules by node name is the <see cref="DispatchIndex"/>: with two or more patterns one traversal collects the candidate nodes of all
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
@@ -130,16 +130,17 @@ internal sealed class PatternEvaluator
             _cancellationToken.ThrowIfCancellationRequested();
 
             var set = sets[i];
+            _binder.BeginPattern(set.Scope);
+            _assertions.Annotations.BeginPattern(set.Annotations);
+            var role = _assertions.Annotations.ResolvePatternRole(set.Id.Length > 0 ? set.Id : set.Name);
             var pattern = new SchematronPatternEvent(
                 set.Id.AsSpan(),
                 set.Documents.AsSpan(),
                 set.Name.AsSpan(),
-                set.Annotations.StaticRole.AsSpan(),
+                role.AsSpan(),
                 set.IsGroup
             );
             _events.ActivePattern(in pattern);
-            _binder.BeginPattern(set.Scope);
-            _assertions.Annotations.BeginPattern(set.Annotations);
             _contextErrors.Clear();
 
             var stopped = IssueLimitReached || (index is null ? Pass(set, root) : Pass(set, i, index));
@@ -326,21 +327,24 @@ internal sealed class PatternEvaluator
         return IssueLimitReached;
     }
 
-    // Delivers the event before any variable of the rule is read, then evaluates the assertions in document order.
+    // Resolves the dynamic role and flags of the rule, delivers the event, then evaluates the assertions in document order.
     private bool Fire(CompiledRule rule, in XPathNode node)
     {
-        var ruleEvent = new SchematronRuleEvent(
-            rule.Id.AsSpan(),
-            rule.ContextText.AsSpan(),
-            rule.Annotations.StaticRole.AsSpan(),
-            rule.Annotations.StaticFlags.AsSpan(),
-            default
-        );
-        _events.FiredRule(in ruleEvent);
-
         var focus = new QueryFocus(node, 1, 1);
         _binder.BeginFiring(rule.Scope, in focus);
         _assertions.Annotations.BeginRule(rule.Annotations);
+        var (role, flags) = _assertions.Annotations.ResolveRuleEvent(
+            rule.Id.Length > 0 ? rule.Id : rule.ContextText,
+            in focus
+        );
+        var ruleEvent = new SchematronRuleEvent(
+            rule.Id.AsSpan(),
+            rule.ContextText.AsSpan(),
+            role.AsSpan(),
+            flags.AsSpan(),
+            default
+        );
+        _events.FiredRule(in ruleEvent);
 
         var assertions = rule.Assertions;
         for (var i = 0; i < assertions.Length && !IssueLimitReached; i++)

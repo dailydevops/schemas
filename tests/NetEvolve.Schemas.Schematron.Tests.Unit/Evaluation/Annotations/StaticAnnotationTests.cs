@@ -120,4 +120,46 @@ public class StaticAnnotationTests
 
         await Assert.That(h.Log.PatternRoles).IsEquivalentTo(["pattern-role", "group-role"]);
     }
+
+    [Test]
+    public async Task FiredRule_DynamicRoleAndFlag_AreResolvedEvenWhenNoAssertionFires()
+    {
+        var schema = Schema(Pattern("p", RuleWith("r", "a", "$r", ["$f"], [Let("r"), Let("f")], Holds())));
+        using var h = new PatternHarness(schema, E("a"));
+        h.Binding.Texts["$r"] = "dyn";
+        h.Binding.Texts["$f"] = "x  y";
+
+        _ = h.Evaluate();
+
+        await Assert.That(h.Log.Rules[0]).IsEqualTo(("r", "a", "dyn", "x y", string.Empty));
+        await Assert.That(h.Collector.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ActivePattern_DynamicRole_IsResolvedEvenWhenNoAssertionFires()
+    {
+        var schema = Schema(
+            PatternWith("p", "$r", [Let("r")], Rule("r1", "a", Holds())),
+            GroupWith("g", "$r", [Let("r")], Rule("r2", "a", Holds()))
+        );
+        using var h = new PatternHarness(schema, E("a"));
+        h.Binding.Texts["$r"] = "dyn";
+
+        _ = h.Evaluate();
+
+        await Assert.That(h.Log.PatternRoles).IsEquivalentTo(["dyn", "dyn"]);
+    }
+
+    [Test]
+    public async Task FiredRule_FailedDynamicRole_OmitsTheAttributeKeepsTheEventAndReportsOnce()
+    {
+        var schema = Schema(Pattern("p", RuleWith("r", "a", "$r", null, [Let("r")], Holds())));
+        using var h = new PatternHarness(schema, E("a"));
+        h.Binding.Items["$r"] = [];
+
+        _ = h.Evaluate();
+
+        await Assert.That(h.Log.Rules[0]).IsEqualTo(("r", "a", string.Empty, string.Empty, string.Empty));
+        await Assert.That(h.Log.Errors.Count).IsEqualTo(1);
+    }
 }
