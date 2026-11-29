@@ -32,6 +32,17 @@ public class XPathQueryBindingTests
     private static QueryStaticScope Scope(string[]? names = null, string? declaredType = null) =>
         new([Xs], names ?? [], BaseUri, SchematronEdition.Iso2016, declaredType);
 
+    [Test]
+    public async Task CreateStaticContext_DefaultElementNamespace_IsTheDefaultOfElementNames()
+    {
+        var scope = Scope().WithDefaultElementNamespace("urn:x");
+
+        await Assert
+            .That(XPathQueryBinding.CreateStaticContext(scope, false).DefaultElementNamespace)
+            .IsEqualTo("urn:x");
+        await Assert.That(XPathQueryBinding.CreateStaticContext(Scope(), false).DefaultElementNamespace).IsNull();
+    }
+
     private static XPathQueryBinding Xpath2() => new XPathQueryBinding("xpath2", allowsXsltInstructions: false);
 
     private static XPath10QueryBinding Xslt() => new XPath10QueryBinding("xslt", allowsXsltInstructions: true);

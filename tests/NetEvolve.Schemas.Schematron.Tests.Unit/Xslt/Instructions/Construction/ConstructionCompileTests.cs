@@ -65,9 +65,7 @@ public class ConstructionCompileTests
     [Arguments("<out xsl:validation=\"strip\"/>")]
     [Arguments("<out xsl:type=\"xs:string\"/>")]
     [Arguments("<out xsl:inherit-namespaces=\"no\"/>")]
-    [Arguments("<out xsl:extension-element-prefixes=\"f\"/>")]
     [Arguments("<out xsl:default-collation=\"urn:c\"/>")]
-    [Arguments("<out xsl:xpath-default-namespace=\"urn:x\"/>")]
     public async Task UnsupportedConstruct_IsTheUnsupportedXsltConstructError(string fragment)
     {
         var harness = new ConstructionHarness(fragment);

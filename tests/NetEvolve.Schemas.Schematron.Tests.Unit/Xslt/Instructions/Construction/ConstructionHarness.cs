@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -116,6 +117,7 @@ internal sealed class ConstructionHarness
 
     private XsltExecutable? Compile(XPathNode element, QueryStaticScope scope, XsltPosition position)
     {
+        scope = XsltStandardScope.Apply(element, scope);
         if (!XsltElementResolver.TryResolve(Registry, element, position, Module, out var instruction, out var found))
         {
             Problems.Add(in found);
