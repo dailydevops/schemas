@@ -479,7 +479,7 @@ public class KeyIndexTests
     {
         var document = new KeyDocument();
         var (_, provider) = Xslt3()
-            .CreateProvider(Kx.Key("k", "item", "date:2020-01-01", 10, FunctionTree.A("composite", "yes")));
+            .CreateProvider(Kx.Key("k", "item", "hex:0A", 10, FunctionTree.A("composite", "yes")));
 
         await Assert.That(Lookup(provider, document, "k", Str("a"))).IsEqualTo("problem:");
         await Assert.That(provider.GetProblem().Message).Contains("'k'");
@@ -493,7 +493,7 @@ public class KeyIndexTests
         var (_, provider) = Xslt3()
             .CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")));
 
-        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("date:2020-01-01"));
+        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("hex:0A"));
 
         await Assert.That(found).IsEqualTo("problem:");
         await Assert.That(provider.GetProblem().Message).Contains("not supported");
