@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <c>xsl:map-entry</c> (XSLT 3.0 section 22.1.2): a map of one entry; <see langword="key"/> is an expression, the value is <see langword="select"/> or the
 /// sequence constructor (XTSE3280 when both are given; neither is an empty value).
 /// </summary>
-/// <remarks>Limitation: the key must evaluate to one atomic item; a node is not atomized.</remarks>
+/// <remarks>The key is atomized and must give one atomic item (XPTY0004 otherwise).</remarks>
 internal sealed class XsltMapEntryInstruction : IXsltInstruction
 {
     /// <inheritdoc />
@@ -50,7 +50,12 @@ internal sealed class XsltMapEntryInstruction : IXsltInstruction
             return false;
         }
 
-        var ok = FlowCompile.TryCompileExpression(context, keyText, QueryExpressionKind.Value, out var key);
+        var ok = FlowCompile.TryCompileExpression(
+            context,
+            $"data(({keyText}))",
+            QueryExpressionKind.Value,
+            out var key
+        );
         QueryExpression? select = null;
         XsltBodyExecutable? body = null;
         var slotEnd = context.Scope.VariableNames.Count;

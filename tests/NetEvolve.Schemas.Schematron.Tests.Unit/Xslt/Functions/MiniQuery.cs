@@ -322,6 +322,9 @@ internal static class MiniQuery
             {
                 case "position" or "last":
                     return FocusValue(in focus);
+                case "data":
+                    // The mini language has no nodes, so every item is atomic already.
+                    return a[0];
                 case "true":
                     return One(XdmItem.FromBoolean(true));
                 case "false":
