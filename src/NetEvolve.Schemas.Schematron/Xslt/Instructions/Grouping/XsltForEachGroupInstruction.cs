@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
@@ -19,7 +20,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// <remarks>
 /// Limitations: only the codepoint collation is supported, so another <c>collation</c> is the unsupported construct error (DEF-43,
 /// #55); the XSLT 3.0 attribute <c>composite</c> is the unsupported construct error below the xslt3 binding and is not allowed with a
-/// pattern; the pattern is limited to the subset of the shared matcher (DEF-60); the attributes are constants, not attribute value templates.
+/// pattern; the pattern is limited to the subset of the shared matcher (DEF-60); the attributes <c>collation</c> and <c>composite</c> are attribute value templates (XSLT 3.0, #1578) that are
+/// resolved once per execution; the other attributes are expressions and patterns, not templates.
 /// A pattern is compiled with <see cref="PatternUse.RuleContext"/>, the use of a match pattern of an instruction, because the
 /// matcher has no use of its own for grouping and makes no difference between its uses yet.
 /// </remarks>
@@ -72,8 +74,16 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             ok = false;
         }
 
-        ok &= TryReadComposite(context, binding, out var composite);
-        ok &= TryCompileGrouping(context, binding, composite, out var grouping);
+        ok &= TryReadComposite(context, binding, out var composite, out var compositeTemplate);
+        ok &= TryCompileGrouping(
+            context,
+            binding,
+            composite,
+            compositeTemplate is not null,
+            out var grouping,
+            out var compositeGrouping,
+            out var collation
+        );
 
         var keys = new List<XsltSortKey>();
         ok &= XsltSortInstruction.TryReadKeys(context, keys, out var first);
@@ -86,6 +96,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         executable = new XsltForEachGroupExecutable(
             select!,
             grouping!,
+            new XsltGroupAttributes(collation, compositeTemplate, compositeGrouping),
             keys.ToArray(),
             body,
             slotEnd,
@@ -95,9 +106,15 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
     }
 
     // The XSLT 3.0 attribute composite: a boolean that only the xslt3 binding knows (DEF-54, #66).
-    private static bool TryReadComposite(XsltCompileContext context, IQueryBinding binding, out bool composite)
+    private static bool TryReadComposite(
+        XsltCompileContext context,
+        IQueryBinding binding,
+        out bool composite,
+        out AttributeValueTemplate? template
+    )
     {
         composite = false;
+        template = null;
         if (!XsltElementReader.TryGetAttribute(context.Element, "composite", out _))
         {
             return true;
@@ -115,13 +132,14 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         }
 
         if (
-            !FlowCompile.TryReadChoice(
+            !FlowCompile.TryReadChoiceTemplate(
                 context,
                 context.Element,
                 "composite",
                 "xsl:for-each-group",
                 Booleans,
-                out var value
+                out var value,
+                out template
             )
         )
         {
@@ -137,10 +155,14 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         XsltCompileContext context,
         IQueryBinding binding,
         bool composite,
-        out XsltGrouping? grouping
+        bool compositeIsTemplate,
+        out XsltGrouping? grouping,
+        out XsltGrouping? compositeGrouping,
+        out AttributeValueTemplate? collation
     )
     {
         grouping = null;
+        compositeGrouping = null;
         var element = context.Element;
         var texts = new string[GroupingAttributes.Length];
         var found = 0;
@@ -156,7 +178,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             }
         }
 
-        var ok = TryCheckCollation(context, keyed);
+        var ok = TryCheckCollation(context, keyed, out collation);
         if (found != 1)
         {
             XsltProblems.Report(
@@ -183,7 +205,15 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return false;
         }
 
-        return TryCompileChosen(context, binding, which, texts[which], composite, out grouping) & ok;
+        ok &= TryCompileChosen(context, binding, which, texts[which], composite, out grouping);
+
+        // A composite that is decided at run time needs the grouping of both kinds; a pattern has no composite form.
+        if (ok && compositeIsTemplate && which < 2)
+        {
+            ok = TryCompileChosen(context, binding, which, texts[which], true, out compositeGrouping);
+        }
+
+        return ok;
     }
 
     // The key expression of group-by (0) and group-adjacent (1), or the pattern of group-starting-with (2) and group-ending-with (3).
@@ -231,16 +261,14 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
         return true;
     }
 
-    private static bool TryCheckCollation(XsltCompileContext context, bool keyed)
+    private static bool TryCheckCollation(XsltCompileContext context, bool keyed, out AttributeValueTemplate? template)
     {
-        if (
-            !FlowCompile.TryReadConstant(context, context.Element, "collation", "xsl:for-each-group", out var collation)
-        )
+        if (!FlowCompile.TryReadTemplate(context, context.Element, "collation", out var collation, out template))
         {
             return false;
         }
 
-        if (collation is null)
+        if (collation is null && template is null)
         {
             return true;
         }
@@ -257,7 +285,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return false;
         }
 
-        if (string.Equals(collation, CodepointCollation, StringComparison.Ordinal))
+        if (template is not null || string.Equals(collation, CodepointCollation, StringComparison.Ordinal))
         {
             return true;
         }
