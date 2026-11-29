@@ -342,7 +342,6 @@ internal sealed class PatternBuilder(
             SetExpression set => IsSingleSteps(set.Left) && IsSingleSteps(set.Right),
             ParenthesizedExpression { Inner: { } inner } => IsSingleSteps(inner),
             FilterExpression { Primary: { } primary } => IsSingleSteps(primary),
-            PathExpression { Root: PathRoot.Relative, Steps.Count: 1 } path => IsSingleSteps(path.Steps[0]),
             _ => false,
         };
 
@@ -374,15 +373,6 @@ internal sealed class PatternBuilder(
             if (ancestors)
             {
                 count--;
-            }
-
-            if (count == 0)
-            {
-                problem = Unsupported(
-                    path.Location.Offset,
-                    "A parenthesized step of a path pattern needs a step before it."
-                );
-                return false;
             }
 
             if (

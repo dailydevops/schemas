@@ -23,6 +23,7 @@ public class PatternParenthesizedStepTests
     [Arguments("(root)/(a)", "a1 a2")]
     [Arguments("/root/(a)", "a1 a2")]
     [Arguments("root//(b)", "b1 b2 a2b")]
+    [Arguments("other//(b)", "")]
     [Arguments("a/(b)", "b1 b2 a2b")]
     public async Task Matches_ParenthesizedLastStep_MatchesTheNodeAndItsParent(string pattern, string expected) =>
         await Assert.That(Keys(pattern)).IsEqualTo(expected);
