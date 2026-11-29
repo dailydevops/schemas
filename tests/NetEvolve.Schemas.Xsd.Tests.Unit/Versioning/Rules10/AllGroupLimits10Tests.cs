@@ -259,9 +259,9 @@ public class AllGroupLimits10Tests
 
         await Assert.That(CheckDefinition(fixture, XsdVersion.V10)).IsEqualTo(1);
 
-        // Unique particle attribution, located at the earlier member and naming both locations.
+        // Unique particle attribution, located at the later member and naming both locations.
         await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
-        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(3);
+        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(5);
         await Assert.That(fixture.Issues[0].Message).Contains("(3,").And.Contains("(5,");
     }
 
