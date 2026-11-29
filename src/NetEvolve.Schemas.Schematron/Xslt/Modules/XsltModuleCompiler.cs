@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
+using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -63,6 +64,7 @@ internal static class XsltModuleCompiler
         var accumulators = new XsltAccumulatorTableBuilder();
         var compiled = new Dictionary<XPathNode, XsltExecutable?>();
         var winners = new Dictionary<string, Winner>(StringComparer.Ordinal);
+        var aliases = new List<(XsltModuleDeclaration Declaration, XsltNamespaceAliasDeclaration Alias)>();
         var ok = true;
         foreach (var declaration in set.Declarations)
         {
@@ -71,6 +73,11 @@ internal static class XsltModuleCompiler
             {
                 executable = Compile(declaration, registry, compile, problems);
                 compiled.Add(declaration.Element, executable);
+            }
+
+            if (executable is XsltNamespaceAliasDeclaration alias)
+            {
+                aliases.Add((declaration, alias));
             }
 
             ok &=
@@ -92,6 +99,7 @@ internal static class XsltModuleCompiler
         }
 
         ok &= decimals.TryBuild(problems, out var formats);
+        ok &= CheckAliases(aliases, problems);
         tables = new XsltModuleTables(
             functions.Build(),
             globals.Build(),
@@ -102,6 +110,51 @@ internal static class XsltModuleCompiler
             contextItems.Count > 0 ? contextItems[0] : null,
             accumulators.Build()
         );
+        return ok;
+    }
+
+    // XTSE0810: two declarations for one namespace at the highest import precedence of that namespace. A module that is placed twice at
+    // one rank is one declaration.
+    private static bool CheckAliases(
+        List<(XsltModuleDeclaration Declaration, XsltNamespaceAliasDeclaration Alias)> aliases,
+        IProblemSink problems
+    )
+    {
+        var ok = true;
+        var highest = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var (declaration, alias) in aliases)
+        {
+            highest[alias.StylesheetUri] = highest.TryGetValue(alias.StylesheetUri, out var known)
+                ? Math.Max(known, declaration.Precedence)
+                : declaration.Precedence;
+        }
+
+        var first = new Dictionary<string, XsltModuleDeclaration>(StringComparer.Ordinal);
+        foreach (var (declaration, alias) in aliases)
+        {
+            if (declaration.Precedence != highest[alias.StylesheetUri])
+            {
+                continue;
+            }
+
+            if (!first.TryGetValue(alias.StylesheetUri, out var other))
+            {
+                first.Add(alias.StylesheetUri, declaration);
+            }
+            else if (!other.Element.Equals(declaration.Element))
+            {
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.AttributeInvalid,
+                        $"The namespace '{alias.StylesheetUri}' has two xsl:namespace-alias declarations of the same import precedence, in {DescribeModule(other.SystemId)} and {DescribeModule(declaration.SystemId)}.",
+                        XsltElementResolver.LocationOf(declaration.Element, declaration.SystemId),
+                        "XTSE0810"
+                    )
+                );
+                ok = false;
+            }
+        }
+
         return ok;
     }
 
@@ -191,6 +244,9 @@ internal static class XsltModuleCompiler
                 return true;
             case XsltAttributeSetDeclaration:
                 // The sets of a name merge when an instruction uses them, from the table of the module set (#34).
+                return true;
+            case XsltNamespaceAliasDeclaration:
+                // The table that the literal result elements read is built before the bodies compile; the conflicts are checked at the end.
                 return true;
             case XsltWhitespaceDeclaration stripping:
                 // Every placement is added, so the precedence of each decides; the table resolves the match of an element name.
