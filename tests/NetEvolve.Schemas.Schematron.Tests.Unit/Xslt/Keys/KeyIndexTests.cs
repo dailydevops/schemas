@@ -49,6 +49,63 @@ public class KeyIndexTests
         await Assert.That(Lookup(provider, document, "k", Str(value))).IsEqualTo(expected);
     }
 
+    private static KeyFixture Xslt3()
+    {
+        var fixture = new KeyFixture();
+        fixture.Binding.Name = "xslt3";
+        return fixture;
+    }
+
+    [Test]
+    public async Task Lookup_CompositeKey_FindsTheNodesOfTheWholeSequence()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code, @group", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", Str("a", "g1"))).IsEqualTo("i1");
+        await Assert.That(Lookup(provider, document, "k", Str("A", "g2"))).IsEqualTo("i3");
+    }
+
+    [Test]
+    [Arguments("a")]
+    [Arguments("g1")]
+    [Arguments("a", "g2")]
+    [Arguments("g1", "a")]
+    [Arguments("a", "g1", "x")]
+    public async Task Lookup_CompositeKeyWithOtherParts_FindsNothing(params string[] parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code, @group", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", Str(parts))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Lookup_CompositeNo_StillTreatsASequenceAsSeveralValues()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3().CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "no")));
+
+        await Assert.That(Lookup(provider, document, "k", Str("a", "b"))).IsEqualTo("i1 i2");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeAndPlainDeclarationsOfOneName_AreXtse1222()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(
+                Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")),
+                Kx.Key("k", "other", "@code", 11)
+            );
+
+        await Assert.That(Lookup(provider, document, "k", Str("a"))).IsEqualTo("problem:XTSE1222");
+    }
+
     [Test]
     public async Task Lookup_MatchWithAPredicate_IndexesOnlyTheNodesThatSatisfyIt()
     {
@@ -415,6 +472,41 @@ public class KeyIndexTests
         await Assert.That(found).IsEqualTo("problem:");
         await Assert.That(provider.GetProblem().Constraint).IsNull();
         await Assert.That(provider.GetProblem().Message).Contains("not supported");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeKeyValueOfAnUnsupportedType_IsReportedByTheIndexBuild()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "date:2020-01-01", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", Str("a"))).IsEqualTo("problem:");
+        await Assert.That(provider.GetProblem().Message).Contains("'k'");
+        await Assert.That(provider.GetProblem().Message).Contains("not supported");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeValueOfAnUnsupportedType_IsReported()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")));
+
+        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("date:2020-01-01"));
+
+        await Assert.That(found).IsEqualTo("problem:");
+        await Assert.That(provider.GetProblem().Message).Contains("not supported");
+    }
+
+    [Test]
+    public async Task Lookup_CompositeValueWithNaN_FindsNothing()
+    {
+        var document = new KeyDocument();
+        var (_, provider) = Xslt3()
+            .CreateProvider(Kx.Key("k", "item", "@code", 10, FunctionTree.A("composite", "yes")));
+
+        await Assert.That(Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("dbl:NaN"))).IsEqualTo(string.Empty);
     }
 
     [Test]

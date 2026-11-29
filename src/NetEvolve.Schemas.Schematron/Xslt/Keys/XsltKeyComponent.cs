@@ -21,7 +21,8 @@ internal sealed class XsltKeyComponent
         CompiledPattern match,
         QueryExpression? use,
         XsltBodyExecutable? body,
-        DocumentLocation location
+        DocumentLocation location,
+        bool composite = false
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -33,6 +34,7 @@ internal sealed class XsltKeyComponent
         Use = use;
         Body = body;
         Location = location;
+        Composite = composite;
         _referencedSlots = new SlotSet().Add(match.ReferencedSlots).Add(use).Add(body).ToArray();
     }
 
@@ -50,6 +52,9 @@ internal sealed class XsltKeyComponent
 
     /// <summary>Gets the sequence constructor that is the key value, or <see langword="null"/> when there is a <see langword="use"/> expression.</summary>
     internal XsltBodyExecutable? Body { get; }
+
+    /// <summary>Gets a value indicating whether the key value is the whole sequence as one composite value (XSLT 3.0 <c>composite</c>).</summary>
+    internal bool Composite { get; }
 
     /// <summary>Gets the location of the <c>xsl:key</c> element.</summary>
     internal DocumentLocation Location { get; }
