@@ -1,0 +1,31 @@
+namespace NetEvolve.Schemas.Schematron.Seams;
+
+/// <summary>
+/// What a call of a named template needs to know about one parameter of the template before the template itself is compiled: the
+/// expanded name (as the key of the variable scope), the name as written, and the flags that decide which static errors apply.
+/// </summary>
+internal readonly struct XsltTemplateParameterInfo
+{
+    internal XsltTemplateParameterInfo(string key, string name, bool required, bool tunnel)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(name);
+
+        Key = key;
+        Name = name;
+        Required = required;
+        Tunnel = tunnel;
+    }
+
+    /// <summary>Gets the expanded name of the parameter, in the form of the variable names of a scope.</summary>
+    internal string Key { get; }
+
+    /// <summary>Gets the name as written, for messages.</summary>
+    internal string Name { get; }
+
+    /// <summary>Gets a value indicating whether the parameter is <c>required="yes"</c>.</summary>
+    internal bool Required { get; }
+
+    /// <summary>Gets a value indicating whether the parameter is <c>tunnel="yes"</c>.</summary>
+    internal bool Tunnel { get; }
+}

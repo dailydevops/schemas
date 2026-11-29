@@ -14,6 +14,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -33,6 +34,7 @@ internal sealed class XsltDeclarations
     private readonly XsltAttributeSets? _attributeSets;
 
     private readonly XsltNamespaceAliasTable _aliases;
+    private readonly XsltTemplateSignatures _templates;
 
     private XsltDeclarations(
         SchematronSchema schema,
@@ -47,6 +49,9 @@ internal sealed class XsltDeclarations
         _binding = binding;
         _registry = XsltRegistryCatalog.Shared.Default;
         _variableNames = variableNames;
+        _templates = modules is null
+            ? XsltTemplateSignatures.Empty
+            : XsltTemplateSignatures.Create(modules, schema.Namespaces);
 
         // The instructions that use an attribute set compile in the second pass and later, where the names of the plan are known (#34).
         _attributeSets = modules is null
@@ -231,7 +236,8 @@ internal sealed class XsltDeclarations
             null,
             globals.Whitespace,
             globals.GlobalContextItem,
-            compiled.Accumulators
+            compiled.Accumulators,
+            compiled.Templates
         );
         return ok;
     }
@@ -267,7 +273,7 @@ internal sealed class XsltDeclarations
 
         result = tables;
         var contents = new Dictionary<int, XsltGlobalContent>();
-        var next = Math.Max(plan.SlotCount, tables.Functions.SlotEnd);
+        var next = Math.Max(plan.SlotCount, Math.Max(tables.Functions.SlotEnd, tables.Templates.SlotEnd));
         var ok = true;
         var aliases = AliasesOf(modules);
         foreach (var declaration in modules.Declarations)
@@ -312,7 +318,8 @@ internal sealed class XsltDeclarations
                 contents,
                 tables.Whitespace,
                 tables.GlobalContextItem,
-                tables.Accumulators
+                tables.Accumulators,
+                tables.Templates
             );
         }
 
@@ -480,6 +487,7 @@ internal sealed class XsltDeclarations
             if (
                 (
                     XsltElementReader.IsXslt(node, "function")
+                    || XsltElementReader.IsXslt(node, "template")
                     || XsltElementReader.IsXslt(node, "attribute-set")
                     || XsltElementReader.IsXslt(node, "accumulator")
                 ) == functions
@@ -535,7 +543,8 @@ internal sealed class XsltDeclarations
             _binding,
             Child,
             _attributeSets,
-            _aliases
+            _aliases,
+            _templates
         );
         if (instruction.TryCompile(context, out var executable, out var problem))
         {

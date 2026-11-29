@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -387,8 +388,10 @@ public class NamedTemplateTests
     {
         var validator = Inline(
             Tpl("twice", Seq("$x * 2"), "<xsl:param name=\"x\"/>")
-                + Run(Call("twice", With("x", "number(string(/a))"))),
-            "f:run() = 10"
+                + "<xsl:function name=\"f:twice\"><xsl:param name=\"v\"/>"
+                + Call("twice", With("x", "$v"))
+                + "</xsl:function>",
+            "f:twice(number(.)) = 10"
         );
 
         var first = Validate(validator, "<a>5</a>");
@@ -503,6 +506,108 @@ public class NamedTemplateTests
         var failure = Capture(() => _ = Inline(declarations, "true()"));
 
         await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains(constraint);
+    }
+
+    [Test]
+    [Arguments("with-param-select-fails", "FOAR0001")]
+    [Arguments("with-param-type-fails", "XTTE0590")]
+    [Arguments("param-default-fails", "FOAR0001")]
+    [Arguments("global-read-fails", "FOAR0001")]
+    public async Task RuntimeFailure_OfAParameterOrTheBody_IsAProblemOfTheRun(string scenario, string expected)
+    {
+        var declarations = scenario switch
+        {
+            "with-param-select-fails" => Tpl("t", Seq("$x"), "<xsl:param name=\"x\"/>")
+                + Run(Call("t", With("x", "1 idiv 0"))),
+            "with-param-type-fails" => Tpl("t", Seq("$x"), "<xsl:param name=\"x\"/>")
+                + Run(Call("t", "<xsl:with-param name=\"x\" as=\"xs:integer\" select=\"'abc'\"/>")),
+            "param-default-fails" => Tpl("t", Seq("$x"), "<xsl:param name=\"x\" select=\"1 idiv 0\"/>")
+                + Run(Call("t")),
+            _ => "<xsl:variable name=\"g\" select=\"1 idiv 0\"/>" + Tpl("t", Seq("$g")) + Run(Call("t")),
+        };
+        var validator = Inline(declarations, "f:run() = 1");
+
+        var result = Validate(validator, "<a/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert
+            .That(string.Join("|", result.Issues.Select(issue => issue.Message + issue.Constraint)))
+            .Contains(expected);
+    }
+
+    [Test]
+    public async Task Template_WithAPrefixOfTheSchemaNamespaces_IsCalledByThatName()
+    {
+        var validator = Build(
+            Wrap(
+                Ns
+                    + "<ns prefix=\"g\" uri=\"urn:g\"/>"
+                    + Tpl("g:answer", Seq("9"))
+                    + Run(Call("g:answer"))
+                    + Rule("f:run() = 9"),
+                $" queryBinding=\"xslt2\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\""
+            )
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Parameter_Default_WithALocalVariableInItsContent_IsConstructed()
+    {
+        var validator = Inline(
+            Tpl(
+                "t",
+                Seq("$x + $y"),
+                "<xsl:param name=\"x\" as=\"xs:integer\"><xsl:variable name=\"v\" select=\"4\"/>"
+                    + Seq("$v")
+                    + "</xsl:param><xsl:param name=\"y\" select=\"1\"/>"
+            ) + Run(Call("t")),
+            "f:run() = 5"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    [Arguments("param-select-and-content", "XTSE0620")]
+    [Arguments("param-select-syntax", "XPST0003")]
+    [Arguments("with-param-select-syntax", "XPST0003")]
+    [Arguments("param-content-syntax", "XPST0003")]
+    public async Task StaticError_InTheValueOfAParameter_IsReported(string scenario, string constraint)
+    {
+        var declarations = scenario switch
+        {
+            "param-select-and-content" => Tpl(
+                "t",
+                Seq("1"),
+                "<xsl:param name=\"x\" select=\"1\">" + Seq("2") + "</xsl:param>"
+            ),
+            "param-select-syntax" => Tpl("t", Seq("1"), "<xsl:param name=\"x\" select=\"1 +\"/>"),
+            "with-param-select-syntax" => Tpl("t", Seq("1"), "<xsl:param name=\"x\"/>")
+                + Run(Call("t", With("x", "1 +"))),
+            _ => Tpl("t", Seq("1"), "<xsl:param name=\"x\">" + Seq("1 +") + "</xsl:param>"),
+        };
+
+        var failure = Capture(() => _ = Inline(declarations, "true()"));
+
+        await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains(constraint);
+    }
+
+    [Test]
+    [Arguments("no")]
+    [Arguments("false")]
+    [Arguments("0")]
+    [Arguments("true")]
+    [Arguments("1")]
+    public async Task Parameter_FlagSpellings_AreAccepted(string flag)
+    {
+        var validator = Inline(
+            Tpl("t", Seq("1"), $"<xsl:param name=\"x\" tunnel=\"{flag}\" select=\"0\"/>") + Run(Call("t")),
+            "f:run() = 1"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
     }
 
     [Test]
