@@ -166,6 +166,18 @@ public class MergeTests
         await Fails("count(f:files(1 idiv 0)) = 0");
 
     [Test]
+    public async Task Merge_ForEachSource_MoreUrisThanTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var result = Validate(
+            Inline($"count(f:files(1 to {XsltFrame.DefaultMaxSequenceLength + 1})) = 0", Lists()),
+            "<doc/>"
+        );
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
     public async Task Merge_DataTypeNumber_OrdersByNumericValue() =>
         await Holds("string-join(f:numbers(('9', '10'), ('9.5', '11')), ',') = '9,9.5,10,11'");
 
