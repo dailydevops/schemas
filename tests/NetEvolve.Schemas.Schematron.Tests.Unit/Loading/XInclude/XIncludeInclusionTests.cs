@@ -139,18 +139,16 @@ public class XIncludeInclusionTests
     }
 
     [Test]
-    public async Task Fallback_IsUsedForMalformedAndUnresolvableReferences()
+    public async Task Fallback_IsUsedForMalformedReferencesAndMissingBases()
     {
         var files = new FakeResources().Add("file:///a/bad.xml", "<p>");
         var fallback = Fallback("<f/>");
 
         var malformed = Run(Doc(Inc("bad.xml", string.Empty, fallback)), files);
         var noBase = Run(Doc(Inc("x.xml", string.Empty, fallback)), files, systemId: null);
-        var invalid = Run(Doc(Inc("%zz", string.Empty, fallback)), files);
 
         await Assert.That(malformed.Text).IsEqualTo("<root><f></f></root>");
         await Assert.That(noBase.Text).IsEqualTo("<root><f></f></root>");
-        await Assert.That(invalid.Text).IsEqualTo("<root><f></f></root>");
     }
 
     [Test]

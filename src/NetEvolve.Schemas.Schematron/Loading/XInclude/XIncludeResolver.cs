@@ -32,7 +32,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <para>
 /// Limitations: <c>xpointer</c> supports shorthand pointers and the <c>element()</c> scheme only (see <see
 /// cref="XPointerExpression"/>), selects one element, and needs <c>href</c>, so the <c>xpointer()</c> and <c>xmlns()</c>
-/// schemes are not supported; <c>accept</c> and <c>accept-language</c> have no effect, because the resolver does no content
+/// schemes are not supported; <c>accept</c> (beyond its character check) and <c>accept-language</c> have no effect, because the resolver does no content
 /// negotiation; <c>xml:lang</c> of the including document is not applied (decision Q10 of design #106), while <c>xml:base</c> resolves a relative
 /// <c>href</c>;
 /// the elements of included content report the position of the <c>xi:include</c> element in the document the schema was

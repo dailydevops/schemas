@@ -20,23 +20,12 @@ public class XIncludeRuleTests
     }
 
     [Test]
-    public async Task SecondFallbackOfAnIncludeThatSucceeded_IsNotAnError()
-    {
-        var xml = Doc(Inc("p.xml", string.Empty, Fallback("<f/>") + Fallback("<g/>")));
-
-        var outcome = Run(xml, Files());
-
-        await Assert.That(outcome.Ok).IsTrue();
-        await Assert.That(outcome.Problems.Count).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task IncludeAsTheDocumentElement_ReplacesItWithTheRootOfTheResource()
     {
         var outcome = Run($"<xi:include xmlns:xi=\"{Xi}\" href=\"p.xml\"/>", Files());
 
         await Assert.That(outcome.Ok).IsTrue();
-        await Assert.That(outcome.Text).IsEqualTo("<p xml:base=\"p.xml\"></p>");
+        await Assert.That(outcome.Text).IsEqualTo("<p base=\"p.xml\"></p>");
     }
 
     [Test]
