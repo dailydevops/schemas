@@ -57,6 +57,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     private int _openText = XmlTree.NoNode;
     private int _lastAttribute = XmlTree.NoNode;
     private bool _inTag;
+    private bool _inheritNamespaces = true;
 
     /// <summary>Initializes a new instance of the <see cref="XmlTreeBuilder"/> class.</summary>
     /// <param name="names">A shared name table, or <see langword="null"/> for one table per tree that the builder owns and freezes.</param>
@@ -136,9 +137,26 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     }
 
     /// <inheritdoc />
-    public void StartElement(XmlName name, XmlPosition position)
+    /// <remarks>The element inherits the namespace nodes of its parent; it is the same as <see cref="StartElement(XmlName, XmlPosition, bool)"/> with <see langword="true"/>.</remarks>
+    public void StartElement(XmlName name, XmlPosition position) => StartElement(name, position, true);
+
+    /// <summary>Starts an element and chooses whether it inherits the namespace nodes of its parent element.</summary>
+    /// <param name="name">The name of the element.</param>
+    /// <param name="position">The start position of the element.</param>
+    /// <param name="inheritNamespaces">
+    /// <see langword="true"/> to give the element the in-scope namespace nodes of its parent plus the ones it declares;
+    /// <see langword="false"/> to give it only the namespaces that are declared on it, so a caller that wants the namespaces
+    /// its names need declares them. The descendants of the element inherit from it as usual, and an undeclaration (an empty
+    /// URI) of a prefix still removes the prefix from the element and its descendants.
+    /// </param>
+    /// <remarks>
+    /// The choice matters for an element below another element only; the first element of a tree has no parent to inherit from.
+    /// It models <c>inherit-namespaces="no"</c> of XSLT 2.0 section 5.7.1.
+    /// </remarks>
+    public void StartElement(XmlName name, XmlPosition position, bool inheritNamespaces)
     {
         FlushTag();
+        _inheritNamespaces = inheritNamespaces;
         var row = AddRow(XmlNodeKind.Element, Parent(), name, position);
         _lastAttribute = XmlTree.NoNode;
         Push(row);
@@ -473,7 +491,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         var parent = _parents.WrittenSpan[element];
         var declared = _declared.WrittenSpan;
         var inside = parent >= 0 && KindOf(parent) == XmlNodeKind.Element;
-        if (inside && declared.Length == 0)
+        if (inside && declared.Length == 0 && _inheritNamespaces)
         {
             return;
         }
@@ -482,7 +500,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         _kinds.RefAt(element) |= XmlDocumentTree.OwnerFlag;
 
         _scope.Clear();
-        if (inside)
+        if (inside && _inheritNamespaces)
         {
             var kinds = _kinds.WrittenSpan;
             var parents = _parents.WrittenSpan;
@@ -558,6 +576,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         _ids = null;
         _openText = XmlTree.NoNode;
         _inTag = false;
+        _inheritNamespaces = true;
     }
 
     [StructLayout(LayoutKind.Auto)]

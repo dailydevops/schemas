@@ -25,13 +25,15 @@ internal sealed class CopyOfSink : ISequenceSink
     /// <summary>Starts a copy.</summary>
     /// <param name="text">The text of the property.</param>
     /// <param name="content">The content of the property.</param>
-    internal void Begin(TextSink text, IFindingContentBuilder content)
+    /// <param name="copyNamespaces"><see langword="false"/> for <c>copy-namespaces="no"</c>.</param>
+    internal void Begin(TextSink text, IFindingContentBuilder content, bool copyNamespaces = true)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(content);
 
         _text = text;
         _content = content;
+        content.CopyNamespaces = copyNamespaces;
     }
 
     /// <inheritdoc />

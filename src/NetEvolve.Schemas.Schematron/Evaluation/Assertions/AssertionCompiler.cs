@@ -237,7 +237,12 @@ internal static class AssertionCompiler
                     problems,
                     out var copied
                 )
-                    ? new MessagePart(MessagePartKind.CopyOf, copyOf.Location, expression: copied)
+                    ? new MessagePart(
+                        MessagePartKind.CopyOf,
+                        copyOf.Location,
+                        expression: copied,
+                        copyNamespaces: copyOf.CopyNamespaces
+                    )
                     : null;
             case SchematronName name:
                 QueryExpression? path = null;

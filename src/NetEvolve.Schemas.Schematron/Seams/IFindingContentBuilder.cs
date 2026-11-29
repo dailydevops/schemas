@@ -8,6 +8,9 @@ using System;
 /// </summary>
 internal interface IFindingContentBuilder : ISequenceSink, IDisposable
 {
+    /// <summary>Sets whether the elements pushed from now on keep the namespace nodes of their source (<c>copy-namespaces</c> of <c>xsl:copy-of</c>).</summary>
+    bool CopyNamespaces { set; }
+
     /// <summary>Ends the content.</summary>
     /// <param name="content">The snapshot when the result is <see langword="true"/>.</param>
     /// <param name="problem">The problem when the result is <see langword="false"/>.</param>

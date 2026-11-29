@@ -43,6 +43,7 @@ internal sealed class ContentWriter : ISequenceSink
     private readonly string _prefix;
     private readonly string _local;
     private readonly string _uri;
+    private readonly bool _inheritsFromParent;
     private readonly List<NamespaceBinding> _declared = [];
     private readonly List<PendingAttribute> _attributes = [];
     private NamespaceScope _scope;
@@ -59,7 +60,9 @@ internal sealed class ContentWriter : ISequenceSink
         bool isElement,
         string prefix,
         string local,
-        string uri
+        string uri,
+        bool inheritsFromParent,
+        bool childrenInherit
     )
     {
         ArgumentNullException.ThrowIfNull(owner);
@@ -77,6 +80,8 @@ internal sealed class ContentWriter : ISequenceSink
         _prefix = prefix;
         _local = local;
         _uri = uri;
+        _inheritsFromParent = inheritsFromParent;
+        ChildrenInherit = childrenInherit;
     }
 
     /// <inheritdoc />
@@ -84,6 +89,18 @@ internal sealed class ContentWriter : ISequenceSink
 
     /// <summary>Gets the first problem of a push, or <see langword="null"/>; it has no location, the instruction that reports it adds its own.</summary>
     internal SchematronProblem? Problem { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the element children of this element inherit its namespace nodes; <see langword="false"/> for
+    /// <c>inherit-namespaces="no"</c> (XSLT 2.0 section 5.7.1).
+    /// </summary>
+    internal bool ChildrenInherit { get; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a copied element keeps the namespace nodes of its source; <see langword="false"/> while an
+    /// <c>xsl:copy-of</c> with <c>copy-namespaces="no"</c> pushes into the property content (XSLT 2.0 section 11.9.2).
+    /// </summary>
+    internal bool CopyNamespaces { get; set; } = true;
 
     /// <summary>Gets the namespace bindings that the children of the element inherit; valid once the start tag is written, which <see cref="Content"/> does.</summary>
     internal NamespaceScope ChildScope => _scope;
@@ -105,7 +122,7 @@ internal sealed class ContentWriter : ISequenceSink
     /// <param name="target">The events of the document under construction.</param>
     /// <returns>The writer.</returns>
     internal static ContentWriter ForDocument(ISequenceSink owner, IXmlSink target) =>
-        new(owner, target, NamespaceScope.Empty, false, string.Empty, string.Empty, string.Empty);
+        new(owner, target, NamespaceScope.Empty, false, string.Empty, string.Empty, string.Empty, true, true);
 
     /// <summary>Creates the writer of the content of an element; the start tag is written with the first child or <see cref="Finish"/>.</summary>
     /// <param name="owner">The sink that the element is built for; it builds the nested trees.</param>
@@ -114,6 +131,8 @@ internal sealed class ContentWriter : ISequenceSink
     /// <param name="prefix">The prefix of the element name, as requested.</param>
     /// <param name="local">The local name.</param>
     /// <param name="uri">The namespace URI of the element; empty for none.</param>
+    /// <param name="inheritsFromParent"><see langword="false"/> when the element does not take over the namespace nodes of its parent; <paramref name="inherited"/> is then empty.</param>
+    /// <param name="childrenInherit"><see langword="false"/> when the element children of the element do not inherit its namespace nodes.</param>
     /// <returns>The writer.</returns>
     internal static ContentWriter ForElement(
         ISequenceSink owner,
@@ -121,8 +140,10 @@ internal sealed class ContentWriter : ISequenceSink
         NamespaceScope inherited,
         string prefix,
         string local,
-        string uri
-    ) => new(owner, target, inherited, true, prefix, local, uri);
+        string uri,
+        bool inheritsFromParent = true,
+        bool childrenInherit = true
+    ) => new(owner, target, inherited, true, prefix, local, uri, inheritsFromParent, childrenInherit);
 
     /// <summary>Adds a namespace node to the element.</summary>
     /// <param name="prefix">The prefix; empty for the default namespace.</param>
@@ -286,7 +307,7 @@ internal sealed class ContentWriter : ISequenceSink
             default:
                 if (Start())
                 {
-                    ConstructionOutput.Pump(xml, _target);
+                    ConstructionOutput.Pump(xml, _target, ChildrenInherit, CopyNamespaces);
                 }
 
                 break;
@@ -328,7 +349,7 @@ internal sealed class ContentWriter : ISequenceSink
             return false;
         }
 
-        _target.StartElement(_name, default);
+        NamespaceControlSink.Start(_target, _name, default, _inheritsFromParent);
         _open = true;
         _startFailed = !WriteTag(attributePrefixes);
         return !_startFailed;

@@ -125,6 +125,20 @@ public class PropertyContentTests
 
     private static SchematronProperty PropertyOf(params SchematronMessagePart[] parts) => Property("p", Message(parts));
 
+    private static string HolderText(IFindingContent content)
+    {
+        using var tree = new XmlTreeBuilder();
+        tree.StartDocument(default);
+        var name = tree.Names.Intern(string.Empty, "holder", string.Empty);
+        tree.StartElement(name, default);
+        content.WriteAttributes(tree);
+        tree.EndAttributes();
+        content.WriteChildren(tree);
+        tree.EndElement(name);
+        tree.EndDocument();
+        return NodeDump.Of(tree.Complete().Document.FirstChild.FirstChild);
+    }
+
     private static string Holder(IFindingContent content, string path)
     {
         using var tree = new XmlTreeBuilder();
@@ -162,6 +176,24 @@ public class PropertyContentTests
         await Assert.That(property.Text).IsEqualTo("txt12");
         await Assert.That(Holder(property.Content!, "order/@id")).IsEqualTo("Attribute:id=7");
         await Assert.That(Holder(property.Content!, "order/item")).IsEqualTo("Element:item=1|Element:item=2");
+    }
+
+    [Test]
+    [Arguments(true, "<p:e xmlns:p='urn:p' xmlns:q='urn:q'><q:c/></p:e>")]
+    [Arguments(false, "<p:e xmlns:p='urn:p'><q:c xmlns:q='urn:q'/></p:e>")]
+    public async Task CopyOf_CopyNamespaces_DecidesWhetherTheCopyKeepsTheNamespacesOfTheSource(
+        bool copyNamespaces,
+        string expected
+    )
+    {
+        var source = ConstructionSheet.Source("<p:e xmlns:p=\"urn:p\" xmlns:q=\"urn:q\"><q:c/></p:e>");
+        using var h = new Harness(PropertyOf(new SchematronCopyOf(Next(), "sel", copyNamespaces)));
+        h.Binding.Items["sel"] = [XdmItem.FromNode(source)];
+
+        h.Fire();
+
+        await Assert.That(h.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(HolderText(h.Sink.Properties[0].Content!)).IsEqualTo(expected);
     }
 
     [Test]

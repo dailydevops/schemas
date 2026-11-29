@@ -38,6 +38,12 @@ internal sealed class FindingContentBuilder : TemporaryTreeSink, IFindingContent
     /// <inheritdoc />
     public override IXmlSink Content => Writer.Content;
 
+    /// <inheritdoc />
+    public bool CopyNamespaces
+    {
+        set => Writer.CopyNamespaces = value;
+    }
+
     private ContentWriter Writer => _writer ?? throw new InvalidOperationException("The content is complete.");
 
     /// <inheritdoc />

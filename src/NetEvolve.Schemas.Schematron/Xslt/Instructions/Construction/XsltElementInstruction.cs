@@ -12,8 +12,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// constructor.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>type</c> and <c>validation</c> (#23) and <c>inherit-namespaces="no"</c> (#813) are the unsupported construct
-/// error. The attribute sets of <c>use-attribute-sets</c> (#34) run before the content, so the content can override them.
+/// <c>inherit-namespaces="no"</c> keeps the element children of the new element from inheriting its namespace nodes (section 5.7.1).
+/// Limitations: <c>type</c> and <c>validation</c> (#23) are the unsupported construct error. The attribute sets of <c>use-attribute-sets</c> (#34) run before the content, so the content can override them.
 /// </remarks>
 internal sealed class XsltElementInstruction : IXsltInstruction
 {
@@ -34,7 +34,7 @@ internal sealed class XsltElementInstruction : IXsltInstruction
         var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:element", "validation", "type");
         _ = XsltElementReader.TryGetAttribute(element, "use-attribute-sets", out var used);
         ok &= XsltAttributeSetUse.TryCompile(context, used, out var sets, out var setsEnd);
-        ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:element");
+        ok &= ConstructionCompile.TryReadSwitch(context, element, "inherit-namespaces", "xsl:element", out var inherit);
         ok &= NameTemplate.TryCompile(context, true, out var name);
         ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
         if (!ok)
@@ -47,7 +47,8 @@ internal sealed class XsltElementInstruction : IXsltInstruction
             body,
             XsltElementResolver.LocationOf(element, null),
             Math.Max(slotEnd, setsEnd),
-            sets
+            sets,
+            inherit
         );
         return true;
     }

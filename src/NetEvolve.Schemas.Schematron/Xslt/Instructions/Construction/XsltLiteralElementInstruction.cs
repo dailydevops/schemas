@@ -18,8 +18,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// XSLT namespace (its value is an attribute value template), and the content of the sequence constructor.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23), <c>xsl:default-collation</c> without the codepoint collation, and
-/// <c>xsl:inherit-namespaces="no"</c> (#813) are the unsupported construct error. <c>xsl:xpath-default-namespace</c> sets the default
+/// <c>xsl:inherit-namespaces="no"</c> keeps the element children of the new element from inheriting its namespace nodes.
+/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23) and <c>xsl:default-collation</c> without the codepoint collation
+/// are the unsupported construct error. <c>xsl:xpath-default-namespace</c> sets the default
 /// element namespace of the expressions of the element and its descendants, <c>xsl:extension-element-prefixes</c> adds to the excluded
 /// namespaces; extension instructions themselves are not supported. The excluded namespaces are the XSLT namespace and
 /// those that <c>exclude-result-prefixes</c> designates on the element and its ancestors; an invalid token of an ancestor is not
@@ -52,10 +53,11 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         var ok = TryCollectExcluded(context, element, excluded);
 
         var attributes = new List<LiteralAttribute>();
+        var inherit = true;
         string? used = null;
         for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
-            ok &= TryReadAttribute(context, element, attribute, names, attributes);
+            ok &= TryReadAttribute(context, element, attribute, names, attributes, ref inherit);
             if (IsUseAttributeSets(attribute, names))
             {
                 used = attribute.StringValue;
@@ -94,7 +96,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             body,
             XsltElementResolver.LocationOf(element, null),
             Math.Max(slotEnd, setsEnd),
-            sets
+            sets,
+            inherit
         );
         return true;
     }
@@ -112,7 +115,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         XPathNode element,
         XmlNode attribute,
         XmlNameTable names,
-        List<LiteralAttribute> attributes
+        List<LiteralAttribute> attributes,
+        ref bool inherit
     )
     {
         var name = attribute.Name;
@@ -123,7 +127,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             : names.GetString(name.NamespaceUri);
         if (string.Equals(uri, XsltInstructionRegistry.Namespace, StringComparison.Ordinal))
         {
-            return TryReadStandard(context, element, local, attribute.StringValue);
+            return TryReadStandard(context, element, local, attribute.StringValue, ref inherit);
         }
 
         if (!AttributeValueTemplate.TryCompile(context, element, local, attribute.StringValue, out var template))
@@ -136,7 +140,13 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
     }
 
     // An attribute in the XSLT namespace is one of the standard attributes; none of them becomes an attribute of the result.
-    private static bool TryReadStandard(XsltCompileContext context, XPathNode element, string local, string value)
+    private static bool TryReadStandard(
+        XsltCompileContext context,
+        XPathNode element,
+        string local,
+        string value,
+        ref bool inherit
+    )
     {
         var written = "xsl:" + local;
         switch (local)
@@ -147,7 +157,14 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             case ExcludeResultPrefixes:
                 return true;
             case "inherit-namespaces":
-                return ConstructionCompile.TryAcceptSwitch(context, element, written, "literal result", value);
+                return ConstructionCompile.TryAcceptSwitch(
+                    context,
+                    element,
+                    written,
+                    "literal result",
+                    value,
+                    out inherit
+                );
             case "use-attribute-sets": // expanded by the compile of the element
                 return true;
             case "type":

@@ -19,6 +19,7 @@ internal static class ElementConstruction
     /// <param name="attributes">The attributes of the instruction; the content may add more.</param>
     /// <param name="body">The content.</param>
     /// <param name="attributeSets">The attributes of the named attribute sets, which run before the attributes of the instruction (#34), or <see langword="null"/>.</param>
+    /// <param name="inheritNamespaces"><see langword="false"/> for <c>inherit-namespaces="no"</c>: the element children of the new element do not inherit its namespace nodes.</param>
     /// <returns>The status; the problem is read with <see cref="XsltFrame.TakeProblem"/>.</returns>
     internal static QueryStatus Construct(
         XsltFrame frame,
@@ -28,7 +29,8 @@ internal static class ElementConstruction
         NamespaceBinding[] namespaces,
         PendingAttribute[] attributes,
         XsltExecutable body,
-        XsltExecutable? attributeSets = null
+        XsltExecutable? attributeSets = null,
+        bool inheritNamespaces = true
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -42,7 +44,18 @@ internal static class ElementConstruction
             return QueryStatus.Problem;
         }
 
-        var writer = ContentWriter.ForElement(sink, target, scope, name.Prefix, name.Local, name.Uri);
+        // The parent decides whether the new element takes over its namespace nodes (inherit-namespaces of the parent instruction).
+        var fromParent = sink is not ContentWriter parent || parent.ChildrenInherit;
+        var writer = ContentWriter.ForElement(
+            sink,
+            target,
+            fromParent ? scope : NamespaceScope.Empty,
+            name.Prefix,
+            name.Local,
+            name.Uri,
+            fromParent,
+            inheritNamespaces
+        );
         foreach (var binding in namespaces)
         {
             _ = writer.TryAddNamespace(binding.Prefix, binding.Uri);

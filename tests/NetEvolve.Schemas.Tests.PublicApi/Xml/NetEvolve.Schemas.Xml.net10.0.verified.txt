@@ -1430,6 +1430,7 @@ namespace NetEvolve.Schemas.Xml.Model
         public void RegisterId(string id) { }
         public void StartDocument(in NetEvolve.Schemas.Xml.Contracts.XmlDeclaration declaration) { }
         public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
+        public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position, bool inheritNamespaces) { }
         public void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind) { }
     }
 }
