@@ -105,4 +105,41 @@ internal static class Fl
     /// <summary>An <c>xsl:map-entry</c>.</summary>
     internal static XmlElem MapEntry(string? key, string? select, int line, params object[] content) =>
         Build("map-entry", line, [("key", key), ("select", select)], content);
+
+    /// <summary>An <c>xsl:iterate</c>.</summary>
+    internal static XmlElem Iterate(string? select, int line, params object[] content) =>
+        Build("iterate", line, [("select", select)], content);
+
+    /// <summary>An <c>xsl:param</c> of an <c>xsl:iterate</c>.</summary>
+    internal static XmlElem IterParam(string name, string? select, int line) =>
+        Build("param", line, [("name", name), ("select", select)], []);
+
+    /// <summary>An <c>xsl:on-completion</c>.</summary>
+    internal static XmlElem OnCompletion(string? select, int line, params object[] content) =>
+        Build("on-completion", line, [("select", select)], content);
+
+    /// <summary>An <c>xsl:break</c>.</summary>
+    internal static XmlElem Break(string? select, int line, params object[] content) =>
+        Build("break", line, [("select", select)], content);
+
+    /// <summary>An <c>xsl:next-iteration</c>.</summary>
+    internal static XmlElem NextIteration(int line, params object[] content) =>
+        Build("next-iteration", line, [], content);
+
+    /// <summary>An <c>xsl:param</c> of an <c>xsl:iterate</c> with an <see langword="as"/> attribute and content.</summary>
+    internal static XmlElem IterParamTyped(
+        string name,
+        string? select,
+        string? type,
+        int line,
+        params object[] content
+    ) => Build("param", line, [("name", name), ("select", select), ("as", type)], content);
+
+    /// <summary>An <c>xsl:with-param</c> with content.</summary>
+    internal static XmlElem WithParamContent(string name, string? select, int line, params object[] content) =>
+        Build("with-param", line, [("name", name), ("select", select)], content);
+
+    /// <summary>An <c>xsl:with-param</c>.</summary>
+    internal static XmlElem WithParam(string name, string? select, int line) =>
+        Build("with-param", line, [("name", name), ("select", select)], []);
 }
