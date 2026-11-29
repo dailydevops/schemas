@@ -140,6 +140,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         }
 
         var matcher = new PatternMatcher(binding);
+
+        // The XSLT content of a property compiles in the scope of the rule that refers to it, also when the schema declares no module (#855).
+        var contents = resolved.AllowsXsltInstructions
+            ? new XsltPropertyContentCompiler(effective, binding, linked ? modules : null)
+            : null;
         var sets = new List<CompiledRuleSet>(plan.Patterns.Count);
         foreach (var scope in plan.Patterns)
         {
@@ -149,7 +154,15 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 binding.Record((rule.Rule.Context ?? string.Empty).AsSpan(), rule.Scope);
             }
 
-            var compiledSet = RuleSetCompiler.TryCompile(effective, scope, matcher, binding, problems, out var set);
+            var compiledSet = RuleSetCompiler.TryCompile(
+                effective,
+                scope,
+                matcher,
+                binding,
+                problems,
+                out var set,
+                contents
+            );
             ok &= compiledSet;
             if (compiledSet)
             {

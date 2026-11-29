@@ -67,11 +67,11 @@ public class PropertyXsltContentTests
     public async Task ValueOf_BetweenSchematronInlineElements_KeepsTheOrder()
     {
         var (sink, _) = Run(
-            Schema("n=<value-of select=\"@n\"/> id=<xsl:value-of select=\"@id\"/> name=<name/>"),
+            Schema("n=<value-of select=\"@n\"/> id=<xsl:value-of select=\"@id\"/><emph> e</emph>"),
             "<a n=\"3\" id=\"7\"/>"
         );
 
-        await Assert.That(sink.Texts).IsEquivalentTo(["n=3 id=7 name=a"]);
+        await Assert.That(sink.Texts).IsEquivalentTo(["n=3 id=7 e"]);
     }
 
     [Test]

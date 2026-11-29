@@ -27,6 +27,7 @@ internal static class RuleSetCompiler
     /// <param name="binding">Compiles the expressions of the assertions.</param>
     /// <param name="problems">Receives every problem.</param>
     /// <param name="compiled">The compiled rules; valid only when the method returns <see langword="true"/>.</param>
+    /// <param name="contents">Compiles the XSLT content of a property, or <see langword="null"/> when the run takes none.</param>
     /// <returns><see langword="true"/> when no problem was reported.</returns>
     internal static bool TryCompile(
         SchematronSchema schema,
@@ -34,7 +35,8 @@ internal static class RuleSetCompiler
         IPatternMatcher matcher,
         IQueryBinding binding,
         IProblemSink problems,
-        out CompiledRuleSet compiled
+        out CompiledRuleSet compiled,
+        IPropertyContentCompiler? contents = null
     )
     {
         ArgumentNullException.ThrowIfNull(schema);
@@ -60,7 +62,8 @@ internal static class RuleSetCompiler
                 matcher,
                 binding,
                 problems,
-                out var rule
+                out var rule,
+                contents
             );
             rules[i] = rule;
         }
@@ -99,7 +102,8 @@ internal static class RuleSetCompiler
         IPatternMatcher matcher,
         IQueryBinding binding,
         IProblemSink problems,
-        out CompiledRule rule
+        out CompiledRule rule,
+        IPropertyContentCompiler? contents = null
     )
     {
         var text = scope.Rule.Context ?? string.Empty;
@@ -129,7 +133,16 @@ internal static class RuleSetCompiler
             ordinal++;
             var position = new AssertionPosition(patternOrdinal, ruleOrdinal, ordinal);
             if (
-                AssertionCompiler.TryCompile(assertion, scope, schema, binding, in position, problems, out var compiled)
+                AssertionCompiler.TryCompile(
+                    assertion,
+                    scope,
+                    schema,
+                    binding,
+                    in position,
+                    problems,
+                    out var compiled,
+                    contents
+                )
             )
             {
                 assertions.Add(compiled);

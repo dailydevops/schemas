@@ -26,6 +26,7 @@ internal static class AssertionCompiler
     /// <param name="position">The ordinals of the assertion in the effective model.</param>
     /// <param name="problems">Receives every problem.</param>
     /// <param name="compiled">The compiled assertion; valid only when the method returns <see langword="true"/>.</param>
+    /// <param name="contents">Compiles the XSLT content of a property, or <see langword="null"/> when the run takes none.</param>
     /// <returns><see langword="true"/> when no problem was reported.</returns>
     internal static bool TryCompile(
         SchematronAssertion assertion,
@@ -34,7 +35,8 @@ internal static class AssertionCompiler
         IQueryBinding binding,
         in AssertionPosition position,
         IProblemSink problems,
-        out CompiledAssertion compiled
+        out CompiledAssertion compiled,
+        IPropertyContentCompiler? contents = null
     )
     {
         ArgumentNullException.ThrowIfNull(assertion);
@@ -56,7 +58,7 @@ internal static class AssertionCompiler
         ok &= TryCompileSubject(binding, assertion, rule, scope, problems, out var subject);
         ok &= TryCompileMessage(binding, string.Empty, assertion.Message, scope, problems, out var message);
         ok &= TryCompileReferences(binding, assertion, schema, false, scope, problems, out var diagnostics);
-        ok &= TryCompileReferences(binding, assertion, schema, true, scope, problems, out var properties);
+        ok &= TryCompileReferences(binding, assertion, schema, true, scope, problems, out var properties, contents);
         ok &= AnnotationCompiler.TryCompile(
             assertion.Role,
             assertion.Flags,
@@ -134,6 +136,29 @@ internal static class AssertionCompiler
             );
     }
 
+    private static MessagePart? TryCompileXsltContent(
+        SchematronXsltContent part,
+        QueryStaticScope scope,
+        IProblemSink problems,
+        IPropertyContentCompiler? contents
+    )
+    {
+        if (contents is null)
+        {
+            var missing = new SchematronProblem(
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The property holds an XSLT instruction, and the build has no component that compiles it.",
+                part.Location
+            );
+            problems.Add(in missing);
+            return null;
+        }
+
+        return contents.TryCompile(part.Element, scope, problems, out var content)
+            ? new MessagePart(MessagePartKind.XsltContent, part.Location, content: content)
+            : null;
+    }
+
     private static bool Compile(
         IQueryBinding binding,
         string text,
@@ -167,10 +192,11 @@ internal static class AssertionCompiler
         string? scheme = null,
         string? fpi = null,
         string? icon = null,
-        string? see = null
+        string? see = null,
+        IPropertyContentCompiler? contents = null
     )
     {
-        var ok = TryCompileParts(binding, message.Parts, scope, problems, out var parts);
+        var ok = TryCompileParts(binding, message.Parts, scope, problems, out var parts, contents);
         compiled = ok
             ? new CompiledMessage(id, message.Location, parts!, message.Language, role, scheme, fpi, icon, see)
             : null;
@@ -182,14 +208,15 @@ internal static class AssertionCompiler
         IReadOnlyList<SchematronMessagePart> source,
         QueryStaticScope scope,
         IProblemSink problems,
-        out MessagePart[]? parts
+        out MessagePart[]? parts,
+        IPropertyContentCompiler? contents = null
     )
     {
         var ok = true;
         var compiled = new MessagePart[source.Count];
         for (var i = 0; i < source.Count; i++)
         {
-            if (TryCompilePart(binding, source[i], scope, problems) is { } part)
+            if (TryCompilePart(binding, source[i], scope, problems, contents) is { } part)
             {
                 compiled[i] = part;
             }
@@ -208,11 +235,14 @@ internal static class AssertionCompiler
         IQueryBinding binding,
         SchematronMessagePart part,
         QueryStaticScope scope,
-        IProblemSink problems
+        IProblemSink problems,
+        IPropertyContentCompiler? contents = null
     )
     {
         switch (part)
         {
+            case SchematronXsltContent xslt:
+                return TryCompileXsltContent(xslt, scope, problems, contents);
             case SchematronText text:
                 return new MessagePart(MessagePartKind.Text, text.Location, text: text.Text);
             case SchematronValueOf valueOf:
@@ -290,7 +320,8 @@ internal static class AssertionCompiler
         bool isProperty,
         QueryStaticScope scope,
         IProblemSink problems,
-        out CompiledMessage[]? references
+        out CompiledMessage[]? references,
+        IPropertyContentCompiler? contents = null
     )
     {
         var ids = isProperty ? assertion.PropertyIds : assertion.DiagnosticIds;
@@ -321,7 +352,8 @@ internal static class AssertionCompiler
                     found.Value.Scheme,
                     found.Value.Fpi,
                     found.Value.Icon,
-                    found.Value.See
+                    found.Value.See,
+                    contents
                 )
             )
             {

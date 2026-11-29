@@ -133,5 +133,39 @@ internal sealed class EmbeddedContent : IEmbeddedContent
     }
 
     /// <inheritdoc />
+    public QueryStatus TryRunPropertyContent(
+        IQueryRun run,
+        ISlotBinder binder,
+        IPropertyContent content,
+        in QueryFocus focus,
+        ISequenceSink sink,
+        out SchematronProblem problem
+    )
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(binder);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(sink);
+
+        // The slots of the rule that the instruction reads are bound first; the instruction runs with the focus of the rule context node.
+        var compiled = (XsltPropertyContent)content;
+        var frame = new XsltFrame(run, CancellationToken) { Focus = focus };
+        if (binder.EnsureBound(compiled.ReferencedSlots) == QueryStatus.Problem)
+        {
+            problem = run.GetProblem();
+            return QueryStatus.Problem;
+        }
+
+        if (compiled.Executable.TryExecute(frame, sink) == QueryStatus.Problem)
+        {
+            problem = frame.TakeProblem();
+            return QueryStatus.Problem;
+        }
+
+        problem = default;
+        return QueryStatus.Ok;
+    }
+
+    /// <inheritdoc />
     public IFindingContentBuilder BeginFindingContent() => new FindingContentBuilder(_names);
 }
