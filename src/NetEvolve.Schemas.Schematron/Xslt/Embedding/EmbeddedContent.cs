@@ -53,6 +53,7 @@ internal sealed class EmbeddedContent : IEmbeddedContent
     public QueryStatus TryBindLetContent(
         IQueryRun run,
         int slot,
+        string? declaredType,
         IReadOnlyList<SchematronNode> content,
         out SchematronProblem problem,
         string? baseUri = null

@@ -14,6 +14,7 @@ internal interface IEmbeddedContent
     /// <summary>Builds the value of a <see langword="let"/> with element content and binds it to its slot.</summary>
     /// <param name="run">The run that holds the value.</param>
     /// <param name="slot">The slot of the variable.</param>
+    /// <param name="declaredType">The canonical <see langword="as"/> type, or <see langword="null"/> for a temporary tree.</param>
     /// <param name="content">The element content of the <see langword="let"/>, as the parser kept it.</param>
     /// <param name="problem">The problem when the result is <see cref="QueryStatus.Problem"/>.</param>
     /// <param name="baseUri">The base URI that an <c>xml:base</c> sets for the <see langword="let"/>, <see langword="null"/> for none (#1499).</param>
@@ -21,6 +22,7 @@ internal interface IEmbeddedContent
     QueryStatus TryBindLetContent(
         IQueryRun run,
         int slot,
+        string? declaredType,
         IReadOnlyList<SchematronNode> content,
         out SchematronProblem problem,
         string? baseUri = null
