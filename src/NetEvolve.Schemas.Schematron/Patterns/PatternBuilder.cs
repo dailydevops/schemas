@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// Limitation (DEF-60): the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding, so also under <c>xslt</c> and <c>xslt2</c>, which is a superset of
-/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285). A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
+/// those versions. A parenthesized pattern as the first step of a path (<c>(a | b)/c</c>) is built the same way (#1285), and a parenthesized pattern of single steps further inside a path (<c>a/(b | c)/d</c>, <c>a//(b | c)</c>) is built as a parent chain around it (#1494); a parenthesized step with several steps (<c>a/(b/c)</c>) is reported as unsupported. A variable reference start (<c>$v/a</c>, <c>$v//a</c>, #1091) is built like a key start: the variable is evaluated as a node set and anchors the first step. A key or id start (<c>id('value')</c>, <c>key('name', 'value')</c>,
 /// alone or followed by a relative path) is built under an XSLT binding only: the call is compiled as a node expression
 /// and evaluated against the key index of the run (#780).
 /// </remarks>
@@ -128,6 +128,8 @@ internal sealed class PatternBuilder(
                 return TryBuildNode(inner, prefilter, out alternative, out problem);
             case FilterExpression { Primary: ParenthesizedExpression { Inner: not null } } filter when extended:
                 return TryBuildFiltered(filter, prefilter, out alternative, out problem);
+            case PathExpression { Steps.Count: > 1 } path when extended && LastParenthesized(path) > 0:
+                return TryBuildParenthesizedStep(path, prefilter, out alternative, out problem);
             case PathExpression { Root: PathRoot.Relative, Steps.Count: > 1 } path
                 when extended && IsPrefix(path.Steps[0]):
                 return TryBuildPrefixPath(path, prefilter, out alternative, out problem);
@@ -317,6 +319,120 @@ internal sealed class PatternBuilder(
     private static bool IsPrefix(Expression step) =>
         step is ParenthesizedExpression { Inner: not null }
         || step is FilterExpression { Primary: ParenthesizedExpression { Inner: not null } };
+
+    // The index of the last parenthesized step of a path after its first step, or -1.
+    private static int LastParenthesized(PathExpression path)
+    {
+        for (var i = path.Steps.Count - 1; i > 0; i--)
+        {
+            if (IsPrefix(path.Steps[i]))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // A parenthesized pattern of single steps is a node test of its own: a parent chain checks the steps around it (#1494).
+    private static bool IsSingleSteps(Expression expression) =>
+        expression switch
+        {
+            AxisStep => true,
+            SetExpression set => IsSingleSteps(set.Left) && IsSingleSteps(set.Right),
+            ParenthesizedExpression { Inner: { } inner } => IsSingleSteps(inner),
+            FilterExpression { Primary: { } primary } => IsSingleSteps(primary),
+            _ => false,
+        };
+
+    // A path with a parenthesized step after its first step: the steps before it anchor it, the steps behind it follow it.
+    private bool TryBuildParenthesizedStep(
+        PathExpression path,
+        Prefilter prefilter,
+        out PatternAlternative alternative,
+        out SchematronProblem problem
+    )
+    {
+        alternative = null!;
+        var index = LastParenthesized(path);
+        var step = path.Steps[index];
+        if (!IsSingleSteps(step))
+        {
+            problem = Unsupported(
+                step.Location.Offset,
+                "A parenthesized step inside a path pattern must consist of single steps."
+            );
+            return false;
+        }
+
+        if (index == path.Steps.Count - 1)
+        {
+            // The steps before it, without the "//" that joins them, must match the parent or an ancestor.
+            var count = index;
+            var ancestors = path.Steps[count - 1] is AxisStep separator && IsSeparator(separator);
+            if (ancestors)
+            {
+                count--;
+            }
+
+            if (
+                !TryBuildNode(Slice(path, 0, count), new Prefilter(), out var lead, out problem)
+                || !TryBuildNode(step, prefilter, out var inner, out problem)
+            )
+            {
+                return false;
+            }
+
+            alternative = new ParentAnchoredAlternative(lead, inner, ancestors);
+            return true;
+        }
+
+        var tail = new List<Expression>();
+        for (var i = index + 1; i < path.Steps.Count; i++)
+        {
+            tail.Add(path.Steps[i]);
+        }
+
+        if (
+            !PatternProfile.Checker.Accepts(
+                new PathExpression(path.Location, PathRoot.Relative, tail),
+                out var violation
+            )
+        )
+        {
+            problem = new SchematronProblem(
+                SchematronDiagnosticCodes.PatternUnsupported,
+                violation.Message,
+                locator.Locate(violation.Offset),
+                violation.QName.LocalName
+            );
+            return false;
+        }
+
+        if (!TryBuildNode(Slice(path, 0, index + 1), new Prefilter(), out var prefix, out problem))
+        {
+            return false;
+        }
+
+        return TryBuildSteps(PathRoot.Relative, tail, null, prefilter, out alternative, out problem, prefix);
+    }
+
+    // The steps from start of a path as a pattern of their own; a single relative step stands for itself.
+    private static Expression Slice(PathExpression path, int start, int count)
+    {
+        var steps = new List<Expression>(count);
+        for (var i = start; i < start + count; i++)
+        {
+            steps.Add(path.Steps[i]);
+        }
+
+        return count == 1 && path.Root == PathRoot.Relative
+            ? steps[0]
+            : new PathExpression(path.Location, path.Root, steps);
+    }
+
+    private SchematronProblem Unsupported(int offset, string message) =>
+        new(SchematronDiagnosticCodes.PatternUnsupported, message, locator.Locate(offset), "step-kind");
 
     private bool TryBuildPrefixPath(
         PathExpression path,
