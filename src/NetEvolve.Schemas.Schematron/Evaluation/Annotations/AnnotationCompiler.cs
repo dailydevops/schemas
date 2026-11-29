@@ -95,7 +95,7 @@ internal static class AnnotationCompiler
             return false;
         }
 
-        compiled = CompiledAnnotation.CreateDynamic(kind, reference.ToString(), expression, location);
+        compiled = CompiledAnnotation.CreateDynamic(kind, reference.ToString(), expression.At(location), location);
         return true;
     }
 

@@ -98,6 +98,71 @@ public class ExpressionProblemLocationTests
         await Assert.That(issue.Location.Line).IsEqualTo(6);
     }
 
+    [Test]
+    public async Task DynamicError_InRuleContext_IsAtTheRule()
+    {
+        var issue = Run(
+            "    <rule context=\"i:a[xs:integer('x') = 1]\">\n"
+                + "      <assert test=\"true()\">m</assert>\n"
+                + "    </rule>\n"
+        );
+
+        await Assert.That(issue.Location.Source).IsEqualTo(SchemaSystemId);
+        await Assert.That(issue.Location.Line).IsEqualTo(4);
+        await Assert.That(issue.Location.Column).IsEqualTo(5);
+    }
+
+    [Test]
+    public async Task DynamicError_InRoleReference_OfFailedLet_IsAtTheLet()
+    {
+        var issue = Run(
+            "    <rule context=\"i:a\" role=\"$r\">\n"
+                + "      <let name=\"r\" value=\"xs:integer('x')\"/>\n"
+                + "      <assert test=\"false()\">m</assert>\n"
+                + "    </rule>\n"
+        );
+
+        await Assert.That(issue.Location.Line).IsEqualTo(5);
+    }
+
+    [Test]
+    public async Task DynamicError_InFlagReference_OfFailedLet_IsAtTheLet()
+    {
+        var issue = Run(
+            "    <rule context=\"i:a\">\n"
+                + "      <let name=\"f\" value=\"xs:integer('x')\"/>\n"
+                + "      <assert test=\"false()\" flag=\"$f\">m</assert>\n"
+                + "    </rule>\n"
+        );
+
+        await Assert.That(issue.Location.Line).IsEqualTo(5);
+    }
+
+    [Test]
+    public async Task DynamicError_InSubject_IsAtTheAssertion()
+    {
+        var issue = Run(
+            "    <rule context=\"i:a\">\n"
+                + "      <assert test=\"false()\" subject=\"xs:integer('x')\">m</assert>\n"
+                + "    </rule>\n"
+        );
+
+        await Assert.That(issue.Location.Line).IsEqualTo(5);
+    }
+
+    [Test]
+    public async Task DynamicError_InNamePath_IsAtTheName()
+    {
+        var issue = Run(
+            "    <rule context=\"i:a\">\n"
+                + "      <assert test=\"false()\">m\n"
+                + "        <name path=\"xs:integer('x')\"/></assert>\n"
+                + "    </rule>\n"
+        );
+
+        await Assert.That(issue.Location.Line).IsEqualTo(6);
+    }
+
     private static ValidationIssue Run(string rules) =>
         Validate(
             Build(
