@@ -461,6 +461,16 @@ internal static class ConstructionOutput
         in DocumentLocation location
     )
     {
+        // A sink without fragments (such as the recording sink of xsl:try) gives a tree with a document node, which holds no attribute.
+        if (sink is not IFragmentSink)
+        {
+            return Unsupported(
+                frame,
+                location,
+                "A parentless attribute or namespace node cannot be constructed here (limitation); the sink returns no parentless node."
+            );
+        }
+
         if (!TryBeginTree(frame, sink, location, out var tree, true))
         {
             return QueryStatus.Problem;

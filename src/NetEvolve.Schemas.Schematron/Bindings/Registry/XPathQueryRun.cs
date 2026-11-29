@@ -343,9 +343,13 @@ internal sealed class XPathQueryRun
                 loading.Breach = loaded;
                 return ResourceResult.Denied(loaded.Message);
             default:
-                return loaded.Code == CoreDiagnosticCodes.ResourceNotFound
-                    ? ResourceResult.NotFound(loaded.Message)
-                    : ResourceResult.Denied(loaded.Message);
+                if (loaded.Code == CoreDiagnosticCodes.ResourceNotFound)
+                {
+                    return ResourceResult.NotFound(loaded.Message);
+                }
+
+                loading.Denied = true;
+                return ResourceResult.Denied(loaded.Message);
         }
     }
 
@@ -430,6 +434,7 @@ internal sealed class XPathQueryRun
             // A breach belongs to the call that met it: a limit hit by an earlier call, which did not fail (doc-available), is no
             // reason of a later failure.
             loading.Breach = null;
+            loading.Denied = false;
         }
 
         var context = Acquire();
@@ -527,7 +532,14 @@ internal sealed class XPathQueryRun
         if (_loading?.Breach is { } breach && IsResourceError(diagnostic.QName.LocalName))
         {
             _loading.Breach = null;
-            _problem = new SchematronProblem(breach.Code, breach.Message, query.Location, diagnostic.QName.LocalName);
+            _problem = new SchematronProblem(
+                breach.Code,
+                breach.Message,
+                query.Location,
+                diagnostic.QName.LocalName,
+                diagnostic.QName.Namespace,
+                uncatchable: true
+            );
             return QueryStatus.Problem;
         }
 
@@ -537,7 +549,10 @@ internal sealed class XPathQueryRun
                 : SchematronDiagnosticCodes.EvaluationFailed,
             diagnostic.Message,
             query.Location,
-            diagnostic.QName.LocalName
+            diagnostic.QName.LocalName,
+            diagnostic.QName.Namespace,
+            // A denied resource is a policy decision of the host, not a dynamic error the stylesheet may recover from.
+            uncatchable: _loading?.Denied == true && IsResourceError(diagnostic.QName.LocalName)
         );
         return QueryStatus.Problem;
     }
@@ -551,6 +566,8 @@ internal sealed class XPathQueryRun
         internal ResourceLoader Loader { get; } = loader;
 
         internal ResourceLoadResult? Breach { get; set; }
+
+        internal bool Denied { get; set; }
     }
 
     // The slot of the decimal formats of a run: there is no format yet, so the default format applies and a named one is unknown.

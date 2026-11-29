@@ -28,12 +28,14 @@ internal static class XsltSequenceConstructor
     /// <param name="first">The first child to compile; an empty node for no content.</param>
     /// <param name="names">The visible variable names, slot by slot; the names of the local variables are appended in order.</param>
     /// <param name="body">The compiled sequence constructor when the result is <see langword="true"/>.</param>
+    /// <param name="stopBefore">The local name of the XSLT element that ends the constructor, such as <see langword="catch"/> in <c>xsl:try</c>; <see langword="null"/> for none.</param>
     /// <returns><see langword="true"/> when every child compiled.</returns>
     internal static bool TryCompile(
         XsltCompileContext context,
         XmlNode first,
         List<string> names,
-        out XsltBodyExecutable body
+        out XsltBodyExecutable body,
+        string? stopBefore = null
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -44,6 +46,11 @@ internal static class XsltSequenceConstructor
         var ok = true;
         for (var node = first; !node.IsEmpty; node = node.NextSibling)
         {
+            if (stopBefore is not null && XsltElementReader.IsXslt(node, stopBefore))
+            {
+                break;
+            }
+
             ok &= node.Kind switch
             {
                 XmlNodeKind.Text => TryCompileText(context, node, names, instructions),

@@ -31,6 +31,8 @@ public class RegistrationTests
     [Arguments("fork", "Instruction")]
     [Arguments("map", "Instruction")]
     [Arguments("map-entry", "Instruction")]
+    [Arguments("try", "Instruction")]
+    [Arguments("catch", "Child")]
     [Arguments("when", "Child")]
     [Arguments("otherwise", "Child")]
     [Arguments("sort", "Child")]

@@ -29,12 +29,14 @@ internal static class FlowCompile
     /// <param name="text">The expression.</param>
     /// <param name="kind">What the expression is used for.</param>
     /// <param name="expression">The expression when the result is <see langword="true"/>.</param>
+    /// <param name="scope">The scope of the expression, or <see langword="null"/> for the scope of the context.</param>
     /// <returns><see langword="true"/> when the expression compiled.</returns>
     internal static bool TryCompileExpression(
         XsltCompileContext context,
         string text,
         QueryExpressionKind kind,
-        out QueryExpression expression
+        out QueryExpression expression,
+        QueryStaticScope? scope = null
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -44,7 +46,7 @@ internal static class FlowCompile
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (binding.TryCompile(text.AsSpan(), kind, context.Scope, out expression, out var found))
+        if (binding.TryCompile(text.AsSpan(), kind, scope ?? context.Scope, out expression, out var found))
         {
             return true;
         }
@@ -61,18 +63,20 @@ internal static class FlowCompile
     /// <param name="first">The first node of the content; an empty node for none.</param>
     /// <param name="body">The compiled body when the result is <see langword="true"/>.</param>
     /// <param name="slotEnd">The first slot above every slot the body uses; valid also when the compile failed.</param>
+    /// <param name="stopBefore">The local name of the XSLT element that ends the content, or <see langword="null"/> for none.</param>
     /// <returns><see langword="true"/> when every child compiled.</returns>
     internal static bool TryCompileBody(
         XsltCompileContext context,
         XmlNode first,
         out XsltBodyExecutable body,
-        out int slotEnd
+        out int slotEnd,
+        string? stopBefore = null
     )
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var names = new List<string>(context.Scope.VariableNames);
-        var ok = XsltSequenceConstructor.TryCompile(context, first, names, out body);
+        var ok = XsltSequenceConstructor.TryCompile(context, first, names, out body, stopBefore);
         slotEnd = names.Count;
         return ok;
     }
