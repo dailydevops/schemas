@@ -33,4 +33,15 @@ public class NamespaceAliasTableTests
         await Assert.That(table.TryGet("urn:s", out var alias)).IsTrue();
         await Assert.That(alias.ResultUri).IsEqualTo("urn:second");
     }
+
+    [Test]
+    public async Task TryGetResult_GivesThePrefixAndTheNamespaceOfTheResult()
+    {
+        var table = new XsltNamespaceAliasTable([(Alias("urn:result"), 1)]);
+
+        await Assert.That(table.TryGetResult("urn:s", out var prefix, out var uri)).IsTrue();
+        await Assert.That(prefix).IsEqualTo("p");
+        await Assert.That(uri).IsEqualTo("urn:result");
+        await Assert.That(table.TryGetResult("urn:other", out _, out _)).IsFalse();
+    }
 }

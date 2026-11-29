@@ -50,7 +50,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         var node = element.Node;
         var names = element.Tree!.Names;
         var name = node.Name;
-        var aliases = context.NamespaceAliases;
+        var aliases = context.NamespaceAliases ?? (IXsltNamespaceAliases)XsltNamespaceAliasTable.Empty;
         var excluded = new List<string>();
         var ok = TryCollectExcluded(context, element, excluded);
 
@@ -78,8 +78,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             )
             {
                 namespaces.Add(
-                    aliases.TryGet(uri, out var alias)
-                        ? new NamespaceBinding(alias.ResultPrefix, alias.ResultUri)
+                    aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+                        ? new NamespaceBinding(aliasPrefix, aliasUri)
                         : new NamespaceBinding(names.GetString(ns.Name.Local), uri)
                 );
             }
@@ -97,8 +97,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             names.GetString(name.NamespaceUri)
         );
         executable = new XsltLiteralElementExecutable(
-            aliases.TryGet(elementName.Uri, out var elementAlias)
-                ? new ExpandedName(elementAlias.ResultPrefix, elementName.Local, elementAlias.ResultUri)
+            aliases.TryGetResult(elementName.Uri, out var elementPrefix, out var elementUri)
+                ? new ExpandedName(elementPrefix, elementName.Local, elementUri)
                 : elementName,
             namespaces.ToArray(),
             attributes.ToArray(),
@@ -125,7 +125,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         XmlNode attribute,
         XmlNameTable names,
         List<LiteralAttribute> attributes,
-        XsltNamespaceAliasTable aliases,
+        IXsltNamespaceAliases aliases,
         ref bool inherit
     )
     {
@@ -146,8 +146,8 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         }
 
         attributes.Add(
-            aliases.TryGet(uri, out var alias)
-                ? new LiteralAttribute(alias.ResultPrefix, local, alias.ResultUri, template)
+            aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+                ? new LiteralAttribute(aliasPrefix, local, aliasUri, template)
                 : new LiteralAttribute(prefix, local, uri, template)
         );
         return true;

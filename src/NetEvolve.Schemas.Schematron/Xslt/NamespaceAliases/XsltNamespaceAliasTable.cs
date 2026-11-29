@@ -1,13 +1,14 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
 /// The namespace aliases of a stylesheet by the namespace of the stylesheet (XSLT 2.0 section 11.1.4): of several declarations for one
 /// namespace the one of the highest import precedence is in effect. Two at one precedence are the error XTSE0810, which the module
 /// compiler reports; here the later one in document order wins.
 /// </summary>
-internal sealed class XsltNamespaceAliasTable
+internal sealed class XsltNamespaceAliasTable : IXsltNamespaceAliases
 {
     private readonly Dictionary<string, XsltNamespaceAliasDeclaration> _byUri = new(StringComparer.Ordinal);
 
@@ -48,6 +49,20 @@ internal sealed class XsltNamespaceAliasTable
         }
 
         alias = null!;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetResult(string uri, out string resultPrefix, out string resultUri)
+    {
+        if (TryGet(uri, out var alias))
+        {
+            resultPrefix = alias.ResultPrefix;
+            resultUri = alias.ResultUri;
+            return true;
+        }
+
+        resultPrefix = resultUri = string.Empty;
         return false;
     }
 }

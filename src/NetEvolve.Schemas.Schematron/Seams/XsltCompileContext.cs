@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System;
-using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>What an XSLT instruction sees while it compiles.</summary>
@@ -17,7 +16,7 @@ internal sealed class XsltCompileContext
         IQueryBinding? binding = null,
         Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null,
         IXsltAttributeSets? attributeSets = null,
-        XsltNamespaceAliasTable? namespaceAliases = null
+        IXsltNamespaceAliases? namespaceAliases = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -31,7 +30,7 @@ internal sealed class XsltCompileContext
         Binding = binding;
         _compileChildIn = compileChildIn;
         AttributeSets = attributeSets;
-        NamespaceAliases = namespaceAliases ?? XsltNamespaceAliasTable.Empty;
+        NamespaceAliases = namespaceAliases;
     }
 
     internal XPathNode Element { get; }
@@ -49,8 +48,8 @@ internal sealed class XsltCompileContext
     /// </summary>
     internal IQueryBinding? Binding { get; }
 
-    /// <summary>Gets the namespace aliases of the stylesheet, which the literal result element applies (#35).</summary>
-    internal XsltNamespaceAliasTable NamespaceAliases { get; }
+    /// <summary>Gets the namespace aliases of the stylesheet, which the literal result element applies (#35), or <see langword="null"/> when the compiler gave none.</summary>
+    internal IXsltNamespaceAliases? NamespaceAliases { get; }
 
     /// <summary>
     /// Gets the attribute sets of the stylesheet that <c>use-attribute-sets</c> names (#34), or <see langword="null"/> when the compiler
