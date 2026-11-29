@@ -52,6 +52,7 @@ internal static class XsltSorter
 
         bool[]? descending = null;
         bool[]? asText = null;
+        bool[]? asNumber = null;
         for (var k = 0; k < width; k++)
         {
             var sort = keys[k];
@@ -60,19 +61,24 @@ internal static class XsltSorter
                 continue;
             }
 
-            if (descending is null || asText is null)
+            if (descending is null || asText is null || asNumber is null)
             {
                 descending = new bool[width];
                 asText = new bool[width];
+                asNumber = new bool[width];
                 for (var j = 0; j < width; j++)
                 {
                     descending[j] = keys[j].Descending;
                     asText[j] = keys[j].AsText;
+                    asNumber[j] = keys[j].AsNumber;
                 }
             }
 
             var location = sort.Location;
-            if (attributes.TryResolve(frame, in location, out descending[k], out asText[k]) == QueryStatus.Problem)
+            if (
+                attributes.TryResolve(frame, in location, out descending[k], out asText[k], out asNumber[k])
+                == QueryStatus.Problem
+            )
             {
                 return QueryStatus.Problem;
             }
@@ -91,6 +97,7 @@ internal static class XsltSorter
                     frame,
                     keys[k],
                     asText?[k] ?? keys[k].AsText,
+                    asNumber?[k] ?? keys[k].AsNumber,
                     in focus,
                     key,
                     out values[(i * width) + k]
@@ -126,6 +133,7 @@ internal static class XsltSorter
         XsltFrame frame,
         XsltSortKey sort,
         bool asText,
+        bool asNumber,
         in QueryFocus focus,
         ItemBuffer buffer,
         out SortValue value
@@ -133,7 +141,7 @@ internal static class XsltSorter
     {
         value = SortValue.Empty;
         buffer.Reset();
-        if (frame.Run.TryEvaluate(sort.Select, in focus, buffer) == QueryStatus.Problem)
+        if (TryEvaluateSelect(frame, sort, in focus, buffer) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
@@ -156,7 +164,7 @@ internal static class XsltSorter
         }
 
         var item = buffer.Get(0);
-        return SortValue.TryCreate(in item, asText, out value)
+        return SortValue.TryCreate(in item, asText, asNumber, out value)
             ? QueryStatus.Ok
             : frame.Fail(
                 new SchematronProblem(
@@ -165,6 +173,31 @@ internal static class XsltSorter
                     sort.Location
                 )
             );
+    }
+
+    // A key with a sequence constructor runs it with the focus of the item; the focus of the caller is restored in every case.
+    private static QueryStatus TryEvaluateSelect(
+        XsltFrame frame,
+        XsltSortKey sort,
+        in QueryFocus focus,
+        ItemBuffer buffer
+    )
+    {
+        if (sort.Select is not null)
+        {
+            return frame.Run.TryEvaluate(sort.Select, in focus, buffer);
+        }
+
+        var outer = frame.Focus;
+        frame.Focus = focus;
+        try
+        {
+            return sort.Body!.TryExecute(frame, buffer);
+        }
+        finally
+        {
+            frame.Focus = outer;
+        }
     }
 
     /// <summary>Compares two key values by the rules of <c>xsl:sort</c>; the empty key is less than any value.</summary>

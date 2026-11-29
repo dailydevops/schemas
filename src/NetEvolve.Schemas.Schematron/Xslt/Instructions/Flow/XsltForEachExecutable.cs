@@ -34,7 +34,7 @@ internal sealed class XsltForEachExecutable : XsltExecutable, IXsltSlotReader, I
         _keys = keys;
         _body = body;
         _location = location;
-        SlotEnd = slotEnd;
+        SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
         var slots = new SlotSet().Add(select).Add(body);
         foreach (var key in keys)
         {

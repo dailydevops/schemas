@@ -232,7 +232,7 @@ public class GroupCompileTests
     public async Task Compile_ASortKeyThatIsNotSupported_IsReported()
     {
         var harness = new GroupHarness(
-            By("*", "@k", 10, X("sort", 11, A("select", "@k"), A("data-type", "number")), Members(12))
+            By("*", "@k", 10, X("sort", 11, A("select", "@k"), A("data-type", "t:custom")), Members(12))
         );
 
         await Assert.That(harness.Executable).IsNull();
