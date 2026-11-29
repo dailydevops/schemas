@@ -44,6 +44,66 @@ public class XsltModuleLinkTests
     }
 
     [Test]
+    [Arguments("import")]
+    [Arguments("include")]
+    public async Task ReferenceWithAFalseUseWhen_IsNotLoaded(string kind)
+    {
+        var validator = Builder(
+                Wrap("<xsl:" + kind + " " + Xsl + " href=\"missing.xsl\" use-when=\"false()\"/>" + Pattern)
+            )
+            .WithResolver(new InMemoryResourceResolver())
+            .BuildNow();
+
+        await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("import")]
+    [Arguments("include")]
+    public async Task ReferenceWithATrueUseWhen_IsLoaded(string kind)
+    {
+        var failure = Capture(() =>
+            _ = Builder(Wrap("<xsl:" + kind + " " + Xsl + " href=\"missing.xsl\" use-when=\"true()\"/>" + Pattern))
+                .WithResolver(new InMemoryResourceResolver())
+                .BuildNow()
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceNotFound);
+    }
+
+    [Test]
+    public async Task ExcludedImportAfterAnotherDeclaration_IsNotMisplaced()
+    {
+        var validator = Builder(
+                Wrap(
+                    "<xsl:variable "
+                        + Xsl
+                        + " name=\"v\" select=\"1\"/><xsl:import "
+                        + Xsl
+                        + " href=\"missing.xsl\" use-when=\"false()\"/>"
+                        + Pattern
+                )
+            )
+            .WithResolver(new InMemoryResourceResolver())
+            .BuildNow();
+
+        await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ReferenceWithAnInvalidUseWhen_ReportsTheCondition()
+    {
+        var failure = Capture(() =>
+            _ = Builder(Wrap("<xsl:include " + Xsl + " href=\"missing.xsl\" use-when=\"1 +\"/>" + Pattern))
+                .WithResolver(new InMemoryResourceResolver())
+                .BuildNow()
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+        await Assert.That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ResourceNotFound)).IsFalse();
+    }
+
+    [Test]
     public async Task LinkedModuleThatTheResolverCannotFind_IsNotFound()
     {
         var failure = Capture(() =>
