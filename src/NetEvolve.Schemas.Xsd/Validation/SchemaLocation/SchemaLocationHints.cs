@@ -46,6 +46,7 @@ internal sealed class SchemaLocationHints
     private readonly CancellationToken _cancellationToken;
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
     private readonly HashSet<string> _hinted = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _loaded = new(StringComparer.Ordinal);
     private Dictionary<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>>? _constraints;
     private int _requests;
     private bool _limitReported;
@@ -255,7 +256,8 @@ internal sealed class SchemaLocationHints
             _version,
             budget,
             _limits.WithMaxExternalResources(Math.Max(1, remaining)),
-            model.Schema
+            model.Schema,
+            _loaded.Contains
         );
         var document = run.Read(content, systemId);
         if (document.Root is { } root)
@@ -290,6 +292,7 @@ internal sealed class SchemaLocationHints
             return model;
         }
 
+        _ = _loaded.Add(namespaceName);
         NeedsIds |= compilation.NeedsIdListener;
         NeedsEntities |= compilation.NeedsEntityListener;
         if (compilation.IdentityConstraints.Count > 0)

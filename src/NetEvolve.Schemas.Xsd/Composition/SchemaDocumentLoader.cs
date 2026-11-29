@@ -70,6 +70,9 @@ internal sealed class SchemaDocumentLoader
     private readonly Dictionary<string, (SchemaSyntaxNode? Root, string? BaseUri)> _peeked = new(
         StringComparer.Ordinal
     );
+
+    // Tests a namespace that an earlier schema of the run already provides; an import of it is not loaded again.
+    private readonly Func<string, bool>? _isProvided;
     private CancellationToken _cancellationToken;
     private ResourceLoader _loader;
     private bool _limitReported;
@@ -77,7 +80,8 @@ internal sealed class SchemaDocumentLoader
     internal SchemaDocumentLoader(
         IResourceResolver resolver,
         ValidationLimits limits,
-        ValidationIssueCollector collector
+        ValidationIssueCollector collector,
+        Func<string, bool>? isProvided = null
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -88,6 +92,7 @@ internal sealed class SchemaDocumentLoader
         _loader = new ResourceLoader(resolver, limits) { PassMissingBaseToResolver = true };
         _limits = limits;
         _collector = collector;
+        _isProvided = isProvided;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -269,7 +274,7 @@ internal sealed class SchemaDocumentLoader
 
         unit.Imports.Add(imported ?? string.Empty);
         var location = node.FindAttribute("schemaLocation");
-        if (location is not null)
+        if (location is not null && _isProvided?.Invoke(imported ?? string.Empty) != true)
         {
             _ = Fetch(unit, node, location, imported ?? string.Empty, imported, SrcImport);
         }
