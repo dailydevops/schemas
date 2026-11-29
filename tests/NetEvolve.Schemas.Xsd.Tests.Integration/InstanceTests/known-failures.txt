@@ -7,7 +7,7 @@ ibmMeta-anyAttribute	1.0/s3_10_6ii02/s3_10_6v02i	-	The test group has no version
 ibmMeta-anyAttribute	1.0/s3_10_6ii04/s3_10_6v04i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 ibmMeta-wildcard	1.0/s3_10_1ii08/s3_10_1ii08i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 ibmMeta-wildcard	1.0/s3_10_1ii09/s3_10_1ii09i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
-msMeta-Additional_w3c	1.0/addA006/addA006.v	#1477	The hinted schema documents import each other, so the namespace is loaded twice and reported as duplicate declarations.
+msMeta-Additional_w3c	1.0/addA006/addA006.v	#1477	The hinted schema document of ns-b declares a substitution group member of an element of the earlier hint ns-a, but the content models of the extended model are built once, so the member is not matched.
 msMeta-Additional_w3c	1.0/addB163/addB163.v	#1479	The schema location hint comes after the first use of its namespace in the instance, which the validator reports as an error.
 msMeta-Additional_w3c	1.0/addC001/addC001.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 msMeta-Additional_w3c	1.0/isDefault078/isDefault078.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
@@ -17,7 +17,6 @@ msMeta-DataTypes_w3c	1.0/base64Binary_enumeration001_1319/base64Binary_enumerati
 msMeta-DataTypes_w3c	1.0/hexBinary_enumeration001_1305/hexBinary_enumeration001_1305.i	#1079	The enumeration of a binary type is not evaluated and the case expects it to reject the value.
 msMeta-DataTypes_w3c	1.0/hexBinary_enumeration003_1307/hexBinary_enumeration003_1307.i	#1079	The enumeration of a binary type is not evaluated and the case expects it to reject the value.
 msMeta-Particles_w3c	1.0/particlesZ001/particlesZ001.i	#863	The schema does not build: see the schema test of the same case.
-msMeta-Particles_w3c	1.0/particlesZ025/particlesZ025.v	#1477	The hinted schema documents import each other, so the namespace is loaded twice and reported as duplicate declarations.
 msMeta-Schema_w3c	1.0/schD7/schD7.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 msMeta-Schema_w3c	1.0/schU4/schU4.i	-	Documented deviation (XSTS 1.0): the schema builds with the outermost of the circular redefinitions and the instance is valid under every reading of them; the suite expects invalid, and its working group marked the schema tests indeterminate because the specification is underspecified for circular redefinitions (bugzilla 4136).
 msMeta-Schema_w3c	1.0/schU5/schU5.i	-	Documented deviation (XSTS 1.0): the schema builds with the outermost of the circular redefinitions and the instance is valid under every reading of them; the suite expects invalid, and its working group marked the schema tests indeterminate because the specification is underspecified for circular redefinitions (bugzilla 4136).

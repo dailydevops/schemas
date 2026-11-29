@@ -58,6 +58,7 @@ internal sealed class CompilationRun
     private readonly ValidationLimits _limits;
     private readonly ValidationIssueCollector _collector;
     private readonly XsdIssueReporter _reporter;
+    private readonly Func<string, bool>? _isProvided;
     private readonly ComponentRegistry _registry;
     private readonly BuildContext _context;
     private readonly ComponentResolver _componentResolver;
@@ -77,7 +78,8 @@ internal sealed class CompilationRun
         XsdVersion version,
         IResourceResolver resolver,
         ValidationLimits limits,
-        XsdSchemaSet? parent = null
+        XsdSchemaSet? parent = null,
+        Func<string, bool>? isProvided = null
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -90,6 +92,7 @@ internal sealed class CompilationRun
         _limits = limits;
         _collector = new ValidationIssueCollector(limits);
         _reporter = new XsdIssueReporter(_collector);
+        _isProvided = isProvided;
         _registry = new ComponentRegistry(_reporter, parent);
         XsdBuiltInTypes.Register(_registry, version);
         _context = new BuildContext(version, _registry, _reporter);
@@ -277,7 +280,10 @@ internal sealed class CompilationRun
                 continue;
             }
 
-            var set = new SchemaDocumentLoader(_resolver, _limits, _collector).Load(document, cancellationToken);
+            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided).Load(
+                document,
+                cancellationToken
+            );
             if (documents.Count > 1)
             {
                 imports.AllowEverywhere(set.Units[0].EffectiveNamespace);
