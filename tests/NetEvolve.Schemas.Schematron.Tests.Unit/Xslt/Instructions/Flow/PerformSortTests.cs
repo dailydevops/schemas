@@ -169,4 +169,12 @@ public class PerformSortTests
 
         await Assert.That(Sorted(element)).IsEqualTo("item:1|item:2");
     }
+
+    [Test]
+    public async Task PerformSort_SelectWithAComment_Compiles()
+    {
+        var element = PerformSort("(2, 1)", 10, Sort(".", null, 11), new XmlComment("note"));
+
+        await Assert.That(Sorted(element)).IsEqualTo("item:1|item:2");
+    }
 }
