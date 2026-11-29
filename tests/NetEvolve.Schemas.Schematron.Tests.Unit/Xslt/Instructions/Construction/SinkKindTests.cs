@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Construction;
 
+using System;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -73,25 +74,64 @@ public class SinkKindTests
     }
 
     [Test]
-    public async Task Construction_InTheContentOfAMessage_IsTheUnsupportedConstructError()
+    [Arguments("<xsl:message><out>t<in>u</in></out></xsl:message>", "tu")]
+    [Arguments(
+        "<xsl:message><xsl:element name=\"e\"><xsl:attribute name=\"a\">x</xsl:attribute>v</xsl:element></xsl:message>",
+        "v"
+    )]
+    [Arguments("<xsl:message>a<xsl:comment>c</xsl:comment>b</xsl:message>", "ab")]
+    [Arguments(
+        "<xsl:message>a<xsl:processing-instruction name=\"p\">d</xsl:processing-instruction>b</xsl:message>",
+        "ab"
+    )]
+    [Arguments("<xsl:message><xsl:document><a>t</a></xsl:document></xsl:message>", "t")]
+    [Arguments("<xsl:message select=\"'s'\"><out>t</out></xsl:message>", "st")]
+    [Arguments("<xsl:message><xsl:value-of><out>t</out></xsl:value-of></xsl:message>", "t")]
+    public async Task Construction_InTheContentOfAMessage_IsBuiltAsATree_AndTheMessageIsItsStringValue(
+        string fragment,
+        string expected
+    )
     {
-        var harness = new ConstructionHarness("<xsl:message><out/></xsl:message>");
+        ArgumentNullException.ThrowIfNull(fragment);
+        var harness = new ConstructionHarness(fragment);
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
 
         var status = harness.Execute(new RecordingSink());
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
-        await Assert.That(harness.ProblemText()).IsEqualTo("problem:NES3204");
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(messages.Texts.Count).IsEqualTo(1);
+        await Assert.That(messages.Texts[0]).IsEqualTo(expected);
     }
 
     [Test]
-    public async Task Construction_InTheContentOfAValueOfInAMessage_IsTheUnsupportedConstructError()
+    public async Task Construction_InTheContentOfAMessage_LongerThanTheLimit_IsTheCodedLimitError()
     {
-        var harness = new ConstructionHarness("<xsl:message><xsl:value-of><out>t</out></xsl:value-of></xsl:message>");
+        var harness = new ConstructionHarness("<xsl:message><out>abcdef</out></xsl:message>");
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
+        harness.Frame.MaxMessageLength = 4;
+
+        var status = harness.Execute(new RecordingSink());
+
+        var problem = harness.Frame.TakeProblem();
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(messages.Texts.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Construction_InTheContentOfAMessage_WithTerminate_SendsTheMessageThenFails()
+    {
+        var harness = new ConstructionHarness("<xsl:message terminate=\"yes\"><out>t</out></xsl:message>");
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
 
         var status = harness.Execute(new RecordingSink());
 
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
-        await Assert.That(harness.ProblemText()).IsEqualTo("problem:NES3204");
+        await Assert.That(harness.ProblemText()).IsEqualTo("problem:NES3301/XTMM9000");
+        await Assert.That(messages.Texts[0]).IsEqualTo("t");
     }
 
     [Test]
