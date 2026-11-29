@@ -560,6 +560,54 @@ public class XmlTreeBuilderTests
     }
 
     [Test]
+    public async Task Fragment_AttributeRoot_IsAParentlessAttribute()
+    {
+        using var b = new XmlTreeBuilder();
+        b.Attribute(Name(b, "id", "p", "urn:p"), "7");
+        var tree = b.Complete();
+
+        var root = tree.Document;
+        await Assert.That(root.Kind).IsEqualTo(XmlNodeKind.Attribute);
+        await Assert.That(root.Parent.IsEmpty).IsTrue();
+        await Assert.That(root.StringValue).IsEqualTo("7");
+        await Assert.That(tree.Names.GetString(root.Name.Local)).IsEqualTo("id");
+        await Assert.That(tree.Names.GetString(root.Name.NamespaceUri)).IsEqualTo("urn:p");
+        await Assert.That(root.NextSibling.IsEmpty).IsTrue();
+    }
+
+    [Test]
+    public async Task Fragment_NamespaceRoot_IsAParentlessNamespaceNode()
+    {
+        using var b = new XmlTreeBuilder();
+        b.NamespaceDeclaration(b.Names.Intern("p"), b.Names.Intern("urn:p"));
+        var tree = b.Complete();
+
+        var root = tree.Document;
+        await Assert.That(root.Kind).IsEqualTo(XmlNodeKind.Namespace);
+        await Assert.That(root.Parent.IsEmpty).IsTrue();
+        await Assert.That(root.StringValue).IsEqualTo("urn:p");
+        await Assert.That(tree.Names.GetString(root.Name.Local)).IsEqualTo("p");
+    }
+
+    [Test]
+    public async Task Fragment_NodeAfterAttributeRoot_Throws()
+    {
+        using var b = new XmlTreeBuilder();
+        b.Attribute(Name(b, "id"), "7");
+
+        await Assert.That(() => b.Comment("c")).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task Fragment_AttributeAfterAnotherNode_Throws()
+    {
+        using var b = new XmlTreeBuilder();
+        b.Comment("c");
+
+        await Assert.That(() => b.Attribute(Name(b, "id"), "7")).Throws<InvalidOperationException>();
+    }
+
+    [Test]
     public async Task IdTable_RegisteredIds_ResolveToElementsFirstWins()
     {
         using var b = new XmlTreeBuilder();

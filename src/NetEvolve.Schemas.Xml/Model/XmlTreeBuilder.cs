@@ -15,7 +15,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <remarks>
 /// <para>
 /// Events arrive in the order of the sink contract. <see cref="StartDocument"/> is optional: without it the tree is a
-/// fragment whose first top-level node is the root. Consecutive <see cref="Text"/> events form one text node; empty text
+/// fragment whose first top-level node is the root, parentless like <c>root()</c> expects. The first node of a fragment may
+/// also be a single attribute (<see cref="Attribute"/>) or namespace node (<see cref="NamespaceDeclaration"/>); no other node
+/// follows it. Consecutive <see cref="Text"/> events form one text node; empty text
 /// creates no node. A <see cref="Doctype"/> event adds no node.
 /// </para>
 /// <para>
@@ -149,6 +151,13 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     {
         if (!_inTag)
         {
+            // A rootless tree may consist of one namespace node.
+            if (_depth == 0 && _kinds.Length == 0)
+            {
+                _ = AddRow(XmlNodeKind.Namespace, XmlTree.NoNode, new XmlName(default, prefix, uri), default);
+                return;
+            }
+
             throw new InvalidOperationException("Namespace declarations belong to a start tag, before its attributes.");
         }
 
@@ -160,6 +169,14 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
         FlushTag();
+        if (_depth == 0 && _kinds.Length == 0)
+        {
+            // A rootless tree may consist of one attribute node.
+            _lastAttribute = AddRow(XmlNodeKind.Attribute, XmlTree.NoNode, name, default);
+            _other.Append(value);
+            return;
+        }
+
         if (_depth == 0 || KindOf(_open[_depth - 1]) != XmlNodeKind.Element)
         {
             throw new InvalidOperationException("Attributes belong to an open element.");
@@ -422,6 +439,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         }
 
         var index = _kinds.Length;
+        if (index > 0 && KindOf(0) is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+        {
+            throw new InvalidOperationException("A tree with an attribute or namespace root holds no other node.");
+        }
+
         _kinds.Append((byte)kind);
         _parents.Append(parent);
         _names.Append(name);

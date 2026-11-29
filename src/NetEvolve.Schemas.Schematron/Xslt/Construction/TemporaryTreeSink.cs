@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The shared part of the item and tree sinks: nested temporary trees, built only by the Xml package tree builder on the
 /// run-owned, caller-supplied name table (never frozen by the library).
 /// </summary>
-internal abstract class TemporaryTreeSink : ISequenceSink
+internal abstract class TemporaryTreeSink : IFragmentSink
 {
     private protected TemporaryTreeSink(XmlNameTable names)
     {
@@ -45,6 +45,19 @@ internal abstract class TemporaryTreeSink : ISequenceSink
         using (builder)
         {
             builder.EndDocument();
+            return DocumentItem(builder.Complete());
+        }
+    }
+
+    public IXmlSink BeginFragment() => new XmlTreeBuilder(Names, null, false);
+
+    public XdmItem EndFragment(IXmlSink tree)
+    {
+        var builder = tree as XmlTreeBuilder;
+        ArgumentNullException.ThrowIfNull(builder);
+
+        using (builder)
+        {
             return DocumentItem(builder.Complete());
         }
     }

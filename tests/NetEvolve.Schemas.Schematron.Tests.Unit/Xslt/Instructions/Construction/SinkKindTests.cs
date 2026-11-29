@@ -3,7 +3,10 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Construction
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -108,10 +111,13 @@ public class SinkKindTests
     }
 
     [Test]
-    [Arguments("<xsl:attribute name=\"a\">v</xsl:attribute>")]
-    [Arguments("<xsl:namespace name=\"p\" select=\"'urn:p'\"/>")]
-    [Arguments("<xsl:copy-of select=\"$n\"/>")]
-    public async Task AttributeOrNamespace_InAnItemSequence_IsTheUnsupportedConstructError(string fragment)
+    [Arguments("<xsl:attribute name=\"a\">v</xsl:attribute>", "a='v'")]
+    [Arguments("<xsl:namespace name=\"p\" select=\"'urn:p'\"/>", "xmlns:p='urn:p'")]
+    [Arguments("<xsl:copy-of select=\"$n\"/>", "k='1'|xmlns:q='urn:q'")]
+    public async Task AttributeOrNamespace_InAnItemSequence_IsReturnedAsAParentlessNode(
+        string fragment,
+        string expected
+    )
     {
         var source = ConstructionSheet.Source("<s k=\"1\" xmlns:q=\"urn:q\"/>");
         var harness = new ConstructionHarness(fragment, variables: ["n"]);
@@ -123,7 +129,38 @@ public class SinkKindTests
             ])
         );
 
-        await Assert.That(harness.Items()).IsEqualTo("problem:NES3204");
+        await Assert.That(harness.Items()).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("<out a=\"1\"/>", XmlNodeKind.Element)]
+    [Arguments("<xsl:comment>c</xsl:comment>", XmlNodeKind.Comment)]
+    [Arguments(
+        "<xsl:processing-instruction name=\"p\">d</xsl:processing-instruction>",
+        XmlNodeKind.ProcessingInstruction
+    )]
+    [Arguments("<xsl:attribute name=\"a\">v</xsl:attribute>", XmlNodeKind.Attribute)]
+    [Arguments("<xsl:namespace name=\"p\" select=\"'urn:p'\"/>", XmlNodeKind.Namespace)]
+    public async Task ConstructedNode_InAnItemSequence_IsItsOwnRoot(string fragment, XmlNodeKind kind)
+    {
+        var harness = new ConstructionHarness(fragment);
+        var sink = new ItemSequenceSink(SinkTestSupport.NewTable());
+
+        var status = harness.Execute(sink);
+        _ = sink.Result[0].TryGetNode(out var node);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(node.Node.Kind).IsEqualTo(kind);
+        await Assert.That(node.Node.Parent.IsEmpty).IsTrue();
+        await Assert.That(node.Node == node.Node.Tree!.Document).IsTrue();
+    }
+
+    [Test]
+    public async Task ElementWithNamespaceNodes_InAnItemSequence_OwnsItsNamespaceFixup()
+    {
+        var harness = new ConstructionHarness("<p:out xmlns:p=\"urn:p\" q:a=\"1\" xmlns:q=\"urn:q\"/>");
+
+        await Assert.That(harness.Items()).IsEqualTo("<p:out xmlns:p='urn:p' xmlns:q='urn:q' q:a='1'/>");
     }
 
     [Test]

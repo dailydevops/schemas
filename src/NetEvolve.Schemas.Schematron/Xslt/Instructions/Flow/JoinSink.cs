@@ -18,7 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// float, and the remaining kinds are not available to this package yet, #624); another kind is recorded in <see cref="Failure"/>
 /// and the item is dropped.
 /// </remarks>
-internal sealed class JoinSink : ISequenceSink, IDisposable
+internal sealed class JoinSink : IFragmentSink, IDisposable
 {
     private readonly ISequenceSink _into;
     private readonly string _separator;
@@ -102,6 +102,12 @@ internal sealed class JoinSink : ISequenceSink, IDisposable
 
     /// <inheritdoc />
     public XdmItem EndTree(IXmlSink tree) => _into.EndTree(tree);
+
+    /// <inheritdoc />
+    public IXmlSink BeginFragment() => FragmentSinks.Begin(_into);
+
+    /// <inheritdoc />
+    public XdmItem EndFragment(IXmlSink tree) => FragmentSinks.End(_into, tree);
 
     /// <summary>Pushes the text that has not been pushed yet; call it when the last item arrived.</summary>
     internal void Complete() => FlushText();
