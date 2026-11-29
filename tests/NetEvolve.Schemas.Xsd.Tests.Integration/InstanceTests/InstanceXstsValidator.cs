@@ -7,12 +7,12 @@ using NetEvolve.Schemas.Xsd.Tests.Integration.SchemaTests;
 using NetEvolve.Schemas.Xsd.Tests.Integration.Xsts;
 
 /// <summary>
-/// The validator of the XSTS runner for the schema tests and the instance tests of XSD 1.0. An instance test builds the schema of its
-/// group once through the public entry point, strict 1.0 with DTD processing for the entities of the instances, and validates the
+/// The validator of the XSTS runner for the schema tests and the instance tests of XSD 1.0 and XSD 1.1. An instance test builds the schema
+/// of its group once through the public entry point, under the version of the case with DTD processing for the entities of the instances, and validates the
 /// instance with it; the schema documents may include and import each other inside the suite.
 /// </summary>
 /// <remarks>
-/// A case that cannot be observed is not observed, so a defect never counts as a verdict: a case of XSD 1.1, a schema that does not build, a missing
+/// A case that cannot be observed is not observed, so a defect never counts as a verdict: a schema that does not build, a missing
 /// document, or a pipeline that throws.
 /// </remarks>
 internal sealed class InstanceXstsValidator : IXstsValidator
@@ -38,7 +38,7 @@ internal sealed class InstanceXstsValidator : IXstsValidator
         ArgumentNullException.ThrowIfNull(xstsCase);
 
         var instance = xstsCase.Case.InstanceDocument;
-        if (!string.Equals(xstsCase.Version, XstsVersions.V10, StringComparison.Ordinal) || instance is null)
+        if (!XstsVersions.IsVersion(xstsCase.Version) || instance is null)
         {
             return XstsOutcome.NotImplemented;
         }
@@ -66,11 +66,15 @@ internal sealed class InstanceXstsValidator : IXstsValidator
     internal Task<IXsdValidator?> ValidatorOf(XstsSelectedCase xstsCase) =>
         _validators.GetOrAdd(
             xstsCase.TestSet + "|" + xstsCase.Version + "|" + xstsCase.Case.Group,
-            static (_, state) => state.Validator.BuildAsync(state.Documents, CancellationToken.None),
-            (Validator: this, Documents: xstsCase.Case.SchemaDocuments)
+            static (_, state) => state.Validator.BuildAsync(state.Version, state.Documents, CancellationToken.None),
+            (Validator: this, xstsCase.Version, Documents: xstsCase.Case.SchemaDocuments)
         );
 
-    private async Task<IXsdValidator?> BuildAsync(IReadOnlyList<string> documents, CancellationToken cancellationToken)
+    private async Task<IXsdValidator?> BuildAsync(
+        string version,
+        IReadOnlyList<string> documents,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -78,7 +82,9 @@ internal sealed class InstanceXstsValidator : IXstsValidator
         {
             var builder = SchemaValidator
                 .ForXsd()
-                .WithVersion(XsdVersion.V10)
+                .WithVersion(
+                    string.Equals(version, XstsVersions.V11, StringComparison.Ordinal) ? XsdVersion.V11 : XsdVersion.V10
+                )
                 .WithDtdProcessing(true)
                 .WithSchemaLocationHints(true)
                 .WithResolver(new XstsImportResolver(new SandboxedFileSystemResourceResolver(_suiteRoot)));

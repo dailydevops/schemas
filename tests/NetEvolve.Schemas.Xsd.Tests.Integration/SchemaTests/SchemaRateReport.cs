@@ -5,11 +5,14 @@ using NetEvolve.Schemas.Conformance.Reporting;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Xsd.Tests.Integration.Xsts;
 
-/// <summary>Publishes the rate of the schema tests of XSD 1.0 as a row of its own in the job summary; the row shows the counts only.</summary>
+/// <summary>Publishes the rate of the schema tests of one version as a row of its own in the job summary; the row shows the counts only.</summary>
 internal static class SchemaRateReport
 {
-    /// <summary>The package label of the row.</summary>
+    /// <summary>The package label of the row of XSD 1.0.</summary>
     public const string Package = XstsRateReport.Package + " XSTS 1.0 schema tests";
+
+    /// <summary>The package label of the row of XSD 1.1, so the rate of each version is reported on its own.</summary>
+    public const string Package11 = XstsRateReport.Package + " XSTS 1.1 schema tests";
 
     /// <summary>Gets the key that identifies a case across test sets.</summary>
     /// <param name="testSet">The test set.</param>
@@ -19,7 +22,7 @@ internal static class SchemaRateReport
 
     /// <summary>Publishes the rate of the schema tests among the results.</summary>
     /// <param name="results">The case results of the run.</param>
-    /// <param name="schemaCases">The keys (see <see cref="KeyOf"/>) of the schema tests of XSD 1.0; other results are not counted.</param>
+    /// <param name="schemaCases">The keys (see <see cref="KeyOf"/>) of the schema tests of the version; other results are not counted.</param>
     /// <param name="summaryPath">The summary file path; nothing is written when it is <see langword="null"/> or empty.</param>
     /// <param name="package">The label of the row; the instance tests publish their own row through the same code.</param>
     public static void Publish(

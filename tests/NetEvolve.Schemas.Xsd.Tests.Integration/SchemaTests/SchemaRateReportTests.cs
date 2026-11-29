@@ -57,6 +57,15 @@ public class SchemaRateReportTests
     }
 
     [Test]
+    public async Task Package11_IsALabelOfItsOwnBesideTheRowOfXsd10()
+    {
+        await Assert.That(SchemaRateReport.Package11).StartsWith(XstsRateReport.Package);
+        await Assert.That(SchemaRateReport.Package11).IsNotEqualTo(Package);
+        await Assert.That(SchemaRateReport.Package11).Contains("1.1");
+        await Assert.That(SchemaRateReport.Package11).EndsWith("schema tests");
+    }
+
+    [Test]
     public async Task Publish_GuardsItsArguments()
     {
         await Assert

@@ -18,6 +18,10 @@ public class XstsConformanceTests
 
     private static readonly ConcurrentBag<string> InstanceCaseKeys = [];
 
+    private static readonly ConcurrentBag<string> SchemaCaseKeys11 = [];
+
+    private static readonly ConcurrentBag<string> InstanceCaseKeys11 = [];
+
     /// <summary>The number of cases the pinned suite selects for XSD 1.0; a new pin changes it on purpose.</summary>
     private const int SelectedCaseCount10 = 39381;
 
@@ -150,20 +154,12 @@ public class XstsConformanceTests
         );
         foreach (var xstsCase in cases)
         {
-            if (
+            var is10 = string.Equals(xstsCase.Version, XstsVersions.V10, StringComparison.Ordinal);
+            var bag =
                 xstsCase.Case.Kind == XstsKind.Schema
-                && string.Equals(xstsCase.Version, XstsVersions.V10, StringComparison.Ordinal)
-            )
-            {
-                SchemaCaseKeys.Add(SchemaRateReport.KeyOf(xstsCase.TestSet, xstsCase.Id));
-            }
-            else if (
-                xstsCase.Case.Kind == XstsKind.Instance
-                && string.Equals(xstsCase.Version, XstsVersions.V10, StringComparison.Ordinal)
-            )
-            {
-                InstanceCaseKeys.Add(SchemaRateReport.KeyOf(xstsCase.TestSet, xstsCase.Id));
-            }
+                    ? (is10 ? SchemaCaseKeys : SchemaCaseKeys11)
+                    : (is10 ? InstanceCaseKeys : InstanceCaseKeys11);
+            bag.Add(SchemaRateReport.KeyOf(xstsCase.TestSet, xstsCase.Id));
         }
         foreach (var result in results)
         {
@@ -197,6 +193,18 @@ public class XstsConformanceTests
             new HashSet<string>(InstanceCaseKeys, StringComparer.Ordinal),
             Environment.GetEnvironmentVariable(ConformanceRateReporter.SummaryVariable),
             InstanceRateReport.Package
+        );
+        SchemaRateReport.Publish(
+            [.. ChunkResults],
+            new HashSet<string>(SchemaCaseKeys11, StringComparer.Ordinal),
+            Environment.GetEnvironmentVariable(ConformanceRateReporter.SummaryVariable),
+            SchemaRateReport.Package11
+        );
+        SchemaRateReport.Publish(
+            [.. ChunkResults],
+            new HashSet<string>(InstanceCaseKeys11, StringComparer.Ordinal),
+            Environment.GetEnvironmentVariable(ConformanceRateReporter.SummaryVariable),
+            InstanceRateReport.Package11
         );
     }
 }
