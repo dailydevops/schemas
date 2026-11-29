@@ -115,6 +115,7 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         );
         var type = Construct(node, unit, header);
         _context.Anonymous.Add(type);
+        _context.AnonymousTypes.Add(type);
         return type;
     }
 

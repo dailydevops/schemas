@@ -68,6 +68,9 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     /// <inheritdoc />
     public DocumentLocation Location { get; }
 
+    /// <summary>Gets the one-based document-order number of an anonymous type within its schema document, zero for a named type.</summary>
+    public int AnonymousOrdinal { get; internal set; }
+
     /// <summary>Gets a value indicating whether the type has no name.</summary>
     public bool IsAnonymous => Name == default;
 
