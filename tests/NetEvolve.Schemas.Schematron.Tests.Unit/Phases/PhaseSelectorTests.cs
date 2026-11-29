@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Phases;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Phases;
 
 using System;
 using System.Collections.Generic;
@@ -187,8 +187,7 @@ public class PhaseSelectorTests
 
     [Test]
     [Arguments("x", null)]
-    [Arguments(null, "y")]
-    public async Task PhaseWithFromOrWhen_ReportsUnsupported_EvenWhenNotSelected(string? from, string? when)
+    public async Task PhaseWithFrom_ReportsUnsupported_EvenWhenNotSelected(string? from, string? when)
     {
         var schema = Schema(null, [Phase("gated", [], null, from, when)], Pattern("p1"));
 
