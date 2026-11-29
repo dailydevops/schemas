@@ -108,7 +108,7 @@ public class CallAndKeyReuseTests
     [Test]
     public async Task Key_ValueOfAnUnsupportedType_IsAProblem()
     {
-        var result = Validate(Inline("empty(key('k', xs:date('2020-01-01')))"), Document);
+        var result = Validate(Inline("empty(key('k', xs:hexBinary('0A')))"), Document);
 
         await Assert.That(result.Issues.Count).IsEqualTo(1);
     }
@@ -116,7 +116,7 @@ public class CallAndKeyReuseTests
     [Test]
     public async Task Key_SeveralValuesOfWhichOneIsUnsupported_IsAProblem()
     {
-        var result = Validate(Inline("empty(key('k', ('x', xs:date('2020-01-01'))))"), Document);
+        var result = Validate(Inline("empty(key('k', ('x', xs:hexBinary('0A'))))"), Document);
 
         await Assert.That(result.Issues.Count).IsEqualTo(1);
     }

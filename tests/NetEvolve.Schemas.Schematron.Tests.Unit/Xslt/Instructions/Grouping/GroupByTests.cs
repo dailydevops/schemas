@@ -87,7 +87,7 @@ public class GroupByTests
     [Test]
     public async Task GroupBy_KeyOfAnUnsupportedType_IsAnEvaluationProblem()
     {
-        var harness = new GroupHarness(By("date:2020-01-01", ".", 10, Members(11)));
+        var harness = new GroupHarness(By("hex:0A", ".", 10, Members(11)));
 
         await Assert.That(harness.Result()).IsEqualTo(Problem(SchematronDiagnosticCodes.EvaluationFailed));
         await Assert.That(harness.Output).IsEqualTo(string.Empty);
