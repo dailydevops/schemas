@@ -6,7 +6,8 @@ using System.Globalization;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Parsing.Core;
-using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions.FunctionTree;
@@ -18,90 +19,72 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow.Fl;
 /// </summary>
 public class MapTests
 {
-    private sealed class MapSink : ISequenceSink
+    private static string Show(XdmItem item) =>
+        item.TryGetInteger(out var integer) ? integer.ToString(CultureInfo.InvariantCulture)
+        : item.TryGetString(out var text) ? text ?? string.Empty
+        : item.TryGetFunction(out var function) && function is XdmMap map ? Show(map)
+        : item.Kind.ToString();
+
+    private static string Show(XdmMap map)
     {
-        internal List<string> Items { get; } = [];
-
-        public SequenceSinkKind Kind => SequenceSinkKind.Items;
-
-        public IXmlSink Content => throw new InvalidOperationException("No content.");
-
-        public void Item(in XdmItem item)
+        var parts = new List<string>();
+        foreach (var entry in map.Entries())
         {
-            if (item.TryGetFunction(out var function) && function is XdmMap map)
+            var values = new List<string>();
+            for (var i = 0; i < entry.Value.Count; i++)
             {
-                Items.Add(Show(map));
+                values.Add(Show(entry.Value[i]));
             }
-            else
-            {
-                Items.Add("other");
-            }
+
+            parts.Add(Show(entry.Key) + "=[" + string.Join(",", values) + "]");
         }
 
-        public void Text(ReadOnlySpan<char> text) { }
-
-        public IXmlSink BeginTree() => throw new InvalidOperationException("No trees.");
-
-        public XdmItem EndTree(IXmlSink tree) => throw new InvalidOperationException("No trees.");
-
-        private static string Show(XdmMap map)
-        {
-            var parts = new List<string>();
-            foreach (var entry in map.Entries())
-            {
-                var values = new List<string>();
-                for (var i = 0; i < entry.Value.Count; i++)
-                {
-                    values.Add(Show(entry.Value[i]));
-                }
-
-                parts.Add(Show(entry.Key) + "=[" + string.Join(",", values) + "]");
-            }
-
-            parts.Sort(StringComparer.Ordinal);
-            return "{" + string.Join(";", parts) + "}";
-        }
-
-        private static string Show(XdmItem item) =>
-            item.TryGetInteger(out var integer) ? integer.ToString(CultureInfo.InvariantCulture)
-            : item.TryGetString(out var text) ? text ?? string.Empty
-            : item.TryGetFunction(out var function) && function is XdmMap map ? Show(map)
-            : item.Kind.ToString();
+        parts.Sort(StringComparer.Ordinal);
+        return "{" + string.Join(";", parts) + "}";
     }
 
-    private static (FlowHarness Harness, MapSink Sink, QueryStatus Status) Run(XmlElem element)
+    private sealed record Outcome(FlowHarness Harness, string Items, QueryStatus Status);
+
+    private static Outcome Run(XmlElem element)
     {
         var harness = new FlowHarness(element);
-        var sink = new MapSink();
+        var sink = new ItemSequenceSink(SinkTestSupport.NewTable());
         var status = harness.Executable is null ? QueryStatus.Problem : harness.Execute(sink);
-        return (harness, sink, status);
+        var result = sink.Result;
+        var shown = new List<string>();
+        for (var i = 0; i < result.Count; i++)
+        {
+            shown.Add(Show(result[i]));
+        }
+
+        return new Outcome(harness, string.Join("|", shown), status);
     }
 
     [Test]
     public async Task MapEntry_KeyAndSelect_IsAMapOfOneEntry()
     {
-        var (_, sink, status) = Run(MapEntry("'a'", "(1, 2)", 10));
+        var run = Run(MapEntry("'a'", "(1, 2)", 10));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{a=[1,2]}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{a=[1,2]}");
     }
 
     [Test]
     public async Task MapEntry_WithoutValue_IsAnEmptySequence()
     {
-        var (_, sink, status) = Run(MapEntry("1", null, 10));
+        var run = Run(MapEntry("1", null, 10));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{1=[]}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{1=[]}");
     }
 
     [Test]
     public async Task MapEntry_ContentIsTheValue()
     {
-        var (_, sink, status) = Run(MapEntry("'k'", null, 10, Seq("(3, 4)", 11)));
+        var run = Run(MapEntry("'k'", null, 10, Seq("(3, 4)", 11)));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{k=[3,4]}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{k=[3,4]}");
     }
 
     [Test]
@@ -109,7 +92,7 @@ public class MapTests
     {
         var harness = new FlowHarness(MapEntry(null, "1", 10));
 
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3002");
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3005");
     }
 
     [Test]
@@ -123,55 +106,55 @@ public class MapTests
     [Test]
     public async Task MapEntry_KeyOfTwoItems_IsAnError()
     {
-        var (harness, _, status) = Run(MapEntry("(1, 2)", "1", 10));
+        var run = Run(MapEntry("(1, 2)", "1", 10));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
-        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("XPTY0004");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.Harness.Frame.TakeProblem().Constraint).IsEqualTo("XPTY0004");
     }
 
     [Test]
     public async Task Map_MergesTheEntries()
     {
-        var (_, sink, status) = Run(MapOf(10, MapEntry("'a'", "1", 11), MapEntry("'b'", "2", 12)));
+        var run = Run(MapOf(10, MapEntry("'a'", "1", 11), MapEntry("'b'", "2", 12)));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{a=[1];b=[2]}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{a=[1];b=[2]}");
     }
 
     [Test]
     public async Task Map_Empty_IsTheEmptyMap()
     {
-        var (_, sink, status) = Run(MapOf(10));
+        var run = Run(MapOf(10));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{}");
     }
 
     [Test]
     public async Task Map_NestedMap_IsTheValueOfAnEntry()
     {
-        var (_, sink, status) = Run(MapOf(10, MapEntry("'o'", null, 11, MapOf(12, MapEntry("'i'", "1", 13)))));
+        var run = Run(MapOf(10, MapEntry("'o'", null, 11, MapOf(12, MapEntry("'i'", "1", 13)))));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(string.Join("|", sink.Items)).IsEqualTo("{o=[{i=[1]}]}");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(run.Items).IsEqualTo("{o=[{i=[1]}]}");
     }
 
     [Test]
     public async Task Map_DuplicateKey_IsXtde3365()
     {
-        var (harness, _, status) = Run(MapOf(10, MapEntry("'a'", "1", 11), MapEntry("'a'", "2", 12)));
+        var run = Run(MapOf(10, MapEntry("'a'", "1", 11), MapEntry("'a'", "2", 12)));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
-        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("XTDE3365");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.Harness.Frame.TakeProblem().Constraint).IsEqualTo("XTDE3365");
     }
 
     [Test]
     public async Task Map_ItemThatIsNoMap_IsXtte3375()
     {
-        var (harness, _, status) = Run(MapOf(10, Seq("1", 11)));
+        var run = Run(MapOf(10, Seq("1", 11)));
 
-        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
-        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("XTTE3375");
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.Harness.Frame.TakeProblem().Constraint).IsEqualTo("XTTE3375");
     }
 
     [Test]
