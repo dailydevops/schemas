@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
 
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Pipeline;
@@ -71,6 +73,49 @@ public class XPathStaticContextMemoTests
         var second = binding.StaticContextOf(Scope(["", ""]), out _);
 
         _ = await Assert.That(second).IsSameReferenceAs(first);
+    }
+
+    [Test]
+    public async Task StaticContextOf_ConcurrentScopesOfOtherDocuments_KeepTheBaseContextStable(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var binding = Xslt2();
+        var expected = binding.StaticContextOf(Scope([]), out _);
+        var stop = false;
+
+        // Other builds that share the binding use their own namespace lists; they must not evict this scope's base context (#1645).
+        var noise = Task.Run(
+            () =>
+            {
+                while (!Volatile.Read(ref stop))
+                {
+                    _ = binding.StaticContextOf(
+                        new QueryStaticScope(
+                            [new(new DocumentLocation(BaseUri, 1, 1), "n", "urn:noise")],
+                            [],
+                            "file:///noise.sch",
+                            SchematronEdition.Iso2016
+                        ),
+                        out _
+                    );
+                }
+            },
+            cancellationToken
+        );
+
+        var stable = true;
+        for (var i = 0; i < 20_000 && stable; i++)
+        {
+            stable = ReferenceEquals(binding.StaticContextOf(Scope([]), out _), expected);
+        }
+
+        Volatile.Write(ref stop, true);
+        await noise.WaitAsync(cancellationToken);
+
+        _ = await Assert.That(stable).IsTrue();
     }
 
     [Test]
