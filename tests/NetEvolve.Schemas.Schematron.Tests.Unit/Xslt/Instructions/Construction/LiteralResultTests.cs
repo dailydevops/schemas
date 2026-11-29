@@ -123,6 +123,38 @@ public class LiteralResultTests
     }
 
     [Test]
+    public async Task ExtensionInstruction_WithFallback_RunsTheFallback()
+    {
+        var harness = new ConstructionHarness(
+            "<ex:thing><xsl:fallback><out/></xsl:fallback></ex:thing>",
+            rootAttributes: "extension-element-prefixes=\"ex\""
+        );
+
+        await Assert.That(harness.CompileCodes).IsEqualTo(string.Empty);
+        await Assert.That(harness.Tree()).StartsWith("<out");
+    }
+
+    [Test]
+    public async Task ExtensionInstruction_DesignatedOnTheElement_WithFallback_RunsTheFallback()
+    {
+        var harness = new ConstructionHarness(
+            "<ex:thing xsl:extension-element-prefixes=\"ex\"><xsl:fallback><out/></xsl:fallback></ex:thing>",
+            rootAttributes: string.Empty
+        );
+
+        await Assert.That(harness.Tree()).StartsWith("<out");
+    }
+
+    [Test]
+    public async Task ExtensionInstruction_WithoutFallback_IsTheUnsupportedConstructError()
+    {
+        var harness = new ConstructionHarness("<ex:thing/>", rootAttributes: "extension-element-prefixes=\"ex\"");
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
+    }
+
+    [Test]
     public async Task LiteralResultElement_DefaultCollation_Codepoint_IsAccepted()
     {
         var harness = new ConstructionHarness(
