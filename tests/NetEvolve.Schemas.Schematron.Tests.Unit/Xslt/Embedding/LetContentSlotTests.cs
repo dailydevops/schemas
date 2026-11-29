@@ -36,7 +36,8 @@ public class LetContentSlotTests
             string? declaredType,
             IReadOnlyList<SchematronNode> content,
             out SchematronProblem problem,
-            string? baseUri = null
+            string? baseUri = null,
+            QueryExpression? typeSource = null
         )
         {
             Binds++;
@@ -72,7 +73,8 @@ public class LetContentSlotTests
             string? declaredType,
             IReadOnlyList<SchematronNode> content,
             out SchematronProblem problem,
-            string? baseUri = null
+            string? baseUri = null,
+            QueryExpression? typeSource = null
         )
         {
             problem = new SchematronProblem(

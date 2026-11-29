@@ -132,6 +132,18 @@ internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
         return QueryStatus.Problem;
     }
 
+    public QueryStatus TryBindConverted(
+        int slot,
+        in XdmSequence value,
+        QueryExpression typeSource,
+        string constraint,
+        in DocumentLocation location
+    )
+    {
+        _values[slot] = value;
+        return QueryStatus.Ok;
+    }
+
     public bool TryGetValue(int slot, out XdmSequence value) => _values.TryGetValue(slot, out value);
 
     public void ClearValue(int slot) => _ = _values.Remove(slot);
