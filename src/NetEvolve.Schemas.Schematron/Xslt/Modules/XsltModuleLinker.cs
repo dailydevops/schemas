@@ -54,6 +54,7 @@ internal sealed class XsltModuleLinker
     private readonly IModuleLoader _loader;
     private readonly IProblemSink _problems;
     private readonly CancellationToken _cancellationToken;
+    private readonly XsltReferenceCondition? _condition;
     private readonly Dictionary<string, Module?> _byUri = new(StringComparer.Ordinal);
     private readonly HashSet<string> _active = new(StringComparer.Ordinal);
     private readonly List<Placement> _placements = [];
@@ -64,8 +65,17 @@ internal sealed class XsltModuleLinker
     /// <param name="loader">The loader of the build; its counts are shared with the Schematron <c>include</c>.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="cancellationToken">The token that the loads observe.</param>
+    /// <param name="condition">
+    /// Evaluates the <c>use-when</c> of an <c>xsl:include</c> or <c>xsl:import</c>; an excluded reference is dropped before it is
+    /// loaded or counted as a declaration. <see langword="null"/> keeps every reference.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
-    internal XsltModuleLinker(IModuleLoader loader, IProblemSink problems, CancellationToken cancellationToken)
+    internal XsltModuleLinker(
+        IModuleLoader loader,
+        IProblemSink problems,
+        CancellationToken cancellationToken,
+        XsltReferenceCondition? condition = null
+    )
     {
         ArgumentNullException.ThrowIfNull(loader);
         ArgumentNullException.ThrowIfNull(problems);
@@ -73,6 +83,7 @@ internal sealed class XsltModuleLinker
         _loader = loader;
         _problems = problems;
         _cancellationToken = cancellationToken;
+        _condition = condition;
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
@@ -305,8 +316,29 @@ internal sealed class XsltModuleLinker
             )
         )
         {
+            if (_condition is not null && IsReference(element.Node) && IsExcluded(element, systemId))
+            {
+                return;
+            }
+
             items.Add(element);
         }
+    }
+
+    private static bool IsReference(XmlNode node) =>
+        XsltElementReader.IsXslt(node, "import") || XsltElementReader.IsXslt(node, "include");
+
+    // An excluded reference is removed before it is loaded and before the placement of the imports is checked (XSLT 2.0 section 3.12).
+    private bool IsExcluded(XPathNode element, string? systemId)
+    {
+        if (_condition!(element, systemId, _problems, out var excluded))
+        {
+            return excluded;
+        }
+
+        // A condition that failed is reported once; the reference is not loaded on top of it.
+        _failed = true;
+        return true;
     }
 
     // Every xsl:import precedes all other top-level elements of its module; an xsl:include counts as another element.

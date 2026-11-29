@@ -4,8 +4,10 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
+using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -109,6 +111,24 @@ internal sealed class ModelResolver : IModelResolver
             top.Add(new XPathNode(child));
         }
 
-        return new XsltModuleLinker(loader, problems, default).TryLink(top, schema.Location.Source, out modules);
+        return new XsltModuleLinker(loader, problems, default, ReferenceCondition(schema)).TryLink(
+            top,
+            schema.Location.Source,
+            out modules
+        );
     }
+
+    // The condition of an xsl:include or xsl:import runs on the binding the schema names, before the schema is compiled: it sees no
+    // variable, so a static parameter or variable is not part of it. A binding that is not registered is reported by the compiler.
+    private static XsltReferenceCondition? ReferenceCondition(SchematronSchema schema) =>
+        PipelineBindings.Registry.TryResolve(schema, out var binding, out _)
+            ? (XPathNode element, string? systemId, IProblemSink sink, out bool excluded) =>
+                XsltUseWhen.TryIsExcluded(
+                    element,
+                    binding,
+                    XsltDeclarations.Scope(schema, element, []),
+                    new XsltModuleProblemSink(sink, systemId),
+                    out excluded
+                )
+            : null;
 }

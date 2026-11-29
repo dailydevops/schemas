@@ -706,23 +706,29 @@ internal sealed class XsltDeclarations
     }
 
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.
-    private QueryStaticScope Scope(XPathNode element)
+    private QueryStaticScope Scope(XPathNode element) => Scope(_schema, element, _variableNames);
+
+    internal static QueryStaticScope Scope(
+        SchematronSchema schema,
+        XPathNode element,
+        IReadOnlyList<string> variableNames
+    )
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
 
         var names = element.Tree.Names;
-        var namespaces = new List<SchematronNamespace>(_schema.Namespaces);
+        var namespaces = new List<SchematronNamespace>(schema.Namespaces);
         for (var ns = element.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
         {
             var prefix = ns.Name.Local.IsEmpty ? string.Empty : names.GetString(ns.Name.Local);
             if (prefix.Length > 0 && !string.Equals(prefix, "xml", StringComparison.Ordinal))
             {
-                namespaces.Add(new SchematronNamespace(_schema.Location, prefix, ns.StringValue));
+                namespaces.Add(new SchematronNamespace(schema.Location, prefix, ns.StringValue));
             }
         }
 
         // The base of the element: an xml:base on it or an ancestor, composed over the document URI of its tree (#1499).
-        var baseUri = SchemaBase.Text(element.BaseUri()) ?? _schema.Location.Source;
-        return new QueryStaticScope(namespaces, _variableNames, baseUri, _schema.Edition);
+        var baseUri = SchemaBase.Text(element.BaseUri()) ?? schema.Location.Source;
+        return new QueryStaticScope(namespaces, variableNames, baseUri, schema.Edition);
     }
 }
