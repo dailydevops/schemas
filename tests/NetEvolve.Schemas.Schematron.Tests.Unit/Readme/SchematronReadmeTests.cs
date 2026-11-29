@@ -391,22 +391,30 @@ public class SchematronReadmeTests
         var readme = ReadmeSamples.ReadText(Readme);
         var registry = XsltRegistryCatalog.Shared.Default;
         var rows = 0;
+        var stageRows = 0;
 
         foreach (var local in XsltElementNames.All())
         {
             var name = new XPathQName(XsltInstructionRegistry.Namespace, local);
+            var listed = Row(readme, "`xsl:" + local + "`");
+            if (listed is { Length: > 2 } && HasStage(listed[2]))
+            {
+                stageRows++;
+            }
+
             if (!registry.TryGet(in name, out _))
             {
                 continue;
             }
 
             rows++;
-            var row = Row(readme, "`xsl:" + local + "`");
+            var row = listed;
             await Assert.That(row).IsNotNull().Because("xsl:" + local);
             await Assert.That(HasStage(row![2])).IsTrue().Because("xsl:" + local);
         }
 
-        await Assert.That(rows).IsEqualTo(37);
+        // Every registered instruction has a staged row, and no other xsl: element has one.
+        await Assert.That(stageRows).IsEqualTo(rows);
     }
 
     [Test]
