@@ -248,7 +248,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:document` | instruction | 4 | |
 | literal result element | instruction | 4 | Has no XSLT name; the registry holds one entry for it. |
 | text node | instruction | 4 | Character data of a sequence constructor; the registry holds one entry for it. |
-| `xsl:for-each-group` | instruction | 5 | `group-by`, `group-adjacent`, `group-starting-with`, and `group-ending-with`. `composite="yes"` with `group-by` and `group-adjacent` needs the `xslt3` binding and groups by the whole key sequence (below `xslt3` it is the unsupported construct error); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
+| `xsl:for-each-group` | instruction | 5 | `group-by`, `group-adjacent`, `group-starting-with`, and `group-ending-with`. `composite="yes"` with `group-by` and `group-adjacent` needs the `xslt3` binding and groups by the whole key sequence (below `xslt3` it is the unsupported construct error); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). `collation` and `composite` are attribute value templates that are resolved once per execution ([#1578](https://github.com/dailydevops/schemas/issues/1578)). |
 | `xsl:merge` | instruction | 5 | Needs the `xslt3` binding (below it the unsupported construct error). One or more `xsl:merge-source` with `select`, `name`, `for-each-item` (every item is an input of its own), and `sort-before-merge`; each has the same number of `xsl:merge-key` with `select`, `order`, and the same `order` and `data-type` in every source. An input out of key order is XTDE2220 unless it is sorted first. Items with equal keys form one group in source, input, and position order. Not supported: `for-each-source`, `streamable="yes"`, `use-accumulators`, `data-type="number"`, a sequence constructor as merge key, collations other than codepoint, and attribute value templates ([#1549](https://github.com/dailydevops/schemas/issues/1549)). |
 | `xsl:merge-source` | child of `xsl:merge` | 5 | |
 | `xsl:merge-key` | child of `xsl:merge-source` | 5 | |
@@ -294,7 +294,6 @@ The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `
 | --- | --- |
 | `type` and `validation` on the construction instructions and on literal result elements | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | A `xsl:default-collation` other than the codepoint collation, and extension instructions designated by `xsl:extension-element-prefixes`, on a literal result element | [#1576](https://github.com/dailydevops/schemas/issues/1576) |
-| An attribute value template with an expression in the attributes of `xsl:for-each-group` | [#1578](https://github.com/dailydevops/schemas/issues/1578) |
 | A collation other than the codepoint collation on `xsl:sort`, `xsl:for-each-group`, and `xsl:key` | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |
 | `static` on `xsl:variable` and `xsl:param` | DEF-28 ([#40](https://github.com/dailydevops/schemas/issues/40)) |
 

@@ -18,6 +18,7 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
 {
     private readonly QueryExpression _select;
     private readonly XsltGrouping _grouping;
+    private readonly XsltGroupAttributes _attributes;
     private readonly XsltSortKey[] _keys;
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
@@ -26,6 +27,7 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
     internal XsltForEachGroupExecutable(
         QueryExpression select,
         XsltGrouping grouping,
+        XsltGroupAttributes attributes,
         XsltSortKey[] keys,
         XsltBodyExecutable body,
         int slotEnd,
@@ -34,16 +36,18 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
     {
         ArgumentNullException.ThrowIfNull(select);
         ArgumentNullException.ThrowIfNull(grouping);
+        ArgumentNullException.ThrowIfNull(attributes);
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(body);
 
         _select = select;
         _grouping = grouping;
+        _attributes = attributes;
         _keys = keys;
         _body = body;
         _location = location;
         SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
-        var slots = new SlotSet().Add(select).Add(grouping.ReferencedSlots).Add(body);
+        var slots = new SlotSet().Add(select).Add(grouping.ReferencedSlots).Add(attributes.ReferencedSlots).Add(body);
         foreach (var key in keys)
         {
             _ = slots.Add(key);
@@ -75,9 +79,14 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
             );
         }
 
+        if (_attributes.TryResolve(frame, in _location, _grouping, out var grouping) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
         using var items = new ItemBuffer(frame.MaxSequenceLength);
         var groups = new List<XsltGroup>();
-        if (TryForm(frame, items, groups) == QueryStatus.Problem)
+        if (TryForm(frame, grouping, items, groups) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
@@ -110,7 +119,7 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
     }
 
     // Evaluates select into the population and assigns its items to groups.
-    private QueryStatus TryForm(XsltFrame frame, ItemBuffer items, List<XsltGroup> groups)
+    private QueryStatus TryForm(XsltFrame frame, XsltGrouping grouping, ItemBuffer items, List<XsltGroup> groups)
     {
         if (frame.Run.TryEvaluate(_select, frame.Focus, items) == QueryStatus.Problem)
         {
@@ -125,7 +134,7 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
                     _location
                 )
             )
-            : _grouping.TryGroup(frame, items, groups);
+            : grouping.TryGroup(frame, items, groups);
     }
 
     // Orders the groups and runs the body once per group in processing order.
