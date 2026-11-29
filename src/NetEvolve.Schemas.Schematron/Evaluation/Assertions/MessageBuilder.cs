@@ -71,7 +71,7 @@ internal sealed class MessageBuilder
         ArgumentNullException.ThrowIfNull(into);
 
         content = null;
-        if (!message.HasCopyOf)
+        if (!message.HasContent)
         {
             return Append(message.Parts, in focus, into);
         }
@@ -80,7 +80,7 @@ internal sealed class MessageBuilder
         {
             var missing = new SchematronProblem(
                 SchematronDiagnosticCodes.XsltUnsupported,
-                "The property holds xsl:copy-of, and the run has no component that builds its content.",
+                "The property holds XSLT content, and the run has no component that builds its content.",
                 message.Location
             );
             _problems.Add(in missing);
@@ -160,8 +160,13 @@ internal sealed class MessageBuilder
             }
 
             var mark = into.Length;
-            var isCopy = part.Kind == MessagePartKind.CopyOf;
-            var status = isCopy ? AppendCopyOf(part, in focus, into, content) : AppendPart(part, in focus, into);
+            var isCopy = part.Kind is MessagePartKind.CopyOf or MessagePartKind.XsltContent;
+            var status = part.Kind switch
+            {
+                MessagePartKind.CopyOf => AppendCopyOf(part, in focus, into, content),
+                MessagePartKind.XsltContent => AppendXsltContent(part, in focus, into, content),
+                _ => AppendPart(part, in focus, into),
+            };
             if (status != QueryStatus.Ok)
             {
                 return status;
@@ -243,6 +248,37 @@ internal sealed class MessageBuilder
         {
             into.Rewind(mark);
             ReportRun();
+            return QueryStatus.Problem;
+        }
+
+        if (into.Failure is { } failure)
+        {
+            into.Rewind(mark);
+            Report(failure, part);
+            return QueryStatus.Problem;
+        }
+
+        return CheckLength(part, into);
+    }
+
+    // The instruction runs through the seam into the same sink as a copy-of, so the text, the holder attributes, and XTDE0410 behave alike.
+    private QueryStatus AppendXsltContent(
+        MessagePart part,
+        in QueryFocus focus,
+        TextSink into,
+        IFindingContentBuilder content
+    )
+    {
+        // A content that fails leaves nothing of itself in the text; the property is dropped as a whole.
+        var mark = into.Length;
+        _copies.Begin(into, content);
+        if (
+            _embedded!.TryRunPropertyContent(_run, _binder, part.Content!, in focus, _copies, out var problem)
+            != QueryStatus.Ok
+        )
+        {
+            into.Rewind(mark);
+            _problems.Add(in problem);
             return QueryStatus.Problem;
         }
 

@@ -32,7 +32,7 @@ internal sealed class CompiledMessage
         See = see ?? string.Empty;
         for (var i = 0; i < parts.Length; i++)
         {
-            HasCopyOf |= parts[i].Kind == MessagePartKind.CopyOf;
+            HasContent |= parts[i].Kind is MessagePartKind.CopyOf or MessagePartKind.XsltContent;
         }
     }
 
@@ -61,6 +61,6 @@ internal sealed class CompiledMessage
     /// <summary>Gets the <c>see</c> of the diagnostic or property, empty when it has none.</summary>
     internal string See { get; }
 
-    /// <summary>Gets a value indicating whether a part is an <c>xsl:copy-of</c>, so the property has structured content besides its text.</summary>
-    internal bool HasCopyOf { get; }
+    /// <summary>Gets a value indicating whether a part is an <c>xsl:copy-of</c> or other XSLT content, so the property has structured content besides its text.</summary>
+    internal bool HasContent { get; }
 }

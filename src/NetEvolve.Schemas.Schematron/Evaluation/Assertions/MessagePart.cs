@@ -12,7 +12,8 @@ internal sealed class MessagePart
         QueryExpression? expression = null,
         string? attribute = null,
         MessagePart[]? children = null,
-        bool copyNamespaces = true
+        bool copyNamespaces = true,
+        IPropertyContent? content = null
     )
     {
         Kind = kind;
@@ -22,6 +23,7 @@ internal sealed class MessagePart
         Attribute = attribute;
         Children = children ?? [];
         CopyNamespaces = copyNamespaces;
+        Content = content;
     }
 
     internal MessagePartKind Kind { get; }
@@ -41,4 +43,7 @@ internal sealed class MessagePart
 
     /// <summary>Gets a value indicating whether a <see cref="MessagePartKind.CopyOf"/> keeps the namespace nodes of the copied elements; <see langword="false"/> for <c>copy-namespaces="no"</c>.</summary>
     internal bool CopyNamespaces { get; }
+
+    /// <summary>Gets the compiled XSLT content of a <see cref="MessagePartKind.XsltContent"/>, <see langword="null"/> for every other kind.</summary>
+    internal IPropertyContent? Content { get; }
 }
