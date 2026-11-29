@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Core.CoreFixture;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Formatting.FormatFixture;
@@ -44,14 +45,21 @@ public class DecimalFormatExponentSeparatorTests
     {
         using var context = new XPathEvaluationContext();
         context.Host.DecimalFormats = table;
-        return RunIn(
-            Scope(binding),
-            context,
-            "format-number",
-            XdmItem.FromDouble(double.Parse(number, CultureInfo.InvariantCulture)),
-            S(picture),
-            S(name)
-        );
+        try
+        {
+            return RunIn(
+                Scope(binding),
+                context,
+                "format-number",
+                XdmItem.FromDouble(double.Parse(number, CultureInfo.InvariantCulture)),
+                S(picture),
+                S(name)
+            );
+        }
+        catch (XPathException failure)
+        {
+            return "error:" + failure.Diagnostic.Code;
+        }
     }
 
     [Test]

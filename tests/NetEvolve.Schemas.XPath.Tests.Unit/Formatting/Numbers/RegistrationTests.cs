@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Formatting.Numbers;
 
+using System;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -121,6 +123,18 @@ public class RegistrationTests
     }
 
     [Test]
-    public async Task Xslt30Host_IsTheNextFlag_AndNoSlot() =>
-        await Assert.That((int)XPathHostRequirements.Xslt30Host).IsEqualTo(64);
+    public async Task Xslt30Host_IsASingleFlagOfItsOwn()
+    {
+        var others = XPathHostRequirements.None;
+        foreach (var flag in Enum.GetValues<XPathHostRequirements>())
+        {
+            if (flag != XPathHostRequirements.Xslt30Host)
+            {
+                others |= flag;
+            }
+        }
+
+        await Assert.That(others & XPathHostRequirements.Xslt30Host).IsEqualTo(XPathHostRequirements.None);
+        await Assert.That(Enum.GetValues<XPathHostRequirements>().Length).IsEqualTo(8);
+    }
 }

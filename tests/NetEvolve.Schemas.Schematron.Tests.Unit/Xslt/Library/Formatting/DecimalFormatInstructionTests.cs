@@ -108,7 +108,7 @@ public class DecimalFormatInstructionTests
             )
         );
 
-        await Assert.That(XsltDecimalFormatDeclaration.Attributes.Count).IsEqualTo(10);
+        await Assert.That(XsltDecimalFormatDeclaration.Attributes.Count).IsEqualTo(11);
         string[] expected = [",", ".", "p", "m", "٠", "_", "|", "~", "inf", "none"];
         for (var i = 0; i < expected.Length; i++)
         {
@@ -123,10 +123,11 @@ public class DecimalFormatInstructionTests
 
         var declaration = fixture.CompileOne(Format(null, 10, "percent", "p"));
 
-        await Assert.That(declaration!.Values.Count).IsEqualTo(10);
+        await Assert.That(declaration!.Values.Count).IsEqualTo(11);
         await Assert.That(declaration.Values[2]).IsEqualTo("p");
         await Assert.That(declaration.Values[0]).IsNull();
         await Assert.That(declaration.Values[9]).IsNull();
+        await Assert.That(declaration.Values[10]).IsNull();
     }
 
     [Test]

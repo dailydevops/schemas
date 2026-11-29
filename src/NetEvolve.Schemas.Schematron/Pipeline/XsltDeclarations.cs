@@ -160,7 +160,8 @@ internal sealed class XsltDeclarations
             step._registry,
             step.Compile,
             problems,
-            out tables
+            out tables,
+            IsXslt3(binding)
         );
     }
 
@@ -204,7 +205,8 @@ internal sealed class XsltDeclarations
             step._registry,
             step.Compile,
             problems,
-            out var compiled
+            out var compiled,
+            IsXslt3(binding)
         );
         tables = new XsltModuleTables(
             compiled.Functions,
@@ -366,6 +368,9 @@ internal sealed class XsltDeclarations
     }
 
     // The second pass holds the declarations that are compiled in the scope of the plan: the functions and the attribute sets.
+    private static bool IsXslt3(IQueryBinding binding) =>
+        string.Equals(binding.Name, "xslt3", StringComparison.Ordinal);
+
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
