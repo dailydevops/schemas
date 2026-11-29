@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xsd.Derivation.Types;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
+using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 
 /// <summary>
@@ -95,6 +96,9 @@ internal sealed class ContentSubsumption
         _maxWork = maxWork;
         _registry = registry;
     }
+
+    /// <summary>Gets or sets the substitution groups; an element declaration that heads one is compared as the group of its members.</summary>
+    internal SubstitutionGroups? Substitutions { get; set; }
 
     /// <summary>Checks a content particle against the content particle it restricts.</summary>
     /// <param name="restriction">The content particle of the restriction.</param>
