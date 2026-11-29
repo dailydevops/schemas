@@ -40,7 +40,7 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// model (more positions or transitions than the automaton compiler accepts,
 /// more than <see cref="SubsumptionSearch.MaxVariables"/> counters, or an occurrence bound of 2^60 or more), or finds a violation only in a zone that is not exact (see <see cref="SubsumptionSearch"/>), gives
 /// <see cref="SubsumptionVerdict.Undecided"/>, and a report of it is an error with the clause
-/// <c>cos-content-act-restrict.ceiling</c>, as the other analyses of content models fail when they exceed a ceiling.
+/// <c>cos-content-act-restrict.ceiling</c>, as the other analyses of content models fail when they exceed a ceiling; a restriction whose expanded comparison is undecided is compared as the heads again, and only an undecided verdict of that comparison is reported.
 /// </para>
 /// <para>
 /// An element that a strict or lax wildcard matches has the global element declaration of its name as governing declaration when
@@ -53,7 +53,7 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) and type tables (clause 4.6,
 /// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
 /// in the value space of the element types; both models are read with the priority of an element declaration over a wildcard, see <see cref="SubsumptionSearch"/>, and
-/// the counters of a loop that are not run in step are decided only up to <see cref="SubsumptionSearch.WidenAfter"/> values per
+/// the counters of a loop that are not run in step are decided only up to <see cref="SubsumptionSearch.WidenScatteredAfter"/> values per
 /// pair of positions; occurrence bounds above <see cref="long.MaxValue"/> are
 /// read as unbounded (<see cref="Particle"/>). The recursion over nested groups is bounded by the depth of the schema documents,
 /// and the number of positions by the ceiling of the automaton compiler, which a group definition that is used many times

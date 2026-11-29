@@ -49,7 +49,7 @@ internal sealed class SubsumptionSearch
     internal const int WidenAfter = 64;
 
     /// <summary>The number of different zones of one pair of positions that are kept when they are not the points of one line, which counters that sum up (the members of a substitution group) reach.</summary>
-    internal const int WidenScatteredAfter = 512;
+    internal const int WidenScatteredAfter = 8192;
 
     /// <summary>The ceiling of the bounds that all zones of one check hold together, which limits its memory.</summary>
     internal const long MaxCells = 1L << 23;
