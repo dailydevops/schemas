@@ -49,8 +49,8 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// governing declaration for a wildcard of the base). A wildcard of the base subsumes a local element declaration whatever its
 /// process contents, so a restriction that the XSTS accepts stays valid. The names that <c>##defined</c> and
 /// <c>##definedSibling</c> refer to are symbols of the comparison too: a wildcard that uses a keyword is bound to the global
-/// element declarations of the registry and to the element declarations of its own content model, and of the names that
-/// <c>##defined</c> refers to and that neither model names, one per namespace is compared. Limitations: a global element declaration that heads a
+/// element declarations of the registry and to the element declarations of its own content model. Of the global element
+/// names that neither model names, one per namespace joins the alphabet of the comparison. Limitations: a global element declaration that heads a
 /// substitution group is compared as the choice of its instance members when <see cref="Substitutions"/> is set (a position of an
 /// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) and type tables (clause 4.6,
 /// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
