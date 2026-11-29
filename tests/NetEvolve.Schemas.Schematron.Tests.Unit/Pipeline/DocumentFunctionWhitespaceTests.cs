@@ -38,13 +38,9 @@ public class DocumentFunctionWhitespaceTests
         await Assert
             .That(
                 Validate(
-                        Validator(
-                            string.Empty,
-                            $"count({load}/codes/text()) = 3 and count({load}/codes/c/text()) = 1"
-                        ),
-                        Instance
-                    )
-                    .IsValid
+                    Validator(string.Empty, $"count({load}/codes/text()) = 3 and count({load}/codes/c/text()) = 1"),
+                    Instance
+                ).IsValid
             )
             .IsTrue();
 
@@ -55,13 +51,12 @@ public class DocumentFunctionWhitespaceTests
         await Assert
             .That(
                 Validate(
-                        Validator(
-                            "<xsl:strip-space elements=\"*\"/>",
-                            $"count({load}/codes/text()) = 0 and count({load}/codes/c/text()) = 0 and {load}/codes/d/text() = ' x '"
-                        ),
-                        Instance
-                    )
-                    .IsValid
+                    Validator(
+                        "<xsl:strip-space elements=\"*\"/>",
+                        $"count({load}/codes/text()) = 0 and count({load}/codes/c/text()) = 0 and {load}/codes/d/text() = ' x '"
+                    ),
+                    Instance
+                ).IsValid
             )
             .IsTrue();
 
@@ -70,13 +65,12 @@ public class DocumentFunctionWhitespaceTests
         await Assert
             .That(
                 Validate(
-                        Validator(
-                            "<xsl:strip-space elements=\"*\"/><xsl:preserve-space elements=\"c\"/>",
-                            "count(doc('codes.xml')/codes/text()) = 0 and count(doc('codes.xml')/codes/c/text()) = 1"
-                        ),
-                        Instance
-                    )
-                    .IsValid
+                    Validator(
+                        "<xsl:strip-space elements=\"*\"/><xsl:preserve-space elements=\"c\"/>",
+                        "count(doc('codes.xml')/codes/text()) = 0 and count(doc('codes.xml')/codes/c/text()) = 1"
+                    ),
+                    Instance
+                ).IsValid
             )
             .IsTrue();
 
@@ -85,13 +79,12 @@ public class DocumentFunctionWhitespaceTests
         await Assert
             .That(
                 Validate(
-                        Validator(
-                            "<xsl:strip-space elements=\"*\"/>",
-                            "document('codes.xml')/codes is doc('codes.xml')/codes and count(doc('codes.xml')/codes/text()) = 0"
-                        ),
-                        Instance
-                    )
-                    .IsValid
+                    Validator(
+                        "<xsl:strip-space elements=\"*\"/>",
+                        "document('codes.xml')/codes is doc('codes.xml')/codes and count(doc('codes.xml')/codes/text()) = 0"
+                    ),
+                    Instance
+                ).IsValid
             )
             .IsTrue();
 }
