@@ -1,0 +1,29 @@
+namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
+
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+
+/// <summary>One compiled <c>xsl:merge-source</c>: its optional name, the expressions that select its inputs, and its merge keys.</summary>
+internal sealed class MergeSource(
+    string? name,
+    QueryExpression? forEachItem,
+    QueryExpression select,
+    bool sortBeforeMerge,
+    XsltSortKey[] keys
+)
+{
+    /// <summary>Gets the name, or <see langword="null"/> when the source has none.</summary>
+    internal string? Name { get; } = name;
+
+    /// <summary>Gets <c>for-each-item</c>: every item is a merge input of its own, or <see langword="null"/> for one input.</summary>
+    internal QueryExpression? ForEachItem { get; } = forEachItem;
+
+    /// <summary>Gets <see langword="select"/>, evaluated once per input; its items are the input sequence.</summary>
+    internal QueryExpression Select { get; } = select;
+
+    /// <summary>Gets a value indicating whether the input is sorted by the keys before it is merged.</summary>
+    internal bool SortBeforeMerge { get; } = sortBeforeMerge;
+
+    /// <summary>Gets the merge keys, the primary key first.</summary>
+    internal XsltSortKey[] Keys { get; } = keys;
+}

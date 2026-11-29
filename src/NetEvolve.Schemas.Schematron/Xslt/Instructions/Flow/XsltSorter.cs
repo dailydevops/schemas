@@ -86,7 +86,8 @@ internal static class XsltSorter
             );
     }
 
-    private static QueryStatus TryEvaluateKey(
+    /// <summary>Evaluates one key for one item into a sort value; the problem is recorded on the frame.</summary>
+    internal static QueryStatus TryEvaluateKey(
         XsltFrame frame,
         XsltSortKey sort,
         in QueryFocus focus,
@@ -129,6 +130,59 @@ internal static class XsltSorter
                 )
             );
     }
+
+    /// <summary>Compares two key values by the rules of <c>xsl:sort</c>; the empty key is less than any value.</summary>
+    /// <param name="x">The first value.</param>
+    /// <param name="y">The second value.</param>
+    /// <param name="comparable"><see langword="false"/> when the two values are of categories that are not comparable; the result is then 0.</param>
+    /// <returns>A negative number, zero, or a positive number.</returns>
+    internal static int Compare(in SortValue x, in SortValue y, out bool comparable)
+    {
+        comparable = true;
+        if (x.Category == SortCategory.Empty || y.Category == SortCategory.Empty)
+        {
+            return x.Category == y.Category ? 0
+                : x.Category == SortCategory.Empty ? -1
+                : 1;
+        }
+
+        if (x.Category != y.Category || x.Category == SortCategory.Other)
+        {
+            comparable = false;
+            return 0;
+        }
+
+        return x.Category switch
+        {
+            SortCategory.Text => Math.Sign(CodepointComparison.Compare(x.Text!, y.Text!)),
+            SortCategory.Number => CompareNumbers(x.Item, y.Item),
+            _ => BooleanComparison.Compare(ComparisonRelation.LessThan, x.Item, y.Item) ? -1
+            : BooleanComparison.Compare(ComparisonRelation.GreaterThan, x.Item, y.Item) ? 1
+            : 0,
+        };
+    }
+
+    // NaN is equal to itself and less than any other number (XSLT 2.0 section 13.1.2); the XPath comparison orders it against nothing.
+    private static int CompareNumbers(in XdmItem x, in XdmItem y)
+    {
+        var xNaN = IsNaN(in x);
+        var yNaN = IsNaN(in y);
+        if (xNaN || yNaN)
+        {
+            return xNaN == yNaN ? 0
+                : xNaN ? -1
+                : 1;
+        }
+
+        return NumericComparison.Compare(ComparisonRelation.LessThan, x, y) ? -1
+            : NumericComparison.Compare(ComparisonRelation.GreaterThan, x, y) ? 1
+            : 0;
+    }
+
+    private static bool IsNaN(in XdmItem item) =>
+        item.Kind == XdmItemKind.XsDouble
+            ? item.TryGetDouble(out var d) && double.IsNaN(d)
+            : item.Kind == XdmItemKind.XsFloat && item.TryGetFloat(out var f) && float.IsNaN(f);
 
     /// <summary>Compares the items by their key values; a pair that cannot be compared counts as equal and is remembered.</summary>
     private sealed class KeyComparer
@@ -200,53 +254,13 @@ internal static class XsltSorter
 
         private int CompareValues(in SortValue x, in SortValue y, int key)
         {
-            if (x.Category == SortCategory.Empty || y.Category == SortCategory.Empty)
+            var order = XsltSorter.Compare(in x, in y, out var comparable);
+            if (!comparable && Incomparable < 0)
             {
-                return x.Category == y.Category ? 0
-                    : x.Category == SortCategory.Empty ? -1
-                    : 1;
+                Incomparable = key;
             }
 
-            if (x.Category != y.Category || x.Category == SortCategory.Other)
-            {
-                if (Incomparable < 0)
-                {
-                    Incomparable = key;
-                }
-
-                return 0;
-            }
-
-            return x.Category switch
-            {
-                SortCategory.Text => Math.Sign(CodepointComparison.Compare(x.Text!, y.Text!)),
-                SortCategory.Number => CompareNumbers(x.Item, y.Item),
-                _ => BooleanComparison.Compare(ComparisonRelation.LessThan, x.Item, y.Item) ? -1
-                : BooleanComparison.Compare(ComparisonRelation.GreaterThan, x.Item, y.Item) ? 1
-                : 0,
-            };
+            return order;
         }
-
-        // NaN is equal to itself and less than any other number (XSLT 2.0 section 13.1.2); the XPath comparison orders it against nothing.
-        private static int CompareNumbers(in XdmItem x, in XdmItem y)
-        {
-            var xNaN = IsNaN(in x);
-            var yNaN = IsNaN(in y);
-            if (xNaN || yNaN)
-            {
-                return xNaN == yNaN ? 0
-                    : xNaN ? -1
-                    : 1;
-            }
-
-            return NumericComparison.Compare(ComparisonRelation.LessThan, x, y) ? -1
-                : NumericComparison.Compare(ComparisonRelation.GreaterThan, x, y) ? 1
-                : 0;
-        }
-
-        private static bool IsNaN(in XdmItem item) =>
-            item.Kind == XdmItemKind.XsDouble
-                ? item.TryGetDouble(out var d) && double.IsNaN(d)
-                : item.Kind == XdmItemKind.XsFloat && item.TryGetFloat(out var f) && float.IsNaN(f);
     }
 }
