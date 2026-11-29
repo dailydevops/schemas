@@ -34,6 +34,10 @@ internal sealed class ScriptedXmlReader : IXmlReader
 
     public XmlReadStatus Pump<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET10_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         while (_next < _steps.Count)
         {
@@ -60,6 +64,10 @@ internal sealed class ScriptedXmlReader : IXmlReader
 
     private void Dispatch<TSink>(ref TSink sink, XmlEventRecord record)
         where TSink : IXmlSink
+#if NET10_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         switch (record.Kind)
         {
