@@ -10,7 +10,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Construction;
 public class ConditionalContentTests
 {
     [Test]
-    [Arguments("<r><xsl:where-populated><e/></xsl:where-populated></r>", "<r><e/></r>")]
+    [Arguments("<r><xsl:where-populated><e/></xsl:where-populated></r>", "<r/>")]
     [Arguments("<r><xsl:where-populated><e><xsl:value-of select=\"''\"/></e></xsl:where-populated></r>", "<r/>")]
     [Arguments("<r><xsl:where-populated><e>x</e></xsl:where-populated></r>", "<r><e>x</e></r>")]
     [Arguments("<r><xsl:where-populated><e a=\"1\"/></xsl:where-populated></r>", "<r/>")]
@@ -19,7 +19,10 @@ public class ConditionalContentTests
     [Arguments("<r><xsl:where-populated><xsl:text></xsl:text></xsl:where-populated></r>", "<r/>")]
     [Arguments("<r><xsl:where-populated><xsl:value-of select=\"''\"/></xsl:where-populated></r>", "<r/>")]
     [Arguments("<r><xsl:where-populated/></r>", "<r/>")]
-    [Arguments("<r><xsl:where-populated><a/><e/><b>t</b></xsl:where-populated></r>", "<r><a/><e/><b>t</b></r>")]
+    [Arguments(
+        "<r><xsl:where-populated><a><i/></a><e/><b>t</b></xsl:where-populated></r>",
+        "<r><a><i/></a><b>t</b></r>"
+    )]
     public async Task WherePopulated_KeepsOnlyTheItemsThatAreNotDeemedEmpty(string fragment, string expected)
     {
         ArgumentNullException.ThrowIfNull(fragment);
@@ -30,7 +33,9 @@ public class ConditionalContentTests
     [Test]
     public async Task WherePopulated_Atomic_ZeroLengthStringIsKept_AsAnItem()
     {
-        var harness = new ConstructionHarness("<xsl:where-populated><xsl:sequence select=\"1\"/></xsl:where-populated>");
+        var harness = new ConstructionHarness(
+            "<xsl:where-populated><xsl:sequence select=\"1\"/></xsl:where-populated>"
+        );
 
         await Assert.That(harness.Items()).IsEqualTo("atomic");
     }
@@ -53,10 +58,16 @@ public class ConditionalContentTests
     [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty></r>", "<r/>")]
     [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty><a/></r>", "<r><h/><a/></r>")]
     [Arguments("<r><a/><xsl:on-non-empty><f/></xsl:on-non-empty></r>", "<r><a/><f/></r>")]
-    [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty><a/><xsl:on-non-empty><f/></xsl:on-non-empty></r>", "<r><h/><a/><f/></r>")]
+    [Arguments(
+        "<r><xsl:on-non-empty><h/></xsl:on-non-empty><a/><xsl:on-non-empty><f/></xsl:on-non-empty></r>",
+        "<r><h/><a/><f/></r>"
+    )]
     [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty><xsl:value-of select=\"''\"/></r>", "<r/>")]
     [Arguments("<r><xsl:on-non-empty select=\"'h'\"/><a/></r>", "<r>h<a/></r>")]
-    [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty><a/><xsl:on-empty><x/></xsl:on-empty></r>", "<r><h/><a/></r>")]
+    [Arguments(
+        "<r><xsl:on-non-empty><h/></xsl:on-non-empty><a/><xsl:on-empty><x/></xsl:on-empty></r>",
+        "<r><h/><a/></r>"
+    )]
     [Arguments("<r><xsl:on-non-empty><h/></xsl:on-non-empty><xsl:on-empty><x/></xsl:on-empty></r>", "<r><x/></r>")]
     public async Task OnNonEmpty_RunsOnlyWhenAnOrdinaryItemIsNotVacuous_InItsPosition(string fragment, string expected)
     {

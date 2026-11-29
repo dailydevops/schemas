@@ -36,6 +36,14 @@ internal sealed class ItemSequenceSink : TemporaryTreeSink
         }
     }
 
+    /// <summary>Gets the number of items pushed so far; pending text becomes a text node item first.</summary>
+    /// <returns>The count.</returns>
+    internal int Mark()
+    {
+        FlushText();
+        return _count;
+    }
+
     /// <summary>Forgets the items and the pending text so the sink serves the next sequence; a sequence read before is a copy and stays valid.</summary>
     internal void Reset()
     {

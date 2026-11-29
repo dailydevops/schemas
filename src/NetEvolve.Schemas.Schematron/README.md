@@ -224,6 +224,9 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is `text` or `number` (a QName value is not supported); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
+| `xsl:where-populated` | instruction | 5 | Drops the items that are deemed empty (an element or document without children, another node with a zero-length string value), XSLT 3.0 section 8.4.1. |
+| `xsl:on-empty` | instruction | 5 | Runs only when every other instruction of its sequence constructor yields vacuous items; `select` or content, last and only once (XTSE0010). An attribute or namespace node of the other instructions in such a sequence constructor is not supported ([#814](https://github.com/dailydevops/schemas/issues/814)). |
+| `xsl:on-non-empty` | instruction | 5 | Runs, at its position, only when another instruction yields a non-vacuous item; same limits as `xsl:on-empty`. |
 | `xsl:fork` | instruction | 5 | Without streaming the branches run in document order and their results are concatenated ([#30](https://github.com/dailydevops/schemas/issues/30)); the content is `xsl:fallback` elements and either `xsl:sequence` branches only or `xsl:for-each-group` branches only, with at least one branch (`XTSE0010`). |
 | `xsl:iterate` | instruction | 5 | `select`, the `xsl:param` children (initial value from `select`, `as` limited to `xs:string`, `xs:boolean`, `xs:double`, and `xs:integer`; `required` and `tunnel` are not supported), an optional `xsl:on-completion`, and the body. The loop runs under the `xsl:for-each` item limit ([#20](https://github.com/dailydevops/schemas/issues/20)). |
 | `xsl:on-completion` | child of `xsl:iterate` | 5 | Runs without a focus when the items are used up, not after `xsl:break`; `select` or a sequence constructor. |
@@ -280,7 +283,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:source-document` | DEF-19 ([#31](https://github.com/dailydevops/schemas/issues/31)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |
-| `xsl:where-populated`, `xsl:on-empty`, `xsl:on-non-empty` | DEF-25 ([#37](https://github.com/dailydevops/schemas/issues/37)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
 An XSLT element that neither XSLT 2.0 nor 3.0 defines, and an extension instruction (an element in a namespace that `extension-element-prefixes` designates; the engine implements no extension namespace, [#1576](https://github.com/dailydevops/schemas/issues/1576)), run their `xsl:fallback` children in their place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
