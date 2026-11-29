@@ -135,12 +135,12 @@ public class ConstructionBranchTests
     }
 
     [Test]
-    public async Task CopyOfANamespaceNode_IntoAnItemSequence_IsTheUnsupportedConstructError()
+    public async Task CopyOfANamespaceNode_IntoAnItemSequence_IsAParentlessNamespaceNode()
     {
         var source = ConstructionSheet.Source("<s xmlns:q=\"urn:q\"/>");
         var harness = new ConstructionHarness("<xsl:copy-of select=\"$n\"/>", variables: ["n"]);
         harness.Bind("n", XdmSequence.Create(XdmItem.FromNode(new XPathNode(source.Node.FirstNamespace))));
 
-        await Assert.That(harness.Items()).IsEqualTo("problem:NES3204");
+        await Assert.That(harness.Items()).IsEqualTo("xmlns:q='urn:q'");
     }
 }
