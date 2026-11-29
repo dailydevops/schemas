@@ -11,10 +11,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// value is its text (SCH-84, #289).
 /// </summary>
 /// <remarks>Not thread-safe: one sink per message builder, started again for every <c>xsl:copy-of</c>.</remarks>
-internal sealed class CopyOfSink : ISequenceSink
+internal sealed class CopyOfSink : IFragmentSink
 {
     private TextSink? _text;
     private IFindingContentBuilder? _content;
+
+    private IFindingContentBuilder Started =>
+        _content ?? throw new InvalidOperationException("The sink was not started with Begin.");
 
     /// <inheritdoc />
     public SequenceSinkKind Kind => SequenceSinkKind.Items;
@@ -61,10 +64,14 @@ internal sealed class CopyOfSink : ISequenceSink
     }
 
     /// <inheritdoc />
-    public IXmlSink BeginTree() =>
-        throw new InvalidOperationException("A copy into the text of a property never builds a temporary tree.");
+    public IXmlSink BeginTree() => Started.BeginTree();
 
     /// <inheritdoc />
-    public XdmItem EndTree(IXmlSink tree) =>
-        throw new InvalidOperationException("A copy into the text of a property never builds a temporary tree.");
+    public XdmItem EndTree(IXmlSink tree) => Started.EndTree(tree);
+
+    /// <inheritdoc />
+    public IXmlSink BeginFragment() => Started.BeginFragment();
+
+    /// <inheritdoc />
+    public XdmItem EndFragment(IXmlSink tree) => Started.EndFragment(tree);
 }
