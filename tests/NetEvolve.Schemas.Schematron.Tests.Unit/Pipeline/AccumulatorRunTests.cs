@@ -185,4 +185,121 @@ public class AccumulatorRunTests
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
+
+    private const string Rule = "<xsl:accumulator-rule match=\"item\" select=\"$value + 1\"/>";
+
+    [Test]
+    [Arguments("<xsl:accumulator name=\"g:c\" initial-value=\"0\">" + Rule + "</xsl:accumulator>", "XTSE0280")]
+    [Arguments("<xsl:accumulator name=\"c\" initial-value=\"0\" as=\"xs:nope(\">" + Rule + "</xsl:accumulator>", null)]
+    [Arguments("<xsl:accumulator name=\"c\" initial-value=\"0\"/>", "XTSE0010")]
+    [Arguments("<xsl:accumulator name=\"c\" initial-value=\"0\">x</xsl:accumulator>", "XTSE0010")]
+    [Arguments("<xsl:accumulator name=\"c\" initial-value=\"0\"><other/>" + Rule + "</xsl:accumulator>", "XTSE0010")]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule select=\"1\"/></xsl:accumulator>",
+        "XTSE0020"
+    )]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule match=\"item\" phase=\"middle\" select=\"1\"/></xsl:accumulator>",
+        "XTSE0020"
+    )]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule match=\"item\" select=\"1\"><xsl:sequence select=\"2\"/></xsl:accumulator-rule></xsl:accumulator>",
+        "XTSE3190"
+    )]
+    public async Task InvalidDeclaration_IsReported(string declarations, string? constraint)
+    {
+        var failure = BuildFailure(Schema(declarations, "doc", "true()"));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+        if (constraint is not null)
+        {
+            await Assert.That(failure.Issues.Any(i => i.Constraint == constraint)).IsTrue();
+        }
+    }
+
+    [Test]
+    [Arguments("<xsl:accumulator initial-value=\"0\">" + Rule + "</xsl:accumulator>")]
+    [Arguments("<xsl:accumulator name=\"c\" initial-value=\"(\">" + Rule + "</xsl:accumulator>")]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule match=\"[\" select=\"1\"/></xsl:accumulator>"
+    )]
+    [Arguments(
+        "<xsl:accumulator name=\"c\" initial-value=\"0\"><xsl:accumulator-rule match=\"item\" select=\"(\"/></xsl:accumulator>"
+    )]
+    public async Task BrokenDeclaration_FailsTheBuild(string declarations)
+    {
+        var failure = BuildFailure(Schema(declarations, "doc", "true()"));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task TypedAccumulator_WithTheRuleInEndPhase_ComputesTheValue()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"c\" as=\"xs:integer\" initial-value=\"0\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
+            + "<xsl:accumulator-rule match=\"item\" phase=\"end\" select=\"$value + 1\"/></xsl:accumulator>";
+        var validator = Inline("doc", "accumulator-after('c') = 4", declarations);
+
+        await Assert.That(Validate(validator, Document).IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task PrefixedName_IsFoundThroughThePrefixAndThroughTheExpandedName()
+    {
+        const string declarations =
+            "<ns prefix=\"f\" uri=\"urn:f\"/>"
+            + "<xsl:accumulator name=\"f:c\" initial-value=\"0\">"
+            + Rule
+            + "</xsl:accumulator>";
+        var byPrefix = Inline("doc", "accumulator-after('f:c') = 4", declarations);
+        var expanded = Inline("doc", "accumulator-after('Q{urn:f}c') = 4", declarations);
+
+        await Assert.That(Validate(byPrefix, Document).IsValid).IsTrue();
+        await Assert.That(Validate(expanded, Document).IsValid).IsTrue();
+    }
+
+    [Test]
+    [Arguments("'1bad'")]
+    [Arguments("'Q{urn:f'")]
+    [Arguments("'Q{urn:f}'")]
+    [Arguments("'g:c'")]
+    [Arguments("('c', 'c')")]
+    [Arguments("'Q{urn:other}c'")]
+    public async Task InvalidOrUnknownName_IsXTDE3340(string name)
+    {
+        var issue = Validate(Inline("doc", $"accumulator-before({name}) = 0"), Document).Issues.Single();
+
+        await Assert.That(issue.Constraint).IsEqualTo("XTDE3340");
+    }
+
+    [Test]
+    public async Task NonNodeContextItem_IsAnError()
+    {
+        var validator = Inline("doc", "exists((1)[accumulator-before('c') = 0])");
+
+        await Assert.That(Validate(validator, Document).Issues.Single().Constraint).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task FailingRule_IsReportedAtTheCall()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"c\" initial-value=\"0\">"
+            + "<xsl:accumulator-rule match=\"item\" select=\"error()\"/></xsl:accumulator>";
+        var result = Validate(Inline("doc", "accumulator-after('c') = 0", declarations), Document);
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task FailingInitialValue_IsReportedAtTheCall()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"c\" initial-value=\"error()\">" + Rule + "</xsl:accumulator>";
+        var result = Validate(Inline("doc", "accumulator-before('c') = 0", declarations), Document);
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
 }
