@@ -230,4 +230,35 @@ public class NumberTests
     [Test]
     public async Task Number_Builds_NoLongerTheUnsupportedConstructError() =>
         await Assert.That(Build(Principal("<xsl:number value=\"1\"/>", "true()"))).IsNotNull();
+
+    [Test]
+    [Arguments("value=\"$e\"", "<a>4</a>", "4")]
+    [Arguments("value=\"' 5 '\"", "<a/>", "5")]
+    [Arguments("value=\"$e\" format=\"x\"", "<a>4</a>", "4")]
+    [Arguments("value=\"3\" format=\"-[1]-\"", "<a/>", "-[3]-")]
+    [Arguments("value=\"3\" format=\"-\"", "<a/>", "-3")]
+    [Arguments("value=\"3\" format=\"x\"", "<a/>", "3")]
+    [Arguments("value=\"3\" format=\"1\" grouping-separator=\"-\" grouping-size=\"1\"", "<a/>", "3")]
+    [Arguments("value=\"123\" format=\"1\" grouping-separator=\"-\" grouping-size=\"1\"", "<a/>", "1-2-3")]
+    [Arguments("value=\"1234\" grouping-separator=\".\" grouping-size=\"2\"", "<a/>", "12.34")]
+    [Arguments("value=\"12\" format=\"000\" grouping-separator=\",\" grouping-size=\"3\"", "<a/>", "012")]
+    [Arguments("value=\"7\" letter-value=\"traditional\" lang=\"en\"", "<a/>", "7")]
+    public async Task Value_ReadsNodesAndStringsAndFormatsOddTokens(string attributes, string instance, string expected)
+    {
+        var holds = Holds($"<xsl:number {attributes}/>", instance, $"string(f:n(., 0)) = '{expected}'");
+
+        await Assert.That(holds).IsTrue();
+    }
+
+    [Test]
+    [Arguments("grouping-size=\"0\" grouping-separator=\",\"")]
+    [Arguments("grouping-size=\"x\" grouping-separator=\",\"")]
+    [Arguments("letter-value=\"roman\"")]
+    [Arguments("format=\"1\" grouping-separator=\"1\" grouping-size=\"3\"")]
+    public async Task Number_InvalidFormatAttributes_FailTheBuild(string attributes)
+    {
+        var failure = Capture(() => _ = Build(Principal($"<xsl:number value=\"1\" {attributes}/>", "true()")));
+
+        await Assert.That(failure.Issues).IsNotEmpty();
+    }
 }
