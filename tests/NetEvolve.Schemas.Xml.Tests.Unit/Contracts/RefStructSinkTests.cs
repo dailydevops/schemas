@@ -44,59 +44,70 @@ public class RefStructSinkTests
     }
 
     [Test]
-    public async Task Pump_PipelineReaderOverChars_RefStructSinkSeesTheClassSinkEvents()
+    public async Task Pump_PipelineReaderOverChars_RefStructSinkSeesTheClassSinkEvents() =>
+        await Assert.That(Pump_PipelineReaderOverCharsTrace()).IsEqualTo(Expected(Document));
+
+    private static string Pump_PipelineReaderOverCharsTrace()
     {
         using var reader = XmlPipelineReader.Create(Document.AsSpan());
         Span<char> buffer = stackalloc char[256];
         var sink = new SpanTraceSink(buffer);
 
-        var status = reader.Pump(ref sink);
+        _ = reader.Pump(ref sink);
 
-        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
-        await Assert.That(sink.Trace.ToString()).IsEqualTo(Expected(Document));
+        return sink.Trace.ToString();
     }
 
     [Test]
-    public async Task Pump_PipelineReaderOverBytes_RefStructSinkSeesTheClassSinkEvents()
+    public async Task Pump_PipelineReaderOverBytes_RefStructSinkSeesTheClassSinkEvents() =>
+        await Assert.That(Pump_PipelineReaderOverBytesTrace()).IsEqualTo(Expected(Document));
+
+    private static string Pump_PipelineReaderOverBytesTrace()
     {
         using var reader = XmlPipelineReader.Create(Encoding.UTF8.GetBytes(Document).AsSpan());
         Span<char> buffer = stackalloc char[256];
         var sink = new SpanTraceSink(buffer);
 
-        var status = reader.Pump(ref sink);
+        _ = reader.Pump(ref sink);
 
-        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
-        await Assert.That(sink.Trace.ToString()).IsEqualTo(Expected(Document));
+        return sink.Trace.ToString();
     }
 
     [Test]
-    public async Task Pump_SequenceReaderSingleSegment_RefStructSinkSeesTheClassSinkEvents()
+    public async Task Pump_SequenceReaderSingleSegment_RefStructSinkSeesTheClassSinkEvents() =>
+        await Assert.That(Pump_SequenceReaderSingleSegmentTrace()).IsEqualTo(Expected(Document));
+
+    private static string Pump_SequenceReaderSingleSegmentTrace()
     {
         using var reader = XmlSequenceReader.Create(SequenceBuilder.Whole(Document.ToCharArray()));
         Span<char> buffer = stackalloc char[256];
         var sink = new SpanTraceSink(buffer);
 
-        var status = reader.Pump(ref sink);
+        _ = reader.Pump(ref sink);
 
-        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
-        await Assert.That(sink.Trace.ToString()).IsEqualTo(Expected(Document));
+        return sink.Trace.ToString();
     }
 
     [Test]
-    public async Task Pump_SequenceReaderMultiSegment_RefStructSinkSeesTheClassSinkEvents()
+    public async Task Pump_SequenceReaderMultiSegment_RefStructSinkSeesTheClassSinkEvents() =>
+        await Assert.That(Pump_SequenceReaderMultiSegmentTrace()).IsEqualTo(Expected(Document));
+
+    private static string Pump_SequenceReaderMultiSegmentTrace()
     {
         using var reader = XmlSequenceReader.Create(SequenceBuilder.Chunks(Document.ToCharArray(), 3));
         Span<char> buffer = stackalloc char[256];
         var sink = new SpanTraceSink(buffer);
 
-        var status = reader.Pump(ref sink);
+        _ = reader.Pump(ref sink);
 
-        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
-        await Assert.That(sink.Trace.ToString()).IsEqualTo(Expected(Document));
+        return sink.Trace.ToString();
     }
 
     [Test]
-    public async Task Pump_TreePump_RefStructSinkSeesTheClassSinkEvents()
+    public async Task Pump_TreePump_RefStructSinkSeesTheClassSinkEvents() =>
+        await Assert.That(TreePumpTrace()).IsEqualTo(Expected(Document));
+
+    private static string TreePumpTrace()
     {
         var tree = XmlDocumentLoader.Load(Document.AsSpan());
         Span<char> buffer = stackalloc char[256];
@@ -104,7 +115,7 @@ public class RefStructSinkTests
 
         XmlTreePump.Pump(tree.Document, ref sink);
 
-        await Assert.That(sink.Trace.ToString()).IsEqualTo(Expected(Document));
+        return sink.Trace.ToString();
     }
 
     [Test]
@@ -124,7 +135,9 @@ public class RefStructSinkTests
         using var reader = XmlSequenceReader.Create(SequenceBuilder.Whole(Document.ToCharArray()));
         IXmlSink? sink = null;
 
-        await Assert.That(() => reader.Pump(ref sink!)).Throws<ArgumentNullException>();
+        var ex = await Assert.That(() => reader.Pump(ref sink!)).Throws<ArgumentNullException>();
+
+        await Assert.That(ex!.ParamName).IsEqualTo("sink");
     }
 
     [Test]

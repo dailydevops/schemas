@@ -4,9 +4,14 @@ using System;
 
 /// <summary>
 /// The consumer of reader events, shared by the tree builder and the writer. A reader pumps into a class sink or a
-/// mutable struct sink passed by <see langword="ref"/>; ref struct sinks are not supported.
+/// mutable struct sink passed by <see langword="ref"/>.
 /// </summary>
 /// <remarks>
+/// On <c>net10.0</c> and later the span, sequence and tree pumps (<c>XmlPipelineReader</c>, <c>XmlSequenceReader</c>,
+/// <c>XmlTreePump</c>, <c>IXmlReader.Pump</c>) also accept a ref struct sink, for example one that holds a
+/// <see cref="Span{T}"/> over a caller buffer. <c>netstandard2.0</c> and <c>XmlStreamReader&lt;TSink&gt;</c> do not,
+/// because the sink lives in a class field or across an <see langword="await"/>.
+/// A ref struct sink is never offered the optional attribute info facts, the same as any other struct sink.
 /// An exception thrown by a sink is the sink's own failure; it propagates unchanged and the reader is unusable afterwards.
 /// Events arrive in document order: start and attribute events of an element are emitted when its start tag is complete.
 /// </remarks>

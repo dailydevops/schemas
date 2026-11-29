@@ -53,7 +53,7 @@ public static class XmlTreePump
         if (!typeof(TSink).IsValueType)
         {
 #if NET9_0_OR_GREATER
-            ArgumentNullException.ThrowIfNull(Unsafe.As<TSink, object?>(ref sink));
+            ArgumentNullException.ThrowIfNull(Unsafe.As<TSink, object?>(ref sink), nameof(sink));
 #else
             ArgumentNullException.ThrowIfNull(sink);
 #endif
