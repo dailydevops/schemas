@@ -261,4 +261,30 @@ public class NumberTests
 
         await Assert.That(failure.Issues).IsNotEmpty();
     }
+
+    [Test]
+    [Arguments("value=\"error()\"", "<a/>")]
+    [Arguments("select=\"error()\"", "<a/>")]
+    [Arguments("select=\"$e\" count=\"p[error()]\"", Siblings)]
+    [Arguments("select=\"$e\" count=\"s[error()]\" level=\"multiple\"", Siblings)]
+    [Arguments("select=\"$e\" count=\"p\" from=\"s[error()]\"", Siblings)]
+    [Arguments("select=\"$e\" count=\"p\" from=\"s[error()]\" level=\"multiple\"", Siblings)]
+    [Arguments("select=\"$e\" count=\"p[error()]\" level=\"any\"", Siblings)]
+    [Arguments("select=\"$e\" count=\"p\" from=\"s[error()]\" level=\"any\"", Siblings)]
+    public async Task Number_ExpressionOrPatternThatFails_FailsTheEvaluation(string attributes, string instance)
+    {
+        var number = $"<xsl:number {attributes}/>";
+        var test = "string-length(f:n((//p)[3], 0)) >= 0";
+        var issues = Validate(Build(Principal(number, test)), instance).Issues;
+
+        await Assert.That(issues).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task Number_ContextItemThatIsNotANode_IsXTTE0990()
+    {
+        var constraint = Issue("<xsl:for-each select=\"1\"><xsl:number/></xsl:for-each>", "<a/>", "f:n(., 0) = '1'");
+
+        await Assert.That(constraint).IsEqualTo("XTTE0990");
+    }
 }
