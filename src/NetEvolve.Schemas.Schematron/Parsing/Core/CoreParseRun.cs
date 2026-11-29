@@ -423,7 +423,7 @@ internal sealed partial class CoreParseRun
             }
             else if (child.Kind == XmlNodeKind.Element)
             {
-                (content ??= []).Add(ParseForeign(child));
+                (content ??= []).Add(ParseForeign(child, null, true));
                 hasContent = true;
             }
         }

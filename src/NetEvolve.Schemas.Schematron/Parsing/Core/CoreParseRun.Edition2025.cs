@@ -221,12 +221,14 @@ internal sealed partial class CoreParseRun
     {
         var declarations = declareNamespaces ? Declarations(element, inherited) : null;
         var attributes = new List<KeyValuePair<string, string>>();
+        var attributePrefixes = new List<string>();
         for (var attribute = element.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
             var name = attribute.Name;
             var local = _names.GetString(name.Local);
             var key = name.NamespaceUri.IsEmpty ? local : "{" + _names.GetString(name.NamespaceUri) + "}" + local;
             attributes.Add(new KeyValuePair<string, string>(key, attribute.StringValue));
+            attributePrefixes.Add(name.Prefix.IsEmpty ? string.Empty : _names.GetString(name.Prefix));
         }
 
         var scope = declareNamespaces ? InScope(element) : null;
@@ -249,7 +251,9 @@ internal sealed partial class CoreParseRun
             LocalName(element),
             attributes.ToArray(),
             children.ToArray(),
-            declarations
+            declarations,
+            element.Name.Prefix.IsEmpty ? string.Empty : _names.GetString(element.Name.Prefix),
+            attributePrefixes.ToArray()
         );
     }
 
