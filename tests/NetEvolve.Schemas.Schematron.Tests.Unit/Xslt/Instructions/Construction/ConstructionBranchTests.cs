@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -14,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>The remaining paths of the construction instructions: sinks that forward, failures of the parts of an instruction, and the fixup against inherited prefixes.</summary>
 public class ConstructionBranchTests
 {
-    private static CopySink NewCopySink(ItemSequenceSink inner) =>
+    private static CopySink NewCopySink(ISequenceSink inner) =>
         new(new ConstructionHarness("<out/>").Frame, inner, default);
 
     [Test]
@@ -38,16 +39,17 @@ public class ConstructionBranchTests
     public async Task CopySink_AfterAFailure_IgnoresTheLaterItems()
     {
         var source = ConstructionSheet.Source("<s k=\"1\"/>");
-        var inner = new ItemSequenceSink(SinkTestSupport.NewTable());
+        using var inner = new ItemBuffer(10);
         var copies = NewCopySink(inner);
         var attribute = XdmItem.FromNode(new XPathNode(source.Node.FirstAttribute));
         var number = XdmItem.FromInteger(1);
 
+        // An expression sink builds no tree, so the node cannot be copied.
         copies.Item(in attribute);
         copies.Item(in number);
 
         await Assert.That(copies.Failed).IsTrue();
-        await Assert.That(inner.Result.Count).IsEqualTo(0);
+        await Assert.That(inner.GetSize()).IsEqualTo(0);
     }
 
     [Test]
@@ -135,12 +137,12 @@ public class ConstructionBranchTests
     }
 
     [Test]
-    public async Task CopyOfANamespaceNode_IntoAnItemSequence_IsTheUnsupportedConstructError()
+    public async Task CopyOfANamespaceNode_IntoAnItemSequence_IsAParentlessNamespaceNode()
     {
         var source = ConstructionSheet.Source("<s xmlns:q=\"urn:q\"/>");
         var harness = new ConstructionHarness("<xsl:copy-of select=\"$n\"/>", variables: ["n"]);
         harness.Bind("n", XdmSequence.Create(XdmItem.FromNode(new XPathNode(source.Node.FirstNamespace))));
 
-        await Assert.That(harness.Items()).IsEqualTo("problem:NES3204");
+        await Assert.That(harness.Items()).IsEqualTo("xmlns:q='urn:q'");
     }
 }

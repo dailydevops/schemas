@@ -144,7 +144,7 @@ public class LiteralResultTests
     }
 
     [Test]
-    public async Task LiteralResultElement_InAnItemSequence_IsAnElementWithADocumentParent()
+    public async Task LiteralResultElement_InAnItemSequence_IsAParentlessElement()
     {
         var harness = new ConstructionHarness("<out a=\"1\"/>");
         var sink = new Schematron.Xslt.Construction.ItemSequenceSink(SinkTestSupport.NewTable());
@@ -153,12 +153,11 @@ public class LiteralResultTests
         var item = sink.Result[0];
         _ = item.TryGetNode(out var node);
 
-        // Limitation: the Xml tree builder starts every temporary tree with a document node, so the element has a parent.
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(sink.Result.Count).IsEqualTo(1);
         await Assert.That(NodeDump.Of(in item)).IsEqualTo("<out a='1'/>");
         await Assert.That(node.Node.Kind).IsEqualTo(XmlNodeKind.Element);
-        await Assert.That(node.Node.Parent.Kind).IsEqualTo(XmlNodeKind.Document);
+        await Assert.That(node.Node.Parent.IsEmpty).IsTrue();
     }
 
     [Test]

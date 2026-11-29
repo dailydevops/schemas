@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -10,7 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// nodes by reference, so every node is copied on its way (XSLT 2.0 section 11.9.2), while atomic values and text pass unchanged. A
 /// tree sink copies the nodes it receives itself and needs no such step.
 /// </summary>
-internal sealed class CopySink : ISequenceSink
+internal sealed class CopySink : IFragmentSink
 {
     private readonly XsltFrame _frame;
     private readonly ISequenceSink _inner;
@@ -60,4 +61,10 @@ internal sealed class CopySink : ISequenceSink
 
     /// <inheritdoc />
     public XdmItem EndTree(IXmlSink tree) => _inner.EndTree(tree);
+
+    /// <inheritdoc />
+    public IXmlSink BeginFragment() => FragmentSinks.Begin(_inner);
+
+    /// <inheritdoc />
+    public XdmItem EndFragment(IXmlSink tree) => FragmentSinks.End(_inner, tree);
 }
