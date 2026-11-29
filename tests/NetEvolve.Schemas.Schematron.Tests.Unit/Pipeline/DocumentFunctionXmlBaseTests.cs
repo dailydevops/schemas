@@ -162,4 +162,57 @@ public class DocumentFunctionXmlBaseTests
 
         await Assert.That(result.IsValid).IsTrue();
     }
+
+    private static string FunctionRule(string functionAttributes = "") =>
+        "<ns prefix=\"f\" uri=\"urn:f\"/>"
+        + $"<xsl:function name=\"f:codes\"{functionAttributes}><xsl:sequence select=\"doc('codes.xml')//c\"/></xsl:function>"
+        + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"f:codes() = 'A'\">Failed.</assert></rule></pattern>";
+
+    [Test]
+    public async Task Doc_XmlBaseOnAnXslFunction_AppliesToItsBody()
+    {
+        var result = Run(FunctionRule(" xml:base=\"data/\""), Files());
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Doc_XmlBaseOnTheSchemaRoot_AppliesToAnXslFunctionBody()
+    {
+        var result = Run(FunctionRule(), Files(), " xml:base=\"data/\"");
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Doc_XslFunctionWithoutXmlBase_ResolvesAgainstTheSchemaAsBefore()
+    {
+        var result = Run(FunctionRule().Replace("'A'", "'Z'", StringComparison.Ordinal), Files());
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Doc_XmlBaseOnAnXslVariable_AppliesToItsSelect()
+    {
+        var result = Run(
+            "<xsl:variable name=\"c\" select=\"doc('codes.xml')//c\" xml:base=\"data/\"/>"
+                + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"$c = 'A'\">Failed.</assert></rule></pattern>",
+            Files()
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Document_BaseNodeIsALetWithElementContentUnderAnXmlBase_ResolvesAgainstThatBase()
+    {
+        var result = Run(
+            "<pattern id=\"p\"><rule context=\"doc\"><let name=\"n\" xml:base=\"data/\"><n/></let>"
+                + "<assert test=\"document('codes.xml', $n)//c = 'A'\">Failed.</assert></rule></pattern>",
+            Files()
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
 }
