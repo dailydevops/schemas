@@ -165,6 +165,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
         public void Dispose() { }
         public void Reset() { }
+        public void SetContextItem(in NetEvolve.Schemas.XPath.Xdm.Values.XdmItem item, int position, System.Func<int> sizeProvider) { }
         public void SetContextItem(in NetEvolve.Schemas.XPath.Xdm.Values.XdmItem item, int position = 1, int size = 1) { }
     }
     public sealed class XPathStaticContext

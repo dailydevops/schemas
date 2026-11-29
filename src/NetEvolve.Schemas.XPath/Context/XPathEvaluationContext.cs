@@ -127,6 +127,22 @@ public sealed class XPathEvaluationContext : IDisposable
         Focus = new XPathFocus(item, position, size);
     }
 
+    /// <summary>Sets the focus with a lazy size: <c>fn:last()</c> asks <paramref name="sizeProvider"/> once and the answer is kept.</summary>
+    /// <param name="item">The context item.</param>
+    /// <param name="position">The one-based position.</param>
+    /// <param name="sizeProvider">Supplies the size of the sequence the item came from; called at most once, only when <c>fn:last()</c> is evaluated. An answer below <paramref name="position"/> is raised to it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="sizeProvider"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="position"/> is below one.</exception>
+    /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
+    public void SetContextItem(in XdmItem item, int position, Func<int> sizeProvider)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(sizeProvider);
+        ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
+
+        Focus = new XPathFocus(item, position, position, new LazyFocusSize(sizeProvider));
+    }
+
     /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
     /// <exception cref="ObjectDisposedException">The context is disposed.</exception>
     public void Reset()
