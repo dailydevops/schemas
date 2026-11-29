@@ -55,6 +55,12 @@ internal static class Fl
     /// <summary>An <c>xsl:fork</c>.</summary>
     internal static XmlElem Fork(int line, params object[] content) => Build("fork", line, [], content);
 
+    /// <summary>An <c>xsl:try</c>; attributes are passed as content.</summary>
+    internal static XmlElem Try(int line, params object[] content) => Build("try", line, [], content);
+
+    /// <summary>An <c>xsl:catch</c>; attributes are passed as content.</summary>
+    internal static XmlElem Catch(int line, params object[] content) => Build("catch", line, [], content);
+
     /// <summary>An <c>xsl:sort</c>.</summary>
     internal static XmlElem Sort(
         string? select,

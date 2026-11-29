@@ -330,6 +330,9 @@ internal static class MiniQuery
                     return One(XdmItem.FromBoolean(!Effective(a[0])));
                 case "string":
                     return One(XdmItem.FromString(Text(a[0])));
+                case "QName":
+                    // The mini language has no QName type; the expanded name as a string is enough for the callers.
+                    return One(XdmItem.FromString($"Q{{{Text(a[0])}}}{Text(a[1])}"));
                 case "string-length":
                     return One(XdmItem.FromInteger(Text(a[0]).Length));
                 case "concat":
