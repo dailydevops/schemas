@@ -101,6 +101,33 @@ public class PatternKeyStartTests
     }
 
     [Test]
+    public async Task TryCompile_IdStartWithTheWrongArguments_NamesTheExpectedArgumentInTheMessage()
+    {
+        var matcher = new PatternMatcher(new PatternTestBinding(true));
+
+        var compiled = matcher.TryCompile("id(@a)", PatternUse.RuleContext, Scope, out _, out var problem);
+
+        await Assert.That(compiled).IsFalse();
+        await Assert
+            .That(problem.Message)
+            .IsEqualTo(
+                "The call of id() that starts a pattern takes one argument that is a string literal or a variable reference."
+            );
+    }
+
+    [Test]
+    public async Task TryCompile_IdStartUnderAnXPathBinding_StaysUnsupported()
+    {
+        var matcher = new PatternMatcher(new PatternTestBinding());
+
+        var compiled = matcher.TryCompile("id('x')/a", PatternUse.RuleContext, Scope, out _, out var problem);
+
+        await Assert.That(compiled).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.PatternUnsupported);
+        await Assert.That(problem.Constraint).IsEqualTo("step-kind");
+    }
+
+    [Test]
     public async Task TryCompile_KeyStartUnderAnXPathBinding_StaysUnsupported()
     {
         var matcher = new PatternMatcher(new PatternTestBinding());
