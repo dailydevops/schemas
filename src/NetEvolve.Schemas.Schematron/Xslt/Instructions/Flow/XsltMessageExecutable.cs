@@ -3,19 +3,25 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using System;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>
-/// <c>xsl:message</c>: builds the message into a pooled text sink, sends it to the diagnostic channel of the frame, and fails with
+/// <c>xsl:message</c>: builds the message into a pooled text sink, or into a temporary tree when the content constructs nodes
+/// (its string value is the message), sends it to the diagnostic channel of the frame, and fails with
 /// the coded error XTMM9000 when <c>terminate</c> is yes. The result of the instruction is the empty sequence.
 /// </summary>
 internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private const string TerminateConstraint = "XTMM9000";
+    private const int MaxDistinctNames = 4096;
 
     private readonly QueryExpression? _select;
     private readonly XsltBodyExecutable _body;
     private readonly bool _terminate;
+    private readonly bool _tree;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -23,6 +29,7 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         QueryExpression? select,
         XsltBodyExecutable body,
         bool terminate,
+        bool tree,
         int slotEnd,
         DocumentLocation location
     )
@@ -32,6 +39,7 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         _select = select;
         _body = body;
         _terminate = terminate;
+        _tree = tree;
         _location = location;
         SlotEnd = slotEnd;
         _slots = new SlotSet().Add(select).Add(body).ToArray();
@@ -49,34 +57,42 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
-        using var text = new TextSink(frame.MaxMessageLength);
-        if (_select is not null && frame.Run.TryEvaluate(_select, frame.Focus, text) == QueryStatus.Problem)
+        string message;
+        if (_tree)
         {
-            return QueryStatus.Problem;
+            if (!TryBuildTree(frame, out message!))
+            {
+                return QueryStatus.Problem;
+            }
+        }
+        else
+        {
+            using var text = new TextSink(frame.MaxMessageLength);
+            if (_select is not null && frame.Run.TryEvaluate(_select, frame.Focus, text) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (_body.TryExecute(frame, text) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
+            if (text.Failure is { } failure)
+            {
+                return frame.Fail(
+                    new SchematronProblem(SchematronDiagnosticCodes.EvaluationFailed, failure, _location)
+                );
+            }
+
+            if (text.IsTruncated)
+            {
+                return LimitExceeded(frame, text.MaxLength);
+            }
+
+            message = text.ToString();
         }
 
-        if (_body.TryExecute(frame, text) == QueryStatus.Problem)
-        {
-            return QueryStatus.Problem;
-        }
-
-        if (text.Failure is { } failure)
-        {
-            return frame.Fail(new SchematronProblem(SchematronDiagnosticCodes.EvaluationFailed, failure, _location));
-        }
-
-        if (text.IsTruncated)
-        {
-            return frame.Fail(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.EvaluationLimitStop,
-                    $"The message of xsl:message is longer than the limit of {text.MaxLength} characters.",
-                    _location
-                )
-            );
-        }
-
-        var message = text.ToString();
         frame.Messages?.Message(message, _location);
         return _terminate
             ? frame.Fail(
@@ -88,5 +104,48 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
                 )
             )
             : QueryStatus.Ok;
+    }
+
+    private QueryStatus LimitExceeded(XsltFrame frame, int maxLength) =>
+        frame.Fail(
+            new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationLimitStop,
+                $"The message of xsl:message is longer than the limit of {maxLength} characters.",
+                _location
+            )
+        );
+
+    // The content constructs nodes: build them in a temporary tree over a private name table; the message is the string value.
+    private bool TryBuildTree(XsltFrame frame, out string? message)
+    {
+        message = null;
+        using var tree = new TreeContentSink(new SpanInterningNameTable(MaxDistinctNames));
+        var writer = ContentWriter.ForDocument(tree, tree.Content);
+        if (_select is not null && frame.Run.TryEvaluate(_select, frame.Focus, writer) == QueryStatus.Problem)
+        {
+            return false;
+        }
+
+        if (_body.TryExecute(frame, writer) == QueryStatus.Problem)
+        {
+            return false;
+        }
+
+        if ((writer.Problem ?? tree.Problem) is { } problem)
+        {
+            _ = frame.Fail(new SchematronProblem(problem.Code, problem.Message, _location, problem.Constraint));
+            return false;
+        }
+
+        _ = tree.Document.TryGetNode(out var document);
+        var value = document.Node.StringValue;
+        if (value.Length > frame.MaxMessageLength)
+        {
+            _ = LimitExceeded(frame, frame.MaxMessageLength);
+            return false;
+        }
+
+        message = value;
+        return true;
     }
 }
