@@ -211,6 +211,37 @@ public class EvaluationTests
     }
 
     [Test]
+    [Arguments("")]
+    [Arguments(" queryBinding=\"xslt\"")]
+    [Arguments(" queryBinding=\"xslt1\"")]
+    [Arguments(" queryBinding=\"xpath\"")]
+    public async Task RuleContext_RunsInXPath1CompatibilityMode(string binding)
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+
+        // A node set compared with a boolean converts the node set (true here); XPath 2.0 casts the attribute text and fails.
+        var schema = Wrap(Rule("<report test=\"true()\">Matched.</report>", "a[@id = true()]"), binding);
+
+        var result = Validate(Build(schema), "<a id=\"x\"/>");
+
+        await Assert.That(Messages(result)).IsEqualTo("Matched.");
+    }
+
+    [Test]
+    [Arguments(" queryBinding=\"xslt2\"")]
+    [Arguments(" queryBinding=\"xpath2\"")]
+    public async Task RuleContext_KeepsXPath2RulesUnderXPath2Bindings(string binding)
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+
+        var schema = Wrap(Rule("<report test=\"true()\">Matched.</report>", "a[@id = true()]"), binding);
+
+        var result = Validate(Build(schema), "<a id=\"x\"/>");
+
+        await Assert.That(result.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
+    }
+
+    [Test]
     public async Task XsltBinding_HasTheFunctionsOfXslt()
     {
         const string Xsl = "<ns prefix=\"xsl\" uri=\"http://www.w3.org/1999/XSL/Transform\"/>";
