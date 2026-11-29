@@ -189,6 +189,30 @@ public class LetContentTreeTests
     }
 
     [Test]
+    public async Task Content_RecordedPrefixes_AreKeptOnElementAndAttribute()
+    {
+        var (status, document, _) = Bind(
+            new SchematronForeignElement(
+                Where,
+                "urn:a",
+                "root",
+                [Attr("{urn:b}id", "7")],
+                [],
+                [new("a", "urn:a"), new("b", "urn:b")],
+                "a",
+                ["b"]
+            )
+        );
+
+        _ = PathQuery.Select(in document, "/*")[0].TryGetNode(out var root);
+        _ = PathQuery.Select(in document, "/*/@*")[0].TryGetNode(out var attribute);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(root.Tree!.Names.GetString(root.Node.Name.Prefix)).IsEqualTo("a");
+        await Assert.That(attribute.Tree!.Names.GetString(attribute.Node.Name.Prefix)).IsEqualTo("b");
+    }
+
+    [Test]
     public async Task Content_BoundTwice_IsTwoIndependentTrees()
     {
         var embedded = new EmbeddedContent();
