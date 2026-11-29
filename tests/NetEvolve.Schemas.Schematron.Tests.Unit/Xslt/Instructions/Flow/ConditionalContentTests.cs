@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 /// <summary>
 /// <c>xsl:where-populated</c>, <c>xsl:on-empty</c>, and <c>xsl:on-non-empty</c> (XSLT 3.0 section 8.4): the vacuous items of the
@@ -47,6 +49,10 @@ public class ConditionalContentTests
     [Arguments("<r><xsl:on-empty select=\"'none'\"/></r>", "<r>none</r>")]
     [Arguments("<r><xsl:text> </xsl:text><xsl:on-empty><x/></xsl:on-empty></r>", "<r> </r>")]
     [Arguments("<r><xsl:if test=\"false()\"><a/></xsl:if><xsl:on-empty><x/></xsl:on-empty></r>", "<r><x/></r>")]
+    [Arguments("<r><xsl:sequence select=\"''\"/><xsl:on-empty><x/></xsl:on-empty></r>", "<r><x/></r>")]
+    [Arguments("<r><xsl:sequence select=\"1\"/><xsl:on-empty><x/></xsl:on-empty></r>", "<r>1</r>")]
+    [Arguments("<r><xsl:document/><xsl:on-empty><x/></xsl:on-empty></r>", "<r><x/></r>")]
+    [Arguments("<r><xsl:document><e/></xsl:document><xsl:on-empty><x/></xsl:on-empty></r>", "<r><e/></r>")]
     public async Task OnEmpty_RunsOnlyWhenTheOrdinaryResultIsVacuous(string fragment, string expected)
     {
         ArgumentNullException.ThrowIfNull(fragment);
@@ -99,5 +105,73 @@ public class ConditionalContentTests
 
         await Assert.That(harness.Executable).IsNull();
         await Assert.That(harness.CompileCodes).IsEqualTo(codes);
+    }
+
+    [Test]
+    [Arguments("<xsl:where-populated><xsl:document/></xsl:where-populated>", "")]
+    [Arguments("<xsl:where-populated><xsl:document><e/></xsl:document></xsl:where-populated>", "<e/>")]
+    [Arguments("<xsl:where-populated><xsl:comment>c</xsl:comment></xsl:where-populated>", "<!--c-->")]
+    public async Task WherePopulated_DocumentCommentAndEmptyString_FollowTheVacuityRules(
+        string fragment,
+        string expected
+    )
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+
+        var items = new ConstructionHarness(fragment).Items();
+
+        await Assert.That(items).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("<xsl:where-populated><e/></xsl:where-populated>")]
+    [Arguments("<xsl:if test=\"true()\"><a/><xsl:on-non-empty><h/></xsl:on-non-empty></xsl:if>")]
+    public async Task Execute_IntoASinkWithoutATree_IsAProblem(string fragment)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+
+        var harness = new ConstructionHarness(fragment);
+        using var buffer = new ItemBuffer(10);
+
+        await Assert.That(harness.Execute(buffer)).IsEqualTo(QueryStatus.Problem);
+    }
+
+    [Test]
+    [Arguments("<xsl:where-populated><xsl:sequence select=\"integer('x')\"/></xsl:where-populated>")]
+    [Arguments(
+        "<xsl:if test=\"true()\"><xsl:sequence select=\"integer('x')\"/><xsl:on-non-empty><h/></xsl:on-non-empty></xsl:if>"
+    )]
+    [Arguments("<xsl:if test=\"true()\"><a/><xsl:on-non-empty select=\"integer('x')\"/></xsl:if>")]
+    [Arguments("<xsl:if test=\"true()\"><xsl:on-empty select=\"integer('x')\"/></xsl:if>")]
+    public async Task Execute_WithAFailingBody_IsAProblem(string fragment)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+
+        var harness = new ConstructionHarness(fragment);
+
+        await Assert.That(harness.Tree()).StartsWith("problem:");
+    }
+
+    [Test]
+    [Arguments("<xsl:where-populated><xsl:bogus/></xsl:where-populated>")]
+    [Arguments("<xsl:if test=\"true()\"><xsl:on-empty><xsl:bogus/></xsl:on-empty></xsl:if>")]
+    public async Task Compile_WithABrokenBody_ReportsTheProblemAndNoExecutable(string fragment)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+
+        var harness = new ConstructionHarness(fragment);
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsNotEmpty();
+    }
+
+    [Test]
+    [Arguments("<r><xsl:on-empty select=\"'none'\"> </xsl:on-empty></r>", "<r>none</r>")]
+    [Arguments("<r><xsl:on-empty select=\"'none'\"><xsl:fallback/></xsl:on-empty></r>", "<r>none</r>")]
+    public async Task OnEmpty_SelectWithOnlyWhitespaceOrFallback_HasNoContent(string fragment, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+
+        await Assert.That(new ConstructionHarness(fragment).Tree()).IsEqualTo(expected);
     }
 }
