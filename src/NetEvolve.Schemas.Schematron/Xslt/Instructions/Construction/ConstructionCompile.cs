@@ -15,8 +15,7 @@ internal static class ConstructionCompile
 {
     internal const string SchemaReason = "schema-aware construction needs xsl:import-schema (#23)";
     internal const string NamespaceReason = "the control of namespace inheritance is not supported (#813)";
-    internal const string StandardReason =
-        "this standard attribute is not supported on a literal result element (#815)";
+    internal const string StandardReason = "only the codepoint collation is supported as the default collation (#815)";
 
     /// <summary>Reads a required attribute as a template.</summary>
     /// <param name="context">The compile context.</param>

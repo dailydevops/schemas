@@ -133,6 +133,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
             _ = builder.WithBaseUri(baseUri);
         }
 
+        if (scope.DefaultElementNamespace is not null)
+        {
+            _ = builder.WithDefaultElementNamespace(scope.DefaultElementNamespace);
+        }
+
         return builder.Build();
     }
 

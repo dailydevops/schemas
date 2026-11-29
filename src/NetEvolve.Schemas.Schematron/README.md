@@ -289,7 +289,7 @@ The module elements of stage 3 (`xsl:include`, `xsl:import`, `xsl:stylesheet`, `
 | --- | --- |
 | `type` and `validation` on the construction instructions and on literal result elements | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `inherit-namespaces`, and `copy-namespaces="no"` | [#813](https://github.com/dailydevops/schemas/issues/813) |
-| The standard attributes `xsl:extension-element-prefixes`, `xsl:default-collation`, and `xsl:xpath-default-namespace` on a literal result element | [#815](https://github.com/dailydevops/schemas/issues/815) |
+| A `xsl:default-collation` other than the codepoint collation, and extension instructions designated by `xsl:extension-element-prefixes`, on a literal result element | [#1576](https://github.com/dailydevops/schemas/issues/1576) |
 | An attribute value template with an expression in the attributes of the flow instructions | [#681](https://github.com/dailydevops/schemas/issues/681) |
 | `data-type` other than text, and content as the key of `xsl:sort` | [#682](https://github.com/dailydevops/schemas/issues/682) |
 | A collation other than the codepoint collation on `xsl:sort`, `xsl:for-each-group`, and `xsl:key` | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |

@@ -403,6 +403,7 @@ internal sealed class XsltDeclarations
         IProblemSink problems
     )
     {
+        scope = XsltStandardScope.Apply(element, scope);
         XsltExecutable? Child(XPathNode child, QueryStaticScope inner)
         {
             if (
@@ -465,7 +466,13 @@ internal sealed class XsltDeclarations
             visible[i] = i < _variableNames.Count ? names[i] : string.Empty;
         }
 
-        var scope = new QueryStaticScope(outer.Namespaces, visible, outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            visible,
+            outer.BaseUri,
+            outer.Edition,
+            defaultElementNamespace: outer.DefaultElementNamespace
+        );
         if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded))
         {
             return false;

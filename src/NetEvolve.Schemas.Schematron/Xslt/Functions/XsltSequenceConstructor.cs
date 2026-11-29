@@ -72,7 +72,13 @@ internal static class XsltSequenceConstructor
         }
 
         var outer = context.Scope;
-        var scope = new QueryStaticScope(outer.Namespaces, names.ToArray(), outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names.ToArray(),
+            outer.BaseUri,
+            outer.Edition,
+            defaultElementNamespace: outer.DefaultElementNamespace
+        );
         var compiled = context.CompileChildIn(new XPathNode(text), scope);
         if (compiled is null)
         {
@@ -120,7 +126,13 @@ internal static class XsltSequenceConstructor
         }
 
         var outer = context.Scope;
-        var scope = new QueryStaticScope(outer.Namespaces, names.ToArray(), outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names.ToArray(),
+            outer.BaseUri,
+            outer.Edition,
+            defaultElementNamespace: outer.DefaultElementNamespace
+        );
         var slot = names.Count;
         var compiled = context.CompileChildIn(element, scope);
         if (compiled is not null)

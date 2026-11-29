@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 
@@ -15,7 +16,8 @@ internal sealed class QueryStaticScope
         IReadOnlyList<string> variableNames,
         string? baseUri,
         SchematronEdition edition,
-        string? declaredType = null
+        string? declaredType = null,
+        string? defaultElementNamespace = null
     )
     {
         Namespaces = namespaces;
@@ -23,6 +25,7 @@ internal sealed class QueryStaticScope
         BaseUri = baseUri;
         Edition = edition;
         DeclaredType = declaredType;
+        DefaultElementNamespace = defaultElementNamespace;
     }
 
     internal IReadOnlyList<SchematronNamespace> Namespaces { get; }
@@ -37,7 +40,26 @@ internal sealed class QueryStaticScope
     /// <param name="baseUri">The base URI, <see langword="null"/> to keep the current one.</param>
     /// <returns>The scope.</returns>
     internal QueryStaticScope WithBase(string? baseUri) =>
-        baseUri is null ? this : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType);
+        baseUri is null
+            ? this
+            : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType, DefaultElementNamespace);
+
+    /// <summary>
+    /// Gets the namespace of an unprefixed element name or type name in an expression (the in-scope <c>xpath-default-namespace</c>,
+    /// XSLT 2.0 section 5.2), or <see langword="null"/> for no namespace.
+    /// </summary>
+    internal string? DefaultElementNamespace { get; }
+
+    /// <summary>Gets this scope with another default element namespace.</summary>
+    /// <param name="namespaceName">The namespace, <see langword="null"/> or empty for no namespace.</param>
+    /// <returns>The scope.</returns>
+    internal QueryStaticScope WithDefaultElementNamespace(string? namespaceName)
+    {
+        var value = string.IsNullOrEmpty(namespaceName) ? null : namespaceName;
+        return string.Equals(value, DefaultElementNamespace, StringComparison.Ordinal)
+            ? this
+            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value);
+    }
 
     /// <summary>
     /// Gets the <see langword="as"/> type of the variable the expression is the value of, or <see langword="null"/>; the binding checks the
