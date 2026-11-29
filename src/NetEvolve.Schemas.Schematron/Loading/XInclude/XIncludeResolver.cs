@@ -25,14 +25,14 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <c>xi:include</c> element. A breached limit, an inclusion cycle (<see cref="SchematronDiagnosticCodes.IncludeCycle"/>), a
 /// misplaced or unknown element of the XInclude namespace, and a wrong <c>parse</c> or missing <c>href</c> are fatal: the first
 /// one ends the run. A fragment identifier in <c>href</c> is <see cref="SchematronDiagnosticCodes.Unsupported"/>; <c>xpointer</c> with
-/// <c>parse="text"</c> is an invalid attribute. An <c>xpointer</c> that is malformed, or addresses no element of the resource,
+/// <c>parse="text"</c> is an invalid attribute. An <c>xpointer</c> that is malformed, or addresses no node of the resource,
 /// is a resource error with <see cref="SchematronDiagnosticCodes.ModuleInvalid"/>, which includes a pointer of unknown schemes only. An
 /// <c>xpointer</c> without <c>href</c>, or with an empty one, addresses the document that holds the <c>xi:include</c> element (the
 /// source infoset); an element that would include itself is an inclusion cycle.
 /// </para>
 /// <para>
 /// Limitations: <c>xpointer</c> supports shorthand pointers and the <c>element()</c>, <c>xmlns()</c> and <c>xpointer()</c> schemes (see <see
-/// cref="XPointerExpression"/>), and selects one element, so a selection of several nodes or of a node that is no element is not supported (#1652); <c>accept</c> (beyond its character check) and <c>accept-language</c> have no effect, because the resolver does no content
+/// cref="XPointerExpression"/>) (a location set of elements, comments, processing instructions, text and document nodes is spliced in document order; a document node contributes its children); <c>accept</c> (beyond its character check) and <c>accept-language</c> have no effect, because the resolver does no content
 /// negotiation; <c>xml:lang</c> of the including document is not applied (decision Q10 of design #106), while <c>xml:base</c> resolves a relative
 /// <c>href</c>;
 /// the elements of included content report the position of the <c>xi:include</c> element in the document the schema was
