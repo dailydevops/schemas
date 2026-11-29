@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -22,7 +23,8 @@ internal sealed class XsltTemplateComponent
         int slotBase,
         int slotCount,
         int[] referencedSlots,
-        DocumentLocation location
+        DocumentLocation location,
+        XsltTemplateContextItem? contextItem = null
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -40,6 +42,7 @@ internal sealed class XsltTemplateComponent
         SlotCount = slotCount;
         _referencedSlots = referencedSlots;
         Location = location;
+        ContextItem = contextItem;
     }
 
     /// <summary>Gets the expanded name.</summary>
@@ -62,6 +65,9 @@ internal sealed class XsltTemplateComponent
 
     /// <summary>Gets the schema-level slots the body and the defaults read directly, which the call binds at entry.</summary>
     internal ReadOnlySpan<int> ReferencedSlots => _referencedSlots;
+
+    /// <summary>Gets the <c>xsl:context-item</c> declaration, or <see langword="null"/> when the template has none.</summary>
+    internal XsltTemplateContextItem? ContextItem { get; }
 
     /// <summary>Gets the location of the <c>xsl:template</c> element.</summary>
     internal DocumentLocation Location { get; }

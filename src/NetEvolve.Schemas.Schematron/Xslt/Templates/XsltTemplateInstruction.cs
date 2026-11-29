@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -22,6 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal sealed class XsltTemplateInstruction : IXsltInstruction
 {
     private const string ParamLocalName = "param";
+    private const string ContextItemLocalName = "context-item";
 
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "template");
@@ -78,7 +80,7 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         var names = new List<string>(context.Scope.VariableNames);
         var slotBase = names.Count;
         var parameters = new List<XsltTemplateParameter>();
-        var bodyStart = ReadHead(context, names, parameters, out var headOk);
+        var bodyStart = ReadHead(context, names, parameters, out var contextItem, out var headOk);
         ok &= headOk;
         ok &= XsltSequenceConstructor.TryCompile(context, bodyStart, names, out var body);
         if (!ok)
@@ -94,7 +96,8 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             slotBase,
             names.Count - slotBase,
             SchemaSlots(body, parameters, slotBase),
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            contextItem
         );
         executable = new XsltTemplateDeclaration(component);
         return true;
@@ -180,14 +183,43 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         XsltCompileContext context,
         List<string> names,
         List<XsltTemplateParameter> parameters,
+        out XsltTemplateContextItem? contextItem,
         out bool ok
     )
     {
         ok = true;
+        contextItem = null;
         var child = context.Element.Node.FirstChild;
         for (; !child.IsEmpty; child = child.NextSibling)
         {
-            if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, ParamLocalName))
+            if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, ContextItemLocalName))
+            {
+                // XSLT 3.0 section 10.3.1: xsl:context-item comes first, before the xsl:param children, and only once.
+                var item = new XPathNode(child);
+                if (parameters.Count > 0 || contextItem is not null)
+                {
+                    XsltProblems.Report(
+                        context.Problems,
+                        SchematronDiagnosticCodes.ElementMisplaced,
+                        "The xsl:context-item element must be the first child of xsl:template and may occur once (XTSE0010).",
+                        item,
+                        "XTSE0010"
+                    );
+                    ok = false;
+                }
+                else
+                {
+                    ok &= XsltGlobalContextItemInstruction.TryRead(
+                        context,
+                        item,
+                        "xsl:context-item",
+                        out var use,
+                        out var type
+                    );
+                    contextItem = new XsltTemplateContextItem(use, type, XsltElementResolver.LocationOf(item, null));
+                }
+            }
+            else if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, ParamLocalName))
             {
                 ok &= TryReadParameter(context, new XPathNode(child), names, parameters);
             }

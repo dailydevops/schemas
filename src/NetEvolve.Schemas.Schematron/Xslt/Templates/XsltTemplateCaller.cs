@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -90,6 +91,7 @@ internal sealed class XsltTemplateCaller
         Depth++;
         var saved = template.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(template.SlotCount);
         var inherited = _tunnel;
+        var focus = frame.Focus;
         try
         {
             Save(template, saved);
@@ -99,11 +101,31 @@ internal sealed class XsltTemplateCaller
             }
 
             _tunnel = Join(inherited, arguments);
+            if (
+                template.ContextItem is { } contextItem
+                && !contextItem.TryCheck(frame.Focus, template.DisplayName, out var problem)
+            )
+            {
+                return frame.Fail(problem);
+            }
+
+            // use="absent": the parameter defaults and the body run without a context item.
+            if (template.ContextItem is { Use: XsltContextItemUse.Absent })
+            {
+                frame.Focus = default;
+            }
+
             var status = Bind(template, frame, sink, arguments);
-            return status == QueryStatus.Ok ? template.Body.TryExecute(frame, sink) : status;
+            if (status != QueryStatus.Ok)
+            {
+                return status;
+            }
+
+            return template.Body.TryExecute(frame, sink);
         }
         finally
         {
+            frame.Focus = focus;
             _tunnel = inherited;
             Restore(template, saved);
             Depth--;
