@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// rules are the ones of the identity-constraint profiles; only the two rules that differ live here.
 /// </summary>
 /// <remarks>
-/// Limitations: the XSLT 3.0 forms (predicate patterns,
+/// Limitations: the XSLT 3.0 forms (predicate patterns such as <c>.[@k]</c>,
 /// <c>intersect</c>, <c>except</c>, parenthesized patterns, also as a path prefix; DEF-60), <c>schema-element()</c>,
 /// <c>schema-attribute()</c>, and type names in <c>element()</c> and <c>attribute()</c> are reported as unsupported. This
 /// profile judges the XSLT 2.0 subset; under an XSLT binding the pattern builder accepts the XSLT 3.0 forms around paths
