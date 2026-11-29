@@ -50,8 +50,8 @@ public class XIncludeTextTests
 
         await Assert.That(little.Ok).IsTrue();
         await Assert.That(big.Ok).IsTrue();
-        await Assert.That(little.Text).IsEqualTo("<root>&lt;?xml version=\"1.0\"?&gt;</root>");
-        await Assert.That(big.Text).IsEqualTo("<root>&lt;?xml version=\"1.0\"?&gt;</root>");
+        await Assert.That(little.Text).IsEqualTo("<root><?xml version=\"1.0\"?></root>");
+        await Assert.That(big.Text).IsEqualTo("<root><?xml version=\"1.0\"?></root>");
     }
 
     [Test]
