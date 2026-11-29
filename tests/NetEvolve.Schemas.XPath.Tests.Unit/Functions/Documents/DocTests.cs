@@ -4,6 +4,7 @@ using System;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -43,6 +44,36 @@ public class DocTests
         );
 
         await Assert.That(result).IsEqualTo("true");
+        await Assert.That(resolver.Calls).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Doc_WithAPoolFilter_ReturnsTheFilteredTreeAndFiltersEachUriOnce()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        var calls = 0;
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        DocumentPool.For(context).Filter = loaded =>
+        {
+            calls++;
+            return XmlDocumentLoader.Load("<f><y>filtered</y></f>".AsSpan());
+        };
+
+        var result = DocumentsHarness.Run(
+            "concat(string(doc('"
+                + A
+                + "')/f/y), '|', count(doc('"
+                + A
+                + "')/r), '|', doc('"
+                + A
+                + "') is doc('"
+                + A
+                + "'))",
+            context
+        );
+
+        await Assert.That(result).IsEqualTo("filtered|0|true");
+        await Assert.That(calls).IsEqualTo(1);
         await Assert.That(resolver.Calls).IsEqualTo(1);
     }
 
