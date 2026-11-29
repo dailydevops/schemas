@@ -86,8 +86,7 @@ public class InstanceKnownFailuresTests
         var instanceTests = new HashSet<string>(
             selection
                 .Selected.Where(c =>
-                    c.Case.Kind == XstsKind.Instance
-                    && string.Equals(c.Version, version, StringComparison.Ordinal)
+                    c.Case.Kind == XstsKind.Instance && string.Equals(c.Version, version, StringComparison.Ordinal)
                 )
                 .Select(c => SchemaRateReport.KeyOf(c.TestSet, c.Id)),
             StringComparer.Ordinal
