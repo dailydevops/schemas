@@ -28,6 +28,7 @@ public class SchematronCoreBenchmarkTargetsTests
                 }
             ),
             "SvrlWriteBenchmarks.WriteSvrl",
+            "SvrlWriteBenchmarks.WriteSvrlReusedSink",
             "LetRuleSetBenchmarks.ValidateMemory",
         ];
 
