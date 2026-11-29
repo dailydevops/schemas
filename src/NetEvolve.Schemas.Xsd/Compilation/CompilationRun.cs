@@ -5,12 +5,14 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Composition;
+using NetEvolve.Schemas.Xsd.ConditionalInclusion;
 using NetEvolve.Schemas.Xsd.ContentModels.Determinism;
 using NetEvolve.Schemas.Xsd.ContentModels.Determinism11;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -138,19 +140,24 @@ internal sealed class CompilationRun
         }
     }
 
+    // Conditional inclusion (Structures 1.1, 4.2.2) runs on the events, so an excluded block never reaches the syntax, the loader
+    // (include, import, redefine, override), the construct gate, or the compile steps; strict 1.0 passes the events through.
+    private IXmlSink Filter(IXmlSink inner, string? baseUri, XsdIssueReporter reporter) =>
+        new ConditionalInclusionSink(inner, _version, baseUri, reporter);
+
     /// <summary>Reads a schema document given as characters.</summary>
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
     internal SchemaDocument Read(ReadOnlySpan<char> schema, string? baseUri) =>
-        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter));
+        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter));
 
     /// <summary>Reads a schema document given as bytes.</summary>
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
     internal SchemaDocument Read(ReadOnlySpan<byte> schema, string? baseUri) =>
-        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter));
+        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter));
 
     /// <summary>Reads a schema document given as a <see cref="SchemaInput"/>.</summary>
     /// <param name="input">The input.</param>
@@ -280,7 +287,7 @@ internal sealed class CompilationRun
                 continue;
             }
 
-            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided).Load(
+            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided, Filter).Load(
                 document,
                 cancellationToken
             );

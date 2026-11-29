@@ -20,8 +20,7 @@ using NetEvolve.Schemas.Xsd.Versioning.Constructs;
 /// The rows of the strict 1.0 table (<see cref="Strict10ConstructTable"/>) are the first rows; their not-yet-supported code is the
 /// strict code plus 40, the offset that the rule codes share (NES4020 and NES4060). Two constructs have no strict 1.0 row because
 /// they are rules of a value, not of a name: the datatypes <c>xs:precisionDecimal</c> and <c>xs:error</c>, which are names that exist in 1.1 but not in the registry of the datatypes yet (DEF-52, #64).
-/// Limitation: conditional inclusion (<c>vc:</c> attributes) is not applied by the pipeline yet (XSD-78), so a construct inside an
-/// excluded block is reported as well.
+/// Conditional inclusion (<c>vc:</c> attributes) is applied before the gate sees a document, so a construct inside an excluded block is not reported.
 /// </remarks>
 internal static class Xsd11ConstructTable
 {
