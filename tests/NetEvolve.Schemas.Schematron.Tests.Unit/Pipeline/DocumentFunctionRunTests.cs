@@ -74,6 +74,35 @@ public class DocumentFunctionRunTests
     }
 
     [Test]
+    public async Task Document_NodesOfTwoDocuments_FollowTheOrderOfFirstLoad()
+    {
+        var files = Files().Add("file:///schemas/more.xml", "<more><c>C</c></more>");
+
+        var result = Run(
+            "(doc('codes.xml') &lt;&lt; doc('more.xml')) and not(doc('more.xml') &lt;&lt; doc('codes.xml'))"
+                + " and (doc('more.xml') >> doc('codes.xml')) and not(doc('codes.xml') >> doc('more.xml'))"
+                + " and (doc('codes.xml')//c[1] &lt;&lt; doc('more.xml')//c[1])",
+            files
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Document_UnionOfTwoDocuments_IsSortedAndFreeOfDuplicates()
+    {
+        var files = Files().Add("file:///schemas/more.xml", "<more><c>C</c></more>");
+
+        var result = Run(
+            "count(doc('more.xml')//c | doc('codes.xml')//c | doc('more.xml')//c) = 3"
+                + " and string-join((doc('more.xml')//c | doc('codes.xml')//c)/string(), '') = 'CAB'",
+            files
+        );
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
     [Arguments("xslt")]
     [Arguments("xslt1")]
     [Arguments("xslt3")]

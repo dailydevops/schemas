@@ -27,8 +27,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Limitations: XSLT 2.0 makes XTRE1160 recoverable (the reference then yields nothing); this function raises it, as the work package
 /// requires a coded error. A fragment identifier is refused and not resolved against the document. The documents are loaded with the
-/// secure reader defaults, so a document type declaration is refused. The order of the result is the order of first occurrence, not
-/// document order across documents.
+/// secure reader defaults, so a document type declaration is refused. The result is in order of first occurrence; nodes of different
+/// documents are ordered by load order (tree identity), which is the stable implementation-dependent order of XPath 3.1, 2.4.1.
 /// </para>
 /// </remarks>
 internal sealed class XsltDocumentFunction : XPathFunction
