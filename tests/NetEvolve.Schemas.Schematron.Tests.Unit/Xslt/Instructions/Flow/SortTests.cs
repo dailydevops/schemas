@@ -338,14 +338,12 @@ public class SortTests
     }
 
     [Test]
-    [Arguments("data-type", "number")]
     [Arguments("collation", "urn:other")]
     [Arguments("lang", "de")]
     public async Task Sort_TemplateWithAnUnsupportedValue_FailsAtRunTime(string attribute, string value)
     {
         var sort = attribute switch
         {
-            "data-type" => Sort(".", null, 11, null, "{$v}"),
             "collation" => Sort(".", null, 11, null, null, "{$v}"),
             _ => Sort(".", null, 11, null, null, null, "{$v}"),
         };
@@ -358,6 +356,15 @@ public class SortTests
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationFailed);
         await Assert.That(problem.Location.Line).IsEqualTo(11);
+    }
+
+    [Test]
+    public async Task Sort_DataTypeTemplateWithNumber_SortsNumerically()
+    {
+        var harness = Loop("('10', '9', '100')", [Sort(".", null, 11, null, "{$t}")], ".", "t");
+        harness.Bind("t", XdmSequence.Create(XdmItem.FromString("number")));
+
+        await Assert.That(await Output(harness)).IsEqualTo("910100");
     }
 
     [Test]
@@ -380,9 +387,87 @@ public class SortTests
     }
 
     [Test]
-    [Arguments("number")]
+    public async Task Sort_DataTypeNumber_ComparesNumericStringsAsNumbers()
+    {
+        var number = Loop("('10', '9', '100')", [Sort(".", null, 11, null, "number")]);
+        var text = Loop("('10', '9', '100')", [Sort(".", null, 12)]);
+
+        await Assert.That(await Output(number)).IsEqualTo("910100");
+        await Assert.That(await Output(text)).IsEqualTo("101009");
+    }
+
+    [Test]
+    public async Task Sort_DataTypeNumber_DescendingAndWhiteSpaceAreHandled()
+    {
+        var harness = Loop("(' 2 ', '10', '1.5')", [Sort(".", "descending", 11, null, "number")]);
+
+        await Assert.That(await Output(harness)).IsEqualTo("10 2 1.5");
+    }
+
+    [Test]
+    public async Task Sort_DataTypeNumber_NaNAndEmptyKeysSortFirst_AndKeepTheirOrder()
+    {
+        var nan = Loop("('b', '2', 'a', '1')", [Sort(".", null, 11, null, "number")]);
+        var empty = Loop("(3, 2, 1)", [Sort("if (. = 2) then () else .", null, 11, null, "number")]);
+
+        await Assert.That(await Output(nan)).IsEqualTo("ba12");
+        await Assert.That(await Output(empty)).IsEqualTo("213");
+    }
+
+    [Test]
+    public async Task Sort_DataTypeNumber_SecondKeyBreaksTies()
+    {
+        var harness = Loop(
+            "('1b', '1a', '2c')",
+            [Sort("substring(., 1, 1)", null, 11, null, "number"), Sort("substring(., 2)", "descending", 12)]
+        );
+
+        await Assert.That(await Output(harness)).IsEqualTo("1b1a2c");
+    }
+
+    [Test]
+    public async Task Sort_ContentKey_IsEvaluatedPerItemWithTheFocusOfTheItem()
+    {
+        var harness = Loop("(3, 1, 2)", [Sort(null, null, 11, null, null, null, null, null, Seq("-.", 12))]);
+
+        await Assert.That(await Output(harness)).IsEqualTo("321");
+    }
+
+    [Test]
+    public async Task Sort_ContentKeyWithDataTypeNumber_AndSelectKey_AreCombined()
+    {
+        var harness = Loop(
+            "('10b', '9a', '10a')",
+            [
+                Sort(
+                    null,
+                    null,
+                    11,
+                    null,
+                    "number",
+                    null,
+                    null,
+                    null,
+                    Seq("substring(., 1, string-length(.) - 1)", 12)
+                ),
+                Sort("substring(., string-length(.))", null, 13),
+            ]
+        );
+
+        await Assert.That(await Output(harness)).IsEqualTo("9a10a10b");
+    }
+
+    [Test]
+    public async Task Sort_ContentKeyWithMoreThanOneItem_IsTypeErrorXtte1020()
+    {
+        var harness = Loop("(1, 2)", [Sort(null, null, 11, null, null, null, null, null, Seq("(1, 2)", 12))]);
+
+        await Assert.That(harness.Execute()).IsEqualTo(QueryStatus.Problem);
+    }
+
+    [Test]
     [Arguments("t:custom")]
-    public async Task Sort_DataTypeOtherThanText_IsUnsupported(string dataType)
+    public async Task Sort_DataTypeOtherThanTextAndNumber_IsUnsupported(string dataType)
     {
         var harness = Loop("(1, 2)", [Sort(".", null, 11, null, dataType)]);
 
@@ -420,15 +505,6 @@ public class SortTests
 
         await Assert.That(harness.Executable).IsNull();
         await Assert.That(harness.CompileCodes).IsEqualTo("NES3003/XTSE1015");
-    }
-
-    [Test]
-    public async Task Sort_ContentInPlaceOfSelect_IsUnsupported()
-    {
-        var harness = Loop("(1, 2)", [Sort(null, null, 11, null, null, null, null, null, Seq("1", 12))]);
-
-        await Assert.That(harness.Executable).IsNull();
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
     }
 
     [Test]

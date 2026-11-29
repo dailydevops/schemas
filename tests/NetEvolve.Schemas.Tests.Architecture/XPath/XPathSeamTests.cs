@@ -36,6 +36,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Xdm.Maps",
         // ... and QName values by the expanded name of XdmQName, which ignores the prefix like eq does (#778).
         "NetEvolve.Schemas.XPath.Xdm.Values",
+        // The Schematron sort with data-type="number" converts its keys with the number() rules of the XPath code, instead of a second copy (#682).
+        "NetEvolve.Schemas.XPath.Functions.Numerics",
     ];
 
     private static readonly string[] AllowedFriends =

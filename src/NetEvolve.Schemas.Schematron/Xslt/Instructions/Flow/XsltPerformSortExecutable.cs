@@ -33,7 +33,7 @@ internal sealed class XsltPerformSortExecutable : XsltExecutable, IXsltSlotReade
         _keys = keys;
         _body = body;
         _location = location;
-        SlotEnd = slotEnd;
+        SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
         var slots = new SlotSet();
         if (select is not null)
         {

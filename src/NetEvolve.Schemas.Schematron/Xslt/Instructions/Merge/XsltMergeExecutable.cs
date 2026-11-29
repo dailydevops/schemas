@@ -158,6 +158,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                         frame,
                         source.Keys[k],
                         source.Keys[k].AsText,
+                        source.Keys[k].AsNumber,
                         in keyFocus,
                         key,
                         out var value

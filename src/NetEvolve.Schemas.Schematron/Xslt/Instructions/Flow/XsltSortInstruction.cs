@@ -17,9 +17,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Limitations: the codepoint collation is the only collation (DEF-43, #55), so <c>lang</c> and <c>case-order</c> are
-/// unsupported unless a <c>collation</c> is given, which makes XSLT 2.0 ignore them; <c>data-type</c> is <c>text</c> or absent,
-/// <c>number</c> is #682; a sort key written as a sequence constructor is #682; the attributes are attribute value templates
-/// (#681), and a template is checked after its evaluation. The sort is always stable, which <c>stable="no"</c> permits.
+/// unsupported unless a <c>collation</c> is given, which makes XSLT 2.0 ignore them; <c>data-type</c> is <c>text</c>, <c>number</c> or
+/// absent (a QName value is not supported); the attributes are attribute value templates (#681), and a template is checked after its
+/// evaluation. The sort is always stable, which <c>stable="no"</c> permits.
 /// </remarks>
 internal sealed class XsltSortInstruction : IXsltInstruction
 {
@@ -132,7 +132,7 @@ internal sealed class XsltSortInstruction : IXsltInstruction
             ok &= CheckSupported(context, element, dataType, collation, lang, caseOrder);
         }
 
-        ok &= TryCompileSelect(context, element, out var select);
+        ok &= TryCompileSelect(context, element, out var select, out var body, out var slotEnd);
         if (!ok)
         {
             return false;
@@ -140,8 +140,11 @@ internal sealed class XsltSortInstruction : IXsltInstruction
 
         key = new XsltSortKey(
             select,
+            body,
+            slotEnd,
             string.Equals(order, "descending", StringComparison.Ordinal),
             string.Equals(dataType, "text", StringComparison.Ordinal),
+            string.Equals(dataType, "number", StringComparison.Ordinal),
             XsltElementResolver.LocationOf(element, null),
             orderTemplate is null
             && stableTemplate is null
@@ -185,9 +188,13 @@ internal sealed class XsltSortInstruction : IXsltInstruction
     internal static string? UnsupportedReason(string? dataType, string? collation, string? lang, string? caseOrder)
     {
         string? reason = null;
-        if (dataType is not null && !string.Equals(dataType, "text", StringComparison.Ordinal))
+        if (
+            dataType is not null
+            && !string.Equals(dataType, "text", StringComparison.Ordinal)
+            && !string.Equals(dataType, "number", StringComparison.Ordinal)
+        )
         {
-            reason = $"The data-type '{dataType}' is not supported; only text is (#682).";
+            reason = $"The data-type '{dataType}' is not supported; text and number are.";
         }
         else if (collation is not null && !string.Equals(collation, CodepointCollation, StringComparison.Ordinal))
         {
@@ -202,25 +209,41 @@ internal sealed class XsltSortInstruction : IXsltInstruction
         return reason;
     }
 
-    // The key is the select attribute, or the item itself when there is none; content in place of select is not supported yet.
-    private static bool TryCompileSelect(XsltCompileContext context, XPathNode element, out QueryExpression select)
+    // The key is the select attribute, a sequence constructor, or the item itself when there is neither.
+    private static bool TryCompileSelect(
+        XsltCompileContext context,
+        XPathNode element,
+        out QueryExpression? select,
+        out XsltBodyExecutable? body,
+        out int slotEnd
+    )
     {
         var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var text);
-        if (XsltVariableInstruction.HasContent(element))
+        select = null;
+        body = null;
+        slotEnd = 0;
+        if (!XsltVariableInstruction.HasContent(element))
+        {
+            return FlowCompile.TryCompileExpression(
+                context,
+                hasSelect ? text : ".",
+                QueryExpressionKind.Value,
+                out select
+            );
+        }
+
+        if (hasSelect)
         {
             FlowCompile.Report(
                 context,
-                hasSelect ? SchematronDiagnosticCodes.ElementMisplaced : SchematronDiagnosticCodes.XsltUnsupported,
-                hasSelect
-                    ? "An xsl:sort element has either a select attribute or content, not both."
-                    : "The XSLT element 'xsl:sort' with a sequence constructor is not supported; use the select attribute (#682).",
+                SchematronDiagnosticCodes.ElementMisplaced,
+                "An xsl:sort element has either a select attribute or content, not both.",
                 element,
-                hasSelect ? "XTSE1015" : null
+                "XTSE1015"
             );
-            select = null!;
             return false;
         }
 
-        return FlowCompile.TryCompileExpression(context, hasSelect ? text : ".", QueryExpressionKind.Value, out select);
+        return FlowCompile.TryCompileBody(context, element.Node.FirstChild, out body, out slotEnd);
     }
 }

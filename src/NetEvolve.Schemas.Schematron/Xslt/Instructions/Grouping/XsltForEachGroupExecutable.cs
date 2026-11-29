@@ -42,7 +42,7 @@ internal sealed class XsltForEachGroupExecutable : XsltExecutable, IXsltSlotRead
         _keys = keys;
         _body = body;
         _location = location;
-        SlotEnd = slotEnd;
+        SlotEnd = XsltSortKey.MaxSlotEnd(keys, slotEnd);
         var slots = new SlotSet().Add(select).Add(grouping.ReferencedSlots).Add(body);
         foreach (var key in keys)
         {
