@@ -117,4 +117,16 @@ public class CopyOfSinkTests
 
         await Assert.That(document.IsNode).IsTrue();
     }
+
+    [Test]
+    public async Task TreeMembers_BeforeBegin_AreAProgrammingError()
+    {
+        var sink = new CopyOfSink();
+        using var content = new EmbeddedContent().BeginFindingContent();
+
+        await Assert.That(() => sink.BeginTree()).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.BeginFragment()).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.EndTree(content.BeginTree())).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.EndFragment(content.BeginFragment())).Throws<InvalidOperationException>();
+    }
 }

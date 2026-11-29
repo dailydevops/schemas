@@ -131,6 +131,15 @@ public class PropertyConstructionContentTests
         var (sink, result) = Run("<xsl:element name=\"e\"/><xsl:attribute name=\"k\">v</xsl:attribute>");
 
         await Assert.That(sink.Texts).IsEmpty();
-        await Assert.That(result.Issues.Count).IsGreaterThan(0);
+        await Assert.That(result.Issues.Any(i => i.Constraint == "XTDE0410")).IsTrue();
+    }
+
+    [Test]
+    public async Task LiteralResultElement_InAProperty_BuildsTheElementIntoTheContent()
+    {
+        var (sink, _) = Run("<x:e xmlns:x=\"urn:x\" k=\"{@id}\">t</x:e>");
+
+        await Assert.That(sink.Texts).IsEquivalentTo(["t"]);
+        await Assert.That(sink.Holders.Single()).Contains("<x:e xmlns:x='urn:x' k='7'>t</x:e>");
     }
 }
