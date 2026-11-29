@@ -125,4 +125,30 @@ public class LetAsSequenceTypeTests
 
         await Assert.That(result.Issues.Select(i => i.Code)).Contains(SchematronDiagnosticCodes.LetType);
     }
+
+    [Test]
+    [Arguments("<let name=\"v\" as=\"xs:integer\" value=\"1\"/>")]
+    [Arguments("<let name=\"v\" as=\"xs:integer\"><x>7</x></let>")]
+    public async Task PrefixXsBoundToAnotherNamespace_IsRejectedAtBuild(string let)
+    {
+        ArgumentNullException.ThrowIfNull(let);
+        var schema = Wrap(
+            "<ns prefix=\"xs\" uri=\"urn:other\"/>"
+                + let
+                + "<pattern><rule context=\"doc\"><assert test=\"true()\">Ok.</assert></rule></pattern>",
+            Attributes
+        );
+
+        var failure = BuildFailure(schema);
+
+        await Assert.That(failure.Issues.Select(i => i.Code)).Contains(SchematronDiagnosticCodes.Unsupported);
+    }
+
+    [Test]
+    public async Task ContentLet_WithWhitespaceAroundTheAtomicType_ConvertsTheChild()
+    {
+        var result = Run("<let name=\"v\" as=\" xs:integer \"><x>7</x></let>", "$v = 7");
+
+        await Assert.That(result.IsValid).IsTrue().Because(Messages(result));
+    }
 }
