@@ -6,6 +6,12 @@
     "baselineRatio": 7.5
   },
   {
+    "name": "InvoiceCharsReaderBenchmarks.ReadString",
+    "meanNs": 402963.7,
+    "allocatedBytes": 3720,
+    "baselineRatio": 7.5
+  },
+  {
     "name": "InvoiceUtf8ReaderBenchmarks.Read",
     "meanNs": 545195.6,
     "allocatedBytes": 3851,
@@ -18,6 +24,12 @@
     "baselineRatio": 7.8
   },
   {
+    "name": "LargeCharsReaderBenchmarks.ReadString",
+    "meanNs": 37072089.8,
+    "allocatedBytes": 3720,
+    "baselineRatio": 7.8
+  },
+  {
     "name": "LargeUtf8ReaderBenchmarks.Read",
     "meanNs": 52097135.0,
     "allocatedBytes": 3851,
@@ -27,6 +39,12 @@
     "name": "SmallCharsReaderBenchmarks.Read",
     "meanNs": 1865.9,
     "allocatedBytes": 3358,
+    "baselineRatio": 2.5
+  },
+  {
+    "name": "SmallCharsReaderBenchmarks.ReadString",
+    "meanNs": 1865.9,
+    "allocatedBytes": 3320,
     "baselineRatio": 2.5
   },
   {

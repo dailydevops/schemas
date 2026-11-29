@@ -52,6 +52,19 @@ public static class XmlDocumentLoader
         return Build(reader, options, baseUri);
     }
 
+    /// <summary>Loads a document from a string, read in place without a copy.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XmlParseException">The document is not well formed or exceeds a limit.</exception>
+    public static XmlDocumentTree Load(string input, XmlReaderOptions? options = null, Uri? baseUri = null)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return LoadFromMemory(input.AsMemory(), options, baseUri);
+    }
+
     /// <summary>Loads a document from bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>

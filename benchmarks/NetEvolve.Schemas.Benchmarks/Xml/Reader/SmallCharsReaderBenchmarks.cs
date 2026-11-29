@@ -24,4 +24,9 @@ public class SmallCharsReaderBenchmarks
     /// <returns>The status.</returns>
     [Benchmark]
     public XmlReadStatus Read() => ReaderRuns.Library(_document);
+
+    /// <summary>Reads the document with this library through the string overload, without the copy of the span overload.</summary>
+    /// <returns>The status.</returns>
+    [Benchmark]
+    public XmlReadStatus ReadString() => ReaderRuns.LibraryString(_document);
 }

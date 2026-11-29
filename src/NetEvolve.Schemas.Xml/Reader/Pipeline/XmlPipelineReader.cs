@@ -87,6 +87,17 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         return new XmlPipelineReader(options ?? XmlReaderOptions.Default, owned.WrittenMemory, owned, null);
     }
 
+    /// <summary>Creates a reader over the string, read in place without a copy; a string is immutable.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <returns>The reader.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> is <see langword="null"/>.</exception>
+    public static XmlPipelineReader Create(string input, XmlReaderOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        return CreateFromMemory(input.AsMemory(), options);
+    }
+
     /// <summary>Creates a reader that decodes the bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>

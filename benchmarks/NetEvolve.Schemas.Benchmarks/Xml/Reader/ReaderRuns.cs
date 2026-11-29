@@ -21,6 +21,15 @@ internal static class ReaderRuns
         return Pump(reader);
     }
 
+    /// <summary>Reads the string with this library through the string overload, which reads it in place.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The status of the run.</returns>
+    public static XmlReadStatus LibraryString(string document)
+    {
+        using var reader = XmlPipelineReader.Create(document);
+        return Pump(reader);
+    }
+
     /// <summary>Reads the UTF-8 bytes with this library.</summary>
     /// <param name="document">The document.</param>
     /// <returns>The status of the run.</returns>
