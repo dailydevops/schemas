@@ -35,6 +35,26 @@ internal interface IEmbeddedContent
     /// <returns><see cref="QueryStatus.Ok"/> when the slot is bound.</returns>
     QueryStatus TryBindGlobalContent(IQueryRun run, ISlotBinder binder, int slot, out SchematronProblem problem);
 
+    /// <summary>
+    /// Runs the compiled XSLT content of a part of a property with the focus of the rule context node, into the sink that builds the text
+    /// and the content of the property (#855). The slots that the content reads are bound first, through <paramref name="binder"/>.
+    /// </summary>
+    /// <param name="run">The run that evaluates the expressions.</param>
+    /// <param name="binder">The binder of the run, for the slots that the content reads.</param>
+    /// <param name="content">The compiled content, as <see cref="IPropertyContentCompiler"/> returned it.</param>
+    /// <param name="focus">The focus of the rule context node.</param>
+    /// <param name="sink">Receives the items and the text of the content.</param>
+    /// <param name="problem">The problem when the result is <see cref="QueryStatus.Problem"/>.</param>
+    /// <returns><see cref="QueryStatus.Ok"/> when the content ran.</returns>
+    QueryStatus TryRunPropertyContent(
+        IQueryRun run,
+        ISlotBinder binder,
+        IPropertyContent content,
+        in QueryFocus focus,
+        ISequenceSink sink,
+        out SchematronProblem problem
+    );
+
     /// <summary>Begins the content of one referenced property.</summary>
     /// <returns>The builder, which receives the items and the text of the property in order.</returns>
     IFindingContentBuilder BeginFindingContent();

@@ -16,6 +16,12 @@ internal enum CoreInline
     /// <summary>The <c>xsl:copy-of</c> of the XSLT namespace, which only a <c>property</c> admits (SCH-84, #289).</summary>
     CopyOf = 32,
 
+    /// <summary>The XSLT instructions that a <c>property</c> runs through the XSLT registry, which only a <c>property</c> admits (#855).</summary>
+    XsltContent = 64,
+
+    /// <summary>The XSLT content of a <c>property</c>, which no inline element nested in it admits.</summary>
+    Embedded = CopyOf | XsltContent,
+
     /// <summary>The set of <c>p</c> and <c>active</c>.</summary>
     Plain = Emphasis | Direction | Span,
 
@@ -26,5 +32,5 @@ internal enum CoreInline
     Message = Diagnostic | Name,
 
     /// <summary>The set of <c>property</c>.</summary>
-    Property = Diagnostic | CopyOf,
+    Property = Diagnostic | Embedded,
 }

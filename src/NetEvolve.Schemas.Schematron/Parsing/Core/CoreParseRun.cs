@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>The state of one parse: the tree, the source, the problem sink, and the failure flag.</summary>
 internal sealed partial class CoreParseRun
@@ -16,6 +17,7 @@ internal sealed partial class CoreParseRun
     private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
 
     private static readonly string[] UnsupportedCopyOfAttributes = ["type", "validation"];
+    private static readonly string[] KeptXsltInstructions = ["value-of"];
 
     private readonly XmlNameTable _names;
     private readonly XmlDocumentTree? _positions;
@@ -637,7 +639,7 @@ internal sealed partial class CoreParseRun
                 var part = ParsePart(child, allowed, element);
                 if (part is not null)
                 {
-                    hasCopyOf |= part is SchematronCopyOf;
+                    hasCopyOf |= part is SchematronCopyOf or SchematronXsltContent;
                     (parts ??= []).Add(part);
                 }
             }
@@ -668,6 +670,11 @@ internal sealed partial class CoreParseRun
                 return ParseCopyOf(element);
             }
 
+            if ((allowed & CoreInline.XsltContent) != CoreInline.None && IsKeptXslt(element))
+            {
+                return ParseXsltContent(element);
+            }
+
             RejectXslt(element, host);
             return null;
         }
@@ -684,19 +691,27 @@ internal sealed partial class CoreParseRun
 
         if (kind == CoreElement.Emphasis && (allowed & CoreInline.Emphasis) != CoreInline.None)
         {
-            return new SchematronEmphasis(Location(element), ParseParts(element, allowed & ~CoreInline.CopyOf));
+            return new SchematronEmphasis(Location(element), ParseParts(element, allowed & ~CoreInline.Embedded));
         }
 
         if (kind == CoreElement.Direction && (allowed & CoreInline.Direction) != CoreInline.None)
         {
             var value = Attribute(element, "value");
-            return new SchematronDirection(Location(element), value, ParseParts(element, allowed & ~CoreInline.CopyOf));
+            return new SchematronDirection(
+                Location(element),
+                value,
+                ParseParts(element, allowed & ~CoreInline.Embedded)
+            );
         }
 
         if (kind == CoreElement.Span && (allowed & CoreInline.Span) != CoreInline.None)
         {
             var styleClass = Attribute(element, "class");
-            return new SchematronSpan(Location(element), styleClass, ParseParts(element, allowed & ~CoreInline.CopyOf));
+            return new SchematronSpan(
+                Location(element),
+                styleClass,
+                ParseParts(element, allowed & ~CoreInline.Embedded)
+            );
         }
 
         Reject(element, kind, LocalName(host));
@@ -709,6 +724,35 @@ internal sealed partial class CoreParseRun
         && _hasXsltNamespace
         && element.Name.NamespaceUri == _xsltNamespace
         && string.Equals(LocalName(element), "copy-of", StringComparison.Ordinal);
+
+    // The XSLT instructions of a property that run through the registry (#855). Every further instruction class is one more name here.
+    private bool IsKeptXslt(XmlNode element) =>
+        _rejectXslt
+        && _hasXsltNamespace
+        && element.Name.NamespaceUri == _xsltNamespace
+        && Array.IndexOf(KeptXsltInstructions, LocalName(element)) >= 0;
+
+    // The part keeps the source element; the build compiles it. The Schematron inline elements do not nest in it yet: inside an
+    // instruction they would be literal result elements, so they are misplaced here and not silently empty.
+    private SchematronXsltContent ParseXsltContent(XmlNode element)
+    {
+        RejectNestedSchematron(element, element);
+        return new SchematronXsltContent(Location(element), new XPathNode(element));
+    }
+
+    private void RejectNestedSchematron(XmlNode parent, XmlNode instruction)
+    {
+        for (var child = SkipToElement(parent.FirstChild); !child.IsEmpty; child = SkipToElement(child.NextSibling))
+        {
+            var kind = Classify(child);
+            if (kind != CoreElement.Foreign)
+            {
+                Reject(child, kind, LocalName(instruction));
+            }
+
+            RejectNestedSchematron(child, instruction);
+        }
+    }
 
     // The copy of nodes into a message is the one XSLT instruction a property takes. The attributes that select a typed copy
     // (type, validation) are not supported; copy-namespaces="no" leaves the namespace nodes of the source out of the copy.

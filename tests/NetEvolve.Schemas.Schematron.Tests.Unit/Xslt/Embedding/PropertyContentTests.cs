@@ -386,8 +386,8 @@ public class PropertyContentTests
         var part = compiled.Properties[0].Parts[0];
         await Assert.That(part.Kind).IsEqualTo(MessagePartKind.CopyOf);
         await Assert.That(part.Expression).IsNotNull();
-        await Assert.That(compiled.Properties[0].HasCopyOf).IsTrue();
-        await Assert.That(compiled.Message.HasCopyOf).IsFalse();
+        await Assert.That(compiled.Properties[0].HasContent).IsTrue();
+        await Assert.That(compiled.Message.HasContent).IsFalse();
         await Assert
             .That(h.Binding.Compiled)
             .Contains(c =>

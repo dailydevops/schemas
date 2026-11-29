@@ -47,6 +47,7 @@ public class ModelShapeTests
     private static readonly string[] InternalTypes =
     [
         "SchematronCopyOf",
+        "SchematronXsltContent",
         "SchematronExtends",
         "SchematronForeignElement",
         "SchematronInclude",

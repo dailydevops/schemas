@@ -301,6 +301,63 @@ internal sealed class XsltDeclarations
         return ok;
     }
 
+    /// <summary>
+    /// Compiles one XSLT instruction of a property (#855) in the scope of a rule: the instruction resolves through the registry as any
+    /// instruction of a sequence constructor, and its expressions see the variables of the rule.
+    /// </summary>
+    /// <param name="schema">The effective schema.</param>
+    /// <param name="modules">The linked modules, or <see langword="null"/> when the schema declares none.</param>
+    /// <param name="binding">The binding that compiles the expressions.</param>
+    /// <param name="element">The XSLT element of the property.</param>
+    /// <param name="scope">The scope of the rule.</param>
+    /// <param name="problems">The sink of the problems.</param>
+    /// <param name="executable">The compiled instruction when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the instruction compiled.</returns>
+    internal static bool TryCompilePropertyInstruction(
+        SchematronSchema schema,
+        XsltModuleSet? modules,
+        IQueryBinding binding,
+        XPathNode element,
+        QueryStaticScope scope,
+        IProblemSink problems,
+        out XsltExecutable executable
+    )
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(problems);
+
+        executable = null!;
+        var step = new XsltDeclarations(schema, binding, scope.VariableNames, modules);
+        if (
+            !XsltElementResolver.TryResolve(
+                step._registry,
+                element,
+                XsltPosition.Instruction,
+                null,
+                out var instruction,
+                out var found
+            )
+        )
+        {
+            problems.Add(in found);
+            return false;
+        }
+
+        // The namespaces declared on the element join those of the schema; the variables and the base URI are those of the rule.
+        var own = step.Scope(element);
+        var inner = new QueryStaticScope(own.Namespaces, scope.VariableNames, scope.BaseUri, scope.Edition);
+        var compiled = step.Compile(element, instruction, inner, null, problems);
+        if (compiled is null)
+        {
+            return false;
+        }
+
+        executable = compiled;
+        return true;
+    }
+
     // A declaration is a content global when it is a variable or param that won the table with its own element as the content source.
     private static bool TryFindContentGlobal(
         XsltModuleDeclaration declaration,

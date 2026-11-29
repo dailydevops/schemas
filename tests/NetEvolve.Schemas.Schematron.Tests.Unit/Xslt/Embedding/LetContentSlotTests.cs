@@ -50,6 +50,15 @@ public class LetContentSlotTests
             out SchematronProblem problem
         ) => throw new System.NotSupportedException();
 
+        public QueryStatus TryRunPropertyContent(
+            IQueryRun run,
+            ISlotBinder binder,
+            IPropertyContent content,
+            in QueryFocus focus,
+            ISequenceSink sink,
+            out SchematronProblem problem
+        ) => throw new System.NotSupportedException();
+
         public IFindingContentBuilder BeginFindingContent() => throw new System.NotSupportedException();
     }
 
@@ -75,6 +84,15 @@ public class LetContentSlotTests
             IQueryRun run,
             ISlotBinder binder,
             int slot,
+            out SchematronProblem problem
+        ) => throw new System.NotSupportedException();
+
+        public QueryStatus TryRunPropertyContent(
+            IQueryRun run,
+            ISlotBinder binder,
+            IPropertyContent content,
+            in QueryFocus focus,
+            ISequenceSink sink,
             out SchematronProblem problem
         ) => throw new System.NotSupportedException();
 

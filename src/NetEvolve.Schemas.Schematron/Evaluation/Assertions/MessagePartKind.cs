@@ -23,4 +23,7 @@ internal enum MessagePartKind : byte
 
     /// <summary>An <c>xsl:copy-of</c> in a property: the string value of the items of its <see langword="select"/> expression in the text, and the items themselves in the content.</summary>
     CopyOf = 6,
+
+    /// <summary>An XSLT instruction in a property that the XSLT registry compiled: its items and text go to the text and the content of the property (#855).</summary>
+    XsltContent = 7,
 }
