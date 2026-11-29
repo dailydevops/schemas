@@ -160,7 +160,7 @@ internal static class XsltTemplateNames
                 );
             }
             else if (
-                child.Kind == XmlNodeKind.Element
+                (child.Kind == XmlNodeKind.Element && !XsltElementReader.IsXslt(child, "context-item"))
                 || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
             )
             {
