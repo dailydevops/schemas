@@ -41,6 +41,15 @@ public class InstanceRateReportTests
     }
 
     [Test]
+    public async Task Package11_IsALabelOfItsOwnBesideTheRowOfXsd10()
+    {
+        await Assert.That(InstanceRateReport.Package11).StartsWith(XstsRateReport.Package);
+        await Assert.That(InstanceRateReport.Package11).IsNotEqualTo(InstanceRateReport.Package);
+        await Assert.That(InstanceRateReport.Package11).Contains("1.1");
+        await Assert.That(InstanceRateReport.Package11).EndsWith("instance tests");
+    }
+
+    [Test]
     public async Task Package_IsALabelOfItsOwnBesideTheSchemaTestsAndTheSuite()
     {
         await Assert.That(InstanceRateReport.Package).StartsWith(XstsRateReport.Package);

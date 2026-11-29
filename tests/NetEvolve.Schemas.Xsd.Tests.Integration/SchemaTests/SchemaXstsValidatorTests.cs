@@ -117,18 +117,25 @@ public class SchemaXstsValidatorTests
     }
 
     [Test]
-    public async Task CompileSchema_AnXsd11Case_IsNotObserved(CancellationToken cancellationToken)
+    public async Task CompileSchema_AnXsd11Case_RunsUnderVersion11(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var suite = new TempDirectory();
-        _ = suite.Write("a.xsd", Schema(string.Empty));
+        var assert = "<xs:complexType name=\"t\"><xs:sequence/><xs:assert test=\"true()\"/></xs:complexType>";
+        _ = suite.Write("a.xsd", Schema(assert));
+        var validator = new SchemaXstsValidator(suite.Path);
 
-        var outcome = await new SchemaXstsValidator(suite.Path).CompileSchemaAsync(
+        var v11 = await validator.CompileSchemaAsync(
             Case(XstsVersions.V11, true, XstsKind.Schema, "a.xsd"),
             cancellationToken
         );
+        var v10 = await validator.CompileSchemaAsync(
+            Case(XstsVersions.V10, false, XstsKind.Schema, "a.xsd"),
+            cancellationToken
+        );
 
-        await Assert.That(outcome).IsEqualTo(XstsOutcome.NotImplemented);
+        await Assert.That(v11).IsEqualTo(XstsOutcome.Valid);
+        await Assert.That(v10).IsEqualTo(XstsOutcome.Invalid);
     }
 
     [Test]

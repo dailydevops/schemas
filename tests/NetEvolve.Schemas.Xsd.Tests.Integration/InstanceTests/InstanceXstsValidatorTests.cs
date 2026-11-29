@@ -105,6 +105,35 @@ public class InstanceXstsValidatorTests
     }
 
     [Test]
+    public async Task ValidateInstance_AnXsd11Case_RunsUnderVersion11(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var suite = Suite();
+        _ = suite.Write(
+            "assert.xsd",
+            Schema(
+                "<xs:element name=\"e\"><xs:complexType><xs:attribute name=\"a\" type=\"xs:int\"/>"
+                    + "<xs:assert test=\"@a gt 1\"/></xs:complexType></xs:element>"
+            )
+        );
+        _ = suite.Write("assert-ok.xml", "<e a=\"2\"/>");
+        _ = suite.Write("assert-bad.xml", "<e a=\"0\"/>");
+        var validator = new InstanceXstsValidator(suite.Path);
+
+        var ok = await validator.ValidateInstanceAsync(
+            Case(XstsVersions.V11, true, "assert-ok.xml", "g11", "assert.xsd"),
+            cancellationToken
+        );
+        var bad = await validator.ValidateInstanceAsync(
+            Case(XstsVersions.V11, false, "assert-bad.xml", "g11", "assert.xsd"),
+            cancellationToken
+        );
+
+        await Assert.That(ok).IsEqualTo(XstsOutcome.Valid);
+        await Assert.That(bad).IsEqualTo(XstsOutcome.Invalid);
+    }
+
+    [Test]
     public async Task ValidateInstance_CasesThatCannotBeObserved_AreNotImplemented(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -112,10 +141,6 @@ public class InstanceXstsValidatorTests
         _ = suite.Write("broken.xsd", Schema("<xs:element name=\"e\" type=\"xs:missing\"/>"));
         var validator = new InstanceXstsValidator(suite.Path);
 
-        var version11 = await validator.ValidateInstanceAsync(
-            Case(XstsVersions.V11, true, "ok.xml", "g11", "a.xsd"),
-            cancellationToken
-        );
         var brokenSchema = await validator.ValidateInstanceAsync(
             Case(XstsVersions.V10, true, "ok.xml", "broken", "broken.xsd"),
             cancellationToken
@@ -133,7 +158,6 @@ public class InstanceXstsValidatorTests
             cancellationToken
         );
 
-        await Assert.That(version11).IsEqualTo(XstsOutcome.NotImplemented);
         await Assert.That(brokenSchema).IsEqualTo(XstsOutcome.NotImplemented);
         await Assert.That(missingSchema).IsEqualTo(XstsOutcome.NotImplemented);
         await Assert.That(noInstance).IsEqualTo(XstsOutcome.NotImplemented);
