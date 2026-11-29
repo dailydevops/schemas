@@ -52,6 +52,9 @@ internal static class Fl
     internal static XmlElem PerformSort(string? select, int line, params object[] content) =>
         Build("perform-sort", line, [("select", select)], content);
 
+    /// <summary>An <c>xsl:fork</c>.</summary>
+    internal static XmlElem Fork(int line, params object[] content) => Build("fork", line, [], content);
+
     /// <summary>An <c>xsl:sort</c>.</summary>
     internal static XmlElem Sort(
         string? select,
