@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -59,6 +60,7 @@ internal static class XsltModuleCompiler
         var decimals = new XsltDecimalFormatTableBuilder(xslt3);
         var whitespace = new XsltWhitespaceTable.Builder();
         var contextItems = new List<XsltGlobalContextItemDeclaration>();
+        var accumulators = new XsltAccumulatorTableBuilder();
         var compiled = new Dictionary<XPathNode, XsltExecutable?>();
         var winners = new Dictionary<string, Winner>(StringComparer.Ordinal);
         var ok = true;
@@ -83,6 +85,7 @@ internal static class XsltModuleCompiler
                     decimals,
                     whitespace,
                     contextItems,
+                    accumulators,
                     winners,
                     problems
                 );
@@ -96,7 +99,8 @@ internal static class XsltModuleCompiler
             formats,
             null,
             whitespace.Build(),
-            contextItems.Count > 0 ? contextItems[0] : null
+            contextItems.Count > 0 ? contextItems[0] : null,
+            accumulators.Build()
         );
         return ok;
     }
@@ -136,6 +140,7 @@ internal static class XsltModuleCompiler
         XsltDecimalFormatTableBuilder decimals,
         XsltWhitespaceTable.Builder whitespace,
         List<XsltGlobalContextItemDeclaration> contextItems,
+        XsltAccumulatorTableBuilder accumulators,
         Dictionary<string, Winner> winners,
         IProblemSink problems
     )
@@ -157,6 +162,15 @@ internal static class XsltModuleCompiler
             case XsltGlobalDeclaration global:
                 key = "g|" + global.Name.NamespaceName + "|" + global.Name.LocalName;
                 if (globals.TryAdd(global, declaration.Precedence, out problem))
+                {
+                    Track(winners, key, declaration);
+                    return true;
+                }
+
+                break;
+            case XsltAccumulatorDeclaration accumulator:
+                key = "a|" + accumulator.Component.Name.NamespaceName + "|" + accumulator.Component.Name.LocalName;
+                if (accumulators.TryAdd(accumulator.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
                     return true;

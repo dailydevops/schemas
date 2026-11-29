@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Results.Mapping;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
@@ -154,7 +155,21 @@ internal static class ValidationRun
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                 cancellationToken
             );
-            functionRun.FunctionCalls = new XsltFunctionHost(tables.Functions, caller, functionRun);
+            var host = new XsltFunctionHost(tables.Functions, caller, functionRun);
+            if (tables.Accumulators.Count > 0)
+            {
+                // One provider per run: its values belong to the documents of this run.
+                host.Accumulators = new XsltAccumulatorProvider(
+                    tables.Accumulators,
+                    program.Matcher,
+                    functionRun,
+                    binder,
+                    new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
+                    cancellationToken
+                );
+            }
+
+            functionRun.FunctionCalls = host;
         }
 
         if (program.XsltTables is { Keys.Count: > 0 } keyTables && run is IXsltFunctionRun keyRun)

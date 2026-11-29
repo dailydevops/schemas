@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 
 /// <summary>
 /// The calls of the stylesheet functions of one run (design #150 EP-13): the table that resolves a name and arity at invoke time, and
@@ -23,6 +24,9 @@ internal sealed class XsltFunctionHost
         Caller = caller;
         Run = run;
     }
+
+    /// <summary>Gets or sets the accumulator values of the run, or <see langword="null"/> when the schema declares no accumulator.</summary>
+    internal XsltAccumulatorProvider? Accumulators { get; set; }
 
     /// <summary>Gets the functions by expanded name and arity.</summary>
     internal XsltFunctionTable Table { get; }
