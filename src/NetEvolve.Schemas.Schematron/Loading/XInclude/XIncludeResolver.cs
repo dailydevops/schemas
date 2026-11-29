@@ -24,14 +24,16 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// error, and an <c>xi:fallback</c> child recovers from it; without one the code of the cause is reported at the
 /// <c>xi:include</c> element. A breached limit, an inclusion cycle (<see cref="SchematronDiagnosticCodes.IncludeCycle"/>), a
 /// misplaced or unknown element of the XInclude namespace, and a wrong <c>parse</c> or missing <c>href</c> are fatal: the first
-/// one ends the run. A fragment identifier in <c>href</c>, an <c>xpointer</c> without <c>href</c>, and an <c>xpointer</c> with no
-/// shorthand pointer and no <c>element()</c> part are <see cref="SchematronDiagnosticCodes.Unsupported"/>; <c>xpointer</c> with
+/// one ends the run. A fragment identifier in <c>href</c> and an <c>xpointer</c> whose only parts are of the <c>xpointer()</c> or
+/// <c>xmlns()</c> scheme are <see cref="SchematronDiagnosticCodes.Unsupported"/>; <c>xpointer</c> with
 /// <c>parse="text"</c> is an invalid attribute. An <c>xpointer</c> that is malformed, or addresses no element of the resource,
-/// is a resource error with <see cref="SchematronDiagnosticCodes.ModuleInvalid"/>.
+/// is a resource error with <see cref="SchematronDiagnosticCodes.ModuleInvalid"/>, which includes a pointer of unknown schemes only. An
+/// <c>xpointer</c> without <c>href</c>, or with an empty one, addresses the document that holds the <c>xi:include</c> element (the
+/// source infoset); an element that would include itself is an inclusion cycle.
 /// </para>
 /// <para>
 /// Limitations: <c>xpointer</c> supports shorthand pointers and the <c>element()</c> scheme only (see <see
-/// cref="XPointerExpression"/>), selects one element, and needs <c>href</c>, so the <c>xpointer()</c> and <c>xmlns()</c>
+/// cref="XPointerExpression"/>), selects one element, so the <c>xpointer()</c> and <c>xmlns()</c>
 /// schemes are not supported; <c>accept</c> (beyond its character check) and <c>accept-language</c> have no effect, because the resolver does no content
 /// negotiation; <c>xml:lang</c> of the including document is not applied (decision Q10 of design #106), while <c>xml:base</c> resolves a relative
 /// <c>href</c>;

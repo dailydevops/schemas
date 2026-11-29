@@ -244,7 +244,7 @@ public class XIncludeErrorTests
     }
 
     [Test]
-    [Arguments(" xpointer=\"element(/1)\"")]
+    [Arguments(" xpointer=\"xpointer(/p)\"")]
     [Arguments(" href=\"p.xml\" xpointer=\"xpointer(/p)\"")]
     public async Task Xpointer_Unsupported_ReportsTheExplicitUnsupportedError_EvenWithAFallback(string attributes)
     {

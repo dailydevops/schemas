@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
 
@@ -155,6 +156,24 @@ public class XIncludeXPointerTests
     }
 
     [Test]
+    public async Task WithoutHref_ChainOfMoreThanTheNestingCap_ReportsTheDepthLimit()
+    {
+        var body = new System.Text.StringBuilder("<xi:include xpointer=\"n0\"/>");
+        for (var i = 0; i < 300; i++)
+        {
+            body.Append("<e xml:id=\"n")
+                .Append(i)
+                .Append("\"><xi:include xpointer=\"n")
+                .Append(i + 1)
+                .Append("\"/></e>");
+        }
+
+        var outcome = Run(Doc(body.ToString()), Files(), ValidationLimits.Default.WithMaxDepth(5_000));
+
+        await AssertSingle(outcome, CoreDiagnosticCodes.DepthLimitExceeded);
+    }
+
+    [Test]
     public async Task WithoutHref_AddressingNothing_UsesTheFallback()
     {
         var outcome = Run(Doc("<xi:include xpointer=\"nope\">" + Fallback("<f/>") + "</xi:include>"), Files());
@@ -198,7 +217,7 @@ public class XIncludeXPointerTests
     {
         var files = Files();
 
-        var outcome = Run(Doc("<xi:include xpointer=\"foo(bar)\"/>"), files);
+        var outcome = Run(Doc("<xi:include xpointer=\"xmlns(a=b)\"/>"), files);
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported);
         await Assert.That(files.Requests.Count).IsEqualTo(0);

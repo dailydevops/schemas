@@ -13,13 +13,13 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 /// <remarks>
 /// <para>
 /// The parts are evaluated left to right and the first one that addresses an element wins. A part of another scheme is skipped,
-/// which is the framework rule for a scheme the processor does not know; a pointer with no part it can evaluate is unsupported
+/// which is the framework rule for a scheme the processor does not know; a pointer with only unknown schemes addresses nothing, and one with only unsupported known schemes is unsupported
 /// (<see cref="HasSupportedPart"/>). An element is addressed by a shorthand pointer or the <c>NCName</c> of an
 /// <c>element()</c> part through an <c>xml:id</c> attribute or an attribute the tree types as <c>ID</c>. A resource with a document type declaration
 /// is refused when it is read, so in practice only <c>xml:id</c> applies (DTD ID typing, XML-16).
 /// </para>
 /// <para>
-/// Limitations: the <c>xmlns()</c> scheme and the <c>xpointer()</c> scheme are unknown schemes here; a name is checked with the
+/// Limitations: the <c>xmlns()</c> scheme and the <c>xpointer()</c> scheme are known but not supported (#1652), so a pointer with only such parts is unsupported; a name is checked with the
 /// character classes of <see cref="char"/> instead of the production of XML 1.0 Names.
 /// </para>
 /// </remarks>
@@ -28,11 +28,16 @@ internal sealed class XPointerExpression
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
     private readonly List<Part> _parts = [];
+    private bool _hasKnownUnsupported;
 
     private XPointerExpression() { }
 
-    /// <summary>Gets a value indicating whether at least one part is a shorthand pointer or an <c>element()</c> part.</summary>
-    internal bool HasSupportedPart => _parts.Count > 0;
+    /// <summary>
+    /// Gets a value indicating whether the pointer cannot be evaluated: it has a part of the <c>xpointer()</c> or the <c>xmlns()</c> scheme,
+    /// which are known but not supported, and no shorthand pointer or <c>element()</c> part. A pointer of unknown schemes only is evaluable
+    /// and addresses nothing, which the framework makes a resource error.
+    /// </summary>
+    internal bool HasSupportedPart => _parts.Count > 0 || !_hasKnownUnsupported;
 
     /// <summary>Parses the value of an <c>xpointer</c> attribute.</summary>
     /// <param name="text">The attribute value.</param>
@@ -76,7 +81,11 @@ internal sealed class XPointerExpression
                 return false;
             }
 
-            if (string.Equals(scheme, "element", StringComparison.Ordinal))
+            if (scheme is "xpointer" or "xmlns")
+            {
+                result._hasKnownUnsupported = true;
+            }
+            else if (string.Equals(scheme, "element", StringComparison.Ordinal))
             {
                 if (!TryParseElement(data, out var part))
                 {

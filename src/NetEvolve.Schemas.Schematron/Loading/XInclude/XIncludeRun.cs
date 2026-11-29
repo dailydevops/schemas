@@ -41,6 +41,8 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly XmlSymbol _encodingName;
     private readonly XmlSymbol _acceptName;
     private readonly XmlName _xmlBase;
+    private readonly List<XmlNode> _active = [];
+    private XmlNode _source;
     private string? _base;
     private Uri? _includingBase;
     private int _documentBase;
@@ -93,6 +95,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _path.Add(_base);
         }
 
+        _source = document;
         XmlTreePump.Pump(document, this);
         if (_failed)
         {
@@ -378,7 +381,9 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _carrier = Top.Include;
         }
 
-        _stack.Add(new Frame(FrameKind.Plain, false, null, _stack.Count > 0 && Top.Kind == FrameKind.Content));
+        _stack.Add(
+            new Frame(FrameKind.Plain, false, null, _stack.Count > 0 && Top.Kind == FrameKind.Content && Top.Active)
+        );
         _baseSeen = false;
         _builder.StartElement(name, _positionFixed ? _fixedPosition : position);
     }
@@ -502,19 +507,23 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.Position
             );
         }
-        else if (include.Href is null)
+        else if (include.Href is null && include.XPointer is null)
         {
             Fail(
-                include.XPointer is null
-                    ? SchematronDiagnosticCodes.AttributeMissing
-                    : SchematronDiagnosticCodes.Unsupported,
-                include.XPointer is null
-                    ? "The xi:include element has no href attribute."
-                    : "The xpointer attribute of xi:include without href, which addresses the including document, is not supported yet.",
+                SchematronDiagnosticCodes.AttributeMissing,
+                "The xi:include element has no href attribute.",
                 include.Position
             );
         }
-        else if (UriReference.Resolve(include.Href, _base).Code == CoreDiagnosticCodes.ResourceReferenceInvalid)
+        else if (include.XPointer is not null && string.IsNullOrEmpty(include.Href))
+        {
+            // XInclude 4.1: an omitted or empty href addresses the including document.
+            if (PreparePointer(include, at))
+            {
+                IncludeSameDocument(include, at);
+            }
+        }
+        else if (UriReference.Resolve(include.Href!, _base).Code == CoreDiagnosticCodes.ResourceReferenceInvalid)
         {
             Fail(
                 CoreDiagnosticCodes.ResourceReferenceInvalid,
@@ -674,17 +683,68 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
     }
 
-    private void Splice(XmlNode document, XmlNode selected, string systemId, XmlPosition site)
+    private void IncludeSameDocument(IncludeState include, DocumentLocation at)
     {
+        if (!include.Pointer!.TryEvaluate(_source, out var selected))
+        {
+            include.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The xpointer '" + include.XPointer + "' addresses no element in the including document.",
+                    at
+                )
+            );
+        }
+        else if (_active.Contains(selected))
+        {
+            Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.IncludeCycle,
+                    "The xpointer '" + include.XPointer + "' includes an element that is being included already.",
+                    at
+                )
+            );
+        }
+        else if (_path.Count > MaxIncludeNesting)
+        {
+            Fail(
+                CoreDiagnosticCodes.DepthLimitExceeded,
+                "The nesting of xi:include elements exceeds " + MaxIncludeNesting + ".",
+                include.Position
+            );
+        }
+        else
+        {
+            Splice(_source, selected, _base, include.Position);
+        }
+    }
+
+    private void Splice(XmlNode document, XmlNode selected, string? systemId, XmlPosition site)
+    {
+        var outerSource = _source;
         var outerBase = _base;
         var outerIncluding = _includingBase;
         var outerDocumentBase = _documentBase;
         var outerFixed = _positionFixed;
         var outerPosition = _fixedPosition;
 
-        _path.Add(systemId);
+        _source = document;
+        _path.Add(systemId ?? string.Empty);
+        if (!selected.IsEmpty)
+        {
+            // The selected element keeps the base URI it has in its document, which its ancestors may change.
+            systemId = InheritedBase(selected, systemId);
+        }
+
+        if (!selected.IsEmpty)
+        {
+            _active.Add(selected);
+        }
+
         var parentBase = EffectiveBase(_stack.Count - 2);
-        _stack.Add(new Frame(FrameKind.Content, false, null, false).WithBase(systemId));
+        // Content of the including document keeps its base: only content of another document gets the base fixup.
+        var content = new Frame(FrameKind.Content, !document.Equals(outerSource), null, false);
+        _stack.Add(systemId is null ? content : content.WithBase(systemId));
         _includingBase = Uri.TryCreate(parentBase, UriKind.Absolute, out var including) ? including : null;
         _base = systemId;
         _documentBase = _stack.Count;
@@ -714,11 +774,45 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
         _stack.RemoveAt(_stack.Count - 1);
         _path.RemoveAt(_path.Count - 1);
+        if (!selected.IsEmpty)
+        {
+            _active.RemoveAt(_active.Count - 1);
+        }
+
+        _source = outerSource;
         _base = outerBase;
         _includingBase = outerIncluding;
         _documentBase = outerDocumentBase;
         _positionFixed = outerFixed;
         _fixedPosition = outerPosition;
+    }
+
+    private static string? InheritedBase(XmlNode selected, string? documentBase)
+    {
+        var chain = new List<string>();
+        for (var parent = selected.Parent; parent.Kind == XmlNodeKind.Element; parent = parent.Parent)
+        {
+            var names = parent.Tree!.Names;
+            for (var a = parent.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
+            {
+                if (
+                    !a.Name.NamespaceUri.IsEmpty
+                    && string.Equals(names.GetString(a.Name.Local), "base", StringComparison.Ordinal)
+                    && string.Equals(names.GetString(a.Name.NamespaceUri), XmlNamespace, StringComparison.Ordinal)
+                )
+                {
+                    chain.Add(a.StringValue);
+                }
+            }
+        }
+
+        var current = documentBase;
+        for (var i = chain.Count - 1; i >= 0; i--)
+        {
+            current = UriReference.Resolve(chain[i], current).Uri ?? chain[i];
+        }
+
+        return current;
     }
 
     // XInclude 4.5.5: the xml:base of included content is relative to the including document where possible.
@@ -793,7 +887,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
         internal FrameKind Kind { get; }
 
-        /// <summary>Gets a value indicating whether a fallback is in use, because its include failed.</summary>
+        /// <summary>Gets a value indicating whether a fallback is in use, because its include failed; for content, whether it comes from another document.</summary>
         internal bool Active { get; }
 
         internal IncludeState? Include { get; }
