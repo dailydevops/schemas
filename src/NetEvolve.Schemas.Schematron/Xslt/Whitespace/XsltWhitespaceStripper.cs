@@ -13,6 +13,8 @@ using NetEvolve.Schemas.Xml.Model.Traversal;
 /// Whitespace is space, tab, carriage return, and line feed. Everything else, including the positions of the elements, is kept.
 /// </summary>
 /// <remarks>
+/// Ownership: a tree owns managed arrays only and shares the name table, so the source tree needs no release once the copy exists; the copy
+/// does not reference it.
 /// Limitations: the copy holds no attribute type facts of a document type declaration and no unparsed entity or notation declarations,
 /// and a text node that consists of several text events is judged as a whole, so CDATA sections and references count as text.
 /// </remarks>
