@@ -87,9 +87,16 @@ internal static class ConstructionOutput
     /// <summary>Copies a node and its descendants into a tree; a document node contributes its children.</summary>
     /// <param name="node">The node.</param>
     /// <param name="target">The events of the tree.</param>
-    internal static void Pump(XmlNode node, IXmlSink target)
+    /// <param name="inheritNamespaces"><see langword="false"/> when the copied elements do not inherit the namespace nodes of the element they are added to (<c>inherit-namespaces="no"</c> of the parent).</param>
+    /// <param name="copyNamespaces"><see langword="false"/> when the copied elements do not keep the namespace nodes of their source (<c>copy-namespaces="no"</c>).</param>
+    internal static void Pump(XmlNode node, IXmlSink target, bool inheritNamespaces = true, bool copyNamespaces = true)
     {
         ArgumentNullException.ThrowIfNull(target);
+
+        if (!inheritNamespaces || !copyNamespaces)
+        {
+            target = new NamespaceControlSink(target, inheritNamespaces, copyNamespaces);
+        }
 
         if (node.Kind != XmlNodeKind.Document)
         {
@@ -368,25 +375,32 @@ internal static class ConstructionOutput
     /// <param name="sink">The sink of the instruction.</param>
     /// <param name="item">The node.</param>
     /// <param name="location">The location of the instruction.</param>
+    /// <param name="copyNamespaces"><see langword="false"/> for <c>copy-namespaces="no"</c>: the copy of an element or document keeps no namespace nodes of its source.</param>
     /// <returns>The status.</returns>
     internal static QueryStatus PushCopy(
         XsltFrame frame,
         ISequenceSink sink,
         in XdmItem item,
-        in DocumentLocation location
+        in DocumentLocation location,
+        bool copyNamespaces = true
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
 
-        if (sink.Kind != SequenceSinkKind.Items)
+        _ = item.TryGetNode(out var node);
+        var xml = node.Node;
+
+        // A tree sink pumps the node itself; without the namespace nodes the copy is made first and the sink pumps the copy.
+        if (
+            sink.Kind != SequenceSinkKind.Items
+            && (copyNamespaces || xml.Kind is not (XmlNodeKind.Element or XmlNodeKind.Document))
+        )
         {
             sink.Item(in item);
             return Surface(frame, sink, location);
         }
 
-        _ = item.TryGetNode(out var node);
-        var xml = node.Node;
         if (xml.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
             var names = xml.Tree!.Names;
@@ -419,15 +433,15 @@ internal static class ConstructionOutput
             return QueryStatus.Problem;
         }
 
-        Pump(xml, tree);
+        Pump(xml, tree, true, copyNamespaces);
         if (xml.Kind == XmlNodeKind.Document)
         {
             sink.Item(sink.EndTree(tree));
-            return QueryStatus.Ok;
+            return Surface(frame, sink, location);
         }
 
         Complete(sink, tree, true);
-        return QueryStatus.Ok;
+        return sink.Kind == SequenceSinkKind.Items ? QueryStatus.Ok : Surface(frame, sink, location);
     }
 
     // An attribute or namespace node of an item sink is the only node of a tree without a document node. A namespace node has the

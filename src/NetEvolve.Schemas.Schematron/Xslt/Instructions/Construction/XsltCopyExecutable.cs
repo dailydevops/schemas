@@ -18,13 +18,17 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
     private readonly XsltBodyExecutable _body;
     private readonly DocumentLocation _location;
     private readonly XsltExecutable? _attributeSets;
+    private readonly bool _copyNamespaces;
+    private readonly bool _inheritNamespaces;
     private readonly int[] _slots;
 
     internal XsltCopyExecutable(
         XsltBodyExecutable body,
         DocumentLocation location,
         int slotEnd,
-        XsltExecutable? attributeSets = null
+        XsltExecutable? attributeSets = null,
+        bool copyNamespaces = true,
+        bool inheritNamespaces = true
     )
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -32,6 +36,8 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
         _body = body;
         _location = location;
         _attributeSets = attributeSets;
+        _copyNamespaces = copyNamespaces;
+        _inheritNamespaces = inheritNamespaces;
         SlotEnd = slotEnd;
         _slots = new SlotSet().Add(body).Add(attributeSets).ToArray();
     }
@@ -75,7 +81,8 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
         var names = source.Tree!.Names;
         var name = xml.Name;
         var namespaces = new List<NamespaceBinding>();
-        for (var ns = xml.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+        // copy-namespaces="no": the namespace fixup declares what the name of the copy needs.
+        for (var ns = _copyNamespaces ? xml.FirstNamespace : default; !ns.IsEmpty; ns = ns.NextNamespace)
         {
             namespaces.Add(new NamespaceBinding(names.GetString(ns.Name.Local), ns.StringValue));
         }
@@ -92,7 +99,8 @@ internal sealed class XsltCopyExecutable : XsltExecutable, IXsltSlotReader, IXsl
             namespaces.ToArray(),
             [],
             _body,
-            _attributeSets
+            _attributeSets,
+            _inheritNamespaces
         );
     }
 }

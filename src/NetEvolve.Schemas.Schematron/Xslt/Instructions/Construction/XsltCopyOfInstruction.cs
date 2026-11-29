@@ -11,8 +11,9 @@ using NetEvolve.Schemas.XPath.Api;
 /// copied through the Xml pump, so they have a new identity and keep their document order; atomic values are copied as they are.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>type</c> and <c>validation</c> (#23) and <c>copy-namespaces="no"</c> (#813) are the unsupported construct error;
-/// a copied element always carries the namespace nodes of its source.
+/// <c>copy-namespaces="no"</c> leaves the namespace nodes of the source out of every copied element; only the namespaces that the
+/// names of the element and its attributes need are declared. Limitation: <c>type</c> and <c>validation</c> (#23) are the unsupported
+/// construct error.
 /// </remarks>
 internal sealed class XsltCopyOfInstruction : IXsltInstruction
 {
@@ -31,7 +32,7 @@ internal sealed class XsltCopyOfInstruction : IXsltInstruction
         problem = default;
         var element = context.Element;
         var ok = ConstructionCompile.CheckUnsupported(context, element, "xsl:copy-of", "validation", "type");
-        ok &= ConstructionCompile.TryReadSwitch(context, element, "copy-namespaces", "xsl:copy-of");
+        ok &= ConstructionCompile.TryReadSwitch(context, element, "copy-namespaces", "xsl:copy-of", out var copy);
         QueryExpression? select = null;
         if (XsltElementReader.TryGetAttribute(element, "select", out var text))
         {
@@ -56,7 +57,8 @@ internal sealed class XsltCopyOfInstruction : IXsltInstruction
         executable = new XsltCopyOfExecutable(
             select!,
             XsltElementResolver.LocationOf(element, null),
-            context.Scope.VariableNames.Count
+            context.Scope.VariableNames.Count,
+            copy
         );
         return true;
     }

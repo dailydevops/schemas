@@ -14,7 +14,6 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal static class ConstructionCompile
 {
     internal const string SchemaReason = "schema-aware construction needs xsl:import-schema (#23)";
-    internal const string NamespaceReason = "the control of namespace inheritance is not supported (#813)";
     internal const string StandardReason = "only the codepoint collation is supported as the default collation (#815)";
 
     /// <summary>Reads a required attribute as a template.</summary>
@@ -160,17 +159,19 @@ internal static class ConstructionCompile
         return ok;
     }
 
-    /// <summary>Reads a switch whose value is <c>yes</c> or <c>no</c>; the value <c>no</c> is the unsupported construct error.</summary>
+    /// <summary>Reads a switch whose value is <c>yes</c> or <c>no</c>; an absent attribute is <c>yes</c>.</summary>
     /// <param name="context">The compile context.</param>
     /// <param name="element">The element.</param>
     /// <param name="attributeName">The attribute, such as <c>copy-namespaces</c>.</param>
     /// <param name="elementName">The element as written in a message.</param>
+    /// <param name="value"><see langword="true"/> for <c>yes</c> and for an absent attribute, <see langword="false"/> for <c>no</c>.</param>
     /// <returns><see langword="false"/> when a problem was reported.</returns>
     internal static bool TryReadSwitch(
         XsltCompileContext context,
         XPathNode element,
         string attributeName,
-        string elementName
+        string elementName,
+        out bool value
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -179,25 +180,28 @@ internal static class ConstructionCompile
 
         if (!XsltElementReader.TryGetAttribute(element, attributeName, out var raw))
         {
+            value = true;
             return true;
         }
 
-        return TryAcceptSwitch(context, element, attributeName, elementName, raw);
+        return TryAcceptSwitch(context, element, attributeName, elementName, raw, out value);
     }
 
-    /// <summary>Checks the value of a switch; <c>yes</c> is accepted, <c>no</c> is the unsupported construct error.</summary>
+    /// <summary>Checks the value of a switch: <c>yes</c> and <c>no</c> are accepted, any other value is the static error XTSE0020.</summary>
     /// <param name="context">The compile context.</param>
     /// <param name="element">The element.</param>
     /// <param name="attributeName">The attribute as written in a message.</param>
     /// <param name="elementName">The element as written in a message.</param>
     /// <param name="raw">The value.</param>
+    /// <param name="value"><see langword="true"/> for <c>yes</c>, <see langword="false"/> for <c>no</c>.</param>
     /// <returns><see langword="false"/> when a problem was reported.</returns>
     internal static bool TryAcceptSwitch(
         XsltCompileContext context,
         XPathNode element,
         string attributeName,
         string elementName,
-        string raw
+        string raw,
+        out bool value
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -205,27 +209,20 @@ internal static class ConstructionCompile
         ArgumentNullException.ThrowIfNull(elementName);
         ArgumentNullException.ThrowIfNull(raw);
 
-        var value = raw.Trim();
-        if (string.Equals(value, "yes", StringComparison.Ordinal))
+        var text = raw.Trim();
+        value = !string.Equals(text, "no", StringComparison.Ordinal);
+        if (string.Equals(text, "yes", StringComparison.Ordinal) || !value)
         {
             return true;
         }
 
-        if (string.Equals(value, "no", StringComparison.Ordinal))
-        {
-            ReportUnsupported(context, element, attributeName, elementName, NamespaceReason);
-        }
-        else
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.AttributeInvalid,
-                $"The value '{value}' of the attribute '{attributeName}' of the {elementName} element is neither yes nor no.",
-                element,
-                FlowCompile.InvalidValueConstraint
-            );
-        }
-
+        XsltProblems.Report(
+            context.Problems,
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The value '{text}' of the attribute '{attributeName}' of the {elementName} element is neither yes nor no.",
+            element,
+            FlowCompile.InvalidValueConstraint
+        );
         return false;
     }
 

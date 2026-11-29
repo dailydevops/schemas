@@ -238,7 +238,7 @@ internal sealed class MessageBuilder
 
         // A copy-of that fails leaves nothing of itself in the text; the property is dropped as a whole.
         var mark = into.Length;
-        _copies.Begin(into, content);
+        _copies.Begin(into, content, part.CopyNamespaces);
         if (_run.TryEvaluate(expression, in focus, _copies) != QueryStatus.Ok)
         {
             into.Rewind(mark);

@@ -711,7 +711,7 @@ internal sealed partial class CoreParseRun
         && string.Equals(LocalName(element), "copy-of", StringComparison.Ordinal);
 
     // The copy of nodes into a message is the one XSLT instruction a property takes. The attributes that select a typed copy
-    // (type, validation) or leave the namespace nodes out (copy-namespaces="no", #813) are not supported.
+    // (type, validation) are not supported; copy-namespaces="no" leaves the namespace nodes of the source out of the copy.
     private SchematronCopyOf ParseCopyOf(XmlNode element)
     {
         var select = Required(element, "select");
@@ -724,14 +724,8 @@ internal sealed partial class CoreParseRun
         }
 
         var namespaces = Attribute(element, "copy-namespaces");
-        if (namespaces is "no" or "false" or "0")
-        {
-            ReportCopyOf(
-                element,
-                "The value '" + namespaces + "' of 'copy-namespaces' on 'xsl:copy-of' is not supported."
-            );
-        }
-        else if (namespaces is not (null or "yes" or "true" or "1"))
+        var copyNamespaces = namespaces is not ("no" or "false" or "0");
+        if (namespaces is not (null or "yes" or "true" or "1" or "no" or "false" or "0"))
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
@@ -740,7 +734,7 @@ internal sealed partial class CoreParseRun
             );
         }
 
-        return new SchematronCopyOf(Location(element), select);
+        return new SchematronCopyOf(Location(element), select, copyNamespaces);
     }
 
     private void ReportCopyOf(XmlNode element, string message) =>
