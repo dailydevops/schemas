@@ -25,6 +25,11 @@ internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
     public NetEvolve.Schemas.XPath.Abstractions.IXPathKeyProvider? Keys { get; set; }
     public NetEvolve.Schemas.XPath.Abstractions.IXPathDecimalFormatProvider? DecimalFormats { get; set; }
 
+    public System.Func<
+        NetEvolve.Schemas.Xml.Model.XmlDocumentTree,
+        NetEvolve.Schemas.Xml.Model.XmlDocumentTree
+    >? DocumentFilter { get; set; }
+
     internal List<QueryFocus> Focuses { get; } = [];
 
     internal List<string> Events { get; } = [];

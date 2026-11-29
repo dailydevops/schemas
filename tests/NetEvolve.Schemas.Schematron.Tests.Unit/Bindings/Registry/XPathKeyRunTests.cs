@@ -76,6 +76,23 @@ public class XPathKeyRunTests
         await Assert.That(value).IsTrue();
     }
 
+    [Test]
+    public async Task DocumentFilter_Assigned_IsReadBackAndCanBeCleared()
+    {
+        var binding = new XPathQueryBinding("xpath2", allowsXsltInstructions: true);
+        using var run = Begin(binding);
+        Func<NetEvolve.Schemas.Xml.Model.XmlDocumentTree, NetEvolve.Schemas.Xml.Model.XmlDocumentTree> filter = tree =>
+            tree;
+
+        await Assert.That(run.DocumentFilter).IsNull();
+
+        run.DocumentFilter = filter;
+        await Assert.That(run.DocumentFilter).IsSameReferenceAs(filter);
+
+        run.DocumentFilter = null;
+        await Assert.That(run.DocumentFilter).IsNull();
+    }
+
     private static readonly SchematronSchema XsltSchema = new(
         new DocumentLocation("formats.sch", 1, 1),
         null,
