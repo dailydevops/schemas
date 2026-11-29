@@ -158,4 +158,18 @@ public class StaticParameterTests
             "<xsl:function name=\"f:x\"><xsl:analyze-string select=\"'ab'\" regex=\"a\"><xsl:matching-substring use-when=\"1 +\"><xsl:sequence select=\"9\"/></xsl:matching-substring></xsl:analyze-string></xsl:function>",
             "NES3202"
         );
+
+    [Test]
+    public async Task Sort_WithFailingCondition_FailsTheBuild() =>
+        await Fails(
+            "<xsl:function name=\"f:x\"><xsl:for-each select=\"(3, 1)\"><xsl:sort select=\".\" use-when=\"1 +\"/><xsl:sequence select=\".\"/></xsl:for-each></xsl:function>",
+            "NES3202"
+        );
+
+    [Test]
+    public async Task FunctionParam_WithFailingCondition_FailsTheBuild() =>
+        await Fails(
+            "<xsl:function name=\"f:x\"><xsl:param name=\"a\" use-when=\"1 +\"/><xsl:sequence select=\"1\"/></xsl:function>",
+            "NES3202"
+        );
 }

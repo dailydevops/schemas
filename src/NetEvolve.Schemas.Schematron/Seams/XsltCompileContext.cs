@@ -17,7 +17,8 @@ internal sealed class XsltCompileContext
         Func<XPathNode, QueryStaticScope, XsltExecutable?>? compileChildIn = null,
         IXsltAttributeSets? attributeSets = null,
         IXsltNamespaceAliases? namespaceAliases = null,
-        IXsltTemplateSignatures? templates = null
+        IXsltTemplateSignatures? templates = null,
+        XsltStaticValues? statics = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -33,7 +34,11 @@ internal sealed class XsltCompileContext
         AttributeSets = attributeSets;
         NamespaceAliases = namespaceAliases;
         Templates = templates;
+        Statics = statics;
     }
+
+    /// <summary>Gets the static parameters and variables a <c>use-when</c> condition reads (#1524), or <see langword="null"/> for none.</summary>
+    internal XsltStaticValues? Statics { get; }
 
     internal XPathNode Element { get; }
 

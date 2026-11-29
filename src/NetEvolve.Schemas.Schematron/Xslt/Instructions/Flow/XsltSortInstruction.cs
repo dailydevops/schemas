@@ -69,7 +69,16 @@ internal sealed class XsltSortInstruction : IXsltInstruction
                 break;
             }
 
-            if (TryRead(context, new XPathNode(child), keys.Count == 0, out var key))
+            // A false use-when removes the key (#1524).
+            if (!XsltUseWhen.TryIsExcluded(context, new XPathNode(child), out var excluded))
+            {
+                ok = false;
+            }
+            else if (excluded)
+            {
+                continue;
+            }
+            else if (TryRead(context, new XPathNode(child), keys.Count == 0, out var key))
             {
                 keys.Add(key);
             }
