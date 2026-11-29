@@ -69,7 +69,7 @@ internal sealed class CompatibilityCallNode : ExecutableNode
                 );
             }
 
-            return _function.Call(context, new ReadOnlySpan<XdmSequence>(values, 0, count));
+            return _function.CallOwned(context, values.AsSpan(0, count));
         }
         finally
         {

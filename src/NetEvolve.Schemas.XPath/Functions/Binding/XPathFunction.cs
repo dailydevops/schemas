@@ -94,6 +94,25 @@ internal abstract class XPathFunction : XPathHostFunction
         }
     }
 
+    /// <summary>Converts the arguments in place and invokes the function; the caller owns the array, so a call rents no second one.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="arguments">The arguments as evaluated; every slot is replaced by its converted value.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="XPathException">An argument does not match its type (XPTY0004) or cannot be cast (FORG0001), or the function reports an error.</exception>
+    internal XdmSequence CallOwned(XPathEvaluationContext context, Span<XdmSequence> arguments)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentOutOfRangeException.ThrowIfLessThan(arguments.Length, MinArity);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(arguments.Length, MaxArity);
+
+        for (var i = 0; i < arguments.Length; i++)
+        {
+            arguments[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+        }
+
+        return Run(context, arguments);
+    }
+
     private XdmSequence Run(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> converted)
     {
         var call = new XPathFunctionCall(context, converted);

@@ -179,9 +179,7 @@ internal static class FunctionConversion
     // the union of the three primitive numeric types, which also covers the integers and the types derived from them.
     private static bool Matches(XPathParameterType target, in XdmItem item) =>
         target.ItemType == XPathItemType.Numeric
-            ? XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDecimal)
-                || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsFloat)
-                || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDouble)
+            ? item.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble
             : XdmTypes.IsDerivedFrom(item.TypeId, target.AtomicTypeId);
 
     // Numeric promotion (B.1): float to double, decimal to float or double, with the integers as decimals; URI promotion: anyURI to string.

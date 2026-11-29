@@ -82,7 +82,7 @@ internal sealed class CallNode : ExecutableNode
                 values[i] = _arguments[i].Evaluate(context);
             }
 
-            return _function.Call(context, new ReadOnlySpan<XdmSequence>(values, 0, count));
+            return _function.CallOwned(context, values.AsSpan(0, count));
         }
         finally
         {
