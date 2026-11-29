@@ -30,16 +30,15 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 | Verdict differences: this library follows the specification | 1733 | 1701 |
 | Verdict differences: documented limitations of this library | 21 | 17 |
 | Position differences: equivalent | 12986 | 12986 |
-| Differences on cases that a bug issue tracks (no entry) | 40 | |
+| Differences on cases that a bug issue tracks (no entry) | 35 | |
 
 ## Differences on cases that a bug issue tracks
 
-The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt` record every case of XSD 1.0 that this library does not pass yet, each with its bug issue. At the time of this triage the run found 41 differences on these cases:
+The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt` record every case of XSD 1.0 that this library does not pass yet, each with its bug issue. At the time of this triage the run found 35 differences on these cases:
 
 | Issue | Differences | Title |
 |---|---:|---|
 | #62 | 19 | feat(xml): support xml 1.1 |
-| #1418 | 5 | bug(xsd): circular redefine chains fail with a missing redefined component |
 | #604 | 4 | feat(xsd): resolve QName and NOTATION instance values with the namespace context |
 | #1079 | 3 | feat(xsd): evaluate the enumeration facet of hexBinary and base64Binary restrictions |
 | #863 | 2 | bug(xsd): particle restriction reports errors for restrictions that the XSTS accepts |
