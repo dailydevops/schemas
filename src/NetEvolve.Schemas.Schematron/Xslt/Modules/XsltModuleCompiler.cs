@@ -218,7 +218,16 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltTemplateDeclaration template:
-                var templateName = template.Component.Name;
+                if (template.Component.Match is not null)
+                {
+                    templates.AddMatch(template.Component, declaration.Precedence);
+                }
+
+                if (template.Component.Name is not { } templateName)
+                {
+                    return true;
+                }
+
                 key = "t|" + templateName.NamespaceName + "|" + templateName.LocalName;
                 if (templates.TryAdd(template.Component, declaration.Precedence, out problem))
                 {

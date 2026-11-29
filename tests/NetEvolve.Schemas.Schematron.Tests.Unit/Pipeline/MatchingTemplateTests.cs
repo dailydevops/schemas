@@ -34,7 +34,12 @@ public class MatchingTemplateTests
     private static ISchematronValidator Inline(string declarations, string expected, string select = "$n/*") =>
         Build(Principal(declarations + Run(select) + Rule(expected)));
 
-    private static async Task AssertOutput(string declarations, string instruction, string expected, string select = "$n/*")
+    private static async Task AssertOutput(
+        string declarations,
+        string instruction,
+        string expected,
+        string select = "$n/*"
+    )
     {
         var result = Validate(Inline(declarations, expected, select), instruction);
 
@@ -76,7 +81,7 @@ public class MatchingTemplateTests
     [Test]
     public async Task Conflict_AtTheSamePriority_ChoosesTheLastAndReportsAWarning()
     {
-        var validator = Inline(Tpl("b", "first") + Tpl("b", "second"), "second");
+        var validator = Inline(Tpl("b", "first") + Tpl("b", "second"), "secondsecond");
 
         var result = Validate(validator, "<a><b/><b/></a>");
 
@@ -114,9 +119,7 @@ public class MatchingTemplateTests
         var module =
             $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("b", "imported", " priority=\"5\"") + "</xsl:stylesheet>";
         var validator = Builder(
-                Principal(
-                    "<xsl:import href=\"lib.xsl\"/>" + Tpl("b", "schema") + Run() + Rule("schema")
-                )
+                Principal("<xsl:import href=\"lib.xsl\"/>" + Tpl("b", "schema") + Run() + Rule("schema"))
             )
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();
@@ -184,7 +187,11 @@ public class MatchingTemplateTests
 
     [Test]
     public async Task Body_ReadsAGlobalVariable() =>
-        await AssertOutput("<xsl:variable name=\"g\" select=\"'G'\"/>" + Tpl("b", "<xsl:value-of select=\"$g\"/>"), "<a><b/></a>", "G");
+        await AssertOutput(
+            "<xsl:variable name=\"g\" select=\"'G'\"/>" + Tpl("b", "<xsl:value-of select=\"$g\"/>"),
+            "<a><b/></a>",
+            "G"
+        );
 
     [Test]
     public async Task Parameter_WithADefault_TakesTheDefault() =>
@@ -207,11 +214,7 @@ public class MatchingTemplateTests
 
     [Test]
     public async Task Apply_FromATemplate_RunsTheNestedTemplates() =>
-        await AssertOutput(
-            Tpl("b", "(<xsl:apply-templates select=\"*\"/>)"),
-            "<a><b><b><b/></b></b></a>",
-            "((()))"
-        );
+        await AssertOutput(Tpl("b", "(<xsl:apply-templates select=\"*\"/>)"), "<a><b><b><b/></b></b></a>", "((()))");
 
     [Test]
     public async Task Template_WithANameAndAMatch_IsCalledByNameAndByMatch()
@@ -292,13 +295,50 @@ public class MatchingTemplateTests
     [Arguments("<xsl:template match=\"b\" mode=\"m\"/>")]
     [Arguments("<xsl:template match=\"b\" mode=\"#all\"/>")]
     [Arguments("<xsl:function name=\"f:x\"><xsl:apply-templates mode=\"m\"/></xsl:function>")]
-    [Arguments("<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:sort select=\".\"/></xsl:apply-templates></xsl:function>")]
-    [Arguments("<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:with-param name=\"p\" select=\"1\"/></xsl:apply-templates></xsl:function>")]
+    [Arguments(
+        "<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:sort select=\".\"/></xsl:apply-templates></xsl:function>"
+    )]
+    [Arguments(
+        "<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:with-param name=\"p\" select=\"1\"/></xsl:apply-templates></xsl:function>"
+    )]
     public async Task Unsupported_ModeSortAndWithParam_AreTheUnsupportedConstructError(string declaration)
     {
         var failure = Capture(() => _ = Build(Principal(declaration + Rule("x"))));
 
-        await Assert.That(failure.Issues.First().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+        await Assert
+            .That(failure.Issues[0].Message)
+            .Contains("xsl:template", StringComparison.Ordinal)
+            .Or.Contains("apply-templates", StringComparison.Ordinal);
+    }
+
+    [Test]
+    [Arguments("<xsl:text>x</xsl:text>")]
+    [Arguments("x")]
+    public async Task StaticError_InTheContentOfApply_IsXTSE0010(string content)
+    {
+        var declaration =
+            $"<xsl:function name=\"f:x\"><xsl:apply-templates>{content}</xsl:apply-templates></xsl:function>";
+
+        var failure = Capture(() => _ = Build(Principal(declaration + Rule("x"))));
+
+        await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains("XTSE0010");
+    }
+
+    [Test]
+    public async Task Precedence_OfAModuleImportedTwice_IsNoConflictWithItself()
+    {
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("b", "imported") + "</xsl:stylesheet>";
+        var validator = Builder(
+                Principal("<xsl:import href=\"lib.xsl\"/><xsl:import href=\"lib.xsl\"/>" + Run() + Rule("imported"))
+            )
+            .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
+            .BuildNow();
+
+        var result = Validate(validator, "<a><b/></a>");
+
+        await Assert.That(result.IsValid).IsTrue();
+        await Assert.That(result.Issues.Any(issue => issue.Constraint == "XTRE0540")).IsFalse();
     }
 
     [Test]
@@ -328,13 +368,16 @@ public class MatchingTemplateTests
     [Test]
     public async Task Failure_InTheBodyOfAMatchingTemplate_IsAProblemOfTheRun()
     {
-        var result = Validate(
-            Inline(Tpl("b", "<xsl:value-of select=\"1 idiv 0\"/>"), "x"),
-            "<a><b/></a>"
-        );
+        var result = Validate(Inline(Tpl("b", "<xsl:value-of select=\"1 idiv 0\"/>"), "x"), "<a><b/></a>");
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues.Any(issue => issue.Message.Contains("FOAR0001", StringComparison.Ordinal) || issue.Constraint == "FOAR0001")).IsTrue();
+        await Assert
+            .That(
+                result.Issues.Any(issue =>
+                    issue.Message.Contains("FOAR0001", StringComparison.Ordinal) || issue.Constraint == "FOAR0001"
+                )
+            )
+            .IsTrue();
     }
 
     [Test]

@@ -196,10 +196,7 @@ public class ModuleTablesTests
     [Test]
     public async Task Tables_ApplyImportsInAModule_IsTheUnsupportedConstructErrorWithTheModuleUriAndLocation()
     {
-        var harness = Linked(
-            Sheet(Import("lib.xsl"), Fn("ok", "$a")),
-            (LibraryModule, Sheet("<xsl:apply-imports/>"))
-        );
+        var harness = Linked(Sheet(Import("lib.xsl"), Fn("ok", "$a")), (LibraryModule, Sheet("<xsl:apply-imports/>")));
 
         var ok = harness.Compile();
 
