@@ -118,18 +118,16 @@ public class ContentSubsumptionCounterTests
         await AssertSubsumed(Seq([Seq([El("a", 2, 2)])], 1, 10), El("a", 2, 20));
 
     [Test]
-    public async Task Counters_ThatAreNotInStep_AreNeverReportedFromAnOverApproximation()
+    public async Task Counters_ThatAreNotInStep_AreDecidedExactlyAtTheBillion()
     {
-        // Valid, and too many values to be kept apart: not a violation, whatever the verdict is.
-        var valid = Check(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, 2 * Billion));
+        // The counters of the two models are related by a parity, which a difference bound cannot hold.
+        await AssertSubsumed(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, 2 * Billion));
+        await AssertSubsumed(Seq([Seq([El("a", 3, 3)])], 1, Billion), El("a", 3, 3 * Billion));
+        await AssertSubsumed(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, Unbounded));
 
-        await Assert.That(valid.Verdict).IsNotEqualTo(SubsumptionVerdict.NotSubsumed);
-
-        // Invalid, and found only in the widened zone: no verdict, instead of a violation that might be wrong.
-        var invalid = Check(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, Billion));
-
-        await Assert.That(invalid.Verdict).IsEqualTo(SubsumptionVerdict.Undecided);
-        await Assert.That(invalid.Violation.Clause).IsEqualTo("cos-content-act-restrict.ceiling");
+        // One a too many, found at the end of the loop and not from an over-approximation.
+        await AssertNotSubsumed(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, Billion));
+        await AssertNotSubsumed(Seq([Seq([El("a", 2, 2)])], 1, Billion), El("a", 2, 2 * Billion - 1));
     }
 
     [Test]
