@@ -33,7 +33,7 @@ public class EntityListenerEdgeTests
     }
 
     private static void Receive(EntityListener listener, string subset) =>
-        listener.ReceiveDoctype(new XmlDoctypeInfo("r".AsSpan(), default, default, subset.AsSpan()));
+        listener.Doctype(new XmlDoctypeInfo("r".AsSpan(), default, default, subset.AsSpan()));
 
     private static void Attribute(EntityListener listener, IXsdComponent? type, string value) =>
         listener.Attribute(new AttributeInfo(1, default, Here, null, value.AsSpan(), type, true, false));
@@ -42,13 +42,18 @@ public class EntityListenerEdgeTests
         listener.SimpleValue(new SimpleValueInfo(ordinal, value.AsSpan(), type, -1, true, false));
 
     [Test]
-    public async Task Interest_IsTheElementStartTheAttributesAndTheSimpleValues()
+    public async Task Interest_IsTheDoctypeTheElementStartTheAttributesAndTheSimpleValues()
     {
         var listener = new EntityListener(new ScriptedAssessor());
 
         await Assert
             .That(listener.Interest)
-            .IsEqualTo(ListenerInterest.StartElement | ListenerInterest.Attribute | ListenerInterest.SimpleValue);
+            .IsEqualTo(
+                ListenerInterest.Doctype
+                    | ListenerInterest.StartElement
+                    | ListenerInterest.Attribute
+                    | ListenerInterest.SimpleValue
+            );
     }
 
     [Test]

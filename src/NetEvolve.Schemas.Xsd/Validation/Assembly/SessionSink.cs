@@ -4,24 +4,20 @@ using System;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Core;
-using NetEvolve.Schemas.Xsd.Validation.Entities;
 
 /// <summary>
-/// The sink of one run: forwards every reader event to the streaming validator, hands the document type declaration to the entity
-/// listener as well when the schema has one, and observes the cancellation token at every element boundary (design #146 DP-11).
+/// The sink of one run: forwards every reader event to the streaming validator and observes the cancellation token at every element boundary (design #146 DP-11).
 /// </summary>
 internal sealed class SessionSink : IXmlSink
 {
     private readonly StreamingValidator _validator;
-    private readonly EntityListener? _entities;
     private readonly CancellationToken _cancellationToken;
 
-    internal SessionSink(StreamingValidator validator, EntityListener? entities, CancellationToken cancellationToken)
+    internal SessionSink(StreamingValidator validator, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(validator);
 
         _validator = validator;
-        _entities = entities;
         _cancellationToken = cancellationToken;
     }
 
@@ -67,9 +63,5 @@ internal sealed class SessionSink : IXmlSink
         _validator.ProcessingInstruction(target, data);
 
     /// <inheritdoc />
-    public void Doctype(in XmlDoctypeInfo doctype)
-    {
-        _validator.Doctype(in doctype);
-        _entities?.ReceiveDoctype(in doctype);
-    }
+    public void Doctype(in XmlDoctypeInfo doctype) => _validator.Doctype(in doctype);
 }

@@ -12,5 +12,6 @@ internal enum ListenerInterest
     SimpleValue = 4,
     EndElement = 8,
     XsiAttribute = 16,
+    Doctype = 32,
     All = StartElement | Attribute | SimpleValue | EndElement,
 }
