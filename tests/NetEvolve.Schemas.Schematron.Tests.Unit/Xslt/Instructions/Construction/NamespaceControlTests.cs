@@ -197,6 +197,40 @@ public class NamespaceControlTests
     }
 
     [Test]
+    public async Task XslCopy_CopyNamespacesNo_AnElementInNoNamespaceUndeclaresTheDefaultNamespaceOfTheParent()
+    {
+        var source = ConstructionSheet.Source("<s/>");
+        var harness = new ConstructionHarness(
+            "<r xmlns=\"urn:d\"><xsl:copy copy-namespaces=\"no\"/></r>",
+            "exclude-result-prefixes=\"#all\""
+        );
+        harness.Focus(source);
+        using var sink = ConstructionHarness.NewTree();
+
+        _ = harness.Execute(sink);
+
+        await Assert.That(Scope(sink, "/*")).IsEqualTo("=urn:d");
+        await Assert.That(Scope(sink, "/*/*")).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task XslCopyOf_CopyNamespacesNo_AnElementInNoNamespaceUndeclaresTheDefaultNamespaceOfTheParent()
+    {
+        var source = ConstructionSheet.Source("<s/>");
+        var harness = new ConstructionHarness(
+            "<r xmlns=\"urn:d\"><xsl:copy-of select=\"$src\" copy-namespaces=\"no\"/></r>",
+            "exclude-result-prefixes=\"#all\"",
+            variables: ["src"]
+        );
+        harness.Bind("src", One(source));
+        using var sink = ConstructionHarness.NewTree();
+
+        _ = harness.Execute(sink);
+
+        await Assert.That(Scope(sink, "/*/*")).IsEqualTo(string.Empty);
+    }
+
+    [Test]
     public async Task XslCopyOf_CopyNamespacesNo_KeepsTheDeclarationsOfTheNamesOnly()
     {
         var source = ConstructionSheet.Source(Source);
