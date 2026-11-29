@@ -199,7 +199,6 @@ saxonMeta-Open	1.1/open021/open021.xsd	#762	The compilation reports NES4309 (The
 saxonMeta-Open	1.1/open022/open022.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open036/open036.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Open	1.1/open038/open038.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open047/open047.xsd	#762	The compilation reports NES4308 (The open content wildcard of an extension must allow everything that the one of its base type allows) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open048/open048.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Override	1.1/over021/over021.bad.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Override	1.1/over027/over027.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
