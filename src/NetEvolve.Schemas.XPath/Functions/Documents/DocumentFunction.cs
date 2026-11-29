@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;

@@ -400,16 +400,27 @@ public class DocumentFunctionRunTests
             .Build();
 
     [Test]
-    public async Task Doc_InAStylesheetFunctionBody_LoadsAgainOnTheContextOfTheCall()
+    public async Task Doc_InAStylesheetFunctionBody_SeesTheSameNodeAsTheRule()
     {
-        // Documented limit: the pool of loaded documents belongs to one evaluation context, so the body of a function does not see
-        // the node of the rule that called it.
+        // The pool of loaded documents belongs to the run (#1265), so the body of a function sees the node of the rule that called it.
         var files = Files();
         var validator = FunctionBodyValidator(files);
 
         var result = Validate(validator, Instance);
 
-        await Assert.That(result.IsValid).IsTrue();
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(files.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Doc_AcrossRuns_DoesNotLeakDocumentsIntoTheNextRun()
+    {
+        var files = Files();
+        var validator = FunctionBodyValidator(files);
+
+        _ = Validate(validator, Instance);
+        _ = Validate(validator, Instance);
+
         await Assert.That(files.Requests.Count).IsEqualTo(2);
     }
 
