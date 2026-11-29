@@ -80,13 +80,19 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
     /// <param name="element">The <c>xsl:function</c> element.</param>
     /// <param name="namespaces">The namespaces of the schema, which bind a prefix that the element does not.</param>
     /// <param name="name">The expanded name when the result is <see langword="true"/>.</param>
-    /// <param name="arity">The number of <c>xsl:param</c> children at the start of the content.</param>
+    /// <param name="arity">The number of <c>xsl:param</c> children at the start of the content, without those with a false <c>use-when</c>.</param>
+    /// <param name="binding">The binding that evaluates the conditions of the parameters, or <see langword="null"/> to count them all.</param>
+    /// <param name="scope">The scope of the element for the conditions.</param>
+    /// <param name="statics">The static values the conditions read, or <see langword="null"/> for none.</param>
     /// <returns><see langword="false"/> when the name is missing or invalid; the compile of the element reports it.</returns>
     internal static bool TryReadSignature(
         XPathNode element,
         IReadOnlyList<SchematronNamespace> namespaces,
         out XPathQName name,
-        out int arity
+        out int arity,
+        IQueryBinding? binding = null,
+        QueryStaticScope? scope = null,
+        XsltStaticValues? statics = null
     )
     {
         name = default;
@@ -103,7 +109,23 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         {
             if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, ParamLocalName))
             {
-                arity++;
+                // A parameter with a false use-when is no parameter (#1524); a condition that fails is reported by the compile of the function.
+                if (
+                    binding is null
+                    || scope is null
+                    || !XsltUseWhen.TryIsExcluded(
+                        new XPathNode(child),
+                        binding,
+                        scope,
+                        new DiscardingSink(),
+                        out var excluded,
+                        statics
+                    )
+                    || !excluded
+                )
+                {
+                    arity++;
+                }
             }
             else if (
                 child.Kind == XmlNodeKind.Element
@@ -206,7 +228,15 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         {
             if (child.Kind == XmlNodeKind.Element && XsltElementReader.IsXslt(child, ParamLocalName))
             {
-                ok &= ReadParameter(context, new XPathNode(child), names, parameters);
+                // A false use-when removes the parameter, as TryReadSignature does for the arity (#1524).
+                if (!XsltUseWhen.TryIsExcluded(context, new XPathNode(child), out var excluded))
+                {
+                    ok = false;
+                }
+                else if (!excluded)
+                {
+                    ok &= ReadParameter(context, new XPathNode(child), names, parameters);
+                }
             }
             else if (
                 child.Kind == XmlNodeKind.Element
@@ -362,4 +392,10 @@ internal sealed class XsltFunctionInstruction : IXsltInstruction
         || string.Equals(namespaceName, XmlNamespace, StringComparison.Ordinal)
         || string.Equals(namespaceName, XmlSchemaNamespace, StringComparison.Ordinal)
         || string.Equals(namespaceName, XmlSchemaInstanceNamespace, StringComparison.Ordinal);
+
+    // The condition that fails is reported again by the compile of the function, so the signature scan drops it.
+    private sealed class DiscardingSink : IProblemSink
+    {
+        public void Add(in SchematronProblem problem) { }
+    }
 }

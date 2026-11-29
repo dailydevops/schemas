@@ -126,6 +126,18 @@ internal sealed class XsltAnalyzeStringInstruction : IXsltInstruction
             }
             else if (child.Kind == XmlNodeKind.Element)
             {
+                // A false use-when removes the child (#1524).
+                if (!XsltUseWhen.TryIsExcluded(context, new XPathNode(child), out var excluded))
+                {
+                    ok = false;
+                    continue;
+                }
+
+                if (excluded)
+                {
+                    continue;
+                }
+
                 ok &= TryReadChild(context, new XPathNode(child), ref matching, ref nonMatching, ref slotEnd);
             }
         }

@@ -12,8 +12,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>xsl:use-when</c>.
 /// </summary>
 /// <remarks>
-/// Limitations: the condition sees no context item and no variable, so static parameters and variables (<c>static="yes"</c>) are not
-/// part of it; the functions of the static context are the ones of the binding, among them <c>system-property</c>,
+/// The condition sees no context item and no variable but the static parameters and variables (<c>static="yes"</c>, #1524) declared
+/// before it; the functions of the static context are the ones of the binding, among them <c>system-property</c>,
 /// <c>function-available</c>, <c>element-available</c>, and <c>type-available</c>.
 /// </remarks>
 internal static class XsltUseWhen
@@ -26,13 +26,15 @@ internal static class XsltUseWhen
     /// <param name="scope">The scope of the element; its variables are not visible to the condition.</param>
     /// <param name="problems">The sink that receives the problem of a condition that does not compile or fails.</param>
     /// <param name="excluded"><see langword="true"/> when the element has a false condition.</param>
+    /// <param name="statics">The static parameters and variables the condition reads, or <see langword="null"/> for none.</param>
     /// <returns><see langword="false"/> when a problem was reported.</returns>
     internal static bool TryIsExcluded(
         XPathNode element,
         IQueryBinding binding,
         QueryStaticScope scope,
         IProblemSink problems,
-        out bool excluded
+        out bool excluded,
+        XsltStaticValues? statics = null
     )
     {
         ArgumentNullException.ThrowIfNull(binding);
@@ -47,7 +49,7 @@ internal static class XsltUseWhen
 
         var staticScope = new QueryStaticScope(
             scope.Namespaces,
-            [],
+            statics is null ? [] : statics.Names,
             scope.BaseUri,
             scope.Edition,
             defaultElementNamespace: scope.DefaultElementNamespace
@@ -67,6 +69,12 @@ internal static class XsltUseWhen
         }
 
         using var run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
+        if (statics is not null && !statics.TryBind(run, out var bound))
+        {
+            XsltProblems.Report(problems, bound.Code, bound.Message, element, bound.Constraint);
+            return false;
+        }
+
         if (run.TryEvaluateBoolean(expression, default, out var value) != QueryStatus.Ok)
         {
             var failed = run.GetProblem();
@@ -89,7 +97,7 @@ internal static class XsltUseWhen
 
         excluded = false;
         return context.Binding is null
-            || TryIsExcluded(child, context.Binding, context.Scope, context.Problems, out excluded);
+            || TryIsExcluded(child, context.Binding, context.Scope, context.Problems, out excluded, context.Statics);
     }
 
     /// <summary>Reads a standard attribute: unprefixed on an XSLT element, in the XSLT namespace on any other element.</summary>

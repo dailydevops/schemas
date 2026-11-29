@@ -32,6 +32,7 @@ internal sealed class XsltDeclarations
     private readonly IXsltInstructionRegistry _registry;
     private readonly IReadOnlyList<string> _variableNames;
     private readonly XsltAttributeSets? _attributeSets;
+    private readonly XsltStaticValues? _statics;
 
     private readonly XsltNamespaceAliasTable _aliases;
     private readonly XsltTemplateSignatures _templates;
@@ -41,9 +42,11 @@ internal sealed class XsltDeclarations
         IQueryBinding binding,
         IReadOnlyList<string> variableNames,
         XsltNamespaceAliasTable aliases,
-        XsltModuleSet? modules = null
+        XsltModuleSet? modules = null,
+        XsltStaticValues? statics = null
     )
     {
+        _statics = statics ?? modules?.Statics;
         _aliases = aliases;
         _schema = schema;
         _binding = binding;
@@ -81,6 +84,7 @@ internal sealed class XsltDeclarations
             return binding;
         }
 
+        var scopes = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
         var seen = new HashSet<(XPathQName Name, int Arity)>();
         var functions = new List<XPathHostFunction>();
         var accumulators = false;
@@ -93,7 +97,10 @@ internal sealed class XsltDeclarations
                     declaration.Element,
                     schema.Namespaces,
                     out var name,
-                    out var arity
+                    out var arity,
+                    binding,
+                    scopes.Scope(declaration.Element),
+                    modules.Statics
                 )
                 && seen.Add((name, arity))
             )
@@ -111,17 +118,22 @@ internal sealed class XsltDeclarations
         return functions.Count == 0 ? binding : host.WithFunctions(functions);
     }
 
-    /// <summary>Removes the declarations whose <c>use-when</c> condition is false (XSLT 2.0 section 3.12, #40).</summary>
+    /// <summary>
+    /// Removes the declarations whose <c>use-when</c> condition is false (XSLT 2.0 section 3.12, #40). The static parameters and
+    /// variables (<c>static="yes"</c>, #1524) are settled on the way, in declaration order, so a later condition reads them.
+    /// </summary>
     /// <param name="schema">The effective schema.</param>
     /// <param name="modules">The linked modules.</param>
     /// <param name="binding">The binding that compiles and runs the conditions.</param>
+    /// <param name="settings">The settings; their parameters give the static parameters their values.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="kept">The declarations that stay.</param>
-    /// <returns><see langword="false"/> when a condition did not compile or failed.</returns>
+    /// <returns><see langword="false"/> when a condition or a static value did not compile or failed.</returns>
     internal static bool TryFilter(
         SchematronSchema schema,
         XsltModuleSet modules,
         IQueryBinding binding,
+        BuildSettings settings,
         IProblemSink problems,
         out XsltModuleSet kept
     )
@@ -129,29 +141,105 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(modules);
         ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(problems);
 
         var step = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
         var ok = true;
+        XsltStaticValues? statics = null;
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
         foreach (var declaration in modules.Declarations)
         {
             var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
-            ok &= XsltUseWhen.TryIsExcluded(
-                declaration.Element,
-                binding,
-                step.Scope(declaration.Element),
-                sink,
-                out var excluded
-            );
-            if (!excluded)
+            var scope = step.Scope(declaration.Element);
+            ok &= XsltUseWhen.TryIsExcluded(declaration.Element, binding, scope, sink, out var excluded, statics);
+            if (excluded)
             {
-                selected.Add(declaration);
+                continue;
+            }
+
+            selected.Add(declaration);
+            if (XsltGlobalCompile.IsStaticGlobal(declaration.Element))
+            {
+                statics ??= new XsltStaticValues();
+                ok &= TryAddStatic(declaration.Element, binding, scope, settings, statics, sink);
             }
         }
 
-        kept = selected.Count == modules.Declarations.Count ? modules : new XsltModuleSet(selected);
+        kept =
+            selected.Count == modules.Declarations.Count && statics is null
+                ? modules
+                : new XsltModuleSet(selected, statics);
         return ok;
+    }
+
+    // A static declaration that cannot be read (no name, content form) is left to the global compile, which reports it.
+    private static bool TryAddStatic(
+        XPathNode element,
+        IQueryBinding binding,
+        QueryStaticScope scope,
+        BuildSettings settings,
+        XsltStaticValues statics,
+        XsltModuleProblemSink problems
+    )
+    {
+        var isParameter = XsltElementReader.IsXslt(element.Node, "param");
+        var hasSelect = XsltElementReader.TryGetAttribute(element, "select", out var select);
+        if (
+            !XsltElementReader.TryGetAttribute(element, "name", out var name)
+            || (!hasSelect && XsltVariableInstruction.HasContent(element))
+        )
+        {
+            return true;
+        }
+
+        string? declared = null;
+        if (XsltElementReader.TryGetAttribute(element, "as", out var typeText))
+        {
+            _ = ConstantValue.TryGetSupportedType(typeText, scope.Namespaces, out declared);
+        }
+
+        var location = XsltElementResolver.LocationOf(element, null);
+        string? literal = null;
+        if (isParameter && settings.Parameters.TryGetValue(name, out var given))
+        {
+            literal = given;
+        }
+        else if (
+            isParameter
+            && !hasSelect
+            && XsltElementReader.TryGetAttribute(element, "required", out var required)
+            && string.Equals(required, "yes", StringComparison.Ordinal)
+        )
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ParamMissing,
+                    $"The static parameter '{name}' has neither a default value nor a value from the caller.",
+                    location
+                )
+            );
+            return false;
+        }
+
+        if (
+            statics.TryAdd(
+                binding,
+                scope,
+                name,
+                literal,
+                hasSelect ? select : "''",
+                declared,
+                in location,
+                out var found
+            )
+        )
+        {
+            return true;
+        }
+
+        problems.Add(in found);
+        return false;
     }
 
     /// <summary>Compiles the declarations of the first pass: the globals and the decimal formats.</summary>
@@ -174,7 +262,7 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var step = new XsltDeclarations(schema, binding, [], AliasesOf(modules));
+        var step = new XsltDeclarations(schema, binding, [], AliasesOf(modules), null, modules.Statics);
         return XsltModuleCompiler.TryCompile(
             Select(modules, functions: false),
             step._registry,
@@ -498,7 +586,7 @@ internal sealed class XsltDeclarations
             }
         }
 
-        return new XsltModuleSet(selected);
+        return new XsltModuleSet(selected, modules.Statics);
     }
 
     private XsltExecutable? Compile(
@@ -545,7 +633,8 @@ internal sealed class XsltDeclarations
             Child,
             _attributeSets,
             _aliases,
-            _templates
+            _templates,
+            _statics
         );
         if (instruction.TryCompile(context, out var executable, out var problem))
         {
@@ -587,7 +676,7 @@ internal sealed class XsltDeclarations
             outer.Edition,
             defaultElementNamespace: outer.DefaultElementNamespace
         );
-        if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded))
+        if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded, _statics))
         {
             return false;
         }

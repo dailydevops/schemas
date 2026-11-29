@@ -83,7 +83,7 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         if (linked)
         {
             // A declaration with a false use-when never compiles and never reaches a table (XSLT 2.0 section 3.12, #40).
-            conditions = XsltDeclarations.TryFilter(effective, modules, resolved, problems, out modules);
+            conditions = XsltDeclarations.TryFilter(effective, modules, resolved, settings, problems, out modules);
         }
 
         var binding = new CompilingBinding(

@@ -21,7 +21,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <remarks>
 /// Content form (#1160): a sequence constructor in place of <see langword="select"/> is only recorded here; the body is compiled after the
 /// functions (<see cref="TryCompileContent"/>), in slots above theirs, and run by the binder when the global is first used, with no focus.
-/// Limitations: the attribute <see langword="static"/> and static parameters are an XSLT 3.0 feature (DEF-28, #40); the <see langword="as"/> type is limited to the
+/// Static declarations (#1524) are settled earlier by <c>XsltDeclarations</c>, which evaluates them for the
+/// <c>use-when</c> conditions; here they compile as ordinary globals. Limitations: the <see langword="as"/> type is limited to the
 /// types the scopes of the package check (#392). Without <see langword="select"/> and content a variable is the empty string whether
 /// or not <see langword="as"/> is present, as for a local variable (#629); a parameter with <see langword="as"/> and without a default is
 /// required, because the empty sequence that XSLT 2.0 section 9.3 gives it does not match any of those types. A global that is not
@@ -33,6 +34,8 @@ internal static class XsltGlobalCompile
     private const string UnboundPrefixConstraint = "XTSE0280";
     private const string RequiredWithDefaultConstraint = "XTSE0010";
     private static readonly string[] YesNo = ["yes", "no"];
+    private static readonly string[] StaticTrue = ["yes", "true", "1"];
+    private static readonly string[] StaticFalse = ["no", "false", "0"];
 
     /// <summary>
     /// Determines whether an element is a child of the root of a stylesheet module or of a schema, which makes a
@@ -71,7 +74,7 @@ internal static class XsltGlobalCompile
         ok &= hasContent
             ? TryCheckContentType(context, written)
             : XsltVariableInstruction.TryReadDeclaredType(context, written, out declared);
-        ok &= TryRejectStatic(context, kind);
+        ok &= TryCheckStatic(context, kind, hasContent);
         var required = false;
         if (isParameter)
         {
@@ -203,20 +206,51 @@ internal static class XsltGlobalCompile
         return true;
     }
 
-    private static bool TryRejectStatic(XsltCompileContext context, string kind)
+    /// <summary>
+    /// Determines whether a declaration is a static parameter or variable (<see langword="static"/> is <c>yes</c>, XSLT 3.0 section 9.6, #1524), which
+    /// the build settles before the <c>use-when</c> conditions are evaluated.
+    /// </summary>
+    /// <param name="element">The declaration element of a module.</param>
+    /// <returns><see langword="true"/> for a top-level <c>xsl:variable</c> or <c>xsl:param</c> with a true <see langword="static"/>.</returns>
+    internal static bool IsStaticGlobal(XPathNode element) =>
+        (XsltElementReader.IsXslt(element.Node, "variable") || XsltElementReader.IsXslt(element.Node, "param"))
+        && IsTopLevel(element)
+        && XsltElementReader.TryGetAttribute(element, "static", out var text)
+        && Array.IndexOf(StaticTrue, text.Trim()) >= 0;
+
+    // The attribute is an xs:boolean; a static declaration has a select attribute or no content, because the build evaluates it before any body compiles.
+    private static bool TryCheckStatic(XsltCompileContext context, string kind, bool hasContent)
     {
-        if (!XsltElementReader.TryGetAttribute(context.Element, "static", out _))
+        if (!XsltElementReader.TryGetAttribute(context.Element, "static", out var text))
         {
             return true;
         }
 
-        XsltProblems.Report(
-            context.Problems,
-            SchematronDiagnosticCodes.XsltUnsupported,
-            $"The static attribute of {kind} is an XSLT 3.0 feature and is not supported (DEF-28, #40).",
-            context.Element
-        );
-        return false;
+        var value = text.Trim();
+        if (Array.IndexOf(StaticTrue, value) < 0 && Array.IndexOf(StaticFalse, value) < 0)
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The static attribute of {kind} is '{text}'; the allowed values are yes, no, true, false, 1, and 0.",
+                context.Element,
+                "XTSE0020"
+            );
+            return false;
+        }
+
+        if (Array.IndexOf(StaticTrue, value) >= 0 && hasContent)
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                $"A static {kind} takes its value from the select attribute; a sequence constructor is not supported (#1524).",
+                context.Element
+            );
+            return false;
+        }
+
+        return true;
     }
 
     private static bool IsSchematron(XmlNode node, string local)
