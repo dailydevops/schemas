@@ -36,7 +36,7 @@ internal sealed class KeyBinding : IQueryBinding
 
     internal KeyRun? LastRun { get; private set; }
 
-    public string Name => "key-test";
+    public string Name { get; set; } = "key-test";
 
     public bool AllowsXsltInstructions => true;
 

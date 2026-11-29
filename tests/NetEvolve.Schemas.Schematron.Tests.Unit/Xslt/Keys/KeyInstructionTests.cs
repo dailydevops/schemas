@@ -246,6 +246,50 @@ public class KeyInstructionTests
     }
 
     [Test]
+    [Arguments("yes", true)]
+    [Arguments("true", true)]
+    [Arguments("1", true)]
+    [Arguments("no", false)]
+    [Arguments("false", false)]
+    [Arguments("0", false)]
+    public async Task Compile_CompositeAttributeWithXslt3_IsReadAtCompileTime(string value, bool expected)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        var fixture = new KeyFixture();
+        fixture.Binding.Name = "xslt3";
+
+        var key = fixture.CompileOne(Kx.Key("k", "*", "'1'", 10, FunctionTree.A("composite", value)));
+
+        await Assert.That(key!.Composite).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Compile_WithoutCompositeAttribute_IsNotComposite()
+    {
+        var fixture = new KeyFixture();
+        fixture.Binding.Name = "xslt3";
+
+        var key = fixture.CompileOne(Kx.Key("k", "*", "'1'", 10));
+
+        await Assert.That(key!.Composite).IsFalse();
+    }
+
+    [Test]
+    public async Task Compile_CompositeAttributeWithAnotherValue_IsXtse0020()
+    {
+        var fixture = new KeyFixture();
+        fixture.Binding.Name = "xslt3";
+
+        var key = fixture.CompileOne(Kx.Key("k", "*", "'1'", 10, FunctionTree.A("composite", "maybe")));
+
+        await Assert.That(key).IsNull();
+        await Assert
+            .That(Codes(fixture.Problems))
+            .IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid.ToString() + "/XTSE0020");
+    }
+
+    [Test]
     public async Task Compile_TheSlotsOfMatchAndUse_AreTheSlotsOfTheComponent()
     {
         var fixture = new KeyFixture("one", "two");
