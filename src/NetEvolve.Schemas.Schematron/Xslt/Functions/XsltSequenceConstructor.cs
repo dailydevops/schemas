@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -154,7 +155,7 @@ internal static class XsltSequenceConstructor
         {
             // A failed variable still takes its slot, so the slots of the later ones stay where the compile expects them. A variable
             // with content took its own slot before the locals of its content, which are already counted in the names.
-            var name = VariableKeyOf(element);
+            var name = VariableKeyOf(element, context.Scope.Namespaces);
             if (slot < names.Count)
             {
                 names[slot] = name;
@@ -177,14 +178,39 @@ internal static class XsltSequenceConstructor
             StringComparison.Ordinal
         );
 
+    // The prefix binds on the element, else through the namespaces of the schema (sch:ns), as in the static context of the expression.
+    private static bool TryResolve(
+        XPathNode element,
+        string prefix,
+        IReadOnlyList<SchematronNamespace> namespaces,
+        out string namespaceName
+    )
+    {
+        if (XsltElementReader.TryResolvePrefix(element, prefix, out namespaceName))
+        {
+            return true;
+        }
+
+        for (var i = namespaces.Count - 1; i >= 0; i--)
+        {
+            if (string.Equals(namespaces[i].Prefix, prefix, StringComparison.Ordinal))
+            {
+                namespaceName = namespaces[i].NamespaceName;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // A prefixed name is kept as {namespace}local, so a reference resolves by expanded QName (XPath 2.0 section 3.1.2).
-    private static string VariableKeyOf(XPathNode element)
+    private static string VariableKeyOf(XPathNode element, IReadOnlyList<SchematronNamespace> namespaces)
     {
         var name = XsltElementReader.NameOrEmpty(element);
         return
             XsltElementReader.TryParseQName(name, out var prefix, out var local)
             && prefix is not null
-            && XsltElementReader.TryResolvePrefix(element, prefix, out var namespaceName)
+            && TryResolve(element, prefix, namespaces, out var namespaceName)
             ? VariableKey.Of(namespaceName, local)
             : name;
     }
