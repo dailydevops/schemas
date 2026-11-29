@@ -54,7 +54,8 @@ internal sealed class EmbeddedContent : IEmbeddedContent
         IQueryRun run,
         int slot,
         IReadOnlyList<SchematronNode> content,
-        out SchematronProblem problem
+        out SchematronProblem problem,
+        string? baseUri = null
     )
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -70,7 +71,7 @@ internal sealed class EmbeddedContent : IEmbeddedContent
             return QueryStatus.Problem;
         }
 
-        if (!LetContentTree.TryBuild(_names, content, out var document, out problem))
+        if (!LetContentTree.TryBuild(_names, content, out var document, out problem, baseUri))
         {
             return QueryStatus.Problem;
         }

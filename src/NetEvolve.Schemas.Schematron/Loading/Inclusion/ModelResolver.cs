@@ -87,7 +87,15 @@ internal sealed class ModelResolver : IModelResolver
         // The declarations are children of a schema element, which is what makes a variable or a parameter of them a global one.
         var holder = new SchematronForeignElement(schema.Location, SchematronNamespace, "schema", [], declarations);
         var names = new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
-        if (!LetContentTree.TryBuild(names, [holder], out var document, out var found))
+        if (
+            !LetContentTree.TryBuild(
+                names,
+                [holder],
+                out var document,
+                out var found,
+                schema.BaseUri ?? schema.Location.Source
+            )
+        )
         {
             problems.Add(new SchematronProblem(found.Code, found.Message, schema.Location, found.Constraint));
             return false;
