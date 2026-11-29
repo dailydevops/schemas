@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Compilation.Optimization;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
@@ -40,8 +41,9 @@ public class CompatibilityOptimizationTests
         var comparison = (CompatibilityGeneralComparisonNode)root;
 
         await Assert.That(((PathNode)((CallNode)comparison.Left).Arguments[0]).Limit).IsEqualTo(2);
-        await Assert.That(Run("count(//x) <= 1", XPathOptimizations.All, new ChildrenTree(10), Statics))
-            .IsEqualTo("true");
+        await Assert
+            .That(Run("count(//x) <= 1", XPathOptimizations.All, new ChildrenTree(10), Statics))
+            .IsEqualTo("false");
     }
 
     [Test]
@@ -53,14 +55,23 @@ public class CompatibilityOptimizationTests
     }
 
     [Test]
-    [Arguments("-1", "-1")]
-    [Arguments("1 + 2", "3")]
-    [Arguments("1 < 2", "true")]
-    [Arguments("-(2 * 3)", "-6")]
-    public async Task Operators_OverLiteralsUnderCompatibility_FoldToOneConstant(string expression, string expected)
+    [Arguments("-1", -1.0)]
+    [Arguments("1 + 2", 3.0)]
+    [Arguments("-(2 * 3)", -6.0)]
+    public async Task Arithmetic_OverLiteralsUnderCompatibility_FoldsToOneNumber(string expression, double expected)
     {
-        await Assert.That(Compile(expression, XPathOptimizations.All, Statics).Root).IsTypeOf<ConstantNode>();
-        await Assert.That(Run(expression, XPathOptimizations.All, new ChildrenTree(2), Statics)).IsEqualTo(expected);
+        var root = Compile(expression, XPathOptimizations.All, Statics).Root;
+
+        await Assert.That(root).IsTypeOf<ConstantNode>();
+        await Assert.That(((ConstantNode)root).Value[0].TryGetDouble(out var value)).IsTrue();
+        await Assert.That(value).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Comparison_OverLiteralsUnderCompatibility_FoldsToOneBoolean()
+    {
+        await Assert.That(Compile("1 < 2", XPathOptimizations.All, Statics).Root).IsTypeOf<ConstantNode>();
+        await Assert.That(Run("1 < 2", XPathOptimizations.All, new ChildrenTree(2), Statics)).IsEqualTo("true");
     }
 
     [Test]
