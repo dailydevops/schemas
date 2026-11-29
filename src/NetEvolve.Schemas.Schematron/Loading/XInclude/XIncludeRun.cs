@@ -44,6 +44,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly List<XmlNode> _active = [];
     private XmlNode _source;
     private string? _base;
+    private string? _sourceBase;
     private Uri? _includingBase;
     private int _documentBase;
     private int _skip;
@@ -96,6 +97,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
 
         _source = document;
+        _sourceBase = _base;
         XmlTreePump.Pump(document, this);
         if (_failed)
         {
@@ -558,8 +560,8 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         return true;
     }
 
-    /// <summary>Parses the pointer before the load: a syntax error is a resource error, a pointer without a supported part is fatal.</summary>
-    private bool PreparePointer(IncludeState include, DocumentLocation at)
+    /// <summary>Parses the pointer before the load: a syntax error is a resource error.</summary>
+    private static bool PreparePointer(IncludeState include, DocumentLocation at)
     {
         if (!XPointerExpression.TryParse(include.XPointer!, out var pointer, out var error))
         {
@@ -569,16 +571,6 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                     "The xpointer '" + include.XPointer + "' is not valid: " + error,
                     at
                 )
-            );
-        }
-        else if (!pointer!.HasSupportedPart)
-        {
-            Fail(
-                SchematronDiagnosticCodes.Unsupported,
-                "The xpointer '"
-                    + include.XPointer
-                    + "' uses no supported scheme; only shorthand pointers and the element() scheme are supported.",
-                include.Position
             );
         }
         else
@@ -715,7 +707,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
         else
         {
-            Splice(_source, selected, _base, include.Position);
+            Splice(_source, selected, _sourceBase, include.Position);
         }
     }
 
@@ -723,12 +715,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     {
         var outerSource = _source;
         var outerBase = _base;
+        var outerSourceBase = _sourceBase;
         var outerIncluding = _includingBase;
         var outerDocumentBase = _documentBase;
         var outerFixed = _positionFixed;
         var outerPosition = _fixedPosition;
 
         _source = document;
+        _sourceBase = systemId;
         _path.Add(systemId ?? string.Empty);
         if (!selected.IsEmpty)
         {
@@ -742,8 +736,13 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
 
         var parentBase = EffectiveBase(_stack.Count - 2);
-        // Content of the including document keeps its base: only content of another document gets the base fixup.
-        var content = new Frame(FrameKind.Content, !document.Equals(outerSource), null, false);
+        // Content of the including document keeps its base unless its ancestors change it: otherwise the base fixup applies.
+        var content = new Frame(
+            FrameKind.Content,
+            !document.Equals(outerSource) || !string.Equals(systemId, parentBase, StringComparison.Ordinal),
+            null,
+            false
+        );
         _stack.Add(systemId is null ? content : content.WithBase(systemId));
         _includingBase = Uri.TryCreate(parentBase, UriKind.Absolute, out var including) ? including : null;
         _base = systemId;
@@ -781,6 +780,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
         _source = outerSource;
         _base = outerBase;
+        _sourceBase = outerSourceBase;
         _includingBase = outerIncluding;
         _documentBase = outerDocumentBase;
         _positionFixed = outerFixed;

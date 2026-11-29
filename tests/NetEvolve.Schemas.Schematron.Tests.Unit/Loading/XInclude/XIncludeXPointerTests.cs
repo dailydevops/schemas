@@ -268,7 +268,10 @@ public class XIncludeXPointerTests
     [Test]
     public async Task XpointerScheme_WithoutHref_AddressesTheIncludingDocument()
     {
-        var outcome = Run(Doc("<a xml:id=\"x\"><b/></a><xi:include xpointer=\"xpointer(/root/a/b)\"/>"), Files());
+        var outcome = Run(
+            Doc("<a xml:id=\"x\"><b/></a><xi:include xpointer=\"xmlns(t=urn:t) xpointer(/t:root/t:a/t:b)\"/>"),
+            Files()
+        );
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root><a id=\"x\"><b></b></a><b></b></root>");
@@ -277,7 +280,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task XpointerScheme_SelectingTheIncludeItself_ReportsACycle()
     {
-        var outcome = Run(Doc("<xi:include xpointer=\"xpointer(/root/*[1])\"/>"), Files());
+        var outcome = Run(Doc("<xi:include xpointer=\"xpointer(/*/*[1])\"/>"), Files());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle);
     }

@@ -5,21 +5,29 @@ using System.Collections.Generic;
 using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// A parsed <c>xpointer</c> attribute of <c>xi:include</c>: the shorthand pointer and the <c>element()</c> scheme of the XPointer
-/// Framework (XPointer Framework and XPointer element() Scheme, W3C Recommendations).
+/// A parsed <c>xpointer</c> attribute of <c>xi:include</c>: the shorthand pointer, the <c>element()</c> scheme, the <c>xmlns()</c>
+/// scheme and the <c>xpointer()</c> scheme of the XPointer Framework (XPointer Framework, element() and xmlns() Scheme
+/// Recommendations, and the xpointer() Scheme working draft).
 /// </summary>
 /// <remarks>
 /// <para>
 /// The parts are evaluated left to right and the first one that addresses an element wins. A part of another scheme is skipped,
-/// which is the framework rule for a scheme the processor does not know; a pointer with only unknown schemes addresses nothing, and one with only unsupported known schemes is unsupported
-/// (<see cref="HasSupportedPart"/>). An element is addressed by a shorthand pointer or the <c>NCName</c> of an
+/// which is the framework rule for a scheme the processor does not know; a pointer that addresses nothing is a resource error. An element is addressed by a shorthand pointer or the <c>NCName</c> of an
 /// <c>element()</c> part through an <c>xml:id</c> attribute or an attribute the tree types as <c>ID</c>. A resource with a document type declaration
-/// is refused when it is read, so in practice only <c>xml:id</c> applies (DTD ID typing, XML-16).
+/// is refused when it is read, so in practice only <c>xml:id</c> applies (DTD ID typing, XML-16). An <c>xmlns()</c> part binds a prefix
+/// for the <c>xpointer()</c> parts after it. An <c>xpointer()</c> part is an XPath expression that is evaluated with the document
+/// node as the context item and addresses the first element of its result.
 /// </para>
 /// <para>
-/// Limitations: the <c>xmlns()</c> scheme and the <c>xpointer()</c> scheme are known but not supported (#1652), so a pointer with only such parts is unsupported; a name is checked with the
+/// Limitations: an <c>xpointer()</c> expression is XPath 2.0 in its XPath 1.0 compatibility mode, so points, ranges and the functions of the
+/// scheme that XPath does not have (<c>here()</c>, <c>origin()</c>, <c>string-range()</c> and others) are not available and make the
+/// pointer a resource error (#1652); a result that is no element addresses nothing; a name is checked with the
 /// character classes of <see cref="char"/> instead of the production of XML 1.0 Names.
 /// </para>
 /// </remarks>
@@ -28,16 +36,8 @@ internal sealed class XPointerExpression
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
     private readonly List<Part> _parts = [];
-    private bool _hasKnownUnsupported;
 
     private XPointerExpression() { }
-
-    /// <summary>
-    /// Gets a value indicating whether the pointer cannot be evaluated: it has a part of the <c>xpointer()</c> or the <c>xmlns()</c> scheme,
-    /// which are known but not supported, and no shorthand pointer or <c>element()</c> part. A pointer of unknown schemes only is evaluable
-    /// and addresses nothing, which the framework makes a resource error.
-    /// </summary>
-    internal bool HasSupportedPart => _parts.Count > 0 || !_hasKnownUnsupported;
 
     /// <summary>Parses the value of an <c>xpointer</c> attribute.</summary>
     /// <param name="text">The attribute value.</param>
@@ -59,6 +59,7 @@ internal sealed class XPointerExpression
             return true;
         }
 
+        var namespaces = new List<(string Prefix, string Uri)>();
         var i = 0;
         while (i < s.Length)
         {
@@ -81,9 +82,25 @@ internal sealed class XPointerExpression
                 return false;
             }
 
-            if (scheme is "xpointer" or "xmlns")
+            if (string.Equals(scheme, "xmlns", StringComparison.Ordinal))
             {
-                result._hasKnownUnsupported = true;
+                if (!TryParseNamespace(data, out var binding))
+                {
+                    error = "The data '" + data + "' of the xmlns() part is not valid xmlns() scheme data.";
+                    return false;
+                }
+
+                namespaces.Add(binding);
+            }
+            else if (string.Equals(scheme, "xpointer", StringComparison.Ordinal))
+            {
+                if (!TryCompileQuery(data, namespaces, out var query, out var reason))
+                {
+                    error = "The expression '" + data + "' of the xpointer() part is not valid: " + reason;
+                    return false;
+                }
+
+                result._parts.Add(new Part(null, null, query));
             }
             else if (string.Equals(scheme, "element", StringComparison.Ordinal))
             {
@@ -120,6 +137,16 @@ internal sealed class XPointerExpression
     {
         foreach (var part in _parts)
         {
+            if (part.Query is not null)
+            {
+                if (TryEvaluateQuery(part.Query, document, out selected))
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
             var node = part.Id is null ? document : FindId(document, part.Id);
             foreach (var step in part.Path ?? [])
             {
@@ -130,6 +157,67 @@ internal sealed class XPointerExpression
             {
                 selected = node;
                 return true;
+            }
+        }
+
+        selected = default;
+        return false;
+    }
+
+    // XPointer xmlns() Scheme: XmlnsSchemeData ::= NCName S? '=' S? NamespaceName
+    private static bool TryParseNamespace(string data, out (string Prefix, string Uri) binding)
+    {
+        binding = default;
+        var equals = data.AsSpan().IndexOf('=');
+        if (equals < 0)
+        {
+            return false;
+        }
+
+        var prefix = data.Substring(0, equals).Trim(' ', '\t', '\r', '\n');
+        var uri = data.Substring(equals + 1).Trim(' ', '\t', '\r', '\n');
+        if (!IsNcName(prefix) || uri.Length == 0)
+        {
+            return false;
+        }
+
+        binding = (prefix, uri);
+        return true;
+    }
+
+    private static bool TryCompileQuery(
+        string data,
+        List<(string Prefix, string Uri)> namespaces,
+        out XPathExpression? query,
+        out string reason
+    )
+    {
+        var context = new XPathStaticContext.Builder().WithXPath10Compatibility(true);
+        foreach (var (prefix, uri) in namespaces)
+        {
+            _ = context.WithNamespace(prefix, uri);
+        }
+
+        var compiled = XPathExpression.TryCompile(data, context.Build());
+        query = compiled.Expression;
+        reason = compiled.Success ? string.Empty : compiled.Diagnostic.Message;
+        return compiled.Success;
+    }
+
+    private static bool TryEvaluateQuery(XPathExpression query, XmlNode document, out XmlNode selected)
+    {
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(document)));
+        var result = query.TryEvaluate(context);
+        if (result.Status == XPathEvaluationStatus.Ok)
+        {
+            foreach (var item in result.Value)
+            {
+                if (item.TryGetNode(out var node) && node.Node.Kind == XmlNodeKind.Element)
+                {
+                    selected = node.Node;
+                    return true;
+                }
             }
         }
 
@@ -325,11 +413,14 @@ internal sealed class XPointerExpression
     /// <summary>One part: an ID and a child sequence (<see cref="Path"/> is <see langword="null"/> for a shorthand pointer).</summary>
     private readonly struct Part
     {
-        internal Part(string? id, int[]? path)
+        internal Part(string? id, int[]? path, XPathExpression? query = null)
         {
             Id = id;
             Path = path;
+            Query = query;
         }
+
+        internal XPathExpression? Query { get; }
 
         internal string? Id { get; }
 

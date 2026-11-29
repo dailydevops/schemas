@@ -30,7 +30,7 @@ internal sealed class XIncludeFixtureSuite : IDisposable
             <testcase id="alpha-bad-reference" href="ok.xml" type="success">
               <output>../../result/malformed.xml</output>
             </testcase>
-            <testcase id="alpha-xpointer" href="ok.xml" type="success" features="xpointer-scheme"/>
+            <testcase id="alpha-unexpanded" href="ok.xml" type="success" features="unexpanded-entities"/>
           </testcases>
           <testcases creator="Fixture" basedir="Beta/test">
             <testcase id="beta-entities" href="ok.xml" type="success" features="unparsed-entities lang-fixup">
