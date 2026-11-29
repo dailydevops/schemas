@@ -48,5 +48,3 @@ harold-92	#1542	Needs an xpointer without href, the xpointer() scheme, or ID typ
 harold-93	#1355	A document type declaration in the input or the included document is refused.
 harold-95	#1542	Needs an xpointer without href, the xpointer() scheme, or ID typing from a document type declaration.
 imaq-include-xml-04	#1355	A document type declaration in the input or the included document is refused.
-imaq-pex1-01	#1356	Fallback, root include, accept, and bad IRI rules differ from the specification.
-imaq-pex11-05	#1356	Fallback, root include, accept, and bad IRI rules differ from the specification.
