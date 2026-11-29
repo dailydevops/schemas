@@ -100,8 +100,8 @@ public class XIncludeSuiteTests
         await Assert.That(byId["alpha-no-reference"].Outcome).IsEqualTo(CaseOutcome.Fail);
         await Assert.That(byId["alpha-no-reference"].Reason).Contains("cannot be read");
         await Assert.That(byId["alpha-bad-reference"].Outcome).IsEqualTo(CaseOutcome.Fail);
-        await Assert.That(byId["alpha-xpointer"].Outcome).IsEqualTo(CaseOutcome.Skipped);
-        await Assert.That(byId["alpha-xpointer"].Reason).Contains("xpointer");
+        await Assert.That(byId["alpha-unexpanded"].Outcome).IsEqualTo(CaseOutcome.Skipped);
+        await Assert.That(byId["alpha-unexpanded"].Reason).Contains("unexpanded");
         await Assert.That(byId["beta-entities"].Outcome).IsEqualTo(CaseOutcome.Skipped);
         await Assert.That(byId["beta-entities"].TestSet).IsEqualTo("Beta");
     }

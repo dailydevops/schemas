@@ -1,6 +1,8 @@
 Nist-include-01
 Nist-include-16
-Nist-include-17
+Nist-include-18
+Nist-include-19
+Nist-include-20
 Nist-include-21
 Nist-include-22
 Nist-include-28
@@ -12,3 +14,5 @@ Nist-include-36
 Nist-include-37
 Nist-include-38
 Nist-include-50
+Nist-include-51
+Nist-include-52

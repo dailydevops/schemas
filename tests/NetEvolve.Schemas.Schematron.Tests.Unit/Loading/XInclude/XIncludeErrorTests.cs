@@ -244,19 +244,6 @@ public class XIncludeErrorTests
     }
 
     [Test]
-    [Arguments(" xpointer=\"element(/1)\"")]
-    [Arguments(" href=\"p.xml\" xpointer=\"xpointer(/p)\"")]
-    public async Task Xpointer_Unsupported_ReportsTheExplicitUnsupportedError_EvenWithAFallback(string attributes)
-    {
-        var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
-
-        var outcome = Run(Doc("\n  <xi:include" + attributes + ">" + Fallback("<f/>") + "</xi:include>"), files);
-
-        await AssertSingle(outcome, SchematronDiagnosticCodes.Unsupported, 2, 3);
-        await Assert.That(files.Requests.Count).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task FragmentIdentifier_ReportsUnsupportedWithoutLoading()
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
