@@ -25,9 +25,12 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// pattern role.
 /// </para>
 /// <para>
-/// Limitations: the events of an active pattern and a fired rule carry the static role and flags only, because they are delivered before
-/// any assertion fires and a dynamic value must cost nothing then; the finding carries the resolved values. A value of a type that
-/// <see cref="TextSink"/> cannot convert yet (double, float, dates, durations, untyped atomic, URI, #624) is reported as failed. Not
+/// The events of an active pattern and a fired rule carry the resolved role and flags of the pattern, group, or rule itself (design #809,
+/// <see cref="ResolvePatternRole"/> and <see cref="ResolveRuleEvent"/>): the value is read when the event is delivered, even when no assertion
+/// fires, and a failed value leaves the attribute out of the event.
+/// </para>
+/// <para>
+/// Limitations: a value of a type that <see cref="TextSink"/> cannot convert yet (double, float, dates, durations, untyped atomic, URI, #624) is reported as failed. Not
 /// thread-safe: one evaluator per run.
 /// </para>
 /// </remarks>
@@ -81,6 +84,30 @@ internal sealed class AnnotationEvaluator : IDisposable
         _rule = rule;
         _ruleRole = null;
         _ruleFlags = null;
+    }
+
+    /// <summary>Resolves the role of the active pattern or group for its event, and remembers it for the findings of the pass; call it after <see cref="BeginPattern"/>.</summary>
+    /// <param name="constraint">Names the pattern or group in the problem of a failed value.</param>
+    /// <returns>The static or resolved role, empty where none applies or the value failed.</returns>
+    internal string ResolvePatternRole(string constraint)
+    {
+        ArgumentNullException.ThrowIfNull(constraint);
+
+        return Inherit(_pattern.Role, ref _patternRole, constraint, default) ?? string.Empty;
+    }
+
+    /// <summary>Resolves the role and flags of the fired rule for its event, and remembers them for the findings of the firing; call it after <see cref="BeginRule"/>.</summary>
+    /// <param name="constraint">Names the rule in the problem of a failed value.</param>
+    /// <param name="focus">The context node of the fired rule.</param>
+    /// <returns>The static or resolved role and flags, each empty where none applies or the value failed.</returns>
+    internal (string Role, string Flags) ResolveRuleEvent(string constraint, in QueryFocus focus)
+    {
+        ArgumentNullException.ThrowIfNull(constraint);
+
+        return (
+            Inherit(_rule.Role, ref _ruleRole, constraint, in focus) ?? string.Empty,
+            Inherit(_rule.Flags, ref _ruleFlags, constraint, in focus) ?? string.Empty
+        );
     }
 
     /// <summary>Resolves the values of a finding; call it only for an assertion that fired.</summary>

@@ -88,7 +88,8 @@ public class InheritanceTests
         _ = h.Evaluate();
 
         await Assert.That(h.Log.Details[0].Role).IsEqualTo("own");
-        await Assert.That(h.Binding.Evaluated).IsEquivalentTo(["false"]);
+        // The events of the pattern and the rule read their own dynamic values; the assertion value never reads them again.
+        await Assert.That(h.Binding.Evaluated).IsEquivalentTo(["$p", "$r", "false"]);
     }
 
     [Test]
