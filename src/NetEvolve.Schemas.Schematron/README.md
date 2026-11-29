@@ -229,7 +229,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:global-context-item` | declaration | 5 | Checks the validated document against `as` (default `item()`) unless `use` is `absent`; see below. |
 | `xsl:element` | instruction | 4 | |
 | `xsl:attribute` | instruction | 4 | |
-| `xsl:attribute-set` | declaration | 4 | The sets of one name merge by import precedence and document order; `use-attribute-sets` on `xsl:element`, `xsl:copy`, and literal result elements and on a set expands nested sets first. The sets see the global variables only; `visibility` and `streamable` are not supported. |
+| `xsl:attribute-set` | declaration | 4 | The sets of one name merge by import precedence and document order; `use-attribute-sets` on `xsl:element`, `xsl:copy`, and literal result elements and on a set expands nested sets first. A set reached through several paths (a diamond) applies at every path, so the later application overrides attributes set in between. The sets see the global variables only; `visibility` and `streamable` are not supported. |
 | `xsl:copy` | instruction | 4 | |
 | `xsl:copy-of` | instruction | 4 | |
 | `xsl:comment` | instruction | 4 | |
