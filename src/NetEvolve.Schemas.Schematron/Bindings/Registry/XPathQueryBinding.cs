@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
@@ -39,6 +40,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     private readonly bool _xpath10Compatibility;
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
+    private readonly ConditionalWeakTable<QueryStaticScope, XPathStaticContext> _byScope = new();
+    private SharedContext? _shared;
 
     /// <summary>Initializes a new instance of the <see cref="XPathQueryBinding"/> class.</summary>
     /// <param name="name">The canonical lower-case name.</param>
@@ -97,7 +100,10 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     /// <param name="xpath10Compatibility">Whether XPath 1.0 compatibility mode is on.</param>
     /// <returns>The static context.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
-    internal static XPathStaticContext CreateStaticContext(QueryStaticScope scope, bool xpath10Compatibility)
+    internal static XPathStaticContext CreateStaticContext(QueryStaticScope scope, bool xpath10Compatibility) =>
+        WithVariables(CreateBaseContext(scope, xpath10Compatibility), scope);
+
+    private static XPathStaticContext CreateBaseContext(QueryStaticScope scope, bool xpath10Compatibility)
     {
         ArgumentNullException.ThrowIfNull(scope);
 
@@ -118,16 +124,6 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
             }
         }
 
-        // An empty entry is a slot that is not visible at this position. The index is the slot of the run, which the engine reads
-        // directly; a later entry of one name wins, as the slot that is visible where the expression is written.
-        for (var i = 0; i < scope.VariableNames.Count; i++)
-        {
-            if (scope.VariableNames[i].Length > 0)
-            {
-                _ = builder.WithVariable(VariableKey.ToQName(scope.VariableNames[i]), i);
-            }
-        }
-
         if (scope.BaseUri is not null && Uri.TryCreate(scope.BaseUri, UriKind.Absolute, out var baseUri))
         {
             _ = builder.WithBaseUri(baseUri);
@@ -139,6 +135,116 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         }
 
         return builder.Build();
+    }
+
+    private static bool HasVariables(QueryStaticScope scope)
+    {
+        for (var i = 0; i < scope.VariableNames.Count; i++)
+        {
+            if (scope.VariableNames[i].Length > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static XPathStaticContext WithVariables(XPathStaticContext statics, QueryStaticScope scope)
+    {
+        if (!HasVariables(scope))
+        {
+            return statics;
+        }
+
+        var builder = statics.ToBuilder();
+
+        // An empty entry is a slot that is not visible at this position. The index is the slot of the run, which the engine reads
+        // directly; a later entry of one name wins, as the slot that is visible where the expression is written.
+        for (var i = 0; i < scope.VariableNames.Count; i++)
+        {
+            if (scope.VariableNames[i].Length > 0)
+            {
+                _ = builder.WithVariable(VariableKey.ToQName(scope.VariableNames[i]), i);
+            }
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>Gets the static context of the expressions in <paramref name="scope"/>, with the host functions of this binding.</summary>
+    /// <param name="scope">The compile-time scope.</param>
+    /// <param name="activeHost">The slots and flags that the host provides.</param>
+    /// <returns>The static context.</returns>
+    internal XPathStaticContext StaticContextOf(QueryStaticScope scope, out XPathHostRequirements activeHost)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+
+        var shared = Volatile.Read(ref _shared);
+        if (
+            shared is null
+            || !ReferenceEquals(shared.Namespaces, scope.Namespaces)
+            || !string.Equals(shared.BaseUri, scope.BaseUri, StringComparison.Ordinal)
+            || !string.Equals(shared.DefaultElementNamespace, scope.DefaultElementNamespace, StringComparison.Ordinal)
+        )
+        {
+            shared = CreateShared(scope);
+            Volatile.Write(ref _shared, shared);
+        }
+
+        activeHost = shared.ActiveHost;
+        if (!HasVariables(scope))
+        {
+            return shared.Context;
+        }
+
+        if (_byScope.TryGetValue(scope, out var cached))
+        {
+            return cached;
+        }
+
+        var statics = WithVariables(shared.Context, scope);
+        return _byScope.GetValue(scope, _ => statics);
+    }
+
+    private SharedContext CreateShared(QueryStaticScope scope)
+    {
+        var statics = CreateBaseContext(scope, _xpath10Compatibility);
+        var activeHost = XPathEngine.AllSlots;
+        if (_extension is not null)
+        {
+            statics = _extension(this, statics, out activeHost);
+        }
+
+        if (_functions is { Count: > 0 })
+        {
+            statics = statics
+                .ToBuilder()
+                .WithLibrary(new XPathFunctionLibrary("stylesheet-functions", _functions))
+                .Build();
+        }
+
+        return new SharedContext(scope.Namespaces, scope.BaseUri, scope.DefaultElementNamespace, statics, activeHost);
+    }
+
+    // Immutable once published; the registry shares one binding between concurrent builds, so a memo is replaced, never changed.
+    private sealed class SharedContext(
+        object namespaces,
+        string? baseUri,
+        string? defaultElementNamespace,
+        XPathStaticContext context,
+        XPathHostRequirements activeHost
+    )
+    {
+        internal object Namespaces { get; } = namespaces;
+
+        internal string? BaseUri { get; } = baseUri;
+
+        internal string? DefaultElementNamespace { get; } = defaultElementNamespace;
+
+        internal XPathStaticContext Context { get; } = context;
+
+        internal XPathHostRequirements ActiveHost { get; } = activeHost;
     }
 
     public bool TryCompile(
@@ -153,20 +259,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
 
         var source = text.ToString();
 
-        var statics = CreateStaticContext(scope, _xpath10Compatibility);
-        var activeHost = XPathEngine.AllSlots;
-        if (_extension is not null)
-        {
-            statics = _extension(this, statics, out activeHost);
-        }
-
-        if (_functions is { Count: > 0 })
-        {
-            statics = statics
-                .ToBuilder()
-                .WithLibrary(new XPathFunctionLibrary("stylesheet-functions", _functions))
-                .Build();
-        }
+        var statics = StaticContextOf(scope, out var activeHost);
 
         var result = XPathExpression.TryCompile(text, statics, activeHost);
         if (!result.Success)
