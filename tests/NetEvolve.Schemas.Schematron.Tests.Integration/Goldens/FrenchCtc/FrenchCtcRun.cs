@@ -40,7 +40,8 @@ internal static class FrenchCtcRun
                         manifest,
                         root,
                         directory => new SandboxedFileSystemResourceResolver(directory),
-                        cancellationToken
+                        cancellationToken,
+                        globalPatternLets: true
                     ),
                     .. FrenchCtcRunner.RunBuildOnly(manifest, root, cancellationToken),
                 ];

@@ -26,12 +26,14 @@ internal static class Stage3Runner
     /// <param name="suiteRoot">The root of the fetched suite.</param>
     /// <param name="resolverFactory">Creates the resolver of a rule set from the directory of its schema; <see langword="null"/> keeps the default resolver.</param>
     /// <param name="cancellationToken">A token to cancel the run.</param>
+    /// <param name="globalPatternLets"><see langword="true"/> to make the pattern-level variables visible from every pattern.</param>
     /// <returns>One result per invoice in manifest order; the case id is <c>&lt;rule set name&gt;/&lt;file name&gt;</c>.</returns>
     public static IReadOnlyList<CaseResult> Run(
         Stage3Manifest manifest,
         string suiteRoot,
         Func<string, IResourceResolver>? resolverFactory,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool globalPatternLets = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -49,6 +51,7 @@ internal static class Stage3Runner
                     schemaPath,
                     Path.Combine(suiteRoot, document.Document),
                     resolverFactory,
+                    globalPatternLets,
                     cancellationToken
                 );
                 var reason = problem ?? Compare(document, rules!, valid);
@@ -123,12 +126,14 @@ internal static class Stage3Runner
     /// <param name="documentPath">The full path of the invoice.</param>
     /// <param name="resolver">The resolver, or <see langword="null"/> for the default resolver.</param>
     /// <param name="cancellationToken">A token to cancel the run.</param>
+    /// <param name="globalPatternLets"><see langword="true"/> to make the pattern-level variables visible from every pattern.</param>
     /// <returns>The SVRL text or the exception.</returns>
     public static (string? Svrl, Exception? Failure) ValidateRaw(
         string schemaPath,
         string documentPath,
         IResourceResolver? resolver,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool globalPatternLets = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -143,6 +148,7 @@ internal static class Stage3Runner
                 _ = builder.WithResolver(resolver);
             }
 
+            _ = builder.WithGlobalPatternLets(globalPatternLets);
             using var sink = new SvrlReportSink(output);
             _ = builder
                 .Build()
@@ -161,12 +167,13 @@ internal static class Stage3Runner
         string schemaPath,
         string documentPath,
         Func<string, IResourceResolver>? resolverFactory,
+        bool globalPatternLets,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         var resolver = resolverFactory?.Invoke(Path.GetDirectoryName(schemaPath)!);
-        var (text, failure) = ValidateRaw(schemaPath, documentPath, resolver, cancellationToken);
+        var (text, failure) = ValidateRaw(schemaPath, documentPath, resolver, cancellationToken, globalPatternLets);
         if (failure is not null)
         {
             return (null, false, $"{failure.GetType().Name}: {failure.Message}");
