@@ -15,12 +15,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitation: grouping keys are compared as <c>xsl:key</c> values are (<see cref="XsltKeyValue"/>): the codepoint collation for strings,
-/// the value of <c>eq</c> for numbers and booleans with NaN equal to itself, and a string never equals a number. A key of another type
-/// (date, time, duration, QName) is reported as not supported (#778). Only the codepoint collation is available (DEF-43, #55).
+/// the value of <c>eq</c> for numbers, booleans, dates and times, durations, and QNames with NaN equal to itself, and a string never
+/// equals a number. A key of another type (NOTATION, binary, function item) is reported as not supported. Only the codepoint collation is available (DEF-43, #55).
 /// </remarks>
 internal abstract class XsltGrouping
 {
-    // The key text of NaN, which grouping treats as equal to itself; the texts of XsltKeyValue start with S, N, or B.
+    // The key text of NaN, which grouping treats as equal to itself; the texts of XsltKeyValue start with S, N, B, T, D, or Q.
     private const string NaNKey = "X";
 
     /// <summary>Initializes a new instance of the <see cref="XsltGrouping"/> class.</summary>
@@ -73,7 +73,7 @@ internal abstract class XsltGrouping
             return Fail(
                 frame,
                 SchematronDiagnosticCodes.EvaluationFailed,
-                "The type of a grouping key is not supported as a key value (#778)."
+                "The type of a grouping key is not supported as a key value."
             );
         }
 

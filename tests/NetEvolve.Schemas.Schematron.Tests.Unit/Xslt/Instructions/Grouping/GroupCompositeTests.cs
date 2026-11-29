@@ -94,7 +94,7 @@ public class GroupCompositeTests
     [Arguments("group-adjacent")]
     public async Task Composite_KeyOfAnUnsupportedType_IsAnEvaluationProblem(string attribute)
     {
-        var harness = new GroupHarness(Composite(attribute, "yes", "date:2020-01-01"), "i=a", "xslt3");
+        var harness = new GroupHarness(Composite(attribute, "yes", "hex:0A"), "i=a", "xslt3");
 
         await Assert.That(harness.Result()).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed);
         await Assert.That(harness.Output).IsEqualTo(string.Empty);

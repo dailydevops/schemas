@@ -350,11 +350,52 @@ public class KeyIndexTests
     }
 
     [Test]
+    [Arguments("date:2020-01-01Z", "date:2020-01-01+00:00", true)]
+    [Arguments("date:2020-01-01", "date:2020-01-01Z", true)]
+    [Arguments("date:2020-01-01", "date:2020-01-02", false)]
+    [Arguments("date:2020-01-01+14:00", "date:2019-12-31-10:00", true)]
+    [Arguments("dt:2020-01-01T00:00:00+01:00", "dt:2019-12-31T23:00:00Z", true)]
+    [Arguments("dt:2020-01-01T10:00:00", "dt:2020-01-01T10:00:00Z", true)]
+    [Arguments("dt:2020-01-01T10:00:00Z", "dt:2020-01-01T11:00:00Z", false)]
+    [Arguments("date:2020-01-01Z", "dt:2020-01-01T00:00:00Z", false)]
+    [Arguments("time:10:00:00+01:00", "time:09:00:00Z", true)]
+    [Arguments("time:10:00:00Z", "time:10:00:01Z", false)]
+    [Arguments("gyear:2020", "gyear:2020Z", true)]
+    [Arguments("gyear:2020", "gyear:2021", false)]
+    [Arguments("gyear:2020", "date:2020-12-31", false)]
+    [Arguments("dur:P1Y", "dur:P12M", true)]
+    [Arguments("dur:P1D", "dur:PT24H", true)]
+    [Arguments("dur:PT1.0S", "dur:PT1S", true)]
+    [Arguments("dur:P1Y", "dur:P365D", false)]
+    [Arguments("dur:PT0S", "str:PT0S", false)]
+    [Arguments("qname:p1:local", "qname:p2:local", true)]
+    [Arguments("qname:p1:local", "qname:p3:local", false)]
+    [Arguments("qname:p1:local", "qname:p1:other", false)]
+    [Arguments("qname:p1:local", "str:p1:local", false)]
+    [Arguments("date:2020-01-01Z", "str:2020-01-01Z", false)]
+    public async Task Lookup_ComparesDatesTimesDurationsAndQNamesByValue(string use, string value, bool expectedMatch)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        var fixture = new KeyFixture();
+        var document = new KeyDocument();
+        var (_, provider) = fixture.CreateProvider(Kx.Key("k", "item", use, 10));
+        var lookup = value.StartsWith("str:", StringComparison.Ordinal)
+            ? Str(value.Substring(4))
+            : KeyBinding.KeyRun.Typed(value);
+
+        var found = Lookup(provider, document, "k", lookup);
+
+        await Assert.That(found.StartsWith("problem", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(found.Length > 0).IsEqualTo(expectedMatch);
+    }
+
+    [Test]
     public async Task Lookup_AKeyValueOfAnUnsupportedType_IsReportedByTheIndexBuild()
     {
         var fixture = new KeyFixture();
         var document = new KeyDocument();
-        var (_, provider) = fixture.CreateProvider(Kx.Key("k", "item", "date:2020-01-01", 10));
+        var (_, provider) = fixture.CreateProvider(Kx.Key("k", "item", "hex:0A", 10));
 
         await Assert.That(Lookup(provider, document, "k", Str("a"))).IsEqualTo("problem:");
         await Assert.That(provider.GetProblem().Constraint).IsNull();
@@ -369,7 +410,7 @@ public class KeyIndexTests
         var document = new KeyDocument();
         var (_, provider) = fixture.CreateProvider(Kx.Key("k", "item", "@code", 10));
 
-        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("date:2020-01-01"));
+        var found = Lookup(provider, document, "k", KeyBinding.KeyRun.Typed("hex:0A"));
 
         await Assert.That(found).IsEqualTo("problem:");
         await Assert.That(provider.GetProblem().Constraint).IsNull();

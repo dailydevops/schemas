@@ -7,9 +7,12 @@ using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
+using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Duration;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -265,12 +268,40 @@ internal sealed class KeyBinding : IQueryBinding
                     "dbl" => XdmItem.FromDouble(double.Parse(value, CultureInfo.InvariantCulture)),
                     "flt" => XdmItem.FromFloat(float.Parse(value, CultureInfo.InvariantCulture)),
                     "bool" => XdmItem.FromBoolean(string.Equals(value, "true", StringComparison.Ordinal)),
-                    "date" => XdmItem.FromDateTime(
-                        XsdDateTime.Parse(value, XsdDateTimeKind.Date, XsdVersion.V10).Value
+                    "date" => Temporal(value, XsdDateTimeKind.Date),
+                    "dt" => Temporal(value, XsdDateTimeKind.DateTime),
+                    "time" => Temporal(value, XsdDateTimeKind.Time),
+                    "gyear" => Temporal(value, XsdDateTimeKind.GYear),
+                    "dur" => XdmItem.FromDuration(XsdDuration.Parse(value.AsSpan()).Value),
+                    "qname" => QName(value),
+                    "hex" => XdmItem.FromBinary(
+                        XsdBinary.Parse(value.AsSpan(), BinaryKind.HexBinary).Value,
+                        BinaryKind.HexBinary
                     ),
                     _ => throw Failure($"The text '{text}' is not known."),
                 }
             );
+        }
+    }
+
+    private static XdmItem Temporal(string text, XsdDateTimeKind kind) =>
+        XdmItem.FromTemporal(XsdDateTime.Parse(text, kind, XsdVersion.V10).Value);
+
+    // "p1:local" and "p2:local" are in urn:a, "p3:local" is in urn:b; the prefix stays on the item and never counts.
+    private static XdmItem QName(string text)
+    {
+        var colon = text.IndexOf(':', StringComparison.Ordinal);
+        var prefix = text.Substring(0, colon);
+        var name = XsdQName.Parse(text.AsSpan(), new QNameBindings()).Value;
+        return XdmItem.FromQName(new XdmQName(name, prefix));
+    }
+
+    private sealed class QNameBindings : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            namespaceName = prefix.SequenceEqual("p3".AsSpan()) ? "urn:b" : "urn:a";
+            return true;
         }
     }
 
