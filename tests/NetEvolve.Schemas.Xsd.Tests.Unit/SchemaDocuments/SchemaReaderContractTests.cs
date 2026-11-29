@@ -25,6 +25,10 @@ public class SchemaReaderContractTests
 
         public XmlReadStatus Pump<TSink>(ref TSink sink)
             where TSink : IXmlSink
+#if NET10_0_OR_GREATER
+                ,
+                allows ref struct
+#endif
         {
             Pumps++;
             var names = sink.Names;

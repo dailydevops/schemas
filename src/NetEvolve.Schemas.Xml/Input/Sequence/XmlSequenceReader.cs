@@ -99,11 +99,19 @@ public readonly struct XmlSequenceReader : IXmlReader, IXmlPositionSource, IDisp
     /// <exception cref="InvalidOperationException">The reader is a default value, not created by <c>Create</c>.</exception>
     public XmlReadStatus Pump<TSink>(ref TSink sink)
         where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
     {
         // A struct sink cannot be null, and boxing it for the guard would allocate on every pump.
         if (!typeof(TSink).IsValueType)
         {
+#if NET9_0_OR_GREATER
+            ArgumentNullException.ThrowIfNull(Unsafe.As<TSink, object?>(ref sink), nameof(sink));
+#else
             ArgumentNullException.ThrowIfNull(sink);
+#endif
         }
 
         return _span is not null ? _span.Pump(ref sink) : Feeder.Pump(ref sink);
