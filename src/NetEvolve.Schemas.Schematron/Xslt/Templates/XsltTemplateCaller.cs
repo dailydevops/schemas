@@ -305,6 +305,17 @@ internal sealed class XsltTemplateCaller
             children.Item(XdmItem.FromNode(new XPathNode(child)));
         }
 
+        if (children.Overflow)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    $"The children of a node have more than the limit of {frame.MaxSequenceLength} items.",
+                    location
+                )
+            );
+        }
+
         Depth++;
         try
         {
