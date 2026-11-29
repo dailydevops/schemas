@@ -12,7 +12,9 @@ internal sealed class SchematronForeignElement : SchematronNode
         string localName,
         IReadOnlyList<KeyValuePair<string, string>> attributes,
         IReadOnlyList<SchematronNode> children,
-        IReadOnlyList<KeyValuePair<string, string>>? namespaceDeclarations = null
+        IReadOnlyList<KeyValuePair<string, string>>? namespaceDeclarations = null,
+        string prefix = "",
+        IReadOnlyList<string>? attributePrefixes = null
     )
         : base(location)
     {
@@ -21,6 +23,8 @@ internal sealed class SchematronForeignElement : SchematronNode
         Attributes = attributes;
         Children = children;
         NamespaceDeclarations = namespaceDeclarations ?? [];
+        Prefix = prefix;
+        AttributePrefixes = attributePrefixes;
     }
 
     internal string NamespaceUri { get; }
@@ -36,4 +40,10 @@ internal sealed class SchematronForeignElement : SchematronNode
     // The prefixed namespace bindings in scope at the element that its parent does not already have, as (prefix, uri); only the parser
     // of the children of schema and library fills it, because the XSLT modules need the in-scope bindings for the prefixes in values.
     internal IReadOnlyList<KeyValuePair<string, string>> NamespaceDeclarations { get; }
+
+    // The prefix of the element name as written; empty for none. Only the let content consumers use it.
+    internal string Prefix { get; }
+
+    // The prefix of each attribute as written, parallel to Attributes; null when the parser did not record them.
+    internal IReadOnlyList<string>? AttributePrefixes { get; }
 }

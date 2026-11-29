@@ -110,7 +110,7 @@ internal static class LetContentTree
                 _owner,
                 target,
                 parent.ChildScope,
-                string.Empty,
+                element.Prefix,
                 element.LocalName,
                 element.NamespaceUri
             );
@@ -119,10 +119,12 @@ internal static class LetContentTree
                 _ = writer.TryAddNamespace(declaration.Key, declaration.Value);
             }
 
-            foreach (var attribute in element.Attributes)
+            for (var i = 0; i < element.Attributes.Count; i++)
             {
+                var attribute = element.Attributes[i];
                 SplitName(attribute.Key, out var uri, out var local);
-                _ = writer.TryAddAttribute(string.Empty, local, uri, attribute.Value);
+                var prefix = element.AttributePrefixes is { } prefixes && uri.Length > 0 ? prefixes[i] : string.Empty;
+                _ = writer.TryAddAttribute(prefix, local, uri, attribute.Value);
             }
 
             Write(element.Children, writer);
