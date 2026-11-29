@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// A run over <see cref="MiniQuery"/> with one table of slot values. It records the focus of every evaluation and the calls of the
 /// function entry hooks, and calls stylesheet functions through the caller and the table of the fixture.
 /// </summary>
-internal sealed class MiniRun : IXsltFunctionRun
+internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
 {
     private readonly Dictionary<int, XdmSequence> _values = [];
     private SchematronProblem _problem;
@@ -107,6 +107,25 @@ internal sealed class MiniRun : IXsltFunctionRun
     public void FailWith(in SchematronProblem problem) => _problem = problem;
 
     public void SetValue(int slot, in XdmSequence value) => _values[slot] = value;
+
+    // Only xs:string and xs:integer convert, which is all the tests of the let content need.
+    public QueryStatus TryBindParameter(int slot, string value, string type, in DocumentLocation location)
+    {
+        if (type == "xs:string")
+        {
+            _values[slot] = XdmSequence.Create(XdmItem.FromString(value));
+            return QueryStatus.Ok;
+        }
+
+        if (type == "xs:integer" && long.TryParse(value, out var integer))
+        {
+            _values[slot] = XdmSequence.Create(XdmItem.FromInteger(integer));
+            return QueryStatus.Ok;
+        }
+
+        _problem = new SchematronProblem(SchematronDiagnosticCodes.LetType, "no conversion", location, "XTTE0590");
+        return QueryStatus.Problem;
+    }
 
     public bool TryGetValue(int slot, out XdmSequence value) => _values.TryGetValue(slot, out value);
 

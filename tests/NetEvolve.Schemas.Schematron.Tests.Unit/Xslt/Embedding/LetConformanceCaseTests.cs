@@ -62,7 +62,7 @@ public class LetConformanceCaseTests
     {
         using var run = new MiniRun();
 
-        var status = new EmbeddedContent().TryBindLetContent(run, 0, ParseCase().Content!, out var problem);
+        var status = new EmbeddedContent().TryBindLetContent(run, 0, null, ParseCase().Content!, out var problem);
 
         _ = run.TryGetValue(0, out var value);
         var document = value[0];
@@ -78,7 +78,7 @@ public class LetConformanceCaseTests
     public async Task LetValueElementContent_StringValue_ContainsTheTextOfTheMessage()
     {
         using var run = new MiniRun();
-        _ = new EmbeddedContent().TryBindLetContent(run, 0, ParseCase().Content!, out _);
+        _ = new EmbeddedContent().TryBindLetContent(run, 0, null, ParseCase().Content!, out _);
 
         _ = run.TryGetValue(0, out var value);
         _ = value[0].TryGetNode(out var document);
