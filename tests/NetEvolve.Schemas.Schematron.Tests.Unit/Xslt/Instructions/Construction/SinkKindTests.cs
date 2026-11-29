@@ -105,6 +105,20 @@ public class SinkKindTests
     }
 
     [Test]
+    public async Task Construction_InTheContentOfAMessage_ByCopyOfAnElement_IsBuiltAsATree()
+    {
+        var harness = new ConstructionHarness("<xsl:message><xsl:copy>v</xsl:copy></xsl:message>");
+        harness.Focus(ConstructionSheet.Source("<s/>"));
+        var messages = new RecordingMessages();
+        harness.Frame.Messages = messages;
+
+        var status = harness.Execute(new RecordingSink());
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(messages.Texts[0]).IsEqualTo("v");
+    }
+
+    [Test]
     public async Task Construction_InTheContentOfAMessage_LongerThanTheLimit_IsTheCodedLimitError()
     {
         var harness = new ConstructionHarness("<xsl:message><out>abcdef</out></xsl:message>");
