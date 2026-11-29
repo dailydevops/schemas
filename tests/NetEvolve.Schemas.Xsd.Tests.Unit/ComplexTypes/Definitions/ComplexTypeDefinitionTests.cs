@@ -559,6 +559,29 @@ public class ComplexTypeDefinitionTests
     }
 
     [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task TypeWithoutOwnUses_ReportsTheUsesOfTheBase_InTheSameOrder(bool extension)
+    {
+        var first = Use("a");
+        var second = Use("b");
+        var third = Use("c");
+        var baseType = ComplexTypeDefinition.Implicit(Header("b"), false, null, [first, second, third], null, Reporter);
+
+        var type = Complex(
+            extension ? XsdDerivationMethod.Extension : XsdDerivationMethod.Restriction,
+            baseType,
+            uses: []
+        )!;
+
+        await Assert.That(type.AttributeUses).Count().IsEqualTo(3);
+        await Assert.That(type.AttributeUses[0]).IsSameReferenceAs(first);
+        await Assert.That(type.AttributeUses[1]).IsSameReferenceAs(second);
+        await Assert.That(type.AttributeUses[2]).IsSameReferenceAs(third);
+        await Assert.That(_collector.ToResult().Issues).Count().IsEqualTo(0);
+    }
+
+    [Test]
     public async Task Restriction_ReplacesTheUsesWithTheSameName_AndKeepsTheOthers()
     {
         var kept = Use("a");
