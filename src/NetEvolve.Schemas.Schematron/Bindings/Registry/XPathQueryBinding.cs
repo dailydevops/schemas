@@ -41,7 +41,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
     private readonly ConditionalWeakTable<QueryStaticScope, XPathStaticContext> _byScope = new();
-    private SharedContext? _shared;
+    private readonly ConditionalWeakTable<object, SharedContexts> _shared = new();
 
     /// <summary>Initializes a new instance of the <see cref="XPathQueryBinding"/> class.</summary>
     /// <param name="name">The canonical lower-case name.</param>
@@ -180,17 +180,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     {
         ArgumentNullException.ThrowIfNull(scope);
 
-        var shared = Volatile.Read(ref _shared);
-        if (
-            shared is null
-            || !ReferenceEquals(shared.Namespaces, scope.Namespaces)
-            || !string.Equals(shared.BaseUri, scope.BaseUri, StringComparison.Ordinal)
-            || !string.Equals(shared.DefaultElementNamespace, scope.DefaultElementNamespace, StringComparison.Ordinal)
-        )
-        {
-            shared = CreateShared(scope);
-            Volatile.Write(ref _shared, shared);
-        }
+        var shared = _shared.GetValue(scope.Namespaces, static _ => new SharedContexts()).GetOrAdd(this, scope);
 
         activeHost = shared.ActiveHost;
         if (!HasVariables(scope))
@@ -227,7 +217,38 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         return new SharedContext(scope.Namespaces, scope.BaseUri, scope.DefaultElementNamespace, statics, activeHost);
     }
 
-    // Immutable once published; the registry shares one binding between concurrent builds, so a memo is replaced, never changed.
+    // The registry shares one binding between concurrent builds, so the base contexts are kept per namespace list (dropped with it)
+    // and per base URI and default element namespace; a build of another document never evicts the entry of this one (#1645).
+    private sealed class SharedContexts
+    {
+        private readonly List<SharedContext> _entries = [];
+
+        internal SharedContext GetOrAdd(XPathQueryBinding owner, QueryStaticScope scope)
+        {
+            lock (_entries)
+            {
+                foreach (var entry in _entries)
+                {
+                    if (
+                        string.Equals(entry.BaseUri, scope.BaseUri, StringComparison.Ordinal)
+                        && string.Equals(
+                            entry.DefaultElementNamespace,
+                            scope.DefaultElementNamespace,
+                            StringComparison.Ordinal
+                        )
+                    )
+                    {
+                        return entry;
+                    }
+                }
+
+                var created = owner.CreateShared(scope);
+                _entries.Add(created);
+                return created;
+            }
+        }
+    }
+
     private sealed class SharedContext(
         object namespaces,
         string? baseUri,
