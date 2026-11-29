@@ -38,6 +38,9 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Xdm.Values",
         // The Schematron sort with data-type="number" converts its keys with the number() rules of the XPath code, instead of a second copy (#682).
         "NetEvolve.Schemas.XPath.Functions.Numerics",
+        // The Schematron xsl:number formats its numbers with the integer picture engine of format-integer and adds the levels with the XPath arithmetic, instead of a second copy (#19).
+        "NetEvolve.Schemas.XPath.Formatting.Integers",
+        "NetEvolve.Schemas.XPath.Evaluation.Arithmetic",
     ];
 
     private static readonly string[] AllowedFriends =
