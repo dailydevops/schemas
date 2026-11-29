@@ -11,7 +11,15 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 /// </summary>
 internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
 {
-    internal XsltSortKey(QueryExpression select, bool descending, bool asText, DocumentLocation location)
+    private readonly int[] _slots;
+
+    internal XsltSortKey(
+        QueryExpression select,
+        bool descending,
+        bool asText,
+        DocumentLocation location,
+        XsltSortAttributes? attributes = null
+    )
     {
         ArgumentNullException.ThrowIfNull(select);
 
@@ -19,6 +27,10 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
         Descending = descending;
         AsText = asText;
         Location = location;
+        Attributes = attributes;
+        _slots = attributes is null
+            ? select.ReferencedSlots.ToArray()
+            : new SlotSet().Add(select).Add(attributes.ReferencedSlots).ToArray();
     }
 
     /// <summary>Gets the key expression, evaluated with the focus of the initial sequence.</summary>
@@ -30,11 +42,14 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
     /// <summary>Gets a value indicating whether the key values are converted to strings before they are compared.</summary>
     internal bool AsText { get; }
 
+    /// <summary>Gets the attributes that have an attribute value template with an expression, or <see langword="null"/> for none.</summary>
+    internal XsltSortAttributes? Attributes { get; }
+
     /// <summary>Gets the location of the <c>xsl:sort</c> element, for a problem.</summary>
     internal DocumentLocation Location { get; }
 
     /// <inheritdoc />
-    public ReadOnlySpan<int> ReferencedSlots => Select.ReferencedSlots;
+    public ReadOnlySpan<int> ReferencedSlots => _slots;
 
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)

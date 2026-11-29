@@ -24,6 +24,7 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
     private readonly XsltBodyExecutable _body;
     private readonly bool _terminate;
     private readonly bool _tree;
+    private readonly AttributeValueTemplate? _terminateTemplate;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
@@ -32,6 +33,7 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         XsltBodyExecutable body,
         bool terminate,
         bool tree,
+        AttributeValueTemplate? terminateTemplate,
         int slotEnd,
         DocumentLocation location
     )
@@ -42,9 +44,14 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         _body = body;
         _terminate = terminate;
         _tree = tree;
+        _terminateTemplate = terminateTemplate;
         _location = location;
         SlotEnd = slotEnd;
-        _slots = new SlotSet().Add(select).Add(body).ToArray();
+        _slots = new SlotSet()
+            .Add(select)
+            .Add(body)
+            .Add(terminateTemplate is null ? default : terminateTemplate.ReferencedSlots)
+            .ToArray();
     }
 
     /// <inheritdoc />
@@ -58,6 +65,27 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
+
+        var terminate = _terminate;
+        if (_terminateTemplate is not null)
+        {
+            if (
+                FlowTemplate.TryResolve(
+                    frame,
+                    in _location,
+                    "terminate",
+                    null,
+                    _terminateTemplate,
+                    XsltMessageInstruction.YesNo,
+                    out var word
+                ) == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            terminate = string.Equals(word, "yes", StringComparison.Ordinal);
+        }
 
         string message;
         if (_tree)
@@ -96,7 +124,7 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
         }
 
         frame.Messages?.Message(message, _location);
-        return _terminate
+        return terminate
             ? frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
