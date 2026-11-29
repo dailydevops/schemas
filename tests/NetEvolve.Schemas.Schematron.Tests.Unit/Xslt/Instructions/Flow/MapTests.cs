@@ -113,6 +113,68 @@ public class MapTests
     }
 
     [Test]
+    public async Task MapEntry_KeyThatFails_IsAProblem()
+    {
+        var run = Run(MapEntry("1 idiv 0", "1", 10));
+
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.Harness.Frame.TakeProblem().Constraint).IsEqualTo("FOAR0001");
+    }
+
+    [Test]
+    public async Task MapEntry_SelectThatFails_IsAProblem()
+    {
+        var run = Run(MapEntry("'a'", "1 idiv 0", 10));
+
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+    }
+
+    [Test]
+    public async Task MapEntry_ContentThatFails_IsAProblem()
+    {
+        var run = Run(MapEntry("'a'", null, 10, ValueOf("1 idiv 0", null, 11)));
+
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+    }
+
+    [Test]
+    public async Task MapEntry_ContentThatDoesNotCompile_IsACompileError()
+    {
+        var harness = new FlowHarness(MapEntry("'a'", null, 10, ValueOf("1", null, 11, Seq("2", 12))));
+
+        await Assert.That(harness.Executable).IsNull();
+        await Assert.That(harness.CompileCodes).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task MapEntry_ValueOverTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var harness = new FlowHarness(MapEntry("'a'", "(1, 2, 3, 4)", 10));
+        harness.Frame.MaxSequenceLength = 3;
+
+        var status = harness.Execute();
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Map_ContentThatFails_IsAProblem()
+    {
+        var run = Run(MapOf(10, MapEntry("'a'", "1 idiv 0", 11)));
+
+        await Assert.That(run.Status).IsEqualTo(QueryStatus.Problem);
+    }
+
+    [Test]
+    public async Task Map_ContentThatDoesNotCompile_IsACompileError()
+    {
+        var harness = new FlowHarness(MapOf(10, ValueOf("1", null, 11, Seq("2", 12))));
+
+        await Assert.That(harness.Executable).IsNull();
+    }
+
+    [Test]
     public async Task Map_MergesTheEntries()
     {
         var run = Run(MapOf(10, MapEntry("'a'", "1", 11), MapEntry("'b'", "2", 12)));
