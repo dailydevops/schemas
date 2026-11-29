@@ -348,6 +348,8 @@ namespace NetEvolve.Schemas.Schematron.Svrl
         public void Finding(in NetEvolve.Schemas.Schematron.SchematronFinding finding) { }
         public void Finish(in NetEvolve.Schemas.Schematron.SchematronRunSummary summary) { }
         public void FiredRule(in NetEvolve.Schemas.Schematron.SchematronRuleEvent rule) { }
+        public void Reset(System.Buffers.IBufferWriter<byte> output) { }
+        public void Reset(System.IO.Stream output) { }
     }
     public sealed class SvrlWriterOptions
     {

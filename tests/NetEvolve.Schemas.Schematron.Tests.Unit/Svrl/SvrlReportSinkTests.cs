@@ -448,6 +448,113 @@ public class SvrlReportSinkTests
     }
 
     [Test]
+    public async Task Svrl_Reset_AfterFinish_WritesTheSameReportIntoTheNewOutput()
+    {
+        var first = new ArrayBufferWriter<byte>();
+        var second = new ArrayBufferWriter<byte>();
+        using var sink = new SvrlReportSink(first);
+        SvrlRuns.Fixed(sink);
+
+        sink.Reset(second);
+        SvrlRuns.Fixed(sink);
+
+        await Assert.That(second.WrittenSpan.ToArray()).IsEquivalentTo(first.WrittenSpan.ToArray());
+        await Assert.That(sink.IsCompleted).IsTrue();
+    }
+
+    [Test]
+    public async Task Svrl_Reset_BeforeBegin_IsAllowed()
+    {
+        var output = new ArrayBufferWriter<byte>();
+        using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>(), Indented);
+
+        sink.Reset(output);
+        SvrlRuns.Fixed(sink);
+
+        await Assert.That(Normalize(SvrlRuns.Text(output.WrittenSpan.ToArray()))).IsEqualTo(Normalize(Snapshot));
+    }
+
+    [Test]
+    public async Task Svrl_Reset_DuringARun_Throws()
+    {
+        using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());
+        SvrlRuns.Begin(sink, "#ALL", SchematronEdition.Iso2016);
+
+        await Assert.That(() => sink.Reset(new ArrayBufferWriter<byte>())).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.Reset(new MemoryStream())).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task Svrl_Reset_AfterDispose_Throws()
+    {
+        var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());
+        await sink.DisposeAsync();
+
+        await Assert.That(() => sink.Reset(new ArrayBufferWriter<byte>())).Throws<ObjectDisposedException>();
+    }
+
+    [Test]
+    public async Task Svrl_Reset_WithNullOutput_Throws()
+    {
+        using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());
+
+        await Assert.That(() => sink.Reset((IBufferWriter<byte>)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => sink.Reset((Stream)null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task Svrl_Reset_ToAStream_WritesAtCompleteAsync_AndBackToABufferWriter(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var first = new ArrayBufferWriter<byte>();
+        var stream = new MemoryStream();
+        var third = new ArrayBufferWriter<byte>();
+        using var sink = new SvrlReportSink(first);
+        SvrlRuns.Fixed(sink);
+
+        sink.Reset(stream);
+        SvrlRuns.Fixed(sink);
+        await Assert.That(sink.IsCompleted).IsFalse();
+        await sink.CompleteAsync(cancellationToken);
+
+        await Assert.That(stream.ToArray()).IsEquivalentTo(first.WrittenSpan.ToArray());
+
+        sink.Reset(third);
+        SvrlRuns.Fixed(sink);
+
+        await Assert.That(third.WrittenSpan.ToArray()).IsEquivalentTo(first.WrittenSpan.ToArray());
+    }
+
+    [Test]
+    public async Task Svrl_Reset_AfterAStreamRunThatWasNotCompleted_Throws()
+    {
+        using var sink = new SvrlReportSink(new MemoryStream());
+        SvrlRuns.Fixed(sink);
+
+        await Assert.That(() => sink.Reset(new MemoryStream())).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task Svrl_Reset_AfterADifferentRun_DoesNotLeakItsState()
+    {
+        var first = new ArrayBufferWriter<byte>();
+        var second = new ArrayBufferWriter<byte>();
+        using var sink = new SvrlReportSink(first, Indented);
+        SvrlRuns.Begin(sink, "#ALL", SchematronEdition.Iso2016);
+        SvrlRuns.Pattern(sink, "other");
+        SvrlRuns.Assert(sink, "a9", "left over");
+        SvrlRuns.Finish(sink, truncated: false);
+
+        sink.Reset(second);
+        SvrlRuns.Fixed(sink);
+
+        await Assert.That(Normalize(SvrlRuns.Text(second.WrittenSpan.ToArray()))).IsEqualTo(Normalize(Snapshot));
+    }
+
+    [Test]
     public async Task Svrl_BeginTwice_Throws()
     {
         using var sink = new SvrlReportSink(new ArrayBufferWriter<byte>());

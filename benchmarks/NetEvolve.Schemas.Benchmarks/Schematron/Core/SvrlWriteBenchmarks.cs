@@ -12,12 +12,15 @@ using NetEvolve.Schemas.Schematron.Svrl;
 /// one finding per rule and line with a quantity above five.
 /// </summary>
 #pragma warning disable CA1515 // BenchmarkDotNet requires public benchmark classes
+#pragma warning disable CA1001 // GlobalCleanup disposes the reused sink
 public class SvrlWriteBenchmarks
+#pragma warning restore CA1001
 #pragma warning restore CA1515
 {
     private readonly byte[] _document = SchematronBenchmarkInput.Document;
     private readonly ArrayBufferWriter<byte> _output = new(1 << 20);
     private ISchematronValidator _validator = null!;
+    private SvrlReportSink _reused = null!;
 
     /// <summary>Builds the validator and proves that a report is written.</summary>
     [GlobalSetup]
@@ -26,7 +29,8 @@ public class SvrlWriteBenchmarks
         _validator = SchemaValidator
             .ForSchematron(SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Medium, withReports: true))
             .Build();
-        if (WriteSvrl() == 0)
+        _reused = new SvrlReportSink(_output);
+        if (WriteSvrl() == 0 || WriteSvrlReusedSink() == 0)
         {
             throw new InvalidOperationException("The sink wrote no SVRL.");
         }
@@ -43,4 +47,20 @@ public class SvrlWriteBenchmarks
 
         return _output.WrittenCount;
     }
+
+    /// <summary>Validates and writes the SVRL report through one sink that is reset for each run.</summary>
+    /// <returns>The number of bytes written.</returns>
+    [Benchmark]
+    public int WriteSvrlReusedSink()
+    {
+        _output.Clear();
+        _reused.Reset(_output);
+        _ = _validator.WithReportSink(_reused).Validate(_document.AsSpan());
+
+        return _output.WrittenCount;
+    }
+
+    /// <summary>Releases the reused sink.</summary>
+    [GlobalCleanup]
+    public void Cleanup() => _reused.Dispose();
 }
