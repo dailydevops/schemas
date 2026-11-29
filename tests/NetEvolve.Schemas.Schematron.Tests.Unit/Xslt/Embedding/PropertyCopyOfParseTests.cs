@@ -155,9 +155,6 @@ public class PropertyCopyOfParseTests
     [Test]
     [Arguments("type", "xs:string")]
     [Arguments("validation", "strict")]
-    [Arguments("copy-namespaces", "no")]
-    [Arguments("copy-namespaces", "false")]
-    [Arguments("copy-namespaces", "0")]
     public async Task CopyOf_WithAnUnsupportedAttribute_IsTheUnsupportedConstructError(string name, string value)
     {
         var (_, problems) = Parse(null, Xsl("copy-of", 3, 20, A("select", "a"), A(name, value)));
@@ -165,6 +162,18 @@ public class PropertyCopyOfParseTests
         await Assert.That(problems.Count).IsEqualTo(1);
         await Assert.That(problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
         await Assert.That(problems[0].Location.Line).IsEqualTo(3);
+    }
+
+    [Test]
+    [Arguments("no")]
+    [Arguments("false")]
+    [Arguments("0")]
+    public async Task CopyOf_WithCopyNamespacesNo_IsAcceptedWithoutAProblem(string value)
+    {
+        var (schema, problems) = Parse(null, Xsl("copy-of", 3, 20, A("select", "a"), A("copy-namespaces", value)));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
+        await Assert.That(Parts(schema).Length).IsEqualTo(1);
     }
 
     [Test]
