@@ -31,6 +31,26 @@ public class FunctionRegistryTests
 
     private static XPathQName Name(string local) => new(FakeBindingFunction.Namespace, local);
 
+    // Registration of one name
+
+    [Test]
+    public async Task Registration_NoneAndXslt20HostWithSameNameArityAndVersion_IsRejected()
+    {
+        var plain = new FakeBindingFunction("dup", 1, 1, [AnyItems]);
+        var host = new FakeBindingFunction("dup", 1, 1, [AnyItems]) { Requires = XPathHostRequirements.Xslt20Host };
+
+        await Assert.That(Throws(() => BuiltIn(plain, host))).IsTrue();
+    }
+
+    [Test]
+    public async Task Registration_Xslt20HostAndXslt30HostWithSameNameArityAndVersion_IsAccepted()
+    {
+        var xslt20 = new FakeBindingFunction("dup", 1, 1, [AnyItems]) { Requires = XPathHostRequirements.Xslt20Host };
+        var xslt30 = new FakeBindingFunction("dup", 1, 1, [AnyItems]) { Requires = XPathHostRequirements.Xslt30Host };
+
+        await Assert.That(Throws(() => BuiltIn(xslt20, xslt30))).IsFalse();
+    }
+
     // Lookup by name and arity
 
     [Test]

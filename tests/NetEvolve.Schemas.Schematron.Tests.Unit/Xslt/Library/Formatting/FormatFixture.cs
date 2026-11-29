@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Formatting;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
@@ -18,10 +19,13 @@ using FormattingRegistration = NetEvolve.Schemas.Schematron.Xslt.Library.Formatt
 /// </summary>
 internal sealed class FormatFixture
 {
+    private readonly XPathQueryBinding? _binding;
+
     internal const string Module = "file:///stylesheets/formats.xsl";
 
-    internal FormatFixture()
+    internal FormatFixture(string? binding = null)
     {
+        _binding = binding is null ? null : new XPathQueryBinding(binding, true);
         var builder = new XsltRegistryBuilder();
         FormattingRegistration.Register(builder);
         Registry = builder.Build();
@@ -43,7 +47,7 @@ internal sealed class FormatFixture
             return null;
         }
 
-        var context = new XsltCompileContext(element, Scope, _ => null, Problems);
+        var context = new XsltCompileContext(element, Scope, _ => null, Problems, _binding);
         if (instruction.TryCompile(context, out var executable, out var problem))
         {
             return executable;
@@ -81,7 +85,7 @@ internal sealed class FormatFixture
     /// <summary>Compiles the declarations, all at one import precedence, and builds the table; the problems are in <see cref="Problems"/>.</summary>
     internal XsltDecimalFormatTable Build(params XmlElem[] declarations)
     {
-        var builder = new XsltDecimalFormatTableBuilder();
+        var builder = new XsltDecimalFormatTableBuilder(_binding?.Name == "xslt3");
         foreach (var declaration in CompileAll(declarations))
         {
             builder.Add(declaration, 1);

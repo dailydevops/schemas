@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 
+using System;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -14,8 +15,9 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 /// <remarks>
 /// Limitations: the decimal format of the XPath package holds UTF-16 code units, so a character attribute that is one character beyond
-/// the Basic Multilingual Plane is reported as not supported; the XSLT 3.0 attribute <c>exponent-separator</c> is reported as not
-/// supported, because every XSLT binding evaluates <c>format-number</c> with the XSLT 2.0 rules, which do not read it.
+/// the Basic Multilingual Plane is reported as not supported; the XSLT 3.0 attribute <c>exponent-separator</c> is accepted under the
+/// <c>xslt3</c> binding only, which evaluates <c>format-number</c> with the 3.1 picture rules that read it; every other binding reports it as
+/// not supported.
 /// </remarks>
 internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
 {
@@ -36,10 +38,16 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var ok = TryReadName(context, out var name, out var written);
-        ok &= TryRejectExponentSeparator(context);
+        var xslt3 = string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal);
+        ok &= xslt3 || TryRejectExponentSeparator(context);
         var values = new string?[XsltDecimalFormatDeclaration.Attributes.Count];
         for (var attribute = 0; attribute < values.Length; attribute++)
         {
+            if (attribute == XsltDecimalFormatDeclaration.ExponentSeparatorAttribute && !xslt3)
+            {
+                continue;
+            }
+
             ok &= TryReadAttribute(context, attribute, values);
         }
 
@@ -107,7 +115,7 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         XsltProblems.Report(
             context.Problems,
             SchematronDiagnosticCodes.XsltUnsupported,
-            "The exponent-separator attribute of xsl:decimal-format is an XSLT 3.0 feature and is not supported; the XSLT 2.0 rules of format-number do not read it.",
+            "The exponent-separator attribute of xsl:decimal-format is an XSLT 3.0 feature and needs the xslt3 query binding; the XSLT 2.0 rules of format-number do not read it.",
             context.Element
         );
         return false;
@@ -121,8 +129,13 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
             return true;
         }
 
-        // infinity and NaN are strings; every other attribute is exactly one character (XTSE0020).
-        if (attribute >= XsltDecimalFormatDeclaration.FirstStringAttribute || value.Length == 1)
+        // infinity and NaN are strings; every other attribute, exponent-separator included, is exactly one character (XTSE0020).
+        if (
+            attribute
+                is >= XsltDecimalFormatDeclaration.FirstStringAttribute
+                    and < XsltDecimalFormatDeclaration.ExponentSeparatorAttribute
+            || value.Length == 1
+        )
         {
             values[attribute] = value;
             return true;

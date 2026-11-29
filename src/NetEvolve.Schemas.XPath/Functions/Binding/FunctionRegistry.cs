@@ -204,7 +204,16 @@ internal sealed class FunctionRegistry
     }
 
     private static bool Overlaps(XPathFunction a, XPathFunction b) =>
-        a.MinArity <= b.MaxArity && b.MinArity <= a.MaxArity && (a.Versions & b.Versions) != XPathVersionMask.None;
+        a.MinArity <= b.MaxArity
+        && b.MinArity <= a.MaxArity
+        && (a.Versions & b.Versions) != XPathVersionMask.None
+        && !AreDistinctXsltHosts(a.HostRequirements, b.HostRequirements);
+
+    // The XSLT 2.0 and XSLT 3.0 rule sets of one function (format-number) differ only by these two flags and may share a version mask.
+    private static bool AreDistinctXsltHosts(XPathHostRequirements a, XPathHostRequirements b) =>
+        a != b
+        && (a == XPathHostRequirements.Xslt20Host || a == XPathHostRequirements.Xslt30Host)
+        && (b == XPathHostRequirements.Xslt20Host || b == XPathHostRequirements.Xslt30Host);
 
     private static bool Matches(
         XPathFunction function,

@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
-/// The compiled form of an <c>xsl:decimal-format</c> declaration (XSLT 2.0 section 16.4.1): the name and the attributes that the element
+/// The compiled form of an <c>xsl:decimal-format</c> declaration (XSLT 2.0 section 16.4.1, with the XSLT 3.0 attribute <c>exponent-separator</c>): the name and the attributes that the element
 /// sets, kept as written. It does nothing when executed, because a declaration produces no output; the table builder merges the
 /// declarations of one name.
 /// </summary>
@@ -13,6 +13,9 @@ internal sealed class XsltDecimalFormatDeclaration : XsltExecutable
 {
     /// <summary>The index of the first attribute that is a string; the ones before it are single characters.</summary>
     internal const int FirstStringAttribute = 8;
+
+    /// <summary>The index of <c>exponent-separator</c>, the XSLT 3.0 attribute after the strings; it is a single character.</summary>
+    internal const int ExponentSeparatorAttribute = 10;
 
     /// <summary>Gets the attribute names; <see cref="Values"/> has one entry for each, in this order.</summary>
     internal static IReadOnlyList<string> Attributes { get; } =
@@ -27,6 +30,7 @@ internal sealed class XsltDecimalFormatDeclaration : XsltExecutable
         "minus-sign",
         "infinity",
         "NaN",
+        "exponent-separator",
     ];
 
     internal XsltDecimalFormatDeclaration(

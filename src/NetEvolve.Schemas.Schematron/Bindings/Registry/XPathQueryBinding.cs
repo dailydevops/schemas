@@ -11,6 +11,8 @@ using NetEvolve.Schemas.XPath.Errors;
 /// <summary>
 /// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c>, <c>xslt2</c>, and <c>xslt3</c> (design #137 AP-25). The
 /// names <c>xslt</c>, <c>xslt1</c>, and <c>xpath</c> use the same implementation with XPath 1.0 compatibility mode on (SCH-16, #310).
+/// The one difference of <c>xslt3</c> is the picture rules of <c>format-number</c>: its host sets <c>XPathHostRequirements.Xslt30Host</c>, so the
+/// function follows Functions and Operators 3.1 and reads the exponent separator (AP-25 amendment, #836).
 /// </summary>
 /// <remarks>
 /// <para>
