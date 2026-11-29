@@ -25,13 +25,21 @@ internal static class ElementDeclarationsConsistent
         ArgumentNullException.ThrowIfNull(modelGroup);
         ArgumentNullException.ThrowIfNull(reporter);
 
-        Walk(modelGroup, new Dictionary<XPathQName, object>(), new HashSet<ModelGroup> { modelGroup }, reporter);
+        HashSet<ModelGroup>? visited = null;
+        Walk(
+            modelGroup,
+            modelGroup,
+            new Dictionary<XPathQName, object>(modelGroup.Particles.Count),
+            ref visited,
+            reporter
+        );
     }
 
     private static void Walk(
+        ModelGroup root,
         ModelGroup group,
         Dictionary<XPathQName, object> types,
-        HashSet<ModelGroup> visited,
+        ref HashSet<ModelGroup>? visited,
         XsdIssueReporter reporter
     )
     {
@@ -44,11 +52,11 @@ internal static class ElementDeclarationsConsistent
                     Compare(element, particle, types, reporter);
                     break;
                 case ModelGroup nested:
-                    Walk(nested, types, visited, reporter);
+                    Walk(root, nested, types, ref visited, reporter);
                     break;
-                case ModelGroupDefinition definition when visited.Add(definition.ModelGroup):
-                    // Each definition is walked once, which also ends a circular definition.
-                    Walk(definition.ModelGroup, types, visited, reporter);
+                case ModelGroupDefinition definition when (visited ??= [root]).Add(definition.ModelGroup):
+                    // Each definition is walked once, which also ends a circular definition; the set exists only once a reference occurs.
+                    Walk(root, definition.ModelGroup, types, ref visited, reporter);
                     break;
             }
         }

@@ -512,7 +512,14 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         XsdIssueReporter reporter
     )
     {
-        var byName = new Dictionary<XPathQName, AttributeUse>();
+        var inherited = parent?._uses ?? NoUses;
+        if (ownUses.Count == 0)
+        {
+            // Nothing can clash with, replace or prohibit an inherited use; _uses is readonly and exposed read-only, so it is shared.
+            return inherited;
+        }
+
+        var byName = new Dictionary<XPathQName, AttributeUse>(ownUses.Count);
         var own = new List<AttributeUse>(ownUses.Count);
         for (var i = 0; i < ownUses.Count; i++)
         {
@@ -534,26 +541,25 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
             }
         }
 
-        var inherited = parent?._uses ?? NoUses;
         if (inherited.Length == 0 && own.Count == 0)
         {
             return NoUses;
         }
 
         var all = new List<AttributeUse>(inherited.Length + own.Count);
-        var inheritedByName = new Dictionary<XPathQName, AttributeUse>();
+        var inheritedByName = extension ? new Dictionary<XPathQName, AttributeUse>(inherited.Length) : null;
         for (var i = 0; i < inherited.Length; i++)
         {
             if (extension || !byName.ContainsKey(inherited[i].Name))
             {
                 all.Add(inherited[i]);
-                inheritedByName[inherited[i].Name] = inherited[i];
+                inheritedByName?[inherited[i].Name] = inherited[i];
             }
         }
 
         for (var i = 0; i < own.Count; i++)
         {
-            if (extension && inheritedByName.TryGetValue(own[i].Name, out var clash))
+            if (inheritedByName is not null && inheritedByName.TryGetValue(own[i].Name, out var clash))
             {
                 if (!ReferenceEquals(clash.Declaration, own[i].Declaration))
                 {
