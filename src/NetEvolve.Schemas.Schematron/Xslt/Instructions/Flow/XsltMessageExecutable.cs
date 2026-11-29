@@ -16,6 +16,8 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private const string TerminateConstraint = "XTMM9000";
+
+    // Bounds the private name table of one message tree; a message names a handful of elements at most.
     private const int MaxDistinctNames = 4096;
 
     private readonly QueryExpression? _select;
