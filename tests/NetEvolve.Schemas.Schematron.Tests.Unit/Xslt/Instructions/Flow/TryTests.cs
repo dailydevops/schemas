@@ -156,7 +156,7 @@ public class TryTests
     {
         var harness = new FlowHarness(Try(10, Seq("1", 11), Catch(12, A("select", "1"), Seq("2", 13))));
 
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3003/XTSE3140");
+        await Assert.That(harness.CompileCodes).IsEqualTo("NES3003/XTSE3150");
     }
 
     [Test]
