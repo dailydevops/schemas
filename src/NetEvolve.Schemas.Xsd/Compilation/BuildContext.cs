@@ -292,24 +292,44 @@ internal sealed class BuildContext
         return _enumeratedTypes.Contains(type);
     }
 
-    /// <summary>Gets or sets the name of the last type that was left unreported as absent; the simple type builder takes it for the placeholder.</summary>
-    internal XPathQName AbsentType { get; set; }
-
     /// <summary>Resolves a type reference of a <c>type</c>, <see langword="base"/>, <c>itemType</c>, or <c>memberTypes</c> value.</summary>
     /// <param name="context">The element that carries the value, whose namespace declarations apply.</param>
     /// <param name="unit">The unit that holds the element.</param>
     /// <param name="lexical">The QName.</param>
     /// <param name="location">The location of the reference.</param>
-    /// <param name="tolerateAbsent">Whether a type that no document declares is left unreported, because only the use of a type that depends on it is invalid (Structures 1.0, 5.3).</param>
     /// <returns>The type, <see langword="null"/> after the reference was reported as unresolved.</returns>
     internal IXsdComponent? ResolveType(
         SchemaSyntaxNode context,
         UnitScope unit,
         string lexical,
+        DocumentLocation location
+    ) => ResolveType(context, unit, lexical, location, false, out _);
+
+    /// <summary>Resolves a type reference, leaving a type that no document declares unreported because only the use of a type that depends on it is invalid (Structures 1.0, 5.3).</summary>
+    /// <param name="context">The element that carries the value, whose namespace declarations apply.</param>
+    /// <param name="unit">The unit that holds the element.</param>
+    /// <param name="lexical">The QName.</param>
+    /// <param name="location">The location of the reference.</param>
+    /// <param name="absent">The name of the absent type, <see langword="default"/> when the type was found or reported.</param>
+    /// <returns>The type, <see langword="null"/> when it is absent or was reported as unresolved.</returns>
+    internal IXsdComponent? ResolveTolerant(
+        SchemaSyntaxNode context,
+        UnitScope unit,
+        string lexical,
         DocumentLocation location,
-        bool tolerateAbsent = false
+        out XPathQName absent
+    ) => ResolveType(context, unit, lexical, location, true, out absent);
+
+    private IXsdComponent? ResolveType(
+        SchemaSyntaxNode context,
+        UnitScope unit,
+        string lexical,
+        DocumentLocation location,
+        bool tolerateAbsent,
+        out XPathQName absent
     )
     {
+        absent = default;
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(unit);
         ArgumentNullException.ThrowIfNull(lexical);
@@ -336,7 +356,7 @@ internal sealed class BuildContext
 
         if (tolerateAbsent && ComponentResolver.IsTolerated(Version, name))
         {
-            AbsentType = name;
+            absent = name;
         }
         else
         {

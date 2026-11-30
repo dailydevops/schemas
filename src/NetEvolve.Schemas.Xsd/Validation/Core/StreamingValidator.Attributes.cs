@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 internal sealed partial class StreamingValidator
 {
@@ -346,6 +347,21 @@ internal sealed partial class StreamingValidator
     {
         var value = ValueOf(entry);
         var valid = AssessValue(declaration.TypeDefinition, value, entry.Location, qname, true, out _);
+        if (declaration.TypeDefinition is SimpleTypeDefinition { AbsentTypeName: var absent } && absent != default)
+        {
+            Report(
+                ValidationRules.Type,
+                entry.Location,
+                "The type of attribute "
+                    + Display(qname)
+                    + " depends on the type "
+                    + Display(absent)
+                    + ", which is not declared.",
+                "cvc-type.1"
+            );
+            valid = false;
+        }
+
         if (valid && !SatisfiesFixed(declaration.TypeDefinition, constraint, value))
         {
             Report(
