@@ -30,7 +30,7 @@ public class CompilingBindingNamesTests
         binding.Record("a/b/a/c/b", Scope());
         binding.Record("c/d/a", Scope());
 
-        await Assert.That(binding.Names).IsEquivalentTo(["a", "b", "c", "d"]);
+        await Assert.That(string.Join("|", binding.Names)).IsEqualTo("a|b|c|d");
         await Assert.That(binding.Names.Count).IsEqualTo(4);
     }
 
@@ -47,7 +47,7 @@ public class CompilingBindingNamesTests
         binding.Record("i:line/i:line/j:price", scope);
         binding.Record("i:line/o:line/z:line", scope);
 
-        await Assert.That(binding.Names).IsEquivalentTo(["line", "urn:invoice", "price", "urn:other"]);
+        await Assert.That(string.Join("|", binding.Names)).IsEqualTo("line|urn:invoice|price|urn:other");
         await Assert.That(binding.Names[0]).IsEqualTo("line");
         await Assert.That(binding.Names[1]).IsEqualTo("urn:invoice");
     }
@@ -59,7 +59,7 @@ public class CompilingBindingNamesTests
 
         binding.Record("e:x", Scope(new SchematronNamespace(Origin, "e", string.Empty)));
 
-        await Assert.That(binding.Names).IsEquivalentTo(["x"]);
+        await Assert.That(string.Join("|", binding.Names)).IsEqualTo("x");
     }
 
     [Test]
