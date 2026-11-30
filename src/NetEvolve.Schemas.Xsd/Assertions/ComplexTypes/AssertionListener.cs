@@ -149,6 +149,11 @@ internal sealed class AssertionListener : ValidationListener
     public override void Attribute(in AttributeInfo info)
     {
         // The attributes that control assessment are in the tree, but the annotations do not count them (see AnnotationSource).
+        if (_count == 0)
+        {
+            return;
+        }
+
         var control = IsAssessmentControl(info.Name);
         for (var i = 0; i < _count; i++)
         {
