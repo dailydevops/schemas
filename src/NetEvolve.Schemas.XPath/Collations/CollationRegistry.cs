@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
@@ -17,14 +18,14 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </remarks>
 internal sealed class CollationRegistry
 {
-    private readonly Dictionary<string, Collation> _collations;
+    private readonly Dictionary<string, XPathCollation> _collations;
 
-    private CollationRegistry(Dictionary<string, Collation> collations) => _collations = collations;
+    private CollationRegistry(Dictionary<string, XPathCollation> collations) => _collations = collations;
 
     /// <summary>Gets the registry of the built-in collations: the codepoint collation.</summary>
     public static CollationRegistry Default { get; } =
         new(
-            new Dictionary<string, Collation>(StringComparer.Ordinal)
+            new Dictionary<string, XPathCollation>(StringComparer.Ordinal)
             {
                 [CodepointCollation.Instance.Uri] = CodepointCollation.Instance,
             }
@@ -34,12 +35,12 @@ internal sealed class CollationRegistry
     /// <param name="collation">The collation; one with the same URI is replaced.</param>
     /// <returns>A new registry with the collation; this registry is unchanged.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="collation"/> is <see langword="null"/>.</exception>
-    public CollationRegistry With(Collation collation)
+    public CollationRegistry With(XPathCollation collation)
     {
         ArgumentNullException.ThrowIfNull(collation);
 
         return new CollationRegistry(
-            new Dictionary<string, Collation>(_collations, StringComparer.Ordinal) { [collation.Uri] = collation }
+            new Dictionary<string, XPathCollation>(_collations, StringComparer.Ordinal) { [collation.Uri] = collation }
         );
     }
 
@@ -49,7 +50,7 @@ internal sealed class CollationRegistry
     /// <param name="collation">The collation, <see langword="null"/> when none is registered.</param>
     /// <returns><see langword="true"/> when a collation is registered for the URI; a relative URI with no absolute static base URI finds none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
-    public bool TryResolve(string uri, Uri? staticBaseUri, out Collation? collation)
+    public bool TryResolve(string uri, Uri? staticBaseUri, out XPathCollation? collation)
     {
         ArgumentNullException.ThrowIfNull(uri);
 
@@ -69,7 +70,7 @@ internal sealed class CollationRegistry
     /// <returns>The collation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">No collation is registered for the URI (FOCH0002).</exception>
-    public Collation Resolve(string uri, Uri? staticBaseUri) =>
+    public XPathCollation Resolve(string uri, Uri? staticBaseUri) =>
         TryResolve(uri, staticBaseUri, out var collation)
             ? collation!
             : throw XPathErrors.Exception(XPathErrorCodes.FOCH0002);
