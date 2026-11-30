@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Writer;
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,7 +35,13 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// qualified name; CDATA sections and references written as their characters; empty elements as start and end tag; double
 /// quotes as delimiters; <c>&amp;</c>, <c>&lt;</c>, <c>&gt;</c> and the quote escaped in attribute values together with
 /// <c>&amp;#9;</c>, <c>&amp;#10;</c>, <c>&amp;#13;</c>; <c>&amp;#13;</c> in text; comments and processing instructions
-/// kept. Output of the real suite can differ in details this subset does not cover (W3C Canonical XML is DEF-65).
+/// kept. Output of the real suite can differ in details this subset does not cover.
+/// </para>
+/// <para>
+/// W3C canonicalization (<see cref="XmlWriterOptions.Canonicalization"/>) writes Canonical XML 1.0, Canonical XML 1.1 or
+/// Exclusive XML Canonicalization 1.0 of the whole document, with or without comments. It always produces UTF-8 without
+/// a byte order mark; namespace declarations precede the attributes, which are sorted by namespace URI and local name.
+/// Canonicalization of document subsets is not supported. Canonical XML 1.1 equals 1.0 for whole documents.
 /// </para>
 /// </remarks>
 public sealed partial class XmlWriter : IXmlSink, IDisposable
@@ -43,6 +50,10 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     private readonly XmlNameTable _names;
     private readonly bool _canonical;
     private readonly bool _omitDeclaration;
+    private readonly bool _c14n;
+    private readonly bool _c14nComments;
+    private readonly bool _exclusive;
+    private readonly XmlSymbol[] _inclusivePrefixes = [];
     private readonly CharToByteWriter? _adapter;
     private readonly bool _utf16;
     private readonly StreamBuffer? _stream;
@@ -52,10 +63,13 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     private int _entryCount;
     private XmlName[] _open = new XmlName[16];
     private int[] _openMark = new int[16];
+    private int[] _openRender = new int[16];
     private byte[] _symbolFlags = [];
     private int _depth;
     private Binding[] _bindings = new Binding[16];
     private int _bindCount;
+    private Binding[] _rendered = new Binding[16];
+    private int _renderCount;
     private XmlName _pending;
     private bool _inTag;
     private bool _tagOpen;
@@ -73,8 +87,30 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         _output = output;
         _names = names;
         var effective = options ?? XmlWriterOptions.Default;
-        _canonical = effective.Canonical;
-        _omitDeclaration = effective.Canonical || effective.OmitXmlDeclaration;
+        var method = effective.Canonicalization;
+        _c14n = method != XmlCanonicalizationMethod.None;
+        _c14nComments =
+            method
+                is XmlCanonicalizationMethod.Xml10WithComments
+                    or XmlCanonicalizationMethod.Xml11WithComments
+                    or XmlCanonicalizationMethod.Exclusive10WithComments;
+        _exclusive =
+            method is XmlCanonicalizationMethod.Exclusive10 or XmlCanonicalizationMethod.Exclusive10WithComments;
+        _canonical = effective.Canonical || _c14n;
+        _omitDeclaration = _canonical || effective.OmitXmlDeclaration;
+        if (_exclusive && effective.InclusiveNamespacePrefixes.Count > 0)
+        {
+            var symbols = new List<XmlSymbol>();
+            foreach (var prefix in effective.InclusiveNamespacePrefixes)
+            {
+                if (prefix is not "xml")
+                {
+                    symbols.Add(prefix is "#default" or "" ? default : InternChecked(prefix));
+                }
+            }
+
+            _inclusivePrefixes = [.. symbols];
+        }
     }
 
     /// <summary>Initializes a new instance of the <see cref="XmlWriter"/> class that writes UTF-8 or UTF-16 bytes.</summary>
@@ -259,6 +295,12 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             }
         }
 
+        var renderMark = _renderCount;
+        if (_exclusive)
+        {
+            RenderExclusive();
+        }
+
         BuildQualifiedNames();
         if (_canonical)
         {
@@ -266,7 +308,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         WriteStartTag();
-        Push(_pending, mark);
+        Push(_pending, mark, renderMark);
         _inTag = false;
         _tagOpen = true;
         Emit();
@@ -289,6 +331,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         _depth--;
         _bindCount = _openMark[_depth];
+        _renderCount = _openRender[_depth];
         if (_tagOpen && !_canonical)
         {
             _tagOpen = false;
@@ -342,10 +385,17 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0014);
         }
 
+        if (_c14n && !_c14nComments)
+        {
+            return;
+        }
+
         CloseTag();
+        PutLineFeedBefore();
         Put("<!--");
         Put(text);
         Put("-->");
+        PutLineFeedAfter();
         Emit();
     }
 
@@ -371,6 +421,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         CloseTag();
+        PutLineFeedBefore();
         Put("<?");
         Put(t);
         if (!data.IsEmpty)
@@ -380,6 +431,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         Put("?>");
+        PutLineFeedAfter();
         Emit();
     }
 
@@ -480,16 +532,35 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
     }
 
-    private void Push(XmlName name, int mark)
+    // Canonical XML separates the nodes outside the document element by line feeds: after each in the prolog, before each in the epilog.
+    private void PutLineFeedBefore()
+    {
+        if (_c14n && _depth == 0 && _rootSeen)
+        {
+            Put('\n');
+        }
+    }
+
+    private void PutLineFeedAfter()
+    {
+        if (_c14n && _depth == 0 && !_rootSeen)
+        {
+            Put('\n');
+        }
+    }
+
+    private void Push(XmlName name, int mark, int renderMark)
     {
         if (_depth == _open.Length)
         {
             Array.Resize(ref _open, _depth * 2);
             Array.Resize(ref _openMark, _depth * 2);
+            Array.Resize(ref _openRender, _depth * 2);
         }
 
         _open[_depth] = name;
         _openMark[_depth] = mark;
+        _openRender[_depth] = renderMark;
         _depth++;
     }
 
@@ -531,5 +602,10 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     private static XmlWriteException Error(XmlErrorCode code) => new(code);
 
     private static bool IsUtf16(XmlWriterOptions? options) =>
-        options is { Canonical: false, Encoding: XmlWriterEncoding.Utf16 };
+        options
+            is {
+                Canonical: false,
+                Canonicalization: XmlCanonicalizationMethod.None,
+                Encoding: XmlWriterEncoding.Utf16
+            };
 }

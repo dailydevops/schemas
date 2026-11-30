@@ -1696,6 +1696,16 @@ namespace NetEvolve.Schemas.Xml.Text.NameTable
 }
 namespace NetEvolve.Schemas.Xml.Writer
 {
+    public enum XmlCanonicalizationMethod
+    {
+        None = 0,
+        Xml10 = 1,
+        Xml10WithComments = 2,
+        Xml11 = 3,
+        Xml11WithComments = 4,
+        Exclusive10 = 5,
+        Exclusive10WithComments = 6,
+    }
     public sealed class XmlWriteException : System.Exception
     {
         public XmlWriteException() { }
@@ -1731,9 +1741,11 @@ namespace NetEvolve.Schemas.Xml.Writer
     }
     public sealed class XmlWriterOptions
     {
-        public XmlWriterOptions(bool canonical = false, NetEvolve.Schemas.Xml.Writer.XmlWriterEncoding encoding = 0, bool omitXmlDeclaration = false) { }
+        public XmlWriterOptions(bool canonical = false, NetEvolve.Schemas.Xml.Writer.XmlWriterEncoding encoding = 0, bool omitXmlDeclaration = false, NetEvolve.Schemas.Xml.Writer.XmlCanonicalizationMethod canonicalization = 0, System.Collections.Generic.IEnumerable<string>? inclusiveNamespacePrefixes = null) { }
         public bool Canonical { get; }
+        public NetEvolve.Schemas.Xml.Writer.XmlCanonicalizationMethod Canonicalization { get; }
         public NetEvolve.Schemas.Xml.Writer.XmlWriterEncoding Encoding { get; }
+        public System.Collections.Generic.IReadOnlyCollection<string> InclusiveNamespacePrefixes { get; }
         public bool OmitXmlDeclaration { get; }
         public static NetEvolve.Schemas.Xml.Writer.XmlWriterOptions Default { get; }
     }

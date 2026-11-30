@@ -164,9 +164,12 @@ public sealed partial class XmlWriter
     private const ulong TextMask = (1UL << 0x0D) | (1UL << '&') | (1UL << '<') | (1UL << '>');
     private const ulong AttributeMask = TextMask | (1UL << '"') | (1UL << 0x09) | (1UL << 0x0A);
 
+    // Canonical XML does not escape the greater-than sign in attribute values.
+    private const ulong C14nAttributeMask = AttributeMask & ~(1UL << '>');
+
     private void PutEscaped(ReadOnlySpan<char> text, bool attribute)
     {
-        var mask = attribute ? AttributeMask : TextMask;
+        var mask = attribute ? (_c14n ? C14nAttributeMask : AttributeMask) : TextMask;
         var start = 0;
         for (var i = 0; i < text.Length; i++)
         {
@@ -177,22 +180,22 @@ public sealed partial class XmlWriter
             }
 
             Put(text.Slice(start, i - start));
-            Put(Replacement(c).AsSpan());
+            Put(Replacement(c, _c14n).AsSpan());
             start = i + 1;
         }
 
         Put(text.Slice(start));
     }
 
-    private static string Replacement(char c) =>
+    private static string Replacement(char c, bool c14n) =>
         c switch
         {
             '&' => "&amp;",
             '<' => "&lt;",
             '>' => "&gt;",
-            '\r' => "&#13;",
+            '\r' => c14n ? "&#xD;" : "&#13;",
             '"' => "&quot;",
-            '\t' => "&#9;",
-            _ => "&#10;",
+            '\t' => c14n ? "&#x9;" : "&#9;",
+            _ => c14n ? "&#xA;" : "&#10;",
         };
 }
