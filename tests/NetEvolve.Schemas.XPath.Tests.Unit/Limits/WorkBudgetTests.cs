@@ -1,0 +1,121 @@
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Limits;
+
+using System;
+using System.Threading;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Axes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>The run work budget (#641): units charged per visited node, function call, and iteration, and the cancellation token.</summary>
+public class WorkBudgetTests
+{
+    private static XPathEvaluationContext NewContext(XPathWorkBudget? budget, CancellationToken token = default)
+    {
+        var context = new XPathEvaluationContext { WorkBudget = budget, CancellationToken = token };
+        context.SetContextItem(XdmItem.FromNode(AxisFixture.Node("a")));
+        return context;
+    }
+
+    [Test]
+    public async Task Charge_UpToTheLimit_StaysWithinBudget_AndBeyondExhausts()
+    {
+        var budget = new XPathWorkBudget(3);
+
+        await Assert.That(budget.Charge(3)).IsTrue();
+        await Assert.That(budget.IsExhausted).IsFalse();
+        await Assert.That(budget.Charge(1)).IsFalse();
+        await Assert.That(budget.IsExhausted).IsTrue();
+        await Assert.That(budget.Used).IsEqualTo(4);
+        await Assert.That(budget.Limit).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task Charge_NegativeUnits_Throws()
+    {
+        var budget = new XPathWorkBudget(3);
+
+        await Assert.That(() => budget.Charge(-1)).Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public async Task Path_ChargesTheVisitedNodes()
+    {
+        var budget = new XPathWorkBudget(long.MaxValue);
+        using var context = NewContext(budget);
+
+        _ = XPathExpression.Compile("descendant::node()", AxisFixture.Statics).Evaluate(context);
+
+        await Assert.That(budget.Used).IsGreaterThanOrEqualTo(10);
+    }
+
+    [Test]
+    public async Task Path_BeyondTheBudget_EndsInTheCodedDiagnostic()
+    {
+        using var context = NewContext(new XPathWorkBudget(2));
+
+        var result = XPathExpression.Compile("descendant::node()", AxisFixture.Statics).TryEvaluate(context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("XP0010");
+        await Assert.That(result.Diagnostic.Kind).IsEqualTo(XPathErrorKind.Engine);
+    }
+
+    [Test]
+    public async Task FunctionCalls_AreCharged()
+    {
+        var budget = new XPathWorkBudget(long.MaxValue);
+        using var context = NewContext(budget);
+
+        _ = XPathExpression.Compile("string-length('a') + string-length('b')").Evaluate(context);
+
+        await Assert.That(budget.Used).IsGreaterThanOrEqualTo(2);
+    }
+
+    [Test]
+    public async Task ForIterations_AreCharged_AndBeyondTheBudgetEnd()
+    {
+        using var context = NewContext(new XPathWorkBudget(5));
+
+        var result = XPathExpression.Compile("for $i in 1 to 100 return $i").TryEvaluate(context);
+
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("XP0010");
+    }
+
+    [Test]
+    public async Task NoBudget_EvaluatesAsBefore()
+    {
+        using var context = NewContext(null);
+
+        var result = XPathExpression.Compile("count(descendant::node())", AxisFixture.Statics).Evaluate(context);
+
+        await Assert.That(result.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task CancelledToken_StopsTheEvaluation_WithinTheCheckInterval()
+    {
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        using var context = NewContext(null, source.Token);
+
+        await Assert
+            .That(() => XPathExpression.Compile("for $i in 1 to 5000 return $i").Evaluate(context))
+            .Throws<OperationCanceledException>();
+    }
+
+    [Test]
+    public async Task Budget_AndToken_StayThroughReset()
+    {
+        var budget = new XPathWorkBudget(1);
+        using var source = new CancellationTokenSource();
+        using var context = NewContext(budget, source.Token);
+
+        context.Reset();
+
+        await Assert.That(context.WorkBudget).IsSameReferenceAs(budget);
+        await Assert.That(context.CancellationToken).IsEqualTo(source.Token);
+    }
+}
