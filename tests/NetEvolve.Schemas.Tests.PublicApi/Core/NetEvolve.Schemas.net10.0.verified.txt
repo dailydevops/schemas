@@ -168,7 +168,7 @@ namespace NetEvolve.Schemas.Formats
     {
         public ResourceLoader(NetEvolve.Schemas.Resources.IResourceResolver resolver, NetEvolve.Schemas.ValidationLimits limits) { }
         public int RequestCount { get; }
-        public NetEvolve.Schemas.Formats.ResourceLoadResult Load(NetEvolve.Schemas.Resources.ResourceKind kind, string reference, string? baseUri, System.Threading.CancellationToken cancellationToken, string? publicId = null, string? namespaceUri = null) { }
+        public NetEvolve.Schemas.Formats.ResourceLoadResult Load(NetEvolve.Schemas.Resources.ResourceKind kind, string reference, string? baseUri, System.Threading.CancellationToken cancellationToken, string? publicId = null, string? namespaceUri = null, string? accept = null, string? acceptLanguage = null) { }
     }
     public sealed class SchemaSourceHolder
     {
@@ -251,7 +251,9 @@ namespace NetEvolve.Schemas.Resources
     }
     public readonly struct ResourceRequest
     {
-        public ResourceRequest(NetEvolve.Schemas.Resources.ResourceKind kind, string reference, string? baseUri, string? resolvedUri, string? publicId = null, string? namespaceUri = null) { }
+        public ResourceRequest(NetEvolve.Schemas.Resources.ResourceKind kind, string reference, string? baseUri, string? resolvedUri, string? publicId = null, string? namespaceUri = null, string? accept = null, string? acceptLanguage = null) { }
+        public string? Accept { get; }
+        public string? AcceptLanguage { get; }
         public string? BaseUri { get; }
         public NetEvolve.Schemas.Resources.ResourceKind Kind { get; }
         public string? NamespaceUri { get; }

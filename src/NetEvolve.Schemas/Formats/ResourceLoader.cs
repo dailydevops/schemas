@@ -51,6 +51,8 @@ public sealed class ResourceLoader
     /// <param name="cancellationToken">The token passed to the resolver.</param>
     /// <param name="publicId">The public identifier, or <see langword="null"/>.</param>
     /// <param name="namespaceUri">The namespace of an import, or <see langword="null"/>.</param>
+    /// <param name="accept">The media type hint for the resolver, or <see langword="null"/>.</param>
+    /// <param name="acceptLanguage">The language hint for the resolver, or <see langword="null"/>.</param>
     /// <returns>The result: the content, a recoverable failure, or a breached limit.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="reference"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The token is canceled.</exception>
@@ -60,7 +62,9 @@ public sealed class ResourceLoader
         string? baseUri,
         CancellationToken cancellationToken,
         string? publicId = null,
-        string? namespaceUri = null
+        string? namespaceUri = null,
+        string? accept = null,
+        string? acceptLanguage = null
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -91,7 +95,16 @@ public sealed class ResourceLoader
             );
         }
 
-        var request = new ResourceRequest(kind, reference, baseUri, resolution.Uri, publicId, namespaceUri);
+        var request = new ResourceRequest(
+            kind,
+            reference,
+            baseUri,
+            resolution.Uri,
+            publicId,
+            namespaceUri,
+            accept,
+            acceptLanguage
+        );
         using var result = _resolver.Resolve(in request, cancellationToken);
         if (result.Status != ResourceStatus.Found)
         {

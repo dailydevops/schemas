@@ -48,7 +48,9 @@ public class ValueTypeContractTests
             "file:///base/",
             "file:///base/a.xsd",
             "pub",
-            "urn:ns"
+            "urn:ns",
+            "text/xml",
+            "de"
         );
 
         await Assert.That(request.Kind).IsEqualTo(ResourceKind.SchemaDocument);
@@ -57,6 +59,8 @@ public class ValueTypeContractTests
         await Assert.That(request.ResolvedUri).IsEqualTo("file:///base/a.xsd");
         await Assert.That(request.PublicId).IsEqualTo("pub");
         await Assert.That(request.NamespaceUri).IsEqualTo("urn:ns");
+        await Assert.That(request.Accept).IsEqualTo("text/xml");
+        await Assert.That(request.AcceptLanguage).IsEqualTo("de");
     }
 
     [Test]
@@ -68,6 +72,8 @@ public class ValueTypeContractTests
         await Assert.That(request.ResolvedUri).IsNull();
         await Assert.That(request.PublicId).IsNull();
         await Assert.That(request.NamespaceUri).IsNull();
+        await Assert.That(request.Accept).IsNull();
+        await Assert.That(request.AcceptLanguage).IsNull();
     }
 
     [Test]
