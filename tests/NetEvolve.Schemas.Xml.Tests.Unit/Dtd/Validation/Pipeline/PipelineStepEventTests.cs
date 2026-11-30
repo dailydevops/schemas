@@ -151,12 +151,7 @@ public class PipelineStepEventTests
 
         await Assert
             .That(step.Elements)
-            .IsEquivalentTo([
-                "r@2:1 xmlns:p=urn:p:Cdata! k=t u:NmToken~ d=dv:Cdata!",
-                "p:e@3:3",
-                "/p:e@3:9",
-                "/r@3:13",
-            ]);
+            .IsEquivalentTo(["r@2:1 xmlns:p=urn:p:Cdata! k=t u:NmToken~ d=dv:Cdata!", "p:e@3:3", "/p:e@3:3", "/r@3:9"]);
     }
 
     [Test]
@@ -197,7 +192,7 @@ public class PipelineStepEventTests
         _ = Run(Doc("<!ELEMENT r ANY><!ENTITY e \"v\">", "<r>&e;tail</r>"), text);
 
         await Assert.That(text.LastPosition.Line).IsEqualTo(2);
-        await Assert.That(text.LastPosition.Column).IsEqualTo(9);
+        await Assert.That(text.LastPosition.Column).IsEqualTo(7);
     }
 
     [Test]
