@@ -13,8 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// keeps all state in fields, so a walk allocates nothing.
 /// </summary>
 /// <remarks>
-/// Use it with <see langword="foreach"/> or <see cref="MoveNext"/>; copying it copies the position. Limitations: the namespace axis raises XPST0010
-/// (#54), and because the document model links siblings forward only, finding the previous sibling scans the siblings from the first
+/// Use it with <see langword="foreach"/> or <see cref="MoveNext"/>; copying it copies the position. Limitations: the namespace axis delivers no implicit xml namespace node (#54),
+/// and because the document model links siblings forward only, finding the previous sibling scans the siblings from the first
 /// one, which makes the preceding-sibling and preceding axes quadratic in the number of siblings of a walked level.
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
@@ -47,10 +47,8 @@ internal struct XPathAxisIterator
     /// <param name="context">The context node.</param>
     /// <param name="axis">The axis.</param>
     /// <param name="matcher">The node test, bound to the name table of the tree of <paramref name="context"/>.</param>
-    /// <exception cref="XPathException"><paramref name="axis"/> is the namespace axis (XPST0010).</exception>
     public XPathAxisIterator(in XPathNode context, Axis axis, in XPathNodeMatcher matcher)
     {
-        _ = XPathAxes.GetProperties(axis);
         ArgumentNullException.ThrowIfNull(context.Tree);
 
         _context = context;
@@ -251,6 +249,12 @@ internal struct XPathAxisIterator
                         ? (_context.Kind == XdmNodeKind.Element ? _context.FirstAttribute() : default)
                         : _current.NextAttribute()
                 );
+            case Axis.Namespace:
+                return Set(
+                    first
+                        ? (_context.Kind == XdmNodeKind.Element ? _context.FirstNamespace() : default)
+                        : _current.NextNamespace()
+                );
             case Axis.Parent:
                 return first && Set(_context.Parent());
             case Axis.Ancestor:
@@ -260,13 +264,21 @@ internal struct XPathAxisIterator
             case Axis.FollowingSibling:
                 return Set(
                     first
-                        ? (_context.Kind == XdmNodeKind.Attribute ? default : _context.NextSibling())
+                        ? (
+                            _context.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace
+                                ? default
+                                : _context.NextSibling()
+                        )
                         : _current.NextSibling()
                 );
             case Axis.PrecedingSibling:
                 return Set(
                     first
-                        ? (_context.Kind == XdmNodeKind.Attribute ? default : PreviousSibling(_context))
+                        ? (
+                            _context.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace
+                                ? default
+                                : PreviousSibling(_context)
+                        )
                         : PreviousSibling(_current)
                 );
             case Axis.Descendant:
@@ -325,7 +337,7 @@ internal struct XPathAxisIterator
         return Set(default);
     }
 
-    // Everything after the context in document order that is not a descendant; an attribute is followed by the content of its element.
+    // Everything after the context in document order that is not a descendant; an attribute or namespace node is followed by the content of its element.
     private bool AdvanceFollowing(bool first)
     {
         XPathNode next;
@@ -335,7 +347,7 @@ internal struct XPathAxisIterator
             return Set(next.IsEmpty() ? SkipSubtree(_current) : next);
         }
 
-        if (_context.Kind != XdmNodeKind.Attribute)
+        if (_context.Kind is not (XdmNodeKind.Attribute or XdmNodeKind.Namespace))
         {
             return Set(SkipSubtree(_context));
         }
@@ -346,12 +358,12 @@ internal struct XPathAxisIterator
     }
 
     // Reverse document order without ancestors: for each ancestor-or-self, its previous siblings nearest first, each with its
-    // subtree in reverse preorder (the deepest last descendant first, the sibling itself last). An attribute precedes like its element.
+    // subtree in reverse preorder (the deepest last descendant first, the sibling itself last). An attribute or namespace node precedes like its element.
     private bool AdvancePreceding(bool first)
     {
         if (first)
         {
-            _sibling = _context.Kind == XdmNodeKind.Attribute ? _context.Parent() : _context;
+            _sibling = _context.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace ? _context.Parent() : _context;
         }
         else if (_inSubtree)
         {

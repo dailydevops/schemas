@@ -22,8 +22,8 @@ The QName functions (section 11 of the XPath 2.0 Functions and Operators), the U
 
 - `fn:encode-for-uri`, `fn:iri-to-uri`, and `fn:escape-html-uri` return the argument itself, not a copy, when nothing needs escaping; otherwise the result is
   built in a stack buffer that grows into a pooled array, so only the result string is allocated.
-- The in-scope namespaces of an element are read through its namespace nodes (`XmlNode.FirstNamespace`); the namespace axis of
-  the language stays out (DEF-42, #54).
+- The in-scope namespaces of an element are read through its namespace nodes (`XmlNode.FirstNamespace`), which the namespace axis of the
+  language walks too (DEF-42, #54).
 - `fn:resolve-uri` reuses the reference resolution of `NetEvolve.Schemas` (`UriReference`), which does not use `System.Uri`, so the
   result is the same on every target framework.
 

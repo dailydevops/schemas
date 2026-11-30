@@ -28,7 +28,12 @@ internal class NodeQNameFunction : NodeFunction
     {
         if (
             TryGetNode(ref invocation, 0, out var node)
-            && node.Kind is XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.ProcessingInstruction
+            && node.Kind
+                is XdmNodeKind.Element
+                    or XdmNodeKind.Attribute
+                    or XdmNodeKind.ProcessingInstruction
+                    or XdmNodeKind.Namespace
+            && (node.Kind != XdmNodeKind.Namespace || node.Name().Local.Value != 0)
         )
         {
             var names = node.Tree!.Names;

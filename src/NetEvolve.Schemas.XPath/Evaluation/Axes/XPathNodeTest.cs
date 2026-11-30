@@ -61,6 +61,13 @@ internal readonly struct XPathNodeTest
     public static XPathNodeTest Attribute(string? local, string? namespaceUri) =>
         new(XPathNodeTestKind.Attribute, local, namespaceUri, false);
 
+    /// <summary>Creates a name test on the namespace axis, which matches the prefix of a namespace node.</summary>
+    /// <param name="local">The prefix, <see langword="null"/> for any.</param>
+    /// <param name="namespaceUri">The namespace URI that the name test resolves to, <see langword="null"/> for any; a namespace node has none.</param>
+    /// <returns>The test.</returns>
+    public static XPathNodeTest Namespace(string? local, string? namespaceUri) =>
+        new(XPathNodeTestKind.Namespace, local, namespaceUri, false);
+
     /// <summary>Creates <c>document-node(element(name))</c>.</summary>
     /// <param name="local">The local name of the element, <see langword="null"/> for any.</param>
     /// <param name="namespaceUri">The namespace URI of the element, <see langword="null"/> for any.</param>
@@ -154,6 +161,7 @@ internal readonly struct XPathNodeTest
     private static XPathNodeTest FromNameTest(NameTest name, Axis axis, XPathStaticContext context)
     {
         var isAttribute = axis == Axis.Attribute;
+        var isNamespace = axis == Axis.Namespace;
         var (local, namespaceUri) = name.Kind switch
         {
             NameTestKind.AnyName => ((string?)null, (string?)null),
@@ -164,10 +172,12 @@ internal readonly struct XPathNodeTest
             ),
             _ => (
                 name.LocalName,
-                Resolve(name.Prefix, context, useDefaultElementNamespace: !isAttribute, name.Location)
+                Resolve(name.Prefix, context, useDefaultElementNamespace: !isAttribute && !isNamespace, name.Location)
             ),
         };
-        return isAttribute ? Attribute(local, namespaceUri) : Element(local, namespaceUri);
+        return isNamespace ? Namespace(local, namespaceUri)
+            : isAttribute ? Attribute(local, namespaceUri)
+            : Element(local, namespaceUri);
     }
 
     // element(*), element(), attribute(*) and attribute() carry no name.

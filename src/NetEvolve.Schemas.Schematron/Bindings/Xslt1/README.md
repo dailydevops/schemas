@@ -19,7 +19,7 @@ operand turns the other operand into its effective boolean value.
   the mode on. The decimal formats of an XSLT stylesheet are not wired (#882); the keys are (#776).
 - **`xslt1` is XPath 1.0 compatibility mode, not XSLT 1.0.** The binding runs on the XPath 2.0 engine; the XSLT 1.0 differences to XSLT 2.0
   (for example the first-item rule of `xsl:value-of`) are not applied (design #150).
-- **The namespace axis is not supported** in any mode (`XPST0010`, DEF-42, #54).
+- **The namespace axis is supported** in every mode (DEF-42, #54); the implicit `xml` namespace node is not delivered.
 - **The incompatibilities of Appendix I remain**, as listed in `NetEvolve.Schemas.XPath/Compatibility/README.md`.
 - **Rule contexts keep XPath 2.0 semantics.** `Patterns/PatternMatcher` builds its own static context without the mode; it is outside the
   owned paths of this folder.

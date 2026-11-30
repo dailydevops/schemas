@@ -23,7 +23,11 @@ internal abstract class NodeNameFunction : NodeFunction
     {
         var text =
             TryGetNode(ref invocation, 0, out var node)
-            && node.Kind is XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.ProcessingInstruction
+            && node.Kind
+                is XdmNodeKind.Element
+                    or XdmNodeKind.Attribute
+                    or XdmNodeKind.ProcessingInstruction
+                    or XdmNodeKind.Namespace
                 ? Part(in node)
                 : string.Empty;
         invocation.Result = XdmSequence.Create(Create(text));

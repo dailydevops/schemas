@@ -16,8 +16,8 @@ compiled and create the nodes of this folder instead of the nodes of the mode wi
 
 ## Limitations
 
-- **The namespace axis** is required by XPath 1.0 and by 3.2.1.1 in compatibility mode, but it is not supported: the step is the static
-  error `XPST0010` in every mode (DEF-42, #54; approved in #123).
+- **The namespace axis** is supported in every mode, as XPath 1.0 and 3.2.1.1 in compatibility mode require (DEF-42, #54). The document model
+  derives namespace nodes from declarations, so the implicit `xml` namespace node is not delivered.
 - **The incompatibilities of Appendix I.1 remain**, because the mode follows XPath 2.0: a number with a leading `+`, in exponential
   notation, or written `INF` is a number, and `Infinity` is NaN; a number is converted to a string by the XPath 2.0 rules (`INF`, and scientific
   notation outside 1E-6 to 1E+6); a boolean compared with a number by `<` or `>` is not compared as two numbers
