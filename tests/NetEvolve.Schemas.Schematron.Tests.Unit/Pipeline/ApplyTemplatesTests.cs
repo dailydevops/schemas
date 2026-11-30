@@ -97,13 +97,13 @@ public class ApplyTemplatesTests
         );
 
     [Test]
-    public async Task WithParam_IsEvaluatedInTheFocusOfTheCaller() =>
+    public async Task WithParam_IsEvaluatedInTheScopeOfTheCaller() =>
         await AssertOutput(
             Tpl("b", "<xsl:value-of select=\"$p\"/>", Param("p")),
-            With("p", "string(@id)"),
+            With("p", "string($n/@id)"),
             "<a id=\"A\"><b/></a>",
             "A",
-            "*"
+            "$n/*"
         );
 
     [Test]

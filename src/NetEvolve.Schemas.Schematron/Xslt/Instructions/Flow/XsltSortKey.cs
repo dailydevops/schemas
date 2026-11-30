@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 /// <summary>
 /// One compiled <c>xsl:sort</c>: the key expression, the direction, and whether the values are compared as strings
 /// (<c>data-type="text"</c>). It does nothing when executed, because the instruction that holds the sort key specification
-/// (<c>xsl:for-each</c>, and later <c>xsl:for-each-group</c> and <c>xsl:apply-templates</c>) applies it with <see cref="XsltSorter"/>.
+/// (<c>xsl:for-each</c>, <c>xsl:for-each-group</c>, and <c>xsl:apply-templates</c>) applies it with <see cref="XsltSorter"/>.
 /// </summary>
 internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
 {

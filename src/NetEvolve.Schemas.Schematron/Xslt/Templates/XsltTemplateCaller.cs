@@ -33,7 +33,6 @@ internal sealed class XsltTemplateCaller
     private readonly IXsltFunctionRun _run;
     private readonly ISlotBinder _binder;
     private readonly int _maxDepth;
-    private static readonly XsltTemplateArgument[] NoArguments = [];
 
     private Dictionary<string, XdmSequence>? _tunnel;
     private HashSet<long>? _reported;
@@ -150,10 +149,19 @@ internal sealed class XsltTemplateCaller
     /// <param name="frame">The frame of the caller.</param>
     /// <param name="sink">The sink that receives the result.</param>
     /// <param name="items">The selected items.</param>
+    /// <param name="order">The order of the items after sorting, or <see langword="null"/> for the order of the sequence.</param>
+    /// <param name="arguments">The evaluated <c>xsl:with-param</c> values; the built-in rule passes them on to the children.</param>
     /// <param name="location">The location of the <c>xsl:apply-templates</c> element.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when an item is no node, or a match or a body failed.</returns>
     /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
-    internal QueryStatus TryApply(XsltFrame frame, ISequenceSink sink, ItemBuffer items, DocumentLocation location)
+    internal QueryStatus TryApply(
+        XsltFrame frame,
+        ISequenceSink sink,
+        ItemBuffer items,
+        int[]? order,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
@@ -165,7 +173,7 @@ internal sealed class XsltTemplateCaller
             for (var i = 0; i < items.Count; i++)
             {
                 frame.CancellationToken.ThrowIfCancellationRequested();
-                var item = items.Get(i);
+                var item = items.Get(order is null ? i : order[i]);
                 if (!item.TryGetNode(out var node))
                 {
                     return frame.Fail(
@@ -179,7 +187,7 @@ internal sealed class XsltTemplateCaller
                 }
 
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
-                if (TryApplyTo(frame, sink, in node, location) == QueryStatus.Problem)
+                if (TryApplyTo(frame, sink, in node, arguments, location) == QueryStatus.Problem)
                 {
                     return QueryStatus.Problem;
                 }
@@ -193,14 +201,22 @@ internal sealed class XsltTemplateCaller
         }
     }
 
-    private QueryStatus TryApplyTo(XsltFrame frame, ISequenceSink sink, in XPathNode node, DocumentLocation location)
+    private QueryStatus TryApplyTo(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XPathNode node,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
     {
         if (Choose(frame, in node, out var chosen) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
 
-        return chosen is null ? TryBuiltIn(frame, sink, in node, location) : TryCall(chosen, frame, sink, NoArguments);
+        return chosen is null
+            ? TryBuiltIn(frame, sink, in node, arguments, location)
+            : TryCall(chosen, frame, sink, arguments);
     }
 
     // Finds the template for a node; the patterns are matched in declaration order, so a tie goes to the later template.
@@ -265,13 +281,19 @@ internal sealed class XsltTemplateCaller
         );
     }
 
-    private QueryStatus TryBuiltIn(XsltFrame frame, ISequenceSink sink, in XPathNode node, DocumentLocation location)
+    private QueryStatus TryBuiltIn(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XPathNode node,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
     {
         switch (node.Kind)
         {
             case XdmNodeKind.Document:
             case XdmNodeKind.Element:
-                return TryApplyToChildren(frame, sink, in node, location);
+                return TryApplyToChildren(frame, sink, in node, arguments, location);
             case XdmNodeKind.Text:
             case XdmNodeKind.Attribute:
                 sink.Text(node.Node.StringValue.AsSpan());
@@ -285,6 +307,7 @@ internal sealed class XsltTemplateCaller
         XsltFrame frame,
         ISequenceSink sink,
         in XPathNode node,
+        XsltTemplateArgument[] arguments,
         DocumentLocation location
     )
     {
@@ -319,7 +342,7 @@ internal sealed class XsltTemplateCaller
         Depth++;
         try
         {
-            return TryApply(frame, sink, children, location);
+            return TryApply(frame, sink, children, null, arguments, location);
         }
         finally
         {

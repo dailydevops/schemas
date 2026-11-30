@@ -145,7 +145,7 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
         return ok;
     }
 
-    private static bool TryReadArgument(
+    internal static bool TryReadArgument(
         XsltCompileContext context,
         XPathNode element,
         List<string> names,
