@@ -18,8 +18,16 @@ internal sealed class XsltValueOfInstruction : IXsltInstruction
 {
     private const string ContentConstraint = "XTSE0870";
 
+    /// <summary>Initializes a new instance of the <see cref="XsltValueOfInstruction"/> class for <c>xsl:value-of</c>.</summary>
+    internal XsltValueOfInstruction()
+        : this(new XPathQName(XsltInstructionRegistry.Namespace, "value-of")) { }
+
+    /// <summary>Initializes a new instance of the <see cref="XsltValueOfInstruction"/> class under a name; the Schematron <c>value-of</c> uses it (#1594).</summary>
+    /// <param name="name">The expanded name of the element.</param>
+    internal XsltValueOfInstruction(XPathQName name) => Name = name;
+
     /// <inheritdoc />
-    public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "value-of");
+    public XPathQName Name { get; }
 
     /// <inheritdoc />
     public XsltPosition Position => XsltPosition.Instruction;

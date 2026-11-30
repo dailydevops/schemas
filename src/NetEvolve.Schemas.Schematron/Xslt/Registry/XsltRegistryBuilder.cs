@@ -23,12 +23,19 @@ internal sealed class XsltRegistryBuilder
 
         var name = instruction.Name;
         if (
-            !string.Equals(name.NamespaceName, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
+            !(
+                string.Equals(name.NamespaceName, XsltInstructionRegistry.Namespace, StringComparison.Ordinal)
+                || string.Equals(
+                    name.NamespaceName,
+                    XsltInstructionRegistry.SchematronNamespace,
+                    StringComparison.Ordinal
+                )
+            )
             || name.LocalName.Length == 0
         )
         {
             throw new InvalidOperationException(
-                $"The XSLT instruction name '{name}' is not an expanded name in the XSLT namespace."
+                $"The XSLT instruction name '{name}' is not an expanded name in the XSLT or the Schematron namespace."
             );
         }
 

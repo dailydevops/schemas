@@ -83,13 +83,37 @@ public class PropertyXsltContentParseTests
     }
 
     [Test]
-    public async Task ValueOf_WithANestedSchematronElement_IsMisplaced()
+    public async Task ValueOf_WithANestedSchematronElementThatIsNoInlineElement_IsMisplaced()
     {
-        var (_, problems) = Parse(null, Xsl("value-of", 3, 20, E("name", 3, 30)));
+        var (_, problems) = Parse(null, Xsl("value-of", 3, 20, E("rule", 3, 30)));
 
         await Assert.That(problems.Count).IsEqualTo(1);
         await Assert.That(problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
         await Assert.That(problems[0].Location.Line).IsEqualTo(3);
+    }
+
+    [Test]
+    [Arguments("name")]
+    [Arguments("value-of")]
+    [Arguments("emph")]
+    [Arguments("dir")]
+    [Arguments("span")]
+    public async Task InlineElement_NestedInAnXsltInstruction_IsKept(string local)
+    {
+        ArgumentNullException.ThrowIfNull(local);
+
+        var (schema, problems) = Parse(null, Xsl("if", 3, 20, A("test", "true()"), E(local, 3, 30)));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
+        await Assert.That(Parts(schema)[0]).IsTypeOf<SchematronXsltContent>();
+    }
+
+    [Test]
+    public async Task InlineElement_NestedInAFormattingElementInAnXsltInstruction_IsKept()
+    {
+        var (_, problems) = Parse(null, Xsl("if", 3, 20, A("test", "true()"), E("emph", 3, 30, E("name", 3, 40))));
+
+        await Assert.That(problems.Count).IsEqualTo(0);
     }
 
     [Test]
