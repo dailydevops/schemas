@@ -19,8 +19,10 @@ using NetEvolve.Schemas.Xsd.Elements;
 /// resolver has reported it.
 /// </para>
 /// <para>
-/// Limitations: this check is a no-op in 1.1 mode, where the relaxed rule is XSD-19 (#275); nothing calls the check until the
-/// compile pipeline is wired (XSD-75, XSD-78).
+/// Two element members of one expanded name are also reported as <c>cos-nonambig</c> (Unique Particle Attribution), located at
+/// the later member (where the validator finds the duplicate) and naming both locations, in 1.0 and 1.1 mode. Limitations: the other rules are a no-op in 1.1 mode,
+/// where the relaxed rule is XSD-19 (#275); an element member against a wildcard member of a 1.1 all group is not reported, as
+/// the element wins there.
 /// </para>
 /// </remarks>
 internal static class AllGroupLimits10
@@ -35,10 +37,7 @@ internal static class AllGroupLimits10
         ArgumentNullException.ThrowIfNull(reporter);
         GuardVersion(version);
 
-        if (version == XsdVersion.V10)
-        {
-            VisitParticle(content, true, reporter);
-        }
+        VisitParticle(content, true, version == XsdVersion.V10, reporter);
     }
 
     /// <summary>Checks the model group of a model group definition.</summary>
@@ -51,10 +50,7 @@ internal static class AllGroupLimits10
         ArgumentNullException.ThrowIfNull(reporter);
         GuardVersion(version);
 
-        if (version == XsdVersion.V10)
-        {
-            VisitGroup(definition.ModelGroup, reporter);
-        }
+        VisitGroup(definition.ModelGroup, version == XsdVersion.V10, reporter);
     }
 
     private static void GuardVersion(XsdVersion version)
@@ -64,45 +60,49 @@ internal static class AllGroupLimits10
     }
 
     // A particle that may hold an all group at its top: the content of a complex type, or any particle below a compositor.
-    private static void VisitParticle(Particle particle, bool isContent, XsdIssueReporter reporter)
+    private static void VisitParticle(Particle particle, bool isContent, bool strict, XsdIssueReporter reporter)
     {
         switch (particle.Term)
         {
             case ModelGroup group:
                 if (group.Compositor == ModelGroupCompositor.All)
                 {
-                    CheckPlacement(particle, isContent, reporter);
-                    CheckMembers(group, reporter);
+                    if (strict)
+                    {
+                        CheckPlacement(particle, isContent, reporter);
+                    }
+
+                    CheckMembers(group, strict, reporter);
                 }
                 else
                 {
-                    VisitMembers(group, reporter);
+                    VisitMembers(group, strict, reporter);
                 }
 
                 break;
-            case ModelGroupDefinition { ModelGroup.Compositor: ModelGroupCompositor.All }:
+            case ModelGroupDefinition { ModelGroup.Compositor: ModelGroupCompositor.All } when strict:
                 CheckPlacement(particle, isContent, reporter);
                 break;
         }
     }
 
-    private static void VisitGroup(ModelGroup group, XsdIssueReporter reporter)
+    private static void VisitGroup(ModelGroup group, bool strict, XsdIssueReporter reporter)
     {
         if (group.Compositor == ModelGroupCompositor.All)
         {
-            CheckMembers(group, reporter);
+            CheckMembers(group, strict, reporter);
         }
         else
         {
-            VisitMembers(group, reporter);
+            VisitMembers(group, strict, reporter);
         }
     }
 
-    private static void VisitMembers(ModelGroup group, XsdIssueReporter reporter)
+    private static void VisitMembers(ModelGroup group, bool strict, XsdIssueReporter reporter)
     {
         for (var i = 0; i < group.Particles.Count; i++)
         {
-            VisitParticle(group.Particles[i], false, reporter);
+            VisitParticle(group.Particles[i], false, strict, reporter);
         }
     }
 
@@ -122,11 +122,45 @@ internal static class AllGroupLimits10
         }
     }
 
-    private static void CheckMembers(ModelGroup group, XsdIssueReporter reporter)
+    private static void CheckMembers(ModelGroup group, bool strict, XsdIssueReporter reporter)
     {
         for (var i = 0; i < group.Particles.Count; i++)
         {
             var member = group.Particles[i];
+            if (member.Term is ElementDeclaration element)
+            {
+                // An all group is no automaton, so two members of one name are checked here (cos-nonambig, both versions);
+                // groups are small, so no set.
+                for (var j = 0; j < i; j++)
+                {
+                    if (
+                        group.Particles[j] is { Term: ElementDeclaration earlier } first
+                        && earlier.Name == element.Name
+                    )
+                    {
+                        reporter.Report(
+                            XsdRuleCodes.CosNonambig,
+                            member.Location,
+                            "The content model is ambiguous: the element "
+                                + element.Name
+                                + " at "
+                                + first.Location
+                                + " and the element "
+                                + element.Name
+                                + " at "
+                                + member.Location
+                                + " can match the same element."
+                        );
+                        break;
+                    }
+                }
+            }
+
+            if (!strict)
+            {
+                continue;
+            }
+
             if (member.MaxOccurs > 1)
             {
                 Report(reporter, member, "A member of an all group must not occur more than once in strict 1.0 mode.");
@@ -134,18 +168,6 @@ internal static class AllGroupLimits10
 
             switch (member.Term)
             {
-                case ElementDeclaration element:
-                    // An all group is no automaton, so two members of one name are checked here; groups are small, so no set.
-                    for (var j = 0; j < i; j++)
-                    {
-                        if (group.Particles[j].Term is ElementDeclaration earlier && earlier.Name == element.Name)
-                        {
-                            Report(reporter, member, "An all group must not contain two elements of the same name.");
-                            break;
-                        }
-                    }
-
-                    break;
                 case IWildcard:
                     Report(reporter, member, "An all group must not contain a wildcard in strict 1.0 mode.");
                     break;
