@@ -172,7 +172,7 @@ public static class XmlDocumentLoader
         cancellationToken.ThrowIfCancellationRequested();
 
         using var builder = NewBuilder(options, baseUri);
-        if (options.DtdProcessing)
+        if (options.DtdProcessing || options.XmlId)
         {
             using var classReader = new XmlStreamReader<XmlTreeBuilder>(stream, builder, options, leaveOpen: true);
             var classStatus = await classReader.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -196,7 +196,7 @@ public static class XmlDocumentLoader
     {
         using var builder = NewBuilder(options, baseUri);
         XmlReadStatus status;
-        if (options.DtdProcessing)
+        if (options.DtdProcessing || options.XmlId)
         {
             // Only a sink of a reference type is offered the attribute facts of the declared attributes.
             var sink = builder;

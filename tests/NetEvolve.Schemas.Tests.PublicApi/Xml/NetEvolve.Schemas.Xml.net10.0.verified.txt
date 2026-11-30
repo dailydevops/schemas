@@ -150,6 +150,8 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML4001;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML4002;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML4003;
+        public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML8001;
+        public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML8002;
         public static System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Contracts.XmlErrorCode> All { get; }
     }
     public enum XmlEventKind
@@ -308,10 +310,12 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public bool DtdProcessing { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlReaderLimits Limits { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable? NameTable { get; }
+        public bool XmlId { get; }
         public static NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions Default { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions WithDtdProcessing(bool value) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions WithLimits(NetEvolve.Schemas.Xml.Contracts.XmlReaderLimits value) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions WithNameTable(NetEvolve.Schemas.Xml.Contracts.XmlNameTable? value) { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions WithXmlId(bool value) { }
     }
     public readonly struct XmlSymbol : System.IEquatable<NetEvolve.Schemas.Xml.Contracts.XmlSymbol>
     {

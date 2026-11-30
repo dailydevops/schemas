@@ -1,10 +1,13 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Attributes;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 // The attribute definitions of the document type declaration (XML-16): once the start tag is complete, every attribute that
 // a definition covers is normalized by its declared type, and every definition with a default or a fixed value that the tag
@@ -13,6 +16,48 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 internal sealed partial class XmlParser
 {
     private bool[] _seen = [];
+    private HashSet<string>? _xmlIds;
+
+    // xml:id (DEF-67): the attribute gets the ID type, is normalized as an ID, and must be an NCName that no earlier xml:id has.
+    // A DTD declaration as ID leaves the checks to the DTD ID checks, so nothing is reported twice; a declared and an undeclared
+    // xml:id (or another DTD ID attribute) with the same value share the ID space and the DTD ID check reports the clash (XML5009).
+    private bool ApplyXmlId()
+    {
+        for (var i = 0; i < _attributeCount; i++)
+        {
+            ref var attribute = ref _attributes[i];
+            if (
+                attribute.IsDeclaration
+                || !_tag.WrittenSpan.Slice(attribute.NameStart, attribute.NameLength).SequenceEqual("xml:id".AsSpan())
+            )
+            {
+                continue;
+            }
+
+            if (attribute.Type == DtdAttributeType.Id)
+            {
+                return true;
+            }
+
+            attribute.Type = DtdAttributeType.Id;
+            Collapse(ref attribute);
+            var value = _tag.WrittenSpan.Slice(attribute.ValueStart, attribute.ValueLength);
+            if (value.IsEmpty || XmlCharClass.NameLength(value) != value.Length || value.IndexOf(':') >= 0)
+            {
+                return Fail(XmlErrorCodes.XML8001, attribute.Position);
+            }
+
+            _xmlIds ??= new HashSet<string>(StringComparer.Ordinal);
+            if (!_xmlIds.Add(value.ToString()))
+            {
+                return Fail(XmlErrorCodes.XML8002, attribute.Position);
+            }
+
+            return true;
+        }
+
+        return true;
+    }
 
     // Applies the definitions of the element of the buffered start tag; false when a diagnostic was set.
     private bool ApplyAttributeDeclarations()
