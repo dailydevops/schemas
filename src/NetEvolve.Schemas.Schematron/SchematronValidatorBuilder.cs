@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Schematron;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>Fluent builder for a Schematron validator: phase, parameters, limits, and resolver. Builders are not thread-safe.</summary>
 /// <remarks>
@@ -33,6 +34,7 @@ public sealed class SchematronValidatorBuilder
     private string _phase = DefaultPhaseName;
     private bool _globalPatternLets;
     private bool _dtdProcessing;
+    private readonly List<HostFunctionRegistration> _hostFunctions = [];
     private SeverityFilter? _severityFilter;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
 
@@ -125,6 +127,28 @@ public sealed class SchematronValidatorBuilder
         return this;
     }
 
+    /// <summary>
+    /// Registers a host function for this validation (#1371), for example an extension function that a rule set calls but that no
+    /// XPath library provides. The function is visible to every expression of the schema, to <c>function-available</c>, and next to
+    /// the stylesheet functions of the schema.
+    /// </summary>
+    /// <remarks>
+    /// With a <paramref name="prefix"/>, the function takes the namespace that the schema binds to that prefix with <c>ns</c>, and
+    /// only its local name is kept, so the host need not know the namespace URI. Without one (<see langword="null"/> or empty), the
+    /// function keeps its own <see cref="XPathHostFunction.Name"/>. A prefix that the schema does not declare behaves like no
+    /// prefix. A binding that takes no host functions ignores the registration. The last registration of a name and arity wins.
+    /// </remarks>
+    /// <param name="function">The function; it must be stateless or thread-safe.</param>
+    /// <param name="prefix">A prefix declared by an <c>ns</c> element of the schema, or <see langword="null"/>.</param>
+    /// <returns>This builder.</returns>
+    public SchematronValidatorBuilder WithHostFunction(XPathHostFunction function, string? prefix = null)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+
+        _hostFunctions.Add(new HostFunctionRegistration(function, prefix));
+        return this;
+    }
+
     internal SchematronValidatorBuilder UsePipeline(ISchematronPipeline pipeline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
@@ -159,7 +183,15 @@ public sealed class SchematronValidatorBuilder
     {
         cancellationToken.ThrowIfCancellationRequested();
         var parameters = Snapshot(_parameters);
-        var settings = new BuildSettings(_phase, parameters, limits, resolver, _globalPatternLets, _dtdProcessing);
+        var settings = new BuildSettings(
+            _phase,
+            parameters,
+            limits,
+            resolver,
+            _globalPatternLets,
+            _dtdProcessing,
+            [.. _hostFunctions]
+        );
 
         return new SchematronValidator(
             _pipeline.Load(_source, settings, cancellationToken),

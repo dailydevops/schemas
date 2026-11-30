@@ -89,7 +89,10 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     {
         ArgumentNullException.ThrowIfNull(functions);
 
-        return new XPathQueryBinding(Name, AllowsXsltInstructions, _xpath10Compatibility, _extension, functions);
+        // The functions add to those of this binding: a caller registration (#1371) and the stylesheet functions both reach the context.
+        var all = new List<XPathHostFunction>(_functions ?? []);
+        all.AddRange(functions);
+        return new XPathQueryBinding(Name, AllowsXsltInstructions, _xpath10Compatibility, _extension, all);
     }
 
     /// <summary>
@@ -201,17 +204,19 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
     {
         var statics = CreateBaseContext(scope, _xpath10Compatibility);
         var activeHost = XPathEngine.AllSlots;
-        if (_extension is not null)
-        {
-            statics = _extension(this, statics, out activeHost);
-        }
 
+        // The functions come first, so the extension (its function-available) sees them too (#1371).
         if (_functions is { Count: > 0 })
         {
             statics = statics
                 .ToBuilder()
                 .WithLibrary(new XPathFunctionLibrary("stylesheet-functions", _functions))
                 .Build();
+        }
+
+        if (_extension is not null)
+        {
+            statics = _extension(this, statics, out activeHost);
         }
 
         return new SharedContext(scope.Namespaces, scope.BaseUri, scope.DefaultElementNamespace, statics, activeHost);

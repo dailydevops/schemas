@@ -76,6 +76,12 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             return false;
         }
 
+        // The host functions of the caller (#1371) join the binding before the stylesheet functions derive from it.
+        if (settings.HostFunctions.Count > 0 && resolved is IFunctionHostBinding hostBinding)
+        {
+            resolved = hostBinding.WithFunctions(HostFunctionRegistration.Resolve(settings.HostFunctions, effective));
+        }
+
         // Declarations that the resolver linked are compiled (a set whose references were all excluded by use-when is still linked); without a module set the XSLT children of the schema are not supported.
         // The per-schema derivation (stylesheet function signatures) wraps the resolved binding first, so the recorder stays the outer layer.
         var linked = resolved.AllowsXsltInstructions && !ReferenceEquals(modules, XsltModuleSet.Empty);

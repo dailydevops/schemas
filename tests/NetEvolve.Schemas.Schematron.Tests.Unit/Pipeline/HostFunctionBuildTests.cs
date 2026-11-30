@@ -34,7 +34,8 @@ public class HostFunctionBuildTests
         public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
         {
             var item = invocation.Arguments[0].Count > 0 ? invocation.Arguments[0][0] : default;
-            var text = item.TryGetNode(out var node) ? node.Node.StringValue
+            var text =
+                item.TryGetNode(out var node) ? node.Node.StringValue
                 : item.TryGetString(out var value) ? value
                 : null;
             invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(text == "yes"));
