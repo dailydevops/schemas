@@ -28,6 +28,21 @@ internal static class ReaderBenchmarkInput
     /// <returns>The bytes.</returns>
     public static byte[] Utf8(string document) => Encoding.UTF8.GetBytes(document);
 
+    /// <summary>Gets the document as UTF-16LE with a byte order mark, declared as UTF-16.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The bytes.</returns>
+    public static byte[] Utf16(string document)
+    {
+        var text = Encoding.Unicode.GetBytes(
+            document.Replace("encoding=\"UTF-8\"", "encoding=\"UTF-16\"", StringComparison.Ordinal)
+        );
+        var bytes = new byte[text.Length + 2];
+        bytes[0] = 0xFF;
+        bytes[1] = 0xFE;
+        text.CopyTo(bytes, 2);
+        return bytes;
+    }
+
     /// <summary>Gets the input length for a benchmark class named <c>&lt;Size&gt;&lt;Encoding&gt;ReaderBenchmarks</c>.</summary>
     /// <param name="className">The class name.</param>
     /// <returns>The length in bytes, or <see langword="null"/> for any other class.</returns>

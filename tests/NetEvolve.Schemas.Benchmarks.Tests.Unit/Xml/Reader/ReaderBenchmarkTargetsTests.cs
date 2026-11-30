@@ -40,8 +40,10 @@ public class ReaderBenchmarkTargetsTests
             "SmallUtf8ReaderBenchmarks",
             "InvoiceCharsReaderBenchmarks",
             "InvoiceUtf8ReaderBenchmarks",
+            "InvoiceUtf16ReaderBenchmarks",
             "LargeCharsReaderBenchmarks",
             "LargeUtf8ReaderBenchmarks",
+            "LargeUtf16ReaderBenchmarks",
         ];
 
         await Assert.That(types).IsEquivalentTo(expected);
