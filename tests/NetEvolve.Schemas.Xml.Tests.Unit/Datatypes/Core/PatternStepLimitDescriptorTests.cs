@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 using NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Contracts.Fakes;
+using NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Core.Fakes;
 
 public class PatternStepLimitDescriptorTests
 {
@@ -37,7 +38,9 @@ public class PatternStepLimitDescriptorTests
     [Test]
     public async Task DatatypeError_PatternStepLimit_IsDt0015()
     {
-        await Assert.That((int)DatatypeError.PatternStepLimit).IsEqualTo(15);
+        var code = Enum.Parse<DatatypeError>("PatternStepLimit");
+
+        await Assert.That((int)code).IsEqualTo(15);
     }
 
     [Test]
@@ -61,10 +64,8 @@ public class PatternStepLimitDescriptorTests
     }
 
     [Test]
-    public async Task Atomic_Match_IsValid()
-    {
+    public async Task Atomic_Match_IsValid() =>
         await Assert.That(Restricted("a+").Validate("aaa".AsSpan()).IsValid).IsTrue();
-    }
 
     [Test]
     public async Task Atomic_Parse_StillReportsAFacetViolation()
@@ -94,7 +95,7 @@ public class PatternStepLimitDescriptorTests
     [Test]
     public async Task List_StepLimit_ReportsTheCodeInAdditionToInvalidListItem()
     {
-        var list = new ListDescriptor("l", Restricted("(a*)*b"));
+        var list = new ListDescriptor("l", Restricted("x", "(a*)*b"));
 
         var result = list.Validate(("x " + Pathological).AsSpan(), out var itemIndex);
 

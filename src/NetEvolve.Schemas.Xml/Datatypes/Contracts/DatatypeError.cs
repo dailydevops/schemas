@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts;
 /// <summary>The stable datatype error codes; the value is the number of the <c>DTnnnn</c> code.</summary>
 /// <remarks>
 /// Codes are added, never renumbered. <c>DT0001</c> to <c>DT0009</c> are assigned by the packages that implement the lexical
-/// scanners (DT-02, DT-03); <c>DT0012</c> is reserved for the fraction cap, which is not part of the approved design.
+/// scanners (DT-02, DT-03); <c>DT0012</c> is reserved for the fraction cap, which is not part of the approved design. <c>DT0015</c> is reported by facets that implement <see cref="IDiagnosticLexicalFacet"/>.
 /// </remarks>
 public enum DatatypeError
 {
@@ -42,4 +42,7 @@ public enum DatatypeError
 
     /// <summary><c>DT0014</c>: a QName or NOTATION prefix is not bound in the namespace context.</summary>
     UnboundPrefix = 14,
+
+    /// <summary><c>DT0015</c>: a pattern match reached its step ceiling, so the value is treated as not validated; the failed facet is <see cref="FacetKind.Pattern"/>.</summary>
+    PatternStepLimit = 15,
 }

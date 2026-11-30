@@ -419,6 +419,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
         YearOrComponentCap = 11,
         InvalidCharacter = 13,
         UnboundPrefix = 14,
+        PatternStepLimit = 15,
     }
     public enum DatatypeVariety
     {
@@ -460,6 +461,10 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
         bool IsIdentical(in TValue a, in TValue b);
         NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<TValue> Parse(System.ReadOnlySpan<char> lexical);
     }
+    public interface IDiagnosticLexicalFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
+    {
+        bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical, out NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError diagnostic);
+    }
     public interface IFacet
     {
         NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
@@ -495,12 +500,14 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
     }
     public readonly struct ValidationResult : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult>
     {
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError Diagnostic { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError Error { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind FailedFacet { get; }
         public bool IsValid { get; }
         public int Offset { get; }
         public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Valid { get; }
         public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Invalid(NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError error, NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind failedFacet, int offset) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Invalid(NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError error, NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind failedFacet, int offset, NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError diagnostic) { }
     }
     public enum XsdOrder
     {
@@ -591,6 +598,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Core.XsdUnion> Parse(System.ReadOnlySpan<char> lexical) { }
         public bool TryGetMemberIndex(System.ReadOnlySpan<char> lexical, out int memberIndex) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Validate(System.ReadOnlySpan<char> lexical) { }
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Validate(System.ReadOnlySpan<char> lexical, out int diagnosticMemberIndex) { }
     }
     public enum WhitespaceMode
     {
@@ -955,11 +963,12 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern
         InvalidPattern = 1,
         StepLimitExceeded = 2,
     }
-    public sealed class PatternFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
+    public sealed class PatternFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDiagnosticLexicalFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
     {
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
         public System.Collections.Generic.IReadOnlyList<string> Patterns { get; }
         public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical) { }
+        public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical, out NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError diagnostic) { }
         public bool Match(System.ReadOnlySpan<char> lexical, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternDiagnostic diagnostic) { }
         public static bool TryCreate(System.Collections.Generic.IReadOnlyList<string> patterns, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version, NetEvolve.Schemas.Xml.Regex.Contracts.RegexStepLimits? limits, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternFacet? facet, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternDiagnostic diagnostic) { }
     }
