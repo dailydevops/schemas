@@ -29,11 +29,11 @@ using NetEvolve.Schemas.Xml.Reader.EntityInput;
 /// earlier error. The sink is kept in a field so a mutable struct sink keeps its state across awaits; read it by reference
 /// through <see cref="Sink"/>. Every buffer returns to its pool when <see cref="ReadAsync"/> ends, by completion, parse error, cancellation, or
 /// fault; a token that is already canceled throws before anything is rented, and after a cancellation or fault during a read the reader is unusable. The stream is read until its end (or the first error) and is only disposed by
-/// <see cref="Dispose"/> when the reader owns it. Limitations: the buffers of the
-/// parser come from the shared pool; an owned stream is disposed synchronously; <c>ReadOnlySequence</c> input is XML-56. Not thread-safe.
+/// <see cref="Dispose"/> or <see cref="DisposeAsync"/> when the reader owns it. Limitations: the buffers of the
+/// parser come from the shared pool; <c>ReadOnlySequence</c> input is XML-56. Not thread-safe.
 /// </remarks>
 /// <typeparam name="TSink">The sink type, a class or a mutable struct.</typeparam>
-public sealed class XmlStreamReader<TSink> : IDisposable
+public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     where TSink : IXmlSink
 {
     private const int DefaultBufferSize = 4096;
@@ -187,6 +187,31 @@ public sealed class XmlStreamReader<TSink> : IDisposable
         {
             _stream.Dispose();
         }
+    }
+
+    /// <summary>Returns the buffers and, unless the stream was left open, disposes the stream asynchronously.</summary>
+    /// <returns>A task that completes when the stream is disposed.</returns>
+    public ValueTask DisposeAsync()
+    {
+        if (_state == State.Disposed)
+        {
+            return default;
+        }
+
+        _state = State.Disposed;
+        Release();
+        if (_leaveOpen)
+        {
+            return default;
+        }
+
+#if NETSTANDARD2_0
+        // Stream has no asynchronous disposal on this target.
+        _stream.Dispose();
+        return default;
+#else
+        return _stream.DisposeAsync();
+#endif
     }
 
     private static ObjectDisposedException Disposed() => new(nameof(XmlStreamReader<TSink>));

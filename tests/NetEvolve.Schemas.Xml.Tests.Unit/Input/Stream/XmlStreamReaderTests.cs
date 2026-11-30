@@ -475,7 +475,9 @@ public class XmlStreamReaderTests
 
         await Assert.That(bytePool.AllReturned).IsTrue();
         await Assert.That(charPool.AllReturned).IsTrue();
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
         await Assert.That(bytePool.AllReturned).IsTrue();
         await Assert.That(charPool.AllReturned).IsTrue();
     }
@@ -489,7 +491,9 @@ public class XmlStreamReaderTests
         var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
         _ = await reader.ReadAsync(cancellationToken);
 
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(stream.IsDisposed).IsFalse();
     }
@@ -504,8 +508,12 @@ public class XmlStreamReaderTests
         _ = await reader.ReadAsync(cancellationToken);
         await Assert.That(stream.IsDisposed).IsFalse();
 
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(stream.IsDisposed).IsTrue();
     }
@@ -551,7 +559,9 @@ public class XmlStreamReaderTests
 
         using var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
         var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(async () => await reader.ReadAsync(cancellationToken)).Throws<ObjectDisposedException>();
     }
