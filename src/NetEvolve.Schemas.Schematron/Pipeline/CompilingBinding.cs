@@ -98,7 +98,7 @@ internal sealed class CompilingBinding : IQueryBinding
                 {
                     if (first.SequenceEqual(declaration.Prefix.AsSpan()))
                     {
-                        Add(declaration.NamespaceName.AsSpan());
+                        Add(declaration.NamespaceName);
                     }
                 }
 
@@ -116,10 +116,28 @@ internal sealed class CompilingBinding : IQueryBinding
             return;
         }
 
-        var text = name.ToString();
-        if (_names.Add(text))
+#if NET10_0_OR_GREATER
+        // A name that is already known allocates nothing; the set uses StringComparer.Ordinal, which supports span lookups.
+        if (_names.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name))
         {
-            _orderedNames.Add(text);
+            return;
+        }
+#endif
+
+        Add(name.ToString());
+    }
+
+    // For names that already are strings (the namespace names of the scope).
+    private void Add(string name)
+    {
+        if (name.Length == 0 || _orderedNames.Count >= MaxNames)
+        {
+            return;
+        }
+
+        if (_names.Add(name))
+        {
+            _orderedNames.Add(name);
         }
     }
 
