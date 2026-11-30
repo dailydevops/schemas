@@ -41,6 +41,9 @@ internal static class ValidationRun
     // The longest message of a finding, in characters: the text node limit of the Xml package.
     private static readonly int MaxMessageLength = XmlReaderLimits.Default.MaxTextNodeLength;
 
+    // Units of the run-wide evaluation budget (design #150 EP-16): one per visited node and per rule firing. Not yet an option.
+    private const long EvaluationBudgetUnits = 1_000_000_000;
+
     /// <summary>Validates an instance.</summary>
     /// <param name="program">The compiled schema.</param>
     /// <param name="sink">The caller sink, or <see langword="null"/> for none.</param>
@@ -239,7 +242,7 @@ internal static class ValidationRun
             assertions,
             events,
             problems,
-            null,
+            new EvaluationBudget(EvaluationBudgetUnits),
             cancellationToken
         );
         var summary =

@@ -33,7 +33,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
 /// reads which no node can match is never bound, so its failure is not reported in that case. The run-wide evaluation budget (design #150
-/// EP-16, P-X5) does not exist yet, so only the issue limit and the token end a run. A context that reads a variable is bound
+/// EP-16, P-X5) charges one unit per visited node and per rule firing and ends the run with <c>NES3503</c> when it is spent; the issue limit and the token end a run as well. The sink items and text characters of the budget wait for the XPath evaluation context (#641). A context that reads a variable is bound
 /// before it is matched only when the compiled pattern reports the slot (<see cref="CompiledPattern.ReferencedSlots"/>).
 /// </para>
 /// </remarks>
@@ -104,6 +104,11 @@ internal sealed class PatternEvaluator
 
     private bool IssueLimitReached => _events.HasDroppedError || _problems.HasDroppedError;
 
+    private bool BudgetExhausted => _budget is { IsExhausted: true };
+
+    // The run ends at the first dropped error or when the evaluation budget is spent.
+    private bool StopRequested => IssueLimitReached || BudgetExhausted;
+
     /// <summary>Evaluates every pattern in order, each in one pass over the instance.</summary>
     /// <param name="sets">The active patterns and groups in document order.</param>
     /// <param name="document">The document node of the instance.</param>
@@ -136,6 +141,10 @@ internal sealed class PatternEvaluator
         for (var i = 0; i < sets.Count; i++)
         {
             _cancellationToken.ThrowIfCancellationRequested();
+            if (BudgetExhausted)
+            {
+                return StopForBudget(suppressed);
+            }
 
             var set = sets[i];
             _binder.BeginPattern(set.Scope);
@@ -152,7 +161,13 @@ internal sealed class PatternEvaluator
             _contextErrors.Clear();
 
             var stopped = IssueLimitReached || (index is null ? Pass(set, root) : Pass(set, i, index));
+
             suppressed += ReportSuppressedContextErrors(set);
+            if (BudgetExhausted)
+            {
+                return StopForBudget(suppressed);
+            }
+
             if (stopped || IssueLimitReached)
             {
                 return new SchematronRunSummary(true, SchematronDiagnosticCodes.IssueLimitStop, suppressed);
@@ -160,6 +175,22 @@ internal sealed class PatternEvaluator
         }
 
         return new SchematronRunSummary(false, default, suppressed);
+    }
+
+    // Reports the breach once as an error issue; the run ends with a truncated summary.
+    private SchematronRunSummary StopForBudget(int suppressed)
+    {
+        var problem = new SchematronProblem(
+            SchematronDiagnosticCodes.EvaluationLimitStop,
+            string.Concat(
+                "The evaluation budget of ",
+                _budget!.Limit.ToString(CultureInfo.InvariantCulture),
+                " units is exhausted; the run ended before all patterns were evaluated."
+            ),
+            default
+        );
+        _problems.Add(in problem);
+        return new SchematronRunSummary(true, SchematronDiagnosticCodes.EvaluationLimitStop, suppressed);
     }
 
     // One pass: the document node, then per element the element, its attributes, and its children. Iterative, so the depth
@@ -251,6 +282,12 @@ internal sealed class PatternEvaluator
             _cancellationToken.ThrowIfCancellationRequested();
         }
 
+        // One unit per visited node.
+        if (_budget is not null && !_budget.Charge(1))
+        {
+            return true;
+        }
+
         var kind = KindOf(node.Kind);
         var candidate = new XPathNode(node);
         var rules = set.Rules;
@@ -318,7 +355,7 @@ internal sealed class PatternEvaluator
                     continue;
                 }
 
-                return IssueLimitReached;
+                return StopRequested;
             }
 
             if (!matched)
@@ -328,16 +365,22 @@ internal sealed class PatternEvaluator
 
             if (Fire(rule, in candidate) || !set.IsGroup)
             {
-                return IssueLimitReached;
+                return StopRequested;
             }
         }
 
-        return IssueLimitReached;
+        return StopRequested;
     }
 
     // Resolves the dynamic role and flags of the rule, delivers the event, then evaluates the assertions in document order.
     private bool Fire(CompiledRule rule, in XPathNode node)
     {
+        // One unit per rule firing.
+        if (_budget is not null && !_budget.Charge(1))
+        {
+            return true;
+        }
+
         // last() is the number of siblings the rule context matches; it is counted only when last() is evaluated.
         _ruleSize.Begin(rule.Context, in node);
         var focus = QueryFocus.ForItem(XdmItem.FromNode(node), 1, -1, _ruleSize);
@@ -357,12 +400,12 @@ internal sealed class PatternEvaluator
         _events.FiredRule(in ruleEvent);
 
         var assertions = rule.Assertions;
-        for (var i = 0; i < assertions.Length && !IssueLimitReached; i++)
+        for (var i = 0; i < assertions.Length && !StopRequested; i++)
         {
             _ = _assertions.Evaluate(assertions[i], in focus);
         }
 
-        return IssueLimitReached;
+        return StopRequested;
     }
 
     private static XPathQName NameOf(XmlNode node)

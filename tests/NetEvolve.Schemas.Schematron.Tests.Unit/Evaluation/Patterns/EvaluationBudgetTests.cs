@@ -57,7 +57,8 @@ public class EvaluationBudgetTests
     [Test]
     public async Task Budget_Breach_StopsTheRemainingPatterns()
     {
-        var budget = new EvaluationBudget(2);
+        // Two patterns share one traversal that offers only the candidate node a: one node and one firing spend the budget of 1 in p1.
+        var budget = new EvaluationBudget(1);
         var schema = Schema(Pattern("p1", Rule("r1", "a", Holds())), Pattern("p2", Rule("r2", "a", Holds())));
         using var h = new PatternHarness(schema, E("a"), budget: budget);
 
