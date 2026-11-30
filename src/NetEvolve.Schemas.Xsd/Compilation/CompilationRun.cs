@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
@@ -605,11 +606,12 @@ internal sealed class CompilationRun
     {
         var set = _registry.Freeze(_version);
         var model = ValidationModel.Build(set, _registry.Components, _reporter, _substitutions);
+        Func<int, XPathQName> nameOf = model.NameOf;
         foreach (var type in _context.BuiltComplexTypes)
         {
             if (model.GetProgram(type) is { Automaton: { } automaton } program)
             {
-                _ = _determinism.Check(automaton, program.Terms, model.NameOf, _reporter, type.Location);
+                _ = _determinism.Check(automaton, program.Terms, nameOf, _reporter, type.Location);
             }
         }
 
