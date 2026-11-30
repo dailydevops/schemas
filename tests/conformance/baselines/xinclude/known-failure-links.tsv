@@ -40,7 +40,6 @@ harold-64	#1355	A document type declaration in the input or the included documen
 harold-65	#1355	A document type declaration in the input or the included document is refused.
 harold-68	#1355	A document type declaration in the input or the included document is refused.
 harold-73	#1355	A document type declaration in the input or the included document is refused.
-harold-79	#1357	EBCDIC text without a byte order mark is not detected; the encoding set is fixed.
 harold-93	#1355	A document type declaration in the input or the included document is refused.
 harold-95	#1624	The xpointer is evaluated against the source infoset and not the acquired infoset.
 imaq-include-xml-04	#1355	A document type declaration in the input or the included document is refused.

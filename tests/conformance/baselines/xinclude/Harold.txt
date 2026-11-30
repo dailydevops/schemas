@@ -18,6 +18,5 @@ harold-64
 harold-65
 harold-68
 harold-73
-harold-79
 harold-93
 harold-95
