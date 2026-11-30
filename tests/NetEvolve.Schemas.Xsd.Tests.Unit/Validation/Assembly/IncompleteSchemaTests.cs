@@ -152,5 +152,47 @@ public class IncompleteSchemaTests
         await Assert.That(AssemblyFixture.Run(validator, "<bad xmlns=\"urn:t\"/>").IsValid).IsTrue();
     }
 
+    [Test]
+    [Arguments("<xs:list itemType=\"o:absent\"/>")]
+    [Arguments("<xs:union memberTypes=\"xs:int o:absent\"/>")]
+    [Arguments("<xs:restriction base=\"o:absent\"/>")]
+    public async Task Compile_SimpleTypeWithAnUndeclaredTypeOfANamespaceThatIsNotImported_StaysAnError(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var schema = AssemblyFixture.WrapSchema(
+            "<xs:simpleType name=\"s\" xmlns:o=\"urn:other\">" + content + "</xs:simpleType>"
+        );
+
+        await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
+    }
+
+    // Known limit (follow-up #1676): the marker does not pass through simpleContent; an extension compiles without the marker, a restriction stays an error.
+    [Test]
+    [Arguments("extension")]
+    [Arguments("restriction")]
+    public async Task Compile_ComplexTypeWithSimpleContentOverAnAbsentType_IsPinned(string derivation)
+    {
+        ArgumentNullException.ThrowIfNull(derivation);
+        var schema = AssemblyFixture.WrapSchema(
+            "<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:c\"/>"
+                + "<xs:complexType name=\"c\"><xs:simpleContent><xs:"
+                + derivation
+                + " base=\"t:inner\"/></xs:simpleContent></xs:complexType>"
+                + "<xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>"
+        );
+
+        var compiled = true;
+        try
+        {
+            _ = Build(schema);
+        }
+        catch (SchemaCompilationException)
+        {
+            compiled = false;
+        }
+
+        await Assert.That(compiled).IsEqualTo(derivation == "extension");
+    }
+
     private static IXsdValidator Build(string schema) => AssemblyFixture.Build(schema, XsdVersion.V10);
 }
