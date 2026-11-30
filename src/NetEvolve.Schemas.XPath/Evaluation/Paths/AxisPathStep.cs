@@ -179,12 +179,18 @@ internal class AxisPathStep : PathStep
             delivered.Clear();
         }
 
-        // The nodes the axis delivers are charged once per step, so the walk pays one add per node.
+        // The walk is charged in batches of 1,024 nodes, so one large step can still hit the budget or the cancellation token.
         var visited = 1L;
+        var charged = 0L;
         var iterator = new XPathAxisIterator(node, _axis, state.Matcher);
         while (iterator.MoveNext())
         {
-            visited++;
+            if (++visited - charged >= 1024)
+            {
+                context.Charge(visited - charged);
+                charged = visited;
+            }
+
             var current = XdmItem.FromNode(iterator.Current);
             if (
                 _typed is null
@@ -204,7 +210,7 @@ internal class AxisPathStep : PathStep
             }
         }
 
-        context.Charge(visited);
+        context.Charge(visited - charged);
         if (direct)
         {
             return;

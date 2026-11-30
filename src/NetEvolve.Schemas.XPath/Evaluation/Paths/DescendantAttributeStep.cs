@@ -83,10 +83,17 @@ internal sealed class DescendantAttributeStep : PathStep
         }
 
         var visited = 1L;
+        var charged = 0L;
         var walk = new XPathAxisIterator(node, Axis.DescendantOrSelf, bound.Elements);
         while (walk.MoveNext())
         {
             visited++;
+            if (visited - charged >= 1024)
+            {
+                context.Charge(visited - charged);
+                charged = visited;
+            }
+
             var attributes = new XPathAxisIterator(walk.Current, Axis.Attribute, bound.Attributes);
             while (attributes.MoveNext())
             {
@@ -95,7 +102,7 @@ internal sealed class DescendantAttributeStep : PathStep
             }
         }
 
-        context.Charge(visited);
+        context.Charge(visited - charged);
     }
 
     // The attributes of a large subtree of a document tree with one local name come from the attribute index of the tree: the same rows in

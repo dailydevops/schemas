@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Axes;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The run work budget (#641): units charged per visited node, function call, and iteration, and the cancellation token.</summary>
@@ -55,6 +56,22 @@ public class WorkBudgetTests
         _ = XPathExpression.Compile("descendant::node()", AxisFixture.Statics).Evaluate(context);
 
         await Assert.That(budget.Used).IsGreaterThanOrEqualTo(10);
+    }
+
+    [Test]
+    public async Task Path_OneLargeStep_IsCutOffMidWalk(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = AxisFixture.Build(fanOut: 100);
+        var budget = new XPathWorkBudget(1500);
+        using var context = new XPathEvaluationContext { WorkBudget = budget };
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(tree.Document)));
+
+        var result = XPathExpression.Compile("descendant::node()", AxisFixture.Statics).TryEvaluate(context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
+        await Assert.That(budget.Used).IsLessThan(5000);
     }
 
     [Test]
