@@ -259,7 +259,7 @@ internal sealed class ValidationCore : IValidationCore
                 hints: hints
             );
 
-            return new SessionSink(validator, entities, _cancellationToken);
+            return new SessionSink(validator, _cancellationToken);
         }
 
         // The fixed order of the listeners: ID, entity, identity constraint, assertion; each exists only when the schema needs it (design #146 DP-12).

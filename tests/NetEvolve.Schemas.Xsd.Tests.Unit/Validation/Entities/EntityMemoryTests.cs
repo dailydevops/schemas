@@ -45,8 +45,7 @@ public class EntityMemoryTests
                 ValidationLimits.Default,
                 ValidationHarness.Source,
                 [listener]
-            ),
-            listener
+            )
         );
         using var reader = XmlPipelineReader.Create(xml.AsSpan(), XmlReaderOptions.Default.WithDtdProcessing(true));
         var before = GC.GetAllocatedBytesForCurrentThread();

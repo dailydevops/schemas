@@ -72,6 +72,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     private ValidationListener[] _onXsiAttribute = [];
     private ValidationListener[] _onValue = [];
     private ValidationListener[] _onEnd = [];
+    private ValidationListener[] _onDoctype = [];
 
     private DoctypeCopy? _doctype;
     private readonly XmlReaderLimits? _readerLimits;
@@ -228,6 +229,11 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <inheritdoc />
     public void Doctype(in XmlDoctypeInfo doctype)
     {
+        for (var i = 0; i < _onDoctype.Length; i++)
+        {
+            _onDoctype[i].Doctype(in doctype);
+        }
+
         // A listener that a hint adds later has not seen the declaration.
         if (_hints is not null)
         {
