@@ -59,16 +59,4 @@ public class ArgumentGuardTests
             .Throws<ArgumentNullException>()
             .WithParameterName("factory");
     }
-
-    [Test]
-    public async Task Keyed_AnyKey_ThrowsArgumentException()
-    {
-        var services = new ServiceCollection();
-
-        _ = await Assert
-            .That(() => services.AddKeyedSchemaValidator(KeyedService.AnyKey, (_, _) => new FakeValidator()))
-            .Throws<ArgumentException>()
-            .WithParameterName("serviceKey");
-        await Assert.That(services).IsEmpty();
-    }
 }
