@@ -22,6 +22,7 @@ internal static class XsltSequenceConstructor
     private const string ParamLocalName = "param";
     private const string VariableLocalName = "variable";
     private const string FallbackLocalName = "fallback";
+    private const string OnEmptyLocalName = "on-empty";
 
     /// <summary>Compiles the children; every problem is reported through the context, and the compile continues after one.</summary>
     /// <param name="context">The compile context of the parent; it compiles the children in the scope given here.</param>
@@ -44,11 +45,31 @@ internal static class XsltSequenceConstructor
         body = null!;
         var instructions = new List<XsltExecutable>();
         var ok = true;
+        XPathNode? onEmpty = null;
         for (var node = first; !node.IsEmpty; node = node.NextSibling)
         {
             if (stopBefore is not null && XsltElementReader.IsXslt(node, stopBefore))
             {
                 break;
+            }
+
+            if (onEmpty is { } last && IsSignificant(node))
+            {
+                // xsl:on-empty is the only one of its kind and the last instruction (XSLT 3.0 section 8.4.2).
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:on-empty element must be the only one in its sequence constructor and the last instruction.",
+                    last,
+                    "XTSE0010"
+                );
+                ok = false;
+                onEmpty = null;
+            }
+
+            if (XsltElementReader.IsXslt(node, OnEmptyLocalName))
+            {
+                onEmpty = new XPathNode(node);
             }
 
             ok &= node.Kind switch
@@ -66,6 +87,12 @@ internal static class XsltSequenceConstructor
 
         return ok;
     }
+
+    // An element other than xsl:fallback, or text other than white space.
+    private static bool IsSignificant(XmlNode node) =>
+        node.Kind == XmlNodeKind.Element
+            ? !XsltElementReader.IsXslt(node, FallbackLocalName)
+            : node.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(node.StringValue);
 
     private static bool TryCompileText(
         XsltCompileContext context,
