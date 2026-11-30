@@ -6,6 +6,12 @@
     "baselineRatio": 7.5
   },
   {
+    "name": "InvoiceUtf16ReaderBenchmarks.Read",
+    "meanNs": 255000.0,
+    "allocatedBytes": 4045,
+    "baselineRatio": 3.9
+  },
+  {
     "name": "InvoiceUtf8ReaderBenchmarks.Read",
     "meanNs": 545195.6,
     "allocatedBytes": 3851,
@@ -16,6 +22,12 @@
     "meanNs": 37072089.8,
     "allocatedBytes": 3762,
     "baselineRatio": 7.8
+  },
+  {
+    "name": "LargeUtf16ReaderBenchmarks.Read",
+    "meanNs": 27000000.0,
+    "allocatedBytes": 4045,
+    "baselineRatio": 3.9
   },
   {
     "name": "LargeUtf8ReaderBenchmarks.Read",
