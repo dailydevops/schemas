@@ -189,7 +189,7 @@ internal partial struct XmlTokenizer
     }
 
     // Reads name characters (not checking the start character) from `from`; `incomplete` as for ScanName.
-    private static int ScanNameChars(ReadOnlySpan<char> input, int from, bool isFinal, out bool incomplete)
+    private int ScanNameChars(ReadOnlySpan<char> input, int from, bool isFinal, out bool incomplete)
     {
         incomplete = false;
         var i = from;
@@ -204,6 +204,11 @@ internal partial struct XmlTokenizer
                     break;
                 }
 
+                if (_nameEdition != NameEdition.Xml10FifthEdition)
+                {
+                    break;
+                }
+
                 if (!char.IsLowSurrogate(input[i + 1]) || c > 0xDB7F)
                 {
                     break;
@@ -211,7 +216,7 @@ internal partial struct XmlTokenizer
 
                 i += 2;
             }
-            else if (XmlCharClass.IsNameChar(c))
+            else if (XmlNameClass.IsNameChar(_nameEdition, c))
             {
                 i++;
             }

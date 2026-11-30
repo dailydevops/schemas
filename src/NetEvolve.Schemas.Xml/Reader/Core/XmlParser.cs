@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Limits;
 using NetEvolve.Schemas.Xml.Namespaces;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
 /// The resumable push parser (design #108, AP3 and AP9): it drives <see cref="XmlTokenizer"/> over the pending input, owns
@@ -73,12 +74,14 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// <param name="entityStack">The entity input stack seam, or <see langword="null"/> to reject other entity references.</param>
     /// <param name="allowXml11Declaration">Whether the version <c>1.1</c> in the XML declaration is accepted.</param>
     /// <param name="xmlId">Whether an <c>xml:id</c> attribute has the ID type.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     internal XmlParser(
         XmlReaderLimits limits,
         IXmlDoctypeHandler? doctypeHandler = null,
         IXmlEntityInputStack? entityStack = null,
         bool allowXml11Declaration = false,
-        bool xmlId = false
+        bool xmlId = false,
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition
     )
     {
         _limits = limits;
@@ -91,9 +94,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             doctypeHandler is not null,
             entityStack is not null,
             allowXml11Declaration,
-            coarseTokens: true
+            coarseTokens: true,
+            nameEdition: nameEdition
         );
-        _replacementTokenizer = XmlTokenizer.ForReplacementText(limits);
+        _replacementTokenizer = XmlTokenizer.ForReplacementText(limits, nameEdition);
         _nodes = new XmlBudget(limits.MaxNodeCount, XmlErrorCodes.XML1108);
         _text = XmlBudget.TextLength(limits);
         InitializeTag(limits);

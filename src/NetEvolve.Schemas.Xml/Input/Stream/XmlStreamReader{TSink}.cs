@@ -107,13 +107,14 @@ public sealed class XmlStreamReader<TSink> : IDisposable
         _bytePool = bytePool ?? ArrayPool<byte>.Shared;
         _charPool = charPool ?? ArrayPool<char>.Shared;
         var doctype = options.DtdProcessing
-            ? new DtdDoctypeHandler(_limits, options.ExternalAccess, options.BaseUri)
+            ? new DtdDoctypeHandler(_limits, options.ExternalAccess, options.BaseUri, options.NameEdition)
             : null;
         _parser = new XmlParser(
             _limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(_limits, doctype),
-            xmlId: options.XmlId
+            xmlId: options.XmlId,
+            nameEdition: options.NameEdition
         );
     }
 
