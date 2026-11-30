@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Decoding;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -27,14 +28,6 @@ internal sealed class XmlInputDecoderBulkTests
         yield return () => ("utf8-control", Concat(utf8, Hex("01 61 EF BF BE 61")), false);
         yield return () =>
             ("utf8-control-late", Concat(Encoding.UTF8.GetBytes("é€€€€€€€€€€€€€€€€€€€"), Hex("0B 61")), false);
-    }
-
-    private static byte[] Concat(byte[] first, byte[] second)
-    {
-        var all = new byte[first.Length + second.Length];
-        first.CopyTo(all, 0);
-        second.CopyTo(all, first.Length);
-        return all;
     }
 
     private static (string Text, XmlDecodingError? Error) Reference(
@@ -97,6 +90,66 @@ internal sealed class XmlInputDecoderBulkTests
     public async Task Decode_AnyChunking_EqualsTheCodePointReference(string name, byte[] bytes, bool latin1)
     {
         var encoding = latin1 ? XmlInputEncoding.Iso88591 : XmlInputEncoding.Utf8;
+        foreach (var reportNonChar in new[] { false, true })
+        {
+            var expected = Reference(bytes, encoding, 0, reportNonChar);
+            foreach (var chunk in new[] { 1, 2, 3, 7, 64, bytes.Length })
+            {
+                var actual = Run(bytes, encoding, chunk, reportNonChar);
+                var because = $"{name} chunk {chunk} reportNonChar {reportNonChar}";
+                await Assert.That(actual.Text).IsEqualTo(expected.Text).Because(because);
+                await Assert.That(actual.Error?.Code).IsEqualTo(expected.Error?.Code).Because(because);
+                await Assert.That(actual.Error?.ByteOffset).IsEqualTo(expected.Error?.ByteOffset).Because(because);
+            }
+        }
+    }
+
+    public static IEnumerable<Func<(string Name, byte[] Bytes, bool BigEndian)>> Utf16Inputs()
+    {
+        const string Bmp = "<a>plain ascii run, Aé€ ünïcödé ÿ 日本語 end, padded out beyond one vector width ....</a>";
+        const string Pairs = "<a>😀𝄞x😀 y𝄞😀</a>";
+        foreach (var bigEndian in new[] { false, true })
+        {
+            var order = bigEndian ? "be" : "le";
+            var bmp = Utf16(Bmp, bigEndian);
+            var pairs = Utf16(Pairs, bigEndian);
+            yield return () => ($"utf16{order}-bmp", bmp, bigEndian);
+            yield return () => ($"utf16{order}-pairs", pairs, bigEndian);
+            yield return () => ($"utf16{order}-lone-high", Concat(bmp, Utf16("\uD83D", bigEndian), bmp), bigEndian);
+            yield return () => ($"utf16{order}-lone-high-end", Concat(bmp, Utf16("\uD83D", bigEndian)), bigEndian);
+            yield return () => ($"utf16{order}-lone-low", Concat(bmp, Utf16("\uDE00", bigEndian), bmp), bigEndian);
+            yield return () =>
+                ($"utf16{order}-reversed-pair", Concat(pairs, Utf16("\uDE00\uD83D", bigEndian), bmp), bigEndian);
+            yield return () => ($"utf16{order}-high-high", Concat(bmp, Utf16("\uD83D\uD83D", bigEndian)), bigEndian);
+            yield return () => ($"utf16{order}-odd-tail", Concat(bmp, new byte[] { 0x61 }), bigEndian);
+            yield return () => ($"utf16{order}-pair-then-odd", Concat(pairs, new byte[] { 0x61 }), bigEndian);
+            yield return () => ($"utf16{order}-control", Concat(bmp, Utf16("\u0001\uFFFEa", bigEndian)), bigEndian);
+        }
+    }
+
+    private static byte[] Utf16(string text, bool bigEndian) =>
+        (bigEndian ? new UnicodeEncoding(true, false) : new UnicodeEncoding(false, false)).GetBytes(text);
+
+    private static byte[] Concat(params byte[][] parts)
+    {
+        var all = new byte[parts.Sum(static p => p.Length)];
+        var at = 0;
+        foreach (var part in parts)
+        {
+            part.CopyTo(all, at);
+            at += part.Length;
+        }
+
+        return all;
+    }
+
+    [Test]
+    [MethodDataSource(nameof(Utf16Inputs))]
+    public async Task Decode_Utf16AnyChunking_EqualsTheCodePointReference(string name, byte[] bytes, bool bigEndian)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var encoding = bigEndian ? XmlInputEncoding.Utf16BigEndian : XmlInputEncoding.Utf16LittleEndian;
         foreach (var reportNonChar in new[] { false, true })
         {
             var expected = Reference(bytes, encoding, 0, reportNonChar);
