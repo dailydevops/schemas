@@ -1348,7 +1348,7 @@ namespace NetEvolve.Schemas.Xml.Input.Sequence
 }
 namespace NetEvolve.Schemas.Xml.Input.Stream
 {
-    public sealed class XmlStreamReader<TSink> : System.IDisposable
+    public sealed class XmlStreamReader<TSink> : System.IAsyncDisposable, System.IDisposable
         where TSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
     {
         public XmlStreamReader(System.IO.Stream stream, TSink sink, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, int bufferSize = 4096, bool leaveOpen = true) { }
@@ -1356,6 +1356,7 @@ namespace NetEvolve.Schemas.Xml.Input.Stream
         public NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
         public TSink& Sink { get; }
         public void Dispose() { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
         public System.Threading.Tasks.ValueTask<NetEvolve.Schemas.Xml.Contracts.XmlReadStatus> ReadAsync(System.Threading.CancellationToken cancellationToken = default) { }
     }
 }
