@@ -11,4 +11,10 @@ internal enum QueryExpressionKind : byte
 
     /// <summary>A <c>subject</c>.</summary>
     Nodes = 2,
+
+    /// <summary>
+    /// An expression that evaluates to a function item (<c>on-duplicates</c> of <c>xsl:map</c>). The binding may accept function items
+    /// here that its other kinds do not; the item is called through <see cref="IXsltFunctionItemRun"/>.
+    /// </summary>
+    FunctionItem = 3,
 }

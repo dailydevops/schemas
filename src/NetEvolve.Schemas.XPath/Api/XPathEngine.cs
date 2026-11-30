@@ -65,6 +65,7 @@ internal static class XPathEngine
     /// <param name="context">The static context, <see langword="null"/> for <see cref="XPathStaticContext.Default"/>.</param>
     /// <param name="activeHost">The host slots and flags that the host provides.</param>
     /// <param name="optimizations">The rewrites of the optimization stage; every rewrite by default, a test switches some off.</param>
+    /// <param name="allowXPath3">Whether a static context of XPath 3.0 or 3.1 is compiled; only a host inside the assembly group asks for it.</param>
     /// <returns>The compiled expression, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     internal static XPathCompileResult TryCompile(
@@ -72,13 +73,14 @@ internal static class XPathEngine
         string source,
         XPathStaticContext? context,
         XPathHostRequirements activeHost,
-        XPathOptimizations optimizations = XPathOptimizations.All
+        XPathOptimizations optimizations = XPathOptimizations.All,
+        bool allowXPath3 = false
     )
     {
         ArgumentNullException.ThrowIfNull(source);
 
         context ??= XPathStaticContext.Default;
-        if (context.Version != XPathVersion.V20)
+        if (context.Version != XPathVersion.V20 && !allowXPath3)
         {
             return new XPathCompileResult(
                 null,
@@ -92,9 +94,7 @@ internal static class XPathEngine
             );
         }
 
-        if (
-            !XPathParser.TryParse(text, XPathVersion.V20, context.MaxRecursionDepth, out var syntax, out var diagnostic)
-        )
+        if (!XPathParser.TryParse(text, context.Version, context.MaxRecursionDepth, out var syntax, out var diagnostic))
         {
             return new XPathCompileResult(null, diagnostic);
         }

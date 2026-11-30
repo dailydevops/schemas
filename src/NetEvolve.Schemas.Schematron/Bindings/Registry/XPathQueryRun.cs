@@ -35,6 +35,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XPathQueryRun
     : IParameterRun,
         IXsltFunctionRun,
+        IXsltFunctionItemRun,
         IXsltGroupRun,
         IXsltRegexRun,
         IXPathResourceResolver
@@ -163,6 +164,46 @@ internal sealed class XPathQueryRun
         }
 
         return QueryStatus.Ok;
+    }
+
+    public QueryStatus TryCallFunction(
+        QueryExpression source,
+        in XdmItem function,
+        in QueryFocus focus,
+        ReadOnlySpan<XdmSequence> arguments,
+        out XdmSequence result
+    )
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        var query = Cast(source);
+        result = XdmSequence.Empty;
+        if (!function.TryGetFunction(out var target) || target!.Arity != arguments.Length)
+        {
+            _problem = new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationFailed,
+                "The value is not a function item of the arity of the call.",
+                query.Location,
+                "XPTY0004"
+            );
+            return QueryStatus.Problem;
+        }
+
+        var context = Begin(in focus);
+        _level++;
+        try
+        {
+            result = target.Invoke(context, arguments);
+            return QueryStatus.Ok;
+        }
+        catch (XPathException exception)
+        {
+            return Fail(query, exception.Diagnostic);
+        }
+        finally
+        {
+            _level--;
+        }
     }
 
     public QueryStatus TryBindVariable(int slot, QueryExpression value, in QueryFocus focus)

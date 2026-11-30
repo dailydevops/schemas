@@ -21,7 +21,7 @@ internal sealed class SlotReferences
 
     private SlotReferences(QueryStaticScope scope) => _scope = scope;
 
-    /// <summary>Collects the slots the expression reads, in order of first use.</summary>
+    /// <summary>Collects the slots an XPath 2.0 expression reads, in order of first use.</summary>
     /// <param name="text">The expression, which has already compiled.</param>
     /// <param name="scope">The scope it compiled in.</param>
     /// <param name="slots">The slots.</param>
@@ -29,6 +29,20 @@ internal sealed class SlotReferences
     internal static void Collect(
         ReadOnlySpan<char> text,
         QueryStaticScope scope,
+        out int[] slots,
+        out XPathQName[] names
+    ) => Collect(text, scope, XPathVersion.V20, out slots, out names);
+
+    /// <summary>Collects the slots the expression reads, in order of first use.</summary>
+    /// <param name="text">The expression, which has already compiled.</param>
+    /// <param name="scope">The scope it compiled in.</param>
+    /// <param name="version">The language version it compiled under.</param>
+    /// <param name="slots">The slots.</param>
+    /// <param name="names">The name of each slot, parallel to <paramref name="slots"/>.</param>
+    internal static void Collect(
+        ReadOnlySpan<char> text,
+        QueryStaticScope scope,
+        XPathVersion version,
         out int[] slots,
         out XPathQName[] names
     )
@@ -43,7 +57,7 @@ internal sealed class SlotReferences
         }
 
         // The expression has compiled, so it parses.
-        var parsed = XPathParser.TryParse(text, out var tree, out _);
+        var parsed = XPathParser.TryParse(text, version, out var tree, out _);
         Debug.Assert(parsed, "The expression compiled, so it parses.");
 
         var run = new SlotReferences(scope);
@@ -92,6 +106,8 @@ internal sealed class SlotReferences
         }
     }
 
+    // The parameters of an inline function and the variables of a let expression are not shadowed here: a name that is also a visible
+    // variable counts as a read, which only over-approximates the slots the expression needs.
     // The source of a binding sees the variables bound before it; the body sees all of them.
     private void Bind(IReadOnlyList<VariableBinding> bindings, Expression body)
     {

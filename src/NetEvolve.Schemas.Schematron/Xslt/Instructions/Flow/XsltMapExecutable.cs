@@ -12,17 +12,30 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly XsltBodyExecutable _body;
+    private readonly QueryExpression? _onDuplicates;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
 
-    internal XsltMapExecutable(XsltBodyExecutable body, int slotEnd, DocumentLocation location)
+    internal XsltMapExecutable(
+        XsltBodyExecutable body,
+        QueryExpression? onDuplicates,
+        int slotEnd,
+        DocumentLocation location
+    )
     {
         ArgumentNullException.ThrowIfNull(body);
 
         _body = body;
+        _onDuplicates = onDuplicates;
         SlotEnd = slotEnd;
         _location = location;
-        _slots = new SlotSet().Add(body).ToArray();
+        var slots = new SlotSet().Add(body);
+        if (onDuplicates is not null)
+        {
+            _ = slots.Add(onDuplicates);
+        }
+
+        _slots = slots.ToArray();
     }
 
     /// <inheritdoc />
@@ -50,6 +63,12 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
             return QueryStatus.Problem;
         }
 
+        XdmItem combine = default;
+        if (_onDuplicates is not null && !TryEvaluateCombine(frame, out combine))
+        {
+            return QueryStatus.Problem;
+        }
+
         var constructed = items.Result;
         var merged = XdmMap.Empty;
         for (var i = 0; i < constructed.Count; i++)
@@ -61,8 +80,19 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
 
             foreach (var entry in map.Entries())
             {
-                if (merged.TryGetEntry(entry.Key, out _))
+                if (merged.TryGetEntry(entry.Key, out var existing))
                 {
+                    if (_onDuplicates is not null)
+                    {
+                        if (!TryCombine(frame, in combine, existing.Value, entry.Value, out var combined))
+                        {
+                            return QueryStatus.Problem;
+                        }
+
+                        merged = merged.Put(entry.Key, combined);
+                        continue;
+                    }
+
                     return ConstructionOutput.Error(
                         frame,
                         _location,
@@ -77,6 +107,55 @@ internal sealed class XsltMapExecutable : XsltExecutable, IXsltSlotReader, IXslt
 
         sink.Item(XdmItem.FromFunction(merged));
         return ConstructionOutput.Surface(frame, sink, _location);
+    }
+
+    // The function item is evaluated once, with the focus of the instruction.
+    private bool TryEvaluateCombine(XsltFrame frame, out XdmItem combine)
+    {
+        combine = default;
+        using var found = new ItemBuffer(2);
+        if (frame.Run.TryEvaluate(_onDuplicates!, frame.Focus, found) == QueryStatus.Problem)
+        {
+            return false;
+        }
+
+        if (found.Count != 1 || found.Get(0).Kind != XdmItemKind.Function)
+        {
+            _ = ConstructionOutput.Error(
+                frame,
+                _location,
+                "XPTY0004",
+                "The on-duplicates attribute of xsl:map must evaluate to one function item."
+            );
+            return false;
+        }
+
+        combine = found.Get(0);
+        return true;
+    }
+
+    private bool TryCombine(
+        XsltFrame frame,
+        in XdmItem combine,
+        in XdmSequence existing,
+        in XdmSequence added,
+        out XdmSequence combined
+    )
+    {
+        combined = XdmSequence.Empty;
+        if (frame.Run is not IXsltFunctionItemRun run)
+        {
+            _ = ConstructionOutput.Error(
+                frame,
+                _location,
+                "XTDE3365",
+                "The query binding cannot call the on-duplicates function."
+            );
+            return false;
+        }
+
+        return run.TryCallFunction(_onDuplicates!, in combine, frame.Focus, [existing, added], out combined)
+            == QueryStatus.Ok;
     }
 
     private QueryStatus NotMap(XsltFrame frame) =>
