@@ -187,7 +187,7 @@ Schematron lets a schema embed XSLT: stylesheet functions, keys, variables, and 
 2. Keys.
 3. Stylesheet modules (`xsl:include`, `xsl:import`) and access to further documents.
 4. Global variables and parameters, temporary trees, and `let` with element content.
-5. Grouping and analysis of strings with regular expressions.
+5. Grouping, analysis of strings with regular expressions, and numbering.
 
 ### What a schema reaches today
 
@@ -259,6 +259,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:analyze-string` | instruction | 5 | `regex` and `flags` are attribute value templates; `xsl:fallback` inside it is ignored. A regex that is invalid, has invalid flags, or matches the zero-length string is a dynamic error when the instruction runs (XTDE1140, XTDE1145, XTDE1150). `regex-group()` reads the groups of the current matching substring, also inside `xsl:function`; a function body starts with no groups. |
 | `xsl:matching-substring` | child of `xsl:analyze-string` | 5 | |
 | `xsl:non-matching-substring` | child of `xsl:analyze-string` | 5 | |
+| `xsl:number` | instruction | 5 | `value`, or counting at the levels `single`, `multiple`, and `any` with `count` and `from`; the numbers are formatted by the integer formatter of `format-integer` (`format`, `grouping-separator`, `grouping-size`, `ordinal`). The attributes are constants, not attribute value templates ([#681](https://github.com/dailydevops/schemas/issues/681)); `lang` and `letter-value` are read and have no effect; `start-at` (XSLT 3.0) is the unsupported construct error. Nothing is counted at the levels `single` and `multiple` when `from` matches no ancestor, and at the level `any` when it matches no node before the node. |
 
 The module linker (stage 3) is not an entry of the registry: it handles `xsl:include`, `xsl:import`, and the root elements `xsl:stylesheet` and `xsl:transform` of a module, with import precedence and cycle detection, and loads modules through the resolver of the builder. The build runs it in the resolve stage, with the loader of the Schematron `include`, so the resource limits are shared ([#832](https://github.com/dailydevops/schemas/issues/832)).
 
@@ -272,7 +273,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:mode` | DEF-04 ([#16](https://github.com/dailydevops/schemas/issues/16)) |
 | `xsl:apply-imports` | DEF-05 ([#17](https://github.com/dailydevops/schemas/issues/17)) |
 | `xsl:next-match` | DEF-06 ([#18](https://github.com/dailydevops/schemas/issues/18)) |
-| `xsl:number` | DEF-07 ([#19](https://github.com/dailydevops/schemas/issues/19)) |
 | `xsl:evaluate` | DEF-10 ([#22](https://github.com/dailydevops/schemas/issues/22)) |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
