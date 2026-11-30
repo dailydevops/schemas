@@ -273,6 +273,15 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
             _xml.Comment(" evaluation stopped, code " + summary.StopCode.ToString() + " ");
         }
 
+        if (summary.SuppressedEvaluationErrors > 0)
+        {
+            _xml.Comment(
+                " suppressed evaluation errors: "
+                    + summary.SuppressedEvaluationErrors.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + " "
+            );
+        }
+
         _xml.EndDocument();
         _ended = true;
         IsCompleted = !_isStream;
