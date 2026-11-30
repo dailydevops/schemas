@@ -53,7 +53,7 @@ public sealed class XPathExpression
     /// <param name="expression">The expression text; the compiled expression keeps a copy.</param>
     /// <param name="context">The static context.</param>
     /// <param name="activeHost">The host slots and flags the host provides.</param>
-    /// <returns>The result.</returns>
+    /// <returns>The result; a host (a package with <c>InternalsVisibleTo</c>) may compile under XPath 3.0 and 3.1, the public overloads stay XPath 2.0.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     internal static XPathCompileResult TryCompile(
         ReadOnlySpan<char> expression,
@@ -63,7 +63,7 @@ public sealed class XPathExpression
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return XPathEngine.TryCompile(expression, expression.ToString(), context, activeHost);
+        return XPathEngine.TryCompile(expression, expression.ToString(), context, activeHost, allowXPath3: true);
     }
 
     /// <summary>Compiles an expression; never throws for syntax errors.</summary>

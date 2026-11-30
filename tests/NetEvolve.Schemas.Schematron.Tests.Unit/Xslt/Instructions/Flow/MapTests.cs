@@ -220,10 +220,10 @@ public class MapTests
     }
 
     [Test]
-    public async Task Map_OnDuplicates_IsUnsupported()
+    public async Task Map_OnDuplicates_CompilesAsAFunctionItemExpression()
     {
         var harness = new FlowHarness(X("map", 10, A("on-duplicates", "'x'")));
 
-        await Assert.That(harness.CompileCodes).IsEqualTo("NES3204");
+        await Assert.That(harness.CompileCodes).IsEqualTo(string.Empty);
     }
 }

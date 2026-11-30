@@ -313,6 +313,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         var source = text.ToString();
 
         var statics = StaticContextOf(scope, out var activeHost);
+        if (kind == QueryExpressionKind.FunctionItem && !_xpath10Compatibility)
+        {
+            // Inline functions and dynamic calls are XPath 3.0; only this kind reads them, so the other expressions stay XPath 2.0 (#1626).
+            statics = statics.ToBuilder().WithVersion(XPathVersion.V31).Build();
+        }
 
         // The four atomic types of the first release keep their dedicated check; any other sequence type is bound here (#392).
         SequenceTypeCheck? typeCheck = null;
@@ -335,7 +340,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             return false;
         }
 
-        SlotReferences.Collect(text, scope, out var slots, out var names);
+        SlotReferences.Collect(text, scope, statics.Version, out var slots, out var names);
         expression = new XPathQueryExpression(
             result.Expression!,
             new DocumentLocation(scope.BaseUri, 0, 0),

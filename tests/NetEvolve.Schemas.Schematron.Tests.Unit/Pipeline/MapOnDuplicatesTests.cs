@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
 using System.Linq;
 using System.Threading.Tasks;
+using NetEvolve.Schemas;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -11,15 +12,15 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 public class MapOnDuplicatesTests
 {
     private const string Attributes =
-        " queryBinding=\"xslt3\" schematronEdition=\"2025\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\""
-        + " xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\"";
+        " queryBinding=\"xslt3\" schematronEdition=\"2025\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"";
 
     private static ValidationResult Run(string onDuplicates, string entries, string test)
     {
         var attribute = onDuplicates.Length == 0 ? string.Empty : $" on-duplicates=\"{onDuplicates}\"";
         var validator = Build(
             Wrap(
-                $"<xsl:variable name=\"m\" as=\"item()*\"><xsl:map{attribute}>{entries}</xsl:map></xsl:variable>"
+                "<ns prefix=\"map\" uri=\"http://www.w3.org/2005/xpath-functions/map\"/>"
+                    + $"<xsl:variable name=\"m\" as=\"item()*\"><xsl:map{attribute}>{entries}</xsl:map></xsl:variable>"
                     + $"<pattern id=\"p\"><rule context=\"a\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
                 Attributes
             )
@@ -32,13 +33,15 @@ public class MapOnDuplicatesTests
     private static bool Raised(ValidationResult result, string constraint) =>
         result.Issues.Any(issue => issue.Constraint == constraint);
 
+    // The xslt3 binding reads XPath 2.0 outside on-duplicates, so a result cannot be looked up with map:get: the function checks its
+    // own arguments and raises an error when they are not the expected pair, so a clean run proves the calls and their order.
     [Test]
-    public async Task OnDuplicates_InlineFunction_CombinesTheValues()
+    public async Task OnDuplicates_InlineFunction_IsCalledWithExistingAndNew()
     {
         var result = Run(
-            "function($existing, $new) { $existing, $new }",
+            "function($existing, $new) { if ($existing = 1 and $new = 2) then ($existing, $new) else error() }",
             Entry("'k'", "1") + Entry("'k'", "2"),
-            "count(map:get($m, 'k')) = 2"
+            "exists($m)"
         );
 
         await Assert.That(result.Issues).IsEmpty();
@@ -48,21 +51,22 @@ public class MapOnDuplicatesTests
     public async Task OnDuplicates_ThreeEntries_FoldsInDocumentOrder()
     {
         var result = Run(
-            "function($existing, $new) { $existing * 10 + $new }",
-            Entry("'k'", "1") + Entry("'k'", "2") + Entry("'k'", "3"),
-            "map:get($m, 'k') = 123"
+            "function($existing, $new) { if (count($existing) = 1 and $existing = 1 and $new = 2) then 3 "
+                + "else if (count($existing) = 1 and $existing = 3 and $new = 4) then 7 else error() }",
+            Entry("'k'", "1") + Entry("'k'", "2") + Entry("'k'", "4"),
+            "exists($m)"
         );
 
         await Assert.That(result.Issues).IsEmpty();
     }
 
     [Test]
-    public async Task OnDuplicates_ValueOfAnotherKey_IsKept()
+    public async Task OnDuplicates_OtherKeys_AreNotCombined()
     {
         var result = Run(
-            "function($existing, $new) { $new }",
+            "function($existing, $new) { if ($existing = 1 and $new = 2) then $new else error() }",
             Entry("'k'", "1") + Entry("'j'", "5") + Entry("'k'", "2"),
-            "map:get($m, 'k') = 2 and map:get($m, 'j') = 5"
+            "exists($m)"
         );
 
         await Assert.That(result.Issues).IsEmpty();
@@ -93,21 +97,17 @@ public class MapOnDuplicatesTests
     }
 
     [Test]
-    public async Task OnDuplicates_FunctionRaisesError_IsReportedWithItsCode()
+    public async Task OnDuplicates_FunctionRaisesError_IsReported()
     {
-        var result = Run(
-            "function($a, $b) { error(xs:QName('xs:anyURI'), 'x') }",
-            Entry("'k'", "1") + Entry("'k'", "2"),
-            "exists($m)"
-        );
+        var result = Run("function($a, $b) { error() }", Entry("'k'", "1") + Entry("'k'", "2"), "exists($m)");
 
-        await Assert.That(result.Issues).IsNotEmpty();
+        await Assert.That(Raised(result, "FOER0000")).IsTrue();
     }
 
     [Test]
-    public async Task OnDuplicates_NoDuplicate_DoesNotCallTheFunction()
+    public async Task OnDuplicates_NoSharedKey_DoesNotCallTheFunction()
     {
-        var result = Run("function($a, $b) { error() }", Entry("'k'", "1") + Entry("'j'", "2"), "map:size($m) = 2");
+        var result = Run("function($a, $b) { error() }", Entry("'k'", "1") + Entry("'j'", "2"), "exists($m)");
 
         await Assert.That(result.Issues).IsEmpty();
     }
