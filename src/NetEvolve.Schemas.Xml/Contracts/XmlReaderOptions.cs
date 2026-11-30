@@ -48,6 +48,7 @@ public sealed class XmlReaderOptions
     /// (section 3.3.3), the tree reports <see cref="Dtd.Model.DtdAttributeType.Id"/> for it, and a value that is not an NCName
     /// (<see cref="XmlErrorCodes.XML8001"/>) or that repeats an earlier <c>xml:id</c> value (<see cref="XmlErrorCodes.XML8002"/>) stops the read.
     /// An <c>xml:id</c> attribute that the document type declaration declares as ID is left to the DTD ID checks, so nothing is reported twice.
+    /// A declaration as any other type (for example CDATA or NMTOKEN) is overridden: the attribute is treated as ID.
     /// </remarks>
     public bool XmlId => _xmlId;
 

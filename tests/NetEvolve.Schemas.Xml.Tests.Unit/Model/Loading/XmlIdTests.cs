@@ -1,9 +1,12 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Model.Loading;
 
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 using NetEvolve.Schemas.Xml.Model.Loading;
 
 /// <summary>The opt-in xml:id support of the reader (DEF-67, #79).</summary>
@@ -70,7 +73,7 @@ public class XmlIdTests
     [Arguments("<r xml:id=\"a:b\"/>")]
     [Arguments("<r xml:id=\"\"/>")]
     [Arguments("<r xml:id=\"a b\"/>")]
-    public async Task On_ValueThatIsNoNcName_ReportsXml5001(string xml)
+    public async Task On_ValueThatIsNoNcName_ReportsXml8001(string xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
 
@@ -78,11 +81,13 @@ public class XmlIdTests
     }
 
     [Test]
-    public async Task On_DuplicateValue_ReportsXml5002AtTheSecondOccurrence()
+    public async Task On_DuplicateValue_ReportsXml8002AtTheSecondOccurrence()
     {
         var diagnostic = Fail("<r><a xml:id=\"x\"/><b xml:id=\" x \"/></r>", On).Diagnostic!;
 
         await Assert.That(diagnostic.Code).IsEqualTo(XmlErrorCodes.XML8002);
+        await Assert.That(diagnostic.Position.Line).IsEqualTo(1);
+        await Assert.That(diagnostic.Position.Column).IsGreaterThan(20);
     }
 
     [Test]
@@ -90,13 +95,37 @@ public class XmlIdTests
     {
         // The DTD declares xml:id as ID: the reader does not report the duplicate, so the DTD ID checks report it once.
         const string xml =
-            "<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST a xml:id ID #IMPLIED>]><r><a xml:id=\"x\"/><a xml:id=\"x\"/></r>";
+            "<!DOCTYPE r [<!ELEMENT r (a*)><!ELEMENT a EMPTY><!ATTLIST a xml:id ID #IMPLIED>]><r><a xml:id=\"x\"/><a xml:id=\"x\"/></r>";
 
         var tree = XmlDocumentLoader.Load(xml.AsSpan(), On.WithDtdProcessing(true));
 
         await Assert
             .That(tree.Document.FirstChild.FirstChild.FirstAttribute.AttributeType)
             .IsEqualTo(DtdAttributeType.Id);
+
+        // The DTD ID check runs once and reports the duplicate once; the reader adds no XML8002.
+        var result = DtdValidatingPipeline.Validate(xml.AsSpan(), readerOptions: On.WithDtdProcessing(true));
+
+        await Assert.That(result.IsWellFormed).IsTrue();
+        await Assert.That(result.Issues.Issues.Count(i => i.Severity == IssueSeverity.Error)).IsEqualTo(1);
+        await Assert.That(result.Issues.Issues.Count(i => i.Code == DtdValidityCodes.XML5009.Code)).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("CDATA")]
+    [Arguments("NMTOKEN")]
+    public async Task On_DtdDeclaredNonIdType_IsOverriddenToId(string type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        var tree = XmlDocumentLoader.Load(
+            ("<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST r xml:id " + type + " #IMPLIED>]><r xml:id=\" q \"/>").AsSpan(),
+            On.WithDtdProcessing(true)
+        );
+        var attribute = tree.Document.FirstChild.FirstAttribute;
+
+        await Assert.That(attribute.AttributeType).IsEqualTo(DtdAttributeType.Id);
+        await Assert.That(attribute.StringValue).IsEqualTo("q");
     }
 
     [Test]
