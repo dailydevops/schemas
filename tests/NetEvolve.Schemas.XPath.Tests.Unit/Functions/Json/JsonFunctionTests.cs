@@ -17,8 +17,7 @@ public class JsonFunctionTests
 
     private static string Run(string expression, DocumentsHarness.FakeResolver? resolver = null)
     {
-        var compiled =
-            MapFixture.TryCompile(expression, out var diagnostic)
+        var compiled = MapFixture.TryCompile(expression, out var diagnostic)
             ?? throw new InvalidOperationException($"'{expression}' does not compile: {diagnostic.Code}");
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         try
@@ -41,12 +40,15 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('-0')", "double:-0")]
     [Arguments("fn:parse-json('\"a\"')", "string:a")]
     [Arguments("fn:parse-json('\"\\u0041\\n\\/\"') => string-length()", "integer:3")]
-    [Arguments("fn:parse-json('\"\\ud83d\\ude00\"') => string-length()", "integer:2")]
+    [Arguments("fn:parse-json('\"\\ud83d\\ude00\"') => string-length()", "integer:1")]
     [Arguments("array:size(fn:parse-json('[]'))", "integer:0")]
     [Arguments("array:size(fn:parse-json('[1, [2, 3], null]'))", "integer:3")]
     [Arguments("array:get(fn:parse-json('[1, \"x\"]'), 2)", "string:x")]
     [Arguments("map:size(fn:parse-json('{}'))", "integer:0")]
-    [Arguments("map:get(fn:parse-json('{\"a\": {\"b\": [true]}}'), 'a') => map:get('b') => array:get(1)", "boolean:True")]
+    [Arguments(
+        "map:get(fn:parse-json('{\"a\": {\"b\": [true]}}'), 'a') => map:get('b') => array:get(1)",
+        "boolean:True"
+    )]
     [Arguments("map:contains(fn:parse-json('{\"a\": null}'), 'a')", "boolean:True")]
     [Arguments("map:get(fn:parse-json('{\"a\": null}'), 'a')", "()")]
     [Arguments("map:get(fn:parse-json('{\"a\":1,\"a\":2}'), 'a')", "double:1")]
@@ -148,9 +150,7 @@ public class JsonFunctionTests
 
         var resolver = new DocumentsHarness.FakeResolver().Add(Uri, "{\"a\": [1, 2]}");
 
-        await Assert
-            .That(Run("array:size(map:get(fn:json-doc('" + Uri + "'), 'a'))", resolver))
-            .IsEqualTo("integer:2");
+        await Assert.That(Run("array:size(map:get(fn:json-doc('" + Uri + "'), 'a'))", resolver)).IsEqualTo("integer:2");
         await Assert
             .That(Run("map:get(fn:json-doc('" + Uri + "', map { 'liberal': true() }), 'a') => array:size()", resolver))
             .IsEqualTo("integer:2");
