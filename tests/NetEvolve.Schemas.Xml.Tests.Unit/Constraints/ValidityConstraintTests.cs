@@ -118,7 +118,7 @@ public class ValidityConstraintTests
 
     [Test]
     public async Task EntityDeclared_UndeclaredParameterEntityReferenceInsideADeclaration_ReportsXml5024() =>
-        await ReportsValidity(ExternalSubsetDocument, "XML5024", ("ext.dtd", "<!ELEMENT r %undeclared;>"));
+        await ReportsValidity(ExternalSubsetDocument, "XML5024", ("ext.dtd", "<!ELEMENT r %undeclared; ANY>"));
 
     [Test]
     public async Task EntityDeclared_DeclaredParameterEntityReference_IsValid() =>

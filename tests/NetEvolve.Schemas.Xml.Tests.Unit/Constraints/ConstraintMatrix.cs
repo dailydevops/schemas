@@ -357,9 +357,7 @@ internal static class ConstraintMatrix
             "4.1",
             "XML5024",
             ["#647"],
-            [
-                Gp + "Gap_EntityDeclaredValidityForm_IsNotReported_Issue647",
-            ],
+            [Gp + "Gap_EntityDeclaredValidityForm_IsNotReported_Issue647"],
             [
                 DocumentStep + "DocumentReportTests.EntityDeclared_ReferenceToADeclaredEntity_ReportsNothing",
                 Vc + "EntityDeclared_DeclaredParameterEntityReference_IsValid",
