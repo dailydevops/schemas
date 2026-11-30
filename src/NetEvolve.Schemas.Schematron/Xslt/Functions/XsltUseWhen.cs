@@ -144,6 +144,6 @@ internal static class XsltUseWhen
             }
         }
 
-        return false;
+        return XsltShadowAttributes.TryGet(node, localName, !isXslt, out text);
     }
 }

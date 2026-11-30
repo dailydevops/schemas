@@ -74,6 +74,6 @@ internal static class XsltStandardScope
             }
         }
 
-        return null;
+        return XsltShadowAttributes.TryGet(node, local, !inXslt, out var shadow) ? shadow : null;
     }
 }

@@ -137,7 +137,12 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             : names.GetString(name.NamespaceUri);
         if (string.Equals(uri, XsltInstructionRegistry.Namespace, StringComparison.Ordinal))
         {
-            return TryReadStandard(context, element, local, attribute.StringValue, ref inherit);
+            // A shadow attribute (xsl:_name, #1636) stands for the standard attribute that it names, with its evaluated value.
+            return
+                XsltShadowAttributes.TryGetValue(attribute, out var shadow)
+                && !string.Equals(local, "_use-attribute-sets", StringComparison.Ordinal)
+                ? TryReadStandard(context, element, local.Substring(1), shadow, ref inherit)
+                : TryReadStandard(context, element, local, attribute.StringValue, ref inherit);
         }
 
         if (!AttributeValueTemplate.TryCompile(context, element, local, attribute.StringValue, out var template))

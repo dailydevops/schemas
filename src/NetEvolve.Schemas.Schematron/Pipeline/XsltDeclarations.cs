@@ -152,6 +152,7 @@ internal sealed class XsltDeclarations
         {
             var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
             var scope = step.Scope(declaration.Element);
+            ok &= XsltShadowAttributes.TryApply(declaration.Element, binding, scope, sink, statics);
             ok &= XsltUseWhen.TryIsExcluded(declaration.Element, binding, scope, sink, out var excluded, statics);
             if (excluded)
             {
@@ -164,6 +165,8 @@ internal sealed class XsltDeclarations
                 statics ??= new XsltStaticValues();
                 ok &= TryAddStatic(declaration.Element, binding, scope, settings, statics, sink);
             }
+
+            ok &= XsltShadowAttributes.TryApplyDescendants(declaration.Element, binding, scope, sink, statics);
         }
 
         kept =
