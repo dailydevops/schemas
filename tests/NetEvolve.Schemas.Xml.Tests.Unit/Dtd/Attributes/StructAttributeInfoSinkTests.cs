@@ -103,7 +103,7 @@ public class StructAttributeInfoSinkTests
         wrapper.EndElement(name);
         wrapper.EndDocument();
 
-        await Assert.That(wrapper.Sink.Other).IsEqualTo(6);
+        await Assert.That(wrapper.Sink.Other).IsEqualTo(7);
         await Assert.That(wrapper.Sink.Infos).IsEqualTo(1);
         await Assert.That(wrapper.Sink.Ended).IsTrue();
     }
