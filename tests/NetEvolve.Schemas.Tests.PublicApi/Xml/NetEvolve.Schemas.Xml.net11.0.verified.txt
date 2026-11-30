@@ -70,6 +70,10 @@ namespace NetEvolve.Schemas.Xml.Contracts
         void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position);
         void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind);
     }
+    public interface IXmlSkippedEntitySink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
+    {
+        void SkippedEntityReference(System.ReadOnlySpan<char> name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position);
+    }
     public readonly ref struct XmlDeclaration
     {
         public XmlDeclaration(System.ReadOnlySpan<char> version, System.ReadOnlySpan<char> encoding, bool? standalone) { }
