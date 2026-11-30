@@ -95,4 +95,39 @@ public class DefaultCollationTests
 
         await Assert.That(harness.Tree()).IsEqualTo("ABab");
     }
+
+    private static ConstructionHarness Under(string fragment) =>
+        new(fragment, rootAttributes: $"exclude-result-prefixes=\"#all\" default-collation=\"{CaseBlind}\"");
+
+    [Test]
+    public async Task Iterate_ParamSelect_WhileAndOnCompletion_KeepTheDefaultCollation()
+    {
+        var harness = Under(
+            "<xsl:iterate select=\"(1)\"><xsl:param name=\"p\" select=\"101\"/><xsl:on-completion select=\"102\"/></xsl:iterate>"
+        );
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(DefaultOf(harness, "101")).IsEqualTo(CaseBlind);
+        await Assert.That(DefaultOf(harness, "102")).IsEqualTo(CaseBlind);
+    }
+
+    [Test]
+    public async Task NextIteration_ParamSelect_KeepsTheDefaultCollation()
+    {
+        var harness = Under(
+            "<xsl:iterate select=\"(1)\"><xsl:param name=\"p\" select=\"0\"/><xsl:next-iteration><xsl:with-param name=\"p\" select=\"103\"/></xsl:next-iteration></xsl:iterate>"
+        );
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(DefaultOf(harness, "103")).IsEqualTo(CaseBlind);
+    }
+
+    [Test]
+    public async Task Catch_Select_KeepsTheDefaultCollation()
+    {
+        var harness = Under("<xsl:try><xsl:sequence select=\"1\"/><xsl:catch select=\"104\"/></xsl:try>");
+
+        await Assert.That(harness.Executable).IsNotNull();
+        await Assert.That(DefaultOf(harness, "104")).IsEqualTo(CaseBlind);
+    }
 }
