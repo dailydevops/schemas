@@ -475,7 +475,9 @@ public class XmlStreamReaderTests
 
         await Assert.That(bytePool.AllReturned).IsTrue();
         await Assert.That(charPool.AllReturned).IsTrue();
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
         await Assert.That(bytePool.AllReturned).IsTrue();
         await Assert.That(charPool.AllReturned).IsTrue();
     }
@@ -489,7 +491,9 @@ public class XmlStreamReaderTests
         var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
         _ = await reader.ReadAsync(cancellationToken);
 
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(stream.IsDisposed).IsFalse();
     }
@@ -504,10 +508,53 @@ public class XmlStreamReaderTests
         _ = await reader.ReadAsync(cancellationToken);
         await Assert.That(stream.IsDisposed).IsFalse();
 
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(stream.IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task DisposeAsync_WhenTheReaderOwnsTheStream_DisposesItAsynchronously(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
+        var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(), null, 4096, leaveOpen: false);
+        _ = await reader.ReadAsync(cancellationToken);
+
+        await reader.DisposeAsync();
+        await reader.DisposeAsync();
+
+#if NET9_0
+        // net9.0 runs against the netstandard2.0 library leg, where Stream has no asynchronous disposal.
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(0);
+#else
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(1);
+#endif
+        await Assert.That(stream.IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task DisposeAsync_ByDefault_LeavesTheStreamOpen(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
+        var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
+        _ = await reader.ReadAsync(cancellationToken);
+
+        await reader.DisposeAsync();
+
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(0);
+        await Assert.That(stream.IsDisposed).IsFalse();
+        await Assert.That(async () => await reader.ReadAsync(cancellationToken)).Throws<ObjectDisposedException>();
     }
 
     [Test]
@@ -517,7 +564,9 @@ public class XmlStreamReaderTests
 
         using var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
         var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
+#pragma warning disable CA1849, VSTHRD103 // the synchronous path is under test
         reader.Dispose();
+#pragma warning restore CA1849, VSTHRD103
 
         await Assert.That(async () => await reader.ReadAsync(cancellationToken)).Throws<ObjectDisposedException>();
     }
