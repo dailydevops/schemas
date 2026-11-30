@@ -625,6 +625,11 @@ internal sealed class XsltDeclarations
     )
     {
         scope = XsltStandardScope.Apply(element, scope);
+        if (!XsltStandardScope.CheckDefaultCollation(element, scope, _binding, problems))
+        {
+            return null;
+        }
+
         XsltExecutable? Child(XPathNode child, QueryStaticScope inner)
         {
             if (
@@ -695,7 +700,8 @@ internal sealed class XsltDeclarations
             visible,
             outer.BaseUri,
             outer.Edition,
-            defaultElementNamespace: outer.DefaultElementNamespace
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
         );
         if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded, _statics))
         {

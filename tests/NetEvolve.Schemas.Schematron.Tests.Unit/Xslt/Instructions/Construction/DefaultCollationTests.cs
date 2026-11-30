@@ -75,7 +75,8 @@ public class DefaultCollationTests
     [Test]
     public async Task Sort_WithoutACollationAttribute_OrdersByTheDefaultCollation()
     {
-        const string sort = "<xsl:for-each select=\"('b', 'A', 'a', 'B')\"><xsl:sort select=\".\"/><xsl:value-of select=\".\"/></xsl:for-each>";
+        const string sort =
+            "<xsl:for-each select=\"('b', 'A', 'a', 'B')\"><xsl:sort select=\".\"/><xsl:value-of select=\".\"/></xsl:for-each>";
         var blind = new ConstructionHarness(sort, rootAttributes: $"default-collation=\"{CaseBlind}\"");
         var plain = new ConstructionHarness(sort);
 

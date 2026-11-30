@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -9,7 +10,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>fn:compare</c> of the two values with the default collation): an <c>xs:anyURI</c> is promoted to <c>xs:string</c>
 /// (XPath 2.0, B.1), and the strings are compared by Unicode codepoint.
 /// </summary>
-/// <remarks>Limitation: only the Unicode codepoint collation exists (<see cref="CodepointComparison"/>). Allocates nothing.</remarks>
+/// <remarks>The codepoint order is the default (<see cref="CodepointComparison"/>) and allocates nothing; a host default collation takes <see cref="TryCompare"/> (#1576).</remarks>
 internal static class TextComparison
 {
     /// <summary>Compares two strings by a relation.</summary>
@@ -34,6 +35,42 @@ internal static class TextComparison
             _ => ComparisonRelations.Holds(relation, CodepointComparison.Compare(a, b)),
         };
     }
+
+    /// <summary>Compares two operands by a relation in a collation when both are strings or URIs.</summary>
+    /// <param name="collation">The default collation of the static context, never the codepoint collation, which the operator table serves.</param>
+    /// <param name="relation">The relation.</param>
+    /// <param name="left">The left operand.</param>
+    /// <param name="right">The right operand.</param>
+    /// <param name="holds">Whether the relation holds, when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="false"/> when an operand is neither a string nor a URI, which the operator table decides.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="relation"/> is not a defined relation.</exception>
+    public static bool TryCompare(
+        XPathCollation collation,
+        ComparisonRelation relation,
+        in XdmItem left,
+        in XdmItem right,
+        out bool holds
+    )
+    {
+        ComparisonRelations.Check(relation);
+
+        holds = false;
+        if (!TryText(left, out var a) || !TryText(right, out var b))
+        {
+            return false;
+        }
+
+        holds = relation switch
+        {
+            ComparisonRelation.Equal => collation.AreEqual(a!, b!),
+            ComparisonRelation.NotEqual => !collation.AreEqual(a!, b!),
+            _ => ComparisonRelations.Holds(relation, collation.Compare(a!, b!)),
+        };
+        return true;
+    }
+
+    private static bool TryText(in XdmItem item, out string? text) =>
+        item.TryGetString(out text) || item.TryGetAnyUri(out text);
 
     private static string Text(in XdmItem item) =>
         item.TryGetString(out var text) ? text!

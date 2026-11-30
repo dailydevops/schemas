@@ -70,7 +70,9 @@ internal sealed class MiniBinding : IQueryBinding, ICollationBinding
     /// <summary>Knows the case-blind collation of the tests besides the codepoint collation.</summary>
     public XPathCollation? DefaultCollationOf(QueryStaticScope scope)
     {
-        foreach (var token in (scope.DefaultCollation ?? string.Empty).Split([' '], StringSplitOptions.RemoveEmptyEntries))
+        foreach (
+            var token in (scope.DefaultCollation ?? string.Empty).Split([' '], StringSplitOptions.RemoveEmptyEntries)
+        )
         {
             if (string.Equals(token, CaseBlindCollation.UriText, StringComparison.Ordinal))
             {

@@ -14,7 +14,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal static class ConstructionCompile
 {
     internal const string SchemaReason = "schema-aware construction needs xsl:import-schema (#23)";
-    internal const string StandardReason = "only the codepoint collation is supported as the default collation (#815)";
+    internal const string StandardReason =
+        "none of the collation URIs is a collation that the binding supports; the codepoint collation always is (#1576)";
 
     /// <summary>Reads a required attribute as a template.</summary>
     /// <param name="context">The compile context.</param>

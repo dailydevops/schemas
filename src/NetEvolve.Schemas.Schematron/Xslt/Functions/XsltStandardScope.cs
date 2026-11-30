@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// The standard attributes of XSLT 2.0 section 3.5 that change the static context of the expressions of an element: the
-/// <c>xpath-default-namespace</c> of the element or of its nearest ancestor that has one. An XSLT element carries the attribute without
+/// <c>xpath-default-namespace</c> and the <c>default-collation</c> of the element or of its nearest ancestor that has one. An XSLT element carries the attribute without
 /// a namespace, every other element carries <c>xsl:xpath-default-namespace</c>.
 /// </summary>
 internal static class XsltStandardScope
@@ -16,7 +16,10 @@ internal static class XsltStandardScope
     /// <summary>The name of the attribute that gives the default namespace of element names in expressions.</summary>
     internal const string XPathDefaultNamespace = "xpath-default-namespace";
 
-    /// <summary>Gets the scope of the expressions of an element: <paramref name="scope"/> with the in-scope default element namespace.</summary>
+    /// <summary>The name of the attribute that gives the list of default collation URIs (XSLT 2.0 section 3.6.1).</summary>
+    internal const string DefaultCollation = "default-collation";
+
+    /// <summary>Gets the scope of the expressions of an element: <paramref name="scope"/> with the in-scope default element namespace and default collation.</summary>
     /// <param name="element">The element.</param>
     /// <param name="scope">The scope of the element before its standard attributes.</param>
     /// <returns>The scope.</returns>
@@ -30,20 +33,83 @@ internal static class XsltStandardScope
         }
 
         var names = element.Tree.Names;
+        var namespaceFound = false;
+        var collationFound = false;
         for (
             var current = element.Node;
-            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element && !(namespaceFound && collationFound);
             current = current.Parent
         )
         {
-            var value = Read(current, names, XPathDefaultNamespace);
+            // The nearest element that has the attribute decides, for each attribute on its own.
+            var value = namespaceFound ? null : Read(current, names, XPathDefaultNamespace);
             if (value is not null)
             {
-                return scope.WithDefaultElementNamespace(value.Trim());
+                scope = scope.WithDefaultElementNamespace(value.Trim());
+                namespaceFound = true;
+            }
+
+            value = collationFound ? null : Read(current, names, DefaultCollation);
+            if (value is not null)
+            {
+                scope = scope.WithDefaultCollation(value);
+                collationFound = true;
             }
         }
 
         return scope;
+    }
+
+    /// <summary>
+    /// Checks the <c>default-collation</c> of an XSLT element: a list without a URI that the binding supports is an unsupported construct
+    /// (XTSE0125 in the specification). A literal result element checks its own attribute, so this one skips it.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <param name="scope">The scope of the element.</param>
+    /// <param name="binding">The binding that knows the collations, <see langword="null"/> for the built-in ones.</param>
+    /// <param name="problems">The sink that receives the problem.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool CheckDefaultCollation(
+        XPathNode element,
+        QueryStaticScope scope,
+        IQueryBinding? binding,
+        IProblemSink problems
+    )
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(problems);
+
+        if (element.Tree is null)
+        {
+            return true;
+        }
+
+        var names = element.Tree.Names;
+        if (
+            !string.Equals(
+                names.GetString(element.Node.Name.NamespaceUri),
+                XsltInstructionRegistry.Namespace,
+                StringComparison.Ordinal
+            )
+        )
+        {
+            return true;
+        }
+
+        var value = Read(element.Node, names, DefaultCollation);
+        if (value is null || QueryCollations.DefaultOf(binding, scope.WithDefaultCollation(value)) is not null)
+        {
+            return true;
+        }
+
+        XsltProblems.Report(
+            problems,
+            SchematronDiagnosticCodes.XsltUnsupported,
+            $"The attribute 'default-collation' of the xsl:{names.GetString(element.Node.Name.Local)} element is not supported: none of its collation URIs is a collation that the binding supports; the codepoint collation always is.",
+            element,
+            "XTSE0125"
+        );
+        return false;
     }
 
     /// <summary>Reads a standard attribute of an element, which is in the XSLT namespace unless the element is an XSLT element.</summary>

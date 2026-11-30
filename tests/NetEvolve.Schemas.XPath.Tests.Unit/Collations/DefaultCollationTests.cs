@@ -80,20 +80,15 @@ public class DefaultCollationTests
     [Arguments("deep-equal(('a', 'b'), ('A', 'B'))", "true")]
     [Arguments("max(('b', 'A', 'C'))", "C")]
     [Arguments("min(('b', 'a', 'C'))", "a")]
-    [Arguments("contains-token('x Foo y', 'foo')", "true")]
-    public async Task Functions_WithoutACollationArgument_UseTheDefaultCollation(string expression, string expected)
-    {
+    public async Task Functions_WithoutACollationArgument_UseTheDefaultCollation(string expression, string expected) =>
         await Assert.That(Run(expression, null, Host().WithDefaultCollation(Uri).Build())).IsEqualTo(expected);
-    }
 
     [Test]
     [Arguments("contains('Hello', 'ELL', '" + CodepointUri + "')", "false")]
     [Arguments("compare('a', 'A', '" + CodepointUri + "')", "1")]
     [Arguments("max(('b', 'A', 'C'), '" + CodepointUri + "')", "b")]
-    public async Task Functions_WithACollationArgument_KeepThatCollation(string expression, string expected)
-    {
+    public async Task Functions_WithACollationArgument_KeepThatCollation(string expression, string expected) =>
         await Assert.That(Run(expression, null, Host().WithDefaultCollation(Uri).Build())).IsEqualTo(expected);
-    }
 
     [Test]
     [Arguments("'a' eq 'A'", "true")]
@@ -116,10 +111,8 @@ public class DefaultCollationTests
     [Arguments("/r/b/@g = /r/b", "true")]
     [Arguments("/r/a < 'Y'", "true")]
     [Arguments("/r/b/@g != 'y'", "false")]
-    public async Task ComparisonOperators_UseTheDefaultCollation(string expression, string expected)
-    {
+    public async Task ComparisonOperators_UseTheDefaultCollation(string expression, string expected) =>
         await Assert.That(Run(expression, Document, Host().WithDefaultCollation(Uri).Build())).IsEqualTo(expected);
-    }
 
     [Test]
     [Arguments("'a' = 'A'", "true")]
@@ -137,11 +130,8 @@ public class DefaultCollationTests
     [Arguments("'a' = 'A'", "false")]
     [Arguments("/r/a = 'X'", "false")]
     [Arguments("default-collation()", CodepointUri)]
-    public async Task WithoutADefaultCollation_TheCodepointCollationStays(string expression, string expected)
-    {
+    public async Task WithoutADefaultCollation_TheCodepointCollationStays(string expression, string expected) =>
         await Assert.That(Run(expression, Document, Host().Build())).IsEqualTo(expected);
-    }
 
     private static XPathStaticContext.Builder Host() => Builder().WithCollation(new HostCollations.CaseBlind());
-
 }

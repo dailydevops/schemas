@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -38,13 +39,18 @@ internal static class ComparisonLowerings
 
         var left = context.Lower(node.Left);
         var right = context.Lower(node.Right);
+
+        // The codepoint collation is the fast path of the table; only a host default collation reaches the nodes.
+        var collation = ReferenceEquals(context.StaticContext.DefaultCollation, CodepointCollation.Instance)
+            ? null
+            : context.StaticContext.DefaultCollation;
         return node.Operator switch
         {
             >= ComparisonOperator.NodeIs => new NodeComparisonNode(node.Operator, left, right),
-            >= ComparisonOperator.ValueEqual => new ValueComparisonNode(node.Operator, left, right, table),
+            >= ComparisonOperator.ValueEqual => new ValueComparisonNode(node.Operator, left, right, table, collation),
             _ => context.StaticContext.XPath10Compatibility
-                ? new CompatibilityGeneralComparisonNode(node.Operator, left, right, table)
-                : new GeneralComparisonNode(node.Operator, left, right, table),
+                ? new CompatibilityGeneralComparisonNode(node.Operator, left, right, table, collation)
+                : new GeneralComparisonNode(node.Operator, left, right, table, collation),
         };
     }
 }

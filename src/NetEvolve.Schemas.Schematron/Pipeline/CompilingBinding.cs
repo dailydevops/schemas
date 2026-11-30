@@ -1,9 +1,10 @@
-﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
+namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// The binding of a compiled schema as the build sees it: it forwards to the binding of the registry and records what the build
@@ -14,7 +15,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// Not thread-safe: it is used by one build on one thread. After the build, a run only calls <see cref="BeginRun"/>, which keeps no state
 /// here, so the compiled schema stays free of shared mutable state.
 /// </remarks>
-internal sealed class CompilingBinding : IQueryBinding
+internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
 {
     // The names of the expressions are a hint to pre-intern; the cap keeps a hostile schema from filling the table.
     private const int MaxNames = 4096;
@@ -61,6 +62,8 @@ internal sealed class CompilingBinding : IQueryBinding
         _texts.Add(text.ToString());
         Collect(text, scope);
     }
+
+    public XPathCollation? DefaultCollationOf(QueryStaticScope scope) => QueryCollations.DefaultOf(_inner, scope);
 
     public IQueryRun BeginRun(QueryResources resources, CancellationToken cancellationToken) =>
         _inner.BeginRun(resources, cancellationToken);

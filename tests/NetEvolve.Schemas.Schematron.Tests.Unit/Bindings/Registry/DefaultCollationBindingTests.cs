@@ -7,10 +7,10 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
-using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -27,8 +27,7 @@ public class DefaultCollationBindingTests
     private static QueryStaticScope Scope(string? defaultCollation) =>
         new([], [], BaseUri, SchematronEdition.Iso2016, defaultCollation: defaultCollation);
 
-    private static XPathQueryBinding Binding() =>
-        new("xpath2", allowsXsltInstructions: false, extension: AddCaseBlind);
+    private static XPathQueryBinding Binding() => new("xpath2", allowsXsltInstructions: false, extension: AddCaseBlind);
 
     private static XPathStaticContext AddCaseBlind(
         IQueryBinding binding,

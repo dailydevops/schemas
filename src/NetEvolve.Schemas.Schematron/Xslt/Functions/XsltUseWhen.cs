@@ -52,7 +52,8 @@ internal static class XsltUseWhen
             statics is null ? [] : statics.Names,
             scope.BaseUri,
             scope.Edition,
-            defaultElementNamespace: scope.DefaultElementNamespace
+            defaultElementNamespace: scope.DefaultElementNamespace,
+            defaultCollation: scope.DefaultCollation
         );
         if (
             !binding.TryCompile(
