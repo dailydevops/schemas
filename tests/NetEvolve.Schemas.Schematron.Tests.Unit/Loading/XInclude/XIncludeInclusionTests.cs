@@ -281,7 +281,7 @@ public class XIncludeInclusionTests
         var loaded = Run(Doc(Inc("p.xml", " xml:lang=\"en\"", fallback)), files);
         var missing = Run(Doc(Inc("none.xml", " xml:lang=\"en\"", "<xi:fallback id=\"x\"><f/></xi:fallback>")), files);
 
-        await Assert.That(loaded.Text).IsEqualTo("<root><p" + Base + "p.xml\"></p></root>");
+        await Assert.That(loaded.Text).IsEqualTo("<root><p" + Base + "p.xml\" lang=\"\"></p></root>");
         await Assert.That(files.Requests).IsEquivalentTo(["file:///a/p.xml", "file:///a/none.xml"]);
         await Assert.That(missing.Text).IsEqualTo("<root><f></f></root>");
     }

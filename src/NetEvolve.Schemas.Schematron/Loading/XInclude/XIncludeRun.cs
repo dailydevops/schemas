@@ -35,6 +35,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly XmlSymbol _fallbackName;
     private readonly XmlSymbol _xmlNamespace;
     private readonly XmlSymbol _baseName;
+    private readonly XmlSymbol _langName;
     private readonly XmlSymbol _hrefName;
     private readonly XmlSymbol _parseName;
     private readonly XmlSymbol _xpointerName;
@@ -42,11 +43,13 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly XmlSymbol _acceptName;
     private readonly XmlSymbol _acceptLanguageName;
     private readonly XmlName _xmlBase;
+    private readonly XmlName _xmlLang;
     private readonly List<XmlNode> _active = [];
     private XmlNode _source;
     private string? _base;
     private string? _sourceBase;
     private Uri? _includingBase;
+    private string _includingLang = string.Empty;
     private int _documentBase;
     private int _skip;
     private int _depth;
@@ -55,6 +58,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private IncludeState? _carrier;
     private bool _failed;
     private bool _baseSeen;
+    private bool _langSeen;
     private bool _positionFixed;
     private XmlPosition _fixedPosition;
 
@@ -80,6 +84,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _fallbackName = names.Intern("fallback".AsSpan());
         _xmlNamespace = names.Intern(XmlNamespace.AsSpan());
         _baseName = names.Intern("base".AsSpan());
+        _langName = names.Intern("lang".AsSpan());
         _hrefName = names.Intern("href".AsSpan());
         _parseName = names.Intern("parse".AsSpan());
         _xpointerName = names.Intern("xpointer".AsSpan());
@@ -87,6 +92,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _acceptName = names.Intern("accept".AsSpan());
         _acceptLanguageName = names.Intern("accept-language".AsSpan());
         _xmlBase = names.Intern("xml".AsSpan(), "base".AsSpan(), XmlNamespace.AsSpan());
+        _xmlLang = names.Intern("xml".AsSpan(), "lang".AsSpan(), XmlNamespace.AsSpan());
     }
 
     public XmlNameTable Names => _builder.Names;
@@ -197,6 +203,22 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
 
         var top = Top;
+        if (
+            name.Local == _langName
+            && name.NamespaceUri == _xmlNamespace
+            && top.Kind is FrameKind.Include or FrameKind.Plain
+        )
+        {
+            _stack[_stack.Count - 1] = top.WithLang(value.ToString());
+            if (top.Kind == FrameKind.Plain)
+            {
+                _langSeen = true;
+                PutAttribute(name, value);
+            }
+
+            return;
+        }
+
         var isBase = name.Local == _baseName && name.NamespaceUri == _xmlNamespace;
         if (isBase && top.Kind is FrameKind.Include or FrameKind.Plain)
         {
@@ -289,6 +311,16 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             if (top.FixBase && !_baseSeen)
             {
                 PutAttribute(_xmlBase, RelativeToIncluding(_base!).AsSpan());
+            }
+
+            // XInclude 4.5.6: a top-level included element states the language of its source when it differs from the including one.
+            if (!_langSeen && _stack.Count > 1 && _stack[_stack.Count - 2].Kind == FrameKind.Content)
+            {
+                var language = _stack[_stack.Count - 2].Lang!;
+                if (!string.Equals(language, _includingLang, StringComparison.Ordinal))
+                {
+                    PutAttribute(_xmlLang, language.AsSpan());
+                }
             }
 
             if (_carrier is not null)
@@ -394,6 +426,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             new Frame(FrameKind.Plain, false, null, _stack.Count > 0 && Top.Kind == FrameKind.Content && Top.Active)
         );
         _baseSeen = false;
+        _langSeen = false;
         _builder.StartElement(name, _positionFixed ? _fixedPosition : position);
     }
 
@@ -764,6 +797,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         var outerBase = _base;
         var outerSourceBase = _sourceBase;
         var outerIncluding = _includingBase;
+        var outerLang = _includingLang;
         var outerDocumentBase = _documentBase;
         var outerFixed = _positionFixed;
         var outerPosition = _fixedPosition;
@@ -776,6 +810,8 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _active.Add(selected);
 
         var parentBase = EffectiveBase(_stack.Count - 2);
+        var sourceLang = InheritedLang(selected);
+        var includingLang = EffectiveLang(_stack.Count - 1);
         // Content of the including document keeps its base unless its ancestors change it: otherwise the base fixup applies.
         var content = new Frame(
             FrameKind.Content,
@@ -783,7 +819,9 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             null,
             false
         );
+        content = content.WithLang(sourceLang);
         _stack.Add(systemId is null ? content : content.WithBase(systemId));
+        _includingLang = includingLang;
         _includingBase = Uri.TryCreate(parentBase, UriKind.Absolute, out var including) ? including : null;
         _base = systemId;
         _documentBase = _stack.Count;
@@ -819,9 +857,50 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _base = outerBase;
         _sourceBase = outerSourceBase;
         _includingBase = outerIncluding;
+        _includingLang = outerLang;
         _documentBase = outerDocumentBase;
         _positionFixed = outerFixed;
         _fixedPosition = outerPosition;
+    }
+
+    /// <summary>Gets the <c>xml:lang</c> in scope at the parent of the selected node, the empty string when there is none.</summary>
+    private static string InheritedLang(XmlNode selected)
+    {
+        for (
+            var parent = selected.Parent;
+            !parent.IsEmpty && parent.Kind == XmlNodeKind.Element;
+            parent = parent.Parent
+        )
+        {
+            var names = parent.Tree!.Names;
+            for (var a = parent.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
+            {
+                if (
+                    !a.Name.NamespaceUri.IsEmpty
+                    && string.Equals(names.GetString(a.Name.Local), "lang", StringComparison.Ordinal)
+                    && string.Equals(names.GetString(a.Name.NamespaceUri), XmlNamespace, StringComparison.Ordinal)
+                )
+                {
+                    return a.StringValue;
+                }
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>Gets the <c>xml:lang</c> in effect at a frame: the nearest one set at or below it, the empty string when none.</summary>
+    private string EffectiveLang(int index)
+    {
+        for (; index >= 0; index--)
+        {
+            if (_stack[index].Lang is { } found)
+            {
+                return found;
+            }
+        }
+
+        return string.Empty;
     }
 
     private static string? InheritedBase(XmlNode selected, string? documentBase)
@@ -912,19 +991,32 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     private readonly struct Frame
     {
-        internal Frame(FrameKind kind, bool active, IncludeState? include, bool fixBase, string? baseUri = null)
+        internal Frame(
+            FrameKind kind,
+            bool active,
+            IncludeState? include,
+            bool fixBase,
+            string? baseUri = null,
+            string? lang = null
+        )
         {
             Kind = kind;
             Active = active;
             Include = include;
             FixBase = fixBase;
             Base = baseUri;
+            Lang = lang;
         }
 
         /// <summary>Gets the base URI this frame sets, or <see langword="null"/> when it inherits the base of its parent.</summary>
         internal string? Base { get; }
 
-        internal Frame WithBase(string baseUri) => new(Kind, Active, Include, FixBase, baseUri);
+        internal Frame WithBase(string baseUri) => new(Kind, Active, Include, FixBase, baseUri, Lang);
+
+        /// <summary>Gets the <c>xml:lang</c> this frame sets, or <see langword="null"/> when it inherits the language of its parent.</summary>
+        internal string? Lang { get; }
+
+        internal Frame WithLang(string lang) => new(Kind, Active, Include, FixBase, Base, lang);
 
         internal FrameKind Kind { get; }
 
