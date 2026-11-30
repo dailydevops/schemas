@@ -511,6 +511,40 @@ public class XmlStreamReaderTests
     }
 
     [Test]
+    public async Task DisposeAsync_WhenTheReaderOwnsTheStream_DisposesItAsynchronously(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
+        var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(), null, 4096, leaveOpen: false);
+        _ = await reader.ReadAsync(cancellationToken);
+
+        await reader.DisposeAsync();
+        await reader.DisposeAsync();
+
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(1);
+        await Assert.That(stream.IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task DisposeAsync_ByDefault_LeavesTheStreamOpen(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var stream = new ChunkedReadStream(Utf8("<a/>"), _ => 4);
+        var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink());
+        _ = await reader.ReadAsync(cancellationToken);
+
+        await reader.DisposeAsync();
+
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(0);
+        await Assert.That(stream.IsDisposed).IsFalse();
+        await Assert.That(async () => await reader.ReadAsync(cancellationToken)).Throws<ObjectDisposedException>();
+    }
+
+    [Test]
     public async Task ReadAsync_AfterDispose_ThrowsObjectDisposed(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

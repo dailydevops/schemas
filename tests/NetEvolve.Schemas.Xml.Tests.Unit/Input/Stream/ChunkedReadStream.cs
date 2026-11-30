@@ -35,6 +35,8 @@ internal sealed class ChunkedReadStream : System.IO.Stream
 
     internal bool IsDisposed { get; private set; }
 
+    internal int AsyncDisposals { get; private set; }
+
     public override bool CanRead => true;
 
     public override bool CanSeek => false;
@@ -69,6 +71,12 @@ internal sealed class ChunkedReadStream : System.IO.Stream
     {
         IsDisposed = true;
         base.Dispose(disposing);
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        AsyncDisposals++;
+        await base.DisposeAsync();
     }
 
     private CancellationToken Observed(CancellationToken cancellationToken) =>
