@@ -243,7 +243,7 @@ internal sealed partial class DtdSubsetParser
             return true;
         }
 
-        var length = XmlCharClass.NameLength(source.AsSpan(next));
+        var length = XmlNameClass.NameLength(_nameEdition, source.AsSpan(next));
         if (length == 0 || next + length >= source.Length || source[next + length] != ';')
         {
             return Fail(XmlErrorCodes.XML0011);

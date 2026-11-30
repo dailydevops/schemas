@@ -52,6 +52,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     private readonly IXmlAttributeDeclarations? _attributeDeclarations;
     private readonly IXmlEntityInputStack? _entityStack;
     private readonly bool _xmlId;
+    private readonly NameEdition _nameEdition;
     private readonly char[] _inline = new char[2];
     private XmlTokenizer _tokenizer;
     private PooledBuffer<char>? _carry;
@@ -86,6 +87,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     {
         _limits = limits;
         _xmlId = xmlId;
+        _nameEdition = nameEdition;
         _doctypeHandler = doctypeHandler;
         _attributeDeclarations = doctypeHandler as IXmlAttributeDeclarations;
         _entityStack = entityStack;

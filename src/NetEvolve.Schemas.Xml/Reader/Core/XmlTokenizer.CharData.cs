@@ -170,7 +170,12 @@ internal partial struct XmlTokenizer
             return Fail(input, i, XmlErrorCodes.XML0016);
         }
 
-        var error = XmlReferenceResolver.TryParseReference(input.Slice(pos, i + 1 - pos), out _, out var codePoint);
+        var error = XmlReferenceResolver.TryParseReference(
+            input.Slice(pos, i + 1 - pos),
+            out _,
+            out var codePoint,
+            _nameEdition
+        );
         if (error is null)
         {
             token = XmlToken.InlineCodePoint(XmlTokenKind.Reference, codePoint);
