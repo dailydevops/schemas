@@ -237,6 +237,74 @@ public sealed partial class XmlWriter
         }
     }
 
+    // Exclusive canonicalization: render a declaration only for a prefix that is visibly utilized (element, attributes) or
+    // listed as inclusive, and only when it differs from what the nearest rendered ancestor declared.
+    private void RenderExclusive()
+    {
+        var count = _entryCount;
+        for (var i = 0; i < count; i++)
+        {
+            if (_entries[i].IsDecl)
+            {
+                _entries[i].Drop = true;
+            }
+        }
+
+        Render(_pending.Prefix);
+        for (var i = 0; i < count; i++)
+        {
+            if (!_entries[i].IsDecl && !_entries[i].Name.Prefix.IsEmpty)
+            {
+                Render(_entries[i].Name.Prefix);
+            }
+        }
+
+        foreach (var prefix in _inclusivePrefixes)
+        {
+            Render(prefix);
+        }
+    }
+
+    private void Render(XmlSymbol prefix)
+    {
+        if (!prefix.IsEmpty && string.Equals(Str(prefix), "xml", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var inScope = TryLookup(prefix.Value, out var uri);
+        if (!inScope && !prefix.IsEmpty)
+        {
+            return;
+        }
+
+        var target = inScope ? uri : 0;
+        var rendered = false;
+        var current = 0;
+        for (var i = _renderCount - 1; i >= 0; i--)
+        {
+            if (_rendered[i].Prefix == prefix.Value)
+            {
+                rendered = true;
+                current = _rendered[i].Uri;
+                break;
+            }
+        }
+
+        if (rendered ? current == target : prefix.IsEmpty && target == 0)
+        {
+            return;
+        }
+
+        if (_renderCount == _rendered.Length)
+        {
+            Array.Resize(ref _rendered, _renderCount * 2);
+        }
+
+        _rendered[_renderCount++] = new Binding(prefix.Value, target);
+        AddEntry(new Entry { IsDecl = true, Name = new XmlName(prefix, default, new XmlSymbol(target)) });
+    }
+
     // ponytail: insertion sort, quadratic; attribute counts per element are small, switch to a heap sort if limits allow thousands.
     private void SortEntries()
     {
@@ -256,7 +324,7 @@ public sealed partial class XmlWriter
             var current = _entries[i];
             var key = span.Slice(current.NameStart, current.NameLen);
             var j = i - 1;
-            while (j >= 0 && CompareCodePoints(span.Slice(_entries[j].NameStart, _entries[j].NameLen), key) > 0)
+            while (j >= 0 && Compare(_entries[j], current, span, key) > 0)
             {
                 _entries[j + 1] = _entries[j];
                 j--;
@@ -264,6 +332,28 @@ public sealed partial class XmlWriter
 
             _entries[j + 1] = current;
         }
+    }
+
+    private int Compare(Entry left, Entry right, ReadOnlySpan<char> span, ReadOnlySpan<char> rightKey)
+    {
+        if (!_c14n)
+        {
+            return CompareCodePoints(span.Slice(left.NameStart, left.NameLen), rightKey);
+        }
+
+        if (left.IsDecl != right.IsDecl)
+        {
+            return left.IsDecl ? -1 : 1;
+        }
+
+        if (left.IsDecl)
+        {
+            return CompareCodePoints(Str(left.Name.Prefix).AsSpan(), Str(right.Name.Prefix).AsSpan());
+        }
+
+        var byUri = CompareCodePoints(Str(left.Name.NamespaceUri).AsSpan(), Str(right.Name.NamespaceUri).AsSpan());
+
+        return byUri != 0 ? byUri : CompareCodePoints(Str(left.Name.Local).AsSpan(), Str(right.Name.Local).AsSpan());
     }
 
     private static int CompareCodePoints(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
