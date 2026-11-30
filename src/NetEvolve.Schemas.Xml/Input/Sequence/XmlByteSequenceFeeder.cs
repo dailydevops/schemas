@@ -50,7 +50,7 @@ internal sealed class XmlByteSequenceFeeder : XmlSequenceFeeder
 
         // Fewer than four bytes are only possible when the head is the whole input.
         _ = XmlEncodingDetector.TryDetect(head.WrittenSpan, ended, out var detection);
-        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var error))
+        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var error, resolver: EncodingResolver))
         {
             Fail(error);
             return;
@@ -59,12 +59,8 @@ internal sealed class XmlByteSequenceFeeder : XmlSequenceFeeder
         var characters = Characters;
         _ = probe!.TryDecode(head.WrittenSpan, ended, characters, out _);
         var declared = XmlDeclarationParser.Parse(characters.WrittenSpan, XmlDeclarationKind.Xml);
-        _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _);
-        if (
-            declared.IsValid
-            && declared.Encoding.Length > 0
-            && !decoder!.TryConfirmEncoding(declared.Encoding, out error)
-        )
+        _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _, resolver: EncodingResolver);
+        if (!decoder!.TryConfirmDeclaration(declared.IsValid ? declared.Encoding : default, out error))
         {
             Fail(error);
             characters.Clear();

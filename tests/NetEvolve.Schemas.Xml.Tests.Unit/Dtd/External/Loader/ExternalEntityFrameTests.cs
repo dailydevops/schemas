@@ -14,6 +14,8 @@ public class ExternalEntityFrameTests
 {
     private const string EntityUri = "http://example.org/doc/e.ent";
 
+    static ExternalEntityFrameTests() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
     private static (RecordingResolver Resolver, ExternalEntityLoader Loader) Setup(
         byte[] content,
         int maxRead = int.MaxValue,
@@ -116,6 +118,33 @@ public class ExternalEntityFrameTests
         await Assert.That(frame).IsNull();
         await Assert.That(failure.Code!.Alias).IsEqualTo(alias);
         await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task TryLoad_EbcdicWithoutTextDeclaration_IsXml4001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (resolver, loader) = Setup(Encoding.GetEncoding(37).GetBytes("<?xml-x?><b/>"));
+
+        var (frame, failure) = Load(loader, "e", "e.ent", DocumentUri, cancellationToken);
+
+        await Assert.That(frame).IsNull();
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML4001);
+        await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task Frame_EbcdicWithTextDeclaration_DecodesWithTheDeclaredPage(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (_, loader) = Setup(Encoding.GetEncoding(37).GetBytes("<?xml encoding=\"IBM037\"?><b/>"));
+
+        var (frame, failure) = Load(loader, "e", "e.ent", DocumentUri, cancellationToken);
+
+        await Assert.That(failure.Code).IsNull();
+        await Assert.That(Drain(frame!).Text).IsEqualTo("<b/>");
     }
 
     [Test]

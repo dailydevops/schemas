@@ -71,6 +71,8 @@ Here `name` is `order`, `text` is `tea`, and `position` is line 2, column 3. Lin
 
 Every input kind gives the same tree, the same positions, and, for a malformed document, the same error code and position. A byte input is decoded from its byte order mark and its encoding declaration (XML 1.0, Appendix F).
 
+Besides UTF-8, UTF-16, UCS-4, ISO-8859-1 and US-ASCII, the EBCDIC code pages IBM037, IBM500 and IBM1047 are decoded from embedded tables; an EBCDIC document must declare its page. For any other declared name, set `XmlReaderOptions.EncodingResolver` (`Func<string, Encoding?>`) to supply the encoding, for example Shift_JIS through `CodePagesEncodingProvider`. Without the hook such a document is rejected with `XML4001`; a malformed byte sequence is `XML4003`. The hook applies to the document, not to external entities.
+
 | Input | Method | Reader behind it |
 | --- | --- | --- |
 | `ReadOnlySpan<char>`, `ReadOnlySpan<byte>` | `Load` | `XmlPipelineReader` |

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Input.Sequence;
 
 using System;
 using System.Buffers;
+using System.Text;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Declarations;
@@ -36,6 +37,7 @@ internal abstract class XmlSequenceFeeder : IDisposable
     {
         ArgumentNullException.ThrowIfNull(options);
 
+        EncodingResolver = options.EncodingResolver;
         Limits = options.Limits;
         Characters = new PooledBuffer<char>(MinimumChunk, charPool);
         var doctype = options.DtdProcessing ? new DtdDoctypeHandler(Limits, nameEdition: options.NameEdition) : null;
@@ -57,6 +59,8 @@ internal abstract class XmlSequenceFeeder : IDisposable
     internal XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;
 
     private protected XmlReaderLimits Limits { get; }
+
+    private protected Func<string, Encoding?>? EncodingResolver { get; }
 
     /// <summary>Gets the characters that wait for the next feed.</summary>
     private protected PooledBuffer<char> Characters { get; }

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Reader.Pipeline;
 
 using System;
+using System.Text;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Declarations;
@@ -107,7 +108,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
                         + DecodeChunkLength
                 )
         );
-        var pending = Decode(input, options.Limits.MaxDocumentCharacters, owned);
+        var pending = Decode(input, options.Limits.MaxDocumentCharacters, owned, options.EncodingResolver);
         return new XmlPipelineReader(options, owned.WrittenMemory, owned, pending);
     }
 
@@ -152,23 +153,23 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     }
 
     // Decodes with the detected encoding, then again with the declared one when it differs; returns the error that stopped decoding.
-    private static XmlErrorCode? Decode(ReadOnlySpan<byte> input, long maxCharacters, PooledBuffer<char> output)
+    private static XmlErrorCode? Decode(
+        ReadOnlySpan<byte> input,
+        long maxCharacters,
+        PooledBuffer<char> output,
+        Func<string, Encoding?>? resolver
+    )
     {
         _ = XmlEncodingDetector.TryDetect(input, true, out var detection);
-        if (!XmlInputDecoder.TryCreate(detection, out var decoder, out var error))
+        if (!XmlInputDecoder.TryCreate(detection, out var decoder, out var error, resolver: resolver))
         {
             return error.Code;
         }
 
         var failure = DecodeAll(decoder!, input, maxCharacters, output);
         var declared = XmlDeclarationParser.Parse(output.WrittenSpan, XmlDeclarationKind.Xml);
-        if (!declared.IsValid || declared.Encoding.Length == 0)
-        {
-            return failure;
-        }
-
         var detected = decoder!.Encoding;
-        if (!decoder.TryConfirmEncoding(declared.Encoding, out error))
+        if (!decoder.TryConfirmDeclaration(declared.IsValid ? declared.Encoding : default, out error))
         {
             output.Clear();
             return error.Code;

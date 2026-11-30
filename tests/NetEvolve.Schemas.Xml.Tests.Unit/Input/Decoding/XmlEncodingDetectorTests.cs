@@ -38,7 +38,6 @@ internal sealed class XmlEncodingDetectorTests
     [Arguments("FE FF 00 00")]
     [Arguments("00 00 3C 00")]
     [Arguments("00 3C 00 00")]
-    [Arguments("4C 6F A7 94")]
     public async Task TryCreate_RowOfDeferredEncodings_YieldsUnsupportedEncodingCode(string hex)
     {
         var created = XmlInputDecoder.TryCreate(Detect(Hex(hex)), out var decoder, out var error);
