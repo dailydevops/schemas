@@ -26,15 +26,15 @@ internal static class XsltContentSubstitution
             : content;
     }
 
-    private sealed class SubstitutingSink(SubstitutionTable table, XmlTreeBuilder inner) : IXmlSink
+    internal sealed class SubstitutingSink(SubstitutionTable table, XmlTreeBuilder inner) : IXmlSink
     {
         internal bool Changed { get; private set; }
 
         public XmlNameTable Names => inner.Names;
 
-        public void StartDocument(in XmlDeclaration declaration) { }
+        public void StartDocument(in XmlDeclaration declaration) => inner.StartDocument(declaration);
 
-        public void EndDocument() { }
+        public void EndDocument() => inner.EndDocument();
 
         public void StartElement(XmlName name, XmlPosition position) => inner.StartElement(name, position);
 
@@ -65,6 +65,6 @@ internal static class XsltContentSubstitution
         public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) =>
             inner.ProcessingInstruction(target, data);
 
-        public void Doctype(in XmlDoctypeInfo doctype) { }
+        public void Doctype(in XmlDoctypeInfo doctype) => inner.Doctype(doctype);
     }
 }
