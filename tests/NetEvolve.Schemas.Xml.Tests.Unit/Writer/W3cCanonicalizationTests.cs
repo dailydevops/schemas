@@ -125,6 +125,7 @@ public class W3cCanonicalizationTests
             {
                 w.Start(
                     "e",
+                    uri: "urn:d",
                     decls: [("z", "http://a"), ("a", "http://b"), ("", "urn:d")],
                     attrs:
                     [
@@ -134,7 +135,7 @@ public class W3cCanonicalizationTests
                         new Att("x", "4", "z", "http://a"),
                     ]
                 );
-                w.End("e");
+                w.End("e", uri: "urn:d");
             },
             Inclusive
         );
