@@ -80,6 +80,19 @@ internal sealed class ElementDeclaration : IReferencingComponent, IMultiHeadElem
     /// </summary>
     public IXsdComponent? TypeDefinition => _type ?? InheritedType();
 
+    /// <summary>Gets the name of the type that no document declares, <see langword="default"/> when the type is present (Structures 1.0, 5.3).</summary>
+    internal XPathQName AbsentTypeName { get; private set; }
+
+    /// <summary>Notes that the target of a reference is absent: an absent type makes the use of the element invalid, an absent head is left out.</summary>
+    /// <param name="index">The index of the reference.</param>
+    internal void NoteAbsent(int index)
+    {
+        if (Array.IndexOf(_headIndexes, index) < 0)
+        {
+            AbsentTypeName = _references[index].Name;
+        }
+    }
+
     /// <summary>Gets the type table (XSD 1.1 type alternatives), <see langword="null"/> when the declaration has no <c>alternative</c> child.</summary>
     internal TypeTable? TypeTable { get; private set; }
 

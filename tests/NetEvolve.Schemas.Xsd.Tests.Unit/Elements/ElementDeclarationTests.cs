@@ -33,12 +33,13 @@ public class ElementDeclarationTests
     }
 
     [Test]
-    public async Task GlobalElement_ReferencingAnUndeclaredType_IsAResolveError()
+    public async Task GlobalElement_ReferencingAnUndeclaredType_NotesTheAbsentTypeWithoutAnIssue()
     {
         var fixture = ElementFixture.Build("<xs:element name=\"a\" type=\"t:missing\"/>").Resolve();
 
-        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
-        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("src-resolve"));
+        await Assert.That(fixture.Issues).IsEmpty();
+        await Assert.That(fixture.Element("a").AbsentTypeName.LocalName).IsEqualTo("missing");
+        await Assert.That(fixture.Element("a").TypeDefinition).IsNull();
     }
 
     [Test]

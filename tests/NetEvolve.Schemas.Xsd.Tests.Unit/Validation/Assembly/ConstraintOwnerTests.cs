@@ -82,7 +82,11 @@ public class ConstraintOwnerTests
     public async Task IdentityConstraints_ASchemaWithAnError_HasNone()
     {
         var compilation = CompilationFixture.Compile(
-            CompilationFixture.Schema("<xs:element name=\"e\" type=\"t:missing\">" + Constraint("k") + "</xs:element>")
+            CompilationFixture.Schema(
+                "<xs:element name=\"e\">"
+                    + Constraint("k")
+                    + "</xs:element><xs:attribute name=\"a\" type=\"t:missing\"/>"
+            )
         );
 
         await Assert.That(compilation.IsValid).IsFalse();

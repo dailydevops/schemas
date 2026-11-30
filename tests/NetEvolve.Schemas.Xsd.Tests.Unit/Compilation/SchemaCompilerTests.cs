@@ -61,7 +61,7 @@ public class SchemaCompilerTests
     {
         var compilation = Compile(
             Schema(
-                "<xs:element name=\"a\" type=\"xs:missingType\"/>\n"
+                "<xs:attribute name=\"a\" type=\"xs:missingType\"/>\n"
                     + "<xs:simpleType name=\"s\"><xs:restriction base=\"xs:int\"><xs:minInclusive value=\"9\"/><xs:maxInclusive value=\"3\"/></xs:restriction></xs:simpleType>\n"
                     + "<xs:complexType name=\"c\"><xs:choice><xs:element name=\"x\" type=\"xs:string\"/><xs:element name=\"x\" type=\"xs:string\"/></xs:choice></xs:complexType>"
             )

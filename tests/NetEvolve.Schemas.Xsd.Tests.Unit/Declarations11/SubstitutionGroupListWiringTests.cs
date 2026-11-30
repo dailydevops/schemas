@@ -75,7 +75,7 @@ public class SubstitutionGroupListWiringTests
     }
 
     [Test]
-    public async Task Build_AHeadThatIsNotDeclared_IsAnUnresolvedReference()
+    public async Task Build_AHeadThatIsNotDeclared_IsLeftOut()
     {
         var schema = AssemblyFixture.WrapSchema(
             """
@@ -84,13 +84,13 @@ public class SubstitutionGroupListWiringTests
             """
         );
 
-        var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
+        var validator = AssemblyFixture.Build(schema);
 
-        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.SrcResolve)).IsTrue();
+        await Assert.That(AssemblyFixture.Run(validator, "<c xmlns=\"urn:t\">x</c>").IsValid).IsTrue();
     }
 
     [Test]
-    public async Task Build_AHeadWithAnUnresolvedType_IsReportedOnceAndLeftOutOfTheGroups()
+    public async Task Build_AHeadWithAnAbsentType_IsLeftOutOfTheGroups()
     {
         var schema = AssemblyFixture.WrapSchema(
             """
@@ -100,10 +100,9 @@ public class SubstitutionGroupListWiringTests
             """
         );
 
-        var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
+        var validator = AssemblyFixture.Build(schema);
 
-        await Assert.That(exception.Issues.Count(i => i.Code == XsdRuleCodes.SrcResolve)).IsEqualTo(1);
-        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.CosEquivDerivedOkRec)).IsFalse();
+        await Assert.That(AssemblyFixture.Run(validator, "<c xmlns=\"urn:t\">x</c>").IsValid).IsTrue();
     }
 
     [Test]

@@ -292,17 +292,22 @@ internal sealed class BuildContext
         return _enumeratedTypes.Contains(type);
     }
 
+    /// <summary>Gets or sets the name of the last type that was left unreported as absent; the simple type builder takes it for the placeholder.</summary>
+    internal XPathQName AbsentType { get; set; }
+
     /// <summary>Resolves a type reference of a <c>type</c>, <see langword="base"/>, <c>itemType</c>, or <c>memberTypes</c> value.</summary>
     /// <param name="context">The element that carries the value, whose namespace declarations apply.</param>
     /// <param name="unit">The unit that holds the element.</param>
     /// <param name="lexical">The QName.</param>
     /// <param name="location">The location of the reference.</param>
+    /// <param name="tolerateAbsent">Whether a type that no document declares is left unreported, because only the use of a type that depends on it is invalid (Structures 1.0, 5.3).</param>
     /// <returns>The type, <see langword="null"/> after the reference was reported as unresolved.</returns>
     internal IXsdComponent? ResolveType(
         SchemaSyntaxNode context,
         UnitScope unit,
         string lexical,
-        DocumentLocation location
+        DocumentLocation location,
+        bool tolerateAbsent = false
     )
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -329,7 +334,15 @@ internal sealed class BuildContext
             return builtIn;
         }
 
-        Report(XsdRuleCodes.SrcResolve, location, "No type named '" + name + "' is declared.");
+        if (tolerateAbsent)
+        {
+            AbsentType = name;
+        }
+        else
+        {
+            Report(XsdRuleCodes.SrcResolve, location, "No type named '" + name + "' is declared.");
+        }
+
         return null;
     }
 

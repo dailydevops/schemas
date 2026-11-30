@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.Elements;
 
 /// <summary>
 /// Binds the by-name references of the registered components, reports missing components (<c>src-resolve</c>), and
@@ -66,12 +67,22 @@ internal sealed class ComponentResolver : IComponentResolver
         for (var i = 0; i < component.ReferenceCount; i++)
         {
             var reference = component.GetReference(i);
-            if (TryResolve(registry, reference, reporter, out var target))
+            if (component is ElementDeclaration element && IsAbsent(registry, in reference))
+            {
+                // Structures 1.0, 5.3: the type or head of an element declaration may be absent; only the use of the element is invalid.
+                element.NoteAbsent(i);
+            }
+            else if (TryResolve(registry, reference, reporter, out var target))
             {
                 component.Bind(i, target!);
             }
         }
     }
+
+    // A reference whose namespace is visible but that no document declares; a namespace that is not imported stays an error.
+    private bool IsAbsent(ComponentRegistry registry, in XsdReference reference) =>
+        Imports?.IsVisible(reference.Location, reference.Name) != false
+        && !registry.TryGet(reference.Space, reference.Name, out _);
 
     /// <summary>Looks a reference up and reports it when the component is missing or its namespace is not imported by the referencing document.</summary>
     /// <param name="registry">The registry.</param>

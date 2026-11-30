@@ -55,7 +55,9 @@ public class IncompleteSchemaTests
         var result = AssemblyFixture.Run(TypeSchema, Instance("bad"));
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues.Any(i => i.Message.Contains("absent", System.StringComparison.Ordinal))).IsTrue();
+        await Assert
+            .That(result.Issues.Any(i => i.Message.Contains("absent", System.StringComparison.Ordinal)))
+            .IsTrue();
     }
 
     [Test]

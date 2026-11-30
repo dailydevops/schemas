@@ -142,13 +142,23 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             return _context.Placeholder(name, node.Location);
         }
 
+        _context.AbsentType = default;
         var type = content!.Name.LocalName switch
         {
             "restriction" => Restrict(content, node, unit, name, final),
             "list" => List(content, node, unit, name, final),
             _ => Union(content, node, unit, name, final),
         };
-        return type ?? _context.Placeholder(name, node.Location);
+        var absent = _context.AbsentType;
+        _context.AbsentType = default;
+        if (type is not null)
+        {
+            return type;
+        }
+
+        var placeholder = _context.Placeholder(name, node.Location);
+        placeholder.AbsentTypeName = absent;
+        return placeholder;
     }
 
     private SimpleTypeDefinition? Restrict(
@@ -311,7 +321,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         {
             foreach (var lexical in SyntaxValues.Split(memberTypes))
             {
-                var member = _context.ResolveType(union, unit, lexical, union.Location);
+                var member = _context.ResolveType(union, unit, lexical, union.Location, true);
                 if (member is null)
                 {
                     failed = true;
@@ -367,7 +377,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
 
         return lexical is null
             ? BuildAnonymous(inline!, unit)
-            : _context.ResolveType(parent, unit, lexical, parent.Location);
+            : _context.ResolveType(parent, unit, lexical, parent.Location, attribute == "itemType");
     }
 
     internal List<FacetDeclaration> ReadFacets(SchemaSyntaxNode restriction)

@@ -169,7 +169,7 @@ public class NotYetSupportedTests
     [Test]
     public async Task Build_Version10_XsError_IsAnUnresolvedReferenceBecauseTheTypeIsXsd11()
     {
-        var exception = BuildFailure("<xs:element name=\"e\" type=\"xs:error\"/>", "", XsdVersion.V10);
+        var exception = BuildFailure("<xs:attribute name=\"a\" type=\"xs:error\"/>", "", XsdVersion.V10);
 
         await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.SrcResolve)).IsTrue();
         await Assert.That(exception.Issues.Any(i => i.Code.Number == 4077)).IsFalse();

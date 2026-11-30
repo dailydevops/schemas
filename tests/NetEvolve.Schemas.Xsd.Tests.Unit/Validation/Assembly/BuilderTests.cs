@@ -104,7 +104,7 @@ public class BuilderTests
     [Test]
     public async Task Build_InvalidSchema_ThrowsWithTheLocatedIssues()
     {
-        var schema = AssemblyFixture.WrapSchema("<xs:element name=\"e\" type=\"t:missing\"/>");
+        var schema = AssemblyFixture.WrapSchema("<xs:attribute name=\"a\" type=\"t:missing\"/>");
 
         var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
 
