@@ -115,6 +115,8 @@ public class XmlConfSuiteTests
         );
 
         await Assert.That(cases.Count).IsEqualTo(OlderEditionCaseCount);
+        await Assert.That(cases.Count(c => c.Type == XmlConfType.NotWellFormed)).IsEqualTo(312);
+        await Assert.That(cases.Count(c => c.Type == XmlConfType.Error)).IsEqualTo(1);
         await Assert.That(results.Where(r => r.Outcome == CaseOutcome.Fail).Select(r => r.CaseId)).IsEmpty();
         await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Pass)).IsEqualTo(OlderEditionCaseCount);
         await Assert.That(fifth.Any(r => r.Outcome == CaseOutcome.Fail)).IsTrue();
