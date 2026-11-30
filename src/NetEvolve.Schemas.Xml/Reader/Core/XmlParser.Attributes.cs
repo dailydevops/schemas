@@ -19,7 +19,8 @@ internal sealed partial class XmlParser
     private HashSet<string>? _xmlIds;
 
     // xml:id (DEF-67): the attribute gets the ID type, is normalized as an ID, and must be an NCName that no earlier xml:id has.
-    // A DTD declaration as ID leaves the checks to the DTD ID checks, so nothing is reported twice.
+    // A DTD declaration as ID leaves the checks to the DTD ID checks, so nothing is reported twice; a declared and an undeclared
+    // xml:id (or another DTD ID attribute) with the same value share the ID space and the DTD ID check reports the clash (XML5009).
     private bool ApplyXmlId()
     {
         for (var i = 0; i < _attributeCount; i++)

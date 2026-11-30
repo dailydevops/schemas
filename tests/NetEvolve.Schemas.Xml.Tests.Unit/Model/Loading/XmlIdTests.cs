@@ -112,6 +112,24 @@ public class XmlIdTests
     }
 
     [Test]
+    [Arguments(
+        "<!DOCTYPE r [<!ELEMENT r (a*)><!ELEMENT a EMPTY><!ATTLIST a k ID #IMPLIED>]><r><a k=\"x\"/><a xml:id=\"x\"/></r>"
+    )]
+    [Arguments(
+        "<!DOCTYPE r [<!ELEMENT r ANY><!ELEMENT a EMPTY><!ELEMENT b EMPTY><!ATTLIST a xml:id ID #IMPLIED>]><r><a xml:id=\"x\"/><b xml:id=\"x\"/></r>"
+    )]
+    public async Task On_XmlIdClashingWithDtdDeclaredId_ReportsXml5009Once(string xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+
+        // The shared ID space: the DTD ID check sees the Id type of the undeclared xml:id and reports the clash; the reader adds no XML8002.
+        var result = DtdValidatingPipeline.Validate(xml.AsSpan(), readerOptions: On.WithDtdProcessing(true));
+
+        await Assert.That(result.IsWellFormed).IsTrue();
+        await Assert.That(result.Issues.Issues.Count(i => i.Code == DtdValidityCodes.XML5009.Code)).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("CDATA")]
     [Arguments("NMTOKEN")]
     public async Task On_DtdDeclaredNonIdType_IsOverriddenToId(string type)
