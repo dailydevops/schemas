@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 /// <summary>The allocation-free path rounds exactly like the runtime parser, which is correctly rounded on every tested runtime.</summary>
 public class XsdFloatingFastPathTests
 {
-    private static string Lexical(Sequence random)
+    private static string Lexical(Sequence random, int minExponent = -30, int maxExponent = 30)
     {
         var digits = random.Next(1, 21);
         var builder = new StringBuilder();
@@ -34,7 +34,9 @@ public class XsdFloatingFastPathTests
 
         if (random.Next(3) != 0)
         {
-            builder.Append('E').Append(random.Next(-30, 31).ToString(CultureInfo.InvariantCulture));
+            builder
+                .Append('E')
+                .Append(random.Next(minExponent, maxExponent + 1).ToString(CultureInfo.InvariantCulture));
         }
 
         return builder.ToString();
@@ -50,6 +52,28 @@ public class XsdFloatingFastPathTests
         for (var i = 0; i < 20000; i++)
         {
             var lexical = Lexical(random);
+            var expectedDouble = double.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
+            var expectedSingle = float.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
+
+            await Assert
+                .That(BitConverter.DoubleToInt64Bits(XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11).Value))
+                .IsEqualTo(BitConverter.DoubleToInt64Bits(expectedDouble));
+            await Assert
+                .That(BitConverter.SingleToInt32Bits(XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11).Value))
+                .IsEqualTo(BitConverter.SingleToInt32Bits(expectedSingle));
+        }
+    }
+
+    [Test]
+    public async Task Parse_OfRandomLexicalFormsWithWideExponents_EqualsTheRuntimeParser()
+    {
+#if !NET6_0_OR_GREATER
+        Skip.Test("The pre-.NET 6 runtime parser is not correctly rounded, so it is no oracle.");
+#endif
+        var random = new Sequence(654);
+        for (var i = 0; i < 20000; i++)
+        {
+            var lexical = Lexical(random, -360, 340);
             var expectedDouble = double.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
             var expectedSingle = float.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
 

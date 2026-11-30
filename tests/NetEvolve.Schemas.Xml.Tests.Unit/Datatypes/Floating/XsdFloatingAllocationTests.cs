@@ -80,6 +80,51 @@ public class XsdFloatingAllocationTests
     }
 
     [Test]
+    [Arguments("3.4028235E38")]
+    [Arguments("1.4E-45")]
+    [Arguments("1E-30")]
+    [Arguments("1E30")]
+    [Arguments("1.7976931348623157E308")]
+    [Arguments("4.9E-324")]
+    [Arguments("2.2250738585072014E-308")]
+    [Arguments("1E400")]
+    [Arguments("1E-400")]
+    [Arguments("-123456789012345678E-200")]
+    public async Task ParseDouble_WideExponentWindow_AllocatesNothing(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var result = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11);
+
+        AllocationAssert.NoAllocation(
+            () => _ = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11),
+            warmups: Warmups
+        );
+
+        await Assert.That(result.Success).IsTrue();
+    }
+
+    [Test]
+    [Arguments("3.4028235E38")]
+    [Arguments("1.4E-45")]
+    [Arguments("1E-30")]
+    [Arguments("1E30")]
+    [Arguments("1E39")]
+    [Arguments("1E-50")]
+    [Arguments("1.17549435E-38")]
+    public async Task ParseSingle_WideExponentWindow_AllocatesNothing(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var result = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11);
+
+        AllocationAssert.NoAllocation(
+            () => _ = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11),
+            warmups: Warmups
+        );
+
+        await Assert.That(result.Success).IsTrue();
+    }
+
+    [Test]
     public async Task ParseDouble_BeyondTheFastPath_StillRoundsCorrectly()
     {
         var wide = XsdFloatingPoint.ParseDouble(
