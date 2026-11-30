@@ -1,0 +1,58 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Scapval;
+
+using System.Xml.Linq;
+
+public class ScapvalTemplateTests
+{
+    private const string Header =
+        "<template xmlns='http://csrc.nist.gov/ns/decima/template/1.0' xmlns:a='urn:a' template='classpath:x.xml'>";
+
+    private static XDocument Edit(string baseXml, string operations)
+    {
+        var document = XDocument.Parse(baseXml);
+        ScapvalTemplate.Apply(document, XElement.Parse(Header + operations + "</template>"));
+        return document;
+    }
+
+    [Test]
+    public async Task Apply_Delete_RemovesEveryMatchingElement()
+    {
+        var document = Edit("<r xmlns:a='urn:a'><a:d/><a:d/><a:k/></r>", "<delete xpath='//a:d'/>");
+
+        await Assert.That(document.Root!.Elements().Count()).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Apply_Delete_RemovesAnAttribute()
+    {
+        var document = Edit("<r xmlns:a='urn:a' a:x='1' y='2'/>", "<delete xpath='/r/@a:x'/>");
+
+        await Assert.That(document.Root!.Attributes().Count(a => !a.IsNamespaceDeclaration)).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Apply_Delete_MatchesAnyNamespaceWithTheWildcardPrefix()
+    {
+        var document = Edit("<r xmlns:a='urn:a'><a:d/><d/></r>", "<delete xpath='//*:d'/>");
+
+        await Assert.That(document.Root!.HasElements).IsFalse();
+    }
+
+    [Test]
+    public async Task Apply_InsertChild_AppendsTheContentToEveryMatch()
+    {
+        var document = Edit(
+            "<r xmlns:a='urn:a'><a:p/><a:p/></r>",
+            "<insert-child xpath='//a:p'><a:c id='1'/><a:c id='2'/></insert-child>"
+        );
+
+        await Assert.That(document.Descendants().Count(e => e.Name.LocalName == "c")).IsEqualTo(4);
+        await Assert.That(document.Root!.Elements().First().LastNode).IsNotSameReferenceAs(null);
+    }
+
+    [Test]
+    public async Task Apply_UnknownOperation_Throws()
+    {
+        _ = await Assert.That(() => Edit("<r/>", "<explode xpath='/r'/>")).Throws<NotSupportedException>();
+    }
+}
