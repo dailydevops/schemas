@@ -64,6 +64,47 @@ public class EntityStackTests
     }
 
     [Test]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"<b>\">]><a>&e1;</a>", 1, "e1")]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"x&e2;\"><!ENTITY e2 \"<b>\">]><a>&e1;</a>", 2, "e2")]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"&e2;\"><!ENTITY e2 \"&e3;\"><!ENTITY e3 \"<b>\">]><a>&e1;</a>", 3, "e3")]
+    public async Task EntityStack_ContentError_CarriesFrameDepthAndInnermostName(string xml, int depth, string name)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var run = EntityHarness.Read(xml);
+
+        await Assert.That(run.Code).IsEqualTo("XML0001");
+        await Assert.That(run.Diagnostic!.EntityDepth).IsEqualTo(depth);
+        await Assert.That(run.Diagnostic!.InnermostEntityName).IsEqualTo(name);
+    }
+
+    [Test]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"<\">]><a b=\"&e1;\"/>", 1, "e1")]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"x&e2;\"><!ENTITY e2 \"<\">]><a b=\"&e1;\"/>", 2, "e2")]
+    [Arguments("<!DOCTYPE a [<!ENTITY e1 \"&e2;\"><!ENTITY e2 \"&e3;\"><!ENTITY e3 \"<\">]><a b=\"&e1;\"/>", 3, "e3")]
+    public async Task EntityStack_AttributeValueError_CarriesFrameDepthAndInnermostName(
+        string xml,
+        int depth,
+        string name
+    )
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        var run = EntityHarness.Read(xml);
+
+        await Assert.That(run.Code).IsEqualTo("XML0013");
+        await Assert.That(run.Diagnostic!.EntityDepth).IsEqualTo(depth);
+        await Assert.That(run.Diagnostic!.InnermostEntityName).IsEqualTo(name);
+    }
+
+    [Test]
+    public async Task EntityStack_ErrorOutsideAFrame_HasNoDepthAndNoName()
+    {
+        var run = EntityHarness.Read("<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;<b></a>");
+
+        await Assert.That(run.Diagnostic!.EntityDepth).IsEqualTo(0);
+        await Assert.That(run.Diagnostic!.InnermostEntityName).IsNull();
+    }
+
+    [Test]
     public async Task EntityStack_IncompleteConstructAtFrameEnd_RaisesXml0001()
     {
         var run = EntityHarness.Read("<!DOCTYPE a [<!ENTITY e \"<b att='1\">]><a>&e;'/></a>");

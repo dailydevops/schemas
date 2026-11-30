@@ -55,6 +55,12 @@ internal sealed class XmlEntityInputStack : IXmlEntityInputStack
     public string? BaseUri => _count == 0 ? _doctype.BaseUri : _bases[_count - 1];
 
     /// <inheritdoc />
+    public int Depth => _count;
+
+    /// <inheritdoc />
+    public string? InnermostName => _count == 0 ? null : _active[_count - 1].Name;
+
+    /// <inheritdoc />
     public XmlErrorCode? Enter(
         ReadOnlySpan<char> name,
         bool inAttributeValue,

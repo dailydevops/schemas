@@ -28,7 +28,14 @@ internal static class EntityHarness
             }
         }
 
-        return new EntityRun(status, reader.Diagnostic?.Code.Alias, reader.Diagnostic?.Position, Dump(sink), positions);
+        return new EntityRun(
+            status,
+            reader.Diagnostic?.Code.Alias,
+            reader.Diagnostic?.Position,
+            Dump(sink),
+            positions,
+            reader.Diagnostic
+        );
     }
 
     /// <summary>Reads the document and returns the text of the first event of the given kind (a comment or a processing instruction).</summary>
