@@ -1,3 +1,2 @@
-1.1/assert009/assert009.n1.xml
 1.1/assert013/assert013.v1.xml
 1.1/assert024/assert024.v1.xml
