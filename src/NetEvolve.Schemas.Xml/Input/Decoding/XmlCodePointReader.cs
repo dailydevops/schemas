@@ -50,6 +50,8 @@ internal static class XmlCodePointReader
             XmlInputEncoding.Ucs4Order1234 => ReadUcs4(source, false, out consumed, out codePoint),
             XmlInputEncoding.Ucs4Order4321 => ReadUcs4(source, true, out consumed, out codePoint),
             XmlInputEncoding.UsAscii => ReadSingleByte(source, 0x7F, out consumed, out codePoint),
+            XmlInputEncoding.Ebcdic or XmlInputEncoding.Cp037 or XmlInputEncoding.Cp500 or XmlInputEncoding.Cp1047 =>
+                ReadEbcdic(encoding, source, out consumed, out codePoint),
             _ => ReadSingleByte(source, 0xFF, out consumed, out codePoint),
         };
     }
@@ -59,6 +61,18 @@ internal static class XmlCodePointReader
         consumed = 1;
         codePoint = source[0];
         return codePoint <= max ? ReadStatus.Ok : ReadStatus.Invalid;
+    }
+
+    private static ReadStatus ReadEbcdic(
+        XmlInputEncoding encoding,
+        ReadOnlySpan<byte> source,
+        out int consumed,
+        out int codePoint
+    )
+    {
+        consumed = 1;
+        codePoint = XmlEbcdicTables.Map(encoding, source[0]);
+        return ReadStatus.Ok;
     }
 
     private static ReadStatus ReadUtf8(ReadOnlySpan<byte> source, out int consumed, out int codePoint)
