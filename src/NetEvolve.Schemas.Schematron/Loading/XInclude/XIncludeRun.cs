@@ -657,18 +657,18 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
         else if (include.Pointer is null)
         {
-            Splice(document, default, systemId, include.Position);
+            Splice(document, document, systemId, include.Position);
         }
         else if (include.Pointer.TryEvaluate(document, out var selected))
         {
-            Splice(document, selected, systemId, include.Position);
+            SpliceAll(document, selected, systemId, include.Position);
         }
         else
         {
             include.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The xpointer '" + include.XPointer + "' addresses no element in the document '" + systemId + "'.",
+                    "The xpointer '" + include.XPointer + "' addresses no node in the document '" + systemId + "'.",
                     at
                 )
             );
@@ -682,17 +682,17 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             include.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The xpointer '" + include.XPointer + "' addresses no element in the including document.",
+                    "The xpointer '" + include.XPointer + "' addresses no node in the including document.",
                     at
                 )
             );
         }
-        else if (_active.Contains(selected))
+        else if (selected.Exists(_active.Contains))
         {
             Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.IncludeCycle,
-                    "The xpointer '" + include.XPointer + "' includes an element that is being included already.",
+                    "The xpointer '" + include.XPointer + "' includes a node that is being included already.",
                     at
                 )
             );
@@ -707,7 +707,20 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         }
         else
         {
-            Splice(_source, selected, _sourceBase, include.Position);
+            SpliceAll(_source, selected, _sourceBase, include.Position);
+        }
+    }
+
+    private void SpliceAll(XmlNode document, List<XmlNode> selected, string? systemId, XmlPosition site)
+    {
+        foreach (var node in selected)
+        {
+            if (_failed)
+            {
+                return;
+            }
+
+            Splice(document, node, systemId, site);
         }
     }
 
@@ -724,16 +737,9 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _source = document;
         _sourceBase = systemId;
         _path.Add(systemId ?? string.Empty);
-        if (!selected.IsEmpty)
-        {
-            // The selected element keeps the base URI it has in its document, which its ancestors may change.
-            systemId = InheritedBase(selected, systemId);
-        }
-
-        if (!selected.IsEmpty)
-        {
-            _active.Add(selected);
-        }
+        // The selected node keeps the base URI it has in its document, which its ancestors may change.
+        systemId = InheritedBase(selected, systemId);
+        _active.Add(selected);
 
         var parentBase = EffectiveBase(_stack.Count - 2);
         // Content of the including document keeps its base unless its ancestors change it: otherwise the base fixup applies.
@@ -753,17 +759,17 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _fixedPosition = site;
         }
 
-        if (!selected.IsEmpty)
+        if (selected.Kind == XmlNodeKind.Document)
         {
-            // The pump of a subtree declares every namespace in scope at its root, which is the namespace fixup.
-            XmlTreePump.Pump(selected, this);
-        }
-        else
-        {
-            for (var child = document.FirstChild; !child.IsEmpty && !_failed; child = child.NextSibling)
+            for (var child = selected.FirstChild; !child.IsEmpty && !_failed; child = child.NextSibling)
             {
                 XmlTreePump.Pump(child, this);
             }
+        }
+        else
+        {
+            // The pump of a subtree declares every namespace in scope at its root, which is the namespace fixup.
+            XmlTreePump.Pump(selected, this);
         }
 
         if (_failed)
@@ -773,10 +779,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
         _stack.RemoveAt(_stack.Count - 1);
         _path.RemoveAt(_path.Count - 1);
-        if (!selected.IsEmpty)
-        {
-            _active.RemoveAt(_active.Count - 1);
-        }
+        _active.RemoveAt(_active.Count - 1);
 
         _source = outerSource;
         _base = outerBase;
@@ -790,7 +793,11 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private static string? InheritedBase(XmlNode selected, string? documentBase)
     {
         var chain = new List<string>();
-        for (var parent = selected.Parent; parent.Kind == XmlNodeKind.Element; parent = parent.Parent)
+        for (
+            var parent = selected.Parent;
+            !parent.IsEmpty && parent.Kind == XmlNodeKind.Element;
+            parent = parent.Parent
+        )
         {
             var names = parent.Tree!.Names;
             for (var a = parent.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)

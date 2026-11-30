@@ -17,17 +17,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The parts are evaluated left to right and the first one that addresses an element wins. A part of another scheme is skipped,
+/// The parts are evaluated left to right and the first one that addresses a node wins. A part of another scheme is skipped,
 /// which is the framework rule for a scheme the processor does not know; a pointer that addresses nothing is a resource error. An element is addressed by a shorthand pointer or the <c>NCName</c> of an
 /// <c>element()</c> part through an <c>xml:id</c> attribute or an attribute the tree types as <c>ID</c>. A resource with a document type declaration
 /// is refused when it is read, so in practice only <c>xml:id</c> applies (DTD ID typing, XML-16). An <c>xmlns()</c> part binds a prefix
 /// for the <c>xpointer()</c> parts after it. An <c>xpointer()</c> part is an XPath expression that is evaluated with the document
-/// node as the context item and addresses the first element of its result.
+/// node as the context item and addresses the location set of its result.
 /// </para>
 /// <para>
 /// Limitations: an <c>xpointer()</c> expression is XPath 2.0 in its XPath 1.0 compatibility mode, so points, ranges and the functions of the
 /// scheme that XPath does not have (<c>here()</c>, <c>origin()</c>, <c>string-range()</c> and others) are not available and make the
-/// pointer a resource error (#1652); a result that is no element addresses nothing; a name is checked with the
+/// pointer a resource error; a result that holds an attribute, a namespace node or a non-node addresses nothing; a name is checked with the
 /// character classes of <see cref="char"/> instead of the production of XML 1.0 Names.
 /// </para>
 /// </remarks>
@@ -129,17 +129,18 @@ internal sealed class XPointerExpression
         return true;
     }
 
-    /// <summary>Selects the element the first evaluable part addresses.</summary>
+    /// <summary>Selects the nodes the first evaluable part addresses.</summary>
     /// <param name="document">The document node of the resource.</param>
-    /// <param name="selected">The element, empty when no part addresses one.</param>
-    /// <returns><see langword="true"/> when an element was selected.</returns>
-    internal bool TryEvaluate(XmlNode document, out XmlNode selected)
+    /// <param name="selected">The selected nodes in document order; a shorthand or <c>element()</c> part selects one element.</param>
+    /// <returns><see langword="true"/> when a part addressed at least one node.</returns>
+    internal bool TryEvaluate(XmlNode document, out List<XmlNode> selected)
     {
+        selected = [];
         foreach (var part in _parts)
         {
             if (part.Query is not null)
             {
-                if (TryEvaluateQuery(part.Query, document, out selected))
+                if (TryEvaluateQuery(part.Query, document, selected))
                 {
                     return true;
                 }
@@ -155,12 +156,11 @@ internal sealed class XPointerExpression
 
             if (!node.IsEmpty)
             {
-                selected = node;
+                selected.Add(node);
                 return true;
             }
         }
 
-        selected = default;
         return false;
     }
 
@@ -204,25 +204,30 @@ internal sealed class XPointerExpression
         return compiled.Success;
     }
 
-    private static bool TryEvaluateQuery(XPathExpression query, XmlNode document, out XmlNode selected)
+    // XInclude 4.2.2: a location set of elements, comments, processing instructions, text and document nodes is included; an
+    // attribute or namespace node, or an item that is no node, makes the part address nothing.
+    private static bool TryEvaluateQuery(XPathExpression query, XmlNode document, List<XmlNode> selected)
     {
         using var context = new XPathEvaluationContext();
         context.SetContextItem(XdmItem.FromNode(new XPathNode(document)));
         var result = query.TryEvaluate(context);
-        if (result.Status == XPathEvaluationStatus.Ok)
+        if (result.Status != XPathEvaluationStatus.Ok)
         {
-            foreach (var item in result.Value)
-            {
-                if (item.TryGetNode(out var node) && node.Node.Kind == XmlNodeKind.Element)
-                {
-                    selected = node.Node;
-                    return true;
-                }
-            }
+            return false;
         }
 
-        selected = default;
-        return false;
+        foreach (var item in result.Value)
+        {
+            if (!item.TryGetNode(out var node) || node.Node.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+            {
+                selected.Clear();
+                return false;
+            }
+
+            selected.Add(node.Node);
+        }
+
+        return selected.Count > 0;
     }
 
     private static XmlNode NthElement(XmlNode parent, int position)
