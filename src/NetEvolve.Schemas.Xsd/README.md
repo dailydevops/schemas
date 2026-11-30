@@ -320,7 +320,7 @@ $env:GITHUB_STEP_SUMMARY = "$PWD/summary.md"
 dotnet test --project tests/NetEvolve.Schemas.Xsd.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
 ```
 
-The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts the cases of XSD 1.0 and XSD 1.1 together (99.3%). The tests `XsdReadmeConformanceTests` keep both tables equal to the selection and to the known-failures lists.
+The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts the cases of XSD 1.0 and XSD 1.1 together (99.4%). The tests `XsdReadmeConformanceTests` keep both tables equal to the selection and to the known-failures lists.
 
 ### Known limitations
 
