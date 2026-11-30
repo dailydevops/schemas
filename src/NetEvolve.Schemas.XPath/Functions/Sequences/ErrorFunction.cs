@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
 /// <c>fn:error</c> (Functions and Operators 1.0, 3.1.1): raises the error of the given code, <c>FOER0000</c> when there is none. The
-/// description becomes the message; the error object has no carrier in <see cref="XPathException"/> and is ignored.
+/// description becomes the message; the error object travels in <see cref="XPathException.ErrorObject"/>.
 /// </summary>
 internal sealed class ErrorFunction : SequenceFunction
 {
@@ -35,20 +35,12 @@ internal sealed class ErrorFunction : SequenceFunction
             code = new XPathErrorCode(name!.Name.NamespaceName ?? string.Empty, name.Name.LocalName);
         }
 
-        // A code of the caller's own namespace is no engine condition: the function raised it, so it is a function error.
-        var kind = XPathErrorCodes.KindOf(code);
-        kind = kind == XPathErrorKind.Engine ? XPathErrorKind.Function : kind;
         var message = arguments.Length > 1 && arguments[1][0].TryGetString(out var description) ? description! : null;
+        // A code of the caller's own namespace is no engine condition: the exception maps it to a function error.
         throw new XPathException(
-            message is null
-                ? new XPathDiagnostic(
-                    code,
-                    kind,
-                    XPathErrorCodes.TryGetMessage(code, out var known) ? known : code.ToString(),
-                    -1,
-                    0
-                )
-                : new XPathDiagnostic(code, kind, message, -1, 0)
+            code.ToString(),
+            message ?? (XPathErrorCodes.TryGetMessage(code, out var known) ? known : code.ToString()),
+            arguments.Length > 2 ? arguments[2] : null
         );
     }
 }
