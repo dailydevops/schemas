@@ -5,6 +5,10 @@ using System.Text;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
+#if NET10_0_OR_GREATER
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+#endif
 
 /// <summary>
 /// Resumable, strict decoder from bytes to UTF-16 characters. A sequence split across two calls decodes like one
@@ -135,6 +139,27 @@ internal sealed class XmlInputDecoder
             return false;
         }
 
+#if NET10_0_OR_GREATER
+        // UTF-16 is a copy, a byte swap for the other byte order, and a surrogate check: the well-formed leading run is taken at
+        // once. The code point loop below stays the only code that reports errors and fills the carry; it resumes at the first
+        // unit this step did not accept. Characters behind the accepted run are scratch that is never advanced over.
+        if (!_reportNonChar && _encoding is XmlInputEncoding.Utf16LittleEndian or XmlInputEncoding.Utf16BigEndian)
+        {
+            var units = (bytes.Length - pos) / 2;
+            var target = free.Slice(written, units);
+            bytes.Slice(pos, units * 2).CopyTo(MemoryMarshal.AsBytes(target));
+            if ((_encoding == XmlInputEncoding.Utf16LittleEndian) != BitConverter.IsLittleEndian)
+            {
+                var swapped = MemoryMarshal.Cast<char, ushort>(target);
+                BinaryPrimitives.ReverseEndianness(swapped, swapped);
+            }
+
+            var valid = Utf16ValidLength(target);
+            pos += 2 * valid;
+            written += valid;
+        }
+
+#endif
         // Where a byte below 0x80 is one character (UTF-8, ISO-8859-1, US-ASCII) runs are widened at once; on .NET 8 and later the
         // runtime transcoders also take multi-byte runs. They stop in front of the first sequence they cannot take, so the code
         // point loop stays the only code that reports errors and fills the carry. With _reportNonChar the new characters are
@@ -267,6 +292,35 @@ internal sealed class XmlInputDecoder
         return (i, i);
 #endif
     }
+
+#if NET10_0_OR_GREATER
+    // The number of leading code units that are well-formed UTF-16; a high surrogate at the end is not part of it.
+    private static int Utf16ValidLength(ReadOnlySpan<char> text)
+    {
+#if NET11_0_OR_GREATER
+        var bad = System.Text.Unicode.Utf16.IndexOfInvalidSubsequence(text);
+        return bad < 0 ? text.Length : bad;
+#else
+        var i = 0;
+        while (true)
+        {
+            var next = text.Slice(i).IndexOfAnyInRange('\uD800', '\uDFFF');
+            if (next < 0)
+            {
+                return text.Length;
+            }
+
+            i += next;
+            if (!char.IsHighSurrogate(text[i]) || i + 1 >= text.Length || !char.IsLowSurrogate(text[i + 1]))
+            {
+                return i;
+            }
+
+            i += 2;
+        }
+#endif
+    }
+#endif
 
     private bool IsReportedNonChar(int codePoint) => _reportNonChar && !XmlCharClass.IsChar(codePoint);
 
