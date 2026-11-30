@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Dtd.External.Loader;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -23,7 +24,10 @@ using NetEvolve.Schemas.Xml.Limits;
 /// them, and the internal entity stack charges the characters of its replacement texts to them (XML-62). Limitations:
 /// <c>MaxResourceSize</c> is not applied: the bytes of a frame are
 /// bounded by the expansion budget, because a frame is read in chunks and never buffered completely (#122, D9 rule 5).
-/// An <c>xml:base</c> attribute does not take part in the resolution (#122, section 12). A request that the options
+/// An <c>xml:base</c> attribute does not take part in the resolution (#122, section 12).
+/// The budget of requests is <c>MaxExternalEntityRequests</c> (32 by default). The core <c>MaxExternalResources</c> lowers it
+/// only when the caller set it to a value other than its default of 16, and then the smaller value wins; a core limit left at
+/// its default does not apply, so default options keep a cap of 32. A request that the options
 /// refuse still consumes one <c>MaxExternalEntityRequests</c> charge, because the charge happens before the options are
 /// asked. Limitations: the recursion check compares the resolved URI of the request only, not the final base URI the
 /// resolver reports, so a redirect cycle is bounded by the depth and request budgets alone. A fragment identifier in a
@@ -50,7 +54,12 @@ internal sealed class ExternalEntityLoader
         _limits = limits;
         _depth = XmlBudget.EntityDepth(limits);
         _expansion = XmlBudget.ExpansionCharacters(limits);
-        _requests = new XmlBudget(options.DtdLimits.MaxExternalEntityRequests, DtdLimitCodes.XML1117);
+        var core = options.Limits.MaxExternalResources;
+        var cap = options.DtdLimits.MaxExternalEntityRequests;
+        _requests = new XmlBudget(
+            core == ValidationLimits.Default.MaxExternalResources ? cap : Math.Min(cap, core),
+            DtdLimitCodes.XML1117
+        );
     }
 
     /// <summary>Requests an external entity or the external subset.</summary>

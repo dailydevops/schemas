@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.General;
 
+using System.Linq;
 using System.Threading;
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
@@ -129,6 +131,56 @@ public class ExternalBudgetTests
         await Assert.That(allowed.Status).IsEqualTo(XmlReadStatus.Completed);
         await Assert.That(exceeds.Status).IsEqualTo(XmlReadStatus.Error);
         await Assert.That(exceeds.Code).IsEqualTo("XML1117");
+    }
+
+    [Test]
+    public async Task Requests_WithDefaultLimits_AreBoundedBy32_NotByTheCoreDefaultOf16(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Serving("x");
+        var access = LoaderHarness.Open(resolver);
+
+        var allowed = Read(Doc(ExternalE, string.Concat(Enumerable.Repeat("&e;", 32))), Options(access));
+        var exceeds = Read(Doc(ExternalE, string.Concat(Enumerable.Repeat("&e;", 33))), Options(access));
+
+        await Assert.That(allowed.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(exceeds.Code).IsEqualTo("XML1117");
+    }
+
+    [Test]
+    [Arguments(5, 6)]
+    [Arguments(31, 32)]
+    public async Task Requests_AnExplicitLowerCoreLimit_Wins(int core, int calls, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Serving("x");
+        var access = LoaderHarness.Open(resolver).WithLimits(ValidationLimits.Default.WithMaxExternalResources(core));
+
+        var allowed = Read(Doc(ExternalE, string.Concat(Enumerable.Repeat("&e;", core))), Options(access));
+        var exceeds = Read(Doc(ExternalE, string.Concat(Enumerable.Repeat("&e;", calls))), Options(access));
+
+        await Assert.That(allowed.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(exceeds.Code).IsEqualTo("XML1117");
+    }
+
+    [Test]
+    public async Task Requests_AnExplicitHigherCoreLimit_DoesNotRaiseTheDtdLimit(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = Serving("x");
+        var access = LoaderHarness
+            .Open(resolver)
+            .WithLimits(ValidationLimits.Default.WithMaxExternalResources(100))
+            .WithDtdLimits(DtdValidationLimits.Default.WithMaxExternalEntityRequests(2));
+
+        var run = Read(Doc(ExternalE, "&e;&e;&e;"), Options(access));
+
+        await Assert.That(run.Code).IsEqualTo("XML1117");
     }
 
     [Test]

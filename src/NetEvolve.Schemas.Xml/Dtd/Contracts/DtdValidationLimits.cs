@@ -16,7 +16,7 @@ public sealed class DtdValidationLimits
     /// <summary>Gets the default limits.</summary>
     public static DtdValidationLimits Default { get; } = new();
 
-    /// <summary>Gets the maximum number of resolver calls per document; the default is 32 and the error is <see cref="DtdLimitCodes.XML1117"/>.</summary>
+    /// <summary>Gets the maximum number of resolver calls per document; the default is 32 and the error is <see cref="DtdLimitCodes.XML1117"/>; the core <see cref="ValidationLimits.MaxExternalResources"/> lowers it only when set explicitly to a value other than its default of 16, so default options keep a cap of 32.</summary>
     public int MaxExternalEntityRequests => _maxExternalEntityRequests;
 
     /// <summary>Gets the maximum number of compiled automaton positions per content model; the default is 65,536 and the error is <see cref="DtdLimitCodes.XML1118"/>.</summary>
