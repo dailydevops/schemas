@@ -37,14 +37,13 @@ overrides the built-in one (the layering of the function registry).
 ## Limitations
 
 - Only the codepoint collation ships; other collations raise `FOCH0002`.
-- A function call reaches the evaluation context only, which carries neither the static base URI nor the host collations. The
-  `fn:compare` of the default catalog therefore uses the built-in registry and no static base URI, so a relative collation URI is
-  `FOCH0002` there. The static context reaches a call with the work on the static and dynamic contexts (XP-08, #187) and the public
-  API (#297); the follow-up is #752.
-- The registry is internal: the public API is frozen (#168, #297), so a registration point for callers outside this assembly and the
-  packages with `InternalsVisibleTo` is not exposed yet.
-- The functions with a collation argument of the string and sequence groups (`fn:contains`, `fn:starts-with`, `fn:ends-with`,
-  `fn:substring-before`, `fn:substring-after`, `fn:index-of`, `fn:distinct-values`, `fn:deep-equal`, `fn:min`, `fn:max`) still check
-  the argument for the codepoint URI only (`CollationArgument`); they do not consult the registry yet (#752).
+- A host registers a collation with `XPathStaticContext.Builder.WithCollation(XPathCollation)`. The function registry binds every
+  function that takes a collation argument (`fn:compare`, `fn:contains`, `fn:starts-with`, `fn:ends-with`, `fn:substring-before`,
+  `fn:substring-after`, `fn:index-of`, `fn:distinct-values`, `fn:deep-equal`, `fn:min`, `fn:max`, `fn:contains-token`,
+  `array:sort`) to the registry and the static base URI of the static context (`CollationScope`), so a relative collation URI is
+  resolved against the base URI and an unregistered one is `FOCH0002`. A call that was not bound sees the built-in registry and no
+  base URI.
+- `fn:distinct-values` hashes strings through `XPathCollation.GetHashCode(string)`. Its default is a constant, which is correct for any
+  equality but quadratic for strings; a host that wants the linear hash set overrides it with a hash of the sort key.
 - The default collation of the static context is XP-08 (#187); without a collation argument the codepoint collation applies.
 - An unpaired surrogate counts as the code point of its own code unit; a valid `xs:string` holds none.

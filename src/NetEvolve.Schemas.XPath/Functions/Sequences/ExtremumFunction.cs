@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 using System;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
@@ -15,16 +16,16 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// The base of <c>fn:min</c> and <c>fn:max</c> (Functions and Operators 1.0, 15.4.3 and 15.4.4): the least or the greatest value of the
 /// argument. <c>xs:untypedAtomic</c> values are cast to <c>xs:double</c>; numbers are promoted to the type of the widest number in the
-/// sequence and so is the result; a NaN makes the result NaN; strings and URIs compare by codepoint and the result is the selected
+/// sequence and so is the result; a NaN makes the result NaN; strings and URIs compare in the collation (by codepoint without one) and the result is the selected
 /// string with its own type (a derived string type survives), or an <c>xs:string</c> for a URI; booleans compare as booleans; dates,
 /// times, dateTimes, and the two duration subtypes compare through the entries of the comparison operator table (<see cref="TemporalAggregation"/>), with the implicit timezone of the dynamic context for a value
 /// without a timezone; and values that cannot be ordered together are FORG0006.
 /// </summary>
 /// <remarks>
 /// Limitations: <c>xs:duration</c> and the Gregorian types have no order and are FORG0006, as are values of two types of the temporal
-/// family; the codepoint collation is the only collation (<see cref="CollationArgument"/>). Equal values: the first of them is the result.
+/// family; strings compare in the collation of the call, the codepoint collation without one. Equal values: the first of them is the result.
 /// </remarks>
-internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction
+internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, ICollationAware
 {
     private readonly ComparisonRelation _better;
 
@@ -36,19 +37,23 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction
         : base(localName, 1, 2, [Atomics, Collation]) => _better = better;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The values cannot be ordered together (FORG0006), an <c>xs:untypedAtomic</c> value is not an <c>xs:double</c> (FORG0001), or the collation is not the codepoint collation (FOCH0002).</exception>
+    /// <exception cref="XPathException">The values cannot be ordered together (FORG0006), an <c>xs:untypedAtomic</c> value is not an <c>xs:double</c> (FORG0001), or the collation is not registered (FOCH0002).</exception>
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        CollationArgument.Check(invocation.Arguments, 1);
-
-        invocation.Result = InvokeOver(this, in invocation.Arguments[0], invocation.Context);
+        var collation = invocation.Collations.Resolve(invocation.Arguments, 1);
+        invocation.Result = InvokeOver(
+            ReferenceEquals(collation, CodepointCollation.Instance) ? this : new Collated(this, collation),
+            in invocation.Arguments[0],
+            invocation.Context
+        );
         return XPathEvaluationStatus.Ok;
     }
 
     /// <inheritdoc />
-    public XdmSequence InvokeOver(XPathEvaluationContext context, ReadOnlySpan<XdmItem> items) => Pick(items, context);
+    public XdmSequence InvokeOver(XPathEvaluationContext context, ReadOnlySpan<XdmItem> items) =>
+        Pick(items, context, CodepointCollation.Instance);
 
-    private XdmSequence Pick(ReadOnlySpan<XdmItem> items, XPathEvaluationContext context)
+    private XdmSequence Pick(ReadOnlySpan<XdmItem> items, XPathEvaluationContext context, XPathCollation collation)
     {
         if (items.IsEmpty)
         {
@@ -60,7 +65,7 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction
             family switch
             {
                 Family.Numeric => PickNumber(items, rank),
-                Family.Text => PickText(items),
+                Family.Text => PickText(items, collation),
                 Family.Temporal => PickTemporal(items, context),
                 _ => PickBoolean(items),
             }
@@ -163,14 +168,14 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction
         (item.TryGetDouble(out var wide) && double.IsNaN(wide))
         || (item.TryGetFloat(out var narrow) && float.IsNaN(narrow));
 
-    private XdmItem PickText(ReadOnlySpan<XdmItem> items)
+    private XdmItem PickText(ReadOnlySpan<XdmItem> items, XPathCollation collation)
     {
         var best = At(items, 0);
         var count = items.Length;
         for (var i = 1; i < count; i++)
         {
             var item = At(items, i);
-            if (ComparisonRelations.Holds(_better, CodepointComparison.Compare(TextOf(in item), TextOf(in best))))
+            if (ComparisonRelations.Holds(_better, collation.Compare(TextOf(in item), TextOf(in best))))
             {
                 best = item;
             }
@@ -218,6 +223,13 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction
         }
 
         return best;
+    }
+
+    // The call over a collation other than the codepoint collation: the span function with the collation in hand.
+    private sealed class Collated(ExtremumFunction owner, XPathCollation collation) : IItemSpanFunction
+    {
+        public XdmSequence InvokeOver(XPathEvaluationContext context, ReadOnlySpan<XdmItem> items) =>
+            owner.Pick(items, context, collation);
     }
 
     // The promotion order of XPath 2.0, B.1: the rank of a sequence is the rank of its widest number.

@@ -2,8 +2,10 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Sequences;
 
 using System;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Tests.Unit.Collations;
 using NetEvolve.Schemas.XPath.Tests.Unit.Fakes;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -85,6 +87,17 @@ public class HelperTests
     }
 
     [Test]
+    public async Task DeepEqual_TextAndAttributeValues_FollowTheCollation()
+    {
+        _ = SequencesHarness.ParseItem("node:e1").TryGetNode(out var first);
+        _ = SequencesHarness.ParseItem("node:e2").TryGetNode(out var second);
+        var collation = new HostCollations.CaseBlind();
+
+        await Assert.That(NodeEquality.DeepEqual(in first, in second)).IsFalse();
+        await Assert.That(NodeEquality.DeepEqual(in first, in second, collation)).IsTrue();
+    }
+
+    [Test]
     public async Task DeepEqual_ADeepTree_IsComparedWithoutRecursion()
     {
         var left = SequencesHarness.ParseItem("node:deep1");
@@ -96,7 +109,7 @@ public class HelperTests
     }
 
     [Test]
-    public async Task CollationArgument_Check_AbsentArgumentAndCodepointUri_Pass()
+    public async Task CollationScope_Resolve_AbsentArgumentAndCodepointUri_ResolveTheCodepointCollation()
     {
         XdmSequence[] none = [XdmSequence.Empty];
         XdmSequence[] codepoint =
@@ -105,26 +118,27 @@ public class HelperTests
             XdmSequence.Create(XdmItem.FromString(SequencesHarness.Codepoint)),
         ];
 
-        await Assert.That(() => CollationArgument.Check(none, 1)).ThrowsNothing();
-        await Assert.That(() => CollationArgument.Check(codepoint, 1)).ThrowsNothing();
+        await Assert.That(CollationScope.Default.Resolve(none, 1)).IsSameReferenceAs(CodepointCollation.Instance);
+        await Assert.That(CollationScope.Default.Resolve(none, 0)).IsSameReferenceAs(CodepointCollation.Instance);
+        await Assert.That(CollationScope.Default.Resolve(codepoint, 1)).IsSameReferenceAs(CodepointCollation.Instance);
     }
 
     [Test]
-    public async Task CollationArgument_Check_AnyOtherUri_RaisesFOCH0002()
+    public async Task CollationScope_Resolve_AnyOtherUri_RaisesFOCH0002()
     {
         XdmSequence[] other = [XdmSequence.Empty, XdmSequence.Create(XdmItem.FromString("urn:other"))];
 
-        var failure = Assert.Throws<XPathException>(() => CollationArgument.Check(other, 1));
+        var failure = Assert.Throws<XPathException>(() => CollationScope.Default.Resolve(other, 1));
 
         await Assert.That(failure.Diagnostic.Code).IsEqualTo("FOCH0002");
     }
 
     [Test]
-    public async Task CollationArgument_Check_NegativeIndex_Throws()
+    public async Task CollationScope_Resolve_NegativeIndex_Throws()
     {
         XdmSequence[] none = [];
 
-        await Assert.That(() => CollationArgument.Check(none, -1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => CollationScope.Default.Resolve(none, -1)).Throws<ArgumentOutOfRangeException>();
     }
 
     private static (XdmItem Left, XdmItem Right) Pair(string both)

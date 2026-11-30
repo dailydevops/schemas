@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -10,17 +11,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// are equal to the second. Equality is <see cref="AtomicEquality"/> with NaN equal to nothing, so a search for NaN finds none, and
 /// values that cannot be compared are skipped without an error.
 /// </summary>
-internal sealed class IndexOfFunction : SequenceFunction
+internal sealed class IndexOfFunction : SequenceFunction, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="IndexOfFunction"/> class.</summary>
     public IndexOfFunction()
         : base("index-of", 2, 3, [Atomics, OneAtomic, Collation]) { }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The collation is not the codepoint collation (FOCH0002).</exception>
+    /// <exception cref="XPathException">The collation is not registered (FOCH0002).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        CollationArgument.Check(invocation.Arguments, 2);
+        var collation = invocation.Collations.Resolve(invocation.Arguments, 2);
 
         var items = invocation.Arguments[0];
         var search = invocation.Arguments[1][0];
@@ -30,7 +31,7 @@ internal sealed class IndexOfFunction : SequenceFunction
         {
             for (var i = 0; i < count; i++)
             {
-                if (AtomicEquality.AreEqual(items[i], search, nanEqual: false, invocation.Context))
+                if (AtomicEquality.AreEqual(items[i], search, nanEqual: false, invocation.Context, collation))
                 {
                     positions.Add(XdmItem.FromInteger(i + 1L));
                 }

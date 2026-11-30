@@ -16,8 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: the group follows XPath 2.0 and its Functions and Operators 1.0, 7 Functions on Strings. All functions count and index in
-/// Unicode code points. The collation arguments accept the codepoint collation only (#123 AP19, DEF-43 (#55), DEF-76 (#88)), which
-/// <c>CollationArgument</c> checks, and the case mapping is culture-invariant. A function reads its argument whole and builds its result
+/// Unicode code points. The collation arguments resolve through the collations of the static context, which holds the codepoint collation
+/// and the ones a host registers (#123 AP19, DEF-43 (#55), DEF-76 (#88), #752), and the case mapping is culture-invariant. A function reads its argument whole and builds its result
 /// in a stack buffer that grows into a pooled array, so only the result string is allocated.
 /// </remarks>
 internal abstract class TextFunction : XPathFunction

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Context;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 
 /// <summary>The static context of an expression (XPath 2.0, 2.1.1): immutable and thread-safe.</summary>
 /// <remarks>
@@ -21,6 +22,7 @@ public sealed class XPathStaticContext
     private readonly Dictionary<XPathQName, string?> _variables;
     private readonly Dictionary<XPathQName, int> _hostSlots;
     private readonly XPathFunctionLibrary[] _layers;
+    private readonly CollationRegistry _collations;
 
     private XPathStaticContext(Builder builder)
     {
@@ -34,6 +36,7 @@ public sealed class XPathStaticContext
         _variables = new Dictionary<XPathQName, string?>(builder.Variables);
         _hostSlots = new Dictionary<XPathQName, int>(builder.HostSlots);
         _layers = [.. builder.Layers];
+        _collations = builder.Collations;
     }
 
     /// <summary>Gets the default static context: XPath 2.0, no compatibility mode, no host function.</summary>
@@ -59,6 +62,18 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the default function namespace.</summary>
     public string DefaultFunctionNamespace { get; } = FunctionNamespace;
+
+    internal CollationRegistry Collations => _collations;
+
+    /// <summary>Looks a collation up by its URI.</summary>
+    /// <param name="uri">The collation URI; a relative URI is resolved against <see cref="BaseUri"/>.</param>
+    /// <param name="collation">The collation, <see langword="null"/> when none is registered.</param>
+    /// <returns><see langword="true"/> when a collation is registered for the URI; the codepoint collation always is.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
+#pragma warning disable CA1054 // The collation URI is a string of the specification, which may be relative.
+    public bool TryGetCollation(string uri, out XPathCollation? collation) =>
+        _collations.TryResolve(uri, BaseUri, out collation);
+#pragma warning restore CA1054
 
     /// <summary>Creates a builder that starts from this context.</summary>
     /// <returns>The builder.</returns>
@@ -108,6 +123,7 @@ public sealed class XPathStaticContext
             Variables = [];
             HostSlots = [];
             Layers = [];
+            Collations = CollationRegistry.Default;
         }
 
         internal Builder(XPathStaticContext source)
@@ -121,6 +137,7 @@ public sealed class XPathStaticContext
             Variables = new Dictionary<XPathQName, string?>(source._variables);
             HostSlots = new Dictionary<XPathQName, int>(source._hostSlots);
             Layers = [.. source._layers];
+            Collations = source._collations;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -140,6 +157,8 @@ public sealed class XPathStaticContext
         internal Dictionary<XPathQName, int> HostSlots { get; }
 
         internal List<XPathFunctionLibrary> Layers { get; }
+
+        internal CollationRegistry Collations { get; private set; }
 
         /// <summary>Sets the language version.</summary>
         /// <param name="version">The version.</param>
@@ -249,6 +268,18 @@ public sealed class XPathStaticContext
             ArgumentNullException.ThrowIfNull(library);
 
             Layers.Add(library);
+            return this;
+        }
+
+        /// <summary>Adds a host collation under its URI; a collation with the same URI that was added before, or a built-in one, is replaced.</summary>
+        /// <param name="collation">The collation.</param>
+        /// <returns>This builder.</returns>
+        /// <exception cref="System.ArgumentNullException"><paramref name="collation"/> is <see langword="null"/>.</exception>
+        public Builder WithCollation(XPathCollation collation)
+        {
+            ArgumentNullException.ThrowIfNull(collation);
+
+            Collations = Collations.With(collation);
             return this;
         }
 

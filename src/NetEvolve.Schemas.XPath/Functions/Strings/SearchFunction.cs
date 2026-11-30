@@ -1,15 +1,15 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Collations;
 
 /// <summary>
 /// The base of the functions that look for one string in another (Functions and Operators 1.0, 7.5): two string arguments, which an
-/// empty sequence makes the zero-length string, and an optional collation, which <see cref="CollationArgument"/> checks, so only the
-/// codepoint collation is accepted (any other is FOCH0002). The codepoint collation compares code points, which an ordinal comparison of
-/// the code units does as well for valid strings, and which allocates nothing.
+/// empty sequence makes the zero-length string, and an optional collation, which the collations of the static context resolve (FOCH0002 when it
+/// is not registered). The codepoint collation compares code points, which an ordinal comparison of the code units does as well for valid
+/// strings, and which allocates nothing; any other collation does the matching itself.
 /// </summary>
-internal abstract class SearchFunction : TextFunction
+internal abstract class SearchFunction : TextFunction, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="SearchFunction"/> class.</summary>
     /// <param name="localName">The local name.</param>
@@ -21,9 +21,18 @@ internal abstract class SearchFunction : TextFunction
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        CollationArgument.Check(invocation.Arguments, 2);
+        var collation = invocation.Collations.Resolve(invocation.Arguments, 2);
+        var text = Text(invocation.Arguments[0]);
+        var value = Text(invocation.Arguments[1]);
+        if (ReferenceEquals(collation, CodepointCollation.Instance))
+        {
+            Search(ref invocation, text, value);
+        }
+        else
+        {
+            Search(ref invocation, text, value, collation);
+        }
 
-        Search(ref invocation, Text(invocation.Arguments[0]), Text(invocation.Arguments[1]));
         return XPathEvaluationStatus.Ok;
     }
 
@@ -32,4 +41,16 @@ internal abstract class SearchFunction : TextFunction
     /// <param name="text">The first argument.</param>
     /// <param name="value">The second argument.</param>
     protected abstract void Search(ref XPathFunctionCall invocation, string text, string value);
+
+    /// <summary>Looks for the value in the text under a collation other than the codepoint collation and sets the result.</summary>
+    /// <param name="invocation">The call.</param>
+    /// <param name="text">The first argument.</param>
+    /// <param name="value">The second argument.</param>
+    /// <param name="collation">The collation.</param>
+    protected abstract void Search(
+        ref XPathFunctionCall invocation,
+        string text,
+        string value,
+        XPathCollation collation
+    );
 }

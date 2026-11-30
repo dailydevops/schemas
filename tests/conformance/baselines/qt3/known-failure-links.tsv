@@ -446,7 +446,6 @@ fn-substring-after/fn-substring-after-16	#901	The runner skips the compound asse
 fn-substring-after/fn-substring-after-17	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-after/fn-substring-after-2	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-after/fn-substring-after-21	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-substring-after/fn-substring-after-23	#752	A relative collation URI needs the static base URI, which the function call does not reach (FOCH0002).
 fn-substring-after/fn-substring-after-3	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-after/fn-substring-after-4	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-after/fn-substring-after-5	#901	The runner skips the compound assertions any-of, all-of and not.
@@ -465,7 +464,6 @@ fn-substring-before/fn-substring-before-19	#901	The runner skips the compound as
 fn-substring-before/fn-substring-before-2	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-before/fn-substring-before-20	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-before/fn-substring-before-21	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-substring-before/fn-substring-before-23	#752	A relative collation URI needs the static base URI, which the function call does not reach (FOCH0002).
 fn-substring-before/fn-substring-before-3	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-before/fn-substring-before-4	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-substring-before/fn-substring-before-5	#901	The runner skips the compound assertions any-of, all-of and not.
