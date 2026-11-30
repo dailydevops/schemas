@@ -226,4 +226,19 @@ public class MapTests
 
         await Assert.That(harness.CompileCodes).IsEqualTo(string.Empty);
     }
+
+    [Test]
+    public async Task Map_OnDuplicates_WithARunThatCannotCallFunctions_IsXtde3365()
+    {
+        var harness = new FlowHarness(
+            X("map", 10, A("on-duplicates", "$f"), MapEntry("'a'", "1", 11), MapEntry("'a'", "2", 12)),
+            "f"
+        );
+        harness.Bind("f", XdmMap.Empty.ToSequence());
+
+        var status = harness.Execute(new ItemSequenceSink(SinkTestSupport.NewTable()));
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(harness.Frame.TakeProblem().Constraint).IsEqualTo("XTDE3365");
+    }
 }

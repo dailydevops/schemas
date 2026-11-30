@@ -113,6 +113,28 @@ public class MapOnDuplicatesTests
     }
 
     [Test]
+    public async Task OnDuplicates_EmptySequence_IsXpty0004()
+    {
+        var result = Run("()", Entry("'k'", "1") + Entry("'k'", "2"), "exists($m)");
+
+        await Assert.That(Raised(result, "XPTY0004")).IsTrue();
+    }
+
+    [Test]
+    public async Task OnDuplicates_ExpressionRaisesError_IsReported()
+    {
+        var result = Run("error()", Entry("'k'", "1") + Entry("'k'", "2"), "exists($m)");
+
+        await Assert.That(Raised(result, "FOER0000")).IsTrue();
+    }
+
+    [Test]
+    public async Task OnDuplicates_NotCompilable_IsACompileError()
+    {
+        await Assert.That(() => Run("function(", Entry("'k'", "1"), "exists($m)")).Throws<SchemaCompilationException>();
+    }
+
+    [Test]
     public async Task OtherExpressions_StayXPath20()
     {
         var schema = Wrap(
