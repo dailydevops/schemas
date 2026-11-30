@@ -33,39 +33,92 @@ internal sealed class RegionAnalysis
     private const int SourceShift = RegionBits * MaxLiveCounters;
     private const long RegionMask = (1L << RegionBits) - 1;
 
-    private readonly CountingAutomaton _model;
-    private readonly ParticleOverlap _overlap;
-    private readonly CounterRegions?[] _regions;
-    private readonly int[][] _live;
-    private readonly bool _tooManyLiveCounters;
+    private static readonly int[] NoLiveCounters = [];
+    private static readonly CounterRegions?[] NoRegions = [];
+
     private readonly HashSet<long> _visited = [];
     private readonly Queue<long> _queue = new();
-    private readonly int[] _stamp;
     private readonly List<int> _targets = [];
     private readonly List<long> _named = [];
     private readonly HashSet<long> _pairSet = [];
+    private CountingAutomaton _model = null!;
+    private ParticleOverlap _overlap = null!;
+    private CounterRegions?[] _regions = NoRegions;
+    private int[][]? _live;
+    private bool _tooManyLiveCounters;
+    private bool _counterFree;
+    private bool[] _seen = [];
+    private int _seenCount;
+    private int[] _stamp = [];
     private int _stateStamp;
     private bool _ceilingExceeded;
 
-    internal RegionAnalysis(CountingAutomaton model, ParticleOverlap overlap)
+    internal RegionAnalysis(CountingAutomaton model, ParticleOverlap overlap) => Reset(model, overlap);
+
+    /// <summary>Initializes an instance that <see cref="Reset"/> prepares for a content model before it is explored.</summary>
+    internal RegionAnalysis() { }
+
+    /// <summary>Gets the competing pairs, each once, as <c>first &lt;&lt; 32 | second</c> with the smaller position first.</summary>
+    internal List<long> Pairs { get; } = [];
+
+    /// <summary>
+    /// Prepares the instance for another content model: the state of the previous model is dropped and the buffers are kept.
+    /// </summary>
+    /// <param name="model">The compiled content model.</param>
+    /// <param name="overlap">The overlap of the positions of the model.</param>
+    internal void Reset(CountingAutomaton model, ParticleOverlap overlap)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(overlap);
 
         _model = model;
         _overlap = overlap;
-        _regions = ScanCounters(model);
-        _live = ComputeLiveCounters(model, out _tooManyLiveCounters);
+        _visited.Clear();
+        _queue.Clear();
+        _targets.Clear();
+        _named.Clear();
+        _pairSet.Clear();
+        Pairs.Clear();
+        _ceilingExceeded = false;
+        _seenCount = 0;
 
-        _stamp = new int[model.PositionCount];
-        for (var i = 0; i < _stamp.Length; i++)
+        // A model without counters has no guards, so its state is the source alone.
+        _counterFree = model.CounterSlots == 0;
+        if (_counterFree)
         {
-            _stamp[i] = -1;
+            _regions = NoRegions;
+            _live = null;
+            _tooManyLiveCounters = false;
+            var sources = model.PositionCount + 1;
+            if (_seen.Length < sources)
+            {
+                _seen = new bool[sources];
+            }
+            else
+            {
+                Array.Clear(_seen, 0, sources);
+            }
+        }
+        else
+        {
+            _regions = ScanCounters(model);
+            _live = ComputeLiveCounters(model, out _tooManyLiveCounters);
+        }
+
+        // The stamps only have to differ from the current one, so the array is kept and the stamp keeps counting up.
+        if (_stamp.Length < model.PositionCount)
+        {
+            _stamp = new int[model.PositionCount];
+            _stateStamp = 0;
+        }
+        else if (_stateStamp > (1 << 30))
+        {
+            Array.Clear(_stamp, 0, _stamp.Length);
+            _stateStamp = 0;
         }
     }
 
-    /// <summary>Gets the competing pairs, each once, as <c>first &lt;&lt; 32 | second</c> with the smaller position first.</summary>
-    internal List<long> Pairs { get; } = [];
+    private int[] LiveOf(int source) => _live is null ? NoLiveCounters : _live[source];
 
     /// <summary>Explores every reachable state.</summary>
     /// <returns><see langword="false"/> when a ceiling stopped the exploration before it was complete.</returns>
@@ -76,7 +129,7 @@ internal sealed class RegionAnalysis
             return false;
         }
 
-        _ = _visited.Add(0);
+        _ = MarkVisited(0, 0);
         _queue.Enqueue(0);
         while (_queue.Count > 0 && !_ceilingExceeded)
         {
@@ -240,7 +293,7 @@ internal sealed class RegionAnalysis
 
     private void Process(int source, long classes)
     {
-        var liveSlots = _live[source];
+        var liveSlots = LiveOf(source);
         _targets.Clear();
         _stateStamp++;
         for (var t = _model.SourceStart(source); t < _model.SourceEnd(source); t++)
@@ -296,7 +349,7 @@ internal sealed class RegionAnalysis
     private void Enqueue(AutomatonTransition transition, int[] liveSlots, long classes)
     {
         var target = transition.Target + 1;
-        var targetSlots = _live[target];
+        var targetSlots = LiveOf(target);
         long next = 0;
         var iterateAt = -1;
         var first = 0;
@@ -339,18 +392,40 @@ internal sealed class RegionAnalysis
     private void Add(int source, long classes)
     {
         var key = ((long)source << SourceShift) | classes;
-        if (!_visited.Add(key))
+        if (!MarkVisited(source, key))
         {
             return;
         }
 
-        if (_visited.Count > MaxStates)
+        if (_seenCount > MaxStates)
         {
             _ceilingExceeded = true;
             return;
         }
 
         _queue.Enqueue(key);
+    }
+
+    /// <summary>Marks a state as visited; a model without counters keeps one flag per source instead of a set of keys.</summary>
+    private bool MarkVisited(int source, long key)
+    {
+        bool added;
+        if (_counterFree)
+        {
+            added = !_seen[source];
+            _seen[source] = true;
+        }
+        else
+        {
+            added = _visited.Add(key);
+        }
+
+        if (added)
+        {
+            _seenCount++;
+        }
+
+        return added;
     }
 
     private AutomatonAction? Find(AutomatonTransition transition, int slot)
