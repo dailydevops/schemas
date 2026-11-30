@@ -36,17 +36,12 @@ public sealed class XmlWriterOptions
         }
 
         if (
-            prefixes.Count > 0
-            && canonicalization
-                is not (XmlCanonicalizationMethod.Exclusive10 or XmlCanonicalizationMethod.Exclusive10WithComments)
+            canonicalization
+            is not (XmlCanonicalizationMethod.Exclusive10 or XmlCanonicalizationMethod.Exclusive10WithComments)
         )
         {
-#pragma warning disable RS0030 // Explicit check: no ArgumentException.ThrowIf* guard expresses a cross-parameter rule.
-            throw new ArgumentException(
-                "Inclusive namespace prefixes are only valid with exclusive canonicalization.",
-                nameof(inclusiveNamespacePrefixes)
-            );
-#pragma warning restore RS0030
+            // Inclusive namespace prefixes are only valid with exclusive canonicalization.
+            ArgumentOutOfRangeException.ThrowIfNotEqual(prefixes.Count, 0, nameof(inclusiveNamespacePrefixes));
         }
 
         Canonical = canonical;
