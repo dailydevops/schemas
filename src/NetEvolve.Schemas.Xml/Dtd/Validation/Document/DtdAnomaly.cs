@@ -10,11 +10,14 @@ internal readonly record struct DtdAnomaly
     /// <summary>Initializes a new instance of the <see cref="DtdAnomaly"/> struct.</summary>
     /// <param name="kind">The kind.</param>
     /// <param name="location">The location; a location whose line is unknown (zero) falls back to the document type declaration.</param>
-    /// <param name="name">The element type name for <see cref="DtdAnomalyKind.ElementRedeclared"/>, otherwise <see langword="null"/>.</param>
+    /// <param name="name">The element type name for <see cref="DtdAnomalyKind.ElementRedeclared"/> and the parameter entity name for <see cref="DtdAnomalyKind.UndeclaredParameterEntityReference"/>, otherwise <see langword="null"/>.</param>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined value.</exception>
     internal DtdAnomaly(DtdAnomalyKind kind, DocumentLocation location, string? name = null)
     {
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)DtdAnomalyKind.ConditionalSectionNesting);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            (int)kind,
+            (int)DtdAnomalyKind.UndeclaredParameterEntityReference
+        );
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)DtdAnomalyKind.ElementRedeclared);
 
         Kind = kind;

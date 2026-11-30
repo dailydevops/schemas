@@ -211,6 +211,11 @@ internal sealed partial class DtdSubsetParser
         if (!_builder.TryGetParameterEntity(name, out var entity))
         {
             // Without an external subset the entity cannot be declared elsewhere (WFC Entity Declared).
+            if (_inExternal || _builder.HasExternalSubset)
+            {
+                _builder.AddUndeclaredParameterEntityReference(name);
+            }
+
             return _inExternal || _builder.HasExternalSubset || Fail(XmlErrorCodes.XML0008);
         }
 

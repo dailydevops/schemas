@@ -7,8 +7,8 @@ using System.Collections.Generic;
 /// turns them into issues at <c>BeginDocument</c>.
 /// </summary>
 /// <remarks>
-/// Limitation: the parser does not record them yet (#608), so a parsed document reports none of the four constraints that
-/// depend on them (Unique Element Type Declaration, Proper Declaration/PE Nesting, Proper Group/PE Nesting, Proper
+/// Limitation: the parser records only the skipped reference to an undeclared parameter entity (#935) and not yet the other
+/// facts (#608), so a parsed document reports none of the four constraints that depend on them (Unique Element Type Declaration, Proper Declaration/PE Nesting, Proper Group/PE Nesting, Proper
 /// Conditional Section/PE Nesting); hand-built models in the tests do.
 /// </remarks>
 internal interface IDtdAnomalySource

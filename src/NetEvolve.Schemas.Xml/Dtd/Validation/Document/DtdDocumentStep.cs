@@ -231,9 +231,15 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                 DtdAnomalyKind.ElementRedeclared => DtdValidityCodes.XML5006,
                 DtdAnomalyKind.DeclarationNesting => DtdValidityCodes.XML5002,
                 DtdAnomalyKind.GroupNesting => DtdValidityCodes.XML5007,
+                DtdAnomalyKind.UndeclaredParameterEntityReference => DtdValidityCodes.XML5024,
                 _ => DtdValidityCodes.XML5023,
             };
-            context.Report(code, code.DefaultSeverity, fact.Location, fact.Name is null ? null : "'" + fact.Name + "'");
+            var detail =
+                fact.Name is null ? null
+                : fact.Kind == DtdAnomalyKind.UndeclaredParameterEntityReference
+                    ? "parameter entity '" + fact.Name + "'"
+                : "'" + fact.Name + "'";
+            context.Report(code, code.DefaultSeverity, fact.Location, detail);
         }
     }
 

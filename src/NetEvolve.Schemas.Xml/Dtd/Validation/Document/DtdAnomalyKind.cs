@@ -14,4 +14,7 @@ internal enum DtdAnomalyKind
 
     /// <summary>A conditional section starts and ends in different parameter-entity replacement texts (Proper Conditional Section/PE Nesting, section 3.4).</summary>
     ConditionalSectionNesting = 3,
+
+    /// <summary>A reference to an undeclared parameter entity was skipped (Entity Declared, section 4.1, production 69).</summary>
+    UndeclaredParameterEntityReference = 4,
 }

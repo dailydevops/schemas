@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Dtd.Model;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 
 /// <summary>Collects declarations and applies the precedence rule: the first declaration of a name binds, later ones are ignored.</summary>
 internal sealed class DtdDeclarationBuilder
@@ -18,6 +19,7 @@ internal sealed class DtdDeclarationBuilder
     private List<string>? _duplicateNotations;
     private List<DtdEntityDeclaration>? _duplicateEntities;
     private List<(string Element, DtdAttributeDefinition Definition)>? _duplicateAttributes;
+    private List<DtdAnomaly>? _anomalies;
 
     internal DtdDeclarationBuilder(string name, string? publicId, string? systemId)
     {
@@ -31,6 +33,11 @@ internal sealed class DtdDeclarationBuilder
 
     /// <summary>Gets or sets a value indicating whether a parameter-entity reference was seen.</summary>
     internal bool HasParameterEntityReferences { get; set; }
+
+    /// <summary>Records the skipped reference to an undeclared parameter entity (Entity Declared, production 69).</summary>
+    /// <param name="name">The entity name.</param>
+    internal void AddUndeclaredParameterEntityReference(string name) =>
+        (_anomalies ??= []).Add(new DtdAnomaly(DtdAnomalyKind.UndeclaredParameterEntityReference, default, name));
 
     /// <summary>Adds an element declaration unless the element is already declared.</summary>
     /// <param name="declaration">The declaration.</param>
@@ -139,7 +146,8 @@ internal sealed class DtdDeclarationBuilder
             _notations,
             _duplicateNotations,
             _duplicateEntities,
-            _duplicateAttributes
+            _duplicateAttributes,
+            _anomalies
         );
     }
 }
