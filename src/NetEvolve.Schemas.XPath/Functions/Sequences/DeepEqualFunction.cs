@@ -64,7 +64,7 @@ internal sealed class DeepEqualFunction : SequenceFunction, ICollationAware
     {
         if (first.TryGetNode(out var a))
         {
-            return second.TryGetNode(out var b) && NodeEquality.DeepEqual(in a, in b);
+            return second.TryGetNode(out var b) && NodeEquality.DeepEqual(in a, in b, collation);
         }
 
         return !second.IsNode && AtomicEquality.AreEqual(in first, in second, nanEqual: true, context, collation);
