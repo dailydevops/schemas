@@ -334,7 +334,7 @@ public sealed partial class XmlWriter
         }
     }
 
-    private int Compare(in Entry left, in Entry right, ReadOnlySpan<char> span, ReadOnlySpan<char> rightKey)
+    private int Compare(Entry left, Entry right, ReadOnlySpan<char> span, ReadOnlySpan<char> rightKey)
     {
         if (!_c14n)
         {
