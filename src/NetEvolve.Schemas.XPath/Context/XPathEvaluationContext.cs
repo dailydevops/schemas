@@ -105,6 +105,13 @@ public sealed class XPathEvaluationContext : IDisposable
         }
     }
 
+    /// <summary>
+    /// Gets or sets the default language of the dynamic context (XPath 3.1, 2.1.2), the value of <c>fn:default-language()</c>; a language tag
+    /// such as <c>en</c> or <c>de-DE</c>. <see langword="null"/>, the start value, means <c>en</c>: a fixed default that never reads the
+    /// process culture, so the result is identical on every host. The value stays through <see cref="Reset"/>.
+    /// </summary>
+    public string? DefaultLanguage { get; set; }
+
     /// <summary>Gets or sets the clock read once per evaluation for <see cref="CurrentDateTime"/>.</summary>
     internal Func<DateTimeOffset> Clock { get; set; } = static () => DateTimeOffset.UtcNow;
 

@@ -8,6 +8,8 @@ fn-function-lookup/fn-function-lookup-730
 fn-function-lookup/fn-function-lookup-731
 fn-function-lookup/fn-function-lookup-732
 fn-function-lookup/fn-function-lookup-733
+fn-function-lookup/fn-function-lookup-734
+fn-function-lookup/fn-function-lookup-735
 fn-function-lookup/fn-function-lookup-752
 fn-function-lookup/fn-function-lookup-753
 fn-function-lookup/fn-function-lookup-767

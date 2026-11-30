@@ -174,6 +174,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public XPathEvaluationContext() { }
         public System.Collections.Generic.IDictionary<string, System.Collections.Generic.IReadOnlyList<string>> AvailableCollections { get; }
         public string? DefaultCollection { get; set; }
+        public string? DefaultLanguage { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathHostSlots Host { get; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
