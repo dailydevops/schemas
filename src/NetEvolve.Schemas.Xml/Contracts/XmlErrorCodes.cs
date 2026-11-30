@@ -406,6 +406,22 @@ public static class XmlErrorCodes
         "The input contains a byte sequence that is invalid for its encoding."
     );
 
+    /// <summary>The value of an <c>xml:id</c> attribute is not an NCName.</summary>
+    public static readonly XmlErrorCode XML5001 = Define(
+        "XML5001",
+        1501,
+        "xml:id: Value is an NCName",
+        "The value of an xml:id attribute must be an NCName."
+    );
+
+    /// <summary>The value of an <c>xml:id</c> attribute is not unique in the document.</summary>
+    public static readonly XmlErrorCode XML5002 = Define(
+        "XML5002",
+        1502,
+        "xml:id: Value is unique",
+        "The value of an xml:id attribute must be unique in the document."
+    );
+
     /// <summary>Gets every code of the table, in declaration order.</summary>
     public static IReadOnlyList<XmlErrorCode> All => Table;
 

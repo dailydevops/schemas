@@ -11,6 +11,7 @@ public sealed class XmlReaderOptions
     private DtdValidationOptions? _externalAccess;
     private string? _baseUri;
     private bool _allowXml11Declaration;
+    private bool _xmlId;
 
     private XmlReaderOptions() { }
 
@@ -40,6 +41,15 @@ public sealed class XmlReaderOptions
     /// that come from an external entity report the document URI as their base URI, not the URI of the entity (#730).
     /// </remarks>
     public bool DtdProcessing => _dtdProcessing;
+
+    /// <summary>Gets a value indicating whether the <c>xml:id</c> attribute has the ID type (xml:id Version 1.0); <see langword="false"/> by default.</summary>
+    /// <remarks>
+    /// Independent of <see cref="DtdProcessing"/>. With the option on, the value of an <c>xml:id</c> attribute is normalized as an ID
+    /// (section 3.3.3), the tree reports <see cref="Dtd.Model.DtdAttributeType.Id"/> for it, and a value that is not an NCName
+    /// (<see cref="XmlErrorCodes.XML5001"/>) or that repeats an earlier <c>xml:id</c> value (<see cref="XmlErrorCodes.XML5002"/>) stops the read.
+    /// An <c>xml:id</c> attribute that the document type declaration declares as ID is left to the DTD ID checks, so nothing is reported twice.
+    /// </remarks>
+    public bool XmlId => _xmlId;
 
     /// <summary>Gets the options of external access to the external subset and the external parameter entities; <see langword="null"/> when they are not read.</summary>
     /// <remarks>
@@ -90,6 +100,17 @@ public sealed class XmlReaderOptions
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._baseUri = value;
+
+        return copy;
+    }
+
+    /// <summary>Returns a copy with another <see cref="XmlId"/>.</summary>
+    /// <param name="value"><see langword="true"/> to give <c>xml:id</c> attributes the ID type.</param>
+    /// <returns>The new options.</returns>
+    public XmlReaderOptions WithXmlId(bool value)
+    {
+        var copy = (XmlReaderOptions)MemberwiseClone();
+        copy._xmlId = value;
 
         return copy;
     }

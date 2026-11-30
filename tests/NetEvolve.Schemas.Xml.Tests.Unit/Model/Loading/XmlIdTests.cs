@@ -1,0 +1,112 @@
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Model.Loading;
+
+using System;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Model.Loading;
+
+/// <summary>The opt-in xml:id support of the reader (DEF-67, #79).</summary>
+public class XmlIdTests
+{
+    private static readonly XmlReaderOptions On = XmlReaderOptions.Default.WithXmlId(true);
+
+    private static XmlParseException Fail(string xml, XmlReaderOptions options)
+    {
+        try
+        {
+            _ = XmlDocumentLoader.Load(xml.AsSpan(), options);
+        }
+        catch (XmlParseException exception)
+        {
+            return exception;
+        }
+
+        throw new InvalidOperationException("The document loaded.");
+    }
+
+    [Test]
+    public async Task OptionIsOffByDefault() => await Assert.That(XmlReaderOptions.Default.XmlId).IsFalse();
+
+    [Test]
+    public async Task WithXmlId_DoesNotChangeTheSource()
+    {
+        var copy = XmlReaderOptions.Default.WithXmlId(true);
+
+        await Assert.That(copy.XmlId).IsTrue();
+        await Assert.That(XmlReaderOptions.Default.XmlId).IsFalse();
+    }
+
+    [Test]
+    public async Task On_AssignsTheIdTypeAndNormalizesTheValue()
+    {
+        var tree = XmlDocumentLoader.Load("<r><a xml:id=\"  x1  \"/></r>".AsSpan(), On);
+        var attribute = tree.Document.FirstChild.FirstChild.FirstAttribute;
+
+        await Assert.That(attribute.AttributeType).IsEqualTo(DtdAttributeType.Id);
+        await Assert.That(attribute.StringValue).IsEqualTo("x1");
+    }
+
+    [Test]
+    public async Task Off_KeepsTheAttributeUntyped()
+    {
+        var tree = XmlDocumentLoader.Load("<r><a xml:id=\"  x1  \"/></r>".AsSpan());
+        var attribute = tree.Document.FirstChild.FirstChild.FirstAttribute;
+
+        await Assert.That(attribute.AttributeType).IsNull();
+        await Assert.That(attribute.StringValue).IsEqualTo("  x1  ");
+    }
+
+    [Test]
+    public async Task Off_DuplicateAndNonNcNameValuesLoad()
+    {
+        var tree = XmlDocumentLoader.Load("<r><a xml:id=\"1\"/><b xml:id=\"1\"/></r>".AsSpan());
+
+        await Assert.That(tree.Document.FirstChild.FirstChild.FirstAttribute.StringValue).IsEqualTo("1");
+    }
+
+    [Test]
+    [Arguments("<r xml:id=\"1a\"/>")]
+    [Arguments("<r xml:id=\"a:b\"/>")]
+    [Arguments("<r xml:id=\"\"/>")]
+    [Arguments("<r xml:id=\"a b\"/>")]
+    public async Task On_ValueThatIsNoNcName_ReportsXml5001(string xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+
+        await Assert.That(Fail(xml, On).Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML5001);
+    }
+
+    [Test]
+    public async Task On_DuplicateValue_ReportsXml5002AtTheSecondOccurrence()
+    {
+        var diagnostic = Fail("<r><a xml:id=\"x\"/><b xml:id=\" x \"/></r>", On).Diagnostic!;
+
+        await Assert.That(diagnostic.Code).IsEqualTo(XmlErrorCodes.XML5002);
+    }
+
+    [Test]
+    public async Task On_DtdDeclaredId_IsLeftToTheDtdChecks()
+    {
+        // The DTD declares xml:id as ID: the reader does not report the duplicate, so the DTD ID checks report it once.
+        const string xml =
+            "<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST a xml:id ID #IMPLIED>]><r><a xml:id=\"x\"/><a xml:id=\"x\"/></r>";
+
+        var tree = XmlDocumentLoader.Load(xml.AsSpan(), On.WithDtdProcessing(true));
+
+        await Assert
+            .That(tree.Document.FirstChild.FirstChild.FirstAttribute.AttributeType)
+            .IsEqualTo(DtdAttributeType.Id);
+    }
+
+    [Test]
+    public async Task On_WithDtdProcessing_TypesAnUndeclaredXmlId()
+    {
+        var tree = XmlDocumentLoader.Load(
+            "<!DOCTYPE r [<!ELEMENT r ANY>]><r xml:id=\"q\"/>".AsSpan(),
+            On.WithDtdProcessing(true)
+        );
+
+        await Assert.That(tree.Document.FirstChild.FirstAttribute.AttributeType).IsEqualTo(DtdAttributeType.Id);
+    }
+}
