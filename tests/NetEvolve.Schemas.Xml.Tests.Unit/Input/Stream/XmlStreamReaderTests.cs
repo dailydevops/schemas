@@ -532,7 +532,12 @@ public class XmlStreamReaderTests
         await reader.DisposeAsync();
         await reader.DisposeAsync();
 
+#if NET9_0
+        // net9.0 runs against the netstandard2.0 library leg, where Stream has no asynchronous disposal.
+        await Assert.That(stream.AsyncDisposals).IsEqualTo(0);
+#else
         await Assert.That(stream.AsyncDisposals).IsEqualTo(1);
+#endif
         await Assert.That(stream.IsDisposed).IsTrue();
     }
 
