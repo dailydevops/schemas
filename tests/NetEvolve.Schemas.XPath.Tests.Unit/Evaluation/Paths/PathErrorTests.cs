@@ -71,8 +71,6 @@ public class PathErrorTests
     }
 
     [Test]
-    [Arguments("namespace::b", "XPST0010", 0)]
-    [Arguments("a/namespace::b", "XPST0010", 2)]
     [Arguments("child::schema-element(x)", "XPST0008", 7)]
     [Arguments("attribute::schema-attribute(x)", "XPST0008", 11)]
     [Arguments("child::schema-element(q:x)", "XPST0081", 22)]

@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Context;
 /// </summary>
 /// <remarks>
 /// Compilation and evaluation are those of <see cref="XPathQueryBinding"/> with the mode on (SCH-55, #311). Only the mode is wired; the
-/// incompatibilities of Appendix I and the missing namespace axis (XPST0010) remain, see the README of this folder.
+/// incompatibilities of Appendix I remain, see the README of this folder.
 /// </remarks>
 internal sealed class XPath10QueryBinding : IFunctionHostBinding
 {

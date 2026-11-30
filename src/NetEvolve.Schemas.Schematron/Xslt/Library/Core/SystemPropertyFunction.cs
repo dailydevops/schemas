@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// it conforms to XSLT 2.0. The package implements the subset of XSLT 2.0 that Schematron needs and is not conformant, but rule sets
 /// gate their XSLT 2.0 code on this value, so it is "2.0" under every XSLT binding, including <c>xslt3</c>, which evaluates with the
 /// XPath 2.0 grammar; the maintainer may overturn it (decision 3 of issue #285). The feature properties are "no" (no serialization,
-/// no schema awareness, no backwards compatible mode until #298, no namespace axis). An unprefixed name has no namespace.
+/// no schema awareness, no backwards compatible mode until #298). An unprefixed name has no namespace.
 /// </remarks>
 internal sealed class SystemPropertyFunction : XPathFunction
 {
@@ -69,7 +69,7 @@ internal sealed class SystemPropertyFunction : XPathFunction
                 "is-schema-aware" => "no",
                 "supports-serialization" => "no",
                 "supports-backwards-compatibility" => "no",
-                "supports-namespace-axis" => "no",
+                "supports-namespace-axis" => "yes",
                 _ => string.Empty,
             };
 }

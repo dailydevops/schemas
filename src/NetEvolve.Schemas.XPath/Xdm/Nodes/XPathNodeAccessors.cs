@@ -9,8 +9,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Navigation accessors return <see langword="default"/> for no node; test it with <see cref="IsEmpty"/>. The accessors
 /// <see cref="Name"/>, <see cref="Parent"/>, <see cref="FirstChild"/>, <see cref="StringValue"/>, and <see cref="BaseUri"/>
-/// require a non-empty node: check <see cref="IsEmpty"/> first, because the result for <see langword="default"/> is unspecified. Limitations: namespace
-/// nodes are not exposed (#54), and the string value of a document or element is built as one string because the document model
+/// require a non-empty node: check <see cref="IsEmpty"/> first, because the result for <see langword="default"/> is unspecified. Limitations: the
+/// implicit xml namespace node is not exposed (#54), and the string value of a document or element is built as one string because the document model
 /// offers no span accessor for it.
 /// </remarks>
 internal static class XPathNodeAccessors
@@ -49,6 +49,16 @@ internal static class XPathNodeAccessors
     /// <param name="node">The node.</param>
     /// <returns>The attribute, <see langword="default"/> for none.</returns>
     public static XPathNode NextAttribute(this in XPathNode node) => Wrap(node.Node.NextAttribute);
+
+    /// <summary>Gets the first in-scope namespace node of an element.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The namespace node, <see langword="default"/> for none.</returns>
+    public static XPathNode FirstNamespace(this in XPathNode node) => Wrap(node.Node.FirstNamespace);
+
+    /// <summary>Gets the next in-scope namespace node of a namespace node.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The namespace node, <see langword="default"/> for none.</returns>
+    public static XPathNode NextNamespace(this in XPathNode node) => Wrap(node.Node.NextNamespace);
 
     /// <summary>Gets the base URI.</summary>
     /// <param name="node">The node.</param>

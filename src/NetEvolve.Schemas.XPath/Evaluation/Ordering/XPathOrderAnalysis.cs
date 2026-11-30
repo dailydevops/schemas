@@ -28,7 +28,6 @@ internal static class XPathOrderAnalysis
     /// <param name="input">The properties of the sequence the first step starts from.</param>
     /// <param name="axes">The axes of the steps, first step first.</param>
     /// <returns>The properties of the result.</returns>
-    /// <exception cref="XPathException">An axis is the namespace axis (XPST0010).</exception>
     public static XPathOrderProperties Compose(XPathOrderProperties input, ReadOnlySpan<Axis> axes)
     {
         var properties = input;
@@ -44,7 +43,6 @@ internal static class XPathOrderAnalysis
     /// <param name="input">The properties of the sequence.</param>
     /// <param name="axis">The axis.</param>
     /// <returns>The properties of the result.</returns>
-    /// <exception cref="XPathException">The axis is the namespace axis (XPST0010).</exception>
     public static XPathOrderProperties Step(XPathOrderProperties input, Axis axis)
     {
         var delivered = XPathAxes.GetProperties(axis);
@@ -71,7 +69,8 @@ internal static class XPathOrderAnalysis
                     | (forward && nonNested ? XPathOrderProperties.Ordered : XPathOrderProperties.None)
                     | (nonNested ? XPathOrderProperties.NonNested : XPathOrderProperties.None);
             case Axis.Attribute:
-                // The attributes of an element precede all of its descendants, so order holds even for nested input.
+            case Axis.Namespace:
+                // The attributes and namespace nodes of an element precede all of its descendants, so order holds even for nested input.
                 return (duplicateFree ? XPathOrderProperties.DuplicateFree : XPathOrderProperties.None)
                     | (forward ? XPathOrderProperties.Ordered : XPathOrderProperties.None)
                     | XPathOrderProperties.NonNested;
@@ -128,6 +127,7 @@ internal static class XPathOrderAnalysis
                 or Axis.Parent
                 or Axis.Child
                 or Axis.Attribute
+                or Axis.Namespace
                 or Axis.FollowingSibling
                 or Axis.PrecedingSibling
         )

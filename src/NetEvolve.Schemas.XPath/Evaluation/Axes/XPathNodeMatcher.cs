@@ -70,6 +70,7 @@ internal readonly struct XPathNodeMatcher
                 && (!_requireDocumentElement || HasMatchingDocumentElement(node)),
             XPathNodeTestKind.Element => kind == XdmNodeKind.Element && MatchesName(node),
             XPathNodeTestKind.Attribute => kind == XdmNodeKind.Attribute && MatchesName(node),
+            XPathNodeTestKind.Namespace => kind == XdmNodeKind.Namespace && MatchesName(node),
             _ => false,
         };
     }
@@ -95,6 +96,7 @@ internal readonly struct XPathNodeMatcher
                 && (_anyLocal || tree.GetName(row).Local == _local),
             XPathNodeTestKind.Element => kind == XmlNodeKind.Element && MatchesName(tree.GetName(row)),
             XPathNodeTestKind.Attribute => kind == XmlNodeKind.Attribute && MatchesName(tree.GetName(row)),
+            XPathNodeTestKind.Namespace => kind == XmlNodeKind.Namespace && MatchesName(tree.GetName(row)),
             _ => Matches(new XPathNode(new XmlNode(tree, row))),
         };
     }

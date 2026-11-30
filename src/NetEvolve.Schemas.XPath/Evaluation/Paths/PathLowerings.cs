@@ -18,8 +18,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// <c>descendant-or-self::node()/child::T</c> without predicates on the first step becomes <c>descendant::T</c>, which keeps the same nodes
 /// and needs no sort; the same holds with predicates that cannot select by position (see <see cref="NonPositionalPredicates"/>), while
 /// the expanded form stays for any other predicate, because a positional predicate counts among the children of each node.
-/// Limitations: <c>schema-element()</c> and <c>schema-attribute()</c> tests are rejected with XPST0008 (#52) and the namespace axis
-/// with XPST0010 (#54).
+/// Limitation: <c>schema-element()</c> and <c>schema-attribute()</c> tests are rejected with XPST0008 (#52).
 /// </remarks>
 internal static class PathLowerings
 {
@@ -194,10 +193,6 @@ internal static class PathLowerings
     private static AxisPathStep LowerAxisStep(AxisStep step, LoweringContext context)
     {
         var location = step.Test.Location;
-        if (step.Axis == Axis.Namespace)
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPST0010, step.Location.Offset, step.Location.Length);
-        }
 
         ItemTypeMatcher? typed = null;
         if (!XPathNodeTest.TryFromSyntax(step.Test, step.Axis, context.StaticContext, out var test))

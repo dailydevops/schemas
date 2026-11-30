@@ -24,7 +24,7 @@ internal enum Axis
     /// <summary>following</summary>
     Following = 6,
 
-    /// <summary>namespace (rejected later with XPST0010, DEF-42)</summary>
+    /// <summary>namespace</summary>
     Namespace = 7,
 
     /// <summary>parent (also <c>..</c>)</summary>

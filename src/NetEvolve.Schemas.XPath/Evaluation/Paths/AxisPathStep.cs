@@ -38,15 +38,11 @@ internal class AxisPathStep : PathStep
     /// <param name="test">The node test; <c>node()</c> when <paramref name="typed"/> does the matching.</param>
     /// <param name="typed">The matcher of a kind test that carries a type name, <see langword="null"/> for none.</param>
     /// <param name="predicates">The predicates.</param>
-    /// <exception cref="XPathException"><paramref name="axis"/> is the namespace axis (XPST0010).</exception>
     public AxisPathStep(Axis axis, XPathNodeTest test, ItemTypeMatcher? typed, ExecutableNode[] predicates)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)axis, (int)Axis.Child, nameof(axis));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)axis, (int)Axis.AncestorOrSelf, nameof(axis));
         ArgumentNullException.ThrowIfNull(predicates);
-
-        // Fails for the namespace axis before anything else is built.
-        _ = XPathAxes.GetProperties(axis);
 
         _axis = axis;
         _test = test;

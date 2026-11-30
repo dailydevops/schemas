@@ -21,7 +21,7 @@ public class SystemPropertyTests
     [Arguments("xsl:is-schema-aware", "no")]
     [Arguments("xsl:supports-serialization", "no")]
     [Arguments("xsl:supports-backwards-compatibility", "no")]
-    [Arguments("xsl:supports-namespace-axis", "no")]
+    [Arguments("xsl:supports-namespace-axis", "yes")]
     public async Task SystemProperty_ForAStandardPropertyName_ReturnsTheDocumentedValue(string name, string expected) =>
         await Assert.That(Run(Scope(), "system-property", S(name))).IsEqualTo("string:" + expected);
 
