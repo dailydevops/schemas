@@ -203,12 +203,12 @@ public class XIncludeXPointerTests
     [Arguments("xpointer(//d[@k='v'])", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
     [Arguments("xpointer(/r/a/b)", "<root><b base=\"part.xml\"></b></root>")]
     [Arguments("xpointer(//*[@xml:id='x'])", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
-    [Arguments("xpointer(//c|//a)", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
+    [Arguments("xpointer(//nope|//a)", "<root><a id=\"x\" base=\"part.xml\"><b></b></a></root>")]
     [Arguments("xpointer(//nope) element(/1/2/1)", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
     [Arguments("xpointer(/r/a/@xml:id) xpointer(/r/c)", "<root><c base=\"part.xml\"><d k=\"v\"></d></c></root>")]
     [Arguments("  xpointer( /r/c/d )  ", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
     [Arguments("xpointer(//d[@k='v^)'])  xpointer(//d[@k='v'])", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
-    public async Task XpointerScheme_SelectsTheFirstElementOfTheFirstSuccessfulPart(string expression, string expected)
+    public async Task XpointerScheme_SelectsTheNodesOfTheFirstSuccessfulPart(string expression, string expected)
     {
         ArgumentNullException.ThrowIfNull(expression);
 
@@ -216,6 +216,46 @@ public class XIncludeXPointerTests
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task XpointerScheme_SeveralNodes_AreSplicedInDocumentOrder()
+    {
+        var outcome = Run(Doc(Pointer("xpointer(//c|//a)")), Files());
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert
+            .That(outcome.Text)
+            .IsEqualTo(
+                "<root><a id=\"x\" base=\"part.xml\"><b></b></a><c base=\"part.xml\"><d k=\"v\"></d></c></root>"
+            );
+    }
+
+    [Test]
+    [Arguments("xpointer(/r/comment())", "<root><!--c--></root>")]
+    [Arguments("xpointer(/r/processing-instruction())", "<root><?t data?></root>")]
+    [Arguments("xpointer(//a/text())", "<root>hi</root>")]
+    [Arguments("xpointer(/r/comment()|//a)", "<root><!--c--><a base=\"part.xml\">hi</a></root>")]
+    [Arguments("xpointer(/)", "<root><!--top--><r base=\"part.xml\"><!--c--><?t data?><a>hi</a></r></root>")]
+    public async Task XpointerScheme_NodesThatAreNoElement_AreIncluded(string expression, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+        var part = "<!--top--><r><!--c--><?t data?><a>hi</a></r>";
+
+        var outcome = Run(Doc(Pointer(expression)), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task XpointerScheme_FatalErrorInASelectedNode_StopsTheSplice()
+    {
+        var part = "<r xmlns:xi=\"" + Xi + "\"><a><xi:include/></a><b/></r>";
+
+        var outcome = Run(Doc(Pointer("xpointer(//a|//b)")), Files(part));
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.AttributeMissing);
     }
 
     [Test]
@@ -233,8 +273,9 @@ public class XIncludeXPointerTests
     [Arguments("xpointer(//p:a) xmlns(p=urn:n)")]
     [Arguments("xmlns(p=urn:n)")]
     [Arguments("xmlns(p=urn:other) xpointer(//p:a)")]
-    [Arguments("xpointer(/)")]
+    [Arguments("xpointer(/r/a/@xml:id|/r/c)")]
     [Arguments("xpointer(count(//*))")]
+    [Arguments("xpointer(error())")]
     [Arguments("xpointer(/r/@nope)")]
     [Arguments("xpointer(//nope)")]
     public async Task XpointerScheme_AddressingNoElement_IsAnUnresolvedPointer(string expression)
