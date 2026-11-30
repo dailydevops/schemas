@@ -215,7 +215,7 @@ internal sealed class AttributeValueTemplate
     }
 
     // The end of the expression that starts at the given index: the first right bracket that is not inside a string literal.
-    private static int FindEnd(string text, int start)
+    internal static int FindEnd(string text, int start)
     {
         var quote = '\0';
         for (var i = start; i < text.Length; i++)
