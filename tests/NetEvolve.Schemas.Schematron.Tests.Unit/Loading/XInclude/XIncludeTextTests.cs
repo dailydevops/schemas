@@ -136,6 +136,35 @@ public class XIncludeTextTests
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
     }
 
+    // "<?xml version='1.0'?>" in Cp037 (IBM037), the start of the W3C case harold-79.
+    private static readonly byte[] Cp037Text =
+    [
+        0x4C, 0x6F, 0xA7, 0x94, 0x93, 0x40, 0xA5, 0x85, 0x99, 0xA2, 0x89, 0x96, 0x95, 0x7E, 0x7D, 0xF1, 0x4B, 0xF0, 0x7D, 0x6F, 0x6E,
+    ];
+
+    [Test]
+    public async Task Cp037_IsDetectedFromTheFirstBytes_WithoutAnEncodingAttribute()
+    {
+        // XML appendix F: 4C 6F A7 94 is "<?xm" in EBCDIC.
+        var outcome = RunText(Cp037Text, null);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><?xml version='1.0'?></root>");
+    }
+
+    [Test]
+    [Arguments("Cp037")]
+    [Arguments("IBM037")]
+    [Arguments("ebcdic-cp-us")]
+    public async Task EncodingAttribute_Cp037Names_Decode(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var outcome = RunText([0xC8, 0x85, 0x93, 0x93, 0x96], name);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root>Hello</root>");
+    }
+
     [Test]
     public async Task UnsupportedEncoding_ReportsUnsupported()
     {
