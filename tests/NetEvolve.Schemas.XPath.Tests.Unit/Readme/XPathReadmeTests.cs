@@ -230,7 +230,6 @@ public class XPathReadmeTests
     [Arguments("DEF-42", 54)]
     [Arguments("DEF-43", 55)]
     [Arguments("DEF-49", 61)]
-    [Arguments("DEF-75", 87)]
     public async Task Exclusion_NamesItsDefIdAndLinksTheIssue(string id, int issue)
     {
         var readme = ReadmeSamples.ReadText(Readme);

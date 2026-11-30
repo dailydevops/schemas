@@ -193,7 +193,7 @@ public class UnicodeNormalizationTests
     [Arguments("nfkd", "Nfkd")]
     [Arguments(" NfKc\t", "Nfkc")]
     [Arguments("FULLY-NORMALIZED", "FullyNormalized")]
-    [Arguments(" fully-normalized	", "FullyNormalized")]
+    [Arguments(" fully-normalized\t", "FullyNormalized")]
     public async Task TryParseForm_AcceptsTheFormsTrimmedAndCaseInsensitive(string name, string expected)
     {
         var found = UnicodeNormalization.TryParseForm(name.AsSpan(), out var form);

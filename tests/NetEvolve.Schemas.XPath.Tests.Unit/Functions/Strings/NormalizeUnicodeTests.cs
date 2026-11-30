@@ -84,11 +84,13 @@ public class NormalizeUnicodeTests
     [Arguments("ᅡ", " ᅡ")] // Hangul vowel jamo
     [Arguments("ᆨ", " ᆨ")] // Hangul trailing jamo
     [Arguments("ᄀ", "ᄀ")] // Hangul leading jamo composes only after nothing
-    [Arguments("Ǻ", "Ǻ")] // a composing character that does not lead
+    [Arguments("q́", "q́")] // a composing character that does not lead
     public async Task FullyNormalized_IsNfcWithASpaceBeforeALeadingComposingCharacter(string input, string expected)
     {
         await Assert.That(Hex(Text("normalize-unicode", Str(input), Str("FULLY-NORMALIZED")))).IsEqualTo(Hex(expected));
-        await Assert.That(Hex(Text("normalize-unicode", Str(input), Str(" fully-normalized ")))).IsEqualTo(Hex(expected));
+        await Assert
+            .That(Hex(Text("normalize-unicode", Str(input), Str(" fully-normalized "))))
+            .IsEqualTo(Hex(expected));
     }
 
     [Test]
