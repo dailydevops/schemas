@@ -85,4 +85,36 @@ public class ErrorTests
     [Test]
     public async Task Error_CodeOutsideTheTable_UsesTheCodeAsTheMessage() =>
         await Assert.That(Raise(Code("urn:x", "boom")).Diagnostic.Message).IsEqualTo("{urn:x}boom");
+
+    [Test]
+    public async Task Error_WithErrorObject_CarriesItOnTheException()
+    {
+        var failure = Raise(
+            Code("urn:x", "boom"),
+            XdmSequence.Create(XdmItem.FromString("it broke")),
+            XdmSequence.Create(XdmItem.FromString("payload"))
+        );
+
+        await Assert.That(failure.Diagnostic.QName).IsEqualTo(new XPathErrorCode("urn:x", "boom"));
+        await Assert.That(failure.Diagnostic.Message).IsEqualTo("it broke");
+        await Assert.That(SequencesHarness.Show(failure.ErrorObject!.Value)).IsEqualTo("string:payload");
+    }
+
+    [Test]
+    public async Task Error_WithoutErrorObject_LeavesItNull() =>
+        await Assert.That(Raise(Code("urn:x", "boom")).ErrorObject).IsNull();
+
+    [Test]
+    public async Task XPathException_WithCodeMessageAndErrorObject_BuildsTheDiagnosticAndKeepsTheObject()
+    {
+        var standard = new XPathException("FOER0000", "m", XdmSequence.Empty);
+        var custom = new XPathException("{urn:x}boom", "m", null);
+
+        await Assert.That(standard.Diagnostic.QName).IsEqualTo(new XPathErrorCode("FOER0000"));
+        await Assert.That(standard.Diagnostic.Kind).IsEqualTo(XPathErrorKind.Function);
+        await Assert.That(standard.Message).IsEqualTo("m");
+        await Assert.That(standard.ErrorObject).IsNotNull();
+        await Assert.That(custom.Diagnostic.QName).IsEqualTo(new XPathErrorCode("urn:x", "boom"));
+        await Assert.That(custom.ErrorObject).IsNull();
+    }
 }

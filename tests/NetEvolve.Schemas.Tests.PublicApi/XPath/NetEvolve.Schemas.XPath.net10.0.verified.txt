@@ -33,6 +33,7 @@
         public object? HostState { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathKeyProvider? Keys { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups? RegexGroups { get; set; }
+        public System.Action<string, NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence>? Trace { get; set; }
         public void Clear() { }
     }
     public readonly struct XPathRegexGroups : System.IEquatable<NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups>
@@ -259,7 +260,9 @@ namespace NetEvolve.Schemas.XPath.Errors
         public XPathException(NetEvolve.Schemas.XPath.Errors.XPathDiagnostic diagnostic) { }
         public XPathException(string message) { }
         public XPathException(string message, System.Exception innerException) { }
+        public XPathException(string code, string message, NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? errorObject) { }
         public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? ErrorObject { get; }
     }
 }
 namespace NetEvolve.Schemas.XPath.Xdm.Nodes
