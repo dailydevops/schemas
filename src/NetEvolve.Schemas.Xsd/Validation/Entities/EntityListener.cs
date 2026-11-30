@@ -34,13 +34,13 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <para>
 /// Limitations: the declarations come from the internal subset only (DP-21); the external subset and the external parameter
 /// entities are not read here, because this listener parses the subset itself with the limits it is given, and entities declared
-/// there are reported as undeclared (XML-20, #291; XML-62, #293). The subset is parsed a second time, because the hook carries the
-/// span event and the reader keeps its parsed declarations internal. The value of an ENTITY is collapsed
+/// there are reported as undeclared (XML-20, #291; XML-62, #293). The subset is parsed a second time, because the hook
+/// carries the span event and the reader keeps its parsed declarations internal. The value of an ENTITY is collapsed
 /// (leading and trailing white space is dropped) before it is looked up. A default or fixed value is checked like a specified
 /// one, because whether it names an unparsed entity depends on the document type of each instance. Parameter entities are never
 /// matched. An element or attribute that the validator does not hand to the listeners (a skipped or rejected subtree) takes no
-/// part. Tree-based validation (#801, left open) needs the parsed entity
-/// names of the source document, which the tree does not keep, and is not covered. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
+/// part. Tree-based validation (#801, left open) needs the parsed entity names of the source document, which the tree does
+/// not keep, and is not covered. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
 /// </para>
 /// <para>Not thread-safe; one instance serves one run at a time and may be reused for the next.</para>
 /// </remarks>

@@ -6,7 +6,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>
-/// The sink of one run: forwards every reader event to the streaming validator and observes the cancellation token at every element boundary (design #146 DP-11).
+/// The sink of one run: forwards every reader event to the streaming validator and observes the cancellation token at every
+/// element boundary (design #146 DP-11).
 /// </summary>
 internal sealed class SessionSink : IXmlSink
 {

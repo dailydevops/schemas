@@ -3,9 +3,10 @@ namespace NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>
-/// A hook of the streaming validator. Per run the validator calls <see cref="BeginRun"/>, then <see cref="Doctype"/> once when the instance has a document type declaration, then for every element
-/// <see cref="StartElement"/>, one <see cref="Attribute"/> per attribute, <see cref="SimpleValue"/> for simple content, and
-/// <see cref="EndElement"/>, and finally <see cref="EndRun"/>. A hook outside <see cref="Interest"/> is never called.
+/// A hook of the streaming validator. Per run the validator calls <see cref="BeginRun"/>, then <see cref="Doctype"/> once when
+/// the instance has a document type declaration, then for every element <see cref="StartElement"/>, one
+/// <see cref="Attribute"/> per attribute, <see cref="SimpleValue"/> for simple content, and <see cref="EndElement"/>, and
+/// finally <see cref="EndRun"/>. A hook outside <see cref="Interest"/> is never called.
 /// </summary>
 internal abstract class ValidationListener
 {
