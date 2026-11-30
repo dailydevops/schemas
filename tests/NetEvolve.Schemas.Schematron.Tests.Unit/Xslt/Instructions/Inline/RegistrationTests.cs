@@ -34,7 +34,7 @@ public class RegistrationTests
     }
 
     [Test]
-    public async Task Registration_DoesNotRegisterOtherSchematronElements()
+    public async Task Registration_OtherSchematronElementsStayLiteralResultElements()
     {
         var builder = new XsltRegistryBuilder();
         Registration.Register(builder);
@@ -42,7 +42,7 @@ public class RegistrationTests
 
         await Assert
             .That(builder.Build().Classify(in name, XsltPosition.Instruction, out _))
-            .IsEqualTo(XsltElementClass.Unregistered);
+            .IsEqualTo(XsltElementClass.NotXslt);
     }
 
     [Test]

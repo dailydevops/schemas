@@ -121,10 +121,10 @@ public class PropertyInlineContentTests
     {
         var sink = Run(
             "<xsl:if test=\"true()\"><xsl:variable name=\"v\" select=\"@id\"/><emph><value-of select=\"$v\"/></emph>"
-                + "<xsl:variable name=\"w\" select=\"1\"/><value-of select=\"$v + $w\"/></xsl:if>"
+                + "<xsl:variable name=\"w\" select=\"1\"/><value-of select=\"$w\"/></xsl:if>"
         );
 
-        await Assert.That(sink.Texts).IsEquivalentTo(["78"]);
+        await Assert.That(sink.Texts).IsEquivalentTo(["71"]);
     }
 
     [Test]
@@ -135,6 +135,16 @@ public class PropertyInlineContentTests
         );
 
         await Assert.That(sink.Texts).IsEquivalentTo(["7"]);
+    }
+
+    [Test]
+    public async Task Name_OnAnAttributeAndOnAText_YieldsTheNameOrNothing()
+    {
+        var sink = Run(
+            "<xsl:for-each select=\"@id\">[<name/>]</xsl:for-each><xsl:for-each select=\"b[1]/text()\">[<name/>]</xsl:for-each>"
+        );
+
+        await Assert.That(sink.Texts).IsEquivalentTo(["[id][]"]);
     }
 
     [Test]

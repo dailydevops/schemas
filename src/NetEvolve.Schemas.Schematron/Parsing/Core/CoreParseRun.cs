@@ -759,8 +759,8 @@ internal sealed partial class CoreParseRun
     // Under an XSLT binding an element outside the XSLT namespace in a property is a literal result element (#855).
     private bool IsLiteralResultElement(XmlNode element) => _rejectXslt && element.Name.NamespaceUri != _xsltNamespace;
 
-    // The part keeps the source element; the build compiles it. The Schematron inline elements do not nest in it yet: inside an
-    // instruction they would be literal result elements, so they are misplaced here and not silently empty.
+    // The part keeps the source element; the build compiles it. The Schematron inline elements nested in it are members of its sequence
+    // constructor (#1594); every other Schematron element would be a literal result element, so it is misplaced and not silently empty.
     private SchematronXsltContent ParseXsltContent(XmlNode element)
     {
         RejectNestedSchematron(element, element);
@@ -772,7 +772,17 @@ internal sealed partial class CoreParseRun
         for (var child = SkipToElement(parent.FirstChild); !child.IsEmpty; child = SkipToElement(child.NextSibling))
         {
             var kind = Classify(child);
-            if (kind != CoreElement.Foreign)
+            if (
+                kind
+                is not (
+                    CoreElement.Foreign
+                    or CoreElement.Name
+                    or CoreElement.ValueOf
+                    or CoreElement.Emphasis
+                    or CoreElement.Direction
+                    or CoreElement.Span
+                )
+            )
             {
                 Reject(child, kind, LocalName(instruction));
             }
