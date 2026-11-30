@@ -68,6 +68,24 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('\"a\\\"b\"', map { 'escape': true() })", "string:a\\\"b")]
     [Arguments("fn:parse-json('\"a\\\\b\"', map { 'escape': false() })", "string:a\\b")]
     [Arguments("fn:parse-json('1', map { 'unknown': 'x' })", "double:1")]
+    [Arguments("fn:parse-json('1e999')", "double:INF")]
+    [Arguments("fn:parse-json('-1e999')", "double:-INF")]
+    [Arguments("fn:parse-json('1E+2')", "double:100")]
+    [Arguments("fn:parse-json('2e-1')", "double:0.2")]
+    [Arguments("fn:parse-json('0.5')", "double:0.5")]
+    [Arguments("array:size(fn:parse-json('[\t1\n,\r2]'))", "integer:2")]
+    [Arguments("array:size(fn:parse-json('[ ]'))", "integer:0")]
+    [Arguments("map:size(fn:parse-json('{ }'))", "integer:0")]
+    [Arguments("fn:parse-json('\"a\tb\"', map { 'liberal': true() }) => string-length()", "integer:3")]
+    [Arguments("fn:parse-json('\"\\b\\f\\r\\t\"') => string-length()", "integer:4")]
+    [Arguments("fn:parse-json('\"\\u00e9\\u00C9\"') => string-length()", "integer:2")]
+    [Arguments("fn:parse-json('\"\\u0041\"', map { 'escape': true() })", "string:\\u0041")]
+    [Arguments("fn:parse-json('\"\\ud83d\\ude00\"', map { 'escape': true() })", "string:\\ud83d\\ude00")]
+    [Arguments("fn:parse-json('\"\\ud800\"', map { 'escape': true() })", "string:\\ud800")]
+    [Arguments("fn:parse-json('\"\\udc00\"')", "string:\uFFFD")]
+    [Arguments("fn:parse-json('\"\\ud800A\"') => string-length()", "integer:2")]
+    [Arguments("fn:parse-json('\"\\ud800\\u0041\"') => string-length()", "integer:2")]
+    [Arguments("fn:parse-json('\"\\ud800\\n\"') => string-length()", "integer:2")]
     public async Task ParseJson_ReturnsTheValue(string expression, string expected, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -93,6 +111,27 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('{\"a\" 1}')")]
     [Arguments("fn:parse-json('[1] x')")]
     [Arguments("fn:parse-json('[')")]
+    [Arguments("fn:parse-json('{')")]
+    [Arguments("fn:parse-json('{\"a\"')")]
+    [Arguments("fn:parse-json('{\"a\":')")]
+    [Arguments("fn:parse-json('{\"a\":1')")]
+    [Arguments("fn:parse-json('{\"a\":1 \"b\":2}')")]
+    [Arguments("fn:parse-json('{,}')")]
+    [Arguments("fn:parse-json('{\"a\":1,')")]
+    [Arguments("fn:parse-json('[1')")]
+    [Arguments("fn:parse-json('[1,')")]
+    [Arguments("fn:parse-json('[,]')")]
+    [Arguments("fn:parse-json('1e')")]
+    [Arguments("fn:parse-json('1e+')")]
+    [Arguments("fn:parse-json('-')")]
+    [Arguments("fn:parse-json('-a')")]
+    [Arguments("fn:parse-json('1.e5')")]
+    [Arguments("fn:parse-json('\"a	b\"')")]
+    [Arguments("fn:parse-json('\"\')")]
+    [Arguments("fn:parse-json('\"\00zz\"')")]
+    [Arguments("fn:parse-json('t')")]
+    [Arguments("fn:parse-json('fals')")]
+    [Arguments("fn:parse-json('nul')")]
     public async Task ParseJson_WithASyntaxError_RaisesFOJS0001(string expression, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -109,6 +148,11 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('1', map { 'fallback': 1 })", "XPTY0004")]
     [Arguments("fn:parse-json('1', map { 'fallback': function($a, $b) { $a } })", "XPTY0004")]
     [Arguments("fn:parse-json('1', 1)", "XPTY0004")]
+    [Arguments("fn:parse-json('1', map { 'fallback': () })", "XPTY0004")]
+    [Arguments("fn:parse-json('1', map { 'duplicates': 1 })", "XPTY0004")]
+    [Arguments("fn:parse-json('1', map { 'liberal': () })", "XPTY0004")]
+    [Arguments("fn:parse-json('\"\\ud800\"', map { 'fallback': function($s) { 1 } })", "XPTY0004")]
+    [Arguments("fn:parse-json('\"\\ud800\"', map { 'fallback': function($s) { ('a', 'b') } })", "XPTY0004")]
     public async Task ParseJson_WithABadOption_RaisesTheError(
         string expression,
         string code,
@@ -155,6 +199,15 @@ public class JsonFunctionTests
             .That(Run("map:get(fn:json-doc('" + Uri + "', map { 'liberal': true() }), 'a') => array:size()", resolver))
             .IsEqualTo("integer:2");
         await Assert.That(Run("fn:json-doc(())", resolver)).IsEqualTo("()");
+        await Assert.That(Run("fn:json-doc((), map { })", resolver)).IsEqualTo("()");
+        await Assert
+            .That(
+                Run(
+                    "map:get(fn:json-doc('" + Uri + "', map { 'duplicates': 'use-last' }), 'a') => array:size()",
+                    resolver
+                )
+            )
+            .IsEqualTo("integer:2");
     }
 
     [Test]
@@ -166,6 +219,10 @@ public class JsonFunctionTests
         await Assert
             .That(Run("fn:json-doc('missing.json')", new DocumentsHarness.FakeResolver()))
             .IsEqualTo("error:FOUT1170");
+        await Assert.That(Run("fn:json-doc('a b:c')", new DocumentsHarness.FakeResolver())).IsEqualTo("error:FOUT1170");
+        await Assert
+            .That(Run("fn:json-doc('http://example.com/none.json')", new DocumentsHarness.FakeResolver()))
+            .StartsWith("error:FOUT1");
     }
 
     [Test]

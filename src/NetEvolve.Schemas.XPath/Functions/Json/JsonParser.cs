@@ -230,13 +230,9 @@ internal ref struct JsonParser
         }
 
         var literal = _text.Substring(start, _position - start);
-        double value;
-        try
+        if (!double.TryParse(literal, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
         {
-            value = double.Parse(literal, NumberStyles.Float, CultureInfo.InvariantCulture);
-        }
-        catch (OverflowException)
-        {
+            // The literal is valid JSON, so a failure is an overflow on the runtimes that report it.
             value = literal[0] == '-' ? double.NegativeInfinity : double.PositiveInfinity;
         }
 
