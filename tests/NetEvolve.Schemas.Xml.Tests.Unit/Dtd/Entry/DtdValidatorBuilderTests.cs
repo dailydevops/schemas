@@ -242,7 +242,48 @@ public class DtdValidatorBuilderTests
             Main
         );
 
-        await Assert.That(result.Issues[result.Issues.Count - 1].Code).IsEqualTo(DtdLimitCodes.XML1117.Code);
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Limits_MaxExternalResources_BoundsTheResolverCallsAndIsReportedWithTheCoreCode()
+    {
+        var resolver = SubsetHarness.Serving("<!ENTITY % p SYSTEM \"p.dtd\">%p;");
+        _ = resolver.Add("http://example.org/doc/p.dtd", LoaderHarness.Utf8("<!ELEMENT r EMPTY>"));
+
+        var result = Run(
+            ExternalSubsetDocument,
+            b =>
+                b.WithResolver(resolver)
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithLimits(ValidationLimits.Default.WithMaxExternalResources(1)),
+            Main
+        );
+
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Limits_MaxExternalResources_AboveTheDtdLimit_DoesNotRaiseIt()
+    {
+        var resolver = SubsetHarness.Serving("<!ENTITY % p SYSTEM \"p.dtd\">%p;");
+        _ = resolver.Add("http://example.org/doc/p.dtd", LoaderHarness.Utf8("<!ELEMENT r EMPTY>"));
+
+        var result = Run(
+            ExternalSubsetDocument,
+            b =>
+                b.WithResolver(resolver)
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithLimits(ValidationLimits.Default.WithMaxExternalResources(100))
+                    .WithDtdLimits(DtdValidationLimits.Default.WithMaxExternalEntityRequests(1)),
+            Main
+        );
+
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);
     }
 
