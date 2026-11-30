@@ -13,7 +13,8 @@ public sealed class DtdAttributeDefinition
         IReadOnlyList<string>? values,
         DtdDefaultKind defaultKind,
         string? defaultValue,
-        bool inExternalText = false
+        bool inExternalText = false,
+        DocumentLocation location = default
     )
     {
         Name = name;
@@ -22,6 +23,7 @@ public sealed class DtdAttributeDefinition
         DefaultKind = defaultKind;
         DefaultValue = defaultValue;
         InExternalText = inExternalText;
+        Location = location;
     }
 
     /// <summary>Gets the attribute name.</summary>
@@ -41,4 +43,7 @@ public sealed class DtdAttributeDefinition
 
     /// <summary>Gets a value indicating whether the definition stands in the external subset or in an external parameter entity; with <c>standalone="yes"</c> a default or a tokenized type declared there must not change the document (section 2.9).</summary>
     internal bool InExternalText { get; }
+
+    /// <summary>Gets where the declaration was written; <see langword="default"/> when the parser did not record locations.</summary>
+    internal DocumentLocation Location { get; }
 }

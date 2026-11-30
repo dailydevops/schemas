@@ -92,6 +92,8 @@ internal sealed partial class DtdSubsetParser
     /// <param name="baseUri">The absolute base URI of the document, or <see langword="null"/>.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     /// <param name="declarations">The model, <see langword="null"/> when a subset is not well formed.</param>
+    /// <param name="recordFacts"><see langword="true"/> to record the location of each declaration and the parse-time facts of design #122, D4 (#608).</param>
+    /// <param name="subsetStart">The position of the first character of the internal subset in the document; the default value reads as line 1, column 1.</param>
     /// <returns><see langword="null"/> when the subsets are well formed, otherwise the error code.</returns>
     internal static XmlErrorCode? Parse(
         in XmlDoctypeInfo doctype,
@@ -99,7 +101,9 @@ internal sealed partial class DtdSubsetParser
         ExternalSubsetReader? external,
         string? baseUri,
         NameEdition nameEdition,
-        out DtdDeclarations? declarations
+        out DtdDeclarations? declarations,
+        bool recordFacts = false,
+        XmlPosition subsetStart = default
     )
     {
         ArgumentNullException.ThrowIfNull(limits);

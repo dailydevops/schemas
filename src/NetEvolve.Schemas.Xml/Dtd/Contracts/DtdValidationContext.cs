@@ -1,18 +1,23 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Contracts;
 
+using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 
 /// <summary>
 /// What a validation step sees besides the events: the declaration view, the options, the facts of the document, and the
 /// reporter. Issues go to the shared collector, so the drop policy at <c>MaxIssues</c> lives once.
 /// </summary>
 /// <remarks>
-/// Limitation: the declaration view records neither the position of each declaration nor the anomalies that only the
-/// declaration parser can see (the three nesting constraints and a dropped second element declaration, design #122, D4);
-/// until it does, declaration-time checks report at <see cref="DocumentTypeLocation"/>. A location whose line is unknown
-/// (zero, for example <see langword="default"/>) is replaced by <see cref="DocumentTypeLocation"/> in every report.
+/// Limitation: the public view <see cref="IDtdDeclarations"/> exposes neither the position of each declaration nor the
+/// anomalies that only the declaration parser can see (the three nesting constraints and a dropped second element
+/// declaration, design #122, D4); the steps of this assembly read them from the parser model (<see cref="Anomalies"/> and the
+/// <c>Location</c> of each declaration, #608), and a model that was built without them reports at <see cref="DocumentTypeLocation"/>.
+/// A location whose line is unknown (zero, for example <see langword="default"/>) is replaced by
+/// <see cref="DocumentTypeLocation"/> in every report.
 /// </remarks>
 public sealed class DtdValidationContext
 {
@@ -63,6 +68,10 @@ public sealed class DtdValidationContext
     /// declaration-time checks report until per-declaration locations exist (#608), and the fallback of every report.
     /// </summary>
     public DocumentLocation DocumentTypeLocation { get; }
+
+    /// <summary>Gets the parse-time facts the declaration model recorded, empty when the model records none.</summary>
+    internal IReadOnlyList<DtdAnomaly> Anomalies =>
+        Declarations is IDtdAnomalySource source ? source.Anomalies : Array.Empty<DtdAnomaly>();
 
     /// <summary>Converts a position of the reader to a location in the document.</summary>
     /// <param name="position">The position.</param>

@@ -20,6 +20,7 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
     private readonly ExternalSubsetReader? _external;
     private readonly string? _baseUri;
     private readonly NameEdition _nameEdition;
+    private readonly bool _recordFacts;
     private DtdAttributeTable? _attributes;
 
     internal DtdDoctypeHandler(XmlReaderLimits limits, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
@@ -35,14 +36,17 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
     /// <param name="options">The options of external access, <see langword="null"/> to leave the external subset unread.</param>
     /// <param name="baseUri">The absolute base URI of the document, or <see langword="null"/>.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
+    /// <param name="recordFacts"><see langword="true"/> to record the location of each declaration and the parse-time facts (#608).</param>
     internal DtdDoctypeHandler(
         XmlReaderLimits limits,
         DtdValidationOptions? options,
         string? baseUri,
-        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition,
+        bool recordFacts = false
     )
         : this(limits, nameEdition)
     {
+        _recordFacts = recordFacts;
         _external = options is null ? null : new ExternalSubsetReader(options, limits);
         _baseUri = baseUri;
     }

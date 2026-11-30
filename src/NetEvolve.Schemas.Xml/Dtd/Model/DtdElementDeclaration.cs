@@ -7,13 +7,15 @@ public sealed class DtdElementDeclaration
         string name,
         DtdContentKind contentKind,
         DtdContentParticle? content,
-        bool inExternalText = false
+        bool inExternalText = false,
+        DocumentLocation location = default
     )
     {
         Name = name;
         ContentKind = contentKind;
         Content = content;
         InExternalText = inExternalText;
+        Location = location;
     }
 
     /// <summary>Gets the element type name.</summary>
@@ -27,4 +29,7 @@ public sealed class DtdElementDeclaration
 
     /// <summary>Gets a value indicating whether the declaration stands in the external subset or in an external parameter entity; with <c>standalone="yes"</c> an element with element content declared there must not contain white space (section 2.9).</summary>
     internal bool InExternalText { get; }
+
+    /// <summary>Gets where the declaration was written; <see langword="default"/> when the parser did not record locations.</summary>
+    internal DocumentLocation Location { get; }
 }

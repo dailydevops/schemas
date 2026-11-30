@@ -12,7 +12,8 @@ public sealed class DtdEntityDeclaration
         string? notationName,
         string? baseUri = null,
         bool inExternalText = false,
-        bool inParameterEntity = false
+        bool inParameterEntity = false,
+        DocumentLocation location = default
     )
     {
         Name = name;
@@ -24,6 +25,7 @@ public sealed class DtdEntityDeclaration
         BaseUri = baseUri;
         InExternalText = inExternalText;
         InParameterEntity = inParameterEntity;
+        Location = location;
     }
 
     /// <summary>Gets the entity name.</summary>
@@ -52,4 +54,6 @@ public sealed class DtdEntityDeclaration
 
     /// <summary>Gets a value indicating whether the declaration stands in the replacement text of a parameter entity; with <c>standalone="yes"</c> such a declaration does not satisfy WFC Entity Declared (section 4.1).</summary>
     internal bool InParameterEntity { get; }
+    /// <summary>Gets where the declaration was written; <see langword="default"/> when the parser did not record locations.</summary>
+    internal DocumentLocation Location { get; }
 }
