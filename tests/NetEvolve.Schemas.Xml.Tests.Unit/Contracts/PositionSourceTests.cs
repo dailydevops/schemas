@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Sequence;
+using NetEvolve.Schemas.Xml.Reader.Core;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Sequence;
@@ -101,7 +102,7 @@ public class PositionSourceTests
     {
         const string xml = "<r>x<a></r>";
         using var reader = XmlPipelineReader.Create(xml.AsSpan());
-        var sink = new TokenStartSink { Reader = reader };
+        var sink = new TokenStartSink { Token = () => reader.TokenStart };
 
         _ = reader.Pump(ref sink);
 
@@ -109,11 +110,45 @@ public class PositionSourceTests
         await Assert.That(reader.TokenStart.CharOffset).IsEqualTo(xml.IndexOf("</r>", StringComparison.Ordinal));
     }
 
+    [Test]
+    [Arguments(0)]
+    [Arguments(2)]
+    public async Task SequenceReader_TokenStart_IsTheStartOfTheLastToken(int chunk)
+    {
+        const string xml = "<r>x<a></r>";
+        var data = xml.ToCharArray();
+        var input = chunk == 0 ? SequenceBuilder.Whole(data) : SequenceBuilder.Chunks(data, chunk);
+        using var reader = XmlSequenceReader.Create(input);
+        var sink = new TokenStartSink { Token = () => reader.TokenStart };
+
+        _ = reader.Pump(ref sink);
+
+        await Assert.That(sink.Seen[0]).IsEqualTo("text@3");
+        await Assert.That(reader.TokenStart.CharOffset).IsEqualTo(xml.IndexOf("</r>", StringComparison.Ordinal));
+    }
+
+    [Test]
+    public async Task Parser_TokenStart_IsTheStartOfTheLastToken()
+    {
+        const string xml = "<r>x<a></r>";
+        using var parser = new XmlParser(XmlReaderLimits.Default);
+        var sink = new TokenStartSink { Token = () => Start(parser) };
+
+        parser.Feed(xml.AsMemory(), true);
+        _ = parser.Pump(ref sink);
+
+        await Assert.That(sink.Seen[0]).IsEqualTo("text@3");
+        await Assert.That(Start(parser).CharOffset).IsEqualTo(xml.IndexOf("</r>", StringComparison.Ordinal));
+    }
+
+    private static XmlPosition Start<T>(T reader)
+        where T : class, IXmlReader => ((IXmlReader)reader).TokenStart;
+
     private sealed class TokenStartSink : IXmlSink
     {
         public List<string> Seen { get; } = [];
 
-        public XmlPipelineReader? Reader { get; set; }
+        public Func<XmlPosition>? Token { get; set; }
 
         public XmlNameTable Names { get; } = new FakeNameTable();
 
@@ -131,8 +166,7 @@ public class PositionSourceTests
 
         public void EndElement(XmlName name) { }
 
-        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
-            Seen.Add("text@" + Reader!.TokenStart.CharOffset);
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) => Seen.Add("text@" + Token!().CharOffset);
 
         public void Comment(ReadOnlySpan<char> text) { }
 
