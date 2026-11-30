@@ -10,6 +10,8 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 /// <summary>The region analysis behind <see cref="IDeterminismCheck"/>.</summary>
 internal sealed class DeterminismChecker : IDeterminismCheck
 {
+    private readonly DeterminismScratch _scratch = new();
+
     /// <inheritdoc />
     public bool Check(
         CountingAutomaton model,
@@ -17,5 +19,5 @@ internal sealed class DeterminismChecker : IDeterminismCheck
         Func<int, XPathQName> nameOf,
         XsdIssueReporter reporter,
         DocumentLocation location
-    ) => DeterminismCheck.Check(model, terms, nameOf, reporter, location);
+    ) => DeterminismCheck.Check(model, terms, nameOf, reporter, location, _scratch);
 }

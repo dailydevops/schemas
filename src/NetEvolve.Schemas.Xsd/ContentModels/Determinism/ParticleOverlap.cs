@@ -17,12 +17,24 @@ using NetEvolve.Schemas.Xsd.Wildcards.Core;
 /// </remarks>
 internal sealed class ParticleOverlap
 {
-    private readonly CountingAutomaton _model;
-    private readonly IWildcard?[] _wildcards;
-    private readonly Func<int, XPathQName> _nameOf;
-    private readonly Dictionary<int, XPathQName> _names = [];
+    private CountingAutomaton _model = null!;
+    private IWildcard?[] _wildcards = [];
+    private Func<int, XPathQName> _nameOf = null!;
 
-    internal ParticleOverlap(CountingAutomaton model, IReadOnlyList<IXsdComponent> terms, Func<int, XPathQName> nameOf)
+    /// <summary>Initializes a new instance of the <see cref="ParticleOverlap"/> class that is not bound to a model yet.</summary>
+    internal ParticleOverlap() { }
+
+    internal ParticleOverlap(
+        CountingAutomaton model,
+        IReadOnlyList<IXsdComponent> terms,
+        Func<int, XPathQName> nameOf
+    ) => Reset(model, terms, nameOf);
+
+    /// <summary>Binds the instance to another content model and reuses the position table when it is large enough.</summary>
+    /// <param name="model">The compiled content model.</param>
+    /// <param name="terms">The components of the positions in position order.</param>
+    /// <param name="nameOf">Gets the expanded name of a schema name id.</param>
+    internal void Reset(CountingAutomaton model, IReadOnlyList<IXsdComponent> terms, Func<int, XPathQName> nameOf)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(terms);
@@ -31,8 +43,17 @@ internal sealed class ParticleOverlap
 
         _model = model;
         _nameOf = nameOf;
-        _wildcards = new IWildcard?[model.PositionCount];
-        for (var position = 0; position < _wildcards.Length; position++)
+        var count = model.PositionCount;
+        if (_wildcards.Length < count)
+        {
+            _wildcards = new IWildcard?[count];
+        }
+        else
+        {
+            Array.Clear(_wildcards, 0, _wildcards.Length);
+        }
+
+        for (var position = 0; position < count; position++)
         {
             ArgumentNullException.ThrowIfNull(terms[position]);
 
@@ -60,13 +81,7 @@ internal sealed class ParticleOverlap
         var wildcard = _wildcards[wildcardPosition]!;
         foreach (var id in _model.NamesOf(elementPosition))
         {
-            if (!_names.TryGetValue(id, out var name))
-            {
-                name = _nameOf(id);
-                _names.Add(id, name);
-            }
-
-            if (wildcard.Allows(name))
+            if (wildcard.Allows(_nameOf(id)))
             {
                 return true;
             }

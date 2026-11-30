@@ -33,32 +33,91 @@ internal sealed class RegionAnalysis
     private const int SourceShift = RegionBits * MaxLiveCounters;
     private const long RegionMask = (1L << RegionBits) - 1;
 
-    private readonly CountingAutomaton _model;
-    private readonly ParticleOverlap _overlap;
-    private readonly CounterRegions?[] _regions;
-    private readonly int[][] _live;
-    private readonly bool _tooManyLiveCounters;
-    private readonly HashSet<long> _visited = [];
-    private readonly Queue<long> _queue = new();
-    private readonly int[] _stamp;
+    // The scratch state is kept for the next model: a compilation checks every content model with one instance. A set that
+    // grew large for one model is dropped on the next reset, so a model near the ceiling does not pin its memory.
+    private const int RetainedStates = 4096;
+
+    private static readonly int[] NoSlots = [];
+
+    private CountingAutomaton _model = null!;
+    private ParticleOverlap _overlap = null!;
+    private CounterRegions?[] _regions = [];
+    private int[][] _live = [];
+    private bool _counterFree;
+    private bool _tooManyLiveCounters;
+    private HashSet<long> _visited = [];
+    private bool[] _seen = [];
+    private Queue<long> _queue = new();
+    private int[] _stamp = [];
     private readonly List<int> _targets = [];
     private readonly List<long> _named = [];
     private readonly HashSet<long> _pairSet = [];
     private int _stateStamp;
+    private int _stateCount;
     private bool _ceilingExceeded;
 
-    internal RegionAnalysis(CountingAutomaton model, ParticleOverlap overlap)
+    /// <summary>Initializes a new instance of the <see cref="RegionAnalysis"/> class that is not bound to a model yet.</summary>
+    internal RegionAnalysis() { }
+
+    internal RegionAnalysis(CountingAutomaton model, ParticleOverlap overlap) => Reset(model, overlap);
+
+    /// <summary>Binds the instance to another content model and clears everything the previous model left behind.</summary>
+    /// <param name="model">The compiled content model.</param>
+    /// <param name="overlap">The overlap of the positions of <paramref name="model"/>.</param>
+    internal void Reset(CountingAutomaton model, ParticleOverlap overlap)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(overlap);
 
         _model = model;
         _overlap = overlap;
-        _regions = ScanCounters(model);
-        _live = ComputeLiveCounters(model, out _tooManyLiveCounters);
+        _ceilingExceeded = false;
+        _stateStamp = 0;
+        _targets.Clear();
+        _named.Clear();
+        _pairSet.Clear();
+        Pairs.Clear();
+        if (_stateCount > RetainedStates)
+        {
+            _visited = [];
+            _queue = new Queue<long>();
+        }
+        else
+        {
+            _visited.Clear();
+            _queue.Clear();
+        }
 
-        _stamp = new int[model.PositionCount];
-        for (var i = 0; i < _stamp.Length; i++)
+        _stateCount = 0;
+
+        // Without counters a state is its source alone and no transition has an action: there is nothing to scan.
+        _counterFree = model.CounterSlots == 0;
+        if (_counterFree)
+        {
+            _regions = [];
+            _live = [];
+            _tooManyLiveCounters = false;
+            if (_seen.Length < model.PositionCount + 1)
+            {
+                _seen = new bool[model.PositionCount + 1];
+            }
+            else
+            {
+                Array.Clear(_seen, 0, _seen.Length);
+            }
+        }
+        else
+        {
+            _regions = ScanCounters(model);
+            _live = ComputeLiveCounters(model, out _tooManyLiveCounters);
+        }
+
+        if (_stamp.Length < model.PositionCount)
+        {
+            _stamp = new int[model.PositionCount];
+        }
+
+        for (var i = 0; i < model.PositionCount; i++)
         {
             _stamp[i] = -1;
         }
@@ -76,7 +135,7 @@ internal sealed class RegionAnalysis
             return false;
         }
 
-        _ = _visited.Add(0);
+        _ = MarkVisited(0);
         _queue.Enqueue(0);
         while (_queue.Count > 0 && !_ceilingExceeded)
         {
@@ -238,9 +297,11 @@ internal sealed class RegionAnalysis
         return merged.ToArray();
     }
 
+    private int[] LiveOf(int source) => _counterFree ? NoSlots : _live[source];
+
     private void Process(int source, long classes)
     {
-        var liveSlots = _live[source];
+        var liveSlots = LiveOf(source);
         _targets.Clear();
         _stateStamp++;
         for (var t = _model.SourceStart(source); t < _model.SourceEnd(source); t++)
@@ -296,7 +357,7 @@ internal sealed class RegionAnalysis
     private void Enqueue(AutomatonTransition transition, int[] liveSlots, long classes)
     {
         var target = transition.Target + 1;
-        var targetSlots = _live[target];
+        var targetSlots = LiveOf(target);
         long next = 0;
         var iterateAt = -1;
         var first = 0;
@@ -339,18 +400,40 @@ internal sealed class RegionAnalysis
     private void Add(int source, long classes)
     {
         var key = ((long)source << SourceShift) | classes;
-        if (!_visited.Add(key))
+        if (!MarkVisited(key))
         {
             return;
         }
 
-        if (_visited.Count > MaxStates)
+        if (_stateCount > MaxStates)
         {
             _ceilingExceeded = true;
             return;
         }
 
         _queue.Enqueue(key);
+    }
+
+    /// <summary>Marks a state as visited; without counters the state is its source, so a flag per source stands in for the set.</summary>
+    private bool MarkVisited(long key)
+    {
+        if (_counterFree)
+        {
+            var source = (int)(key >> SourceShift);
+            if (_seen[source])
+            {
+                return false;
+            }
+
+            _seen[source] = true;
+        }
+        else if (!_visited.Add(key))
+        {
+            return false;
+        }
+
+        _stateCount++;
+        return true;
     }
 
     private AutomatonAction? Find(AutomatonTransition transition, int slot)

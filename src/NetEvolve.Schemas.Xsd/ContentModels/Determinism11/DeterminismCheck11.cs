@@ -44,8 +44,27 @@ internal static class DeterminismCheck11
         Func<int, XPathQName> nameOf,
         XsdIssueReporter reporter,
         DocumentLocation location
+    ) => Check(model, terms, nameOf, reporter, location, new DeterminismScratch());
+
+    /// <summary>Checks a content model with the scratch state of an earlier check.</summary>
+    /// <param name="model">The compiled content model.</param>
+    /// <param name="terms">The components of the positions in position order: an element declaration or a wildcard.</param>
+    /// <param name="nameOf">Gets the expanded name of a schema name id, for the wildcards that allow it.</param>
+    /// <param name="reporter">Receives the schema errors.</param>
+    /// <param name="location">The location reported with an engine ceiling.</param>
+    /// <param name="scratch">The reusable state; it is reset for <paramref name="model"/>.</param>
+    /// <returns><see langword="true"/> when the model is deterministic and the analysis was complete.</returns>
+    internal static bool Check(
+        CountingAutomaton model,
+        IReadOnlyList<IXsdComponent> terms,
+        Func<int, XPathQName> nameOf,
+        XsdIssueReporter reporter,
+        DocumentLocation location,
+        DeterminismScratch scratch
     )
     {
+        ArgumentNullException.ThrowIfNull(scratch);
+
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(terms);
         ArgumentNullException.ThrowIfNull(nameOf);
@@ -59,7 +78,7 @@ internal static class DeterminismCheck11
             views.Add(terms[i] is IWildcard wildcard ? new ElementPriorityView(wildcard) : terms[i]);
         }
 
-        var analysis = new RegionAnalysis(model, new ParticleOverlap(model, views, nameOf));
+        var analysis = scratch.Bind(model, views, nameOf);
         var complete = analysis.Explore();
 
         // Position order, so the issues do not depend on the order the states were explored in.
