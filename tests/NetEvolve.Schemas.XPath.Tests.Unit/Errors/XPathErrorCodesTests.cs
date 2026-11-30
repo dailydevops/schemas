@@ -78,6 +78,7 @@ public class XPathErrorCodesTests
     [
         "XQDY0137",
         "FORG0010",
+        "FOJS0001",
         "FOJS0003",
         "FOJS0005",
         "FOAY0001",

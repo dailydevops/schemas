@@ -1,0 +1,30 @@
+namespace NetEvolve.Schemas.XPath.Functions.Json;
+
+using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+
+/// <summary>
+/// The registration file of the JSON group: its module initializer stages <see cref="Register"/> into the default catalog (#123, AP8,
+/// option B). The group holds <c>fn:parse-json</c> and <c>fn:json-doc</c>, both for XPath 3.1 only.
+/// </summary>
+internal static class Registration
+{
+    // Decision (#123, AP8, option B): a library registers its function groups through a module initializer, so CA2255 is suppressed in this file, once, and not in any other.
+#pragma warning disable CA2255
+    [ModuleInitializer]
+    internal static void Stage() => FunctionCatalog.Default.Stage(Register);
+#pragma warning restore CA2255
+
+    /// <summary>Adds the functions of the group.</summary>
+    /// <param name="builder">The catalog builder.</param>
+    /// <exception cref="System.ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+    internal static void Register(FunctionCatalogBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        builder.Add(new ParseJsonFunction(withOptions: false));
+        builder.Add(new ParseJsonFunction(withOptions: true));
+        builder.Add(new JsonDocFunction(withOptions: false));
+        builder.Add(new JsonDocFunction(withOptions: true));
+    }
+}

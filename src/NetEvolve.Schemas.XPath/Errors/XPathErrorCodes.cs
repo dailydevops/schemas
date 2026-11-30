@@ -165,6 +165,7 @@ internal static class XPathErrorCodes
         "XQDY0137",
         "A map constructor has two entries with the same key."
     );
+    internal static readonly XPathErrorCode FOJS0001 = Define("FOJS0001", "The JSON text has a syntax error.");
     internal static readonly XPathErrorCode FOJS0003 = Define(
         "FOJS0003",
         "The input of map:merge has duplicate keys and the duplicates option is reject."
