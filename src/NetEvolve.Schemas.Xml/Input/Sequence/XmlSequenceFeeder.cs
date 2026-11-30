@@ -39,7 +39,12 @@ internal abstract class XmlSequenceFeeder : IDisposable
         Limits = options.Limits;
         Characters = new PooledBuffer<char>(MinimumChunk, charPool);
         var doctype = options.DtdProcessing ? new DtdDoctypeHandler(Limits) : null;
-        _parser = new XmlParser(Limits, doctype, doctype is null ? null : new XmlEntityInputStack(Limits, doctype));
+        _parser = new XmlParser(
+            Limits,
+            doctype,
+            doctype is null ? null : new XmlEntityInputStack(Limits, doctype),
+            xmlId: options.XmlId
+        );
     }
 
     /// <summary>Gets the position after the last event that was pumped.</summary>

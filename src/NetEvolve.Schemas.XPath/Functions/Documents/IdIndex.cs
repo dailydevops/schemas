@@ -14,10 +14,10 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 /// <remarks>
 /// <para>
 /// An attribute is an ID, an IDREF, or an IDREFS when its attribute definition in the document type declaration says so
-/// (<see cref="XmlNode.AttributeType"/>); a tree without such declarations has none, and so the functions give the empty sequence.
+/// (<see cref="XmlNode.AttributeType"/>); a tree without such declarations or <c>xml:id</c> typing has none, and so the functions give the empty sequence.
 /// </para>
 /// <para>
-/// Limitations: the ID typing that <c>xml:id</c> gives is DEF-67 (#79), and the one that a schema gives needs schema-aware processing, so
+/// Limitations: an <c>xml:id</c> attribute is an ID when the tree was read with <see cref="XmlReaderOptions.XmlId"/> (#79), and the typing that a schema gives needs schema-aware processing, so
 /// no element is an ID or IDREF by its own typed value. A value is matched as written: the data model requires an <c>xs:NCName</c>, but
 /// a DTD ID is a <c>Name</c>, so a value with a colon matches too. Every tree has a document node as its root, so FODC0001 is never raised.
 /// The index of a tree is kept as long as the tree lives and is built on the first call, which reads every node once.

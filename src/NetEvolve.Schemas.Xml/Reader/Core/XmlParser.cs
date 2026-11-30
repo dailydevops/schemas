@@ -50,6 +50,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     private readonly IXmlDoctypeHandler? _doctypeHandler;
     private readonly IXmlAttributeDeclarations? _attributeDeclarations;
     private readonly IXmlEntityInputStack? _entityStack;
+    private readonly bool _xmlId;
     private readonly char[] _inline = new char[2];
     private XmlTokenizer _tokenizer;
     private PooledBuffer<char>? _carry;
@@ -71,14 +72,17 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// <param name="doctypeHandler">The doctype seam, or <see langword="null"/> to reject a document type declaration.</param>
     /// <param name="entityStack">The entity input stack seam, or <see langword="null"/> to reject other entity references.</param>
     /// <param name="allowXml11Declaration">Whether the version <c>1.1</c> in the XML declaration is accepted.</param>
+    /// <param name="xmlId">Whether an <c>xml:id</c> attribute has the ID type.</param>
     internal XmlParser(
         XmlReaderLimits limits,
         IXmlDoctypeHandler? doctypeHandler = null,
         IXmlEntityInputStack? entityStack = null,
-        bool allowXml11Declaration = false
+        bool allowXml11Declaration = false,
+        bool xmlId = false
     )
     {
         _limits = limits;
+        _xmlId = xmlId;
         _doctypeHandler = doctypeHandler;
         _attributeDeclarations = doctypeHandler as IXmlAttributeDeclarations;
         _entityStack = entityStack;
