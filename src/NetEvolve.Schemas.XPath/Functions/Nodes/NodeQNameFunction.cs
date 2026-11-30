@@ -28,11 +28,20 @@ internal class NodeQNameFunction : NodeFunction
     {
         if (
             TryGetNode(ref invocation, 0, out var node)
-            && node.Kind is XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.ProcessingInstruction
+            && node.Kind
+                is XdmNodeKind.Element
+                    or XdmNodeKind.Attribute
+                    or XdmNodeKind.ProcessingInstruction
+                    or XdmNodeKind.Namespace
         )
         {
             var names = node.Tree!.Names;
             var name = node.Name();
+            if (node.Kind == XdmNodeKind.Namespace && names.GetString(name.Local).Length == 0)
+            {
+                return XPathEvaluationStatus.Ok; // the default namespace node has no name
+            }
+
             var ns = names.GetString(name.NamespaceUri);
             var prefix = names.GetString(name.Prefix);
             var qname = new XsdQName(ns.Length == 0 ? null : ns, names.GetString(name.Local));

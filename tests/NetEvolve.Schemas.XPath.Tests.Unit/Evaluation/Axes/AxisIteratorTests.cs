@@ -68,6 +68,28 @@ public class AxisIteratorTests
     [Arguments("preceding::node()", "id", "")]
     [Arguments("preceding::node()", "lang", "")]
     [Arguments("preceding::node()", "doc", "")]
+    [Arguments("namespace::node()", "a", "~p")]
+    [Arguments("namespace::*", "a", "~p")]
+    [Arguments("namespace::p", "a", "~p")]
+    [Arguments("namespace::q", "a", "")]
+    [Arguments("namespace::p:p", "a", "")]
+    [Arguments("namespace::node()", "b1", "~p")]
+    [Arguments("namespace::node()", "doc", "")]
+    [Arguments("namespace::node()", "id", "")]
+    [Arguments("namespace::node()", "t1", "")]
+    [Arguments("namespace::node()", "ns", "")]
+    [Arguments("self::node()", "ns", "~p")]
+    [Arguments("descendant-or-self::node()", "ns", "~p")]
+    [Arguments("ancestor-or-self::node()", "ns", "~p a /")]
+    [Arguments("parent::node()", "ns", "a")]
+    [Arguments("ancestor::node()", "ns", "a /")]
+    [Arguments("child::node()", "ns", "")]
+    [Arguments("descendant::node()", "ns", "")]
+    [Arguments("attribute::node()", "ns", "")]
+    [Arguments("following-sibling::node()", "ns", "")]
+    [Arguments("preceding-sibling::node()", "ns", "")]
+    [Arguments("preceding::node()", "ns", "")]
+    [Arguments("following::node()", "ns", "b 't1' #c ?pi b 't2' i 'x' 't3' p:e")]
     public async Task Walk_Axis_VisitsTheNodesInSpecificationOrder(string step, string context, string expected) =>
         await Assert.That(Eval(step, context)).IsEqualTo(expected);
 
@@ -84,6 +106,7 @@ public class AxisIteratorTests
     [Arguments("AncestorOrSelf", true)]
     [Arguments("PrecedingSibling", true)]
     [Arguments("Preceding", true)]
+    [Arguments("Namespace", false)]
     public async Task Properties_Axis_ReportDirectionOrderAndDuplicates(string axisName, bool reverse)
     {
         var properties = XPathAxes.GetProperties(Enum.Parse<Axis>(axisName));
@@ -94,17 +117,11 @@ public class AxisIteratorTests
     }
 
     [Test]
-    public async Task Create_NamespaceAxis_YieldsXPST0010()
+    public async Task Walk_NamespaceAxis_IgnoresTheDefaultElementNamespaceOfANameTest()
     {
-        var step = Parse("namespace::x");
-        var context = Node("a");
+        var statics = Statics.ToBuilder().WithDefaultElementNamespace("urn:d").Build();
 
-        var failure = Assert.Throws<XPathException>(() =>
-            _ = new XPathAxisIterator(context, step.Axis, XPathNodeTest.AnyNode.Bind(context.Tree!.Names))
-        );
-
-        await Assert.That(failure.Diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0010);
-        await Assert.That(() => XPathAxes.GetProperties(Axis.Namespace)).Throws<XPathException>();
+        await Assert.That(Eval("namespace::p", "a", statics)).IsEqualTo("~p");
     }
 
     [Test]

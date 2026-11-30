@@ -23,4 +23,7 @@ internal enum XPathNodeTestKind
 
     /// <summary><c>attribute()</c> or a name test on the attribute axis</summary>
     Attribute = 6,
+
+    /// <summary>A name test on the namespace axis: the local name is the prefix</summary>
+    Namespace = 7,
 }

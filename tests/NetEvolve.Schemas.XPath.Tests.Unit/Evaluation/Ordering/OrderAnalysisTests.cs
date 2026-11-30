@@ -105,10 +105,17 @@ public class OrderAnalysisTests
     }
 
     [Test]
-    public async Task Step_NamespaceAxis_RaisesXpst0010() =>
-        await Assert
-            .That(() => XPathOrderAnalysis.Step(XPathOrderAnalysis.SingleNode, Axis.Namespace))
-            .Throws<XPathException>();
+    public async Task Step_NamespaceAxis_KeepsOrderLikeTheAttributeAxis()
+    {
+        var single = XPathOrderAnalysis.Step(XPathOrderAnalysis.SingleNode, Axis.Namespace);
+        var many = XPathOrderAnalysis.Step(
+            XPathOrderProperties.Ordered | XPathOrderProperties.DuplicateFree | XPathOrderProperties.NonNested,
+            Axis.Namespace
+        );
+
+        await Assert.That(XPathOrderAnalysis.GetRequirement(single)).IsEqualTo(XPathOrderRequirement.None);
+        await Assert.That(XPathOrderAnalysis.GetRequirement(many)).IsEqualTo(XPathOrderRequirement.None);
+    }
 
     private static Axis[] ParseAxes(string axes)
     {
