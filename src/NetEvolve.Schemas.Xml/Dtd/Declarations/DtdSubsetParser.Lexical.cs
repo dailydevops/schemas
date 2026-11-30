@@ -63,7 +63,7 @@ internal sealed partial class DtdSubsetParser
     private bool ScanName(out string name)
     {
         name = string.Empty;
-        var length = XmlCharClass.NameLength(_text.AsSpan(_pos));
+        var length = XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos));
         if (length == 0)
         {
             return FailHere();
@@ -93,14 +93,14 @@ internal sealed partial class DtdSubsetParser
             var c = _text[_pos];
             if (char.IsHighSurrogate(c) && _pos + 1 < _text.Length && char.IsLowSurrogate(_text[_pos + 1]))
             {
-                if (!XmlCharClass.IsNameChar(char.ConvertToUtf32(c, _text[_pos + 1])))
+                if (!XmlNameClass.IsNameChar(_nameEdition, char.ConvertToUtf32(c, _text[_pos + 1])))
                 {
                     break;
                 }
 
                 _pos += 2;
             }
-            else if (XmlCharClass.IsNameChar(c))
+            else if (XmlNameClass.IsNameChar(_nameEdition, c))
             {
                 _pos++;
             }
@@ -243,7 +243,7 @@ internal sealed partial class DtdSubsetParser
             return true;
         }
 
-        var length = XmlCharClass.NameLength(source.AsSpan(next));
+        var length = XmlNameClass.NameLength(_nameEdition, source.AsSpan(next));
         if (length == 0 || next + length >= source.Length || source[next + length] != ';')
         {
             return Fail(XmlErrorCodes.XML0011);

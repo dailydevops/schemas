@@ -4,6 +4,7 @@ using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>Reads the document of a case through <see cref="XmlPipelineReader"/> (XML-53).</summary>
@@ -16,7 +17,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// directory. Attribute defaults are not applied yet (XML-16), so cases that need them stay in the baseline.
 /// </remarks>
 /// <param name="suiteRoot">The suite root directory.</param>
-internal sealed class PipelineXmlConfReader(string suiteRoot) : IXmlConfReader
+/// <param name="nameEdition">The XML 1.0 edition whose name rules apply to the read.</param>
+internal sealed class PipelineXmlConfReader(string suiteRoot, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
+    : IXmlConfReader
 {
     private readonly DtdValidationOptions _externalAccess = DtdValidationOptions
         .Default.WithResolver(new SandboxedFileSystemResourceResolver(suiteRoot))
@@ -43,7 +46,8 @@ internal sealed class PipelineXmlConfReader(string suiteRoot) : IXmlConfReader
         var options = XmlReaderOptions
             .Default.WithDtdProcessing(true)
             .WithExternalAccess(_externalAccess)
-            .WithBaseUri(baseUri);
+            .WithBaseUri(baseUri)
+            .WithNameEdition(nameEdition);
         using var reader = XmlPipelineReader.Create(bytes.AsSpan(), options);
         var sink = new DiscardingXmlSink();
         return reader.Pump(ref sink) switch

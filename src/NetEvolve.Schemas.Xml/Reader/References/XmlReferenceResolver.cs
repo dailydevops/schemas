@@ -21,8 +21,14 @@ internal static class XmlReferenceResolver
     /// <param name="text">The text starting at the ampersand.</param>
     /// <param name="length">The number of characters the reference spans, including the semicolon; valid when the reference is complete, even if it is not legal.</param>
     /// <param name="codePoint">The replacement code point; valid when the result is <see langword="null"/>.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply to an entity name.</param>
     /// <returns><see langword="null"/> on success, otherwise <c>XML0008</c>, <c>XML0009</c>, or <c>XML0016</c>.</returns>
-    internal static XmlErrorCode? TryParseReference(ReadOnlySpan<char> text, out int length, out int codePoint)
+    internal static XmlErrorCode? TryParseReference(
+        ReadOnlySpan<char> text,
+        out int length,
+        out int codePoint,
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+    )
     {
         length = 0;
         codePoint = 0;
@@ -33,7 +39,7 @@ internal static class XmlReferenceResolver
 
         return text.Length > 1 && text[1] == '#'
             ? ParseCharacterReference(text, out length, out codePoint)
-            : ParseEntityReference(text, out length, out codePoint);
+            : ParseEntityReference(text, out length, out codePoint, nameEdition);
     }
 
     /// <summary>Replaces every reference in <paramref name="text"/>.</summary>
@@ -148,7 +154,12 @@ internal static class XmlReferenceResolver
     }
 
     // Production 68: '&' Name ';', resolved against the five predefined entities of section 4.6.
-    private static XmlErrorCode? ParseEntityReference(ReadOnlySpan<char> text, out int length, out int codePoint)
+    private static XmlErrorCode? ParseEntityReference(
+        ReadOnlySpan<char> text,
+        out int length,
+        out int codePoint,
+        NameEdition nameEdition
+    )
     {
         length = 0;
         codePoint = 0;
@@ -163,7 +174,11 @@ internal static class XmlReferenceResolver
                 width = 2;
             }
 
-            if (index == 1 ? !XmlCharClass.IsNameStartChar(current) : !XmlCharClass.IsNameChar(current))
+            if (
+                index == 1
+                    ? !XmlNameClass.IsNameStartChar(nameEdition, current)
+                    : !XmlNameClass.IsNameChar(nameEdition, current)
+            )
             {
                 break;
             }
