@@ -198,7 +198,7 @@ internal sealed partial class XmlParser
 #endif
     {
         _inTag = false;
-        if (!ApplyAttributeDeclarations())
+        if (!ApplyAttributeDeclarations() || (_xmlId && !ApplyXmlId()))
         {
             return false;
         }
@@ -216,12 +216,14 @@ internal sealed partial class XmlParser
         // Only a sink of a reference type is offered the declaration facts: a boxed copy of a struct sink would lose its state.
 #if NET9_0_OR_GREATER
         var infoSink =
-            _attributeDeclarations is not null && !typeof(TSink).IsValueType
+            (_attributeDeclarations is not null || _xmlId) && !typeof(TSink).IsValueType
                 ? Unsafe.As<TSink, object>(ref sink) as IXmlAttributeInfoSink
                 : null;
 #else
         var infoSink =
-            _attributeDeclarations is not null && !typeof(TSink).IsValueType ? sink as IXmlAttributeInfoSink : null;
+            (_attributeDeclarations is not null || _xmlId) && !typeof(TSink).IsValueType
+                ? sink as IXmlAttributeInfoSink
+                : null;
 #endif
         for (var i = 0; i < _attributeCount; i++)
         {

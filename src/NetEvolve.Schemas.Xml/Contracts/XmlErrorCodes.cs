@@ -407,17 +407,17 @@ public static class XmlErrorCodes
     );
 
     /// <summary>The value of an <c>xml:id</c> attribute is not an NCName.</summary>
-    public static readonly XmlErrorCode XML5001 = Define(
-        "XML5001",
-        1501,
+    public static readonly XmlErrorCode XML8001 = Define(
+        "XML8001",
+        1801,
         "xml:id: Value is an NCName",
         "The value of an xml:id attribute must be an NCName."
     );
 
     /// <summary>The value of an <c>xml:id</c> attribute is not unique in the document.</summary>
-    public static readonly XmlErrorCode XML5002 = Define(
-        "XML5002",
-        1502,
+    public static readonly XmlErrorCode XML8002 = Define(
+        "XML8002",
+        1802,
         "xml:id: Value is unique",
         "The value of an xml:id attribute must be unique in the document."
     );

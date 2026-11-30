@@ -74,7 +74,7 @@ public class XmlIdTests
     {
         ArgumentNullException.ThrowIfNull(xml);
 
-        await Assert.That(Fail(xml, On).Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML5001);
+        await Assert.That(Fail(xml, On).Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML8001);
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class XmlIdTests
     {
         var diagnostic = Fail("<r><a xml:id=\"x\"/><b xml:id=\" x \"/></r>", On).Diagnostic!;
 
-        await Assert.That(diagnostic.Code).IsEqualTo(XmlErrorCodes.XML5002);
+        await Assert.That(diagnostic.Code).IsEqualTo(XmlErrorCodes.XML8002);
     }
 
     [Test]

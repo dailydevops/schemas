@@ -17,7 +17,7 @@ public class XmlErrorCodesTests
         "XML2002",
         .. Range("XML300", 1, 5),
         .. Range("XML400", 1, 3),
-        .. Range("XML500", 1, 2),
+        .. Range("XML800", 1, 2),
     ];
 
     private static IEnumerable<string> Range(string prefix, int first, int last)
