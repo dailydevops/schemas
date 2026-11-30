@@ -1,0 +1,95 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
+
+using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
+using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternModel;
+using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternTree;
+
+/// <summary>The run-wide evaluation budget of the pattern evaluator (design #150 EP-16, P-X5).</summary>
+public class EvaluationBudgetTests
+{
+    [Test]
+    public async Task Budget_ChargedPerNodeAndFiring()
+    {
+        var budget = new EvaluationBudget(1_000);
+        var schema = Schema(Pattern("p", Rule("r1", "a", Holds())));
+        using var h = new PatternHarness(schema, E("a", E("b")), budget: budget);
+
+        var summary = h.Evaluate();
+
+        // Three visited nodes (document, a, b) and one firing of r1.
+        await Assert.That(summary.IsTruncated).IsFalse();
+        await Assert.That(budget.Used).IsEqualTo(4);
+    }
+
+    [Test]
+    public async Task Budget_IsCumulativeAcrossEvaluations()
+    {
+        var budget = new EvaluationBudget(1_000);
+        var schema = Schema(Pattern("p", Rule("r1", "a", Holds())));
+        using var h = new PatternHarness(schema, E("a", E("b")), budget: budget);
+
+        _ = h.Evaluate();
+        _ = h.Evaluate();
+
+        await Assert.That(budget.Used).IsEqualTo(8);
+    }
+
+    [Test]
+    public async Task Budget_Breach_ReportsNes3503_ResultIsInvalid()
+    {
+        var budget = new EvaluationBudget(2);
+        var schema = Schema(Pattern("p", Rule("r1", "item", Holds())));
+        using var h = new PatternHarness(schema, Wide(50), budget: budget);
+
+        var summary = h.Evaluate();
+
+        await Assert.That(summary.IsTruncated).IsTrue();
+        await Assert.That(summary.StopCode).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        var result = h.Collector.ToResult();
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues.Count).IsEqualTo(1);
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(result.Issues[0].Severity).IsEqualTo(IssueSeverity.Error);
+        await Assert.That(h.Matcher.MatchCalls).IsLessThan(50);
+    }
+
+    [Test]
+    public async Task Budget_Breach_StopsTheRemainingPatterns()
+    {
+        var budget = new EvaluationBudget(2);
+        var schema = Schema(Pattern("p1", Rule("r1", "a", Holds())), Pattern("p2", Rule("r2", "a", Holds())));
+        using var h = new PatternHarness(schema, E("a"), budget: budget);
+
+        var summary = h.Evaluate();
+
+        await Assert.That(summary.StopCode).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(h.Log.Events).DoesNotContain("pattern:p2");
+    }
+
+    [Test]
+    public async Task Budget_Breach_AtFiring_StopsAfterTheNodeCharge()
+    {
+        // Document and a are two nodes; the firing of r1 is the third charge.
+        var budget = new EvaluationBudget(2);
+        var schema = Schema(Pattern("p", Rule("r1", "a", Fails("x"))));
+        using var h = new PatternHarness(schema, E("a"), budget: budget);
+
+        var summary = h.Evaluate();
+
+        await Assert.That(summary.StopCode).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(h.Log.Sequence).DoesNotContain("fired:r1");
+    }
+
+    [Test]
+    public async Task Budget_Charge_AtTheLimit_IsAllowed_AboveIsNot()
+    {
+        var budget = new EvaluationBudget(3);
+
+        await Assert.That(budget.Charge(3)).IsTrue();
+        await Assert.That(budget.IsExhausted).IsFalse();
+        await Assert.That(budget.Charge(1)).IsFalse();
+        await Assert.That(budget.IsExhausted).IsTrue();
+        await Assert.That(budget.Used).IsEqualTo(4);
+    }
+}

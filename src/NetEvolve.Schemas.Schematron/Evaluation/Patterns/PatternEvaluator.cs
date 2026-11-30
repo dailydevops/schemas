@@ -54,6 +54,7 @@ internal sealed class PatternEvaluator
     private readonly AssertionEvaluator _assertions;
     private readonly IEvaluationEvents _events;
     private readonly EvaluationProblems _problems;
+    private readonly EvaluationBudget? _budget;
     private readonly CancellationToken _cancellationToken;
     private readonly ContextErrorCounter _contextErrors = new();
     private readonly RuleContextSize _ruleSize;
@@ -67,6 +68,7 @@ internal sealed class PatternEvaluator
     /// <param name="assertions">Evaluates the assertions of a fired rule.</param>
     /// <param name="events">Delivers the events and reports whether the issue limit dropped an error.</param>
     /// <param name="problems">Receives the problems of the evaluation; the same sink as the other parts of the run use.</param>
+    /// <param name="budget">The run-wide evaluation budget charged per visited node and per firing, or <see langword="null"/> for none.</param>
     /// <param name="cancellationToken">Ends the run with an <see cref="System.OperationCanceledException"/>.</param>
     internal PatternEvaluator(
         IPatternMatcher matcher,
@@ -75,6 +77,7 @@ internal sealed class PatternEvaluator
         AssertionEvaluator assertions,
         IEvaluationEvents events,
         EvaluationProblems problems,
+        EvaluationBudget? budget,
         CancellationToken cancellationToken
     )
     {
@@ -92,6 +95,7 @@ internal sealed class PatternEvaluator
         _assertions = assertions;
         _events = events;
         _problems = problems;
+        _budget = budget;
         _cancellationToken = cancellationToken;
     }
 

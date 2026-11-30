@@ -239,6 +239,7 @@ internal static class ValidationRun
             assertions,
             events,
             problems,
+            null,
             cancellationToken
         );
         var summary =
