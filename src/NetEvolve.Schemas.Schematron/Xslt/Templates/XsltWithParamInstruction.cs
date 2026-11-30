@@ -6,8 +6,8 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
-/// <c>xsl:with-param</c> (XSLT 2.0 section 10.1.1): a structural child of <c>xsl:call-template</c>, registered for
-/// <see cref="XsltPosition.Child"/>; <c>xsl:call-template</c> reads it directly. It is misplaced everywhere else.
+/// <c>xsl:with-param</c> (XSLT 2.0 section 10.1.1): a structural child of <c>xsl:call-template</c> and <c>xsl:apply-templates</c>, registered for
+/// <see cref="XsltPosition.Child"/>; those instructions read it directly. It is misplaced everywhere else.
 /// </summary>
 internal sealed class XsltWithParamInstruction : IXsltInstruction
 {
@@ -27,7 +27,7 @@ internal sealed class XsltWithParamInstruction : IXsltInstruction
         XsltProblems.Report(
             context.Problems,
             SchematronDiagnosticCodes.ElementMisplaced,
-            "The xsl:with-param element is allowed only as a child of xsl:call-template.",
+            "The xsl:with-param element is allowed only as a child of xsl:call-template or xsl:apply-templates.",
             context.Element,
             "XTSE0010"
         );

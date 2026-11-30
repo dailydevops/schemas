@@ -212,7 +212,7 @@ public class TemplateTableTests
         using var items = new ItemBuffer(3);
         items.Item(XdmItem.FromNode(PatternTree.Build(PatternTree.Wide(5))));
 
-        var status = caller.TryApply(frame, new FakeSequenceSink(), items, new DocumentLocation(null, 2, 3));
+        var status = caller.TryApply(frame, new FakeSequenceSink(), items, null, [], new DocumentLocation(null, 2, 3));
 
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
@@ -227,7 +227,7 @@ public class TemplateTableTests
         using var items = new ItemBuffer(5);
         items.Item(XdmItem.FromNode(PatternTree.Build(PatternTree.Wide(5))));
 
-        var status = caller.TryApply(frame, new FakeSequenceSink(), items, new DocumentLocation(null, 2, 3));
+        var status = caller.TryApply(frame, new FakeSequenceSink(), items, null, [], new DocumentLocation(null, 2, 3));
 
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
     }

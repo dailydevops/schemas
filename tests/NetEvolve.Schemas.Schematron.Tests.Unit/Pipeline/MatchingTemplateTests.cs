@@ -307,13 +307,7 @@ public class MatchingTemplateTests
     [Arguments("<xsl:template match=\"b\" mode=\"m\"/>")]
     [Arguments("<xsl:template match=\"b\" mode=\"#all\"/>")]
     [Arguments("<xsl:function name=\"f:x\"><xsl:apply-templates mode=\"m\"/></xsl:function>")]
-    [Arguments(
-        "<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:sort select=\".\"/></xsl:apply-templates></xsl:function>"
-    )]
-    [Arguments(
-        "<xsl:function name=\"f:x\"><xsl:apply-templates><xsl:with-param name=\"p\" select=\"1\"/></xsl:apply-templates></xsl:function>"
-    )]
-    public async Task Unsupported_ModeSortAndWithParam_AreTheUnsupportedConstructError(string declaration)
+    public async Task Unsupported_Mode_IsTheUnsupportedConstructError(string declaration)
     {
         var failure = Capture(() => _ = Build(Principal(declaration + Rule("x"))));
 
