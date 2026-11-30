@@ -196,7 +196,7 @@ The rates were measured on `main` at commit `a2d4119` with `net10.0`. The `Confo
 
 Not yet reported:
 
-- **QT3 XPath 3.0 and 3.1.** The tiers run in `Qt3Xp3ConformanceTests` against the baselines `tests/conformance/baselines/qt3-xp30` (2,903 known-failure entries) and `qt3-xp31` (1,475 entries), but no rate is published yet, and the QT3 runner has no XPath 3.0 mode. A case that needs XPath 3.x syntax or functions is a known failure until the XPath package supports it ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)).
+- **QT3 XPath 3.0 and 3.1.** The tiers run in `Qt3Xp3ConformanceTests` against the baselines `tests/conformance/baselines/qt3-xp30` (2,905 known-failure entries) and `qt3-xp31` (1,475 entries), but no rate is published yet, and the QT3 runner has no XPath 3.0 mode. A case that needs XPath 3.x syntax or functions is a known failure until the XPath package supports it ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)).
 - **Further Schematron rule sets.** Manifests for more rule sets are pinned in `tests/conformance/suites/`; no rate is published for them.
 
 The table is updated by hand and can lag behind CI between releases.
