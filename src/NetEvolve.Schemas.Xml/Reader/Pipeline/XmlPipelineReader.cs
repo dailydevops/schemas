@@ -68,6 +68,9 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     /// <inheritdoc />
     public XmlPosition Position => _parser.Position;
 
+    /// <inheritdoc />
+    public XmlPosition TokenStart => _parser.EventPosition;
+
     XmlPosition IXmlPositionSource.Current => _parser.EventPosition;
 
     /// <inheritdoc />

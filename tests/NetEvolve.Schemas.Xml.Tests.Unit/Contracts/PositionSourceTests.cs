@@ -113,7 +113,7 @@ public class PositionSourceTests
     {
         public List<string> Seen { get; } = [];
 
-        public IXmlReader? Reader { get; set; }
+        public XmlPipelineReader? Reader { get; set; }
 
         public XmlNameTable Names { get; } = new FakeNameTable();
 
@@ -131,7 +131,8 @@ public class PositionSourceTests
 
         public void EndElement(XmlName name) { }
 
-        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) => Seen.Add("text@" + Reader!.TokenStart.CharOffset);
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
+            Seen.Add("text@" + Reader!.TokenStart.CharOffset);
 
         public void Comment(ReadOnlySpan<char> text) { }
 

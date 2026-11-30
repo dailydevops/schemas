@@ -21,6 +21,8 @@ public class SchemaReaderContractTests
 
         public XmlPosition Position => default;
 
+        public XmlPosition TokenStart => default;
+
         public XmlDiagnostic? Diagnostic => null;
 
         public XmlReadStatus Pump<TSink>(ref TSink sink)
