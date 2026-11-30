@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <summary>
 /// <c>xsl:map</c> (XSLT 3.0 section 22.1.1): the sequence constructor yields maps, and the result is one map with all their entries.
 /// </summary>
-/// <remarks>Limitation: the <see langword="on-duplicates"/> attribute is not supported; a duplicate key is always the dynamic error XTDE3365.</remarks>
+/// <remarks><see langword="on-duplicates"/> is an expression that evaluates to a function item, called for every pair of values that share a key; without it a shared key is XTDE3365.</remarks>
 internal sealed class XsltMapInstruction : IXsltInstruction
 {
     /// <inheritdoc />
@@ -24,15 +24,17 @@ internal sealed class XsltMapInstruction : IXsltInstruction
 
         executable = null!;
         problem = default;
-        if (XsltElementReader.TryGetAttribute(context.Element, "on-duplicates", out _))
-        {
-            FlowCompile.Report(
+        QueryExpression? onDuplicates = null;
+        if (
+            XsltElementReader.TryGetAttribute(context.Element, "on-duplicates", out var onDuplicatesText)
+            && !FlowCompile.TryCompileExpression(
                 context,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The on-duplicates attribute of xsl:map is not supported (limitation).",
-                context.Element,
-                null
-            );
+                onDuplicatesText,
+                QueryExpressionKind.FunctionItem,
+                out onDuplicates
+            )
+        )
+        {
             return false;
         }
 
@@ -41,7 +43,12 @@ internal sealed class XsltMapInstruction : IXsltInstruction
             return false;
         }
 
-        executable = new XsltMapExecutable(body, slotEnd, XsltElementResolver.LocationOf(context.Element, null));
+        executable = new XsltMapExecutable(
+            body,
+            onDuplicates,
+            slotEnd,
+            XsltElementResolver.LocationOf(context.Element, null)
+        );
         return true;
     }
 }
