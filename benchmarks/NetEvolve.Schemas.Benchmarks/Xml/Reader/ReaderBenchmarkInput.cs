@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Benchmarks.Xml.Reader;
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 /// <summary>
@@ -28,10 +29,26 @@ internal static class ReaderBenchmarkInput
     /// <returns>The bytes.</returns>
     public static byte[] Utf8(string document) => Encoding.UTF8.GetBytes(document);
 
+    /// <summary>Gets the document as UTF-16 little-endian with a byte order mark and a matching declaration.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The bytes.</returns>
+    public static byte[] Utf16(string document) =>
+        new UnicodeEncoding(false, true)
+            .GetPreamble()
+            .Concat(
+                new UnicodeEncoding(false, false).GetBytes(
+                    document.Replace("encoding=\"UTF-8\"", "encoding=\"UTF-16\"", StringComparison.Ordinal)
+                )
+            )
+            .ToArray();
+
     /// <summary>Gets the input length for a benchmark class named <c>&lt;Size&gt;&lt;Encoding&gt;ReaderBenchmarks</c>.</summary>
     /// <param name="className">The class name.</param>
     /// <returns>The length in bytes, or <see langword="null"/> for any other class.</returns>
     public static int? LengthFor(string className) =>
+        className.Contains("Utf16", StringComparison.Ordinal) ? Chars(className) * 2 + 2 : Chars(className);
+
+    private static int? Chars(string className) =>
         className.StartsWith("Small", StringComparison.Ordinal) ? Small.Length
         : className.StartsWith("Invoice", StringComparison.Ordinal) ? Invoice.Length
         : className.StartsWith("Large", StringComparison.Ordinal) ? Large.Length
