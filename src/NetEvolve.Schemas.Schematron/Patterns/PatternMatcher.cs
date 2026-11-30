@@ -16,9 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// Limitations: the XSLT 3.0 forms <c>intersect</c>, <c>except</c>, parentheses, and predicates on a parenthesized
 /// pattern are accepted under every XSLT binding (<c>xslt</c>, <c>xslt2</c>, <c>xslt3</c>), so also where the version
 /// predates them, which makes the matcher a superset there; the <c>xpath</c> family keeps the XSLT 2.0 subset and reports
-/// them as unsupported. No binding version reaches the matcher. Patterns rooted at a variable reference
-/// raise the unsupported-pattern error (DEF-60); a pattern may start with <c>id()</c> or <c>key()</c>
-/// under an XSLT binding (#780). The pattern use makes no difference yet. A predicate is judged numeric by its syntax
+/// them as unsupported. No binding version reaches the matcher. A pattern may start with a variable reference (#1091), another
+/// function call (#1641), <c>id()</c>, or <c>key()</c> (#780) under an XSLT binding. The pattern use makes no difference yet. A predicate is judged numeric by its syntax
 /// (see <see cref="PatternPredicates"/>).
 /// </remarks>
 internal sealed class PatternMatcher : IPatternMatcher
