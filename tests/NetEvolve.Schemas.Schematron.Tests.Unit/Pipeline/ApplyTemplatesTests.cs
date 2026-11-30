@@ -185,6 +185,19 @@ public class ApplyTemplatesTests
         );
 
     [Test]
+    [Arguments("<xsl:sort select=\"1 idiv 0\"/>")]
+    [Arguments("<xsl:with-param name=\"p\" select=\"1 idiv 0\"/>")]
+    public async Task Failure_InASortKeyOrAWithParamValue_IsAProblemOfTheRun(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var validator = Build(Principal(Key + Run(content) + Rule("x")));
+
+        var result = Validate(validator, "<a><b k=\"1\"/><b k=\"2\"/></a>");
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
+
+    [Test]
     public async Task StaticError_DuplicateWithParam_IsXTSE0670()
     {
         var declaration = Run(With("p", "1") + With("p", "2"));
