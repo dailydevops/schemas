@@ -82,6 +82,26 @@
     "allocatedBytes": 456
   },
   {
+    "name": "XPathCallArgumentBenchmarks.CallFourArguments",
+    "meanNs": 1000.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "XPathCallArgumentBenchmarks.CallOneArgument",
+    "meanNs": 1000.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "XPathCallArgumentBenchmarks.CallThreeArguments",
+    "meanNs": 1000.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "XPathCallArgumentBenchmarks.CallTwoArguments",
+    "meanNs": 1000.0,
+    "allocatedBytes": 0
+  },
+  {
     "name": "XPathStringFunctionBenchmarks.LowerCase",
     "meanNs": 12000.0,
     "allocatedBytes": 800,
