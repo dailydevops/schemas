@@ -1,10 +1,11 @@
 namespace NetEvolve.Schemas.XPath.Abstractions;
 
+using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
 
 /// <summary>Wraps a core resolver into the XPath marker; Schematron and Xsd use it to hand their resolver to XPath.</summary>
-internal sealed class XPathResourceResolverAdapter(IResourceResolver inner) : IXPathResourceResolver
+internal class XPathResourceResolverAdapter(IResourceResolver inner) : IXPathResourceResolver
 {
     /// <summary>Wraps a resolver.</summary>
     /// <param name="resolver">The core resolver, <see langword="null"/> for none.</param>
@@ -14,10 +15,22 @@ internal sealed class XPathResourceResolverAdapter(IResourceResolver inner) : IX
         {
             null => null,
             IXPathResourceResolver marked => marked,
+            ICollectionResourceResolver collections => new CollectionAdapter(collections),
             _ => new XPathResourceResolverAdapter(resolver),
         };
 
     /// <inheritdoc />
     public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
         inner.Resolve(in request, cancellationToken);
+
+    /// <summary>Forwards the collection seam too, so a wrapped resolver that lists collections keeps doing so.</summary>
+    private sealed class CollectionAdapter(ICollectionResourceResolver inner)
+        : XPathResourceResolverAdapter(inner),
+            ICollectionResourceResolver
+    {
+        public IReadOnlyList<string>? ResolveCollection(
+            in ResourceRequest request,
+            CancellationToken cancellationToken
+        ) => inner.ResolveCollection(in request, cancellationToken);
+    }
 }

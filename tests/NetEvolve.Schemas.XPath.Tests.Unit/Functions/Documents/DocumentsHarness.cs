@@ -159,6 +159,11 @@ internal static class DocumentsHarness
             return integer.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        if (item.TryGetAnyUri(out var uri))
+        {
+            return uri!;
+        }
+
         return item.TryGetString(out var value) ? value! : item.Kind.ToString();
     }
 

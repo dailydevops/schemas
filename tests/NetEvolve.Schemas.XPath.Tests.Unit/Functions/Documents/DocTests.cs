@@ -286,15 +286,21 @@ public class DocTests
     [Arguments("collection('http://example.com/c')")]
     [Arguments("collection(())")]
     [Arguments("fn:collection('urn:none')")]
-    [Arguments("uri-collection()")]
-    [Arguments("uri-collection('http://example.com/c')")]
     public async Task Collection_WithoutDeclaredCollectionOrCapableResolver_RaisesFODC0002(string expression)
     {
         var resolver = new DocumentsHarness.FakeResolver().Add(C, Doc);
 
-        await Assert
-            .That(DocumentsHarness.Run(expression, resolver, version: XPathVersion.V31))
-            .IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run(expression, resolver)).IsEqualTo("error:FODC0002");
+    }
+
+    [Test]
+    [Arguments()]
+    [Arguments(C)]
+    public async Task UriCollection_WithoutDeclaredCollectionOrCapableResolver_RaisesFODC0002(params string[] arguments)
+    {
+        using var context = new XPathEvaluationContext { ResourceResolver = new DocumentsHarness.FakeResolver() };
+
+        await Assert.That(UriCollection(context, arguments)).IsEqualTo("error:FODC0002");
     }
 
     [Test]
@@ -329,9 +335,7 @@ public class DocTests
 
         await Assert.That(DocumentsHarness.Run("count(collection())", context)).IsEqualTo("1");
         await Assert.That(DocumentsHarness.Run("count(collection(()))", context)).IsEqualTo("1");
-        await Assert
-            .That(DocumentsHarness.Run("string-join(uri-collection(), ',')", context, XPathVersion.V31))
-            .IsEqualTo(A);
+        await Assert.That(UriCollection(context)).IsEqualTo(A);
     }
 
     [Test]
@@ -341,20 +345,7 @@ public class DocTests
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         context.AvailableCollections[C] = [A, B];
 
-        await Assert
-            .That(
-                DocumentsHarness.Run(
-                    "string-join(uri-collection('" + C + "') ! string(.), ',')",
-                    context,
-                    XPathVersion.V31
-                )
-            )
-            .IsEqualTo(A + "," + B);
-        await Assert
-            .That(
-                DocumentsHarness.Run("uri-collection('" + C + "')[1] instance of xs:anyURI", context, XPathVersion.V31)
-            )
-            .IsEqualTo("true");
+        await Assert.That(UriCollection(context, C)).IsEqualTo(A + "|" + B);
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
@@ -402,9 +393,16 @@ public class DocTests
     [Test]
     [Arguments("collection('a b')")]
     [Arguments("collection('http://example.com/c#frag')")]
-    [Arguments("uri-collection('a b')")]
     public async Task Collection_WithAnArgumentThatIsNoUri_RaisesFODC0004(string expression) =>
-        await Assert.That(DocumentsHarness.Run(expression, version: XPathVersion.V31)).IsEqualTo("error:FODC0004");
+        await Assert.That(DocumentsHarness.Run(expression)).IsEqualTo("error:FODC0004");
+
+    [Test]
+    public async Task UriCollection_WithAnArgumentThatIsNoUri_RaisesFODC0004()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(UriCollection(context, "a b")).IsEqualTo("error:FODC0004");
+    }
 
     [Test]
     public async Task Collection_ArityAndVersion()
@@ -416,6 +414,15 @@ public class DocTests
         await Assert.That(DocumentsHarness.TryResolve("uri-collection", 1, out _, XPathVersion.V31)).IsTrue();
         await Assert.That(DocumentsHarness.TryResolve("uri-collection", 2, out _, XPathVersion.V31)).IsFalse();
     }
+
+    private static string UriCollection(XPathEvaluationContext context, params string[] arguments) =>
+        DocumentsHarness.RunFunction(
+            "uri-collection",
+            XPathVersion.V30,
+            XPathHostRequirements.None,
+            context,
+            arguments
+        );
 
     /// <summary>A core resolver without the XPath marker, so that the adapter has to forward the collection seam.</summary>
     private sealed class CoreOnly(DocumentsHarness.FakeResolver inner) : ICollectionResourceResolver

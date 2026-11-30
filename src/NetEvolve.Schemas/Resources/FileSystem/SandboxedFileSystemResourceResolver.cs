@@ -145,7 +145,63 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
     /// </remarks>
     public IReadOnlyList<string>? ResolveCollection(in ResourceRequest request, CancellationToken cancellationToken)
     {
-        return null;
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (!_allowDirectoryEnumeration)
+        {
+            return null;
+        }
+
+        var uri = request.ResolvedUri ?? UriReference.Resolve(request.Reference, BaseOrRoot(in request)).Uri;
+        if (uri is null || !FileUriPath.TryParse(uri, out var segments))
+        {
+            return null;
+        }
+
+        if (segments.Length > 0 && segments[segments.Length - 1].Length == 0)
+        {
+            Array.Resize(ref segments, segments.Length - 1);
+        }
+
+        if (TryMap(segments, out var path, out var exists) is not null || !exists)
+        {
+            return null;
+        }
+
+        var full = Path.GetFullPath(path);
+        if (full.Length <= _rootPrefix.Length || !full.StartsWith(_rootPrefix, Comparison) || !Directory.Exists(full))
+        {
+            return null;
+        }
+
+        _ = Canonicalize(segments, ref path);
+        var names = new List<string>();
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(full))
+            {
+                if (Probe(file) == PathState.Inside)
+                {
+                    names.Add(Path.GetFileName(file));
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+
+        names.Sort(StringComparer.Ordinal);
+        var members = new string[names.Count];
+        var child = new string[segments.Length + 1];
+        Array.Copy(segments, child, segments.Length);
+        for (var i = 0; i < members.Length; i++)
+        {
+            child[segments.Length] = names[i];
+            members[i] = BuildSystemId(_rootUri, _rootSegments.Length, child);
+        }
+
+        return members;
     }
 
     private string BaseOrRoot(in ResourceRequest request) =>
