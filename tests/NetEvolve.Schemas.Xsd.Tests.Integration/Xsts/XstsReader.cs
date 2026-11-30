@@ -123,6 +123,13 @@ internal static class XstsReader
         var documents = new List<string>();
         foreach (var document in test.Elements(Ts + elementName))
         {
+            // A document with role="overridden" is reached through the document that overrides it; as a root of its own it
+            // would declare its components a second time.
+            if (string.Equals((string?)document.Attribute("role"), "overridden", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             var target = Path.GetFullPath(
                 Path.Combine(suiteRoot, directory, (string)document.Attribute(Xlink + "href")!)
             );
