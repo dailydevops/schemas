@@ -163,6 +163,7 @@ internal sealed partial class StreamingValidator
         _onValue = Interested(all, ListenerInterest.SimpleValue);
         _onEnd = Interested(all, ListenerInterest.EndElement);
         _onDoctype = Interested(all, ListenerInterest.Doctype);
+        _onContent = Interested(all, ListenerInterest.Content);
     }
 
     private sealed class DoctypeCopy(string name, string publicId, string systemId, string internalSubset)

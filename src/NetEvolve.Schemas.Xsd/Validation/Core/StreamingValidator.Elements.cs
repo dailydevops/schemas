@@ -26,6 +26,7 @@ internal sealed partial class StreamingValidator
         if (_skip > 0)
         {
             _skip++;
+            FireSkippedStart(name);
             return;
         }
 
@@ -41,6 +42,20 @@ internal sealed partial class StreamingValidator
         {
             StartChild(_frames[_depth - 1], name, id, qname, location);
         }
+
+        // The element has no frame when the content model skips or rejects it.
+        if (_skip > 0)
+        {
+            FireSkippedStart(name);
+        }
+    }
+
+    private void FireSkippedStart(XmlName name)
+    {
+        for (var i = 0; i < _onContent.Length; i++)
+        {
+            _onContent[i].SkippedStart(name);
+        }
     }
 
     /// <inheritdoc />
@@ -50,6 +65,11 @@ internal sealed partial class StreamingValidator
         if (_skip > 0)
         {
             _skip--;
+            for (var i = 0; i < _onContent.Length; i++)
+            {
+                _onContent[i].SkippedEnd();
+            }
+
             return;
         }
 
@@ -86,7 +106,17 @@ internal sealed partial class StreamingValidator
     /// <inheritdoc />
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind)
     {
-        if (_skip > 0 || _depth == 0 || text.Length == 0)
+        if (_depth == 0 || text.Length == 0)
+        {
+            return;
+        }
+
+        for (var i = 0; i < _onContent.Length; i++)
+        {
+            _onContent[i].Text(text, kind);
+        }
+
+        if (_skip > 0)
         {
             return;
         }

@@ -28,6 +28,16 @@ internal sealed class XsiNamespaceScope : INamespaceContext
     /// <summary>Gets the number of declarations in scope.</summary>
     internal int Count { get; private set; }
 
+    /// <summary>Gets the prefix of a declaration in scope.</summary>
+    /// <param name="index">The position, from zero to <see cref="Count"/> minus one.</param>
+    /// <returns>The prefix.</returns>
+    internal XmlSymbol PrefixAt(int index) => _prefixes[index];
+
+    /// <summary>Gets the namespace name of a declaration in scope.</summary>
+    /// <param name="index">The position, from zero to <see cref="Count"/> minus one.</param>
+    /// <returns>The namespace name.</returns>
+    internal XmlSymbol UriAt(int index) => _uris[index];
+
     /// <summary>Adds a declaration; it shadows an earlier declaration of the same prefix.</summary>
     /// <param name="prefix">The prefix, empty for the default namespace.</param>
     /// <param name="uri">The namespace name, empty when the default namespace is undeclared.</param>
