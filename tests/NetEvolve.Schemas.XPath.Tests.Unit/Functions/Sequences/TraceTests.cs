@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Sequences;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -48,4 +49,8 @@ public class TraceTests
         await Assert.That(SequencesHarness.Show(result)).IsEqualTo("string:v");
         await Assert.That(context.Host.Trace).IsNull();
     }
+
+    [Test]
+    public async Task Trace_IsAPublicSettableMemberOfTheHostSlots() =>
+        await Assert.That(typeof(XPathHostSlots).GetProperty("Trace")!.SetMethod!.IsPublic).IsTrue();
 }

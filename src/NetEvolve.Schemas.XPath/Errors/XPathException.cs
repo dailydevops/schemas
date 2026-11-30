@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Errors;
 
 using System;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The exception thrown by the convenience members of the XPath API; it carries the diagnostic.</summary>
 public sealed class XPathException : Exception
@@ -24,6 +25,37 @@ public sealed class XPathException : Exception
     /// <param name="diagnostic">The diagnostic.</param>
     public XPathException(XPathDiagnostic diagnostic)
         : base(diagnostic.Message) => Diagnostic = diagnostic;
+
+    /// <summary>Initializes a new instance of the <see cref="XPathException"/> class for a raised error with an error object.</summary>
+    /// <param name="code">The error code: the local name for the standard error namespace, <c>{namespace}local</c> otherwise.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="errorObject">The error object of <c>fn:error</c>, or <see langword="null"/> when there is none.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/> or <paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="code"/> has an empty local name.</exception>
+    public XPathException(string code, string message, XdmSequence? errorObject)
+        : base(message)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        ArgumentNullException.ThrowIfNull(message);
+
+        var end = code.Length > 0 && code[0] == '{' ? code.AsSpan().IndexOf('}') : -1;
+        var qName =
+            end < 0
+                ? new XPathErrorCode(code)
+                : new XPathErrorCode(code.Substring(1, end - 1), code.Substring(end + 1));
+        var kind = XPathErrorCodes.KindOf(qName);
+        Diagnostic = new XPathDiagnostic(
+            qName,
+            kind == XPathErrorKind.Engine ? XPathErrorKind.Function : kind,
+            message,
+            -1,
+            0
+        );
+        ErrorObject = errorObject;
+    }
+
+    /// <summary>Gets the error object that <c>fn:error</c> raised, or <see langword="null"/> when there is none.</summary>
+    public XdmSequence? ErrorObject { get; }
 
     /// <summary>Gets the diagnostic.</summary>
     public XPathDiagnostic Diagnostic { get; }

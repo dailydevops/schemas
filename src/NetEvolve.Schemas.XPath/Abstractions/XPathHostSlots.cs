@@ -40,8 +40,11 @@ public sealed class XPathHostSlots
     /// </summary>
     public object? HostState { get; set; }
 
-    /// <summary>Gets or sets the sink of <c>fn:trace</c>: the label and the traced value. Internal until the host seam is decided (#884).</summary>
-    internal Action<string, XdmSequence>? Trace { get; set; }
+    /// <summary>
+    /// Gets or sets the sink of <c>fn:trace</c>, which receives the label and the traced value. It is unset (<see langword="null"/>) by
+    /// default; <c>fn:trace</c> then returns its first argument without reporting it.
+    /// </summary>
+    public Action<string, XdmSequence>? Trace { get; set; }
 
     /// <summary>
     /// Gets or sets the document pool that replaces the pool of the context, so that several contexts of one run share the documents
