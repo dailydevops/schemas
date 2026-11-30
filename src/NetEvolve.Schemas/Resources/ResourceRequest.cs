@@ -16,13 +16,17 @@ public readonly struct ResourceRequest
     /// <param name="resolvedUri">The resolved absolute URI, or <see langword="null"/> without an absolute base.</param>
     /// <param name="publicId">The public identifier, or <see langword="null"/>.</param>
     /// <param name="namespaceUri">The namespace of an import, or <see langword="null"/>.</param>
+    /// <param name="accept">The content negotiation hint for the media type (<c>Accept</c>), or <see langword="null"/>.</param>
+    /// <param name="acceptLanguage">The content negotiation hint for the language (<c>Accept-Language</c>), or <see langword="null"/>.</param>
     public ResourceRequest(
         ResourceKind kind,
         string reference,
         string? baseUri,
         string? resolvedUri,
         string? publicId = null,
-        string? namespaceUri = null
+        string? namespaceUri = null,
+        string? accept = null,
+        string? acceptLanguage = null
     )
     {
         ArgumentNullException.ThrowIfNull(reference);
@@ -34,6 +38,8 @@ public readonly struct ResourceRequest
         ResolvedUri = resolvedUri;
         PublicId = publicId;
         NamespaceUri = namespaceUri;
+        Accept = accept;
+        AcceptLanguage = acceptLanguage;
     }
 
     /// <summary>Gets the kind of resource.</summary>
@@ -53,4 +59,10 @@ public readonly struct ResourceRequest
 
     /// <summary>Gets the namespace of an import.</summary>
     public string? NamespaceUri { get; }
+
+    /// <summary>Gets the media type hint of the referencing construct, for example the <c>accept</c> attribute of <c>xi:include</c>; the file system resolvers ignore it.</summary>
+    public string? Accept { get; }
+
+    /// <summary>Gets the language hint of the referencing construct, for example the <c>accept-language</c> attribute of <c>xi:include</c>; the file system resolvers ignore it.</summary>
+    public string? AcceptLanguage { get; }
 }

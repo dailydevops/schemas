@@ -40,6 +40,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private readonly XmlSymbol _xpointerName;
     private readonly XmlSymbol _encodingName;
     private readonly XmlSymbol _acceptName;
+    private readonly XmlSymbol _acceptLanguageName;
     private readonly XmlName _xmlBase;
     private readonly List<XmlNode> _active = [];
     private XmlNode _source;
@@ -84,6 +85,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         _xpointerName = names.Intern("xpointer".AsSpan());
         _encodingName = names.Intern("encoding".AsSpan());
         _acceptName = names.Intern("accept".AsSpan());
+        _acceptLanguageName = names.Intern("accept-language".AsSpan());
         _xmlBase = names.Intern("xml".AsSpan(), "base".AsSpan(), XmlNamespace.AsSpan());
     }
 
@@ -482,6 +484,10 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             include.Accept = value.ToString();
         }
+        else if (name.Local == _acceptLanguageName)
+        {
+            include.AcceptLanguage = value.ToString();
+        }
     }
 
     /// <summary>Reads the attributes of an <c>xi:include</c> element, loads its resource, and merges it.</summary>
@@ -511,6 +517,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             Fail(
                 SchematronDiagnosticCodes.AttributeInvalid,
                 "The accept attribute of xi:include must only hold the characters #x20 through #x7E.",
+                include.Position
+            );
+        }
+        else if (include.AcceptLanguage is not null && !IsPrintableAscii(include.AcceptLanguage))
+        {
+            Fail(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The accept-language attribute of xi:include must only hold the characters #x20 through #x7E.",
                 include.Position
             );
         }
@@ -596,7 +610,9 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _cancellationToken,
             out var content,
             out var systemId,
-            out var problem
+            out var problem,
+            include.Accept,
+            include.AcceptLanguage
         );
         if (status == FetchStatus.Fatal)
         {
