@@ -192,7 +192,9 @@ public class UnicodeNormalizationTests
     [Arguments("NFKD", "Nfkd")]
     [Arguments("nfkd", "Nfkd")]
     [Arguments(" NfKc\t", "Nfkc")]
-    public async Task TryParseForm_AcceptsTheFourFormsTrimmedAndCaseInsensitive(string name, string expected)
+    [Arguments("FULLY-NORMALIZED", "FullyNormalized")]
+    [Arguments(" fully-normalized	", "FullyNormalized")]
+    public async Task TryParseForm_AcceptsTheFormsTrimmedAndCaseInsensitive(string name, string expected)
     {
         var found = UnicodeNormalization.TryParseForm(name.AsSpan(), out var form);
 
@@ -203,7 +205,6 @@ public class UnicodeNormalizationTests
     [Test]
     [Arguments("")]
     [Arguments("  ")]
-    [Arguments("FULLY-NORMALIZED")]
     [Arguments("NF")]
     [Arguments("NFCC")]
     [Arguments("N FC")]
