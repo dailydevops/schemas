@@ -37,6 +37,8 @@ internal sealed class IncludeState
 
     internal string? Accept { get; set; }
 
+    internal string? AcceptLanguage { get; set; }
+
     /// <summary>Gets or sets a value indicating whether an <c>xi:fallback</c> child was seen.</summary>
     internal bool HasFallback { get; set; }
 

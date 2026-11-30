@@ -52,6 +52,41 @@ public class XIncludeRuleTests
     }
 
     [Test]
+    public async Task AcceptAndAcceptLanguage_ArePassedToTheResolver()
+    {
+        var files = Files();
+
+        var outcome = Run(Doc(Inc("p.xml", " accept=\"text/xml\" accept-language=\"de, en;q=0.5\"")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(files.Hints[0].Accept).IsEqualTo("text/xml");
+        await Assert.That(files.Hints[0].AcceptLanguage).IsEqualTo("de, en;q=0.5");
+    }
+
+    [Test]
+    public async Task WithoutAcceptAttributes_TheHintsAreNull()
+    {
+        var files = Files();
+
+        _ = Run(Doc(Inc("p.xml")), files);
+
+        await Assert.That(files.Hints[0].Accept).IsNull();
+        await Assert.That(files.Hints[0].AcceptLanguage).IsNull();
+    }
+
+    [Test]
+    public async Task AcceptLanguageWithACharacterOutsideTheAsciiRange_IsFatalEvenWithAFallback()
+    {
+        var xml = Doc(Inc("p.xml", " accept-language=\"&#xE4;\"", Fallback("<f/>")));
+
+        var outcome = Run(xml, Files());
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
     public async Task AcceptWithPrintableAscii_IsAccepted()
     {
         var outcome = Run(Doc(Inc("p.xml", " accept=\"text/xml, */*;q=0.1\"")), Files());

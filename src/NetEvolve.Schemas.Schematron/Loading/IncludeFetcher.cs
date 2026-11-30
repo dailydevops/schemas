@@ -41,6 +41,8 @@ internal sealed class IncludeFetcher
     /// <param name="content">The bytes of the resource when the result is <see cref="FetchStatus.Found"/>.</param>
     /// <param name="systemId">The system identifier of the resource, once it was found.</param>
     /// <param name="problem">The problem when the result is not <see cref="FetchStatus.Found"/>.</param>
+    /// <param name="accept">The media type hint passed to the resolver, or <see langword="null"/>.</param>
+    /// <param name="acceptLanguage">The language hint passed to the resolver, or <see langword="null"/>.</param>
     /// <returns>
     /// <see cref="FetchStatus.Found"/>, <see cref="FetchStatus.Recoverable"/> for a bad reference or a missing or refused
     /// resource, or <see cref="FetchStatus.Fatal"/> when a limit was breached.
@@ -52,13 +54,22 @@ internal sealed class IncludeFetcher
         CancellationToken cancellationToken,
         out ReadOnlyMemory<byte> content,
         out string systemId,
-        out SchematronProblem problem
+        out SchematronProblem problem,
+        string? accept = null,
+        string? acceptLanguage = null
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(href);
 
-        var result = _loader.Load(ResourceKind.SchemaDocument, href, baseUri, cancellationToken);
+        var result = _loader.Load(
+            ResourceKind.SchemaDocument,
+            href,
+            baseUri,
+            cancellationToken,
+            accept: accept,
+            acceptLanguage: acceptLanguage
+        );
         content = result.Content;
         systemId = result.SystemId ?? string.Empty;
         if (result.Status == ResourceLoadStatus.Loaded)

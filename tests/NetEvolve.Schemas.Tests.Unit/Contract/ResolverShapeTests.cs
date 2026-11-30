@@ -35,13 +35,15 @@ public class ResolverShapeTests
             .That(Shape.Of(typeof(ResourceRequest)))
             .IsEquivalentTo(
                 Shape.Sorted(
-                    ".ctor(ResourceKind,String,String,String,String,String)",
+                    ".ctor(ResourceKind,String,String,String,String,String,String,String)",
                     "ResourceKind Kind { get }",
                     "String Reference { get }",
                     "String BaseUri { get }",
                     "String ResolvedUri { get }",
                     "String PublicId { get }",
-                    "String NamespaceUri { get }"
+                    "String NamespaceUri { get }",
+                    "String Accept { get }",
+                    "String AcceptLanguage { get }"
                 )
             );
     }

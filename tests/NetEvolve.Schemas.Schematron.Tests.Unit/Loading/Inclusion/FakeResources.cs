@@ -14,6 +14,9 @@ internal sealed class FakeResources : IResourceResolver
 
     internal List<string> Requests { get; } = [];
 
+    /// <summary>Gets the content negotiation hints of every request, in order.</summary>
+    internal List<(string? Accept, string? AcceptLanguage)> Hints { get; } = [];
+
     /// <summary>Gets or sets a value indicating whether found documents are returned as streams instead of memory.</summary>
     internal bool AsStream { get; set; }
 
@@ -31,6 +34,7 @@ internal sealed class FakeResources : IResourceResolver
         cancellationToken.ThrowIfCancellationRequested();
         var uri = request.ResolvedUri ?? request.Reference;
         Requests.Add(uri);
+        Hints.Add((request.Accept, request.AcceptLanguage));
         if (!_files.TryGetValue(uri, out var bytes))
         {
             return ResourceResult.NotFound("no document " + uri);
