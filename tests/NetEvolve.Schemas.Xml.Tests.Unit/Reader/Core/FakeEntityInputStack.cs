@@ -24,6 +24,10 @@ internal sealed class FakeEntityInputStack : IXmlEntityInputStack
 
     public string? BaseUri => null;
 
+    public int Depth => 0;
+
+    public string? InnermostName => null;
+
     public XmlErrorCode? Enter(
         ReadOnlySpan<char> name,
         bool inAttributeValue,

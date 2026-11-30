@@ -19,6 +19,12 @@ internal interface IXmlEntityInputStack
     /// <summary>Gets the base URI of the entity whose text is being read: the document base URI outside of an external entity, otherwise the base URI of the innermost one.</summary>
     string? BaseUri { get; }
 
+    /// <summary>Gets the number of open frames of accepted expansions.</summary>
+    int Depth { get; }
+
+    /// <summary>Gets the name of the entity of the innermost open frame, <see langword="null"/> when no frame is open.</summary>
+    string? InnermostName { get; }
+
     /// <summary>Called for a reference to an entity that is not predefined.</summary>
     /// <param name="name">The entity name without the ampersand and the semicolon; valid only during the call.</param>
     /// <param name="inAttributeValue">Whether the reference stands in an attribute value (section 3.3.3) and not in content.</param>
