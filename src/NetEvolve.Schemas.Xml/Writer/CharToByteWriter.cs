@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Writer;
 
 using System;
 using System.Buffers;
+using System.Runtime.InteropServices;
 
 /// <summary>
 /// Adapts a character buffer writer to a byte buffer writer, as UTF-8 or UTF-16 little endian. A high surrogate at the
@@ -106,10 +107,17 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     private void EncodeUtf16(ReadOnlySpan<char> chars)
     {
         var dest = _bytes.GetSpan(chars.Length * 2);
-        for (var i = 0; i < chars.Length; i++)
+        if (BitConverter.IsLittleEndian)
         {
-            dest[2 * i] = (byte)chars[i];
-            dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
+            MemoryMarshal.AsBytes(chars).CopyTo(dest);
+        }
+        else
+        {
+            for (var i = 0; i < chars.Length; i++)
+            {
+                dest[2 * i] = (byte)chars[i];
+                dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
+            }
         }
 
         _bytes.Advance(chars.Length * 2);
@@ -122,12 +130,16 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         if (_high == 0)
         {
             // Plain ASCII dominates markup: copy the leading run without the surrogate bookkeeping.
+#if NET
+            _ = System.Text.Ascii.FromUtf16(chars, dest, out written);
+#else
             var ascii = dest.Slice(0, chars.Length);
             while (written < ascii.Length && chars[written] < 0x80)
             {
                 ascii[written] = (byte)chars[written];
                 written++;
             }
+#endif
         }
 
         for (var i = written; i < chars.Length; i++)
