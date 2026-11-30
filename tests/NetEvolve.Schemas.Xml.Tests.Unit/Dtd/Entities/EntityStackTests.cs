@@ -81,7 +81,11 @@ public class EntityStackTests
     [Arguments("<!DOCTYPE a [<!ENTITY e1 \"<\">]><a b=\"&e1;\"/>", 1, "e1")]
     [Arguments("<!DOCTYPE a [<!ENTITY e1 \"x&e2;\"><!ENTITY e2 \"<\">]><a b=\"&e1;\"/>", 2, "e2")]
     [Arguments("<!DOCTYPE a [<!ENTITY e1 \"&e2;\"><!ENTITY e2 \"&e3;\"><!ENTITY e3 \"<\">]><a b=\"&e1;\"/>", 3, "e3")]
-    public async Task EntityStack_AttributeValueError_CarriesFrameDepthAndInnermostName(string xml, int depth, string name)
+    public async Task EntityStack_AttributeValueError_CarriesFrameDepthAndInnermostName(
+        string xml,
+        int depth,
+        string name
+    )
     {
         ArgumentNullException.ThrowIfNull(xml);
         var run = EntityHarness.Read(xml);

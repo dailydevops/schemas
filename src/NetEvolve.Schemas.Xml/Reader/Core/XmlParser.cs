@@ -25,7 +25,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// 4.5): a carriage return in it came from a character reference and stays one. Limitations: the document type
 /// declaration is rejected with <c>XML2001</c> unless a doctype handler is installed (deviation from XML 1.0 section 5.1);
 /// a reference to another entity is <c>XML0008</c> without an entity input stack; a diagnostic inside a frame carries the
-/// outer reference position but not the frame depth (<see cref="XmlDiagnostic"/> has no such member, #646); white space
+/// outer reference position, the frame depth (<see cref="XmlDiagnostic.EntityDepth"/>), and the name of the innermost entity (<see cref="XmlDiagnostic.InnermostEntityName"/>, #646); white space
 /// outside the root element is not reported; <c>MaxNodeCount</c> counts elements, attributes, comments, processing instructions, and coalesced text runs (not namespace declarations); an unclosed
 /// element at the end of the input is <c>XML0001</c> and a missing root is <c>XML0012</c>; the events before an error, the
 /// code, and the position of the diagnostic do not depend on the chunking (#598, and #655 for the resource limits: the error is at the
@@ -618,7 +618,10 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     // An error inside a frame carries the position of the outer reference, never a position inside the replacement text.
     private bool Fail(XmlErrorCode code, XmlPosition position)
     {
-        _diagnostic = new XmlDiagnostic(code, _frameCount > 0 ? _referencePosition : position);
+        _diagnostic =
+            _frameCount > 0 && _entityStack is { Depth: > 0 } stack
+                ? new XmlDiagnostic(code, _referencePosition, stack.Depth, stack.InnermostName)
+                : new XmlDiagnostic(code, _frameCount > 0 ? _referencePosition : position);
         CloseSources();
         return false;
     }
