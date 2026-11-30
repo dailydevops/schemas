@@ -3,10 +3,11 @@ namespace NetEvolve.Schemas.Xml.Dtd.Model;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 
 /// <summary>The declarations of one document type declaration; the first declaration of an element, attribute, entity, or notation binds.</summary>
 /// <remarks>Limitation: the declarations of the external subset and of the external parameter entities join the model only when the reader has external access enabled (XML-20); otherwise only the internal subset is read.</remarks>
-internal sealed class DtdDeclarations : IDtdDeclarations
+internal sealed class DtdDeclarations : IDtdDeclarations, IDtdAnomalySource
 {
     internal DtdDeclarations(
         string name,
@@ -20,7 +21,8 @@ internal sealed class DtdDeclarations : IDtdDeclarations
         IReadOnlyDictionary<string, XmlNotation> notations,
         IReadOnlyList<string>? duplicateNotations = null,
         IReadOnlyList<DtdEntityDeclaration>? duplicateEntities = null,
-        IReadOnlyList<(string Element, DtdAttributeDefinition Definition)>? duplicateAttributes = null
+        IReadOnlyList<(string Element, DtdAttributeDefinition Definition)>? duplicateAttributes = null,
+        IReadOnlyList<DtdAnomaly>? anomalies = null
     )
     {
         Name = name;
@@ -35,7 +37,11 @@ internal sealed class DtdDeclarations : IDtdDeclarations
         DuplicateNotations = duplicateNotations ?? Array.Empty<string>();
         DuplicateEntities = duplicateEntities ?? Array.Empty<DtdEntityDeclaration>();
         DuplicateAttributes = duplicateAttributes ?? Array.Empty<(string, DtdAttributeDefinition)>();
+        Anomalies = anomalies ?? Array.Empty<DtdAnomaly>();
     }
+
+    /// <summary>Gets the parse-time facts the parser recorded; only the skipped undeclared parameter-entity references so far (#935).</summary>
+    public IReadOnlyList<DtdAnomaly> Anomalies { get; }
 
     /// <summary>Gets the root element name of the declaration.</summary>
     public string Name { get; }

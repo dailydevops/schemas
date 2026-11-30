@@ -94,4 +94,33 @@ public class ValidityConstraintTests
     [Test]
     public async Task UniqueNotationName_DistinctNotationNames_IsValid() =>
         await IsValid(Doc("<!ELEMENT r ANY><!NOTATION n SYSTEM \"a\"><!NOTATION m SYSTEM \"b\">", "<r/>"));
+
+    // Section 4.1, production 69: a reference to an undeclared parameter entity.
+    [Test]
+    public async Task EntityDeclared_UndeclaredParameterEntityReferenceInTheExternalSubset_ReportsXml5024() =>
+        await ReportsValidity(ExternalSubsetDocument, "XML5024", ("ext.dtd", "<!ELEMENT r ANY> %undeclared;"));
+
+    [Test]
+    public async Task EntityDeclared_UndeclaredParameterEntityReferenceInAnEntityValue_ReportsXml5024() =>
+        await ReportsValidity(
+            ExternalSubsetDocument,
+            "XML5024",
+            ("ext.dtd", "<!ENTITY % a \"%undeclared;\"> <!ELEMENT r ANY>")
+        );
+
+    [Test]
+    public async Task EntityDeclared_UndeclaredParameterEntityReferenceInTheInternalSubset_ReportsXml5024() =>
+        await ReportsValidity(
+            "<!DOCTYPE r SYSTEM \"ext.dtd\" [ %undeclared; ]><r/>",
+            "XML5024",
+            ("ext.dtd", "<!ELEMENT r ANY>")
+        );
+
+    [Test]
+    public async Task EntityDeclared_UndeclaredParameterEntityReferenceInsideADeclaration_ReportsXml5024() =>
+        await ReportsValidity(ExternalSubsetDocument, "XML5024", ("ext.dtd", "<!ELEMENT r %undeclared; ANY>"));
+
+    [Test]
+    public async Task EntityDeclared_DeclaredParameterEntityReference_IsValid() =>
+        await IsValid(ExternalSubsetDocument, ("ext.dtd", "<!ENTITY % d \"<!ELEMENT r ANY>\"> %d;"));
 }

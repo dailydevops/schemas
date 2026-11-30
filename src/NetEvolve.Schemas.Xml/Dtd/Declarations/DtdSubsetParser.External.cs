@@ -218,6 +218,8 @@ internal sealed partial class DtdSubsetParser
         _builder.HasParameterEntityReferences = true;
         if (!_builder.TryGetParameterEntity(name, out var entity))
         {
+            _builder.AddUndeclaredParameterEntityReference(name);
+
             return true;
         }
 
@@ -290,6 +292,8 @@ internal sealed partial class DtdSubsetParser
         _builder.HasParameterEntityReferences = true;
         if (!_builder.TryGetParameterEntity(name, out var entity))
         {
+            _builder.AddUndeclaredParameterEntityReference(name);
+
             return true;
         }
 
