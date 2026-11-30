@@ -316,8 +316,6 @@ fn-normalize-space/fn-normalize-space-18	#901	The runner skips the compound asse
 fn-normalize-space/fn-normalize-space-9	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-normalize-space/fn-normalize-space1args-4	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-normalize-unicode/K-NormalizeUnicodeFunc-13	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-normalize-unicode/cbcl-fn-normalize-unicode-001	#87	The fully-normalized form of fn:normalize-unicode is not supported (FOCH0003).
-fn-normalize-unicode/cbcl-fn-normalize-unicode-006	#87	The fully-normalized form of fn:normalize-unicode is not supported (FOCH0003).
 fn-number/fn-number-10	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-number/fn-number-5	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-number/fn-number-6	#901	The runner skips the compound assertions any-of, all-of and not.

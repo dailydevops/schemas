@@ -218,7 +218,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 
 ### XPath 2.0
 
-**14,508 of 14,550 decided cases pass, a rate of 99.7%** on `net10.0`, the leg that runs the suites by default. The other 42 are known failures, and 738 skipped cases do not count. The 780 baseline entries (42 failures and 738 skipped cases) are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**14,508 of 14,548 decided cases pass, a rate of 99.7%** on `net10.0`, the leg that runs the suites by default. The other 40 are known failures, and 738 skipped cases do not count. The 778 baseline entries (40 failures and 738 skipped cases) are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
 
@@ -239,7 +239,6 @@ Each deferred feature is its own issue.
 | Namespace axis | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) | Supported in every mode. The implicit `xml` namespace node is not delivered, so the QT3 cases that count it stay excluded. |
 | Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the codepoint collation is available. |
 | `fn:collection`, `fn:uri-collection` | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) | Implemented and deny by default. The QT3 collection test sets stay excluded until the catalog environments with collections are wired. |
-| `FULLY-NORMALIZED` normalization form | DEF-75 ([#87](https://github.com/dailydevops/schemas/issues/87)) | `fn:normalize-unicode` does not support the form. |
 
 ### XPath 3.0 and 3.1
 
@@ -247,7 +246,7 @@ The QT3 runner compiles every query as XPath 2.0, because the compile entry does
 
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,028 | 1,125 | 2,729 | 174 | 29.1% | 2,903 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.0 | 4,030 | 1,125 | 2,731 | 174 | 29.1% | 2,905 baseline entries in `tests/conformance/baselines/qt3-xp30` |
 | XPath 3.1 | 1,713 | 238 | 1,220 | 255 | 16.3% | 1,475 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md). The conformance statement for XPath 3.0 and 3.1 is planned as XP-76.
