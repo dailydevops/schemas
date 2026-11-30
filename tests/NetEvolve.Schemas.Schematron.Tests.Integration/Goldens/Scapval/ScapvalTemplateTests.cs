@@ -47,12 +47,12 @@ public class ScapvalTemplateTests
         );
 
         await Assert.That(document.Descendants().Count(e => e.Name.LocalName == "c")).IsEqualTo(4);
-        await Assert.That(document.Root!.Elements().First().LastNode).IsNotSameReferenceAs(null);
+        await Assert
+            .That(((XElement)document.Root!.FirstNode!).Elements().Select(e => e.Attribute("id")!.Value))
+            .IsEquivalentTo(["1", "2"]);
     }
 
     [Test]
-    public async Task Apply_UnknownOperation_Throws()
-    {
+    public async Task Apply_UnknownOperation_Throws() =>
         _ = await Assert.That(() => Edit("<r/>", "<explode xpath='/r'/>")).Throws<NotSupportedException>();
-    }
 }
