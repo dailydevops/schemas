@@ -1,0 +1,125 @@
+namespace NetEvolve.Schemas.Xsd.Tests.Unit.Assertions.ComplexTypes;
+
+using NetEvolve.Schemas.Xsd.Contracts;
+
+/// <summary>Pins what the assertion subtree sees of the instance beyond the hooks of the typed events (#948).</summary>
+public class AssertionSubtreeForwardingTests
+{
+    private const string Xsi = " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"";
+
+    [Test]
+    public async Task Assertion_MixedContentText_IsVisible()
+    {
+        var issues = AssertionFixture.Run(
+            "\n<r><m> hello  world </m></r>",
+            "string(m) = ' hello  world '",
+            "normalize-space(m) = 'hello world'",
+            "m/text() = ' hello  world '"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_WhiteSpaceBetweenElements_IsVisible()
+    {
+        var issues = AssertionFixture.Run("\n<r> <a>1</a> <b>2</b> </r>", "string(.) = ' 1 2 '", "count(text()) = 3");
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_SimpleContentAndDefaultedValue_AreNotDuplicated()
+    {
+        var issues = AssertionFixture.Run(
+            "\n<r><sc>5</sc><e/></r>",
+            "string(sc) = '5'",
+            "string(e) = 'x'",
+            "count(sc/text()) = 1"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_InScopeNamespaces_AreVisible()
+    {
+        var issues = AssertionFixture.Run(
+            "\n<r xmlns:p=\"urn:p\"><m xmlns:q=\"urn:q\"/></r>",
+            "string(namespace-uri-for-prefix('p', .)) = 'urn:p'",
+            "'p' = in-scope-prefixes(.)",
+            "string(namespace-uri-for-prefix('q', m)) = 'urn:q'",
+            "empty(namespace-uri-for-prefix('q', .))"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_InScopeNamespacesOfAnAncestor_AreVisibleOnTheSubtreeRoot()
+    {
+        var instance = AssertionFixture.Instance(
+            [],
+            [
+                "string(namespace-uri-for-prefix('p', .)) = 'urn:p2'",
+                "string(namespace-uri-for-prefix('o', .)) = 'urn:o'",
+            ]
+        );
+
+        var issues = AssertionFixture.Run(
+            instance,
+            "\n<r xmlns:p=\"urn:p\" xmlns:o=\"urn:o\"><c xmlns:p=\"urn:p2\"><n>1</n></c></r>"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_XsiAttribute_IsVisible()
+    {
+        var instance = AssertionFixture.Instance(
+            ["@xsi:noNamespaceSchemaLocation = 'x.xsd'", "count(@*) = 3", "@d lt a"],
+            [],
+            schemaAttributes: Xsi
+        );
+
+        var issues = AssertionFixture.Run(
+            instance,
+            "\n<r" + Xsi + " xsi:noNamespaceSchemaLocation=\"x.xsd\" k=\"v\"><a>10</a></r>"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_LaxDescendant_IsVisible()
+    {
+        var instance = AssertionFixture.Wildcard(
+            XsdProcessContents.Lax,
+            "string(x/y) = 'text'",
+            "x/@k = 'v'",
+            "string(x) = 'text'"
+        );
+
+        var issues = AssertionFixture.Run(instance, "\n<r><x k=\"v\"><y>text</y></x></r>");
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_SkippedDescendant_IsVisible()
+    {
+        var instance = AssertionFixture.Wildcard(
+            XsdProcessContents.Skip,
+            "string(x/y) = 'text'",
+            "x/@k = 'v'",
+            "string(namespace-uri-for-prefix('p', x/y)) = 'urn:p'",
+            "count(x/y) = 1",
+            "count(z) = 1"
+        );
+
+        var issues = AssertionFixture.Run(instance, "\n<r><x k=\"v\" xmlns:p=\"urn:p\"><y>text</y></x><z/></r>");
+
+        await Assert.That(issues).IsEmpty();
+    }
+}
