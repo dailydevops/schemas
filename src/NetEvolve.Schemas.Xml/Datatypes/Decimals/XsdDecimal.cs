@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Xml.Datatypes.Decimals;
 
 using System;
+using System.Buffers;
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -21,8 +22,6 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 {
     /// <summary>The default maximum number of digits of a lexical form.</summary>
     public const int DefaultMaxDigits = 4096;
-
-    private const int ChunkDigits = 18;
 
     internal static readonly ulong[] Pow10 =
     [
@@ -229,7 +228,11 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         }
 #endif
 
+#if NET
+        var big = BuildBigFromSpan(lexical, start, digits);
+#else
         var big = BuildBig(lexical, start, digits);
+#endif
 
         // A 20-digit magnitude can still fit 64 bits.
         return new ParseResult<XsdDecimal>(
@@ -642,6 +645,42 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     }
 #endif
 
+#if NET
+    // Scan accepted only the ASCII digits 0 to 9 and one point, so NumberStyles.None with the invariant culture reads exactly
+    // this integer: no sign, no separators, no culture data. One runtime conversion replaces a multiply and add per chunk.
+    private static BigInteger BuildBigFromSpan(ReadOnlySpan<char> lexical, int start, DigitScan digits)
+    {
+        const int StackLimit = 256;
+        var count = digits.Last - digits.First + 1;
+        char[]? rented = null;
+        var buffer = count <= StackLimit ? stackalloc char[StackLimit] : (rented = ArrayPool<char>.Shared.Rent(count));
+        try
+        {
+            var written = 0;
+            var ordinal = -1;
+            for (var i = start; i < lexical.Length && ordinal < digits.Last; i++)
+            {
+                if (lexical[i] != '.' && ++ordinal >= digits.First)
+                {
+                    buffer[written++] = lexical[i];
+                }
+            }
+
+            return BigInteger.Parse(buffer[..written], NumberStyles.None, CultureInfo.InvariantCulture);
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<char>.Shared.Return(rented);
+            }
+        }
+    }
+#endif
+
+#if !NET
+    private const int ChunkDigits = 18;
+
     // Chunks of 18 digits: no string and no culture-aware parse.
     private static BigInteger BuildBig(ReadOnlySpan<char> lexical, int start, DigitScan digits)
     {
@@ -667,4 +706,5 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 
         return inChunk > 0 ? (accumulator * Pow10[inChunk]) + chunk : accumulator;
     }
+#endif
 }
