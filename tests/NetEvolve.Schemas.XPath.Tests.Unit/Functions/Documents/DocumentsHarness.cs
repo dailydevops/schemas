@@ -163,7 +163,7 @@ internal static class DocumentsHarness
     }
 
     /// <summary>A resolver over fixed bytes by resolved URI that records every request.</summary>
-    internal sealed class FakeResolver : IXPathResourceResolver
+    internal sealed class FakeResolver : IXPathResourceResolver, ICollectionResourceResolver
     {
         private readonly Dictionary<string, byte[]> _resources = new(StringComparer.Ordinal);
         private readonly HashSet<string> _denied = new(StringComparer.Ordinal);
@@ -171,6 +171,16 @@ internal static class DocumentsHarness
         /// <summary>Gets the requests in call order.</summary>
         internal List<(ResourceKind Kind, string Reference, string? BaseUri, string? ResolvedUri)> Requests { get; } =
         [];
+
+        /// <summary>Gets the collections that the resolver lists, by absolute collection URI.</summary>
+        internal Dictionary<string, string[]> Collections { get; } = new(StringComparer.Ordinal);
+
+        /// <inheritdoc />
+        public IReadOnlyList<string>? ResolveCollection(in ResourceRequest request, CancellationToken cancellationToken)
+        {
+            Requests.Add((request.Kind, request.Reference, request.BaseUri, request.ResolvedUri));
+            return Collections.TryGetValue(request.ResolvedUri ?? request.Reference, out var members) ? members : null;
+        }
 
         /// <summary>Gets the number of resolver calls.</summary>
         internal int Calls => Requests.Count;
