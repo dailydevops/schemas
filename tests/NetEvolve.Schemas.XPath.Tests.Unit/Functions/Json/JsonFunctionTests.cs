@@ -132,6 +132,8 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('t')")]
     [Arguments("fn:parse-json('fals')")]
     [Arguments("fn:parse-json('nul')")]
+    [Arguments("fn:parse-json('\"\\')")]
+    [Arguments("fn:parse-json('\"\\u00G0\"')")]
     public async Task ParseJson_WithASyntaxError_RaisesFOJS0001(string expression, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
