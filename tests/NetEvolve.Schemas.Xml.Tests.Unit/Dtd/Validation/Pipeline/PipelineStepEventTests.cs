@@ -177,17 +177,27 @@ public class PipelineStepEventTests
     }
 
     [Test]
-    public async Task Step_TextAndEndTagPositions_AreThePositionOfTheReaderAfterTheToken()
+    public async Task Step_TextAndEndTagPositions_AreTheStartOfTheToken()
     {
-        // Limitation (#927): the sink events carry no start position for text and end tags.
         var text = new ScriptedDtdValidationStep();
         var ends = new CapturingStep();
 
         _ = Run(Doc(Subset, "<r>x</r>"), text, ends);
 
         await Assert.That(text.LastPosition.Line).IsEqualTo(2);
-        await Assert.That(text.LastPosition.Column).IsEqualTo(5);
-        await Assert.That(ends.Elements).Contains("/r@2:9");
+        await Assert.That(text.LastPosition.Column).IsEqualTo(4);
+        await Assert.That(ends.Elements).Contains("/r@2:5");
+    }
+
+    [Test]
+    public async Task Step_TextAfterAnEntityReplacement_StartsAtTheTextToken()
+    {
+        var text = new ScriptedDtdValidationStep();
+
+        _ = Run(Doc("<!ELEMENT r ANY><!ENTITY e \"v\">", "<r>&e;tail</r>"), text);
+
+        await Assert.That(text.LastPosition.Line).IsEqualTo(2);
+        await Assert.That(text.LastPosition.Column).IsEqualTo(9);
     }
 
     [Test]
