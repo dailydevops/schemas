@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -35,19 +36,22 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     private readonly ExecutableNode _left;
     private readonly ExecutableNode _right;
     private readonly ComparisonOperatorTable _table;
+    private readonly XPathCollation? _collation;
 
     /// <summary>Initializes a new instance of the <see cref="GeneralComparisonNode"/> class.</summary>
     /// <param name="operator">The operator, one of =, !=, &lt;, &lt;=, &gt;, and &gt;=.</param>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <param name="table">The operator table; entries added to it later are seen.</param>
+    /// <param name="collation">The default collation of the static context for strings, <see langword="null"/> for the codepoint collation.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="operator"/> is not a general comparison operator.</exception>
     public GeneralComparisonNode(
         ComparisonOperator @operator,
         ExecutableNode left,
         ExecutableNode right,
-        ComparisonOperatorTable table
+        ComparisonOperatorTable table,
+        XPathCollation? collation = null
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(
@@ -68,6 +72,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
         _left = left;
         _right = right;
         _table = table;
+        _collation = collation;
     }
 
     /// <summary>Gets the relation.</summary>
@@ -98,6 +103,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
         // A function item (an array) atomizes to several items, and a typed annotation source may type a node: both take the atomizing route.
         if (
             !ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance)
+            || _collation is not null
             || HasFunction(left, leftCount)
             || HasFunction(right, rightCount)
         )
@@ -232,6 +238,11 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     private bool Holds(XdmItem left, XdmItem right, XPathEvaluationContext context)
     {
         ComparisonOperands.CastUntypedAtomic(ref left, ref right);
+
+        if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
+        {
+            return holds;
+        }
 
         return _table.TryGetContextual(_relation, left.TypeId, right.TypeId, out var implementation)
             ? implementation!(_relation, left, right, context)

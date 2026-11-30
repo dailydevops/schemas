@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Compatibility;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -27,19 +28,22 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
     private readonly ExecutableNode _left;
     private readonly ExecutableNode _right;
     private readonly ComparisonOperatorTable _table;
+    private readonly XPathCollation? _collation;
 
     /// <summary>Initializes a new instance of the <see cref="CompatibilityGeneralComparisonNode"/> class.</summary>
     /// <param name="operator">The operator, one of =, !=, &lt;, &lt;=, &gt;, and &gt;=.</param>
     /// <param name="left">The left operand.</param>
     /// <param name="right">The right operand.</param>
     /// <param name="table">The operator table; entries added to it later are seen.</param>
+    /// <param name="collation">The default collation of the static context for strings, <see langword="null"/> for the codepoint collation.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="operator"/> is not a general comparison operator.</exception>
     public CompatibilityGeneralComparisonNode(
         ComparisonOperator @operator,
         ExecutableNode left,
         ExecutableNode right,
-        ComparisonOperatorTable table
+        ComparisonOperatorTable table,
+        XPathCollation? collation = null
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(
@@ -60,6 +64,7 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
         _left = left;
         _right = right;
         _table = table;
+        _collation = collation;
     }
 
     /// <summary>Gets the left operand.</summary>
@@ -120,6 +125,11 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
         else
         {
             ComparisonOperands.CastUntypedAtomic(ref left, ref right);
+
+            if (_collation is not null && TextComparison.TryCompare(_collation, _relation, left, right, out var holds))
+            {
+                return holds;
+            }
         }
 
         return _table.TryGetContextual(_relation, left.TypeId, right.TypeId, out var implementation)

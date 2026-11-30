@@ -112,7 +112,8 @@ internal static class XsltSequenceConstructor
             names.ToArray(),
             outer.BaseUri,
             outer.Edition,
-            defaultElementNamespace: outer.DefaultElementNamespace
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
         );
         var compiled = context.CompileChildIn(new XPathNode(text), scope);
         if (compiled is null)
@@ -166,7 +167,8 @@ internal static class XsltSequenceConstructor
             names.ToArray(),
             outer.BaseUri,
             outer.Edition,
-            defaultElementNamespace: outer.DefaultElementNamespace
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
         );
         var slot = names.Count;
         var compiled = context.CompileChildIn(element, scope);

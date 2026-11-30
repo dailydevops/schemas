@@ -65,7 +65,8 @@ internal sealed class XsltPropertyContentCompiler : IPropertyContentCompiler
                 scope.BaseUri,
                 scope.Edition,
                 scope.DeclaredType,
-                scope.DefaultElementNamespace
+                scope.DefaultElementNamespace,
+                scope.DefaultCollation
             );
         }
 

@@ -88,8 +88,14 @@ internal sealed class FunctionRegistry
     // The same holds for the collation arguments: a function that takes one gets the registry and the static base URI of the static context (#752).
     private static XPathFunction BindStaticBaseUri(XPathFunction candidate, XPathStaticContext context) =>
         candidate is ICollationAware
-        && (context.BaseUri is not null || !ReferenceEquals(context.Collations, CollationRegistry.Default))
-            ? candidate.WithCollations(new CollationScope(context.Collations, context.BaseUri))
+        && (
+            context.BaseUri is not null
+            || !ReferenceEquals(context.Collations, CollationRegistry.Default)
+            || !ReferenceEquals(context.DefaultCollation, CodepointCollation.Instance)
+        )
+            ? candidate.WithCollations(
+                new CollationScope(context.Collations, context.BaseUri, context.DefaultCollation)
+            )
         : context.BaseUri is null ? candidate
         : candidate switch
         {

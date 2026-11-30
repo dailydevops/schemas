@@ -23,6 +23,7 @@ public sealed class XPathStaticContext
     private readonly Dictionary<XPathQName, int> _hostSlots;
     private readonly XPathFunctionLibrary[] _layers;
     private readonly CollationRegistry _collations;
+    private readonly string? _defaultCollationSource;
 
     private XPathStaticContext(Builder builder)
     {
@@ -37,6 +38,12 @@ public sealed class XPathStaticContext
         _hostSlots = new Dictionary<XPathQName, int>(builder.HostSlots);
         _layers = [.. builder.Layers];
         _collations = builder.Collations;
+        _defaultCollationSource = builder.DefaultCollationSource;
+
+        // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
+        DefaultCollation = _defaultCollationSource is null
+            ? CodepointCollation.Instance
+            : _collations.Resolve(_defaultCollationSource, BaseUri);
     }
 
     /// <summary>Gets the default static context: XPath 2.0, no compatibility mode, no host function.</summary>
@@ -64,6 +71,14 @@ public sealed class XPathStaticContext
     public string DefaultFunctionNamespace { get; } = FunctionNamespace;
 
     internal CollationRegistry Collations => _collations;
+
+    /// <summary>Gets the default collation (XPath 2.0, 2.1.1): the codepoint collation unless <see cref="Builder.WithDefaultCollation"/> set another one.</summary>
+    internal XPathCollation DefaultCollation { get; }
+
+    /// <summary>Gets the absolute URI of the default collation, which <c>fn:default-collation</c> returns.</summary>
+#pragma warning disable CA1056 // The collation URI is a string of the specification.
+    public string DefaultCollationUri => DefaultCollation.Uri;
+#pragma warning restore CA1056
 
     /// <summary>Looks a collation up by its URI.</summary>
     /// <param name="uri">The collation URI; a relative URI is resolved against <see cref="BaseUri"/>.</param>
@@ -138,6 +153,7 @@ public sealed class XPathStaticContext
             HostSlots = new Dictionary<XPathQName, int>(source._hostSlots);
             Layers = [.. source._layers];
             Collations = source._collations;
+            DefaultCollationSource = source._defaultCollationSource;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -159,6 +175,8 @@ public sealed class XPathStaticContext
         internal List<XPathFunctionLibrary> Layers { get; }
 
         internal CollationRegistry Collations { get; private set; }
+
+        internal string? DefaultCollationSource { get; private set; }
 
         /// <summary>Sets the language version.</summary>
         /// <param name="version">The version.</param>
@@ -283,8 +301,25 @@ public sealed class XPathStaticContext
             return this;
         }
 
+        /// <summary>Sets the default collation: the collation of a function that takes a collation argument and gets none, of the string comparison operators, and of <c>fn:default-collation</c>.</summary>
+        /// <param name="uri">The collation URI; a relative URI is resolved against the base URI at <see cref="Build"/>, so the order of the calls does not matter.</param>
+        /// <returns>This builder.</returns>
+        /// <exception cref="System.ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
+        /// <exception cref="System.ArgumentException"><paramref name="uri"/> is empty.</exception>
+        /// <remarks>An unknown collation is reported by <see cref="Build"/> as FOCH0002.</remarks>
+#pragma warning disable CA1054 // The collation URI is a string of the specification, which may be relative.
+        public Builder WithDefaultCollation(string uri)
+#pragma warning restore CA1054
+        {
+            ArgumentNullException.ThrowIfNullOrEmpty(uri);
+
+            DefaultCollationSource = uri;
+            return this;
+        }
+
         /// <summary>Builds an immutable static context; later changes to this builder do not affect it.</summary>
         /// <returns>The context.</returns>
+        /// <exception cref="Errors.XPathException">The default collation is not registered (FOCH0002).</exception>
         public XPathStaticContext Build() => new(this);
     }
 }

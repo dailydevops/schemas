@@ -173,7 +173,13 @@ internal sealed class XsltTryInstruction : IXsltInstruction
             names.Add(VariableKey.Of(XsltCatchClause.ErrorNamespace, variable));
         }
 
-        var scope = new QueryStaticScope(outer.Namespaces, names.ToArray(), outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names.ToArray(),
+            outer.BaseUri,
+            outer.Edition,
+            defaultCollation: outer.DefaultCollation
+        );
         QueryExpression? select = null;
         XsltBodyExecutable? body = null;
         if (XsltElementReader.TryGetAttribute(catchNode, "select", out var selectText))

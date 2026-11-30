@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -13,8 +14,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitation: two values are compared pairwise by the promotion of XPath 2.0, and not all by the most specific type to which every
-/// value converts, so a mix of integers beyond 2^53 and doubles can order differently from the specification. The only collation is
-/// the codepoint collation (DEF-43, #55).
+/// value converts, so a mix of integers beyond 2^53 and doubles can order differently from the specification. The collation is the codepoint
+/// collation, or the default collation of the scope for a key without a collation attribute (#1576); the collation attribute names the codepoint collation only (DEF-43, #55).
 /// Keys of type xs:date, xs:dateTime, xs:time, or a duration are not sortable until the XPath package compares them (XP-26); a sort of two
 /// such values raises XTDE1030.
 /// </remarks>
@@ -204,8 +205,9 @@ internal static class XsltSorter
     /// <param name="x">The first value.</param>
     /// <param name="y">The second value.</param>
     /// <param name="comparable"><see langword="false"/> when the two values are of categories that are not comparable; the result is then 0.</param>
+    /// <param name="collation">The collation of the text values, <see langword="null"/> for the codepoint collation.</param>
     /// <returns>A negative number, zero, or a positive number.</returns>
-    internal static int Compare(in SortValue x, in SortValue y, out bool comparable)
+    internal static int Compare(in SortValue x, in SortValue y, out bool comparable, XPathCollation? collation = null)
     {
         comparable = true;
         if (x.Category == SortCategory.Empty || y.Category == SortCategory.Empty)
@@ -223,7 +225,9 @@ internal static class XsltSorter
 
         return x.Category switch
         {
-            SortCategory.Text => Math.Sign(CodepointComparison.Compare(x.Text!, y.Text!)),
+            SortCategory.Text => Math.Sign(
+                collation is null ? CodepointComparison.Compare(x.Text!, y.Text!) : collation.Compare(x.Text!, y.Text!)
+            ),
             SortCategory.Number => CompareNumbers(x.Item, y.Item),
             _ => BooleanComparison.Compare(ComparisonRelation.LessThan, x.Item, y.Item) ? -1
             : BooleanComparison.Compare(ComparisonRelation.GreaterThan, x.Item, y.Item) ? 1
@@ -325,7 +329,7 @@ internal static class XsltSorter
 
         private int CompareValues(in SortValue x, in SortValue y, int key)
         {
-            var order = XsltSorter.Compare(in x, in y, out var comparable);
+            var order = XsltSorter.Compare(in x, in y, out var comparable, _keys[key].Collation);
             if (!comparable && Incomparable < 0)
             {
                 Incomparable = key;

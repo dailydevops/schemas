@@ -50,7 +50,8 @@ internal sealed class XsltStaticValues
                 scope.BaseUri,
                 scope.Edition,
                 declared,
-                scope.DefaultElementNamespace
+                scope.DefaultElementNamespace,
+                scope.DefaultCollation
             );
             if (
                 !binding.TryCompile(select.AsSpan(), QueryExpressionKind.Value, valueScope, out expression, out problem)

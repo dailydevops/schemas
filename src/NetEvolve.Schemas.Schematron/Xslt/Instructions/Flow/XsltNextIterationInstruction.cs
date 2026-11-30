@@ -165,7 +165,8 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
             scope.VariableNames,
             scope.BaseUri,
             scope.Edition,
-            types[index]
+            types[index],
+            defaultCollation: scope.DefaultCollation
         );
         var text = hasSelect ? select : "''";
         if (!binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, valueScope, out var value, out var found))

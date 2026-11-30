@@ -74,7 +74,8 @@ internal static class XsltValueCompiler
             names.ToArray(),
             outer.BaseUri,
             outer.Edition,
-            defaultElementNamespace: outer.DefaultElementNamespace
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
         );
 
         // A failed value still takes its slot, so the slots of the later ones stay where the compile expects them.
