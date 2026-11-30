@@ -11,4 +11,7 @@ internal enum JsonDuplicates
 
     /// <summary>A repeated key is FOJS0003.</summary>
     Reject = 2,
+
+    /// <summary>Every entry stays (<c>fn:json-to-xml</c> only).</summary>
+    Retain = 3,
 }

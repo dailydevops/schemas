@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -28,14 +29,20 @@ internal ref struct JsonParser
     private readonly string _text;
     private readonly JsonOptions _options;
     private readonly XPathEvaluationContext _context;
+    private readonly StringBuilder? _xml;
     private int _position;
+    private string? _key;
+    private bool _keyEscaped;
 
-    private JsonParser(string text, in JsonOptions options, XPathEvaluationContext context)
+    private JsonParser(string text, in JsonOptions options, XPathEvaluationContext context, StringBuilder? xml)
     {
         _text = text;
         _options = options;
         _context = context;
+        _xml = xml;
         _position = 0;
+        _key = null;
+        _keyEscaped = false;
     }
 
     /// <summary>Parses a JSON text.</summary>
@@ -46,10 +53,78 @@ internal ref struct JsonParser
     /// <exception cref="XPathException">The text is no JSON (FOJS0001), or repeats a key under <c>reject</c> (FOJS0003).</exception>
     internal static XdmSequence Parse(string text, in JsonOptions options, XPathEvaluationContext context)
     {
-        var parser = new JsonParser(text, in options, context);
+        var parser = new JsonParser(text, in options, context, null);
         var value = parser.ParseValue(1);
         parser.SkipWhitespace();
         return parser._position == text.Length ? value : throw Syntax();
+    }
+
+    /// <summary>Parses a JSON text into the XML representation of JSON of <c>fn:json-to-xml</c> (Functions and Operators 3.1, 17.1.1).</summary>
+    /// <param name="text">The JSON text.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="context">The evaluation context: it holds the recursion limit and runs the fallback function.</param>
+    /// <returns>The XML text of the root element, in the namespace of the functions.</returns>
+    /// <exception cref="XPathException">The text is no JSON (FOJS0001), or repeats a key under <c>reject</c> (FOJS0003).</exception>
+    internal static string ParseToXml(string text, in JsonOptions options, XPathEvaluationContext context)
+    {
+        var xml = new StringBuilder();
+        var parser = new JsonParser(text, in options, context, xml);
+        _ = parser.ParseValue(1);
+        parser.SkipWhitespace();
+        return parser._position == text.Length ? xml.ToString() : throw Syntax();
+    }
+
+    // The opening tag of an element of the XML representation: the name, the namespace on the root, and the pending key.
+    private void Open(string name, bool escaped = false)
+    {
+        var xml = _xml!;
+        var root = xml.Length == 0;
+        _ = xml.Append('<').Append(name);
+        if (root)
+        {
+            _ = xml.Append(" xmlns=\"").Append(JsonXml.Namespace).Append('"');
+        }
+
+        if (_key is not null)
+        {
+            _ = xml.Append(" key=\"");
+            JsonXml.Escape(xml, _key, attribute: true);
+            _ = xml.Append('"');
+            if (_keyEscaped)
+            {
+                _ = xml.Append(" escaped-key=\"true\"");
+            }
+
+            _key = null;
+            _keyEscaped = false;
+        }
+
+        if (escaped)
+        {
+            _ = xml.Append(" escaped=\"true\"");
+        }
+    }
+
+    private XdmSequence Leaf(string name, string? content, XdmSequence value)
+    {
+        if (_xml is not { } xml)
+        {
+            return value;
+        }
+
+        Open(name);
+        if (content is null)
+        {
+            _ = xml.Append("/>");
+        }
+        else
+        {
+            _ = xml.Append('>');
+            JsonXml.Escape(xml, content, attribute: false);
+            _ = xml.Append("</").Append(name).Append('>');
+        }
+
+        return XdmSequence.Empty;
     }
 
     private static XPathException Syntax() => XPathErrors.Exception(XPathErrorCodes.FOJS0001);
@@ -71,16 +146,28 @@ internal ref struct JsonParser
             case '[':
                 return ParseArray(depth);
             case '"':
-                return XdmSequence.Create(XdmItem.FromString(ParseString()));
+            {
+                var text = ParseString();
+                if (_xml is not { } xml)
+                {
+                    return XdmSequence.Create(XdmItem.FromString(text));
+                }
+
+                Open("string", _options.Escape && text.AsSpan().IndexOf('\\') >= 0);
+                _ = xml.Append('>');
+                JsonXml.Escape(xml, text, attribute: false);
+                _ = xml.Append("</string>");
+                return XdmSequence.Empty;
+            }
             case 't':
                 Expect("true");
-                return XdmSequence.Create(XdmItem.FromBoolean(true));
+                return Leaf("boolean", "true", XdmSequence.Create(XdmItem.FromBoolean(true)));
             case 'f':
                 Expect("false");
-                return XdmSequence.Create(XdmItem.FromBoolean(false));
+                return Leaf("boolean", "false", XdmSequence.Create(XdmItem.FromBoolean(false)));
             case 'n':
                 Expect("null");
-                return XdmSequence.Empty;
+                return Leaf("null", null, XdmSequence.Empty);
             default:
                 return ParseNumber();
         }
@@ -100,11 +187,19 @@ internal ref struct JsonParser
     {
         _position++;
         var map = XdmMap.Empty;
+        HashSet<string>? seen = null;
+        if (_xml is not null)
+        {
+            Open("map");
+            _ = _xml.Append('>');
+            seen = [];
+        }
+
         SkipWhitespace();
         if (Peek() == '}')
         {
             _position++;
-            return map.ToSequence();
+            return EndObject(map);
         }
 
         while (true)
@@ -113,7 +208,7 @@ internal ref struct JsonParser
             if (_options.Liberal && Peek() == '}')
             {
                 _position++;
-                return map.ToSequence();
+                return EndObject(map);
             }
 
             if (Peek() != '"')
@@ -121,7 +216,8 @@ internal ref struct JsonParser
                 throw Syntax();
             }
 
-            var key = XdmItem.FromString(ParseString());
+            var keyText = ParseString();
+            var key = XdmItem.FromString(keyText);
             SkipWhitespace();
             if (Peek() != ':')
             {
@@ -129,18 +225,32 @@ internal ref struct JsonParser
             }
 
             _position++;
+            var duplicate = seen is null ? map.TryGetEntry(key, out _) : !seen.Add(keyText);
+            var mark = _xml?.Length ?? 0;
+            _key = seen is null ? null : keyText;
+            _keyEscaped = _options.Escape && keyText.AsSpan().IndexOf('\\') >= 0;
             var value = ParseValue(depth + 1);
-            if (!map.TryGetEntry(key, out _))
+            if (!duplicate)
             {
-                map = map.Put(key, value);
+                if (seen is null)
+                {
+                    map = map.Put(key, value);
+                }
             }
             else if (_options.Duplicates == JsonDuplicates.Reject)
             {
                 throw XPathErrors.Exception(XPathErrorCodes.FOJS0003);
             }
-            else if (_options.Duplicates == JsonDuplicates.UseLast)
+            else if (seen is null)
             {
-                map = map.Put(key, value);
+                if (_options.Duplicates == JsonDuplicates.UseLast)
+                {
+                    map = map.Put(key, value);
+                }
+            }
+            else if (_options.Duplicates == JsonDuplicates.UseFirst)
+            {
+                _xml!.Length = mark;
             }
 
             SkipWhitespace();
@@ -148,7 +258,7 @@ internal ref struct JsonParser
             _position++;
             if (next == '}')
             {
-                return map.ToSequence();
+                return EndObject(map);
             }
 
             if (next != ',')
@@ -158,15 +268,32 @@ internal ref struct JsonParser
         }
     }
 
+    private XdmSequence EndObject(XdmMap map)
+    {
+        if (_xml is null)
+        {
+            return map.ToSequence();
+        }
+
+        _ = _xml.Append("</map>");
+        return XdmSequence.Empty;
+    }
+
     private XdmSequence ParseArray(int depth)
     {
         _position++;
         var members = new List<XdmSequence>();
+        if (_xml is not null)
+        {
+            Open("array");
+            _ = _xml.Append('>');
+        }
+
         SkipWhitespace();
         if (Peek() == ']')
         {
             _position++;
-            return XdmSequence.Create(XdmArray.Empty.ToItem());
+            return EndArray(members);
         }
 
         while (true)
@@ -193,7 +320,18 @@ internal ref struct JsonParser
             }
         }
 
-        return XdmSequence.Create(XdmArray.Create([.. members]).ToItem());
+        return EndArray(members);
+    }
+
+    private XdmSequence EndArray(List<XdmSequence> members)
+    {
+        if (_xml is null)
+        {
+            return XdmSequence.Create(XdmArray.Create([.. members]).ToItem());
+        }
+
+        _ = _xml.Append("</array>");
+        return XdmSequence.Empty;
     }
 
     private XdmSequence ParseNumber()
@@ -236,7 +374,11 @@ internal ref struct JsonParser
             value = literal[0] == '-' ? double.NegativeInfinity : double.PositiveInfinity;
         }
 
-        return XdmSequence.Create(XdmItem.FromDouble(value));
+        return Leaf(
+            "number",
+            _xml is null ? null : NumberText.FormatFloating(value, single: false),
+            XdmSequence.Create(XdmItem.FromDouble(value))
+        );
     }
 
     private void RequireDigits()
