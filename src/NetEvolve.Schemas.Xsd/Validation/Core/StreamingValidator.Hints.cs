@@ -113,7 +113,7 @@ internal sealed partial class StreamingValidator
             Begin(entities);
             if (_doctype is { } doctype)
             {
-                entities.ReceiveDoctype(
+                entities.Doctype(
                     new XmlDoctypeInfo(
                         doctype.Name.AsSpan(),
                         doctype.PublicId.AsSpan(),
@@ -162,6 +162,7 @@ internal sealed partial class StreamingValidator
         _onXsiAttribute = Interested(all, ListenerInterest.XsiAttribute);
         _onValue = Interested(all, ListenerInterest.SimpleValue);
         _onEnd = Interested(all, ListenerInterest.EndElement);
+        _onDoctype = Interested(all, ListenerInterest.Doctype);
     }
 
     private sealed class DoctypeCopy(string name, string publicId, string systemId, string internalSubset)

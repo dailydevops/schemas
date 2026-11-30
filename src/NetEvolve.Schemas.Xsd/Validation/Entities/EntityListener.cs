@@ -25,8 +25,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// restriction, or when it is an item of a list of them, or when it is accepted by a union member of them (the first member in
 /// declaration order that accepts the value decides). Only valid values count, because the datatype check has reported the
 /// others. Each name of an ENTITIES value is checked on its own, and each name that is not an unparsed entity gets its own issue
-/// at the location of the value. The document type declaration reaches the listener through <see cref="ReceiveDoctype"/>, which
-/// the owner of the run calls on the doctype event of the reader, after <see cref="BeginRun"/> and before the root element. The
+/// at the location of the value. The document type declaration reaches the listener through <see cref="Doctype"/>, which
+/// the validator calls on the doctype event of the reader, after <see cref="BeginRun"/> and before the root element. The
 /// names of the general entities go into two pooled tables once, so a lookup takes a span and allocates nothing, and a document
 /// without ENTITY-typed values allocates nothing. Without a document type declaration, or when it is unusable, every ENTITY
 /// value is invalid.
@@ -34,13 +34,13 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <para>
 /// Limitations: the declarations come from the internal subset only (DP-21); the external subset and the external parameter
 /// entities are not read here, because this listener parses the subset itself with the limits it is given, and entities declared
-/// there are reported as undeclared (XML-20, #291; XML-62, #293). The subset is parsed a second time, because the reader keeps its
-/// parsed declarations internal and the validator has no doctype hook for listeners yet. The value of an ENTITY is collapsed
+/// there are reported as undeclared (XML-20, #291; XML-62, #293). The subset is parsed a second time (#1668), because the hook
+/// carries the span event and the reader keeps its parsed declarations internal. The value of an ENTITY is collapsed
 /// (leading and trailing white space is dropped) before it is looked up. A default or fixed value is checked like a specified
 /// one, because whether it names an unparsed entity depends on the document type of each instance. Parameter entities are never
 /// matched. An element or attribute that the validator does not hand to the listeners (a skipped or rejected subtree) takes no
-/// part. Tree-based validation needs the declarations of the
-/// source document and is not covered. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
+/// part. Tree-based validation (#1667) needs the parsed entity names of the source document, which the tree does
+/// not keep, and is not covered. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
 /// </para>
 /// <para>Not thread-safe; one instance serves one run at a time and may be reused for the next.</para>
 /// </remarks>
@@ -72,7 +72,10 @@ internal sealed class EntityListener : ValidationListener
 
     /// <inheritdoc />
     public override ListenerInterest Interest =>
-        ListenerInterest.StartElement | ListenerInterest.Attribute | ListenerInterest.SimpleValue;
+        ListenerInterest.Doctype
+        | ListenerInterest.StartElement
+        | ListenerInterest.Attribute
+        | ListenerInterest.SimpleValue;
 
     /// <inheritdoc />
     public override void BeginRun(in ValidationRunContext context)
@@ -83,9 +86,8 @@ internal sealed class EntityListener : ValidationListener
         _startLocation = default;
     }
 
-    /// <summary>Receives the document type declaration of the run; it must follow <see cref="BeginRun"/> and precede the root element.</summary>
-    /// <param name="doctype">The declaration, valid only during the call.</param>
-    internal void ReceiveDoctype(in XmlDoctypeInfo doctype)
+    /// <inheritdoc />
+    public override void Doctype(in XmlDoctypeInfo doctype)
     {
         Forget();
         // The parser gives no model exactly when it reports an error.

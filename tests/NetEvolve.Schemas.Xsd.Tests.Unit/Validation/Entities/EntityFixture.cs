@@ -83,8 +83,7 @@ internal static class EntityFixture
                 ValidationLimits.Default,
                 ValidationHarness.Source,
                 [listener]
-            ),
-            listener
+            )
         );
         using var reader = XmlPipelineReader.Create(xml.AsSpan(), XmlReaderOptions.Default.WithDtdProcessing(true));
         var status = reader.Pump(ref sink);
