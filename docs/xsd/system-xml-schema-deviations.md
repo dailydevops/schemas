@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14740 entries for 14704 cases |
+| Entries | 14743 entries for 14707 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -29,18 +29,17 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 |---|---:|---:|
 | Verdict differences: this library follows the specification | 1733 | 1701 |
 | Verdict differences: documented limitations of this library | 21 | 17 |
-| Position differences: equivalent | 12986 | 12986 |
-| Differences on cases that a bug issue tracks (no entry) | 35 | |
+| Position differences: equivalent | 12989 | 12989 |
+| Differences on cases that a bug issue tracks (no entry) | 32 | |
 
 ## Differences on cases that a bug issue tracks
 
-The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt` record every case of XSD 1.0 that this library does not pass yet, each with its bug issue. At the time of this triage the run found 35 differences on these cases:
+The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt` record every case of XSD 1.0 that this library does not pass yet, each with its bug issue. At the time of this triage the run found 32 differences on these cases:
 
 | Issue | Differences | Title |
 |---|---:|---|
 | #62 | 19 | feat(xml): support xml 1.1 |
 | #604 | 4 | feat(xsd): resolve QName and NOTATION instance values with the namespace context |
-| #1079 | 3 | feat(xsd): evaluate the enumeration facet of hexBinary and base64Binary restrictions |
 | #863 | 2 | bug(xsd): particle restriction reports errors for restrictions that the XSTS accepts |
 | #1477 | 2 | bug(xsd): schema location hints that name documents which import each other report duplicate declarations |
 | #1478 | 2 | bug(xsd): a substitution group member of a hinted schema that imports the head is not accepted |
@@ -2287,9 +2286,9 @@ msMeta-AttributeGroup_w3c/1.0/attgD003/attgD003.v
 
 Both engines reject the document with the same number of issues on the same lines, and the verdicts agree. They anchor an issue at different columns of the same construct. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (3291)
+- Difference: IssuePositions `issue positions` (3294)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 3291
+- Cases: 3294
 
 ```text
 ibmMeta-unitsLength/1.0/d2_4_1_3si01/d2_4_1_3si01s
@@ -2769,6 +2768,7 @@ msMeta-DataTypes_w3c/1.0/anyURI_minLength002_265/anyURI_minLength002_265
 msMeta-DataTypes_w3c/1.0/anyURI_minLength003_1327/anyURI_minLength003_1327.i
 msMeta-DataTypes_w3c/1.0/anyURI_minLength004_267/anyURI_minLength004_267
 msMeta-DataTypes_w3c/1.0/anyURI_minLength005_268/anyURI_minLength005_268
+msMeta-DataTypes_w3c/1.0/base64Binary_enumeration001_1319/base64Binary_enumeration001_1319.i
 msMeta-DataTypes_w3c/1.0/base64Binary_length001_1309/base64Binary_length001_1309.i
 msMeta-DataTypes_w3c/1.0/base64Binary_length001_236/base64Binary_length001_236
 msMeta-DataTypes_w3c/1.0/base64Binary_length002_237/base64Binary_length002_237
@@ -3040,6 +3040,8 @@ msMeta-DataTypes_w3c/1.0/gYear_minExclusive002_1228/gYear_minExclusive002_1228.i
 msMeta-DataTypes_w3c/1.0/gYear_minInclusive001_167/gYear_minInclusive001_167
 msMeta-DataTypes_w3c/1.0/gYear_minInclusive002_1223/gYear_minInclusive002_1223.i
 msMeta-DataTypes_w3c/1.0/hexBinary004_2070/hexBinary004_2070.i
+msMeta-DataTypes_w3c/1.0/hexBinary_enumeration001_1305/hexBinary_enumeration001_1305.i
+msMeta-DataTypes_w3c/1.0/hexBinary_enumeration003_1307/hexBinary_enumeration003_1307.i
 msMeta-DataTypes_w3c/1.0/hexBinary_length001_1295/hexBinary_length001_1295.i
 msMeta-DataTypes_w3c/1.0/hexBinary_length001_215/hexBinary_length001_215
 msMeta-DataTypes_w3c/1.0/hexBinary_length002_216/hexBinary_length002_216
