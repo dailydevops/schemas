@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Compilation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
@@ -170,9 +171,21 @@ public class FacetFactoryTests
     }
 
     [Test]
+    public async Task Enumeration_OfABinaryFamily_IsCarriedAsATypedFacet()
+    {
+        var hex = Facets("xs:hexBinary", "<xs:enumeration value=\"0A\"/><xs:enumeration value=\"zz\"/>");
+        var base64 = Facets("xs:base64Binary", "<xs:enumeration value=\"AQI=\"/>");
+        var none = Facets("xs:hexBinary", "<xs:enumeration value=\"zz\"/>");
+
+        await Assert.That(hex.Single()).IsTypeOf<EnumerationFacet<XsdBinary>>();
+        await Assert.That(base64.Single()).IsTypeOf<EnumerationFacet<XsdBinary>>();
+        await Assert.That(none).IsEmpty();
+    }
+
+    [Test]
     public async Task Facets_OfAFamilyThatDoesNotCarryThem_AreLeftOut()
     {
-        var enumerated = Facets("xs:hexBinary", "<xs:enumeration value=\"0A\"/>");
+        var enumerated = Facets("xs:QName", "<xs:enumeration value=\"a\"/>");
         var digits = Facets("xs:string", "<xs:totalDigits value=\"2\"/>");
         var bound = Facets("xs:boolean", "<xs:minInclusive value=\"true\"/>");
 
