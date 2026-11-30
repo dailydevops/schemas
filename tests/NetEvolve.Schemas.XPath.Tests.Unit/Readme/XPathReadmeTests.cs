@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using NetEvolve.Schemas.Conformance.Figures;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
@@ -204,13 +205,13 @@ public class XPathReadmeTests
     }
 
     [Test]
-    public async Task Conformance_StatedBaselineEntriesEqualTheCommittedBaselines()
+    public async Task Conformance_FiguresSitInTheGeneratedBlock()
     {
         var readme = ReadmeSamples.ReadText(Readme);
+        var block = ConformanceFigures.FindBlock(readme, "xpath20");
 
-        await Assert.That(readme).Contains(Format(CountEntries("qt3")) + " baseline entries");
-        await Assert.That(readme).Contains(Format(CountEntries("qt3-xp30")) + " baseline entries");
-        await Assert.That(readme).Contains(Format(CountEntries("qt3-xp31")) + " baseline entries");
+        await Assert.That(block).IsNotNull();
+        await Assert.That(block!).Contains("baseline entries");
     }
 
     [Test]
@@ -272,7 +273,9 @@ public class XPathReadmeTests
     {
         var readme = ReadmeSamples.ReadText(Readme);
 
-        await Assert.That(readme).DoesNotContain("<!--");
+        await Assert
+            .That(readme.Replace("<!-- conformance:", string.Empty, StringComparison.Ordinal))
+            .DoesNotContain("<!--");
         await Assert.That(readme).DoesNotContain("YourPackageName");
         await Assert.That(readme).DoesNotContain("YourRepo");
         await Assert.That(readme).DoesNotContain("x.x.x");
@@ -335,24 +338,6 @@ public class XPathReadmeTests
             directory?.FullName ?? throw new InvalidOperationException("Schemas.slnx was not found."),
             relativePath
         );
-    }
-
-    private static int CountEntries(string baseline)
-    {
-        var count = 0;
-        var directory = RepositoryPath("tests/conformance/baselines/" + baseline);
-        foreach (var file in Directory.EnumerateFiles(directory, "*.txt"))
-        {
-            foreach (var line in File.ReadAllLines(file))
-            {
-                if (line.Trim().Length > 0)
-                {
-                    count++;
-                }
-            }
-        }
-
-        return count;
     }
 
     private static List<string> Headings(string markdown)

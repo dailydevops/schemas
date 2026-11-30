@@ -114,7 +114,7 @@ public class ConformanceReportFileTests
 
     [Test]
     [NotInParallel]
-    public async Task ReporterAppend_WithReportFolder_WritesTheCasesOnceAndNotForARepeatedReport(
+    public async Task ReporterAppend_WithReportFolder_WritesTheCasesOfEveryPackageLabel(
         CancellationToken cancellationToken
     )
     {
@@ -132,7 +132,7 @@ public class ConformanceReportFileTests
             ConformanceRateReporter.Flush(null);
 
             var expected = Text(ConformanceReportFile.Render("Q", "net10.0", report.TestSets));
-            await Assert.That(Directory.GetFiles(directory).Length).IsEqualTo(2);
+            await Assert.That(Directory.GetFiles(directory).Length).IsEqualTo(3);
             await Assert.That(File.Exists(Path.Combine(directory, "P.net10.0.jsonl"))).IsTrue();
             await Assert
                 .That(await File.ReadAllTextAsync(Path.Combine(directory, "Q.net10.0.jsonl"), cancellationToken))
