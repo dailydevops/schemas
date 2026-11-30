@@ -274,6 +274,17 @@ public class StandaloneDocumentDeclarationTests
     }
 
     [Test]
+    public async Task WhiteSpace_LineBreakEvent_IsWhiteSpace()
+    {
+        var session = new Session(ContentModel(external: true), standalone: true)
+            .Start("doc", At(3, 1))
+            .Text("\n", XmlTextKind.LineBreak, At(3, 6));
+
+        await Assert.That(session.Result.Count).IsEqualTo(1);
+        await AssertStandalone(session.Result[0], XmlStandaloneClause.WhiteSpace, new DocumentLocation(SystemId, 3, 6));
+    }
+
+    [Test]
     public async Task WhiteSpace_LineBreakReportedAsAReference_IsWhiteSpace()
     {
         // The reader reports every line break as one reference with the text "\n" (limitation of the content model step).

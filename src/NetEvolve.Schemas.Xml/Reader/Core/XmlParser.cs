@@ -380,7 +380,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
                     ? AppendValue(token.First(span), position)
                     : EmitText(ref sink, token.First(span), XmlTextKind.Text, true, position);
             case XmlTokenKind.LineBreak:
-                return EmitText(ref sink, InlineSpan(in token), XmlTextKind.Reference, true, position);
+                return EmitText(ref sink, InlineSpan(in token), XmlTextKind.LineBreak, true, position);
             case XmlTokenKind.Reference:
                 return _inTag
                     ? AppendValue(InlineSpan(in token), position)

@@ -138,7 +138,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind, in XmlPosition position)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)XmlTextKind.Text);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.Reference);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.LineBreak);
     }
 
     /// <inheritdoc />

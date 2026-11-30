@@ -25,7 +25,7 @@ public class NotationStepLifecycleTests
 
     [Test]
     [Arguments(-1)]
-    [Arguments(3)]
+    [Arguments(4)]
     public async Task Text_WithAnUndefinedKind_Throws(int kind)
     {
         var step = new DtdNotationStep();

@@ -196,8 +196,8 @@ internal static class ContentModelHarness
             }
             else if (script[i] == '\n')
             {
-                // The reader reports every line break as one reference with the text "\n".
-                step.Text("\n".AsSpan(), XmlTextKind.Reference, in at);
+                // The reader reports every line break as one text event of kind LineBreak.
+                step.Text("\n".AsSpan(), XmlTextKind.LineBreak, in at);
                 i++;
             }
             else
