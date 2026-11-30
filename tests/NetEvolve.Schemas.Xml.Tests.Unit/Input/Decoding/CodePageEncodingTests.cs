@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Decoding;
 
 using System;
+using System.Buffers;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -8,9 +9,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Decoding;
+using NetEvolve.Schemas.Xml.Input.Sequence;
 using NetEvolve.Schemas.Xml.Input.Stream;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
+using NetEvolve.Schemas.Xml.Tests.Unit.Input.Sequence;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using static DecodingTestHelper;
 
@@ -351,6 +354,87 @@ public class CodePageEncodingTests
         var read = ReadBytes(bytes, options);
 
         await Assert.That(read.Code).IsSameReferenceAs(XmlErrorCodes.XML4003);
+    }
+
+    private static (XmlReadStatus Status, string Text, XmlErrorCode? Code) ReadSequence(
+        byte[] bytes,
+        XmlReaderOptions? options = null
+    )
+    {
+        using var reader = XmlSequenceReader.Create(SequenceBuilder.Chunks(bytes, 3), options);
+        var sink = NewSink();
+        var status = reader.Pump(ref sink);
+        return (status, TextOf(sink), reader.Diagnostic?.Code);
+    }
+
+    [Test]
+    [Arguments("<?xml version=\"1.0\"?><a>x</a>", true)]
+    [Arguments("<?xml version=\"1.0\"?><a>x</a>", false)]
+    public async Task Document_EbcdicWithoutDeclaration_IsXml4001OnEveryPath(
+        string xml,
+        bool withHook,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var options = withHook ? XmlReaderOptions.Default.WithEncodingResolver(_ => Encoding.UTF8) : null;
+        var bytes = Ebcdic(37, xml);
+
+        var fromSequence = ReadSequence(bytes, options);
+        var fromStream = await ReadStream(bytes, 1, options, cancellationToken);
+        var fromBytes = ReadBytes(bytes, options);
+
+        await Assert.That(fromSequence.Code).IsSameReferenceAs(XmlErrorCodes.XML4001);
+        await Assert.That(fromStream.Code).IsSameReferenceAs(XmlErrorCodes.XML4001);
+        await Assert.That(fromBytes.Code).IsSameReferenceAs(XmlErrorCodes.XML4001);
+    }
+
+    [Test]
+    [Arguments("<?xml version=\"1.0\" encoding=\"UTF-8\" bogus?><a>x</a>")]
+    [Arguments("<a>x</a>")]
+    public async Task Document_NoValidDeclaration_KeepsTheDetectedEncodingOnEveryPath(
+        string xml,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var bytes = Encoding.UTF8.GetBytes(xml);
+
+        var fromSequence = ReadSequence(bytes);
+        var fromStream = await ReadStream(bytes, 1, null, cancellationToken);
+        var fromBytes = ReadBytes(bytes);
+
+        await Assert.That(fromSequence.Status).IsEqualTo(fromBytes.Status);
+        await Assert.That(fromStream.Status).IsEqualTo(fromBytes.Status);
+        await Assert.That(fromSequence.Code).IsEqualTo(fromBytes.Code);
+        await Assert.That(fromStream.Code).IsEqualTo(fromBytes.Code);
+    }
+
+    [Test]
+    public async Task Hook_EveryPath_ResolvesTheName(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var sjis = Encoding.GetEncoding("shift_jis");
+        var options = XmlReaderOptions.Default.WithEncodingResolver(_ => sjis);
+        var bytes = sjis.GetBytes(Document("Shift_JIS", "日本語"));
+
+        var fromSequence = ReadSequence(bytes, options);
+
+        await Assert.That(fromSequence.Text).IsEqualTo("日本語");
+    }
+
+    [Test]
+    public async Task Decoder_CustomEncodingWithNonChar_IsXml0002WhenReported()
+    {
+        var detection = Detect(Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"X\"?>"));
+        XmlInputDecoder.TryCreate(detection, out var decoder, out _, reportNonChar: true, resolver: _ => Encoding.UTF8);
+        decoder!.TryConfirmEncoding("X".AsSpan(), out _);
+        using var output = new NetEvolve.Schemas.Xml.Buffers.PooledBuffer<char>(16, ArrayPool<char>.Shared);
+
+        var decoded = decoder.TryDecode("ab"u8, true, output, out var error);
+
+        await Assert.That(decoded).IsFalse();
+        await Assert.That(error.Code).IsSameReferenceAs(XmlErrorCodes.XML0002);
     }
 
     [Test]
