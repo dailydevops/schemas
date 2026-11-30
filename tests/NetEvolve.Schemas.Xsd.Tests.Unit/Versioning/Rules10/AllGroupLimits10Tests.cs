@@ -259,9 +259,21 @@ public class AllGroupLimits10Tests
 
         await Assert.That(CheckDefinition(fixture, XsdVersion.V10)).IsEqualTo(1);
 
-        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-all-limited"));
+        // Unique particle attribution, located at the later member and naming both locations.
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
         await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(5);
-        await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(0);
+        await Assert.That(fixture.Issues[0].Message).Contains("(3,").And.Contains("(5,");
+    }
+
+    [Test]
+    public async Task AllGroupWithTwoElementsOfTheSameName_IsAmbiguousInVersion11Mode()
+    {
+        var fixture = Build(
+            "<xs:group name=\"g\"><xs:all>\n<xs:element name=\"a\" type=\"xs:int\"/>\n<xs:element name=\"a\" type=\"xs:int\"/>\n</xs:all></xs:group>"
+        );
+
+        await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
     }
 
     [Test]
