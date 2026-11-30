@@ -1,0 +1,207 @@
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
+
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// <c>fn:serialize</c> (Functions and Operators 3.1, serializing): the sequence normalized and written with the xml or text method,
+/// the parameters read from a map or an <c>output:serialization-parameters</c> element.
+/// </summary>
+public class SerializeFunctionTests
+{
+    private const string OutputNamespace = "http://www.w3.org/2010/xslt-xquery-serialization";
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    public async Task Registry_ResolvesInXPath30AndLater_ButNotInXPath20(int arity, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Delta3Harness.TryResolve("serialize", arity, out _, XPathVersion.V20)).IsFalse();
+        await Assert.That(Delta3Harness.TryResolve("serialize", arity, out _, XPathVersion.V30)).IsTrue();
+        await Assert.That(Delta3Harness.TryResolve("serialize", arity, out _, XPathVersion.V31)).IsTrue();
+    }
+
+    [Test]
+    public async Task Serialize_Element_WritesMarkupWithoutDeclaration(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root("<a x=\"1\"><b>t&amp;&lt;</b><!--c--><?p d?><e/></a>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node)))
+            .IsEqualTo("<a x=\"1\"><b>t&amp;&lt;</b><!--c--><?p d?><e/></a>");
+    }
+
+    [Test]
+    public async Task Serialize_DocumentNode_WritesItsChildren(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var document = Delta3Harness.Call("parse-xml", Delta3Harness.Str("<a><b/></a>"));
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", document))).IsEqualTo("<a><b/></a>");
+    }
+
+    [Test]
+    public async Task Serialize_AtomicValues_AreSeparatedBySingleSpaces(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var items = XdmSequence.Create([
+            XdmItem.FromString("a"),
+            XdmItem.FromInteger(1),
+            XdmItem.FromBoolean(true),
+            XdmItem.FromString("<"),
+        ]);
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", items))).IsEqualTo("a 1 true &lt;");
+    }
+
+    [Test]
+    public async Task Serialize_NodesAndAtomicValues_SeparateOnlyAdjacentAtomicValues(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a/>")[0].TryGetNode(out var element);
+        var items = XdmSequence.Create([
+            XdmItem.FromString("x"),
+            XdmItem.FromString("y"),
+            XdmItem.FromNode(in element),
+            XdmItem.FromString("z"),
+        ]);
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", items))).IsEqualTo("x y<a/>z");
+    }
+
+    [Test]
+    public async Task Serialize_Array_IsFlattened(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var array = XdmArray.Create([Delta3Harness.Ints(1, 2), Delta3Harness.Str("b")]).ToItem();
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", XdmSequence.Create(array)))).IsEqualTo("1 2 b");
+    }
+
+    [Test]
+    public async Task Serialize_EmptySequence_ReturnsTheEmptyString(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", XdmSequence.Empty))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Serialize_TextMethod_WritesStringValuesWithoutEscaping(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a>x<b>&amp;</b></a>")[0].TryGetNode(out var element);
+        var items = XdmSequence.Create([XdmItem.FromNode(in element), XdmItem.FromString("<"), XdmItem.FromInteger(2)]);
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", items, Params(("method", "text"))))).IsEqualTo("x&< 2");
+    }
+
+    [Test]
+    public async Task Serialize_OmitXmlDeclarationFalse_WritesTheDeclaration(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = XdmMap
+            .Empty.Put(XdmItem.FromString("omit-xml-declaration"), XdmSequence.Create(XdmItem.FromBoolean(false)))
+            .ToSequence();
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters)))
+            .IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-8\"?><a/>");
+    }
+
+    [Test]
+    public async Task Serialize_ParameterElement_IsRead(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:method value=\"text\"/><output:indent value=\"no\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a>t</a>"), parameters))).IsEqualTo("t");
+    }
+
+    [Test]
+    public async Task Serialize_WithEmptyParameters_UsesTheDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), XdmSequence.Empty))).IsEqualTo("<a/>");
+    }
+
+    [Test]
+    [Arguments("json")]
+    [Arguments("html")]
+    [Arguments("adaptive")]
+    [Arguments("nonsense")]
+    public async Task Serialize_UnsupportedMethod_RaisesSesu0013(string method, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Params(("method", method))))
+            .IsEqualTo("SESU0013");
+    }
+
+    [Test]
+    public async Task Serialize_InvalidParameterValue_RaisesSepm0016(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Params(("omit-xml-declaration", "maybe"))))
+            .IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Serialize_AttributeNode_RaisesSenr0001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a x=\"1\"/>")[0].TryGetNode(out var element);
+        var attribute = element.FirstAttribute();
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Delta3Harness.Nodes(attribute))).IsEqualTo("SENR0001");
+    }
+
+    [Test]
+    public async Task Serialize_Map_RaisesSenr0001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", XdmMap.Empty.ToSequence())).IsEqualTo("SENR0001");
+    }
+
+    // The document element of the parsed text.
+    private static XdmSequence Root(string xml)
+    {
+        _ = Delta3Harness.Call("parse-xml", Delta3Harness.Str(xml))[0].TryGetNode(out var document);
+        return Delta3Harness.Nodes(Delta3Harness.Child(document, 0));
+    }
+
+    private static XdmSequence Params((string Key, string Value) entry) =>
+        XdmMap.Empty.Put(XdmItem.FromString(entry.Key), Delta3Harness.Str(entry.Value)).ToSequence();
+
+    private static string Text(XdmSequence result)
+    {
+        _ = result[0].TryGetString(out var text);
+        return text!;
+    }
+}
