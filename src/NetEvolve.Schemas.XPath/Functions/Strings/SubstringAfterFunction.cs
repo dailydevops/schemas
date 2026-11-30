@@ -26,4 +26,16 @@ internal sealed class SubstringAfterFunction : SearchFunction
             Return(ref invocation, value.Length == 0 ? text : text.Substring(index + value.Length));
         }
     }
+
+    /// <inheritdoc />
+    protected override void Search(
+        ref XPathFunctionCall invocation,
+        string text,
+        string value,
+        XPathCollation collation
+    )
+    {
+        var found = collation.TryFind(text.AsSpan(), value.AsSpan(), out var index, out var length);
+        Return(ref invocation, found ? text.Substring(index + length) : string.Empty);
+    }
 }

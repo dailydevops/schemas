@@ -50,6 +50,17 @@
 }
 namespace NetEvolve.Schemas.XPath.Api
 {
+    public abstract class XPathCollation
+    {
+        protected XPathCollation(string uri) { }
+        public string Uri { get; }
+        public virtual bool AreEqual(string first, string second) { }
+        public abstract int Compare(string first, string second);
+        public abstract bool EndsWith(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> value);
+        public virtual int GetHashCode(string value) { }
+        public abstract bool StartsWith(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> value);
+        public abstract bool TryFind(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> value, out int index, out int length);
+    }
     public readonly struct XPathCompileResult : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathCompileResult>
     {
         public XPathCompileResult(NetEvolve.Schemas.XPath.Api.XPathExpression? expression, NetEvolve.Schemas.XPath.Errors.XPathDiagnostic diagnostic) { }
@@ -178,10 +189,12 @@ namespace NetEvolve.Schemas.XPath.Context
         public bool XPath10Compatibility { get; }
         public static NetEvolve.Schemas.XPath.Context.XPathStaticContext Default { get; }
         public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder ToBuilder() { }
+        public bool TryGetCollation(string uri, out NetEvolve.Schemas.XPath.Api.XPathCollation? collation) { }
         public sealed class Builder
         {
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext Build() { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithBaseUri(System.Uri? uri) { }
+            public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithCollation(NetEvolve.Schemas.XPath.Api.XPathCollation collation) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithDefaultElementNamespace(string? namespaceName) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithLibrary(NetEvolve.Schemas.XPath.Api.XPathFunctionLibrary library) { }

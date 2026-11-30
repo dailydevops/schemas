@@ -18,6 +18,21 @@ internal abstract class SearchTestFunction : SearchFunction
     protected sealed override void Search(ref XPathFunctionCall invocation, string text, string value) =>
         invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(Test(text.AsSpan(), value.AsSpan())));
 
+    /// <inheritdoc />
+    protected sealed override void Search(
+        ref XPathFunctionCall invocation,
+        string text,
+        string value,
+        XPathCollation collation
+    ) => invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(Test(text.AsSpan(), value.AsSpan(), collation)));
+
+    /// <summary>Tests the text against the value in a collation other than the codepoint collation.</summary>
+    /// <param name="text">The first argument.</param>
+    /// <param name="value">The second argument.</param>
+    /// <param name="collation">The collation.</param>
+    /// <returns>The result of the function.</returns>
+    protected abstract bool Test(ReadOnlySpan<char> text, ReadOnlySpan<char> value, XPathCollation collation);
+
     /// <summary>Tests the text against the value.</summary>
     /// <param name="text">The first argument.</param>
     /// <param name="value">The second argument.</param>

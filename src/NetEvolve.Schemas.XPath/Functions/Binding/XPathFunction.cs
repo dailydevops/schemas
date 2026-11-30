@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -46,6 +47,19 @@ internal abstract class XPathFunction : XPathHostFunction
         {
             _parameters[i] = parameters[i];
         }
+    }
+
+    /// <summary>Gets the collations that a call of this function can name; a function that the registry bound to a static context holds its collations.</summary>
+    internal CollationScope Collations { get; private protected set; } = CollationScope.Default;
+
+    /// <summary>Creates a copy of this function that resolves collation arguments in a scope.</summary>
+    /// <param name="scope">The scope.</param>
+    /// <returns>The bound copy; this function is unchanged.</returns>
+    internal XPathFunction WithCollations(CollationScope scope)
+    {
+        var bound = (XPathFunction)MemberwiseClone();
+        bound.Collations = scope;
+        return bound;
     }
 
     /// <summary>Gets the type expected for an argument.</summary>
@@ -115,7 +129,7 @@ internal abstract class XPathFunction : XPathHostFunction
 
     private XdmSequence Run(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> converted)
     {
-        var call = new XPathFunctionCall(context, converted);
+        var call = new XPathFunctionCall(context, converted) { Collations = Collations };
         return Invoke(ref call) == XPathEvaluationStatus.Ok ? call.Result : throw new XPathException(call.Diagnostic);
     }
 }
