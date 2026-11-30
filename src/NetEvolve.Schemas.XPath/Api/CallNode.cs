@@ -73,6 +73,21 @@ internal sealed class CallNode : ExecutableNode
             return _function.Call(context, default);
         }
 
+#if NET8_0_OR_GREATER
+        if (count <= XdmArgumentBuffer.Length)
+        {
+            // The buffer lives in this frame: no cache access and no cleanup.
+            var buffer = default(XdmArgumentBuffer);
+            var inline = ((Span<XdmSequence>)buffer).Slice(0, count);
+            for (var i = 0; i < count; i++)
+            {
+                inline[i] = _arguments[i].Evaluate(context);
+            }
+
+            return _function.CallOwned(context, inline);
+        }
+#endif
+
         // Cached and cleared, because a cached array must not keep sequences alive.
         var values = SmallArrayCache<XdmSequence>.Rent(count);
         try
