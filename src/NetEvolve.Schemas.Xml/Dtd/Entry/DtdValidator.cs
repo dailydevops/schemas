@@ -26,9 +26,10 @@ using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 /// (see <see cref="SchemaValidatorBase"/>) and a sequence of several segments is copied once into a pooled buffer before the
 /// run; the stream and sequence readers expose no declaration model (#926). The core limit
 /// <see cref="ValidationLimits.MaxResourceSize"/> is not applied to external resources: the bytes of a resource are bounded
-/// by the entity expansion budget (#674). The resolver calls are bounded by the smaller of
-/// <see cref="ValidationLimits.MaxExternalResources"/> and <see cref="DtdValidationLimits.MaxExternalEntityRequests"/>, and a
-/// breach of either is reported with <c>NES0006</c>. The run observes the cancellation token only before it
+/// by the entity expansion budget (#674). The resolver calls are bounded by
+/// <see cref="DtdValidationLimits.MaxExternalEntityRequests"/> (32 by default); <see cref="ValidationLimits.MaxExternalResources"/>
+/// lowers that cap only when set explicitly to a value other than its default of 16 (the smaller value wins), and a breach of
+/// either is reported with <c>NES0006</c>. The run observes the cancellation token only before it
 /// starts.
 /// </para>
 /// </remarks>
