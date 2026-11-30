@@ -71,6 +71,9 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets the one-based document-order number of an anonymous type within its schema document, zero for a named type.</summary>
     public int AnonymousOrdinal { get; internal set; }
 
+    /// <summary>Gets the name of the item or member type that no document declares, <see langword="default"/> when the type is complete (Structures 1.0, 5.3). A type with an absent component stands in as <c>anySimpleType</c> and is invalid where it is used.</summary>
+    internal XPathQName AbsentTypeName { get; set; }
+
     /// <summary>Gets a value indicating whether the type has no name.</summary>
     public bool IsAnonymous => Name == default;
 

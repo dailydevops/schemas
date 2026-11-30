@@ -15,6 +15,7 @@ using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.OpenContent;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 internal sealed partial class StreamingValidator
 {
@@ -381,6 +382,20 @@ internal sealed partial class StreamingValidator
     private void Declare(ElementFrame frame, ElementDeclaration declaration)
     {
         frame.Declaration = declaration;
+        if (declaration.AbsentTypeName != default)
+        {
+            Invalid(
+                frame,
+                ValidationRules.Type,
+                "The type "
+                    + Display(declaration.AbsentTypeName)
+                    + " of element "
+                    + Display(declaration.Name)
+                    + " is not declared.",
+                "cvc-type.1"
+            );
+        }
+
         if (declaration.IsAbstract)
         {
             Invalid(
@@ -396,6 +411,20 @@ internal sealed partial class StreamingValidator
     private void OpenType(ElementFrame frame, IXsdComponent type)
     {
         frame.Type = type;
+        if (type is SimpleTypeDefinition { AbsentTypeName: var absent } && absent != default)
+        {
+            Invalid(
+                frame,
+                ValidationRules.Type,
+                "The type of element "
+                    + Display(frame.QName)
+                    + " depends on the type "
+                    + Display(absent)
+                    + ", which is not declared.",
+                "cvc-type.1"
+            );
+        }
+
         switch (type)
         {
             case ComplexTypeDefinition complex:

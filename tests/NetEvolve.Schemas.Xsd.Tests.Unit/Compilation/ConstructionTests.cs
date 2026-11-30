@@ -208,8 +208,6 @@ public class ConstructionTests
     [Arguments("<xs:complexType name=\"c\"><xs:attribute ref=\"t:nope\"/></xs:complexType>")]
     [Arguments("<xs:attribute name=\"a\" type=\"t:nope\"/>")]
     [Arguments("<xs:simpleType name=\"s\"><xs:restriction base=\"t:nope\"/></xs:simpleType>")]
-    [Arguments("<xs:simpleType name=\"s\"><xs:list itemType=\"t:nope\"/></xs:simpleType>")]
-    [Arguments("<xs:simpleType name=\"s\"><xs:union memberTypes=\"t:nope\"/></xs:simpleType>")]
     [Arguments(
         "<xs:element name=\"e\"><xs:complexType><xs:sequence><xs:element ref=\"t:nope\"/></xs:sequence></xs:complexType></xs:element>"
     )]

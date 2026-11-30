@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Elements;
 using System;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 public class ElementDeclarationTests
 {
@@ -30,6 +31,16 @@ public class ElementDeclarationTests
         var fixture = ElementFixture.Build("<xs:element name=\"a\"/>").Resolve();
 
         await Assert.That(fixture.Element("a").TypeDefinition!.Name.LocalName).IsEqualTo("anyType");
+    }
+
+    [Test]
+    public async Task GlobalElement_ReferencingAnUndeclaredTypeInXsd10_NotesTheAbsentTypeWithoutAnIssue()
+    {
+        var fixture = ElementFixture.Build("<xs:element name=\"a\" type=\"t:missing\"/>").Resolve(XsdVersion.V10);
+
+        await Assert.That(fixture.Issues).IsEmpty();
+        await Assert.That(fixture.Element("a").AbsentTypeName.LocalName).IsEqualTo("missing");
+        await Assert.That(fixture.Element("a").TypeDefinition).IsNull();
     }
 
     [Test]

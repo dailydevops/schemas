@@ -346,7 +346,7 @@ public class PipelineEdgeTests
             _ = kit.Context.EnsureType(definition);
         }
 
-        await Assert.That(kit.Codes().Length).IsEqualTo(3);
+        await Assert.That(kit.Codes().Length).IsEqualTo(1);
         await Assert.That(kit.Context.Definitions[1].Component).IsTypeOf<SimpleTypeDefinition>();
         await Assert.That(((SimpleTypeDefinition)kit.Context.Definitions[4].Component!).ItemType).IsNotNull();
     }
@@ -395,7 +395,7 @@ public class PipelineEdgeTests
     public async Task Compile_AResolverRefusal_IsReportedAndTheRestOfTheSchemaStillCompiles()
     {
         var compilation = Compile(
-            Schema("<xs:include schemaLocation=\"x.xsd\"/><xs:element name=\"e\" type=\"t:nope\"/>")
+            Schema("<xs:include schemaLocation=\"x.xsd\"/><xs:attribute name=\"a\" type=\"t:nope\"/>")
         );
 
         await Assert.That(Codes(compilation).Count).IsEqualTo(2);

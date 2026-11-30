@@ -95,7 +95,7 @@ public class ListenerDemandTests
     {
         var compilation = CompilationFixture.Compile(
             CompilationFixture.Schema(
-                "<xs:element name=\"e\" type=\"xs:ID\"/><xs:element name=\"f\" type=\"t:missing\"/>"
+                "<xs:element name=\"e\" type=\"xs:ID\"/><xs:attribute name=\"f\" type=\"t:missing\"/>"
             )
         );
 

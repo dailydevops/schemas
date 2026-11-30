@@ -117,7 +117,7 @@ public class EInvoicingRunnerTests
         using var suite = Suite();
         _ = suite.Write(
             "broken.xsd",
-            "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:element name='a' type='b'/></xs:schema>"
+            "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:attribute name='a' type='b'/></xs:schema>"
         );
 
         var results = await EInvoicingRunner.RunAsync(

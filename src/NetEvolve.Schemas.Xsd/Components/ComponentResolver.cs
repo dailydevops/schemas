@@ -3,8 +3,10 @@ namespace NetEvolve.Schemas.Xsd.Components;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
 /// Binds the by-name references of the registered components, reports missing components (<c>src-resolve</c>), and
@@ -66,12 +68,31 @@ internal sealed class ComponentResolver : IComponentResolver
         for (var i = 0; i < component.ReferenceCount; i++)
         {
             var reference = component.GetReference(i);
-            if (TryResolve(registry, reference, reporter, out var target))
+            if (component is IAbsentReferenceTolerant tolerant && IsAbsent(registry, in reference))
+            {
+                // Structures 1.0, 5.3: the type or head of an element declaration may be absent; only the use of the element is invalid.
+                tolerant.NoteAbsent(i);
+            }
+            else if (TryResolve(registry, reference, reporter, out var target))
             {
                 component.Bind(i, target!);
             }
         }
     }
+
+    /// <summary>Tells whether a missing component leaves the schema usable (Structures 1.0, 5.3).</summary>
+    /// <param name="version">The version of the schema.</param>
+    /// <param name="name">The name that no document declares.</param>
+    /// <returns><see langword="true"/> for XSD 1.0 and a name outside the XML Schema namespace, whose components are all known.</returns>
+    internal static bool IsTolerated(XsdVersion version, XPathQName name) =>
+        version == XsdVersion.V10
+        && !string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal);
+
+    // A reference whose namespace is visible but that no document declares; a namespace that is not imported stays an error.
+    private bool IsAbsent(ComponentRegistry registry, in XsdReference reference) =>
+        IsTolerated(_version, reference.Name)
+        && Imports?.IsVisible(reference.Location, reference.Name) != false
+        && !registry.TryGet(reference.Space, reference.Name, out _);
 
     /// <summary>Looks a reference up and reports it when the component is missing or its namespace is not imported by the referencing document.</summary>
     /// <param name="registry">The registry.</param>

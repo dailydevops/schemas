@@ -48,6 +48,9 @@ internal sealed class BuildContext
     private readonly List<(XPathQName Name, DocumentLocation Location)> _notationValues = [];
     private readonly XsdBuiltInType _anySimpleType;
 
+    /// <summary>Gets or sets the imports that decide which namespaces a document may refer to; a name outside them is not an absent type but an unresolved one.</summary>
+    internal ImportScope? Imports { get; set; }
+
     internal BuildContext(XsdVersion version, ComponentRegistry registry, XsdIssueReporter reporter)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -303,8 +306,33 @@ internal sealed class BuildContext
         UnitScope unit,
         string lexical,
         DocumentLocation location
+    ) => ResolveType(context, unit, lexical, location, false, out _);
+
+    /// <summary>Resolves a type reference, leaving a type that no document declares unreported because only the use of a type that depends on it is invalid (Structures 1.0, 5.3).</summary>
+    /// <param name="context">The element that carries the value, whose namespace declarations apply.</param>
+    /// <param name="unit">The unit that holds the element.</param>
+    /// <param name="lexical">The QName.</param>
+    /// <param name="location">The location of the reference.</param>
+    /// <param name="absent">The name of the absent type, <see langword="default"/> when the type was found or reported.</param>
+    /// <returns>The type, <see langword="null"/> when it is absent or was reported as unresolved.</returns>
+    internal IXsdComponent? ResolveTolerant(
+        SchemaSyntaxNode context,
+        UnitScope unit,
+        string lexical,
+        DocumentLocation location,
+        out XPathQName absent
+    ) => ResolveType(context, unit, lexical, location, true, out absent);
+
+    private IXsdComponent? ResolveType(
+        SchemaSyntaxNode context,
+        UnitScope unit,
+        string lexical,
+        DocumentLocation location,
+        bool tolerateAbsent,
+        out XPathQName absent
     )
     {
+        absent = default;
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(unit);
         ArgumentNullException.ThrowIfNull(lexical);
@@ -329,7 +357,19 @@ internal sealed class BuildContext
             return builtIn;
         }
 
-        Report(XsdRuleCodes.SrcResolve, location, "No type named '" + name + "' is declared.");
+        if (
+            tolerateAbsent
+            && ComponentResolver.IsTolerated(Version, name)
+            && Imports?.IsVisible(location, name) != false
+        )
+        {
+            absent = name;
+        }
+        else
+        {
+            Report(XsdRuleCodes.SrcResolve, location, "No type named '" + name + "' is declared.");
+        }
+
         return null;
     }
 
