@@ -167,7 +167,7 @@ Here `result` holds the `xs:double` 7; without the mode the same expression is t
 
 ### Security defaults
 
-External resources are denied by default. An `XPathEvaluationContext` has no resolver, so `fn:doc`, `fn:doc-available`, and the text functions reach nothing: `fn:doc` raises `FODC0002`, and no file system or network is touched. `fn:collection` raises `FODC0002` for every call (DEF-49).
+External resources are denied by default. An `XPathEvaluationContext` has no resolver, so `fn:doc`, `fn:doc-available`, and the text functions reach nothing: `fn:doc` raises `FODC0002`, and no file system or network is touched. `fn:collection` and `fn:uri-collection` raise `FODC0002` until the host declares a collection (`XPathEvaluationContext.AvailableCollections`, `DefaultCollection`) or hands over a resolver that implements `ICollectionResourceResolver`; `SandboxedFileSystemResourceResolver` lists a directory as a collection only when constructed with `allowDirectoryEnumeration: true`.
 
 ```csharp
 var expression = XPathExpression.Compile("doc('https://example.com/orders.xml')");
@@ -238,7 +238,7 @@ Each deferred feature is its own issue.
 | Static typing feature | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) | Types are checked at run time only. |
 | Namespace axis | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) | Supported in every mode. The implicit `xml` namespace node is not delivered, so the QT3 cases that count it stay excluded. |
 | Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the codepoint collation is available. |
-| `fn:collection` | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) | Every call raises `FODC0002`. |
+| `fn:collection`, `fn:uri-collection` | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) | Implemented and deny by default. The QT3 collection test sets stay excluded until the catalog environments with collections are wired. |
 | `FULLY-NORMALIZED` normalization form | DEF-75 ([#87](https://github.com/dailydevops/schemas/issues/87)) | `fn:normalize-unicode` does not support the form. |
 
 ### XPath 3.0 and 3.1

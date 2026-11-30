@@ -2,10 +2,13 @@ namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -96,5 +99,46 @@ internal abstract class DocumentFunction : NodeFunction
 
         tree = DocumentPool.For(context).GetDocument(resolver, reference, _staticBaseUri, absolute!, _options);
         return tree is null ? DocumentStatus.Unavailable : DocumentStatus.Loaded;
+    }
+
+    /// <summary>Looks up a collection: the argument, or the default collection of the context for the empty one.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="argument">The argument matched against <c>xs:string?</c>; <see langword="default"/> and the empty sequence mean the default collection.</param>
+    /// <returns>The absolute URIs of the members in order.</returns>
+    /// <exception cref="XPathException">The argument is no URI (FODC0004) or the collection is not available (FODC0002).</exception>
+    protected IReadOnlyList<string> CollectionMembers(XPathEvaluationContext context, in XdmSequence argument)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var reference = (argument.IsEmpty ? context.DefaultCollection : Text(argument))
+            ?? throw XPathErrors.Exception(XPathErrorCodes.FODC0002);
+
+        var status = ResourceUris.Resolve(reference, _staticBaseUri, out var absolute);
+        if (status == ResourceUriStatus.Invalid)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0004);
+        }
+
+        if (status == ResourceUriStatus.NoBase)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0002);
+        }
+
+        if (context.AvailableCollections.TryGetValue(absolute!, out var declared))
+        {
+            return declared;
+        }
+
+        if (
+            context.ResourceResolver is not ICollectionResourceResolver resolver
+            || !DocumentPool.For(context).TryReserveRequest()
+        )
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FODC0002);
+        }
+
+        var request = new ResourceRequest(ResourceKind.XPathDocument, reference, _staticBaseUri, absolute);
+        return resolver.ResolveCollection(in request, CancellationToken.None)
+            ?? throw XPathErrors.Exception(XPathErrorCodes.FODC0002);
     }
 }

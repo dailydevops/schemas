@@ -1,6 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -15,6 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 public class DocTests
 {
     private const string A = "http://example.com/dir/a.xml";
+    private const string B = "http://example.com/dir/b.xml";
+    private const string C = "http://example.com/c";
     private const string Doc = "<r><x id=\"i1\">one</x></r>";
 
     [Test]
@@ -281,12 +286,154 @@ public class DocTests
     [Arguments("collection('http://example.com/c')")]
     [Arguments("collection(())")]
     [Arguments("fn:collection('urn:none')")]
-    public async Task Collection_RaisesFODC0002ForEveryCall_WithoutTouchingTheResolver(string expression)
+    public async Task Collection_WithoutDeclaredCollectionOrCapableResolver_RaisesFODC0002(string expression)
     {
-        var resolver = new DocumentsHarness.FakeResolver().Add("http://example.com/c", Doc);
+        var resolver = new DocumentsHarness.FakeResolver().Add(C, Doc);
 
         await Assert.That(DocumentsHarness.Run(expression, resolver)).IsEqualTo("error:FODC0002");
+    }
+
+    [Test]
+    [Arguments()]
+    [Arguments(C)]
+    public async Task UriCollection_WithoutDeclaredCollectionOrCapableResolver_RaisesFODC0002(params string[] arguments)
+    {
+        using var context = new XPathEvaluationContext { ResourceResolver = new DocumentsHarness.FakeResolver() };
+
+        await Assert.That(UriCollection(context, arguments)).IsEqualTo("error:FODC0002");
+    }
+
+    [Test]
+    public async Task Collection_WithTheDenyAllResolver_RaisesFODC0002()
+    {
+        var resolver = XPathResourceResolverAdapter.Wrap(DenyAllResourceResolver.Instance);
+
+        await Assert.That(DocumentsHarness.Run("collection('" + C + "')", resolver)).IsEqualTo("error:FODC0002");
+    }
+
+    [Test]
+    public async Task Collection_DeclaredInTheContext_ReturnsTheMemberDocumentsInOrderWithoutDuplicates()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc).Add(B, "<q/>");
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A, B, A];
+
+        await Assert.That(DocumentsHarness.Run("count(collection('" + C + "'))", context)).IsEqualTo("2");
+        await Assert
+            .That(DocumentsHarness.Run("collection('" + C + "')[1] is doc('" + A + "')", context))
+            .IsEqualTo("true");
+        await Assert.That(DocumentsHarness.Run("collection('" + C + "')[2]/q/name()", context)).IsEqualTo("q");
+        await Assert.That(resolver.Calls).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Collection_WithoutArgument_UsesTheDefaultCollection()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver, DefaultCollection = C };
+        context.AvailableCollections[C] = [A];
+
+        await Assert.That(DocumentsHarness.Run("count(collection())", context)).IsEqualTo("1");
+        await Assert.That(DocumentsHarness.Run("count(collection(()))", context)).IsEqualTo("1");
+        await Assert.That(UriCollection(context)).IsEqualTo(A);
+    }
+
+    [Test]
+    public async Task UriCollection_ReturnsTheMemberUrisWithoutLoadingThem()
+    {
+        var resolver = new DocumentsHarness.FakeResolver();
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A, B];
+
+        await Assert.That(UriCollection(context, C)).IsEqualTo(A + "|" + B);
         await Assert.That(resolver.Calls).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Collection_FromACapableResolver_ReturnsTheMembers_AlsoThroughTheAdapter()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        resolver.Collections[C] = [A];
+
+        await Assert.That(DocumentsHarness.Run("count(collection('" + C + "'))", resolver)).IsEqualTo("1");
+        await Assert
+            .That(
+                DocumentsHarness.Run(
+                    "count(collection('" + C + "'))",
+                    XPathResourceResolverAdapter.Wrap(new CoreOnly(resolver))
+                )
+            )
+            .IsEqualTo("1");
+        await Assert
+            .That(resolver.Requests.Any(r => r.Kind == ResourceKind.XPathDocument && r.ResolvedUri == C))
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task Collection_DeclaredInTheContext_WinsOverTheResolver()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc).Add(B, "<q/>");
+        resolver.Collections[C] = [B];
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A];
+
+        await Assert.That(DocumentsHarness.Run("collection('" + C + "')/r/name()", context)).IsEqualTo("r");
+    }
+
+    [Test]
+    public async Task Collection_WithAMemberThatCannotBeLoaded_RaisesFODC0002()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A, B];
+
+        await Assert.That(DocumentsHarness.Run("collection('" + C + "')", context)).IsEqualTo("error:FODC0002");
+    }
+
+    [Test]
+    [Arguments("collection('a b')")]
+    [Arguments("collection('http://example.com/c#frag')")]
+    public async Task Collection_WithAnArgumentThatIsNoUri_RaisesFODC0004(string expression) =>
+        await Assert.That(DocumentsHarness.Run(expression)).IsEqualTo("error:FODC0004");
+
+    [Test]
+    public async Task UriCollection_WithAnArgumentThatIsNoUri_RaisesFODC0004()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(UriCollection(context, "a b")).IsEqualTo("error:FODC0004");
+    }
+
+    [Test]
+    public async Task Collection_ArityAndVersion()
+    {
+        await Assert.That(DocumentsHarness.TryResolve("collection", 0, out _)).IsTrue();
+        await Assert.That(DocumentsHarness.TryResolve("collection", 1, out _)).IsTrue();
+        await Assert.That(DocumentsHarness.TryResolve("uri-collection", 0, out _, XPathVersion.V20)).IsFalse();
+        await Assert.That(DocumentsHarness.TryResolve("uri-collection", 0, out _, XPathVersion.V30)).IsTrue();
+        await Assert.That(DocumentsHarness.TryResolve("uri-collection", 1, out _, XPathVersion.V31)).IsTrue();
+        await Assert.That(DocumentsHarness.TryResolve("uri-collection", 2, out _, XPathVersion.V31)).IsFalse();
+    }
+
+    private static string UriCollection(XPathEvaluationContext context, params string[] arguments) =>
+        DocumentsHarness.RunFunction(
+            "uri-collection",
+            XPathVersion.V30,
+            XPathHostRequirements.None,
+            context,
+            arguments
+        );
+
+    /// <summary>A core resolver without the XPath marker, so that the adapter has to forward the collection seam.</summary>
+    private sealed class CoreOnly(DocumentsHarness.FakeResolver inner) : ICollectionResourceResolver
+    {
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
+            inner.Resolve(in request, cancellationToken);
+
+        public IReadOnlyList<string>? ResolveCollection(
+            in ResourceRequest request,
+            CancellationToken cancellationToken
+        ) => inner.ResolveCollection(in request, cancellationToken);
     }
 
     [Test]

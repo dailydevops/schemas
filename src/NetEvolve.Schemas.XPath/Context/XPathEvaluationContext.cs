@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
@@ -33,6 +34,21 @@ public sealed class XPathEvaluationContext : IDisposable
 
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
     public IXPathResourceResolver? ResourceResolver { get; set; }
+
+    /// <summary>
+    /// Gets the available collections of the dynamic context (XPath 2.0, 2.1.2): collection URI to the absolute URIs of the member
+    /// documents, which are loaded through <see cref="ResourceResolver"/>. Empty by default; a collection that is not declared here is
+    /// asked of the resolver when it implements <see cref="NetEvolve.Schemas.Resources.ICollectionResourceResolver"/>, and is otherwise
+    /// unavailable (FODC0002). Stays through <see cref="Reset"/>.
+    /// </summary>
+    public IDictionary<string, IReadOnlyList<string>> AvailableCollections { get; } =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Gets or sets the absolute URI of the default collection that <c>fn:collection()</c> and <c>fn:uri-collection()</c> use without
+    /// an argument; <see langword="null"/> for none (FODC0002). Stays through <see cref="Reset"/>.
+    /// </summary>
+    public string? DefaultCollection { get; set; }
 
     /// <summary>
     /// Gets or sets the evaluation limits: the recursion depth, the size of a sequence and of a range, and the length of a string. They
