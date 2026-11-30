@@ -95,6 +95,67 @@ internal sealed class SubstitutionGroups
         return result;
     }
 
+    /// <summary>Gets a value indicating whether an element is the head or a member of one of the groups.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when the element is in a group.</returns>
+    internal bool Mentions(ISubstitutionElement element)
+    {
+        if (_members.ContainsKey(element))
+        {
+            return true;
+        }
+
+        foreach (var list in _members.Values)
+        {
+            if (list.Contains(element))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Combines the groups of an earlier model with the groups of an overlay: a head that both have keeps the members of the
+    /// earlier groups first and then the ones that the overlay adds.
+    /// </summary>
+    /// <param name="earlier">The groups of the earlier model; <see langword="null"/> for none.</param>
+    /// <param name="overlay">The groups of the overlay; <see langword="null"/> for none.</param>
+    /// <returns>The combined groups, or the one that is not <see langword="null"/>.</returns>
+    internal static SubstitutionGroups? Merge(SubstitutionGroups? earlier, SubstitutionGroups? overlay)
+    {
+        if (earlier is null || overlay is null)
+        {
+            return earlier ?? overlay;
+        }
+
+        var members = new Dictionary<ISubstitutionElement, List<ISubstitutionElement>>();
+        foreach (var pair in earlier._members)
+        {
+            members[pair.Key] = [.. pair.Value];
+        }
+
+        foreach (var pair in overlay._members)
+        {
+            if (!members.TryGetValue(pair.Key, out var list))
+            {
+                members[pair.Key] = [.. pair.Value];
+                continue;
+            }
+
+            foreach (var member in pair.Value)
+            {
+                if (!list.Contains(member))
+                {
+                    list.Add(member);
+                }
+            }
+        }
+
+        return new SubstitutionGroups(members);
+    }
+
     private static Chain Walk(ISubstitutionElement element, int limit)
     {
         var steps = 0;

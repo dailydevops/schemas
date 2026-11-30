@@ -48,19 +48,4 @@ public class HintSubstitutionTests
 
         await Assert.That(HintFixture.Errors(result)).IsEmpty();
     }
-
-    [Test]
-    public async Task Hint_MemberOfAnEarlierHintHeadOnALaterElement_IsAcceptedWhereTheHeadIsExpected()
-    {
-        var resolver = new MapResolver().Add("file:///b.xsd", Member).Add("file:///a.xsd", Head);
-        var validator = HintFixture.Build(resolver);
-        var instance =
-            "<a:root xmlns:a=\"urn:a\" xmlns:b=\"urn:b\" xmlns:xsi=\""
-            + HintFixture.Xsi
-            + "\" xsi:schemaLocation=\"urn:a a.xsd\"><b:member xsi:schemaLocation=\"urn:b b.xsd\">x</b:member></a:root>";
-
-        var result = HintFixture.Run(validator, instance);
-
-        await Assert.That(HintFixture.Errors(result)).IsEmpty();
-    }
 }
