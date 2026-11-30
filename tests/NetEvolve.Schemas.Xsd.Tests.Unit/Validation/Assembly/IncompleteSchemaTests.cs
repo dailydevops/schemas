@@ -107,5 +107,50 @@ public class IncompleteSchemaTests
         await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
     }
 
+    private static string Wrap(string body) =>
+        AssemblyFixture.WrapSchema(
+            "<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:outer\"/>" + body
+        );
+
+    [Test]
+    [Arguments(
+        "<xs:simpleType name=\"outer\"><xs:union memberTypes=\"t:absent\"><xs:simpleType><xs:restriction base=\"xs:int\"/></xs:simpleType></xs:union></xs:simpleType>"
+    )]
+    [Arguments(
+        "<xs:simpleType name=\"outer\"><xs:union memberTypes=\"t:absent t:inner\"/></xs:simpleType><xs:simpleType name=\"inner\"><xs:restriction base=\"xs:int\"/></xs:simpleType>"
+    )]
+    [Arguments(
+        "<xs:simpleType name=\"outer\"><xs:restriction base=\"t:inner\"/></xs:simpleType><xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>"
+    )]
+    [Arguments(
+        "<xs:simpleType name=\"outer\"><xs:list itemType=\"t:inner\"/></xs:simpleType><xs:simpleType name=\"inner\"><xs:union memberTypes=\"xs:int t:absent\"/></xs:simpleType>"
+    )]
+    [Arguments(
+        "<xs:simpleType name=\"outer\"><xs:union memberTypes=\"xs:int t:inner\"/></xs:simpleType><xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>"
+    )]
+    public async Task Validate_TypeThatDependsOnAnAbsentType_IsInvalidOnlyWhenUsed(string body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var validator = AssemblyFixture.Build(Wrap(body), XsdVersion.V10);
+
+        await Assert.That(AssemblyFixture.Run(validator, Instance("good")).IsValid).IsTrue();
+        await Assert.That(AssemblyFixture.Run(validator, Instance("bad")).IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task Validate_AttributeOfATypeThatDependsOnAnAbsentType_IsInvalid()
+    {
+        var validator = AssemblyFixture.Build(
+            AssemblyFixture.WrapSchema(
+                "<xs:element name=\"bad\"><xs:complexType><xs:attribute name=\"a\" type=\"t:inner\"/></xs:complexType></xs:element>"
+                    + "<xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>"
+            ),
+            XsdVersion.V10
+        );
+
+        await Assert.That(AssemblyFixture.Run(validator, "<bad xmlns=\"urn:t\" a=\"1\"/>").IsValid).IsFalse();
+        await Assert.That(AssemblyFixture.Run(validator, "<bad xmlns=\"urn:t\"/>").IsValid).IsTrue();
+    }
+
     private static IXsdValidator Build(string schema) => AssemblyFixture.Build(schema, XsdVersion.V10);
 }
