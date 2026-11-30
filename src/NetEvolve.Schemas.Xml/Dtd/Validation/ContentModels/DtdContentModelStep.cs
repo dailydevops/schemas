@@ -26,10 +26,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// cascade.
 /// </para>
 /// <para>
-/// Limitation: the reader reports a line break and a character reference to a line feed as the same event (kind
-/// <see cref="XmlTextKind.Reference"/>, text <c>"\n"</c>), so <c>&amp;#10;</c> in element content is accepted as white
-/// space. Every other reference text and every CDATA section is character data (design #122, D11). Declaration-time
-/// reports use <see cref="DtdValidationContext.DocumentTypeLocation"/> until per-declaration locations exist (#608).
+/// Only literal white space matches <c>S</c>: a line break is reported as <see cref="XmlTextKind.LineBreak"/>, while the
+/// text of every reference (<c>&amp;#10;</c> included) and every CDATA section is character data (design #122, D11).
+/// Declaration-time reports use <see cref="DtdValidationContext.DocumentTypeLocation"/> until per-declaration locations exist (#608).
 /// </para>
 /// <para>Not thread-safe; one instance validates one document at a time and may be reused for the next.</para>
 /// </remarks>
@@ -129,7 +128,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind, in XmlPosition position)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)XmlTextKind.Text);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.Reference);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.LineBreak);
 
         if (_context is null || _context.IsStopped || _depth == 0 || text.IsEmpty)
         {
@@ -260,8 +259,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
         _context!.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, _context.Locate(element.Position), detail);
 
     // The offset of the first character that is character data, -1 when there is none. White space is #x20, #x9, #xD, and
-    // #xA (production 3). A CDATA section is character data, and so is the text of a reference except the single line
-    // feed that the reader reports for every line break (design #122, D11 and the limitation above).
+    // #xA (production 3). A CDATA section is character data, and so is the text of a reference (design #122, D11).
     private static int FirstCharacterData(ReadOnlySpan<char> text, XmlTextKind kind)
     {
         if (kind == XmlTextKind.CData)
@@ -271,7 +269,12 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
 
         if (kind == XmlTextKind.Reference)
         {
-            return text.Length == 1 && text[0] == '\n' ? -1 : 0;
+            return 0;
+        }
+
+        if (kind == XmlTextKind.LineBreak)
+        {
+            return -1;
         }
 
         for (var i = 0; i < text.Length; i++)
