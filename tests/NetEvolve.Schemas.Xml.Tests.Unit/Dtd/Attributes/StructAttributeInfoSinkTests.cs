@@ -119,6 +119,25 @@ public class StructAttributeInfoSinkTests
         await Assert.That(wrapper.Sink.Infos).IsEqualTo(7);
     }
 
+    [Test]
+    public async Task Equality_WrappersOverTheSameOrDifferentSinks_ComparesTheSharedSink()
+    {
+        var first = new XmlAttributeInfoStructSink<CountingStructSink>(new CountingStructSink());
+        var copy = first;
+        var other = new XmlAttributeInfoStructSink<CountingStructSink>(new CountingStructSink());
+        var unset = default(XmlAttributeInfoStructSink<CountingStructSink>);
+
+        await Assert.That(first == copy).IsTrue();
+        await Assert.That(first != other).IsTrue();
+        await Assert.That(first.Equals(copy)).IsTrue();
+        await Assert.That(first.Equals((object)other)).IsFalse();
+        await Assert.That(first.Equals((object)copy)).IsTrue();
+        await Assert.That(first.Equals("x")).IsFalse();
+        await Assert.That(first.GetHashCode()).IsEqualTo(copy.GetHashCode());
+        await Assert.That(unset.GetHashCode()).IsEqualTo(0);
+        await Assert.That(unset == default).IsTrue();
+    }
+
     private struct CountingStructSink : IXmlAttributeInfoSink
     {
         public int Attributes;
