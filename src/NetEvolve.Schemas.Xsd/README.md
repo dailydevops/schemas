@@ -310,8 +310,8 @@ XSD 1.1, under the default version:
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 15305 | 15084 | 221 | 98.5% |
-| Instance tests | 26235 | 26057 | 178 | 99.3% |
-| Both | 41540 | 41141 | 399 | 99.0% |
+| Instance tests | 26235 | 26060 | 175 | 99.3% |
+| Both | 41540 | 41144 | 396 | 99.0% |
 
 The selection also leaves 267 excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (the restriction of content models by subsumption, #1441, and further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
 
