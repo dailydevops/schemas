@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14746 entries for 14704 cases |
+| Entries | 14748 entries for 14705 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -27,10 +27,10 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 
 | Class | Entries | Cases |
 |---|---:|---:|
-| Verdict differences: this library follows the specification | 1753 | 1713 |
+| Verdict differences: this library follows the specification | 1755 | 1714 |
 | Verdict differences: documented limitations of this library | 17 | 15 |
 | Position differences: equivalent | 12976 | 12976 |
-| Differences on cases that a bug issue tracks (no entry) | 37 | |
+| Differences on cases that a bug issue tracks (no entry) | 36 | |
 
 ## Differences on cases that a bug issue tracks
 
@@ -44,7 +44,6 @@ The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTe
 | #1477 | 2 | bug(xsd): schema location hints that name documents which import each other report duplicate declarations |
 | #1478 | 2 | bug(xsd): a substitution group member of a hinted schema that imports the head is not accepted |
 | #410 | 1 | feat(xml): support caller-selectable xml 1.1 name productions |
-| #1183 | 1 | feat(xsd): build a schema with unions that name each other as members, as the XSTS case ste110 expects |
 | #1676 | 5 | feat(xsd): finish schemas with absent components (attributes, groups, XML namespace attributes, idB005) |
 | #1479 | 1 | bug(xsd): a schema location hint that comes after the first use of its namespace makes the instance invalid |
 
@@ -2227,6 +2226,30 @@ Two schema documents of a circle redefine the same component. This library appli
 
 ```text
 msMeta-Schema_w3c/1.0/schU3/schU3.i
+```
+
+### Unions that name each other as members
+
+Two union types name each other as member types. Structures 1.0 does not state circular unions as an error: `st-props-correct.2` follows the {base type definition}, which is the ur-type for a union, and the working group status of the case is queried (bugzilla 4957). This library builds the schema under XSD 1.0 and gives each union the members of the other that do not lead back, which is the least fixed point of the member value spaces. System.Xml.Schema rejects the schema, and the suite expects it to be valid. Structures 1.1 states the circularity, so the default version still reports it (`NES4343`), and a cycle that runs through a restriction or a list is an error in both versions.
+
+- Difference: SchemaVerdict `schema verdict: ours=Valid, baseline=Invalid` (1)
+- Specification: XSD 1.0 Part 1, 3.14.6 (st-props-correct.2: circular definitions follow the base type definition, which is the ur-type for a union)
+- Cases: 1
+
+```text
+msMeta-SimpleType_w3c/1.0/ste110/ste110.i
+```
+
+### The baseline rejects a schema with circular unions, so it reports no instance verdict
+
+The schema is valid for this library (see the schema case of the group), which validates the instance. System.Xml.Schema rejects the schema, so it does not run the instance. This library rejects the instance because the root element has no declaration, and the suite expects the instance to be invalid.
+
+- Difference: InstanceVerdict `instance verdict: ours=Invalid, baseline=NotRun` (1)
+- Specification: XSD 1.0 Part 1, 5.1 and 5.3 (the schema is valid; see the schema case of the group)
+- Cases: 1
+
+```text
+msMeta-SimpleType_w3c/1.0/ste110/ste110.i
 ```
 
 ### A reference to a type or a substitution group head that no document declares

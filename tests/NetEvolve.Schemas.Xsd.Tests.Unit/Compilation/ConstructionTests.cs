@@ -68,6 +68,116 @@ public class ConstructionTests
         await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.StPropsCorrect);
     }
 
+    private const string CircularUnions =
+        "<xs:simpleType name=\"a\"><xs:union memberTypes=\"xs:int xs:string t:b\"/></xs:simpleType>"
+        + "<xs:simpleType name=\"b\"><xs:union memberTypes=\"t:a\"/></xs:simpleType>";
+
+    [Test]
+    public async Task SimpleType_UnionsThatNameEachOtherAsMembers_BuildUnderXsd10WithTheMembersOfTheLeastFixedPoint()
+    {
+        var compilation = Compile(Schema(CircularUnions));
+
+        var a = Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "a");
+        var b = Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "b");
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert.That(a.MemberTypes.Count).IsEqualTo(3);
+        await Assert.That(a.MemberTypes[2]).IsSameReferenceAs(b);
+        await Assert.That(b.MemberTypes.Select(m => m.Name.LocalName)).IsEquivalentTo(["int", "string"]);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionsThatNameEachOtherAsMembers_BuildWhicheverIsDeclaredFirst()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"b\"><xs:union memberTypes=\"t:a\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b xs:int\"><xs:simpleType><xs:restriction base=\"xs:token\"/></xs:simpleType></xs:union></xs:simpleType>"
+            )
+        );
+
+        var b = Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "b");
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert.That(b.MemberTypes.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionsThatNameEachOtherAsMembers_AreACircularDefinitionUnderXsd11()
+    {
+        var compilation = Compile(Schema(CircularUnions), XsdVersion.V11);
+
+        await Assert.That(compilation.IsValid).IsFalse();
+        await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.StPropsCorrect);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionWhoseCycleRunsThroughARestriction_IsStillACircularDefinition()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:restriction base=\"t:a\"/></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(compilation.IsValid).IsFalse();
+        await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.StPropsCorrect);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionsThatCloseACycleOfThreeAndOfOneMember_Build()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:union memberTypes=\"t:c xs:int\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"c\"><xs:union memberTypes=\"t:a xs:string\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"d\"><xs:union memberTypes=\"t:d xs:token\"/></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "c").MemberTypes.Count)
+            .IsEqualTo(2);
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "d").MemberTypes.Count)
+            .IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SimpleType_CircularUnionWithAnnotationAndAnonymousMember_KeepsTheAnonymousMember()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:annotation><xs:documentation/></xs:annotation>"
+                    + "<xs:union memberTypes=\"t:a\"><xs:simpleType><xs:restriction base=\"xs:int\"/></xs:simpleType></xs:union></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "a").MemberTypes.Count)
+            .IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionCycleOfThreeThatRunsThroughARestriction_IsStillACircularDefinition()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:restriction base=\"t:c\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"c\"><xs:union memberTypes=\"t:a\"/></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(compilation.IsValid).IsFalse();
+        await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.StPropsCorrect);
+    }
+
     [Test]
     public async Task ComplexType_DerivedFromATypeDeclaredLater_HasThatTypeAsBase()
     {
