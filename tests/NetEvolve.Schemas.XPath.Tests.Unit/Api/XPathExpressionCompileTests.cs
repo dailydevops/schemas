@@ -104,7 +104,8 @@ public class XPathExpressionCompileTests
     public async Task TryCompile_PrefixedFunction_ResolvesThroughTheStaticContext()
     {
         await Assert.That(XPathExpression.TryCompile("fn:count(1)", ApiFixture.Statics()).Success).IsTrue();
-        await Assert.That(XPathExpression.TryCompile("fn:count(1)").Diagnostic.Code).IsEqualTo("XPST0081");
+        await Assert.That(XPathExpression.TryCompile("fn:count(1)").Success).IsTrue();
+        await Assert.That(XPathExpression.TryCompile("q:count(1)").Diagnostic.Code).IsEqualTo("XPST0081");
     }
 
     [Test]

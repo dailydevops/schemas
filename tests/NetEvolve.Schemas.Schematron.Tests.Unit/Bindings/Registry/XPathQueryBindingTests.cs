@@ -111,11 +111,11 @@ public class XPathQueryBindingTests
     }
 
     [Test]
-    public async Task Compile_UndeclaredXsPrefix_StaysUnboundInXPath10Mode()
+    public async Task Compile_UndeclaredXsPrefix_IsPredeclaredInXPath10Mode()
     {
         var compiled = TryCompileIn(Xslt(), "xs:decimal('1.5')", ScopeWith());
 
-        await Assert.That(compiled).IsFalse();
+        await Assert.That(compiled).IsTrue();
     }
 
     [Test]

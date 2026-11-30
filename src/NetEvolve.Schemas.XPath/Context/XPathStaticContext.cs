@@ -16,6 +16,9 @@ public sealed class XPathStaticContext
 {
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
+    private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+    private const string SchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
+    private const string LocalFunctionNamespace = "http://www.w3.org/2005/xquery-local-functions";
     private const int DefaultMaxRecursionDepth = 100;
 
     private readonly Dictionary<string, string> _namespaces;
@@ -134,7 +137,15 @@ public sealed class XPathStaticContext
     {
         internal Builder()
         {
-            Namespaces = new Dictionary<string, string>(StringComparer.Ordinal) { ["xml"] = XmlNamespace };
+            // The prefixes that XPath 2.0, 2.1.1, pre-declares in the statically known namespaces; a binding of the caller replaces them.
+            Namespaces = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["xml"] = XmlNamespace,
+                ["xs"] = SchemaNamespace,
+                ["xsi"] = SchemaInstanceNamespace,
+                ["fn"] = FunctionNamespace,
+                ["local"] = LocalFunctionNamespace,
+            };
             Variables = [];
             HostSlots = [];
             Layers = [];
