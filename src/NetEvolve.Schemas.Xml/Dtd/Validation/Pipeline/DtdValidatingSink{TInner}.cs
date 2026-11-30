@@ -31,16 +31,17 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 /// The attribute facts are copied, so the memory the steps see stays valid until the call that delivers it returns.
 /// </para>
 /// <para>
-/// Limitations: the reader reports no event for an entity reference (#647), so <see cref="IDtdValidationStep.EntityReference"/>
-/// is never called and the constraints that depend on it (Entity Declared in its validity form, content in an EMPTY element
-/// that comes from a reference, the standalone clause for entities) are not reported. The sink events carry no position for
+/// Limitations: the reader reports only the skipped references to undeclared entities (<see cref="IXmlSkippedEntitySink"/>), so
+/// <see cref="IDtdValidationStep.EntityReference"/> is called with the outcome <see cref="DtdEntityOutcome.Undeclared"/> only and the
+/// constraints that depend on the expanded references (content in an EMPTY element that comes from a reference, the standalone
+/// clause for declared entities) are not reported. The sink events carry no position for
 /// text, comments, processing instructions, and end tags; the steps receive the position of the reader after the token,
 /// not the start of it. The location of the document type declaration is the position after it; a document without one
 /// is located at its start. The reader is a reader over complete in-memory input.
 /// </para>
 /// </remarks>
 /// <typeparam name="TInner">The type of the inner sink.</typeparam>
-internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
+internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSkippedEntitySink
     where TInner : IXmlSink
 {
     private readonly XmlPipelineReader _reader;
@@ -157,6 +158,25 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
         value.CopyTo(_arena.AsSpan(valueStart));
         _arenaLength = valueStart + value.Length;
         _facts[_factCount++] = new Fact(nameStart, name.Length, valueStart, value.Length, in attribute);
+    }
+
+    /// <inheritdoc />
+    public void SkippedEntityReference(ReadOnlySpan<char> name, XmlPosition position)
+    {
+        if (_issues.IsStopped)
+        {
+            return;
+        }
+
+        var reference = new ValidationEntityReference(
+            name.ToString().AsMemory(),
+            position,
+            DtdEntityOutcome.Undeclared
+        );
+        for (var i = 0; i < _steps.Count; i++)
+        {
+            _steps[i].EntityReference(in reference);
+        }
     }
 
     /// <inheritdoc />

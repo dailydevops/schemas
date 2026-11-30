@@ -360,7 +360,7 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 
 ### DTD validation conformance
 
-**Validation rate: 98.7%** (931 of 943 applicable cases). The run feeds the 957 valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
+**Validation rate: 98.8%** (932 of 943 applicable cases). The run feeds the 957 valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
 
 14 cases are not run, because the reader cannot read them; they are skipped, count neither as passed nor as failed, and stay in the reader baseline:
 
@@ -371,12 +371,12 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 | Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
 
-12 cases fail, all of them invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
+11 cases fail, all of them invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
 
 | Failure class | Cases | Reason |
 | --- | --- | --- |
 | Parse-time anomaly not recorded | 10 | The declaration parser records no parse-time anomaly ([#608](https://github.com/dailydevops/schemas/issues/608)), so the nesting and uniqueness constraints are not reported. |
-| Skipped entity reference | 2 | The reader has no event for an entity reference ([#647](https://github.com/dailydevops/schemas/issues/647)), so the constraint is not reported. |
+| Expanded entity reference | 1 | The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported. |
 
 ## Limitations
 
@@ -386,7 +386,7 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 - **External access is off by default.** A validating processor should read the external subset and the external entities (XML 1.0, section 5.1). The DTD validator does so only when the caller sets a resolver and the flag of the kind of resource. A document that depends on an external subset ends with `XML2002` until access is enabled.
 - **A stream and a sequence are buffered.** The validating reader reads complete input. `Validate` and `ValidateAsync` read a `Stream` to its end into a pooled buffer, and a sequence of several segments is copied once into a pooled buffer, both bounded by `MaxInputSize` ([#926](https://github.com/dailydevops/schemas/issues/926)). The run observes the cancellation token only before it starts.
 - **Core limits on external resources.** `MaxResourceSize` of `ValidationLimits` bounds the bytes of every external resource (the bytes read from the resolver stream, or the length of a memory result); a larger resource is refused with `XML1120`, reported as `NES0007` by `SchemaValidator.ForDtd()`, and the resolver stream is disposed ([#674](https://github.com/dailydevops/schemas/issues/674)). `MaxExternalResources` also applies: the resolver calls per document are bounded by `DtdValidationLimits.MaxExternalEntityRequests` (32 by default), which `MaxExternalResources` lowers only when set explicitly to a value other than its default of 16 (the smaller value wins), and a breach of either is reported as `NES0006` by `SchemaValidator.ForDtd()` (`XML1117` in the reader).
-- **Some validity checks are not complete.** The reader reports no event for a skipped entity reference, so the checks that depend on it are not reported ([#647](https://github.com/dailydevops/schemas/issues/647)). The location of an issue about text, a comment, or an end tag is the position after the token ([#927](https://github.com/dailydevops/schemas/issues/927)).
+- **Some validity checks are not complete.** The reader reports no event for an expanded entity reference, so the checks that depend on it, such as content in an EMPTY element that comes from a reference, are not reported. The location of an issue about text, a comment, or an end tag is the position after the token ([#927](https://github.com/dailydevops/schemas/issues/927)).
 - **Span inputs are synchronous.** `Load` and `LoadFromMemory` run on the calling thread, and so does the load of a sequence. Only `LoadAsync` is asynchronous. A span is copied or decoded during the call; memory and a sequence are read during the call only, so they must stay valid and unchanged until it returns.
 - **The stream path buffers.** `LoadAsync` reads the stream to its end through pooled buffers in chunks and decodes them as it goes. A token that spans a chunk edge waits in the parser until it is complete, bounded by the limits. A sequence of several segments is copied once into pooled chunk buffers. Whatever the input kind, the whole tree is held in memory, so `MaxDocumentCharacters` and `MaxNodeCount` bound its size.
 - **Namespace processing cannot be switched off.** An unbound prefix is an error.

@@ -352,15 +352,14 @@ internal static class ConstraintMatrix
                     + "DeclarationConstraintTests.ProperConditionalSectionNesting_SectionAcrossReplacementTexts_ReportsXml5023AtItsLocation",
             ]
         ),
-        Gap(
+        Valid(
             "Entity Declared",
             "4.1",
             "XML5024",
-            ["#647"],
-            [Gp + "Gap_EntityDeclaredValidityForm_IsNotReported_Issue647"],
             [
                 DocumentStep + "DocumentReportTests.EntityDeclared_ReferenceToADeclaredEntity_ReportsNothing",
                 Vc + "EntityDeclared_DeclaredParameterEntityReference_IsValid",
+                Vc + "EntityDeclared_DeclaredGeneralEntityReference_IsValid",
             ],
             [
                 DocumentStep
@@ -369,8 +368,10 @@ internal static class ConstraintMatrix
                 Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInAnEntityValue_ReportsXml5024",
                 Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInTheInternalSubset_ReportsXml5024",
                 Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInsideADeclaration_ReportsXml5024",
+                Vc + "EntityDeclared_SkippedGeneralEntityReferenceInContent_ReportsXml5024",
+                Vc + "EntityDeclared_SkippedGeneralEntityReferenceInAttributeValue_ReportsXml5024",
             ],
-            "The well-formedness form of the constraint is enforced (XML0008). The validity form for a general entity needs the entity reference event of #647; a parameter entity (production 69) is reported from a parse-time fact."
+            "The well-formedness form of the constraint is enforced (XML0008). The validity form for a general entity is reported from the skipped reference that the reader hands to the sink (IXmlSkippedEntitySink); a parameter entity (production 69) is reported from a parse-time fact."
         ),
         Valid(
             "Notation Declared",

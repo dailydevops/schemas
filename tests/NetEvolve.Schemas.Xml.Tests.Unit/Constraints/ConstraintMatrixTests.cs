@@ -76,7 +76,6 @@ public class ConstraintMatrixTests
         ("Validity/Unique Element Type Declaration", "#608"),
         ("Validity/Proper Group/PE Nesting", "#608"),
         ("Validity/Proper Conditional Section/PE Nesting", "#608"),
-        ("Validity/Entity Declared", "#647"),
     ];
 
     private static readonly Lazy<IReadOnlyList<ConstraintViolation>> Violations = new(() =>

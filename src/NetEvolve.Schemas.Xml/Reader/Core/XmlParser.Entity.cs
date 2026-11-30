@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -72,6 +73,7 @@ internal sealed partial class XmlParser
 
             if (replacement is null && external is null)
             {
+                RecordSkipped(name, position);
                 return true;
             }
 
@@ -301,7 +303,47 @@ internal sealed partial class XmlParser
         {
             PushFrame(inner);
         }
+        else
+        {
+            RecordSkipped(rest.Slice(1, length - 2), position);
+        }
 
         return true;
+    }
+
+    // A skipped reference (an undeclared entity that is not a well-formedness error, section 4.1) waits here until the
+    // parser reaches a point where it can tell the sink: right after the reference in content, after the start element
+    // for a reference in an attribute value.
+    private void RecordSkipped(ReadOnlySpan<char> name, XmlPosition position) =>
+        (_skipped ??= []).Add((name.ToString(), position));
+
+    private void ReportSkipped<TSink>(ref TSink sink)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
+        if (_skipped is not { Count: > 0 } skipped)
+        {
+            return;
+        }
+
+        // Only a sink of a reference type is offered the event: a boxed copy of a struct sink would lose its state.
+#if NET9_0_OR_GREATER
+        var target = !typeof(TSink).IsValueType ? Unsafe.As<TSink, object>(ref sink) as IXmlSkippedEntitySink : null;
+#else
+        var target = !typeof(TSink).IsValueType ? sink as IXmlSkippedEntitySink : null;
+#endif
+        if (target is not null)
+        {
+            foreach (var (name, position) in skipped)
+            {
+                EventPosition = position;
+                target.SkippedEntityReference(name.AsSpan(), position);
+            }
+        }
+
+        skipped.Clear();
     }
 }

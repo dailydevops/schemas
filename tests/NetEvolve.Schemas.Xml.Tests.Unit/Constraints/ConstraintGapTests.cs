@@ -30,9 +30,4 @@ public class ConstraintGapTests
             "XML5023",
             ("ext.dtd", "<!ENTITY % e \"[ <!ELEMENT r ANY> ]]>\"> <![INCLUDE %e;")
         );
-
-    // Issue #647: the reader skips a reference to an undeclared entity without an event, so no step sees it.
-    [Test]
-    public async Task Gap_EntityDeclaredValidityForm_IsNotReported_Issue647() =>
-        await DoesNotReport("<!DOCTYPE r SYSTEM \"ext.dtd\"><r>&e;</r>", "XML5024", ("ext.dtd", "<!ELEMENT r ANY>"));
 }

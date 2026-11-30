@@ -29,7 +29,7 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 /// </para>
 /// <para>
 /// Limitations: the input is complete bytes or characters (chunked, stream, and sequence input are later work packages;
-/// the readers behind them do not expose the declaration model); the events of an entity reference are not reported to the
+/// the readers behind them do not expose the declaration model); only the skipped references to undeclared entities are reported to the
 /// steps (see <see cref="DtdValidatingSink{TInner}"/>); the public entry point is XML-69 (<c>SchemaValidator.ForDtd</c>),
 /// so the pipeline is internal. The members that take a sink pass its state back through the <see langword="ref"/>
 /// argument, so a struct sink keeps what it collected. Not thread-safe per run; a run shares nothing with another.

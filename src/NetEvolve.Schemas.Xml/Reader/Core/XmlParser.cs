@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Limits;
@@ -68,6 +69,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     private XmlBudget _text;
     private bool _textOpen;
     private bool _doctypeSeen;
+    private List<(string Name, XmlPosition Position)>? _skipped;
 
     /// <summary>Initializes a new instance of the <see cref="XmlParser"/> class.</summary>
     /// <param name="limits">The limits.</param>
@@ -384,7 +386,17 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
                     ? AppendValue(InlineSpan(in token), position)
                     : EmitText(ref sink, InlineSpan(in token), XmlTextKind.Reference, false, position);
             case XmlTokenKind.EntityReference:
-                return EnterEntity(token.First(span), position);
+                if (!EnterEntity(token.First(span), position))
+                {
+                    return false;
+                }
+
+                if (!_inTag)
+                {
+                    ReportSkipped(ref sink);
+                }
+
+                return true;
             case XmlTokenKind.CDataStart:
                 return _phase == Phase.Content || Fail(XmlErrorCodes.XML0018, position);
             case XmlTokenKind.CData:

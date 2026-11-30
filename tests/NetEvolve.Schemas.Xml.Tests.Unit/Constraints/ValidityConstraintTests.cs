@@ -121,6 +121,22 @@ public class ValidityConstraintTests
         await ReportsValidity(ExternalSubsetDocument, "XML5024", ("ext.dtd", "<!ELEMENT r %undeclared; ANY>"));
 
     [Test]
+    public async Task EntityDeclared_SkippedGeneralEntityReferenceInContent_ReportsXml5024() =>
+        await ReportsValidity("<!DOCTYPE r SYSTEM \"ext.dtd\"><r>&e;</r>", "XML5024", ("ext.dtd", "<!ELEMENT r ANY>"));
+
+    [Test]
+    public async Task EntityDeclared_SkippedGeneralEntityReferenceInAttributeValue_ReportsXml5024() =>
+        await ReportsValidity(
+            "<!DOCTYPE r SYSTEM \"ext.dtd\"><r k=\"&e;\"/>",
+            "XML5024",
+            ("ext.dtd", "<!ELEMENT r ANY><!ATTLIST r k CDATA #IMPLIED>")
+        );
+
+    [Test]
+    public async Task EntityDeclared_DeclaredGeneralEntityReference_IsValid() =>
+        await IsValid("<!DOCTYPE r SYSTEM \"ext.dtd\"><r>&e;</r>", ("ext.dtd", "<!ELEMENT r ANY><!ENTITY e \"v\">"));
+
+    [Test]
     public async Task EntityDeclared_DeclaredParameterEntityReference_IsValid() =>
         await IsValid(ExternalSubsetDocument, ("ext.dtd", "<!ENTITY % d \"<!ELEMENT r ANY>\"> %d;"));
 }

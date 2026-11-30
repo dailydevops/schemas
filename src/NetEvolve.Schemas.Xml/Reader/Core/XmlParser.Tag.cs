@@ -212,6 +212,7 @@ internal sealed partial class XmlParser
         EndText();
         EventPosition = _startPosition;
         sink.StartElement(name, _startPosition);
+        ReportSkipped(ref sink);
 
         // Only a sink of a reference type is offered the declaration facts: a boxed copy of a struct sink would lose its state.
 #if NET9_0_OR_GREATER
