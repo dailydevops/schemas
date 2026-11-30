@@ -241,6 +241,59 @@ internal static class AssertionFixture
         return new InstanceSchema(schema, new ComplexTypeAssertions(own));
     }
 
+    /// <summary>
+    /// The root <c>r</c> has the content <c>(any)*</c> with the given <c>processContents</c>, so its children are lax or skipped;
+    /// <paramref name="tests"/> belong to its type.
+    /// </summary>
+    internal static InstanceSchema Wildcard(XsdProcessContents process, params string[] tests)
+    {
+        var schema = new SchemaFixture();
+        var type = ComplexTypeDefinition.Implicit(
+            SchemaFixture.Header("W"),
+            false,
+            SchemaFixture.Seq(SchemaFixture.Part(SchemaFixture.Wild("##any", process), 0, long.MaxValue)),
+            [],
+            null,
+            schema.Reporter
+        );
+        schema.Global("r", type);
+        var own = new Dictionary<ComplexTypeDefinition, IReadOnlyList<ComplexTypeAssertion>>
+        {
+            [type] = Compile(tests),
+        };
+        return new InstanceSchema(schema, new ComplexTypeAssertions(own));
+    }
+
+    /// <summary>
+    /// The root <c>r</c> has the content <c>(a | any)*</c>, where <c>a</c> and <c>b</c> are int and any other element is skipped;
+    /// <paramref name="tests"/> belong to its type.
+    /// </summary>
+    internal static InstanceSchema TypedAndSkipped(params string[] tests)
+    {
+        var schema = new SchemaFixture();
+        var type = ComplexTypeDefinition.Implicit(
+            SchemaFixture.Header("W"),
+            false,
+            SchemaFixture.Group(
+                ModelGroupCompositor.Choice,
+                0,
+                long.MaxValue,
+                Part("a", SchemaFixture.Simple("int"), string.Empty),
+                Part("b", SchemaFixture.Simple("int"), string.Empty),
+                SchemaFixture.Part(SchemaFixture.Wild("##any", XsdProcessContents.Skip))
+            ),
+            [],
+            null,
+            schema.Reporter
+        );
+        schema.Global("r", type);
+        var own = new Dictionary<ComplexTypeDefinition, IReadOnlyList<ComplexTypeAssertion>>
+        {
+            [type] = Compile(tests),
+        };
+        return new InstanceSchema(schema, new ComplexTypeAssertions(own));
+    }
+
     internal static Particle Part(string name, IXsdComponent type, string ns) =>
         SchemaFixture.Part(SchemaFixture.Element(name, type, namespaceName: ns));
 

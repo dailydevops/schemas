@@ -2,8 +2,6 @@
 # One line per case, sorted by test set and case id: test set, case id, issue (- when no issue is open), reason.
 # The test KnownFailuresTests keeps this list equal to the baseline: a case that starts to pass leaves both.
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
-ibmMeta-assert	1.1/assert_006/assert_006_2	-	The validator reports NES4631 (The element does not satisfy the assertion 'string-length(body) gt 0') where the suite expects a valid instance.
-ibmMeta-assert	1.1/assert_028/assert_028_2	-	The validator reports NES4631 (The element does not satisfy the assertion 'in-scope-prefixes(.) = 'a'') where the suite expects a valid instance.
 ibmMeta-idIDREF	1.1/s3_3_4ii04/s3_3_4ii04i	-	The schema of the group does not build, so the instance is not validated: NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4ii05/s3_3_4ii05i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4ii23/s3_3_4ii23i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
@@ -61,7 +59,6 @@ msMeta-Schema_w3c	1.1/schU5/schU5.i	-	The validator reports no error; the suite 
 msMeta-SimpleType_w3c	1.1/stZ073ba/stZ073b.i	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ075/stZ075.v	-	The validator reports NES4616 (The value 'x' is not valid: no notation declaration has this name) where the suite expects a valid instance.
 msMeta-SimpleType_w3c	1.1/ste110/ste110.i	-	The schema of the group does not build, so the instance is not validated: NES4343 (The definition of 'Q{}st' is circular: it refers to itself directly or through other definitions).
-saxonMeta-Assert	1.1/assert009/assert009.n1.xml	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-Assert	1.1/assert013/assert013.v1.xml	-	The validator reports NES4631 (The element does not satisfy the assertion './@event instance of attribute(*, xs:dateTime)') where the suite expects a valid instance.
 saxonMeta-Assert	1.1/assert024/assert024.v1.xml	-	The validator reports NES4631 (The assertion '@name eq xsd:QName('xsd:element')' raised the dynamic error XPTY0004: The type of a value does not match the required type) where the suite expects a valid instance.
 saxonMeta-CTA	1.1/cta0010/cta0010.n01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).

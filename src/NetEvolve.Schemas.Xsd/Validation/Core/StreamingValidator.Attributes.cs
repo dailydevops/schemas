@@ -15,6 +15,11 @@ internal sealed partial class StreamingValidator
     {
         if (_skip > 0)
         {
+            for (var i = 0; i < _onContent.Length; i++)
+            {
+                _onContent[i].SkippedAttribute(name, value);
+            }
+
             return;
         }
 
@@ -74,6 +79,7 @@ internal sealed partial class StreamingValidator
             }
         }
 
+        FireNamespaces(frame);
         switch (frame.Content)
         {
             case FrameContent.Unassessed:
@@ -97,6 +103,20 @@ internal sealed partial class StreamingValidator
         if (frame.IsNilled)
         {
             frame.Content = FrameContent.Nilled;
+        }
+    }
+
+    // The declarations of the start tag are the ones the scope gained since the frame was pushed.
+    private void FireNamespaces(ElementFrame frame)
+    {
+        for (var l = 0; l < _onContent.Length; l++)
+        {
+            for (var i = frame.NamespaceMark; i < _scope.Count; i++)
+            {
+                _onContent[l].NamespaceDeclaration(_scope.PrefixAt(i), _scope.UriAt(i));
+            }
+
+            _onContent[l].EndNamespaces();
         }
     }
 
