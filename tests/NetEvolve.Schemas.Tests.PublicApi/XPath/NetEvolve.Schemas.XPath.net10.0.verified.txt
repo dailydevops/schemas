@@ -193,6 +193,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public NetEvolve.Schemas.XPath.Api.XPathVersion Version { get; }
         public bool XPath10Compatibility { get; }
         public static NetEvolve.Schemas.XPath.Context.XPathStaticContext Default { get; }
+        public bool HasFunction(NetEvolve.Schemas.XPath.Api.XPathQName name) { }
         public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder ToBuilder() { }
         public bool TryGetCollation(string uri, out NetEvolve.Schemas.XPath.Api.XPathCollation? collation) { }
         public sealed class Builder
