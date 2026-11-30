@@ -14,7 +14,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// The function registry binds the function to the collations of the static context (<see cref="CollationScope"/>): a relative collation
 /// URI is resolved against the static base URI and a host collation is found. The function of the default catalog holds the built-in registry
-/// and no base URI, so a relative URI is FOCH0002 there. The default collation of the static context is XP-08 (#187).
+/// and no base URI, so a relative URI is FOCH0002 there. Without a collation argument the default collation of the static context applies.
 /// </remarks>
 internal sealed class CompareFunction : TextFunction, ICollationAware
 {
