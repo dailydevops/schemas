@@ -147,6 +147,23 @@ public class ConstructionTests
     }
 
     [Test]
+    public async Task SimpleType_CircularUnionWithAnnotationAndAnonymousMember_KeepsTheAnonymousMember()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:annotation><xs:documentation/></xs:annotation>"
+                    + "<xs:union memberTypes=\"t:a\"><xs:simpleType><xs:restriction base=\"xs:int\"/></xs:simpleType></xs:union></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "a").MemberTypes.Count)
+            .IsEqualTo(1);
+    }
+
+    [Test]
     public async Task SimpleType_UnionCycleOfThreeThatRunsThroughARestriction_IsStillACircularDefinition()
     {
         var compilation = Compile(

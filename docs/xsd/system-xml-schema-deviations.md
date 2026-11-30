@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14746 entries for 14704 cases |
+| Entries | 14748 entries for 14705 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -27,10 +27,10 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 
 | Class | Entries | Cases |
 |---|---:|---:|
-| Verdict differences: this library follows the specification | 1753 | 1713 |
+| Verdict differences: this library follows the specification | 1755 | 1714 |
 | Verdict differences: documented limitations of this library | 17 | 15 |
 | Position differences: equivalent | 12976 | 12976 |
-| Differences on cases that a bug issue tracks (no entry) | 37 | |
+| Differences on cases that a bug issue tracks (no entry) | 36 | |
 
 ## Differences on cases that a bug issue tracks
 
