@@ -44,7 +44,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// declarations (the subtree root gets the in-scope declarations of its ancestors), the attributes of the schema instance namespace that control
 /// assessment, and the elements, attributes, and text that the validator skips. The evaluation carries an annotation source over the subtree (XSD-23, #318): the
 /// descendants and the attributes the validator assessed are typed, so a comparison of two integer children is numeric, and a node of a lax or
-/// skipped descendant reads as untyped. The root of the tree has the untyped annotation, not <c>xs:anyType</c>, so atomizing it yields its string value. A violation marks the element and its ancestors invalid through the
+/// skipped descendant reads as untyped. The attributes of the schema instance namespace arrive last, after the regular and the defaulted ones, so <c>@*</c> and the
+/// position of an attribute follow the source order only when those attributes end the start tag. The namespace declarations are not charged against <c>MaxInputSize</c>; the limits of the reader bound them. The root of the tree has the untyped annotation, not <c>xs:anyType</c>, so atomizing it yields its string value. A violation marks the element and its ancestors invalid through the
 /// verdict channel of the validator (#605). The subtree is bounded by the input size limit only because the core limits have no node count.
 /// </para>
 /// <para>Not thread-safe; one instance serves one run at a time and may be reused for the next.</para>
