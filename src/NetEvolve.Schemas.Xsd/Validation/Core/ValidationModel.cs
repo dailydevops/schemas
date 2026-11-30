@@ -31,25 +31,33 @@ internal sealed class ValidationModel
     private readonly Dictionary<XPathQName, int> _ids;
     private readonly XPathQName[] _names;
     private readonly Dictionary<ComplexTypeDefinition, ContentProgram> _programs;
+    private readonly SubstitutionGroups? _substitutions;
 
     private ValidationModel(
         XsdSchemaSet schema,
         Dictionary<XPathQName, int> ids,
         XPathQName[] names,
-        Dictionary<ComplexTypeDefinition, ContentProgram> programs
+        Dictionary<ComplexTypeDefinition, ContentProgram> programs,
+        int programCount,
+        SubstitutionGroups? substitutions
     )
     {
         Schema = schema;
         _ids = ids;
         _names = names;
         _programs = programs;
+        ProgramCount = programCount;
+        _substitutions = substitutions;
     }
 
     /// <summary>Gets the schema set that holds the global declarations.</summary>
     public XsdSchemaSet Schema { get; }
 
-    /// <summary>Gets the number of programs, which is the size of the pool arrays of a session.</summary>
-    public int ProgramCount => _programs.Count;
+    /// <summary>
+    /// Gets the size of the pool arrays of a session: one more than the highest pool index of a program. An overlay that rebuilds a
+    /// program gives it a new index, so this can exceed the number of programs.
+    /// </summary>
+    public int ProgramCount { get; }
 
     /// <summary>Builds the model.</summary>
     /// <param name="schema">The frozen schema set.</param>
@@ -82,7 +90,14 @@ internal sealed class ValidationModel
         }
 
         builder.Run();
-        return new ValidationModel(schema, builder.Ids, builder.Names.ToArray(), builder.Programs);
+        return new ValidationModel(
+            schema,
+            builder.Ids,
+            builder.Names.ToArray(),
+            builder.Programs,
+            builder.NextPoolIndex,
+            substitutions
+        );
     }
 
     /// <summary>
@@ -90,6 +105,12 @@ internal sealed class ValidationModel
     /// of this model are kept, the new names and programs follow them, so a run that continues on the result still matches the content
     /// models that it already started; this model is not changed (design #146 DP-22).
     /// </summary>
+    /// <remarks>
+    /// Invariant: the substitution groups of the result are the groups of this model merged with the groups of the overlay. A kept
+    /// program that mentions an element of a group that the overlay extends is rebuilt against the merged groups, because its
+    /// positions list the members of the groups when it is compiled. The rebuilt program takes a fresh pool index and the old index
+    /// stays unused, so a frame that is open on the old program and the pooled runs of the old index stay valid.
+    /// </remarks>
     /// <param name="overlay">The schema set of the overlay, chained to the set of this model.</param>
     /// <param name="components">The registered components of the overlay.</param>
     /// <param name="reporter">The reporter for content models that exceed an internal ceiling.</param>
@@ -106,12 +127,18 @@ internal sealed class ValidationModel
         ArgumentNullException.ThrowIfNull(components);
         ArgumentNullException.ThrowIfNull(reporter);
 
-        var builder = new Builder(reporter, _ids, _names, _programs)
+        var merged = SubstitutionGroups.Merge(_substitutions, substitutions);
+        var builder = new Builder(reporter, _ids, _names, _programs, ProgramCount)
         {
-            Substitutions = substitutions,
+            Substitutions = merged,
             Schema = overlay,
             AllGroups11 = overlay.Version == XsdVersion.V11,
         };
+        if (substitutions is not null)
+        {
+            builder.Rebuild(substitutions);
+        }
+
         for (var i = 0; i < components.Count; i++)
         {
             ArgumentNullException.ThrowIfNull(components[i]);
@@ -120,7 +147,14 @@ internal sealed class ValidationModel
         }
 
         builder.Run();
-        return new ValidationModel(overlay, builder.Ids, builder.Names.ToArray(), builder.Programs);
+        return new ValidationModel(
+            overlay,
+            builder.Ids,
+            builder.Names.ToArray(),
+            builder.Programs,
+            builder.NextPoolIndex,
+            merged
+        );
     }
 
     /// <summary>Gets the program of a complex type.</summary>
@@ -174,7 +208,8 @@ internal sealed class ValidationModel
             XsdIssueReporter reporter,
             Dictionary<XPathQName, int> ids,
             XPathQName[] names,
-            Dictionary<ComplexTypeDefinition, ContentProgram> programs
+            Dictionary<ComplexTypeDefinition, ContentProgram> programs,
+            int nextPoolIndex
         )
         {
             ArgumentNullException.ThrowIfNull(reporter);
@@ -186,6 +221,7 @@ internal sealed class ValidationModel
             Ids = new Dictionary<XPathQName, int>(ids);
             Names = new List<XPathQName>(names);
             Programs = new Dictionary<ComplexTypeDefinition, ContentProgram>(programs);
+            NextPoolIndex = nextPoolIndex;
         }
 
         internal SubstitutionGroups? Substitutions { get; set; }
@@ -199,6 +235,38 @@ internal sealed class ValidationModel
         internal List<XPathQName> Names { get; }
 
         internal Dictionary<ComplexTypeDefinition, ContentProgram> Programs { get; }
+
+        internal int NextPoolIndex { get; private set; }
+
+        // Drops the programs that mention an element of a group that the overlay extends and queues their types, so that they are
+        // compiled again against the merged groups.
+        internal void Rebuild(SubstitutionGroups overlay)
+        {
+            List<ComplexTypeDefinition>? stale = null;
+            foreach (var pair in Programs)
+            {
+                var terms = pair.Value.Terms;
+                for (var i = 0; i < terms.Count; i++)
+                {
+                    if (terms[i] is ElementDeclaration element && overlay.Mentions(element))
+                    {
+                        (stale ??= []).Add(pair.Key);
+                        break;
+                    }
+                }
+            }
+
+            if (stale is null)
+            {
+                return;
+            }
+
+            foreach (var type in stale)
+            {
+                _ = Programs.Remove(type);
+                Push(type);
+            }
+        }
 
         internal void Push(IXsdComponent? component)
         {
@@ -257,7 +325,7 @@ internal sealed class ValidationModel
             }
 
             var terms = new List<IXsdComponent>();
-            var poolIndex = Programs.Count;
+            var poolIndex = NextPoolIndex++;
             _content = content;
             _siblings = null;
             if (

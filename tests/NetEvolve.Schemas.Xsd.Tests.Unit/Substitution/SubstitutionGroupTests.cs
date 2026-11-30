@@ -195,4 +195,33 @@ public class SubstitutionGroupTests
         await Assert.That(() => groups.GetMembers(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => groups.GetInstanceElements(null!)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task Merge_HeadMemberMemberChain_KeepsEarlierMembersFirstAndAddsTheOverlayOnes()
+    {
+        var head = new FakeElement("head", Base);
+        var first = new FakeElement("first", Base, head);
+        var second = new FakeElement("second", Base, first);
+        var earlier = new SubstitutionGroups(new() { [head] = [head, first] });
+        var overlay = new SubstitutionGroups(new() { [head] = [head, first, second], [first] = [first, second] });
+
+        var merged = SubstitutionGroups.Merge(earlier, overlay)!;
+
+        await Assert.That(Names(merged.GetMembers(head))).IsEqualTo("head,first,second");
+        await Assert.That(Names(merged.GetMembers(first))).IsEqualTo("first,second");
+        await Assert.That(merged.Mentions(second)).IsTrue();
+        await Assert.That(earlier.Mentions(second)).IsFalse();
+        await Assert.That(Names(earlier.GetMembers(head))).IsEqualTo("head,first");
+    }
+
+    [Test]
+    public async Task Merge_OneSideNull_ReturnsTheOther()
+    {
+        var head = new FakeElement("head", Base);
+        var groups = new SubstitutionGroups(new() { [head] = [head] });
+
+        await Assert.That(SubstitutionGroups.Merge(groups, null)).IsSameReferenceAs(groups);
+        await Assert.That(SubstitutionGroups.Merge(null, groups)).IsSameReferenceAs(groups);
+        await Assert.That(SubstitutionGroups.Merge(null, null)).IsNull();
+    }
 }

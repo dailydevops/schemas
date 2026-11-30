@@ -22,7 +22,6 @@ ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_002/typeAlternatives_002_2	#1
 ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_003/typeAlternatives_003_2	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 ibmMeta-vc	1.1/vc_007/vc_007_2	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 ibmMeta-vc	1.1/vc_007/vc_007_3	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-msMeta-Additional_w3c	1.1/addA006/addA006.v	-	The validator reports NES4347 (The schema document of the hint declares ComplexType '{ns-a}ns-a-aft', which the schema already has) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addB156/addB156.i	-	The validator reports NES4117 (The schema location hint for the namespace 'foo' comes after the first use of the namespace in the document) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addB158/addB158.i	-	The validator reports NES4117 (The schema location hint for the namespace 'bar' comes after the first use of the namespace in the document) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addB163/addB163.v	-	The validator reports NES4117 (The schema location hint for the namespace 'foo' comes after the first use of the namespace in the document) where the suite expects a valid instance.
