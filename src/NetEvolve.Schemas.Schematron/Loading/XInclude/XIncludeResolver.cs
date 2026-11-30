@@ -32,7 +32,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// </para>
 /// <para>
 /// Limitations: <c>xpointer</c> supports shorthand pointers and the <c>element()</c>, <c>xmlns()</c> and <c>xpointer()</c> schemes (see <see
-/// cref="XPointerExpression"/>) (a location set of elements, comments, processing instructions, text and document nodes is spliced in document order; a document node contributes its children); <c>accept</c> and <c>accept-language</c> (printable ASCII only) are passed to the resolver as <see cref="ResourceRequest.Accept"/> and <see cref="ResourceRequest.AcceptLanguage"/>, which the shipped file system resolvers ignore; <c>xml:lang</c> of the including document is not applied (decision Q10 of design #106), while <c>xml:base</c> resolves a relative
+/// cref="XPointerExpression"/>) (a location set of elements, comments, processing instructions, text and document nodes is spliced in document order; a document node contributes its children); <c>accept</c> and <c>accept-language</c> (printable ASCII only) are passed to the resolver as <see cref="ResourceRequest.Accept"/> and <see cref="ResourceRequest.AcceptLanguage"/>, which the shipped file system resolvers ignore; the <c>xml:lang</c> in scope of an included top-level element is stated on it when it differs from the including one (XInclude 1.0, section 4.5.6), and <c>xml:base</c> resolves a relative
 /// <c>href</c>;
 /// the elements of included content report the position of the <c>xi:include</c> element in the document the schema was
 /// loaded from, because a tree has one source; the prefix bindings of <c>xi:include</c> and <c>xi:fallback</c> elements are

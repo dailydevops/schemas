@@ -22,8 +22,6 @@ eduni-2	#1355	A document type declaration in the input or the included document 
 eduni-3	#1355	A document type declaration in the input or the included document is refused.
 harold-05	#1355	A document type declaration in the input or the included document is refused.
 harold-06	#1355	A document type declaration in the input or the included document is refused.
-harold-08	#1653	The xml:lang fixup of included elements is not applied.
-harold-09	#1653	The xml:lang fixup of included elements is not applied.
 harold-10	#1355	A document type declaration in the input or the included document is refused.
 harold-11	#1355	A document type declaration in the input or the included document is refused.
 harold-40	#1355	A document type declaration in the input or the included document is refused.
