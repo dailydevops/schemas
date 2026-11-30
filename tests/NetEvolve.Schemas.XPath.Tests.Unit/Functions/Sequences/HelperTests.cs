@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Tests.Unit.Collations;
 using NetEvolve.Schemas.XPath.Tests.Unit.Fakes;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -83,6 +84,17 @@ public class HelperTests
 
         await Assert.That(NodeEquality.DeepEqual(in first, in second)).IsTrue();
         await Assert.That(NodeEquality.DeepEqual(in first, in attribute)).IsFalse();
+    }
+
+    [Test]
+    public async Task DeepEqual_TextAndAttributeValues_FollowTheCollation()
+    {
+        _ = SequencesHarness.ParseItem("node:e1").TryGetNode(out var first);
+        _ = SequencesHarness.ParseItem("node:e2").TryGetNode(out var second);
+        var collation = new HostCollations.CaseBlind();
+
+        await Assert.That(NodeEquality.DeepEqual(in first, in second)).IsFalse();
+        await Assert.That(NodeEquality.DeepEqual(in first, in second, collation)).IsTrue();
     }
 
     [Test]
