@@ -13,14 +13,17 @@ public class DefaultLanguageTests
 {
     private static string Run(string expression, string? language, bool set)
     {
-        var compiled = TryCompile(expression, out var diagnostic) ?? throw new InvalidOperationException(diagnostic.Code);
+        var compiled = TryCompile(expression, out var diagnostic)
+            ?? throw new InvalidOperationException(diagnostic.Code);
         using var context = new XPathEvaluationContext();
         if (set)
         {
             context.DefaultLanguage = language;
         }
 
-        return NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic.ArithmeticFixture.Describe(compiled.Evaluate(context));
+        return NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic.ArithmeticFixture.Describe(
+            compiled.Evaluate(context)
+        );
     }
 
     [Test]
@@ -29,7 +32,9 @@ public class DefaultLanguageTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(Run("string(default-language())", null, false)).IsEqualTo("string:en");
-        await Assert.That(new XPathEvaluationContext().DefaultLanguage).IsNull();
+        using var context = new XPathEvaluationContext();
+
+        await Assert.That(context.DefaultLanguage).IsNull();
     }
 
     [Test]
