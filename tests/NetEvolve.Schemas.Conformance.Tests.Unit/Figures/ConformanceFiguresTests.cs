@@ -66,6 +66,40 @@ public class ConformanceFiguresTests
     }
 
     [Test]
+    public async Task Rate_NoDecidedCases_ReturnsNotAvailable() =>
+        await Assert.That(ConformanceFigures.Rate(0, 0)).IsEqualTo("n/a");
+
+    [Test]
+    [Arguments(
+        """{"suite":"S","targetFramework":"net10.0","testSet":"t","caseId":"1","status":"passed"}"""
+            + "\n"
+            + """{"suite":"S","targetFramework":"net10.0","testSet":"t","caseId":"1","status":"passed"}"""
+    )]
+    [Arguments("""{"targetFramework":"net10.0","testSet":"t","caseId":"1","status":"passed"}""")]
+    public async Task ReadReport_DuplicateCaseOrMissingSuite_ThrowsInvalidOperationException(
+        string content,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(content);
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "a.jsonl"), content, cancellationToken);
+
+            await Assert
+                .That(() => ConformanceFigures.ReadReport(directory, "net10.0"))
+                .Throws<InvalidOperationException>();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Test]
     public async Task Generate_RendersTheCountsIntoTheBlocks()
     {
         var root = Root();
