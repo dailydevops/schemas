@@ -50,6 +50,7 @@ fn-day-from-dateTime	27
 fn-days-from-duration	31
 fn-deep-equal	189
 fn-default-collation	7
+fn-default-language	6
 fn-distinct-values	91
 fn-doc	39
 fn-doc-available	16
@@ -76,7 +77,7 @@ fn-format-integer	77
 fn-format-number	252
 fn-format-time	88
 fn-function-arity	19
-fn-function-lookup	619
+fn-function-lookup	621
 fn-function-name	22
 fn-generate-id	17
 fn-has-children	33
