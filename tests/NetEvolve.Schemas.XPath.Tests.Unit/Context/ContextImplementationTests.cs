@@ -25,6 +25,53 @@ public class ContextImplementationTests
     }
 
     [Test]
+    [Arguments("xml", "http://www.w3.org/XML/1998/namespace")]
+    [Arguments("xs", "http://www.w3.org/2001/XMLSchema")]
+    [Arguments("xsi", "http://www.w3.org/2001/XMLSchema-instance")]
+    [Arguments("fn", "http://www.w3.org/2005/xpath-functions")]
+    [Arguments("local", "http://www.w3.org/2005/xquery-local-functions")]
+    public async Task StaticContext_Default_PredeclaresThePrefixesOfSection211(string prefix, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+        ArgumentNullException.ThrowIfNull(expected);
+
+        var found = XPathStaticContext.Default.TryResolveNamespace(prefix, out var uri);
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(uri).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("math")]
+    [Arguments("map")]
+    [Arguments("array")]
+    public async Task StaticContext_Default_DoesNotPredeclareTheXPath3Prefixes(string prefix)
+    {
+        ArgumentNullException.ThrowIfNull(prefix);
+
+        await Assert.That(XPathStaticContext.Default.TryResolveNamespace(prefix, out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task StaticContext_Default_CompilesAndEvaluatesPredeclaredPrefixes()
+    {
+        var cast = XPathExpression.Compile("xs:integer('1')");
+        var count = XPathExpression.Compile("fn:count((1, 2))");
+
+        await Assert.That(cast.Source).IsEqualTo("xs:integer('1')");
+        await Assert.That(count.Source).IsEqualTo("fn:count((1, 2))");
+    }
+
+    [Test]
+    public async Task StaticContext_DeclaredPrefix_ReplacesAPredeclaredOne()
+    {
+        var context = XPathStaticContext.Default.ToBuilder().WithNamespace("xs", "urn:other").Build();
+
+        await Assert.That(context.TryResolveNamespace("xs", out var uri)).IsTrue();
+        await Assert.That(uri).IsEqualTo("urn:other");
+    }
+
+    [Test]
     public async Task StaticContext_UndeclaredPrefix_IsNotResolved()
     {
         var found = XPathStaticContext.Default.TryResolveNamespace("nope", out var uri);
