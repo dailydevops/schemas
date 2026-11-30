@@ -39,7 +39,7 @@ internal sealed class SchematronPipeline : ISchematronPipeline
         ThrowIfFailed(parser.TryParse(source, problems, out var parsed), problems);
 
         cancellationToken.ThrowIfCancellationRequested();
-        var resolver = new ModelResolver();
+        var resolver = new ModelResolver(XsltDeclarations.ReferenceCondition);
         var loader = new ModuleLoader(settings.Resolver, settings.Limits);
         ThrowIfFailed(resolver.TryResolve(parsed, loader, problems, out var resolved), problems);
 

@@ -4,7 +4,11 @@ using System;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Loading.Inclusion;
+using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -41,6 +45,89 @@ public class XsltModuleLinkTests
             .BuildNow();
 
         await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("import")]
+    [Arguments("include")]
+    public async Task ReferenceWithAFalseUseWhen_IsNotLoaded(string kind)
+    {
+        var validator = Builder(
+                Wrap("<xsl:" + kind + " " + Xsl + " href=\"missing.xsl\" use-when=\"false()\"/>" + Pattern)
+            )
+            .WithResolver(new InMemoryResourceResolver())
+            .BuildNow();
+
+        await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("import")]
+    [Arguments("include")]
+    public async Task ReferenceWithATrueUseWhen_IsLoaded(string kind)
+    {
+        var failure = Capture(() =>
+            _ = Builder(Wrap("<xsl:" + kind + " " + Xsl + " href=\"missing.xsl\" use-when=\"true()\"/>" + Pattern))
+                .WithResolver(new InMemoryResourceResolver())
+                .BuildNow()
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceNotFound);
+    }
+
+    [Test]
+    public async Task ExcludedImportAfterAnotherDeclaration_IsNotMisplaced()
+    {
+        var validator = Builder(
+                Wrap(
+                    "<xsl:variable "
+                        + Xsl
+                        + " name=\"v\" select=\"1\"/><xsl:import "
+                        + Xsl
+                        + " href=\"missing.xsl\" use-when=\"false()\"/>"
+                        + Pattern
+                )
+            )
+            .WithResolver(new InMemoryResourceResolver())
+            .BuildNow();
+
+        await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ReferenceWithAnInvalidUseWhen_ReportsTheCondition()
+    {
+        var failure = Capture(() =>
+            _ = Builder(Wrap("<xsl:include " + Xsl + " href=\"missing.xsl\" use-when=\"1 +\"/>" + Pattern))
+                .WithResolver(new InMemoryResourceResolver())
+                .BuildNow()
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+        await Assert.That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ResourceNotFound)).IsFalse();
+    }
+
+    [Test]
+    public async Task ReferenceConditionOfAnUnregisteredBinding_IsNull()
+    {
+        var parsed = InclusionFixture.Parse(Wrap(Pattern, " queryBinding=\"bogus\""));
+
+        await Assert.That(XsltDeclarations.ReferenceCondition(parsed.Schema)).IsNull();
+    }
+
+    [Test]
+    public async Task ResolverWithoutAReferenceCondition_LoadsAnExcludedReference()
+    {
+        var parsed = InclusionFixture.Parse(
+            Wrap("<xsl:include " + Xsl + " href=\"missing.xsl\" use-when=\"false()\"/>" + Pattern)
+        );
+        var problems = new FakeProblemSink();
+        var loader = new ModuleLoader(new InMemoryResourceResolver(), ValidationLimits.Default);
+
+        var ok = new ModelResolver(_ => null).TryResolve(parsed, loader, problems, out _);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problems.Problems.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceNotFound);
     }
 
     [Test]
