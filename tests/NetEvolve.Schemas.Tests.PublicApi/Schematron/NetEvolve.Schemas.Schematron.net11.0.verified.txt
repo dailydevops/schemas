@@ -158,6 +158,7 @@ namespace NetEvolve.Schemas.Schematron
     {
         public bool IsTruncated { get; }
         public NetEvolve.Schemas.DiagnosticCode StopCode { get; }
+        public int SuppressedEvaluationErrors { get; }
     }
 }
 namespace NetEvolve.Schemas.Schematron.Model

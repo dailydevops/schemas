@@ -128,6 +128,7 @@ internal sealed class PatternEvaluator
 
     private SchematronRunSummary Run(IReadOnlyList<CompiledRuleSet> sets, XmlNode root, DispatchIndex? index)
     {
+        var suppressed = 0;
         for (var i = 0; i < sets.Count; i++)
         {
             _cancellationToken.ThrowIfCancellationRequested();
@@ -147,14 +148,14 @@ internal sealed class PatternEvaluator
             _contextErrors.Clear();
 
             var stopped = IssueLimitReached || (index is null ? Pass(set, root) : Pass(set, i, index));
-            ReportSuppressedContextErrors(set);
+            suppressed += ReportSuppressedContextErrors(set);
             if (stopped || IssueLimitReached)
             {
-                return new SchematronRunSummary(true, SchematronDiagnosticCodes.IssueLimitStop);
+                return new SchematronRunSummary(true, SchematronDiagnosticCodes.IssueLimitStop, suppressed);
             }
         }
 
-        return new SchematronRunSummary(false, default);
+        return new SchematronRunSummary(false, default, suppressed);
     }
 
     // One pass: the document node, then per element the element, its attributes, and its children. Iterative, so the depth
@@ -386,14 +387,16 @@ internal sealed class PatternEvaluator
         }
     }
 
-    // One issue per rule and code names how many errors of the pass were only counted.
-    private void ReportSuppressedContextErrors(CompiledRuleSet set)
+    // One issue per rule and code names how many errors of the pass were only counted; returns the total of the pass.
+    private int ReportSuppressedContextErrors(CompiledRuleSet set)
     {
+        var suppressed = 0;
         for (var i = 0; i < _contextErrors.Count; i++)
         {
             var total = _contextErrors.At(i, out var rule, out var code);
             if (total > MaxReportedContextErrors)
             {
+                suppressed += total - MaxReportedContextErrors;
                 var problem = new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
                     string.Concat(
@@ -408,6 +411,8 @@ internal sealed class PatternEvaluator
                 _problems.Add(in problem);
             }
         }
+
+        return suppressed;
     }
 
     internal static QueryNodeKinds KindOf(XmlNodeKind kind)

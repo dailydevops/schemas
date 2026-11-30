@@ -131,11 +131,12 @@ internal static class SvrlRuns
         sink.ErrorOccurred(in error);
     }
 
-    internal static void Finish(ISchematronReportSink sink, bool truncated)
+    internal static void Finish(ISchematronReportSink sink, bool truncated, int suppressedEvaluationErrors = 0)
     {
         var summary = new SchematronRunSummary(
             truncated,
-            truncated ? SchematronDiagnosticCodes.IssueLimitStop : default
+            truncated ? SchematronDiagnosticCodes.IssueLimitStop : default,
+            suppressedEvaluationErrors
         );
         sink.Finish(in summary);
     }
