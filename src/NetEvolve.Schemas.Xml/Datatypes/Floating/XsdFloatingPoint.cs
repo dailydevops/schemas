@@ -118,11 +118,14 @@ public static class XsdFloatingPoint
         }
 
         var scaleExponent = exponent - mantissa.Scale;
-        return
-            mantissa.TryGetInlineMagnitude(out var inline)
-            && BinaryFloat.TryRound(inline, scaleExponent, single, out var fast)
+        if (!mantissa.TryGetInlineMagnitude(out var inline))
+        {
+            return BinaryFloat.Round(BigInteger.Abs(mantissa.Mantissa), scaleExponent, single);
+        }
+
+        return BinaryFloat.TryRound(inline, scaleExponent, single, out var fast)
             ? fast
-            : BinaryFloat.Round(BigInteger.Abs(mantissa.Mantissa), scaleExponent, single);
+            : BoundedBinaryFloat.Round(inline, scaleExponent, single);
     }
 
     private static DatatypeError ParseExponent(ReadOnlySpan<char> lexical, int start, out int exponent, out int offset)

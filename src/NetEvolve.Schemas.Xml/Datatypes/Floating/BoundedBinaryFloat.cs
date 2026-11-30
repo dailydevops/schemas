@@ -1,0 +1,262 @@
+namespace NetEvolve.Schemas.Xml.Datatypes.Floating;
+
+using System;
+
+/// <summary>
+/// Correctly rounded conversion of <c>mantissa x 10^exponent</c> to a binary value for a 64-bit mantissa and any decimal exponent,
+/// in fixed-size <see langword="stackalloc"/> buffers instead of <see cref="System.Numerics.BigInteger"/>, so it never allocates.
+/// </summary>
+/// <remarks>
+/// The results are identical to <see cref="BinaryFloat.Round"/>: the exact quotient is formed with restoring division and the
+/// remainder decides ties to even. Hopeless exponents return infinity or zero before any buffer is filled, which bounds every
+/// operand to <see cref="Limbs"/> 32-bit limbs.
+/// </remarks>
+internal static class BoundedBinaryFloat
+{
+    // 10^343 needs 1140 bits and the shifted dividend 55 more; 40 limbs hold 1280 bits.
+    private const int Limbs = 40;
+
+    private const uint TenPow9 = 1_000_000_000;
+
+    /// <summary>Rounds <c>mantissa x 10^exponent</c> to the nearest binary value, ties to even.</summary>
+    /// <param name="mantissa">The positive mantissa.</param>
+    /// <param name="exponent">The decimal exponent.</param>
+    /// <param name="single">Round to 24 bits instead of 53; the result is still returned as the exactly equal double.</param>
+    /// <returns>The rounded magnitude; infinity on overflow, zero on underflow.</returns>
+    internal static double Round(ulong mantissa, int exponent, bool single)
+    {
+        var precision = single ? 24 : 53;
+        var minExponent = single ? -149 : -1074;
+        var maxExponent = single ? 104 : 971;
+
+        // Same early exits as BinaryFloat.Round; they bound the power of ten to what the buffers hold.
+        var approx = (long)((BitLength(mantissa) - 1) * 0.30102999566398);
+        if (approx + exponent > (single ? 38 : 308))
+        {
+            return double.PositiveInfinity;
+        }
+
+        if (approx + 1 + exponent < (single ? -46 : -324))
+        {
+            return 0.0;
+        }
+
+        Span<uint> numerator = stackalloc uint[Limbs];
+        Span<uint> denominator = stackalloc uint[Limbs];
+        Span<uint> dividend = stackalloc uint[Limbs];
+        Span<uint> divisor = stackalloc uint[Limbs];
+
+        SetValue(numerator, mantissa);
+        SetValue(denominator, 1);
+        if (exponent >= 0)
+        {
+            MultiplyByPowerOfTen(numerator, exponent);
+        }
+        else
+        {
+            MultiplyByPowerOfTen(denominator, -exponent);
+        }
+
+        var e = Math.Max(BitLength(numerator) - BitLength(denominator) - precision, minExponent);
+        var q = Divide(numerator, denominator, e, precision, dividend, divisor, out var comparison);
+        if (q >> precision != 0)
+        {
+            e++;
+            q = Divide(numerator, denominator, e, precision, dividend, divisor, out comparison);
+        }
+
+        if (comparison > 0 || (comparison == 0 && (q & 1) != 0))
+        {
+            q++;
+        }
+
+        if (q >> precision != 0)
+        {
+            q >>= 1;
+            e++;
+        }
+
+        return e > maxExponent ? double.PositiveInfinity : Build(q, e);
+    }
+
+    // floor(numerator / (denominator x 2^exponent)) for a quotient below 2^(precision + 1); comparison is the sign of remainder x 2 - divisor.
+    private static ulong Divide(
+        ReadOnlySpan<uint> numerator,
+        ReadOnlySpan<uint> denominator,
+        int exponent,
+        int precision,
+        Span<uint> dividend,
+        Span<uint> divisor,
+        out int comparison
+    )
+    {
+        numerator.CopyTo(dividend);
+        denominator.CopyTo(divisor);
+        if (exponent >= 0)
+        {
+            ShiftLeft(divisor, exponent);
+        }
+        else
+        {
+            ShiftLeft(dividend, -exponent);
+        }
+
+        return Quotient(dividend, divisor, precision, out comparison);
+    }
+
+    private static ulong Quotient(Span<uint> dividend, Span<uint> divisor, int precision, out int comparison)
+    {
+        // Restoring division, one quotient bit per step, from the divisor shifted up by precision bits; the loop shifts it back.
+        ShiftLeft(divisor, precision);
+        ulong q = 0;
+        for (var i = precision; i >= 0; i--)
+        {
+            q <<= 1;
+            if (Compare(dividend, divisor) >= 0)
+            {
+                Subtract(dividend, divisor);
+                q |= 1;
+            }
+
+            if (i > 0)
+            {
+                ShiftRightOne(divisor);
+            }
+        }
+
+        // The divisor is back at its original value; twice the remainder against it decides rounding.
+        ShiftLeft(dividend, 1);
+        comparison = Compare(dividend, divisor);
+        return q;
+    }
+
+    private static double Build(ulong q, int e)
+    {
+        if (q == 0)
+        {
+            return 0.0;
+        }
+
+        // Normalize to a 53-bit significand; only a double subnormal stays below the hidden bit.
+        const ulong hiddenBit = 1UL << 52;
+        while (q < hiddenBit && e > -1074)
+        {
+            q <<= 1;
+            e--;
+        }
+
+        return BitConverter.Int64BitsToDouble((long)(q + ((ulong)(e + 1074) << 52)));
+    }
+
+    private static void SetValue(Span<uint> value, ulong number)
+    {
+        value[0] = (uint)number;
+        value[1] = (uint)(number >> 32);
+    }
+
+    private static void MultiplyByPowerOfTen(Span<uint> value, int power)
+    {
+        while (power >= 9)
+        {
+            MultiplyBySmall(value, TenPow9);
+            power -= 9;
+        }
+
+        var rest = 1U;
+        for (var i = 0; i < power; i++)
+        {
+            rest *= 10;
+        }
+
+        if (rest != 1)
+        {
+            MultiplyBySmall(value, rest);
+        }
+    }
+
+    private static void MultiplyBySmall(Span<uint> value, uint factor)
+    {
+        ulong carry = 0;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var product = (value[i] * (ulong)factor) + carry;
+            value[i] = (uint)product;
+            carry = product >> 32;
+        }
+    }
+
+    private static void ShiftLeft(Span<uint> value, int bits)
+    {
+        var limbs = bits >> 5;
+        var rest = bits & 31;
+        for (var i = value.Length - 1; i >= 0; i--)
+        {
+            var source = i - limbs;
+            ulong word = source >= 0 ? value[source] : 0;
+            if (rest != 0)
+            {
+                word = (word << rest) | (source >= 1 ? value[source - 1] >> (32 - rest) : 0);
+            }
+
+            value[i] = (uint)word;
+        }
+    }
+
+    private static void ShiftRightOne(Span<uint> value)
+    {
+        for (var i = 0; i < value.Length; i++)
+        {
+            var high = i + 1 < value.Length ? value[i + 1] << 31 : 0;
+            value[i] = (value[i] >> 1) | high;
+        }
+    }
+
+    private static int Compare(ReadOnlySpan<uint> left, ReadOnlySpan<uint> right)
+    {
+        for (var i = left.Length - 1; i >= 0; i--)
+        {
+            if (left[i] != right[i])
+            {
+                return left[i] > right[i] ? 1 : -1;
+            }
+        }
+
+        return 0;
+    }
+
+    private static void Subtract(Span<uint> value, ReadOnlySpan<uint> other)
+    {
+        long borrow = 0;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var difference = value[i] - (long)other[i] - borrow;
+            borrow = difference < 0 ? 1 : 0;
+            value[i] = (uint)difference;
+        }
+    }
+
+    private static int BitLength(ulong value)
+    {
+        var bits = 0;
+        while (value != 0)
+        {
+            bits++;
+            value >>= 1;
+        }
+
+        return bits;
+    }
+
+    private static int BitLength(ReadOnlySpan<uint> value)
+    {
+        for (var i = value.Length - 1; i >= 0; i--)
+        {
+            if (value[i] != 0)
+            {
+                return (i * 32) + BitLength(value[i]);
+            }
+        }
+
+        return 0;
+    }
+}
