@@ -389,7 +389,7 @@ public class ExternalEntityLoaderTests
     }
 
     [Test]
-    public async Task TryLoad_ResourceSizeCap_IsNotAppliedHere_TheExpansionBudgetBoundsTheEntity(
+    public async Task TryLoad_StreamOverMaxResourceSize_IsRefused_Xml1120_AndTheStreamIsDisposed(
         CancellationToken cancellationToken
     )
     {
@@ -397,6 +397,64 @@ public class ExternalEntityLoaderTests
 
         var resolver = new RecordingResolver().Add("http://example.org/doc/a.ent", Utf8(new string('a', 40)));
         var options = Open(resolver).WithLimits(ValidationLimits.Default.WithMaxResourceSize(8));
+        var loader = Loader(resolver, options: options);
+
+        var (frame, failure) = Load(loader, "a", "a.ent", DocumentUri, cancellationToken);
+
+        await Assert.That(frame).IsNull();
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML1120);
+        await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task TryLoad_StreamGrowingOverMaxResourceSizeInLaterChunks_FailsWhileReading_Xml1120(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new RecordingResolver().Add(
+            "http://example.org/doc/a.ent",
+            Utf8(new string('a', 10_000)),
+            maxRead: 1000
+        );
+        var options = Open(resolver).WithLimits(ValidationLimits.Default.WithMaxResourceSize(5000));
+        var loader = Loader(resolver, options: options);
+
+        var (frame, _) = Load(loader, "a", "a.ent", DocumentUri, cancellationToken);
+        var read = Drain(frame!);
+
+        await Assert.That(read.Error).IsSameReferenceAs(XmlErrorCodes.XML1120);
+        await Assert.That(read.Text.Length).IsLessThanOrEqualTo(5000);
+        await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+    }
+
+    [Test]
+    public async Task TryLoad_MemoryResultOverMaxResourceSize_IsRefused_Xml1120(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new RecordingResolver().Add(
+            "http://example.org/doc/a.ent",
+            Utf8(new string('a', 40)),
+            asMemory: true
+        );
+        var options = Open(resolver).WithLimits(ValidationLimits.Default.WithMaxResourceSize(8));
+        var loader = Loader(resolver, options: options);
+
+        var (frame, failure) = Load(loader, "a", "a.ent", DocumentUri, cancellationToken);
+
+        await Assert.That(frame).IsNull();
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML1120);
+    }
+
+    [Test]
+    public async Task TryLoad_ResourceExactlyMaxResourceSize_IsLoaded(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new RecordingResolver().Add("http://example.org/doc/a.ent", Utf8(new string('a', 40)));
+        var options = Open(resolver).WithLimits(ValidationLimits.Default.WithMaxResourceSize(40));
         var loader = Loader(resolver, options: options);
 
         var (frame, _) = Load(loader, "a", "a.ent", DocumentUri, cancellationToken);
