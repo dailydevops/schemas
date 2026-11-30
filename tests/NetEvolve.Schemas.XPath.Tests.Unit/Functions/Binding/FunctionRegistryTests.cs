@@ -264,6 +264,86 @@ public class FunctionRegistryTests
     [Arguments(BindingRoute.BuiltIn)]
     [Arguments(BindingRoute.Host)]
     [Arguments(BindingRoute.User)]
+    public async Task IsAvailable_AnyArity_IsTrueForARegisteredFunctionOfAnyRoute(BindingRoute route)
+    {
+        var function = new FakeBindingFunction("some", 2, 3, [AnyItems, AnyItems, AnyItems]);
+        var (registry, context) = BindingHarness.Register(route, function);
+
+        await Assert.That(registry.IsAvailable(context, function.Name, XPathHostRequirements.None)).IsTrue();
+        await Assert.That(registry.IsAvailable(context, Name("unknown"), XPathHostRequirements.None)).IsFalse();
+    }
+
+    [Test]
+    [Arguments(BindingRoute.BuiltIn)]
+    [Arguments(BindingRoute.Host)]
+    [Arguments(BindingRoute.User)]
+    public async Task IsAvailable_AnyArity_HonorsTheVersionAndHostSlot(BindingRoute route)
+    {
+        var function = new FakeBindingFunction("gated", 1, 1, [AnyItems])
+        {
+            VersionMask = XPathVersionMask.V30,
+            Requires = XPathHostRequirements.Keys,
+        };
+        var (registry, v20) = BindingHarness.Register(route, function, Context(XPathVersion.V20));
+        var (_, v30) = BindingHarness.Register(route, function, Context(XPathVersion.V30));
+
+        await Assert.That(registry.IsAvailable(v20, function.Name, XPathHostRequirements.Keys)).IsFalse();
+        await Assert.That(registry.IsAvailable(v30, function.Name, XPathHostRequirements.None)).IsFalse();
+        await Assert.That(registry.IsAvailable(v30, function.Name, XPathHostRequirements.Keys)).IsTrue();
+    }
+
+    [Test]
+    public async Task IsAvailable_AnyArity_HostFunctionShadowedByAnInactiveLaterOneIsNotRevealed()
+    {
+        var plain = new FakeBindingFunction("shadow", 1, 1, [AnyItems]);
+        var gated = new FakeBindingFunction("shadow", 1, 1, [AnyItems]) { Requires = XPathHostRequirements.Keys };
+        var context = XPathStaticContext.Default.ToBuilder().WithFunction(plain).WithFunction(gated).Build();
+        var registry = new FunctionCatalog().Registry;
+
+        await Assert.That(registry.IsAvailable(context, plain.Name, XPathHostRequirements.None)).IsFalse();
+        await Assert.That(registry.IsAvailable(context, plain.Name, XPathHostRequirements.Keys)).IsTrue();
+    }
+
+    [Test]
+    public async Task IsAvailable_AnyArity_ReachesAnArityThatAnotherHostFunctionDoesNotShadow()
+    {
+        var wide = new FakeBindingFunction("range", 1, 3, [AnyItems, AnyItems, AnyItems]);
+        var narrow = new FakeBindingFunction("range", 1, 2, [AnyItems, AnyItems])
+        {
+            Requires = XPathHostRequirements.Keys,
+        };
+        var context = XPathStaticContext.Default.ToBuilder().WithFunction(wide).WithFunction(narrow).Build();
+        var registry = new FunctionCatalog().Registry;
+
+        await Assert.That(registry.IsAvailable(context, wide.Name, XPathHostRequirements.None)).IsTrue();
+    }
+
+    [Test]
+    public async Task IsAvailable_AnyArity_NullContext_Throws()
+    {
+        var registry = new FunctionCatalog().Registry;
+
+        await Assert
+            .That(() => registry.IsAvailable(null!, Name("f"), XPathHostRequirements.None))
+            .Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task HasFunction_ReportsHostFunctionsOfTheVersionOnly()
+    {
+        var function = new FakeBindingFunction("probe", 1, 1, [AnyItems]) { VersionMask = XPathVersionMask.V30 };
+        var v20 = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V20).WithFunction(function).Build();
+        var v30 = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V30).WithFunction(function).Build();
+
+        await Assert.That(v20.HasFunction(function.Name)).IsFalse();
+        await Assert.That(v30.HasFunction(function.Name)).IsTrue();
+        await Assert.That(v30.HasFunction(Name("other"))).IsFalse();
+    }
+
+    [Test]
+    [Arguments(BindingRoute.BuiltIn)]
+    [Arguments(BindingRoute.Host)]
+    [Arguments(BindingRoute.User)]
     public async Task IsAvailable_VersionFlag_IsFalseInAnXPath20ContextAndTrueInAnXPath30Context(BindingRoute route)
     {
         var function = new FakeBindingFunction("v30", 1, 1, [AnyItems]) { VersionMask = XPathVersionMask.V30 };
