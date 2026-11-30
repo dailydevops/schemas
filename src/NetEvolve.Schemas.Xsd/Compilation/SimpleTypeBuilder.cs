@@ -332,6 +332,15 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         {
             foreach (var lexical in SyntaxValues.Split(memberTypes))
             {
+                if (
+                    unit.Scope.TryResolve(union, lexical, out var memberName)
+                    && _context.IsCircularUnionMember(name, memberName)
+                )
+                {
+                    ExpandCircularMember(memberName, members, [name]);
+                    continue;
+                }
+
                 var member = _context.ResolveTolerant(union, unit, lexical, union.Location, out var missing);
                 if (member is null)
                 {
@@ -377,6 +386,53 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         }
 
         return failed ? null : SimpleTypeDefinition.Union(name, node.Location, final, members, [], _context.Reporter);
+    }
+
+    // A member that closes a union-only cycle is replaced by the members of the union it names, followed through the unions that are
+    // still on the path of the build: the value space of a union that contains itself is the least fixed point, so the member that leads
+    // back to a union already visited adds nothing.
+    private void ExpandCircularMember(XPathQName memberName, List<IXsdComponent> members, HashSet<XPathQName> visited)
+    {
+        if (!visited.Add(memberName) || !_context.TryGetTypeDefinition(memberName, out var circular))
+        {
+            return;
+        }
+
+        for (var i = 0; i < circular.Node.ChildCount; i++)
+        {
+            var union = circular.Node.GetChildNode(i);
+            if (!SyntaxValues.IsSchemaElement(union, "union"))
+            {
+                continue;
+            }
+
+            foreach (var lexical in SyntaxValues.Split(union.FindAttribute("memberTypes") ?? string.Empty))
+            {
+                if (
+                    circular.Unit.Scope.TryResolve(union, lexical, out var name)
+                    && _context.TryGetTypeDefinition(name, out var onPath)
+                    && onPath.IsBuilding
+                )
+                {
+                    ExpandCircularMember(name, members, visited);
+                    continue;
+                }
+
+                var member = _context.ResolveType(union, circular.Unit, lexical, union.Location);
+                if (member is not null)
+                {
+                    members.Add(_context.AsSimple(member) ?? member);
+                }
+            }
+
+            for (var j = 0; j < union.ChildCount; j++)
+            {
+                if (SyntaxValues.IsSchemaElement(union.GetChildNode(j), "simpleType"))
+                {
+                    members.Add(BuildAnonymous(union.GetChildNode(j), circular.Unit));
+                }
+            }
+        }
     }
 
     // The base of a restriction, the item type of a list: a QName attribute or an anonymous simpleType child, never both.

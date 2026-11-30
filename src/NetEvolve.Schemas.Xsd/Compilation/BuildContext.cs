@@ -39,6 +39,7 @@ internal sealed class BuildContext
 {
     private readonly Dictionary<SchemaSyntaxNode, Definition> _definitions = [];
     private readonly Dictionary<XPathQName, Definition> _types = [];
+    private readonly HashSet<(XPathQName Owner, XPathQName Member)> _circularUnionMembers = [];
     private readonly Dictionary<XPathQName, Definition> _attributes = [];
     private readonly Dictionary<XPathQName, Definition> _attributeGroups = [];
     private readonly Dictionary<SchemaSyntaxNode, AttributeGroupDefinition?> _defaultGroups = [];
@@ -537,7 +538,14 @@ internal sealed class BuildContext
 
                 if (dependency.IsBuilding)
                 {
-                    ReportCycle(dependency);
+                    if (IsUnionCycle(path, dependency))
+                    {
+                        _ = _circularUnionMembers.Add((top.Definition.Name, dependency.Name));
+                    }
+                    else
+                    {
+                        ReportCycle(dependency);
+                    }
                 }
                 else
                 {
@@ -558,20 +566,58 @@ internal sealed class BuildContext
         return definition.Component!;
     }
 
+    // Structures 1.0 follows only the base type for st-props-correct.2, which is the ur-type for a union, so unions that name each other
+    // as members are not a stated error (XSTS ste110, queried); Structures 1.1 states it. The cycle must consist of union member edges only.
+    private bool IsUnionCycle(List<Frame> path, Definition dependency)
+    {
+        if (Version != XsdVersion.V10 || !path[path.Count - 1].UnionOnly.Contains(dependency))
+        {
+            return false;
+        }
+
+        var start = path.FindIndex(frame => frame.Definition == dependency);
+        for (var i = start; i >= 0 && i < path.Count - 1; i++)
+        {
+            if (!path[i].UnionOnly.Contains(path[i + 1].Definition))
+            {
+                return false;
+            }
+        }
+
+        return start >= 0;
+    }
+
+    /// <summary>Gets a value indicating whether the member of a union closes a union-only cycle, so its members replace it.</summary>
+    /// <param name="owner">The name of the union type that is built.</param>
+    /// <param name="member">The name of the member type that is being built.</param>
+    /// <returns><see langword="true"/> when the cycle was accepted under Structures 1.0.</returns>
+    internal bool IsCircularUnionMember(XPathQName owner, XPathQName member) =>
+        _circularUnionMembers.Contains((owner, member));
+
+    /// <summary>Gets the definition of a global type.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="definition">The definition.</param>
+    /// <returns><see langword="true"/> when the schema declares the type.</returns>
+    internal bool TryGetTypeDefinition(XPathQName name, out Definition definition) =>
+        _types.TryGetValue(name, out definition!);
+
     private Frame Enter(Definition definition)
     {
         definition.IsBuilding = true;
         var dependencies = new List<Definition>();
+        var unionEdges = new HashSet<Definition>();
+        var otherEdges = new HashSet<Definition>();
         if (IsSimple(definition))
         {
-            CollectSimple(definition.Node, definition.Unit, dependencies);
+            CollectSimple(definition.Node, definition.Unit, dependencies, unionEdges, otherEdges);
         }
         else
         {
             CollectComplex(definition.Node, definition.Unit, dependencies);
         }
 
-        return new Frame(definition, dependencies);
+        unionEdges.ExceptWith(otherEdges);
+        return new Frame(definition, dependencies, unionEdges);
     }
 
     private static bool IsSimple(Definition definition) => SyntaxValues.IsSchemaElement(definition.Node, "simpleType");
@@ -612,18 +658,24 @@ internal sealed class BuildContext
     }
 
     // The types a simple type definition needs before it can be built: the base, item, and member types of its syntax.
-    private void CollectSimple(SchemaSyntaxNode node, UnitScope unit, List<Definition> dependencies)
+    private void CollectSimple(
+        SchemaSyntaxNode node,
+        UnitScope unit,
+        List<Definition> dependencies,
+        HashSet<Definition> unionEdges,
+        HashSet<Definition> otherEdges
+    )
     {
         for (var i = 0; i < node.ChildCount; i++)
         {
             var child = node.GetChildNode(i);
             if (SyntaxValues.IsSchemaElement(child, "restriction"))
             {
-                Add(child, unit, child.FindAttribute("base"), dependencies);
+                AddTo(otherEdges, Add(child, unit, child.FindAttribute("base"), dependencies));
             }
             else if (SyntaxValues.IsSchemaElement(child, "list"))
             {
-                Add(child, unit, child.FindAttribute("itemType"), dependencies);
+                AddTo(otherEdges, Add(child, unit, child.FindAttribute("itemType"), dependencies));
             }
             else if (SyntaxValues.IsSchemaElement(child, "union"))
             {
@@ -632,12 +684,12 @@ internal sealed class BuildContext
                 {
                     foreach (var member in SyntaxValues.Split(members))
                     {
-                        Add(child, unit, member, dependencies);
+                        AddTo(unionEdges, Add(child, unit, member, dependencies));
                     }
                 }
             }
 
-            CollectSimple(child, unit, dependencies);
+            CollectSimple(child, unit, dependencies, unionEdges, otherEdges);
         }
     }
 
@@ -663,13 +715,13 @@ internal sealed class BuildContext
                     || SyntaxValues.IsSchemaElement(derivation, "extension")
                 )
                 {
-                    Add(derivation, unit, derivation.FindAttribute("base"), dependencies);
+                    _ = Add(derivation, unit, derivation.FindAttribute("base"), dependencies);
                 }
             }
         }
     }
 
-    private void Add(SchemaSyntaxNode context, UnitScope unit, string? lexical, List<Definition> dependencies)
+    private Definition? Add(SchemaSyntaxNode context, UnitScope unit, string? lexical, List<Definition> dependencies)
     {
         if (
             lexical is not null
@@ -678,20 +730,35 @@ internal sealed class BuildContext
         )
         {
             dependencies.Add(definition);
+            return definition;
+        }
+
+        return null;
+    }
+
+    private static void AddTo(HashSet<Definition> edges, Definition? definition)
+    {
+        if (definition is not null)
+        {
+            _ = edges.Add(definition);
         }
     }
 
     private sealed class Frame
     {
-        internal Frame(Definition definition, List<Definition> dependencies)
+        internal Frame(Definition definition, List<Definition> dependencies, HashSet<Definition> unionOnly)
         {
             Definition = definition;
             Dependencies = dependencies;
+            UnionOnly = unionOnly;
         }
 
         internal Definition Definition { get; }
 
         internal List<Definition> Dependencies { get; }
+
+        // The dependencies that the definition reaches only as member types of a union.
+        internal HashSet<Definition> UnionOnly { get; }
 
         internal int Next { get; set; }
     }

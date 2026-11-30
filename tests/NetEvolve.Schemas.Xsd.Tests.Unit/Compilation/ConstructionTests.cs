@@ -126,6 +126,42 @@ public class ConstructionTests
     }
 
     [Test]
+    public async Task SimpleType_UnionsThatCloseACycleOfThreeAndOfOneMember_Build()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:union memberTypes=\"t:c xs:int\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"c\"><xs:union memberTypes=\"t:a xs:string\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"d\"><xs:union memberTypes=\"t:d xs:token\"/></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "c").MemberTypes.Count)
+            .IsEqualTo(2);
+        await Assert
+            .That(Get<SimpleTypeDefinition>(compilation, XsdComponentKind.SimpleType, "d").MemberTypes.Count)
+            .IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SimpleType_UnionCycleOfThreeThatRunsThroughARestriction_IsStillACircularDefinition()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:simpleType name=\"a\"><xs:union memberTypes=\"t:b\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"b\"><xs:restriction base=\"t:c\"/></xs:simpleType>"
+                    + "<xs:simpleType name=\"c\"><xs:union memberTypes=\"t:a\"/></xs:simpleType>"
+            )
+        );
+
+        await Assert.That(compilation.IsValid).IsFalse();
+        await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.StPropsCorrect);
+    }
+
+    [Test]
     public async Task ComplexType_DerivedFromATypeDeclaredLater_HasThatTypeAsBase()
     {
         var compilation = Compile(
