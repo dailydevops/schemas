@@ -15,22 +15,28 @@ public class PatternEvaluatorGuardTests
         using var h = new PatternHarness(schema, E("a"));
 
         await Assert
-            .That(() => new PatternEvaluator(null!, h.Run, h.Binder, h.Assertions, h.Mapper, h.Problems, default))
+            .That(() => new PatternEvaluator(null!, h.Run, h.Binder, h.Assertions, h.Mapper, h.Problems, null, default))
             .Throws<ArgumentNullException>();
         await Assert
-            .That(() => new PatternEvaluator(h.Matcher, null!, h.Binder, h.Assertions, h.Mapper, h.Problems, default))
+            .That(() =>
+                new PatternEvaluator(h.Matcher, null!, h.Binder, h.Assertions, h.Mapper, h.Problems, null, default)
+            )
             .Throws<ArgumentNullException>();
         await Assert
-            .That(() => new PatternEvaluator(h.Matcher, h.Run, null!, h.Assertions, h.Mapper, h.Problems, default))
+            .That(() =>
+                new PatternEvaluator(h.Matcher, h.Run, null!, h.Assertions, h.Mapper, h.Problems, null, default)
+            )
             .Throws<ArgumentNullException>();
         await Assert
-            .That(() => new PatternEvaluator(h.Matcher, h.Run, h.Binder, null!, h.Mapper, h.Problems, default))
+            .That(() => new PatternEvaluator(h.Matcher, h.Run, h.Binder, null!, h.Mapper, h.Problems, null, default))
             .Throws<ArgumentNullException>();
         await Assert
-            .That(() => new PatternEvaluator(h.Matcher, h.Run, h.Binder, h.Assertions, null!, h.Problems, default))
+            .That(() =>
+                new PatternEvaluator(h.Matcher, h.Run, h.Binder, h.Assertions, null!, h.Problems, null, default)
+            )
             .Throws<ArgumentNullException>();
         await Assert
-            .That(() => new PatternEvaluator(h.Matcher, h.Run, h.Binder, h.Assertions, h.Mapper, null!, default))
+            .That(() => new PatternEvaluator(h.Matcher, h.Run, h.Binder, h.Assertions, h.Mapper, null!, null, default))
             .Throws<ArgumentNullException>();
     }
 

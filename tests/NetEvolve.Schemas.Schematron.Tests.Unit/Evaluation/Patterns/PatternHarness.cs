@@ -30,14 +30,16 @@ internal sealed class PatternHarness : IDisposable
         PatternElement document,
         int maxIssues = 100,
         string? namespacePrefix = null,
+        EvaluationBudget? budget = null,
         CancellationToken cancellationToken = default
     )
-        : this(schema, PatternTree.Build(document, namespacePrefix), maxIssues, cancellationToken) { }
+        : this(schema, PatternTree.Build(document, namespacePrefix), maxIssues, budget, cancellationToken) { }
 
     internal PatternHarness(
         SchematronSchema schema,
         XPathNode document,
         int maxIssues = 100,
+        EvaluationBudget? budget = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -81,7 +83,16 @@ internal sealed class PatternHarness : IDisposable
         Sets = sets;
         Binder = new SlotBinder(plan, _run, new QueryFocus(document, 1, 1), Problems);
         Assertions = new AssertionEvaluator(_run, Binder, Mapper, Problems, Source, 1000);
-        Evaluator = new PatternEvaluator(Matcher, _run, Binder, Assertions, Mapper, Problems, cancellationToken);
+        Evaluator = new PatternEvaluator(
+            Matcher,
+            _run,
+            Binder,
+            Assertions,
+            Mapper,
+            Problems,
+            budget,
+            cancellationToken
+        );
     }
 
     internal SchematronSchema Schema { get; }
