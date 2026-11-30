@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// options of external access are given, the external subset and the external parameter entities. It also answers the
 /// attribute definitions of an element type (<see cref="IXmlAttributeDeclarations"/>, XML-16) from the model it parsed.
 /// </summary>
-internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDeclarations
+internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin, IXmlAttributeDeclarations
 {
     private readonly XmlReaderLimits _limits;
     private readonly ExternalSubsetReader? _external;
@@ -65,9 +65,24 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
         (_attributes ??= new DtdAttributeTable(this)).Find(elementName);
 
     /// <inheritdoc />
+    public bool RecordsLocations => _recordFacts;
+
+    /// <inheritdoc />
+    public XmlPosition SubsetStart { private get; set; }
+
+    /// <inheritdoc />
     public XmlErrorCode? Handle(in XmlDoctypeInfo doctype)
     {
-        var error = DtdSubsetParser.Parse(in doctype, _limits, _external, _baseUri, _nameEdition, out var declarations);
+        var error = DtdSubsetParser.Parse(
+            in doctype,
+            _limits,
+            _external,
+            _baseUri,
+            _nameEdition,
+            out var declarations,
+            _recordFacts,
+            SubsetStart
+        );
         Declarations = declarations;
 
         // The default values of the attribute definitions are checked once the declarations are complete (XML-16); the parser

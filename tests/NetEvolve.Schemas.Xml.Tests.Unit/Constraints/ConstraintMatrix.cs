@@ -28,7 +28,6 @@ internal static class ConstraintMatrix
     private const string Ns = "Constraints.NamespaceConstraintTests.";
     private const string Vc = "Constraints.ValidityConstraintTests.";
     private const string At = "Constraints.AttributeValidityConstraintTests.";
-    private const string Gp = "Constraints.ConstraintGapTests.";
     private const string DocumentStep = "Dtd.Validation.Document.";
 
     private const string NoCodeNote =
@@ -160,14 +159,16 @@ internal static class ConstraintMatrix
             [Vc + "RootElementType_RootNamedLikeTheDocumentType_IsValid"],
             [Vc + "RootElementType_RootNamedLikeAnotherElementType_ReportsXml5001"]
         ),
-        Gap(
+        Valid(
             "Proper Declaration/PE Nesting",
             "2.8",
             "XML5002",
-            ["#608"],
-            [Gp + "Gap_ProperDeclarationPeNesting_IsNotReported_Issue608"],
-            [DocumentStep + "DeclarationConstraintTests.ProperDeclarationNesting_ModelWithoutFacts_ReportsNothing"],
             [
+                Vc + "ProperDeclarationPeNesting_DeclarationInsideOneReplacementText_IsValid",
+                DocumentStep + "DeclarationConstraintTests.ProperDeclarationNesting_ModelWithoutFacts_ReportsNothing",
+            ],
+            [
+                Vc + "ProperDeclarationPeNesting_DeclarationEndingInAnotherReplacementText_ReportsXml5002",
                 DocumentStep
                     + "DeclarationConstraintTests.ProperDeclarationNesting_DeclarationAcrossReplacementTexts_ReportsXml5002AtItsLocation",
             ]
@@ -201,26 +202,31 @@ internal static class ConstraintMatrix
             [Vc + "AttributeValueType_DeclaredAttribute_IsValid"],
             [Vc + "AttributeValueType_AttributeWithoutADeclaration_ReportsXml5005"]
         ),
-        Gap(
+        Valid(
             "Unique Element Type Declaration",
             "3.2",
             "XML5006",
-            ["#608"],
-            [Gp + "Gap_UniqueElementTypeDeclaration_IsNotReported_Issue608"],
-            [DocumentStep + "DeclarationConstraintTests.UniqueElementType_EachElementTypeDeclaredOnce_ReportsNothing"],
             [
+                Vc + "UniqueElementTypeDeclaration_EachElementTypeDeclaredOnce_IsValid",
+                DocumentStep
+                    + "DeclarationConstraintTests.UniqueElementType_EachElementTypeDeclaredOnce_ReportsNothing",
+            ],
+            [
+                Vc + "UniqueElementTypeDeclaration_SecondDeclarationOfAnElementType_ReportsXml5006",
                 DocumentStep
                     + "DeclarationConstraintTests.UniqueElementType_SecondDeclarationOfAnElementType_ReportsXml5006AtItsLocation",
             ]
         ),
-        Gap(
+        Valid(
             "Proper Group/PE Nesting",
             "3.2.1",
             "XML5007",
-            ["#608"],
-            [Gp + "Gap_ProperGroupPeNesting_IsNotReported_Issue608"],
-            [DocumentStep + "DeclarationConstraintTests.ProperGroupNesting_OnlyOtherFacts_ReportsNothingForGroups"],
             [
+                Vc + "ProperGroupPeNesting_GroupInsideOneReplacementText_IsValid",
+                DocumentStep + "DeclarationConstraintTests.ProperGroupNesting_OnlyOtherFacts_ReportsNothingForGroups",
+            ],
+            [
+                Vc + "ProperGroupPeNesting_GroupEndingInAnotherReplacementText_ReportsXml5007",
                 DocumentStep
                     + "DeclarationConstraintTests.ProperGroupNesting_GroupAcrossReplacementTexts_ReportsXml5007AtItsLocation",
             ]
@@ -337,17 +343,17 @@ internal static class ConstraintMatrix
             [At + "FixedAttributeDefault_ValueEqualToTheDefault_IsValid"],
             [At + "FixedAttributeDefault_ValueOtherThanTheDefault_ReportsXml5022"]
         ),
-        Gap(
+        Valid(
             "Proper Conditional Section/PE Nesting",
             "3.4",
             "XML5023",
-            ["#608"],
-            [Gp + "Gap_ProperConditionalSectionPeNesting_IsNotReported_Issue608"],
             [
+                Vc + "ProperConditionalSectionPeNesting_SectionInsideOneText_IsValid",
                 DocumentStep
                     + "DeclarationConstraintTests.ProperConditionalSectionNesting_ModelWithoutFacts_ReportsNothing",
             ],
             [
+                Vc + "ProperConditionalSectionPeNesting_BracketInAnotherReplacementText_ReportsXml5023",
                 DocumentStep
                     + "DeclarationConstraintTests.ProperConditionalSectionNesting_SectionAcrossReplacementTexts_ReportsXml5023AtItsLocation",
             ]
@@ -449,17 +455,6 @@ internal static class ConstraintMatrix
         string[] negative,
         string note = ""
     ) => new(ConstraintKind.Validity, name, section, code, positive, negative, Note: note);
-
-    private static ConstraintEntry Gap(
-        string name,
-        string section,
-        string code,
-        string[] issues,
-        string[] probes,
-        string[] positive,
-        string[] negative,
-        string note = ""
-    ) => new(ConstraintKind.Validity, name, section, code, positive, negative, new ConstraintGap(issues, probes), note);
 
     private static ConstraintEntry Nsc(
         string name,

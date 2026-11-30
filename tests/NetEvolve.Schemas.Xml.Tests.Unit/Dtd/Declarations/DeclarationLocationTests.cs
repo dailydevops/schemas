@@ -3,11 +3,13 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Declarations;
 using System;
 using System.Linq;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Declarations;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Subset;
+using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Pipeline;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>Design #122, D2 and D4 (#608): the location of each declaration and the parse-time facts that only the parser sees.</summary>
@@ -166,7 +168,7 @@ public class DeclarationLocationTests
         var anomaly = model.Anomalies.Single();
         await Assert.That(anomaly.Kind).IsEqualTo(DtdAnomalyKind.ElementRedeclared);
         await Assert.That(anomaly.Name).IsEqualTo("a");
-        await Assert.That(anomaly.Location).IsEqualTo(new DocumentLocation(DocumentUri, 2, 16));
+        await Assert.That(anomaly.Location).IsEqualTo(new DocumentLocation(DocumentUri, 2, 17));
     }
 
     [Test]
@@ -217,5 +219,15 @@ public class DeclarationLocationTests
         );
 
         await Assert.That(model.Anomalies.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task ValidatingPipeline_ReportsADroppedElementDeclarationAtItsLocationInTheDocument()
+    {
+        var result = PipelineHarness.Validate("<!DOCTYPE r [<!ELEMENT r ANY>\n  <!ELEMENT r EMPTY>]>\n<r/>");
+
+        var issue = result.Issues.Issues.Single();
+        await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5006.Code);
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(PipelineHarness.DocumentUri, 2, 3));
     }
 }

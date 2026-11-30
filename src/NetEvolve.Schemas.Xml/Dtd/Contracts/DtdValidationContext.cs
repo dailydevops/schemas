@@ -65,7 +65,7 @@ public sealed class DtdValidationContext
 
     /// <summary>
     /// Gets the location of the document type declaration, <see langword="default"/> when unknown. It is where
-    /// declaration-time checks report until per-declaration locations exist (#608), and the fallback of every report.
+    /// declaration-time checks report when a model holds no location of the declaration (#608), and the fallback of every report.
     /// </summary>
     public DocumentLocation DocumentTypeLocation { get; }
 

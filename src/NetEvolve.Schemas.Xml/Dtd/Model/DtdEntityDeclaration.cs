@@ -54,6 +54,7 @@ public sealed class DtdEntityDeclaration
 
     /// <summary>Gets a value indicating whether the declaration stands in the replacement text of a parameter entity; with <c>standalone="yes"</c> such a declaration does not satisfy WFC Entity Declared (section 4.1).</summary>
     internal bool InParameterEntity { get; }
+
     /// <summary>Gets where the declaration was written; <see langword="default"/> when the parser did not record locations.</summary>
     internal DocumentLocation Location { get; }
 }

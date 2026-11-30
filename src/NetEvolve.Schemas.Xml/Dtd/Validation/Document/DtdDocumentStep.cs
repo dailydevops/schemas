@@ -24,9 +24,9 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 /// </para>
 /// <para>
 /// Limitations: the four constraints that depend on parse-time facts (Unique Element Type Declaration and the three nesting
-/// constraints) are reported only for a model that implements <see cref="IDtdAnomalySource"/>, which the parser model does not
-/// yet (#608); declaration-time reports use <see cref="DtdValidationContext.DocumentTypeLocation"/> until per-declaration
-/// locations exist (#608). The third clause of Standalone Document Declaration reads
+/// constraints) are reported only for a model that implements <see cref="IDtdAnomalySource"/> and holds the facts, which the
+/// parser model does when the validating pipeline asks for them (#608); the other declaration-time reports use
+/// <see cref="DtdValidationContext.DocumentTypeLocation"/> although the model now records the location of each declaration. The third clause of Standalone Document Declaration reads
 /// <see cref="ValidationAttributeInfo.IsChangedByNormalization"/>, which the attribute normalization (XML-16) sets, and it
 /// applies to every type except CDATA (the tokenized, notation and enumerated types), as sections 2.9 and 3.3.3 word it. The
 /// second clause sees references in content only, because the entity reference event is not raised in attribute values; with

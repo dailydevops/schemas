@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Declarations;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.External.Subset;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
@@ -19,7 +21,10 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// text, which must hold complete declarations (WFC PE Between Declarations); a reference inside a declaration is
 /// recognized in external text only (WFC PEs in Internal Subset), and in an entity value there it is included in the
 /// literal; the nesting validity constraints of parameter entities and conditional sections (Proper Declaration/PE Nesting,
-/// Proper Group/PE Nesting, Proper Conditional Section/PE Nesting) are not reported (XML-67, #608); a parameter entity
+/// Proper Group/PE Nesting, Proper Conditional Section/PE Nesting) and a dropped second element declaration are recorded as
+/// anomaly facts, and the location of each declaration as well, only when the caller asks for them (design #122, D4; #608),
+/// and the document step reports them (XML-67); the location of an internal parameter entity's replacement text is the
+/// location of its reference, because that text has no position of its own; a parameter entity
 /// that is referenced while its own replacement text is open, directly or through others, is recursion (<c>XML0020</c>,
 /// WFC No Recursion, checked before the depth limit); an IGNORE section must end in the text that opened it; the external
 /// subset and an external parameter entity between declarations are read through a window of one unit (a declaration, a
@@ -45,6 +50,17 @@ internal sealed partial class DtdSubsetParser
     private int _declarations;
     private XmlErrorCode? _error;
 
+    // Locations and parse-time facts are recorded only when the validating pipeline asks for them (design #122, D4).
+    private readonly bool _record;
+    private DtdTextCursor _cursor = new(null, 1, 1);
+
+    // The text and the location where the unit that is parsed starts: a declaration or a conditional section opener.
+    private DtdTextCursor _unitCursor = new(null, 1, 1);
+    private DocumentLocation _unitLocation;
+
+    // The openers of the INCLUDE sections that are open, with whether their nesting fact is already recorded.
+    private readonly List<(DtdTextCursor Cursor, DocumentLocation Location, bool Reported)> _sections = [];
+
     private DtdSubsetParser(
         DtdDeclarationBuilder builder,
         XmlReaderLimits limits,
@@ -56,6 +72,7 @@ internal sealed partial class DtdSubsetParser
         _builder = builder;
         _limits = limits;
         _external = external;
+        _record = builder.RecordAnomalies;
         _maxDeclarations = external?.MaxDeclarations ?? DtdValidationLimits.Default.MaxDeclarations;
     }
 
@@ -111,10 +128,21 @@ internal sealed partial class DtdSubsetParser
         var name = doctype.Name.ToString();
         var publicId = NullIfEmpty(doctype.PublicId);
         var systemId = NullIfEmpty(doctype.SystemId);
-        var builder = new DtdDeclarationBuilder(name, publicId, systemId);
+        var builder = new DtdDeclarationBuilder(name, publicId, systemId, recordFacts);
         var parser = new DtdSubsetParser(builder, limits, external, nameEdition);
         if (
-            !parser.ParseSequence(doctype.InternalSubset.ToString(), 0, inExternal: false, baseUri, null)
+            !parser.ParseSequence(
+                doctype.InternalSubset.ToString(),
+                0,
+                inExternal: false,
+                baseUri,
+                null,
+                new DtdTextCursor(
+                    baseUri,
+                    subsetStart.Line == 0 ? 1 : subsetStart.Line,
+                    subsetStart.Line == 0 ? 1 : subsetStart.Column
+                )
+            )
             || (
                 external is not null
                 && systemId is not null
@@ -134,13 +162,22 @@ internal sealed partial class DtdSubsetParser
 
     // Parses `text` as a sequence of declarations (the subset itself, or the replacement text of a parameter entity) that
     // continues the context of the caller.
-    private bool ParseSequence(string text, int depth) => ParseSequence(text, depth, _inExternal, _baseUri, null);
+    private bool ParseSequence(string text, int depth, DtdTextCursor cursor) =>
+        ParseSequence(text, depth, _inExternal, _baseUri, null, cursor);
 
     // Parses `text` as a sequence of complete declarations; `inExternal` tells whether it is external text. The text of
     // `source` follows `text` in chunks: the window holds the unit that is parsed and is refilled from the source.
-    private bool ParseSequence(string text, int depth, bool inExternal, string? baseUri, ExternalSubsetText? source)
+    private bool ParseSequence(
+        string text,
+        int depth,
+        bool inExternal,
+        string? baseUri,
+        ExternalSubsetText? source,
+        DtdTextCursor cursor
+    )
     {
         var saved = SaveContext();
+        _cursor = cursor;
         _text = text;
         _pos = 0;
         _depth = depth;
@@ -176,6 +213,12 @@ internal sealed partial class DtdSubsetParser
                 return true;
             }
 
+            if (_record)
+            {
+                _unitCursor = _cursor;
+                _unitLocation = Here();
+            }
+
             var ok = _text[_pos] switch
             {
                 '%' => ParseReference(),
@@ -199,6 +242,7 @@ internal sealed partial class DtdSubsetParser
     // Production 69 between declarations: the replacement text is included as a sequence of complete declarations.
     private bool ParseReference()
     {
+        var at = Here();
         _pos++;
         if (!ScanName(out var name))
         {
@@ -217,7 +261,7 @@ internal sealed partial class DtdSubsetParser
             // Without an external subset the entity cannot be declared elsewhere (WFC Entity Declared).
             if (_inExternal || _builder.HasExternalSubset)
             {
-                _builder.AddUndeclaredParameterEntityReference(name);
+                _builder.AddUndeclaredParameterEntityReference(name, at);
             }
 
             return _inExternal || _builder.HasExternalSubset || Fail(XmlErrorCodes.XML0008);
@@ -240,24 +284,37 @@ internal sealed partial class DtdSubsetParser
         }
 
         _open.Add(entity);
-        var ok = ParseEntityText(entity);
+        var ok = ParseEntityText(entity, at);
         _open.RemoveAt(_open.Count - 1);
 
         return ok;
     }
 
-    private bool ParseEntityText(DtdEntityDeclaration entity)
+    private bool ParseEntityText(DtdEntityDeclaration entity, DocumentLocation at)
     {
         if (entity.Value is not null)
         {
-            return Charge(entity.Value.Length) ? ParseSequence(entity.Value, Nesting + 1) : Fail(XmlErrorCodes.XML1109);
+            return Charge(entity.Value.Length)
+                ? ParseSequence(
+                    entity.Value,
+                    Nesting + 1,
+                    new DtdTextCursor(at.Source, at.Line, at.Column, pinned: true)
+                )
+                : Fail(XmlErrorCodes.XML1109);
         }
 
         ExternalSubsetText? opened = null;
         try
         {
             return TryOpen(entity, out opened)
-                && ParseSequence(string.Empty, Nesting + 1, inExternal: true, opened!.BaseUri, opened);
+                && ParseSequence(
+                    string.Empty,
+                    Nesting + 1,
+                    inExternal: true,
+                    opened!.BaseUri,
+                    opened,
+                    new DtdTextCursor(opened.BaseUri, 1, 1)
+                );
         }
         finally
         {
@@ -312,10 +369,35 @@ internal sealed partial class DtdSubsetParser
         _ = SkipSpaces();
         if (_pos < _text.Length && _text[_pos] == '>')
         {
+            CheckDeclarationClose();
             _pos++;
             return true;
         }
 
         return FailHere();
+    }
+
+    // The location of the position, default when locations are not recorded.
+    private DocumentLocation Here() => _record ? _cursor.Locate(_text, _pos) : default;
+
+    // The text and the location of the position, for a group.
+    private (DtdTextCursor Cursor, DocumentLocation Location) Opener() => (_cursor, Here());
+
+    // Proper Declaration/PE Nesting (section 2.8): the declaration ends in another text than it started in.
+    private void CheckDeclarationClose()
+    {
+        if (_record && !ReferenceEquals(_unitCursor, _cursor))
+        {
+            _builder.AddAnomaly(DtdAnomalyKind.DeclarationNesting, _unitLocation);
+        }
+    }
+
+    // Proper Group/PE Nesting (section 3.2.1): the group ends in another text than it started in.
+    private void CheckGroupClose((DtdTextCursor Cursor, DocumentLocation Location) opener)
+    {
+        if (_record && !ReferenceEquals(opener.Cursor, _cursor))
+        {
+            _builder.AddAnomaly(DtdAnomalyKind.GroupNesting, opener.Location);
+        }
     }
 }

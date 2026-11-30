@@ -562,6 +562,11 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             XmlDoctypeParts.Slice(span, parts.SystemId),
             XmlDoctypeParts.Slice(span, parts.Subset)
         );
+        if (_doctypeHandler is IXmlDoctypeOrigin { RecordsLocations: true } origin)
+        {
+            origin.SubsetStart = Advance(position, span.Slice(0, parts.Subset.Start));
+        }
+
         var error = _doctypeHandler!.Handle(in info);
         if (error is not null)
         {
@@ -571,6 +576,28 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         _doctypeSeen = true;
         sink.Doctype(in info);
         return true;
+    }
+
+    // The position after `text`, which starts at `start`; a line end is LF, CR LF, or a lone CR.
+    private static XmlPosition Advance(XmlPosition start, ReadOnlySpan<char> text)
+    {
+        var line = start.Line;
+        var column = start.Column;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\n' || (c == '\r' && (i + 1 >= text.Length || text[i + 1] != '\n')))
+            {
+                line++;
+                column = 1;
+            }
+            else if (c != '\r')
+            {
+                column++;
+            }
+        }
+
+        return new XmlPosition(line, column, start.CharOffset + text.Length);
     }
 
     // Any event other than text ends the current text node and its length budget.
