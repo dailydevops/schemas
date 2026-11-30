@@ -460,8 +460,8 @@ public class SchematronReadmeTests
     }
 
     [Test]
-    [Arguments("template")]
-    [Arguments("apply-templates")]
+    [Arguments("apply-imports")]
+    [Arguments("next-match")]
     public async Task XsltElement_NotInTheRegistry_InASchema_RaisesTheUnsupportedConstructError(
         string element,
         CancellationToken cancellationToken

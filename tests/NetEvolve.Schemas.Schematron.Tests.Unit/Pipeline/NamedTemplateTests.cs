@@ -629,9 +629,9 @@ public class NamedTemplateTests
     }
 
     [Test]
-    [Arguments("<xsl:template name=\"t\" match=\"/\"/>")]
-    [Arguments("<xsl:template match=\"/\"/>")]
-    public async Task Template_WithAMatchAttribute_IsTheUnsupportedConstructError(string declaration)
+    [Arguments("<xsl:template name=\"t\" match=\"/\" mode=\"m\"/>")]
+    [Arguments("<xsl:template match=\"/\" mode=\"m\"/>")]
+    public async Task Template_WithAMatchAndAMode_IsTheUnsupportedConstructError(string declaration)
     {
         var failure = Capture(() => _ = Inline(declaration, "true()"));
 

@@ -42,6 +42,49 @@ internal sealed class PatternMatcher : IPatternMatcher
         return ((PatternPlan)compiled).Priorities;
     }
 
+    /// <summary>
+    /// Matches a node and answers the highest default priority among the alternatives that match: a union pattern stands for one rule per
+    /// alternative (XSLT 2.0 section 6.4).
+    /// </summary>
+    /// <param name="compiled">The pattern this matcher compiled.</param>
+    /// <param name="run">The run that evaluates the predicates.</param>
+    /// <param name="candidate">The node.</param>
+    /// <param name="matched">Whether an alternative matches.</param>
+    /// <param name="priority">The highest default priority of a matching alternative; zero when none matches.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when a predicate failed.</returns>
+    internal static QueryStatus MatchesWithPriority(
+        CompiledPattern compiled,
+        IQueryRun run,
+        in XPathNode candidate,
+        out bool matched,
+        out decimal priority
+    )
+    {
+        ArgumentNullException.ThrowIfNull(compiled);
+        ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(candidate.Tree);
+
+        var plan = (PatternPlan)compiled;
+        matched = false;
+        priority = 0m;
+        for (var i = 0; i < plan.Alternatives.Length; i++)
+        {
+            var status = plan.Alternatives[i].Matches(run, in candidate, out var hit);
+            if (status != QueryStatus.Ok)
+            {
+                return status;
+            }
+
+            if (hit && (!matched || plan.Priorities[i] > priority))
+            {
+                matched = true;
+                priority = plan.Priorities[i];
+            }
+        }
+
+        return QueryStatus.Ok;
+    }
+
     /// <inheritdoc />
     public bool TryCompile(
         ReadOnlySpan<char> pattern,

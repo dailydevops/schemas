@@ -5,15 +5,34 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
-/// Collects the named templates of one schema. Two templates with the same expanded name at the same import precedence are the static
-/// error XTSE0660; the one of the higher precedence wins, and one of a lower precedence is ignored (XSLT 2.0 section 10.1).
+/// Collects the templates of one schema. A matching template is added in declaration order, and the choice among them is made per node
+/// at run time. Two named templates with the same expanded name at the same import precedence are the static error XTSE0660; the one of the higher precedence wins, and one of a lower precedence is ignored (XSLT 2.0 section 10.1).
 /// </summary>
 internal sealed class XsltTemplateTableBuilder
 {
     private readonly Dictionary<XPathQName, (XsltTemplateComponent Template, int Precedence)> _byName = [];
+    private readonly List<XsltMatchRule> _rules = [];
+
+    /// <summary>Adds a matching template to the rules; the same template at the same precedence is added once.</summary>
+    /// <param name="template">The template; its match pattern is set.</param>
+    /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
+    internal void AddMatch(XsltTemplateComponent template, int precedence)
+    {
+        ArgumentNullException.ThrowIfNull(template);
+
+        foreach (var rule in _rules)
+        {
+            if (ReferenceEquals(rule.Template, template) && rule.Precedence == precedence)
+            {
+                return;
+            }
+        }
+
+        _rules.Add(new XsltMatchRule(template, precedence, _rules.Count));
+    }
 
     /// <summary>Adds a template.</summary>
-    /// <param name="template">The template.</param>
+    /// <param name="template">The template; it has a name.</param>
     /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
     /// <param name="problem">The problem when the result is <see langword="false"/>: NES3200 with <c>XTSE0660</c>.</param>
     /// <returns><see langword="false"/> when a template of the same name and precedence is already added.</returns>
@@ -22,9 +41,10 @@ internal sealed class XsltTemplateTableBuilder
         ArgumentNullException.ThrowIfNull(template);
 
         problem = default;
-        if (!_byName.TryGetValue(template.Name, out var existing) || precedence > existing.Precedence)
+        var key = template.Name!.Value;
+        if (!_byName.TryGetValue(key, out var existing) || precedence > existing.Precedence)
         {
-            _byName[template.Name] = (template, precedence);
+            _byName[key] = (template, precedence);
             return true;
         }
 
@@ -46,7 +66,7 @@ internal sealed class XsltTemplateTableBuilder
     /// <returns>The table.</returns>
     internal XsltTemplateTable Build()
     {
-        if (_byName.Count == 0)
+        if (_byName.Count == 0 && _rules.Count == 0)
         {
             return XsltTemplateTable.Empty;
         }
@@ -57,6 +77,6 @@ internal sealed class XsltTemplateTableBuilder
             byName.Add(pair.Key, pair.Value.Template);
         }
 
-        return new XsltTemplateTable(byName);
+        return new XsltTemplateTable(byName, _rules.ToArray());
     }
 }

@@ -150,11 +150,11 @@ public class CompilationFailureTests
     public async Task XsltDeclaration_ThatNoInstructionHandles_IsReportedAsUnsupported()
     {
         var failure = BuildFailure(
-            Wrap("<xsl:template xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" match=\"/\"/>" + Pattern)
+            Wrap("<xsl:apply-imports xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"/>" + Pattern)
         );
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(failure.Issues.Single().Message).Contains("xsl:template");
+        await Assert.That(failure.Issues.Single().Message).Contains("xsl:apply-imports");
     }
 
     [Test]

@@ -170,10 +170,21 @@ internal static class ValidationRun
                 );
             }
 
-            if (tables.Templates.Count > 0)
+            // Always present, so that xsl:apply-templates runs the built-in rules also in a schema without a template. A recoverable
+            // error of the templates (XTRE0540) is a warning issue and does not fail the run.
+            host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder)
             {
-                host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder);
-            }
+                Warn = warning =>
+                    collector.Add(
+                        new ValidationIssue(
+                            warning.Code,
+                            IssueSeverity.Warning,
+                            warning.Message,
+                            warning.Location,
+                            warning.Constraint
+                        )
+                    ),
+            };
 
             functionRun.FunctionCalls = host;
         }

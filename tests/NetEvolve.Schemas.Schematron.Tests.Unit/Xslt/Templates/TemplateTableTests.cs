@@ -5,12 +5,15 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Assertions;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions.FunctionTree;
 
 /// <summary>The table of named templates (XSLT 2.0 section 10.1, #15): the duplicate rule XTSE0660, import precedence, and the slots.</summary>
@@ -198,5 +201,34 @@ public class TemplateTableTests
 
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(declaration.Component.DisplayName).IsEqualTo("t");
+    }
+
+    [Test]
+    public async Task BuiltIn_MoreChildrenThanTheSequenceLimit_IsTheCodedLimitError()
+    {
+        using var run = new MiniRun();
+        var caller = new XsltTemplateCaller(XsltTemplateTable.Empty, run, new RecordingSlotBinder());
+        var frame = new XsltFrame(run) { MaxSequenceLength = 3 };
+        using var items = new ItemBuffer(3);
+        items.Item(XdmItem.FromNode(PatternTree.Build(PatternTree.Wide(5))));
+
+        var status = caller.TryApply(frame, new FakeSequenceSink(), items, new DocumentLocation(null, 2, 3));
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task BuiltIn_ExactlyTheSequenceLimitOfChildren_Runs()
+    {
+        using var run = new MiniRun();
+        var caller = new XsltTemplateCaller(XsltTemplateTable.Empty, run, new RecordingSlotBinder());
+        var frame = new XsltFrame(run) { MaxSequenceLength = 5 };
+        using var items = new ItemBuffer(5);
+        items.Item(XdmItem.FromNode(PatternTree.Build(PatternTree.Wide(5))));
+
+        var status = caller.TryApply(frame, new FakeSequenceSink(), items, new DocumentLocation(null, 2, 3));
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
     }
 }
