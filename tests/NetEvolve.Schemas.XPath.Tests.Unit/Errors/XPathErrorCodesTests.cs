@@ -80,7 +80,10 @@ public class XPathErrorCodesTests
         "FORG0010",
         "FOJS0001",
         "FOJS0003",
+        "FOJS0004",
         "FOJS0005",
+        "FOJS0006",
+        "FOJS0007",
         "FOAY0001",
         "FOAY0002",
     ];

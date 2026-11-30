@@ -35,13 +35,14 @@ internal readonly struct JsonOptions
 
     /// <summary>Reads the option map of a call.</summary>
     /// <param name="arguments">The arguments of the call; the option map is the second one when present.</param>
+    /// <param name="toXml"><see langword="true"/> for <c>fn:json-to-xml</c>: <c>retain</c> is allowed and the default, <c>use-last</c> is not, and <c>validate</c> is read.</param>
     /// <returns>The options.</returns>
     /// <exception cref="XPathException">An option has the wrong type (XPTY0004) or a value that is not allowed (FOJS0005).</exception>
-    internal static JsonOptions Read(System.ReadOnlySpan<XdmSequence> arguments)
+    internal static JsonOptions Read(System.ReadOnlySpan<XdmSequence> arguments, bool toXml = false)
     {
         if (arguments.Length < 2)
         {
-            return default;
+            return toXml ? new JsonOptions(false, JsonDuplicates.Retain, false, null) : default;
         }
 
         if (!XdmMap.TryRead(arguments[1], out var map))
@@ -51,7 +52,7 @@ internal readonly struct JsonOptions
 
         var liberal = false;
         var escape = false;
-        var duplicates = JsonDuplicates.UseFirst;
+        var duplicates = toXml ? JsonDuplicates.Retain : JsonDuplicates.UseFirst;
         XdmFunction? fallback = null;
         if (map!.TryGet(XdmItem.FromString("liberal"), out var value))
         {
@@ -69,9 +70,15 @@ internal readonly struct JsonOptions
             {
                 "reject" => JsonDuplicates.Reject,
                 "use-first" => JsonDuplicates.UseFirst,
-                "use-last" => JsonDuplicates.UseLast,
+                "use-last" when !toXml => JsonDuplicates.UseLast,
+                "retain" when toXml => JsonDuplicates.Retain,
                 _ => throw XPathErrors.Exception(XPathErrorCodes.FOJS0005),
             };
+        }
+
+        if (toXml && map.TryGet(XdmItem.FromString("validate"), out value) && Flag(value))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOJS0004);
         }
 
         if (map.TryGet(XdmItem.FromString("fallback"), out value))

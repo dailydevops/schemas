@@ -170,7 +170,19 @@ internal static class XPathErrorCodes
         "FOJS0003",
         "The input of map:merge has duplicate keys and the duplicates option is reject."
     );
+    internal static readonly XPathErrorCode FOJS0004 = Define(
+        "FOJS0004",
+        "Validation of the XML representation of JSON needs a schema-aware processor."
+    );
     internal static readonly XPathErrorCode FOJS0005 = Define("FOJS0005", "An option has an invalid value.");
+    internal static readonly XPathErrorCode FOJS0006 = Define(
+        "FOJS0006",
+        "The input is not a valid XML representation of JSON."
+    );
+    internal static readonly XPathErrorCode FOJS0007 = Define(
+        "FOJS0007",
+        "A string that is marked as escaped has an invalid escape sequence."
+    );
 
     internal static readonly XPathErrorCode FOAY0001 = Define("FOAY0001", "Array index out of bounds.");
     internal static readonly XPathErrorCode FOAY0002 = Define("FOAY0002", "Negative array length.");
