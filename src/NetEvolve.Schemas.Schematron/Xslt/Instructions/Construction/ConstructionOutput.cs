@@ -198,6 +198,30 @@ internal static class ConstructionOutput
         return false;
     }
 
+    /// <summary>Creates an item sink on the name table of the run, found through a temporary tree of the output sink.</summary>
+    /// <param name="frame">The frame that records the problem.</param>
+    /// <param name="sink">The output sink.</param>
+    /// <param name="location">The location of the instruction.</param>
+    /// <param name="items">The item sink when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="false"/> when the sink has no tree and the problem was recorded.</returns>
+    internal static bool TryNewItems(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in DocumentLocation location,
+        out ItemSequenceSink items
+    )
+    {
+        items = null!;
+        if (!TryBeginTree(frame, sink, location, out var probe))
+        {
+            return false;
+        }
+
+        items = new ItemSequenceSink(probe.Names);
+        _ = sink.EndTree(probe);
+        return true;
+    }
+
     /// <summary>Ends a temporary tree and pushes the node that it holds.</summary>
     /// <param name="sink">The item sink that began the tree.</param>
     /// <param name="owned">The tree, or <see langword="null"/> when the sink owns the tree and there is nothing to do.</param>
