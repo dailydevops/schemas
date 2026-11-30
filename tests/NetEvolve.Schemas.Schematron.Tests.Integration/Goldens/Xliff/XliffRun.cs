@@ -68,7 +68,7 @@ internal static class XliffRun
 
     /// <summary>
     /// The instances that do not have the verdict of their folder, each with the open issue that tracks it: #1363 for the cases that the
-    /// pinned upstream rule sets do not decide as stated, #1362 for the case that needs the NVDL attribute sections.
+    /// pinned upstream rule sets do not decide as stated.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, int> KnownFailures = new Dictionary<string, int>(
         StringComparer.Ordinal
@@ -78,7 +78,6 @@ internal static class XliffRun
         ["test-suite/core/invalid/bad_DuplicateExtElemIdsInFile.xlf"] = 1363,
         ["test-suite/core/invalid/bad_DuplicateExtElemIdsInGroup.xlf"] = 1363,
         ["test-suite/core/invalid/bad_DuplicateExtElemIdsInUnit.xlf"] = 1363,
-        ["test-suite/core/invalid/bad_InvalidFSAttribute.xlf"] = 1362,
         ["test-suite/core/invalid/bad_InvalidFragIdBadOrder.xlf"] = 1363,
         ["test-suite/core/invalid/bad_InvalidFragIdDuplicatedPrefix.xlf"] = 1363,
         ["test-suite/core/invalid/bad_InvalidFragIdMissplacedLeaf.xlf"] = 1363,
@@ -117,6 +116,10 @@ internal static class XliffRun
         ["test-suite/modules/valid/Good-res_source-has-no-content-and-href.xlf"] = 1363,
     };
 
+    /// <summary>The module schemas whose namespace the upstream NVDL script validates with <c>match="attributes"</c>.</summary>
+    private static readonly string[] AttributeSectionSchemas = ["fs.xsd", "itsm.xsd"];
+
+    private static readonly XNamespace Xsd = "http://www.w3.org/2001/XMLSchema";
     private static readonly XNamespace Svrl = "http://purl.oclc.org/dsdl/svrl";
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(10) };
     private static readonly SemaphoreSlim Gate = new(1, 1);
@@ -225,7 +228,19 @@ internal static class XliffRun
             ruleSets.Add(new KeyValuePair<string, ISchematronValidator>(file, validator));
         }
 
-        return new Validators(await builder.BuildAsync(cancellationToken), ruleSets);
+        var sections = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var file in AttributeSectionSchemas)
+        {
+            var schema = XDocument
+                .Parse(await File.ReadAllTextAsync(Path.Combine(schemas, file), cancellationToken))
+                .Root!;
+            sections[(string)schema.Attribute("targetNamespace")!] = schema
+                .Elements(Xsd + "attribute")
+                .Select(a => (string)a.Attribute("name")!)
+                .ToHashSet(StringComparer.Ordinal);
+        }
+
+        return new Validators(await builder.BuildAsync(cancellationToken), ruleSets, sections);
     }
 
     /// <summary>Gets the observed verdict of one instance: the problems of the XSD step and of every rule set.</summary>
@@ -254,6 +269,19 @@ internal static class XliffRun
         catch (Exception exception) when (exception is not (OperationCanceledException or OutOfMemoryException))
         {
             problems.Add($"xsd {exception.GetType().Name}: {exception.Message}");
+        }
+
+        // The NVDL sections with match="attributes" hand every attribute of the namespace to the module XSD, which declares them as
+        // global attributes; the combined XSD step validates foreign attributes laxly, so an undeclared one is checked here.
+        foreach (var attribute in XDocument.Load(new MemoryStream(bytes)).Descendants().Attributes())
+        {
+            if (
+                validators.AttributeSections.TryGetValue(attribute.Name.NamespaceName, out var declared)
+                && !declared.Contains(attribute.Name.LocalName)
+            )
+            {
+                problems.Add($"nvdl undeclared attribute {attribute.Name}");
+            }
         }
 
         foreach (var ruleSet in validators.RuleSets)
@@ -353,8 +381,10 @@ internal static class XliffRun
     /// <summary>The validators of the XSD step and of the rule sets.</summary>
     /// <param name="Xsd">The XSD validator over the core and the module schemas.</param>
     /// <param name="RuleSets">The Schematron validators by file name.</param>
+    /// <param name="AttributeSections">The declared attribute names by namespace of the NVDL attribute sections.</param>
     internal sealed record Validators(
         IXsdValidator Xsd,
-        IReadOnlyList<KeyValuePair<string, ISchematronValidator>> RuleSets
+        IReadOnlyList<KeyValuePair<string, ISchematronValidator>> RuleSets,
+        IReadOnlyDictionary<string, HashSet<string>> AttributeSections
     );
 }
