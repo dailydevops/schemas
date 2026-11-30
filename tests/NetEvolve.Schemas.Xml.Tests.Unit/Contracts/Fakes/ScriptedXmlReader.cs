@@ -12,6 +12,8 @@ internal sealed class ScriptedXmlReader : IXmlReader
 
     public XmlPosition Position { get; private set; }
 
+    public XmlPosition TokenStart => Position;
+
     public XmlDiagnostic? Diagnostic { get; private set; }
 
     public ScriptedXmlReader Event(XmlEventRecord record)

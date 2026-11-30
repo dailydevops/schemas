@@ -10,6 +10,9 @@ public interface IXmlReader
     /// <summary>Gets the position after the last event that was pumped.</summary>
     XmlPosition Position { get; }
 
+    /// <summary>Gets the position of the first character of the last pumped token.</summary>
+    XmlPosition TokenStart { get; }
+
     /// <summary>Gets the error, <see langword="null"/> unless <see cref="Pump{TSink}"/> returned <see cref="XmlReadStatus.Error"/>.</summary>
     XmlDiagnostic? Diagnostic { get; }
 

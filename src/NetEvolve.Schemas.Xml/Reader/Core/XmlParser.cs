@@ -112,6 +112,9 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     internal XmlPosition EventPosition { get; private set; }
 
     /// <inheritdoc />
+    public XmlPosition TokenStart => EventPosition;
+
+    /// <inheritdoc />
     public XmlDiagnostic? Diagnostic => _diagnostic;
 
     /// <summary>Supplies the next chunk of decoded characters; call <see cref="Pump{TSink}"/> afterwards.</summary>

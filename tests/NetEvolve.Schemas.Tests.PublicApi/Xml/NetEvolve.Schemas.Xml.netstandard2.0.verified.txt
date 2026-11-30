@@ -51,6 +51,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
     {
         NetEvolve.Schemas.Xml.Contracts.XmlDiagnostic? Diagnostic { get; }
         NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
+        NetEvolve.Schemas.Xml.Contracts.XmlPosition TokenStart { get; }
         NetEvolve.Schemas.Xml.Contracts.XmlReadStatus Pump<TSink>(ref TSink sink)
             where TSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink;
     }
@@ -1328,6 +1329,7 @@ namespace NetEvolve.Schemas.Xml.Input.Sequence
     {
         public NetEvolve.Schemas.Xml.Contracts.XmlDiagnostic? Diagnostic { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition TokenStart { get; }
         public void Dispose() { }
         public bool Equals(NetEvolve.Schemas.Xml.Input.Sequence.XmlSequenceReader other) { }
         public override bool Equals(object? obj) { }
@@ -1448,6 +1450,7 @@ namespace NetEvolve.Schemas.Xml.Reader.Pipeline
     {
         public NetEvolve.Schemas.Xml.Contracts.XmlDiagnostic? Diagnostic { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition TokenStart { get; }
         public void Dispose() { }
         public NetEvolve.Schemas.Xml.Contracts.XmlReadStatus Pump<TSink>(ref TSink sink)
             where TSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink { }
