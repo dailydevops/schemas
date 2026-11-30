@@ -52,6 +52,35 @@ public class CompilingBindingNamesTests
         await Assert.That(binding.Names[0]).IsEqualTo("n0");
     }
 
+    [Test]
+    public async Task Record_EmptyNamespaceName_IsIgnored()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+        var scope = new QueryStaticScope(
+            [new SchematronNamespace(new DocumentLocation("file:///s.sch", 1, 1), "e", string.Empty)],
+            [],
+            null,
+            SchematronEdition.Iso2016
+        );
+
+        binding.Record("e:x".AsSpan(), scope);
+
+        await Assert.That(binding.Names).IsEquivalentTo(["x"]);
+    }
+
+    [Test]
+    public async Task Record_NamespaceNameAtTheCap_IsNotAdded()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+        var text = string.Join(' ', System.Linq.Enumerable.Range(0, 4095).Select(i => "n" + i));
+        binding.Record(text.AsSpan(), Scope());
+
+        binding.Record("cbc:last cbc:more".AsSpan(), Scope());
+
+        await Assert.That(binding.Names.Count).IsEqualTo(4096);
+        await Assert.That(binding.Names[4095]).IsEqualTo("last");
+    }
+
     private sealed class NoBinding : IQueryBinding
     {
         public string Name => "none";
