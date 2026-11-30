@@ -20,7 +20,7 @@ internal sealed class UriCollectionFunction : DocumentFunction
     public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The argument is no URI (FODC0004) or the collection is not available (FODC0002).</exception>
+    /// <exception cref="Errors.XPathException">The argument is no URI (FODC0004) or the collection is not available (FODC0002).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var members = CollectionMembers(

@@ -49,12 +49,14 @@ internal sealed class SandboxedFileSystemResourceResolverCollectionTests : IDisp
     }
 
     [Test]
-    public async Task ResolveCollection_ByDefault_DeniesEveryCollection()
+    public async Task ResolveCollection_ByDefault_DeniesEveryCollection(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var request = new ResourceRequest(ResourceKind.XPathDocument, "dir", baseUri: null, resolvedUri: null);
         var resolver = new SandboxedFileSystemResourceResolver(_root);
 
-        await Assert.That(resolver.ResolveCollection(in request, CancellationToken.None)).IsNull();
+        await Assert.That(resolver.ResolveCollection(in request, cancellationToken)).IsNull();
         await Assert.That(List("dir", allow: false)).IsNull();
     }
 
@@ -66,22 +68,22 @@ internal sealed class SandboxedFileSystemResourceResolverCollectionTests : IDisp
         var members = List(reference);
 
         await Assert.That(members).IsNotNull();
-        await Assert
-            .That(members!.Select(m => m.Substring(m.LastIndexOf('/') + 1)).ToArray())
-            .IsEquivalentTo(["a.xml", "b.xml"]);
+        await Assert.That(members!.Select(m => Path.GetFileName(m)).ToArray()).IsEquivalentTo(["a.xml", "b.xml"]);
         await Assert.That(members[0].StartsWith("file:///", StringComparison.Ordinal)).IsTrue();
         await Assert.That(members[0].EndsWith("/root/dir/a.xml", StringComparison.Ordinal)).IsTrue();
     }
 
     [Test]
-    public async Task ResolveCollection_Members_CanBeResolvedAsResources()
+    public async Task ResolveCollection_Members_CanBeResolvedAsResources(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var resolver = new SandboxedFileSystemResourceResolver(_root, allowDirectoryEnumeration: true);
         var list = new ResourceRequest(ResourceKind.XPathDocument, "dir", baseUri: null, resolvedUri: null);
-        var member = resolver.ResolveCollection(in list, CancellationToken.None)![0];
+        var member = resolver.ResolveCollection(in list, cancellationToken)![0];
         var request = new ResourceRequest(ResourceKind.XPathDocument, member, baseUri: null, resolvedUri: member);
 
-        using var result = resolver.Resolve(in request, CancellationToken.None);
+        using var result = resolver.Resolve(in request, cancellationToken);
 
         await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
     }

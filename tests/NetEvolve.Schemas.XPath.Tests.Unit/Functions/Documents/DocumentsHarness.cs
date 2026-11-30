@@ -183,6 +183,7 @@ internal static class DocumentsHarness
         /// <inheritdoc />
         public IReadOnlyList<string>? ResolveCollection(in ResourceRequest request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Requests.Add((request.Kind, request.Reference, request.BaseUri, request.ResolvedUri));
             return Collections.TryGetValue(request.ResolvedUri ?? request.Reference, out var members) ? members : null;
         }
