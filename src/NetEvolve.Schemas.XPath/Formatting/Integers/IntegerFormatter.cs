@@ -17,6 +17,8 @@ using System.Text;
 /// </remarks>
 internal static class IntegerFormatter
 {
+    private const string Latin = "abcdefghijklmnopqrstuvwxyz";
+
     private static readonly string[] Ones =
     [
         "zero",
@@ -96,7 +98,7 @@ internal static class IntegerFormatter
     public static string Format(BigInteger value, IntegerPicture picture)
     {
         var magnitude = BigInteger.Abs(value);
-        var text = picture.Sequence == IntegerSequence.Decimal ? null : Sequence(magnitude, picture.Sequence);
+        var text = picture.Sequence == IntegerSequence.Decimal ? null : Sequence(magnitude, picture);
         text ??= Decimal(magnitude, picture);
         if (picture.Ordinal)
         {
@@ -106,13 +108,18 @@ internal static class IntegerFormatter
         return value.Sign < 0 ? "-" + text : text;
     }
 
-    private static string? Sequence(BigInteger value, IntegerSequence sequence)
+    private static string? Sequence(BigInteger value, IntegerPicture picture)
     {
+        var sequence = picture.Sequence;
         switch (sequence)
         {
+            case IntegerSequence.Alphabet:
+                return value.IsZero ? null : Alphabetic(value, picture.Alphabet!);
             case IntegerSequence.AlphaLower:
             case IntegerSequence.AlphaUpper:
-                return value.IsZero ? null : Alphabetic(value, sequence == IntegerSequence.AlphaUpper ? 'A' : 'a');
+                return value.IsZero
+                    ? null
+                    : Alphabetic(value, sequence == IntegerSequence.AlphaUpper ? Latin.ToUpperInvariant() : Latin);
             case IntegerSequence.RomanLower:
             case IntegerSequence.RomanUpper:
                 if (value.IsZero || value > 3999)
@@ -178,13 +185,13 @@ internal static class IntegerFormatter
         return null;
     }
 
-    private static string Alphabetic(BigInteger value, char first)
+    private static string Alphabetic(BigInteger value, string alphabet)
     {
         var letters = new StringBuilder();
         while (!value.IsZero)
         {
-            value = BigInteger.DivRem(value - 1, 26, out var remainder);
-            _ = letters.Insert(0, (char)(first + (int)remainder));
+            value = BigInteger.DivRem(value - 1, alphabet.Length, out var remainder);
+            _ = letters.Insert(0, alphabet[(int)remainder]);
         }
 
         return letters.ToString();
