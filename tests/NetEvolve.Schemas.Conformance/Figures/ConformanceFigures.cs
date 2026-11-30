@@ -81,6 +81,7 @@ public static class ConformanceFigures
         ArgumentNullException.ThrowIfNull(targetFramework);
 
         var counts = new Dictionary<string, SuiteCounts>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in Directory.EnumerateFiles(directory, "*.jsonl"))
         {
             foreach (var line in File.ReadLines(file))
@@ -103,7 +104,22 @@ public static class ConformanceFigures
                     continue;
                 }
 
-                var suite = root.GetProperty("suite").GetString()!;
+                if (!root.TryGetProperty("suite", out var suiteElement) || suiteElement.GetString() is not { } suite)
+                {
+                    throw new InvalidOperationException($"A report line in {file} has no suite.");
+                }
+
+                if (
+                    !seen.Add(
+                        $"{suite}|{root.GetProperty("testSet").GetString()}|{root.GetProperty("caseId").GetString()}"
+                    )
+                )
+                {
+                    throw new InvalidOperationException(
+                        $"The report repeats a case in {file}; empty the report folder before a run."
+                    );
+                }
+
                 var current = counts.GetValueOrDefault(suite);
                 counts[suite] = root.GetProperty("status").GetString() switch
                 {
@@ -158,6 +174,11 @@ public static class ConformanceFigures
     // The rate as the job summary prints it: truncated, never rounded up, to one decimal.
     internal static string Rate(int passed, int applicable)
     {
+        if (applicable == 0)
+        {
+            return "n/a";
+        }
+
         var tenths = (long)passed * 1000 / applicable;
         return FormattableString.Invariant($"{tenths / 10}.{tenths % 10}%");
     }

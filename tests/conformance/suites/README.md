@@ -6,12 +6,12 @@ fetch step live in `tests/NetEvolve.Schemas.Conformance`.
 
 ## Manifest fields
 
-| Field     | Required | Description                                                                              |
-| --------- | -------- | ---------------------------------------------------------------------------------------- |
+| Field     | Required | Description                                                                               |
+| --------- | -------- | ----------------------------------------------------------------------------------------- |
 | `key`     | yes      | Suite key. A plain name (no path separators), unique across all manifests in this folder. |
-| `url`     | yes      | Absolute `http` or `https` URL of the archive.                                           |
-| `sha256`  | yes      | SHA-256 (FIPS 180-4) of the archive as 64 hexadecimal characters, case-insensitive.      |
-| `archive` | yes      | Archive type: `zip` or `tar.gz`.                                                         |
+| `url`     | yes      | Absolute `http` or `https` URL of the archive.                                            |
+| `sha256`  | yes      | SHA-256 (FIPS 180-4) of the archive as 64 hexadecimal characters, case-insensitive.       |
+| `archive` | yes      | Archive type: `zip` or `tar.gz`.                                                          |
 | `subPath` | no       | Relative directory inside the archive that is the suite root. Must not leave the archive. |
 
 ```json
@@ -282,11 +282,11 @@ figures are those of one target framework leg (`--framework`, default `net10.0`,
 runs). The tests of the READMEs check only that a block is present and well formed, and the selected case counts are
 read from the selection files, so a feature or fix PR that changes a baseline or a selection edits no figure.
 
-| Block      | README                               | Source suites                                                  |
-| ---------- | ------------------------------------ | -------------------------------------------------------------- |
-| `xpath20`  | `src/NetEvolve.Schemas.XPath/README.md` | `NetEvolve.Schemas.XPath` and `tests/conformance/baselines/qt3` |
-| `xsd10`    | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.0 schema tests` and `... instance tests` |
-| `xsd11`    | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.1 schema tests` and `... instance tests` |
+| Block     | README                                  | Source suites                                                          |
+| --------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| `xpath20` | `src/NetEvolve.Schemas.XPath/README.md` | `NetEvolve.Schemas.XPath` and `tests/conformance/baselines/qt3`        |
+| `xsd10`   | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.0 schema tests` and `... instance tests` |
+| `xsd11`   | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.1 schema tests` and `... instance tests` |
 
 Refresh the figures from a real run (run from the repository root; the report folder must be empty before the run, the
 runs append):

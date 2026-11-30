@@ -394,7 +394,7 @@ public class Qt3Xp3SelectionTests
         var selection = await Qt3Xp3Selections.GetSelectionAsync(level, cancellationToken);
         var recorded = (await File.ReadAllLinesAsync(Qt3Xp3Selections.CountsFileOf(level), cancellationToken))
             .Where(line => line.Length > 0)
-            .Sum(line => int.Parse(line.Split('	')[^1], CultureInfo.InvariantCulture));
+            .Sum(line => int.Parse(line.Split('\t')[^1], CultureInfo.InvariantCulture));
         var xp20 = await Qt3Suite.GetSelectionAsync(cancellationToken);
 
         await Assert.That(selection.Selected.Count).IsEqualTo(recorded);

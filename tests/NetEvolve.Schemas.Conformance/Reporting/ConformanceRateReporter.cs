@@ -21,7 +21,8 @@ using NetEvolve.Schemas.Conformance.Results;
 /// denominator. The rate is truncated, never rounded up, to one decimal, so that 99.99 percent displays as
 /// 99.9 percent and only a suite without a single failure displays as 100.0 percent. The items are plain list
 /// items without a header, so the items of several test processes form one list. Every call that publishes to
-/// the summary also writes all cases of the run to the report files, also for a part row that repeats cases under its own label (the figure generator reads the labels); see <see cref="ConformanceReportFile"/>.
+/// the summary also writes all cases of the run to the report files, also for a part row that repeats cases under
+/// its own label (the figure generator reads the labels); see <see cref="ConformanceReportFile"/>.
 /// </remarks>
 public static class ConformanceRateReporter
 {
@@ -47,7 +48,7 @@ public static class ConformanceRateReporter
     /// <param name="targetFramework">The target framework of the test run.</param>
     /// <param name="report">The report of the run.</param>
     /// <param name="listCases">
-    /// <see langword="false"/> to show the counts only; a report that repeats the cases of another report passes it,
+    /// <see langword="false"/> to show the counts only; a report that repeats the cases of another report (a part row) passes it,
     /// so that a failed case is listed once.
     /// </param>
     /// <returns>The list item and, for a run with failures, one nested item per failed case; lines end with <c>\n</c>.</returns>
@@ -87,7 +88,8 @@ public static class ConformanceRateReporter
         ArgumentNullException.ThrowIfNull(targetFramework);
         ArgumentNullException.ThrowIfNull(report);
 
-        // A part row (listCases false) repeats cases of the whole suite under its own package label; the figure generator reads these labels.
+        // A part row (listCases false) repeats cases of the whole suite under its own package label;
+        // the figure generator reads these labels.
         ConformanceReportFile.Append(
             package,
             targetFramework,
