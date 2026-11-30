@@ -356,19 +356,23 @@ internal static class ConstraintMatrix
             "Entity Declared",
             "4.1",
             "XML5024",
-            ["#647", "#935"],
+            ["#647"],
             [
                 Gp + "Gap_EntityDeclaredValidityForm_IsNotReported_Issue647",
-                Gp + "Gap_EntityDeclaredForParameterEntityReference_InTheExternalSubset_IsNotReported_Issue935",
-                Gp + "Gap_EntityDeclaredForParameterEntityReference_InAnEntityValue_IsNotReported_Issue935",
-                Gp + "Gap_EntityDeclaredForParameterEntityReference_InTheInternalSubset_IsNotReported_Issue935",
             ],
-            [DocumentStep + "DocumentReportTests.EntityDeclared_ReferenceToADeclaredEntity_ReportsNothing"],
+            [
+                DocumentStep + "DocumentReportTests.EntityDeclared_ReferenceToADeclaredEntity_ReportsNothing",
+                Vc + "EntityDeclared_DeclaredParameterEntityReference_IsValid",
+            ],
             [
                 DocumentStep
                     + "DocumentReportTests.EntityDeclared_ReferenceToAnUndeclaredEntity_ReportsXml5024AtTheReference_AndContinues",
+                Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInTheExternalSubset_ReportsXml5024",
+                Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInAnEntityValue_ReportsXml5024",
+                Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInTheInternalSubset_ReportsXml5024",
+                Vc + "EntityDeclared_UndeclaredParameterEntityReferenceInsideADeclaration_ReportsXml5024",
             ],
-            "The well-formedness form of the constraint is enforced (XML0008). The validity form for a general entity needs the entity reference event of #647; for a parameter entity (production 69) it needs a parse-time fact (#935)."
+            "The well-formedness form of the constraint is enforced (XML0008). The validity form for a general entity needs the entity reference event of #647; a parameter entity (production 69) is reported from a parse-time fact."
         ),
         Valid(
             "Notation Declared",
