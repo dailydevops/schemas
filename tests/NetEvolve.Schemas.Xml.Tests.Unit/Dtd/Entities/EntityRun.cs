@@ -9,5 +9,6 @@ internal sealed record EntityRun(
     string? Code,
     XmlPosition? ErrorPosition,
     string Events,
-    IReadOnlyList<XmlPosition> ElementPositions
+    IReadOnlyList<XmlPosition> ElementPositions,
+    XmlDiagnostic? Diagnostic = null
 );
