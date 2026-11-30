@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 /// <summary>A normalization form of <c>fn:normalize-unicode</c> (Unicode Standard Annex 15).</summary>
-/// <remarks>Limitation: the fully-normalized form is not supported (DEF-75, #87); it is not a member.</remarks>
 internal enum UnicodeNormalizationForm
 {
     /// <summary>Canonical decomposition, then canonical composition.</summary>
@@ -15,4 +14,7 @@ internal enum UnicodeNormalizationForm
 
     /// <summary>Compatibility decomposition.</summary>
     Nfkd = 3,
+
+    /// <summary>NFC, with a space before a leading composing character (Character Model for the World Wide Web 1.0, fully-normalized text).</summary>
+    FullyNormalized = 4,
 }

@@ -7,12 +7,13 @@ using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 
 /// <summary>
-/// The normalization forms NFC, NFD, NFKC, and NFKD of <c>fn:normalize-unicode</c> (Unicode Standard Annex 15), applied by embedded
+/// The normalization forms NFC, NFD, NFKC, NFKD, and fully-normalized of <c>fn:normalize-unicode</c> (Unicode Standard Annex 15), applied by embedded
 /// tables (<see cref="NormalizationTables"/>) of the one pinned Unicode version, so every target framework gives the same result and the
 /// platform's normalization, which differs between operating systems and runtimes, is never consulted.
 /// </summary>
 /// <remarks>
-/// Limitations: the fully-normalized form is not supported (DEF-75, #87). A surrogate that is not part of a valid pair is a starter that
+/// Limitations: the composing characters of the fully-normalized form are the code points with a non-zero combining class and the
+/// second code points of the canonical composition pairs (the Hangul vowel and trailing jamo included). A surrogate that is not part of a valid pair is a starter that
 /// takes part in no decomposition and no composition. The work area is a pooled array of the code points of the string, so the
 /// work is bounded by the length of the string and by the largest decomposition (18 code points).
 /// </remarks>
@@ -38,7 +39,7 @@ internal static class UnicodeNormalization
     /// <summary>Reads the name of a normalization form: trimmed of white space and case-insensitive for the ASCII letters.</summary>
     /// <param name="name">The name of the form.</param>
     /// <param name="form">Receives the form.</param>
-    /// <returns><see langword="true"/> for <c>NFC</c>, <c>NFD</c>, <c>NFKC</c>, and <c>NFKD</c>; <see langword="false"/> for every other name, the empty one included.</returns>
+    /// <returns><see langword="true"/> for <c>NFC</c>, <c>NFD</c>, <c>NFKC</c>, <c>NFKD</c>, and <c>FULLY-NORMALIZED</c>; <see langword="false"/> for every other name, the empty one included.</returns>
     public static bool TryParseForm(ReadOnlySpan<char> name, out UnicodeNormalizationForm form)
     {
         var start = 0;
@@ -69,6 +70,10 @@ internal static class UnicodeNormalization
         else if (Matches(trimmed, "NFKD"))
         {
             form = UnicodeNormalizationForm.Nfkd;
+        }
+        else if (Matches(trimmed, "FULLY-NORMALIZED"))
+        {
+            form = UnicodeNormalizationForm.FullyNormalized;
         }
         else
         {
@@ -110,7 +115,7 @@ internal static class UnicodeNormalization
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentOutOfRangeException.ThrowIfLessThan((int)form, (int)UnicodeNormalizationForm.Nfc);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)form, (int)UnicodeNormalizationForm.Nfkd);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)form, (int)UnicodeNormalizationForm.FullyNormalized);
 
         // ASCII is stable under all four forms.
         if (IsAscii(text))
@@ -132,7 +137,12 @@ internal static class UnicodeNormalization
             }
 
             Reorder(buffer, count);
-            if (form is UnicodeNormalizationForm.Nfc or UnicodeNormalizationForm.Nfkc)
+            if (
+                form
+                is UnicodeNormalizationForm.Nfc
+                    or UnicodeNormalizationForm.Nfkc
+                    or UnicodeNormalizationForm.FullyNormalized
+            )
             {
                 count = Compose(buffer, count);
             }
@@ -141,6 +151,11 @@ internal static class UnicodeNormalization
             var builder = new TextBuilder(initial, limits);
             try
             {
+                if (form is UnicodeNormalizationForm.FullyNormalized && count > 0 && IsComposing(buffer[0]))
+                {
+                    builder.AppendCodePoint(' ');
+                }
+
                 for (var i = 0; i < count; i++)
                 {
                     builder.AppendCodePoint(buffer[i]);
@@ -157,6 +172,32 @@ internal static class UnicodeNormalization
         finally
         {
             pool.Return(buffer);
+        }
+    }
+
+    // A composing character: a non-zero combining class, or the second code point of a canonical composition pair.
+    private static bool IsComposing(int codePoint) =>
+        CombiningClass(codePoint) != 0
+        || (uint)(codePoint - VowelBase) < VowelCount
+        || (uint)(codePoint - TrailBase - 1) < TrailCount - 1
+        || Array.BinarySearch(CompositionSeconds.Values, codePoint) >= 0;
+
+    // The sorted second code points of the embedded composition pairs, derived once on first use.
+    private static class CompositionSeconds
+    {
+        public static readonly int[] Values = Build();
+
+        private static int[] Build()
+        {
+            var keys = NormalizationTables.CompositionKeys;
+            var seconds = new int[keys.Length];
+            for (var i = 0; i < keys.Length; i++)
+            {
+                seconds[i] = (int)(keys[i] & 0xFFFFFFFF);
+            }
+
+            Array.Sort(seconds);
+            return seconds;
         }
     }
 

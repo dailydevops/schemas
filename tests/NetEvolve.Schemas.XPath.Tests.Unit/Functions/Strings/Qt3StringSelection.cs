@@ -1196,16 +1196,16 @@ internal static class Qt3StringSelection
         ("fn-normalize-unicode/K-NormalizeUnicodeFunc-11", "normalize-unicode(\"f oo\") eq \"f oo\"", "T"),
         ("fn-normalize-unicode/K-NormalizeUnicodeFunc-12", "normalize-unicode(\"f oo\", \"NFC\") eq \"f oo\"", "T"),
         (
-            "fn-normalize-unicode/cbcl-fn-normalize-unicode-001a",
+            "fn-normalize-unicode/cbcl-fn-normalize-unicode-001",
             "normalize-unicode(\"blah\",\"FULLY-NORMALIZED\")",
-            "X:FOCH0003"
+            "S:blah"
         ),
         ("fn-normalize-unicode/cbcl-fn-normalize-unicode-004", "normalize-unicode((),\"NFC\")", "S:"),
         ("fn-normalize-unicode/cbcl-fn-normalize-unicode-005", "normalize-unicode(\"\",\"NFC\")", "S:"),
         (
-            "fn-normalize-unicode/cbcl-fn-normalize-unicode-006a",
+            "fn-normalize-unicode/cbcl-fn-normalize-unicode-006",
             "normalize-unicode(codepoints-to-string(2494),\"FULLY-NORMALIZED\")",
-            "X:FOCH0003"
+            "S: া"
         ),
         (
             "fn-codepoints-to-string/fn-codepoints-to-string1args-1",
@@ -1539,8 +1539,8 @@ internal static class Qt3StringSelection
             "fn:error needs the evaluator-backed runner and its error alternatives: XP-14 (#295)"
         ),
         (
-            "fn-normalize-unicode/cbcl-fn-normalize-unicode-001",
-            "the case expects the fully-normalized form of fn:normalize-unicode: DEF-75 (#87)"
+            "fn-normalize-unicode/cbcl-fn-normalize-unicode-001a",
+            "the case expects FOCH0003 for the fully-normalized form, which fn:normalize-unicode supports: DEF-75 (#87)"
         ),
         (
             "fn-normalize-unicode/cbcl-fn-normalize-unicode-002",
@@ -1551,8 +1551,8 @@ internal static class Qt3StringSelection
             "a function of the boolean and numeric group: XP-58 (#271)"
         ),
         (
-            "fn-normalize-unicode/cbcl-fn-normalize-unicode-006",
-            "the case expects the fully-normalized form of fn:normalize-unicode: DEF-75 (#87)"
+            "fn-normalize-unicode/cbcl-fn-normalize-unicode-006a",
+            "the case expects FOCH0003 for the fully-normalized form, which fn:normalize-unicode supports: DEF-75 (#87)"
         ),
         (
             "fn-codepoints-to-string/cbcl-codepoints-to-string-005",

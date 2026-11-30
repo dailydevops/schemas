@@ -64,6 +64,12 @@ internal static class Qt3Selector
                     );
             case "xml-version" when dependency.Satisfied:
                 return !Array.TrueForAll(tokens, static t => string.Equals(t, "1.1", StringComparison.Ordinal));
+            case "unicode-normalization-form":
+                // NFC, NFD, NFKC, NFKD, and FULLY-NORMALIZED are supported (DEF-75, #87); a case for an absent form is not applicable.
+                return dependency.Satisfied
+                    == Array.TrueForAll(tokens, static t =>
+                        t is "NFC" or "NFD" or "NFKC" or "NFKD" or "FULLY-NORMALIZED"
+                    );
             case "xsd-version" when dependency.Satisfied:
                 return ContainsAny(tokens, "1.0");
             default:

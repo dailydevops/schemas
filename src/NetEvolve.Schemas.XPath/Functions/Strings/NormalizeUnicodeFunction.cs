@@ -7,8 +7,8 @@ using NetEvolve.Schemas.XPath.Errors;
 /// <summary>
 /// <c>fn:normalize-unicode</c> (Functions and Operators 1.0, 7.4.5): the argument in the normalization form of the second argument,
 /// NFC by default. The form name is trimmed of white space and compared without regard to the case of the ASCII letters; the
-/// zero-length form means no normalization; any other form, the fully-normalized form included (DEF-75, #87), is FOCH0003, which is
-/// raised before the argument is read, so it is also raised for the empty sequence.
+/// zero-length form means no normalization; FULLY-NORMALIZED is NFC with a space before a leading composing character (DEF-75, #87);
+/// any other form is FOCH0003, which is raised before the argument is read, so it is also raised for the empty sequence.
 /// </summary>
 internal sealed class NormalizeUnicodeFunction : TextFunction
 {

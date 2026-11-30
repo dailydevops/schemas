@@ -6,8 +6,8 @@ using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings.StringsHarness
 
 /// <summary>
 /// <c>fn:normalize-unicode</c> (Functions and Operators 1.0, 7.4.5): NFC, NFD, NFKC, and NFKD by embedded tables, the form name
-/// trimmed and case-insensitive, the zero-length form as no normalization, and FOCH0003 for every other form, the fully-normalized
-/// form included (DEF-75, #87). The whole table of the pinned Unicode version is checked against <c>NormalizationTest.txt</c> in <c>UnicodeNormalizationTests</c>.
+/// trimmed and case-insensitive, the zero-length form as no normalization, the fully-normalized form as NFC with a space before a
+/// leading composing character (DEF-75, #87), and FOCH0003 for every other form. The whole table of the pinned Unicode version is checked against <c>NormalizationTest.txt</c> in <c>UnicodeNormalizationTests</c>.
 /// </summary>
 public class NormalizeUnicodeTests
 {
@@ -61,8 +61,6 @@ public class NormalizeUnicodeTests
     }
 
     [Test]
-    [Arguments("FULLY-NORMALIZED")]
-    [Arguments("fully-normalized")]
     [Arguments("NFX")]
     [Arguments("example.com/notSupported/")]
     [Arguments("N F C")]
@@ -73,11 +71,31 @@ public class NormalizeUnicodeTests
     [Test]
     public async Task UnsupportedForm_IsRaisedForTheEmptyStringAndTheEmptySequenceToo()
     {
-        await Assert.That(Text("normalize-unicode", Str(""), Str("FULLY-NORMALIZED"))).IsEqualTo("error:FOCH0003");
-        await Assert
-            .That(Text("normalize-unicode", XdmSequence.Empty, Str("FULLY-NORMALIZED")))
-            .IsEqualTo("error:FOCH0003");
+        await Assert.That(Text("normalize-unicode", Str(""), Str("NFX"))).IsEqualTo("error:FOCH0003");
+        await Assert.That(Text("normalize-unicode", XdmSequence.Empty, Str("NFX"))).IsEqualTo("error:FOCH0003");
     }
+
+    [Test]
+    [Arguments("blah", "blah")]
+    [Arguments("", "")]
+    [Arguments("Å", "Å")] // already composed after NFC: no composing character leads
+    [Arguments("া", " া")] // second code point of a composition pair
+    [Arguments("́a", " ́a")] // a non-zero combining class
+    [Arguments("ᅡ", " ᅡ")] // Hangul vowel jamo
+    [Arguments("ᆨ", " ᆨ")] // Hangul trailing jamo
+    [Arguments("ᄀ", "ᄀ")] // Hangul leading jamo composes only after nothing
+    [Arguments("q́", "q́")] // a composing character that does not lead
+    public async Task FullyNormalized_IsNfcWithASpaceBeforeALeadingComposingCharacter(string input, string expected)
+    {
+        await Assert.That(Hex(Text("normalize-unicode", Str(input), Str("FULLY-NORMALIZED")))).IsEqualTo(Hex(expected));
+        await Assert
+            .That(Hex(Text("normalize-unicode", Str(input), Str(" fully-normalized "))))
+            .IsEqualTo(Hex(expected));
+    }
+
+    [Test]
+    public async Task FullyNormalized_OfTheEmptySequence_IsTheEmptyString() =>
+        await Assert.That(Shown("normalize-unicode", XdmSequence.Empty, Str("FULLY-NORMALIZED"))).IsEqualTo("string:");
 
     [Test]
     public async Task EmptySequence_IsTheEmptyString()

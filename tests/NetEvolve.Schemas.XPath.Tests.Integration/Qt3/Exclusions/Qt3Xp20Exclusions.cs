@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 /// the cases the dependency filter of <see cref="Qt3Selector"/> removes.
 /// </summary>
 /// <remarks>
-/// Limitation: no case of the pinned suite is excluded for DEF-43, DEF-49, or DEF-75 today, because the dependency filter does not
+/// Limitation: no case of the pinned suite is excluded for DEF-43 or DEF-49 today, because the dependency filter does not
 /// remove them; the guard accepts these IDs so an entry can name them once the filter does. No excluded case is a disputed suite case.
 /// </remarks>
 internal static class Qt3Xp20Exclusions
@@ -46,6 +46,11 @@ internal static class Qt3Xp20Exclusions
                 null
             ),
             "xml-version 1.1" => ("xml-1.1.txt", "an XML 1.1 case; the documents of the runner are XML 1.0", null),
+            "unicode-normalization-form FULLY-NORMALIZED" => (
+                "unicode-normalization-form.txt",
+                "a case for an implementation without the fully-normalized form of fn:normalize-unicode",
+                null
+            ),
             "xsd-version 1.1" => ("xsd-1.1.txt", "an XSD 1.1 case; the library targets XSD 1.0", null),
             _ when dependency.StartsWith("spec ", StringComparison.Ordinal) => (
                 "spec-not-applicable.txt",

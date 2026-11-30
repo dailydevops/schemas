@@ -3,11 +3,18 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 public class Qt3Xp20SelectionTests
 {
     /// <summary>The number of XPath 2.0 cases the filter selects; a change of the filter or of the pinned suite makes it red.</summary>
-    private const int SelectedXp20Cases = 15288;
+    private const int SelectedXp20Cases = 15286;
 
     internal const int TotalCases = 31821;
 
-    private static readonly string[] DependencyTypes = ["spec ", "feature ", "xml-version ", "xsd-version "];
+    private static readonly string[] DependencyTypes =
+    [
+        "spec ",
+        "feature ",
+        "unicode-normalization-form ",
+        "xml-version ",
+        "xsd-version ",
+    ];
 
     [Test]
     public async Task Selection_Xp20_CountIsFixed(CancellationToken cancellationToken)

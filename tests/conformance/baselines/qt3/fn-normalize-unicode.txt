@@ -1,3 +1,1 @@
 fn-normalize-unicode/K-NormalizeUnicodeFunc-13
-fn-normalize-unicode/cbcl-fn-normalize-unicode-001
-fn-normalize-unicode/cbcl-fn-normalize-unicode-006
