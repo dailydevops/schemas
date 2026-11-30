@@ -88,7 +88,7 @@ public class DtdEntryReadmeTests
 
         await Assert.That(readme).Contains("**External access is off by default.**");
         await Assert.That(readme).Contains("**A stream and a sequence are buffered.**");
-        await Assert.That(readme).Contains("**One core limit is not applied to external resources.**");
+        await Assert.That(readme).Contains("**Core limits on external resources.**");
         await Assert.That(readme).Contains("MaxExternalResources");
         await Assert.That(readme).Contains("MaxResourceSize");
         await Assert.That(readme).Contains("[#926](https://github.com/dailydevops/schemas/issues/926)");

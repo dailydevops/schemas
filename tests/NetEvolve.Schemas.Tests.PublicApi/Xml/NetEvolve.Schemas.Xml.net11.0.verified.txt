@@ -141,6 +141,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML1114;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML1115;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML1116;
+        public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML1120;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML2001;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML2002;
         public static readonly NetEvolve.Schemas.Xml.Contracts.XmlErrorCode XML3001;

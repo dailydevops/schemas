@@ -22,8 +22,9 @@ using NetEvolve.Schemas.Xml.Limits;
 /// <c>MaxEntityExpansionCharacters</c> (<c>XML1109</c>) when the frame is read. The loader belongs to one document and is
 /// not thread-safe. The loader owns the budgets of the document: the external subset and the external general entities share
 /// them, and the internal entity stack charges the characters of its replacement texts to them (XML-62). Limitations:
-/// <c>MaxResourceSize</c> is not applied: the bytes of a frame are
-/// bounded by the expansion budget, because a frame is read in chunks and never buffered completely (#122, D9 rule 5).
+/// <c>MaxResourceSize</c> of the core limits bounds the bytes of every resource: a frame counts the bytes it reads from the
+/// resolver stream (or the length of a memory result) and refuses the resource over the limit with <c>XML1120</c>, which maps
+/// to the core code <c>NES0007</c>; the stream is disposed on the overrun. The expansion budget still bounds the decoded characters.
 /// An <c>xml:base</c> attribute does not take part in the resolution (#122, section 12).
 /// The budget of requests is <c>MaxExternalEntityRequests</c> (32 by default). The core <c>MaxExternalResources</c> lowers it
 /// only when the caller set it to a value other than its default of 16, and then the smaller value wins; a core limit left at
@@ -41,6 +42,7 @@ internal sealed class ExternalEntityLoader
     private XmlBudget _depth;
     private XmlBudget _requests;
     private XmlBudget _expansion;
+    private readonly long _maxResourceSize;
 
     /// <summary>Initializes a new instance of the <see cref="ExternalEntityLoader"/> class.</summary>
     /// <param name="options">The options: the resolver, the flags, and the limits of DTD validation.</param>
@@ -52,6 +54,7 @@ internal sealed class ExternalEntityLoader
 
         _options = options;
         _limits = limits;
+        _maxResourceSize = options.Limits.MaxResourceSize;
         _depth = XmlBudget.EntityDepth(limits);
         _expansion = XmlBudget.ExpansionCharacters(limits);
         var core = options.Limits.MaxExternalResources;
@@ -128,6 +131,9 @@ internal sealed class ExternalEntityLoader
             }
         }
     }
+
+    /// <summary>Gets the most bytes one external resource may hold (<c>MaxResourceSize</c>, <c>XML1120</c>).</summary>
+    internal long MaxResourceSize => _maxResourceSize;
 
     /// <summary>Charges decoded characters of a frame to the expansion budget.</summary>
     /// <param name="count">The number of characters.</param>

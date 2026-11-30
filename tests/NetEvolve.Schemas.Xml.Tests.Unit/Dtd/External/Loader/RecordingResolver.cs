@@ -10,7 +10,14 @@ internal sealed class RecordingResolver : IResourceResolver
 {
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
 
-    private sealed record Entry(byte[] Content, string? FinalUri, int MaxRead, bool AsMemory, bool FailOnRead);
+    private sealed record Entry(
+        byte[] Content,
+        string? FinalUri,
+        int MaxRead,
+        bool AsMemory,
+        bool FailOnRead,
+        bool Seekable
+    );
 
     /// <summary>Gets the requests received, in order.</summary>
     internal List<ResourceRequest> Requests { get; } = [];
@@ -25,10 +32,11 @@ internal sealed class RecordingResolver : IResourceResolver
         string? finalUri = null,
         int maxRead = int.MaxValue,
         bool asMemory = false,
-        bool failOnRead = false
+        bool failOnRead = false,
+        bool seekable = true
     )
     {
-        _entries[uri] = new Entry(content, finalUri, maxRead, asMemory, failOnRead);
+        _entries[uri] = new Entry(content, finalUri, maxRead, asMemory, failOnRead, seekable);
 
         return this;
     }
@@ -48,7 +56,11 @@ internal sealed class RecordingResolver : IResourceResolver
             return ResourceResult.Found(new ReadOnlyMemory<byte>(entry.Content), entry.FinalUri);
         }
 
-        var stream = new TrackingStream(entry.Content, entry.MaxRead) { FailOnRead = entry.FailOnRead };
+        var stream = new TrackingStream(entry.Content, entry.MaxRead)
+        {
+            FailOnRead = entry.FailOnRead,
+            Seekable = entry.Seekable,
+        };
         Streams.Add(stream);
 
         return ResourceResult.Found(stream, entry.FinalUri);
