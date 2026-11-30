@@ -35,8 +35,13 @@ using NetEvolve.Schemas.Xsd.Elements;
 /// (<see cref="SubsumptionVerdict.Undecided"/>). The search also stops at a work limit and at a ceiling of the memory of its zones.
 /// </para>
 /// <para>
-/// Limitations: the values of counters that are not run in step, and more than <see cref="WidenAfter"/> per pair of positions,
-/// are not decided; the restriction as a language is read with the priority of an element declaration, so a sequence that
+/// Counters that are not run in step take points that repeat with a period, each phase on a line with its own step; the
+/// points of such a loop are replaced by one progression per phase (<see cref="CounterZone.Progression"/>), which keeps the
+/// values exactly, up to the largest value of each counter.
+/// </para>
+/// <para>
+/// Limitations: the values of counters that are not run in step, more than <see cref="WidenAfter"/> per pair of positions,
+/// and that do not repeat with a period of at most <see cref="MaxPeriod"/>, are not decided; the restriction as a language is read with the priority of an element declaration, so a sequence that
 /// the base could take only through a wildcard where an element declaration of the same name has priority is not accepted.
 /// </para>
 /// </remarks>
@@ -47,6 +52,9 @@ internal sealed class SubsumptionSearch
 
     /// <summary>The number of different zones of one pair of positions that are kept before their hull is widened.</summary>
     internal const int WidenAfter = 64;
+
+    /// <summary>The longest period of points, in turn on lines with their own steps, that is replaced by progressions.</summary>
+    internal const int MaxPeriod = 8;
 
     /// <summary>The number of different zones of one pair of positions that are kept when they are not the points of one line, which counters that sum up (the members of a substitution group) reach.</summary>
     internal const int WidenScatteredAfter = 8192;
@@ -351,6 +359,25 @@ internal sealed class SubsumptionSearch
         }
 
         var next = NextPoint(pair.Zones);
+        if (next is null && pair.Zones.Count >= pair.NextAcceleration)
+        {
+            pair.NextAcceleration = pair.Zones.Count * 2;
+
+            // Counters that are not run in step are the points of lines with other steps than one, in turn; the progressions
+            // that hold the lines are exact, so that the values are not given up.
+            if (CounterZone.Accelerate(pair.Zones, _caps, MaxPeriod) is { } progressions)
+            {
+                pair.Zones.Clear();
+                pair.Zones.AddRange(progressions);
+                foreach (var progression in progressions)
+                {
+                    Enqueue(restrictionSource, baseSource, progression, pair.Exact);
+                }
+
+                return;
+            }
+        }
+
         if (next is null && pair.Zones.Count <= WidenScatteredAfter)
         {
             Enqueue(restrictionSource, baseSource, zone, exact);
@@ -696,5 +723,7 @@ internal sealed class SubsumptionSearch
         internal CounterZone? Widened { get; set; }
 
         internal bool Exact { get; set; } = true;
+
+        internal int NextAcceleration { get; set; } = WidenAfter + 1;
     }
 }
