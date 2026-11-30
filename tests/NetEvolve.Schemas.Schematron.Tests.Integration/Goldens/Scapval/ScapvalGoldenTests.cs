@@ -10,7 +10,7 @@ using NetEvolve.Schemas.Conformance.Results;
 /// checksum and never committed.
 /// </summary>
 /// <remarks>
-/// The unit tests of the archive are decima templates, not instances, and are not run. A rule set that does not build is a known failure of
+/// The unit tests of the archive are decima templates; <see cref="ScapvalUnitTests"/> runs those whose operations are interpreted. A rule set that does not build is a known failure of
 /// <see cref="ScapvalRun.KnownFailures"/>, linked to its issue.
 /// </remarks>
 [Explicit("Fetches the pinned SCAPVal archive; run through the conformance category.")]
@@ -19,6 +19,7 @@ public class ScapvalGoldenTests
 {
     [Test]
     [Arguments(ScapvalRun.BuildSet)]
+    [Arguments(ScapvalRun.TemplateSet)]
     public async Task TestSet_EveryCase_PassesOrIsALinkedKnownFailure(
         string testSet,
         CancellationToken cancellationToken

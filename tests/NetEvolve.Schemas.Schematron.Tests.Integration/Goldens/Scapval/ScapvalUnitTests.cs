@@ -1,0 +1,189 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Scapval;
+
+using System.Buffers;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.Schematron.Svrl;
+
+/// <summary>
+/// Runs the decima unit-test templates of the SCAPVal archive whose operations <see cref="ScapvalTemplate"/> interprets.
+/// </summary>
+/// <remarks>
+/// The requirement id of an expectation is the text before the first <c>|</c> in the message of an assert of the rule set; the failed
+/// asserts and successful reports of a run name the requirement ids that failed. The expectations of <see cref="DocumentReadIds"/> are
+/// dropped, and a test is skipped with a reason when it names a Java handler class other than the standard one or uses an operation that is
+/// not interpreted yet.
+/// </remarks>
+internal static partial class ScapvalUnitTests
+{
+    /// <summary>The test set of the unit-test templates.</summary>
+    public const string TestSet = "decima-templates";
+
+    /// <summary>The only Java handler class whose assessment is a plain Schematron run.</summary>
+    public const string StandardHandler = "gov.nist.secauto.scap.validation.decima.requirements.SCAPSchematronHandler";
+
+    /// <summary>The requirement ids whose asserts read a data directory through <c>document()</c>.</summary>
+    public static readonly IReadOnlyCollection<string> DocumentReadIds = ["SRC-74-1", "A-21-1"];
+
+    private static readonly XNamespace Decima = "http://decima.nist.gov/xml/unit-test";
+    private static readonly XNamespace Svrl = "http://purl.oclc.org/dsdl/svrl";
+    private static readonly XNamespace Sch = "http://purl.oclc.org/dsdl/schematron";
+
+    /// <summary>Runs every template of the archive.</summary>
+    /// <param name="root">The suite root.</param>
+    /// <param name="cancellationToken">A token to cancel the run.</param>
+    /// <returns>One result per template.</returns>
+    public static List<CaseResult> Run(string root, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validators = new Dictionary<string, ISchematronValidator>(StringComparer.Ordinal);
+        var results = new List<CaseResult>();
+        var files = Directory
+            .EnumerateFiles(Path.Combine(root, "test", "resources", "unit-tests"), "*.xml", SearchOption.AllDirectories)
+            .OrderBy(f => f, StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var id = ScapvalRun.CaseId(root, file);
+            try
+            {
+                results.Add(RunOne(root, file, id, validators, cancellationToken));
+            }
+            catch (Exception exception) when (exception is not (OperationCanceledException or OutOfMemoryException))
+            {
+                results.Add(
+                    new CaseResult(id, TestSet, CaseOutcome.Fail, $"{exception.GetType().Name}: {exception.Message}")
+                );
+            }
+        }
+
+        return results;
+    }
+
+    /// <summary>Lists the requirement ids the asserts and reports of a rule set carry in their messages.</summary>
+    /// <param name="ruleSet">The full path of the rule set.</param>
+    /// <returns>The requirement ids.</returns>
+    public static HashSet<string> RequirementIds(string ruleSet) =>
+        [
+            .. XDocument
+                .Load(ruleSet)
+                .Descendants()
+                .Where(e => e.Name == Sch + "assert" || e.Name == Sch + "report")
+                .Select(e =>
+                    RequirementPrefix().Match(e.Nodes().OfType<XText>().FirstOrDefault()?.Value ?? string.Empty)
+                )
+                .Where(m => m.Success)
+                .Select(m => m.Groups[1].Value),
+        ];
+
+    private static CaseResult RunOne(
+        string root,
+        string file,
+        string id,
+        Dictionary<string, ISchematronValidator> validators,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var test = XDocument.Load(file).Root!;
+        var assessment = test.Descendants(Decima + "schematron-assessment").Single();
+        var handler = (string?)assessment.Attribute("handler-class");
+        if (!string.Equals(handler, StandardHandler, StringComparison.Ordinal))
+        {
+            return Skip(id, $"The assessment names the Java handler class {handler}.");
+        }
+
+        var template = test.Elements().Single(e => e.Name.LocalName == "template");
+        var unsupported = template
+            .Elements()
+            .Select(e => e.Name.LocalName)
+            .FirstOrDefault(n => !ScapvalTemplate.SupportedOperations.Contains(n));
+        if (unsupported is not null)
+        {
+            return Skip(id, $"The template operation '{unsupported}' is not interpreted yet.");
+        }
+
+        var expectations = test.Descendants(Decima + "assert-derived-requirement")
+            .Select(e => (Id: (string)e.Attribute("requirement-id")!, Result: (string)e.Attribute("result")!))
+            .Where(e => !DocumentReadIds.Contains(e.Id) && e.Result is "PASS" or "FAIL")
+            .ToList();
+        if (expectations.Count == 0)
+        {
+            return Skip(id, "No expectation remains after the assertions that read a data directory are dropped.");
+        }
+
+        var ruleSet = ResolveClasspath(root, "main", (string)assessment.Attribute("ruleset")!);
+        var mapped = RequirementIds(ruleSet);
+        var (unmappedId, _) = expectations.Find(e => !mapped.Contains(e.Id));
+        if (unmappedId is not null)
+        {
+            return Skip(id, $"The requirement id {unmappedId} has no assert in the rule set.");
+        }
+
+        if (!validators.TryGetValue(ruleSet, out var validator))
+        {
+            validators[ruleSet] = validator = ScapvalRun.Build(ruleSet);
+        }
+
+        var baseFile = ResolveClasspath(root, "test", (string)template.Attribute("template")!);
+        var document = XDocument.Load(baseFile);
+        ScapvalTemplate.Apply(document, template);
+
+        var failed = Failed(validator, document, new Uri(baseFile).AbsoluteUri, cancellationToken);
+        var wrong = expectations
+            .Where(e => failed.Contains(e.Id) != string.Equals(e.Result, "FAIL", StringComparison.Ordinal))
+            .Select(e => $"{e.Id} expected {e.Result}")
+            .ToList();
+        return wrong.Count == 0
+            ? new CaseResult(id, TestSet, CaseOutcome.Pass)
+            : new CaseResult(id, TestSet, CaseOutcome.Fail, string.Join(", ", wrong) + ".");
+    }
+
+    private static string ResolveClasspath(string root, string source, string classpath) =>
+        Path.Combine(
+            root,
+            source,
+            "resources",
+            classpath.Replace("classpath:", string.Empty, StringComparison.Ordinal)
+        );
+
+    private static CaseResult Skip(string id, string reason) => new(id, TestSet, CaseOutcome.Skipped, reason);
+
+    private static HashSet<string> Failed(
+        ISchematronValidator validator,
+        XDocument document,
+        string systemId,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var encoding = new UTF8Encoding(false);
+        var output = new ArrayBufferWriter<byte>();
+        using (var sink = new SvrlReportSink(output))
+        {
+            _ = validator
+                .WithReportSink(sink)
+                .Validate(
+                    encoding.GetBytes(document.ToString(SaveOptions.DisableFormatting)),
+                    systemId,
+                    cancellationToken
+                );
+        }
+
+        return
+        [
+            .. XDocument
+                .Parse(encoding.GetString(output.WrittenSpan))
+                .Descendants()
+                .Where(e => e.Name == Svrl + "failed-assert" || e.Name == Svrl + "successful-report")
+                .Select(e => RequirementPrefix().Match(e.Element(Svrl + "text")?.Value ?? string.Empty))
+                .Where(m => m.Success)
+                .Select(m => m.Groups[1].Value),
+        ];
+    }
+
+    [GeneratedRegex(@"^\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\|")]
+    private static partial Regex RequirementPrefix();
+}
