@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Contracts;
 
+using System;
+using System.Text;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -14,6 +16,7 @@ public sealed class XmlReaderOptions
     private bool _allowXml11Declaration;
     private bool _xmlId;
     private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
+    private Func<string, Encoding?>? _encodingResolver;
 
     private XmlReaderOptions() { }
 
@@ -61,6 +64,18 @@ public sealed class XmlReaderOptions
     /// declarations, must match them. The check of name tokens in attribute values by the DTD validation is not affected.
     /// </remarks>
     public NameEdition NameEdition => _nameEdition;
+
+    /// <summary>Gets the hook that maps the name of a declared encoding to an encoding; <see langword="null"/> for none, which is the default.</summary>
+    /// <remarks>
+    /// Built in are UTF-8, UTF-16, US-ASCII, ISO-8859-1, UCS-4 (UTF-32) and the EBCDIC code pages IBM037, IBM500 and IBM1047;
+    /// the hook is not consulted for these names. For any other name in the <c>encoding</c> pseudo-attribute of the XML declaration the
+    /// hook is called with the name as written; a returned encoding decodes the document strictly (a malformed
+    /// byte sequence is <see cref="XmlErrorCodes.XML4003"/>), and <see langword="null"/> keeps <see cref="XmlErrorCodes.XML4001"/>. The
+    /// returned encoding must be ASCII-compatible or EBCDIC, because the declaration is read before the hook is asked; a name that
+    /// contradicts the detected family or a byte order mark is <see cref="XmlErrorCodes.XML4002"/>. Limitation: the hook applies to
+    /// the document, not to external entities, which decode only the built-in names.
+    /// </remarks>
+    public Func<string, Encoding?>? EncodingResolver => _encodingResolver;
 
     /// <summary>Gets the options of external access to the external subset and the external parameter entities; <see langword="null"/> when they are not read.</summary>
     /// <remarks>
@@ -111,6 +126,17 @@ public sealed class XmlReaderOptions
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._baseUri = value;
+
+        return copy;
+    }
+
+    /// <summary>Returns a copy with another <see cref="EncodingResolver"/>.</summary>
+    /// <param name="value">The hook, <see langword="null"/> for none.</param>
+    /// <returns>The new options.</returns>
+    public XmlReaderOptions WithEncodingResolver(Func<string, Encoding?>? value)
+    {
+        var copy = (XmlReaderOptions)MemberwiseClone();
+        copy._encodingResolver = value;
 
         return copy;
     }

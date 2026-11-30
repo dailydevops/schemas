@@ -2,7 +2,9 @@ namespace NetEvolve.Schemas.Xml.Input.Decoding;
 
 /// <summary>An encoding family detected from the first bytes (XML 1.0 Appendix F) or confirmed by the declared name.</summary>
 /// <remarks>
-/// Limitation: UCS-4 octet orders 2143 and 3412 (DEF-64) and EBCDIC (DEF-62) are detected but not decoded.
+/// Limitation: UCS-4 octet orders 2143 and 3412 (DEF-64) are detected but not decoded. EBCDIC is decoded only once the
+/// declaration names one of the embedded code pages or the caller-supplied hook resolves the name; Shift_JIS, EUC-JP and
+/// ISO-2022-JP are not embedded.
 /// The ASCII-compatible row of Appendix F is reported as <see cref="Utf8"/>; the declared name later selects
 /// <see cref="Iso88591"/> or <see cref="UsAscii"/>.
 /// </remarks>
@@ -29,7 +31,7 @@ internal enum XmlInputEncoding
     /// <summary>UCS-4, octet order 3412. Detected only.</summary>
     Ucs4Order3412,
 
-    /// <summary>EBCDIC. Detected only.</summary>
+    /// <summary>EBCDIC with a code page not yet known; read as IBM037 until the declaration names the page.</summary>
     Ebcdic,
 
     /// <summary>ISO-8859-1, selected by the declared name only.</summary>
@@ -37,4 +39,16 @@ internal enum XmlInputEncoding
 
     /// <summary>US-ASCII, selected by the declared name only.</summary>
     UsAscii,
+
+    /// <summary>EBCDIC code page IBM037, selected by the declared name only.</summary>
+    Cp037,
+
+    /// <summary>EBCDIC code page IBM500, selected by the declared name only.</summary>
+    Cp500,
+
+    /// <summary>EBCDIC code page IBM1047, selected by the declared name only.</summary>
+    Cp1047,
+
+    /// <summary>An encoding the caller-supplied hook resolved from the declared name.</summary>
+    Custom,
 }

@@ -22,8 +22,8 @@ using NetEvolve.Schemas.Xml.Reader.Declaration;
 /// the reading throws, and by <see cref="Dispose"/>, whichever comes first. The characters that decoded before an invalid
 /// byte are delivered before the error is reported. The encoding follows Appendix F and the text declaration like the
 /// reader of documents; the probing of the head is a sync copy of the logic of the stream reader, whose version is private
-/// and async. Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (octet orders 1234 and 4321), ISO-8859-1, and
-/// US-ASCII is <c>XML4001</c> (DEF-62, DEF-64). Not thread-safe.
+/// and async. Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (octet orders 1234 and 4321), ISO-8859-1, US-ASCII, and the EBCDIC pages IBM037, IBM500 and IBM1047 is <c>XML4001</c> (DEF-64); the encoding hook of the
+/// reader options does not apply here. Not thread-safe.
 /// </remarks>
 internal sealed class ExternalEntityFrame : IDisposable
 {
@@ -259,6 +259,11 @@ internal sealed class ExternalEntityFrame : IDisposable
             }
 
             skip = declared.Length;
+        }
+        else if (!decoder!.TryConfirmDeclaration(default, out var missingError))
+        {
+            error = missingError.Code;
+            return true;
         }
 
         characters.Clear();

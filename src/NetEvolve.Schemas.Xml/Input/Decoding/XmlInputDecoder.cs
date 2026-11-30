@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Input.Decoding;
 
 using System;
+using System.Text;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
@@ -12,7 +13,8 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// <remarks>
 /// Not thread-safe. The byte order mark found by detection is consumed here, not by the caller, and its bytes count in
 /// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (octet orders 1234 and 4321), ISO-8859-1 and US-ASCII are
-/// decoded; every other encoding is <c>XML4001</c> (DEF-62, DEF-64). Declared names are matched ASCII case-insensitively.
+/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62); every other encoding is <c>XML4001</c> unless the caller-supplied
+/// hook resolves the declared name (DEF-64 stays open). Declared names are matched ASCII case-insensitively.
 /// </remarks>
 internal sealed class XmlInputDecoder
 {
@@ -30,20 +32,28 @@ internal sealed class XmlInputDecoder
         Ucs4,
         Ucs4Be,
         Ucs4Le,
+        Cp037,
+        Cp500,
+        Cp1047,
+        Custom,
     }
 
     private readonly XmlEncodingDetection _detection;
     private readonly bool _reportNonChar;
+    private readonly Func<string, Encoding?>? _resolver;
     private readonly byte[] _carry = new byte[UnitLength - 1];
     private XmlInputEncoding _encoding;
+    private Encoding? _customEncoding;
+    private Decoder? _custom;
     private int _carryCount;
     private int _skip;
     private long _fed;
 
-    private XmlInputDecoder(XmlEncodingDetection detection, bool reportNonChar)
+    private XmlInputDecoder(XmlEncodingDetection detection, bool reportNonChar, Func<string, Encoding?>? resolver)
     {
         _detection = detection;
         _reportNonChar = reportNonChar;
+        _resolver = resolver;
         Restart(detection.Encoding);
     }
 
@@ -59,27 +69,27 @@ internal sealed class XmlInputDecoder
     /// the parser reads the characters, which reports it at the character, as for character input (#712); set it where no
     /// parser checks the characters, such as an external entity.
     /// </param>
+    /// <param name="resolver">
+    /// The hook that maps a declared encoding name that is not built in to an encoding, <see langword="null"/> for none. It is
+    /// consulted only by <see cref="TryConfirmEncoding"/>, never for UTF-8, UTF-16 or US-ASCII.
+    /// </param>
     /// <returns><see langword="true"/> when a decoder was created.</returns>
     internal static bool TryCreate(
         XmlEncodingDetection detection,
         out XmlInputDecoder? decoder,
         out XmlDecodingError error,
-        bool reportNonChar = false
+        bool reportNonChar = false,
+        Func<string, Encoding?>? resolver = null
     )
     {
-        if (
-            detection.Encoding
-            is XmlInputEncoding.Ucs4Order2143
-                or XmlInputEncoding.Ucs4Order3412
-                or XmlInputEncoding.Ebcdic
-        )
+        if (detection.Encoding is XmlInputEncoding.Ucs4Order2143 or XmlInputEncoding.Ucs4Order3412)
         {
             decoder = null;
             error = new XmlDecodingError(XmlErrorCodes.XML4001, 0);
             return false;
         }
 
-        decoder = new XmlInputDecoder(detection, reportNonChar);
+        decoder = new XmlInputDecoder(detection, reportNonChar, resolver);
         error = default;
         return true;
     }
@@ -102,6 +112,11 @@ internal sealed class XmlInputDecoder
         error = default;
         var baseOffset = _fed;
         _fed += bytes.Length;
+
+        if (_encoding == XmlInputEncoding.Custom)
+        {
+            return TryDecodeCustom(bytes, isFinal, baseOffset, output, out error);
+        }
 
         // Never more chars than carried plus new bytes: one char per single byte, two chars per sequence of at least two bytes.
         output.EnsureCapacity(_carryCount + bytes.Length);
@@ -172,6 +187,43 @@ internal sealed class XmlInputDecoder
             return false;
         }
 
+        return true;
+    }
+
+    // Decodes with the encoding the hook resolved: strictly, through a decoder that keeps a split sequence between calls.
+    // ponytail: copies the chunk to arrays because netstandard2.0 has no span overload; this path is rare, add spans when it is hot.
+    private bool TryDecodeCustom(
+        ReadOnlySpan<byte> bytes,
+        bool isFinal,
+        long baseOffset,
+        PooledBuffer<char> output,
+        out XmlDecodingError error
+    )
+    {
+        error = default;
+        var input = bytes.ToArray();
+        var chars = new char[_customEncoding!.GetMaxCharCount(input.Length)];
+        int count;
+        try
+        {
+            count = _custom!.GetChars(input, 0, input.Length, chars, 0, isFinal);
+        }
+        catch (DecoderFallbackException ex)
+        {
+            error = new XmlDecodingError(
+                XmlErrorCodes.XML4003,
+                baseOffset + Math.Min(Math.Max(ex.Index, 0), bytes.Length)
+            );
+            return false;
+        }
+
+        if (_reportNonChar && XmlCharClass.IndexOfNonChar(chars.AsSpan(0, count)) >= 0)
+        {
+            error = new XmlDecodingError(XmlErrorCodes.XML0002, baseOffset);
+            return false;
+        }
+
+        output.Append(chars.AsSpan(0, count));
         return true;
     }
 
@@ -276,16 +328,26 @@ internal sealed class XmlInputDecoder
     /// Limitation: declared names are an exact whitelist (ASCII case-insensitive): <c>UTF-8</c>, <c>ISO-8859-1</c>,
     /// <c>US-ASCII</c>, <c>UTF-16</c>, <c>UTF-16LE</c>, <c>UTF-16BE</c>, <c>ISO-10646-UCS-4</c>, <c>UCS-4</c>,
     /// <c>UTF-32</c>, <c>UTF-32BE</c> and <c>UTF-32LE</c>. IANA aliases such as <c>UTF8</c>, <c>ASCII</c>, <c>latin1</c>
-    /// or <c>ISO_8859-1</c> are <c>XML4001</c>.
+    /// or <c>ISO_8859-1</c> are <c>XML4001</c> unless the hook resolves them. The EBCDIC pages are <c>IBM037</c>, <c>CP037</c>,
+    /// <c>EBCDIC-CP-US</c>, <c>EBCDIC-CP-CA</c>, <c>EBCDIC-CP-WT</c>, <c>EBCDIC-CP-NL</c>, <c>IBM500</c>, <c>CP500</c>,
+    /// <c>EBCDIC-CP-BE</c>, <c>EBCDIC-CP-CH</c>, <c>IBM1047</c> and <c>CP1047</c>; they need EBCDIC input. A name the
+    /// hook resolves is accepted for ASCII-compatible input without a byte order mark and for EBCDIC input.
     /// </remarks>
     internal bool TryConfirmEncoding(ReadOnlySpan<char> declaredName, out XmlDecodingError error)
     {
         error = default;
         var declared = Resolve(declaredName);
+        Encoding? custom = null;
         if (declared == Declared.Unknown)
         {
-            error = new XmlDecodingError(XmlErrorCodes.XML4001, 0);
-            return false;
+            custom = _resolver?.Invoke(declaredName.ToString());
+            if (custom is null)
+            {
+                error = new XmlDecodingError(XmlErrorCodes.XML4001, 0);
+                return false;
+            }
+
+            declared = Declared.Custom;
         }
 
         if (!TryTarget(declared, out var target))
@@ -299,7 +361,32 @@ internal sealed class XmlInputDecoder
             Restart(target);
         }
 
+        if (custom is not null)
+        {
+            // A clone is writable, so the decoder can be made strict whatever fallback the caller gave the encoding.
+            _customEncoding = (Encoding)custom.Clone();
+            _customEncoding.DecoderFallback = DecoderFallback.ExceptionFallback;
+            _custom = _customEncoding.GetDecoder();
+        }
+
         return true;
+    }
+
+    /// <summary>Confirms the encoding from the declaration, which may be absent.</summary>
+    /// <param name="declaredName">The <c>encoding</c> pseudo-attribute value, empty when the input declares none.</param>
+    /// <param name="error">The error when the method returns <see langword="false"/>.</param>
+    /// <returns><see langword="true"/> when the input can be decoded.</returns>
+    /// <remarks>Without a name the detected encoding stands, except EBCDIC: its code page is unknown, which is <c>XML4001</c>.</remarks>
+    internal bool TryConfirmDeclaration(ReadOnlySpan<char> declaredName, out XmlDecodingError error)
+    {
+        if (declaredName.IsEmpty && _encoding == XmlInputEncoding.Ebcdic)
+        {
+            error = new XmlDecodingError(XmlErrorCodes.XML4001, 0);
+            return false;
+        }
+
+        error = default;
+        return declaredName.IsEmpty || TryConfirmEncoding(declaredName, out error);
     }
 
     // The encoding the declared name selects, or false when it contradicts the detected family or the byte order mark.
@@ -318,6 +405,10 @@ internal sealed class XmlInputDecoder
             Declared.Utf16Be => XmlInputEncoding.Utf16BigEndian,
             Declared.Ucs4Be => XmlInputEncoding.Ucs4Order1234,
             Declared.Ucs4Le => XmlInputEncoding.Ucs4Order4321,
+            Declared.Cp037 => XmlInputEncoding.Cp037,
+            Declared.Cp500 => XmlInputEncoding.Cp500,
+            Declared.Cp1047 => XmlInputEncoding.Cp1047,
+            Declared.Custom => XmlInputEncoding.Custom,
             _ => detected,
         };
 
@@ -328,6 +419,8 @@ internal sealed class XmlInputDecoder
             // Section 4.3.3: UTF-16 requires a byte order mark; the sniffed pattern alone is not enough.
             Declared.Utf16 => isUtf16 && bom,
             Declared.Ucs4 => isUcs4,
+            Declared.Cp037 or Declared.Cp500 or Declared.Cp1047 => detected == XmlInputEncoding.Ebcdic,
+            Declared.Custom => (detected == XmlInputEncoding.Utf8 && !bom) || detected == XmlInputEncoding.Ebcdic,
             _ => detected == target,
         };
     }
@@ -342,6 +435,16 @@ internal sealed class XmlInputDecoder
         : Is(name, "ISO-10646-UCS-4") || Is(name, "UCS-4") || Is(name, "UTF-32") ? Declared.Ucs4
         : Is(name, "UTF-32BE") ? Declared.Ucs4Be
         : Is(name, "UTF-32LE") ? Declared.Ucs4Le
+        : Is(name, "IBM037")
+        || Is(name, "CP037")
+        || Is(name, "EBCDIC-CP-US")
+        || Is(name, "EBCDIC-CP-CA")
+        || Is(name, "EBCDIC-CP-WT")
+        || Is(name, "EBCDIC-CP-NL")
+            ? Declared.Cp037
+        : Is(name, "IBM500") || Is(name, "CP500") || Is(name, "EBCDIC-CP-BE") || Is(name, "EBCDIC-CP-CH")
+            ? Declared.Cp500
+        : Is(name, "IBM1047") || Is(name, "CP1047") ? Declared.Cp1047
         : Declared.Unknown;
 
     private void Restart(XmlInputEncoding encoding)

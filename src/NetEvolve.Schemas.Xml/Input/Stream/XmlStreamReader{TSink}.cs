@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Input.Stream;
 
 using System;
 using System.Buffers;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Buffers;
@@ -51,6 +52,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable
     private readonly System.IO.Stream _stream;
     private readonly bool _leaveOpen;
     private readonly XmlReaderLimits _limits;
+    private readonly Func<string, Encoding?>? _encodingResolver;
     private readonly int _bufferSize;
     private readonly ArrayPool<byte> _bytePool;
     private readonly ArrayPool<char> _charPool;
@@ -103,6 +105,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable
         _sink = sink;
         _leaveOpen = leaveOpen;
         _limits = options.Limits;
+        _encodingResolver = options.EncodingResolver;
         _bufferSize = bufferSize;
         _bytePool = bytePool ?? ArrayPool<byte>.Shared;
         _charPool = charPool ?? ArrayPool<char>.Shared;
@@ -246,7 +249,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable
     private bool TryDecideEncoding(ReadOnlySpan<byte> head, bool ended)
     {
         _ = XmlEncodingDetector.TryDetect(head, ended, out var detection);
-        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var error))
+        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var error, resolver: _encodingResolver))
         {
             _decodeError = error.Code;
             return true;
@@ -265,13 +268,9 @@ public sealed class XmlStreamReader<TSink> : IDisposable
             return false;
         }
 
-        _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _);
+        _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _, resolver: _encodingResolver);
         _decoder = decoder;
-        if (
-            declared.IsValid
-            && declared.Encoding.Length > 0
-            && !decoder!.TryConfirmEncoding(declared.Encoding, out error)
-        )
+        if (!decoder!.TryConfirmDeclaration(declared.IsValid ? declared.Encoding : default, out error))
         {
             characters.Clear();
             _decodeError = error.Code;
