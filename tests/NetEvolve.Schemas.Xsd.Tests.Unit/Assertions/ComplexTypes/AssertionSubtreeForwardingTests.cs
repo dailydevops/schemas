@@ -122,4 +122,31 @@ public class AssertionSubtreeForwardingTests
 
         await Assert.That(issues).IsEmpty();
     }
+
+    [Test]
+    public async Task Assertion_SkippedContentOfANestedSubtree_ExceedingTheLimit_IsReportedOnce()
+    {
+        var instance = AssertionFixture.Wildcard(XsdProcessContents.Skip, "true()");
+        var limits = ValidationLimits.Default.WithMaxInputSize(8);
+
+        var issues = AssertionFixture.Run(instance, "\n<r><x k=\"0123456789\"/></r>", limits);
+
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await Assert.That(issues[0].Code).IsEqualTo(CoreDiagnosticCodes.InputSizeLimitExceeded);
+    }
+
+    [Test]
+    public async Task Assertion_TextExceedingTheLimit_IsReportedOnce()
+    {
+        var limits = ValidationLimits.Default.WithMaxInputSize(8);
+
+        var issues = AssertionFixture.Run(
+            AssertionFixture.Instance(["true()"], []),
+            "\n<r><m>0123456789</m></r>",
+            limits
+        );
+
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await Assert.That(issues[0].Code).IsEqualTo(CoreDiagnosticCodes.InputSizeLimitExceeded);
+    }
 }

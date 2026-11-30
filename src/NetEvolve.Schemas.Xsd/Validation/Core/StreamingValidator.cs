@@ -73,6 +73,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     private ValidationListener[] _onValue = [];
     private ValidationListener[] _onEnd = [];
     private ValidationListener[] _onDoctype = [];
+    private ValidationListener[] _onContent = [];
 
     private DoctypeCopy? _doctype;
     private readonly XmlReaderLimits? _readerLimits;
@@ -217,6 +218,12 @@ internal sealed partial class StreamingValidator : IXmlSink
         if (_skip == 0)
         {
             _scope.Declare(prefix, uri);
+            return;
+        }
+
+        for (var i = 0; i < _onContent.Length; i++)
+        {
+            _onContent[i].NamespaceDeclaration(prefix, uri);
         }
     }
 

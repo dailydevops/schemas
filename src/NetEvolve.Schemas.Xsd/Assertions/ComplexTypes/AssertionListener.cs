@@ -40,9 +40,9 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// once with the core code NES0001, and not evaluated.
 /// </para>
 /// <para>
-/// Limitations: the hooks carry no namespace declarations, no text of mixed content or between elements, no <c>xsi</c> attributes, and nothing
-/// of a lax or skipped descendant, so the subtree misses those nodes until the validator forwards its events to the builder (#948); the in-scope
-/// namespaces of a tree node are not materialized. The evaluation carries an annotation source over the subtree (XSD-23, #318): the
+/// The validator forwards the rest of what the subtree shows (#948): the text, including the white space between elements, the namespace
+/// declarations (the subtree root gets the in-scope declarations of its ancestors), the attributes of the schema instance namespace that control
+/// assessment, and the elements, attributes, and text that the validator skips. The evaluation carries an annotation source over the subtree (XSD-23, #318): the
 /// descendants and the attributes the validator assessed are typed, so a comparison of two integer children is numeric, and a node of a lax or
 /// skipped descendant reads as untyped. The root of the tree has the untyped annotation, not <c>xs:anyType</c>, so atomizing it yields its string value. A violation marks the element and its ancestors invalid through the
 /// verdict channel of the validator (#605). The subtree is bounded by the input size limit only because the core limits have no node count.
@@ -60,6 +60,8 @@ internal sealed class AssertionListener : ValidationListener
         string.Empty
     );
 
+    private const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
+
     private static readonly XsdRule AssertionRule = XsdRuleLookup.Find(XsdRuleCodes.CvcAssertion);
 
     private readonly ComplexTypeAssertions _assertions;
@@ -71,6 +73,17 @@ internal sealed class AssertionListener : ValidationListener
     private XsdIssueReporter? _reporter;
     private long _limit;
     private XPathEvaluationContext? _context;
+
+    // The namespace declarations in scope at the current element, the marks of the open elements, and the declarations of the start tag
+    // that is being read; a subtree that starts below the root of the document gets the declarations of its ancestors from here.
+    private readonly List<XmlSymbol> _scopePrefixes = [];
+    private readonly List<XmlSymbol> _scopeUris = [];
+    private readonly Stack<int> _scopeMarks = new();
+    private readonly HashSet<int> _seen = [];
+    private readonly List<XmlSymbol> _tagPrefixes = [];
+    private readonly List<XmlSymbol> _tagUris = [];
+    private Subtree? _fresh;
+    private int _skipDepth;
 
     /// <summary>Initializes a new instance of the <see cref="AssertionListener"/> class.</summary>
     /// <param name="assertions">The assertions of the complex types.</param>
@@ -85,12 +98,22 @@ internal sealed class AssertionListener : ValidationListener
     }
 
     /// <inheritdoc />
-    public override ListenerInterest Interest => _assertions.Count == 0 ? ListenerInterest.None : ListenerInterest.All;
+    public override ListenerInterest Interest =>
+        _assertions.Count == 0
+            ? ListenerInterest.None
+            : ListenerInterest.All | ListenerInterest.XsiAttribute | ListenerInterest.Content;
 
     /// <inheritdoc />
     public override void BeginRun(in ValidationRunContext context)
     {
         Release();
+        _scopePrefixes.Clear();
+        _scopeUris.Clear();
+        _scopeMarks.Clear();
+        _tagPrefixes.Clear();
+        _tagUris.Clear();
+        _fresh = null;
+        _skipDepth = 0;
         _names = context.Names;
         _reporter = context.Reporter;
         _limit = context.Limits.MaxInputSize;
@@ -99,6 +122,7 @@ internal sealed class AssertionListener : ValidationListener
     /// <inheritdoc />
     public override void StartElement(in ElementStartInfo info)
     {
+        _scopeMarks.Push(_scopePrefixes.Count);
         if (_reporter is null)
         {
             return;
@@ -124,14 +148,114 @@ internal sealed class AssertionListener : ValidationListener
     /// <inheritdoc />
     public override void Attribute(in AttributeInfo info)
     {
+        // The attributes that control assessment are in the tree, but the annotations do not count them (see AnnotationSource).
+        var control = IsAssessmentControl(info.Name);
         for (var i = 0; i < _count; i++)
         {
             var subtree = _open[i];
             if (subtree.Builder is not null && Charge(subtree, info.Value.Length))
             {
                 subtree.Builder.Attribute(info.Name, info.Value);
-                subtree.Annotator!.Attribute(info);
+                if (!control)
+                {
+                    subtree.Annotator!.Attribute(info);
+                }
             }
+        }
+    }
+
+    /// <inheritdoc />
+    public override void Text(ReadOnlySpan<char> text, XmlTextKind kind)
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            var subtree = _open[i];
+            if (subtree.Builder is not null && Charge(subtree, text.Length))
+            {
+                subtree.Builder.Text(text, kind);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri)
+    {
+        if (_skipDepth == 0)
+        {
+            _tagPrefixes.Add(prefix);
+            _tagUris.Add(uri);
+            return;
+        }
+
+        for (var i = 0; i < _count; i++)
+        {
+            _open[i].Builder?.NamespaceDeclaration(prefix, uri);
+        }
+    }
+
+    /// <inheritdoc />
+    public override void EndNamespaces()
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            var subtree = _open[i];
+            if (subtree.Builder is null)
+            {
+                continue;
+            }
+
+            if (ReferenceEquals(subtree, _fresh))
+            {
+                DeclareInherited(subtree.Builder);
+            }
+
+            for (var d = 0; d < _tagPrefixes.Count; d++)
+            {
+                subtree.Builder.NamespaceDeclaration(_tagPrefixes[d], _tagUris[d]);
+            }
+        }
+
+        _scopePrefixes.AddRange(_tagPrefixes);
+        _scopeUris.AddRange(_tagUris);
+        _tagPrefixes.Clear();
+        _tagUris.Clear();
+        _fresh = null;
+    }
+
+    /// <inheritdoc />
+    public override void SkippedStart(XmlName name)
+    {
+        _skipDepth++;
+        for (var i = 0; i < _count; i++)
+        {
+            var subtree = _open[i];
+            if (subtree.Builder is not null && Charge(subtree, 1))
+            {
+                subtree.Builder.StartElement(name, default);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override void SkippedAttribute(XmlName name, ReadOnlySpan<char> value)
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            var subtree = _open[i];
+            if (subtree.Builder is not null && Charge(subtree, value.Length))
+            {
+                subtree.Builder.Attribute(name, value);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override void SkippedEnd()
+    {
+        _skipDepth--;
+        for (var i = 0; i < _count; i++)
+        {
+            _open[i].Builder?.EndElement(default);
         }
     }
 
@@ -141,12 +265,22 @@ internal sealed class AssertionListener : ValidationListener
         for (var i = 0; i < _count; i++)
         {
             var subtree = _open[i];
-            if (subtree.Builder is null || !Charge(subtree, info.Value.Length))
+            if (subtree.Builder is null)
             {
                 continue;
             }
 
-            subtree.Builder.Text(info.Value, XmlTextKind.Text);
+            // The text of the element came through Text; the validator substitutes a default or fixed value in this hook only.
+            if (info.IsDefaulted)
+            {
+                if (!Charge(subtree, info.Value.Length))
+                {
+                    continue;
+                }
+
+                subtree.Builder.Text(info.Value, XmlTextKind.Text);
+            }
+
             subtree.Annotator!.SimpleValue(info);
             if (subtree.Ordinal == info.Ordinal && subtree.HasSimpleContent)
             {
@@ -158,6 +292,13 @@ internal sealed class AssertionListener : ValidationListener
     /// <inheritdoc />
     public override void EndElement(in ElementEndInfo info)
     {
+        if (_scopeMarks.Count > 0)
+        {
+            var mark = _scopeMarks.Pop();
+            _scopePrefixes.RemoveRange(mark, _scopePrefixes.Count - mark);
+            _scopeUris.RemoveRange(mark, _scopeUris.Count - mark);
+        }
+
         if (_count == 0)
         {
             return;
@@ -209,7 +350,33 @@ internal sealed class AssertionListener : ValidationListener
         _count++;
         subtree.Start(_spare.Count > 0 ? _spare.Pop() : new XmlTreeBuilder(_names, null, false), info, assertions);
         subtree.Builder!.StartElement(info.Name, default);
+        _fresh = subtree;
     }
+
+    // The in-scope declarations of the ancestors, minus the prefixes that the start tag of the root declares again.
+    private void DeclareInherited(XmlTreeBuilder builder)
+    {
+        var seen = _seen;
+        seen.Clear();
+        for (var d = 0; d < _tagPrefixes.Count; d++)
+        {
+            _ = seen.Add(_tagPrefixes[d].Value);
+        }
+
+        for (var d = _scopePrefixes.Count - 1; d >= 0; d--)
+        {
+            // The last declaration of a prefix wins; an empty URI undeclares it.
+            if (seen.Add(_scopePrefixes[d].Value) && _scopeUris[d].Value != 0)
+            {
+                builder.NamespaceDeclaration(_scopePrefixes[d], _scopeUris[d]);
+            }
+        }
+    }
+
+    private bool IsAssessmentControl(XmlName name) =>
+        name.NamespaceUri.Value != 0
+        && string.Equals(_names!.GetString(name.NamespaceUri), XsiNamespace, StringComparison.Ordinal)
+        && _names.GetString(name.Local) is "type" or "nil" or "schemaLocation" or "noNamespaceSchemaLocation";
 
     // The characters of the attribute values and the text are what MaxInputSize counts for char input; a subtree above it is dropped.
     private bool Charge(Subtree subtree, int characters)
@@ -322,6 +489,7 @@ internal sealed class AssertionListener : ValidationListener
         _context?.Dispose();
         _context = null;
         _reporter = null;
+        _fresh = null;
     }
 
     // One open subtree: the builder that receives the events, where it started, and what the assertions need of the element.

@@ -45,12 +45,14 @@ public class AssertionListenerTests
     }
 
     [Test]
-    public async Task Interest_WithAssertions_IsEveryHook()
+    public async Task Interest_WithAssertions_IsEveryHookAndTheRawContent()
     {
         var instance = AssertionFixture.Instance(["true()"], []);
         var listener = new AssertionListener(instance.Assertions, new ScriptedAssessor());
 
-        await Assert.That(listener.Interest).IsEqualTo(ListenerInterest.All);
+        await Assert
+            .That(listener.Interest)
+            .IsEqualTo(ListenerInterest.All | ListenerInterest.XsiAttribute | ListenerInterest.Content);
     }
 
     [Test]
