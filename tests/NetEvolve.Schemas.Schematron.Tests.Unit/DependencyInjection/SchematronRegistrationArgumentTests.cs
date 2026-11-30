@@ -62,16 +62,6 @@ public class SchematronRegistrationArgumentTests
     }
 
     [Test]
-    public async Task Keyed_AnyKey_ThrowsArgumentException()
-    {
-        var services = new ServiceCollection();
-
-        await Assert
-            .That(() => services.AddKeyedSchematronValidator(KeyedService.AnyKey, (_, _) => Open(NumberSchema)))
-            .Throws<ArgumentException>();
-    }
-
-    [Test]
     public async Task Registration_ReturnsTheSameServiceCollection()
     {
         var services = new ServiceCollection();

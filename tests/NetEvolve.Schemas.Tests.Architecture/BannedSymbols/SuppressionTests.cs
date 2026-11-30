@@ -16,7 +16,7 @@ public class SuppressionTests
     }
 
     [Test]
-    public async Task Src_RS0030Suppression_IsLimitedToTheAnyKeyGuard(CancellationToken cancellationToken)
+    public async Task Src_RS0030Suppression_IsAbsent(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var occurrences = new List<string>();
@@ -37,12 +37,6 @@ public class SuppressionTests
             }
         }
 
-        // One pragma disable and one restore, only around the explicit AnyKey check (decision recorded on #125).
-        await Assert
-            .That(occurrences)
-            .IsEquivalentTo([
-                "SchemaValidatorServiceCollectionExtensions.cs",
-                "SchemaValidatorServiceCollectionExtensions.cs",
-            ]);
+        await Assert.That(occurrences).IsEmpty();
     }
 }
