@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// One compiled <c>xsl:sort</c>: the key expression, the direction, and whether the values are compared as strings
@@ -22,7 +23,8 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
         bool asText,
         bool asNumber,
         DocumentLocation location,
-        XsltSortAttributes? attributes = null
+        XsltSortAttributes? attributes = null,
+        XPathCollation? collation = null
     )
     {
         Debug.Assert(select is null != body is null, "Exactly one of select and body is set.");
@@ -34,6 +36,7 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
         AsNumber = asNumber;
         Location = location;
         Attributes = attributes;
+        Collation = collation;
         var slots = new SlotSet();
         if (select is not null)
         {
@@ -86,6 +89,9 @@ internal sealed class XsltSortKey : XsltExecutable, IXsltSlotReader
 
     /// <summary>Gets the attributes that have an attribute value template with an expression, or <see langword="null"/> for none.</summary>
     internal XsltSortAttributes? Attributes { get; }
+
+    /// <summary>Gets the default collation that orders the text values, <see langword="null"/> for the codepoint collation or for a collation attribute.</summary>
+    internal XPathCollation? Collation { get; }
 
     /// <summary>Gets the location of the <c>xsl:sort</c> element, for a problem.</summary>
     internal DocumentLocation Location { get; }

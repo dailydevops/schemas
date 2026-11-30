@@ -156,7 +156,13 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        var scope = new QueryStaticScope(outer.Namespaces, names, outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names,
+            outer.BaseUri,
+            outer.Edition,
+            defaultCollation: outer.DefaultCollation
+        );
         if (binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out expression, out var found))
         {
             return true;

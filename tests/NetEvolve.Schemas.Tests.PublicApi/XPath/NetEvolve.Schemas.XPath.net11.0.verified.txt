@@ -185,6 +185,7 @@ namespace NetEvolve.Schemas.XPath.Context
     public sealed class XPathStaticContext
     {
         public System.Uri? BaseUri { get; }
+        public string DefaultCollationUri { get; }
         public string? DefaultElementNamespace { get; }
         public string DefaultFunctionNamespace { get; }
         public int MaxRecursionDepth { get; }
@@ -198,6 +199,7 @@ namespace NetEvolve.Schemas.XPath.Context
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext Build() { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithBaseUri(System.Uri? uri) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithCollation(NetEvolve.Schemas.XPath.Api.XPathCollation collation) { }
+            public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithDefaultCollation(string uri) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithDefaultElementNamespace(string? namespaceName) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithLibrary(NetEvolve.Schemas.XPath.Api.XPathFunctionLibrary library) { }

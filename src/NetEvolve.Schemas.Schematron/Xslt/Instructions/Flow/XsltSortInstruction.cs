@@ -147,6 +147,11 @@ internal sealed class XsltSortInstruction : IXsltInstruction
             return false;
         }
 
+        // A key without a collation attribute orders its text by the default collation of the scope (#1576); the codepoint one is the fast path.
+        var defaultCollation =
+            collation is null && collationTemplate is null
+                ? QueryCollations.DefaultOf(context.Binding, context.Scope)
+                : null;
         key = new XsltSortKey(
             select,
             body,
@@ -169,7 +174,11 @@ internal sealed class XsltSortInstruction : IXsltInstruction
                     new(collation, collationTemplate),
                     new(lang, langTemplate),
                     new(caseOrder, caseOrderTemplate)
-                )
+                ),
+            defaultCollation is not null
+            && !string.Equals(defaultCollation.Uri, CodepointCollation, StringComparison.Ordinal)
+                ? defaultCollation
+                : null
         );
         return true;
     }

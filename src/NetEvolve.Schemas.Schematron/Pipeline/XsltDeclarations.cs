@@ -487,7 +487,13 @@ internal sealed class XsltDeclarations
 
         // The namespaces declared on the element join those of the schema; the variables and the base URI are those of the rule.
         var own = step.Scope(element);
-        var inner = new QueryStaticScope(own.Namespaces, scope.VariableNames, scope.BaseUri, scope.Edition);
+        var inner = new QueryStaticScope(
+            own.Namespaces,
+            scope.VariableNames,
+            scope.BaseUri,
+            scope.Edition,
+            defaultCollation: scope.DefaultCollation
+        );
         var compiled = step.Compile(element, instruction, inner, null, problems);
         if (compiled is null)
         {
@@ -625,6 +631,11 @@ internal sealed class XsltDeclarations
     )
     {
         scope = XsltStandardScope.Apply(element, scope);
+        if (!XsltStandardScope.CheckDefaultCollation(element, scope, _binding, problems))
+        {
+            return null;
+        }
+
         XsltExecutable? Child(XPathNode child, QueryStaticScope inner)
         {
             if (
@@ -695,7 +706,8 @@ internal sealed class XsltDeclarations
             visible,
             outer.BaseUri,
             outer.Edition,
-            defaultElementNamespace: outer.DefaultElementNamespace
+            defaultElementNamespace: outer.DefaultElementNamespace,
+            defaultCollation: outer.DefaultCollation
         );
         if (!XsltUseWhen.TryIsExcluded(attribute, _binding, scope, sink, out var excluded, _statics))
         {

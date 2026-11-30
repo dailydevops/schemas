@@ -17,7 +17,8 @@ internal sealed class QueryStaticScope
         string? baseUri,
         SchematronEdition edition,
         string? declaredType = null,
-        string? defaultElementNamespace = null
+        string? defaultElementNamespace = null,
+        string? defaultCollation = null
     )
     {
         Namespaces = namespaces;
@@ -26,6 +27,7 @@ internal sealed class QueryStaticScope
         Edition = edition;
         DeclaredType = declaredType;
         DefaultElementNamespace = defaultElementNamespace;
+        DefaultCollation = defaultCollation;
     }
 
     internal IReadOnlyList<SchematronNamespace> Namespaces { get; }
@@ -42,7 +44,7 @@ internal sealed class QueryStaticScope
     internal QueryStaticScope WithBase(string? baseUri) =>
         baseUri is null
             ? this
-            : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType, DefaultElementNamespace);
+            : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType, DefaultElementNamespace, DefaultCollation);
 
     /// <summary>
     /// Gets the namespace of an unprefixed element name or type name in an expression (the in-scope <c>xpath-default-namespace</c>,
@@ -58,7 +60,24 @@ internal sealed class QueryStaticScope
         var value = string.IsNullOrEmpty(namespaceName) ? null : namespaceName;
         return string.Equals(value, DefaultElementNamespace, StringComparison.Ordinal)
             ? this
-            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value);
+            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, value, DefaultCollation);
+    }
+
+    /// <summary>
+    /// Gets the in-scope <c>default-collation</c> (XSLT 2.0 section 3.6.1): the whitespace separated list of collation URIs, trimmed, or
+    /// <see langword="null"/> for none. The binding takes the first URI it supports (<see cref="ICollationBinding"/>).
+    /// </summary>
+    internal string? DefaultCollation { get; }
+
+    /// <summary>Gets this scope with another default collation list.</summary>
+    /// <param name="list">The list of collation URIs, <see langword="null"/> or blank for none.</param>
+    /// <returns>The scope.</returns>
+    internal QueryStaticScope WithDefaultCollation(string? list)
+    {
+        var value = string.IsNullOrWhiteSpace(list) ? null : list!.Trim();
+        return string.Equals(value, DefaultCollation, StringComparison.Ordinal)
+            ? this
+            : new(Namespaces, VariableNames, BaseUri, Edition, DeclaredType, DefaultElementNamespace, value);
     }
 
     /// <summary>

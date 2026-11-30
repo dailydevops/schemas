@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// <c>xsl:inherit-namespaces="no"</c> keeps the element children of the new element from inheriting its namespace nodes.
-/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23) and <c>xsl:default-collation</c> without the codepoint collation
+/// Limitations: <c>xsl:type</c> and <c>xsl:validation</c> (#23) and <c>xsl:default-collation</c> with no collation that the binding supports
 /// are the unsupported construct error. <c>xsl:xpath-default-namespace</c> sets the default
 /// element namespace of the expressions of the element and its descendants, <c>xsl:extension-element-prefixes</c> adds to the excluded
 /// namespaces; an element in such a namespace is an extension instruction, which the resolver replaces by its <c>xsl:fallback</c> children (NES3204 without one). The excluded namespaces are the XSLT namespace and
@@ -31,7 +31,6 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
 {
     private const string ExcludeResultPrefixes = "exclude-result-prefixes";
     private const string ExtensionElementPrefixes = "extension-element-prefixes";
-    private const string CodepointCollationUri = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
 
     /// <inheritdoc />
     public XPathQName Name => default;
@@ -200,7 +199,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             case XsltStandardScope.XPathDefaultNamespace: // applied to the scope of the element, see XsltStandardScope
                 return true;
             case "default-collation":
-                if (IsCodepointCollation(value))
+                if (QueryCollations.DefaultOf(context.Binding, context.Scope.WithDefaultCollation(value)) is not null)
                 {
                     return true;
                 }
@@ -223,21 +222,6 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
                 );
                 return false;
         }
-    }
-
-    // The default collation is a list of URIs of which the first supported one counts; only the codepoint collation is supported, and it
-    // is the collation that every expression uses anyway.
-    private static bool IsCodepointCollation(string value)
-    {
-        foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (string.Equals(token, CodepointCollationUri, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // The namespaces that exclude-result-prefixes designates on the element and on its ancestors (XSLT 2.0 section 11.1.3).

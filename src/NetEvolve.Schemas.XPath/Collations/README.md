@@ -45,5 +45,5 @@ overrides the built-in one (the layering of the function registry).
   base URI.
 - `fn:distinct-values` hashes strings through `XPathCollation.GetHashCode(string)`. Its default is a constant, which is correct for any
   equality but quadratic for strings; a host that wants the linear hash set overrides it with a hash of the sort key.
-- The default collation of the static context is XP-08 (#187); without a collation argument the codepoint collation applies.
+- A host sets the default collation of the static context with `XPathStaticContext.Builder.WithDefaultCollation(string)` (a relative URI is resolved against the base URI, an unregistered one is `FOCH0002` at `Build`); `DefaultCollationUri` reads it. A function that takes a collation argument and gets none, the string comparison operators (`eq`, `ne`, `lt`, `le`, `gt`, `ge`, `=`, `!=`, `<`, `<=`, `>`, `>=`), and `fn:default-collation` use it. Without one the codepoint collation applies, and the comparison nodes keep their allocation-free codepoint path.
 - An unpaired surrogate counts as the code point of its own code unit; a valid `xs:string` holds none.

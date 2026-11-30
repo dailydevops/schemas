@@ -6,13 +6,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:default-collation() as xs:string</c> (Functions and Operators 1.0, 7.3.2): the default collation of the static context, which is
-/// the codepoint collation URI while no other collation is supported.
+/// the codepoint collation URI unless the host set another one with <c>XPathStaticContext.Builder.WithDefaultCollation</c>.
 /// </summary>
-/// <remarks>
-/// Limitation: a call reaches the evaluation context only, which carries no static context, so the function always gives the codepoint
-/// collation URI, as <c>fn:static-base-uri</c> holds its base URI itself. Wiring the static context to a call is #752.
-/// </remarks>
-internal sealed class DefaultCollationFunction : TextFunction
+/// <remarks>The function registry binds it to the collations of the static context, as it does for a function with a collation argument (#1576).</remarks>
+internal sealed class DefaultCollationFunction : TextFunction, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="DefaultCollationFunction"/> class.</summary>
     public DefaultCollationFunction()
@@ -21,7 +18,7 @@ internal sealed class DefaultCollationFunction : TextFunction
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        invocation.Result = XdmSequence.Create(XdmItem.FromString(CodepointCollation.Instance.Uri));
+        invocation.Result = XdmSequence.Create(XdmItem.FromString(invocation.Collations.DefaultCollation.Uri));
         return XPathEvaluationStatus.Ok;
     }
 }

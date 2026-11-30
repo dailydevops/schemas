@@ -182,7 +182,8 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
             outer.VariableNames,
             outer.BaseUri,
             outer.Edition,
-            declared
+            declared,
+            defaultCollation: outer.DefaultCollation
         );
         if (
             !binding.TryCompile(
@@ -236,7 +237,13 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        var scope = new QueryStaticScope(outer.Namespaces, names.ToArray(), outer.BaseUri, outer.Edition);
+        var scope = new QueryStaticScope(
+            outer.Namespaces,
+            names.ToArray(),
+            outer.BaseUri,
+            outer.Edition,
+            defaultCollation: outer.DefaultCollation
+        );
         if (binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out select, out var found))
         {
             return true;

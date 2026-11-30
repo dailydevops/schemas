@@ -241,7 +241,8 @@ internal static class XsltShadowAttributes
             statics is null ? [] : statics.Names,
             scope.BaseUri,
             scope.Edition,
-            defaultElementNamespace: scope.DefaultElementNamespace
+            defaultElementNamespace: scope.DefaultElementNamespace,
+            defaultCollation: scope.DefaultCollation
         );
         var builder = new StringBuilder();
         IQueryRun? run = null;

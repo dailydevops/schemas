@@ -71,7 +71,8 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
             scope.BaseUri,
             scope.Edition,
             declared,
-            scope.DefaultElementNamespace
+            scope.DefaultElementNamespace,
+            scope.DefaultCollation
         );
         var text = hasSelect ? select : "''";
         if (!binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, valueScope, out var value, out var found))

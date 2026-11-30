@@ -30,7 +30,7 @@ using NetEvolve.Schemas.XPath.Errors;
 /// an extension the binding has the functions of XPath 2.0 only.
 /// </para>
 /// </remarks>
-internal sealed class XPathQueryBinding : IFunctionHostBinding
+internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBinding
 {
     private const string XmlSchemaNamespace = "http://www.w3.org/2001/XMLSchema";
 
@@ -175,6 +175,16 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         return builder.Build();
     }
 
+    /// <inheritdoc />
+    public XPathCollation? DefaultCollationOf(QueryStaticScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+
+        return scope.DefaultCollation is null
+            ? null
+            : QueryCollations.FirstSupported(StaticContextOf(scope, out _), scope.DefaultCollation);
+    }
+
     /// <summary>Gets the static context of the expressions in <paramref name="scope"/>, with the host functions of this binding.</summary>
     /// <param name="scope">The compile-time scope.</param>
     /// <param name="activeHost">The slots and flags that the host provides.</param>
@@ -219,7 +229,20 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
             statics = _extension(this, statics, out activeHost);
         }
 
-        return new SharedContext(scope.Namespaces, scope.BaseUri, scope.DefaultElementNamespace, statics, activeHost);
+        // After the extension, so a collation that it registered counts; the first URI of the list that the context knows is the default.
+        if (QueryCollations.FirstSupported(statics, scope.DefaultCollation) is { } collation)
+        {
+            statics = statics.ToBuilder().WithDefaultCollation(collation.Uri).Build();
+        }
+
+        return new SharedContext(
+            scope.Namespaces,
+            scope.BaseUri,
+            scope.DefaultElementNamespace,
+            scope.DefaultCollation,
+            statics,
+            activeHost
+        );
     }
 
     // The registry shares one binding between concurrent builds, so the base contexts are kept per namespace list (dropped with it)
@@ -241,6 +264,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
                             scope.DefaultElementNamespace,
                             StringComparison.Ordinal
                         )
+                        && string.Equals(entry.DefaultCollation, scope.DefaultCollation, StringComparison.Ordinal)
                     )
                     {
                         return entry;
@@ -258,6 +282,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         object namespaces,
         string? baseUri,
         string? defaultElementNamespace,
+        string? defaultCollation,
         XPathStaticContext context,
         XPathHostRequirements activeHost
     )
@@ -267,6 +292,8 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding
         internal string? BaseUri { get; } = baseUri;
 
         internal string? DefaultElementNamespace { get; } = defaultElementNamespace;
+
+        internal string? DefaultCollation { get; } = defaultCollation;
 
         internal XPathStaticContext Context { get; } = context;
 
