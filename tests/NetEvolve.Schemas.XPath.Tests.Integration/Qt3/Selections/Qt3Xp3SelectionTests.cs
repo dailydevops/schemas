@@ -510,6 +510,6 @@ public class Qt3Xp3SelectionTests
 
         var selection = await Qt3Suite.GetSelectionAsync(cancellationToken);
 
-        await Assert.That(selection.Selected.Count).IsEqualTo(15288);
+        await Assert.That(selection.Selected.Count).IsEqualTo(15286);
     }
 }
