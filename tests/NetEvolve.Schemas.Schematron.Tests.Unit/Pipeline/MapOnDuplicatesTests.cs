@@ -129,10 +129,8 @@ public class MapOnDuplicatesTests
     }
 
     [Test]
-    public async Task OnDuplicates_NotCompilable_IsACompileError()
-    {
+    public async Task OnDuplicates_NotCompilable_IsACompileError() =>
         await Assert.That(() => Run("function(", Entry("'k'", "1"), "exists($m)")).Throws<SchemaCompilationException>();
-    }
 
     [Test]
     public async Task OtherExpressions_StayXPath20()
