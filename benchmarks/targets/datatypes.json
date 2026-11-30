@@ -103,12 +103,12 @@
   {
     "name": "DecimalBeyondRangeBenchmarks.ParseWideDecimal(Size=Typical)",
     "meanNs": 919.0,
-    "allocatedBytes": 712
+    "allocatedBytes": 64
   },
   {
     "name": "DecimalBeyondRangeBenchmarks.ParseWideDecimal(Size=Long)",
     "meanNs": 6237.0,
-    "allocatedBytes": 6820
+    "allocatedBytes": 192
   },
   {
     "name": "DecimalParseBenchmarks.ParseDecimal(Size=Short)",
