@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14743 entries for 14707 cases |
+| Entries | 14746 entries for 14704 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -19,7 +19,7 @@ The differential run reads every schema and instance case of XSD 1.0 with this l
 2. **The difference is equivalent.** Both engines agree on the verdict and report issues at other positions or in another number. The specification defines no issue positions, so the entry records the observed positions as an accepted difference.
 3. **This library is wrong.** The case is a known failure of the schema tests or the instance tests with a bug issue. It has no entry here: its differences to the baseline are symptoms of that defect and are tracked by the issue. A case leaves this set when its issue is fixed and the case leaves the known-failures list; every difference that is left on it then needs an entry of its own. The differential run excludes these cases, so no difference stays unexplained.
 
-A known failure without a bug issue is a documented limitation of this library: a design decision (DP-3 and DP-16 of design #146), a resource limit, or a left-out function with its own issue (#956). Its differences have entries; see the section of documented limitations.
+A known failure without a bug issue is a documented limitation of this library: a design decision (DP-3 and DP-16 of design #146), a resource limit, or a left-out function. Its differences have entries; see the section of documented limitations.
 
 No builder option, switch, or code path in the library reproduces System.Xml.Schema behavior; a compatibility mode is tracked separately (DEF-77, #89).
 
@@ -27,10 +27,10 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 
 | Class | Entries | Cases |
 |---|---:|---:|
-| Verdict differences: this library follows the specification | 1733 | 1701 |
-| Verdict differences: documented limitations of this library | 21 | 17 |
-| Position differences: equivalent | 12989 | 12989 |
-| Differences on cases that a bug issue tracks (no entry) | 32 | |
+| Verdict differences: this library follows the specification | 1753 | 1713 |
+| Verdict differences: documented limitations of this library | 17 | 15 |
+| Position differences: equivalent | 12976 | 12976 |
+| Differences on cases that a bug issue tracks (no entry) | 37 | |
 
 ## Differences on cases that a bug issue tracks
 
@@ -45,6 +45,7 @@ The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTe
 | #1478 | 2 | bug(xsd): a substitution group member of a hinted schema that imports the head is not accepted |
 | #410 | 1 | feat(xml): support caller-selectable xml 1.1 name productions |
 | #1183 | 1 | feat(xsd): build a schema with unions that name each other as members, as the XSTS case ste110 expects |
+| #1676 | 5 | feat(xsd): finish schemas with absent components (attributes, groups, XML namespace attributes, idB005) |
 | #1479 | 1 | bug(xsd): a schema location hint that comes after the first use of its namespace makes the instance invalid |
 
 ## Verdict differences: this library follows the specification
@@ -2228,30 +2229,38 @@ Two schema documents of a circle redefine the same component. This library appli
 msMeta-Schema_w3c/1.0/schU3/schU3.i
 ```
 
-## Verdict differences: documented limitations of this library
+### A reference to a type or a substitution group head that no document declares
 
-### An incomplete schema
+A reference to a type or a substitution group head that no document declares leaves the schema usable; only the use of the missing component is invalid. The schema compiles under XSD 1.0, an instance that uses an element declaration with an absent type is invalid (cvc-type.1), and an instance that does not use the missing component is valid. System.Xml.Schema rejects the schema and runs no instance. The suite expects the schema to be valid and the instances to follow the use of the missing component.
 
-Documented limitation: a reference to a component that no document declares is reported as src-resolve, whereas the suite accepts the incomplete schema and fails only where the missing component is used. The left-out function is tracked by #956.
-
-- Difference: InstanceVerdict `instance verdict: ours=NotRun, baseline=Valid` (4); SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (4)
-- Specification: XSD 1.0 Part 1, 5.3 (Missing Sub-components) and 3.15.3 (src-resolve)
-- Cases: 4
+- Difference: InstanceVerdict `instance verdict: ours=Invalid, baseline=NotRun` (3); InstanceVerdict `instance verdict: ours=Valid, baseline=NotRun` (5); SchemaVerdict `schema verdict: ours=Valid, baseline=Invalid` (12)
+- Specification: XSD 1.0 Part 1, 5.3 (Missing Sub-components)
+- Cases: 12
 
 ```text
-msMeta-Additional_w3c/1.0/addC001/addC001.v
-msMeta-Additional_w3c/1.0/isDefault078/isDefault078.v
-msMeta-DataTypes_w3c/1.0/anyURI_a002_1337/anyURI_a002_1337.v
-msMeta-Schema_w3c/1.0/schD7/schD7.v
+saxonMeta-Missing/1.0/missing001/missing001.n1.xml
+saxonMeta-Missing/1.0/missing001/missing001.v1.xml
+saxonMeta-Missing/1.0/missing001/missing001.xsd
+saxonMeta-Missing/1.0/missing002/missing001.n1.xml
+saxonMeta-Missing/1.0/missing002/missing001.v1.xml
+saxonMeta-Missing/1.0/missing002/missing001.xsd
+saxonMeta-Missing/1.0/missing003/missing003.n1.xml
+saxonMeta-Missing/1.0/missing003/missing003.v1.xml
+saxonMeta-Missing/1.0/missing003/missing003.xsd
+saxonMeta-Missing/1.0/missing006/missing006.n1.xml
+saxonMeta-Missing/1.0/missing006/missing006.v1.xml
+saxonMeta-Missing/1.0/missing006/missing006.xsd
 ```
+
+## Verdict differences: documented limitations of this library
 
 ### A schema location that cannot be resolved
 
 Documented limitation (design 146, DP-3): the schema location of an include or redefine that the resolver refuses or cannot find is an error at the directive, whereas the suite ignores it. An import is not affected: its location is a hint and an unresolvable one is ignored.
 
-- Difference: SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (12)
+- Difference: InstanceVerdict `instance verdict: ours=NotRun, baseline=Valid` (2); SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (14)
 - Specification: XSD 1.0 Part 1, 4.2.1 (src-include), 4.2.2 (src-redefine), and 4.2.3 (src-import: schemaLocation is a hint)
-- Cases: 12
+- Cases: 14
 
 ```text
 msMeta-Additional_w3c/1.0/addC001/addC001
@@ -2259,11 +2268,13 @@ msMeta-Additional_w3c/1.0/isDefault078/isDefault078
 msMeta-Annotations_w3c/1.0/annotA014/annotA014
 msMeta-Annotations_w3c/1.0/annotB025/annotB025
 msMeta-DataTypes_w3c/1.0/anyURI_a002_1337/anyURI_a002_1337
+msMeta-DataTypes_w3c/1.0/anyURI_a002_1337/anyURI_a002_1337.v
 msMeta-DataTypes_w3c/1.0/anyURI_a004_1339/anyURI_a004_1339
 msMeta-DataTypes_w3c/1.0/anyURI_a006_1341/anyURI_a006_1341
 msMeta-DataTypes_w3c/1.0/anyURI_a009_1344/anyURI_a009_1344
 msMeta-Schema_w3c/1.0/schB8/schB8
 msMeta-Schema_w3c/1.0/schD7/schD7
+msMeta-Schema_w3c/1.0/schD7/schD7.v
 msMeta-Schema_w3c/1.0/schD8/schD8
 msMeta-Schema_w3c/1.0/schH9/schH9
 ```
@@ -2286,9 +2297,9 @@ msMeta-AttributeGroup_w3c/1.0/attgD003/attgD003.v
 
 Both engines reject the document with the same number of issues on the same lines, and the verdicts agree. They anchor an issue at different columns of the same construct. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (3294)
+- Difference: IssuePositions `issue positions` (3196)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 3294
+- Cases: 3196
 
 ```text
 ibmMeta-unitsLength/1.0/d2_4_1_3si01/d2_4_1_3si01s
@@ -3774,7 +3785,6 @@ msMeta-IdentityConstraint_w3c/1.0/idA037/idA037
 msMeta-IdentityConstraint_w3c/1.0/idA042/idA042
 msMeta-IdentityConstraint_w3c/1.0/idA043/idA043
 msMeta-IdentityConstraint_w3c/1.0/idB002/idB002
-msMeta-IdentityConstraint_w3c/1.0/idB005/idB005
 msMeta-IdentityConstraint_w3c/1.0/idB007/idB007
 msMeta-IdentityConstraint_w3c/1.0/idB016/idB016
 msMeta-IdentityConstraint_w3c/1.0/idB017/idB017
@@ -4080,6 +4090,10 @@ msMeta-ModelGroups_w3c/1.0/mgP041/mgP041
 msMeta-ModelGroups_w3c/1.0/mgP042/mgP042
 msMeta-ModelGroups_w3c/1.0/mgP043/mgP043
 msMeta-ModelGroups_w3c/1.0/mgP050/mgP050
+msMeta-ModelGroups_w3c/1.0/mgP059/mgP059
+msMeta-ModelGroups_w3c/1.0/mgP060/mgP060
+msMeta-ModelGroups_w3c/1.0/mgP061/mgP061
+msMeta-ModelGroups_w3c/1.0/mgP062/mgP062
 msMeta-ModelGroups_w3c/1.0/mgQ001/mgQ001
 msMeta-ModelGroups_w3c/1.0/mgQ004/mgQ004
 msMeta-ModelGroups_w3c/1.0/mgQ005/mgQ005
@@ -5147,17 +5161,8 @@ saxonMeta-Complex/1.0/unique001/unique001.n1.xml
 saxonMeta-Complex/1.0/unique002/unique002.n1.xml
 saxonMeta-Complex/1.0/unique003/unique003.n1.xml
 saxonMeta-Complex/1.0/unique003/unique003.n2.xml
-saxonMeta-Missing/1.0/missing001/missing001.n1.xml
-saxonMeta-Missing/1.0/missing001/missing001.v1.xml
-saxonMeta-Missing/1.0/missing001/missing001.xsd
-saxonMeta-Missing/1.0/missing003/missing003.n1.xml
-saxonMeta-Missing/1.0/missing003/missing003.v1.xml
-saxonMeta-Missing/1.0/missing003/missing003.xsd
 saxonMeta-Missing/1.0/missing004/missing004.xsd
 saxonMeta-Missing/1.0/missing005/missing005.xsd
-saxonMeta-Missing/1.0/missing006/missing006.n1.xml
-saxonMeta-Missing/1.0/missing006/missing006.v1.xml
-saxonMeta-Missing/1.0/missing006/missing006.xsd
 saxonMeta-VC/1.0/vc001/vc001.n1.xml
 saxonMeta-VC/1.0/vc001/vc001.v1.xml
 saxonMeta-VC/1.0/vc001/vc001.xsd
@@ -5499,9 +5504,9 @@ sunMeta-suntest/1.0/xsd023.e/xsd023.e
 
 Both engines reject the document with the same number of issues, and the verdicts agree. They attribute the issues to different constructs of the document. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (9202)
+- Difference: IssuePositions `issue positions` (9296)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 9202
+- Cases: 9296
 
 ```text
 common-introspection/1.0/introspection/introspect-testSet-AGroupDef-4
@@ -5894,6 +5899,8 @@ msMeta-DataTypes_w3c/1.0/unsignedShort_maxInclusive005_922/unsignedShort_maxIncl
 msMeta-DataTypes_w3c/1.0/unsignedShort_minExclusive005_936/unsignedShort_minExclusive005_936
 msMeta-DataTypes_w3c/1.0/unsignedShort_minInclusive005_931/unsignedShort_minInclusive005_931
 msMeta-Element_w3c/1.0/elemE007/elemE007
+msMeta-Element_w3c/1.0/elemE008/elemE008
+msMeta-Element_w3c/1.0/elemE009/elemE009
 msMeta-Element_w3c/1.0/elemZ028b/elemZ028b
 msMeta-Errata10_w3c/1.0/errC008/errC008
 msMeta-Group_w3c/1.0/groupB015/groupB015
@@ -14804,9 +14811,9 @@ sunMeta-suntest/1.0/xsd022/xsd022.n00
 
 Both engines reject the document and the verdicts agree. This library reports more issues than System.Xml.Schema for the same document; the engines group and follow up violations differently. The number and the positions of reported issues are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (345)
+- Difference: IssuePositions `issue positions` (339)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 345
+- Cases: 339
 
 ```text
 ibmMeta-cyclicRedefineIncludeImportOverride/1.0/s4_2_4si02/s4_2_4si02s
@@ -14897,8 +14904,6 @@ msMeta-DataTypes_w3c/1.0/gMonth_maxInclusive003_206/gMonth_maxInclusive003_206
 msMeta-DataTypes_w3c/1.0/gMonth_minExclusive003_214/gMonth_minExclusive003_214
 msMeta-DataTypes_w3c/1.0/gMonth_minInclusive003_211/gMonth_minInclusive003_211
 msMeta-Element_w3c/1.0/elemE006/elemE006
-msMeta-Element_w3c/1.0/elemE008/elemE008
-msMeta-Element_w3c/1.0/elemE009/elemE009
 msMeta-Element_w3c/1.0/elemJ012/elemJ012
 msMeta-Element_w3c/1.0/elemJ014/elemJ014
 msMeta-Element_w3c/1.0/elemJ015/elemJ015
@@ -15072,10 +15077,6 @@ msMeta-ModelGroups_w3c/1.0/mgP055/mgP055
 msMeta-ModelGroups_w3c/1.0/mgP056/mgP056
 msMeta-ModelGroups_w3c/1.0/mgP057/mgP057
 msMeta-ModelGroups_w3c/1.0/mgP058/mgP058
-msMeta-ModelGroups_w3c/1.0/mgP059/mgP059
-msMeta-ModelGroups_w3c/1.0/mgP060/mgP060
-msMeta-ModelGroups_w3c/1.0/mgP061/mgP061
-msMeta-ModelGroups_w3c/1.0/mgP062/mgP062
 msMeta-Notations_w3c/1.0/notatF017/notatF017
 msMeta-Notations_w3c/1.0/notatF027/notatF027
 msMeta-Notations_w3c/1.0/notatF033/notatF033
@@ -15160,9 +15161,9 @@ sunMeta-suntest/1.0/xsd007.e/xsd007.e
 
 Both engines reject the document and the verdicts agree. System.Xml.Schema reports more issues than this library for the same document; the engines group and follow up violations differently. The number and the positions of reported issues are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (127)
+- Difference: IssuePositions `issue positions` (124)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 127
+- Cases: 124
 
 ```text
 ibmMeta-identityConstraint/1.0/s2_2_4si04/s2_2_4si04s
@@ -15266,9 +15267,6 @@ saxonMeta-Complex/1.0/complex012/complex012.n1.xml
 saxonMeta-Complex/1.0/complex012/complex012.n3.xml
 saxonMeta-Complex/1.0/complex013/complex013.n1.xml
 saxonMeta-Complex/1.0/complex014/complex014.n1.xml
-saxonMeta-Missing/1.0/missing002/missing001.n1.xml
-saxonMeta-Missing/1.0/missing002/missing001.v1.xml
-saxonMeta-Missing/1.0/missing002/missing001.xsd
 saxonMeta-VC/1.0/vc014/vc014.n1.xml
 saxonMeta-VC/1.0/vc014/vc014.v1.xml
 saxonMeta-VC/1.0/vc014/vc014.xsd

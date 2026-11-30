@@ -142,13 +142,22 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             return _context.Placeholder(name, node.Location);
         }
 
+        XPathQName absent;
         var type = content!.Name.LocalName switch
         {
-            "restriction" => Restrict(content, node, unit, name, final),
-            "list" => List(content, node, unit, name, final),
-            _ => Union(content, node, unit, name, final),
+            "restriction" => Restrict(content, node, unit, name, final, out absent),
+            "list" => List(content, node, unit, name, final, out absent),
+            _ => Union(content, node, unit, name, final, out absent),
         };
-        return type ?? _context.Placeholder(name, node.Location);
+        type ??= _context.Placeholder(name, node.Location);
+
+        // A type that depends on an absent one is itself invalid where it is used; only the first name is kept.
+        if (absent != default)
+        {
+            type.AbsentTypeName = absent;
+        }
+
+        return type;
     }
 
     private SimpleTypeDefinition? Restrict(
@@ -156,14 +165,18 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         SchemaSyntaxNode node,
         UnitScope unit,
         XPathQName name,
-        XsdDerivationMethod final
+        XsdDerivationMethod final,
+        out XPathQName absent
     )
     {
-        var baseType = ReadType(restriction, unit, "base");
+        absent = default;
+        var baseType = ReadType(restriction, unit, "base", out _);
         if (baseType is null)
         {
             return null;
         }
+
+        absent = AbsentOf(baseType);
 
         if (
             _context.Version == XsdVersion.V10
@@ -280,10 +293,16 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         SchemaSyntaxNode node,
         UnitScope unit,
         XPathQName name,
-        XsdDerivationMethod final
+        XsdDerivationMethod final,
+        out XPathQName absent
     )
     {
-        var item = ReadType(list, unit, "itemType");
+        var item = ReadType(list, unit, "itemType", out absent);
+        if (item is not null)
+        {
+            absent = AbsentOf(item);
+        }
+
         return item is null
             ? null
             : SimpleTypeDefinition.List(
@@ -301,9 +320,11 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         SchemaSyntaxNode node,
         UnitScope unit,
         XPathQName name,
-        XsdDerivationMethod final
+        XsdDerivationMethod final,
+        out XPathQName absent
     )
     {
+        absent = default;
         var members = new List<IXsdComponent>();
         var failed = false;
         var memberTypes = union.FindAttribute("memberTypes");
@@ -311,13 +332,15 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         {
             foreach (var lexical in SyntaxValues.Split(memberTypes))
             {
-                var member = _context.ResolveType(union, unit, lexical, union.Location);
+                var member = _context.ResolveTolerant(union, unit, lexical, union.Location, out var missing);
                 if (member is null)
                 {
                     failed = true;
+                    Keep(ref absent, missing);
                 }
                 else
                 {
+                    Keep(ref absent, AbsentOf(member));
                     members.Add(_context.AsSimple(member) ?? member);
                 }
             }
@@ -329,7 +352,9 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             var child = union.GetChildNode(i);
             if (SyntaxValues.IsSchemaElement(child, "simpleType"))
             {
-                members.Add(BuildAnonymous(child, unit));
+                var inline = BuildAnonymous(child, unit);
+                Keep(ref absent, inline.AbsentTypeName);
+                members.Add(inline);
                 anonymous++;
             }
         }
@@ -355,8 +380,9 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
     }
 
     // The base of a restriction, the item type of a list: a QName attribute or an anonymous simpleType child, never both.
-    private IXsdComponent? ReadType(SchemaSyntaxNode parent, UnitScope unit, string attribute)
+    private IXsdComponent? ReadType(SchemaSyntaxNode parent, UnitScope unit, string attribute, out XPathQName absent)
     {
+        absent = default;
         var lexical = parent.FindAttribute(attribute);
         var inline = SyntaxValues.FindChild(parent, "simpleType");
         // The document parser reports a choice that is not made exactly once (src-restriction-base-or-simpleType, src-list-itemType-or-simpleType).
@@ -365,9 +391,25 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             return null;
         }
 
-        return lexical is null
-            ? BuildAnonymous(inline!, unit)
+        if (lexical is null)
+        {
+            return BuildAnonymous(inline!, unit);
+        }
+
+        return attribute == "itemType"
+            ? _context.ResolveTolerant(parent, unit, lexical, parent.Location, out absent)
             : _context.ResolveType(parent, unit, lexical, parent.Location);
+    }
+
+    private static XPathQName AbsentOf(IXsdComponent type) =>
+        type is SimpleTypeDefinition simple ? simple.AbsentTypeName : default;
+
+    private static void Keep(ref XPathQName absent, XPathQName candidate)
+    {
+        if (absent == default)
+        {
+            absent = candidate;
+        }
     }
 
     internal List<FacetDeclaration> ReadFacets(SchemaSyntaxNode restriction)

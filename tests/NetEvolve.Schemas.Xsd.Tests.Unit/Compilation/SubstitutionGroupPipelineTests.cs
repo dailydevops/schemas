@@ -67,11 +67,11 @@ public class SubstitutionGroupPipelineTests
     }
 
     [Test]
-    public async Task Head_ThatIsNotDeclared_IsAResolveError()
+    public async Task Head_ThatIsNotDeclared_IsLeftOut()
     {
         var compilation = Compile(Schema("<xs:element name=\"m\" substitutionGroup=\"t:missing\"/>"));
 
-        await Assert.That(Codes(compilation)).IsEquivalentTo([XsdRuleCodes.SrcResolve]);
+        await Assert.That(compilation.IsValid).IsTrue();
     }
 
     [Test]

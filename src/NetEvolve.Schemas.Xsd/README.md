@@ -299,9 +299,9 @@ The conformance run executes the W3C XML Schema Test Suite (XSTS), pinned by che
 
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
-| Schema tests | 14364 | 14336 | 28 | 99.8% |
-| Instance tests | 25017 | 24972 | 45 | 99.8% |
-| Both | 39381 | 39308 | 73 | 99.8% |
+| Schema tests | 14364 | 14339 | 25 | 99.8% |
+| Instance tests | 25017 | 24980 | 37 | 99.8% |
+| Both | 39381 | 39319 | 62 | 99.8% |
 
 The last row adds the two published rows; the job summary shows no row for the sum. The selection also leaves 104 excluded cases of XSD 1.0 out of these counts: cases whose status is not accepted, whose expected outcome is not definite, or that depend on a processor feature that the runner does not model. Every known failure is a case of the committed baseline in `tests/conformance/baselines/xsts/`, and it is listed with its reason and, where a bug issue exists, its issue in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt`.
 
@@ -310,8 +310,8 @@ XSD 1.1, under the default version:
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 15305 | 15084 | 221 | 98.5% |
-| Instance tests | 26235 | 26060 | 175 | 99.3% |
-| Both | 41540 | 41144 | 396 | 99.0% |
+| Instance tests | 26235 | 26063 | 172 | 99.3% |
+| Both | 41540 | 41147 | 393 | 99.0% |
 
 The selection also leaves 267 excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (the restriction of content models by subsumption, #1441, and further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
 
@@ -325,7 +325,7 @@ The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts t
 ### Known limitations
 
 - XSD 1.1 is the default but incomplete: see [XSD 1.1 status](#xsd-11-status). The wiring of the 1.1 features is #360, and the assertions of complex types and the assertion facet and the explicitTimezone facet of simple types are wired (#318, #1191, #1430).
-- Incomplete schemas are rejected: a schema with a reference to a component that is not there fails the build, instead of failing only where the component is used (#956).
+- Incomplete schemas are accepted in strict XSD 1.0 mode for the type and the substitution group head of an element declaration and for the item and member types of a list or union (#956): the schema compiles and only an element that uses the missing type is invalid (cvc-type.1). A missing base type, attribute, attribute group, or model group is still rejected, and so is every missing component under XSD 1.1.
 - The enumeration facet of a restriction is evaluated for hexBinary and base64Binary by comparing the decoded octets, but not for QName and NOTATION, and not for a list of binary items or a binary member of a union (a union member of a binary type compares the lexical forms ordinally); the other facets of a user-defined simple type are evaluated. The enumeration of a union type compares in the value space of the member that accepts the value for members of the decimal, integer, float, double, duration, date and time, and boolean families; for every other member, including members that are lists or unions, it compares the lexical forms ordinally after whitespace handling.
 - Substitution groups are not supported yet (#868). Circular redefinitions of one component build with the redefinition of the outermost document. The XSTS 1.0 instance tests `schU4.i` and `schU5.i` of `msMeta-Schema_w3c` stay in the known-failures list as an accepted, documented deviation: the specification does not say what several redefinitions of one component in a circle mean, the working group marked the schema tests of these groups indeterminate (bugzilla 4136), and the verdict `valid` of this library is correct under every reading of the redefinitions, while the suite expects `invalid`. They are not bugs and no issue tracks them. A group (XSD 1.0) or attribute group that is redefined without a reference to itself is checked against the original. `xs:include`, `xs:import`, and `xs:redefine` otherwise work through the resolver.
 - The datatype `xs:precisionDecimal` is not supported (#64).

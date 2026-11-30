@@ -9,30 +9,22 @@ ibmMeta-wildcard	1.0/s3_10_1ii08/s3_10_1ii08i	-	The test group has no version at
 ibmMeta-wildcard	1.0/s3_10_1ii09/s3_10_1ii09i	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 msMeta-Additional_w3c	1.0/addA006/addA006.v	#1477	The hinted schema document of ns-b declares a substitution group member of an element of the earlier hint ns-a, but the content models of the extended model are built once, so the member is not matched.
 msMeta-Additional_w3c	1.0/addB163/addB163.v	#1479	The schema location hint comes after the first use of its namespace in the instance, which the validator reports as an error.
-msMeta-Additional_w3c	1.0/addC001/addC001.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-msMeta-Additional_w3c	1.0/isDefault078/isDefault078.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
+msMeta-Additional_w3c	1.0/addC001/addC001.v	#1676	The schema refers to an attribute of the XML namespace (xml:base, xml:space) that no schema document declares; the suite accepts it and the instance, the validator reports src-resolve (no built-in declarations of the XML namespace attributes).
+msMeta-Additional_w3c	1.0/isDefault078/isDefault078.v	#1676	The schema refers to an attribute of the XML namespace (xml:base, xml:space) that no schema document declares; the suite accepts it and the instance, the validator reports src-resolve (no built-in declarations of the XML namespace attributes).
 msMeta-AttributeGroup_w3c	1.0/attgD003/attgD003.v	-	The instance has more attributes on one element than the default MaxAttributesPerElement allows.
-msMeta-DataTypes_w3c	1.0/anyURI_a002_1337/anyURI_a002_1337.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
+msMeta-DataTypes_w3c	1.0/anyURI_a002_1337/anyURI_a002_1337.v	-	The schema location of an include that the resolver cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Particles_w3c	1.0/particlesZ001/particlesZ001.i	#863	The schema does not build: see the schema test of the same case.
-msMeta-Schema_w3c	1.0/schD7/schD7.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
+msMeta-Schema_w3c	1.0/schD7/schD7.v	-	The schema location of an include that the resolver cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Schema_w3c	1.0/schU4/schU4.i	-	Documented deviation (XSTS 1.0): the schema builds with the outermost of the circular redefinitions and the instance is valid under every reading of them; the suite expects invalid, and its working group marked the schema tests indeterminate because the specification is underspecified for circular redefinitions (bugzilla 4136).
 msMeta-Schema_w3c	1.0/schU5/schU5.i	-	Documented deviation (XSTS 1.0): the schema builds with the outermost of the circular redefinitions and the instance is valid under every reading of them; the suite expects invalid, and its working group marked the schema tests indeterminate because the specification is underspecified for circular redefinitions (bugzilla 4136).
 msMeta-SimpleType_w3c	1.0/stZ075/stZ075.v	#604	A NOTATION value is looked up without the namespace context of the instance, so an unprefixed name does not find the declaration of the target namespace.
 msMeta-SimpleType_w3c	1.0/ste110/ste110.i	#1183	The schema with unions that name each other as members does not build.
-saxonMeta-Missing	1.0/missing001/missing001.n1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing001/missing001.v1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing002/missing001.n1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing002/missing001.v1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing003/missing003.n1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing003/missing003.v1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing006/missing006.n1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-Missing	1.0/missing006/missing006.v1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 saxonMeta-VC	1.0/vc001/vc001.n1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-VC	1.0/vc001/vc001.v1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-VC	1.0/vc002/vc002.n1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-VC	1.0/vc002/vc002.v1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
-saxonMeta-VC	1.0/vc014/vc014.n1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-saxonMeta-VC	1.0/vc014/vc014.v1.xml	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
+saxonMeta-VC	1.0/vc014/vc014.n1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
+saxonMeta-VC	1.0/vc014/vc014.v1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-VC	1.0/vc024-11/vc024.n1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-VC	1.0/vc024-11/vc024.v1.xml	-	The test group has no version attribute but its schema uses an XSD 1.1 construct, which strict 1.0 mode rejects (design 146, DP-16).
 saxonMeta-XmlVersions	1.0/xv001/xv001.v01.xml	#62	The instance document declares XML 1.1, which the reader does not accept; XML 1.1 is not supported (#62).
