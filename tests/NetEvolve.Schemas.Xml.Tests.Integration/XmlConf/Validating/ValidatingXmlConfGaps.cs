@@ -24,7 +24,9 @@ internal static class ValidatingXmlConfGaps
         + " is not reported.";
 
     private static string EntityReferences(string constraint) =>
-        "The reader has no event for an entity reference (#647), so the constraint " + constraint + " is not reported.";
+        "The reader has no event for an expanded entity reference, so the constraint "
+        + constraint
+        + " is not reported.";
 
     /// <summary>
     /// The cases that are not run because the reader cannot read them; each is a skipped result. The rate counts them
@@ -55,7 +57,6 @@ internal static class ValidatingXmlConfGaps
         {
             ["eduni-errata-2e/rmt-e2e-14"] = Anomalies("Proper Declaration/PE Nesting"),
             ["eduni-errata-2e/rmt-e2e-15a"] = EntityReferences("Element Valid for EMPTY content"),
-            ["eduni-errata-3e/rmt-e3e-13"] = EntityReferences("Entity Declared"),
             ["ibm/ibm-invalid-P45-ibm45i01.xml"] = Anomalies("Unique Element Type Declaration"),
             ["ibm/ibm-invalid-P49-ibm49i01.xml"] = Anomalies("Proper Group/PE Nesting"),
             ["ibm/ibm-invalid-P50-ibm50i01.xml"] = Anomalies("Proper Group/PE Nesting"),

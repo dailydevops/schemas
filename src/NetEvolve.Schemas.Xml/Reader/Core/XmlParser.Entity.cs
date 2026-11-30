@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;

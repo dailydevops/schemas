@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <c>standalone="yes"</c>, or an internal subset without a parameter-entity reference and without an external subset);
 /// with <c>standalone="yes"</c> an entity that is declared in the external subset or in an external parameter entity does
 /// not count as declared. Otherwise the reference is skipped and the validity constraint Entity Declared is left to the
-/// validation steps (the skipped reference raises no event yet, #647). Limitation: an entity that is declared in the
+/// validation steps (the sink hears of the skipped reference through <c>IXmlSkippedEntitySink</c>). Limitation: an entity that is declared in the
 /// replacement text of an internal parameter entity counts as declared with <c>standalone="yes"</c>, although section 4.1
 /// excludes parameter entities.
 /// An external parsed entity in content is handed back for the caller to load when the resolver is created for external

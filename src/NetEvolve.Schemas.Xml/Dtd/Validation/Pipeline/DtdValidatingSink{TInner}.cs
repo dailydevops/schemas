@@ -168,7 +168,11 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
             return;
         }
 
-        var reference = new ValidationEntityReference(name.ToString().AsMemory(), position, DtdEntityOutcome.Undeclared);
+        var reference = new ValidationEntityReference(
+            name.ToString().AsMemory(),
+            position,
+            DtdEntityOutcome.Undeclared
+        );
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].EntityReference(in reference);
