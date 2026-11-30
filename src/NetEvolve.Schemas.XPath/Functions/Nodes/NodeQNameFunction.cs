@@ -33,11 +33,15 @@ internal class NodeQNameFunction : NodeFunction
                     or XdmNodeKind.Attribute
                     or XdmNodeKind.ProcessingInstruction
                     or XdmNodeKind.Namespace
-            && (node.Kind != XdmNodeKind.Namespace || node.Name().Local.Value != 0)
         )
         {
             var names = node.Tree!.Names;
             var name = node.Name();
+            if (node.Kind == XdmNodeKind.Namespace && names.GetString(name.Local).Length == 0)
+            {
+                return XPathEvaluationStatus.Ok; // the default namespace node has no name
+            }
+
             var ns = names.GetString(name.NamespaceUri);
             var prefix = names.GetString(name.Prefix);
             var qname = new XsdQName(ns.Length == 0 ? null : ns, names.GetString(name.Local));
