@@ -1,6 +1,10 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Pipeline;
 
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Reader.Pipeline;
+using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
+using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Contracts.Fakes;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Pipeline.PipelineHarness;
 
 /// <summary>The validity constraint Entity Declared for the references that the reader skips (#647).</summary>
@@ -58,5 +62,33 @@ public class PipelineSkippedEntityReferenceTests
         );
 
         await Assert.That(result.Issues.Issues.Count(i => i.Code == DtdValidityCodes.XML5024.Code)).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task SkippedReference_WithASinkThatDoesNotImplementTheInterface_IsDroppedAndTheParseContinues()
+    {
+        using var reader = XmlPipelineReader.Create(
+            ("<!DOCTYPE r [" + Subset + "]><r k=\"&y;\">a&x;b</r>").AsSpan(),
+            XmlReaderOptions.Default.WithDtdProcessing(true)
+        );
+        var sink = new RecordingXmlSink();
+
+        var status = reader.Pump(ref sink);
+
+        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(sink.Events[^1].Kind).IsEqualTo(XmlEventKind.EndDocument);
+    }
+
+    [Test]
+    public async Task SkippedReference_AfterAStepStoppedTheRun_IsNotReported()
+    {
+        var step = new ScriptedDtdValidationStep().On("StartElement:r", c =>
+            c.Stop(DtdLimitCodes.XML1118, c.Locate(new XmlPosition(2, 1, 0)))
+        );
+
+        var (result, _) = Run(Doc(Subset, "<r>&x;</r>"), step);
+
+        await Assert.That(step.Events.Any(e => e.StartsWith("EntityReference", StringComparison.Ordinal))).IsFalse();
+        await Assert.That(result.Issues.Issues.Any(i => i.Code == DtdValidityCodes.XML5024.Code)).IsFalse();
     }
 }
