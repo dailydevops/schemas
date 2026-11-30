@@ -43,6 +43,15 @@ internal sealed class ModelResolver : IModelResolver
 {
     private const string SchematronNamespace = "http://purl.oclc.org/dsdl/schematron";
 
+    private readonly Func<SchematronSchema, XsltReferenceCondition?>? _referenceCondition;
+
+    /// <summary>Initializes a new instance of the <see cref="ModelResolver"/> class.</summary>
+    /// <param name="referenceCondition">
+    /// Supplies the <c>use-when</c> condition of an <c>xsl:include</c> or <c>xsl:import</c> for a schema; <see langword="null"/> keeps every reference.
+    /// </param>
+    internal ModelResolver(Func<SchematronSchema, XsltReferenceCondition?>? referenceCondition = null) =>
+        _referenceCondition = referenceCondition;
+
     public bool TryResolve(ParsedModule root, IModuleLoader loader, IProblemSink problems, out ResolvedModel model)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -58,7 +67,7 @@ internal sealed class ModelResolver : IModelResolver
 
     // The XSLT-namespace children of the schema, which include those of the included libraries, are the principal module. The tree of
     // the module is built by the content writer of the construction folder, so the linker reads the same node model as the compiler.
-    private static bool TryLink(
+    private bool TryLink(
         SchematronSchema schema,
         IModuleLoader loader,
         IProblemSink problems,
@@ -109,6 +118,10 @@ internal sealed class ModelResolver : IModelResolver
             top.Add(new XPathNode(child));
         }
 
-        return new XsltModuleLinker(loader, problems, default).TryLink(top, schema.Location.Source, out modules);
+        return new XsltModuleLinker(loader, problems, default, _referenceCondition?.Invoke(schema)).TryLink(
+            top,
+            schema.Location.Source,
+            out modules
+        );
     }
 }
