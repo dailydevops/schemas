@@ -174,6 +174,53 @@ public class ExternalEntityLoaderTests
     }
 
     [Test]
+    [Arguments("ext.ent#part", "http://example.org/doc/ext.ent")]
+    [Arguments("http://example.org/other/ext.ent#part", "http://example.org/other/ext.ent")]
+    [Arguments("ext.ent#", "http://example.org/doc/ext.ent")]
+    public async Task TryLoad_SystemIdentifierWithFragment_IsStrippedBeforeTheRequest(
+        string systemId,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(systemId);
+        ArgumentNullException.ThrowIfNull(expected);
+
+        var resolver = new RecordingResolver().Add(expected, Utf8("x"));
+        var loader = Loader(resolver);
+
+        var (frame, failure) = Load(loader, "e", systemId, DocumentUri, cancellationToken);
+
+        await Assert.That(failure.Code).IsNull();
+        await Assert.That(frame).IsNotNull();
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+        await Assert.That(resolver.Requests[0].Reference).DoesNotContain("#");
+        await Assert.That(resolver.Requests[0].ResolvedUri).IsEqualTo(expected);
+        await Assert.That(frame!.ResolvedUri).IsEqualTo(expected);
+
+        frame.Dispose();
+    }
+
+    [Test]
+    public async Task TryLoad_SameResourceWithAnotherFragment_RaisesXml0020(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new RecordingResolver().Add("http://example.org/doc/a.ent", Utf8("a"));
+        var loader = Loader(resolver);
+
+        var (a, _) = Load(loader, "a", "a.ent#one", DocumentUri, cancellationToken);
+        var (alias, failure) = Load(loader, "alias", "a.ent#two", DocumentUri, cancellationToken);
+
+        await Assert.That(alias).IsNull();
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML0020);
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+
+        a!.Dispose();
+    }
+
+    [Test]
     public async Task TryLoad_EntityThatIncludesItselfThroughASecondEntity_RaisesXml0020(
         CancellationToken cancellationToken
     )

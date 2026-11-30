@@ -32,7 +32,8 @@ using NetEvolve.Schemas.Xml.Limits;
 /// refuse still consumes one <c>MaxExternalEntityRequests</c> charge, because the charge happens before the options are
 /// asked. Limitations: the recursion check compares the resolved URI of the request only, not the final base URI the
 /// resolver reports, so a redirect cycle is bounded by the depth and request budgets alone. A fragment identifier in a
-/// system identifier (XML 1.0 section 4.2.2) is neither rejected nor stripped (tracked in #689).
+/// system identifier (XML 1.0 section 4.2.2) is not an error: it is stripped, from the first <c>#</c> on, before the
+/// resolution, so the request, the resolved URI, and the recursion check all use the identifier without the fragment.
 /// </remarks>
 internal sealed class ExternalEntityLoader
 {
@@ -93,6 +94,13 @@ internal sealed class ExternalEntityLoader
 
         frame = null;
         failure = default;
+
+        // A fragment identifier is not part of a system identifier (XML 1.0 section 4.2.2): it is dropped, not reported.
+        var fragment = systemId.AsSpan().IndexOf('#');
+        if (fragment >= 0)
+        {
+            systemId = systemId.Substring(0, fragment);
+        }
 
         // A reference that cannot be resolved still goes to the options, so every refusal ends in the same denial.
         var resolvedUri = UriReference.Resolve(systemId, declaringBaseUri).Uri;
