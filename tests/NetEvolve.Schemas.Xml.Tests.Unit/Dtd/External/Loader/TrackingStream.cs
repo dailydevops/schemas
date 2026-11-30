@@ -17,6 +17,11 @@ internal sealed class TrackingStream : MemoryStream
     /// <summary>Gets or sets a value indicating whether every read throws.</summary>
     internal bool FailOnRead { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the stream reports that it can seek, and so its length.</summary>
+    internal bool Seekable { get; set; } = true;
+
+    public override bool CanSeek => Seekable && base.CanSeek;
+
     public override int Read(byte[] buffer, int offset, int count)
     {
         if (FailOnRead)
