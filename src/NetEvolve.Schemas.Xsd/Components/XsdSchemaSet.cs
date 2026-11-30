@@ -97,6 +97,23 @@ internal sealed class XsdSchemaSet
         return false;
     }
 
+    /// <summary>Lists the names of a symbol space, those of the parent set included.</summary>
+    /// <param name="kind">The kind, which selects the symbol space.</param>
+    /// <returns>The names.</returns>
+    internal IEnumerable<XPathQName> NamesOf(XsdComponentKind kind) =>
+        XsdSymbolSpaces.TryOf(kind, out var space) ? NamesOf(space) : [];
+
+    private HashSet<XPathQName> NamesOf(XsdSymbolSpace space)
+    {
+        var names = new HashSet<XPathQName>(_spaces[(int)space].Keys);
+        if (Parent is not null)
+        {
+            names.UnionWith(Parent.NamesOf(space));
+        }
+
+        return names;
+    }
+
     /// <summary>Looks a component up in a symbol space, the parent first.</summary>
     /// <param name="space">The space.</param>
     /// <param name="name">The expanded name.</param>
