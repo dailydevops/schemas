@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
 /// The registration file of the JSON group: its module initializer stages <see cref="Register"/> into the default catalog (#123, AP8,
-/// option B). The group holds <c>fn:parse-json</c> and <c>fn:json-doc</c>, both for XPath 3.1 only.
+/// option B). The group holds <c>fn:parse-json</c>, <c>fn:json-doc</c>, <c>fn:json-to-xml</c>, and <c>fn:xml-to-json</c>, both for XPath 3.1 only.
 /// </summary>
 internal static class Registration
 {
@@ -26,5 +26,9 @@ internal static class Registration
         builder.Add(new ParseJsonFunction(withOptions: true));
         builder.Add(new JsonDocFunction(withOptions: false));
         builder.Add(new JsonDocFunction(withOptions: true));
+        builder.Add(new JsonToXmlFunction(withOptions: false));
+        builder.Add(new JsonToXmlFunction(withOptions: true));
+        builder.Add(new XmlToJsonFunction(withOptions: false));
+        builder.Add(new XmlToJsonFunction(withOptions: true));
     }
 }
