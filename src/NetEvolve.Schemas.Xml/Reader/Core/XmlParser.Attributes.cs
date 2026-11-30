@@ -42,7 +42,11 @@ internal sealed partial class XmlParser
             attribute.Type = DtdAttributeType.Id;
             Collapse(ref attribute);
             var value = _tag.WrittenSpan.Slice(attribute.ValueStart, attribute.ValueLength);
-            if (value.IsEmpty || XmlCharClass.NameLength(value) != value.Length || value.IndexOf(':') >= 0)
+            if (
+                value.IsEmpty
+                || XmlNameClass.NameLength(_nameEdition, value) != value.Length
+                || value.IndexOf(':') >= 0
+            )
             {
                 return Fail(XmlErrorCodes.XML8001, attribute.Position);
             }

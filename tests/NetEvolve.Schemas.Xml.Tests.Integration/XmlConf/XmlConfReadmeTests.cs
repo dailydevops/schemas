@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Conformance.Reporting;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Tests.Integration.XmlConf.Validating;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>Pins the conformance section of src/NetEvolve.Schemas.Xml/README.md to the run of the reader over the pinned suite.</summary>
 [Explicit]
@@ -21,7 +22,7 @@ public class XmlConfReadmeTests
         (
             "Applies only to XML 1.0 editions one to four;",
             "XML 1.0 editions one to four only",
-            "The reader follows the name rules of the Fifth Edition."
+            "They apply to the name rules of the older editions and run separately with `NameEdition.Xml10SecondEdition`, see [XML 1.0 editions one to four](#xml-10-editions-one-to-four)."
         ),
     ];
 
@@ -173,6 +174,29 @@ public class XmlConfReadmeTests
     }
 
     [Test]
+    public async Task Readme_StatesTheRateOfTheEditionRun(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var cases = await XmlConfSuite.LoadOlderEditionCasesAsync(cancellationToken);
+        var results = await XmlConfRunner.RunAsync(
+            new XmlConfSelection(cases, []),
+            new PipelineXmlConfReader(XmlConfSuite.SuiteRoot, NameEdition.Xml10SecondEdition),
+            cancellationToken
+        );
+        var passed = results.Count(r => r.Outcome == CaseOutcome.Pass);
+        var failed = results.Count(r => r.Outcome == CaseOutcome.Fail);
+        var readme = ReadmeSamples.ReadText(Readme);
+
+        await Assert.That(failed).IsEqualTo(0);
+        await Assert.That(readme).Contains("### XML 1.0 editions one to four");
+        await Assert
+            .That(readme)
+            .Contains(
+                $"**Rate: {Rate(passed, passed + failed)}** ({Number(passed)} of {Number(passed + failed)} applicable cases)"
+            );
+    }
+
+    [Test]
     public async Task Readme_NamesEveryClassOfTheKnownFailures(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -240,6 +264,11 @@ public class XmlConfReadmeTests
             await Assert.That(readme).Contains($"| {label} | {Number(ids.Length)} | {reason} |");
         }
     }
+
+    private static string Rate(int passed, int applicable) =>
+        FormattableString.Invariant(
+            $"{(long)passed * 1000 / applicable / 10}.{(long)passed * 1000 / applicable % 10}%"
+        );
 
     private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 }

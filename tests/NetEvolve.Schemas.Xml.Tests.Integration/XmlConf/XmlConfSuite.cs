@@ -11,6 +11,7 @@ internal static class XmlConfSuite
 
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static XmlConfSelection? s_selection;
+    private static IReadOnlyList<XmlConfCase>? s_olderEditions;
     private static string? s_root;
 
     /// <summary>Gets the directory of the fetched suite; set once <see cref="LoadSelectionAsync"/> has run.</summary>
@@ -38,6 +39,16 @@ internal static class XmlConfSuite
         }
     }
 
+    /// <summary>Gets the cases of XML 1.0 editions one to four only that apply to XML 1.0; loaded together with the selection.</summary>
+    /// <param name="cancellationToken">A token to cancel the fetch.</param>
+    /// <returns>The cases.</returns>
+    public static async Task<IReadOnlyList<XmlConfCase>> LoadOlderEditionCasesAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _ = await LoadSelectionAsync(cancellationToken);
+        return s_olderEditions!;
+    }
+
     /// <summary>Loads the baselines of the selected test sets.</summary>
     /// <param name="selection">The selection.</param>
     /// <returns>The baseline of each selected test set by test set name.</returns>
@@ -62,7 +73,9 @@ internal static class XmlConfSuite
             cancellationToken
         );
         s_root = root;
-        return XmlConfFilter.Select(XmlConfCatalogReader.Read(root));
+        var catalog = XmlConfCatalogReader.Read(root);
+        s_olderEditions = XmlConfFilter.SelectOlderEditions(catalog);
+        return XmlConfFilter.Select(catalog);
     }
 
     private static string FindRepositoryRoot()

@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Text.CharClasses;
 
+using System;
+
 /// <summary>
 /// Name start and name character classes selected by a <see cref="NameEdition"/>. The Fifth Edition delegates to
 /// <see cref="XmlCharClass"/>; the Second Edition is the table transcribed here.
@@ -14,15 +16,33 @@ internal static class XmlNameClass
 {
     /// <summary>Tests whether a code point may start a name.</summary>
     internal static bool IsNameStartChar(NameEdition edition, int codePoint) =>
-        edition == NameEdition.Xml10FifthEdition
-            ? XmlCharClass.IsNameStartChar(codePoint)
-            : InRanges(NameStartRanges, codePoint);
+        edition == NameEdition.Xml10FifthEdition ? XmlCharClass.IsNameStartChar(codePoint)
+        : codePoint < 0x80 ? XmlCharClass.IsNameStartChar(codePoint)
+        : InRanges(NameStartRanges, codePoint);
 
     /// <summary>Tests whether a code point may occur in a name.</summary>
     internal static bool IsNameChar(NameEdition edition, int codePoint) =>
-        edition == NameEdition.Xml10FifthEdition
-            ? XmlCharClass.IsNameChar(codePoint)
-            : InRanges(NameCharRanges, codePoint);
+        edition == NameEdition.Xml10FifthEdition ? XmlCharClass.IsNameChar(codePoint)
+        : codePoint < 0x80 ? XmlCharClass.IsNameChar(codePoint)
+        : InRanges(NameCharRanges, codePoint);
+
+    /// <summary>Returns the length in UTF-16 code units of the leading <c>Name</c> (production 5), or 0 if none.</summary>
+    /// <remarks>A surrogate never matches a name of the Second Edition, which has no supplementary name characters.</remarks>
+    internal static int NameLength(NameEdition edition, ReadOnlySpan<char> text)
+    {
+        if (edition == NameEdition.Xml10FifthEdition)
+        {
+            return XmlCharClass.NameLength(text);
+        }
+
+        var i = 0;
+        while (i < text.Length && (i == 0 ? IsNameStartChar(edition, text[i]) : IsNameChar(edition, text[i])))
+        {
+            i++;
+        }
+
+        return i;
+    }
 
     private static bool InRanges(int[] ranges, int codePoint)
     {

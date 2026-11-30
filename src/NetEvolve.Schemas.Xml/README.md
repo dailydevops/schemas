@@ -329,7 +329,7 @@ The package is checked against the W3C XML Conformance Test Suite (`xmlts2013092
 | --- | --- | --- |
 | XML 1.1 | 266 | XML 1.1 is not supported. |
 | Namespaces in XML 1.1 | 8 | XML 1.1 is not supported. |
-| XML 1.0 editions one to four only | 310 | The reader follows the name rules of the Fifth Edition. |
+| XML 1.0 editions one to four only | 310 | They apply to the name rules of the older editions and run separately with `NameEdition.Xml10SecondEdition`, see [XML 1.0 editions one to four](#xml-10-editions-one-to-four). |
 
 The rate is passed / (passed + failed); excluded and skipped cases are not counted, and the rate is truncated, never rounded up, to one decimal. Both runs read the external subset and the external entities through a resolver that is confined to the suite directory. Reproduce the numbers on a clone with the suite tests of the Xml integration project; the tests fail when a count differs from the committed counts:
 
@@ -349,6 +349,12 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 | Document missing from the archive | 9 | The case names a document that the pinned archive does not contain. |
 | Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
+
+### XML 1.0 editions one to four
+
+The reader applies the name rules of the Fifth Edition by default. `XmlReaderOptions.WithNameEdition(NameEdition.Xml10SecondEdition)` selects the closed name classes of XML 1.0 editions one to four (Appendix B) for the names of the document and of the document type declaration: element, attribute, processing instruction target, entity, and notation names, and the names and name tokens of the declarations. The check of name tokens in attribute values by the DTD validation is not affected.
+
+**Rate: 100.0%** (313 of 313 applicable cases). The run reads the 313 cases that the catalog marks for editions one to four only and for XML 1.0 with `NameEdition.Xml10SecondEdition`, with the same external access as the reader run. 312 are not-well-formed cases, which the reader must reject, and 1 is an error case, for which a report is optional. 310 of them are in the excluded class of the table above; the other 3 are excluded as XML 1.1 recommendation cases from the reader run but are XML 1.0 documents. The reader run itself is unchanged.
 
 ### DTD validation conformance
 

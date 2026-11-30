@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Contracts;
 
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>Immutable reader options; they carry no validation settings (DTD validation is XML-60).</summary>
 public sealed class XmlReaderOptions
@@ -12,6 +13,7 @@ public sealed class XmlReaderOptions
     private string? _baseUri;
     private bool _allowXml11Declaration;
     private bool _xmlId;
+    private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
 
     private XmlReaderOptions() { }
 
@@ -51,6 +53,14 @@ public sealed class XmlReaderOptions
     /// A declaration as any other type (for example CDATA or NMTOKEN) is overridden: the attribute is treated as ID.
     /// </remarks>
     public bool XmlId => _xmlId;
+
+    /// <summary>Gets the XML 1.0 edition whose name rules apply to the names of the document and of the document type declaration; <see cref="NameEdition.Xml10FifthEdition"/> by default.</summary>
+    /// <remarks>
+    /// <see cref="NameEdition.Xml10SecondEdition"/> selects the closed name classes of XML 1.0 editions one to four (Appendix B), which are narrower than the
+    /// Fifth Edition ranges: element, attribute, processing instruction target, entity, and notation names, and the names and name tokens of the
+    /// declarations, must match them. The check of name tokens in attribute values by the DTD validation is not affected.
+    /// </remarks>
+    public NameEdition NameEdition => _nameEdition;
 
     /// <summary>Gets the options of external access to the external subset and the external parameter entities; <see langword="null"/> when they are not read.</summary>
     /// <remarks>
@@ -112,6 +122,17 @@ public sealed class XmlReaderOptions
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._xmlId = value;
+
+        return copy;
+    }
+
+    /// <summary>Returns a copy with another <see cref="NameEdition"/>.</summary>
+    /// <param name="value">The edition whose name rules apply.</param>
+    /// <returns>The new options.</returns>
+    public XmlReaderOptions WithNameEdition(NameEdition value)
+    {
+        var copy = (XmlReaderOptions)MemberwiseClone();
+        copy._nameEdition = value;
 
         return copy;
     }

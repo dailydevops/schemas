@@ -95,7 +95,7 @@ internal partial struct XmlTokenizer
 
     // Scans a Name from `from` (the start offset, or the resume hint inside the name). `incomplete` is true when the input
     // ended, or a high surrogate is held back, before a delimiter, so the name may continue.
-    private static int ScanName(ReadOnlySpan<char> input, int start, int from, bool isFinal, out bool incomplete)
+    private int ScanName(ReadOnlySpan<char> input, int start, int from, bool isFinal, out bool incomplete)
     {
         var i = from;
         if (i == start)
@@ -109,7 +109,7 @@ internal partial struct XmlTokenizer
             // A supplementary start character is checked as part of the pair by ScanNameChars.
             if (!char.IsHighSurrogate(input[i]))
             {
-                if (!XmlCharClass.IsNameStartChar(input[i]))
+                if (!XmlNameClass.IsNameStartChar(_nameEdition, input[i]))
                 {
                     incomplete = false;
                     return i;

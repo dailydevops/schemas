@@ -67,6 +67,7 @@ internal partial struct XmlTokenizer
     private int _line;
     private int _column;
     private readonly bool _allowXml11Declaration;
+    private readonly NameEdition _nameEdition;
     private readonly bool _coarse;
     private long _offset;
     private bool _afterCr;
@@ -83,16 +84,19 @@ internal partial struct XmlTokenizer
     /// <param name="allowDoctype">Whether a document type declaration is scanned (a handler is installed) or rejected.</param>
     /// <param name="allowEntityReferences">Whether references to other entities become tokens (an entity input stack is installed) or are rejected.</param>
     /// <param name="allowXml11Declaration">Whether the version <c>1.1</c> in the XML declaration is accepted.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     /// <param name="coarseTokens">Whether a construct that is complete in the input and far from every limit is returned as one token (<see cref="XmlTokenKind.Attribute"/>, <see cref="XmlTokenKind.StartTag"/>, <see cref="XmlTokenKind.EndTag"/>) instead of several fine grained tokens; the fine grained path stays the reference for everything else. Not for replacement text.</param>
     internal XmlTokenizer(
         XmlReaderLimits limits,
         bool allowDoctype,
         bool allowEntityReferences,
         bool allowXml11Declaration = false,
-        bool coarseTokens = false
+        bool coarseTokens = false,
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition
     )
     {
         _coarse = coarseTokens;
+        _nameEdition = nameEdition;
         _allowXml11Declaration = allowXml11Declaration;
         _limits = limits;
         _allowDoctype = allowDoctype;
@@ -125,12 +129,16 @@ internal partial struct XmlTokenizer
 
     /// <summary>Creates a tokenizer for the replacement text of an entity (production 43): content from its first character.</summary>
     /// <param name="limits">The limits.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     /// <returns>A tokenizer that expects neither a byte order mark nor an XML declaration, rejects a document type declaration, turns references to other entities into tokens, and reads every CR and LF as a character of its own (line ends were normalized when the entity value was declared, section 4.5).</returns>
-    internal static XmlTokenizer ForReplacementText(XmlReaderLimits limits)
+    internal static XmlTokenizer ForReplacementText(
+        XmlReaderLimits limits,
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+    )
     {
         ArgumentNullException.ThrowIfNull(limits);
 
-        return new XmlTokenizer(limits, false, true)
+        return new XmlTokenizer(limits, false, true, nameEdition: nameEdition)
         {
             _bomPending = false,
             _atStart = false,

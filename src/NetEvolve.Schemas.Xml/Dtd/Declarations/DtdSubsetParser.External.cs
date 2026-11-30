@@ -196,7 +196,8 @@ internal sealed partial class DtdSubsetParser
     }
 
     // A percent sign that is followed by a name start character begins a reference; any other one is for the caller.
-    private bool StartsReference() => _pos + 1 < _text.Length && XmlCharClass.NameLength(_text.AsSpan(_pos + 1)) > 0;
+    private bool StartsReference() =>
+        _pos + 1 < _text.Length && XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos + 1)) > 0;
 
     // Production 69 inside a declaration; the reference is at the position. The replacement text becomes the current text
     // until its end; an undeclared entity is skipped (VC Entity Declared), an external one is read through the loader.
@@ -278,7 +279,7 @@ internal sealed partial class DtdSubsetParser
     private bool IncludeParameterEntity(StringBuilder builder, string source, int percent, int level, out int next)
     {
         next = percent + 1;
-        var length = XmlCharClass.NameLength(source.AsSpan(next));
+        var length = XmlNameClass.NameLength(_nameEdition, source.AsSpan(next));
         if (length == 0 || next + length >= source.Length || source[next + length] != ';')
         {
             return Fail(XmlErrorCodes.XML0011);
@@ -483,7 +484,7 @@ internal sealed partial class DtdSubsetParser
     // Tells whether `rest`, which starts with a unit, holds the unit completely: a comment up to its `--`, a processing
     // instruction up to `?>`, a conditional section opener up to its second `[`, a declaration up to its `>` outside the
     // literals, a reference up to its `;`. Anything else is complete: the parser reports it.
-    private static bool IsUnitComplete(ReadOnlySpan<char> rest)
+    private bool IsUnitComplete(ReadOnlySpan<char> rest)
     {
         if (rest.Length < UnitHead)
         {
@@ -492,7 +493,7 @@ internal sealed partial class DtdSubsetParser
 
         if (rest[0] == '%')
         {
-            var length = XmlCharClass.NameLength(rest.Slice(1));
+            var length = XmlNameClass.NameLength(_nameEdition, rest.Slice(1));
 
             return length == 0 || 1 + length < rest.Length;
         }

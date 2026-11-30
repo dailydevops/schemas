@@ -50,14 +50,15 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         _pending = pending;
         _documentBaseUri = options.BaseUri;
         _doctype = options.DtdProcessing
-            ? new DtdDoctypeHandler(options.Limits, options.ExternalAccess, options.BaseUri)
+            ? new DtdDoctypeHandler(options.Limits, options.ExternalAccess, options.BaseUri, options.NameEdition)
             : null;
         _parser = new XmlParser(
             options.Limits,
             _doctype,
             _doctype is null ? null : new XmlEntityInputStack(options.Limits, _doctype),
             options.AllowXml11Declaration,
-            options.XmlId
+            options.XmlId,
+            options.NameEdition
         );
         // Decoding stopped past the document limit: the parser reports that limit at the character that crosses it, as for chars.
         _parser.Feed(characters, pending is null || ReferenceEquals(pending, XmlErrorCodes.XML1101));

@@ -31,6 +31,16 @@ public class XmlConfFilterTests
     }
 
     [Test]
+    public async Task SelectOlderEditions_KeepsOnlyTheCasesOfEditionsOneToFour()
+    {
+        using var fixture = new FixtureDirectory();
+
+        var cases = XmlConfFilter.SelectOlderEditions(XmlConfCatalogReader.Read(fixture.Path));
+
+        await Assert.That(cases.Select(c => c.Id)).IsEquivalentTo(["b/edition-1-4"]);
+    }
+
+    [Test]
     public async Task Select_Exclusions_AreExactlyTheXml11AndOldEditionCases()
     {
         var selection = Select();

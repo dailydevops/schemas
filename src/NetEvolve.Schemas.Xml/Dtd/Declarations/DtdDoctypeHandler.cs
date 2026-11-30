@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.External.Subset;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Reader.Core;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
 /// The doctype seam of the reader with DTD processing enabled: it parses the internal subset into a model and, when the
@@ -18,21 +19,29 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
     private readonly XmlReaderLimits _limits;
     private readonly ExternalSubsetReader? _external;
     private readonly string? _baseUri;
+    private readonly NameEdition _nameEdition;
     private DtdAttributeTable? _attributes;
 
-    internal DtdDoctypeHandler(XmlReaderLimits limits)
+    internal DtdDoctypeHandler(XmlReaderLimits limits, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
     {
         ArgumentNullException.ThrowIfNull(limits);
 
         _limits = limits;
+        _nameEdition = nameEdition;
     }
 
     /// <summary>Initializes a new instance of the <see cref="DtdDoctypeHandler"/> class that reads the external subset.</summary>
     /// <param name="limits">The limits.</param>
     /// <param name="options">The options of external access, <see langword="null"/> to leave the external subset unread.</param>
     /// <param name="baseUri">The absolute base URI of the document, or <see langword="null"/>.</param>
-    internal DtdDoctypeHandler(XmlReaderLimits limits, DtdValidationOptions? options, string? baseUri)
-        : this(limits)
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
+    internal DtdDoctypeHandler(
+        XmlReaderLimits limits,
+        DtdValidationOptions? options,
+        string? baseUri,
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+    )
+        : this(limits, nameEdition)
     {
         _external = options is null ? null : new ExternalSubsetReader(options, limits);
         _baseUri = baseUri;
@@ -54,7 +63,7 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
     /// <inheritdoc />
     public XmlErrorCode? Handle(in XmlDoctypeInfo doctype)
     {
-        var error = DtdSubsetParser.Parse(in doctype, _limits, _external, _baseUri, out var declarations);
+        var error = DtdSubsetParser.Parse(in doctype, _limits, _external, _baseUri, _nameEdition, out var declarations);
         Declarations = declarations;
 
         // The default values of the attribute definitions are checked once the declarations are complete (XML-16); the parser

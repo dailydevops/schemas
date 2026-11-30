@@ -276,7 +276,7 @@ internal sealed partial class XmlParser
                 return AppendValue(InlineSpan(in space), position);
         }
 
-        var error = XmlReferenceResolver.TryParseReference(rest, out var length, out var codePoint);
+        var error = XmlReferenceResolver.TryParseReference(rest, out var length, out var codePoint, _nameEdition);
         if (error is null)
         {
             frame.Offset += length;

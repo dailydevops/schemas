@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.External.Subset;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
 /// Parses the declarations of the internal subset (productions 28 and 29, 45 to 60, 70 to 76, 82 and 83) into a
@@ -36,6 +37,7 @@ internal sealed partial class DtdSubsetParser
     private readonly DtdDeclarationBuilder _builder;
     private readonly XmlReaderLimits _limits;
     private readonly ExternalSubsetReader? _external;
+    private readonly NameEdition _nameEdition;
     private string _text = string.Empty;
     private int _pos;
     private readonly int _maxDeclarations;
@@ -43,8 +45,14 @@ internal sealed partial class DtdSubsetParser
     private int _declarations;
     private XmlErrorCode? _error;
 
-    private DtdSubsetParser(DtdDeclarationBuilder builder, XmlReaderLimits limits, ExternalSubsetReader? external)
+    private DtdSubsetParser(
+        DtdDeclarationBuilder builder,
+        XmlReaderLimits limits,
+        ExternalSubsetReader? external,
+        NameEdition nameEdition
+    )
     {
+        _nameEdition = nameEdition;
         _builder = builder;
         _limits = limits;
         _external = external;
@@ -62,7 +70,7 @@ internal sealed partial class DtdSubsetParser
         out DtdDeclarations? declarations
     ) => Parse(in doctype, limits, null, null, out declarations);
 
-    /// <summary>Parses the internal subset and, when <paramref name="external"/> is set, the external subset of a document type declaration.</summary>
+    /// <summary>Parses the internal subset and, when <paramref name="external"/> is set, the external subset of a document type declaration with the Fifth Edition name rules.</summary>
     /// <param name="doctype">The declaration; an absent identifier is empty.</param>
     /// <param name="limits">The limits.</param>
     /// <param name="external">The reader of external text, <see langword="null"/> to leave the external subset and the external parameter entities unread.</param>
@@ -75,6 +83,23 @@ internal sealed partial class DtdSubsetParser
         ExternalSubsetReader? external,
         string? baseUri,
         out DtdDeclarations? declarations
+    ) => Parse(in doctype, limits, external, baseUri, NameEdition.Xml10FifthEdition, out declarations);
+
+    /// <summary>Parses the internal subset and, when <paramref name="external"/> is set, the external subset of a document type declaration.</summary>
+    /// <param name="doctype">The declaration; an absent identifier is empty.</param>
+    /// <param name="limits">The limits.</param>
+    /// <param name="external">The reader of external text, <see langword="null"/> to leave the external subset and the external parameter entities unread.</param>
+    /// <param name="baseUri">The absolute base URI of the document, or <see langword="null"/>.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
+    /// <param name="declarations">The model, <see langword="null"/> when a subset is not well formed.</param>
+    /// <returns><see langword="null"/> when the subsets are well formed, otherwise the error code.</returns>
+    internal static XmlErrorCode? Parse(
+        in XmlDoctypeInfo doctype,
+        XmlReaderLimits limits,
+        ExternalSubsetReader? external,
+        string? baseUri,
+        NameEdition nameEdition,
+        out DtdDeclarations? declarations
     )
     {
         ArgumentNullException.ThrowIfNull(limits);
@@ -83,7 +108,7 @@ internal sealed partial class DtdSubsetParser
         var publicId = NullIfEmpty(doctype.PublicId);
         var systemId = NullIfEmpty(doctype.SystemId);
         var builder = new DtdDeclarationBuilder(name, publicId, systemId);
-        var parser = new DtdSubsetParser(builder, limits, external);
+        var parser = new DtdSubsetParser(builder, limits, external, nameEdition);
         if (
             !parser.ParseSequence(doctype.InternalSubset.ToString(), 0, inExternal: false, baseUri, null)
             || (
