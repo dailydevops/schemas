@@ -1,5 +1,6 @@
 1.1/simple004/simple004.xsd
 1.1/simple005/simple005.xsd
+1.1/simple006/simple006.xsd
 1.1/simple014/simple014.xsd
 1.1/simple015/simple015.xsd
 1.1/simple016/simple016.n01.xml

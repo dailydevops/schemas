@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Elements;
 using System;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Elements;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 public class ElementDeclarationTests
 {
@@ -33,13 +34,22 @@ public class ElementDeclarationTests
     }
 
     [Test]
-    public async Task GlobalElement_ReferencingAnUndeclaredType_NotesTheAbsentTypeWithoutAnIssue()
+    public async Task GlobalElement_ReferencingAnUndeclaredTypeInXsd10_NotesTheAbsentTypeWithoutAnIssue()
     {
-        var fixture = ElementFixture.Build("<xs:element name=\"a\" type=\"t:missing\"/>").Resolve();
+        var fixture = ElementFixture.Build("<xs:element name=\"a\" type=\"t:missing\"/>").Resolve(XsdVersion.V10);
 
         await Assert.That(fixture.Issues).IsEmpty();
         await Assert.That(fixture.Element("a").AbsentTypeName.LocalName).IsEqualTo("missing");
         await Assert.That(fixture.Element("a").TypeDefinition).IsNull();
+    }
+
+    [Test]
+    public async Task GlobalElement_ReferencingAnUndeclaredType_IsAResolveError()
+    {
+        var fixture = ElementFixture.Build("<xs:element name=\"a\" type=\"t:missing\"/>").Resolve();
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("src-resolve"));
     }
 
     [Test]

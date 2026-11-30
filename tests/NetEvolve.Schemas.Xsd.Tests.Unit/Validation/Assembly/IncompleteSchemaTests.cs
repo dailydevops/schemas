@@ -41,7 +41,6 @@ public class IncompleteSchemaTests
 
     [Test]
     [Arguments(XsdVersion.V10)]
-    [Arguments(XsdVersion.V11)]
     public async Task Compile_ElementWithAnUndeclaredType_Succeeds(XsdVersion version)
     {
         var validator = AssemblyFixture.Build(TypeSchema, version);
@@ -52,7 +51,7 @@ public class IncompleteSchemaTests
     [Test]
     public async Task Validate_ElementWithAnUndeclaredType_ReportsTheName()
     {
-        var result = AssemblyFixture.Run(TypeSchema, Instance("bad"));
+        var result = AssemblyFixture.Run(AssemblyFixture.Build(TypeSchema, XsdVersion.V10), Instance("bad"));
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert
@@ -63,7 +62,7 @@ public class IncompleteSchemaTests
     [Test]
     public async Task Validate_ElementWithAListOfAnUndeclaredItemType_IsInvalidOnlyWhenUsed()
     {
-        var validator = AssemblyFixture.Build(ListSchema);
+        var validator = AssemblyFixture.Build(ListSchema, XsdVersion.V10);
 
         await Assert.That(AssemblyFixture.Run(validator, Instance("good")).IsValid).IsTrue();
         await Assert.That(AssemblyFixture.Run(validator, Instance("bad")).IsValid).IsFalse();
@@ -72,7 +71,7 @@ public class IncompleteSchemaTests
     [Test]
     public async Task Validate_ElementWithAUnionOfAnUndeclaredMemberType_IsInvalidOnlyWhenUsed()
     {
-        var validator = AssemblyFixture.Build(UnionSchema);
+        var validator = AssemblyFixture.Build(UnionSchema, XsdVersion.V10);
 
         await Assert.That(AssemblyFixture.Run(validator, Instance("good")).IsValid).IsTrue();
         await Assert.That(AssemblyFixture.Run(validator, Instance("bad")).IsValid).IsFalse();
@@ -81,7 +80,7 @@ public class IncompleteSchemaTests
     [Test]
     public async Task Validate_ElementWithAnUndeclaredSubstitutionGroupHead_IsValid()
     {
-        var validator = AssemblyFixture.Build(HeadSchema);
+        var validator = AssemblyFixture.Build(HeadSchema, XsdVersion.V10);
 
         await Assert.That(AssemblyFixture.Run(validator, Instance("bad")).IsValid).IsTrue();
     }
@@ -91,6 +90,22 @@ public class IncompleteSchemaTests
     {
         var schema = AssemblyFixture.WrapSchema("<xs:element name=\"bad\" type=\"o:absent\" xmlns:o=\"urn:other\"/>");
 
-        _ = await Assert.That(() => AssemblyFixture.Build(schema)).Throws<SchemaCompilationException>();
+        await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
     }
+
+    [Test]
+    public async Task Compile_ElementWithAnUndeclaredTypeInXsd11_StaysAnError() =>
+        await Assert.That(() => AssemblyFixture.Build(TypeSchema, XsdVersion.V11)).Throws<SchemaCompilationException>();
+
+    [Test]
+    public async Task Compile_UnionWithAnUndeclaredTypeOfTheSchemaNamespace_StaysAnError()
+    {
+        var schema = AssemblyFixture.WrapSchema(
+            "<xs:simpleType name=\"u\"><xs:union memberTypes=\"xs:int xs:timeDuration\"/></xs:simpleType>"
+        );
+
+        await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
+    }
+
+    private static IXsdValidator Build(string schema) => AssemblyFixture.Build(schema, XsdVersion.V10);
 }

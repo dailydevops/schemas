@@ -334,7 +334,7 @@ internal sealed class BuildContext
             return builtIn;
         }
 
-        if (tolerateAbsent)
+        if (tolerateAbsent && ComponentResolver.IsTolerated(Version, name))
         {
             AbsentType = name;
         }

@@ -1,6 +1,8 @@
+1.0/stK002/stK002
 1.0/stZ075/stZ075.v
 1.0/ste110/ste110.i
 1.1/stE053/stE053
+1.1/stK002/stK002
 1.1/stZ005/stZ005
 1.1/stZ006/stZ006
 1.1/stZ007/stZ007

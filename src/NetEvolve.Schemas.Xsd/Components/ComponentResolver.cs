@@ -3,9 +3,11 @@ namespace NetEvolve.Schemas.Xsd.Components;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
+using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
 /// Binds the by-name references of the registered components, reports missing components (<c>src-resolve</c>), and
@@ -79,9 +81,18 @@ internal sealed class ComponentResolver : IComponentResolver
         }
     }
 
+    /// <summary>Tells whether a missing component leaves the schema usable (Structures 1.0, 5.3).</summary>
+    /// <param name="version">The version of the schema.</param>
+    /// <param name="name">The name that no document declares.</param>
+    /// <returns><see langword="true"/> for XSD 1.0 and a name outside the XML Schema namespace, whose components are all known.</returns>
+    internal static bool IsTolerated(XsdVersion version, XPathQName name) =>
+        version == XsdVersion.V10
+        && !string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal);
+
     // A reference whose namespace is visible but that no document declares; a namespace that is not imported stays an error.
     private bool IsAbsent(ComponentRegistry registry, in XsdReference reference) =>
-        Imports?.IsVisible(reference.Location, reference.Name) != false
+        IsTolerated(_version, reference.Name)
+        && Imports?.IsVisible(reference.Location, reference.Name) != false
         && !registry.TryGet(reference.Space, reference.Name, out _);
 
     /// <summary>Looks a reference up and reports it when the component is missing or its namespace is not imported by the referencing document.</summary>
