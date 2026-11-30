@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Arrays;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
@@ -19,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: <c>array:sort</c> orders by the value comparison operators of the repository, with the codepoint collation as the only
-/// collation (<see cref="CollationArgument"/>); a key that is not comparable with another key is XPTY0004.
+/// collation (resolved through the collations of the static context); a key that is not comparable with another key is XPTY0004.
 /// </remarks>
 internal static class ArrayBodies
 {
@@ -281,15 +282,12 @@ internal static class ArrayBodies
     }
 
     /// <summary><c>array:sort</c>: the members in ascending order of their keys; the sort is stable and the source is unchanged.</summary>
-    /// <exception cref="XPathException">The collation is not the codepoint collation (FOCH0002), or two keys cannot be compared (XPTY0004).</exception>
+    /// <exception cref="XPathException">The collation is not registered (FOCH0002), or two keys cannot be compared (XPTY0004).</exception>
     public static XPathEvaluationStatus Sort(ref XPathFunctionCall invocation)
     {
         var arguments = invocation.Arguments;
         var array = ArrayAt(arguments, 0);
-        if (arguments.Length > 1 && !arguments[1].IsEmpty)
-        {
-            CollationArgument.Check(arguments, 1);
-        }
+        var collation = invocation.Collations.Resolve(arguments, 1);
 
         var key = arguments.Length > 2 ? FunctionAt(arguments, 2) : null;
         var call = new XdmSequence[1];
@@ -309,7 +307,7 @@ internal static class ArrayBodies
             order[i] = i;
         }
 
-        MergeSort(order, new int[order.Length], 0, order.Length, new KeyComparer(keys, invocation.Context));
+        MergeSort(order, new int[order.Length], 0, order.Length, new KeyComparer(keys, invocation.Context, collation));
         var members = new XdmSequence[keys.Length];
         for (var i = 0; i < members.Length; i++)
         {
@@ -407,7 +405,8 @@ internal static class ArrayBodies
     }
 
     // Orders two keys, which are sequences of atomic values: item by item, and a shorter key before a longer one that starts with it.
-    private sealed class KeyComparer(XdmSequence[] keys, XPathEvaluationContext context) : IComparer<int>
+    private sealed class KeyComparer(XdmSequence[] keys, XPathEvaluationContext context, XPathCollation collation)
+        : IComparer<int>
     {
         public int Compare(int x, int y)
         {
@@ -440,6 +439,15 @@ internal static class ArrayBodies
 
             left = left.TryGetUntypedAtomic(out var leftText) ? XdmItem.FromString(leftText!) : left;
             right = right.TryGetUntypedAtomic(out var rightText) ? XdmItem.FromString(rightText!) : right;
+            if (
+                !ReferenceEquals(collation, CodepointCollation.Instance)
+                && left.TryGetString(out var leftString)
+                && right.TryGetString(out var rightString)
+            )
+            {
+                return Math.Sign(collation.Compare(leftString!, rightString!));
+            }
+
             return Holds(ComparisonRelation.LessThan, left, right) ? -1
                 : Holds(ComparisonRelation.GreaterThan, left, right) ? 1
                 : 0;

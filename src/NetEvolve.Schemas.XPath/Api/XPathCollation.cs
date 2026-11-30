@@ -1,24 +1,27 @@
-namespace NetEvolve.Schemas.XPath.Collations;
+#pragma warning disable CA1054, CA1056 // Collation URIs are strings of the specification (a relative one resolves against the static base URI), not System.Uri.
+namespace NetEvolve.Schemas.XPath.Api;
 
 using System;
+using NetEvolve.Schemas.XPath.Collations;
+using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>
 /// A collation (Functions and Operators 1.0, 7.3): the rules to compare strings and to find a string in another one. A host adds its own
-/// through <see cref="CollationRegistry.With"/>.
+/// through <see cref="XPathStaticContext.Builder.WithCollation"/>.
 /// </summary>
 /// <remarks>
 /// Implementations are stateless or thread-safe, and compare without allocating where they can. <see cref="Compare"/> and
 /// <see cref="AreEqual"/> take strings, which every caller has at hand, so that the codepoint collation reuses
 /// <c>CodepointComparison</c>; the matching operations take spans, because the callers cut the result from the text.
 /// </remarks>
-internal abstract class Collation
+public abstract class XPathCollation
 {
-    /// <summary>Initializes a new instance of the <see cref="Collation"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="XPathCollation"/> class.</summary>
     /// <param name="uri">The absolute URI that names the collation.</param>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="uri"/> is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="uri"/> has no scheme, so it is not absolute.</exception>
-    protected Collation(string uri)
+    protected XPathCollation(string uri)
     {
         ArgumentNullException.ThrowIfNullOrEmpty(uri);
         ArgumentOutOfRangeException.ThrowIfEqual(CollationUri.IsAbsolute(uri), false);
@@ -60,4 +63,9 @@ internal abstract class Collation
     /// <param name="length">The length of the match in code units; it may differ from the length of the value in a collation that matches strings of different lengths.</param>
     /// <returns><see langword="true"/> when the text holds the value.</returns>
     public abstract bool TryFind(ReadOnlySpan<char> text, ReadOnlySpan<char> value, out int index, out int length);
+
+    /// <summary>Gets a hash code of a string that is the same for every string that <see cref="AreEqual"/> finds equal to it; <c>fn:distinct-values</c> hashes through it.</summary>
+    /// <param name="value">The string.</param>
+    /// <returns>The hash code. The default is a constant, which is correct for any equality but makes <c>fn:distinct-values</c> quadratic for strings; override it with a hash of the sort key to get the linear set.</returns>
+    public virtual int GetHashCode(string value) => 0;
 }

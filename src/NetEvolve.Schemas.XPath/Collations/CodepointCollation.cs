@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
 /// <summary>
@@ -12,7 +13,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 /// Limitation: an unpaired surrogate counts as the code point of its own code unit (as in <see cref="CodepointComparison"/>); a valid
 /// <c>xs:string</c> holds none. No culture data is used, so the result is the same on every target framework. Nothing here allocates.
 /// </remarks>
-internal sealed class CodepointCollation : Collation
+internal sealed class CodepointCollation : XPathCollation
 {
     private CodepointCollation()
         : base("http://www.w3.org/2005/xpath-functions/collation/codepoint") { }
@@ -34,6 +35,9 @@ internal sealed class CodepointCollation : Collation
         // The codepoint order and the ordinal order agree on equality, and the ordinal test is the faster one.
         return string.Equals(first, second, StringComparison.Ordinal);
     }
+
+    /// <inheritdoc />
+    public override int GetHashCode(string value) => StringComparer.Ordinal.GetHashCode(value);
 
     /// <inheritdoc />
     public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>

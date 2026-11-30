@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -12,7 +14,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <remarks>
 /// <para>
 /// The walk is iterative: it goes down both trees in step and holds no stack, so the depth of a tree costs nothing. Text and
-/// attribute values are compared as spans when the tree offers them, so an equal pair allocates nothing.
+/// attribute values are compared as spans when the tree offers them, so an equal pair allocates nothing under the codepoint collation;
+/// any other collation compares the values as strings. Names always compare by codepoints.
 /// </para>
 /// <para>
 /// Limitations: the data model has no typed values yet (DEF-40, #52), so an element and an attribute are compared by the characters of
@@ -26,9 +29,10 @@ internal static class NodeEquality
     /// <summary>Determines whether two nodes are deep-equal.</summary>
     /// <param name="left">The first node.</param>
     /// <param name="right">The second node.</param>
+    /// <param name="collation">The collation that compares text and attribute values, <see langword="null"/> for the codepoint collation.</param>
     /// <returns><see langword="true"/> when the nodes are equal.</returns>
     /// <exception cref="ArgumentNullException">A node is <see langword="default"/>.</exception>
-    public static bool DeepEqual(in XPathNode left, in XPathNode right)
+    public static bool DeepEqual(in XPathNode left, in XPathNode right, XPathCollation? collation = null)
     {
         ArgumentNullException.ThrowIfNull(left.Tree);
         ArgumentNullException.ThrowIfNull(right.Tree);
@@ -38,7 +42,7 @@ internal static class NodeEquality
             return true;
         }
 
-        if (!SelfEquals(in left, in right))
+        if (!SelfEquals(in left, in right, collation))
         {
             return false;
         }
@@ -50,7 +54,7 @@ internal static class NodeEquality
             // Down: the first children that count must both exist or both be missing.
             var childA = FirstChild(in a);
             var childB = FirstChild(in b);
-            if (!PairEquals(in childA, in childB))
+            if (!PairEquals(in childA, in childB, collation))
             {
                 return false;
             }
@@ -63,7 +67,7 @@ internal static class NodeEquality
             }
 
             // Across and up: the next pair, or the end of the walk, or a difference.
-            switch (MoveToNextPair(in left, ref a, ref b))
+            switch (MoveToNextPair(in left, ref a, ref b, collation))
             {
                 case Walk.Finished:
                     return true;
@@ -76,7 +80,7 @@ internal static class NodeEquality
     }
 
     // The next sibling pair, or the parents once there is none, until the pair that started the walk.
-    private static Walk MoveToNextPair(in XPathNode root, ref XPathNode a, ref XPathNode b)
+    private static Walk MoveToNextPair(in XPathNode root, ref XPathNode a, ref XPathNode b, XPathCollation? collation)
     {
         while (true)
         {
@@ -87,7 +91,7 @@ internal static class NodeEquality
 
             var nextA = FirstSignificant(a.NextSibling());
             var nextB = FirstSignificant(b.NextSibling());
-            if (!PairEquals(in nextA, in nextB))
+            if (!PairEquals(in nextA, in nextB, collation))
             {
                 return Walk.Different;
             }
@@ -115,11 +119,11 @@ internal static class NodeEquality
         Different,
     }
 
-    private static bool PairEquals(in XPathNode a, in XPathNode b) =>
-        a.IsEmpty() == b.IsEmpty() && (a.IsEmpty() || SelfEquals(in a, in b));
+    private static bool PairEquals(in XPathNode a, in XPathNode b, XPathCollation? collation) =>
+        a.IsEmpty() == b.IsEmpty() && (a.IsEmpty() || SelfEquals(in a, in b, collation));
 
     // The nodes themselves, without their children: kind, name, value, and for an element its attributes.
-    private static bool SelfEquals(in XPathNode a, in XPathNode b)
+    private static bool SelfEquals(in XPathNode a, in XPathNode b, XPathCollation? collation)
     {
         if (a.Kind != b.Kind)
         {
@@ -131,13 +135,13 @@ internal static class NodeEquality
             case XdmNodeKind.Document:
                 return true;
             case XdmNodeKind.Element:
-                return NameEquals(in a, in b) && AttributesEqual(in a, in b);
+                return NameEquals(in a, in b) && AttributesEqual(in a, in b, collation);
             case XdmNodeKind.Text:
             case XdmNodeKind.Comment:
-                return ValueEquals(in a, in b);
+                return ValueEquals(in a, in b, collation);
             default:
                 // Attributes, processing instructions, and namespace nodes: a name and a value.
-                return NameEquals(in a, in b) && ValueEquals(in a, in b);
+                return NameEquals(in a, in b) && ValueEquals(in a, in b, collation);
         }
     }
 
@@ -172,13 +176,20 @@ internal static class NodeEquality
                 );
     }
 
-    private static bool ValueEquals(in XPathNode a, in XPathNode b) =>
-        a.TryGetStringValueSpan(out var x) && b.TryGetStringValueSpan(out var y)
-            ? x.SequenceEqual(y)
-            : string.Equals(a.StringValue(), b.StringValue(), StringComparison.Ordinal);
+    private static bool ValueEquals(in XPathNode a, in XPathNode b, XPathCollation? collation)
+    {
+        if (collation is null || ReferenceEquals(collation, CodepointCollation.Instance))
+        {
+            return a.TryGetStringValueSpan(out var x) && b.TryGetStringValueSpan(out var y)
+                ? x.SequenceEqual(y)
+                : string.Equals(a.StringValue(), b.StringValue(), StringComparison.Ordinal);
+        }
+
+        return collation.AreEqual(a.StringValue(), b.StringValue());
+    }
 
     // The same number of attributes, and each attribute of the first has one of the same name and value in the second.
-    private static bool AttributesEqual(in XPathNode a, in XPathNode b)
+    private static bool AttributesEqual(in XPathNode a, in XPathNode b, XPathCollation? collation)
     {
         var countA = 0;
         var countB = 0;
@@ -199,7 +210,7 @@ internal static class NodeEquality
 
         for (var attribute = a.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
         {
-            if (!HasMatch(in attribute, in b))
+            if (!HasMatch(in attribute, in b, collation))
             {
                 return false;
             }
@@ -208,13 +219,13 @@ internal static class NodeEquality
         return true;
     }
 
-    private static bool HasMatch(in XPathNode attribute, in XPathNode element)
+    private static bool HasMatch(in XPathNode attribute, in XPathNode element, XPathCollation? collation)
     {
         for (var other = element.FirstAttribute(); !other.IsEmpty(); other = other.NextAttribute())
         {
             if (NameEquals(in attribute, in other))
             {
-                return ValueEquals(in attribute, in other);
+                return ValueEquals(in attribute, in other, collation);
             }
         }
 

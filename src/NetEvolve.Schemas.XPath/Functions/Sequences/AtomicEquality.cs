@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
@@ -35,21 +37,26 @@ internal static class AtomicEquality
 
     /// <summary>Gets the comparer of <see cref="AreEqual"/> with NaN equal to NaN, the one <c>fn:distinct-values</c> uses.</summary>
     /// <param name="context">The dynamic context, which gives the implicit timezone.</param>
+    /// <param name="collation">The collation that compares the strings, <see langword="null"/> for the codepoint collation.</param>
     /// <returns>The comparer.</returns>
-    public static IEqualityComparer<XdmItem> CreateDistinctComparer(XPathEvaluationContext context) =>
-        new Comparer(context);
+    public static IEqualityComparer<XdmItem> CreateDistinctComparer(
+        XPathEvaluationContext context,
+        XPathCollation? collation = null
+    ) => new Comparer(context, collation);
 
     /// <summary>Determines whether two atomic values are equal.</summary>
     /// <param name="left">The first value.</param>
     /// <param name="right">The second value.</param>
     /// <param name="nanEqual">Whether NaN is equal to NaN.</param>
     /// <param name="context">The dynamic context, which gives the implicit timezone.</param>
+    /// <param name="collation">The collation that compares the strings, <see langword="null"/> for the codepoint collation.</param>
     /// <returns><see langword="true"/> when the values are equal; <see langword="false"/> for values that are different or that cannot be compared, and for nodes.</returns>
     public static bool AreEqual(
         in XdmItem left,
         in XdmItem right,
         bool nanEqual,
-        XPathEvaluationContext? context = null
+        XPathEvaluationContext? context = null,
+        XPathCollation? collation = null
     )
     {
         var family = FamilyOf(left);
@@ -67,7 +74,9 @@ internal static class AtomicEquality
                     ? nanEqual && leftNaN && rightNaN
                     : NumericComparison.Compare(ComparisonRelation.Equal, left, right);
             case Family.Text:
-                return string.Equals(TextOf(in left), TextOf(in right), StringComparison.Ordinal);
+                return collation is null || ReferenceEquals(collation, CodepointCollation.Instance)
+                    ? string.Equals(TextOf(in left), TextOf(in right), StringComparison.Ordinal)
+                    : collation.AreEqual(TextOf(in left), TextOf(in right));
             case Family.Boolean:
                 _ = left.TryGetBoolean(out var a);
                 _ = right.TryGetBoolean(out var b);
@@ -97,8 +106,9 @@ internal static class AtomicEquality
     /// <summary>Gets a hash code that is the same for every value that <see cref="AreEqual"/> finds equal, NaN included.</summary>
     /// <param name="item">The value.</param>
     /// <param name="implicitTimezoneMinutes">The implicit timezone in minutes from UTC.</param>
+    /// <param name="collation">The collation whose equality the strings follow, <see langword="null"/> for the codepoint collation.</param>
     /// <returns>The hash code.</returns>
-    public static int HashCode(in XdmItem item, int implicitTimezoneMinutes = 0)
+    public static int HashCode(in XdmItem item, int implicitTimezoneMinutes = 0, XPathCollation? collation = null)
     {
         switch (FamilyOf(item))
         {
@@ -117,7 +127,9 @@ internal static class AtomicEquality
                 var narrow = (float)number;
                 return float.IsInfinity(narrow) ? number.GetHashCode() : ((double)narrow).GetHashCode();
             case Family.Text:
-                return StringComparer.Ordinal.GetHashCode(TextOf(in item));
+                return collation is null || ReferenceEquals(collation, CodepointCollation.Instance)
+                    ? StringComparer.Ordinal.GetHashCode(TextOf(in item))
+                    : collation.GetHashCode(TextOf(in item));
             case Family.Boolean:
                 _ = item.TryGetBoolean(out var truth);
                 return truth ? 1 : 2;
@@ -166,10 +178,11 @@ internal static class AtomicEquality
         Other,
     }
 
-    private sealed class Comparer(XPathEvaluationContext context) : IEqualityComparer<XdmItem>
+    private sealed class Comparer(XPathEvaluationContext context, XPathCollation? collation)
+        : IEqualityComparer<XdmItem>
     {
-        public bool Equals(XdmItem x, XdmItem y) => AreEqual(in x, in y, nanEqual: true, context);
+        public bool Equals(XdmItem x, XdmItem y) => AreEqual(in x, in y, nanEqual: true, context, collation);
 
-        public int GetHashCode(XdmItem obj) => HashCode(in obj, context.ImplicitTimezoneMinutes);
+        public int GetHashCode(XdmItem obj) => HashCode(in obj, context.ImplicitTimezoneMinutes, collation);
     }
 }

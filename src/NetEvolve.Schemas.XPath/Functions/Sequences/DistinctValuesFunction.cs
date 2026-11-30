@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -9,20 +10,20 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// <c>fn:distinct-values</c> (Functions and Operators 1.0, 15.1.6): the values of the argument without the repeats, in the order
 /// of their first occurrence, which keeps the value and the type of the first of a group of equal values. Equality is
-/// <see cref="AtomicEquality"/> with NaN equal to NaN.
+/// <see cref="AtomicEquality"/> with NaN equal to NaN, and strings compare in the collation.
 /// </summary>
-/// <remarks>The values go through a hash set, so the cost is linear in the number of values; the set is the one allocation of a call that has two or more values.</remarks>
-internal sealed class DistinctValuesFunction : SequenceFunction
+/// <remarks>The values go through a hash set, so the cost is linear in the number of values; the set is the one allocation of a call that has two or more values. A host collation hashes through <see cref="XPathCollation.GetHashCode(string)"/>: its default is a constant, so strings under such a collation cost quadratic time until the host overrides it.</remarks>
+internal sealed class DistinctValuesFunction : SequenceFunction, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="DistinctValuesFunction"/> class.</summary>
     public DistinctValuesFunction()
         : base("distinct-values", 1, 2, [Atomics, Collation]) { }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">The collation is not the codepoint collation (FOCH0002).</exception>
+    /// <exception cref="XPathException">The collation is not registered (FOCH0002).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        CollationArgument.Check(invocation.Arguments, 1);
+        var collation = invocation.Collations.Resolve(invocation.Arguments, 1);
 
         var items = invocation.Arguments[0];
         var count = items.Count;
@@ -32,7 +33,7 @@ internal sealed class DistinctValuesFunction : SequenceFunction
             return XPathEvaluationStatus.Ok;
         }
 
-        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context));
+        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context, collation));
         var kept = default(XdmItemList);
         try
         {

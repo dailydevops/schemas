@@ -49,6 +49,8 @@ internal static class SequencesHarness
         ["d7"] = "<r a=\"1\" c=\"2\">hi<x>t</x><y/></r>",
         ["d8"] = "<p:r a=\"1\" b=\"2\">hi<x>t</x><y/></p:r>",
         ["d9"] = "<r a=\"1\" b=\"2\">hi<x>t</x></r>",
+        ["e1"] = "<r a=\"x\">t</r>",
+        ["e2"] = "<r a=\"X\">T</r>",
         ["c1"] = "<r><!--c--></r>",
         ["c2"] = "<r><!--z--></r>",
         ["i1"] = "<r><?pi d?></r>",

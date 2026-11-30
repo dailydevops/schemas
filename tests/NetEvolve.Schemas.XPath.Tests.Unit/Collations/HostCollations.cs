@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Collations;
 
 using System;
-using NetEvolve.Schemas.XPath.Collations;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>Collations a host could register: an ordinal collation that ignores case, and one that reports a fixed magnitude.</summary>
 internal static class HostCollations
@@ -9,7 +9,7 @@ internal static class HostCollations
     internal const string CaseBlindUri = "http://example.com/collations/case-blind";
 
     /// <summary>Compares ordinally and ignores case; the substring operations follow the same rule.</summary>
-    internal sealed class CaseBlind(string uri = CaseBlindUri) : Collation(uri)
+    internal class CaseBlind(string uri = CaseBlindUri) : XPathCollation(uri)
     {
         public override int Compare(string first, string second) =>
             string.Compare(first, second, StringComparison.OrdinalIgnoreCase);
@@ -28,8 +28,20 @@ internal static class HostCollations
         }
     }
 
+    /// <summary>The case-blind collation with a hash of the folded string, and a count of the hashes taken.</summary>
+    internal sealed class HashedCaseBlind() : CaseBlind()
+    {
+        public int HashCalls { get; private set; }
+
+        public override int GetHashCode(string value)
+        {
+            HashCalls++;
+            return StringComparer.OrdinalIgnoreCase.GetHashCode(value);
+        }
+    }
+
     /// <summary>Answers every comparison with one number, which is not -1, 0, or 1.</summary>
-    internal sealed class FixedMagnitude(string uri, int magnitude) : Collation(uri)
+    internal sealed class FixedMagnitude(string uri, int magnitude) : XPathCollation(uri)
     {
         public override int Compare(string first, string second) => magnitude;
 

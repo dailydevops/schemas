@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Arrays;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// wrong argument is XPTY0004 as the specification states; a function argument is called with the types of its own parameters, which
 /// is the function coercion of the specification for every argument that the specification admits.
 /// </remarks>
-internal sealed class ArrayFunction : XPathFunction
+internal sealed class ArrayFunction : XPathFunction, ICollationAware
 {
     internal const string ArrayNamespace = "http://www.w3.org/2005/xpath-functions/array";
 

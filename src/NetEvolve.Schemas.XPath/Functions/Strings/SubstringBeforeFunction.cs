@@ -19,4 +19,16 @@ internal sealed class SubstringBeforeFunction : SearchFunction
         var index = text.AsSpan().IndexOf(value.AsSpan(), StringComparison.Ordinal);
         Return(ref invocation, index <= 0 ? string.Empty : text.Substring(0, index));
     }
+
+    /// <inheritdoc />
+    protected override void Search(
+        ref XPathFunctionCall invocation,
+        string text,
+        string value,
+        XPathCollation collation
+    )
+    {
+        var found = collation.TryFind(text.AsSpan(), value.AsSpan(), out var index, out _);
+        Return(ref invocation, !found || index <= 0 ? string.Empty : text.Substring(0, index));
+    }
 }

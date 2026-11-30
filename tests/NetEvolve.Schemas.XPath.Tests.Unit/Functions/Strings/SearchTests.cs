@@ -7,7 +7,7 @@ using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings.StringsHarness
 /// <summary>
 /// <c>fn:contains</c>, <c>fn:starts-with</c>, <c>fn:ends-with</c>, <c>fn:substring-before</c>, and <c>fn:substring-after</c>
 /// (Functions and Operators 1.0, 7.5): the examples of the specification, the empty sequence, the empty string, and the collation
-/// argument, which obtains the collation through <c>CollationArgument</c> and so accepts the codepoint collation only.
+/// argument, which the default catalog resolves through the built-in registry and so accepts the codepoint collation only.
 /// </summary>
 public class SearchTests
 {

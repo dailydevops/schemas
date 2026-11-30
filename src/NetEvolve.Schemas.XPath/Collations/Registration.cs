@@ -9,8 +9,8 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// </summary>
 /// <remarks>
 /// Limitations: the codepoint collation is the only collation that ships; every other collation URI is FOCH0002 (#123 AP19, DEF-43 (#55),
-/// DEF-76 (#88)). The string and sequence functions that take a collation argument still check it for the codepoint URI only
-/// (<c>CollationArgument</c>); they do not consult the registry yet (#752).
+/// DEF-76 (#88)) unless a host registers one on the static context (<c>XPathStaticContext.Builder.WithCollation</c>); the functions that take a
+/// collation argument resolve it through that registry (#752).
 /// </remarks>
 internal static class Registration
 {

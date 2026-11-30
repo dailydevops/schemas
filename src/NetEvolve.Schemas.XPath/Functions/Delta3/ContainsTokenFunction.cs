@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -10,8 +10,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// whitespace-separated tokens. The token is stripped of leading and trailing whitespace first; a token that is empty then, or that
 /// holds whitespace inside, matches nothing. The empty sequence gives false.
 /// </summary>
-/// <remarks>Limitation: the optional collation argument accepts the codepoint collation only, as <see cref="CollationArgument"/> checks (#267, #55).</remarks>
-internal sealed class ContainsTokenFunction : Delta3Function
+/// <remarks>The optional collation argument is resolved through the collations of the static context (FOCH0002 when it is not registered) and decides when a token of the input equals the wanted one; the tokens are cut at whitespace in any collation.</remarks>
+internal sealed class ContainsTokenFunction : Delta3Function, ICollationAware
 {
     /// <summary>Initializes a new instance of the <see cref="ContainsTokenFunction"/> class.</summary>
     public ContainsTokenFunction()
@@ -20,7 +20,7 @@ internal sealed class ContainsTokenFunction : Delta3Function
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        CollationArgument.Check(invocation.Arguments, 2);
+        var collation = invocation.Collations.Resolve(invocation.Arguments, 2);
 
         _ = invocation.Arguments[1][0].TryGetString(out var token);
         var wanted = token.AsSpan();
@@ -35,7 +35,7 @@ internal sealed class ContainsTokenFunction : Delta3Function
             for (var i = 0; !more && !found && i < strings.Count; i++)
             {
                 _ = strings[i].TryGetString(out var text);
-                found = Contains(text.AsSpan(), wanted);
+                found = Contains(text.AsSpan(), wanted, collation);
             }
         }
 
@@ -43,12 +43,17 @@ internal sealed class ContainsTokenFunction : Delta3Function
         return XPathEvaluationStatus.Ok;
     }
 
-    private static bool Contains(ReadOnlySpan<char> text, ReadOnlySpan<char> wanted)
+    private static bool Contains(ReadOnlySpan<char> text, ReadOnlySpan<char> wanted, XPathCollation collation)
     {
         var position = 0;
         while (WhitespaceTokens.Next(text, ref position, out var start, out var length))
         {
-            if (text.Slice(start, length).SequenceEqual(wanted))
+            var token = text.Slice(start, length);
+            if (
+                ReferenceEquals(collation, CodepointCollation.Instance)
+                    ? token.SequenceEqual(wanted)
+                    : collation.AreEqual(token.ToString(), wanted.ToString())
+            )
             {
                 return true;
             }

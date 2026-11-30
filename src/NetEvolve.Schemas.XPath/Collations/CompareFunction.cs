@@ -12,17 +12,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// also for an empty argument.
 /// </summary>
 /// <remarks>
-/// Limitation: a call reaches the evaluation context only, which carries neither the static base URI nor the host collations, so the
-/// function holds a registry and a static base URI. The one in the default catalog holds the built-in registry and no base URI: a
-/// relative collation URI is FOCH0002 there, and a host that wants a relative URI or its own collation registers a function built over
-/// its own registry (the layering of the function registry lets it override this one). Wiring the static context to a call is #752; the default
-/// collation of the static context is XP-08 (#187).
+/// The function registry binds the function to the collations of the static context (<see cref="CollationScope"/>): a relative collation
+/// URI is resolved against the static base URI and a host collation is found. The function of the default catalog holds the built-in registry
+/// and no base URI, so a relative URI is FOCH0002 there. The default collation of the static context is XP-08 (#187).
 /// </remarks>
-internal sealed class CompareFunction : TextFunction
+internal sealed class CompareFunction : TextFunction, ICollationAware
 {
-    private readonly CollationRegistry _registry;
-    private readonly Uri? _staticBaseUri;
-
     /// <summary>Initializes a new instance of the <see cref="CompareFunction"/> class over the built-in collations and no static base URI.</summary>
     public CompareFunction()
         : this(CollationRegistry.Default, null) { }
@@ -36,8 +31,7 @@ internal sealed class CompareFunction : TextFunction
     {
         ArgumentNullException.ThrowIfNull(registry);
 
-        _registry = registry;
-        _staticBaseUri = staticBaseUri;
+        Collations = new CollationScope(registry, staticBaseUri);
     }
 
     /// <inheritdoc />
@@ -45,8 +39,7 @@ internal sealed class CompareFunction : TextFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var arguments = invocation.Arguments;
-        var collation =
-            arguments.Length > 2 ? _registry.Resolve(Text(arguments[2]), _staticBaseUri) : CodepointCollation.Instance;
+        var collation = invocation.Collations.Resolve(arguments, 2);
 
         if (!arguments[0].IsEmpty && !arguments[1].IsEmpty)
         {

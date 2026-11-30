@@ -7,7 +7,6 @@ fn-substring-after/fn-substring-after-16
 fn-substring-after/fn-substring-after-17
 fn-substring-after/fn-substring-after-2
 fn-substring-after/fn-substring-after-21
-fn-substring-after/fn-substring-after-23
 fn-substring-after/fn-substring-after-3
 fn-substring-after/fn-substring-after-4
 fn-substring-after/fn-substring-after-5
