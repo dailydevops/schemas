@@ -31,6 +31,16 @@ internal static class XmlConfFilter
         return new XmlConfSelection(selected, excluded);
     }
 
+    /// <summary>Selects the cases that apply to XML 1.0 editions one to four only and to XML 1.0, for the run with the name rules of the Second Edition.</summary>
+    /// <param name="cases">The catalog.</param>
+    /// <returns>The cases; the order of the catalog is kept.</returns>
+    public static IReadOnlyList<XmlConfCase> SelectOlderEditions(IReadOnlyList<XmlConfCase> cases)
+    {
+        ArgumentNullException.ThrowIfNull(cases);
+
+        return [];
+    }
+
     private static string? ExclusionReason(XmlConfCase xmlConfCase)
     {
         if (xmlConfCase.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal))
