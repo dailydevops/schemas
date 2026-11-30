@@ -38,8 +38,14 @@ internal static class XmlConfFilter
     {
         ArgumentNullException.ThrowIfNull(cases);
 
-        return [];
+        return [.. cases.Where(IsOlderEditionCase)];
     }
+
+    private static bool IsOlderEditionCase(XmlConfCase xmlConfCase) =>
+        xmlConfCase.Editions.Count > 0
+        && !xmlConfCase.Editions.Contains("5", StringComparer.Ordinal)
+        && !xmlConfCase.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal)
+        && (xmlConfCase.Versions.Count == 0 || xmlConfCase.Versions.Contains("1.0", StringComparer.Ordinal));
 
     private static string? ExclusionReason(XmlConfCase xmlConfCase)
     {

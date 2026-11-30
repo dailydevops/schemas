@@ -4,6 +4,7 @@ using System.Text;
 using NetEvolve.Schemas.Conformance.Baseline;
 using NetEvolve.Schemas.Conformance.Reporting;
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 public class XmlConfSuiteTests
 {
@@ -85,6 +86,38 @@ public class XmlConfSuiteTests
         }
 
         return cases;
+    }
+
+    /// <summary>The number of cases of editions one to four only that apply to XML 1.0 (DEF-66, #78).</summary>
+    private const int OlderEditionCaseCount = 313;
+
+    [Test]
+    [Explicit]
+    [Category(ConformanceCategory.Name)]
+    public async Task OlderEditions_WithTheSecondEditionNameRules_PassEveryApplicableCase(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var cases = await XmlConfSuite.LoadOlderEditionCasesAsync(cancellationToken);
+        var selection = new XmlConfSelection(cases, []);
+
+        var results = await XmlConfRunner.RunAsync(
+            selection,
+            new PipelineXmlConfReader(XmlConfSuite.SuiteRoot, NameEdition.Xml10SecondEdition),
+            cancellationToken
+        );
+        var fifth = await XmlConfRunner.RunAsync(
+            selection,
+            new PipelineXmlConfReader(XmlConfSuite.SuiteRoot),
+            cancellationToken
+        );
+
+        await Assert.That(cases.Count).IsEqualTo(OlderEditionCaseCount);
+        await Assert.That(results.Where(r => r.Outcome == CaseOutcome.Fail).Select(r => r.CaseId)).IsEmpty();
+        await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Pass)).IsEqualTo(OlderEditionCaseCount);
+        await Assert.That(fifth.Any(r => r.Outcome == CaseOutcome.Fail)).IsTrue();
     }
 
     [Test]
