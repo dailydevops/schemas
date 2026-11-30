@@ -4,8 +4,6 @@
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
 ibmMeta-assert	1.1/assert_006/assert_006_2	-	The validator reports NES4631 (The element does not satisfy the assertion 'string-length(body) gt 0') where the suite expects a valid instance.
 ibmMeta-assert	1.1/assert_028/assert_028_2	-	The validator reports NES4631 (The element does not satisfy the assertion 'in-scope-prefixes(.) = 'a'') where the suite expects a valid instance.
-ibmMeta-defaultAttributesApply	1.1/s3_4_2_4ii08/s3_4_2_4ii08i	-	The schema of the group does not build, so the instance is not validated: NES4347 (The Types component 'Q{http://xstest-tns/schema11_S3_4_2_4}c1' is already declared at ibmData/instance_invalid/S3_4_2_4/s3_4_2_4ii08.xsd(12,3)).
-ibmMeta-defaultAttributesApply	1.1/s3_4_2_4ii10/s3_4_2_4ii10i	-	The schema of the group does not build, so the instance is not validated: NES4347 (The AttributeGroups component 'Q{http://xstest-tns/schema11_S3_4_2_4}defaultAttrGroup' is already declared at ibmData/instance_invalid/S3_4_2_4/s3_...).
 ibmMeta-idIDREF	1.1/s3_3_4ii04/s3_3_4ii04i	-	The schema of the group does not build, so the instance is not validated: NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4ii05/s3_3_4ii05i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4ii23/s3_3_4ii23i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
