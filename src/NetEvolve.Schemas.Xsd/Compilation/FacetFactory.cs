@@ -22,7 +22,7 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// </summary>
 /// <remarks>
 /// Limitations: the <c>enumeration</c> facet is carried for string-like bases (including anyURI) and for the ordered families (decimal, integer, float,
-/// double, duration, date and time, boolean), not for the others (binary, <c>QName</c>, and <c>NOTATION</c>); a list carries it when its item type is one of the carried
+/// double, duration, date and time, boolean, binary), not for the others (<c>QName</c> and <c>NOTATION</c>); a list carries it when its item type is one of the carried
 /// families and compares item by item, a list of any other item type is not evaluated; a union carries it and compares in the value space of the
 /// member that accepts the value, with the limits of <see cref="UnionEnumerationFacet"/> for members that are not ordered, and without the own facets of a member that is a list or a union or a restriction of anyURI when it chooses the member that accepts a value; the
 /// <c>assertion</c> facets (XSD 1.1, XSD-78) are not carried here, they are collected separately; a length of a binary type is carried
@@ -225,6 +225,7 @@ internal static class FacetFactory
             IDatatypeDescriptor<XsdDuration> t => Enumeration(values, t),
             IDatatypeDescriptor<XsdDateTime> t => Enumeration(values, t),
             IDatatypeDescriptor<bool> t => Enumeration(values, t),
+            IDatatypeDescriptor<XsdBinary> t => Enumeration(values, t),
             _ => null,
         };
 

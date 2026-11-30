@@ -36,10 +36,7 @@ msMeta-AttributeGroup_w3c	1.1/attgD003/attgD003.v	-	The validator reports NES000
 msMeta-Attribute_w3c	1.1/attZ015/attZ015.v	-	The validator reports NES4606 (The attribute 'a' is not allowed on element 'doc') where the suite expects a valid instance.
 msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336.v	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-DataTypes_w3c	1.1/anyURI_a002_1337/anyURI_a002_1337.v	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/base64Binary_enumeration001_1319/base64Binary_enumeration001_1319.i	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-DataTypes_w3c	1.1/dtZ107447_a_2245/dtZ107447_a_2245.i	-	The schema of the group does not build, so the instance is not validated: NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
-msMeta-DataTypes_w3c	1.1/hexBinary_enumeration001_1305/hexBinary_enumeration001_1305.i	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/hexBinary_enumeration003_1307/hexBinary_enumeration003_1307.i	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-Element_w3c	1.1/elemZ016/elemZ016.i	-	The validator reports NES4604 (The value 'Address' is already the ID of another element or attribute) where the suite expects a valid instance.
 msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011.i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 msMeta-Regex_w3c	1.1/reF20/reF20.i	-	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).

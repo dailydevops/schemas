@@ -13,9 +13,6 @@ msMeta-Additional_w3c	1.0/addC001/addC001.v	-	The schema is incomplete (a missin
 msMeta-Additional_w3c	1.0/isDefault078/isDefault078.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 msMeta-AttributeGroup_w3c	1.0/attgD003/attgD003.v	-	The instance has more attributes on one element than the default MaxAttributesPerElement allows.
 msMeta-DataTypes_w3c	1.0/anyURI_a002_1337/anyURI_a002_1337.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
-msMeta-DataTypes_w3c	1.0/base64Binary_enumeration001_1319/base64Binary_enumeration001_1319.i	#1079	The enumeration of a binary type is not evaluated and the case expects it to reject the value.
-msMeta-DataTypes_w3c	1.0/hexBinary_enumeration001_1305/hexBinary_enumeration001_1305.i	#1079	The enumeration of a binary type is not evaluated and the case expects it to reject the value.
-msMeta-DataTypes_w3c	1.0/hexBinary_enumeration003_1307/hexBinary_enumeration003_1307.i	#1079	The enumeration of a binary type is not evaluated and the case expects it to reject the value.
 msMeta-Particles_w3c	1.0/particlesZ001/particlesZ001.i	#863	The schema does not build: see the schema test of the same case.
 msMeta-Schema_w3c	1.0/schD7/schD7.v	-	The schema is incomplete (a missing component or document); the suite accepts it, the validator reports src-resolve.
 msMeta-Schema_w3c	1.0/schU4/schU4.i	-	Documented deviation (XSTS 1.0): the schema builds with the outermost of the circular redefinitions and the instance is valid under every reading of them; the suite expects invalid, and its working group marked the schema tests indeterminate because the specification is underspecified for circular redefinitions (bugzilla 4136).

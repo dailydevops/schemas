@@ -223,6 +223,36 @@ public class OwnFacetAssessmentTests
     }
 
     [Test]
+    [Arguments("hexBinary", "0a", true)]
+    [Arguments("hexBinary", "0B", true)]
+    [Arguments("hexBinary", "0C", false)]
+    [Arguments("base64Binary", "AQI=", true)]
+    [Arguments("base64Binary", "AQ I=", true)]
+    [Arguments("base64Binary", "AQM=", false)]
+    public async Task Enumeration_OfABinaryFamily_ComparesDecodedOctets(string name, string lexical, bool valid)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var fixture = new FacetFixture();
+        var baseType = fixture.BuiltIn(name);
+        var wrapped = fixture.Wrapped(name);
+        var listed = name == "hexBinary" ? new[] { "0A", "0b" } : ["AQI=", "BAU="];
+        var facets = FacetFactory.Create(
+            baseType,
+            [.. listed.Select(v => FacetFixture.Decl(FacetKind.Enumeration, v))],
+            XsdVersion.V11
+        );
+        var type = fixture.Derive(wrapped, [.. facets]);
+
+        var result = fixture.Assessor.Assess(type, lexical, out _);
+
+        await Assert.That(result.IsValid).IsEqualTo(valid);
+        if (!valid)
+        {
+            await Assert.That(result.FailedFacet).IsEqualTo(FacetKind.Enumeration);
+        }
+    }
+
+    [Test]
     public async Task List_OfIntegers_LeavesOutAListedValueWithAnItemThatDoesNotParse()
     {
         var fixture = new FacetFixture();
