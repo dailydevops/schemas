@@ -4,13 +4,16 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 
 /// <summary>
 /// A query binding over <see cref="MiniQuery"/>: it resolves each <c>$name</c> against the visible names of the compile scope the
 /// way a real binding does (the last non-empty entry of a name wins), records the compile scope of every expression, and reports the
 /// slots an expression reads.
 /// </summary>
-internal sealed class MiniBinding : IQueryBinding
+internal sealed class MiniBinding : IQueryBinding, ICollationBinding
 {
     internal List<(string Text, QueryStaticScope Scope)> Compiled { get; } = [];
 
@@ -62,6 +65,25 @@ internal sealed class MiniBinding : IQueryBinding
                 error.StartsWith("PREFIX:", StringComparison.Ordinal) ? "XPST0081" : "XPST0003"
             );
         return false;
+    }
+
+    /// <summary>Knows the case-blind collation of the tests besides the codepoint collation.</summary>
+    public XPathCollation? DefaultCollationOf(QueryStaticScope scope)
+    {
+        foreach (var token in (scope.DefaultCollation ?? string.Empty).Split([' '], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (string.Equals(token, CaseBlindCollation.UriText, StringComparison.Ordinal))
+            {
+                return new CaseBlindCollation();
+            }
+
+            if (XPathStaticContext.Default.TryGetCollation(token, out var known))
+            {
+                return known;
+            }
+        }
+
+        return null;
     }
 
     public IQueryRun BeginRun(QueryResources resources, CancellationToken cancellationToken)
