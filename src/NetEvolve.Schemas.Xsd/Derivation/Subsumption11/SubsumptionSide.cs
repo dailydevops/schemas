@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.Substitution;
+using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 
 /// <summary>
 /// One content model of a subsumption check: the particle compiled into a counting automaton, the particle and the term of every
@@ -32,16 +33,20 @@ internal sealed class SubsumptionSide
     private readonly List<IXsdComponent> _terms = [];
 
     private readonly SubstitutionGroups? _groups;
+    private readonly IDeclaredNames? _defined;
+    private IDeclaredNames? _siblings;
 
     private SubsumptionSide(
         Particle root,
         Dictionary<XPathQName, int> ids,
         List<XPathQName> names,
-        SubstitutionGroups? groups
+        SubstitutionGroups? groups,
+        IDeclaredNames? defined
     )
     {
         Root = root;
         _groups = groups;
+        _defined = defined;
         _ids = ids;
         _names = names;
     }
@@ -72,19 +77,21 @@ internal sealed class SubsumptionSide
     /// <param name="ids">The shared table of element name ids.</param>
     /// <param name="names">The names in the order of their ids.</param>
     /// <param name="groups">The substitution groups: a global element declaration that heads one stands for its members; <see langword="null"/> compares it as itself.</param>
+    /// <param name="defined">The names that <c>##defined</c> of a wildcard refers to; <see langword="null"/> binds none.</param>
     /// <returns>The side; its <see cref="Status"/> tells whether it can be compared.</returns>
     internal static SubsumptionSide Build(
         Particle root,
         Dictionary<XPathQName, int> ids,
         List<XPathQName> names,
-        SubstitutionGroups? groups = null
+        SubstitutionGroups? groups = null,
+        IDeclaredNames? defined = null
     )
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(names);
 
-        var side = new SubsumptionSide(root, ids, names, groups);
+        var side = new SubsumptionSide(root, ids, names, groups, defined);
         side.Construct();
         return side;
     }
@@ -162,7 +169,7 @@ internal sealed class SubsumptionSide
         for (var j = 0; j < count; j++)
         {
             var member = members[j];
-            var term = member.Term!;
+            var term = member.Term is IWildcard unbound ? Bind(unbound) : member.Term!;
             _ = Leaf(member, term);
             // ponytail: a position compares the head, not the member that matched; add per-member positions if that misjudges a member.
             names[j] = term is ElementDeclaration element ? NamesOf(element) : [];
@@ -240,8 +247,9 @@ internal sealed class SubsumptionSide
                     ? AutomatonParticle.Element(particle.MinOccurs, particle.MaxOccurs, IdOf(element.Name))
                     : null;
             case IWildcard wildcard:
-                return Leaf(particle, wildcard)
-                    ? AutomatonParticle.Wildcard(particle.MinOccurs, particle.MaxOccurs, wildcard)
+                var bound = Bind(wildcard);
+                return Leaf(particle, bound)
+                    ? AutomatonParticle.Wildcard(particle.MinOccurs, particle.MaxOccurs, bound)
                     : null;
             case ModelGroup { Compositor: ModelGroupCompositor.All }:
                 Status = SideStatus.NotComparable;
@@ -263,6 +271,22 @@ internal sealed class SubsumptionSide
                 Status = SideStatus.NotComparable;
                 return null;
         }
+    }
+
+    // ##defined and ##definedSibling refer to the schema and to this content model (Structures 3.10.4.1); the wildcard does not know
+    // them when it is read, so a wildcard that uses a keyword is bound to this side.
+    private IWildcard Bind(IWildcard wildcard)
+    {
+        if (
+            wildcard
+            is not NegatedWildcard { Constraint: { DisallowsDefined: true } or { DisallowsSibling: true } } negated
+        )
+        {
+            return wildcard;
+        }
+
+        _siblings ??= DeclaredNames.SiblingsOf(Root, _groups);
+        return negated.WithContext(_defined, _siblings);
     }
 
     // The instance members of a substitution group that the declaration heads; null when it stands for itself.

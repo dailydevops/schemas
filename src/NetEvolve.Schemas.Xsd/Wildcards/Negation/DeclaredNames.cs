@@ -118,11 +118,15 @@ internal static class DeclaredNames
             }
         }
 
+        public IEnumerable<XPathQName> AllNames => _names;
+
         public bool Contains(XPathQName name) => _names.Contains(name);
     }
 
     private sealed class RegistryNames(IComponentRegistry registry, XsdComponentKind kind) : IDeclaredNames
     {
+        public IEnumerable<XPathQName> AllNames => registry.NamesOf(kind);
+
         public bool Contains(XPathQName name) => registry.TryGet(kind, name, out _);
     }
 }

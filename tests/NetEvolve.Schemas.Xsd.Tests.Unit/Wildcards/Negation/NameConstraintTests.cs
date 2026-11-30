@@ -60,6 +60,8 @@ public class NameConstraintTests
 
     private sealed class Names(params XPathQName[] names) : IDeclaredNames
     {
+        public IEnumerable<XPathQName> AllNames => names;
+
         public bool Contains(XPathQName name) => Array.IndexOf(names, name) >= 0;
     }
 

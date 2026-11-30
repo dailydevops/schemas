@@ -89,6 +89,23 @@ internal sealed class ComponentRegistry : IComponentRegistry
         return false;
     }
 
+    /// <inheritdoc />
+    public IEnumerable<XPathQName> NamesOf(XsdComponentKind kind)
+    {
+        if (!XsdSymbolSpaces.TryOf(kind, out var space))
+        {
+            return [];
+        }
+
+        var names = new HashSet<XPathQName>(_spaces[(int)space].Keys);
+        if (_parent is not null)
+        {
+            names.UnionWith(_parent.NamesOf(kind));
+        }
+
+        return names;
+    }
+
     /// <summary>Looks a component up in a symbol space.</summary>
     /// <param name="space">The space.</param>
     /// <param name="name">The expanded name.</param>

@@ -47,8 +47,10 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// the component registry given to the constructor holds one, and is compared as that declaration; without a registry, or for a
 /// skip wildcard, it is bound by the keyword of the wildcard (a global element declaration of the restriction is its own
 /// governing declaration for a wildcard of the base). A wildcard of the base subsumes a local element declaration whatever its
-/// process contents, so a restriction that the XSTS accepts stays valid. Limitations: the
-/// names that <c>##defined</c> refers to and that neither model declares are not told apart; a global element declaration that heads a
+/// process contents, so a restriction that the XSTS accepts stays valid. The names that <c>##defined</c> and
+/// <c>##definedSibling</c> refer to are symbols of the comparison too: a wildcard that uses a keyword is bound to the global
+/// element declarations of the registry and to the element declarations of its own content model. Of the global element
+/// names that neither model names, one per namespace joins the alphabet of the comparison. Limitations: a global element declaration that heads a
 /// substitution group is compared as the choice of its instance members when <see cref="Substitutions"/> is set (a position of an
 /// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) and type tables (clause 4.6,
 /// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
@@ -127,8 +129,9 @@ internal sealed class ContentSubsumption
 
         var ids = new Dictionary<XPathQName, int>();
         var names = new List<XPathQName>();
-        var side = SubsumptionSide.Build(restriction, ids, names, groups);
-        var baseSide = SubsumptionSide.Build(baseParticle, ids, names, groups);
+        var defined = _registry is null ? null : DeclaredNames.Of(_registry, XsdComponentKind.ElementDeclaration);
+        var side = SubsumptionSide.Build(restriction, ids, names, groups, defined);
+        var baseSide = SubsumptionSide.Build(baseParticle, ids, names, groups, defined);
         if (side.Status == SideStatus.NotComparable || baseSide.Status == SideStatus.NotComparable)
         {
             return new(SubsumptionVerdict.NotCompared, ParticleViolation.None, 0);
@@ -205,6 +208,7 @@ internal sealed class ContentSubsumption
             _ = namespaces.Add(name.NamespaceName);
         }
 
+        var wildcards = new List<IWildcard>();
         foreach (var terms in new[] { side.Terms, baseSide.Terms })
         {
             foreach (var term in terms)
@@ -214,6 +218,7 @@ internal sealed class ContentSubsumption
                     continue;
                 }
 
+                wildcards.Add(wildcard);
                 var constraint = NegatedWildcard.ConstraintOf(wildcard);
                 foreach (var space in constraint.Namespaces)
                 {
@@ -226,6 +231,22 @@ internal sealed class ContentSubsumption
                     {
                         symbols.Add(disallowed);
                     }
+                }
+            }
+        }
+
+        // The names of ##definedSibling are element names of the model, so they are symbols already. Of the names of ##defined that no
+        // model names, one per namespace is enough: a wildcard cannot tell two of them apart, but it tells them from the rest.
+        var defined = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var wildcard in wildcards)
+        {
+            foreach (var name in (wildcard as NegatedWildcard)?.DefinedNames?.AllNames ?? [])
+            {
+                if (!known.Contains(name) && defined.Add(name.NamespaceName))
+                {
+                    _ = known.Add(name);
+                    symbols.Add(name);
+                    _ = namespaces.Add(name.NamespaceName);
                 }
             }
         }
