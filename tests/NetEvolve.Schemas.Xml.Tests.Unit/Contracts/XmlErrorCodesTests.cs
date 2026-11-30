@@ -13,6 +13,7 @@ public class XmlErrorCodesTests
     [
         .. Range("XML00", 1, 22),
         .. Range("XML11", 1, 16),
+        "XML1120",
         "XML2001",
         "XML2002",
         .. Range("XML300", 1, 5),
@@ -100,7 +101,7 @@ public class XmlErrorCodesTests
     }
 
     [Test]
-    public async Task CoreCodeColumn_MapsOnlyTheFiveCoreLimits()
+    public async Task CoreCodeColumn_MapsOnlyTheSixCoreLimits()
     {
         var mapped = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var code in XmlErrorCodes.All)
@@ -111,17 +112,19 @@ public class XmlErrorCodesTests
             }
         }
 
-        await Assert.That(mapped).Count().IsEqualTo(5);
+        await Assert.That(mapped).Count().IsEqualTo(6);
         await Assert.That(mapped["XML1101"]).IsEqualTo(1);
         await Assert.That(mapped["XML1102"]).IsEqualTo(2);
         await Assert.That(mapped["XML1103"]).IsEqualTo(3);
         await Assert.That(mapped["XML1109"]).IsEqualTo(4);
         await Assert.That(mapped["XML1110"]).IsEqualTo(5);
+        await Assert.That(mapped["XML1120"]).IsEqualTo(7);
         await Assert.That(XmlErrorCodes.XML1101.CoreCode).IsEqualTo(CoreDiagnosticCodes.InputSizeLimitExceeded);
         await Assert.That(XmlErrorCodes.XML1102.CoreCode).IsEqualTo(CoreDiagnosticCodes.DepthLimitExceeded);
         await Assert.That(XmlErrorCodes.XML1103.CoreCode).IsEqualTo(CoreDiagnosticCodes.AttributeLimitExceeded);
         await Assert.That(XmlErrorCodes.XML1109.CoreCode).IsEqualTo(CoreDiagnosticCodes.EntityExpansionLimitExceeded);
         await Assert.That(XmlErrorCodes.XML1110.CoreCode).IsEqualTo(CoreDiagnosticCodes.EntityDepthLimitExceeded);
+        await Assert.That(XmlErrorCodes.XML1120.CoreCode).IsEqualTo(CoreDiagnosticCodes.ResourceSizeLimitExceeded);
     }
 
     [Test]

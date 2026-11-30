@@ -42,6 +42,7 @@ internal sealed class ExternalEntityFrame : IDisposable
     private XmlInputDecoder? _decoder;
     private XmlErrorCode? _pendingError;
     private long _pendingErrorOffset;
+    private long _bytesRead;
     private int _consumed;
     private bool _ended;
     private bool _pendingCarriageReturn;
@@ -191,6 +192,11 @@ internal sealed class ExternalEntityFrame : IDisposable
     // Reads the first bytes until the encoding and the text declaration are known; returns the fatal error, if any.
     private XmlErrorCode? Start()
     {
+        if (_stream.CanSeek && _stream.Length > _loader.MaxResourceSize)
+        {
+            return XmlErrorCodes.XML1120;
+        }
+
         _bytes = ArrayPool<byte>.Shared.Rent(ReadSize);
         _decoded = new PooledBuffer<char>(ReadSize);
         _normalized = new PooledBuffer<char>(ReadSize);
@@ -200,6 +206,11 @@ internal sealed class ExternalEntityFrame : IDisposable
             _cancellationToken.ThrowIfCancellationRequested();
 
             var read = _stream.Read(_bytes, 0, ReadSize);
+            if (ExceedsResourceSize(read))
+            {
+                return XmlErrorCodes.XML1120;
+            }
+
             _ended = read == 0;
             head.Append(new ReadOnlySpan<byte>(_bytes, 0, read));
             if ((_ended || head.Length >= DetectionLength) && TryDecide(head.WrittenSpan, out var error))
@@ -277,9 +288,22 @@ internal sealed class ExternalEntityFrame : IDisposable
         return true;
     }
 
+    private bool ExceedsResourceSize(int read)
+    {
+        _bytesRead += read;
+
+        return _bytesRead > _loader.MaxResourceSize;
+    }
+
     private void ReadMore()
     {
         var read = _stream.Read(_bytes!, 0, ReadSize);
+        if (ExceedsResourceSize(read))
+        {
+            Fail(XmlErrorCodes.XML1120, 0);
+            return;
+        }
+
         _ended = read == 0;
         if (!_decoder!.TryDecode(new ReadOnlySpan<byte>(_bytes, 0, read), _ended, _decoded!, out var error))
         {

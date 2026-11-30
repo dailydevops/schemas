@@ -326,6 +326,15 @@ public static class XmlErrorCodes
         "The name table is frozen and does not contain the name."
     );
 
+    /// <summary>A resolved external resource exceeds <c>MaxResourceSize</c>; it maps to the core code <c>NES0007</c>.</summary>
+    public static readonly XmlErrorCode XML1120 = Define(
+        "XML1120",
+        1120,
+        "Limit: MaxResourceSize",
+        "An external resource exceeds the maximum resource size.",
+        7
+    );
+
     /// <summary>Document type declaration not allowed.</summary>
     public static readonly XmlErrorCode XML2001 = Define(
         "XML2001",
