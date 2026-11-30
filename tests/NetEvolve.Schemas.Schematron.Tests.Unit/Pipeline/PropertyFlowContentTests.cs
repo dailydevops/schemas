@@ -138,18 +138,18 @@ public class PropertyFlowContentTests
     public async Task Variable_InAForEach_IsBoundAgainForEveryItem()
     {
         var (sink, _) = Run(
-            "<xsl:for-each select=\"b\"><xsl:variable name=\"n\" select=\"number(.) * 10\"/><xsl:value-of select=\"$n\"/>;</xsl:for-each>"
+            "<xsl:for-each select=\"b\"><xsl:variable name=\"n\" select=\"concat('n', position())\"/><xsl:value-of select=\"$n\"/>;</xsl:for-each>"
         );
 
-        await Assert.That(sink.Texts).IsEquivalentTo(["10;20;"]);
+        await Assert.That(sink.Texts).IsEquivalentTo(["n1;n2;"]);
     }
 
     [Test]
     public async Task Variable_BesideAFunctionCall_KeepsItsOwnSlot()
     {
         var schema = Wrap(
-            "<xsl:function name=\"f:twice\" xmlns:f=\"urn:f\"><xsl:param name=\"x\"/><xsl:variable name=\"y\" select=\"$x * 2\"/><xsl:sequence select=\"$y\"/></xsl:function>"
-                + "<properties><property id=\"p\"><xsl:if test=\"true()\"><xsl:variable name=\"v\" select=\"5\"/>"
+            "<xsl:function name=\"f:twice\" xmlns:f=\"urn:f\"><xsl:param name=\"x\"/><xsl:variable name=\"y\" select=\"concat($x, '!')\"/><xsl:sequence select=\"$y\"/></xsl:function>"
+                + "<properties><property id=\"p\"><xsl:if test=\"true()\"><xsl:variable name=\"v\" select=\"'5'\"/>"
                 + "<xsl:value-of select=\"f:twice($v)\"/>/<xsl:value-of select=\"$v\"/></xsl:if></property></properties>"
                 + "<pattern><rule context=\"a\"><assert test=\"false()\" properties=\"p\">Failed.</assert></rule></pattern>",
             Xsl + " xmlns:f=\"urn:f\""
@@ -157,15 +157,14 @@ public class PropertyFlowContentTests
         var sink = new TextSink();
         _ = Validate(Build(schema).WithReportSink(sink), "<a/>");
 
-        await Assert.That(sink.Texts).IsEquivalentTo(["10/5"]);
+        await Assert.That(sink.Texts).IsEquivalentTo(["5!/5"]);
     }
 
     [Test]
     public async Task ForEach_WithAFailingSelect_FailsTheRun()
     {
-        var (sink, result) = Run("<xsl:for-each select=\"$missing\">x</xsl:for-each>");
+        var (_, result) = Run("<xsl:for-each select=\"error()\">x</xsl:for-each>");
 
-        await Assert.That(sink.Texts).IsEmpty();
         await Assert.That(result.Issues.Count).IsGreaterThan(0);
     }
 

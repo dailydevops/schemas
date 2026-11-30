@@ -143,7 +143,12 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
 
         // The XSLT content of a property compiles in the scope of the rule that refers to it, also when the schema declares no module (#855).
         var contents = resolved.AllowsXsltInstructions
-            ? new XsltPropertyContentCompiler(effective, binding, linked ? modules : null)
+            ? new XsltPropertyContentCompiler(
+                effective,
+                binding,
+                linked ? modules : null,
+                tables is null ? plan.SlotCount : XsltDeclarations.PropertySlotBase(plan, tables)
+            )
             : null;
         var sets = new List<CompiledRuleSet>(plan.Patterns.Count);
         foreach (var scope in plan.Patterns)

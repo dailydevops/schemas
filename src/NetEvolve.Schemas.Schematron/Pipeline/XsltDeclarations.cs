@@ -414,6 +414,24 @@ internal sealed class XsltDeclarations
         return ok;
     }
 
+    /// <summary>Gets the first slot above the plan, the functions, the templates, and the global contents (#1593).</summary>
+    /// <param name="plan">The plan of the scopes.</param>
+    /// <param name="tables">The tables with the compiled bodies.</param>
+    /// <returns>The slot where the locals of the instructions in a property start.</returns>
+    internal static int PropertySlotBase(ScopePlan plan, XsltModuleTables tables)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(tables);
+
+        var next = Math.Max(plan.SlotCount, Math.Max(tables.Functions.SlotEnd, tables.Templates.SlotEnd));
+        foreach (var content in tables.GlobalContents.Values)
+        {
+            next = Math.Max(next, content.Executable.SlotEnd);
+        }
+
+        return next;
+    }
+
     /// <summary>
     /// Compiles one XSLT instruction of a property (#855) in the scope of a rule: the instruction resolves through the registry as any
     /// instruction of a sequence constructor, and its expressions see the variables of the rule.
