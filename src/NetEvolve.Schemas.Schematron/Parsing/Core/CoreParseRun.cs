@@ -26,6 +26,11 @@ internal sealed partial class CoreParseRun
         "comment",
         "processing-instruction",
         "copy",
+        "if",
+        "choose",
+        "for-each",
+        "sequence",
+        "variable",
     ];
 
     private readonly XmlNameTable _names;
