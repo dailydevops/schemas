@@ -35,7 +35,7 @@ public class AbstractPropertyXsltContentTests
 
     private const string Schema =
         "<properties><property id=\"p\">v=<xsl:value-of select=\"$thing\"/>"
-        + "<xsl:if test=\"$thing\"><xsl:text>;</xsl:text><xsl:value-of select=\"concat('[', $thing, ']')\"/></xsl:if></property></properties>"
+        + "<xsl:if test=\"$thing\"><!--c--><?pi d?><xsl:text>;</xsl:text><xsl:value-of select=\"concat('[', $thing, ']')\"/></xsl:if></property></properties>"
         + "<pattern abstract=\"true\" id=\"abs\"><rule context=\"$ctx\"><assert test=\"false()\" properties=\"p\">Failed.</assert></rule></pattern>"
         + "<pattern is-a=\"abs\"><param name=\"ctx\" value=\"a\"/><param name=\"thing\" value=\"@x\"/></pattern>"
         + "<pattern is-a=\"abs\"><param name=\"ctx\" value=\"b\"/><param name=\"thing\" value=\"@y\"/></pattern>";
@@ -50,5 +50,25 @@ public class AbstractPropertyXsltContentTests
         );
 
         await Assert.That(sink.Texts).IsEquivalentTo(["v=1;[1]", "v=4;[4]"]);
+    }
+
+    [Test]
+    public async Task ValueOf_WithoutParameterReference_IsSharedAcrossInstances()
+    {
+        var sink = new TextSink();
+        _ = Validate(
+            Build(
+                    Wrap(
+                        "<properties><property id=\"p\">v=<xsl:value-of select=\"@x\"/> $5</property></properties>"
+                            + "<pattern abstract=\"true\" id=\"abs\"><rule context=\"$ctx\"><assert test=\"false()\" properties=\"p\">Failed.</assert></rule></pattern>"
+                            + "<pattern is-a=\"abs\"><param name=\"ctx\" value=\"a\"/></pattern>",
+                        " xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\""
+                    )
+                )
+                .WithReportSink(sink),
+            "<a x=\"1\"/>"
+        );
+
+        await Assert.That(sink.Texts).IsEquivalentTo(["v=1 $5"]);
     }
 }
