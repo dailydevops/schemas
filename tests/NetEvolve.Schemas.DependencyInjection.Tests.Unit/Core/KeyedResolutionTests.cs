@@ -54,6 +54,38 @@ public class KeyedResolutionTests
     }
 
     [Test]
+    public async Task AnyKey_CallsFactoryWithTheRequestedKeyAndCachesPerKey()
+    {
+        var keys = new List<object?>();
+        using var provider = new ServiceCollection()
+            .AddKeyedSchemaValidator(KeyedService.AnyKey, (_, key) =>
+            {
+                keys.Add(key);
+                return new FakeValidator();
+            })
+            .BuildServiceProvider();
+
+        var a = provider.GetRequiredKeyedService<FakeValidator>("a");
+        var b = provider.GetRequiredKeyedService<FakeValidator>("b");
+
+        await Assert.That(a).IsNotSameReferenceAs(b);
+        await Assert.That(provider.GetRequiredKeyedService<FakeValidator>("a")).IsSameReferenceAs(a);
+        await Assert.That(string.Join(",", keys)).IsEqualTo("a,b");
+    }
+
+    [Test]
+    public async Task AnyKey_ForwardsSchemaValidatorPerRequestedKey()
+    {
+        using var provider = new ServiceCollection()
+            .AddKeyedSchemaValidator(KeyedService.AnyKey, (_, _) => new FakeValidator())
+            .BuildServiceProvider();
+
+        await Assert
+            .That(provider.GetRequiredKeyedService<ISchemaValidator>("a"))
+            .IsSameReferenceAs(provider.GetRequiredKeyedService<FakeValidator>("a"));
+    }
+
+    [Test]
     public async Task Key_ReachesFactory()
     {
         object? seen = null;

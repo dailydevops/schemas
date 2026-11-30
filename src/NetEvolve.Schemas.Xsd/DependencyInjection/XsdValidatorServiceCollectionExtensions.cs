@@ -11,7 +11,7 @@ using NetEvolve.Schemas;
 /// <para>
 /// Both methods delegate to <see cref="SchemaValidatorServiceCollectionExtensions"/> and share its rules: <c>TryAdd</c> semantics, a
 /// keyed registration that also registers <see cref="ISchemaValidator"/> under the key, and the same limitations (a keyed container
-/// is required and <c>KeyedService.AnyKey</c> is rejected).
+/// is required; <c>KeyedService.AnyKey</c> builds one validator per requested key).
 /// </para>
 /// <para>
 /// Nothing is opened, read, or compiled at registration. The first resolve opens the schema stream, adds it to a new

@@ -40,7 +40,11 @@ public static class SchemaValidatorServiceCollectionExtensions
     /// </summary>
     /// <typeparam name="TValidator">The validator type, which is also the registered service type.</typeparam>
     /// <param name="services">The service collection.</param>
-    /// <param name="serviceKey">The key that names exactly one validator.</param>
+    /// <param name="serviceKey">
+    /// The key that names exactly one validator, or <see cref="KeyedService.AnyKey"/> to register one validator per
+    /// requested key: the factory then runs once per requested key, receives that concrete key, and its result is cached
+    /// per key like a regular keyed singleton.
+    /// </param>
     /// <param name="factory">Builds the validator from the provider and the key.</param>
     /// <returns>The same <paramref name="services"/> instance.</returns>
     public static IServiceCollection AddKeyedSchemaValidator<TValidator>(
@@ -53,17 +57,6 @@ public static class SchemaValidatorServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(serviceKey);
         ArgumentNullException.ThrowIfNull(factory);
-
-        // Explicit check (#111 DP-5, issue #125 decision): no ArgumentOutOfRangeException.ThrowIf* guard takes an object, ThrowIfEqual<T> needs IEquatable<T>.
-        if (ReferenceEquals(serviceKey, KeyedService.AnyKey))
-        {
-#pragma warning disable RS0030 // #125 DP-5 explicit AnyKey check: no ArgumentOutOfRangeException.ThrowIf equivalent for an object sentinel (decision recorded on #125)
-            throw new ArgumentException(
-                "KeyedService.AnyKey is a resolution wildcard, not a registrable key.",
-                nameof(serviceKey)
-            );
-#pragma warning restore RS0030
-        }
 
         services.TryAddKeyedSingleton(serviceKey, factory);
 

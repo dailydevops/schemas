@@ -205,12 +205,12 @@ The `configure` callbacks are the only configuration surface. They run once, on 
 - **XSD version.** The version is XSD 1.1 unless the callback calls `WithVersion`; strict 1.0 is `WithVersion(XsdVersion.V10)`. More schema documents are added with `AddSchema` in the callback.
 - **Resources are denied by default.** A registered validator has no resolver. A schema that includes another module, or a document with an external DTD subset, is refused until the callback sets a resolver with `WithResolver`; the external subset additionally needs `WithAllowExternalSubset(true)`.
 - **Repeated registration.** Every method has `TryAdd` semantics. A repeated registration for the same service type (and key) is a silent no-op, and its factory is never invoked.
-- **Argument checks.** A `null` service collection, a `null` factory or schema callback, and a `null` key throw `ArgumentNullException`. `KeyedService.AnyKey` is a resolution wildcard and is rejected as a key with an `ArgumentException`.
+- **Argument checks.** A `null` service collection, a `null` factory or schema callback, and a `null` key throw `ArgumentNullException`. `KeyedService.AnyKey` is accepted as a key: the factory then runs once for each requested key and receives that concrete key, and each validator is cached per key as a singleton.
 
 ## Limitations
 
 - **Keyed registration needs a keyed container.** The container must implement `IKeyedServiceProvider` (`Microsoft.Extensions.DependencyInjection` 8.0 or later). There is no fallback for other containers.
-- **No wildcard key.** `KeyedService.AnyKey` is rejected as a key.
+- **Wildcard key in the wrappers.** The XSD, Schematron, and DTD registrations pass `KeyedService.AnyKey` through to this behavior, but it is not yet documented or tested there.
 - **Singleton only.** There is no option for a scoped or transient validator.
 - **XSD 1.1 is incomplete.** The version is selectable, but a 1.1 construct that is not wired in yet fails the build; see the readme of `NetEvolve.Schemas.Xsd`.
 - **No XML 1.1.** DTD validation does not support XML 1.1 documents.
