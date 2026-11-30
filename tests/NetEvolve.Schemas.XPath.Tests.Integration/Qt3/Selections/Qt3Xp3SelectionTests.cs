@@ -1,19 +1,12 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
 
+using System.Globalization;
 using System.Security;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using static NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner.Qt3Fixtures;
 
 public class Qt3Xp3SelectionTests
 {
-    /// <summary>The cases the XPath 3.0 selection keeps; a change of the rules or of the pinned suite makes it red.</summary>
-    private const int SelectedXp30Cases = 19270;
-
-    /// <summary>The cases the XPath 3.1 selection keeps; a change of the rules or of the pinned suite makes it red.</summary>
-    private const int SelectedXp31Cases = 20979;
-
-    private const int TotalCases = 31821;
-
     private const string PinnedSuiteChecksum = "ba9032e4fa5b71da574e3eab7ff16320b7294f6ba586a5cd060430c55974cf29";
 
     private static readonly string[] DeferredFeatureIds =
@@ -390,19 +383,24 @@ public class Qt3Xp3SelectionTests
         await Assert.That(Qt3Suite.Manifest.Sha256).IsEqualTo(PinnedSuiteChecksum);
 
     [Test]
-    [Arguments(Qt3SpecLevel.XPath30, SelectedXp30Cases)]
-    [Arguments(Qt3SpecLevel.XPath31, SelectedXp31Cases)]
-    public async Task Selection_Count_IsFixedForThePinnedSuite(
+    [Arguments(Qt3SpecLevel.XPath30)]
+    [Arguments(Qt3SpecLevel.XPath31)]
+    public async Task Selection_Count_EqualsTheRecordedCountsAndTheCatalog(
         Qt3SpecLevel level,
-        int selected,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await Qt3Xp3Selections.GetSelectionAsync(level, cancellationToken);
+        var recorded = (await File.ReadAllLinesAsync(Qt3Xp3Selections.CountsFileOf(level), cancellationToken))
+            .Where(line => line.Length > 0)
+            .Sum(line => int.Parse(line.Split('\t')[^1], CultureInfo.InvariantCulture));
+        var xp20 = await Qt3Suite.GetSelectionAsync(cancellationToken);
 
-        await Assert.That(selection.Selected.Count).IsEqualTo(selected);
-        await Assert.That(selection.Selected.Count + selection.Excluded.Count).IsEqualTo(TotalCases);
+        await Assert.That(selection.Selected.Count).IsEqualTo(recorded);
+        await Assert
+            .That(selection.Selected.Count + selection.Excluded.Count)
+            .IsEqualTo(xp20.Selected.Count + xp20.Excluded.Count);
     }
 
     [Test]
@@ -497,15 +495,5 @@ public class Qt3Xp3SelectionTests
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-json-to-xml");
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-xml-to-json");
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-serialize");
-    }
-
-    [Test]
-    public async Task Selection_Xp20_CountIsUnchanged(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var selection = await Qt3Suite.GetSelectionAsync(cancellationToken);
-
-        await Assert.That(selection.Selected.Count).IsEqualTo(15286);
     }
 }

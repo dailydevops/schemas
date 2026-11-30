@@ -349,7 +349,9 @@ public class XsdReadmeTests
             .IsEquivalentTo(wanted)
             .Because("the readme keeps the H2 sections of the template, in order.");
         await Assert.That(actual.SequenceEqual(wanted)).IsTrue();
-        await Assert.That(readme).DoesNotContain("<!--");
+        await Assert
+            .That(readme.Replace("<!-- conformance:", string.Empty, StringComparison.Ordinal))
+            .DoesNotContain("<!--");
         await Assert.That(readme).DoesNotContain("YourPackageName");
         await Assert.That(readme).DoesNotContain("YourRepo");
     }

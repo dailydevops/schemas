@@ -297,30 +297,34 @@ XSD 1.1 is the default version, and it is incomplete until the 1.1 wiring (#360)
 
 The conformance run executes the W3C XML Schema Test Suite (XSTS), pinned by checksum in `tests/conformance/suites/xsts.json`; no part of the suite is committed. It selects the accepted cases of XSD 1.0 and of XSD 1.1 and runs the schema tests through the schema compiler and the instance tests through the validator, the cases of XSD 1.0 in strict `V10` mode and the cases of XSD 1.1 under `V11`, the default. The rate is passed / (passed + known failures), truncated to one decimal, and it is reported per version as the Conformance workflow publishes it in its job summary on every target framework leg for the rows `NetEvolve.Schemas.Xsd XSTS 1.0 schema tests`, `NetEvolve.Schemas.Xsd XSTS 1.0 instance tests`, `NetEvolve.Schemas.Xsd XSTS 1.1 schema tests`, and `NetEvolve.Schemas.Xsd XSTS 1.1 instance tests`. The first table is XSD 1.0; the rate of XSD 1.0 in strict mode is not changed by the 1.1 runs.
 
+<!-- conformance:xsd10:begin -->
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 14364 | 14339 | 25 | 99.8% |
 | Instance tests | 25017 | 24982 | 35 | 99.8% |
 | Both | 39381 | 39321 | 60 | 99.8% |
+<!-- conformance:xsd10:end -->
 
-The last row adds the two published rows; the job summary shows no row for the sum. The selection also leaves 104 excluded cases of XSD 1.0 out of these counts: cases whose status is not accepted, whose expected outcome is not definite, or that depend on a processor feature that the runner does not model. Every known failure is a case of the committed baseline in `tests/conformance/baselines/xsts/`, and it is listed with its reason and, where a bug issue exists, its issue in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt`.
+The last row adds the two published rows; the job summary shows no row for the sum. The selection also leaves the excluded cases of XSD 1.0 out of these counts: cases whose status is not accepted, whose expected outcome is not definite, or that depend on a processor feature that the runner does not model. Every known failure is a case of the committed baseline in `tests/conformance/baselines/xsts/`, and it is listed with its reason and, where a bug issue exists, its issue in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt`.
 
 XSD 1.1, under the default version:
 
+<!-- conformance:xsd11:begin -->
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 15305 | 15084 | 221 | 98.5% |
 | Instance tests | 26235 | 26064 | 171 | 99.3% |
 | Both | 41540 | 41148 | 392 | 99.0% |
+<!-- conformance:xsd11:end -->
 
-The selection also leaves 267 excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (the restriction of content models by subsumption, #1441, and further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
+The selection also leaves the excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (the restriction of content models by subsumption, #1441, and further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
 
 ```powershell
 $env:GITHUB_STEP_SUMMARY = "$PWD/summary.md"
 dotnet test --project tests/NetEvolve.Schemas.Xsd.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
 ```
 
-The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts the cases of XSD 1.0 and XSD 1.1 together (99.4%). The tests `XsdReadmeConformanceTests` keep both tables equal to the selection and to the known-failures lists.
+The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts the cases of XSD 1.0 and XSD 1.1 together. Both tables are generated from the conformance run and the committed baselines (see `tests/conformance/suites/README.md`); the tests `XsdReadmeConformanceTests` check only that the generated blocks are present.
 
 ### Known limitations
 
