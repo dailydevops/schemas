@@ -132,11 +132,20 @@ public class ContentModelReportTests
     }
 
     [Test]
-    public async Task ElementContent_LineFeedWrittenAsACharacterReference_IsAccepted_LimitationOfTheEventStream()
+    public async Task ElementContent_LineFeedWrittenAsACharacterReference_IsReportedAsCharacterData()
     {
-        // The reader reports a line break and a character reference to a line feed as the same event (kind Reference,
-        // text "\n"), so the step cannot tell them apart and accepts both. Every other reference text is character data.
-        var run = Run("<r><a/>&#10;</r>", null, WithLeaves(Children("r", "(a)")));
+        // Only literal white space matches S; the text of a reference is character data (design #122, D11).
+        var run = Run("<r><a/>~&#10;</r>", null, WithLeaves(Children("r", "(a)")));
+
+        await Assert.That(run.Issues.Count).IsEqualTo(1);
+        await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5004.Code);
+        await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected);
+    }
+
+    [Test]
+    public async Task ElementContent_LiteralLineBreakBetweenTheElements_IsAllowed()
+    {
+        var run = Run("<r><a/>\n</r>", null, WithLeaves(Children("r", "(a)")));
 
         await Assert.That(run.Issues).IsEmpty();
     }

@@ -173,7 +173,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind, in XmlPosition position)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)XmlTextKind.Text);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.Reference);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)XmlTextKind.LineBreak);
 
         if (_context is not { IsStopped: false } context || _depth == 0 || text.IsEmpty)
         {
@@ -404,7 +404,8 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
     private static bool IsPredefined(string name) => name is "amp" or "lt" or "gt" or "apos" or "quot";
 
     // The offset of the first white space (production 3), -1 when there is none. A CDATA section and the text of a
-    // reference are character data, except the single line feed that the reader reports for every line break.
+    // reference are character data, except the single line feed that the reader reports for every line break and the
+    // text of a character reference to a line feed (not told apart here, outside the scope of #720).
     private static int FirstWhiteSpace(ReadOnlySpan<char> text, XmlTextKind kind)
     {
         if (kind == XmlTextKind.CData)
@@ -415,6 +416,11 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
         if (kind == XmlTextKind.Reference)
         {
             return text.Length == 1 && text[0] == '\n' ? 0 : -1;
+        }
+
+        if (kind == XmlTextKind.LineBreak)
+        {
+            return 0;
         }
 
         for (var i = 0; i < text.Length; i++)

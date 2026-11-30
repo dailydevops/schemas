@@ -347,6 +347,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
         Text = 0,
         CData = 1,
         Reference = 2,
+        LineBreak = 3,
     }
     public abstract class XmlTree
     {
