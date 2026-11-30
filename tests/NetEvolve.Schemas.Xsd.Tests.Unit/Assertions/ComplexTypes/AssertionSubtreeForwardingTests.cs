@@ -75,6 +75,34 @@ public class AssertionSubtreeForwardingTests
     }
 
     [Test]
+    public async Task Assertion_DefaultNamespaceUndeclaredOnTheSubtreeRoot_IsNotInherited()
+    {
+        var instance = AssertionFixture.Instance(
+            [],
+            ["empty(namespace-uri-for-prefix('', .))", "string(namespace-uri-for-prefix('p', .)) = 'urn:d'"],
+            ns: "urn:d"
+        );
+
+        var issues = AssertionFixture.Run(
+            instance,
+            "\n<p:r xmlns:p=\"urn:d\" xmlns=\"\"><p:c><p:n>1</p:n></p:c></p:r>"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Assertion_TypedSiblingAfterASkippedElement_KeepsItsAnnotation()
+    {
+        var issues = AssertionFixture.Run(
+            AssertionFixture.TypedAndSkipped("a gt b", "a + b = 12"),
+            "\n<r><x><y/></x><a>10</a><b>2</b></r>"
+        );
+
+        await Assert.That(issues).IsEmpty();
+    }
+
+    [Test]
     public async Task Assertion_XsiAttribute_IsVisible()
     {
         var instance = AssertionFixture.Instance(
