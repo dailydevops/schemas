@@ -233,6 +233,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public bool Equals(NetEvolve.Schemas.Xml.Contracts.XmlNode other) { }
         public override bool Equals(object? obj) { }
         public override int GetHashCode() { }
+        public bool TryCopyStringValue(System.Span<char> destination, out int charsWritten) { }
         public static bool operator !=(NetEvolve.Schemas.Xml.Contracts.XmlNode left, NetEvolve.Schemas.Xml.Contracts.XmlNode right) { }
         public static bool operator ==(NetEvolve.Schemas.Xml.Contracts.XmlNode left, NetEvolve.Schemas.Xml.Contracts.XmlNode right) { }
     }
@@ -372,6 +373,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
         protected abstract int GetNextSibling(int index);
         protected abstract int GetParent(int index);
         protected abstract string GetStringValue(int index);
+        protected virtual bool TryCopyStringValue(int index, System.Span<char> destination, out int charsWritten) { }
     }
     public sealed class XmlUnparsedEntity
     {
@@ -1428,6 +1430,7 @@ namespace NetEvolve.Schemas.Xml.Model
         protected override int GetParent(int index) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlPosition GetPosition(int index) { }
         protected override string GetStringValue(int index) { }
+        protected override bool TryCopyStringValue(int index, System.Span<char> destination, out int charsWritten) { }
         public bool TryGetElementById(string id, out NetEvolve.Schemas.Xml.Contracts.XmlNode element) { }
     }
     public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
