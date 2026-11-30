@@ -93,4 +93,17 @@ public class IncludeVisibilityTests
 
         await Assert.That(compilation.IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task Compile_CircleOfIncludes_ResolvesComponentsOfEveryDocumentOfTheCircle()
+    {
+        var resolver = new MapResolver().Add(
+            "file:///inc.xsd",
+            CompositionFixture.Schema("<xs:include schemaLocation=\"r1.xsd\"/><xs:complexType name=\"inc\"/>", Tns)
+        );
+
+        var compilation = CompileRoots(resolver, Schema(Include + UseType));
+
+        await Assert.That(compilation.IsValid).IsTrue();
+    }
 }
