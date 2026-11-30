@@ -12,16 +12,18 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>The run work budget (#641): units charged per visited node, function call, and iteration, and the cancellation token.</summary>
 public class WorkBudgetTests
 {
-    private static XPathEvaluationContext NewContext(XPathWorkBudget? budget, CancellationToken token = default)
+    private static XPathEvaluationContext NewContext(XPathWorkBudget? budget, CancellationTokenSource? source = null)
     {
-        var context = new XPathEvaluationContext { WorkBudget = budget, CancellationToken = token };
+        var context = new XPathEvaluationContext { WorkBudget = budget, CancellationToken = source?.Token ?? default };
         context.SetContextItem(XdmItem.FromNode(AxisFixture.Node("a")));
         return context;
     }
 
     [Test]
-    public async Task Charge_UpToTheLimit_StaysWithinBudget_AndBeyondExhausts()
+    public async Task Charge_UpToTheLimit_StaysWithinBudget_AndBeyondExhausts(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var budget = new XPathWorkBudget(3);
 
         await Assert.That(budget.Charge(3)).IsTrue();
@@ -33,16 +35,20 @@ public class WorkBudgetTests
     }
 
     [Test]
-    public async Task Charge_NegativeUnits_Throws()
+    public async Task Charge_NegativeUnits_Throws(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var budget = new XPathWorkBudget(3);
 
         await Assert.That(() => budget.Charge(-1)).Throws<ArgumentOutOfRangeException>();
     }
 
     [Test]
-    public async Task Path_ChargesTheVisitedNodes()
+    public async Task Path_ChargesTheVisitedNodes(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var budget = new XPathWorkBudget(long.MaxValue);
         using var context = NewContext(budget);
 
@@ -52,20 +58,24 @@ public class WorkBudgetTests
     }
 
     [Test]
-    public async Task Path_BeyondTheBudget_EndsInTheCodedDiagnostic()
+    public async Task Path_BeyondTheBudget_EndsInTheCodedDiagnostic(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var context = NewContext(new XPathWorkBudget(2));
 
         var result = XPathExpression.Compile("descendant::node()", AxisFixture.Statics).TryEvaluate(context);
 
         await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
-        await Assert.That(result.Diagnostic.Code).IsEqualTo("XP0010");
+        await Assert.That(result.Diagnostic.QName).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded);
         await Assert.That(result.Diagnostic.Kind).IsEqualTo(XPathErrorKind.Engine);
     }
 
     [Test]
-    public async Task FunctionCalls_AreCharged()
+    public async Task FunctionCalls_AreCharged(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var budget = new XPathWorkBudget(long.MaxValue);
         using var context = NewContext(budget);
 
@@ -75,18 +85,22 @@ public class WorkBudgetTests
     }
 
     [Test]
-    public async Task ForIterations_AreCharged_AndBeyondTheBudgetEnd()
+    public async Task ForIterations_AreCharged_AndBeyondTheBudgetEnd(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var context = NewContext(new XPathWorkBudget(5));
 
         var result = XPathExpression.Compile("for $i in 1 to 100 return $i").TryEvaluate(context);
 
-        await Assert.That(result.Diagnostic.Code).IsEqualTo("XP0010");
+        await Assert.That(result.Diagnostic.QName).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded);
     }
 
     [Test]
-    public async Task NoBudget_EvaluatesAsBefore()
+    public async Task NoBudget_EvaluatesAsBefore(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var context = NewContext(null);
 
         var result = XPathExpression.Compile("count(descendant::node())", AxisFixture.Statics).Evaluate(context);
@@ -95,11 +109,13 @@ public class WorkBudgetTests
     }
 
     [Test]
-    public async Task CancelledToken_StopsTheEvaluation_WithinTheCheckInterval()
+    public async Task CancelledToken_StopsTheEvaluation_WithinTheCheckInterval(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         using var source = new CancellationTokenSource();
-        source.Cancel();
-        using var context = NewContext(null, source.Token);
+        await source.CancelAsync();
+        using var context = NewContext(null, source);
 
         await Assert
             .That(() => XPathExpression.Compile("for $i in 1 to 5000 return $i").Evaluate(context))
@@ -107,11 +123,13 @@ public class WorkBudgetTests
     }
 
     [Test]
-    public async Task Budget_AndToken_StayThroughReset()
+    public async Task Budget_AndToken_StayThroughReset(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var budget = new XPathWorkBudget(1);
         using var source = new CancellationTokenSource();
-        using var context = NewContext(budget, source.Token);
+        using var context = NewContext(budget, source);
 
         context.Reset();
 

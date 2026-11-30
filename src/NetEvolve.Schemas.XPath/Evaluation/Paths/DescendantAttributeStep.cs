@@ -38,7 +38,7 @@ internal sealed class DescendantAttributeStep : PathStep
 
         var item = context.ContextItem ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
         var bound = new Bound();
-        Process(in item, ref bound, ref results);
+        Process(context, in item, ref bound, ref results);
     }
 
     /// <inheritdoc />
@@ -51,7 +51,7 @@ internal sealed class DescendantAttributeStep : PathStep
         var bound = new Bound();
         for (var i = 0; i < inputs.Length; i++)
         {
-            Process(in inputs[i], ref bound, ref results);
+            Process(context, in inputs[i], ref bound, ref results);
         }
     }
 
@@ -59,7 +59,7 @@ internal sealed class DescendantAttributeStep : PathStep
     public override XPathOrderProperties Compose(XPathOrderProperties input) =>
         XPathOrderAnalysis.Step(XPathOrderAnalysis.Step(input, Axis.DescendantOrSelf), Axis.Attribute);
 
-    private void Process(in XdmItem input, ref Bound bound, ref XdmItemList results)
+    private void Process(XPathEvaluationContext context, in XdmItem input, ref Bound bound, ref XdmItemList results)
     {
         if (!input.TryGetNode(out var node))
         {
@@ -75,20 +75,27 @@ internal sealed class DescendantAttributeStep : PathStep
             bound.Attributes = _test.Bind(tree.Names);
         }
 
+        var before = results.Count;
         if (TryProcessIndexed(node, in bound.Attributes, ref results))
         {
+            context.Charge(1L + results.Count - before);
             return;
         }
 
+        var visited = 1L;
         var walk = new XPathAxisIterator(node, Axis.DescendantOrSelf, bound.Elements);
         while (walk.MoveNext())
         {
+            visited++;
             var attributes = new XPathAxisIterator(walk.Current, Axis.Attribute, bound.Attributes);
             while (attributes.MoveNext())
             {
+                visited++;
                 results.Add(XdmItem.FromNode(attributes.Current));
             }
         }
+
+        context.Charge(visited);
     }
 
     // The attributes of a large subtree of a document tree with one local name come from the attribute index of the tree: the same rows in

@@ -179,9 +179,12 @@ internal class AxisPathStep : PathStep
             delivered.Clear();
         }
 
+        // The nodes the axis delivers are charged once per step, so the walk pays one add per node.
+        var visited = 1L;
         var iterator = new XPathAxisIterator(node, _axis, state.Matcher);
         while (iterator.MoveNext())
         {
+            visited++;
             var current = XdmItem.FromNode(iterator.Current);
             if (
                 _typed is null
@@ -201,6 +204,7 @@ internal class AxisPathStep : PathStep
             }
         }
 
+        context.Charge(visited);
         if (direct)
         {
             return;
