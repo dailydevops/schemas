@@ -487,7 +487,13 @@ internal sealed class XsltDeclarations
 
         // The namespaces declared on the element join those of the schema; the variables and the base URI are those of the rule.
         var own = step.Scope(element);
-        var inner = new QueryStaticScope(own.Namespaces, scope.VariableNames, scope.BaseUri, scope.Edition);
+        var inner = new QueryStaticScope(
+            own.Namespaces,
+            scope.VariableNames,
+            scope.BaseUri,
+            scope.Edition,
+            defaultCollation: scope.DefaultCollation
+        );
         var compiled = step.Compile(element, instruction, inner, null, problems);
         if (compiled is null)
         {
