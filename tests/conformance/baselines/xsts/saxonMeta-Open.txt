@@ -8,9 +8,4 @@
 1.1/open022/open022.xsd
 1.1/open036/open036.xsd
 1.1/open038/open038.xsd
-1.1/open047/open047.n1.xml
-1.1/open047/open047.v1.xml
-1.1/open047/open047.v2.xml
-1.1/open047/open047.v3.xml
-1.1/open047/open047.xsd
 1.1/open048/open048.xsd

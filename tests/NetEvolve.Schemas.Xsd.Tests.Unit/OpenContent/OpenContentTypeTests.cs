@@ -376,7 +376,7 @@ public class OpenContentTypeTests
     }
 
     [Test]
-    public async Task Extension_NarrowerOwnWildcard_IsASchemaError()
+    public async Task Extension_NarrowerOwnWildcard_IsAbsorbedByTheInheritedOne()
     {
         var baseType = Base(OpenContentMode.Interleave, Wild());
 
@@ -387,15 +387,15 @@ public class OpenContentTypeTests
             Own(OpenContentMode.Interleave, Namespaces("urn:a"))
         );
 
-        await Assert.That(type).IsNull();
-        await Assert.That(Issues.Count).IsEqualTo(1);
-        await Assert.That(Issues[0].Code).IsEqualTo(XsdRuleCodes.CosCtExtends);
-        await Assert.That(Issues[0].Constraint).IsEqualTo("cos-ct-extends.1.4.3.2.2.4");
-        await Assert.That(Issues[0].Location).IsEqualTo(Where);
+        await Assert.That(type).IsNotNull();
+        await Assert
+            .That(((Wildcard)type!.OpenContent!.Wildcard).Constraint.Variety)
+            .IsEqualTo(NamespaceConstraintVariety.Any);
+        await Assert.That(Issues.Count).IsEqualTo(0);
     }
 
     [Test]
-    public async Task Extension_OwnWildcardThatOnlyOverlapsTheInheritedOne_IsASchemaError()
+    public async Task Extension_OwnWildcardThatOnlyOverlapsTheInheritedOne_IsUnitedWithIt()
     {
         var baseType = Base(OpenContentMode.Interleave, Namespaces("urn:a", "urn:b"));
 
@@ -406,8 +406,28 @@ public class OpenContentTypeTests
             Own(OpenContentMode.Interleave, Namespaces("urn:b", "urn:c"))
         );
 
+        await Assert.That(type).IsNotNull();
+        var constraint = ((Wildcard)type!.OpenContent!.Wildcard).Constraint;
+        await Assert.That(constraint.Variety).IsEqualTo(NamespaceConstraintVariety.Enumeration);
+        await Assert.That(constraint.Values.Length).IsEqualTo(3);
+        await Assert.That(Issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Extension_OwnWildcardWithoutExpressibleUnion_ReportsTheUnionRule()
+    {
+        var baseType = Base(OpenContentMode.Interleave, Wild(NamespaceConstraint.Not("urn:one")));
+
+        var type = Derive(
+            XsdDerivationMethod.Extension,
+            baseType,
+            Sequence("b"),
+            Own(OpenContentMode.Interleave, Namespaces(string.Empty))
+        );
+
         await Assert.That(type).IsNull();
-        await Assert.That(Issues[0].Constraint).IsEqualTo("cos-ct-extends.1.4.3.2.2.4");
+        await Assert.That(Issues.Count).IsEqualTo(1);
+        await Assert.That(Issues[0].Code).IsEqualTo(XsdRuleCodes.CosAwUnion);
     }
 
     // ---- extension: mode ---------------------------------------------------------------------------------------------

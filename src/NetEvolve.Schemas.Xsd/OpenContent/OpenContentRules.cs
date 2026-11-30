@@ -6,8 +6,8 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 
 /// <summary>
 /// The mapping rules of Structures 1.1, 3.4.2.3.3 (steps 5 and 6) for the <c>{open content}</c> of a complex type with
-/// complex content, and the extension constraint <c>cos-ct-extends</c> clauses 1.4.3.2.2.3 and 1.4.3.2.2.4 as far as they
-/// concern open content.
+/// complex content, and the extension constraint <c>cos-ct-extends</c> clause 1.4.3.2.2.3 as far as it
+/// concerns open content.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,12 +17,10 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 /// that of the base type for an extension (so mode none does not remove inherited open content).
 /// </para>
 /// <para>
-/// Limitation (deviation from the standard, decision on #276, follow-up #762): the standard maps the wildcard of an extension to the
-/// union of the own wildcard and the inherited one, so an own wildcard that is narrower than the inherited one is absorbed.
-/// Here an own <c>openContent</c> wildcard that is not a superset of the inherited one is a schema error
-/// (<c>cos-ct-extends.1.4.3.2.2.4</c>), as the work package asks; the wildcard of a <c>defaultOpenContent</c> follows the
-/// standard and is united with the inherited one. Subset and union use the 1.0 definitions of the wildcard component
-/// (#238), so a union that they cannot express is reported as <c>cos-aw-union</c>.
+/// The wildcard of an extension is the union of the own wildcard (or that of the <c>defaultOpenContent</c>) and the
+/// inherited one, so a narrower own wildcard is absorbed and clause <c>cos-ct-extends.1.4.3.2.2.4</c> cannot fail through
+/// the mapping. Subset and union use the 1.0 definitions of the wildcard component (#238), so a union that they cannot
+/// express is reported as <c>cos-aw-union</c>.
 /// </para>
 /// </remarks>
 internal static class OpenContentRules
@@ -72,20 +70,7 @@ internal static class OpenContentRules
             return false;
         }
 
-        if (ReferenceEquals(element, own))
-        {
-            if (!inherited.Wildcard.IsSubsetOf(wildcard))
-            {
-                Report(
-                    reporter,
-                    location,
-                    "cos-ct-extends.1.4.3.2.2.4",
-                    "The open content wildcard of an extension must allow everything that the one of its base type allows."
-                );
-                return false;
-            }
-        }
-        else
+        if (!inherited.Wildcard.IsSubsetOf(wildcard))
         {
             var union = wildcard.Union(inherited.Wildcard);
             if (union is null)
@@ -93,7 +78,7 @@ internal static class OpenContentRules
                 reporter.Report(
                     XsdRuleLookup.Find(XsdRuleCodes.CosAwUnion),
                     location,
-                    "The default open content wildcard and the one of the base type have no expressible union."
+                    "The open content wildcard and the one of the base type have no expressible union."
                 );
                 return false;
             }
