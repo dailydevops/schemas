@@ -131,6 +131,17 @@ public class ContentSubsumptionCounterTests
     }
 
     [Test]
+    public async Task Counters_ThatAreNotInStep_WithAMinimumReachedAfterTheObservedPoints_AreNotOverApproximated()
+    {
+        // The exit guard (at least 100 loops, 200 a) first holds well after the points the search saw repeat, below the caps.
+        await AssertSubsumed(Seq([Seq([El("a", 2, 2)])], 100, 150), El("a", 200, 300));
+        await AssertSubsumed(Seq([Seq([El("a", 2, 2)])], 100, 150), El("a", 200, Unbounded));
+        await AssertNotSubsumed(Seq([Seq([El("a", 2, 2)])], 100, 150), El("a", 202, 300));
+        await AssertNotSubsumed(Seq([Seq([El("a", 2, 2)])], 100, 150), El("a", 200, 298));
+        await AssertNotSubsumed(Seq([Seq([El("a", 2, 2)])], 99, 150), El("a", 200, 300));
+    }
+
+    [Test]
     public async Task Counters_InStep_AreStillReportedAtTheBillion()
     {
         await AssertNotSubsumed(El("a", Billion, Billion, line: 4), El("a", Billion - 1, Billion - 1), line: 4);
