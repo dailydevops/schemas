@@ -48,6 +48,7 @@ internal sealed class NamedContexts(ScriptedMatcher inner) : IPatternMatcher
             harness.Assertions,
             harness.Mapper,
             harness.Problems,
+            null,
             CancellationToken.None
         );
     }
