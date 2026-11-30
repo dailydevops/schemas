@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Entry;
 
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
@@ -242,7 +243,81 @@ public class DtdValidatorBuilderTests
             Main
         );
 
-        await Assert.That(result.Issues[result.Issues.Count - 1].Code).IsEqualTo(DtdLimitCodes.XML1117.Code);
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Limits_MaxExternalResources_BoundsTheResolverCallsAndIsReportedWithTheCoreCode()
+    {
+        var resolver = SubsetHarness.Serving("<!ENTITY % p SYSTEM \"p.dtd\">%p;");
+        _ = resolver.Add("http://example.org/doc/p.dtd", LoaderHarness.Utf8("<!ELEMENT r EMPTY>"));
+
+        var result = Run(
+            ExternalSubsetDocument,
+            b =>
+                b.WithResolver(resolver)
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithLimits(ValidationLimits.Default.WithMaxExternalResources(1)),
+            Main
+        );
+
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments(null, 20, true)]
+    [Arguments(null, 33, false)]
+    [Arguments(20, 20, true)]
+    [Arguments(20, 21, false)]
+    public async Task Limits_MaxExternalResources_DefaultKeepsTheCapOf32_AnExplicitLowerValueWins(
+        int? core,
+        int subsets,
+        bool completes
+    )
+    {
+        var resolver = SubsetHarness.Serving(
+            string.Concat(Enumerable.Range(0, subsets - 1).Select(i => $"<!ENTITY % p{i} SYSTEM \"p{i}.dtd\">%p{i};"))
+                + "<!ELEMENT r EMPTY>"
+        );
+        for (var i = 0; i < subsets - 1; i++)
+        {
+            _ = resolver.Add($"http://example.org/doc/p{i}.dtd", LoaderHarness.Utf8(string.Empty));
+        }
+
+        var result = Run(
+            ExternalSubsetDocument,
+            b =>
+            {
+                _ = b.WithResolver(resolver).WithAllowExternalSubset(true).WithAllowExternalParameterEntities(true);
+                return core is { } c ? b.WithLimits(ValidationLimits.Default.WithMaxExternalResources(c)) : b;
+            },
+            Main
+        );
+
+        await Assert.That(result.Issues.Any(i => i.Code.ToString() == "NES0006")).IsEqualTo(!completes);
+    }
+
+    [Test]
+    public async Task Limits_MaxExternalResources_AboveTheDtdLimit_DoesNotRaiseIt()
+    {
+        var resolver = SubsetHarness.Serving("<!ENTITY % p SYSTEM \"p.dtd\">%p;");
+        _ = resolver.Add("http://example.org/doc/p.dtd", LoaderHarness.Utf8("<!ELEMENT r EMPTY>"));
+
+        var result = Run(
+            ExternalSubsetDocument,
+            b =>
+                b.WithResolver(resolver)
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithLimits(ValidationLimits.Default.WithMaxExternalResources(100))
+                    .WithDtdLimits(DtdValidationLimits.Default.WithMaxExternalEntityRequests(1)),
+            Main
+        );
+
+        await Assert.That(result.Issues[result.Issues.Count - 1].Code.ToString()).IsEqualTo("NES0006");
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);
     }
 

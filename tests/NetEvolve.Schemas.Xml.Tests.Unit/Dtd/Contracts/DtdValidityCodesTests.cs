@@ -216,6 +216,10 @@ public class DtdValidityCodesTests
     }
 
     [Test]
+    public async Task Codes_XML1117_CarriesTheCoreCodeNES0006() =>
+        await Assert.That(DtdLimitCodes.XML1117.CoreCode.Number).IsEqualTo(6);
+
+    [Test]
     public async Task Codes_AreStableSnapshot()
     {
         var mismatches = new List<string>();

@@ -20,12 +20,13 @@ public static class DtdLimitCodes
     // Read-only wrapper over the list above: callers cannot cast it back to a mutable list.
     private static readonly ReadOnlyCollection<XmlErrorCode> TableView = new(Table);
 
-    /// <summary>The number of resolver calls per document exceeds <see cref="DtdValidationLimits.MaxExternalEntityRequests"/>; raised by the entity loader (XML-61).</summary>
+    /// <summary>The number of resolver calls per document exceeds <see cref="DtdValidationLimits.MaxExternalEntityRequests"/>; raised by the entity loader (XML-61); it maps to the core code <c>NES0006</c> (design #103, AP-18).</summary>
     public static readonly XmlErrorCode XML1117 = Define(
         "XML1117",
         1117,
         "Limit: MaxExternalEntityRequests",
-        "The document needs more external resources than the maximum number of resolver requests."
+        "The document needs more external resources than the maximum number of resolver requests.",
+        6
     );
 
     /// <summary>A content model needs more automaton positions than <see cref="DtdValidationLimits.MaxContentModelStates"/>; raised by the content step (XML-63).</summary>
@@ -47,9 +48,15 @@ public static class DtdLimitCodes
     /// <summary>Gets every limit code, in code order.</summary>
     public static IReadOnlyList<XmlErrorCode> All => TableView;
 
-    private static XmlErrorCode Define(string alias, int number, string constraint, string message)
+    private static XmlErrorCode Define(string alias, int number, string constraint, string message, int coreNumber = 0)
     {
-        var code = new XmlErrorCode(alias, new DiagnosticCode(number), constraint, message, default);
+        var code = new XmlErrorCode(
+            alias,
+            new DiagnosticCode(number),
+            constraint,
+            message,
+            coreNumber == 0 ? default : new DiagnosticCode(coreNumber)
+        );
         Table.Add(code);
 
         return code;
