@@ -25,7 +25,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Limitation: the methods json, adaptive, html, and xhtml are SESU0013; of the parameters only <c>method</c> and
 /// <c>omit-xml-declaration</c> take effect (the default of the latter is yes, as for the function), every other one is read and
-/// ignored, so the output is never indented and never escapes through a character map.
+/// ignored, so the output is never indented and never escapes through a character map. Features beyond the two methods are tracked
+/// in their own issues; the QT3 exclusions for fn-serialize stay until they land.
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
 {
@@ -72,6 +73,7 @@ internal sealed class SerializeFunction : Delta3Function
         writer.EndElement(wrapper);
         writer.EndDocument();
         var markup = output.ToString();
+        // The writer emits no declaration here, so the result is "<w>...</w>" or "<w/>"; strip the wrapper by length.
         var body = markup.Equals("<w/>", StringComparison.Ordinal)
             ? string.Empty
             : markup.Substring(3, markup.Length - 7);
@@ -219,13 +221,20 @@ internal sealed class SerializeFunction : Delta3Function
                     attribute = attribute.NextAttribute();
                 }
 
+                var name = child.Tree!.Names.GetString(child.Name().Local);
                 if (attribute.IsEmpty())
                 {
-                    throw SerializeErrors.InvalidParameter();
+                    // Parameters such as use-character-maps carry content instead of a value; only the two we read need one.
+                    if (name is "method" or "omit-xml-declaration")
+                    {
+                        throw SerializeErrors.InvalidParameter();
+                    }
+
+                    continue;
                 }
 
                 var raw = attribute.StringValue();
-                Apply(child.Tree!.Names.GetString(child.Name().Local), raw, ParseBoolean(raw), ref text, ref omit);
+                Apply(name, raw, ParseBoolean(raw), ref text, ref omit);
             }
 
             return (text, omit);
