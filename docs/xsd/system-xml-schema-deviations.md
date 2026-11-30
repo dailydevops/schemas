@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14743 entries for 14707 cases |
+| Entries | 14746 entries for 14704 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -27,10 +27,10 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 
 | Class | Entries | Cases |
 |---|---:|---:|
-| Verdict differences: this library follows the specification | 1733 | 1701 |
-| Verdict differences: documented limitations of this library | 21 | 17 |
-| Position differences: equivalent | 12989 | 12989 |
-| Differences on cases that a bug issue tracks (no entry) | 32 | |
+| Verdict differences: this library follows the specification | 1753 | 1713 |
+| Verdict differences: documented limitations of this library | 17 | 15 |
+| Position differences: equivalent | 12976 | 12976 |
+| Differences on cases that a bug issue tracks (no entry) | 37 | |
 
 ## Differences on cases that a bug issue tracks
 
@@ -45,6 +45,7 @@ The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTe
 | #1478 | 2 | bug(xsd): a substitution group member of a hinted schema that imports the head is not accepted |
 | #410 | 1 | feat(xml): support caller-selectable xml 1.1 name productions |
 | #1183 | 1 | feat(xsd): build a schema with unions that name each other as members, as the XSTS case ste110 expects |
+| #1676 | 5 | feat(xsd): finish schemas with absent components (attributes, groups, XML namespace attributes, idB005) |
 | #1479 | 1 | bug(xsd): a schema location hint that comes after the first use of its namespace makes the instance invalid |
 
 ## Verdict differences: this library follows the specification
@@ -2253,31 +2254,6 @@ saxonMeta-Missing/1.0/missing006/missing006.xsd
 
 ## Verdict differences: documented limitations of this library
 
-### A reference to an attribute of the XML namespace that no document declares
-
-Documented limitation: the schema refers to an attribute of the XML namespace (`xml:base`, `xml:space`) that no schema document declares, and this library has no built-in declarations of the XML namespace attributes, so it reports src-resolve, whereas the suite accepts the schema and the instance.
-
-- Difference: InstanceVerdict `instance verdict: ours=NotRun, baseline=Valid` (2); SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (2)
-- Specification: XSD 1.0 Part 1, 5.3 (Missing Sub-components) and 3.15.3 (src-resolve)
-- Cases: 2
-
-```text
-msMeta-Additional_w3c/1.0/addC001/addC001.v
-msMeta-Additional_w3c/1.0/isDefault078/isDefault078.v
-```
-
-### A duplicate id across schema documents
-
-Documented limitation: the suite marks the schema invalid because the redefined document reuses the id foo123 of the key, which this library does not report. The unresolved type of the element declaration no longer fails the schema (an absent component), whereas System.Xml.Schema rejects it for that type.
-
-- Difference: SchemaVerdict `schema verdict: ours=Valid, baseline=Invalid` (1)
-- Specification: XSD 1.0 Part 1, 5.3 (Missing Sub-components) and 3.15.1 (the id of a component is unique in the schema)
-- Cases: 1
-
-```text
-msMeta-IdentityConstraint_w3c/1.0/idB005/idB005
-```
-
 ### A schema location that cannot be resolved
 
 Documented limitation (design 146, DP-3): the schema location of an include or redefine that the resolver refuses or cannot find is an error at the directive, whereas the suite ignores it. An import is not affected: its location is a hint and an unresolvable one is ignored.
@@ -2321,9 +2297,9 @@ msMeta-AttributeGroup_w3c/1.0/attgD003/attgD003.v
 
 Both engines reject the document with the same number of issues on the same lines, and the verdicts agree. They anchor an issue at different columns of the same construct. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (3294)
+- Difference: IssuePositions `issue positions` (3196)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 3294
+- Cases: 3196
 
 ```text
 ibmMeta-unitsLength/1.0/d2_4_1_3si01/d2_4_1_3si01s
@@ -5528,9 +5504,9 @@ sunMeta-suntest/1.0/xsd023.e/xsd023.e
 
 Both engines reject the document with the same number of issues, and the verdicts agree. They attribute the issues to different constructs of the document. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (9204)
+- Difference: IssuePositions `issue positions` (9296)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 9204
+- Cases: 9296
 
 ```text
 common-introspection/1.0/introspection/introspect-testSet-AGroupDef-4
