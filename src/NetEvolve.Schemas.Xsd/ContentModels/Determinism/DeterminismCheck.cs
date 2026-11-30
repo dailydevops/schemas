@@ -36,13 +36,15 @@ internal static class DeterminismCheck
     /// <param name="nameOf">Gets the expanded name of a schema name id, for the wildcards that allow it.</param>
     /// <param name="reporter">Receives the schema errors.</param>
     /// <param name="location">The location reported with an engine ceiling.</param>
+    /// <param name="scratch">An analysis whose buffers are reused for this model, or <see langword="null"/> for a new one.</param>
     /// <returns><see langword="true"/> when the model is deterministic and the analysis was complete.</returns>
     internal static bool Check(
         CountingAutomaton model,
         IReadOnlyList<IXsdComponent> terms,
         Func<int, XPathQName> nameOf,
         XsdIssueReporter reporter,
-        DocumentLocation location
+        DocumentLocation location,
+        RegionAnalysis? scratch = null
     )
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -51,7 +53,8 @@ internal static class DeterminismCheck
         ArgumentNullException.ThrowIfNull(reporter);
 
         var overlap = new ParticleOverlap(model, terms, nameOf);
-        var analysis = new RegionAnalysis(model, overlap);
+        var analysis = scratch ?? new RegionAnalysis();
+        analysis.Reset(model, overlap);
         var complete = analysis.Explore();
 
         // Position order, so the issues do not depend on the order the states were explored in.

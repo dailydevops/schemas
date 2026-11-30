@@ -20,7 +20,7 @@ internal sealed class ParticleOverlap
     private readonly CountingAutomaton _model;
     private readonly IWildcard?[] _wildcards;
     private readonly Func<int, XPathQName> _nameOf;
-    private readonly Dictionary<int, XPathQName> _names = [];
+    private Dictionary<int, XPathQName>? _names;
 
     internal ParticleOverlap(CountingAutomaton model, IReadOnlyList<IXsdComponent> terms, Func<int, XPathQName> nameOf)
     {
@@ -60,6 +60,7 @@ internal sealed class ParticleOverlap
         var wildcard = _wildcards[wildcardPosition]!;
         foreach (var id in _model.NamesOf(elementPosition))
         {
+            _names ??= [];
             if (!_names.TryGetValue(id, out var name))
             {
                 name = _nameOf(id);
