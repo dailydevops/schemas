@@ -189,6 +189,99 @@ public class SerializeFunctionTests
         await Assert.That(Delta3Harness.ErrorOf("serialize", XdmMap.Empty.ToSequence())).IsEqualTo("SENR0001");
     }
 
+    [Test]
+    public async Task Serialize_ParameterElement_ReadsBooleansAndSkipsForeignChildren(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\">text<x value=\"1\"/><output:method value=\"xml\"/><output:omit-xml-declaration value=\"no\"/></output:serialization-parameters>"
+        );
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters)))
+            .IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-8\"?><a/>");
+    }
+
+    [Test]
+    public async Task Serialize_ParameterElementWithoutValue_RaisesSepm0016(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:method other=\"x\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    [Arguments("<other/>")]
+    [Arguments("<output:serialization-parameters xmlns:output=\"http://example.com/other\"/>")]
+    public async Task Serialize_ForeignParameterNode_RaisesSepm0016(string xml, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Root(xml))).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Serialize_StringParameters_RaiseSepm0016(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), Delta3Harness.Str("method")))
+            .IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Serialize_MapWithANonStringKeyOrMethod_RaisesSepm0016(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var key = XdmMap.Empty.Put(XdmItem.FromInteger(1), Delta3Harness.Str("x")).ToSequence();
+        var method = XdmMap.Empty.Put(XdmItem.FromString("method"), Delta3Harness.Ints(1)).ToSequence();
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), key)).IsEqualTo("SEPM0016");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), method)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Serialize_MapWithUnknownKeysAndMultiItemValues_IgnoresThem(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = XdmMap
+            .Empty.Put(XdmItem.FromString("indent"), Delta3Harness.Str("yes"))
+            .Put(XdmItem.FromString("method"), Delta3Harness.Str("text", "xml"))
+            .ToSequence();
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters))).IsEqualTo("<a/>");
+    }
+
+    [Test]
+    public async Task Serialize_MapInsideAnArray_RaisesSenr0001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var array = XdmArray.Create([XdmMap.Empty.ToSequence()]).ToItem();
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", XdmSequence.Create(array))).IsEqualTo("SENR0001");
+    }
+
+    [Test]
+    public async Task Serialize_LongOutput_GrowsTheBuffer(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var text = new string('x', 2000);
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", Delta3Harness.Str(text)))).IsEqualTo(text);
+    }
+
     // The document element of the parsed text.
     private static XdmSequence Root(string xml)
     {

@@ -36,6 +36,8 @@ internal static class Registration
         builder.Add(new ContainsTokenFunction());
         builder.Add(new ParseXmlFunction());
         builder.Add(new ParseXmlFragmentFunction());
+        builder.Add(new SerializeFunction(withParameters: false));
+        builder.Add(new SerializeFunction(withParameters: true));
         builder.Add(new EnvironmentFunction(all: false));
         builder.Add(new EnvironmentFunction(all: true));
     }
