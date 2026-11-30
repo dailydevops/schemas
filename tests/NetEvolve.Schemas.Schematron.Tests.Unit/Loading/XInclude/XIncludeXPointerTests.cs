@@ -130,6 +130,19 @@ public class XIncludeXPointerTests
     }
 
     [Test]
+    public async Task Pointer_IsEvaluatedAgainstTheAcquiredInfoset_NotTheSourceInfoset()
+    {
+        var part = "<r xmlns:xi=\"" + Xi + "\"><xi:include href=\"empty.txt\" parse=\"text\"/></r>";
+        var files = Files(part).Add("file:///a/empty.txt", "");
+
+        var outcome = Run(Doc(Pointer("element(/1/1)")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
     [Arguments("element(/1)")]
     [Arguments("element(/1/1)")]
     public async Task WithoutHref_ThatIncludesItself_ReportsACycle(string expression)

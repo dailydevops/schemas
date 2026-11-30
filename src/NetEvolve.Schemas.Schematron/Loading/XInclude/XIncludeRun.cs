@@ -89,8 +89,13 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     public XmlNameTable Names => _builder.Names;
 
-    internal bool Run(XmlNode document, out XmlNode result)
+    internal bool Run(XmlNode document, out XmlNode result, List<string>? outerPath = null)
     {
+        if (outerPath is not null)
+        {
+            _path.AddRange(outerPath);
+        }
+
         if (_base is not null)
         {
             _path.Add(_base);
@@ -659,9 +664,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Splice(document, document, systemId, include.Position);
         }
-        else if (include.Pointer.TryEvaluate(document, out var selected))
+        else if (!Acquire(document, systemId, out var acquired))
         {
-            SpliceAll(document, selected, systemId, include.Position);
+            // The nested includes of the resource failed and reported the problem.
+            _failed = true;
+        }
+        else if (include.Pointer.TryEvaluate(acquired, out var selected))
+        {
+            SpliceAll(acquired, selected, systemId, include.Position);
         }
         else
         {
@@ -673,6 +683,14 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 )
             );
         }
+    }
+
+    // The xpointer addresses the acquired infoset: the resource after its own includes are processed (XInclude 1.0, 4.2).
+    private bool Acquire(XmlNode document, string systemId, out XmlNode acquired)
+    {
+        _ = Uri.TryCreate(systemId, UriKind.Absolute, out var documentUri);
+        using var run = new XIncludeRun(_owner, _problems, systemId, documentUri, _cancellationToken);
+        return run.Run(document, out acquired, _path);
     }
 
     private void IncludeSameDocument(IncludeState include, DocumentLocation at)

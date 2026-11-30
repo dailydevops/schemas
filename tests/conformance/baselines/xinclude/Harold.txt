@@ -4,9 +4,6 @@ harold-08
 harold-09
 harold-10
 harold-11
-harold-21
-harold-26
-harold-28
 harold-40
 harold-41
 harold-42
@@ -19,4 +16,3 @@ harold-65
 harold-68
 harold-73
 harold-93
-harold-95

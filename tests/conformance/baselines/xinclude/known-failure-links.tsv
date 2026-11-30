@@ -26,9 +26,6 @@ harold-08	#1653	The xml:lang fixup of included elements is not applied.
 harold-09	#1653	The xml:lang fixup of included elements is not applied.
 harold-10	#1355	A document type declaration in the input or the included document is refused.
 harold-11	#1355	A document type declaration in the input or the included document is refused.
-harold-21	#1624	The xpointer is evaluated against the source infoset and not the acquired infoset.
-harold-26	#1624	The xpointer is evaluated against the source infoset and not the acquired infoset.
-harold-28	#1624	The xpointer is evaluated against the source infoset and not the acquired infoset.
 harold-40	#1355	A document type declaration in the input or the included document is refused.
 harold-41	#1355	A document type declaration in the input or the included document is refused.
 harold-42	#1355	A document type declaration in the input or the included document is refused.
@@ -41,5 +38,4 @@ harold-65	#1355	A document type declaration in the input or the included documen
 harold-68	#1355	A document type declaration in the input or the included document is refused.
 harold-73	#1355	A document type declaration in the input or the included document is refused.
 harold-93	#1355	A document type declaration in the input or the included document is refused.
-harold-95	#1624	The xpointer is evaluated against the source infoset and not the acquired infoset.
 imaq-include-xml-04	#1355	A document type declaration in the input or the included document is refused.
