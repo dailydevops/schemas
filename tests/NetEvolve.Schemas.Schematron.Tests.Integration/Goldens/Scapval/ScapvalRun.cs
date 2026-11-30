@@ -36,12 +36,7 @@ internal static class ScapvalRun
         IReadOnlyDictionary<string, int>
     >(StringComparer.Ordinal)
     {
-        [BuildSet] = new Dictionary<string, int>(StringComparer.Ordinal)
-        {
-            ["main/resources/rules/scap/source-data-stream-1.2.sch"] = 1371,
-            ["main/resources/rules/scap/source-data-stream-1.3.sch"] = 1371,
-            ["main/resources/rules/scap/source-data-stream-1.4.sch"] = 1371,
-        },
+        [BuildSet] = new Dictionary<string, int>(StringComparer.Ordinal) { },
     };
 
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(10) };
@@ -78,7 +73,10 @@ internal static class ScapvalRun
     public static ISchematronValidator Build(string schemaPath)
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(schemaPath);
-        return SchemaValidator.ForSchematron(File.ReadAllBytes(schemaPath), new Uri(schemaPath).AbsoluteUri).Build();
+        return SchemaValidator
+            .ForSchematron(File.ReadAllBytes(schemaPath), new Uri(schemaPath).AbsoluteUri)
+            .WithHostFunction(new IsEqualOrSupersetFunction(), IsEqualOrSupersetFunction.Prefix)
+            .Build();
     }
 
     /// <summary>Fetches the archive by its pinned checksum, or reuses the cache.</summary>

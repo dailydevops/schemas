@@ -47,6 +47,7 @@ namespace NetEvolve.Schemas
         protected override System.Threading.Tasks.ValueTask<NetEvolve.Schemas.ISchematronValidator> CreateValidatorAsync(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver, System.Threading.CancellationToken cancellationToken) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithDtdProcessing(bool enabled) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithGlobalPatternLets(bool enabled) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithHostFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function, string? prefix = null) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPhase(string phase) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSeverityFilter(System.Collections.Generic.IReadOnlyList<string> severities, System.StringComparison comparison = 5) { }

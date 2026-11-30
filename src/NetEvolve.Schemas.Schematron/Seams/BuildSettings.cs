@@ -12,7 +12,8 @@ internal sealed class BuildSettings
         ValidationLimits limits,
         IResourceResolver resolver,
         bool globalPatternLets = false,
-        bool dtdProcessing = false
+        bool dtdProcessing = false,
+        IReadOnlyList<HostFunctionRegistration>? hostFunctions = null
     )
     {
         ArgumentNullException.ThrowIfNull(phase);
@@ -26,6 +27,7 @@ internal sealed class BuildSettings
         Resolver = resolver;
         GlobalPatternLets = globalPatternLets;
         DtdProcessing = dtdProcessing;
+        HostFunctions = hostFunctions ?? [];
     }
 
     internal string Phase { get; }
@@ -41,4 +43,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets a value indicating whether the internal subset of a document type declaration of a schema document is read (#1361).</summary>
     internal bool DtdProcessing { get; }
+
+    /// <summary>Gets the host functions that the caller registered for this build (#1371).</summary>
+    internal IReadOnlyList<HostFunctionRegistration> HostFunctions { get; }
 }
