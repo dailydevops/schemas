@@ -37,7 +37,7 @@ public class PropertyInlineContentTests
         }
     }
 
-    private static TextSink Run(string property)
+    private static TextSink Run(string property, string instance = "<a id=\"7\"><b>1</b><b>2</b></a>")
     {
         var schema = Wrap(
             "<properties><property id=\"p\">"
@@ -47,7 +47,7 @@ public class PropertyInlineContentTests
             Xsl
         );
         var sink = new TextSink();
-        _ = Validate(Build(schema).WithReportSink(sink), "<a id=\"7\"><b>1</b><b>2</b></a>");
+        _ = Validate(Build(schema).WithReportSink(sink), instance);
         return sink;
     }
 
@@ -145,6 +145,32 @@ public class PropertyInlineContentTests
         );
 
         await Assert.That(sink.Texts).IsEquivalentTo(["[id][]"]);
+    }
+
+    [Test]
+    public async Task Name_OnAPrefixedElement_YieldsTheLexicalName()
+    {
+        var sink = Run("<xsl:for-each select=\"*\"><name/></xsl:for-each>", "<a xmlns:p=\"urn:p\"><p:b/></a>");
+
+        await Assert.That(sink.Texts).IsEquivalentTo(["p:b"]);
+    }
+
+    [Test]
+    [Arguments("<name path=\"1 +\"/>")]
+    [Arguments("<emph><xsl:value-of select=\"1 +\"/></emph>")]
+    public async Task InlineElement_WithAnExpressionThatDoesNotCompile_FailsTheBuild(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var schema = Wrap(
+            "<properties><property id=\"p\"><xsl:if test=\"true()\">"
+                + content
+                + "</xsl:if></property></properties>"
+                + "<pattern><rule context=\"a\"><assert test=\"false()\" properties=\"p\">F</assert></rule></pattern>",
+            Xsl
+        );
+
+        await Assert.That(BuildFailure(schema)).IsNotNull();
     }
 
     [Test]
