@@ -156,7 +156,27 @@ public class FormatIntegerTests
         await Assert.That(FormatIntegerHarness.Format("5", "1;")).IsEqualTo("5");
 
     [Test]
-    [Arguments("5", "α", "5")]
+    [Arguments("1", "α", "α")]
+    [Arguments("24", "α", "ω")]
+    [Arguments("25", "α", "αα")]
+    [Arguments("3", "Α", "Γ")]
+    [Arguments("1", "а", "а")]
+    [Arguments("32", "а", "я")]
+    [Arguments("33", "А", "АА")]
+    [Arguments("1", "あ", "あ")]
+    [Arguments("5", "あ", "お")]
+    [Arguments("46", "あ", "ん")]
+    [Arguments("47", "あ", "ああ")]
+    [Arguments("1", "ア", "ア")]
+    [Arguments("46", "ア", "ン")]
+    [Arguments("-2", "α", "-β")]
+    [Arguments("0", "α", "0")]
+    [Arguments("2", "α;o", "β")]
+    public async Task AlphabeticSequences_OfOtherScripts(string value, string picture, string expected) =>
+        await Assert.That(FormatIntegerHarness.Format(value, picture)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("5", "β", "5")]
     [Arguments("5", "WW", "5")]
     [Arguments("5", "x", "5")]
     [Arguments("5", "A;o", "E")]
