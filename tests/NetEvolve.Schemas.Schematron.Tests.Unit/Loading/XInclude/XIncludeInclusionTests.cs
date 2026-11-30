@@ -11,6 +11,41 @@ public class XIncludeInclusionTests
     private const string Base = " base=\"";
 
     [Test]
+    public async Task Xml_TopLevelIncludeOfSeveralElements_IsFatal()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><p/><p/></r>");
+
+        var outcome = Run($"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//p)\"/>", files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Xml_TopLevelIncludeOfAComment_IsFatal()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><!--c--></r>");
+
+        var outcome = Run(
+            $"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//comment())\"/>",
+            files
+        );
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Xml_TopLevelIncludeOfOneElement_Succeeds()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><p/></r>");
+
+        var outcome = Run($"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//p)\"/>", files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
     public async Task Xml_IncludedDocumentWithAnInternalSubset_ExpandsItsEntities()
     {
         var files = new FakeResources().Add("file:///a/part.xml", "<!DOCTYPE p [<!ENTITY e \"expanded\">]><p>&e;</p>");
