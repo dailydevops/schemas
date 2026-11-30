@@ -140,6 +140,38 @@ public class RuleSelectionTests
     }
 
     [Test]
+    public async Task ContextError_Flooding_TotalOfTheRunIsOnTheSummary()
+    {
+        var children = new object[15];
+        for (var i = 0; i < children.Length; i++)
+        {
+            children[i] = E("a");
+        }
+
+        var schema = Schema(
+            Pattern("p1", Rule("r1", "err:a", Fails("x"))),
+            Pattern("p2", Rule("r2", "err:a", Fails("y")))
+        );
+        using var h = new PatternHarness(schema, E("r", children));
+
+        var summary = h.Evaluate();
+
+        // Five errors per pattern are counted and not reported; the summary carries the total of the run.
+        await Assert.That(summary.SuppressedEvaluationErrors).IsEqualTo(10);
+    }
+
+    [Test]
+    public async Task ContextError_NoFlooding_SummaryCountsNothing()
+    {
+        var schema = Schema(Pattern("p", Rule("r1", "err:a", Fails("x"))));
+        using var h = new PatternHarness(schema, E("r", E("a"), E("a")));
+
+        var summary = h.Evaluate();
+
+        await Assert.That(summary.SuppressedEvaluationErrors).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task ContextError_Flooding_IsCountedPerRule()
     {
         var children = new object[12];

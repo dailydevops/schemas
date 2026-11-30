@@ -406,6 +406,21 @@ public class SvrlReportSinkTests
     }
 
     [Test]
+    public async Task Svrl_SuppressedEvaluationErrors_AppendsCountComment()
+    {
+        var text = Write(s =>
+        {
+            SvrlRuns.Begin(s, "#ALL", SchematronEdition.Iso2016);
+            SvrlRuns.Pattern(s, "p");
+            SvrlRuns.Finish(s, false, 7);
+        });
+
+        var comment = XDocument.Parse(text).Nodes().OfType<XComment>().Single();
+
+        await Assert.That(comment.Value).IsEqualTo(" suppressed evaluation errors: 7 ");
+    }
+
+    [Test]
     public async Task Svrl_NotTruncated_HasNoComment()
     {
         var document = XDocument.Parse(Write(SvrlRuns.Fixed));

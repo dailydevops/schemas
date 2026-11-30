@@ -115,11 +115,11 @@ internal sealed class PatternHarness : IDisposable
 
     internal PatternEvaluator Evaluator { get; }
 
-    /// <summary>Evaluates the run; a ref struct summary cannot leave the method, so its two members do.</summary>
+    /// <summary>Evaluates the run; a ref struct summary cannot leave the method, so its members do.</summary>
     internal PatternRunResult Evaluate()
     {
         var summary = Evaluator.Evaluate(Sets, Document);
-        return new PatternRunResult(summary.IsTruncated, summary.StopCode);
+        return new PatternRunResult(summary.IsTruncated, summary.StopCode, summary.SuppressedEvaluationErrors);
     }
 
     public void Dispose()
