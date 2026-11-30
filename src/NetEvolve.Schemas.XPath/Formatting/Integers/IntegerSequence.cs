@@ -26,4 +26,7 @@ internal enum IntegerSequence
 
     /// <summary><c>Ww</c>.</summary>
     WordsTitle,
+
+    /// <summary>A further alphabetic sequence of <see cref="IntegerAlphabets"/>.</summary>
+    Alphabet,
 }

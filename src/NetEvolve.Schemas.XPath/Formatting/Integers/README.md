@@ -11,7 +11,7 @@ An invalid picture is `FODF1310`; the empty sequence gives the zero-length strin
 ## Limitations
 
 - Words and ordinals are English only: every requested language falls back to English, which the specification permits (DEF-70, #82).
-- Any other numbering sequence token falls back to `1`, which the specification permits.
+- Alphabetic sequences for Greek, Cyrillic, Hiragana, and Katakana are selected by their first letter (`IntegerAlphabets`). Any other numbering sequence token falls back to `1`, which the specification permits; the traditional modifier has no effect (DEF-87, #99).
 - The variation in parentheses of the modifier is checked and ignored; `a` and `t` (alphabetic, traditional) have no effect.
 - A value a sequence cannot show is written as decimal digits: zero as a letter or roman numeral, a roman numeral above 3999, and words
   above the decillions.

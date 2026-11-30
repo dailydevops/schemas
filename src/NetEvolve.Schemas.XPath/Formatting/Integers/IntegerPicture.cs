@@ -14,11 +14,15 @@ using System.Globalization;
 /// </remarks>
 internal sealed class IntegerPicture
 {
-    private IntegerPicture(IntegerSequence sequence, bool ordinal)
+    private IntegerPicture(IntegerSequence sequence, bool ordinal, string? alphabet = null)
     {
         Sequence = sequence;
         Ordinal = ordinal;
+        Alphabet = alphabet;
     }
+
+    /// <summary>Gets the letters of a further alphabetic sequence, <see langword="null"/> for any other sequence.</summary>
+    public string? Alphabet { get; }
 
     /// <summary>Gets the numbering sequence.</summary>
     public IntegerSequence Sequence { get; }
@@ -77,6 +81,12 @@ internal sealed class IntegerPicture
         }
 
         problem = null;
+        if (IntegerAlphabets.Find(token) is { } alphabet)
+        {
+            result = new IntegerPicture(IntegerSequence.Alphabet, ordinal, alphabet);
+            return true;
+        }
+
         result = new IntegerPicture(
             token switch
             {
