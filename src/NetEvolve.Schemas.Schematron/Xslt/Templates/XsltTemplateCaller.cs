@@ -3,19 +3,27 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// Calls the named templates for one run (XSLT 2.0 section 10.1, #15). A call checks cancellation and the depth, binds the schema-level
+/// Calls the named templates and applies the matching templates for one run (XSLT 2.0 sections 6 and 10.1, #13, #15). A call checks cancellation and the depth, binds the schema-level
 /// slots the template reads, saves the slots of the template, binds the parameters (a supplied value converted to the type of the
 /// parameter, a tunnel value of the call chain, or the default), runs the body in the frame of the caller, so with the focus of the
 /// caller and into its sink, and restores the slots. The tunnel parameters of the call join those of the caller for the duration of the
 /// call, so a template that the body calls sees them too. Not thread-safe: one caller per run.
 /// </summary>
 /// <remarks>
+/// Applying templates to a node chooses the matching template of the highest import precedence, then the highest priority (explicit, or
+/// the default priority of the best matching alternative of the pattern), then the last in declaration order; a tie of precedence and
+/// priority is the recoverable error XTRE0540, reported once per pair of templates and run through <see cref="Warn"/>. A node that no
+/// template matches gets the built-in rule of the default mode: an element or document applies the templates to its children, a text or
+/// attribute node copies its string value, and anything else produces nothing. The built-in rule counts against the same depth limit.
 /// Limitations: the depth counter is the one of the template calls only, with the limit of the stylesheet function calls, so a run that
 /// nests both is bounded by the sum of the two limits (design #150 EP-16); the tunnel parameters pass through a stylesheet function
 /// that calls a template, where the specification starts the function with none.
@@ -25,7 +33,10 @@ internal sealed class XsltTemplateCaller
     private readonly IXsltFunctionRun _run;
     private readonly ISlotBinder _binder;
     private readonly int _maxDepth;
+    private static readonly XsltTemplateArgument[] NoArguments = [];
+
     private Dictionary<string, XdmSequence>? _tunnel;
+    private HashSet<long>? _reported;
 
     /// <summary>Initializes a new instance of the <see cref="XsltTemplateCaller"/> class.</summary>
     /// <param name="table">The named templates that won the import precedence.</param>
@@ -53,6 +64,9 @@ internal sealed class XsltTemplateCaller
 
     /// <summary>Gets the named templates.</summary>
     internal XsltTemplateTable Table { get; }
+
+    /// <summary>Gets or sets the receiver of the warning for a recoverable error; <see langword="null"/> drops it.</summary>
+    internal Action<SchematronProblem>? Warn { get; set; }
 
     /// <summary>Gets the number of calls that are active now.</summary>
     internal int Depth { get; private set; }
@@ -128,6 +142,187 @@ internal sealed class XsltTemplateCaller
             frame.Focus = focus;
             _tunnel = inherited;
             Restore(template, saved);
+            Depth--;
+        }
+    }
+
+    /// <summary>Applies the templates to the nodes of a sequence; the focus of the frame is each node in turn and is restored afterwards.</summary>
+    /// <param name="frame">The frame of the caller.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <param name="items">The selected items.</param>
+    /// <param name="location">The location of the <c>xsl:apply-templates</c> element.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when an item is no node, or a match or a body failed.</returns>
+    /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
+    internal QueryStatus TryApply(XsltFrame frame, ISequenceSink sink, ItemBuffer items, DocumentLocation location)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(sink);
+        ArgumentNullException.ThrowIfNull(items);
+
+        var outer = frame.Focus;
+        try
+        {
+            for (var i = 0; i < items.Count; i++)
+            {
+                frame.CancellationToken.ThrowIfCancellationRequested();
+                var item = items.Get(i);
+                if (!item.TryGetNode(out var node))
+                {
+                    return frame.Fail(
+                        new SchematronProblem(
+                            SchematronDiagnosticCodes.EvaluationFailed,
+                            "The select of xsl:apply-templates gave an item that is not a node (XTTE0520).",
+                            location,
+                            "XTTE0520"
+                        )
+                    );
+                }
+
+                frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
+                if (TryApplyTo(frame, sink, in node, location) == QueryStatus.Problem)
+                {
+                    return QueryStatus.Problem;
+                }
+            }
+
+            return QueryStatus.Ok;
+        }
+        finally
+        {
+            frame.Focus = outer;
+        }
+    }
+
+    private QueryStatus TryApplyTo(XsltFrame frame, ISequenceSink sink, in XPathNode node, DocumentLocation location)
+    {
+        if (Choose(frame, in node, out var chosen) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        return chosen is null ? TryBuiltIn(frame, sink, in node, location) : TryCall(chosen, frame, sink, NoArguments);
+    }
+
+    // Finds the template for a node; the patterns are matched in declaration order, so a tie goes to the later template.
+    private QueryStatus Choose(XsltFrame frame, in XPathNode node, out XsltTemplateComponent? chosen)
+    {
+        chosen = null;
+        XsltMatchRule best = default;
+        var bestPriority = 0m;
+        XsltMatchRule? tied = null;
+        foreach (var rule in Table.Rules)
+        {
+            var pattern = rule.Template.Match!;
+            if (
+                _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
+                || PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out var matched, out var found)
+                    == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            var priority = rule.Template.Priority ?? found;
+            var beaten =
+                chosen is not null
+                && (
+                    rule.Precedence < best.Precedence || (rule.Precedence == best.Precedence && priority < bestPriority)
+                );
+            if (!matched || beaten)
+            {
+                continue;
+            }
+
+            tied = chosen is not null && rule.Precedence == best.Precedence && priority == bestPriority ? best : null;
+            chosen = rule.Template;
+            best = rule;
+            bestPriority = priority;
+        }
+
+        if (tied is { } earlier)
+        {
+            ReportConflict(earlier, best);
+        }
+
+        return QueryStatus.Ok;
+    }
+
+    private void ReportConflict(XsltMatchRule earlier, XsltMatchRule last)
+    {
+        _reported ??= [];
+        if (Warn is not { } warn || !_reported.Add(((long)earlier.Ordinal << 32) | (uint)last.Ordinal))
+        {
+            return;
+        }
+
+        warn(
+            new SchematronProblem(
+                SchematronDiagnosticCodes.EvaluationFailed,
+                $"The templates '{earlier.Template.DisplayName}' (line {earlier.Template.Location.Line}) and '{last.Template.DisplayName}' (line {last.Template.Location.Line}) both match a node with the same import precedence and priority; the last one in declaration order is chosen (XTRE0540).",
+                last.Template.Location,
+                "XTRE0540"
+            )
+        );
+    }
+
+    private QueryStatus TryBuiltIn(XsltFrame frame, ISequenceSink sink, in XPathNode node, DocumentLocation location)
+    {
+        switch (node.Kind)
+        {
+            case XdmNodeKind.Document:
+            case XdmNodeKind.Element:
+                return TryApplyToChildren(frame, sink, in node, location);
+            case XdmNodeKind.Text:
+            case XdmNodeKind.Attribute:
+                sink.Text(node.Node.StringValue.AsSpan());
+                return QueryStatus.Ok;
+            default:
+                return QueryStatus.Ok;
+        }
+    }
+
+    private QueryStatus TryApplyToChildren(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XPathNode node,
+        DocumentLocation location
+    )
+    {
+        if (Depth >= _maxDepth)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    $"The limit of {_maxDepth} nested applications of templates was reached.",
+                    location
+                )
+            );
+        }
+
+        using var children = new ItemBuffer(frame.MaxSequenceLength);
+        for (var child = node.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            children.Item(XdmItem.FromNode(new XPathNode(child)));
+        }
+
+        if (children.Overflow)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    $"The children of a node have more than the limit of {frame.MaxSequenceLength} items.",
+                    location
+                )
+            );
+        }
+
+        Depth++;
+        try
+        {
+            return TryApply(frame, sink, children, location);
+        }
+        finally
+        {
             Depth--;
         }
     }

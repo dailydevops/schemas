@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -11,14 +13,15 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
-/// <c>xsl:template</c> with a <see langword="name"/> (XSLT 2.0 section 10.1, #15): a top-level declaration with <c>xsl:param</c>
-/// children and a sequence constructor, called by <c>xsl:call-template</c>. The compile scope is the function scope, so a body reads
+/// <c>xsl:template</c> with a <see langword="name"/> (XSLT 2.0 section 10.1, #15), a <see langword="match"/> pattern (section 6, #13), or
+/// both: a top-level declaration with <c>xsl:param</c> children and a sequence constructor, called by <c>xsl:call-template</c> or
+/// chosen for a node by <c>xsl:apply-templates</c>. The pattern is compiled by the shared pattern matcher in the same scope. The compile scope is the function scope, so a body reads
 /// the schema-level names, its own parameters, and its own locals, and nothing of a phase, pattern, or rule. Every problem is
 /// reported through the context and the compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitations: a template with a <see langword="match"/> attribute (the matching template, #13) is the unsupported construct error;
-/// the <see langword="as"/> attribute of the template is not supported either, and neither is <see langword="visibility"/> (packages, #25).
+/// Limitations: the <see langword="mode"/> attribute is the unsupported construct error (modes, #16); the <see langword="as"/>
+/// attribute of the template is not supported either, and neither is <see langword="visibility"/> (packages, #25).
 /// </remarks>
 internal sealed class XsltTemplateInstruction : IXsltInstruction
 {
@@ -45,26 +48,38 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         }
 
         var ok = true;
-        if (
-            !XsltTemplateNames.TryExpand(
-                element,
-                written,
-                context.Scope.Namespaces,
-                out var name,
-                out var rule,
-                out var why
-            )
-        )
+        XPathQName? name = null;
+        if (written is not null)
         {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.AttributeInvalid,
-                $"The name '{written}' of the template {why}.",
-                element,
-                rule
-            );
-            ok = false;
+            if (
+                XsltTemplateNames.TryExpand(
+                    element,
+                    written,
+                    context.Scope.Namespaces,
+                    out var expanded,
+                    out var rule,
+                    out var why
+                )
+            )
+            {
+                name = expanded;
+            }
+            else
+            {
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The name '{written}' of the template {why}.",
+                    element,
+                    rule
+                );
+                ok = false;
+            }
         }
+
+        ok &= TryCompileMatch(context, out var match, out var matchText);
+        ok &= TryReadPriority(context, matchText is not null, out var priority);
+        written ??= matchText ?? string.Empty;
 
         if (XsltElementReader.TryGetAttribute(element, "as", out _))
         {
@@ -97,17 +112,20 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             names.Count - slotBase,
             SchemaSlots(body, parameters, slotBase),
             XsltElementResolver.LocationOf(element, null),
-            contextItem
+            contextItem,
+            match,
+            priority
         );
         executable = new XsltTemplateDeclaration(component);
         return true;
     }
 
     // XTSE0500: a template has a name, a match, or both; mode and priority belong to a match. A match is the matching template.
-    private static bool TryCheckForm(XsltCompileContext context, out string written)
+    private static bool TryCheckForm(XsltCompileContext context, out string? written)
     {
         var element = context.Element;
         var hasName = XsltElementReader.TryGetAttribute(element, "name", out written);
+        written = hasName ? written : null;
         var hasMatch = XsltElementReader.TryGetAttribute(element, "match", out _);
         if (!hasName && !hasMatch)
         {
@@ -121,21 +139,8 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             return false;
         }
 
-        if (hasMatch)
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The XSLT element 'xsl:template' with a match attribute is not supported; only the named template is.",
-                element
-            );
-            return false;
-        }
-
-        if (
-            XsltElementReader.TryGetAttribute(element, "mode", out _)
-            || XsltElementReader.TryGetAttribute(element, "priority", out _)
-        )
+        var hasMode = XsltElementReader.TryGetAttribute(element, "mode", out _);
+        if (!hasMatch && (hasMode || XsltElementReader.TryGetAttribute(element, "priority", out _)))
         {
             XsltProblems.Report(
                 context.Problems,
@@ -147,7 +152,85 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             return false;
         }
 
+        if (hasMode)
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.XsltUnsupported,
+                "The mode attribute of xsl:template is not supported; only the default mode is.",
+                element
+            );
+            return false;
+        }
+
         return true;
+    }
+
+    // The match pattern, compiled by the shared pattern matcher in the scope of the template as the patterns of xsl:key are.
+    private static bool TryCompileMatch(XsltCompileContext context, out CompiledPattern? match, out string? text)
+    {
+        match = null;
+        if (!XsltElementReader.TryGetAttribute(context.Element, "match", out text))
+        {
+            text = null;
+            return true;
+        }
+
+        var binding = context.Binding
+            ?? throw new InvalidOperationException(
+                "The compiler of the context gave no query binding for an expression."
+            );
+        if (
+            new PatternMatcher(binding).TryCompile(
+                text.AsSpan(),
+                PatternUse.KeyMatch,
+                context.Scope,
+                out var compiled,
+                out var found
+            )
+        )
+        {
+            match = compiled;
+            return true;
+        }
+
+        context.Problems.Add(in found);
+        return false;
+    }
+
+    // XTSE0530: the priority is an xs:decimal, so a sign and a decimal point but no exponent.
+    private static bool TryReadPriority(XsltCompileContext context, bool hasMatch, out decimal? priority)
+    {
+        priority = null;
+        if (!hasMatch || !XsltElementReader.TryGetAttribute(context.Element, "priority", out var text))
+        {
+            return true;
+        }
+
+        if (
+            decimal.TryParse(
+                text,
+                NumberStyles.AllowLeadingSign
+                    | NumberStyles.AllowDecimalPoint
+                    | NumberStyles.AllowLeadingWhite
+                    | NumberStyles.AllowTrailingWhite,
+                CultureInfo.InvariantCulture,
+                out var value
+            )
+        )
+        {
+            priority = value;
+            return true;
+        }
+
+        XsltProblems.Report(
+            context.Problems,
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The priority '{text}' of the template is not a decimal number.",
+            context.Element,
+            "XTSE0530"
+        );
+        return false;
     }
 
     // The schema-level slots that the body and the defaults read; the slots of the template itself are bound by the call.
