@@ -281,6 +281,7 @@ internal sealed class CompilationRun
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var imports = new ImportScope();
         _componentResolver.Imports = imports;
+        _context.Imports = imports;
         foreach (var document in documents)
         {
             cancellationToken.ThrowIfCancellationRequested();

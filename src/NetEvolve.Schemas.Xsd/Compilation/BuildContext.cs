@@ -48,6 +48,9 @@ internal sealed class BuildContext
     private readonly List<(XPathQName Name, DocumentLocation Location)> _notationValues = [];
     private readonly XsdBuiltInType _anySimpleType;
 
+    /// <summary>Gets or sets the imports that decide which namespaces a document may refer to; a name outside them is not an absent type but an unresolved one.</summary>
+    internal ImportScope? Imports { get; set; }
+
     internal BuildContext(XsdVersion version, ComponentRegistry registry, XsdIssueReporter reporter)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -354,7 +357,11 @@ internal sealed class BuildContext
             return builtIn;
         }
 
-        if (tolerateAbsent && ComponentResolver.IsTolerated(Version, name))
+        if (
+            tolerateAbsent
+            && ComponentResolver.IsTolerated(Version, name)
+            && Imports?.IsVisible(location, name) != false
+        )
         {
             absent = name;
         }
