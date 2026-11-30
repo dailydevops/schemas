@@ -196,7 +196,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
             return;
         }
 
-        var element = new ValidationElement(NameOf(name).AsMemory(), _reader.Position);
+        var element = new ValidationElement(NameOf(name).AsMemory(), _reader.TokenStart);
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].EndElement(in element);
@@ -212,7 +212,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
             return;
         }
 
-        var position = _reader.Position;
+        var position = _reader.TokenStart;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].Text(text, kind, in position);
@@ -228,7 +228,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
             return;
         }
 
-        var position = _reader.Position;
+        var position = _reader.TokenStart;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].Comment(in position);
@@ -244,7 +244,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
             return;
         }
 
-        var position = _reader.Position;
+        var position = _reader.TokenStart;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].ProcessingInstruction(in position);
@@ -268,7 +268,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink
 
     private DocumentLocation Here()
     {
-        var position = _reader.Position;
+        var position = _reader.TokenStart;
 
         return new DocumentLocation(_documentUri, position.Line, position.Column);
     }

@@ -44,6 +44,9 @@ public readonly struct XmlSequenceReader : IXmlReader, IXmlPositionSource, IDisp
     /// <exception cref="InvalidOperationException">The reader is a default value, not created by <c>Create</c>.</exception>
     public XmlPosition Position => _span?.Position ?? Feeder.Position;
 
+    /// <inheritdoc />
+    public XmlPosition TokenStart => _span is not null ? _span.TokenStart : Feeder.EventPosition;
+
     XmlPosition IXmlPositionSource.Current =>
         _span is not null ? ((IXmlPositionSource)_span).Current : Feeder.EventPosition;
 
