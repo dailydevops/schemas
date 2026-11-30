@@ -20,7 +20,7 @@ using NetEvolve.Schemas.Xsd.TypeAlternatives;
 /// (XSD 1.1); the type of a declaration without a type is the one of its first head. Checking the value constraint against the
 /// type (cos-valid-default) is XSD-54 (#307).
 /// </remarks>
-internal sealed class ElementDeclaration : IReferencingComponent, IMultiHeadElement
+internal sealed class ElementDeclaration : IAbsentReferenceTolerant, IMultiHeadElement
 {
     private readonly List<IdentityConstraintDefinition> _constraints = [];
     private readonly XsdReference[] _references;
@@ -85,7 +85,7 @@ internal sealed class ElementDeclaration : IReferencingComponent, IMultiHeadElem
 
     /// <summary>Notes that the target of a reference is absent: an absent type makes the use of the element invalid, an absent head is left out.</summary>
     /// <param name="index">The index of the reference.</param>
-    internal void NoteAbsent(int index)
+    public void NoteAbsent(int index)
     {
         if (Array.IndexOf(_headIndexes, index) < 0)
         {

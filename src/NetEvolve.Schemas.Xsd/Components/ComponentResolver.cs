@@ -6,7 +6,6 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
-using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
@@ -69,10 +68,10 @@ internal sealed class ComponentResolver : IComponentResolver
         for (var i = 0; i < component.ReferenceCount; i++)
         {
             var reference = component.GetReference(i);
-            if (component is ElementDeclaration element && IsAbsent(registry, in reference))
+            if (component is IAbsentReferenceTolerant tolerant && IsAbsent(registry, in reference))
             {
                 // Structures 1.0, 5.3: the type or head of an element declaration may be absent; only the use of the element is invalid.
-                element.NoteAbsent(i);
+                tolerant.NoteAbsent(i);
             }
             else if (TryResolve(registry, reference, reporter, out var target))
             {
