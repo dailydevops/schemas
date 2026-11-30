@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
 /// The registration file of the document group: its module initializer stages <see cref="Register"/> into the default catalog (#123,
-/// AP8, option B), so no shared list names the group. The group holds <c>fn:doc</c>, <c>fn:doc-available</c>, <c>fn:collection</c>, and
+/// AP8, option B), so no shared list names the group. The group holds <c>fn:doc</c>, <c>fn:doc-available</c>, <c>fn:collection</c>, <c>fn:uri-collection</c>, and
 /// the text functions <c>fn:unparsed-text</c>, <c>fn:unparsed-text-available</c>, and <c>fn:unparsed-text-lines</c>, and <c>fn:id</c> and
 /// <c>fn:idref</c>.
 /// </summary>
@@ -32,6 +32,7 @@ internal static class Registration
         builder.Add(new DocFunction());
         builder.Add(new DocAvailableFunction());
         builder.Add(new CollectionFunction());
+        builder.Add(new UriCollectionFunction());
         builder.Add(new UnparsedTextFunction());
         builder.Add(new Xslt20UnparsedTextFunction());
         builder.Add(new UnparsedTextAvailableFunction());

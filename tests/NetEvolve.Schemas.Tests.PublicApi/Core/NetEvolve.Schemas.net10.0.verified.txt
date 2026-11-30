@@ -231,6 +231,10 @@ namespace NetEvolve.Schemas.Resources
         public static NetEvolve.Schemas.Resources.DenyAllResourceResolver Instance { get; }
         public NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
     }
+    public interface ICollectionResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver
+    {
+        System.Collections.Generic.IReadOnlyList<string>? ResolveCollection(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken);
+    }
     public interface IResourceResolver
     {
         NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken);
@@ -277,9 +281,11 @@ namespace NetEvolve.Schemas.Resources
 }
 namespace NetEvolve.Schemas.Resources.FileSystem
 {
-    public sealed class SandboxedFileSystemResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver
+    public sealed class SandboxedFileSystemResourceResolver : NetEvolve.Schemas.Resources.ICollectionResourceResolver, NetEvolve.Schemas.Resources.IResourceResolver
     {
         public SandboxedFileSystemResourceResolver(string rootDirectory) { }
+        public SandboxedFileSystemResourceResolver(string rootDirectory, bool allowDirectoryEnumeration) { }
         public NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
+        public System.Collections.Generic.IReadOnlyList<string>? ResolveCollection(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
     }
 }

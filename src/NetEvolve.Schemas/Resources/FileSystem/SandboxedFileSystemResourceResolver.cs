@@ -23,7 +23,7 @@ using NetEvolve.Schemas.Resources.Default;
 /// target API, is refused; the root directory itself is trusted and never checked for links.
 /// </para>
 /// </remarks>
-public sealed class SandboxedFileSystemResourceResolver : IResourceResolver
+public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceResolver
 {
 #if !NET6_0_OR_GREATER
     private static readonly MethodInfo? ResolveLinkTargetMethod = typeof(FileSystemInfo).GetMethod(
@@ -45,11 +45,23 @@ public sealed class SandboxedFileSystemResourceResolver : IResourceResolver
     private readonly string _rootPrefix;
     private readonly string _rootUri;
     private readonly string[] _rootSegments;
+    private readonly bool _allowDirectoryEnumeration;
+
+    /// <summary>Initializes a new instance of the <see cref="SandboxedFileSystemResourceResolver"/> class; directories are not listed.</summary>
+    /// <param name="rootDirectory">The root directory; relative paths are resolved against the current directory once.</param>
+    public SandboxedFileSystemResourceResolver(string rootDirectory)
+        : this(rootDirectory, allowDirectoryEnumeration: false) { }
 
     /// <summary>Initializes a new instance of the <see cref="SandboxedFileSystemResourceResolver"/> class.</summary>
     /// <param name="rootDirectory">The root directory; relative paths are resolved against the current directory once.</param>
-    public SandboxedFileSystemResourceResolver(string rootDirectory)
+    /// <param name="allowDirectoryEnumeration">
+    /// <see langword="true"/> to serve a directory below the root as a collection of its direct files
+    /// (<see cref="ResolveCollection"/>); <see langword="false"/> denies every collection.
+    /// </param>
+    public SandboxedFileSystemResourceResolver(string rootDirectory, bool allowDirectoryEnumeration)
     {
+        _allowDirectoryEnumeration = allowDirectoryEnumeration;
+
         ArgumentNullException.ThrowIfNullOrWhiteSpace(rootDirectory);
 
         _root = Path.GetFullPath(rootDirectory);
@@ -123,6 +135,73 @@ public sealed class SandboxedFileSystemResourceResolver : IResourceResolver
         {
             return Deny(in request, "the file could not be opened");
         }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Enabled by the constructor flag only. A <see langword="file"/> URI that names a directory strictly below the root yields the
+    /// URIs of its direct files, ordinal-sorted; subdirectories are not entered and a link that leaves the root is skipped.
+    /// Anything else gives <see langword="null"/>.
+    /// </remarks>
+    public IReadOnlyList<string>? ResolveCollection(in ResourceRequest request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (!_allowDirectoryEnumeration)
+        {
+            return null;
+        }
+
+        var uri = request.ResolvedUri ?? UriReference.Resolve(request.Reference, BaseOrRoot(in request)).Uri;
+        if (uri is null || !FileUriPath.TryParse(uri, out var segments))
+        {
+            return null;
+        }
+
+        if (segments.Length > 0 && segments[segments.Length - 1].Length == 0)
+        {
+            Array.Resize(ref segments, segments.Length - 1);
+        }
+
+        if (TryMap(segments, out var path, out var exists) is not null || !exists)
+        {
+            return null;
+        }
+
+        var full = Path.GetFullPath(path);
+        if (full.Length <= _rootPrefix.Length || !full.StartsWith(_rootPrefix, Comparison) || !Directory.Exists(full))
+        {
+            return null;
+        }
+
+        _ = Canonicalize(segments, ref path);
+        var names = new List<string>();
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(full))
+            {
+                if (Probe(file) == PathState.Inside)
+                {
+                    names.Add(Path.GetFileName(file));
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+
+        names.Sort(StringComparer.Ordinal);
+        var members = new string[names.Count];
+        var child = new string[segments.Length + 1];
+        Array.Copy(segments, child, segments.Length);
+        for (var i = 0; i < members.Length; i++)
+        {
+            child[segments.Length] = names[i];
+            members[i] = BuildSystemId(_rootUri, _rootSegments.Length, child);
+        }
+
+        return members;
     }
 
     private string BaseOrRoot(in ResourceRequest request) =>
