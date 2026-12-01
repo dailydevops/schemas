@@ -139,6 +139,13 @@ public class WriterBufferingTests
         var count = CharToByteWriter.CopyAsciiScalar(text.AsSpan(), ascii);
         CharToByteWriter.CopyUtf16Scalar(text.AsSpan(), utf16);
 
+        var bulk = new byte[text.Length * 2];
+        CharToByteWriter.CopyUtf16(text.AsSpan(), bulk, littleEndian: true);
+        var scalar = new byte[text.Length * 2];
+        CharToByteWriter.CopyUtf16(text.AsSpan(), scalar, littleEndian: false);
+
+        await Assert.That(bulk).IsEquivalentTo(utf16);
+        await Assert.That(scalar).IsEquivalentTo(utf16);
         await Assert.That(count).IsEqualTo(3);
         await Assert.That(utf16).IsEquivalentTo(MemoryMarshal.AsBytes(text.AsSpan()).ToArray());
     }

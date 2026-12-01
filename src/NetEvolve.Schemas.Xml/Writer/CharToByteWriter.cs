@@ -107,15 +107,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     private void EncodeUtf16(ReadOnlySpan<char> chars)
     {
         var dest = _bytes.GetSpan(chars.Length * 2);
-        if (BitConverter.IsLittleEndian)
-        {
-            MemoryMarshal.AsBytes(chars).CopyTo(dest);
-        }
-        else
-        {
-            CopyUtf16Scalar(chars, dest);
-        }
-
+        CopyUtf16(chars, dest, BitConverter.IsLittleEndian);
         _bytes.Advance(chars.Length * 2);
     }
 
@@ -174,6 +166,19 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
 
         return written;
+    }
+
+    /// <summary>Writes the characters as little-endian bytes: in bulk when the machine is little endian.</summary>
+    internal static void CopyUtf16(ReadOnlySpan<char> chars, Span<byte> dest, bool littleEndian)
+    {
+        if (littleEndian)
+        {
+            MemoryMarshal.AsBytes(chars).CopyTo(dest);
+        }
+        else
+        {
+            CopyUtf16Scalar(chars, dest);
+        }
     }
 
     /// <summary>Writes each character as two little-endian bytes, one character at a time.</summary>
