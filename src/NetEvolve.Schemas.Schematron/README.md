@@ -353,7 +353,11 @@ The package is measured against the official Schematron conformance suite, relea
 
 ### Schematron conformance suite
 
-**144 of 166 applicable cases pass, a rate of 86.7%** on `net10.0`, the leg that runs the suites. The other cases are the 22 known failures below, and 3 excluded cases do not count. The 84 selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (22 baseline entries in 10 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+<!-- conformance:schematron-suite:begin -->
+**144 of 166 applicable cases pass, a rate of 86.7%** on `net10.0`, the leg that runs the suites. The other cases are the 22 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (22 baseline entries in 10 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+<!-- conformance:schematron-suite:end -->
+
+The selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once.
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
 
@@ -361,20 +365,28 @@ Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run th
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
 ```
 
+<!-- conformance:schematron-sets:begin -->
 | Test set | Applicable | Passed | Rate |
 | --- | --- | --- | --- |
 | `xslt-1.iso-instance-document-selection` | 2 | 0 | 0.0% |
-| `xslt-2.iso-instance-document-selection` | 2 | 0 | 0.0% |
-| `xslt-1.iso-schema-composition` | 11 | 8 | 72.7% |
-| `xslt-2.iso-schema-composition` | 11 | 8 | 72.7% |
 | `xslt-1.iso-pattern-templating` | 12 | 11 | 91.6% |
-| `xslt-2.iso-pattern-templating` | 12 | 11 | 91.6% |
 | `xslt-1.iso-reporting` | 45 | 41 | 91.1% |
-| `xslt-2.iso-reporting` | 45 | 41 | 91.1% |
 | `xslt-1.iso-rule-based-validation` | 12 | 11 | 91.6% |
+| `xslt-1.iso-schema-composition` | 11 | 8 | 72.7% |
+| `xslt-2.iso-instance-document-selection` | 2 | 0 | 0.0% |
+| `xslt-2.iso-pattern-templating` | 12 | 11 | 91.6% |
+| `xslt-2.iso-reporting` | 45 | 41 | 91.1% |
 | `xslt-2.iso-rule-based-validation` | 14 | 13 | 92.8% |
+| `xslt-2.iso-schema-composition` | 11 | 8 | 72.7% |
+<!-- conformance:schematron-sets:end -->
 
-The acceptance of XSLT stage 4 (own test schemas and four cases of the suite, which are also among the 84 and run once per binding, `xslt1` and `xslt2`) publishes its own row in the job summary, `NetEvolve.Schemas.Schematron (stage 4 goldens)`: 19 of 21 cases pass, a rate of 90.4%. The other 2 wait for [#877](https://github.com/dailydevops/schemas/issues/877) (a `let` with element content binds a document node, failing in both bindings).
+The acceptance of XSLT stage 4 (own test schemas and four cases of the suite, which also run once per binding, `xslt1` and `xslt2`) publishes its own row in the job summary, `NetEvolve.Schemas.Schematron (stage 4 goldens)`:
+
+<!-- conformance:schematron-stage4:begin -->
+**19 of 21 cases pass, a rate of 90.4%**
+<!-- conformance:schematron-stage4:end -->
+
+The failing cases wait for [#877](https://github.com/dailydevops/schemas/issues/877) (a `let` with element content binds a document node, failing in both bindings).
 
 #### Excluded cases
 
@@ -416,7 +428,11 @@ The suite file of the binding `xslt-3-2025` lists three cases that no selected b
 
 The CEN EN 16931 validation artefacts, release 1.3.17, are a real rule set. The archive is pinned by checksum in [`tests/conformance/suites/cen-en16931.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/cen-en16931.json) and is fetched, never committed. The cases are every `test` of the unit-test corpus and every official example of the UBL and CII syntaxes, and each case compares the rules that fire with the expected ones.
 
-**1,174 of 1,174 cases pass, a rate of 100.0%** on `net10.0`; no case is baselined or excluded. The job summary publishes the row `NetEvolve.Schemas.Schematron (EN 16931 goldens)`.
+<!-- conformance:schematron-en16931:begin -->
+**1,174 of 1,174 cases pass, a rate of 100.0%** on `net10.0`.
+<!-- conformance:schematron-en16931:end -->
+
+No case is baselined or excluded. The job summary publishes the row `NetEvolve.Schemas.Schematron (EN 16931 goldens)`.
 
 ```bash
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931GoldenTests/*"
@@ -424,9 +440,13 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 
 The archive ships each rule set as multi-file source and as a flattened single file. The explicit conformance test `En16931PreprocessedTests` validates every UBL and CII case with both and requires the same set of fired rule ids, which checks the include and abstract-pattern expansion without expectation data. Both rule sets agree on every case, so no case is excluded.
 
-The same archive adds two test sets of positive cases, each with its own rate row. The EDIFACT binding (`edifact/schematron/EN16931-EDIFACT-validation.sch`) validates the ISO 20625 XML form of an invoice; the 9 XML examples of `edifact/examples` run against it, and the `.TXT` interchange files next to them are not read, because no EDIFACT parser is involved. The 29 complete UBL invoices and credit notes of `test/testfiles` run against the UBL rule set. Every document must be valid.
+The same archive adds two test sets of positive cases, each with its own rate row. The EDIFACT binding (`edifact/schematron/EN16931-EDIFACT-validation.sch`) validates the ISO 20625 XML form of an invoice; the XML examples of `edifact/examples` run against it, and the `.TXT` interchange files next to them are not read, because no EDIFACT parser is involved. The complete UBL invoices and credit notes of `test/testfiles` run against the UBL rule set. Every document must be valid.
 
-**9 of 9 EDIFACT examples and 29 of 29 UBL test files pass, a rate of 100.0%** on `net10.0`; no case is baselined or excluded.
+<!-- conformance:schematron-en16931-extended:begin -->
+**9 of 9 EDIFACT examples and 29 of 29 UBL test files pass, a rate of 100.0%** on `net10.0`.
+<!-- conformance:schematron-en16931-extended:end -->
+
+No case is baselined or excluded.
 
 ```bash
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931ExtendedGoldenTests/*"

@@ -380,7 +380,9 @@ public class XmlReadmeTests
     {
         var readme = ReadmeSamples.ReadText(Readme);
 
-        await Assert.That(readme).DoesNotContain("<!--");
+        await Assert
+            .That(readme.Replace("<!-- conformance:", string.Empty, StringComparison.Ordinal))
+            .DoesNotContain("<!--");
         await Assert.That(readme).DoesNotContain("YourPackageName");
         await Assert.That(readme).DoesNotContain("YourRepo");
         await Assert.That(readme).DoesNotContain("x.x.x");
