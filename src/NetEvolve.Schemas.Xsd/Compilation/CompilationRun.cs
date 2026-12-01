@@ -304,7 +304,12 @@ internal sealed class CompilationRun
             foreach (var unit in set.Units)
             {
                 var uri = unit.Document.BaseUri;
-                imports.Allow(uri, unit.EffectiveNamespace);
+                imports.Declare(uri, unit.EffectiveNamespace);
+                foreach (var included in unit.Included)
+                {
+                    imports.Include(uri, included.Document.BaseUri);
+                }
+
                 foreach (var imported in unit.Imports)
                 {
                     imports.Allow(uri, imported);

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Components;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
@@ -15,6 +16,10 @@ internal sealed class ImportScope
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
 
     private readonly Dictionary<string, HashSet<string>> _visible = new(StringComparer.Ordinal);
+
+    private readonly Dictionary<string, HashSet<string>> _own = new(StringComparer.Ordinal);
+
+    private readonly Dictionary<string, List<string>> _includers = new(StringComparer.Ordinal);
 
     private readonly HashSet<string> _everywhere = new(StringComparer.Ordinal);
 
@@ -46,6 +51,97 @@ internal sealed class ImportScope
         }
 
         _ = set.Add(namespaceName);
+    }
+
+    /// <summary>Records the effective target namespace of a document.</summary>
+    /// <param name="source">The system identifier of the document, <see langword="null"/> when it has none.</param>
+    /// <param name="namespaceName">The namespace, empty for none.</param>
+    internal void Declare(string? source, string namespaceName)
+    {
+        ArgumentNullException.ThrowIfNull(namespaceName);
+
+        Allow(source, namespaceName);
+        if (source is null)
+        {
+            return;
+        }
+
+        if (!_own.TryGetValue(source, out var set))
+        {
+            set = new HashSet<string>(StringComparer.Ordinal);
+            _own.Add(source, set);
+        }
+
+        _ = set.Add(namespaceName);
+    }
+
+    /// <summary>Records that a document includes, redefines, or overrides another one.</summary>
+    /// <param name="includer">The system identifier of the including document.</param>
+    /// <param name="included">The system identifier of the included document.</param>
+    internal void Include(string? includer, string? included)
+    {
+        if (includer is null || included is null)
+        {
+            return;
+        }
+
+        if (!_includers.TryGetValue(included, out var list))
+        {
+            list = [];
+            _includers.Add(included, list);
+        }
+
+        if (!list.Contains(includer))
+        {
+            list.Add(includer);
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the document of a reference may use a component: one that an included document declares belongs
+    /// to the schema of the documents that include it, directly or through their includers, so another document of the
+    /// same namespace outside that tree cannot refer to it.
+    /// </summary>
+    /// <param name="location">The location of the reference.</param>
+    /// <param name="target">The component.</param>
+    /// <returns><see langword="true"/> when the component may be used.</returns>
+    internal bool IsVisible(DocumentLocation location, IXsdComponent target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        var from = location.Source;
+        var declared = target.Location.Source;
+        if (
+            from is null
+            || declared is null
+            || string.Equals(from, declared, StringComparison.Ordinal)
+            || !_includers.ContainsKey(declared)
+            || !_own.TryGetValue(from, out var own)
+            || !own.Contains(target.Name.NamespaceName)
+        )
+        {
+            return true;
+        }
+
+        var chain = new HashSet<string>(StringComparer.Ordinal);
+        Includers(declared, chain);
+        var mine = new HashSet<string>(StringComparer.Ordinal);
+        Includers(from, mine);
+        return chain.Overlaps(mine);
+    }
+
+    // A document and every document that includes it, directly or through other includers; a circle of includes ends at the first repeat.
+    private void Includers(string source, HashSet<string> chain)
+    {
+        if (!chain.Add(source) || !_includers.TryGetValue(source, out var list))
+        {
+            return;
+        }
+
+        foreach (var includer in list)
+        {
+            Includers(includer, chain);
+        }
     }
 
     /// <summary>Determines whether the document of a reference may refer to the namespace of its name.</summary>

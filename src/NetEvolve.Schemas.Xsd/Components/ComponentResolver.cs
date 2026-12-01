@@ -110,6 +110,7 @@ internal sealed class ComponentResolver : IComponentResolver
         if (
             Imports?.IsVisible(reference.Location, reference.Name) != false
             && registry.TryGet(reference.Space, reference.Name, out target)
+            && Imports?.IsVisible(reference.Location, target!) != false
         )
         {
             return true;
@@ -119,7 +120,7 @@ internal sealed class ComponentResolver : IComponentResolver
         reporter.Report(
             XsdRuleLookup.SrcResolve,
             reference.Location,
-            $"No {reference.Space} component named '{reference.Name}' is declared or its namespace is not imported."
+            $"No {reference.Space} component named '{reference.Name}' is declared or its namespace is not imported or visible to the referencing document."
         );
         return false;
     }
