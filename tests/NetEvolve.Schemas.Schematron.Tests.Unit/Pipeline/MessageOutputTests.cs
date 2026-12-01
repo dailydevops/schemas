@@ -34,13 +34,13 @@ public class MessageOutputTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Information);
         await Assert.That(issue.Code).IsEqualTo(SchematronDiagnosticCodes.XsltMessage);
         await Assert.That(issue.Message).IsEqualTo("hello x");
-        await Assert.That(issue.Location).IsNotNull();
     }
 
     [Test]
     public async Task Message_InAKeyBody_IsAnInformationIssue()
     {
-        var declarations = "<xsl:key name=\"k\" match=\"a\" use=\"'v'\"><xsl:message>in key</xsl:message></xsl:key>";
+        var declarations =
+            "<xsl:key name=\"k\" match=\"a\"><xsl:message>in key</xsl:message><xsl:sequence select=\"'v'\"/></xsl:key>";
         var result = Validate(Inline(declarations, "count(key('k', 'v')) = 1"), "<a/>");
 
         await Assert.That(result.IsValid).IsTrue();

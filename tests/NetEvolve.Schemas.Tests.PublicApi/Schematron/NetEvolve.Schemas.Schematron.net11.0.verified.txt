@@ -102,6 +102,7 @@ namespace NetEvolve.Schemas.Schematron
         public static readonly NetEvolve.Schemas.DiagnosticCode SvrlBufferLimit;
         public static readonly NetEvolve.Schemas.DiagnosticCode Unsupported;
         public static readonly NetEvolve.Schemas.DiagnosticCode VariableUndefined;
+        public static readonly NetEvolve.Schemas.DiagnosticCode XsltMessage;
         public static readonly NetEvolve.Schemas.DiagnosticCode XsltUnsupported;
     }
     public readonly ref struct SchematronErrorEvent
