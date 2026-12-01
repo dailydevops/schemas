@@ -26,6 +26,31 @@ internal sealed class XmlInputDecoderTests
         yield return () => ("ucs4le", new UTF32Encoding(false, false).GetBytes(Sample));
         yield return () => ("ucs4be-bom", Concat(Hex("00 00 FE FF"), new UTF32Encoding(true, false).GetBytes(Sample)));
         yield return () => ("ucs4le-bom", Concat(Hex("FF FE 00 00"), new UTF32Encoding(false, false).GetBytes(Sample)));
+        yield return () => ("ucs4-2143", Ucs4Unusual(Sample, false, false));
+        yield return () => ("ucs4-3412", Ucs4Unusual(Sample, true, false));
+        yield return () => ("ucs4-2143-bom", Ucs4Unusual(Sample, false, true));
+        yield return () => ("ucs4-3412-bom", Ucs4Unusual(Sample, true, true));
+    }
+
+    // Big endian UCS-4 (octets 1234) with the octets reordered to 3412 (swapped halves) or 2143 (swapped pairs).
+    private static byte[] Ucs4Unusual(string text, bool order3412, bool withMark)
+    {
+        var be = Concat(withMark ? Hex("00 00 FE FF") : [], new UTF32Encoding(true, false).GetBytes(text));
+        for (var i = 0; i < be.Length; i += 4)
+        {
+            if (order3412)
+            {
+                (be[i], be[i + 2]) = (be[i + 2], be[i]);
+                (be[i + 1], be[i + 3]) = (be[i + 3], be[i + 1]);
+            }
+            else
+            {
+                (be[i], be[i + 1]) = (be[i + 1], be[i]);
+                (be[i + 2], be[i + 3]) = (be[i + 3], be[i + 2]);
+            }
+        }
+
+        return be;
     }
 
     private static byte[] Concat(byte[] first, byte[] second)
@@ -105,6 +130,12 @@ internal sealed class XmlInputDecoderTests
     [Arguments("00 00 FE FF 00 11 00 00", 4L)] // UCS-4 above U+10FFFF
     [Arguments("00 00 FE FF 00 00 D8 00", 4L)] // UCS-4 surrogate
     [Arguments("00 00 FE FF 00 00 00", 4L)] // UCS-4 truncated
+    [Arguments("00 00 FF FE 00 00 11 00", 4L)] // 2143: above U+10FFFF
+    [Arguments("00 00 FF FE 00 00 00 D8", 4L)] // 2143: surrogate
+    [Arguments("00 00 FF FE 00 00 00", 4L)] // 2143: truncated
+    [Arguments("FE FF 00 00 11 00 00 00", 4L)] // 3412: above U+10FFFF
+    [Arguments("FE FF 00 00 00 D8 00 00", 4L)] // 3412: surrogate
+    [Arguments("FE FF 00 00 00 00 00", 4L)] // 3412: truncated
     public Task Decode_MalformedUtf16AndUcs4_YieldsMalformedCodeAndOffset(string hex, long offset) =>
         AssertMalformed(Hex(hex), offset);
 
@@ -282,6 +313,8 @@ internal sealed class XmlInputDecoderTests
     [Arguments("3C 00 3F 00", "UTF-16BE")]
     [Arguments("00 3C 00 3F", "UTF-16LE")]
     [Arguments("3C 00 3F 00", "UTF-8")]
+    [Arguments("00 00 3C 00", "UTF-32BE")] // fixed-order names do not match the unusual orders
+    [Arguments("00 3C 00 00", "UTF-32LE")]
     public async Task ConfirmEncoding_Contradiction_YieldsMismatchCode(string hex, string declared)
     {
         XmlInputDecoder.TryCreate(Detect(Hex(hex)), out var decoder, out _);
@@ -303,6 +336,9 @@ internal sealed class XmlInputDecoderTests
     [Arguments("00 3C 00 3F", "UTF-16BE", "Utf16BigEndian")]
     [Arguments("00 00 00 3C", "ISO-10646-UCS-4", "Ucs4Order1234")]
     [Arguments("3C 00 00 00", "UTF-32LE", "Ucs4Order4321")]
+    [Arguments("00 00 3C 00", "ISO-10646-UCS-4", "Ucs4Order2143")]
+    [Arguments("00 3C 00 00", "UCS-4", "Ucs4Order3412")]
+    [Arguments("00 00 FF FE", "UTF-32", "Ucs4Order2143")]
     public async Task ConfirmEncoding_Matching_Succeeds(string hex, string declared, string expected)
     {
         XmlInputDecoder.TryCreate(Detect(Hex(hex)), out var decoder, out _);
