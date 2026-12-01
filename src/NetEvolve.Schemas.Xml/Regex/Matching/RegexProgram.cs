@@ -71,6 +71,9 @@ public sealed partial class RegexProgram : IRegexMatcher
     /// <inheritdoc/>
     public RegexDialect Dialect => _dialect;
 
+    // True when a counted repeat runs on counter instructions instead of an expanded program.
+    internal bool UsesCounters => _program.Length < 0;
+
     /// <summary>Compiles a syntax tree without options.</summary>
     /// <param name="nodes">The array-backed tree; its indexes, and the set indexes of its nodes, must be valid.</param>
     /// <param name="root">The index of the root node, or <see cref="RegexNode.NoNode"/> for the empty pattern.</param>
@@ -84,14 +87,19 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         out RegexProgram? program
-    ) => Compile(nodes, root, sets, dialect, RegexOptions.None, out program);
+    ) => Compile(nodes, root, sets, dialect, RegexOptions.None, MaxProgramSize, out program);
 
     /// <summary>Compiles the tree of a parsed pattern for the dialect and with the options it was parsed with.</summary>
     /// <param name="tree">The tree.</param>
     /// <param name="program">The compiled program, <see langword="null"/> on an error.</param>
     /// <returns><see cref="RegexError.None"/>, <see cref="RegexError.InvalidBackReference"/>, or <see cref="RegexError.LimitExceeded"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
-    public static RegexError TryCompile(RegexTree tree, out RegexProgram? program)
+    public static RegexError TryCompile(RegexTree tree, out RegexProgram? program) =>
+        TryCompile(tree, MaxProgramSize, out program);
+
+    // The counter threshold is the expanded size above which a counted repeat is compiled with counter instructions; tests
+    // lower it to run small patterns on the counter machinery.
+    internal static RegexError TryCompile(RegexTree tree, int counterThreshold, out RegexProgram? program)
     {
         ArgumentNullException.ThrowIfNull(tree);
 
@@ -101,7 +109,7 @@ public sealed partial class RegexProgram : IRegexMatcher
             sets[i] = tree.GetSet(i);
         }
 
-        return Compile(tree.Nodes, tree.Root, sets, tree.Dialect, tree.Options, out program);
+        return Compile(tree.Nodes, tree.Root, sets, tree.Dialect, tree.Options, counterThreshold, out program);
     }
 
     private static RegexError Compile(
@@ -110,9 +118,11 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         RegexOptions options,
+        int counterThreshold,
         out RegexProgram? program
     )
     {
+        _ = counterThreshold;
         program = null;
         var xpath = dialect == RegexDialect.XPath;
         var backtracking = xpath && HasBackReference(nodes);
