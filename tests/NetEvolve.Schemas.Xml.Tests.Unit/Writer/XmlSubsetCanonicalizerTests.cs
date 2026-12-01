@@ -337,4 +337,125 @@ public class XmlSubsetCanonicalizerTests
         await Assert
             .That(() => Run("<a/>", static _ => true, XmlCanonicalizationMethod.Xml10, "p"))
             .Throws<ArgumentOutOfRangeException>();
+
+    // RFC 3986 section 5.2 reference resolution of the xml:base chain of omitted ancestors.
+    [Test]
+    [Arguments("http://h/a/b/c?x#f", "../d/./e/..", "http://h/a/d/")]
+    [Arguments("http://h/a?q1", "", "http://h/a?q1")]
+    [Arguments("http://h/a?q1", "?q2", "http://h/a?q2")]
+    [Arguments("http://h/a/b", "/x/../y", "http://h/y")]
+    [Arguments("http://h", "x", "http://h/x")]
+    [Arguments("http://h/a", "//other/p", "http://other/p")]
+    [Arguments("http://h/a", "ftp://z/q/./r#f", "ftp://z/q/r#f")]
+    [Arguments("http://h/a", "#f", "http://h/a#f")]
+    [Arguments("http://h/a/b/c", ".", "http://h/a/b/")]
+    [Arguments("http://h/a/b/c", "..", "http://h/a/")]
+    [Arguments("http://h/a/b", "../../../x", "http://h/x")]
+    [Arguments("dir/a", "b", "dir/b")]
+    public async Task Xml11_XmlBaseJoin_FollowsRfc3986(string outer, string inner, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(outer);
+        ArgumentNullException.ThrowIfNull(inner);
+
+        var actual = Run(
+            $"<a xml:base=\"{outer}\"><b xml:base=\"{inner}\"><c/></b></a>",
+            Below("c"),
+            XmlCanonicalizationMethod.Xml11
+        );
+
+        await Assert.That(actual).IsEqualTo($"<c xml:base=\"{expected}\"></c>");
+    }
+
+    [Test]
+    public async Task Xml11_IncludedAncestorWithXmlBase_IsNotJoinedIntoTheOmittedDescendantBase()
+    {
+        var actual = Run(
+            "<a xml:base=\"http://h/x/\"><b xml:base=\"y/\"><c/></b></a>",
+            Without("b"),
+            XmlCanonicalizationMethod.Xml11
+        );
+
+        await Assert.That(actual).IsEqualTo("<a xml:base=\"http://h/x/\"><c xml:base=\"y/\"></c></a>");
+    }
+
+    [Test]
+    public async Task Xml11_OwnXmlBaseWithoutAncestorBase_IsKeptAndEmptyValueIsDropped()
+    {
+        await Assert
+            .That(Run("<a><b xml:base=\"s/\"/></a>", Below("b"), XmlCanonicalizationMethod.Xml11))
+            .IsEqualTo("<b xml:base=\"s/\"></b>");
+        await Assert
+            .That(Run("<a><b xml:base=\"\"/></a>", Below("b"), XmlCanonicalizationMethod.Xml11))
+            .IsEqualTo("<b></b>");
+    }
+
+    [Test]
+    public async Task Attributes_AreOrderedByCodePointNotByUtf16CodeUnit()
+    {
+        var actual = Run(
+            "<a \U00010401=\"3\" \U00010400=\"2\" Ａ=\"1\" ab=\"5\" a=\"4\"/>",
+            static _ => true,
+            XmlCanonicalizationMethod.Xml10
+        );
+
+        await Assert.That(actual).IsEqualTo("<a a=\"4\" ab=\"5\" Ａ=\"1\" \U00010400=\"2\" \U00010401=\"3\"></a>");
+    }
+
+    [Test]
+    public async Task AttributeAndTextControlCharacters_AreEscaped()
+    {
+        var actual = Run(
+            "<a v=\"&#9;&#10;&#13;&quot;&lt;&amp;&gt;\">&#13;\"&gt;</a>",
+            static _ => true,
+            XmlCanonicalizationMethod.Xml10
+        );
+
+        await Assert.That(actual).IsEqualTo("<a v=\"&#x9;&#xA;&#xD;&quot;&lt;&amp;>\">&#xD;\"&gt;</a>");
+    }
+
+    [Test]
+    public async Task Exclusive_DefaultNamespaceAndAttributePrefixes_AreRendered()
+    {
+        await Assert
+            .That(Run("<a xmlns=\"urn:d\"><b/></a>", Below("b"), XmlCanonicalizationMethod.Exclusive10, "#default"))
+            .IsEqualTo("<b xmlns=\"urn:d\"></b>");
+        await Assert
+            .That(
+                Run(
+                    "<a xmlns:p=\"urn:p\" xml:lang=\"en\"><b p:x=\"1\"/></a>",
+                    static _ => true,
+                    XmlCanonicalizationMethod.Exclusive10WithComments
+                )
+            )
+            .IsEqualTo("<a xml:lang=\"en\"><b xmlns:p=\"urn:p\" p:x=\"1\"></b></a>");
+    }
+
+    [Test]
+    public async Task Xml11WithComments_KeepsCommentsAndFixesUpXmlBase()
+    {
+        var below = Below("b");
+        var actual = Run(
+            "<a xml:base=\"http://h/\"><!--c--><b/></a>",
+            node => node.Kind == XmlNodeKind.Comment || below(node),
+            XmlCanonicalizationMethod.Xml11WithComments
+        );
+
+        await Assert.That(actual).IsEqualTo("<!--c--><b xml:base=\"http://h/\"></b>");
+    }
+
+    [Test]
+    public async Task Inclusive_OmittedMiddleElementWithOrdinaryAttributes_DoesNotInheritThem()
+    {
+        var actual = Run("<a q=\"1\"><b r=\"2\"><c/></b></a>", Without("b"), XmlCanonicalizationMethod.Xml10);
+
+        await Assert.That(actual).IsEqualTo("<a q=\"1\"><c></c></a>");
+    }
+
+    [Test]
+    public async Task Exclusive_UndeclaredInclusivePrefix_IsIgnored()
+    {
+        var actual = Run("<a><b/></a>", Below("b"), XmlCanonicalizationMethod.Exclusive10, "zz");
+
+        await Assert.That(actual).IsEqualTo("<b></b>");
+    }
 }
