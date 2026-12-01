@@ -249,6 +249,7 @@ public abstract class SchemaValidatorBase : ISchemaValidator
         // The hook sees the stream through a wrapper that stops at MaxInputSize, so an incremental override is bounded too.
         using var limited = new LimitedReadStream(stream, _limits.MaxInputSize);
         var result = await ValidateStreamAsync(limited, systemId, cancellationToken).ConfigureAwait(false);
+        await limited.DrainAsync(cancellationToken).ConfigureAwait(false);
 
         return limited.IsExceeded ? InputSizeExceeded(systemId) : result;
     }

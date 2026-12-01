@@ -27,6 +27,27 @@ internal sealed class LimitedReadStream : Stream
     /// <summary>Gets a value indicating whether the stream delivered more than <c>maxInputSize</c> bytes.</summary>
     internal bool IsExceeded => _total > _maxInputSize;
 
+    /// <summary>
+    /// Reads whatever a hook left unread, at most up to the byte after the limit, so a stop before the end cannot hide a breach.
+    /// A seekable stream needs none: its length was checked before the hook ran.
+    /// </summary>
+    internal async Task DrainAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        if (_inner.CanSeek || IsExceeded)
+        {
+            return;
+        }
+
+        var buffer = new byte[4096];
+#if NETSTANDARD2_0
+        while (await ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false) > 0) { }
+#else
+        while (await ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false) > 0) { }
+#endif
+    }
+
     public override bool CanRead => _inner.CanRead;
 
     public override bool CanSeek => _inner.CanSeek;
