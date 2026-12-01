@@ -106,6 +106,31 @@ public sealed class XPathStaticContext
     // The slot of a variable that the host keeps in the slot array of the evaluation context (see XPathVariables.AttachSlots).
     internal bool TryGetHostSlot(XPathQName name, out int slot) => _hostSlots.TryGetValue(name, out slot);
 
+    /// <summary>Asks whether a host function of an expanded name is visible under the language version of this context, whatever its arity.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <returns><see langword="true"/> when a host function of that name, in any layer, is visible under <see cref="Version"/>.</returns>
+    /// <remarks>The any-arity probe behind the one-argument form of <c>fn:function-available</c> (#587). It ignores the host slots a function needs.</remarks>
+    public bool HasFunction(XPathQName name) => HostFunctionsNamed(name).Count > 0;
+
+    internal List<XPathHostFunction> HostFunctionsNamed(XPathQName name)
+    {
+        var version = (XPathVersionMask)(1 << (int)Version);
+        var found = new List<XPathHostFunction>();
+        for (var layer = 0; layer < _layers.Length; layer++)
+        {
+            var functions = _layers[layer].Functions;
+            for (var i = 0; i < functions.Count; i++)
+            {
+                if (functions[i].Name == name && (functions[i].Versions & version) != XPathVersionMask.None)
+                {
+                    found.Add(functions[i]);
+                }
+            }
+        }
+
+        return found;
+    }
+
     internal bool TryResolveFunction(XPathQName name, int arity, out XPathHostFunction? function)
     {
         var version = (XPathVersionMask)(1 << (int)Version);
