@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Writer;
 
 using System;
 using System.Buffers;
+using System.Runtime.InteropServices;
 using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Writer;
@@ -105,6 +106,48 @@ public class WriterBufferingTests
         {
             await Assert.That(() => second.StartElement(bad, default)).Throws<XmlWriteException>();
         }
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CharToByteWriter_Flush_EncodesAsciiRunsBeforeAndAfterNonAsciiCharacters(bool utf16)
+    {
+        var text = new string('a', 300) + "é" + new string('b', 40) + "\U0001F600" + new string('c', 5) + "\uD83D";
+        var bytes = new ArrayBufferWriter<byte>();
+        var adapter = new CharToByteWriter(bytes, utf16);
+        adapter.Write(text.AsSpan());
+        adapter.Flush();
+        adapter.Write('x');
+        adapter.Flush();
+
+        // UTF-16 output keeps the code units as they are (a lone surrogate included); UTF-8 replaces it.
+        var expected = utf16
+            ? MemoryMarshal.AsBytes((text + "x").AsSpan()).ToArray()
+            : Encoding.UTF8.GetBytes(text[..^1] + "\uFFFDx");
+
+        await Assert.That(bytes.WrittenSpan.ToArray()).IsEquivalentTo(expected);
+    }
+
+    [Test]
+    public async Task CharToByteWriter_ScalarFallbacks_MatchTheBulkEncoding()
+    {
+        var text = "abc\u00E9def";
+        var ascii = new byte[text.Length];
+        var utf16 = new byte[text.Length * 2];
+
+        var count = CharToByteWriter.CopyAsciiScalar(text.AsSpan(), ascii);
+        CharToByteWriter.CopyUtf16Scalar(text.AsSpan(), utf16);
+
+        var bulk = new byte[text.Length * 2];
+        CharToByteWriter.CopyUtf16(text.AsSpan(), bulk, littleEndian: true);
+        var scalar = new byte[text.Length * 2];
+        CharToByteWriter.CopyUtf16(text.AsSpan(), scalar, littleEndian: false);
+
+        await Assert.That(bulk).IsEquivalentTo(utf16);
+        await Assert.That(scalar).IsEquivalentTo(utf16);
+        await Assert.That(count).IsEqualTo(3);
+        await Assert.That(utf16).IsEquivalentTo(MemoryMarshal.AsBytes(text.AsSpan()).ToArray());
     }
 
     [Test]
