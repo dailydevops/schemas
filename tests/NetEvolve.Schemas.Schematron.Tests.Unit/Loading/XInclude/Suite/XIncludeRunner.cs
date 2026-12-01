@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.Suite;
 
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Resources.FileSystem;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -104,7 +105,11 @@ internal static class XIncludeRunner
         XmlNode merged;
         try
         {
-            var tree = XmlDocumentLoader.Load(File.ReadAllBytes(path), baseUri: new Uri(systemId));
+            var tree = XmlDocumentLoader.Load(
+                File.ReadAllBytes(path),
+                IncludeFetcher.EntityOptions(ValidationLimits.Default),
+                new Uri(systemId)
+            );
             var problems = new FakeProblemSink();
             var inclusion = new XIncludeResolver(resolver, ValidationLimits.Default);
             if (!inclusion.TryResolve(tree.Document, systemId, problems, cancellationToken, out merged))
@@ -132,7 +137,10 @@ internal static class XIncludeRunner
         string expected;
         try
         {
-            var reference = XmlDocumentLoader.Load(File.ReadAllBytes(Path.Combine(root, outputPath)));
+            var reference = XmlDocumentLoader.Load(
+                File.ReadAllBytes(Path.Combine(root, outputPath)),
+                IncludeFetcher.EntityOptions(ValidationLimits.Default)
+            );
             expected = XIncludeCanonicalForm.Of(reference.Document);
         }
         catch (Exception failure) when (failure is XmlParseException or IOException)

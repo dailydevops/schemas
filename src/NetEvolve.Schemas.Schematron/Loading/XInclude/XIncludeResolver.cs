@@ -1,11 +1,14 @@
 ﻿namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
 
 using System;
+using System.Globalization;
 using System.Threading;
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 
 /// <summary>
 /// Resolves the <c>xi:include</c> elements of a schema document into one tree, reading every resource through the core resolver
@@ -38,7 +41,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// loaded from, because a tree has one source; the prefix bindings of <c>xi:include</c> and <c>xi:fallback</c> elements are
 /// declared on the top-level elements of fallback content unless the content declares the prefix itself, whereas XInclude
 /// 1.0 copies all in-scope namespaces (the default namespace and the XInclude namespace are not carried); the included
-/// document is not validated and its document type declaration is dropped. The tree is merged after the XInclude infoset
+/// document is not validated; its internal subset is read, so its entities expand under the entity limits, an external subset or
+/// entity is never fetched, and the declaration itself is dropped. The tree is merged after the XInclude infoset
 /// rules with <c>xml:base</c> written relative to the including document where possible (section 4.5.5 of XInclude 1.0). The
 /// nesting of includes is recursive, bounded by <see cref="ValidationLimits.MaxDepth"/> and by a fixed cap of 256 nested
 /// includes (<see cref="CoreDiagnosticCodes.DepthLimitExceeded"/>).
@@ -84,7 +88,37 @@ internal sealed class XIncludeResolver
         }
 
         using var run = new XIncludeRun(this, problems, systemId, documentUri, cancellationToken);
-        return run.Run(document, out result);
+        if (!run.Run(document, out result))
+        {
+            return false;
+        }
+
+        // XInclude 1.0, section 4.1: the result has exactly one element at the top level, also when the root element was replaced.
+        var elements = 0;
+        for (var child = result.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element)
+            {
+                elements++;
+            }
+        }
+
+        if (elements == 1)
+        {
+            return true;
+        }
+
+        problems.Add(
+            new SchematronProblem(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                "The inclusion leaves "
+                    + elements.ToString(CultureInfo.InvariantCulture)
+                    + " elements at the top level of the document; exactly one is required.",
+                new DocumentLocation(systemId, 1, 1)
+            )
+        );
+        result = default;
+        return false;
     }
 
     /// <summary>Resolves a reference against the base and reads the resource under the size cap.</summary>

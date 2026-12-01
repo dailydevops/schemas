@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System.Threading;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Schematron.Loading;
 using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -64,7 +65,7 @@ internal sealed class SchematronModelParser : IModelParser
 
         try
         {
-            var options = _settings.DtdProcessing ? EntityOptions(_settings.Limits) : null;
+            var options = _settings.DtdProcessing ? IncludeFetcher.EntityOptions(_settings.Limits) : null;
             tree =
                 source.Kind == DocumentSourceKind.Chars
                     ? XmlDocumentLoader.Load(source.GetChars(_settings.Limits).Span, options)
@@ -79,14 +80,4 @@ internal sealed class SchematronModelParser : IModelParser
             return false;
         }
     }
-
-    // The schema keeps the reader's own limits, except the entity expansion, which follows the validator limits.
-    private static XmlReaderOptions EntityOptions(ValidationLimits limits) =>
-        XmlReaderOptions
-            .Default.WithDtdProcessing(true)
-            .WithLimits(
-                XmlReaderLimits
-                    .Default.WithMaxEntityExpansionCharacters(limits.MaxEntityExpansion)
-                    .WithMaxEntityDepth(limits.MaxEntityDepth)
-            );
 }
