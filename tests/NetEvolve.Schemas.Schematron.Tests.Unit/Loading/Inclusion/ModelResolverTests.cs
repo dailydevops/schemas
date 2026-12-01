@@ -660,6 +660,18 @@ public class ModelResolverTests
     }
 
     [Test]
+    public async Task Include_FragmentIdentifier_Empty_ReportsModuleInvalidAtTheInclude()
+    {
+        var files = new FakeResources().Add("file:///s/x.sch", Library(Pattern("pa")));
+
+        var outcome = Resolve(Schema(Include("x.sch#")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
     public async Task Include_FragmentIdentifier_ElementNotAllowedAtThePlace_ReportsModuleInvalid()
     {
         var files = new FakeResources().Add("file:///s/x.sch", Library(Pattern("pa", Rule("c", AssertEl("1")))));
