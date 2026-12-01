@@ -436,5 +436,17 @@
     "name": "DateTimeCompareBenchmarks.CompareDateTimeMixed(Size=Long)",
     "meanNs": 300.0,
     "allocatedBytes": 0
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseSingle",
+    "meanNs": 43.1,
+    "allocatedBytes": 0,
+    "baselineRatio": 0.9
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseDouble17Digits",
+    "meanNs": 62.3,
+    "allocatedBytes": 0,
+    "baselineRatio": 1.3
   }
 ]

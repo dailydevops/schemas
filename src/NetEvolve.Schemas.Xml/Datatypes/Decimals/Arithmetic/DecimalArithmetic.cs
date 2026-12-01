@@ -258,8 +258,20 @@ public static class DecimalArithmetic
             return new ArithmeticResult<XsdDecimal>(XsdDecimal.Zero);
         }
 
-        var mantissa = bits < 0 ? -new BigInteger(significand) : new BigInteger(significand);
         var exponent = (biasedExponent == 0 ? 1 : biasedExponent) - 1075;
+        if (exponent < 0)
+        {
+            // Cancel the powers of two that the negative exponent removes, so that an integral double needs no power of five.
+            var shift = Math.Min(TrailingZeroBits((ulong)significand), -exponent);
+            significand >>= shift;
+            exponent += shift;
+            if (exponent == 0)
+            {
+                return new ArithmeticResult<XsdDecimal>(XsdDecimal.FromInline(bits < 0, (ulong)significand, 0));
+            }
+        }
+
+        var mantissa = bits < 0 ? -new BigInteger(significand) : new BigInteger(significand);
 
         // significand x 2^exponent; for a negative exponent multiply by 5^-exponent and divide by 10^-exponent.
         return new ArithmeticResult<XsdDecimal>(
@@ -267,6 +279,22 @@ public static class DecimalArithmetic
                 ? new XsdDecimal(mantissa << exponent, 0)
                 : new XsdDecimal(mantissa * BigInteger.Pow(5, -exponent), -exponent)
         );
+    }
+
+    private static int TrailingZeroBits(ulong value)
+    {
+#if NET
+        return System.Numerics.BitOperations.TrailingZeroCount(value);
+#else
+        var count = 0;
+        while ((value & 1) == 0)
+        {
+            value >>= 1;
+            count++;
+        }
+
+        return count;
+#endif
     }
 
     /// <summary>Converts to the nearest <see cref="double"/>, ties to even; beyond the double range the result is an infinity or a zero.</summary>
