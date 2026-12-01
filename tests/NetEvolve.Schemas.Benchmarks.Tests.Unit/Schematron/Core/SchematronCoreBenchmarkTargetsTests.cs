@@ -30,6 +30,7 @@ public class SchematronCoreBenchmarkTargetsTests
             "SvrlWriteBenchmarks.WriteSvrl",
             "SvrlWriteBenchmarks.WriteSvrlReusedSink",
             "LetRuleSetBenchmarks.ValidateMemory",
+            "ManyPatternsLargeDocBenchmarks.ValidateMemory",
         ];
 
         var entries = await ReadTargets(cancellationToken);
