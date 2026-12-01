@@ -53,6 +53,17 @@ public class ScapvalTemplateTests
     }
 
     [Test]
+    public async Task Apply_Replace_SwapsEveryMatchForTheContent()
+    {
+        var document = Edit(
+            "<r xmlns:a='urn:a'><a:p>1</a:p><a:p>2</a:p><a:k/></r>",
+            "<replace xpath='//a:p'><a:c id='x'/></replace>"
+        );
+
+        await Assert.That(document.Root!.Elements().Select(e => e.Name.LocalName)).IsEquivalentTo(["c", "c", "k"]);
+    }
+
+    [Test]
     public async Task Apply_UnknownOperation_Throws() =>
         _ = await Assert.That(() => Edit("<r/>", "<explode xpath='/r'/>")).Throws<NotSupportedException>();
 }
