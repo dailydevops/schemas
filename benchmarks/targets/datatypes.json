@@ -391,5 +391,50 @@
     "name": "BinaryScanBenchmarks.ParseHex(Size=Long)",
     "meanNs": 12000.0,
     "allocatedBytes": 3096
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDate(Size=Short)",
+    "meanNs": 150.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDate(Size=Typical)",
+    "meanNs": 150.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDate(Size=Long)",
+    "meanNs": 150.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeZoned(Size=Short)",
+    "meanNs": 120.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeZoned(Size=Typical)",
+    "meanNs": 120.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeZoned(Size=Long)",
+    "meanNs": 120.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeMixed(Size=Short)",
+    "meanNs": 300.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeMixed(Size=Typical)",
+    "meanNs": 300.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeMixed(Size=Long)",
+    "meanNs": 300.0,
+    "allocatedBytes": 0
   }
 ]
