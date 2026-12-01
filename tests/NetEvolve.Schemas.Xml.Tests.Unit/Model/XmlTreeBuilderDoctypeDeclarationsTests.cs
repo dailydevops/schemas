@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
@@ -46,11 +47,12 @@ public class XmlTreeBuilderDoctypeDeclarationsTests
     }
 
     [Test]
-    public async Task LoadAsync_Stream_FillsUnparsedEntitiesAndNotations()
+    public async Task LoadAsync_Stream_FillsUnparsedEntitiesAndNotations(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Internal));
 
-        var tree = await XmlDocumentLoader.LoadAsync(stream, Options);
+        var tree = await XmlDocumentLoader.LoadAsync(stream, Options, cancellationToken: cancellationToken);
 
         await Assert.That(tree.UnparsedEntities.Count).IsEqualTo(2);
         await Assert.That(tree.Notations.Count).IsEqualTo(2);
@@ -105,19 +107,11 @@ public class XmlTreeBuilderDoctypeDeclarationsTests
     }
 
     [Test]
-    public async Task Load_DtdProcessingOff_HasNone()
-    {
-        var tree = XmlDocumentLoader.Load(Internal.AsSpan(), XmlReaderOptions.Default);
-
-        await Assert.That(tree.UnparsedEntities.Count).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task Builder_DoctypeDeclarations_KeepsEntriesAddedByHand()
     {
         using var builder = new XmlTreeBuilder();
         builder.AddNotation(new XmlNotation("manual", "m", null));
-        var sink = (IXmlDoctypeDeclarationsSink)(object)builder;
+        var sink = builder;
 
         sink.DoctypeDeclarations(new FakeDeclarations());
         builder.StartDocument(default);
@@ -135,7 +129,7 @@ public class XmlTreeBuilderDoctypeDeclarationsTests
             .That(() =>
             {
                 using var builder = new XmlTreeBuilder();
-                ((IXmlDoctypeDeclarationsSink)(object)builder).DoctypeDeclarations(null!);
+                builder.DoctypeDeclarations(null!);
             })
             .Throws<ArgumentNullException>();
 

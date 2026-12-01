@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>
@@ -18,7 +19,8 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// fragment whose first top-level node is the root, parentless like <c>root()</c> expects. The first node of a fragment may
 /// also be a single attribute (<see cref="Attribute"/>) or namespace node (<see cref="NamespaceDeclaration"/>); no other node
 /// follows it. Consecutive <see cref="Text"/> events form one text node; empty text
-/// creates no node. A <see cref="Doctype"/> event adds no node.
+/// creates no node. A <see cref="Doctype"/> event adds no node; the following <see cref="DoctypeDeclarations"/> event adds the
+/// unparsed entities and the notations of the document type declaration to the next tree, in declaration order, after those added by hand.
 /// </para>
 /// <para>
 /// Working columns are pooled and kept across <see cref="Complete"/> calls, so one builder can build many trees; only the
@@ -30,7 +32,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// (node count, text length) is out of scope here and belongs to XML-08.
 /// </para>
 /// </remarks>
-public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
+public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarationsSink, IDisposable
 {
     private readonly bool _ownsNames;
     private readonly bool _trackPositions;
@@ -284,6 +286,25 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     /// <inheritdoc />
     /// <remarks>The XDM has no document type node, so the event adds nothing.</remarks>
     public void Doctype(in XmlDoctypeInfo doctype) { }
+
+    /// <inheritdoc />
+    public void DoctypeDeclarations(IDtdDeclarations declarations)
+    {
+        ArgumentNullException.ThrowIfNull(declarations);
+
+        foreach (var notation in declarations.Notations.Values)
+        {
+            _notations.Add(notation);
+        }
+
+        foreach (var entity in declarations.GeneralEntities.Values)
+        {
+            if (entity is { NotationName: { } notationName, SystemId: { } systemId })
+            {
+                _unparsedEntities.Add(new XmlUnparsedEntity(entity.Name, systemId, entity.PublicId, notationName));
+            }
+        }
+    }
 
     /// <summary>Finishes the tree, freezes an owned name table, and resets the builder for the next tree.</summary>
     /// <returns>The immutable tree.</returns>
