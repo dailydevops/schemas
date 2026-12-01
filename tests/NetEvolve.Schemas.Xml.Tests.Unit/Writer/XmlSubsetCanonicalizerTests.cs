@@ -161,6 +161,177 @@ public class XmlSubsetCanonicalizerTests
         await Assert.That(Run(xml, static _ => true, XmlCanonicalizationMethod.Xml10)).IsEqualTo("<a><b></b></a>");
     }
 
+    // Includes the named elements, their attributes and no text, like the XPath subsets of the recommendations.
+    private static Func<XmlNode, bool> Elements(params string[] locals) =>
+        node =>
+        {
+            var element = node.Kind == XmlNodeKind.Attribute ? node.Parent : node;
+            return !element.IsEmpty
+                && element.Kind == XmlNodeKind.Element
+                && Array.IndexOf(locals, element.Tree!.Names.GetString(element.Name.Local)) >= 0;
+        };
+
+    private const string Section22Input1 =
+        "<n0:local xmlns:n0=\"foo:bar\" xmlns:n3=\"ftp://example.org\">\n   <n1:elem2 xmlns:n1=\"http://example.net\" xml:lang=\"en\">\n       <n3:stuff xmlns:n3=\"ftp://example.org\"/>\n   </n1:elem2>\n</n0:local>";
+
+    private const string Section22Input2 =
+        "<n2:pdu xmlns:n1=\"http://example.com\" xmlns:n2=\"http://foo.example\" xml:lang=\"fr\" xml:space=\"retain\">\n   <n1:elem2 xmlns:n1=\"http://example.net\" xml:lang=\"en\">\n       <n3:stuff xmlns:n3=\"ftp://example.org\"/>\n   </n1:elem2>\n</n2:pdu>";
+
+    // Exclusive XML Canonicalization 1.0 section 2.1, input 2 (whitespace unwrapped from the spec's line breaks).
+    [Test]
+    public async Task Spec_ExclusiveSection21_Input2_CanonicalXmlRendersTheEnvelopeNamespace()
+    {
+        const string xml =
+            "<n0:pdu xmlns:n0=\"http://a.example\">\n   <n1:elem1 xmlns:n1=\"http://b.example\">\n       content\n   </n1:elem1>\n</n0:pdu>";
+
+        await Assert
+            .That(Run(xml, Below("elem1"), XmlCanonicalizationMethod.Xml10))
+            .IsEqualTo(
+                "<n1:elem1 xmlns:n0=\"http://a.example\" xmlns:n1=\"http://b.example\">\n       content\n   </n1:elem1>"
+            );
+    }
+
+    [Test]
+    public async Task Spec_ExclusiveSection22_Input1_CanonicalXml() =>
+        await Assert
+            .That(Run(Section22Input1, Below("elem2"), XmlCanonicalizationMethod.Xml10))
+            .IsEqualTo(
+                "<n1:elem2 xmlns:n0=\"foo:bar\" xmlns:n1=\"http://example.net\" xmlns:n3=\"ftp://example.org\" xml:lang=\"en\">\n       <n3:stuff></n3:stuff>\n   </n1:elem2>"
+            );
+
+    [Test]
+    public async Task Spec_ExclusiveSection22_Input2_CanonicalXml() =>
+        await Assert
+            .That(Run(Section22Input2, Below("elem2"), XmlCanonicalizationMethod.Xml10))
+            .IsEqualTo(
+                "<n1:elem2 xmlns:n1=\"http://example.net\" xmlns:n2=\"http://foo.example\" xml:lang=\"en\" xml:space=\"retain\">\n       <n3:stuff xmlns:n3=\"ftp://example.org\"></n3:stuff>\n   </n1:elem2>"
+            );
+
+    [Test]
+    [Arguments(Section22Input1)]
+    [Arguments(Section22Input2)]
+    public async Task Spec_ExclusiveSection22_ExclusiveCanonicalizationIsIdenticalForBothInputs(string xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+
+        await Assert
+            .That(Run(xml, Below("elem2"), XmlCanonicalizationMethod.Exclusive10))
+            .IsEqualTo(
+                "<n1:elem2 xmlns:n1=\"http://example.net\" xml:lang=\"en\">\n       <n3:stuff xmlns:n3=\"ftp://example.org\"></n3:stuff>\n   </n1:elem2>"
+            );
+    }
+
+    // Canonical XML 1.1 section 3.8 (document subsets and XML attributes). The DTD default xml:space="preserve" of the
+    // example is written as an explicit attribute; the subset is selected by name instead of id().
+    [Test]
+    public async Task Spec_Xml11Section38_XmlBaseFixUpJoinsOmittedAncestorsAndInheritsXmlSpace()
+    {
+        const string xml =
+            "<doc xmlns=\"http://www.ietf.org\" xmlns:w3c=\"http://www.w3.org\" xml:base=\"something/else\"><e1><e2 xmlns=\"\" xml:id=\"abc\" xml:base=\"bar/\" xml:space=\"preserve\"><e3 id=\"E3\" xml:base=\"foo\"/></e2></e1></doc>";
+
+        await Assert
+            .That(Run(xml, Elements("e1", "e3"), XmlCanonicalizationMethod.Xml11))
+            .IsEqualTo(
+                "<e1 xmlns=\"http://www.ietf.org\" xmlns:w3c=\"http://www.w3.org\" xml:base=\"something/else\"><e3 xmlns=\"\" id=\"E3\" xml:base=\"something/bar/foo\" xml:space=\"preserve\"></e3></e1>"
+            );
+    }
+
+    [Test]
+    public async Task Xml11_ExcludedOwnXmlBase_IsNotJoinedIntoTheFixedUpValue()
+    {
+        var actual = Run(
+            "<a xml:base=\"http://ex.org/dir/\"><b xml:base=\"sub/\"/></a>",
+            node => node.Kind == XmlNodeKind.Element && node.Tree!.Names.GetString(node.Name.Local) == "b",
+            XmlCanonicalizationMethod.Xml11
+        );
+
+        await Assert.That(actual).IsEqualTo("<b xml:base=\"http://ex.org/dir/\"></b>");
+    }
+
+    [Test]
+    public async Task Xml11_XmlBaseOnElementWithIncludedParent_IsKeptUnchanged()
+    {
+        var actual = Run(
+            "<a xml:base=\"http://ex.org/dir/\"><b xml:base=\"sub/\"/></a>",
+            static _ => true,
+            XmlCanonicalizationMethod.Xml11
+        );
+
+        await Assert.That(actual).IsEqualTo("<a xml:base=\"http://ex.org/dir/\"><b xml:base=\"sub/\"></b></a>");
+    }
+
+    [Test]
+    public async Task ExcludedAttribute_IsNotRendered()
+    {
+        var actual = Run(
+            "<a x=\"1\" y=\"2\"/>",
+            static node => node.Kind != XmlNodeKind.Attribute || node.Tree!.Names.GetString(node.Name.Local) == "y",
+            XmlCanonicalizationMethod.Xml10
+        );
+
+        await Assert.That(actual).IsEqualTo("<a y=\"2\"></a>");
+    }
+
+    [Test]
+    public async Task TextAndProcessingInstructions_AreEscapedAndRendered()
+    {
+        var actual = Run(
+            "<a><?pi data?><?empty?>x&lt;&amp;&gt;</a>",
+            static _ => true,
+            XmlCanonicalizationMethod.Xml10
+        );
+
+        await Assert.That(actual).IsEqualTo("<a><?pi data?><?empty?>x&lt;&amp;&gt;</a>");
+    }
+
+    [Test]
+    public async Task Canonicalize_NullPredicate_Throws() =>
+        await Assert
+            .That(() =>
+                XmlSubsetCanonicalizer.Canonicalize(
+                    XmlDocumentLoader.Load("<a/>".AsSpan()).Document,
+                    null!,
+                    XmlCanonicalizationMethod.Xml10,
+                    new ArrayBufferWriter<byte>()
+                )
+            )
+            .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Canonicalize_NullOutput_Throws() =>
+        await Assert
+            .That(() =>
+                XmlSubsetCanonicalizer.Canonicalize(
+                    XmlDocumentLoader.Load("<a/>".AsSpan()).Document,
+                    static _ => true,
+                    XmlCanonicalizationMethod.Xml10,
+                    null!
+                )
+            )
+            .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Canonicalize_EmptyRoot_Throws() =>
+        await Assert
+            .That(() =>
+                XmlSubsetCanonicalizer.Canonicalize(
+                    default,
+                    static _ => true,
+                    XmlCanonicalizationMethod.Xml10,
+                    new ArrayBufferWriter<byte>()
+                )
+            )
+            .Throws<ArgumentNullException>();
+
+    [Test]
+    [Arguments(XmlCanonicalizationMethod.None)]
+    [Arguments((XmlCanonicalizationMethod)99)]
+    public async Task Canonicalize_UnsupportedMethod_ThrowsForParameterMethod(XmlCanonicalizationMethod method) =>
+        await Assert
+            .That(() => Run("<a/>", static _ => true, method))
+            .Throws<ArgumentOutOfRangeException>()
+            .WithMessageContaining("(Parameter 'method')", StringComparison.Ordinal);
+
     [Test]
     public async Task Canonicalize_WithoutExclusiveMethodButPrefixes_Throws() =>
         await Assert
