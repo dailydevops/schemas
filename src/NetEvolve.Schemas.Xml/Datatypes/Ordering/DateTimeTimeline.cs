@@ -22,6 +22,9 @@ internal static class DateTimeTimeline
     private const int SecondsPerDay = 86400;
     private const int DaysPerCycle = 146097;
 
+    // Below this magnitude the day number times 86400 plus the minutes stays inside 64 bits.
+    private const long InlineYearLimit = 100_000_000_000;
+
     /// <summary>Compares two values: equal timezone presence orders exactly, a missing timezone is bracketed by plus and minus 14 hours.</summary>
     internal static XsdOrder Compare(in XsdDateTime a, in XsdDateTime b)
     {
@@ -63,9 +66,47 @@ internal static class DateTimeTimeline
     /// <summary>Maps a value to seconds on the timeline; <paramref name="extraMinutes"/> is added for the imputed timezone of a value without one.</summary>
     internal static XsdDecimal TimeOnTimeline(in XsdDateTime value, int extraMinutes)
     {
-        var year = value.Year;
-        var month = value.Month;
-        var day = value.Day;
+        Resolve(in value, extraMinutes, out var year, out var month, out var day, out var minutes);
+        if (
+            year is > -InlineYearLimit and < InlineYearLimit
+            && TryCombine(
+                (DayNumber64(year, month, day) * SecondsPerDay) + (minutes * 60),
+                value.Second,
+                out var instant
+            )
+        )
+        {
+            return instant;
+        }
+
+        return TimeOnTimelineBig(year, month, day, minutes, value.Second);
+    }
+
+    /// <summary>The arbitrary-precision mapping; the reference of <see cref="TimeOnTimeline"/>.</summary>
+    internal static XsdDecimal TimeOnTimelineBig(in XsdDateTime value, int extraMinutes)
+    {
+        Resolve(in value, extraMinutes, out var year, out var month, out var day, out var minutes);
+        return TimeOnTimelineBig(year, month, day, minutes, value.Second);
+    }
+
+    private static XsdDecimal TimeOnTimelineBig(long year, int month, int day, long minutes, XsdDecimal second)
+    {
+        var whole = (DayNumber(year, month, day) * SecondsPerDay) + (minutes * 60);
+        return new XsdDecimal(whole, 0).Add(second);
+    }
+
+    private static void Resolve(
+        in XsdDateTime value,
+        int extraMinutes,
+        out long year,
+        out int month,
+        out int day,
+        out long minutes
+    )
+    {
+        year = value.Year;
+        month = value.Month;
+        day = value.Day;
         switch (value.Kind)
         {
             case XsdDateTimeKind.Time:
@@ -95,9 +136,52 @@ internal static class DateTimeTimeline
                 break;
         }
 
-        var minutes = ((long)value.Hour * 60) + value.Minute + extraMinutes - (value.TimezoneOffsetMinutes ?? 0);
-        var whole = (DayNumber(year, month, day) * SecondsPerDay) + (minutes * 60);
-        return new XsdDecimal(whole, 0).Add(value.Second);
+        minutes = ((long)value.Hour * 60) + value.Minute + extraMinutes - (value.TimezoneOffsetMinutes ?? 0);
+    }
+
+    // Days since 0001-01-01; exact while the year is inside the inline window.
+    private static long DayNumber64(long year, int month, int day)
+    {
+        var previous = year - 1;
+        var days = (previous * 365) + FloorDiv64(previous, 4) - FloorDiv64(previous, 100) + FloorDiv64(previous, 400);
+        for (var m = 1; m < month; m++)
+        {
+            days += XsdDateTime.DaysInMonth(year, m);
+        }
+
+        return days + (day - 1);
+    }
+
+    private static long FloorDiv64(long value, long divisor)
+    {
+        var quotient = value / divisor;
+        return value % divisor < 0 ? quotient - 1 : quotient;
+    }
+
+    // whole + second as one normalized decimal; second is at least 0 and below 60.
+    private static bool TryCombine(long whole, XsdDecimal second, out XsdDecimal instant)
+    {
+        instant = default;
+        if (!second.TryGetInlineMagnitude(out var magnitude))
+        {
+            return false;
+        }
+
+        var scale = second.Scale;
+        if (second.Sign == 0 || scale <= 0)
+        {
+            var total = whole + (second.Sign == 0 ? 0 : (long)(magnitude * XsdDecimal.Pow10[-scale]));
+            instant = XsdDecimal.FromInline(total < 0, (ulong)Math.Abs(total), 0);
+            return true;
+        }
+
+        if (scale > 19 || whole < 0 || (ulong)whole > (ulong.MaxValue - magnitude) / XsdDecimal.Pow10[scale])
+        {
+            return false;
+        }
+
+        instant = XsdDecimal.FromInline(false, ((ulong)whole * XsdDecimal.Pow10[scale]) + magnitude, scale);
+        return true;
     }
 
     /// <summary>Adds a duration to a dateTime: the months first with the day pinned to the month, then the seconds.</summary>

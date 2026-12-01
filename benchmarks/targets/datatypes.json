@@ -391,5 +391,20 @@
     "name": "BinaryScanBenchmarks.ParseHex(Size=Long)",
     "meanNs": 12000.0,
     "allocatedBytes": 3096
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDate",
+    "meanNs": 150.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeZoned",
+    "meanNs": 120.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "DateTimeCompareBenchmarks.CompareDateTimeMixed",
+    "meanNs": 300.0,
+    "allocatedBytes": 0
   }
 ]
