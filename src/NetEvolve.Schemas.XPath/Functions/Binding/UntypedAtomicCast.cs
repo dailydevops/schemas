@@ -43,6 +43,12 @@ internal static class UntypedAtomicCast
     {
         ArgumentNullException.ThrowIfNull(lexical);
 
+        // The untypedAtomic row of the casting table hands the lexical form back as a string: skip the lookup and the delegate.
+        if (target == XdmTypeId.XsString)
+        {
+            return XdmItem.FromString(lexical);
+        }
+
         var status = CastingCatalog.Default.Table.TryCast(XdmItem.FromUntypedAtomic(lexical), target, out var result);
         return status == CastStatus.Ok ? result : throw XPathErrors.Exception(status.ToErrorCode());
     }

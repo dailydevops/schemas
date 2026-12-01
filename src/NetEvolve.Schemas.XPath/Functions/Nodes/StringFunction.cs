@@ -44,6 +44,12 @@ internal sealed class StringFunction : NodeFunction
     /// <exception cref="XPathException">The item has no string form in the casting table (XPTY0004 or the error of the cast).</exception>
     internal static string OfAtomic(in XdmItem item)
     {
+        // A string or untypedAtomic item is its own string value: the casting table would hand the same text back.
+        if (item.TryGetString(out var direct) || item.TryGetUntypedAtomic(out direct))
+        {
+            return direct!;
+        }
+
         var status = CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var result);
         if (status != CastStatus.Ok)
         {
