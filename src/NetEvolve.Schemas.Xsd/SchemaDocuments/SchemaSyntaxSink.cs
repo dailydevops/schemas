@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 
@@ -333,15 +334,6 @@ internal sealed class SchemaSyntaxSink : IXmlSink
         }
     }
 
-    private void Report(DiagnosticCode code, DocumentLocation location, string message)
-    {
-        foreach (var rule in XsdRuleCatalog.All)
-        {
-            if (rule.Code == code)
-            {
-                _reporter.Report(rule, location, message);
-                return;
-            }
-        }
-    }
+    private void Report(DiagnosticCode code, DocumentLocation location, string message) =>
+        _reporter.Report(XsdRuleLookup.Find(code), location, message);
 }

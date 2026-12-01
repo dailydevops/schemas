@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
@@ -286,17 +287,8 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         return all;
     }
 
-    private static void Report(XsdIssueReporter reporter, DocumentLocation location, string message)
-    {
-        foreach (var rule in XsdRuleCatalog.All)
-        {
-            if (rule.Code == XsdRuleCodes.CosStRestricts)
-            {
-                reporter.Report(rule, location, message);
-                return;
-            }
-        }
-    }
+    private static void Report(XsdIssueReporter reporter, DocumentLocation location, string message) =>
+        reporter.Report(XsdRuleLookup.Find(XsdRuleCodes.CosStRestricts), location, message);
 
     private bool ContainsList()
     {
