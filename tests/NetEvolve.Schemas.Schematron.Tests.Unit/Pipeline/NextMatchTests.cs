@@ -125,6 +125,34 @@ public class NextMatchTests
         );
 
     [Test]
+    public async Task NextMatch_InAMode_ContinuesWithinThatModeOnly() =>
+        await AssertValid(
+            Build(
+                Principal(
+                    Tpl("b", "def")
+                        + Tpl("b", "m1[" + Next + "]", " mode=\"m\" priority=\"2\"")
+                        + Tpl("b", "m2", " mode=\"m\" priority=\"1\"")
+                        + "<xsl:function name=\"f:run\"><xsl:param name=\"n\"/><xsl:apply-templates select=\"$n/*\" mode=\"m\"/></xsl:function>"
+                        + Rule("m1[m2]")
+                )
+            )
+        );
+
+    [Test]
+    public async Task NextMatch_InAMode_FallsBackToTheBuiltInRuleOfThatMode() =>
+        await AssertValid(
+            Build(
+                Principal(
+                    Tpl("b", "def")
+                        + Tpl("b", "m1[" + Next + "]", " mode=\"m\"")
+                        + "<xsl:function name=\"f:run\"><xsl:param name=\"n\"/><xsl:apply-templates select=\"$n/*\" mode=\"m\"/></xsl:function>"
+                        + Rule("m1[t]")
+                )
+            ),
+            "<a><b>t</b></a>"
+        );
+
+    [Test]
     public async Task NextMatch_AfterAnApplyImports_ContinuesFromTheImportedRule() =>
         await AssertValid(
             Schema(
