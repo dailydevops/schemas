@@ -4,6 +4,8 @@ permissions:
   contents: read
 
 on:
+  # Called by pack-verify.yml on push to main, so the suites run once per merge and the README figures are checked there.
+  workflow_call:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -35,6 +37,17 @@ jobs:
         run: >
           dotnet test --solution ./Schemas.slnx --framework ${{ matrix.tfm }} --configuration Release
           --treenode-filter "/*/*/*/*[Category=Conformance]" --ignore-exit-code 8
+      # The stage 4 and EN 16931 golden classes carry no Conformance category (they run on every test leg), but the README figures need their rows, so run them here too.
+      - name: Test Schematron goldens ${{ matrix.tfm }}
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          for suite in Stage4GlobalsTests En16931GoldenTests En16931ExtendedGoldenTests; do
+            dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --framework ${{ matrix.tfm }} --configuration Release --treenode-filter "/*/*/$suite/*"
+          done
+      # Feature and fix PRs carry no figures, so the generated README blocks are checked only after a merge (push to main) or on demand, never on a pull request.
+      - name: Check README figures
+        if: ${{ github.event_name != 'pull_request' }}
+        run: dotnet run --project tests/NetEvolve.Schemas.Conformance.Report --configuration Release -- --report "$SCHEMAS_CONFORMANCE_REPORT" --check --framework ${{ matrix.tfm }}
       # The runners write every case of the run, one JSON line per case, to SCHEMAS_CONFORMANCE_REPORT through ConformanceReportFile.
       - name: Upload report
         if: ${{ !cancelled() }}
