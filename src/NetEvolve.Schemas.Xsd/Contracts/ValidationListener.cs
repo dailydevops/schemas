@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Contracts;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 
 /// <summary>
 /// A hook of the streaming validator. Per run the validator calls <see cref="BeginRun"/>, then <see cref="Doctype"/> once when
@@ -22,10 +23,10 @@ internal abstract class ValidationListener
 
     /// <summary>
     /// Called on the document type declaration of the instance, after <see cref="BeginRun"/> and before the root start tag. The
-    /// span event is valid only during the call; it carries the internal subset as text, not the parsed declarations.
+    /// view carries the declarations the reader parsed, including the external subset when the reader loads it.
     /// </summary>
-    /// <param name="doctype">The declaration.</param>
-    public virtual void Doctype(in XmlDoctypeInfo doctype) { }
+    /// <param name="declarations">The declarations.</param>
+    public virtual void Doctype(IDtdDeclarations declarations) { }
 
     /// <summary>Called at the end of the attributes, after declaration, type, and xsi are decided.</summary>
     /// <param name="info">The element.</param>

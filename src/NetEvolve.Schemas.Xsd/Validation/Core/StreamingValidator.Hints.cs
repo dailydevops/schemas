@@ -108,19 +108,12 @@ internal sealed partial class StreamingValidator
 
         if (!hasEntities && hints.NeedsEntities)
         {
-            var entities = new EntityListener(_assessor, _readerLimits);
+            var entities = new EntityListener(_assessor);
             added.Add(entities);
             Begin(entities);
-            if (_doctype is { } doctype)
+            if (_declarations is not null)
             {
-                entities.Doctype(
-                    new XmlDoctypeInfo(
-                        doctype.Name.AsSpan(),
-                        doctype.PublicId.AsSpan(),
-                        doctype.SystemId.AsSpan(),
-                        doctype.InternalSubset.AsSpan()
-                    )
-                );
+                entities.Doctype(_declarations);
             }
         }
 
@@ -164,16 +157,5 @@ internal sealed partial class StreamingValidator
         _onEnd = Interested(all, ListenerInterest.EndElement);
         _onDoctype = Interested(all, ListenerInterest.Doctype);
         _onContent = Interested(all, ListenerInterest.Content);
-    }
-
-    private sealed class DoctypeCopy(string name, string publicId, string systemId, string internalSubset)
-    {
-        internal string Name { get; } = name;
-
-        internal string PublicId { get; } = publicId;
-
-        internal string SystemId { get; } = systemId;
-
-        internal string InternalSubset { get; } = internalSubset;
     }
 }

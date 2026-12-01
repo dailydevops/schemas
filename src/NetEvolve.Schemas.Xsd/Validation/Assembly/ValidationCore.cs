@@ -247,7 +247,7 @@ internal sealed class ValidationCore : IValidationCore
 
         private SessionSink CreateSink()
         {
-            var entities = _core._needsEntities ? new EntityListener(_core._assessor, _core._options.Limits) : null;
+            var entities = _core._needsEntities ? new EntityListener(_core._assessor) : null;
             var reporter = new XsdIssueReporter(_collector);
             var hints = _core._hintResolver is null
                 ? null

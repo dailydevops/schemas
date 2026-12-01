@@ -1,10 +1,9 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Entities;
 
 using System;
-using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
-using NetEvolve.Schemas.Xml.Dtd.Declarations;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Identity;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
@@ -32,10 +31,9 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// value is invalid.
 /// </para>
 /// <para>
-/// Limitations: the declarations come from the internal subset only (DP-21); the external subset and the external parameter
-/// entities are not read here, because this listener parses the subset itself with the limits it is given, and entities declared
-/// there are reported as undeclared (XML-20, #291; XML-62, #293). The subset is parsed a second time (#1668), because the hook
-/// carries the span event and the reader keeps its parsed declarations internal. The value of an ENTITY is collapsed
+/// Limitations: the declarations are those the reader parsed, handed over through <see cref="Doctype"/> (#1668), so the listener
+/// parses nothing itself. The external subset and the external parameter entities are part of them only when the reader loads them
+/// (XML-20, #291; XML-62, #293); the validator does not enable that yet. The value of an ENTITY is collapsed
 /// (leading and trailing white space is dropped) before it is looked up. A default or fixed value is checked like a specified
 /// one, because whether it names an unparsed entity depends on the document type of each instance. Parameter entities are never
 /// matched. An element or attribute that the validator does not hand to the listeners (a skipped or rejected subtree) takes no
@@ -51,7 +49,6 @@ internal sealed class EntityListener : ValidationListener
     private static readonly XsdRule Rule = XsdRuleLookup.Find(XsdRuleCodes.CvcSimpleType);
 
     private readonly ISimpleValueAssessor _assessor;
-    private readonly XmlReaderLimits _limits;
     private readonly DtdIdTable _unparsed = new();
     private readonly DtdIdTable _parsed = new();
     private bool _hasDeclarations;
@@ -61,13 +58,11 @@ internal sealed class EntityListener : ValidationListener
 
     /// <summary>Initializes a new instance of the <see cref="EntityListener"/> class.</summary>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
-    /// <param name="limits">The limits that bound the parse of the document type declaration, <see langword="null"/> for the defaults.</param>
-    internal EntityListener(ISimpleValueAssessor assessor, XmlReaderLimits? limits = null)
+    internal EntityListener(ISimpleValueAssessor assessor)
     {
         ArgumentNullException.ThrowIfNull(assessor);
 
         _assessor = assessor;
-        _limits = limits ?? XmlReaderLimits.Default;
     }
 
     /// <inheritdoc />
@@ -87,16 +82,11 @@ internal sealed class EntityListener : ValidationListener
     }
 
     /// <inheritdoc />
-    public override void Doctype(in XmlDoctypeInfo doctype)
+    public override void Doctype(IDtdDeclarations declarations)
     {
-        Forget();
-        // The parser gives no model exactly when it reports an error.
-        _ = DtdSubsetParser.Parse(in doctype, _limits, out var declarations);
-        if (declarations is null)
-        {
-            return;
-        }
+        ArgumentNullException.ThrowIfNull(declarations);
 
+        Forget();
         _hasDeclarations = true;
         foreach (var entity in declarations.GeneralEntities.Values)
         {
