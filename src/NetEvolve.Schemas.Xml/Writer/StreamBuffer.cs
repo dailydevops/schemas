@@ -3,15 +3,18 @@ namespace NetEvolve.Schemas.Xml.Writer;
 using System;
 using System.Buffers;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Buffers;
 
 /// <summary>Collects bytes in memory and hands them to a stream with one <see cref="Stream.WriteAsync(byte[], int, int, CancellationToken)"/> per flush; it never writes synchronously.</summary>
-internal sealed class StreamBuffer : IBufferWriter<byte>
+#pragma warning disable CA2213 // The caller owns the stream; only the pooled buffer is released here.
+internal sealed class StreamBuffer : IBufferWriter<byte>, IDisposable
 {
     private readonly Stream _stream;
-    private byte[] _array = new byte[1024];
-    private int _count;
+    private readonly PooledBuffer<byte> _buffer = new(1024);
+    private bool _flushing;
 
     internal StreamBuffer(Stream stream)
     {
@@ -19,42 +22,54 @@ internal sealed class StreamBuffer : IBufferWriter<byte>
         _stream = stream;
     }
 
-    public void Advance(int count) => _count += count;
+    public void Advance(int count) => _buffer.Advance(count);
 
     public Memory<byte> GetMemory(int sizeHint = 0)
     {
-        Ensure(sizeHint);
-        return _array.AsMemory(_count);
+        _buffer.EnsureCapacity(Math.Max(sizeHint, 1));
+        return _buffer.GetFreeMemory();
     }
 
     public Span<byte> GetSpan(int sizeHint = 0)
     {
-        Ensure(sizeHint);
-        return _array.AsSpan(_count);
+        _buffer.EnsureCapacity(Math.Max(sizeHint, 1));
+        return _buffer.GetFreeSpan();
     }
 
     internal async Task FlushAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (_count == 0)
+        if (_buffer.Length == 0)
         {
             return;
         }
 
+        _flushing = true;
+        try
+        {
 #if NETSTANDARD2_0
-        await _stream.WriteAsync(_array, 0, _count, cancellationToken).ConfigureAwait(false);
+            _ = MemoryMarshal.TryGetArray(_buffer.WrittenMemory, out var segment);
+            await _stream
+                .WriteAsync(segment.Array!, segment.Offset, segment.Count, cancellationToken)
+                .ConfigureAwait(false);
 #else
-        await _stream.WriteAsync(_array.AsMemory(0, _count), cancellationToken).ConfigureAwait(false);
+            await _stream.WriteAsync(_buffer.WrittenMemory, cancellationToken).ConfigureAwait(false);
 #endif
-        _count = 0;
+            _buffer.Clear();
+        }
+        finally
+        {
+            _flushing = false;
+        }
     }
 
-    private void Ensure(int sizeHint)
+    /// <summary>Returns the array to the pool; a write that is still pending keeps reading it, so it is left to the collector then.</summary>
+    public void Dispose()
     {
-        var needed = Math.Max(sizeHint, 1);
-        if (_array.Length - _count < needed)
+        if (!_flushing)
         {
-            Array.Resize(ref _array, Math.Max(_array.Length * 2, _count + needed));
+            _buffer.Dispose();
         }
     }
 }
+#pragma warning restore CA2213

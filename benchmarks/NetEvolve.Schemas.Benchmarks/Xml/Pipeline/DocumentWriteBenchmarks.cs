@@ -61,4 +61,18 @@ public class DocumentWriteBenchmarks
         XmlTreePump.Pump(_tree.Document, writer);
         return _output.WrittenCount;
     }
+
+    /// <summary>Pumps the tree into the writer, which buffers UTF-8 and writes it to a stream with one flush.</summary>
+    /// <returns>The number of bytes written.</returns>
+#pragma warning disable VSTHRD200, NE0010 // The benchmark name is fixed by the recorded target; BenchmarkDotNet passes no token
+    [Benchmark]
+    public async Task<long> WriteDocumentToStream()
+    {
+        _stream.SetLength(0);
+        using var writer = new NetEvolve.Schemas.Xml.Writer.XmlWriter(_stream, _tree.Names, Options);
+        XmlTreePump.Pump(_tree.Document, writer);
+        await writer.FlushAsync().ConfigureAwait(false);
+        return _stream.Length;
+    }
+#pragma warning restore VSTHRD200, NE0010
 }

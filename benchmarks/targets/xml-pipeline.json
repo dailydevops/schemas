@@ -20,7 +20,13 @@
   {
     "name": "DocumentWriteBenchmarks.WriteDocument",
     "meanNs": 200199.0,
-    "allocatedBytes": 3040,
+    "allocatedBytes": 1219,
+    "baselineRatio": 4.1
+  },
+  {
+    "name": "DocumentWriteBenchmarks.WriteDocumentToStream",
+    "meanNs": 200000.0,
+    "allocatedBytes": 1372,
     "baselineRatio": 4.1
   }
 ]

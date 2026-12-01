@@ -15,7 +15,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
 
     private readonly IBufferWriter<byte> _bytes;
     private readonly bool _utf16;
-    private readonly char[] _scratch = new char[ScratchLength];
+    private char[] _scratch = ArrayPool<char>.Shared.Rent(ScratchLength);
     private int _count;
     private char _high;
 
@@ -24,6 +24,18 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         ArgumentNullException.ThrowIfNull(bytes);
         _bytes = bytes;
         _utf16 = utf16;
+    }
+
+    /// <summary>Returns the scratch array to the pool; the adapter must not be used afterwards.</summary>
+    internal void Dispose()
+    {
+        var scratch = _scratch;
+        _scratch = [];
+        _count = 0;
+        if (scratch.Length > 0)
+        {
+            ArrayPool<char>.Shared.Return(scratch);
+        }
     }
 
     internal void WriteBom()

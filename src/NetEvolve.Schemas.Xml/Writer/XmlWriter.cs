@@ -470,6 +470,8 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     public void Dispose()
     {
         _chars.Dispose();
+        _adapter?.Dispose();
+        _stream?.Dispose();
         if (_symbolFlags.Length > 0)
         {
             ArrayPool<byte>.Shared.Return(_symbolFlags);

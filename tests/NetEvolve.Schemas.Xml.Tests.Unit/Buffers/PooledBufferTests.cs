@@ -8,6 +8,30 @@ using NetEvolve.Schemas.Xml.Buffers;
 public class PooledBufferTests
 {
     [Test]
+    public async Task GetFreeMemory_AfterEnsureCapacity_AliasesTheFreeSpan()
+    {
+        var pool = new TrackingPool<char>();
+        using var buffer = new PooledBuffer<char>(4, pool);
+        buffer.Append("ab".AsSpan());
+
+        buffer.EnsureCapacity(100);
+        "xyz".AsSpan().CopyTo(buffer.GetFreeMemory().Span);
+        buffer.Advance(3);
+
+        await Assert.That(buffer.GetFreeMemory().Length).IsEqualTo(buffer.Capacity - 5);
+        await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo("abxyz");
+    }
+
+    [Test]
+    public async Task GetFreeMemory_AfterDispose_Throws()
+    {
+        var buffer = new PooledBuffer<char>(4, new TrackingPool<char>());
+        buffer.Dispose();
+
+        await Assert.That(() => buffer.GetFreeMemory().Length).Throws<ObjectDisposedException>();
+    }
+
+    [Test]
     public async Task Append_BeyondCapacity_GrowsAndKeepsEarlierContent()
     {
         var pool = new TrackingPool<char>();
