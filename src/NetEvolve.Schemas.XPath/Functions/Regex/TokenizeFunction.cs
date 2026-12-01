@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Regex;
 
+using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// also for the empty input. This function has the two- and three-argument forms of XPath 2.0; the one-argument form is a function of its own in <c>Functions/Delta3</c>.
 /// </summary>
 /// <remarks>The tokens are read from the bounds of the matches, not from the non-matching segments, which leave the empty parts out. The number of tokens is bounded by the sequence size limit of the context.</remarks>
-internal sealed class TokenizeFunction : RegexFunction
+internal sealed class TokenizeFunction : BoundRegexFunction
 {
     /// <summary>Initializes a new instance of the <see cref="TokenizeFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
@@ -22,9 +23,8 @@ internal sealed class TokenizeFunction : RegexFunction
         : base("tokenize", 2, 3, [OptionalString, OneString, OneString], cache) { }
 
     /// <inheritdoc />
-    public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
+    internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
     {
-        var operations = Compile(invocation.Arguments, 2);
         if (operations.MatchesEmptyString)
         {
             throw XPathErrors.Exception(XPathErrorCodes.FORX0003);

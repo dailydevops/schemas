@@ -14,7 +14,7 @@ using NetEvolve.Schemas.XPath.Limits;
 /// when nothing matches.
 /// </summary>
 /// <remarks>The result is built in a stack buffer that grows into a pooled array under the string length limit of the context, so only the result string is allocated.</remarks>
-internal sealed class ReplaceFunction : RegexFunction
+internal sealed class ReplaceFunction : BoundRegexFunction
 {
     private const int InitialBuffer = 256;
 
@@ -25,9 +25,8 @@ internal sealed class ReplaceFunction : RegexFunction
         : base("replace", 3, 4, [OptionalString, OneString, OneString, OneString], cache) { }
 
     /// <inheritdoc />
-    public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
+    internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
     {
-        var operations = Compile(invocation.Arguments, 3);
         var input = Text(invocation.Arguments[0]);
         var replacement = Text(invocation.Arguments[2]);
         if (operations.MatchesEmptyString)

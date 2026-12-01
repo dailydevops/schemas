@@ -45,6 +45,9 @@ internal abstract class RegexFunction : TextFunction
         _cache = cache;
     }
 
+    /// <summary>Gets the cache of the compiled patterns.</summary>
+    internal PatternCache Cache => _cache;
+
     /// <summary>Gets the operations of the pattern of a call: the second argument, with the flags at <paramref name="flagsIndex"/> when the call has them.</summary>
     /// <param name="arguments">The converted arguments of the call.</param>
     /// <param name="flagsIndex">The position of the flags argument.</param>
