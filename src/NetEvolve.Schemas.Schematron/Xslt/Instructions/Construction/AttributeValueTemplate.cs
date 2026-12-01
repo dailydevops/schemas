@@ -248,7 +248,7 @@ internal sealed class AttributeValueTemplate
         return true;
     }
 
-    private static string Quote(string value) => "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
+    private static string Quote(string value) => "'" + string.Join("''", value.Split('\'')) + "'";
 
     // The expression that starts at the left bracket at the index; the index ends on its right bracket.
     private static bool TryAddExpression(
