@@ -14,9 +14,9 @@ public class BinaryScanBenchmarks
     private string _wrapped = "";
     private string _hex = "";
 
-    /// <summary>Gets or sets the input set: <c>Typical</c> or <c>Long</c>.</summary>
-    [Params(DatatypeBenchmarkInput.Typical, DatatypeBenchmarkInput.Long)]
-    public string Size { get; set; } = DatatypeBenchmarkInput.Typical;
+    /// <summary>Gets or sets the input set: <c>Short</c>, <c>Typical</c>, or <c>Long</c>.</summary>
+    [Params(DatatypeBenchmarkInput.Short, DatatypeBenchmarkInput.Typical, DatatypeBenchmarkInput.Long)]
+    public string Size { get; set; } = DatatypeBenchmarkInput.Short;
 
     /// <summary>Prepares a plain, a line-wrapped, and a hexBinary form and proves that the scan accepts them.</summary>
     [GlobalSetup]
