@@ -65,6 +65,7 @@ internal sealed partial class CoreParseRun
             FragmentTarget.Container => kind is CoreElement.Library or CoreElement.Pattern or CoreElement.Group,
             FragmentTarget.Pattern => kind == CoreElement.Rule,
             FragmentTarget.Rule => kind is CoreElement.Assert or CoreElement.Report or CoreElement.Paragraph,
+            FragmentTarget.LibraryOrRule => kind is CoreElement.Library or CoreElement.Rule,
             _ => kind == CoreElement.Library,
         };
 
