@@ -17,7 +17,7 @@ using System.Runtime.InteropServices;
 /// <remarks>
 /// Not thread-safe. The byte order mark found by detection is consumed here, not by the caller, and its bytes count in
 /// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (octet orders 1234 and 4321), ISO-8859-1 and US-ASCII are
-/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), and EUC-JP (code sets 0 to 2, #1700); every other encoding is <c>XML4001</c> unless the caller-supplied
+/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), EUC-JP (code sets 0 to 2, #1700) and Shift_JIS (#1699); every other encoding is <c>XML4001</c> unless the caller-supplied
 /// hook resolves the declared name (DEF-64 stays open). Declared names are matched ASCII case-insensitively.
 /// </remarks>
 internal sealed class XmlInputDecoder
@@ -40,6 +40,7 @@ internal sealed class XmlInputDecoder
         Cp500,
         Cp1047,
         EucJp,
+        ShiftJis,
         Custom,
     }
 
@@ -386,7 +387,8 @@ internal sealed class XmlInputDecoder
     /// <c>EBCDIC-CP-US</c>, <c>EBCDIC-CP-CA</c>, <c>EBCDIC-CP-WT</c>, <c>EBCDIC-CP-NL</c>, <c>IBM500</c>, <c>CP500</c>,
     /// <c>EBCDIC-CP-BE</c>, <c>EBCDIC-CP-CH</c>, <c>IBM1047</c> and <c>CP1047</c>; they need EBCDIC input. EUC-JP is
     /// <c>EUC-JP</c>, <c>EUC_JP</c>, <c>EUCJP</c>, <c>Extended_UNIX_Code_Packed_Format_for_Japanese</c> and <c>csEUCPkdFmtJapanese</c>; it needs
-    /// ASCII-compatible input without a byte order mark. A name the
+    /// ASCII-compatible input without a byte order mark. Shift_JIS is <c>Shift_JIS</c>, <c>Shift-JIS</c>, <c>SJIS</c>, <c>MS_Kanji</c>,
+    /// <c>csShiftJIS</c>, <c>Windows-31J</c> and <c>csWindows31J</c>, with the same input requirements. A name the
     /// hook resolves is accepted for ASCII-compatible input without a byte order mark and for EBCDIC input.
     /// </remarks>
     internal bool TryConfirmEncoding(ReadOnlySpan<char> declaredName, out XmlDecodingError error)
@@ -465,6 +467,7 @@ internal sealed class XmlInputDecoder
             Declared.Cp500 => XmlInputEncoding.Cp500,
             Declared.Cp1047 => XmlInputEncoding.Cp1047,
             Declared.EucJp => XmlInputEncoding.EucJp,
+            Declared.ShiftJis => XmlInputEncoding.ShiftJis,
             Declared.Custom => XmlInputEncoding.Custom,
             _ => detected,
         };
@@ -472,7 +475,9 @@ internal sealed class XmlInputDecoder
         return declared switch
         {
             Declared.Utf8 => detected == XmlInputEncoding.Utf8,
-            Declared.Latin1 or Declared.Ascii or Declared.EucJp => detected == XmlInputEncoding.Utf8 && !bom,
+            Declared.Latin1 or Declared.Ascii or Declared.EucJp or Declared.ShiftJis => detected
+                == XmlInputEncoding.Utf8
+                && !bom,
             // Section 4.3.3: UTF-16 requires a byte order mark; the sniffed pattern alone is not enough.
             Declared.Utf16 => isUtf16 && bom,
             Declared.Ucs4 => isUcs4,
@@ -508,6 +513,14 @@ internal sealed class XmlInputDecoder
         || Is(name, "EXTENDED_UNIX_CODE_PACKED_FORMAT_FOR_JAPANESE")
         || Is(name, "CSEUCPKDFMTJAPANESE")
             ? Declared.EucJp
+        : Is(name, "SHIFT_JIS")
+        || Is(name, "SHIFT-JIS")
+        || Is(name, "SJIS")
+        || Is(name, "MS_KANJI")
+        || Is(name, "CSSHIFTJIS")
+        || Is(name, "WINDOWS-31J")
+        || Is(name, "CSWINDOWS31J")
+            ? Declared.ShiftJis
         : Declared.Unknown;
 
     private void Restart(XmlInputEncoding encoding)

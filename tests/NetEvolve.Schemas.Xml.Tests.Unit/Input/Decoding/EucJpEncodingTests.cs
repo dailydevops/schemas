@@ -202,8 +202,8 @@ public class EucJpEncodingTests
     [Test]
     public async Task Document_EucJpHookStillResolvesOtherNames()
     {
-        var options = XmlReaderOptions.Default.WithEncodingResolver(_ => Encoding.GetEncoding("shift_jis"));
-        var bytes = Encoding.GetEncoding("shift_jis").GetBytes(Document("Shift_JIS", "日本"));
+        var options = XmlReaderOptions.Default.WithEncodingResolver(_ => Encoding.GetEncoding("iso-2022-jp"));
+        var bytes = Encoding.GetEncoding("iso-2022-jp").GetBytes(Document("ISO-2022-JP", "日本"));
         using var reader = XmlPipelineReader.Create(bytes.AsSpan(), options);
         var sink = NewSink();
 
