@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
 /// baselines of <c>tests/conformance/baselines/qt3-xp30</c> and <c>qt3-xp31</c>. The class lives in this namespace because the
 /// conformance workflow selects tests by it. Limitation: the engine compiles every query as XPath 2.0 (the later versions are not
 /// enabled), so a case that needs 3.x syntax or a 3.x function is a known failure until the package that adds it removes the case
-/// from the baseline. The rates of the two selections are reported by XP-73 and not collected here.
+/// from the baseline. The test-set tests collect the counts of each tier under one suite label, which the figure generator turns into the README table.
 /// </summary>
 public class Qt3Xp3ConformanceTests
 {
@@ -103,6 +103,12 @@ public class Qt3Xp3ConformanceTests
         };
 
         var report = ConformanceReport.Compare(results, baselines);
+
+        ConformanceRateReporter.Collect(
+            $"NetEvolve.Schemas.XPath {(level == Qt3SpecLevel.XPath30 ? "XPath 3.0" : "XPath 3.1")} tier",
+            TargetFrameworkName.Of(typeof(Qt3Xp3ConformanceTests).Assembly),
+            report
+        );
 
         await Assert
             .That(report.IsSuccess)
