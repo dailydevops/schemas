@@ -7,8 +7,12 @@ using NetEvolve.Schemas.Schematron.Tests.Integration.Conformance.Runner;
 /// <summary>Runs the stage 4 conformance cases and the own schemas once per process; every test reads its results from this run.</summary>
 internal static class Stage4Run
 {
-    /// <summary>The test set of the conformance suite cases of the stage.</summary>
-    public const string ConformanceTestSet = "stage4-conformance-suite";
+    /// <summary>The test sets of the conformance suite cases of the stage, one per selected binding.</summary>
+    public static readonly string[] ConformanceTestSets =
+    [
+        "stage4-conformance-suite.xslt-1",
+        "stage4-conformance-suite.xslt-2",
+    ];
 
     /// <summary>The package name of the rate rows in the job summary; it differs from the conformance suite row on purpose.</summary>
     public const string RatePackage = "NetEvolve.Schemas.Schematron (stage 4 goldens)";
@@ -79,7 +83,14 @@ internal static class Stage4Run
             )
         )
         {
-            results.Add(result with { TestSet = ConformanceTestSet });
+            // The suite test set is named <binding>.<case folder>; the cases keep their binding, so a case that runs once per binding has two rows.
+            results.Add(
+                result with
+                {
+                    TestSet =
+                        $"stage4-conformance-suite.{result.TestSet[..result.TestSet.IndexOf('.', StringComparison.Ordinal)]}",
+                }
+            );
         }
 
         results.AddRange(

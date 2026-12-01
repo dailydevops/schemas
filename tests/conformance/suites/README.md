@@ -287,6 +287,14 @@ read from the selection files, so a feature or fix PR that changes a baseline or
 | `xpath20` | `src/NetEvolve.Schemas.XPath/README.md` | `NetEvolve.Schemas.XPath` and `tests/conformance/baselines/qt3`        |
 | `xsd10`   | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.0 schema tests` and `... instance tests` |
 | `xsd11`   | `src/NetEvolve.Schemas.Xsd/README.md`   | `NetEvolve.Schemas.Xsd XSTS 1.1 schema tests` and `... instance tests` |
+| `xpath3-tiers` | `src/NetEvolve.Schemas.XPath/README.md` | `NetEvolve.Schemas.XPath XPath 3.0 tier` and `... XPath 3.1 tier`, the baselines `qt3-xp30` and `qt3-xp31` |
+| `xml-suite`, `xml-reader` | `src/NetEvolve.Schemas.Xml/README.md` | `NetEvolve.Schemas.Xml` and `tests/conformance/baselines/xmlconf` |
+| `xml-editions` | `src/NetEvolve.Schemas.Xml/README.md` | `NetEvolve.Schemas.Xml (editions one to four)` |
+| `xml-validation` | `src/NetEvolve.Schemas.Xml/README.md` | `NetEvolve.Schemas.Xml (DTD validation)` |
+| `schematron-suite`, `schematron-sets` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron`, per test set, and `tests/conformance/baselines/schematron-conformance` |
+| `schematron-stage4` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron (stage 4 goldens)` |
+| `schematron-en16931`, `schematron-en16931-extended` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron (EN 16931 goldens)` and its `edifact` and `ubl-testfiles` test sets |
+| `root` | `README.md` | the rate table of all of the suites above (Xml, XPath, XSTS, Schematron, EN 16931) |
 
 Refresh the figures from a real run (run from the repository root; the report folder must be empty before the run, the
 runs append):
@@ -296,14 +304,20 @@ $env:SCHEMAS_CONFORMANCE_REPORT = "$PWD/conformance-report"
 $env:GITHUB_STEP_SUMMARY = "$PWD/summary.md"
 dotnet test --project tests/NetEvolve.Schemas.XPath.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/Qt3ConformanceTests/*"
 dotnet test --project tests/NetEvolve.Schemas.Xsd.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/XstsConformanceTests/*"
+dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/*XmlConfSuiteTests/*"
+dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
+dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/Stage4GlobalsTests/*"
+dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931GoldenTests/*"
+dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931ExtendedGoldenTests/*"
 dotnet run --project tests/NetEvolve.Schemas.Conformance.Report --configuration Release -- --report conformance-report
 ```
 
-The generator is idempotent. `--check` rewrites nothing and exits with 1 when a block differs, printing the committed
+`--blocks id,id` renders only the named blocks, so the runs of the other blocks can be left out (the `xpath3-tiers` block
+needs the tier runs, which are expensive). The generator is idempotent. `--check` rewrites nothing and exits with 1 when a block differs, printing the committed
 and the generated lines of every stale block. The reports are only written while `GITHUB_STEP_SUMMARY` is set, because
 the XSD part rows are published through the job summary path. Run the explicit XSTS tests with the class filter
 `XstsConformanceTests` and never run a whole `Qt3Xp3ConformanceTests` class: its `Baseline_Regenerate` test deletes the
 baselines.
 
-Not generated yet: the XPath 3.0 and 3.1 tier table (its run writes no report), the Xml, Schematron, root and packaging
-READMEs, and the workflow wiring (a post-merge refresh on `main` or a `--check` step, and the pack job).
+Not generated yet: the packaging READMEs (they state no figures), the remaining Schematron rule-set rows, and the
+workflow wiring (a post-merge refresh on `main` or a `--check` step, and the pack job).

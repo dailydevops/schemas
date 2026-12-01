@@ -1,13 +1,18 @@
 ﻿namespace NetEvolve.Schemas.Xml.Tests.Integration.XmlConf;
 
 using System.Globalization;
+using NetEvolve.Schemas.Conformance.Figures;
 using NetEvolve.Schemas.Conformance.Reporting;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Tests.Integration.XmlConf.Validating;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
-/// <summary>Pins the conformance section of src/NetEvolve.Schemas.Xml/README.md to the run of the reader over the pinned suite.</summary>
+/// <summary>
+/// Pins the classes of the conformance section of src/NetEvolve.Schemas.Xml/README.md to the run of the reader over the pinned suite.
+/// The figures (counts and rates) are generated between the markers of the blocks <c>xml-suite</c>, <c>xml-reader</c>, <c>xml-editions</c>,
+/// and <c>xml-validation</c> by tests/NetEvolve.Schemas.Conformance.Report and are not pinned here.
+/// </summary>
 [Explicit]
 [Category(ConformanceCategory.Name)]
 public class XmlConfReadmeTests
@@ -117,7 +122,7 @@ public class XmlConfReadmeTests
     ];
 
     [Test]
-    public async Task Readme_StatesTheRateOfTheReaderRunAndTheExcludedClasses(CancellationToken cancellationToken)
+    public async Task Readme_NamesTheExcludedClassesOfTheReaderRun(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
@@ -128,21 +133,10 @@ public class XmlConfReadmeTests
         );
         var readme = ReadmeSamples.ReadText(Readme);
 
-        var passed = results.Count(r => r.Outcome == CaseOutcome.Pass);
-        var failed = results.Count(r => r.Outcome == CaseOutcome.Fail);
-        var excluded = results.Count(r => r.Outcome == CaseOutcome.Skipped);
-        var applicable = passed + failed;
-        // Truncated to one decimal, as the conformance summary does, so that only a run without a failure shows 100.0%.
-        var tenths = (long)passed * 1000 / applicable;
-        var rate = FormattableString.Invariant($"{tenths / 10}.{tenths % 10}%");
-
         await Assert.That(readme).Contains("## Conformance");
-        await Assert.That(readme).Contains($"The suite has {Number(applicable + excluded)} cases");
-        await Assert.That(readme).Contains($"{Number(applicable)} of them apply");
-        await Assert
-            .That(readme)
-            .Contains($"**Rate: {rate}** ({Number(passed)} of {Number(applicable)} applicable cases)");
-        await Assert.That(readme).Contains($"{Number(excluded)} cases are excluded");
+        await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Skipped)).IsEqualTo(selection.Excluded.Count);
+        await Assert.That(ConformanceFigures.FindBlock(readme, "xml-suite")).IsNotNull();
+        await Assert.That(ConformanceFigures.FindBlock(readme, "xml-reader")).IsNotNull();
 
         foreach (var group in selection.Excluded.GroupBy(e => e.Reason, StringComparer.Ordinal))
         {
@@ -158,7 +152,7 @@ public class XmlConfReadmeTests
     }
 
     [Test]
-    public async Task Readme_StatesTheRateOfTheEditionRun(CancellationToken cancellationToken)
+    public async Task Readme_HasTheGeneratedRateOfTheEditionRun(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var cases = await XmlConfSuite.LoadOlderEditionCasesAsync(cancellationToken);
@@ -167,17 +161,11 @@ public class XmlConfReadmeTests
             new PipelineXmlConfReader(XmlConfSuite.SuiteRoot, NameEdition.Xml10SecondEdition),
             cancellationToken
         );
-        var passed = results.Count(r => r.Outcome == CaseOutcome.Pass);
-        var failed = results.Count(r => r.Outcome == CaseOutcome.Fail);
         var readme = ReadmeSamples.ReadText(Readme);
 
-        await Assert.That(failed).IsEqualTo(0);
+        await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Fail)).IsEqualTo(0);
         await Assert.That(readme).Contains("### XML 1.0 editions one to four");
-        await Assert
-            .That(readme)
-            .Contains(
-                $"**Rate: {Rate(passed, passed + failed)}** ({Number(passed)} of {Number(passed + failed)} applicable cases)"
-            );
+        await Assert.That(ConformanceFigures.FindBlock(readme, "xml-editions")).IsNotNull();
     }
 
     [Test]
@@ -199,12 +187,10 @@ public class XmlConfReadmeTests
         {
             await Assert.That(readme).Contains($"| {label} | {Number(ids.Length)} | {reason} |");
         }
-
-        await Assert.That(readme).Contains($"{Number(baselined.Count)} cases fail");
     }
 
     [Test]
-    public async Task Readme_StatesTheRateOfTheDtdValidationRunAndItsGaps(CancellationToken cancellationToken)
+    public async Task Readme_NamesTheGapsOfTheDtdValidationRun(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
@@ -216,25 +202,8 @@ public class XmlConfReadmeTests
         );
         var readme = ReadmeSamples.ReadText(Readme);
 
-        var passed = results.Count(r => r.Outcome == CaseOutcome.Pass);
-        var failed = results.Count(r => r.Outcome == CaseOutcome.Fail);
-        var notRun = results.Count(r => r.Outcome == CaseOutcome.Skipped);
-        var applicable = passed + failed;
-        var tenths = (long)passed * 1000 / applicable;
-        var rate = FormattableString.Invariant($"{tenths / 10}.{tenths % 10}%");
-
-        await Assert
-            .That(readme)
-            .Contains($"**Validation rate: {rate}** ({Number(passed)} of {Number(applicable)} applicable cases)");
-        await Assert.That(readme).Contains($"the {Number(results.Count)} valid and invalid cases");
-        await Assert.That(readme).Contains($"{Number(notRun)} cases are not run");
-        await Assert
-            .That(readme)
-            .Contains(
-                failed == 1
-                    ? "1 case fails, all of them invalid documents"
-                    : $"{Number(failed)} cases fail, all of them invalid documents"
-            );
+        await Assert.That(results).IsNotEmpty();
+        await Assert.That(ConformanceFigures.FindBlock(readme, "xml-validation")).IsNotNull();
 
         // The classes of the readme partition the two tables of the gaps.
         await Assert.That(NotRun.Sum(c => c.Ids.Length)).IsEqualTo(ValidatingXmlConfGaps.Excluded.Count);
@@ -254,11 +223,6 @@ public class XmlConfReadmeTests
             await Assert.That(readme).Contains($"| {label} | {Number(ids.Length)} | {reason} |");
         }
     }
-
-    private static string Rate(int passed, int applicable) =>
-        FormattableString.Invariant(
-            $"{(long)passed * 1000 / applicable / 10}.{(long)passed * 1000 / applicable % 10}%"
-        );
 
     private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 }

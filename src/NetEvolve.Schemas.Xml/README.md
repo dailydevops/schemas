@@ -329,7 +329,9 @@ Exceeding a limit is a fatal status and never a validity error. `Build` takes a 
 
 ## Conformance
 
-The package is checked against the W3C XML Conformance Test Suite (`xmlts20130923`), pinned by checksum in [`tests/conformance/suites/xmlconf.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/xmlconf.json). No part of the suite is committed; the conformance tests of the repository fetch it. The suite has 2,585 cases. 2,001 of them apply to XML 1.0 (Fifth Edition) and Namespaces in XML 1.0, and 584 cases are excluded:
+The package is checked against the W3C XML Conformance Test Suite (`xmlts20130923`), pinned by checksum in [`tests/conformance/suites/xmlconf.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/xmlconf.json). No part of the suite is committed; the conformance tests of the repository fetch it. <!-- conformance:xml-suite:begin -->
+The suite has 2,585 cases. 2,001 of them apply to XML 1.0 (Fifth Edition) and Namespaces in XML 1.0, and 584 cases are excluded:
+<!-- conformance:xml-suite:end -->
 
 | Excluded class | Cases | Reason |
 | --- | --- | --- |
@@ -337,7 +339,7 @@ The package is checked against the W3C XML Conformance Test Suite (`xmlts2013092
 | Namespaces in XML 1.1 | 8 | XML 1.1 is not supported. |
 | XML 1.0 editions one to four only | 310 | They apply to the name rules of the older editions and run separately with `NameEdition.Xml10SecondEdition`, see [XML 1.0 editions one to four](#xml-10-editions-one-to-four). |
 
-The rate is passed / (passed + failed); excluded and skipped cases are not counted, and the rate is truncated, never rounded up, to one decimal. Both runs read the external subset and the external entities through a resolver that is confined to the suite directory. Reproduce the numbers on a clone with the suite tests of the Xml integration project; the tests fail when a count differs from the committed counts:
+The rate is passed / (passed + failed); excluded and skipped cases are not counted, and the rate is truncated, never rounded up, to one decimal. Both runs read the external subset and the external entities through a resolver that is confined to the suite directory. The figures of this section are generated from a conformance run, see [Generated README figures](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md). Reproduce the numbers on a clone with the suite tests of the Xml integration project:
 
 ```bash
 dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/*XmlConfSuiteTests/*"
@@ -345,9 +347,13 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 
 ### Reader
 
-**Rate: 98.9%** (1,980 of 2,001 applicable cases). A not-well-formed case passes when the reader reports a fatal error. A valid or invalid case passes when the reader accepts the document, because the reader does not validate. The run reads with DTD processing on, which the public options allow, and with the external access that the public options do not expose.
+<!-- conformance:xml-reader:begin -->
+**Rate: 98.9%** (1,980 of 2,001 applicable cases), 21 cases fail.
+<!-- conformance:xml-reader:end -->
 
-21 cases fail. They are listed in the committed baseline `tests/conformance/baselines/xmlconf` (one file per test set), and a change that adds a failure fails the build:
+A not-well-formed case passes when the reader reports a fatal error. A valid or invalid case passes when the reader accepts the document, because the reader does not validate. The run reads with DTD processing on, which the public options allow, and with the external access that the public options do not expose.
+
+The failures are listed in the committed baseline `tests/conformance/baselines/xmlconf` (one file per test set), and a change that adds a failure fails the build:
 
 | Failure class | Cases | Reason |
 | --- | --- | --- |
@@ -360,13 +366,21 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 
 The reader applies the name rules of the Fifth Edition by default. `XmlReaderOptions.WithNameEdition(NameEdition.Xml10SecondEdition)` selects the closed name classes of XML 1.0 editions one to four (Appendix B) for the names of the document and of the document type declaration: element, attribute, processing instruction target, entity, and notation names, and the names and name tokens of the declarations. The check of name tokens in attribute values by the DTD validation is not affected.
 
-**Rate: 100.0%** (313 of 313 applicable cases). The run reads the 313 cases that the catalog marks for editions one to four only and for XML 1.0 with `NameEdition.Xml10SecondEdition`, with the same external access as the reader run. 312 are not-well-formed cases, which the reader must reject, and 1 is an error case, for which a report is optional. 310 of them are in the excluded class of the table above; the other 3 are excluded as XML 1.1 recommendation cases from the reader run but are XML 1.0 documents. The reader run itself is unchanged.
+<!-- conformance:xml-editions:begin -->
+**Rate: 100.0%** (313 of 313 applicable cases).
+<!-- conformance:xml-editions:end -->
+
+The run reads the cases that the catalog marks for editions one to four only and for XML 1.0 with `NameEdition.Xml10SecondEdition`, with the same external access as the reader run. 312 are not-well-formed cases, which the reader must reject, and 1 is an error case, for which a report is optional. 310 of them are in the excluded class of the table above; the other 3 are excluded as XML 1.1 recommendation cases from the reader run but are XML 1.0 documents. The reader run itself is unchanged.
 
 ### DTD validation conformance
 
-**Validation rate: 99.8%** (942 of 943 applicable cases). The run feeds the 957 valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
+<!-- conformance:xml-validation:begin -->
+**Validation rate: 99.8%** (942 of 943 applicable cases). The selection has 957 valid and invalid cases; 14 cases are not run and 1 case fails.
+<!-- conformance:xml-validation:end -->
 
-14 cases are not run, because the reader cannot read them; they are skipped, count neither as passed nor as failed, and stay in the reader baseline:
+The run feeds the valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
+
+The cases that are not run are the ones the reader cannot read; they are skipped, count neither as passed nor as failed, and stay in the reader baseline:
 
 | Not run | Cases | Reason |
 | --- | --- | --- |
@@ -375,7 +389,7 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 | Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
 
-1 case fails, all of them invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
+The cases that fail are all invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
 
 | Failure class | Cases | Reason |
 | --- | --- | --- |

@@ -179,24 +179,26 @@ templates/             # Documentation and file templates
 
 Each rate is passed / (passed + failed), truncated to one decimal. Skipped and excluded cases are not counted. A failure is either fixed or listed in a committed known-failure baseline under `tests/conformance/baselines/`; a failure outside the baseline and a baselined case that passes both fail the run. The suites are pinned by checksum in `tests/conformance/suites/` and are never committed.
 
-The rates were measured on `main` at commit `a2d4119` with `net10.0`. The `Conformance` workflow (`.github/workflows/conformance.yml`) publishes the same rate rows in its job summary: the runners append them to the file named by the `GITHUB_STEP_SUMMARY` environment variable, so set that variable to a file path to get the rows locally. The rows below that name a test project and a filter come from that summary: run `dotnet test --project tests/<project> --configuration Release --framework net10.0 --treenode-filter "<filter>"`.
+The rates are generated from a conformance run on `net10.0`, see [Generated README figures](tests/conformance/suites/README.md#generated-readme-figures). The `Conformance` workflow (`.github/workflows/conformance.yml`) publishes the same rate rows in its job summary: the runners append them to the file named by the `GITHUB_STEP_SUMMARY` environment variable, so set that variable to a file path to get the rows locally. The rows below that name a test project and a filter come from that summary: run `dotnet test --project tests/<project> --configuration Release --framework net10.0 --treenode-filter "<filter>"`.
 
+<!-- conformance:root:begin -->
 | Suite | Package | Applicable | Passed | Rate | Measured with |
 | --- | --- | ---: | ---: | ---: | --- |
 | W3C XML Conformance Test Suite (xmlconf), non-validating reader | `NetEvolve.Schemas.Xml` | 2,001 | 1,980 | 98.9% | [Xml package readme](src/NetEvolve.Schemas.Xml/README.md#conformance); 21 baselined cases in `tests/conformance/baselines/xmlconf` |
-| xmlconf, DTD validation | `NetEvolve.Schemas.Xml` | 943 | 931 | 98.7% | `NetEvolve.Schemas.Xml.Tests.Integration`, filter `/*/*/*Xml*Conf*SuiteTests/*`; 12 baselined, 14 skipped |
-| W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 14,548 | 14,508 | 99.7% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 40 baselined cases in `tests/conformance/baselines/qt3`, 738 skipped |
-| W3C XML Schema Test Suite (XSTS) 1.0, schema tests | `NetEvolve.Schemas.Xsd` | 14,357 | 14,236 | 99.1% | `NetEvolve.Schemas.Xsd.Tests.Integration`, filter `/*/*Conformance*/*/*`; 121 baselined cases |
-| XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 24,914 | 24,018 | 96.4% | same run; 896 baselined cases |
-| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,389 | 0 | 0.0% | derived from the same run: the row for all of XSTS (80,660 applicable, 38,254 passed, 47.4%) minus both XSTS 1.0 rows |
-| Schematron conformance suite 2.0, bindings `xslt-1` and `xslt-2` | `NetEvolve.Schemas.Schematron` | 84 | 55 | 65.4% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*Conformance*/*/*`; 29 baselined cases in `tests/conformance/baselines/schematron-conformance`, 3 excluded |
+| xmlconf, DTD validation | `NetEvolve.Schemas.Xml` | 943 | 942 | 99.8% | `NetEvolve.Schemas.Xml.Tests.Integration`, filter `/*/*/*Xml*Conf*SuiteTests/*`; 1 baselined, 14 skipped |
+| W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 15,286 | 15,228 | 99.6% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 58 baselined cases in `tests/conformance/baselines/qt3`, 0 skipped |
+| W3C XML Schema Test Suite (XSTS) 1.0, schema tests | `NetEvolve.Schemas.Xsd` | 14,364 | 14,339 | 99.8% | `NetEvolve.Schemas.Xsd.Tests.Integration`, filter `/*/*Conformance*/*/*`; 25 baselined cases |
+| XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 25,017 | 24,982 | 99.8% | same run; 35 baselined cases |
+| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,148 | 99.0% | same run; 392 baselined cases |
+| Schematron conformance suite 2.0, bindings `xslt-1` and `xslt-2` | `NetEvolve.Schemas.Schematron` | 166 | 144 | 86.7% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*Conformance*/*/*`; 22 baselined cases in `tests/conformance/baselines/schematron-conformance`, excluded cases are listed in the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#excluded-cases) |
 | EN 16931 (CEN) validation artefacts 1.3.17, golden tests | `NetEvolve.Schemas.Schematron` | 1,174 | 1,174 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931GoldenTests/*`; no baselined cases |
 | EN 16931 (CEN) 1.3.17, EDIFACT binding, ISO 20625 XML examples | `NetEvolve.Schemas.Schematron` | 9 | 9 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931ExtendedGoldenTests/*`; no baselined cases |
 | EN 16931 (CEN) 1.3.17, UBL rule set, complete invoices of `test/testfiles` | `NetEvolve.Schemas.Schematron` | 29 | 29 | 100.0% | same run; no baselined cases |
+<!-- conformance:root:end -->
 
 Not yet reported:
 
-- **QT3 XPath 3.0 and 3.1.** The tiers run in `Qt3Xp3ConformanceTests` against the baselines `tests/conformance/baselines/qt3-xp30` (2,905 known-failure entries) and `qt3-xp31` (1,483 entries), but no rate is published yet, and the QT3 runner has no XPath 3.0 mode. A case that needs XPath 3.x syntax or functions is a known failure until the XPath package supports it ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)).
+- **QT3 XPath 3.0 and 3.1.** The tiers run in `Qt3Xp3ConformanceTests` against the baselines `tests/conformance/baselines/qt3-xp30` and `qt3-xp31`. Their figures are in the [XPath package readme](src/NetEvolve.Schemas.XPath/README.md#xpath-30-and-31) and not in the table above, and the QT3 runner has no XPath 3.0 mode. A case that needs XPath 3.x syntax or functions is a known failure until the XPath package supports it ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)).
 - **Further Schematron rule sets.** Manifests for more rule sets are pinned in `tests/conformance/suites/`; no rate is published for them.
 
 The table is updated by hand and can lag behind CI between releases.
