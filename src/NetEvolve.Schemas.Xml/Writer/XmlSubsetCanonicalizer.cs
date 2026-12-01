@@ -55,10 +55,11 @@ public static class XmlSubsetCanonicalizer
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(root.Tree, nameof(root));
 
-        ArgumentOutOfRangeException.ThrowIfLessThan((int)method, (int)XmlCanonicalizationMethod.Xml10);
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)method, (int)XmlCanonicalizationMethod.Xml10, nameof(method));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(
             (int)method,
-            (int)XmlCanonicalizationMethod.Exclusive10WithComments
+            (int)XmlCanonicalizationMethod.Exclusive10WithComments,
+            nameof(method)
         );
 
         var exclusive =
@@ -286,7 +287,7 @@ public static class XmlSubsetCanonicalizer
                 ancestor = ancestor.Parent
             )
             {
-                baseDone |= _included(ancestor);
+                baseDone |= _included(ancestor) && HasIncludedBase(ancestor);
                 for (var a = ancestor.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
                 {
                     if (Str(a, a.Name.NamespaceUri) != XmlNamespace)
@@ -317,10 +318,28 @@ public static class XmlSubsetCanonicalizer
                     joined = Join(joined, bases[i]);
                 }
 
-                result.Add(new Attr(XmlNamespace, "base", "xml", ownBase is null ? joined : Join(joined, ownBase)));
+                var value = ownBaseIncluded ? Join(joined, ownBase!) : joined;
+                if (value.Length > 0)
+                {
+                    result.Add(new Attr(XmlNamespace, "base", "xml", value));
+                }
             }
 
             return result;
+        }
+
+        // An included element ends the xml:base chain only when it renders its own xml:base.
+        private bool HasIncludedBase(XmlNode element)
+        {
+            for (var a = element.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
+            {
+                if (Str(a, a.Name.NamespaceUri) == XmlNamespace && Str(a, a.Name.Local) == "base" && _included(a))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         // Namespace declarations to render for an included element; updates the rendered state that its descendants compare with.
@@ -410,14 +429,18 @@ public static class XmlSubsetCanonicalizer
         }
     }
 
+    // A lone surrogate compares as its own code unit instead of throwing.
+    private static int CodePoint(string value, int index) =>
+        char.IsSurrogatePair(value, index) ? char.ConvertToUtf32(value, index) : value[index];
+
     private static int CompareCodePoints(string left, string right)
     {
         int i = 0,
             j = 0;
         while (i < left.Length && j < right.Length)
         {
-            var a = char.ConvertToUtf32(left, i);
-            var b = char.ConvertToUtf32(right, j);
+            var a = CodePoint(left, i);
+            var b = CodePoint(right, j);
             if (a != b)
             {
                 return a < b ? -1 : 1;
