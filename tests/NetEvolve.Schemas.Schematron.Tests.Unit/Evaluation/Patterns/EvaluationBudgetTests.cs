@@ -1,7 +1,11 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
 
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
+using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Seams;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternModel;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternTree;
 
@@ -20,6 +24,49 @@ public class EvaluationBudgetTests
         // Three visited nodes (document, a, b) and one firing of r1.
         await Assert.That(summary.IsTruncated).IsFalse();
         await Assert.That(budget.Used).IsEqualTo(4);
+    }
+
+    [Test]
+    public async Task Work_SharesTheUnitsWithTheXPathWorkBudget()
+    {
+        var budget = new EvaluationBudget(10);
+
+        _ = budget.Work.Charge(4);
+        _ = budget.Charge(1);
+
+        await Assert.That(budget.Used).IsEqualTo(5);
+        await Assert.That(budget.Work.Used).IsEqualTo(5);
+        await Assert.That(budget.Work.Limit).IsEqualTo(10);
+    }
+
+    [Test]
+    public async Task Budget_SpentByXPathEvaluation_StopsTheNextPatternWithNes3503()
+    {
+        var budget = new EvaluationBudget(1);
+        var schema = Schema(Pattern("p", Rule("r1", "a", Holds())));
+        using var h = new PatternHarness(schema, E("a"), budget: budget);
+        using var run = (XPathQueryRun)
+            new XPathQueryBinding("xpath2", allowsXsltInstructions: false).BeginRun(
+                new QueryResources(DenyAllResourceResolver.Instance),
+                default
+            );
+        run.WorkBudget = budget.Work;
+        var scope = new QueryStaticScope([], [], "file:///x.xml", SchematronEdition.Iso2016, null);
+        _ = new XPathQueryBinding("xpath2", allowsXsltInstructions: false).TryCompile(
+            "count(//*) = 2".AsSpan(),
+            QueryExpressionKind.Boolean,
+            scope,
+            out var expression,
+            out _
+        );
+
+        var status = run.TryEvaluateBoolean(expression, new QueryFocus(h.Document, 1, 1), out _);
+        var summary = h.Evaluate();
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(budget.IsExhausted).IsTrue();
+        await Assert.That(summary.StopCode).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(h.Log.Sequence).DoesNotContain("fired:r1");
     }
 
     [Test]
