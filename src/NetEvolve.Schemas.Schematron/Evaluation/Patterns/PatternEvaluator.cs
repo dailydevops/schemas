@@ -106,6 +106,12 @@ internal sealed class PatternEvaluator
     /// <summary>Gets the number of walks over the whole instance: one per pattern for a single pattern, otherwise one for all patterns.</summary>
     internal int Traversals => _traversals;
 
+    /// <summary>
+    /// Gets or sets the nodes selected by <c>phase/@from</c>: when set, a node is visited only if it is one of them or a descendant of one (#385).
+    /// An empty set fires nothing.
+    /// </summary>
+    internal HashSet<XmlNode>? Scope { get; set; }
+
     private bool IssueLimitReached => _events.HasDroppedError || _problems.HasDroppedError;
 
     private bool BudgetExhausted => _budget is { IsExhausted: true };
@@ -278,12 +284,31 @@ internal sealed class PatternEvaluator
         return default;
     }
 
+    // The node or one of its ancestors is selected; an attribute is a descendant of its element.
+    private static bool InScope(HashSet<XmlNode> scope, XmlNode node)
+    {
+        for (; !node.IsEmpty; node = node.Parent)
+        {
+            if (scope.Contains(node))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Returns true when the run must end.
     private bool Visit(CompiledRuleSet set, XmlNode node)
     {
         if ((++_visited & CancellationMask) == 0)
         {
             _cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        if (Scope is { } scope && !InScope(scope, node))
+        {
+            return StopRequested;
         }
 
         // One unit per visited node.

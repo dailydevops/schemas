@@ -8,9 +8,8 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// <summary>
 /// Resolves the requested phase of a built schema (design #137 AP-8): <c>#ALL</c> activates every non-abstract pattern and group,
 /// <c>#DEFAULT</c> means <c>defaultPhase</c> or <c>#ALL</c>, any other name is a phase id. <c>#ANY</c> is an ordinary unknown name
-/// (<c>SCH-PHASE-UNKNOWN</c>). <c>phase/@from</c> is deferred (#385): a phase that carries one is
-/// <c>SCH-UNSUPPORTED</c>, whether or not it is selected, because the parser keeps it as raw text. <c>phase/@when</c> (#386) is not checked here: the
-/// planner compiles it for the selected phase and a run evaluates it. Active patterns keep schema
+/// (<c>SCH-PHASE-UNKNOWN</c>). <c>phase/@from</c> (#385) and <c>phase/@when</c> (#386) are not checked here: the
+/// planner compiles them for the selected phase and a run evaluates them. Active patterns keep schema
 /// document order and an <c>active</c> element naming an abstract pattern activates nothing; an id that names no pattern or group is
 /// <c>SCH-IDREF-UNRESOLVED</c>. Limitation: the problems are raised in the compile stage, not the load stage of the design.
 /// </summary>
@@ -32,11 +31,6 @@ internal static class PhaseSelector
 
         selection = new PhaseSelection(All, [], []);
         var ok = true;
-        foreach (var phase in schema.Phases)
-        {
-            ok &= Check(phase, "from", phase.From, problems);
-        }
-
         var name = requested;
         if (Same(name, Default))
         {
@@ -116,23 +110,6 @@ internal static class PhaseSelector
     }
 
     private static bool Same(string? left, string? right) => string.Equals(left, right, StringComparison.Ordinal);
-
-    private static bool Check(SchematronPhase phase, string attribute, string? value, IProblemSink problems)
-    {
-        if (string.IsNullOrEmpty(value))
-        {
-            return true;
-        }
-
-        problems.Add(
-            new SchematronProblem(
-                SchematronDiagnosticCodes.Unsupported,
-                $"The attribute '{attribute}' of phase '{phase.Id}' is not supported.",
-                phase.Location
-            )
-        );
-        return false;
-    }
 
     private static bool Exists(IReadOnlyList<SchematronPatternBase> patterns, string id)
     {

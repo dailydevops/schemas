@@ -17,7 +17,8 @@ internal sealed class ScopePlan
         int patternStart,
         int ruleStart,
         int slotCount,
-        QueryExpression? phaseWhen = null
+        QueryExpression? phaseWhen = null,
+        QueryExpression? phaseFrom = null
     )
     {
         ArgumentNullException.ThrowIfNull(globals);
@@ -36,6 +37,7 @@ internal sealed class ScopePlan
         RuleStart = ruleStart;
         SlotCount = slotCount;
         PhaseWhen = phaseWhen;
+        PhaseFrom = phaseFrom;
     }
 
     /// <summary>Gets the schema-level parameters and variables.</summary>
@@ -64,6 +66,12 @@ internal sealed class ScopePlan
     /// the document node as the context item, in the scope of the schema and phase variables; a false result activates no pattern (#386).
     /// </summary>
     internal QueryExpression? PhaseWhen { get; }
+
+    /// <summary>
+    /// Gets the compiled <see langword="from"/> of the selected phase, or <see langword="null"/> for none. A run evaluates it once per document
+    /// with the document node as the context item; active patterns fire only on descendant-or-self nodes of the selected nodes (#385).
+    /// </summary>
+    internal QueryExpression? PhaseFrom { get; }
 
     /// <summary>Gets the number of slots a run needs.</summary>
     internal int SlotCount { get; }

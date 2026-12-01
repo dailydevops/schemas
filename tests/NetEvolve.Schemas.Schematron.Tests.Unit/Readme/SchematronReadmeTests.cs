@@ -484,31 +484,6 @@ public class SchematronReadmeTests
     }
 
     [Test]
-    [Arguments("<sch:phase id=\"p\" from=\"order\"><sch:active pattern=\"a\"/></sch:phase>", "p")]
-    public async Task UnsupportedSchematronConstruct_IsRejectedAtBuild(
-        string fragment,
-        string phase,
-        CancellationToken cancellationToken
-    )
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var schema = $"""
-            <sch:schema xmlns:sch="http://purl.oclc.org/dsdl/schematron" schematronEdition="2025">
-              {fragment}
-              <sch:pattern id="a"><sch:rule context="order"><sch:assert test="true()"/></sch:rule></sch:pattern>
-            </sch:schema>
-            """;
-        var builder = SchemaValidator.ForSchematron(schema).WithPhase(phase);
-
-        var failure = await Assert
-            .That(async () => await builder.BuildAsync(cancellationToken))
-            .Throws<SchemaCompilationException>();
-
-        await Assert.That(failure!.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(failure.Issues[0].Code.ToString()).IsEqualTo("NES3007");
-    }
-
-    [Test]
     public async Task DocumentTypeDeclaration_InTheInstance_IsRejected(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

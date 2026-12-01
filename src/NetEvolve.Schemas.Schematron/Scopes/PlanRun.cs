@@ -86,34 +86,57 @@ internal sealed class PlanRun
             patterns.Add(PlanPattern(pattern, patternStart, ruleStart));
         }
 
-        QueryExpression? when = null;
-        if (selection.Phase is { When: { Length: > 0 } text } phase)
+        var when = CompilePhaseExpression(
+            selection.Phase?.When,
+            patternStart,
+            QueryExpressionKind.Boolean,
+            selection.Phase
+        );
+        var from = CompilePhaseExpression(
+            selection.Phase?.From,
+            patternStart,
+            QueryExpressionKind.Nodes,
+            selection.Phase
+        );
+
+        plan = new ScopePlan(
+            globals,
+            phaseLets,
+            patterns,
+            globalScope,
+            patternStart,
+            ruleStart,
+            _names.Length,
+            when,
+            from
+        );
+        return _ok;
+    }
+
+    // The phase variables are visible; the pattern block is not. A compile problem fails the build.
+    private QueryExpression? CompilePhaseExpression(
+        string? text,
+        int patternStart,
+        QueryExpressionKind kind,
+        SchematronPhase? phase
+    )
+    {
+        if (phase is null || string.IsNullOrEmpty(text))
         {
-            // The phase variables are visible; the pattern block is not. A compile problem fails the build.
-            Clear(patternStart);
-            var scope = Snapshot(patternStart, null);
-            if (
-                _binding.TryCompile(
-                    text.AsSpan(),
-                    QueryExpressionKind.Boolean,
-                    scope,
-                    out var compiled,
-                    out var problem
-                )
-            )
-            {
-                when = compiled.At(phase.Location);
-            }
-            else
-            {
-                problem = problem.At(phase.Location);
-                _problems.Add(in problem);
-                _ok = false;
-            }
+            return null;
         }
 
-        plan = new ScopePlan(globals, phaseLets, patterns, globalScope, patternStart, ruleStart, _names.Length, when);
-        return _ok;
+        Clear(patternStart);
+        var scope = Snapshot(patternStart, null);
+        if (_binding.TryCompile(text.AsSpan(), kind, scope, out var compiled, out var problem))
+        {
+            return compiled.At(phase.Location);
+        }
+
+        problem = problem.At(phase.Location);
+        _problems.Add(in problem);
+        _ok = false;
+        return null;
     }
 
     // The lets of the active patterns become schema-level lets after the schema lets, in document order (#615, option B of #150 EP-4): the
