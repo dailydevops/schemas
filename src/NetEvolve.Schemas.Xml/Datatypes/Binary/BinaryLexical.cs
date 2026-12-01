@@ -16,6 +16,16 @@ internal static class BinaryLexical
     );
 #endif
 
+#if NET10_0_OR_GREATER
+    private static readonly System.Buffers.SearchValues<char> Base64Alphabet = System.Buffers.SearchValues.Create(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    );
+
+    private static readonly System.Buffers.SearchValues<char> HexDigits = System.Buffers.SearchValues.Create(
+        "0123456789ABCDEFabcdef"
+    );
+#endif
+
     /// <summary>Checks a lexical form and counts its octets.</summary>
     /// <param name="lexical">The lexical form; whitespace is not handled here, only the single spaces that base64Binary allows.</param>
     /// <param name="kind">The lexical space.</param>
@@ -131,14 +141,26 @@ internal static class BinaryLexical
     {
         octets = 0;
         offset = 0;
-        for (var i = 0; i < lexical.Length; i++)
+#if NET10_0_OR_GREATER
+        if (lexical.Length >= RuntimeDecoderLength)
         {
-            if (Hex(lexical[i]) < 0)
+            var bad = lexical.IndexOfAnyExcept(HexDigits);
+            if (bad >= 0)
             {
-                offset = i;
+                offset = bad;
                 return DatatypeError.InvalidCharacter;
             }
         }
+        else
+#endif
+            for (var i = 0; i < lexical.Length; i++)
+            {
+                if (Hex(lexical[i]) < 0)
+                {
+                    offset = i;
+                    return DatatypeError.InvalidCharacter;
+                }
+            }
 
         if ((lexical.Length & 1) != 0)
         {
@@ -158,12 +180,7 @@ internal static class BinaryLexical
         offset = 0;
 
         // The leading run of alphabet characters needs none of the space and padding rules.
-        var run = 0;
-        while (run < lexical.Length && Base64Index(lexical[run]) >= 0)
-        {
-            run++;
-        }
-
+        var run = Base64Run(lexical);
         var data = run;
         var padding = 0;
         var lastDataOffset = run > 0 ? run - 1 : 0;
@@ -209,8 +226,10 @@ internal static class BinaryLexical
                 return DatatypeError.InvalidLexicalForm;
             }
 
-            data++;
-            lastDataOffset = i;
+            var more = Base64Run(lexical.Slice(i));
+            data += more;
+            lastDataOffset = i + more - 1;
+            i += more - 1;
         }
 
         var error = CheckBase64Tail(lexical, data, padding, lastDataOffset, out offset);
@@ -220,6 +239,25 @@ internal static class BinaryLexical
         }
 
         return error;
+    }
+
+    // The length of the leading run of alphabet characters.
+    private static int Base64Run(ReadOnlySpan<char> text)
+    {
+#if NET10_0_OR_GREATER
+        if (text.Length >= RuntimeDecoderLength)
+        {
+            var end = text.IndexOfAnyExcept(Base64Alphabet);
+            return end < 0 ? text.Length : end;
+        }
+#endif
+        var run = 0;
+        while (run < text.Length && Base64Index(text[run]) >= 0)
+        {
+            run++;
+        }
+
+        return run;
     }
 
     // The first sign needs two or three data characters in the group, the second exactly two.

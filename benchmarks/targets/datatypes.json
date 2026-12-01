@@ -316,5 +316,65 @@
     "name": "DescriptorParseBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 2500.0,
     "allocatedBytes": 1448
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64(Size=Short)",
+    "meanNs": 16.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64(Size=Typical)",
+    "meanNs": 24.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64(Size=Long)",
+    "meanNs": 400.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64Wrapped(Size=Short)",
+    "meanNs": 24.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64Wrapped(Size=Typical)",
+    "meanNs": 25.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanBase64Wrapped(Size=Long)",
+    "meanNs": 1500.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanHex(Size=Short)",
+    "meanNs": 18.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanHex(Size=Typical)",
+    "meanNs": 21.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ScanHex(Size=Long)",
+    "meanNs": 400.0,
+    "allocatedBytes": 0
+  },
+  {
+    "name": "BinaryScanBenchmarks.ParseHex(Size=Short)",
+    "meanNs": 40.0,
+    "allocatedBytes": 32
+  },
+  {
+    "name": "BinaryScanBenchmarks.ParseHex(Size=Typical)",
+    "meanNs": 320.0,
+    "allocatedBytes": 72
+  },
+  {
+    "name": "BinaryScanBenchmarks.ParseHex(Size=Long)",
+    "meanNs": 12000.0,
+    "allocatedBytes": 3096
   }
 ]
