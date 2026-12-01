@@ -67,13 +67,16 @@ public class XIncludeAttributeFactsTests
     }
 
     [Test]
-    public async Task NamespaceDeclarationInfo_AfterHeldFallbackAttribute_IsNotAppliedToTheStaleAttribute()
+    public async Task NamespaceDeclarationInfo_AfterHeldFallbackAttribute_IsNotAppliedToTheStaleAttribute(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         // The tag of f is flushed with its held attribute; the reader then reports facts for the declaration on g.
         const string xml =
             $"<!DOCTYPE r [<!ATTLIST f i ID #IMPLIED>]><r xmlns:xi=\"{Xi}\"><xi:include href=\"missing.xml\" xmlns:p=\"urn:p\"><xi:fallback><f i=\"n1\"><g xmlns:q=\"urn:q\"/></f></xi:fallback></xi:include></r>";
         var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
-        using var run = new XIncludeRun(resolver, new FakeProblemSink(), RootUri, null, CancellationToken.None);
+        using var run = new XIncludeRun(resolver, new FakeProblemSink(), RootUri, null, cancellationToken);
         var sink = new DeclarationInfoSink(run);
 
         XmlTreePump.Pump(LoadWithDtd(xml), sink);
