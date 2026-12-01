@@ -75,6 +75,45 @@ public class WorkBudgetTests
     }
 
     [Test]
+    [Arguments("descendant::node()[true()]")]
+    [Arguments("descendant::*[position() > 0]")]
+    [Arguments("//@*")]
+    [Arguments("descendant-or-self::node()/@*")]
+    public async Task Path_LargeStepWithoutDirectDelivery_IsCutOffMidWalk(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = AxisFixture.Build(fanOut: 100);
+        var budget = new XPathWorkBudget(1500);
+        using var context = new XPathEvaluationContext { WorkBudget = budget };
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(tree.Document)));
+
+        var result = XPathExpression.Compile(expression, AxisFixture.Statics).TryEvaluate(context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
+        await Assert.That(result.Diagnostic.QName).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded);
+        await Assert.That(budget.Used).IsLessThan(5000);
+    }
+
+    [Test]
+    public async Task Path_IndexedDescendantAttributes_AreCharged(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = AxisFixture.Build(fanOut: 100);
+        var budget = new XPathWorkBudget(1);
+        using var context = new XPathEvaluationContext { WorkBudget = budget };
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(tree.Document)));
+
+        var result = XPathExpression.Compile("//@id", AxisFixture.Statics).TryEvaluate(context);
+
+        await Assert.That(result.Diagnostic.QName).IsEqualTo(XPathLimitErrors.WorkBudgetExceeded);
+    }
+
+    [Test]
     public async Task Path_BeyondTheBudget_EndsInTheCodedDiagnostic(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
