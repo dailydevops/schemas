@@ -53,6 +53,7 @@ internal static class XmlCodePointReader
             XmlInputEncoding.Ebcdic or XmlInputEncoding.Cp037 or XmlInputEncoding.Cp500 or XmlInputEncoding.Cp1047 =>
                 ReadEbcdic(encoding, source, out consumed, out codePoint),
             XmlInputEncoding.EucJp => ReadEucJp(source, out consumed, out codePoint),
+            XmlInputEncoding.ShiftJis => ReadShiftJis(source, out consumed, out codePoint),
             _ => ReadSingleByte(source, 0xFF, out consumed, out codePoint),
         };
     }
@@ -93,6 +94,44 @@ internal static class XmlCodePointReader
         }
 
         if (trail is < 0xA1 or > 0xFE || !XmlEucJpTables.TryMap(codePoint, trail, out var value))
+        {
+            return ReadStatus.Invalid;
+        }
+
+        consumed = 2;
+        codePoint = value;
+        return ReadStatus.Ok;
+    }
+
+    // Shift_JIS (code page 932): single bytes 0x00 to 0x7F (ASCII) and 0xA1 to 0xDF (half-width katakana), two-byte sequences
+    // with a lead of 0x81 to 0x9F or 0xE0 to 0xFC. 0x80, 0xA0, 0xFD to 0xFF, the user-defined rows and unmapped cells are malformed.
+    private static ReadStatus ReadShiftJis(ReadOnlySpan<byte> source, out int consumed, out int codePoint)
+    {
+        consumed = 1;
+        codePoint = source[0];
+        if (codePoint < 0x80)
+        {
+            return ReadStatus.Ok;
+        }
+
+        if (codePoint is >= 0xA1 and <= 0xDF)
+        {
+            codePoint += 0xFF61 - 0xA1;
+            return ReadStatus.Ok;
+        }
+
+        if (codePoint is 0x80 or 0xA0 or > 0xFC)
+        {
+            return ReadStatus.Invalid;
+        }
+
+        if (source.Length < 2)
+        {
+            return ReadStatus.NeedMoreData;
+        }
+
+        var trail = source[1];
+        if (trail is < 0x40 or 0x7F or > 0xFC || !XmlShiftJisTables.TryMap(codePoint, trail, out var value))
         {
             return ReadStatus.Invalid;
         }
