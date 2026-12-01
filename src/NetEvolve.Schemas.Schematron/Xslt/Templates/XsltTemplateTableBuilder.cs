@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
+using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
@@ -12,6 +13,7 @@ internal sealed class XsltTemplateTableBuilder
 {
     private readonly Dictionary<XPathQName, (XsltTemplateComponent Template, int Precedence)> _byName = [];
     private readonly List<XsltMatchRule> _rules = [];
+    private readonly Dictionary<string, (XsltModeComponent Mode, int Precedence)> _modes = [];
 
     /// <summary>Adds a matching template to the rules; the same template at the same precedence is added once.</summary>
     /// <param name="template">The template; its match pattern is set.</param>
@@ -30,6 +32,36 @@ internal sealed class XsltTemplateTableBuilder
         }
 
         _rules.Add(new XsltMatchRule(template, precedence, _rules.Count, firstImported));
+    }
+
+    /// <summary>Adds an <c>xsl:mode</c> declaration; the declaration of the higher precedence wins.</summary>
+    /// <param name="mode">The mode.</param>
+    /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
+    /// <param name="problem">The problem when the result is <see langword="false"/>: NES3200 with <c>XTSE0545</c>.</param>
+    /// <returns><see langword="false"/> when a declaration of the same mode and precedence sets other values.</returns>
+    internal bool TryAddMode(XsltModeComponent mode, int precedence, out SchematronProblem problem)
+    {
+        ArgumentNullException.ThrowIfNull(mode);
+
+        problem = default;
+        if (!_modes.TryGetValue(mode.Key, out var existing) || precedence > existing.Precedence)
+        {
+            _modes[mode.Key] = (mode, precedence);
+            return true;
+        }
+
+        if (existing.Precedence != precedence || existing.Mode.Agrees(mode))
+        {
+            return true;
+        }
+
+        problem = new SchematronProblem(
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The mode '{mode.Key}' is declared more than once at the same import precedence with different attributes; the other declaration is at line {existing.Mode.Location.Line}.",
+            mode.Location,
+            "XTSE0545"
+        );
+        return false;
     }
 
     /// <summary>Adds a template.</summary>
@@ -67,7 +99,7 @@ internal sealed class XsltTemplateTableBuilder
     /// <returns>The table.</returns>
     internal XsltTemplateTable Build()
     {
-        if (_byName.Count == 0 && _rules.Count == 0)
+        if (_byName.Count == 0 && _rules.Count == 0 && _modes.Count == 0)
         {
             return XsltTemplateTable.Empty;
         }
@@ -78,6 +110,12 @@ internal sealed class XsltTemplateTableBuilder
             byName.Add(pair.Key, pair.Value.Template);
         }
 
-        return new XsltTemplateTable(byName, _rules.ToArray());
+        var modes = new Dictionary<string, XsltModeComponent>(_modes.Count, StringComparer.Ordinal);
+        foreach (var pair in _modes)
+        {
+            modes.Add(pair.Key, pair.Value.Mode);
+        }
+
+        return new XsltTemplateTable(byName, _rules.ToArray(), modes);
     }
 }

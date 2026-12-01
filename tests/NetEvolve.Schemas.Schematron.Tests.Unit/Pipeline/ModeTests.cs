@@ -180,7 +180,7 @@ public class ModeTests
     public async Task XslMode_OnNoMatchDeepCopy_CopiesTheSubtree() =>
         await AssertValid(
             Principal(
-                Mode("name=\"m\" on-no-match=\"deep-copy\"") + Runs + Check("count(f:runm(.)[self::b]/c) = 1"),
+                Mode("name=\"m\" on-no-match=\"deep-copy\"") + Runs + Check("count(f:runm(.)[1]/c) = 1"),
                 "xslt3"
             ),
             "<a><b><c/></b></a>"
@@ -194,7 +194,7 @@ public class ModeTests
                     + Tpl("c", "m", "<z/>")
                     + Runs
                     + Check(
-                        "count(f:runm(.)[self::b]/z) = 1 and count(f:runm(.)[self::b]/c) = 0 and f:runm(.)[self::b]/@k = 'v'"
+                        "count(f:runm(.)[1]/*[local-name() = 'z']) = 1 and count(f:runm(.)[1]/c) = 0 and f:runm(.)[1]/@k = 'v'"
                     ),
                 "xslt3"
             ),
