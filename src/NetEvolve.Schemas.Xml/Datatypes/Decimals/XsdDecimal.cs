@@ -122,7 +122,7 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     /// <summary>Creates a normalized value from a magnitude kept inline, without a <see cref="BigInteger"/>.</summary>
     /// <param name="negative"><see langword="true"/> for a negative value.</param>
     /// <param name="magnitude">The magnitude of the mantissa.</param>
-    /// <param name="scale">The scale before normalization, between 0 and 19.</param>
+    /// <param name="scale">The scale before normalization.</param>
     /// <returns>The value, normalized as the public constructor does.</returns>
     internal static XsdDecimal FromInline(bool negative, ulong magnitude, int scale)
     {
