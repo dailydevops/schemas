@@ -99,6 +99,26 @@ public abstract class XmlTree
     /// <returns>The string value.</returns>
     protected internal abstract string GetStringValue(int index);
 
+    /// <summary>Copies the string value of a node into a caller-provided buffer.</summary>
+    /// <param name="index">The node index.</param>
+    /// <param name="destination">The buffer that receives the characters.</param>
+    /// <param name="charsWritten">The number of characters written; zero when the buffer is too small.</param>
+    /// <returns><see langword="true"/> when the whole string value fit into <paramref name="destination"/>; otherwise <see langword="false"/> and nothing is written.</returns>
+    /// <remarks>The default implementation copies <see cref="GetStringValue(int)"/>; a tree that can slice its text overrides it without allocating.</remarks>
+    protected internal virtual bool TryCopyStringValue(int index, Span<char> destination, out int charsWritten)
+    {
+        var value = GetStringValue(index);
+        if (value.Length > destination.Length)
+        {
+            charsWritten = 0;
+            return false;
+        }
+
+        value.AsSpan().CopyTo(destination);
+        charsWritten = value.Length;
+        return true;
+    }
+
     /// <summary>Gets the base URI of a node.</summary>
     /// <param name="index">The node index.</param>
     /// <returns>The base URI, <see langword="null"/> when there is none.</returns>

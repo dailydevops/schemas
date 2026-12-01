@@ -75,6 +75,13 @@ public readonly struct XmlNode : IEquatable<XmlNode>
     /// <summary>Gets the string value.</summary>
     public string StringValue => _tree!.GetStringValue(Index);
 
+    /// <summary>Copies the string value into a buffer without building an intermediate string for document and element nodes.</summary>
+    /// <param name="destination">The buffer that receives the characters.</param>
+    /// <param name="charsWritten">The number of characters written; zero when the buffer is too small.</param>
+    /// <returns><see langword="true"/> when the whole string value fit into <paramref name="destination"/>; otherwise <see langword="false"/> and nothing is written.</returns>
+    public bool TryCopyStringValue(Span<char> destination, out int charsWritten) =>
+        _tree!.TryCopyStringValue(Index, destination, out charsWritten);
+
     /// <summary>Gets the base URI, <see langword="null"/> when there is none.</summary>
     public Uri? BaseUri => _tree!.GetBaseUri(Index);
 

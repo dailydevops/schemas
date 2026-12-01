@@ -331,6 +331,26 @@ public sealed class XmlDocumentTree : XmlTree
     }
 
     /// <inheritdoc />
+    protected internal override bool TryCopyStringValue(int index, Span<char> destination, out int charsWritten)
+    {
+        if (KindOf(index) == XmlNodeKind.Namespace)
+        {
+            return base.TryCopyStringValue(index, destination, out charsWritten);
+        }
+
+        var value = GetStringValueSpan(index);
+        if (value.Length > destination.Length)
+        {
+            charsWritten = 0;
+            return false;
+        }
+
+        value.CopyTo(destination);
+        charsWritten = value.Length;
+        return true;
+    }
+
+    /// <inheritdoc />
     protected internal override Uri? GetBaseUri(int index)
     {
         // Namespace, attribute, text, comment and processing instruction nodes take the base URI of their parent.

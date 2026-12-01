@@ -273,6 +273,7 @@ public class XmlTreeContractTests
         nameof(XmlNode.Tree),
         nameof(XmlNode.Index),
         nameof(XmlNode.IsEmpty),
+        nameof(XmlNode.TryCopyStringValue),
         nameof(Equals),
         nameof(GetHashCode),
         nameof(ToString),
