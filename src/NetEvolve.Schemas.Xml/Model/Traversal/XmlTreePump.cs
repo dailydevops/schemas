@@ -3,6 +3,8 @@ namespace NetEvolve.Schemas.Xml.Model.Traversal;
 using System;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Reader.Core;
 
 /// <summary>Pumps a document or an element subtree of the model into a sink.</summary>
 /// <remarks>
@@ -65,9 +67,12 @@ public static class XmlTreePump
         var root = node.Index;
         var index = root;
         var slot = -1;
+
+        // Like the reader, offer the declaration facts to a class sink and to an XmlAttributeInfoStructSink<T> only.
+        var info = XmlParser.FindInfoSink(ref sink);
         while (true)
         {
-            var kind = Open(tree, index, root, ref sink, target, ref slot);
+            var kind = Open(tree, index, root, ref sink, target, ref slot, info);
             var child = kind is XmlNodeKind.Document or XmlNodeKind.Element
                 ? tree.GetFirstChild(index)
                 : XmlTree.NoNode;
@@ -103,7 +108,8 @@ public static class XmlTreePump
         int root,
         ref TSink sink,
         XmlNameTable target,
-        ref int slot
+        ref int slot,
+        IXmlAttributeInfoSink? info
     )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
@@ -118,7 +124,7 @@ public static class XmlTreePump
                 sink.StartDocument(default);
                 break;
             case XmlNodeKind.Element:
-                OpenElement(tree, index, root, ref sink, target, ref slot);
+                OpenElement(tree, index, root, ref sink, target, ref slot, info);
                 break;
             case XmlNodeKind.Text:
                 sink.Text(tree.GetValueSpan(index), XmlTextKind.Text);
@@ -169,7 +175,8 @@ public static class XmlTreePump
         int root,
         ref TSink sink,
         XmlNameTable target,
-        ref int slot
+        ref int slot,
+        IXmlAttributeInfoSink? info
     )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
@@ -182,7 +189,7 @@ public static class XmlTreePump
         // An element below the root that does not own a scope has the bindings of its parent, so it declares nothing.
         if (index != root && !tree.IsNamespaceOwner(index))
         {
-            WriteAttributes(tree, index, ref sink, target);
+            WriteAttributes(tree, index, ref sink, target, info);
             return;
         }
 
@@ -217,10 +224,16 @@ public static class XmlTreePump
             }
         }
 
-        WriteAttributes(tree, index, ref sink, target);
+        WriteAttributes(tree, index, ref sink, target, info);
     }
 
-    private static void WriteAttributes<TSink>(XmlDocumentTree tree, int index, ref TSink sink, XmlNameTable target)
+    private static void WriteAttributes<TSink>(
+        XmlDocumentTree tree,
+        int index,
+        ref TSink sink,
+        XmlNameTable target,
+        IXmlAttributeInfoSink? info
+    )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
             ,
@@ -229,7 +242,39 @@ public static class XmlTreePump
     {
         for (var at = tree.GetFirstAttribute(index); at != XmlTree.NoNode; at = tree.GetNextAttribute(at))
         {
-            sink.Attribute(Map(tree, tree.GetName(at), target), tree.GetValueSpan(at));
+            var name = tree.GetName(at);
+            sink.Attribute(Map(tree, name, target), tree.GetValueSpan(at));
+            if (info is not null)
+            {
+                // The model keeps neither the position nor the normalization flag of an attribute, so they stay default.
+                // A tree builder uses only the type and the flag, so it gets no name and value (they would be allocated for nothing).
+                if (info is XmlTreeBuilder)
+                {
+                    info.AttributeInfo(
+                        new ValidationAttributeInfo(
+                            default,
+                            default,
+                            tree.GetAttributeType(at),
+                            tree.GetIsSpecified(at),
+                            default
+                        )
+                    );
+                    continue;
+                }
+
+                var written = name.Prefix.IsEmpty
+                    ? tree.Names.GetString(name.Local)
+                    : tree.Names.GetString(name.Prefix) + ":" + tree.Names.GetString(name.Local);
+                info.AttributeInfo(
+                    new ValidationAttributeInfo(
+                        written.AsMemory(),
+                        tree.GetValueSpan(at).ToString().AsMemory(),
+                        tree.GetAttributeType(at),
+                        tree.GetIsSpecified(at),
+                        default
+                    )
+                );
+            }
         }
 
         sink.EndAttributes();
