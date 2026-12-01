@@ -195,6 +195,10 @@ var second = provider.GetRequiredService<ISchemaValidator>();
 
 Here `notBuiltYet` is `true`, `builds` is `1`, and `second` is the same instance as `first`. The sample calls `DtdSchemaValidatorExtensions.ForDtd()`, which is the same entry point as `SchemaValidator.ForDtd()` and also compiles with compilers older than C# 14.
 
+### Startup warm-up
+
+Registration compiles lazily on first resolve. To surface compilation problems at startup, call `provider.WarmUpSchemaValidators()` yourself after building the provider. It builds every plain and keyed validator; registrations under `KeyedService.AnyKey` are skipped.
+
 ## Configuration
 
 The `configure` callbacks are the only configuration surface. They run once, on the first resolve, and set the options of the builder of the format.

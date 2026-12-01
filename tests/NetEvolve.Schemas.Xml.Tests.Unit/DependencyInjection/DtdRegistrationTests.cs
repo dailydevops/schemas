@@ -30,8 +30,8 @@ public class DtdRegistrationTests
 
         var validator = provider.GetRequiredService<IDtdValidator>();
 
-        await Assert.That(services.Count).IsEqualTo(1);
-        await Assert.That(services.Single().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
+        await Assert.That(services.Count).IsEqualTo(2);
+        await Assert.That(services.First().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
         await Assert.That(provider.GetRequiredService<IDtdValidator>()).IsSameReferenceAs(validator);
         await Assert.That(IsValid(validator, Valid, cancellationToken)).IsTrue();
         var result = validator.Validate(Invalid.AsSpan(), null, cancellationToken);

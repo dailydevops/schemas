@@ -22,7 +22,7 @@ public class SingletonLifetimeTests
     {
         var services = new ServiceCollection().AddSchemaValidator(_ => new FakeValidator());
 
-        await Assert.That(services.Single().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
+        await Assert.That(services.First().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
     }
 
     [Test]

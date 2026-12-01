@@ -16,14 +16,14 @@ public class RegistrationShapeTests
     }
 
     [Test]
-    public async Task Extensions_ExposeExactlyThePlainAndKeyedMethods()
+    public async Task Extensions_ExposeExactlyTheRegistrationAndWarmUpMethods()
     {
         var methods = _extensions.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
 
         await Assert
             .That(methods.Select(m => m.Name).OrderBy(name => name, StringComparer.Ordinal))
-            .IsEquivalentTo(["AddKeyedSchemaValidator", "AddSchemaValidator"]);
-        foreach (var method in methods)
+            .IsEquivalentTo(["AddKeyedSchemaValidator", "AddSchemaValidator", "WarmUpSchemaValidators"]);
+        foreach (var method in methods.Where(m => m.Name != "WarmUpSchemaValidators"))
         {
             var constraints = method.GetGenericArguments().Single().GetGenericParameterConstraints();
             await Assert.That(constraints).Contains(typeof(NetEvolve.Schemas.ISchemaValidator));

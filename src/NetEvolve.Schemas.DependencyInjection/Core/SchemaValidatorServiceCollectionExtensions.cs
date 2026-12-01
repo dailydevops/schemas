@@ -3,6 +3,7 @@
 namespace Microsoft.Extensions.DependencyInjection;
 
 using System;
+using System.Linq;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetEvolve.Schemas;
 
@@ -30,8 +31,57 @@ public static class SchemaValidatorServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(factory);
 
+        var added = true;
+        for (var i = 0; i < services.Count; i++)
+        {
+            var d = services[i];
+            if (d.ServiceType == typeof(TValidator) && !d.IsKeyedService)
+            {
+                added = false;
+                break;
+            }
+        }
+
         services.TryAddSingleton(factory);
+
+        if (added)
+        {
+            // Resolving the marker resolves the validator; registered only when this call added the validator (repeat-safe).
+            _ = services.AddSingleton<WarmUpMarker>(static provider =>
+            {
+                _ = provider.GetRequiredService<TValidator>();
+                return WarmUpMarker.Instance;
+            });
+        }
+
         return services;
+    }
+
+    /// <summary>
+    /// Builds every validator registered through <see cref="AddSchemaValidator{TValidator}"/> and
+    /// <see cref="AddKeyedSchemaValidator{TValidator}"/>, so that compilation problems surface at startup instead of on the first
+    /// resolve. The host calls this itself, for example right after building the provider.
+    /// </summary>
+    /// <param name="provider">The service provider.</param>
+    /// <remarks>
+    /// A failed build surfaces unwrapped (for example <see cref="SchemaCompilationException"/>) and is not cached. Registrations
+    /// under <see cref="KeyedService.AnyKey"/> are skipped, because their keys are unknown until requested.
+    /// </remarks>
+    public static void WarmUpSchemaValidators(this IServiceProvider provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+
+        foreach (var _ in provider.GetServices<WarmUpMarker>()) { }
+
+        if (provider is IKeyedServiceProvider)
+        {
+            foreach (var _ in provider.GetKeyedServices<ISchemaValidator>(KeyedService.AnyKey)) { }
+        }
+    }
+
+    private sealed class WarmUpMarker
+    {
+        internal static readonly WarmUpMarker Instance = new();
     }
 
     /// <summary>
