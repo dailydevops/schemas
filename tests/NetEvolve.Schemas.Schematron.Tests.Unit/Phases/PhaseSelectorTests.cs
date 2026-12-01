@@ -186,20 +186,6 @@ public class PhaseSelectorTests
     }
 
     [Test]
-    [Arguments("x")]
-    public async Task PhaseWithFrom_ReportsUnsupported_EvenWhenNotSelected(string? from)
-    {
-        var schema = Schema(null, [Phase("gated", [], null, from)], Pattern("p1"));
-
-        var (ok, _, problems) = Run(schema, "#ALL");
-
-        await Assert.That(ok).IsFalse();
-        await Assert.That(problems.Problems.Count).IsEqualTo(1);
-        await Assert.That(problems.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(problems.Problems[0].Message).Contains("from");
-    }
-
-    [Test]
     public async Task PhaseLet_IsExposedForTheSelectedPhaseOnly()
     {
         var let = new SchematronLet(Origin, "v", null, "1");

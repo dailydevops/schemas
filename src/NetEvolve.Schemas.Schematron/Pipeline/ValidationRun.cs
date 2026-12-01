@@ -248,6 +248,12 @@ internal static class ValidationRun
             new EvaluationBudget(EvaluationBudgetUnits),
             cancellationToken
         );
+        if (program.Plan.PhaseFrom is { } from && !TrySelectScope(from, run, binder, document, problems, evaluator))
+        {
+            events.Finish(default);
+            return collector.ToResult();
+        }
+
         var summary =
             program.Plan.PhaseWhen is { } when && !PhaseIsActive(when, run, binder, document, problems) ? default
             : program.Sets.Count == 0 ? NoActivePattern(events, systemId)
@@ -279,6 +285,34 @@ internal static class ValidationRun
         }
 
         return value;
+    }
+
+    // phase/@from (#385): the selected nodes scope the active patterns; an empty selection is silent, a failed evaluation is reported and fails the run.
+    private static bool TrySelectScope(
+        QueryExpression from,
+        IQueryRun run,
+        SlotBinder binder,
+        XPathNode document,
+        EvaluationProblems problems,
+        PatternEvaluator evaluator
+    )
+    {
+        var focus = new QueryFocus(document, 1, 1);
+        if (binder.EnsureBound(from.ReferencedSlots) != QueryStatus.Ok)
+        {
+            return false;
+        }
+
+        var sink = new PhaseScopeSink();
+        if (run.TryEvaluate(from, in focus, sink) != QueryStatus.Ok)
+        {
+            var problem = run.GetProblem();
+            problems.Add(in problem);
+            return false;
+        }
+
+        evaluator.Scope = sink.Nodes;
+        return true;
     }
 
     private static void Begin(CompiledProgram program, IssueMapper events, string? systemId)
