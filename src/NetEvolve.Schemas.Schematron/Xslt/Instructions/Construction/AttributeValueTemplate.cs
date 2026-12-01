@@ -174,6 +174,82 @@ internal sealed class AttributeValueTemplate
         return QueryStatus.Ok;
     }
 
+    /// <summary>
+    /// Rewrites the value of an attribute as one XPath string expression, so an instruction can compile it with its query binding (the
+    /// effective value of <see cref="TryEvaluate"/>: literal text, and each expression atomized and joined by one space).
+    /// </summary>
+    /// <param name="context">The compile context; it receives the problem.</param>
+    /// <param name="element">The element that has the attribute.</param>
+    /// <param name="attributeName">The attribute as written in a message.</param>
+    /// <param name="text">The value of the attribute.</param>
+    /// <param name="xpath">The expression when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="false"/> when a problem was reported.</returns>
+    internal static bool TryToXPath(
+        XsltCompileContext context,
+        XPathNode element,
+        string attributeName,
+        string text,
+        out string xpath
+    )
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(attributeName);
+        ArgumentNullException.ThrowIfNull(text);
+
+        xpath = string.Empty;
+        var parts = new List<string>();
+        var literal = new StringBuilder();
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c is not ('{' or '}'))
+            {
+                _ = literal.Append(c);
+            }
+            else if (i + 1 < text.Length && text[i + 1] == c)
+            {
+                _ = literal.Append(c);
+                i++;
+            }
+            else if (c == '}')
+            {
+                return Report(
+                    context,
+                    element,
+                    attributeName,
+                    "has a right curly bracket without a matching left one",
+                    "XTSE0370"
+                );
+            }
+            else
+            {
+                var end = FindEnd(text, i + 1);
+                if (end < 0)
+                {
+                    return Report(
+                        context,
+                        element,
+                        attributeName,
+                        "has a left curly bracket without a matching right one",
+                        "XTSE0350"
+                    );
+                }
+
+                parts.Add(Quote(literal.ToString()));
+                _ = literal.Clear();
+                var source = text.Substring(i + 1, end - i - 1);
+                parts.Add($"string-join(for $__v in ({source}) return string($__v), ' ')");
+                i = end;
+            }
+        }
+
+        parts.Add(Quote(literal.ToString()));
+        xpath = $"string-join(({string.Join(", ", parts)}), '')";
+        return true;
+    }
+
+    private static string Quote(string value) => "'" + string.Join("''", value.Split('\'')) + "'";
+
     // The expression that starts at the left bracket at the index; the index ends on its right bracket.
     private static bool TryAddExpression(
         XsltCompileContext context,

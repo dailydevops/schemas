@@ -266,6 +266,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:merge-source` | child of `xsl:merge` | 5 | |
 | `xsl:merge-key` | child of `xsl:merge-source` | 5 | |
 | `xsl:merge-action` | child of `xsl:merge` | 5 | |
+| `xsl:source-document` | instruction | 5 | Needs the `xslt3` binding (below it the unsupported construct error). `href` is an attribute value template; the document is loaded through the resolver like `document()` (relative to the schema base URI, one document pool) and is the context item of the sequence constructor. `streamable` is accepted and ignored: the document is loaded as a tree, there is no streaming and no streamability analysis ([#31](https://github.com/dailydevops/schemas/issues/31)). Not supported: `use-accumulators`, `validation`, and `type`. |
 | `xsl:analyze-string` | instruction | 5 | `regex` and `flags` are attribute value templates; `xsl:fallback` inside it is ignored. A regex that is invalid, has invalid flags, or matches the zero-length string is a dynamic error when the instruction runs (XTDE1140, XTDE1145, XTDE1150). `regex-group()` reads the groups of the current matching substring, also inside `xsl:function`; a function body starts with no groups. |
 | `xsl:matching-substring` | child of `xsl:analyze-string` | 5 | |
 | `xsl:non-matching-substring` | child of `xsl:analyze-string` | 5 | |
@@ -285,7 +286,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
 | `xsl:assert` | DEF-15 ([#27](https://github.com/dailydevops/schemas/issues/27)) |
-| `xsl:source-document` | DEF-19 ([#31](https://github.com/dailydevops/schemas/issues/31)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
