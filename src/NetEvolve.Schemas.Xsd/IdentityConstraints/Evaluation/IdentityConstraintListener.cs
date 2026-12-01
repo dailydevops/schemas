@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -51,7 +52,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
 
     private readonly ValueSpace _values;
     private readonly Func<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>?> _constraintsOf;
-    private readonly Dictionary<IdentityConstraintDefinition, Plan> _plans = [];
+    private readonly ConcurrentDictionary<IdentityConstraintDefinition, Plan> _plans;
     private readonly List<Scope> _scopes = [];
     private readonly List<Target> _targets = [];
     private ElementName[] _stack = new ElementName[16];
@@ -65,16 +66,19 @@ internal sealed class IdentityConstraintListener : ValidationListener
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
     /// <param name="version">The XSD version, which decides how values of the value space compare.</param>
     /// <param name="constraintsOf">Gives the identity constraints of an element declaration, <see langword="null"/> for none.</param>
+    /// <param name="plans">The compiled paths that the runs of one schema share, <see langword="null"/> for a cache of this listener.</param>
     internal IdentityConstraintListener(
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        Func<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>?> constraintsOf
+        Func<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>?> constraintsOf,
+        ConcurrentDictionary<IdentityConstraintDefinition, Plan>? plans = null
     )
     {
         ArgumentNullException.ThrowIfNull(constraintsOf);
 
         _values = new ValueSpace(assessor, version);
         _constraintsOf = constraintsOf;
+        _plans = plans ?? new();
     }
 
     /// <inheritdoc />
@@ -211,11 +215,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
 
         for (var i = 0; i < constraints.Count; i++)
         {
-            if (!_plans.TryGetValue(constraints[i], out var plan))
-            {
-                plan = new Plan(constraints[i]);
-                _plans.Add(constraints[i], plan);
-            }
+            var plan = _plans.GetOrAdd(constraints[i], static definition => new Plan(definition));
 
             _scopes.Add(new Scope(constraints[i], plan, _depth));
         }
@@ -534,8 +534,8 @@ internal sealed class IdentityConstraintListener : ValidationListener
         return "[" + text + "]";
     }
 
-    // The compiled paths of a constraint, shared by all its scopes.
-    private sealed class Plan
+    // The compiled paths of a constraint, shared by all its scopes and runs; immutable after construction.
+    internal sealed class Plan
     {
         internal Plan(IdentityConstraintDefinition definition)
         {

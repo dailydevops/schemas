@@ -117,6 +117,22 @@ public class ListenerWiringTests
     }
 
     [Test]
+    public async Task IdentityConstraints_ParallelRunsOfOneValidator_ReportTheSameIssues()
+    {
+        var validator = AssemblyFixture.Build(Constraints);
+        var duplicate =
+            "<root xmlns=\"urn:t\"><item id=\"a\"/><item id=\"a\"/><sec><entry n=\"a\"/><entry n=\"a\"/></sec><sec><entry n=\"z\"/></sec></root>";
+        var expected = AssemblyFixture.Run(validator, duplicate);
+
+        var results = await Task.WhenAll(
+            Enumerable.Range(0, 16).Select(_ => Task.Run(() => AssemblyFixture.Run(validator, duplicate)))
+        );
+
+        await Assert.That(expected.Issues.Count(i => i.Code == XsdRuleCodes.CvcIdentityConstraint)).IsEqualTo(3);
+        await Assert.That(results.All(r => AssemblyFixture.Same(r, expected))).IsTrue();
+    }
+
+    [Test]
     public async Task Ids_DuplicateIdAndDanglingIdref_AreReported()
     {
         var valid = Run(Identifiers, "<root xmlns=\"urn:t\"><e id=\"a\"/><r ref=\"a\"/></root>");

@@ -18,6 +18,18 @@
     "baselineRatio": 4.5
   },
   {
+    "name": "IdentityConstraintValidationBenchmarks.ValidateSpan",
+    "meanNs": 12267,
+    "allocatedBytes": 15831,
+    "baselineRatio": 1.4
+  },
+  {
+    "name": "IdentityConstraintValidationBenchmarks.ValidateStream",
+    "meanNs": 12139,
+    "allocatedBytes": 15933,
+    "baselineRatio": 1.4
+  },
+  {
     "name": "LargeValidation10000Benchmarks.ValidateSpan",
     "meanNs": 350190772,
     "allocatedBytes": 46557,

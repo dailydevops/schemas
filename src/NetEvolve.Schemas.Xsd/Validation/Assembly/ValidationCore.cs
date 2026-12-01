@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
@@ -56,6 +57,7 @@ internal sealed class ValidationCore : IValidationCore
     private readonly ValidationModel _model;
     private readonly DescriptorValueAssessor _assessor;
     private readonly IReadOnlyDictionary<ElementDeclaration, IReadOnlyList<IdentityConstraintDefinition>> _constraints;
+    private readonly ConcurrentDictionary<IdentityConstraintDefinition, IdentityConstraintListener.Plan> _plans = new();
     private readonly XsdVersion _version;
     private readonly ComplexTypeAssertions? _assertions;
     private readonly FacetAssertions? _facetAssertions;
@@ -293,11 +295,15 @@ internal sealed class ValidationCore : IValidationCore
             if (_core._constraints.Count > 0)
             {
                 listeners.Add(
-                    new IdentityConstraintListener(_core._assessor, _core._version, declaration =>
-                        declaration is ElementDeclaration element
-                        && _core._constraints.TryGetValue(element, out var constraints)
-                            ? constraints
-                            : hints?.ConstraintsOf(declaration)
+                    new IdentityConstraintListener(
+                        _core._assessor,
+                        _core._version,
+                        declaration =>
+                            declaration is ElementDeclaration element
+                            && _core._constraints.TryGetValue(element, out var constraints)
+                                ? constraints
+                                : hints?.ConstraintsOf(declaration),
+                        _core._plans
                     )
                 );
             }
