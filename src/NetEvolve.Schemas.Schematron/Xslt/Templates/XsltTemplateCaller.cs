@@ -342,14 +342,13 @@ internal sealed class XsltTemplateCaller
         out XsltMatchRule? chosen
     )
     {
+        chosen = null;
         var afterPriority = 0m;
-        if (after is { } current && PriorityOf(frame, in node, current, out afterPriority) == QueryStatus.Problem)
+        if (after is { } current && TryMatch(frame, in node, current, out _, out afterPriority) == QueryStatus.Problem)
         {
-            chosen = null;
             return QueryStatus.Problem;
         }
 
-        chosen = null;
         XsltMatchRule best = default;
         var bestPriority = 0m;
         XsltMatchRule? tied = null;
@@ -365,17 +364,11 @@ internal sealed class XsltTemplateCaller
                 continue;
             }
 
-            var pattern = rule.Template.Match!;
-            if (
-                _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
-                || PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out var matched, out var found)
-                    == QueryStatus.Problem
-            )
+            if (TryMatch(frame, in node, rule, out var matched, out var priority) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
             }
 
-            var priority = rule.Template.Priority ?? found;
             var beaten =
                 chosen is not null
                 && (
@@ -406,18 +399,22 @@ internal sealed class XsltTemplateCaller
         : priority != limitPriority ? priority < limitPriority
         : rule.Ordinal < limit.Ordinal;
 
-    // The priority that the rule has for the node: the explicit one, else the default of the best matching alternative.
-    private QueryStatus PriorityOf(XsltFrame frame, in XPathNode node, XsltMatchRule rule, out decimal priority)
+    // Matches the pattern of a rule against the node; the priority is the explicit one, else the default of the best matching alternative.
+    private QueryStatus TryMatch(
+        XsltFrame frame,
+        in XPathNode node,
+        XsltMatchRule rule,
+        out bool matched,
+        out decimal priority
+    )
     {
-        priority = 0m;
         var pattern = rule.Template.Match!;
-        if (_binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem)
-        {
-            return QueryStatus.Problem;
-        }
-
+        matched = false;
+        priority = 0m;
         if (
-            PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out _, out var found) == QueryStatus.Problem
+            _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
+            || PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out matched, out var found)
+                == QueryStatus.Problem
         )
         {
             return QueryStatus.Problem;
