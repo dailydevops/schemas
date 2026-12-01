@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Validation.Core;
 
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Components;
+using NetEvolve.Schemas.Xsd.Diagnostics;
 
 /// <summary>The rules the streaming validator reports, looked up once in the catalog.</summary>
 internal static class ValidationRules

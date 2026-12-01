@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Wildcards.Core;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Wildcards.Negation;
@@ -181,19 +182,10 @@ internal sealed class Wildcard : IWildcard
         }
     }
 
-    private void Report(XsdIssueReporter reporter, DiagnosticCode code, string operation, Wildcard other)
-    {
-        foreach (var rule in XsdRuleCatalog.All)
-        {
-            if (rule.Code == code)
-            {
-                reporter.Report(
-                    rule,
-                    Location,
-                    $"The {operation} of the wildcard namespace constraints {Constraint} and {other.Constraint} is not expressible."
-                );
-                return;
-            }
-        }
-    }
+    private void Report(XsdIssueReporter reporter, DiagnosticCode code, string operation, Wildcard other) =>
+        reporter.Report(
+            XsdRuleLookup.Find(code),
+            Location,
+            $"The {operation} of the wildcard namespace constraints {Constraint} and {other.Constraint} is not expressible."
+        );
 }
