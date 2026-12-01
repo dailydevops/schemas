@@ -39,8 +39,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// (leading and trailing white space is dropped) before it is looked up. A default or fixed value is checked like a specified
 /// one, because whether it names an unparsed entity depends on the document type of each instance. Parameter entities are never
 /// matched. An element or attribute that the validator does not hand to the listeners (a skipped or rejected subtree) takes no
-/// part. Tree-based validation (#1667) needs the parsed entity names of the source document, which the tree does
-/// not keep, and is not covered. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
+/// part. Tree-based validation (#1667) hands the entity names of the source tree to this listener as a synthesized internal
+/// subset, so a tree without them reports every ENTITY value like a document without a document type declaration. ID, IDREF, and NOTATION values are checked by the id listener (XSD-14, #303).
 /// </para>
 /// <para>Not thread-safe; one instance serves one run at a time and may be reused for the next.</para>
 /// </remarks>
