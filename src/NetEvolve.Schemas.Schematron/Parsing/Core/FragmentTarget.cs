@@ -14,4 +14,7 @@ internal enum FragmentTarget
 
     /// <summary>An <c>extends</c> with <c>href</c>: a <c>library</c> root.</summary>
     Library,
+
+    /// <summary>An <c>extends</c> with <c>href</c> and a fragment identifier: a <c>library</c> or a <c>rule</c> root.</summary>
+    LibraryOrRule,
 }

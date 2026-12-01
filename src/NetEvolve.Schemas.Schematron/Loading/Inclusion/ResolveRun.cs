@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -146,14 +147,25 @@ internal sealed partial class ResolveRun : IProblemSink
     private void Load(int parent, SchematronNode site, string href, ModuleKind kind, FragmentTarget target)
     {
         var at = site.Location;
-        if (href.AsSpan().IndexOf('#') >= 0)
+        var hash = href.AsSpan().IndexOf('#');
+        var fragmentId = hash >= 0 ? href.Substring(hash + 1) : null;
+        if (hash == 0)
         {
             Report(
                 SchematronDiagnosticCodes.Unsupported,
-                "The reference '" + href + "' has a fragment identifier, which is not supported yet.",
+                "The reference '" + href + "' points into the referencing document, which is not supported yet.",
                 at
             );
             return;
+        }
+
+        if (hash > 0)
+        {
+            href = href.Substring(0, hash);
+            if (target == FragmentTarget.Library)
+            {
+                target = FragmentTarget.LibraryOrRule;
+            }
         }
 
         var reference = new ModuleReference(kind, href, _modules[parent].SystemId, at);
@@ -175,14 +187,30 @@ internal sealed partial class ResolveRun : IProblemSink
             return;
         }
 
-        Accept(parent, site, loaded, target);
+        Accept(parent, site, loaded, target, fragmentId);
     }
 
-    private void Accept(int parent, SchematronNode site, LoadedModule loaded, FragmentTarget target)
+    private void Accept(int parent, SchematronNode site, LoadedModule loaded, FragmentTarget target, string? fragmentId)
     {
         var at = site.Location;
+        var start = loaded.Root.Node;
+        if (fragmentId is not null)
+        {
+            // The fragment identifier names an element by id; the element is parsed as the root of the module.
+            start = XPointerExpression.FindId(start, fragmentId, plainId: true);
+            if (start.IsEmpty)
+            {
+                Report(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The module '" + loaded.SystemId + "' has no element with the id '" + fragmentId + "'.",
+                    at
+                );
+                return;
+            }
+        }
+
         var status = SchematronCoreParser.TryParseFragment(
-            loaded.Root.Node,
+            start,
             loaded.SystemId,
             _edition,
             _xsltBinding,
