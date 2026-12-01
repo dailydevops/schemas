@@ -11,7 +11,7 @@ using NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.En16931;
 /// <remarks>
 /// The rules are <c>.sch</c> sources of up to about 900 KB each with <c>xsl:function</c> declarations, phases and the <c>xslt</c> and
 /// <c>xslt2</c> bindings. A rule set that does not build is a known failure in <see cref="KnownFailures"/>, linked to its issue. The unit
-/// tests of the archive are decima templates, not instances, and are not run.
+/// tests of the archive are decima templates; <see cref="ScapvalUnitTests"/> runs those whose operations are interpreted.
 /// </remarks>
 internal static class ScapvalRun
 {
@@ -23,6 +23,9 @@ internal static class ScapvalRun
 
     /// <summary>The test set of the build cases.</summary>
     public const string BuildSet = "build";
+
+    /// <summary>The test set of the decima unit-test templates.</summary>
+    public const string TemplateSet = ScapvalUnitTests.TestSet;
 
     /// <summary>The start of the failure reason of a rule set that does not build.</summary>
     public const string BuildBlockedPrefix = "The rule set does not build";
@@ -37,6 +40,12 @@ internal static class ScapvalRun
     >(StringComparer.Ordinal)
     {
         [BuildSet] = new Dictionary<string, int>(StringComparer.Ordinal) { },
+        [TemplateSet] = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["test/resources/unit-tests/scap-1.2/APPLICATION/requirement-A27-scenario-4.xml"] = 1750,
+            ["test/resources/unit-tests/scap-1.3/APPLICATION/requirement-A27-scenario-4.xml"] = 1750,
+            ["test/resources/unit-tests/scap-1.4/APPLICATION/requirement-A27-scenario-4.xml"] = 1750,
+        },
     };
 
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromMinutes(10) };
@@ -114,6 +123,7 @@ internal static class ScapvalRun
             return s_results ??= new Dictionary<string, IReadOnlyList<CaseResult>>(StringComparer.Ordinal)
             {
                 [BuildSet] = RunBuilds(root, cancellationToken),
+                [TemplateSet] = ScapvalUnitTests.Run(root, cancellationToken),
             };
         }
         finally
