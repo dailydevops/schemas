@@ -80,6 +80,12 @@ internal static class NumberText
             return negative ? "-0" : "0";
         }
 
+        // The plain form of an integer below one million is its digits: skip the canonical form and its re-parse.
+        if (Math.Abs(value) < 1e6 && value == Math.Floor(value))
+        {
+            return ((long)value).ToString(CultureInfo.InvariantCulture);
+        }
+
         var canonical = single
             ? XsdFloatingPoint.ToCanonicalString((float)value)
             : XsdFloatingPoint.ToCanonicalString(value);

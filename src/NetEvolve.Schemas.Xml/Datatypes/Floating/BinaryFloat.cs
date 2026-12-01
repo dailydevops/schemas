@@ -173,6 +173,15 @@ internal static class BinaryFloat
     /// <returns>The digits without trailing zeros; of the shortest candidates the one closest to the value.</returns>
     internal static string ShortestDigits(double value, bool single, out int exponent)
     {
+        // An integer below 2^53 (2^24 for a float) is exact and is its own shortest form: a shorter candidate is a different integer,
+        // at least 1 away, and half a unit in the last place is at most 0.5 in this range.
+        if (value >= 1.0 && value < (single ? 16777216.0 : 9007199254740992.0) && value == Math.Floor(value))
+        {
+            var text = ((ulong)value).ToString(CultureInfo.InvariantCulture);
+            exponent = text.Length - 1;
+            return text.TrimEnd('0');
+        }
+
         var x = Locate(value, out var numerator, out var denominator);
 
         var maxDigits = single ? 9 : 17;
