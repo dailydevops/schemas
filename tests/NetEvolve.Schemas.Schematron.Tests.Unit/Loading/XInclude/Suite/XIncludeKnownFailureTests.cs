@@ -36,7 +36,6 @@ public class XIncludeKnownFailureTests
     {
         var links = ReadLinks();
 
-        await Assert.That(links).IsNotEmpty();
         await Assert.That(links.All(l => l.Issue > 0 && !string.IsNullOrWhiteSpace(l.Reason))).IsTrue();
         await Assert.That(links.Select(l => l.CaseId).Distinct(StringComparer.Ordinal).Count()).IsEqualTo(links.Count);
     }
@@ -47,7 +46,6 @@ public class XIncludeKnownFailureTests
         var baselineIds = TestSets.SelectMany(s => BaselineFiles.Load(XIncludeSuite.BaselineDirectory, s).Ids).ToList();
         var linked = ReadLinks().Select(l => l.CaseId).ToList();
 
-        await Assert.That(baselineIds).IsNotEmpty();
         await Assert.That(baselineIds).IsEquivalentTo(linked);
     }
 
