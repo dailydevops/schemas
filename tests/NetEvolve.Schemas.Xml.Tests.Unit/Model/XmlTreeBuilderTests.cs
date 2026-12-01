@@ -667,6 +667,22 @@ public class XmlTreeBuilderTests
     }
 
     [Test]
+    public async Task ParsedEntityNames_AddedBeforeComplete_AreExposedOnTheTree()
+    {
+        using var b = new XmlTreeBuilder();
+        b.AddParsedEntityName("text");
+        b.AddParsedEntityName("ext");
+        Element(b, "a");
+        var tree = b.Complete();
+
+        await Assert.That(tree.ParsedEntityNames).IsEquivalentTo(["text", "ext"]);
+        await Assert.That(BuildSample().ParsedEntityNames.Count).IsEqualTo(0);
+
+        Element(b, "a");
+        await Assert.That(b.Complete().ParsedEntityNames.Count).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task NameTable_OwnedIsFrozenAtComplete_SuppliedIsNot()
     {
         using var owned = new XmlTreeBuilder();
@@ -734,6 +750,7 @@ public class XmlTreeBuilderTests
 
         await Assert.That(() => b.AddNotation(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => b.AddUnparsedEntity(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => b.AddParsedEntityName(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => b.RegisterId(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => BuildSample().GetPosition(-1)).Throws<ArgumentOutOfRangeException>();
         await Assert.That(() => BuildSample().GetPosition(1_000)).Throws<ArgumentOutOfRangeException>();
