@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 internal sealed class XsltModuleDeclaration
 {
-    internal XsltModuleDeclaration(XPathNode element, string? systemId, int precedence)
+    internal XsltModuleDeclaration(XPathNode element, string? systemId, int precedence, int firstImported = 0)
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
         ArgumentOutOfRangeException.ThrowIfLessThan(precedence, 1);
@@ -17,6 +17,7 @@ internal sealed class XsltModuleDeclaration
         Element = element;
         SystemId = systemId;
         Precedence = precedence;
+        FirstImported = firstImported < 1 ? precedence : firstImported;
     }
 
     /// <summary>Gets the declaration element.</summary>
@@ -27,4 +28,7 @@ internal sealed class XsltModuleDeclaration
 
     /// <summary>Gets the import precedence; a higher number wins, and the principal module has the highest.</summary>
     internal int Precedence { get; }
+
+    /// <summary>Gets the lowest import precedence of the modules this one imports, directly or indirectly; it equals <see cref="Precedence"/> when there are none.</summary>
+    internal int FirstImported { get; }
 }

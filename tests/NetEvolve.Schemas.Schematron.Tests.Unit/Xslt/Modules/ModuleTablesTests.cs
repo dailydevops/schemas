@@ -194,9 +194,9 @@ public class ModuleTablesTests
     }
 
     [Test]
-    public async Task Tables_ApplyImportsInAModule_IsTheUnsupportedConstructErrorWithTheModuleUriAndLocation()
+    public async Task Tables_NextMatchInAModule_IsTheUnsupportedConstructErrorWithTheModuleUriAndLocation()
     {
-        var harness = Linked(Sheet(Import("lib.xsl"), Fn("ok", "$a")), (LibraryModule, Sheet("<xsl:apply-imports/>")));
+        var harness = Linked(Sheet(Import("lib.xsl"), Fn("ok", "$a")), (LibraryModule, Sheet("<xsl:next-match/>")));
 
         var ok = harness.Compile();
 
@@ -204,7 +204,7 @@ public class ModuleTablesTests
         await Assert.That(harness.Problems.Problems.Count).IsEqualTo(1);
         var problem = harness.Problems.Problems[0];
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(problem.Message).Contains("xsl:apply-imports");
+        await Assert.That(problem.Message).Contains("xsl:next-match");
         await Assert.That(problem.Location.Source).IsEqualTo(LibraryModule);
         await Assert.That(problem.Location.Line).IsEqualTo(2);
         await Assert.That(problem.Location.Column).IsGreaterThan(0);

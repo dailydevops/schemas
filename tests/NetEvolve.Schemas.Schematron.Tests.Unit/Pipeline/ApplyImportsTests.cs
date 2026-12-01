@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Testing.Fakes;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
@@ -21,10 +22,7 @@ public class ApplyImportsTests
 
     private static string Module(string body) => $"<xsl:stylesheet version=\"2.0\" {Xsl}>{body}</xsl:stylesheet>";
 
-    private static string Tpl(string match, string body) =>
-        $"<xsl:template match=\"{match}\">{body}</xsl:template>";
-
-    private const string Imports = "<xsl:apply-imports/>";
+    private static string Tpl(string match, string body) => $"<xsl:template match=\"{match}\">{body}</xsl:template>";
 
     private const string Run =
         "<xsl:function name=\"f:run\"><xsl:param name=\"n\"/><xsl:apply-templates select=\"$n/*\"/></xsl:function>";
@@ -63,7 +61,9 @@ public class ApplyImportsTests
     public async Task ApplyImports_IgnoresARuleOfTheSameModule() =>
         await AssertValid(
             Schema(
-                Principal($"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "top")}{Tpl("b", "[<xsl:apply-imports/>]")}{Run}{Rule("[lib]")}"),
+                Principal(
+                    $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "top")}{Tpl("b", "[<xsl:apply-imports/>]")}{Run}{Rule("[lib]")}"
+                ),
                 ("lib.xsl", Tpl("b", "lib"))
             )
         );
@@ -147,10 +147,12 @@ public class ApplyImportsTests
     }
 
     [Test]
-    public async Task ApplyImports_WithAnAttribute_IsAStaticError()
+    public async Task ApplyImports_WithAnotherChild_IsAStaticError()
     {
         var failure = BuildFailure(
-            Principal($"<xsl:template match=\"b\"><xsl:apply-imports select=\"x\"/></xsl:template>{Run}{Rule("x")}")
+            Principal(
+                $"<xsl:template match=\"b\"><xsl:apply-imports><x/></xsl:apply-imports></xsl:template>{Run}{Rule("x")}"
+            )
         );
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
