@@ -25,13 +25,13 @@ public class AttributeDeclarationBaselineTests
     // Failures of XSD 1.0 that are by design and not tracked by a defect issue.
     private static readonly string[] ByDesign =
     [
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii01/s3_10_6v01i",
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii01/s3_10_6v01s",
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii02/s3_10_6v02i",
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii02/s3_10_6v02s",
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii04/s3_10_6v04i",
-        "ibmMeta-anyAttribute	1.0/s3_10_6ii04/s3_10_6v04s",
-        "msMeta-AttributeGroup_w3c	1.0/attgD003/attgD003.v",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii01/s3_10_6v01i",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii01/s3_10_6v01s",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii02/s3_10_6v02i",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii02/s3_10_6v02s",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii04/s3_10_6v04i",
+        "ibmMeta-anyAttribute\t1.0/s3_10_6ii04/s3_10_6v04s",
+        "msMeta-AttributeGroup_w3c\t1.0/attgD003/attgD003.v",
     ];
 
     private static readonly string TestsDirectory = Path.Combine(
@@ -43,7 +43,7 @@ public class AttributeDeclarationBaselineTests
     private static IEnumerable<string[]> ReadList(string relativePath) =>
         File.ReadAllLines(Path.Combine(TestsDirectory, relativePath))
             .Where(line => line.Length > 0 && line[0] != '#')
-            .Select(line => line.Split('	'));
+            .Select(line => line.Split('\t'));
 
     private static string[] Failing10(string testSet) =>
         [
@@ -54,7 +54,7 @@ public class AttributeDeclarationBaselineTests
         ];
 
     private static string[] Key(IEnumerable<string[]> rows) =>
-        [.. rows.Select(row => row[0] + "	" + row[1]).OrderBy(key => key, StringComparer.Ordinal)];
+        [.. rows.Select(row => row[0] + "\t" + row[1]).OrderBy(key => key, StringComparer.Ordinal)];
 
     [Test]
     public async Task AttributeTestSets_OnlyTheStrictModeSchemaTestsOfXsd10AreKnownFailures(
@@ -69,7 +69,7 @@ public class AttributeDeclarationBaselineTests
 
         await Assert
             .That(Key(listed))
-            .IsEquivalentTo(ByDesign.Where(key => key.EndsWith('s')).OrderBy(key => key, StringComparer.Ordinal));
+            .IsEquivalentTo(ByDesign.Where(key => key[^1] == 's').OrderBy(key => key, StringComparer.Ordinal));
         await Assert.That(listed.All(row => row[3].Contains("DP-16", StringComparison.Ordinal))).IsTrue();
     }
 
@@ -101,6 +101,6 @@ public class AttributeDeclarationBaselineTests
         var untracked = Key(tracked.Where(row => row[2][0] != '#'));
         await Assert
             .That(untracked)
-            .IsEquivalentTo(ByDesign.Where(key => key.StartsWith(testSet + "	", StringComparison.Ordinal)));
+            .IsEquivalentTo(ByDesign.Where(key => key.StartsWith(testSet + "\t", StringComparison.Ordinal)));
     }
 }
