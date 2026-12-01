@@ -36,7 +36,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
 /// reads which no node can match is never bound, so its failure is not reported in that case. The run-wide evaluation budget (design #150
-/// EP-16, P-X5) charges one unit per visited node and per rule firing and ends the run with <c>NES3503</c> when it is spent; the issue limit and the token end a run as well. The sink items and text characters of the budget wait for the XPath evaluation context (#641). A context that reads a variable is bound
+/// EP-16, P-X5) charges one unit per visited node and per rule firing and ends the run with <c>NES3503</c> when it is spent; the issue limit and the token end a run as well. The XPath evaluations of the run charge the same budget through the work budget of the XPath evaluation context (#641), so the nodes an axis step visits, the function calls, and the iterations count too. A context that reads a variable is bound
 /// before it is matched only when the compiled pattern reports the slot (<see cref="CompiledPattern.ReferencedSlots"/>).
 /// </para>
 /// </remarks>
