@@ -359,7 +359,7 @@ public class MessageTests
 
         var message = MessageOf(h, Message(Text(head), ValueOf("id")));
 
-        await Assert.That(message).IsEqualTo(head + "tail");
+        await Assert.That(message).IsEqualTo($"{head}tail");
         await Assert.That(h.Problems.Problems.Count).IsEqualTo(0);
     }
 

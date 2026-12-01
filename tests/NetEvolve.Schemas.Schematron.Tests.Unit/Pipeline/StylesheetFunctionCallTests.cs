@@ -165,9 +165,7 @@ public class StylesheetFunctionCallTests
     public async Task Call_FromAnotherFunctionBody_ReadsAGlobalVariable()
     {
         var validator = Inline(
-            "<xsl:variable name=\"offset\" select=\"100\"/>"
-                + Fn("shift", "$x + $offset")
-                + Fn("twice", "f:shift($x) * 2"),
+            $"<xsl:variable name=\"offset\" select=\"100\"/>{Fn("shift", "$x + $offset")}{Fn("twice", "f:shift($x) * 2")}",
             "f:twice(1) = 202"
         );
 

@@ -165,7 +165,7 @@ public class TreeValidationEquivalenceTests
 
                     if (kind is not null and not Agreed)
                     {
-                        observed.Add(xstsCase.TestSet + "	" + xstsCase.Id + "	" + kind);
+                        observed.Add($"{xstsCase.TestSet}	{xstsCase.Id}	{kind}");
                     }
                 }
                 finally
@@ -175,7 +175,7 @@ public class TreeValidationEquivalenceTests
             })
         );
 
-        var listed = (await ReadListAsync(cancellationToken)).Select(r => r[0] + "\t" + r[1] + "\t" + r[2]).ToList();
+        var listed = (await ReadListAsync(cancellationToken)).Select(r => $"{r[0]}\t{r[1]}\t{r[2]}").ToList();
         var difference = observed.OrderBy(l => l, StringComparer.Ordinal).ToList();
         Directory.CreateDirectory(Path.Combine(XstsSuite.RepositoryRoot, "artifacts"));
         await File.WriteAllLinesAsync(
@@ -184,9 +184,9 @@ public class TreeValidationEquivalenceTests
             cancellationToken
         );
 
-        Console.WriteLine("Compared " + compared + " of " + cases.Count + " instance tests.");
+        Console.WriteLine($"Compared {compared} of {cases.Count} instance tests.");
         await Assert.That(compared).IsGreaterThan(10000);
-        await Assert.That(difference.Any(l => l.EndsWith("\t" + Defect, StringComparison.Ordinal))).IsFalse();
+        await Assert.That(difference.Any(l => l.EndsWith($"\t{Defect}", StringComparison.Ordinal))).IsFalse();
         await Assert.That(difference).IsEquivalentTo(listed.OrderBy(l => l, StringComparer.Ordinal));
     }
 
@@ -211,7 +211,7 @@ public class TreeValidationEquivalenceTests
         }
 
         await Assert
-            .That(rows.Select(r => r[0] + "|" + r[1]).Distinct(StringComparer.Ordinal).Count())
+            .That(rows.Select(r => $"{r[0]}|{r[1]}").Distinct(StringComparer.Ordinal).Count())
             .IsEqualTo(rows.Count);
     }
 }

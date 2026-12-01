@@ -47,7 +47,7 @@ public class NotationAttributeConstraintTests
     [Arguments("png")]
     public async Task NotationAttribute_WithAValueOfTheList_ReportsNothing(string value)
     {
-        var run = Run("<r fmt=\"" + value + "\"/>", Pictures());
+        var run = Run($"<r fmt=\"{value}\"/>", Pictures());
 
         await Assert.That(run.Issues).IsEmpty();
     }
@@ -69,7 +69,7 @@ public class NotationAttributeConstraintTests
     [Arguments("gif ")]
     public async Task NotationAttribute_WithAValueThatIsNotExactlyOneListedName_IsReported(string value)
     {
-        var run = Run("<r ~fmt=\"" + value + "\"/>", Pictures());
+        var run = Run($"<r ~fmt=\"{value}\"/>", Pictures());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5015.Code);

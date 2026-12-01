@@ -454,7 +454,7 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         _context.Report(
             XsdRuleCodes.SrcCt,
             header.Location,
-            "A " + content.Name.LocalName + " must have a restriction or an extension.",
+            $"A {content.Name.LocalName} must have a restriction or an extension.",
             "src-ct.1"
         );
         return null;
@@ -468,7 +468,7 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             _context.Report(
                 XsdRuleCodes.SrcCt,
                 derivation.Location,
-                "A " + derivation.Name.LocalName + " must have a base attribute.",
+                $"A {derivation.Name.LocalName} must have a base attribute.",
                 "src-ct.1"
             );
             return null;

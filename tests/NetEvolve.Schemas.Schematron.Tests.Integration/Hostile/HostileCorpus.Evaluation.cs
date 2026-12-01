@@ -78,7 +78,7 @@ internal static partial class HostileCorpus
         );
         yield return Make(
             "growth-key-huge-set",
-            Schema("<xsl:key name=\"k\" match=\"b\" use=\"@id\"/>" + Rule("count(key('k', 'x')) = 0")),
+            Schema($"<xsl:key name=\"k\" match=\"b\" use=\"@id\"/>{Rule("count(key('k', 'x')) = 0")}"),
             "<a>" + Repeat("<b id=\"x\"/>", 200_000) + "</a>",
             SchematronDiagnosticCodes.AssertionFailed.Number
         );
@@ -88,19 +88,19 @@ internal static partial class HostileCorpus
     {
         yield return Make(
             "expression-long",
-            Schema(Rule(Repeat("1 + ", 100_000) + "1 = 1")),
+            Schema(Rule($"{Repeat("1 + ", 100_000)}1 = 1")),
             One,
             SchematronDiagnosticCodes.ExpressionInvalid.Number
         );
         yield return Make(
             "expression-deep-parens",
-            Schema(Rule(Repeat("(", 5_000) + "1" + Repeat(")", 5_000))),
+            Schema(Rule($"{Repeat("(", 5_000)}1{Repeat(")", 5_000)}")),
             One,
             SchematronDiagnosticCodes.ExpressionInvalid.Number
         );
         yield return Make(
             "expression-deep-predicates",
-            Schema(Rule(Repeat("b[", 5_000) + "true()" + Repeat("]", 5_000))),
+            Schema(Rule($"{Repeat("b[", 5_000)}true(){Repeat("]", 5_000)}")),
             One,
             SchematronDiagnosticCodes.ExpressionInvalid.Number
         );

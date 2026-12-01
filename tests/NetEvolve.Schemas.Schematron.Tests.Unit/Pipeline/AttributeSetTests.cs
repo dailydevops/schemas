@@ -173,9 +173,7 @@ public class AttributeSetTests
     public async Task Declarations_OfOneName_InAnImportedModule_RankBelowThePrincipalModule()
     {
         var module =
-            $"<xsl:stylesheet version=\"2.0\" {Xsl}>"
-            + Set("s", Attr("x", "low") + Attr("y", "low"))
-            + "</xsl:stylesheet>";
+            $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Set("s", Attr("x", "low") + Attr("y", "low"))}</xsl:stylesheet>";
         var validator = Builder(
                 Principal(
                     "<xsl:import href=\"lib.xsl\"/>"
@@ -257,9 +255,7 @@ public class AttributeSetTests
     [Test]
     public async Task Set_WithoutAName_FailsTheBuild()
     {
-        var failure = BuildFailure(
-            Principal("<xsl:attribute-set>" + Attr("x", "1") + "</xsl:attribute-set>", "true()")
-        );
+        var failure = BuildFailure(Principal($"<xsl:attribute-set>{Attr("x", "1")}</xsl:attribute-set>", "true()"));
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
@@ -330,7 +326,7 @@ public class AttributeSetTests
     public async Task Attribute_WithUseWhenFalse_IsLeftOutOfTheSet()
     {
         var validator = Inline(
-            Set("s", Attr("x", "1") + "<xsl:attribute name=\"y\" use-when=\"false()\">2</xsl:attribute>")
+            Set("s", $"{Attr("x", "1")}<xsl:attribute name=\"y\" use-when=\"false()\">2</xsl:attribute>")
                 + UseElement(),
             "$t/e/@x = '1' and empty($t/e/@y)"
         );
@@ -381,7 +377,7 @@ public class AttributeSetTests
         string Module(string value) =>
             $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Set("s", Attr("x", value))}</xsl:stylesheet>";
         var validator = Builder(
-                Principal("<xsl:import href=\"a.xsl\"/><xsl:import href=\"b.xsl\"/>" + UseElement(), "$t/e/@x = 'b'")
+                Principal($"<xsl:import href=\"a.xsl\"/><xsl:import href=\"b.xsl\"/>{UseElement()}", "$t/e/@x = 'b'")
             )
             .WithResolver(
                 new InMemoryResourceResolver()

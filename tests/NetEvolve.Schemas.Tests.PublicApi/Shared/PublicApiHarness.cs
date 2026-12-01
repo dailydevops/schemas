@@ -94,8 +94,8 @@ internal static class PublicApiHarness
 
         return identifier switch
         {
-            ".NETStandard" => "netstandard" + version,
-            _ => "net" + version,
+            ".NETStandard" => $"netstandard{version}",
+            _ => $"net{version}",
         };
     }
 
@@ -108,7 +108,7 @@ internal static class PublicApiHarness
             directory = Path.GetDirectoryName(directory);
         }
 
-        return directory ?? throw new InvalidOperationException("No project directory found for " + sourceFile);
+        return directory ?? throw new InvalidOperationException($"No project directory found for {sourceFile}");
     }
 
     /// <summary>Returns every folder below <paramref name="root"/> whose verified files belong to more than one assembly.</summary>
@@ -117,7 +117,7 @@ internal static class PublicApiHarness
         var assembliesByFolder = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var shared = new List<string>();
 
-        foreach (var file in Directory.EnumerateFiles(root, "*" + VerifiedSuffix, SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(root, $"*{VerifiedSuffix}", SearchOption.AllDirectories))
         {
             var folder = Path.GetDirectoryName(file)!;
             var assembly = AssemblyOf(Path.GetFileName(file));
@@ -138,7 +138,7 @@ internal static class PublicApiHarness
     private static string ResolveLibraryTargetFramework()
     {
         var attribute = Assembly.Load(CoreAssemblyName).GetCustomAttribute<TargetFrameworkAttribute>()
-            ?? throw new InvalidOperationException(CoreAssemblyName + " has no target framework attribute.");
+            ?? throw new InvalidOperationException($"{CoreAssemblyName} has no target framework attribute.");
 
         return ToMoniker(attribute.FrameworkName);
     }

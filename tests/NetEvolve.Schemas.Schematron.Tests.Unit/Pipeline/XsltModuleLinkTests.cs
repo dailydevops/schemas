@@ -33,7 +33,7 @@ public class XsltModuleLinkTests
         "<pattern id=\"p\"><rule context=\"a\"><assert test=\"true()\">Never fails.</assert></rule></pattern>";
 
     private static InMemoryResourceResolver Resolver(string name, string content) =>
-        new InMemoryResourceResolver().Add("file:///" + name, Encoding.UTF8.GetBytes(content));
+        new InMemoryResourceResolver().Add($"file:///{name}", Encoding.UTF8.GetBytes(content));
 
     [Test]
     [Arguments("import")]
@@ -145,7 +145,7 @@ public class XsltModuleLinkTests
     [Test]
     public async Task UnregisteredDeclarationInALinkedModule_IsUnsupportedAtTheModule()
     {
-        var module = "<xsl:stylesheet version=\"2.0\" " + Xsl + "><xsl:apply-imports/></xsl:stylesheet>";
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}><xsl:apply-imports/></xsl:stylesheet>";
 
         var failure = Capture(() =>
             _ = Builder(Wrap("<xsl:import " + Xsl + " href=\"lib.xsl\"/>" + Pattern))

@@ -18,7 +18,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Grouping.
 public class GroupCompileTests
 {
     private static string Code(DiagnosticCode code, string? constraint = null) =>
-        code + (constraint is null ? string.Empty : "/" + constraint);
+        code + (constraint is null ? string.Empty : $"/{constraint}");
 
     [Test]
     public async Task Compile_WithoutSelect_IsTheMissingAttributeError()

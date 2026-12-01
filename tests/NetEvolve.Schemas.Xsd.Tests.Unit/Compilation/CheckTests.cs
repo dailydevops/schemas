@@ -388,9 +388,9 @@ public class CheckTests
     [Test]
     public async Task ContentModel_ThatExceedsTheCeiling_IsReportedAsAnEngineIssue()
     {
-        var elements = string.Concat(Enumerable.Range(0, 70_000).Select(i => "<xs:element name=\"e" + i + "\"/>"));
+        var elements = string.Concat(Enumerable.Range(0, 70_000).Select(i => $"<xs:element name=\"e{i}\"/>"));
         var compilation = Compile(
-            Schema("<xs:complexType name=\"c\"><xs:sequence>" + elements + "</xs:sequence></xs:complexType>")
+            Schema($"<xs:complexType name=\"c\"><xs:sequence>{elements}</xs:sequence></xs:complexType>")
         );
 
         await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.ContentModelPositionCeilingExceeded);

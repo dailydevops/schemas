@@ -207,7 +207,7 @@ public class SelectorTests
     {
         var issues = Run(
             "e",
-            "<r xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<e " + attribute + "/>\n</r>",
+            $"<r xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n<e {attribute}/>\n</r>",
             field
         );
 

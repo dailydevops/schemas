@@ -217,7 +217,7 @@ internal static class XsltElementResolver
     private static string Append(string text, XsltPosition position, XsltPosition flag, string description) =>
         (position & flag) == XsltPosition.None ? text
         : text.Length == 0 ? description
-        : text + " or " + description;
+        : $"{text} or {description}";
 
     internal static DocumentLocation LocationOf(XPathNode element, string? moduleSystemId)
     {

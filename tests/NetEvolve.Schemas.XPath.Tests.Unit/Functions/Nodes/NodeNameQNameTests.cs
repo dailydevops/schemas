@@ -28,7 +28,7 @@ public class NodeNameQNameTests
     public async Task NodeName_GivesTheExpandedNameOfElementsAttributesAndInstructionsOnly(
         string node,
         string expected
-    ) => await Assert.That(NodesHarness.Run("node-name", node == "()" ? node : "node:" + node)).IsEqualTo(expected);
+    ) => await Assert.That(NodesHarness.Run("node-name", node == "()" ? node : $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("r", "boolean:false")]
@@ -42,7 +42,7 @@ public class NodeNameQNameTests
     public async Task Nilled_IsFalseForAnElementWithoutAnnotationAndEmptyForTheOtherKinds(
         string node,
         string expected
-    ) => await Assert.That(NodesHarness.Run("nilled", node == "()" ? node : "node:" + node)).IsEqualTo(expected);
+    ) => await Assert.That(NodesHarness.Run("nilled", node == "()" ? node : $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments(XPathVersion.V20, false)]
@@ -64,7 +64,7 @@ public class NodeNameQNameTests
 
         _ = NodesHarness.TryResolve("nilled", 0, out var function, XPathVersion.V30);
         using var context = new XPathEvaluationContext();
-        context.SetContextItem(NodesHarness.ParseItem("node:" + contextItem));
+        context.SetContextItem(NodesHarness.ParseItem($"node:{contextItem}"));
 
         await Assert.That(NodesHarness.Show(function!.Call(context, []))).IsEqualTo(expected);
     }
@@ -107,7 +107,7 @@ public class NodeNameQNameTests
     [Arguments("a/t", "")]
     [Arguments("()", "")]
     public async Task DocumentUri_GivesTheUriOfADocumentNodeThatHasOneAndEmptyOtherwise(string node, string expected) =>
-        await Assert.That(NodesHarness.Run("document-uri", node == "()" ? node : "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("document-uri", node == "()" ? node : $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("node-name")]
@@ -135,7 +135,7 @@ public class NodeNameQNameTests
 
         _ = NodesHarness.TryResolve("node-name", 0, out var function, XPathVersion.V30);
         using var context = new XPathEvaluationContext();
-        context.SetContextItem(NodesHarness.ParseItem("node:" + contextItem));
+        context.SetContextItem(NodesHarness.ParseItem($"node:{contextItem}"));
 
         await Assert.That(NodesHarness.Show(function!.Call(context, []))).IsEqualTo(expected);
     }
@@ -176,7 +176,7 @@ public class NodeNameQNameTests
 
         _ = NodesHarness.TryResolve("document-uri", 0, out var function, XPathVersion.V30);
         using var context = new XPathEvaluationContext();
-        context.SetContextItem(NodesHarness.ParseItem("node:" + contextItem));
+        context.SetContextItem(NodesHarness.ParseItem($"node:{contextItem}"));
 
         await Assert.That(NodesHarness.Show(function!.Call(context, []))).IsEqualTo(expected);
     }

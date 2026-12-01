@@ -17,12 +17,12 @@ internal sealed class FakeReportSink : ISchematronReportSink
     internal int DiagnosticCount { get; private set; }
 
     public void Begin(in SchematronRunInfo info) =>
-        Events.Add("begin:" + info.Phase.ToString() + ":" + info.InstanceSystemId.ToString());
+        Events.Add($"begin:{info.Phase.ToString()}:{info.InstanceSystemId.ToString()}");
 
     public void ActivePattern(in SchematronPatternEvent pattern) =>
-        Events.Add("pattern:" + pattern.Id.ToString() + (pattern.IsGroup ? ":group" : string.Empty));
+        Events.Add($"pattern:{pattern.Id.ToString()}{(pattern.IsGroup ? ":group" : string.Empty)}");
 
-    public void FiredRule(in SchematronRuleEvent rule) => Events.Add("rule:" + rule.Id.ToString());
+    public void FiredRule(in SchematronRuleEvent rule) => Events.Add($"rule:{rule.Id.ToString()}");
 
     public void Finding(in SchematronFinding finding)
     {
@@ -34,8 +34,7 @@ internal sealed class FakeReportSink : ISchematronReportSink
     }
 
     public void ErrorOccurred(in SchematronErrorEvent errorEvent) =>
-        Events.Add("error:" + errorEvent.Code.ToString() + ":" + errorEvent.Location.ToString());
+        Events.Add($"error:{errorEvent.Code.ToString()}:{errorEvent.Location.ToString()}");
 
-    public void Finish(in SchematronRunSummary summary) =>
-        Events.Add("end:" + summary.IsTruncated + ":" + summary.StopCode);
+    public void Finish(in SchematronRunSummary summary) => Events.Add($"end:{summary.IsTruncated}:{summary.StopCode}");
 }

@@ -115,7 +115,7 @@ public class BenchmarkSummaryTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var dir = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "summary-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"summary-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         var targets = Directory.CreateDirectory(Path.Combine(dir, "targets")).FullName;
         await File.WriteAllTextAsync(Path.Combine(dir, "A-report-full.json"), Results(100, 0), cancellationToken);

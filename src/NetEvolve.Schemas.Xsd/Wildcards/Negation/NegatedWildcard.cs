@@ -210,7 +210,7 @@ internal sealed class NegatedWildcard : IWildcard
                 reporter.Report(
                     XsdRuleLookup.Find(XsdRuleCodes.WPropsCorrect),
                     node.Location,
-                    "The notQName " + names[i] + " is in a namespace that the wildcard does not allow.",
+                    $"The notQName {names[i]} is in a namespace that the wildcard does not allow.",
                     "w-props-correct.4"
                 );
                 return false;

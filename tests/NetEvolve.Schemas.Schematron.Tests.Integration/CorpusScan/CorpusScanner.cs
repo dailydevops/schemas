@@ -124,7 +124,7 @@ internal static partial class CorpusScanner
 
     private static void Visit(string path, string? fragment, string display, ScanState state)
     {
-        if (!state.Visited.Add(fragment is null ? path : path + "#" + fragment))
+        if (!state.Visited.Add(fragment is null ? path : $"{path}#{fragment}"))
         {
             return;
         }
@@ -171,7 +171,7 @@ internal static partial class CorpusScanner
 
         if (string.Equals(ns, XsltNamespace, StringComparison.Ordinal))
         {
-            Increment(state.Elements, "xsl:" + local);
+            Increment(state.Elements, $"xsl:{local}");
         }
 
         if (

@@ -121,7 +121,7 @@ public class En16931GoldenTests
             await Assert
                 .That(example.Outcome)
                 .IsEqualTo(CaseOutcome.Pass)
-                .Because(example.CaseId + ": " + example.Reason);
+                .Because($"{example.CaseId}: {example.Reason}");
         }
     }
 

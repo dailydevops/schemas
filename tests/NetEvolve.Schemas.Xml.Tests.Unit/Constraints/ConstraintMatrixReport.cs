@@ -24,12 +24,8 @@ internal static class ConstraintMatrixReport
         }
 
         lines.Add(
-            entries.Count.ToString(CultureInfo.InvariantCulture)
-                + " constraints: "
-                + (entries.Count - gaps).ToString(CultureInfo.InvariantCulture)
-                + " covered, "
-                + gaps.ToString(CultureInfo.InvariantCulture)
-                + " gaps with an issue each."
+            $"{entries.Count.ToString(CultureInfo.InvariantCulture)} constraints: {(entries.Count - gaps).ToString(CultureInfo.InvariantCulture)} covered, "
+                + $"{gaps.ToString(CultureInfo.InvariantCulture)} gaps with an issue each."
         );
 
         return lines;
@@ -37,12 +33,12 @@ internal static class ConstraintMatrixReport
 
     private static string Line(ConstraintEntry entry)
     {
-        var status = entry.Gap is { } gap ? "gap " + string.Join(", ", gap.Issues) : "covered";
+        var status = entry.Gap is { } gap ? $"gap {string.Join(", ", gap.Issues)}" : "covered";
 
         return entry.Kind.ToString().PadRight(16)
             + entry.Name.PadRight(48)
             + entry.Code.PadRight(9)
-            + ("s" + entry.Section).PadRight(13)
+            + $"s{entry.Section}".PadRight(13)
             + status.PadRight(16)
             + "+"
             + entry.Positive.Count.ToString(CultureInfo.InvariantCulture)

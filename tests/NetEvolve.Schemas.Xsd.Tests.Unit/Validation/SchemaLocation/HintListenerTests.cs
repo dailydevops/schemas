@@ -82,7 +82,7 @@ public class HintListenerTests
         var result = Run(
             HintFixture.BaseSchema,
             KeyHinted,
-            HintFixture.BaseRoot(string.Empty, "<h:root " + Hint + "><h:i>a</h:i><h:i>a</h:i></h:root>")
+            HintFixture.BaseRoot(string.Empty, $"<h:root {Hint}><h:i>a</h:i><h:i>a</h:i></h:root>")
         );
 
         await Assert.That(Errors(result)).Contains("cvc-identity-constraint");

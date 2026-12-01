@@ -28,7 +28,7 @@ public class DescriptorValueAssessorTests
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + local);
+        throw new InvalidOperationException($"No built-in type {local}");
     }
 
     private static SimpleTypeDefinition Wrapper(string local) =>

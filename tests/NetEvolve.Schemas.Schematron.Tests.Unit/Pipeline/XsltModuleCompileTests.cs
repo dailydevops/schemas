@@ -103,7 +103,7 @@ public class XsltModuleCompileTests
     {
         var files = new FakeResources().Add("file:///s/lib.xsl", Sheet(Fn("same", "1")));
 
-        var (ok, _, problems) = Compile(Principal(Fn("same", "2") + "<xsl:include href=\"lib.xsl\"/>"), files);
+        var (ok, _, problems) = Compile(Principal($"{Fn("same", "2")}<xsl:include href=\"lib.xsl\"/>"), files);
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problems.Problems.Single().Constraint).IsEqualTo("XTSE0770");
@@ -132,7 +132,7 @@ public class XsltModuleCompileTests
     [Test]
     public async Task Compile_GlobalWithoutAName_Fails()
     {
-        var (ok, compiled, problems) = Compile(Principal("<xsl:variable select=\"1\"/>" + Fn("one", "1")));
+        var (ok, compiled, problems) = Compile(Principal($"<xsl:variable select=\"1\"/>{Fn("one", "1")}"));
 
         await Assert.That(ok).IsFalse();
         await Assert.That(compiled).IsNull();

@@ -163,9 +163,9 @@ internal sealed class UriReferenceTests
     {
         var segment = new string('s', 700);
 
-        var resolution = UriReference.Resolve("../" + segment + "/ä", "http://a/b/c/d");
+        var resolution = UriReference.Resolve($"../{segment}/ä", "http://a/b/c/d");
 
-        await Assert.That(resolution.Uri).IsEqualTo("http://a/b/" + segment + "/%C3%A4");
+        await Assert.That(resolution.Uri).IsEqualTo($"http://a/b/{segment}/%C3%A4");
     }
 
     [Test]

@@ -37,7 +37,7 @@ public class ResolveUriTests
     [Arguments("../../", "http://a/")]
     [Arguments("../../g", "http://a/g")]
     public async Task ResolveUri_TheNormalExamplesOfRfc3986Section541(string relative, string expected) =>
-        await Assert.That(QNamesHarness.Run("resolve-uri", "string:" + relative, Base)).IsEqualTo("anyURI:" + expected);
+        await Assert.That(QNamesHarness.Run("resolve-uri", $"string:{relative}", Base)).IsEqualTo($"anyURI:{expected}");
 
     [Test]
     [Arguments("../../../g", "http://a/g")]
@@ -60,7 +60,7 @@ public class ResolveUriTests
     [Arguments("g#s/../x", "http://a/b/c/g#s/../x")]
     [Arguments("http:g", "http:g")]
     public async Task ResolveUri_TheAbnormalExamplesOfRfc3986Section542(string relative, string expected) =>
-        await Assert.That(QNamesHarness.Run("resolve-uri", "string:" + relative, Base)).IsEqualTo("anyURI:" + expected);
+        await Assert.That(QNamesHarness.Run("resolve-uri", $"string:{relative}", Base)).IsEqualTo($"anyURI:{expected}");
 
     [Test]
     [Arguments("anyURI:g", "anyURI:http://a/b/c/d;p?q", "anyURI:http://a/b/c/g")]
@@ -93,7 +93,7 @@ public class ResolveUriTests
     [Arguments("http://a/b", "http://x/\u007F")]
     public async Task ResolveUri_AnInvalidBase_IsFORG0002EvenForAnAbsoluteReference(string relative, string baseText) =>
         await Assert
-            .That(QNamesHarness.Run("resolve-uri", "string:" + relative, "string:" + baseText))
+            .That(QNamesHarness.Run("resolve-uri", $"string:{relative}", $"string:{baseText}"))
             .IsEqualTo("error:FORG0002");
 
     [Test]
@@ -111,7 +111,7 @@ public class ResolveUriTests
     [Arguments("a", "http://www.example.com/\u007F")]
     public async Task ResolveUri_AReferenceOrABaseThatIsNotAValidUri_IsFORG0002(string relative, string baseText) =>
         await Assert
-            .That(QNamesHarness.Run("resolve-uri", "string:" + relative, "string:" + baseText))
+            .That(QNamesHarness.Run("resolve-uri", $"string:{relative}", $"string:{baseText}"))
             .IsEqualTo("error:FORG0002");
 
     [Test]

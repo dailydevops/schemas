@@ -41,7 +41,7 @@ public class HintParentReferenceTests
         var validator = HintFixture.Build(ConfiguredSchema, resolver);
         return HintFixture.Run(
             validator,
-            HintFixture.BaseRoot("xsi:schemaLocation=\"" + HintFixture.Hinted + " h.xsd\"", content)
+            HintFixture.BaseRoot($"xsi:schemaLocation=\"{HintFixture.Hinted} h.xsd\"", content)
         );
     }
 
@@ -49,8 +49,8 @@ public class HintParentReferenceTests
     public async Task Type_OfTheConfiguredSchema_IsUsed()
     {
         const string body = "<xs:element name=\"root\" type=\"t:T\"/>";
-        var valid = Run(body, "<h:root><a xmlns=\"" + HintFixture.Base + "\">1</a></h:root>");
-        var invalid = Run(body, "<h:root><a xmlns=\"" + HintFixture.Base + "\">x</a></h:root>");
+        var valid = Run(body, $"<h:root><a xmlns=\"{HintFixture.Base}\">1</a></h:root>");
+        var invalid = Run(body, $"<h:root><a xmlns=\"{HintFixture.Base}\">x</a></h:root>");
 
         await Assert.That(HintFixture.Errors(valid)).IsEmpty();
         await Assert.That(HintFixture.Errors(invalid)).IsNotEmpty();
@@ -72,10 +72,10 @@ public class HintParentReferenceTests
             "<xs:element name=\"root\"><xs:complexType><xs:sequence><xs:element ref=\"t:g\"/></xs:sequence></xs:complexType></xs:element>";
 
         await Assert
-            .That(HintFixture.Errors(Run(body, "<h:root><g xmlns=\"" + HintFixture.Base + "\">1</g></h:root>")))
+            .That(HintFixture.Errors(Run(body, $"<h:root><g xmlns=\"{HintFixture.Base}\">1</g></h:root>")))
             .IsEmpty();
         await Assert
-            .That(HintFixture.Errors(Run(body, "<h:root><g xmlns=\"" + HintFixture.Base + "\">x</g></h:root>")))
+            .That(HintFixture.Errors(Run(body, $"<h:root><g xmlns=\"{HintFixture.Base}\">x</g></h:root>")))
             .IsNotEmpty();
     }
 
@@ -86,11 +86,7 @@ public class HintParentReferenceTests
             "<xs:element name=\"root\"><xs:complexType><xs:group ref=\"t:gr\"/><xs:attribute ref=\"t:at\"/>"
             + "<xs:attributeGroup ref=\"t:ag\"/></xs:complexType></xs:element>";
         var content =
-            "<h:root xmlns:t=\""
-            + HintFixture.Base
-            + "\" t:at=\"1\" b=\"2\"><q xmlns=\""
-            + HintFixture.Base
-            + "\">3</q></h:root>";
+            $"<h:root xmlns:t=\"{HintFixture.Base}\" t:at=\"1\" b=\"2\"><q xmlns=\"{HintFixture.Base}\">3</q></h:root>";
 
         await Assert.That(HintFixture.Errors(Run(body, content))).IsEmpty();
     }
@@ -101,7 +97,7 @@ public class HintParentReferenceTests
         const string body =
             "<xs:element name=\"root\"><xs:complexType><xs:complexContent><xs:extension base=\"t:T\"><xs:sequence>"
             + "<xs:element name=\"z\" type=\"xs:int\"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType></xs:element>";
-        var content = "<h:root><a xmlns=\"" + HintFixture.Base + "\">1</a><h:z>2</h:z></h:root>";
+        var content = $"<h:root><a xmlns=\"{HintFixture.Base}\">1</a><h:z>2</h:z></h:root>";
 
         await Assert.That(HintFixture.Errors(Run(body, content))).IsEmpty();
     }

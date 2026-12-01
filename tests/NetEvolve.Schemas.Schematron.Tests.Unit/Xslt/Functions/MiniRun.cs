@@ -95,7 +95,7 @@ internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
         try
         {
             _values[slot] = ((MiniExpression)value).Node.Evaluate(this, in focus);
-            Events.Add("bind:" + slot);
+            Events.Add($"bind:{slot}");
             return QueryStatus.Ok;
         }
         catch (MiniQuery.Failure failure)

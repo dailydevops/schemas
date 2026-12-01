@@ -73,8 +73,8 @@ public class DiagnosticCatalogTests
     [Test]
     public async Task Catalog_RecordedList_FailsOnRenameRemovalDuplicate()
     {
-        var actual = Catalog().Select(entry => entry.Field + "=" + entry.Code.Number).ToArray();
-        var recorded = RecordedCodes.Rows.Select(row => row.Field + "=" + row.Number).ToArray();
+        var actual = Catalog().Select(entry => $"{entry.Field}={entry.Code.Number}").ToArray();
+        var recorded = RecordedCodes.Rows.Select(row => $"{row.Field}={row.Number}").ToArray();
 
         await Assert.That(actual).IsEquivalentTo(recorded);
         await Assert.That(actual.Distinct(StringComparer.Ordinal).Count()).IsEqualTo(actual.Length);

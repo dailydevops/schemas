@@ -31,7 +31,7 @@ public class EnumerationFacetBenchmarks
         var values = new string[count];
         for (var i = 0; i < values.Length; i++)
         {
-            values[i] = "C" + i.ToString("D3", CultureInfo.InvariantCulture);
+            values[i] = $"C{i.ToString("D3", CultureInfo.InvariantCulture)}";
         }
 
         _facet = new LexicalEnumerationFacet(values);

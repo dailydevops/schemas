@@ -69,11 +69,11 @@ public class DescendantUnionTests
     {
         var tree = XmlDocumentLoader.Load(Xml.AsSpan());
         var actual = Evaluate(
-            "string-join(for $n in " + shortcut + " return string(($n/@id, name($n))[1]), ',')",
+            $"string-join(for $n in {shortcut} return string(($n/@id, name($n))[1]), ',')",
             tree.Document
         );
         var wanted = Evaluate(
-            "string-join(for $n in " + expanded + " return string(($n/@id, name($n))[1]), ',')",
+            $"string-join(for $n in {expanded} return string(($n/@id, name($n))[1]), ',')",
             tree.Document
         );
 

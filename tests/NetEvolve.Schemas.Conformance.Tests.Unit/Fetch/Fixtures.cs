@@ -14,7 +14,7 @@ internal static class Fixtures
     public static string Sha256Of(byte[] data) => HexEncoding.ToLower(SHA256.HashData(data));
 
     public static SuiteManifest Manifest(string key, byte[] archive, ArchiveType type, string? subPath = null) =>
-        new(key, new Uri("https://example.invalid/" + key), Sha256Of(archive), type, subPath);
+        new(key, new Uri($"https://example.invalid/{key}"), Sha256Of(archive), type, subPath);
 
     public static byte[] Zip(params (string Name, string Content)[] entries)
     {
@@ -103,7 +103,7 @@ internal static class Fixtures
         var header = new byte[512];
         Encoding.ASCII.GetBytes(name).CopyTo(header, 0);
         Encoding.ASCII.GetBytes("0000644\0").CopyTo(header, 100);
-        Encoding.ASCII.GetBytes(Convert.ToString(data.Length, 8).PadLeft(11, '0') + "\0").CopyTo(header, 124);
+        Encoding.ASCII.GetBytes($"{Convert.ToString(data.Length, 8).PadLeft(11, '0')}\0").CopyTo(header, 124);
         Encoding.ASCII.GetBytes("00000000000\0").CopyTo(header, 136);
         header[156] = (byte)type;
         if (linkName is not null)
@@ -116,7 +116,7 @@ internal static class Fixtures
             header[i] = (byte)' ';
         }
         var sum = header.Sum(b => b);
-        Encoding.ASCII.GetBytes(Convert.ToString(sum, 8).PadLeft(6, '0') + "\0 ").CopyTo(header, 148);
+        Encoding.ASCII.GetBytes($"{Convert.ToString(sum, 8).PadLeft(6, '0')}\0 ").CopyTo(header, 148);
         tar.Write(header);
         tar.Write(data);
         tar.Write(new byte[(512 - data.Length % 512) % 512]);

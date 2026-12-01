@@ -15,5 +15,5 @@ internal sealed record Qt3ExclusionEntry(
 )
 {
     /// <summary>Gets the reason with the deferred feature, <c>&lt;reason&gt;: DEF-44 (#56)</c>.</summary>
-    public string Describe() => DefId is null ? Reason : Reason + ": " + DefId + " (#" + Issue + ")";
+    public string Describe() => DefId is null ? Reason : $"{Reason}: {DefId} (#{Issue})";
 }

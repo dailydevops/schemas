@@ -179,7 +179,7 @@ public class ApplyTemplatesTests
     public async Task SortAndWithParam_Together_BothApply() =>
         await AssertOutput(
             Tpl("b", "<xsl:value-of select=\"concat($p, @k)\"/>", Param("p")),
-            "<xsl:sort select=\"@k\"/>" + With("p", "'-'"),
+            $"<xsl:sort select=\"@k\"/>{With("p", "'-'")}",
             "<a><b k=\"2\"/><b k=\"1\"/></a>",
             "-1-2"
         );
@@ -210,7 +210,7 @@ public class ApplyTemplatesTests
     [Test]
     public async Task StaticError_SortAfterWithParam_IsTheUnsupportedConstructError()
     {
-        var declaration = Run(With("p", "1") + "<xsl:sort select=\".\"/>");
+        var declaration = Run($"{With("p", "1")}<xsl:sort select=\".\"/>");
 
         var failure = Capture(() => _ = Build(Principal(declaration + Rule("x"))));
 

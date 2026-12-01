@@ -46,6 +46,6 @@ internal static class OverrideFixture
             }
         }
 
-        throw new InvalidOperationException("The unit has no component " + name + ".");
+        throw new InvalidOperationException($"The unit has no component {name}.");
     }
 }

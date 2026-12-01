@@ -228,7 +228,7 @@ internal sealed class EntityListener : ValidationListener
             reason = "no unparsed entity has this name.";
         }
 
-        _reporter!.Report(Rule, location, "The value '" + Shorten(token) + "' is not valid: " + reason);
+        _reporter!.Report(Rule, location, $"The value '{Shorten(token)}' is not valid: {reason}");
     }
 
     private static bool IsEntityType(XPathQName name) =>
@@ -238,5 +238,5 @@ internal sealed class EntityListener : ValidationListener
         ) && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal);
 
     private static string Shorten(ReadOnlySpan<char> value) =>
-        value.Length <= MaxReportedValue ? value.ToString() : value.Slice(0, MaxReportedValue).ToString() + "...";
+        value.Length <= MaxReportedValue ? value.ToString() : $"{value.Slice(0, MaxReportedValue).ToString()}...";
 }

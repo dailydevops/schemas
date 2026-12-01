@@ -86,7 +86,7 @@ public class EnumerationFacetTests
     [Test]
     public async Task LexicalEnumeration_LargeList_MatchesEveryValueAndNothingElse()
     {
-        var values = Enumerable.Range(0, 1000).Select(i => "code" + i.ToString(CultureInfo.InvariantCulture)).ToArray();
+        var values = Enumerable.Range(0, 1000).Select(i => $"code{i.ToString(CultureInfo.InvariantCulture)}").ToArray();
         var facet = new LexicalEnumerationFacet(values);
 
         foreach (var value in values)
@@ -106,7 +106,7 @@ public class EnumerationFacetTests
     [Arguments(false)]
     public async Task LexicalEnumeration_LargeList_HandlesTheEmptyString(bool listed)
     {
-        var values = Enumerable.Range(0, 20).Select(i => "v" + i.ToString(CultureInfo.InvariantCulture)).ToList();
+        var values = Enumerable.Range(0, 20).Select(i => $"v{i.ToString(CultureInfo.InvariantCulture)}").ToList();
         if (listed)
         {
             values.Add("");
@@ -123,7 +123,7 @@ public class EnumerationFacetTests
     {
         var values = Enumerable
             .Range(0, 20)
-            .Select(i => "v" + (i % 5).ToString(CultureInfo.InvariantCulture))
+            .Select(i => $"v{(i % 5).ToString(CultureInfo.InvariantCulture)}")
             .ToArray();
         var facet = new LexicalEnumerationFacet(values);
 

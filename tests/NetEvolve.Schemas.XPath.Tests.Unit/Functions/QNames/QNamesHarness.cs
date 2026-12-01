@@ -67,7 +67,7 @@ internal static class QNamesHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -122,7 +122,7 @@ internal static class QNamesHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -171,7 +171,7 @@ internal static class QNamesHarness
                     )
                 );
             default:
-                throw new ArgumentException("Unknown item kind " + kind, nameof(text));
+                throw new ArgumentException($"Unknown item kind {kind}", nameof(text));
         }
     }
 
@@ -197,7 +197,7 @@ internal static class QNamesHarness
         if (item.TryGetQName(out var qname))
         {
             return "QName:"
-                + (qname!.Prefix is null ? string.Empty : qname.Prefix + ":")
+                + (qname!.Prefix is null ? string.Empty : $"{qname.Prefix}:")
                 + qname.Name.LocalName
                 + "{"
                 + qname.Name.NamespaceName
@@ -211,11 +211,11 @@ internal static class QNamesHarness
 
         if (item.TryGetAnyUri(out var uri))
         {
-            return "anyURI:" + uri;
+            return $"anyURI:{uri}";
         }
 
         return item.TryGetInteger(out var integer)
-            ? "integer:" + integer.ToString(CultureInfo.InvariantCulture)
+            ? $"integer:{integer.ToString(CultureInfo.InvariantCulture)}"
             : item.Kind.ToString();
     }
 

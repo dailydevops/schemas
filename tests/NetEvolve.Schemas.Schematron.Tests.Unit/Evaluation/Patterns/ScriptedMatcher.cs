@@ -77,7 +77,7 @@ internal sealed class ScriptedMatcher(List<string> log) : IPatternMatcher
         var node = candidate.Node;
         if (Record)
         {
-            log.Add("match:" + text);
+            log.Add($"match:{text}");
         }
         matched = false;
         foreach (var slot in ((ScriptedPattern)compiled).ReferencedSlots)

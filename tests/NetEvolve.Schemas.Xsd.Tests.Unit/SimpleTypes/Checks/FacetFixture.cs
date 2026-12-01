@@ -69,7 +69,7 @@ internal sealed class FacetFixture
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 
     internal IDatatypeDescriptor Descriptor(string name)
@@ -93,7 +93,7 @@ internal sealed class FacetFixture
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + name);
+        throw new InvalidOperationException($"No built-in type {name}");
     }
 
     /// <summary>The built-in type wrapped as a simple type definition, the way the type builders hold it.</summary>
@@ -211,7 +211,7 @@ internal sealed class FacetFixture
             IDatatypeDescriptor<double> d => new BoundFacet<double>(kind, d, d.Parse(span).Value),
             IDatatypeDescriptor<XsdDuration> d => new BoundFacet<XsdDuration>(kind, d, d.Parse(span).Value),
             IDatatypeDescriptor<XsdDateTime> d => new BoundFacet<XsdDateTime>(kind, d, d.Parse(span).Value),
-            _ => throw new InvalidOperationException("No ordered facet for " + type),
+            _ => throw new InvalidOperationException($"No ordered facet for {type}"),
         };
     }
 }

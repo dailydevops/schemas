@@ -39,7 +39,7 @@ public static partial class HostileCorpus
     {
         var entries = new List<(string Name, Func<string> Content)>
         {
-            ("ext.dtd", () => ExternalParameterDeclarations(levels) + "%p0;"),
+            ("ext.dtd", () => $"{ExternalParameterDeclarations(levels)}%p0;"),
         };
         for (var level = 0; level <= levels; level++)
         {
@@ -96,13 +96,13 @@ public static partial class HostileCorpus
             "general-laughs-nine-levels-in-content",
             HostileCategory.GeneralEntityBomb,
             XmlErrorCodes.XML1109,
-            () => Laughs(9, 10) + "<lolz>&lol9;</lolz>"
+            () => $"{Laughs(9, 10)}<lolz>&lol9;</lolz>"
         );
         yield return new HostileCase(
             "general-laughs-nine-levels-in-attribute",
             HostileCategory.GeneralEntityBomb,
             XmlErrorCodes.XML1112,
-            () => Laughs(9, 10) + "<lolz a=\"&lol9;\"/>"
+            () => $"{Laughs(9, 10)}<lolz a=\"&lol9;\"/>"
         );
         yield return new HostileCase(
             "general-quadratic-in-content",
@@ -182,7 +182,7 @@ public static partial class HostileCorpus
             XmlErrorCodes.XML1109,
             () => $"<!DOCTYPE r [<!ENTITY e SYSTEM \"{Origin}e.xml\">]><r>&e;</r>",
             HostileAccess.Allowed,
-            Resources: Resources(("e.xml", () => "<a>" + Repeat("A", 11_000_000) + "</a>"))
+            Resources: Resources(("e.xml", () => $"<a>{Repeat("A", 11_000_000)}</a>"))
         );
         yield return new HostileCase(
             "parameter-laughs-in-external-subset",

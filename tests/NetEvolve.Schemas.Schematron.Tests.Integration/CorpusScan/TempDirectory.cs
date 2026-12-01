@@ -5,7 +5,7 @@ internal sealed class TempDirectory : IDisposable
     public TempDirectory() =>
         Path = Directory
             .CreateDirectory(
-                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "corpus-scan-" + Guid.NewGuid().ToString("N"))
+                System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"corpus-scan-{Guid.NewGuid().ToString("N")}")
             )
             .FullName;
 

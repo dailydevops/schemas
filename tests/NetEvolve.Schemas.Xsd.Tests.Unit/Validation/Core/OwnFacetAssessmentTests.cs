@@ -187,7 +187,7 @@ public class OwnFacetAssessmentTests
     )
     {
         var fixture = new FacetFixture();
-        var baseType = fixture.Base("list:" + item);
+        var baseType = fixture.Base($"list:{item}");
         var facets = FacetFactory.Create(
             baseType,
             [FacetFixture.Decl(FacetKind.Enumeration, listed), FacetFixture.Decl(FacetKind.Enumeration, "9 9")],

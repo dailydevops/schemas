@@ -99,7 +99,7 @@ internal static class StringsHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 }

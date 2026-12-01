@@ -51,7 +51,7 @@ public class NotationTests
     [Arguments("public=\"p\" system=\"s\"", "p", "s")]
     public async Task Notation_Component_HoldsItsIdentifiers(string attributes, string? publicId, string? systemId)
     {
-        var compilation = Compile(Schema("<xs:notation name=\"n\" " + attributes + "/>"));
+        var compilation = Compile(Schema($"<xs:notation name=\"n\" {attributes}/>"));
 
         var notation = Get<NotationDeclaration>(compilation, XsdComponentKind.Notation, "n");
 

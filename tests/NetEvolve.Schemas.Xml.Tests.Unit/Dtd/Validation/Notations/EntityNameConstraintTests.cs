@@ -73,7 +73,7 @@ public class EntityNameConstraintTests
     [Arguments("logo ")]
     public async Task EntityAttribute_WithAValueThatIsNotTheNameOfAnUnparsedEntity_IsReported(string value)
     {
-        var run = Run("<r ~e=\"" + value + "\"/>", Entities());
+        var run = Run($"<r ~e=\"{value}\"/>", Entities());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5013.Code);
@@ -120,7 +120,7 @@ public class EntityNameConstraintTests
     [Arguments("")]
     public async Task EntitiesAttribute_WithAnEmptyToken_IsReported(string value)
     {
-        var run = Run("<r ~es=\"" + value + "\"/>", Entities());
+        var run = Run($"<r ~es=\"{value}\"/>", Entities());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5013.Code);

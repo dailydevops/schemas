@@ -12,7 +12,7 @@ public static class XsdNumeric
     public static string ToCanonicalString(XsdDecimal value)
     {
         var text = value.ToString();
-        return text.AsSpan().IndexOf('.') < 0 ? text + ".0" : text;
+        return text.AsSpan().IndexOf('.') < 0 ? $"{text}.0" : text;
     }
 
     /// <summary>Gets the canonical form of an integer: no decimal point, no plus sign, no leading zeros, and <c>0</c> for zero.</summary>

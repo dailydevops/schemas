@@ -222,7 +222,7 @@ public class XsdDurationTests
     [Test]
     public async Task Parse_FractionBeyondDecimalCap_IsRejected()
     {
-        var lexical = "PT0." + new string('1', XsdDecimal.DefaultMaxDigits + 1) + "S";
+        var lexical = $"PT0.{new string('1', XsdDecimal.DefaultMaxDigits + 1)}S";
 
         await Assert.That(Get("duration", XsdVersion.V11).Parse(lexical).Error).IsEqualTo(DatatypeError.DigitCap);
     }

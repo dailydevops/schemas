@@ -47,13 +47,7 @@ internal sealed partial class StreamingValidator
                 frame,
                 frame.TextLocation,
                 ValidationRules.Elt,
-                "The value '"
-                    + Shorten(value)
-                    + "' of element "
-                    + Display(frame.QName)
-                    + " is not its fixed value '"
-                    + constraint.Value
-                    + "'.",
+                $"The value '{Shorten(value)}' of element {Display(frame.QName)} is not its fixed value '{constraint.Value}'.",
                 "cvc-elt.5.2.2.2.2"
             );
             valid = false;
@@ -91,7 +85,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.Elt,
-                    "The element " + Display(frame.QName) + " has a fixed value, so it must not have child elements.",
+                    $"The element {Display(frame.QName)} has a fixed value, so it must not have child elements.",
                     "cvc-elt.5.2.2.1"
                 );
             }
@@ -107,13 +101,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.Elt,
-                    "The value '"
-                        + Shorten(text)
-                        + "' of element "
-                        + Display(frame.QName)
-                        + " is not its fixed value '"
-                        + constraint.Value
-                        + "'.",
+                    $"The value '{Shorten(text)}' of element {Display(frame.QName)} is not its fixed value '{constraint.Value}'.",
                     "cvc-elt.5.2.2.2.1"
                 );
             }
@@ -175,14 +163,7 @@ internal sealed partial class StreamingValidator
         Report(
             ValidationRules.ForFacet(result.FailedFacet),
             location,
-            "The value '"
-                + Shorten(value)
-                + "' of "
-                + (isAttribute ? "attribute " : "element ")
-                + Display(name)
-                + " is not valid: "
-                + result.Error
-                + ".",
+            $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: {result.Error}.",
             null
         );
         return false;
@@ -248,5 +229,5 @@ internal sealed partial class StreamingValidator
     }
 
     private static string Shorten(ReadOnlySpan<char> value) =>
-        value.Length <= MaxReportedValue ? value.ToString() : value.Slice(0, MaxReportedValue).ToString() + "...";
+        value.Length <= MaxReportedValue ? value.ToString() : $"{value.Slice(0, MaxReportedValue).ToString()}...";
 }

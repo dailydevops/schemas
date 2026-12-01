@@ -80,6 +80,6 @@ internal static class Strict10ConstructTable
             }
         }
 
-        throw new InvalidOperationException("The rule catalog has no rule " + code + ".");
+        throw new InvalidOperationException($"The rule catalog has no rule {code}.");
     }
 }

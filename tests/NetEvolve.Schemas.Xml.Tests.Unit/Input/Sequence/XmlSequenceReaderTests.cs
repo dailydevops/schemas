@@ -429,7 +429,7 @@ public class XmlSequenceReaderTests
         // Limitation (decision "encoding head"): a declaration whose end lies beyond 4 x MaxXmlDeclarationLength + 4
         // bytes is not confirmed against the detected encoding; it exceeds the limit anyway.
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxXmlDeclarationLength(8));
-        var bytes = Utf8("<?xml version=\"1.0\"" + new string(' ', 100) + "encoding=\"UTF-16\"?><a/>");
+        var bytes = Utf8($"<?xml version=\"1.0\"{new string(' ', 100)}encoding=\"UTF-16\"?><a/>");
 
         var span = StreamRuns.Span(bytes, options);
         var sequence = SequenceRuns.Sequence(SequenceBuilder.Chunks(bytes, 7), options);
@@ -447,7 +447,7 @@ public class XmlSequenceReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         // #830: the declaration parser runs on the buffered prefix before the length limit is checked.
-        var xml = "<?xml version=\"1.0\"" + new string('x', 5_000);
+        var xml = $"<?xml version=\"1.0\"{new string('x', 5_000)}";
         var bytes = Utf8(xml);
 
         var span = StreamRuns.Span(bytes);
@@ -471,7 +471,7 @@ public class XmlSequenceReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxTokenLength(1_000));
-        var xml = "<a><!--" + new string('x', 5_000) + "--></a>";
+        var xml = $"<a><!--{new string('x', 5_000)}--></a>";
 
         var bytes = SequenceRuns.Sequence(SequenceBuilder.Chunks(Utf8(xml), 13), options);
         var chars = SequenceRuns.Sequence(SequenceBuilder.Chunks(xml.ToCharArray(), 13), options);
@@ -488,7 +488,7 @@ public class XmlSequenceReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxDocumentCharacters(8));
-        var xml = "<a>" + new string('x', 100_000) + "</a>";
+        var xml = $"<a>{new string('x', 100_000)}</a>";
 
         var bytes = SequenceRuns.Sequence(SequenceBuilder.Chunks(Utf8(xml), 4_000), options);
         var chars = SequenceRuns.Sequence(SequenceBuilder.Chunks(xml.ToCharArray(), 4_000), options);
@@ -507,13 +507,7 @@ public class XmlSequenceReaderTests
         // One-element segments with a comment of 300 000 characters would rescan it per segment (about 4.5e10 character
         // scans) if the feeder did not follow the rule of #108 AP2; the test then runs into its timeout.
         var xml =
-            "<a><!--"
-            + new string('x', 300_000)
-            + "--><b>"
-            + new string('y', 300_000)
-            + "</b><?p "
-            + new string('z', 300_000)
-            + "?></a>";
+            $"<a><!--{new string('x', 300_000)}--><b>{new string('y', 300_000)}</b><?p {new string('z', 300_000)}?></a>";
         var sample = new SequenceSample("tokens", xml, Encoding.UTF8);
 
         var bytes = SequenceRuns.Sequence(SequenceBuilder.Chunks(sample.Bytes, 1));

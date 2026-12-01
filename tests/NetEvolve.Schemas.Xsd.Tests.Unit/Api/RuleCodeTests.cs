@@ -75,7 +75,7 @@ public class RuleCodeTests
         var actual = new List<string>();
         foreach (var rule in XsdRuleCatalog.All)
         {
-            var field = fields.Find(line => line.StartsWith(rule.Code.Number + " ", StringComparison.Ordinal))!;
+            var field = fields.Find(line => line.StartsWith($"{rule.Code.Number} ", StringComparison.Ordinal))!;
             actual.Add($"{field} {rule.Id}");
         }
 

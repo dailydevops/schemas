@@ -138,7 +138,7 @@ internal static partial class ScapvalUnitTests
             .ToList();
         return wrong.Count == 0
             ? new CaseResult(id, TestSet, CaseOutcome.Pass)
-            : new CaseResult(id, TestSet, CaseOutcome.Fail, string.Join(", ", wrong) + ".");
+            : new CaseResult(id, TestSet, CaseOutcome.Fail, $"{string.Join(", ", wrong)}.");
     }
 
     private static string ResolveClasspath(string root, string source, string classpath) =>

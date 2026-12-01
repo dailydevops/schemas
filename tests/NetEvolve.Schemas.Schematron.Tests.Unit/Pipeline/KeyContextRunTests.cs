@@ -21,8 +21,7 @@ public class KeyContextRunTests
     private static ISchematronValidator Context(string context, string declarations = Key) =>
         Build(
             Wrap(
-                declarations
-                    + $"<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"false()\">hit</assert></rule></pattern>",
+                $"{declarations}<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"false()\">hit</assert></rule></pattern>",
                 Attributes
             )
         );
@@ -49,7 +48,7 @@ public class KeyContextRunTests
     [Test]
     public async Task RuleContext_KeyWithAVariableArgument_ReadsTheVariable()
     {
-        var validator = Context("key('k', $v)/c", "<let name=\"v\" value=\"'y'\"/>" + Key);
+        var validator = Context("key('k', $v)/c", $"<let name=\"v\" value=\"'y'\"/>{Key}");
 
         await Assert.That(Validate(validator, Document).Issues.Count).IsEqualTo(1);
     }

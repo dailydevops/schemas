@@ -116,8 +116,8 @@ public class ComparisonAllocationTests
     [Test]
     public async Task TheCodepointComparison_AllocatesNothing()
     {
-        var high = "abc" + (char)0xFFFF;
-        var supplementary = "abc" + char.ConvertFromUtf32(0x10000);
+        var high = $"abc{(char)0xFFFF}";
+        var supplementary = $"abc{char.ConvertFromUtf32(0x10000)}";
         var order = 0;
 
         AllocationAssert.NoAllocation(() => order = CodepointComparison.Compare(high, supplementary), warmups: 50);

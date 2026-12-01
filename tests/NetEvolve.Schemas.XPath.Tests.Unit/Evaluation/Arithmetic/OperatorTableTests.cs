@@ -29,7 +29,7 @@ public class OperatorTableTests
     private static XdmItem NegateString(in XdmItem operand)
     {
         _ = operand.TryGetString(out var text);
-        return XdmItem.FromString("-" + text);
+        return XdmItem.FromString($"-{text}");
     }
 
     [Test]

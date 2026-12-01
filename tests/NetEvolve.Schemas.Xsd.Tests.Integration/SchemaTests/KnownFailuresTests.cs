@@ -61,13 +61,13 @@ public class KnownFailuresTests
         {
             await Assert.That(row.Length).IsEqualTo(4);
             await Assert.That(row[0]).IsNotEmpty();
-            await Assert.That(row[1].StartsWith(version + "/", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(row[1].StartsWith($"{version}/", StringComparison.Ordinal)).IsTrue();
             await Assert.That(IsIssueReference(row[2])).IsTrue();
             await Assert.That(row[3].Length).IsGreaterThan(10);
         }
 
         await Assert
-            .That(rows.Select(r => r[0] + "|" + r[1]).Distinct(StringComparer.Ordinal).Count())
+            .That(rows.Select(r => $"{r[0]}|{r[1]}").Distinct(StringComparer.Ordinal).Count())
             .IsEqualTo(rows.Count);
     }
 

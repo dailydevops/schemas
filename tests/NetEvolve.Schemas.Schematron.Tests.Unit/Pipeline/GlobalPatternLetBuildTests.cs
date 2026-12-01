@@ -85,7 +85,7 @@ public class GlobalPatternLetBuildTests
     [Test]
     public async Task On_PatternLet_WithTheNameOfASchemaLet_IsLetDuplicate()
     {
-        var schema = Source("<let name=\"limit\" value=\"1\"/>" + Declares("limit", "5") + Uses("true()"));
+        var schema = Source($"<let name=\"limit\" value=\"1\"/>{Declares("limit", "5")}{Uses("true()")}");
 
         var failure = Failure(schema, enabled: true);
 
@@ -122,9 +122,7 @@ public class GlobalPatternLetBuildTests
     public async Task On_PatternLet_OfAnInactivePattern_IsNotVisible()
     {
         var schema = Source(
-            "<phase id=\"ph\"><active pattern=\"use\"/></phase>"
-                + Declares("limit", "5")
-                + Uses("number(.) &lt;= $limit")
+            $"<phase id=\"ph\"><active pattern=\"use\"/></phase>{Declares("limit", "5")}{Uses("number(.) &lt;= $limit")}"
         );
 
         var failure = Capture(() => _ = Builder(schema).WithPhase("ph").WithGlobalPatternLets(true).BuildNow());

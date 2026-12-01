@@ -33,7 +33,7 @@ public class NamespaceControlTests
         var list = new List<string>();
         for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
         {
-            list.Add(names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+            list.Add($"{names.GetString(ns.Name.Local)}={ns.StringValue}");
         }
 
         list.Sort(StringComparer.Ordinal);

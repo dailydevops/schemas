@@ -42,7 +42,7 @@ public class SubstitutionAutomatonValidationTests
 
         var validator = await SchemaValidator
             .ForXsd()
-            .AddSchema((Head + Group + schema + "</xs:schema>").AsMemory(), "file:///s.xsd")
+            .AddSchema(($"{Head}{Group}{schema}</xs:schema>").AsMemory(), "file:///s.xsd")
             .BuildAsync(cancellationToken);
         return await validator.ValidateAsync(instance.AsMemory(), "file:///i.xml", cancellationToken);
     }

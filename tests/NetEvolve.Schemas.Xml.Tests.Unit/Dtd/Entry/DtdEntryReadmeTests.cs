@@ -43,7 +43,7 @@ public class DtdEntryReadmeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var directory = Path.Combine(Path.GetTempPath(), "dtd-readme-" + Guid.NewGuid().ToString("N"));
+        var directory = Path.Combine(Path.GetTempPath(), $"dtd-readme-{Guid.NewGuid().ToString("N")}");
         _ = Directory.CreateDirectory(directory);
         try
         {

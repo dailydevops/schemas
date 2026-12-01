@@ -25,8 +25,8 @@ public class DocTests
     [Test]
     public async Task Doc_WithoutResolver_RaisesFODC0002AndAvailableIsFalse()
     {
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')")).IsEqualTo("error:FODC0002");
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')")).IsEqualTo("false");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')")).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')")).IsEqualTo("false");
     }
 
     [Test]
@@ -34,8 +34,8 @@ public class DocTests
     {
         var resolver = XPathResourceResolverAdapter.Wrap(DenyAllResourceResolver.Instance);
 
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", resolver)).IsEqualTo("error:FODC0002");
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')", resolver)).IsEqualTo("false");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", resolver)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')", resolver)).IsEqualTo("false");
     }
 
     [Test]
@@ -102,11 +102,11 @@ public class DocTests
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
 
         var result = DocumentsHarness.Run(
-            "concat(string(doc('" + A + "')/r/x), '|', string(base-uri(doc('" + A + "'))))",
+            $"concat(string(doc('{A}')/r/x), '|', string(base-uri(doc('{A}'))))",
             resolver
         );
 
-        await Assert.That(result).IsEqualTo("one|" + A);
+        await Assert.That(result).IsEqualTo($"one|{A}");
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);
         await Assert.That(resolver.Requests[0]).IsEqualTo((ResourceKind.XPathDocument, A, (string?)null, (string?)A));
     }
@@ -117,8 +117,8 @@ public class DocTests
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
 
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')", context)).IsEqualTo("true");
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", context)).IsEqualTo("doc");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')", context)).IsEqualTo("true");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", context)).IsEqualTo("doc");
         await Assert.That(resolver.Calls).IsEqualTo(1);
     }
 
@@ -127,8 +127,8 @@ public class DocTests
     {
         var resolver = new DocumentsHarness.FakeResolver().Deny(A);
 
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", resolver)).IsEqualTo("error:FODC0002");
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')", resolver)).IsEqualTo("false");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", resolver)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')", resolver)).IsEqualTo("false");
         await Assert
             .That(DocumentsHarness.Run("doc('http://example.com/missing.xml')", resolver))
             .IsEqualTo("error:FODC0002");
@@ -142,8 +142,8 @@ public class DocTests
     {
         var resolver = new DocumentsHarness.FakeResolver().Add(A, "<r><unclosed></r>");
 
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", resolver)).IsEqualTo("error:FODC0002");
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')", resolver)).IsEqualTo("false");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", resolver)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')", resolver)).IsEqualTo("false");
     }
 
     [Test]
@@ -152,8 +152,8 @@ public class DocTests
         var resolver = new DocumentsHarness.FakeResolver();
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
 
-        await Assert.That(DocumentsHarness.Run("doc-available('" + A + "')", context)).IsEqualTo("false");
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", context)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{A}')", context)).IsEqualTo("false");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", context)).IsEqualTo("error:FODC0002");
         await Assert.That(resolver.Calls).IsEqualTo(1);
     }
 
@@ -168,10 +168,8 @@ public class DocTests
     {
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
 
-        await Assert.That(DocumentsHarness.Run("doc('" + reference + "')", resolver)).IsEqualTo("error:FODC0005");
-        await Assert
-            .That(DocumentsHarness.Run("doc-available('" + reference + "')", resolver))
-            .IsEqualTo("error:FODC0005");
+        await Assert.That(DocumentsHarness.Run($"doc('{reference}')", resolver)).IsEqualTo("error:FODC0005");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{reference}')", resolver)).IsEqualTo("error:FODC0005");
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
@@ -221,15 +219,13 @@ public class DocTests
         var resolver = new DocumentsHarness.FakeResolver();
         for (var i = 0; i < 17; i++)
         {
-            _ = resolver.Add("http://example.com/d" + i + ".xml", Doc);
+            _ = resolver.Add($"http://example.com/d{i}.xml", Doc);
         }
 
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         for (var i = 0; i < 16; i++)
         {
-            await Assert
-                .That(DocumentsHarness.Run("doc('http://example.com/d" + i + ".xml')", context))
-                .IsEqualTo("doc");
+            await Assert.That(DocumentsHarness.Run($"doc('http://example.com/d{i}.xml')", context)).IsEqualTo("doc");
         }
 
         await Assert
@@ -247,7 +243,7 @@ public class DocTests
         using var explicitOption = new XPathEvaluationContext { ResourceResolver = resolver };
         var function = new DocFunction(null, XmlReaderOptions.Default.WithDtdProcessing(true));
 
-        await Assert.That(DocumentsHarness.Run("doc('" + A + "')", secure)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"doc('{A}')", secure)).IsEqualTo("error:FODC0002");
         await Assert.That(DocumentsHarness.Call(function, explicitOption, A)).IsEqualTo("doc");
     }
 
@@ -258,12 +254,12 @@ public class DocTests
         using var one = new XPathEvaluationContext { ResourceResolver = resolver };
         using var two = new XPathEvaluationContext { ResourceResolver = resolver };
 
-        _ = DocumentsHarness.Run("doc('" + A + "')", one);
+        _ = DocumentsHarness.Run($"doc('{A}')", one);
         one.Reset();
-        _ = DocumentsHarness.Run("doc('" + A + "')", one);
+        _ = DocumentsHarness.Run($"doc('{A}')", one);
         await Assert.That(resolver.Calls).IsEqualTo(1);
 
-        _ = DocumentsHarness.Run("doc('" + A + "')", two);
+        _ = DocumentsHarness.Run($"doc('{A}')", two);
         await Assert.That(resolver.Calls).IsEqualTo(2);
     }
 
@@ -308,7 +304,7 @@ public class DocTests
     {
         var resolver = XPathResourceResolverAdapter.Wrap(DenyAllResourceResolver.Instance);
 
-        await Assert.That(DocumentsHarness.Run("collection('" + C + "')", resolver)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"collection('{C}')", resolver)).IsEqualTo("error:FODC0002");
     }
 
     [Test]
@@ -318,11 +314,9 @@ public class DocTests
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         context.AvailableCollections[C] = [A, B, A];
 
-        await Assert.That(DocumentsHarness.Run("count(collection('" + C + "'))", context)).IsEqualTo("2");
-        await Assert
-            .That(DocumentsHarness.Run("collection('" + C + "')[1] is doc('" + A + "')", context))
-            .IsEqualTo("true");
-        await Assert.That(DocumentsHarness.Run("collection('" + C + "')[2]/q/name()", context)).IsEqualTo("q");
+        await Assert.That(DocumentsHarness.Run($"count(collection('{C}'))", context)).IsEqualTo("2");
+        await Assert.That(DocumentsHarness.Run($"collection('{C}')[1] is doc('{A}')", context)).IsEqualTo("true");
+        await Assert.That(DocumentsHarness.Run($"collection('{C}')[2]/q/name()", context)).IsEqualTo("q");
         await Assert.That(resolver.Calls).IsEqualTo(2);
     }
 
@@ -345,7 +339,7 @@ public class DocTests
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         context.AvailableCollections[C] = [A, B];
 
-        await Assert.That(UriCollection(context, C)).IsEqualTo(A + "|" + B);
+        await Assert.That(UriCollection(context, C)).IsEqualTo($"{A}|{B}");
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
@@ -355,11 +349,11 @@ public class DocTests
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
         resolver.Collections[C] = [A];
 
-        await Assert.That(DocumentsHarness.Run("count(collection('" + C + "'))", resolver)).IsEqualTo("1");
+        await Assert.That(DocumentsHarness.Run($"count(collection('{C}'))", resolver)).IsEqualTo("1");
         await Assert
             .That(
                 DocumentsHarness.Run(
-                    "count(collection('" + C + "'))",
+                    $"count(collection('{C}'))",
                     XPathResourceResolverAdapter.Wrap(new CoreOnly(resolver))
                 )
             )
@@ -377,7 +371,7 @@ public class DocTests
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         context.AvailableCollections[C] = [A];
 
-        await Assert.That(DocumentsHarness.Run("collection('" + C + "')/r/name()", context)).IsEqualTo("r");
+        await Assert.That(DocumentsHarness.Run($"collection('{C}')/r/name()", context)).IsEqualTo("r");
     }
 
     [Test]
@@ -387,7 +381,7 @@ public class DocTests
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         context.AvailableCollections[C] = [A, B];
 
-        await Assert.That(DocumentsHarness.Run("collection('" + C + "')", context)).IsEqualTo("error:FODC0002");
+        await Assert.That(DocumentsHarness.Run($"collection('{C}')", context)).IsEqualTo("error:FODC0002");
     }
 
     [Test]

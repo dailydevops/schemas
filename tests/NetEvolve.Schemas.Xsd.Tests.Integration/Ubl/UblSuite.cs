@@ -31,7 +31,7 @@ internal static class UblSuite
     /// <summary>Gets the test set name, the manifest key, and the baseline file name of a version.</summary>
     /// <param name="version">The UBL version, such as <c>2.1</c>.</param>
     /// <returns>The key, <c>ubl-2.1</c>.</returns>
-    public static string KeyOf(string version) => "ubl-" + version;
+    public static string KeyOf(string version) => $"ubl-{version}";
 
     /// <summary>Reads the manifest that pins the archive of a version.</summary>
     /// <param name="version">The UBL version.</param>
@@ -58,7 +58,7 @@ internal static class UblSuite
         [
             .. Directory
                 .EnumerateFiles(Path.Combine(root, "xml"), "*.xml", SearchOption.TopDirectoryOnly)
-                .Select(f => "xml/" + Path.GetFileName(f))
+                .Select(f => $"xml/{Path.GetFileName(f)}")
                 .OrderBy(f => f, StringComparer.Ordinal),
         ];
 

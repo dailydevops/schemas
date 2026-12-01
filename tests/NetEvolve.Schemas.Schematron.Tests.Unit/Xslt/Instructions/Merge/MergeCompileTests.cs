@@ -28,7 +28,7 @@ public class MergeCompileTests
         return BuildFailure(schema).Issues[0].Code;
     }
 
-    private static string Merge(string content) => "<xsl:merge>" + content + "</xsl:merge>";
+    private static string Merge(string content) => $"<xsl:merge>{content}</xsl:merge>";
 
     [Test]
     public async Task Merge_WithTheXslt2Binding_IsTheUnsupportedConstructError() =>
@@ -169,13 +169,13 @@ public class MergeCompileTests
     [Test]
     public async Task Merge_WithTextContent_IsMisplaced() =>
         await Assert
-            .That(Compile(Merge("text" + Source + Action)))
+            .That(Compile(Merge($"text{Source}{Action}")))
             .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
 
     [Test]
     public async Task Merge_WithAnotherElement_IsMisplaced() =>
         await Assert
-            .That(Compile(Merge(Source + "<xsl:sequence select=\".\"/>" + Action)))
+            .That(Compile(Merge($"{Source}<xsl:sequence select=\".\"/>{Action}")))
             .IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
 
     [Test]
@@ -190,8 +190,7 @@ public class MergeCompileTests
             .That(
                 Compile(
                     Merge(
-                        "<xsl:merge-source select=\"(1, 2)\">text<xsl:merge-key select=\".\"/></xsl:merge-source>"
-                            + Action
+                        $"<xsl:merge-source select=\"(1, 2)\">text<xsl:merge-key select=\".\"/></xsl:merge-source>{Action}"
                     )
                 )
             )

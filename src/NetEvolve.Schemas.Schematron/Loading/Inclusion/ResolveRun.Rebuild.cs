@@ -316,7 +316,7 @@ internal sealed partial class ResolveRun
             {
                 Report(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The rule selected in the module '" + module.SystemId + "' is not abstract.",
+                    $"The rule selected in the module '{module.SystemId}' is not abstract.",
                     extends.Location
                 );
             }
@@ -341,7 +341,7 @@ internal sealed partial class ResolveRun
         {
             Report(
                 SchematronDiagnosticCodes.ModuleInvalid,
-                "The library '" + module.SystemId + "' must hold exactly one abstract rule, but holds " + count + ".",
+                $"The library '{module.SystemId}' must hold exactly one abstract rule, but holds {count}.",
                 extends.Location
             );
         }

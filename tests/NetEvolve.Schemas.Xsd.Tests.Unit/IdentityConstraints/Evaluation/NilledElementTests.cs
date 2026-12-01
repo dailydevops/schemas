@@ -11,7 +11,7 @@ public class NilledElementTests
     private const string Open = "<r xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">";
 
     private static IReadOnlyList<ValidationIssue> Run(ConstraintSet set, string body) =>
-        IdcFixture.Run(IdcFixture.Schema(nillable: true), Open + body + "</r>", set.Listener());
+        IdcFixture.Run(IdcFixture.Schema(nillable: true), $"{Open}{body}</r>", set.Listener());
 
     [Test]
     public async Task Unique_NilledFieldElement_LeavesTheSelectedElementOut()

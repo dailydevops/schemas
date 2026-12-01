@@ -16,7 +16,7 @@ public class DocumentFunctionRunTests
     private const string Xsl = "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"";
     private const string Schema = "file:///schemas/rules.sch";
     private const string Codes = "<codes><c>A</c><c>B</c></codes>";
-    private static readonly string Large = "<codes>" + new string('x', 3000) + "</codes>";
+    private static readonly string Large = $"<codes>{new string('x', 3000)}</codes>";
     private const string Instance = "<doc><sub/></doc>";
 
     private static SchematronValidatorBuilder Builder(string test, string attributes = "", string binding = "xslt2") =>

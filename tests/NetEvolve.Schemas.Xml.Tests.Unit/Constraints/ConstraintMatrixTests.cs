@@ -145,9 +145,9 @@ public class ConstraintMatrixTests
     public async Task Matrix_ListsEveryConstraintOfTheSpecificationsOnceByItsOfficialName()
     {
         var expected = WellFormednessNames
-            .Select(name => ConstraintKind.WellFormedness + "/" + name)
-            .Concat(ValidityNames.Select(name => ConstraintKind.Validity + "/" + name))
-            .Concat(NamespaceNames.Select(name => ConstraintKind.Namespace + "/" + name))
+            .Select(name => $"{ConstraintKind.WellFormedness}/{name}")
+            .Concat(ValidityNames.Select(name => $"{ConstraintKind.Validity}/{name}"))
+            .Concat(NamespaceNames.Select(name => $"{ConstraintKind.Namespace}/{name}"))
             .ToArray();
 
         var actual = ConstraintMatrix.Entries.Select(entry => entry.Key).ToArray();
@@ -178,6 +178,6 @@ public class ConstraintMatrixTests
         await TestContext.Current!.OutputWriter.WriteLineAsync(report.AsMemory(), cancellationToken);
 
         await Assert.That(lines.Count).IsEqualTo(ConstraintMatrix.Entries.Count + 1);
-        await Assert.That(lines[^1]).Contains(ConstraintMatrix.Entries.Count + " constraints");
+        await Assert.That(lines[^1]).Contains($"{ConstraintMatrix.Entries.Count} constraints");
     }
 }

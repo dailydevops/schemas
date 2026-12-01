@@ -107,9 +107,9 @@ public class DescendantPredicateTests
     public async Task Evaluate_DescendantStep_SelectsWhatTheExpandedFormSelects(string predicate)
     {
         var tree = XmlDocumentLoader.Load(Xml.AsSpan());
-        var shortcut = Evaluate("string-join(//x[" + predicate + "]/@id, ',')", tree.Document);
+        var shortcut = Evaluate($"string-join(//x[{predicate}]/@id, ',')", tree.Document);
         var expanded = Evaluate(
-            "string-join((/descendant-or-self::node())/child::x[" + predicate + "]/@id, ',')",
+            $"string-join((/descendant-or-self::node())/child::x[{predicate}]/@id, ',')",
             tree.Document
         );
 

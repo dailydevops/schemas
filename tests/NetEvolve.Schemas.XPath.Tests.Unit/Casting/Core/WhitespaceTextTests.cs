@@ -30,11 +30,11 @@ public class WhitespaceTextTests
     [Test]
     public async Task Apply_NormalizesALongText()
     {
-        var lexical = " " + new string('a', 5000) + "\t\t" + new string('b', 5000) + " ";
+        var lexical = $" {new string('a', 5000)}\t\t{new string('b', 5000)} ";
 
         await Assert
             .That(WhitespaceText.Apply(lexical, WhitespaceMode.Collapse))
-            .IsEqualTo(new string('a', 5000) + " " + new string('b', 5000));
+            .IsEqualTo($"{new string('a', 5000)} {new string('b', 5000)}");
     }
 
     [Test]

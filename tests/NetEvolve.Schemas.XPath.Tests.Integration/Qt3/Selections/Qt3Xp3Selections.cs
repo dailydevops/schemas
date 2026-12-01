@@ -27,7 +27,7 @@ internal static class Qt3Xp3Selections
             "NetEvolve.Schemas.XPath.Tests.Integration",
             "Qt3",
             "Selections",
-            "selected-" + Name(level)[4..] + ".txt"
+            $"selected-{Name(level)[4..]}.txt"
         );
 
     /// <summary>Formats the number of selected cases per test set: <c>&lt;test-set&gt;&lt;tab&gt;&lt;count&gt;</c>, sorted, one line each.</summary>

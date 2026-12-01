@@ -80,7 +80,7 @@ public class WriterBufferingTests
         using var writer = new XmlWriter(buffer, table);
         for (var i = 0; i < 5000; i++)
         {
-            _ = table.Intern("n" + i);
+            _ = table.Intern($"n{i}");
         }
 
         var late = N(table, "n4999", "", "urn:late");
@@ -113,7 +113,7 @@ public class WriterBufferingTests
     [Arguments(true)]
     public async Task CharToByteWriter_Flush_EncodesAsciiRunsBeforeAndAfterNonAsciiCharacters(bool utf16)
     {
-        var text = new string('a', 300) + "é" + new string('b', 40) + "\U0001F600" + new string('c', 5) + "\uD83D";
+        var text = $"{new string('a', 300)}é{new string('b', 40)}\U0001F600{new string('c', 5)}\uD83D";
         var bytes = new ArrayBufferWriter<byte>();
         var adapter = new CharToByteWriter(bytes, utf16);
         adapter.Write(text.AsSpan());
@@ -123,8 +123,8 @@ public class WriterBufferingTests
 
         // UTF-16 output keeps the code units as they are (a lone surrogate included); UTF-8 replaces it.
         var expected = utf16
-            ? MemoryMarshal.AsBytes((text + "x").AsSpan()).ToArray()
-            : Encoding.UTF8.GetBytes(text[..^1] + "\uFFFDx");
+            ? MemoryMarshal.AsBytes(($"{text}x").AsSpan()).ToArray()
+            : Encoding.UTF8.GetBytes($"{text[..^1]}\uFFFDx");
 
         await Assert.That(bytes.WrittenSpan.ToArray()).IsEquivalentTo(expected);
     }
@@ -177,8 +177,8 @@ public class WriterBufferingTests
         var expected = new StringBuilder("<r>");
         for (var i = 0; i < 200; i++)
         {
-            writer.Start("e" + i);
-            writer.End("e" + i);
+            writer.Start($"e{i}");
+            writer.End($"e{i}");
             _ = expected.Append("<e").Append(i).Append("/>");
         }
 

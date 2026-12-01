@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Subset;
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Subset;
 
 using System.Globalization;
 using System.Linq;
@@ -48,7 +48,7 @@ public class ExternalSubsetStreamingTests
     public async Task OneUnitFarBeyondTheBound_RaisesXml1115()
     {
         var limits = XmlReaderLimits.Default.WithMaxDoctypeLength(64);
-        var unit = "<!ENTITY e '" + new string('x', 400) + "'>";
+        var unit = $"<!ENTITY e '{new string('x', 400)}'>";
 
         var (_, error) = Parse(
             string.Empty,
@@ -68,19 +68,19 @@ public class ExternalSubsetStreamingTests
             string.Empty,
             new ReadCountingResolver(maxRead: 1).Add(
                 SubsetHarness.SubsetUri,
-                Encoding.UTF8.GetBytes("<!ENTITY e '" + new string('x', 30) + "'>")
+                Encoding.UTF8.GetBytes($"<!ENTITY e '{new string('x', 30)}'>")
             ),
             limits
         );
 
         await Assert.That(error).IsNull();
-        await Assert.That(model).IsEqualTo("GE:e=\"" + new string('x', 30) + "\"");
+        await Assert.That(model).IsEqualTo($"GE:e=\"{new string('x', 30)}\"");
     }
 
     [Test]
     public async Task ExternalSubset_ThatFailsEarly_IsNotReadToTheEnd()
     {
-        var content = "<!ELEMENT a>" + Entities(100_000);
+        var content = $"<!ELEMENT a>{Entities(100_000)}";
         var resolver = new ReadCountingResolver().Add(SubsetHarness.SubsetUri, Encoding.UTF8.GetBytes(content));
 
         var (_, error) = Parse(string.Empty, resolver);
@@ -93,7 +93,7 @@ public class ExternalSubsetStreamingTests
     [Test]
     public async Task ExternalParameterEntity_BetweenDeclarations_IsStreamedToo()
     {
-        var content = "<!ELEMENT a>" + Entities(100_000);
+        var content = $"<!ELEMENT a>{Entities(100_000)}";
         var resolver = new ReadCountingResolver().Add(EntityUri, Encoding.UTF8.GetBytes(content));
 
         var (_, error) = Parse("<!ENTITY % ext SYSTEM \"pe.ent\"> %ext;", resolver, systemId: string.Empty);
@@ -107,7 +107,7 @@ public class ExternalSubsetStreamingTests
     {
         var limits = XmlReaderLimits.Default.WithMaxDoctypeLength(64);
         var filler = string.Concat(Enumerable.Repeat("ignored <!ELEMENT x EMPTY> <![ INCLUDE [ nested ]]> ", 2000));
-        var subset = "<![ IGNORE [ " + filler + " ]]><!ELEMENT a EMPTY>";
+        var subset = $"<![ IGNORE [ {filler} ]]><!ELEMENT a EMPTY>";
 
         var (model, error) = Parse(
             string.Empty,
@@ -230,7 +230,7 @@ public class ExternalSubsetStreamingTests
     public async Task DeclarationsThatStraddleTheChunkBoundary_GiveTheSameModel(int padding)
     {
         // The padding moves the declarations across the 4096 characters that the frame reads at a time.
-        var subset = "<!--" + new string('p', padding) + "-->" + Mixed() + Entities(200);
+        var subset = $"<!--{new string('p', padding)}-->{Mixed()}{Entities(200)}";
         var whole = Parse(string.Empty, SubsetHarness.Serving(subset));
         var small = Parse(
             string.Empty,

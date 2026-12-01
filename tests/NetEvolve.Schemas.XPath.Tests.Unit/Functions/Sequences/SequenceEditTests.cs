@@ -29,7 +29,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("subsequence", Five, "integer:" + start, "integer:" + length))
+            .That(SequencesHarness.Run("subsequence", Five, $"integer:{start}", $"integer:{length}"))
             .IsEqualTo(expected);
 
     [Test]
@@ -47,7 +47,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("subsequence", Five, "double:" + start, "double:" + length))
+            .That(SequencesHarness.Run("subsequence", Five, $"double:{start}", $"double:{length}"))
             .IsEqualTo(expected);
 
     [Test]
@@ -69,7 +69,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("subsequence", Five, "double:" + start, "double:" + length))
+            .That(SequencesHarness.Run("subsequence", Five, $"double:{start}", $"double:{length}"))
             .IsEqualTo(expected);
 
     [Test]
@@ -82,7 +82,7 @@ public class SequenceEditTests
     [Arguments("6", "")]
     [Arguments("1.5", "integer:2,integer:3,integer:4,integer:5")]
     public async Task Subsequence_WithoutALength_ReturnsEverythingFromTheStart(string start, string expected) =>
-        await Assert.That(SequencesHarness.Run("subsequence", Five, "double:" + start)).IsEqualTo(expected);
+        await Assert.That(SequencesHarness.Run("subsequence", Five, $"double:{start}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("()", "1", "2", "")]
@@ -94,7 +94,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("subsequence", input, "integer:" + start, "integer:" + length))
+            .That(SequencesHarness.Run("subsequence", input, $"integer:{start}", $"integer:{length}"))
             .IsEqualTo(expected);
 
     [Test]
@@ -127,7 +127,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("insert-before", target, "integer:" + position, inserts))
+            .That(SequencesHarness.Run("insert-before", target, $"integer:{position}", inserts))
             .IsEqualTo(expected);
 
     [Test]
@@ -148,7 +148,7 @@ public class SequenceEditTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("remove", "integer:1|integer:2|integer:3", "integer:" + position))
+            .That(SequencesHarness.Run("remove", "integer:1|integer:2|integer:3", $"integer:{position}"))
             .IsEqualTo(expected);
 
     [Test]
@@ -158,7 +158,7 @@ public class SequenceEditTests
         string target,
         string position,
         string expected
-    ) => await Assert.That(SequencesHarness.Run("remove", target, "integer:" + position)).IsEqualTo(expected);
+    ) => await Assert.That(SequencesHarness.Run("remove", target, $"integer:{position}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("10000000000000000000000000", "integer:1,integer:2,integer:3,string:X")]
@@ -172,7 +172,7 @@ public class SequenceEditTests
                 SequencesHarness.Run(
                     "insert-before",
                     "integer:1|integer:2|integer:3",
-                    "integer:" + position,
+                    $"integer:{position}",
                     "string:X"
                 )
             )
@@ -183,7 +183,7 @@ public class SequenceEditTests
     [Arguments("-10000000000000000000000000")]
     public async Task Remove_WithAPositionBeyondSixtyFourBits_RemovesNothing(string position) =>
         await Assert
-            .That(SequencesHarness.Run("remove", "integer:1|integer:2|integer:3", "integer:" + position))
+            .That(SequencesHarness.Run("remove", "integer:1|integer:2|integer:3", $"integer:{position}"))
             .IsEqualTo("integer:1,integer:2,integer:3");
 
     [Test]

@@ -12,7 +12,7 @@ internal sealed class SandboxedFileSystemResourceResolverCollectionTests : IDisp
 {
     private readonly string _workspace = Path.Combine(
         Path.GetTempPath(),
-        "nes-sandbox-col-" + Guid.NewGuid().ToString("N")
+        $"nes-sandbox-col-{Guid.NewGuid().ToString("N")}"
     );
     private readonly string _root;
 

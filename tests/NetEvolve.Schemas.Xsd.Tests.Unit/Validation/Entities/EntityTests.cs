@@ -349,13 +349,10 @@ public class EntityTests
     {
         var token = new string('x', 100);
 
-        var issues = EntityFixture.Run(
-            EntityFixture.Schema(),
-            EntityFixture.Document(Subset, "<n>" + token + "</n>\n")
-        );
+        var issues = EntityFixture.Run(EntityFixture.Schema(), EntityFixture.Document(Subset, $"<n>{token}</n>\n"));
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("'" + new string('x', 64) + "...'");
+        await Assert.That(issues[0].Message).Contains($"'{new string('x', 64)}...'");
         await Assert.That(issues[0].Message).DoesNotContain(new string('x', 65));
     }
 
@@ -364,13 +361,10 @@ public class EntityTests
     {
         var token = new string('z', 64);
 
-        var issues = EntityFixture.Run(
-            EntityFixture.Schema(),
-            EntityFixture.Document(Subset, "<n>" + token + "</n>\n")
-        );
+        var issues = EntityFixture.Run(EntityFixture.Schema(), EntityFixture.Document(Subset, $"<n>{token}</n>\n"));
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("'" + token + "'");
+        await Assert.That(issues[0].Message).Contains($"'{token}'");
     }
 
     [Test]

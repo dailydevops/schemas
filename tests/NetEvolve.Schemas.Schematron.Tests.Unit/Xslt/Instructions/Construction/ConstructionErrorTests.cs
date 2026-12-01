@@ -102,7 +102,7 @@ public class ConstructionErrorTests
     public async Task Namespace_WithAnInvalidValue_IsACodedError(string name, string select, string code) =>
         await Assert
             .That(new ConstructionHarness($"<out><xsl:namespace name=\"{name}\" select=\"{select}\"/></out>").Tree())
-            .IsEqualTo("problem:NES3301/" + code);
+            .IsEqualTo($"problem:NES3301/{code}");
 
     [Test]
     [Arguments("<out>t<xsl:attribute name=\"a\"/></out>")]

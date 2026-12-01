@@ -93,6 +93,6 @@ internal static class TypeComponents
     {
         ArgumentNullException.ThrowIfNull(type);
 
-        return type.Name == default ? "an anonymous type" : "'" + type.Name.LocalName + "'";
+        return type.Name == default ? "an anonymous type" : $"'{type.Name.LocalName}'";
     }
 }

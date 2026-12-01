@@ -105,7 +105,7 @@ internal static class IntegerFormatter
             text = Ordinal(text, magnitude, picture.Sequence);
         }
 
-        return value.Sign < 0 ? "-" + text : text;
+        return value.Sign < 0 ? $"-{text}" : text;
     }
 
     private static string? Sequence(BigInteger value, IntegerPicture picture)
@@ -256,7 +256,7 @@ internal static class IntegerFormatter
             {
                 _ = builder.Append(hundreds > 0 ? " and " : string.Empty);
                 _ = builder.Append(
-                    rest < 20 ? Ones[rest] : Tens[rest / 10] + (rest % 10 > 0 ? "-" + Ones[rest % 10] : string.Empty)
+                    rest < 20 ? Ones[rest] : Tens[rest / 10] + (rest % 10 > 0 ? $"-{Ones[rest % 10]}" : string.Empty)
                 );
             }
 
@@ -342,7 +342,7 @@ internal static class IntegerFormatter
             "twelve" => "twelfth",
             _ => lower[lower.Length - 1] == 'y'
                 ? new StringBuilder(lower, 0, lower.Length - 1, lower.Length + 3).Append("ieth").ToString()
-                : lower + "th",
+                : $"{lower}th",
         };
         if (char.IsUpper(word[word.Length - 1]))
         {

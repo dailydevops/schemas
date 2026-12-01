@@ -20,8 +20,7 @@ public class SubstitutionGroupPipelineTests
     {
         var compilation = Compile(
             Schema(
-                Types
-                    + "<xs:element name=\"h\" type=\"t:b\"/><xs:element name=\"m\" type=\"t:d\" substitutionGroup=\"t:h\"/>"
+                $"{Types}<xs:element name=\"h\" type=\"t:b\"/><xs:element name=\"m\" type=\"t:d\" substitutionGroup=\"t:h\"/>"
             )
         );
 
@@ -33,8 +32,7 @@ public class SubstitutionGroupPipelineTests
     {
         var compilation = Compile(
             Schema(
-                Types
-                    + "<xs:element name=\"h\" type=\"t:d\"/><xs:element name=\"m\" type=\"t:b\" substitutionGroup=\"t:h\"/>"
+                $"{Types}<xs:element name=\"h\" type=\"t:d\"/><xs:element name=\"m\" type=\"t:b\" substitutionGroup=\"t:h\"/>"
             )
         );
 
@@ -46,8 +44,7 @@ public class SubstitutionGroupPipelineTests
     {
         var compilation = Compile(
             Schema(
-                Types
-                    + "<xs:element name=\"h\" type=\"t:b\" final=\"extension\"/><xs:element name=\"m\" type=\"t:d\" substitutionGroup=\"t:h\"/>"
+                $"{Types}<xs:element name=\"h\" type=\"t:b\" final=\"extension\"/><xs:element name=\"m\" type=\"t:d\" substitutionGroup=\"t:h\"/>"
             )
         );
 

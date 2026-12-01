@@ -72,7 +72,7 @@ public class PipelineStepEventTests
     {
         var step = new ScriptedDtdValidationStep();
 
-        var (_, sink) = Run("<!--pre--><?pre x?>" + Doc(Subset, "<r/><!--post--><?post y?>"), step);
+        var (_, sink) = Run($"<!--pre--><?pre x?>{Doc(Subset, "<r/><!--post--><?post y?>")}", step);
 
         await Assert.That(step.Events).IsEquivalentTo(["Begin", "StartElement:r", "EndElement:r", "End"]);
         await Assert
@@ -101,8 +101,8 @@ public class PipelineStepEventTests
         foreach (var name in new[] { "Begin", "StartElement:r", "Text:Text:x", "EndElement:r", "End" })
         {
             var captured = name;
-            _ = first.On(captured, _ => log.Add("1:" + captured));
-            _ = second.On(captured, _ => log.Add("2:" + captured));
+            _ = first.On(captured, _ => log.Add($"1:{captured}"));
+            _ = second.On(captured, _ => log.Add($"2:{captured}"));
         }
 
         _ = Run(Doc(Subset, "<r>x</r>"), first, second);
@@ -165,7 +165,7 @@ public class PipelineStepEventTests
 
         var step = new CapturingStep();
 
-        _ = Run(Doc("<!ELEMENT r ANY>", "<r" + attributes + "/>"), step);
+        _ = Run(Doc("<!ELEMENT r ANY>", $"<r{attributes}/>"), step);
 
         await Assert.That(step.Elements[0]).Contains(" attribute0=value number 0:-");
         await Assert.That(step.Elements[0]).Contains(" attribute39=value number 39:-");
@@ -214,7 +214,7 @@ public class PipelineStepEventTests
     {
         var step = new ScriptedDtdValidationStep();
 
-        _ = Run("\n" + Doc(Subset, "<r/>"), step);
+        _ = Run($"\n{Doc(Subset, "<r/>")}", step);
 
         await Assert.That(step.Context!.SystemId).IsEqualTo(DocumentUri);
         await Assert.That(step.Context.DocumentTypeLocation.Source).IsEqualTo(DocumentUri);

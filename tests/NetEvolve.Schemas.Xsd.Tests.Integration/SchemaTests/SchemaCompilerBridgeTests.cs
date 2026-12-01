@@ -12,7 +12,7 @@ public class SchemaCompilerBridgeTests
 {
     private const string Xs = "http://www.w3.org/2001/XMLSchema";
 
-    private static string Schema(string body) => "<xs:schema xmlns:xs=\"" + Xs + "\">" + body + "</xs:schema>";
+    private static string Schema(string body) => $"<xs:schema xmlns:xs=\"{Xs}\">{body}</xs:schema>";
 
     private static IReadOnlyList<(ReadOnlyMemory<byte> Content, string BaseUri)> Documents(string uri, string text) =>
         [(Encoding.UTF8.GetBytes(text), uri)];

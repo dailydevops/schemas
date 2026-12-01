@@ -7,5 +7,5 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Constraints;
 internal readonly record struct ConstraintViolation(ConstraintViolationKind Kind, string Subject, string Message)
 {
     /// <inheritdoc />
-    public override string ToString() => Kind + " " + Subject + ": " + Message;
+    public override string ToString() => $"{Kind} {Subject}: {Message}";
 }

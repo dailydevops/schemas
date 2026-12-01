@@ -154,9 +154,7 @@ internal static class ExplicitTimezoneCheck
         reporter.Report(
             code,
             declaration.Location,
-            "The facet 'explicitTimezone' is not a valid restriction of the base type: "
-                + XsdRuleLookup.Find(code).Title
-                + "."
+            $"The facet 'explicitTimezone' is not a valid restriction of the base type: {XsdRuleLookup.Find(code).Title}."
         );
         return null;
     }

@@ -104,7 +104,7 @@ public class AttributeAssessmentTests
     {
         ArgumentNullException.ThrowIfNull(xml);
         var schema = RootWith(s => s.Empty());
-        var document = xml.Replace("<r ", "<r xmlns:x=\"" + XsiNamespace + "\" ", StringComparison.Ordinal);
+        var document = xml.Replace("<r ", $"<r xmlns:x=\"{XsiNamespace}\" ", StringComparison.Ordinal);
 
         var issues = ValidationHarness.Run(schema, document);
 
@@ -116,7 +116,7 @@ public class AttributeAssessmentTests
     {
         var schema = RootWith(s => s.Empty());
 
-        var issues = ValidationHarness.Run(schema, "<r xmlns:x=\"" + XsiNamespace + "\" x:other=\"1\"/>");
+        var issues = ValidationHarness.Run(schema, $"<r xmlns:x=\"{XsiNamespace}\" x:other=\"1\"/>");
 
         await AssertIssue(issues, "cvc-complex-type", "cvc-complex-type.3.2.1", 1, "}other'");
     }
@@ -282,7 +282,7 @@ public class AttributeAssessmentTests
             var uses = new AttributeUse[24];
             for (var i = 0; i < uses.Length; i++)
             {
-                uses[i] = s.Use("a" + i, "int");
+                uses[i] = s.Use($"a{i}", "int");
             }
 
             return s.Empty(uses);
@@ -293,7 +293,7 @@ public class AttributeAssessmentTests
             _ = attributes.Append(" a").Append(i).Append("=\"").Append(i == 21 ? "x" : "1234567890").Append('"');
         }
 
-        var issues = ValidationHarness.Run(schema, "<r" + attributes + "/>");
+        var issues = ValidationHarness.Run(schema, $"<r{attributes}/>");
 
         await AssertIssue(issues, "cvc-datatype-valid", "cvc-datatype-valid", 1, "'a21'");
     }

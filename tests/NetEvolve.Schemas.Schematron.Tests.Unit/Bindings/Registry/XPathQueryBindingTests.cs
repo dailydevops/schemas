@@ -76,7 +76,7 @@ public class XPathQueryBindingTests
     {
         var ok = Xpath2().TryCompile(text.AsSpan(), QueryExpressionKind.Boolean, Scope(names), out _, out var problem);
 
-        return ok ? throw new InvalidOperationException("The expression compiles: " + text) : problem;
+        return ok ? throw new InvalidOperationException($"The expression compiles: {text}") : problem;
     }
 
     private static bool Evaluate(IQueryRun run, QueryExpression expression, int position = 1, int size = 1)

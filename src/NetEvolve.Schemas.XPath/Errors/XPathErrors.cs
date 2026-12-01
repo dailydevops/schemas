@@ -21,7 +21,7 @@ internal static class XPathErrors
     internal static XPathException UnknownFunction(QualifiedName name, int arity, SourceSpan location)
     {
         var diagnostic = XPathDiagnostic.Create(XPathErrorCodes.XPST0017, location.Offset, location.Length);
-        var written = name.Prefix is null ? name.LocalName : name.Prefix + ":" + name.LocalName;
+        var written = name.Prefix is null ? name.LocalName : $"{name.Prefix}:{name.LocalName}";
         return new XPathException(
             new XPathDiagnostic(
                 diagnostic.QName,

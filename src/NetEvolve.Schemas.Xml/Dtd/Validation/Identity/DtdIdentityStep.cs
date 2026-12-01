@@ -149,7 +149,7 @@ internal sealed class DtdIdentityStep : IDtdValidationStep
                     DtdValidityCodes.XML5012,
                     IssueSeverity.Error,
                     _context.Locate(pending.Position),
-                    "no ID attribute has the value '" + token.ToString() + "'"
+                    $"no ID attribute has the value '{token.ToString()}'"
                 );
             }
         }
@@ -176,7 +176,7 @@ internal sealed class DtdIdentityStep : IDtdValidationStep
                     DtdValidityCodes.XML5011,
                     IssueSeverity.Error,
                     default,
-                    "attribute '" + definition.Name + "' of element type '" + element + "' is declared with a default"
+                    $"attribute '{definition.Name}' of element type '{element}' is declared with a default"
                 );
             }
 
@@ -190,7 +190,7 @@ internal sealed class DtdIdentityStep : IDtdValidationStep
                     DtdValidityCodes.XML5010,
                     IssueSeverity.Error,
                     default,
-                    "element type '" + element + "' has the ID attributes '" + first + "' and '" + definition.Name + "'"
+                    $"element type '{element}' has the ID attributes '{first}' and '{definition.Name}'"
                 );
             }
         }
@@ -213,11 +213,7 @@ internal sealed class DtdIdentityStep : IDtdValidationStep
                     DtdValidityCodes.XML5009,
                     IssueSeverity.Error,
                     _context.Locate(attribute.Position),
-                    "attribute '"
-                        + attribute.Name.ToString()
-                        + "' has the value '"
-                        + value.ToString()
-                        + "' of another ID attribute"
+                    $"attribute '{attribute.Name.ToString()}' has the value '{value.ToString()}' of another ID attribute"
                 );
                 break;
             case DtdIdAddResult.LimitExceeded:
@@ -280,11 +276,7 @@ internal sealed class DtdIdentityStep : IDtdValidationStep
             code,
             IssueSeverity.Error,
             _context.Locate(attribute.Position),
-            "attribute '"
-                + attribute.Name.ToString()
-                + "' has the value '"
-                + value.ToString()
-                + "', which is not a name without a colon"
+            $"attribute '{attribute.Name.ToString()}' has the value '{value.ToString()}', which is not a name without a colon"
         );
 
     // The reader always processes namespaces, so the value must be an NCName: a Name without a colon (Namespaces in XML 1.0,

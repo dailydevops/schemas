@@ -37,7 +37,7 @@ public class DeepEqualTests
         string first,
         string second,
         string expected
-    ) => await Assert.That(SequencesHarness.Run("deep-equal", first, second)).IsEqualTo("boolean:" + expected);
+    ) => await Assert.That(SequencesHarness.Run("deep-equal", first, second)).IsEqualTo($"boolean:{expected}");
 
     [Test]
     [Arguments("d1", "d1", "true")]
@@ -61,8 +61,8 @@ public class DeepEqualTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("deep-equal", "node:" + first, "node:" + second))
-            .IsEqualTo("boolean:" + expected);
+            .That(SequencesHarness.Run("deep-equal", $"node:{first}", $"node:{second}"))
+            .IsEqualTo($"boolean:{expected}");
 
     [Test]
     [Arguments("d1/0/0", "d3/0/0", "true")]
@@ -84,8 +84,8 @@ public class DeepEqualTests
         string expected
     ) =>
         await Assert
-            .That(SequencesHarness.Run("deep-equal", "node:" + first, "node:" + second))
-            .IsEqualTo("boolean:" + expected);
+            .That(SequencesHarness.Run("deep-equal", $"node:{first}", $"node:{second}"))
+            .IsEqualTo($"boolean:{expected}");
 
     [Test]
     [Arguments("node:d1/0/1|node:d1/0/2", "node:d2/0/1|node:d2/0/2", "true")]
@@ -98,5 +98,5 @@ public class DeepEqualTests
         string first,
         string second,
         string expected
-    ) => await Assert.That(SequencesHarness.Run("deep-equal", first, second)).IsEqualTo("boolean:" + expected);
+    ) => await Assert.That(SequencesHarness.Run("deep-equal", first, second)).IsEqualTo($"boolean:{expected}");
 }

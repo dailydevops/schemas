@@ -96,19 +96,9 @@ internal static class HintFixture
 
     /// <summary>The root of the base schema with the attributes and the content given.</summary>
     public static string BaseRoot(string attributes, string content) =>
-        "<r xmlns=\""
-        + Base
-        + "\" xmlns:h=\""
-        + Hinted
-        + "\" xmlns:xsi=\""
-        + Xsi
-        + "\" "
-        + attributes
-        + ">"
-        + content
-        + "</r>";
+        $"<r xmlns=\"{Base}\" xmlns:h=\"{Hinted}\" xmlns:xsi=\"{Xsi}\" {attributes}>{content}</r>";
 
     /// <summary>A root in the hinted namespace with the attributes and the content given.</summary>
     public static string HintedRoot(string attributes, string content) =>
-        "<h:root xmlns:h=\"" + Hinted + "\" xmlns:xsi=\"" + Xsi + "\" " + attributes + ">" + content + "</h:root>";
+        $"<h:root xmlns:h=\"{Hinted}\" xmlns:xsi=\"{Xsi}\" {attributes}>{content}</h:root>";
 }

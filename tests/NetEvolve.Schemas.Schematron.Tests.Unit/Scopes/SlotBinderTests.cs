@@ -458,7 +458,7 @@ public class SlotBinderTests
         var globals = new VariableSlot[expressions.Length];
         for (var i = 0; i < expressions.Length; i++)
         {
-            globals[i] = new VariableSlot("v" + i, i, ScopeLevel.Schema, FakeModel.Origin, expressions[i], null, null);
+            globals[i] = new VariableSlot($"v{i}", i, ScopeLevel.Schema, FakeModel.Origin, expressions[i], null, null);
         }
 
         var scope = new QueryStaticScope([], [], null, SchematronEdition.Iso2016);

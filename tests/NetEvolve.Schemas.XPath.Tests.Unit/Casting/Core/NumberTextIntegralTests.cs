@@ -15,13 +15,13 @@ public class NumberTextIntegralTests
             var expected = i.ToString(CultureInfo.InvariantCulture);
             if (
                 NumberText.FormatFloating(i, false) != expected
-                || NumberText.FormatFloating(-i, false) != "-" + expected
+                || NumberText.FormatFloating(-i, false) != $"-{expected}"
             )
             {
                 failures.Add($"double {i}");
             }
 
-            if (NumberText.FormatFloating(i, true) != expected || NumberText.FormatFloating(-i, true) != "-" + expected)
+            if (NumberText.FormatFloating(i, true) != expected || NumberText.FormatFloating(-i, true) != $"-{expected}")
             {
                 failures.Add($"float {i}");
             }

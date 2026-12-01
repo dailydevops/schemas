@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Reader.Pipeline;
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Reader.Pipeline;
 
 using System;
 using System.Linq;
@@ -179,7 +179,7 @@ public class XmlPipelineReaderTests
     public async Task Create_DocumentCharacterLimit_StopsDecodingBytes()
     {
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxDocumentCharacters(8));
-        var bytes = Encoding.UTF8.GetBytes("<a>" + new string('x', 100_000) + "</a>");
+        var bytes = Encoding.UTF8.GetBytes($"<a>{new string('x', 100_000)}</a>");
 
         using var reader = XmlPipelineReader.Create(bytes.AsSpan(), options);
 

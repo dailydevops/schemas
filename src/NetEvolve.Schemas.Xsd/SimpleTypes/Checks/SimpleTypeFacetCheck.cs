@@ -243,7 +243,7 @@ internal static class SimpleTypeFacetCheck
                         Report(
                             XsdRuleCodes.SrcSingleFacetValue,
                             _step[i].Location,
-                            "The facet '" + Name(kind) + "' is stated more than once."
+                            $"The facet '{Name(kind)}' is stated more than once."
                         );
                         break;
                     }
@@ -265,7 +265,7 @@ internal static class SimpleTypeFacetCheck
                     Report(
                         XsdRuleCodes.CosApplicableFacets,
                         _step[i].Location,
-                        "The facet '" + Name(_step[i].Kind) + "' is not applicable to the base type."
+                        $"The facet '{Name(_step[i].Kind)}' is not applicable to the base type."
                     );
                 }
             }
@@ -367,7 +367,7 @@ internal static class SimpleTypeFacetCheck
                     Report(
                         XsdRuleCodes.StRestrictFacets,
                         declaration.Location,
-                        "The value of the facet '" + Name(declaration.Kind) + "' is not valid for the facet."
+                        $"The value of the facet '{Name(declaration.Kind)}' is not valid for the facet."
                     );
                 }
             }
@@ -529,7 +529,7 @@ internal static class SimpleTypeFacetCheck
                     Report(
                         FacetRuleCodes.ValidRestriction(kind),
                         _step[i].Location,
-                        "The bound of the facet '" + Name(kind) + "' is outside the value space of the base type."
+                        $"The bound of the facet '{Name(kind)}' is outside the value space of the base type."
                     );
                 }
                 else
@@ -537,7 +537,7 @@ internal static class SimpleTypeFacetCheck
                     Report(
                         XsdRuleCodes.StRestrictFacets,
                         _step[i].Location,
-                        "The value of the facet '" + Name(kind) + "' is not a value of the base type."
+                        $"The value of the facet '{Name(kind)}' is not a value of the base type."
                     );
                 }
             }
@@ -585,11 +585,7 @@ internal static class SimpleTypeFacetCheck
             Report(
                 code,
                 at,
-                "The facet '"
-                    + Name(facet)
-                    + "' is not a valid restriction of the base type: "
-                    + XsdRuleLookup.Find(code).Title
-                    + "."
+                $"The facet '{Name(facet)}' is not a valid restriction of the base type: {XsdRuleLookup.Find(code).Title}."
             );
         }
 

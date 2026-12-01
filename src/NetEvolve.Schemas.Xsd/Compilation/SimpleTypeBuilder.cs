@@ -264,7 +264,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 _context.Report(
                     XsdRuleCodes.SrcResolve,
                     child.Location,
-                    "The notation '" + value + "' is not a QName with a declared prefix."
+                    $"The notation '{value}' is not a QName with a declared prefix."
                 );
             }
         }
@@ -500,7 +500,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 _context.Report(
                     XsdRuleCodes.SrcSingleFacetValue,
                     child.Location,
-                    "A restriction must not state the " + child.Name.LocalName + " facet twice.",
+                    $"A restriction must not state the {child.Name.LocalName} facet twice.",
                     "src-single-facet-value"
                 );
                 continue;

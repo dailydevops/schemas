@@ -29,7 +29,7 @@ internal static class LexicalNames
         var cache = Cache.GetValue(names, static _ => new ConcurrentDictionary<long, string>());
         if (!cache.TryGetValue(key, out var text))
         {
-            text = cache.GetOrAdd(key, names.GetString(name.Prefix) + ":" + local);
+            text = cache.GetOrAdd(key, $"{names.GetString(name.Prefix)}:{local}");
         }
 
         return text;

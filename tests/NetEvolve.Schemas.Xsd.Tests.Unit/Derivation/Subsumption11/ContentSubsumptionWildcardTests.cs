@@ -33,7 +33,7 @@ public class ContentSubsumptionWildcardTests
     public async Task Wildcard_OfTheRestriction_IsNotCoveredByAnElementOfTheBase()
     {
         // A name that both allow is bound by a keyword in the restriction and by a declaration in the base (clause 4).
-        await AssertNotSubsumed(Any(line: 3), El("a"), Subsumes + "4", 3);
+        await AssertNotSubsumed(Any(line: 3), El("a"), $"{Subsumes}4", 3);
 
         // A name that only the wildcard allows is not accepted by the base at all.
         await AssertNotSubsumed(Any(Only("urn:x"), line: 3), El("a"), line: 3);
@@ -41,7 +41,7 @@ public class ContentSubsumptionWildcardTests
 
     [Test]
     public async Task Wildcard_OfTheRestriction_AllowingTheNameOfAnElementOfTheBase_IsStillNotSubsumed() =>
-        await AssertNotSubsumed(Any(Only(Tns), line: 3), El("a"), Subsumes + "4", 3);
+        await AssertNotSubsumed(Any(Only(Tns), line: 3), El("a"), $"{Subsumes}4", 3);
 
     [Test]
     public async Task Wildcard_WithFewerNamespaces_IsSubsumed()
@@ -96,7 +96,7 @@ public class ContentSubsumptionWildcardTests
         await AssertNotSubsumed(
             Any(process: XsdProcessContents.Lax, line: 3),
             Any(process: XsdProcessContents.Strict),
-            Subsumes + "3",
+            $"{Subsumes}3",
             3
         );
 
@@ -105,7 +105,7 @@ public class ContentSubsumptionWildcardTests
         await AssertNotSubsumed(
             Any(process: XsdProcessContents.Skip, line: 3),
             Any(process: XsdProcessContents.Strict),
-            Subsumes + "3",
+            $"{Subsumes}3",
             3
         );
 
@@ -114,7 +114,7 @@ public class ContentSubsumptionWildcardTests
         await AssertNotSubsumed(
             Any(process: XsdProcessContents.Skip, line: 3),
             Any(process: XsdProcessContents.Lax),
-            Subsumes + "2",
+            $"{Subsumes}2",
             3
         );
 
@@ -131,7 +131,7 @@ public class ContentSubsumptionWildcardTests
 
     [Test]
     public async Task Wildcard_InPlaceOfAnElement_IsBoundByAKeyword_AndNotSubsumed() =>
-        await AssertNotSubsumed(Not("b", line: 3), Seq([El("a"), El("b")], 0, 1), Subsumes + "4", 3);
+        await AssertNotSubsumed(Not("b", line: 3), Seq([El("a"), El("b")], 0, 1), $"{Subsumes}4", 3);
 
     [Test]
     public async Task Priority_OfAnElementDeclaration_FollowsTheElementOfTheBase()
@@ -210,7 +210,7 @@ public class ContentSubsumptionWildcardTests
         // The global declaration a is not nillable, so it does not subsume a nillable local element a.
         var outcome = Check(Of(Declaration("a", nillable: true), line: 4), strict, global);
         await Assert.That(outcome.Verdict).IsEqualTo(SubsumptionVerdict.NotSubsumed);
-        await Assert.That(outcome.Violation.Clause).IsEqualTo(Subsumes + "4.1");
+        await Assert.That(outcome.Violation.Clause).IsEqualTo($"{Subsumes}4.1");
         await Assert.That(outcome.Violation.Location.Line).IsEqualTo(4);
 
         // A name without a global declaration is subsumed by the strict wildcard too, as the XSTS expects.
@@ -225,7 +225,7 @@ public class ContentSubsumptionWildcardTests
         var local = Of(Declaration("a", nillable: true));
 
         var lax = Check(local, Any(Only(Tns), process: XsdProcessContents.Lax, min: 0, max: Unbounded), global);
-        await Assert.That(lax.Violation.Clause).IsEqualTo(Subsumes + "4.1");
+        await Assert.That(lax.Violation.Clause).IsEqualTo($"{Subsumes}4.1");
 
         var skip = Check(local, Any(Only(Tns), process: XsdProcessContents.Skip, min: 0, max: Unbounded), global);
         await Assert.That(skip.Verdict).IsEqualTo(SubsumptionVerdict.Subsumed);
@@ -238,9 +238,9 @@ public class ContentSubsumptionWildcardTests
 
         // The global declaration a is nillable but the element a of the base is not (clause 4.1 instead of the keyword clause 4).
         var outcome = Check(Any(Only(Tns), process: XsdProcessContents.Strict, line: 3), El("a"), global);
-        await Assert.That(outcome.Violation.Clause).IsEqualTo(Subsumes + "4.1");
+        await Assert.That(outcome.Violation.Clause).IsEqualTo($"{Subsumes}4.1");
 
         var skip = Check(Any(Only(Tns), process: XsdProcessContents.Skip, line: 3), El("a"), global);
-        await Assert.That(skip.Violation.Clause).IsEqualTo(Subsumes + "4");
+        await Assert.That(skip.Violation.Clause).IsEqualTo($"{Subsumes}4");
     }
 }

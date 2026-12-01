@@ -114,7 +114,7 @@ internal static class XRechnungRun
     {
         var suffix = Syntaxes.Single(s => s.Syntax == syntax).Suffix;
         return Directory
-            .EnumerateFiles(Path.Combine(suiteRoot, "instances"), "*" + suffix, SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(suiteRoot, "instances"), $"*{suffix}", SearchOption.AllDirectories)
             .OrderBy(f => f, StringComparer.Ordinal)
             .ToList();
     }
@@ -242,7 +242,7 @@ internal static class XRechnungRun
         var errors = svrl.Descendants(Svrl + "error").Select(e => e.ToString(SaveOptions.DisableFormatting)).ToList();
         if (errors.Count > 0)
         {
-            return "The SVRL holds an svrl:error: " + string.Join(" ", errors);
+            return $"The SVRL holds an svrl:error: {string.Join(" ", errors)}";
         }
 
         var fatal = svrl.Descendants()
@@ -255,7 +255,7 @@ internal static class XRechnungRun
             .Distinct(StringComparer.Ordinal)
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToList();
-        return fatal.Count == 0 ? null : "Expected valid but observed invalid: " + string.Join(", ", fatal) + ".";
+        return fatal.Count == 0 ? null : $"Expected valid but observed invalid: {string.Join(", ", fatal)}.";
     }
 
     // A scenario can lower the severity of a rule to a warning or information, which the validator then does not count as invalid.

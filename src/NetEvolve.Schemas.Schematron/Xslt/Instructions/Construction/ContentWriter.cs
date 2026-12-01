@@ -439,7 +439,7 @@ internal sealed class ContentWriter : ISequenceSink
 
         for (var n = 1; ; n++)
         {
-            var generated = "ns" + n.ToString(CultureInfo.InvariantCulture);
+            var generated = $"ns{n.ToString(CultureInfo.InvariantCulture)}";
             if (Lookup(generated, out _) is null)
             {
                 _declared.Add(new NamespaceBinding(generated, uri));

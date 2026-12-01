@@ -156,7 +156,7 @@ public class SimpleContentTests
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + local);
+        throw new InvalidOperationException($"No built-in type {local}");
     }
 
     [Test]

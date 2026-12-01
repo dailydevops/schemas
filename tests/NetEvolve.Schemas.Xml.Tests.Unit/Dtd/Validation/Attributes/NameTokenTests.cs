@@ -43,7 +43,7 @@ public class NameTokenTests
     [Arguments("a\U000EFFFF")]
     public async Task NmTokenAttribute_WithANameToken_ReportsNothing(string value)
     {
-        var run = Run("<r n=\"" + value + "\"/>", Tokens());
+        var run = Run($"<r n=\"{value}\"/>", Tokens());
 
         await Assert.That(run.Issues).IsEmpty();
     }
@@ -62,7 +62,7 @@ public class NameTokenTests
     [Arguments("a\uD800")]
     public async Task NmTokenAttribute_WithAValueThatIsNotANameToken_IsReported(string value)
     {
-        var run = Run("<r ~n=\"" + value + "\"/>", Tokens());
+        var run = Run($"<r ~n=\"{value}\"/>", Tokens());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5014.Code);
@@ -106,7 +106,7 @@ public class NameTokenTests
     [Arguments("a ")]
     public async Task NmTokensAttribute_WithAnEmptyToken_IsReportedOnce(string value)
     {
-        var run = Run("<r ~ns=\"" + value + "\"/>", Tokens());
+        var run = Run($"<r ~ns=\"{value}\"/>", Tokens());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5014.Code);

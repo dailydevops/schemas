@@ -253,8 +253,8 @@ public class RegexParserTests
         var failures = new List<string>();
         foreach (var name in CategoryEscapeNames)
         {
-            var set = SetOf("\\p{" + name + "}");
-            var complement = SetOf("\\P{" + name + "}");
+            var set = SetOf($"\\p{{{name}}}");
+            var complement = SetOf($"\\P{{{name}}}");
             for (var run = 0; run < UnicodeTables.CategoryRunCount; run++)
             {
                 var category = UnicodeTables.GetCategoryRun(run, out var first, out var last);
@@ -292,14 +292,14 @@ public class RegexParserTests
                 .GetBlockName(block)
                 .Replace(" ", string.Empty, StringComparison.Ordinal)
                 .Replace("_", string.Empty, StringComparison.Ordinal);
-            if (!SetOf("\\p{Is" + name + "}").Contains(firstCodePoint))
+            if (!SetOf($"\\p{{Is{name}}}").Contains(firstCodePoint))
             {
                 failures.Add(name);
             }
 
-            if (SetOf("\\P{Is" + name + "}").Contains(firstCodePoint))
+            if (SetOf($"\\P{{Is{name}}}").Contains(firstCodePoint))
             {
-                failures.Add("complement " + name);
+                failures.Add($"complement {name}");
             }
         }
 
@@ -462,10 +462,10 @@ public class RegexParserTests
     [Test]
     public async Task Parse_DeepNestingAtTheDefaultLimit_DoesNotOverflowTheStack()
     {
-        var deep = new string('(', 65) + "a" + new string(')', 65);
+        var deep = $"{new string('(', 65)}a{new string(')', 65)}";
 
         await Assert.That(RegexParser.Parse(deep, Xsd10).Error).IsEqualTo(RegexError.LimitExceeded);
-        await Assert.That(RegexParser.Parse(new string('(', 64) + "a" + new string(')', 64), Xsd10).Succeeded).IsTrue();
+        await Assert.That(RegexParser.Parse($"{new string('(', 64)}a{new string(')', 64)}", Xsd10).Succeeded).IsTrue();
     }
 
     [Test]
@@ -501,7 +501,7 @@ public class RegexParserTests
     [Test]
     public async Task Parse_LongPattern_GrowsTheNodeBuffers()
     {
-        var pattern = new string('a', 2000) + "|" + new string('b', 2000);
+        var pattern = $"{new string('a', 2000)}|{new string('b', 2000)}";
 
         var result = RegexParser.Parse(pattern, Xsd10);
 

@@ -58,7 +58,7 @@ public class DecimalFormatExponentSeparatorTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -89,7 +89,7 @@ public class DecimalFormatExponentSeparatorTests
         );
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate + "/XTSE1290");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.LetDuplicate}/XTSE1290");
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("exponent-separator");
     }
 
@@ -135,7 +135,7 @@ public class DecimalFormatExponentSeparatorTests
 
         await Assert.That(ok).IsFalse();
         await Assert.That(table.Count).IsEqualTo(0);
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE1300");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE1300");
     }
 
     [Test]
@@ -152,7 +152,7 @@ public class DecimalFormatExponentSeparatorTests
 
         var (_, table, _) = Build("xslt3", (1, Format("sci", 10, "exponent-separator", "x")));
 
-        await Assert.That(Run("xslt3", table, number, picture, "sci")).IsEqualTo("string:" + expected);
+        await Assert.That(Run("xslt3", table, number, picture, "sci")).IsEqualTo($"string:{expected}");
     }
 
     [Test]

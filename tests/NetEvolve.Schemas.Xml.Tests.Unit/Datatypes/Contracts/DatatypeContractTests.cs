@@ -232,7 +232,7 @@ public class DatatypeContractTests
 
                 if (Array.Exists(parameters, p => p.ParameterType == typeof(string)))
                 {
-                    failures.Add(type.Name + "." + method.Name);
+                    failures.Add($"{type.Name}.{method.Name}");
                 }
             }
         }

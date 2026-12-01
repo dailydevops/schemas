@@ -62,7 +62,7 @@ internal static class DateTimeHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -89,7 +89,7 @@ internal static class DateTimeHarness
                 "string" => XdmItem.FromString(lexical),
                 "untypedAtomic" => XdmItem.FromUntypedAtomic(lexical),
                 "integer" => XdmItem.FromInteger(long.Parse(lexical, CultureInfo.InvariantCulture)),
-                _ => throw new ArgumentException("Unknown argument type " + type, nameof(argument)),
+                _ => throw new ArgumentException($"Unknown argument type {type}", nameof(argument)),
             }
         );
     }

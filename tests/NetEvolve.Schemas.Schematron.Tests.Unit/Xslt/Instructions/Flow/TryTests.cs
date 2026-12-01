@@ -19,7 +19,7 @@ public class TryTests
     {
         var harness = new FlowHarness(element);
         var status = harness.Execute();
-        return status == QueryStatus.Ok ? harness.Sink.All() : "problem:" + harness.Frame.TakeProblem().Constraint;
+        return status == QueryStatus.Ok ? harness.Sink.All() : $"problem:{harness.Frame.TakeProblem().Constraint}";
     }
 
     [Test]

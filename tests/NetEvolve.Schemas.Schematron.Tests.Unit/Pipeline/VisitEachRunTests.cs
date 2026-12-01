@@ -14,7 +14,7 @@ public class VisitEachRunTests
     private const string Attributes = " queryBinding=\"xslt2\" schematronEdition=\"2025\"";
 
     private static string Schema(string rule, string extraPattern = "") =>
-        Wrap("<pattern id=\"p\">" + rule + "</pattern>" + extraPattern, Attributes);
+        Wrap($"<pattern id=\"p\">{rule}</pattern>{extraPattern}", Attributes);
 
     private static string[] Locations(string schema, string instance) =>
         [.. Validate(Build(schema), instance).Issues.Select(issue => issue.Location.ToString())];

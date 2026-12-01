@@ -38,7 +38,7 @@ public class PipelineSkippedEntityReferenceTests
     [Test]
     public async Task SkippedReference_InNestedAttributeEntity_ReportsEntityDeclared()
     {
-        var result = Validate(Doc("<!ENTITY e \"1&z;2\">" + Subset, "<r k=\"&e;\"/>"));
+        var result = Validate(Doc($"<!ENTITY e \"1&z;2\">{Subset}", "<r k=\"&e;\"/>"));
 
         var issue = result.Issues.Issues.Single(i => i.Code == DtdValidityCodes.XML5024.Code);
         await Assert.That(issue.Message).Contains("'z'");
@@ -47,7 +47,7 @@ public class PipelineSkippedEntityReferenceTests
     [Test]
     public async Task DeclaredReference_ReportsNoEntityDeclared()
     {
-        var result = Validate(Doc("<!ENTITY d \"v\">" + Subset, "<r k=\"&d;\">&d;</r>"));
+        var result = Validate(Doc($"<!ENTITY d \"v\">{Subset}", "<r k=\"&d;\">&d;</r>"));
 
         await Assert.That(result.Issues.Issues.Any(i => i.Code == DtdValidityCodes.XML5024.Code)).IsFalse();
     }
@@ -68,7 +68,7 @@ public class PipelineSkippedEntityReferenceTests
     public async Task SkippedReference_WithASinkThatDoesNotImplementTheInterface_IsDroppedAndTheParseContinues()
     {
         using var reader = XmlPipelineReader.Create(
-            ("<!DOCTYPE r [" + Subset + "]><r k=\"&y;\">a&x;b</r>").AsSpan(),
+            ($"<!DOCTYPE r [{Subset}]><r k=\"&y;\">a&x;b</r>").AsSpan(),
             XmlReaderOptions.Default.WithDtdProcessing(true)
         );
         var sink = new RecordingXmlSink();

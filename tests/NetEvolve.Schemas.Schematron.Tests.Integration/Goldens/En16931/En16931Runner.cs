@@ -100,7 +100,7 @@ internal static class En16931Runner
         var errors = svrl.Descendants(Svrl + "error").Select(e => e.ToString(SaveOptions.DisableFormatting)).ToList();
         if (errors.Count > 0)
         {
-            return (null, [], "The SVRL holds an svrl:error: " + string.Join(" ", errors));
+            return (null, [], $"The SVRL holds an svrl:error: {string.Join(" ", errors)}");
         }
 
         var failed = svrl.Descendants()
@@ -125,9 +125,7 @@ internal static class En16931Runner
         {
             return fatal.Count == 0
                 ? null
-                : "Expected valid but observed invalid: "
-                    + string.Join(", ", fatal.OrderBy(id => id, StringComparer.Ordinal))
-                    + ".";
+                : $"Expected valid but observed invalid: {string.Join(", ", fatal.OrderBy(id => id, StringComparer.Ordinal))}.";
         }
 
         var relevant = new HashSet<string>(fired.Where(testCase.Scope.Contains), StringComparer.Ordinal);

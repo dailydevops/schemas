@@ -75,7 +75,7 @@ public class PatternKeyStartTests
     public async Task TryCompile_IdStart_BuildsAPlanWithPriorityHalf()
     {
         await Assert.That(Describe("id('x')/a")).IsEqualTo("0.5|Element|a|id('x')");
-        await Assert.That(Describe("id($v)")).IsEqualTo("0.5|" + AllKinds + "||id($v)");
+        await Assert.That(Describe("id($v)")).IsEqualTo($"0.5|{AllKinds}||id($v)");
     }
 
     [Test]

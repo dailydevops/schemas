@@ -53,7 +53,7 @@ internal sealed class RecordingSink : ISequenceSink
         Events.Add(text.ToString());
     }
 
-    public void Text(ReadOnlySpan<char> text) => Events.Add("text:" + text.ToString());
+    public void Text(ReadOnlySpan<char> text) => Events.Add($"text:{text.ToString()}");
 
     public IXmlSink BeginTree() => throw new InvalidOperationException("No trees.");
 

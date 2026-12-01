@@ -144,14 +144,14 @@ internal static class XsltElementReader
         prefix = null;
         local = string.Empty;
         if (
-            !XPathParser.TryParse(("$" + text).AsSpan(), out var tree, out _)
+            !XPathParser.TryParse(($"${text}").AsSpan(), out var tree, out _)
             || tree is not VariableReference { Name: { } name }
         )
         {
             return false;
         }
 
-        var rebuilt = name.Prefix is null ? name.LocalName : name.Prefix + ":" + name.LocalName;
+        var rebuilt = name.Prefix is null ? name.LocalName : $"{name.Prefix}:{name.LocalName}";
         if (!string.Equals(rebuilt, text, StringComparison.Ordinal))
         {
             return false;

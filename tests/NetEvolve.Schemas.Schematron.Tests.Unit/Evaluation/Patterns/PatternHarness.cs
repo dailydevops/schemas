@@ -72,8 +72,7 @@ internal sealed class PatternHarness : IDisposable
             if (!RuleSetCompiler.TryCompile(schema, scope, Matcher, Binding, compileProblems, out var set))
             {
                 throw new InvalidOperationException(
-                    "The rules do not compile: "
-                        + string.Join("; ", compileProblems.Problems.ConvertAll(p => p.Message))
+                    $"The rules do not compile: {string.Join("; ", compileProblems.Problems.ConvertAll(p => p.Message))}"
                 );
             }
 

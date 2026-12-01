@@ -37,7 +37,7 @@ internal sealed class FakeResources : IResourceResolver
         Hints.Add((request.Accept, request.AcceptLanguage));
         if (!_files.TryGetValue(uri, out var bytes))
         {
-            return ResourceResult.NotFound("no document " + uri);
+            return ResourceResult.NotFound($"no document {uri}");
         }
 
         return AsStream ? Open(bytes, uri) : ResourceResult.Found(new ReadOnlyMemory<byte>(bytes), uri);

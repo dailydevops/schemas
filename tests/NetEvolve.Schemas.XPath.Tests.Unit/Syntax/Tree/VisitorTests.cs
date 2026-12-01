@@ -69,7 +69,7 @@ public class VisitorTests
         var resultMissing = new List<string>();
         foreach (var kind in NodeKinds())
         {
-            var name = "Visit" + kind.Name;
+            var name = $"Visit{kind.Name}";
             if (typeof(SyntaxVisitor).GetMethod(name, [kind]) is not { } plain || plain.ReturnType != typeof(void))
             {
                 voidMissing.Add(name);

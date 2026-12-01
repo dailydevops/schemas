@@ -110,7 +110,7 @@ public class ExternalGateTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var resolver = Serving("data");
-        var declarations = "<!ENTITY i \"[&e;]\">" + ExternalE;
+        var declarations = $"<!ENTITY i \"[&e;]\">{ExternalE}";
 
         var run = Read($"<!DOCTYPE doc [{declarations}]>\n<doc a=\"&i;\"/>", resolver);
 

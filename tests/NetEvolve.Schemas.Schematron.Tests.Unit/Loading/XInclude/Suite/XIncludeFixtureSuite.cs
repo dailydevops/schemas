@@ -42,7 +42,7 @@ internal sealed class XIncludeFixtureSuite : IDisposable
 
     public XIncludeFixtureSuite()
     {
-        Root = Path.Combine(Path.GetTempPath(), "xinclude-suite-" + Guid.NewGuid().ToString("N"));
+        Root = Path.Combine(Path.GetTempPath(), $"xinclude-suite-{Guid.NewGuid().ToString("N")}");
         Write("testdescr.xml", Catalog);
         Write(
             "Alpha/test/docs/ok.xml",

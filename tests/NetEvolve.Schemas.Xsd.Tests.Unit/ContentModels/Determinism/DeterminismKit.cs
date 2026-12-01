@@ -20,7 +20,7 @@ internal static class DeterminismKit
     public const string Target = "urn:t";
 
     /// <summary>The expanded name of a schema name id.</summary>
-    public static XPathQName NameOf(int id) => new(Ns, "e" + id);
+    public static XPathQName NameOf(int id) => new(Ns, $"e{id}");
 
     /// <summary>Creates a wildcard particle with a one-based line; the namespace attribute value is parsed as in a schema document.</summary>
     public static AutomatonParticle Wild(
@@ -33,7 +33,7 @@ internal static class DeterminismKit
     {
         if (!Wildcard.TryCreate(namespaceValue, processContents, Target, Locate(line), out var wildcard))
         {
-            throw new InvalidOperationException("Not a wildcard: " + namespaceValue);
+            throw new InvalidOperationException($"Not a wildcard: {namespaceValue}");
         }
 
         return AutomatonParticle.Wildcard(min, max, wildcard!);
@@ -77,7 +77,7 @@ internal static class DeterminismKit
         {
             case AutomatonParticleKind.Element:
                 terms.Add(
-                    new FakeComponent(XsdComponentKind.ElementDeclaration, "e" + particle.NameIds![0], terms.Count + 1)
+                    new FakeComponent(XsdComponentKind.ElementDeclaration, $"e{particle.NameIds![0]}", terms.Count + 1)
                 );
                 break;
             case AutomatonParticleKind.Wildcard:

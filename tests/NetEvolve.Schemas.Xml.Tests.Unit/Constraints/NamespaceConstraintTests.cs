@@ -28,11 +28,11 @@ public class NamespaceConstraintTests
 
     [Test]
     public async Task ReservedPrefixesAndNamespaceNames_BindingTheXmlNamespaceToAnotherPrefix_IsFatalXml3002() =>
-        await ReportsFatal("<r xmlns:p=\"" + XmlNamespace + "\"/>", "XML3002");
+        await ReportsFatal($"<r xmlns:p=\"{XmlNamespace}\"/>", "XML3002");
 
     [Test]
     public async Task ReservedPrefixesAndNamespaceNames_BindingThePrefixXmlToItsOwnName_IsWellFormed() =>
-        await IsWellFormed("<r xmlns:xml=\"" + XmlNamespace + "\" xml:lang=\"en\"/>");
+        await IsWellFormed($"<r xmlns:xml=\"{XmlNamespace}\" xml:lang=\"en\"/>");
 
     [Test]
     public async Task AttributesUnique_TwoPrefixesForTheSameName_IsFatalXml3003() =>

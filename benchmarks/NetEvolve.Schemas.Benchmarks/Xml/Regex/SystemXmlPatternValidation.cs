@@ -24,7 +24,7 @@ internal sealed class SystemXmlPatternValidation
         {
             var restriction = new XmlSchemaSimpleTypeRestriction { BaseTypeName = StringType };
             _ = restriction.Facets.Add(new XmlSchemaPatternFacet { Value = patterns[i] });
-            _ = schema.Items.Add(new XmlSchemaSimpleType { Name = "t" + i, Content = restriction });
+            _ = schema.Items.Add(new XmlSchemaSimpleType { Name = $"t{i}", Content = restriction });
         }
 
         var set = new XmlSchemaSet();
@@ -34,7 +34,7 @@ internal sealed class SystemXmlPatternValidation
         var types = new XmlSchemaDatatype[patterns.Length];
         for (var i = 0; i < types.Length; i++)
         {
-            types[i] = ((XmlSchemaSimpleType)schema.SchemaTypes[new XmlQualifiedName("t" + i)]!).Datatype!;
+            types[i] = ((XmlSchemaSimpleType)schema.SchemaTypes[new XmlQualifiedName($"t{i}")]!).Datatype!;
         }
 
         return types;

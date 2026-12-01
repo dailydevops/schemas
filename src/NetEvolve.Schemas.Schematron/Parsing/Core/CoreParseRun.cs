@@ -75,7 +75,7 @@ internal sealed partial class CoreParseRun
             {
                 Report(
                     SchematronDiagnosticCodes.RootInvalid,
-                    "The root element '" + LocalName(root) + "' is not 'schema' in the Schematron namespace.",
+                    $"The root element '{LocalName(root)}' is not 'schema' in the Schematron namespace.",
                     Location(root)
                 );
             }
@@ -800,7 +800,7 @@ internal sealed partial class CoreParseRun
         {
             if (Attribute(element, unsupported) is not null)
             {
-                ReportCopyOf(element, "The attribute '" + unsupported + "' of 'xsl:copy-of' is not supported.");
+                ReportCopyOf(element, $"The attribute '{unsupported}' of 'xsl:copy-of' is not supported.");
             }
         }
 
@@ -868,7 +868,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.ElementUnknown,
-                "The element '" + local + "' is not known in the Schematron namespace.",
+                $"The element '{local}' is not known in the Schematron namespace.",
                 Location(element)
             );
         }
@@ -876,7 +876,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.Unsupported,
-                "The element '" + local + "' is not supported yet.",
+                $"The element '{local}' is not supported yet.",
                 Location(element)
             );
         }
@@ -884,7 +884,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.ElementMisplaced,
-                "The element '" + local + "' is not allowed in '" + parent + "'.",
+                $"The element '{local}' is not allowed in '{parent}'.",
                 Location(element)
             );
         }
@@ -924,7 +924,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.AttributeMissing,
-                "The element '" + LocalName(element) + "' requires the attribute '" + name + "'.",
+                $"The element '{LocalName(element)}' requires the attribute '{name}'.",
                 Location(element)
             );
             return string.Empty;
@@ -948,7 +948,7 @@ internal sealed partial class CoreParseRun
 
         Report(
             SchematronDiagnosticCodes.AttributeInvalid,
-            "The attribute '" + name + "' of '" + LocalName(element) + "' must be a boolean.",
+            $"The attribute '{name}' of '{LocalName(element)}' must be a boolean.",
             Location(element)
         );
         return false;

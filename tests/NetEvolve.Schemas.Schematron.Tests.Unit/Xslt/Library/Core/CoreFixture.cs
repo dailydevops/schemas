@@ -48,7 +48,7 @@ internal static class CoreFixture
             var parameters = new string[int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)];
             for (var p = 0; p < parameters.Length; p++)
             {
-                parameters[p] = "p" + p;
+                parameters[p] = $"p{p}";
             }
 
             declarations.Add(Fx.Simple(parts[0], "xs:integer", parameters, "1", 10 + (i * 10)));
@@ -63,7 +63,7 @@ internal static class CoreFixture
         var elements = new XmlElem[count];
         for (var i = 0; i < count; i++)
         {
-            elements[i] = FunctionTree.Other("n" + i, "urn:test:nodes", i + 2);
+            elements[i] = FunctionTree.Other($"n{i}", "urn:test:nodes", i + 2);
         }
 
         return [.. FunctionTree.Declarations(elements)];
@@ -95,7 +95,7 @@ internal static class CoreFixture
 
         var call = new XPathFunctionCall(context, sequences);
         return function!.Invoke(ref call) == XPathEvaluationStatus.Error
-            ? "error:" + call.Diagnostic.Code
+            ? $"error:{call.Diagnostic.Code}"
             : Render(call.Result);
     }
 
@@ -128,12 +128,12 @@ internal static class CoreFixture
         var item = result[0];
         if (item.TryGetBoolean(out var flag) && item.Kind == XdmItemKind.Boolean)
         {
-            return "boolean:" + (flag ? "true" : "false");
+            return $"boolean:{(flag ? "true" : "false")}";
         }
 
         if (item.TryGetString(out var text))
         {
-            return "string:" + text;
+            return $"string:{text}";
         }
 
         return item.TryGetNode(out _) ? "node" : "other";

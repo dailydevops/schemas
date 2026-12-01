@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Resources.FileSystem;
 
 internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "nes-canon-" + Guid.NewGuid().ToString("N"));
+    private readonly string _root = Path.Combine(Path.GetTempPath(), $"nes-canon-{Guid.NewGuid().ToString("N")}");
 
     public SandboxedFileSystemResourceResolverCanonicalNameTests() =>
         _ = Directory.CreateDirectory(Path.Combine(_root, "Mixed Dir"));

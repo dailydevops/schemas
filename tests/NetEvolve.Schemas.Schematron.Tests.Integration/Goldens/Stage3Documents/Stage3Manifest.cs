@@ -41,7 +41,7 @@ public sealed record Stage3Manifest(
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The stage 3 record is not valid: " + exception.Message, exception);
+            throw new InvalidDataException($"The stage 3 record is not valid: {exception.Message}", exception);
         }
     }
 }

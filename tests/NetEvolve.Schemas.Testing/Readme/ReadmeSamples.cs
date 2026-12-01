@@ -24,7 +24,7 @@ public static class ReadmeSamples
         {
             if (current is null)
             {
-                if (line.Trim().Equals(Fence + "csharp", StringComparison.Ordinal))
+                if (line.Trim().Equals($"{Fence}csharp", StringComparison.Ordinal))
                 {
                     current = [];
                 }

@@ -135,14 +135,7 @@ internal sealed class XmlInputDecoderTests
     [Arguments(40)]
     public async Task Decode_AsciiRunsBetweenMultibyteCharacters_EqualsTheFrameworkAtEverySplit(int run)
     {
-        var text =
-            new string('a', run)
-            + "é"
-            + new string('b', run)
-            + "€"
-            + new string('c', run)
-            + "😀"
-            + new string('d', run);
+        var text = $"{new string('a', run)}é{new string('b', run)}€{new string('c', run)}😀{new string('d', run)}";
         var bytes = Encoding.UTF8.GetBytes(text);
         for (var split = 0; split <= bytes.Length; split++)
         {

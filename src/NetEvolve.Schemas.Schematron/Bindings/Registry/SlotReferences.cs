@@ -160,6 +160,6 @@ internal sealed class SlotReferences
             }
         }
 
-        return prefix + ":";
+        return $"{prefix}:";
     }
 }

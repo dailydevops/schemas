@@ -29,7 +29,7 @@ public class GlobalPlanTests
             }
         }
 
-        throw new InvalidOperationException("No slot " + name);
+        throw new InvalidOperationException($"No slot {name}");
     }
 
     private static bool Reads(VariableSlot reader, VariableSlot read)

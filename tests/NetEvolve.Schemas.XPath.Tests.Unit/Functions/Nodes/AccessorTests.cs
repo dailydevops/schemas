@@ -27,8 +27,8 @@ public class AccessorTests
     [Arguments("o", "string:")]
     public async Task String_OfANode_IsItsStringValue(string node, string expected)
     {
-        await Assert.That(NodesHarness.Run("string", "node:" + node)).IsEqualTo(expected);
-        await Assert.That(NodesHarness.RunWithContextItem("node:" + node, "string")).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("string", $"node:{node}")).IsEqualTo(expected);
+        await Assert.That(NodesHarness.RunWithContextItem($"node:{node}", "string")).IsEqualTo(expected);
     }
 
     [Test]

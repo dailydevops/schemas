@@ -15,7 +15,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Regex.Rx;
 public class AnalyzeStringCompileTests
 {
     private static string Code(DiagnosticCode code, string? constraint = null) =>
-        code + (constraint is null ? string.Empty : "/" + constraint);
+        code + (constraint is null ? string.Empty : $"/{constraint}");
 
     [Test]
     public async Task Compile_WithoutSelect_IsTheMissingAttributeError()
@@ -43,9 +43,7 @@ public class AnalyzeStringCompileTests
         await Assert
             .That(harness.CompileCodes)
             .IsEqualTo(
-                Code(SchematronDiagnosticCodes.AttributeMissing)
-                    + ","
-                    + Code(SchematronDiagnosticCodes.AttributeMissing)
+                $"{Code(SchematronDiagnosticCodes.AttributeMissing)},{Code(SchematronDiagnosticCodes.AttributeMissing)}"
             );
     }
 

@@ -156,7 +156,7 @@ internal static class SvrlRuns
         Pattern(sink, "big");
         for (var i = 0; i < count; i++)
         {
-            FiredRule(sink, "r", "context-" + i);
+            FiredRule(sink, "r", $"context-{i}");
         }
 
         Pattern(sink, "small");

@@ -12,7 +12,7 @@ public class ValidatingXmlConfRunnerTests
     private static DtdValidationOptions Options => DtdValidationOptions.Default;
 
     private static XmlConfCase Case(string id, XmlConfType type, bool namespaces = true) =>
-        new(id, "set", id + ".xml", type, XmlConfEntities.None, [], [], "XML1.0", namespaces, string.Empty);
+        new(id, "set", $"{id}.xml", type, XmlConfEntities.None, [], [], "XML1.0", namespaces, string.Empty);
 
     private static string? Judge(XmlConfType type, string xml) =>
         ValidatingXmlConfRunner.Judge(type, ValidatingXmlConfRunner.Observe(Encoding.UTF8.GetBytes(xml), Uri, Options));

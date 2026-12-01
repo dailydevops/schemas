@@ -241,11 +241,11 @@ public class XPathParserTests
     private static string Nested(string shape, int depth) =>
         shape switch
         {
-            "parens" => new string('(', depth) + "1" + new string(')', depth),
-            "signs" => new string('-', depth) + "1",
+            "parens" => $"{new string('(', depth)}1{new string(')', depth)}",
+            "signs" => $"{new string('-', depth)}1",
             "predicates" => string.Concat(Repeat("a[", depth)) + "1" + new string(']', depth),
             "arguments" => string.Concat(Repeat("f(", depth)) + "1" + new string(')', depth),
-            _ => string.Concat(Repeat("if (1) then ", depth)) + "1" + string.Concat(Repeat(" else 2", depth)),
+            _ => $"{string.Concat(Repeat("if (1) then ", depth))}1{string.Concat(Repeat(" else 2", depth))}",
         };
 
     private static string[] Repeat(string value, int count)

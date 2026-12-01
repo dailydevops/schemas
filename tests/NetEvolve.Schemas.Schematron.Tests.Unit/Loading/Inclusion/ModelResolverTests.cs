@@ -203,7 +203,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/a.sch", AssertEl("viaInclude"));
         var root = Schema(
-            "<rules><rule abstract=\"true\" id=\"ar\">" + Include("a.sch") + "</rule></rules>" + Pattern("p"),
+            $"<rules><rule abstract=\"true\" id=\"ar\">{Include("a.sch")}</rule></rules>{Pattern("p")}",
             Edition2025
         );
 
@@ -230,7 +230,7 @@ public class ModelResolverTests
         var root = Schema(
             Pattern(
                 "p",
-                Rule("x", AssertEl("before") + "<extends href=\"lib.sch\"/>" + "<report test=\"after\">r</report>")
+                Rule("x", $"{AssertEl("before")}<extends href=\"lib.sch\"/><report test=\"after\">r</report>")
             ),
             Edition2025
         );
@@ -253,9 +253,9 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add(
             "file:///s/lib.sch",
-            Library(Pattern("lp", "<rule abstract=\"true\" id=\"ar\">" + AssertEl("fromPattern") + "</rule>"))
+            Library(Pattern("lp", $"<rule abstract=\"true\" id=\"ar\">{AssertEl("fromPattern")}</rule>"))
         );
-        var root = Schema(Pattern("p", Rule("x", "<extends href=\"lib.sch\"/>" + AssertEl("own"))), Edition2025);
+        var root = Schema(Pattern("p", Rule("x", $"<extends href=\"lib.sch\"/>{AssertEl("own")}")), Edition2025);
 
         var outcome = Resolve(root, files);
 
@@ -329,7 +329,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources()
             .Add("file:///s/a.sch", Library(Include("b.sch")))
-            .Add("file:///s/b.sch", Library("\n  " + Include("a.sch")));
+            .Add("file:///s/b.sch", Library($"\n  {Include("a.sch")}"));
 
         var outcome = Resolve(Schema(Include("a.sch"), Edition2025), files);
 
@@ -368,7 +368,7 @@ public class ModelResolverTests
     [Test]
     public async Task Include_Missing_ReportsNes0102AtReference()
     {
-        var root = Schema("\n" + Include("missing.sch"));
+        var root = Schema($"\n{Include("missing.sch")}");
 
         var outcome = Resolve(root, new FakeResources());
 
@@ -385,7 +385,7 @@ public class ModelResolverTests
     {
         var counting = new CountingResolver(DenyAllResourceResolver.Instance);
 
-        var outcome = Resolve(Schema("\n" + Include("x.sch")), counting);
+        var outcome = Resolve(Schema($"\n{Include("x.sch")}"), counting);
 
         await Assert.That(outcome.Ok).IsFalse();
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
@@ -557,11 +557,11 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add(
             "file:///a/sub/lib.sch",
-            Library("<rules><rule abstract=\"true\" id=\"ar\">" + AssertEl("fromLibrary") + "</rule></rules>")
+            Library($"<rules><rule abstract=\"true\" id=\"ar\">{AssertEl("fromLibrary")}</rule></rules>")
         );
         var root = Schema(
             Pattern("p", Rule("x", "<extends href=\"sub/lib.sch\"/>")),
-            Edition2025 + " xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
+            $"{Edition2025} xmlns:xml=\"http://www.w3.org/XML/1998/namespace\" xml:lang=\"de\""
         );
 
         var outcome = Resolve(root, files, systemId: "file:///a/root.sch");
@@ -708,7 +708,7 @@ public class ModelResolverTests
                     + "</rule></rules>"
             )
         );
-        var root = Schema(Pattern("p", Rule("x", "<extends href=\"lib.sch#b\"/>" + AssertEl("own"))), Edition2025);
+        var root = Schema(Pattern("p", Rule("x", $"<extends href=\"lib.sch#b\"/>{AssertEl("own")}")), Edition2025);
 
         var outcome = Resolve(root, files);
 
@@ -724,7 +724,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add(
             "file:///s/lib.sch",
-            Library("<rules><rule id=\"a\" context=\"c\">" + AssertEl("1") + "</rule></rules>")
+            Library($"<rules><rule id=\"a\" context=\"c\">{AssertEl("1")}</rule></rules>")
         );
         var root = Schema(Pattern("p", Rule("x", "<extends href=\"lib.sch#a\"/>")), Edition2025);
 
@@ -765,7 +765,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/x.sch", "<library");
 
-        var outcome = Resolve(Schema("\n" + Include("x.sch")), files);
+        var outcome = Resolve(Schema($"\n{Include("x.sch")}"), files);
 
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);

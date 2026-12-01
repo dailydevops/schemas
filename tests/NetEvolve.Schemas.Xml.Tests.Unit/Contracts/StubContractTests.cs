@@ -50,7 +50,7 @@ public class StubContractTests
         foreach (var (name, limitType) in Limits)
         {
             var property = type.GetProperty(name);
-            var with = type.GetMethod("With" + name, [limitType]);
+            var with = type.GetMethod($"With{name}", [limitType]);
             if (property is null || property.PropertyType != limitType || property.CanWrite)
             {
                 failures.Add(name);
@@ -58,7 +58,7 @@ public class StubContractTests
 
             if (with is null || with.ReturnType != type)
             {
-                failures.Add("With" + name);
+                failures.Add($"With{name}");
             }
         }
 

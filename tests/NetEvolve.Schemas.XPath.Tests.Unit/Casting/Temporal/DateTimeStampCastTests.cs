@@ -37,7 +37,7 @@ public class DateTimeStampCastTests
         {
             using var context = new XPathEvaluationContext();
             var result = compiled!.Evaluate(context);
-            return result.Count == 1 ? Render(result[0]) : "count:" + result.Count;
+            return result.Count == 1 ? Render(result[0]) : $"count:{result.Count}";
         }
         catch (XPathException failure)
         {

@@ -39,7 +39,7 @@ internal static class DocumentsFixture
             }
         }
 
-        throw new InvalidOperationException("No function " + local + "/" + arity);
+        throw new InvalidOperationException($"No function {local}/{arity}");
     }
 
     internal static XdmSequence Sequence(params object[] items)
@@ -73,7 +73,7 @@ internal static class DocumentsFixture
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -90,15 +90,15 @@ internal static class DocumentsFixture
         var item = result[0];
         if (item.TryGetNode(out _))
         {
-            return "nodes:" + result.Count;
+            return $"nodes:{result.Count}";
         }
 
         if (item.Kind == XdmItemKind.Boolean && item.TryGetBoolean(out var flag))
         {
-            return "boolean:" + (flag ? "true" : "false");
+            return $"boolean:{(flag ? "true" : "false")}";
         }
 
-        return item.TryGetString(out var text) ? "string:" + text : "other";
+        return item.TryGetString(out var text) ? $"string:{text}" : "other";
     }
 
     internal static IXPathResourceResolver Denying() =>

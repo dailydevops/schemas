@@ -58,7 +58,7 @@ internal static class TrackedDefects
             var fields = line.Split('\t');
             if (fields.Length >= 3 && !string.Equals(fields[2], NoIssue, StringComparison.Ordinal))
             {
-                tracked[fields[0] + "/" + fields[1]] = fields[2];
+                tracked[$"{fields[0]}/{fields[1]}"] = fields[2];
             }
         }
     }

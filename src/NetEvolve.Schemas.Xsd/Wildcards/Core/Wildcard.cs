@@ -190,13 +190,7 @@ internal sealed class Wildcard : IWildcard
                 reporter.Report(
                     rule,
                     Location,
-                    "The "
-                        + operation
-                        + " of the wildcard namespace constraints "
-                        + Constraint
-                        + " and "
-                        + other.Constraint
-                        + " is not expressible."
+                    $"The {operation} of the wildcard namespace constraints {Constraint} and {other.Constraint} is not expressible."
                 );
                 return;
             }

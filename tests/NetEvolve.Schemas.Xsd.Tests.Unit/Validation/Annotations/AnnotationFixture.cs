@@ -128,7 +128,7 @@ internal static class AnnotationFixture
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + name);
+        throw new InvalidOperationException($"No built-in type {name}");
     }
 
     public static SimpleTypeDefinition BuiltInList(string name) =>
@@ -197,7 +197,7 @@ internal static class AnnotationFixture
         public XmlNode Element(string local)
         {
             var found = Find(Tree.Document, local);
-            return found.IsEmpty ? throw new InvalidOperationException("No element " + local) : found;
+            return found.IsEmpty ? throw new InvalidOperationException($"No element {local}") : found;
         }
 
         /// <summary>Gets the attribute with the local name.</summary>
@@ -211,7 +211,7 @@ internal static class AnnotationFixture
                 }
             }
 
-            throw new InvalidOperationException("No attribute " + local);
+            throw new InvalidOperationException($"No attribute {local}");
         }
 
         public XsdAnnotation Annotation(XmlNode node)

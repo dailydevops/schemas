@@ -34,7 +34,7 @@ internal sealed class CanonicalXmlConfSink : IXmlSink
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri)
     {
         var declared = Names.GetString(prefix);
-        _attributes.Add((declared.Length == 0 ? "xmlns" : "xmlns:" + declared, Names.GetString(uri)));
+        _attributes.Add((declared.Length == 0 ? "xmlns" : $"xmlns:{declared}", Names.GetString(uri)));
     }
 
     public void Attribute(XmlName name, ReadOnlySpan<char> value) =>
@@ -70,7 +70,7 @@ internal sealed class CanonicalXmlConfSink : IXmlSink
     {
         var prefix = Names.GetString(name.Prefix);
         var local = Names.GetString(name.Local);
-        return prefix.Length == 0 ? local : prefix + ":" + local;
+        return prefix.Length == 0 ? local : $"{prefix}:{local}";
     }
 
     private void Escape(string text)

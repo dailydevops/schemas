@@ -136,9 +136,7 @@ public class ApiIntegrationTests
         var documents = Enumerable
             .Range(0, 16)
             .Select(i =>
-                XmlDocumentLoader.Load(
-                    ("<r><v>" + i + "</v>" + string.Concat(Enumerable.Repeat("<w/>", i)) + "</r>").AsSpan()
-                )
+                XmlDocumentLoader.Load(($"<r><v>{i}</v>{string.Concat(Enumerable.Repeat("<w/>", i))}</r>").AsSpan())
             )
             .ToArray();
 
@@ -159,7 +157,7 @@ public class ApiIntegrationTests
 
         for (var i = 0; i < 16; i++)
         {
-            await Assert.That(results[i]).IsEqualTo(i + ":" + i + ":" + (i * 2));
+            await Assert.That(results[i]).IsEqualTo($"{i}:{i}:{(i * 2)}");
         }
     }
 

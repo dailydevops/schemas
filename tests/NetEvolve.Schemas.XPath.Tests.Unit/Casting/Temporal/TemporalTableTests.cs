@@ -35,7 +35,7 @@ public class TemporalTableTests
     [MethodDataSource(nameof(TemporalPairs))]
     public async Task Cell_BehavesAsTheTableSays(int source, int target)
     {
-        var expression = Samples[source] + " cast as xs:" + Names[target];
+        var expression = $"{Samples[source]} cast as xs:{Names[target]}";
         var cell = Cell(source, target);
 
         if (cell == 'N')
@@ -52,8 +52,8 @@ public class TemporalTableTests
         else
         {
             // M: a string or untypedAtomic source; the value decides.
-            var literal = source == 0 ? "'" + Lexicals[target] + "'" : "xs:untypedAtomic('" + Lexicals[target] + "')";
-            var valid = literal + " cast as xs:" + Names[target];
+            var literal = source == 0 ? $"'{Lexicals[target]}'" : $"xs:untypedAtomic('{Lexicals[target]}')";
+            var valid = $"{literal} cast as xs:{Names[target]}";
             await Assert.That(CastShow.KindOf(valid)).IsEqualTo(Kinds[target]);
         }
     }

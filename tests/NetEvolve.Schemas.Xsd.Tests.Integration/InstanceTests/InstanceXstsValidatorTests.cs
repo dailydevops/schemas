@@ -8,7 +8,7 @@ public class InstanceXstsValidatorTests
 {
     private const string Xs = "http://www.w3.org/2001/XMLSchema";
 
-    private static string Schema(string body) => "<xs:schema xmlns:xs=\"" + Xs + "\">" + body + "</xs:schema>";
+    private static string Schema(string body) => $"<xs:schema xmlns:xs=\"{Xs}\">{body}</xs:schema>";
 
     private static XstsSelectedCase Case(
         string version,
@@ -18,7 +18,7 @@ public class InstanceXstsValidatorTests
         params string[] documents
     ) =>
         new(
-            version + "/" + group + "/n",
+            $"{version}/{group}/n",
             version,
             expectValid,
             new XstsCase("set", group, "n", XstsKind.Instance, documents, instance, "accepted", [], [])
@@ -173,9 +173,7 @@ public class InstanceXstsValidatorTests
         using var suite = Suite();
         _ = suite.Write(
             "n.xsd",
-            "<xs:schema xmlns:xs=\""
-                + Xs
-                + "\" targetNamespace=\"urn:n\" xmlns=\"urn:n\"><xs:element name=\"e\" type=\"xs:int\"/></xs:schema>"
+            $"<xs:schema xmlns:xs=\"{Xs}\" targetNamespace=\"urn:n\" xmlns=\"urn:n\"><xs:element name=\"e\" type=\"xs:int\"/></xs:schema>"
         );
         _ = suite.Write(
             "hint-ok.xml",

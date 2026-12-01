@@ -68,11 +68,11 @@ public class CastErrorTests
             ("xs:double('9.223372036854775808E18') cast as xs:integer", "FOCA0003"),
             ("xs:double('-1e30') cast as xs:integer", "FOCA0003"),
             ("xs:float('1e20') cast as xs:integer", "FOCA0003"),
-            ("'" + Digits(5000) + "' cast as xs:integer", "FOCA0003"),
-            ("'" + Digits(5000) + "' cast as xs:decimal", "FOCA0001"),
-            ("'0." + Digits(5000) + "' cast as xs:decimal", "FOCA0001"),
-            ("'" + Digits(5000) + "' cast as xs:double", "FOCA0001"),
-            ("'" + Digits(5000) + "' cast as xs:float", "FOCA0001"),
+            ($"'{Digits(5000)}' cast as xs:integer", "FOCA0003"),
+            ($"'{Digits(5000)}' cast as xs:decimal", "FOCA0001"),
+            ($"'0.{Digits(5000)}' cast as xs:decimal", "FOCA0001"),
+            ($"'{Digits(5000)}' cast as xs:double", "FOCA0001"),
+            ($"'{Digits(5000)}' cast as xs:float", "FOCA0001"),
         ];
 
     // XPTY0004: a sequence of more than one item, or none without the optional marker.
@@ -148,8 +148,8 @@ public class CastErrorTests
     public async Task Castable_OnTheLimit_Succeeds()
     {
         // The digit cap is 4096; 4000 digits are within it.
-        await Assert.That(EvaluateRendered("'" + Digits(4000) + "' castable as xs:decimal")).IsEqualTo("boolean:true");
-        await Assert.That(Code("'" + Digits(4000) + "' cast as xs:decimal")).IsEqualTo(string.Empty);
+        await Assert.That(EvaluateRendered($"'{Digits(4000)}' castable as xs:decimal")).IsEqualTo("boolean:true");
+        await Assert.That(Code($"'{Digits(4000)}' cast as xs:decimal")).IsEqualTo(string.Empty);
     }
 
     [Test]

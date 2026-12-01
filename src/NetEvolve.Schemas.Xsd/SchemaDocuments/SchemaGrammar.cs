@@ -98,22 +98,22 @@ internal static class SchemaGrammar
                 + " defaultAttributes:qname xpathDefaultNamespace:xpathns",
             repeatable: true
         );
-        Add(rules, "include", XsdRuleCodes.SrcInclude, "annotation", Id + " schemaLocation!");
-        Add(rules, "import", XsdRuleCodes.SrcImport, "annotation", Id + " namespace schemaLocation");
+        Add(rules, "include", XsdRuleCodes.SrcInclude, "annotation", $"{Id} schemaLocation!");
+        Add(rules, "import", XsdRuleCodes.SrcImport, "annotation", $"{Id} namespace schemaLocation");
         Add(
             rules,
             "redefine",
             XsdRuleCodes.SrcRedefine,
-            "annotation " + Definitions,
-            Id + " schemaLocation!",
+            $"annotation {Definitions}",
+            $"{Id} schemaLocation!",
             repeatable: true
         );
         Add(
             rules,
             "override",
             XsdRuleCodes.SrcOverride,
-            "annotation " + Definitions + " element attribute notation",
-            Id + " schemaLocation!",
+            $"annotation {Definitions} element attribute notation",
+            $"{Id} schemaLocation!",
             repeatable: true
         );
         Add(rules, "annotation", XsdRuleCodes.SrcAnnotation, "appinfo documentation", Id);
@@ -124,9 +124,9 @@ internal static class SchemaGrammar
             "defaultOpenContent",
             XsdRuleCodes.SrcCt,
             "annotation any",
-            Id + " appliesToEmpty:bool mode:set=interleave|suffix"
+            $"{Id} appliesToEmpty:bool mode:set=interleave|suffix"
         );
-        Add(rules, "openContent", XsdRuleCodes.SrcCt, "annotation any", Id + " mode:set=none|interleave|suffix");
+        Add(rules, "openContent", XsdRuleCodes.SrcCt, "annotation any", $"{Id} mode:set=none|interleave|suffix");
     }
 
     private static void AddSimpleTypeElements(Dictionary<string, SchemaElementRule> rules)
@@ -136,17 +136,17 @@ internal static class SchemaGrammar
             "simpleType",
             XsdRuleCodes.SrcSimpleType,
             "annotation restriction list union",
-            Id + " name:ncname final:list=restriction|list|union|extension"
+            $"{Id} name:ncname final:list=restriction|list|union|extension"
         );
         Add(
             rules,
             "restriction@simpleType",
             XsdRuleCodes.SrcSimpleType,
-            "annotation simpleType " + Facets,
-            Id + " base:qname"
+            $"annotation simpleType {Facets}",
+            $"{Id} base:qname"
         );
-        Add(rules, "list", XsdRuleCodes.SrcSimpleType, "annotation simpleType", Id + " itemType:qname");
-        Add(rules, "union", XsdRuleCodes.SrcSimpleType, "annotation simpleType", Id + " memberTypes:qnames");
+        Add(rules, "list", XsdRuleCodes.SrcSimpleType, "annotation simpleType", $"{Id} itemType:qname");
+        Add(rules, "union", XsdRuleCodes.SrcSimpleType, "annotation simpleType", $"{Id} memberTypes:qnames");
         foreach (
             var facet in new[]
             {
@@ -162,31 +162,31 @@ internal static class SchemaGrammar
             }
         )
         {
-            Add(rules, facet, XsdRuleCodes.SrcSimpleType, "annotation", Id + " value! fixed:bool");
+            Add(rules, facet, XsdRuleCodes.SrcSimpleType, "annotation", $"{Id} value! fixed:bool");
         }
 
-        Add(rules, "enumeration", XsdRuleCodes.SrcSimpleType, "annotation", Id + " value!");
-        Add(rules, "pattern", XsdRuleCodes.SrcSimpleType, "annotation", Id + " value!");
+        Add(rules, "enumeration", XsdRuleCodes.SrcSimpleType, "annotation", $"{Id} value!");
+        Add(rules, "pattern", XsdRuleCodes.SrcSimpleType, "annotation", $"{Id} value!");
         Add(
             rules,
             "whiteSpace",
             XsdRuleCodes.SrcSimpleType,
             "annotation",
-            Id + " value:set=preserve|replace|collapse! fixed:bool"
+            $"{Id} value:set=preserve|replace|collapse! fixed:bool"
         );
         Add(
             rules,
             "explicitTimezone",
             XsdRuleCodes.SrcSimpleType,
             "annotation",
-            Id + " value:set=optional|required|prohibited! fixed:bool"
+            $"{Id} value:set=optional|required|prohibited! fixed:bool"
         );
-        Add(rules, "assertion", XsdRuleCodes.SrcSimpleType, "annotation", Id + " test! xpathDefaultNamespace:xpathns");
+        Add(rules, "assertion", XsdRuleCodes.SrcSimpleType, "annotation", $"{Id} test! xpathDefaultNamespace:xpathns");
     }
 
     private static void AddComplexTypeElements(Dictionary<string, SchemaElementRule> rules)
     {
-        Add(rules, "assert", XsdRuleCodes.SrcCt, "annotation", Id + " test! xpathDefaultNamespace:xpathns");
+        Add(rules, "assert", XsdRuleCodes.SrcCt, "annotation", $"{Id} test! xpathDefaultNamespace:xpathns");
         Add(
             rules,
             "complexType",
@@ -196,23 +196,23 @@ internal static class SchemaGrammar
                 + " name:ncname mixed:bool abstract:bool final:list=extension|restriction block:list=extension|restriction defaultAttributesApply:bool"
         );
         Add(rules, "simpleContent", XsdRuleCodes.SrcCt, "annotation restriction extension", Id);
-        Add(rules, "complexContent", XsdRuleCodes.SrcCt, "annotation restriction extension", Id + " mixed:bool");
+        Add(rules, "complexContent", XsdRuleCodes.SrcCt, "annotation restriction extension", $"{Id} mixed:bool");
         Add(
             rules,
             "restriction@simpleContent",
             XsdRuleCodes.SrcCt,
-            "annotation simpleType " + Facets + " attribute attributeGroup anyAttribute assert",
-            Id + " base:qname!"
+            $"annotation simpleType {Facets} attribute attributeGroup anyAttribute assert",
+            $"{Id} base:qname!"
         );
-        Add(rules, "restriction@complexContent", XsdRuleCodes.SrcCt, ContentChildren, Id + " base:qname!");
+        Add(rules, "restriction@complexContent", XsdRuleCodes.SrcCt, ContentChildren, $"{Id} base:qname!");
         Add(
             rules,
             "extension@simpleContent",
             XsdRuleCodes.SrcCt,
             "annotation attribute attributeGroup anyAttribute assert",
-            Id + " base:qname!"
+            $"{Id} base:qname!"
         );
-        Add(rules, "extension@complexContent", XsdRuleCodes.SrcCt, ContentChildren, Id + " base:qname!");
+        Add(rules, "extension@complexContent", XsdRuleCodes.SrcCt, ContentChildren, $"{Id} base:qname!");
     }
 
     private static void AddParticleElements(Dictionary<string, SchemaElementRule> rules)
@@ -222,14 +222,14 @@ internal static class SchemaGrammar
             "group@definition",
             XsdRuleCodes.SrcModelGroupDefn,
             "annotation all choice sequence",
-            Id + " name:ncname"
+            $"{Id} name:ncname"
         );
-        Add(rules, "group@reference", XsdRuleCodes.SrcModelGroupDefn, "annotation", Id + " ref:qname " + Occurs);
-        Add(rules, "all", XsdRuleCodes.SrcModelGroup, "annotation element any group", Id + " " + Occurs);
-        Add(rules, "choice", XsdRuleCodes.SrcModelGroup, "annotation " + Particles, Id + " " + Occurs);
-        Add(rules, "sequence", XsdRuleCodes.SrcModelGroup, "annotation " + Particles, Id + " " + Occurs);
-        Add(rules, "any", XsdRuleCodes.SrcWildcard, "annotation", Id + " " + Wildcard + " " + Occurs);
-        Add(rules, "anyAttribute", XsdRuleCodes.SrcWildcard, "annotation", Id + " " + Wildcard);
+        Add(rules, "group@reference", XsdRuleCodes.SrcModelGroupDefn, "annotation", $"{Id} ref:qname {Occurs}");
+        Add(rules, "all", XsdRuleCodes.SrcModelGroup, "annotation element any group", $"{Id} {Occurs}");
+        Add(rules, "choice", XsdRuleCodes.SrcModelGroup, $"annotation {Particles}", $"{Id} {Occurs}");
+        Add(rules, "sequence", XsdRuleCodes.SrcModelGroup, $"annotation {Particles}", $"{Id} {Occurs}");
+        Add(rules, "any", XsdRuleCodes.SrcWildcard, "annotation", $"{Id} {Wildcard} {Occurs}");
+        Add(rules, "anyAttribute", XsdRuleCodes.SrcWildcard, "annotation", $"{Id} {Wildcard}");
 
         Add(
             rules,
@@ -244,9 +244,9 @@ internal static class SchemaGrammar
             "attributeGroup@definition",
             XsdRuleCodes.SrcAttributeGroup,
             "annotation attribute attributeGroup anyAttribute",
-            Id + " name:ncname"
+            $"{Id} name:ncname"
         );
-        Add(rules, "attributeGroup@reference", XsdRuleCodes.SrcAttributeGroup, "annotation", Id + " ref:qname");
+        Add(rules, "attributeGroup@reference", XsdRuleCodes.SrcAttributeGroup, "annotation", $"{Id} ref:qname");
         Add(
             rules,
             "element",
@@ -262,7 +262,7 @@ internal static class SchemaGrammar
             "alternative",
             XsdRuleCodes.SrcTa,
             "annotation simpleType complexType",
-            Id + " test type:qname xpathDefaultNamespace:xpathns"
+            $"{Id} test type:qname xpathDefaultNamespace:xpathns"
         );
     }
 
@@ -273,36 +273,36 @@ internal static class SchemaGrammar
             "unique",
             XsdRuleCodes.SrcIdentityConstraint,
             "annotation selector field",
-            Id + " name:ncname ref:qname"
+            $"{Id} name:ncname ref:qname"
         );
         Add(
             rules,
             "key",
             XsdRuleCodes.SrcIdentityConstraint,
             "annotation selector field",
-            Id + " name:ncname ref:qname"
+            $"{Id} name:ncname ref:qname"
         );
         Add(
             rules,
             "keyref",
             XsdRuleCodes.SrcIdentityConstraint,
             "annotation selector field",
-            Id + " name:ncname ref:qname refer:qname"
+            $"{Id} name:ncname ref:qname refer:qname"
         );
         Add(
             rules,
             "selector",
             XsdRuleCodes.SrcIdentityConstraint,
             "annotation",
-            Id + " xpath! xpathDefaultNamespace:xpathns"
+            $"{Id} xpath! xpathDefaultNamespace:xpathns"
         );
         Add(
             rules,
             "field",
             XsdRuleCodes.SrcIdentityConstraint,
             "annotation",
-            Id + " xpath! xpathDefaultNamespace:xpathns"
+            $"{Id} xpath! xpathDefaultNamespace:xpathns"
         );
-        Add(rules, "notation", XsdRuleCodes.SrcNotation, "annotation", Id + " name:ncname! public system");
+        Add(rules, "notation", XsdRuleCodes.SrcNotation, "annotation", $"{Id} name:ncname! public system");
     }
 }

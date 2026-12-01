@@ -59,7 +59,7 @@ public class CompositionEdgeTests
     {
         var resolver = new ScriptedResolver(_ => ResourceResult.Found(Bytes(Schema(string.Empty)), "file:///same.xsd"));
 
-        var (set, issues) = Load(Schema(Include + "<xs:include schemaLocation=\"b.xsd\"/>"), resolver);
+        var (set, issues) = Load(Schema($"{Include}<xs:include schemaLocation=\"b.xsd\"/>"), resolver);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(set.Units.Count).IsEqualTo(2);
@@ -164,7 +164,7 @@ public class CompositionEdgeTests
         var extension = set.Units[0].Components[0].GetChildNode(0).GetChildNode(0);
         await Assert
             .That(extension.FindAttribute("base"))
-            .IsEqualTo("t:" + set.Units[1].Components[0].FindAttribute("name"));
+            .IsEqualTo($"t:{set.Units[1].Components[0].FindAttribute("name")}");
     }
 
     [Test]

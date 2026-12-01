@@ -132,8 +132,8 @@ public class IdTests
             _ = builder.Append("<e id=\"v").Append(i).Append("\"/>");
         }
 
-        var clean = IdFixture.Run(IdFixture.Schema(), builder.ToString() + "</r>");
-        var repeated = IdFixture.Run(IdFixture.Schema(), builder.ToString() + "<e id=\"v7\"/></r>");
+        var clean = IdFixture.Run(IdFixture.Schema(), $"{builder.ToString()}</r>");
+        var repeated = IdFixture.Run(IdFixture.Schema(), $"{builder.ToString()}<e id=\"v7\"/></r>");
 
         await Assert.That(clean.Count).IsEqualTo(0);
         await Assert.That(repeated.Count).IsEqualTo(1);

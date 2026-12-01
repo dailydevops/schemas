@@ -57,5 +57,5 @@ internal static partial class HostileCorpus
 
     /// <summary>The documents of a case by their file name below the case address.</summary>
     internal static Dictionary<string, string> Files(string id, params (string Name, string Text)[] files) =>
-        files.ToDictionary(f => "file:///hostile/" + id + "/" + f.Name, static f => f.Text, StringComparer.Ordinal);
+        files.ToDictionary(f => $"file:///hostile/{id}/{f.Name}", static f => f.Text, StringComparer.Ordinal);
 }

@@ -63,7 +63,7 @@ public class LocationTests
                     && !ns.StartsWith("System", System.StringComparison.Ordinal)
                 )
                 {
-                    offenders.Add(type.Name + "." + property.Name);
+                    offenders.Add($"{type.Name}.{property.Name}");
                 }
             }
         }

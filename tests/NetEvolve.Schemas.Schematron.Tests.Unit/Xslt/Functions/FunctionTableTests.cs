@@ -21,7 +21,7 @@ public class FunctionTableTests
         var parameters = new string[arity];
         for (var i = 0; i < arity; i++)
         {
-            parameters[i] = "p" + i;
+            parameters[i] = $"p{i}";
         }
 
         var fixture = Create();

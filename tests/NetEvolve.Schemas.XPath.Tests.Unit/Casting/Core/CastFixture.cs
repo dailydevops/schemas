@@ -61,7 +61,7 @@ internal static class CastFixture
         var parsed = XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic);
         if (!parsed)
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(
@@ -82,7 +82,7 @@ internal static class CastFixture
     )
     {
         var compiled = Compile(expression, out var diagnostic, table, functions)
-            ?? throw new InvalidOperationException("The test expression does not compile: " + diagnostic.Code);
+            ?? throw new InvalidOperationException($"The test expression does not compile: {diagnostic.Code}");
 
         using var context = new XPathEvaluationContext();
         return compiled.Evaluate(context);
@@ -92,7 +92,7 @@ internal static class CastFixture
     public static string EvaluateRendered(string expression)
     {
         var result = Evaluate(expression);
-        return result.Count == 1 ? Render(result[0]) : "count:" + result.Count;
+        return result.Count == 1 ? Render(result[0]) : $"count:{result.Count}";
     }
 
     /// <summary>Turns the text of a cast into the text of the matching castable expression.</summary>
@@ -125,12 +125,12 @@ internal static class CastFixture
     {
         if (item.TryGetString(out var text))
         {
-            return "string:" + text;
+            return $"string:{text}";
         }
 
         if (item.TryGetUntypedAtomic(out var untyped))
         {
-            return "untyped:" + untyped;
+            return $"untyped:{untyped}";
         }
 
         if (item.TryGetBoolean(out var boolean))
@@ -140,20 +140,20 @@ internal static class CastFixture
 
         if (item.TryGetInteger(out var integer))
         {
-            return "integer:" + integer.ToString(CultureInfo.InvariantCulture);
+            return $"integer:{integer.ToString(CultureInfo.InvariantCulture)}";
         }
 
         if (item.TryGetDecimal(out var number))
         {
-            return "decimal:" + number;
+            return $"decimal:{number}";
         }
 
         if (item.TryGetDouble(out var wide))
         {
-            return "double:" + RenderDouble(wide);
+            return $"double:{RenderDouble(wide)}";
         }
 
-        return item.TryGetFloat(out var narrow) ? "float:" + RenderFloat(narrow) : "other:" + item.Kind;
+        return item.TryGetFloat(out var narrow) ? $"float:{RenderFloat(narrow)}" : $"other:{item.Kind}";
     }
 
     public static string RenderDouble(double value) =>

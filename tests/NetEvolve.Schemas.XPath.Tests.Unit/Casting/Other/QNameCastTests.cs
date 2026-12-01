@@ -37,7 +37,7 @@ public class QNameCastTests
     [Arguments("xs:QName('local') cast as xs:untypedAtomic", "local")]
     public async Task ToUntypedAtomic_GivesTheLexicalForm(string expression, string text)
     {
-        var item = Item("(" + expression + ") cast as xs:untypedAtomic", V20);
+        var item = Item($"({expression}) cast as xs:untypedAtomic", V20);
 
         await Assert.That(item.Kind).IsEqualTo(XdmItemKind.UntypedAtomic);
         _ = item.TryGetUntypedAtomic(out var value);
@@ -105,8 +105,8 @@ public class QNameCastTests
     [Arguments("xs:string(xs:untypedAtomic('local'))")]
     public async Task Xpath20_NotAStringLiteral_IsNotAllowed(string operand)
     {
-        await Assert.That(Code(operand + " cast as xs:QName", V20)).IsEqualTo("XPTY0004");
-        await Assert.That(Code(operand + " castable as xs:QName", V20)).IsEqualTo(string.Empty);
+        await Assert.That(Code($"{operand} cast as xs:QName", V20)).IsEqualTo("XPTY0004");
+        await Assert.That(Code($"{operand} castable as xs:QName", V20)).IsEqualTo(string.Empty);
         await Assert.That(Castable(operand, "QName", V20)).IsFalse();
     }
 
@@ -121,7 +121,7 @@ public class QNameCastTests
     {
         foreach (var statics in (XPathStaticContext[])[V30, V31])
         {
-            var expression = operand + " cast as xs:QName";
+            var expression = $"{operand} cast as xs:QName";
 
             await Assert.That(Item(expression, statics).Kind).IsEqualTo(XdmItemKind.QName);
             await Assert.That(Text(expression, statics)).IsEqualTo(text);
@@ -195,7 +195,7 @@ public class QNameCastTests
     public async Task Constructor_UnprefixedName_ProducesTheValue(string expression, string text)
     {
         await Assert.That(CastShow.KindOf(expression)).IsEqualTo(XdmItemKind.QName);
-        await Assert.That(CastShow.Show(expression)).IsEqualTo("QName:" + text);
+        await Assert.That(CastShow.Show(expression)).IsEqualTo($"QName:{text}");
     }
 
     [Test]
@@ -251,7 +251,7 @@ public class QNameCastTests
     [Arguments("xs:untypedAtomic('p:local')")]
     [Arguments("xs:untypedAtomic('an arbitrary string')")]
     public async Task Xpath20_Constructor_NotAStringLiteral_IsXpty0004(string operand) =>
-        await Assert.That(Code("xs:QName(" + operand + ")", V20)).IsEqualTo("XPTY0004");
+        await Assert.That(Code($"xs:QName({operand})", V20)).IsEqualTo("XPTY0004");
 
     [Test]
     [Arguments("xs:string('p:local')", "p:local")]
@@ -260,7 +260,7 @@ public class QNameCastTests
     {
         foreach (var statics in (XPathStaticContext[])[V30, V31])
         {
-            var expression = "xs:QName(" + operand + ")";
+            var expression = $"xs:QName({operand})";
 
             await Assert.That(Text(expression, statics)).IsEqualTo(text);
         }

@@ -29,7 +29,7 @@ public class XstsReaderTests
     public async Task Read_SchemaDocumentWithRoleOverridden_IsNotARootDocument(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "xsts-reader-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), $"xsts-reader-{Guid.NewGuid().ToString("N")}");
         _ = Directory.CreateDirectory(Path.Combine(root, "m"));
         try
         {

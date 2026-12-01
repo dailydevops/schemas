@@ -38,13 +38,13 @@ internal static class XsltKeyValue
 
         if (item.TryGetString(out var text) || item.TryGetUntypedAtomic(out text) || item.TryGetAnyUri(out text))
         {
-            key = "S" + text;
+            key = $"S{text}";
             return XsltKeyValueStatus.Ok;
         }
 
         if (item.TryGetInteger(out var integer))
         {
-            key = "N" + integer.ToString(CultureInfo.InvariantCulture);
+            key = $"N{integer.ToString(CultureInfo.InvariantCulture)}";
             return XsltKeyValueStatus.Ok;
         }
 
@@ -57,14 +57,14 @@ internal static class XsltKeyValue
         if (item.TryGetTemporal(out var moment))
         {
             // The kind is part of the key because a date never equals a dateTime; the instant is the one that eq compares.
-            key = "T" + (int)item.Kind + ":" + TemporalValues.Instant(in moment, 0).ToString();
+            key = $"T{(int)item.Kind}:{TemporalValues.Instant(in moment, 0).ToString()}";
             return XsltKeyValueStatus.Ok;
         }
 
         if (item.TryGetDuration(out var duration))
         {
             // The three duration types compare by months and seconds alone, so P1Y equals P12M and P1D equals PT24H.
-            key = "D" + duration.Months.ToString(CultureInfo.InvariantCulture) + ":" + duration.Seconds.ToString();
+            key = $"D{duration.Months.ToString(CultureInfo.InvariantCulture)}:{duration.Seconds.ToString()}";
             return XsltKeyValueStatus.Ok;
         }
 

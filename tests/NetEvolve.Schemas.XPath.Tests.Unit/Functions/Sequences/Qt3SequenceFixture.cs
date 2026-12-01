@@ -156,7 +156,7 @@ internal static class Qt3SequenceFixture
             parts[i] = CastFixture.Render(result[i]);
         }
 
-        return "(" + string.Join(", ", parts) + ")";
+        return $"({string.Join(", ", parts)})";
     }
 
     private static bool Holds(string alternative, XdmSequence result, string code)
@@ -196,7 +196,7 @@ internal static class Qt3SequenceFixture
     {
         var (result, code) = Run(expression);
         return code.Length > 0
-            ? throw new InvalidOperationException("The expected value " + expression + " raised " + code)
+            ? throw new InvalidOperationException($"The expected value {expression} raised {code}")
             : result;
     }
 

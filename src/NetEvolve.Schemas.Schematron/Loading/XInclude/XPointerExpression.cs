@@ -79,7 +79,7 @@ internal sealed class XPointerExpression
             var scheme = s.Substring(start, i - start);
             if (!TryReadData(s, ref i, out var data))
             {
-                error = "The data of the '" + scheme + "' part is not balanced or has an invalid escape.";
+                error = $"The data of the '{scheme}' part is not balanced or has an invalid escape.";
                 return false;
             }
 
@@ -87,7 +87,7 @@ internal sealed class XPointerExpression
             {
                 if (!TryParseNamespace(data, out var binding))
                 {
-                    error = "The data '" + data + "' of the xmlns() part is not valid xmlns() scheme data.";
+                    error = $"The data '{data}' of the xmlns() part is not valid xmlns() scheme data.";
                     return false;
                 }
 
@@ -97,7 +97,7 @@ internal sealed class XPointerExpression
             {
                 if (!TryCompileQuery(data, namespaces, out var query, out var reason))
                 {
-                    error = "The expression '" + data + "' of the xpointer() part is not valid: " + reason;
+                    error = $"The expression '{data}' of the xpointer() part is not valid: {reason}";
                     return false;
                 }
 
@@ -107,7 +107,7 @@ internal sealed class XPointerExpression
             {
                 if (!TryParseElement(data, out var part))
                 {
-                    error = "The data '" + data + "' of the element() part is not valid element() scheme data.";
+                    error = $"The data '{data}' of the element() part is not valid element() scheme data.";
                     return false;
                 }
 

@@ -31,8 +31,8 @@ internal static class CenArchive
         if (!Directory.Exists(entry))
         {
             _ = Directory.CreateDirectory(cache);
-            var temp = Path.Combine(cache, ".tmp-" + Guid.NewGuid().ToString("N"));
-            var archive = temp + ".archive";
+            var temp = Path.Combine(cache, $".tmp-{Guid.NewGuid().ToString("N")}");
+            var archive = $"{temp}.archive";
             try
             {
                 using (var client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })

@@ -94,7 +94,7 @@ internal sealed class TypeAlternativeBuilder : IComponentBuilder
         reporter.Report(
             XsdRuleCodes.XpathValid,
             node.Location,
-            "The test '" + text + "' is not a valid XPath expression: " + result.Diagnostic.Message
+            $"The test '{text}' is not a valid XPath expression: {result.Diagnostic.Message}"
         );
         return null;
     }

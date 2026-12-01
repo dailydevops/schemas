@@ -43,7 +43,7 @@ public readonly struct DiagnosticCodeRange : IEquatable<DiagnosticCodeRange>
     public override int GetHashCode() => (First * 10_000) + Last;
 
     /// <inheritdoc />
-    public override string ToString() => new DiagnosticCode(First) + "-" + new DiagnosticCode(Last);
+    public override string ToString() => $"{new DiagnosticCode(First)}-{new DiagnosticCode(Last)}";
 
     /// <summary>Determines whether two ranges are equal.</summary>
     /// <param name="left">The first range.</param>

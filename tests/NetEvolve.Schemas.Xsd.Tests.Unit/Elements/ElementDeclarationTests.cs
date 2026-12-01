@@ -66,12 +66,10 @@ public class ElementDeclarationTests
     )
     {
         ArgumentNullException.ThrowIfNull(form);
-        var formAttribute = form.Length == 0 ? string.Empty : " form=\"" + form + "\"";
+        var formAttribute = form.Length == 0 ? string.Empty : $" form=\"{form}\"";
         var fixture = ElementFixture
             .Build(
-                "<xs:group name=\"g\"><xs:sequence><xs:element name=\"a\" type=\"xs:string\""
-                    + formAttribute
-                    + "/></xs:sequence></xs:group>",
+                $"<xs:group name=\"g\"><xs:sequence><xs:element name=\"a\" type=\"xs:string\"{formAttribute}/></xs:sequence></xs:group>",
                 schemaAttributes
             )
             .Resolve();
@@ -126,9 +124,7 @@ public class ElementDeclarationTests
     {
         ArgumentNullException.ThrowIfNull(attribute);
         var fixture = ElementFixture.Build(
-            "<xs:element name=\"h\"/><xs:group name=\"g\"><xs:sequence>\n<xs:element name=\"a\" "
-                + attribute
-                + "/></xs:sequence></xs:group>"
+            $"<xs:element name=\"h\"/><xs:group name=\"g\"><xs:sequence>\n<xs:element name=\"a\" {attribute}/></xs:sequence></xs:group>"
         );
 
         await Assert.That(fixture.Issues.Count).IsEqualTo(1);

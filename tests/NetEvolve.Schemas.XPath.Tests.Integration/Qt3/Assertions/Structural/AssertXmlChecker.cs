@@ -53,7 +53,7 @@ internal static class AssertXmlChecker
         }
         catch (Exception exception) when (exception is XmlParseException or IOException)
         {
-            return new(CaseOutcome.Fail, "assert-xml: the expected XML cannot be read: " + exception.Message);
+            return new(CaseOutcome.Fail, $"assert-xml: the expected XML cannot be read: {exception.Message}");
         }
 
         try
@@ -71,7 +71,7 @@ internal static class AssertXmlChecker
         }
         catch (XmlWriteException exception)
         {
-            return new(CaseOutcome.Fail, "assert-xml: a serialization error was raised: " + exception.Message);
+            return new(CaseOutcome.Fail, $"assert-xml: a serialization error was raised: {exception.Message}");
         }
     }
 
@@ -119,10 +119,7 @@ internal static class AssertXmlChecker
     }
 
     private static XmlDocumentTree ParseExpected(Qt3Assertion assertion) =>
-        XmlDocumentLoader.Load(
-            "<w>" + ExpectedText(assertion) + "</w>",
-            XmlReaderOptions.Default.WithDtdProcessing(true)
-        );
+        XmlDocumentLoader.Load($"<w>{ExpectedText(assertion)}</w>", XmlReaderOptions.Default.WithDtdProcessing(true));
 
     // The inline text, or the text of the file; a file that starts with an XML declaration is a document, so the declaration and the
     // white space around the root element go, and any other file is a fragment that is compared as it is.
@@ -201,5 +198,5 @@ internal static class AssertXmlChecker
 
     private static XmlNode Node(XdmItem item) => item.TryGetNode(out var node) ? node.Node : default;
 
-    private static string Abbreviate(string text) => text.Length <= MaxReason ? text : text[..MaxReason] + "...";
+    private static string Abbreviate(string text) => text.Length <= MaxReason ? text : $"{text[..MaxReason]}...";
 }

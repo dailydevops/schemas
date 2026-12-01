@@ -97,5 +97,5 @@ internal static class DeterminismCheck
         );
 
     private static string Describe(IXsdComponent term) =>
-        term is Wildcard wildcard ? "wildcard " + wildcard.Constraint : "element " + term.Name;
+        term is Wildcard wildcard ? $"wildcard {wildcard.Constraint}" : $"element {term.Name}";
 }

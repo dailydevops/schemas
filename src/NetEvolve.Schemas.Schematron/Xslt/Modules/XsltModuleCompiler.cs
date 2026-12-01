@@ -209,7 +209,7 @@ internal static class XsltModuleCompiler
         {
             case XsltFunctionDeclaration function:
                 var name = function.Component.Name;
-                key = "f|" + name.NamespaceName + "|" + name.LocalName + "|" + function.Component.Arity;
+                key = $"f|{name.NamespaceName}|{name.LocalName}|{function.Component.Arity}";
                 if (functions.TryAdd(function.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
@@ -228,7 +228,7 @@ internal static class XsltModuleCompiler
                     return true;
                 }
 
-                key = "t|" + templateName.NamespaceName + "|" + templateName.LocalName;
+                key = $"t|{templateName.NamespaceName}|{templateName.LocalName}";
                 if (templates.TryAdd(template.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
@@ -237,7 +237,7 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltGlobalDeclaration global:
-                key = "g|" + global.Name.NamespaceName + "|" + global.Name.LocalName;
+                key = $"g|{global.Name.NamespaceName}|{global.Name.LocalName}";
                 if (globals.TryAdd(global, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
@@ -246,7 +246,7 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltAccumulatorDeclaration accumulator:
-                key = "a|" + accumulator.Component.Name.NamespaceName + "|" + accumulator.Component.Name.LocalName;
+                key = $"a|{accumulator.Component.Name.NamespaceName}|{accumulator.Component.Name.LocalName}";
                 if (accumulators.TryAdd(accumulator.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
@@ -340,11 +340,11 @@ internal static class XsltModuleCompiler
         ArgumentNullException.ThrowIfNull(element.Tree);
 
         var node = element.Node;
-        return "xsl:" + element.Tree.Names.GetString(node.Name.Local);
+        return $"xsl:{element.Tree.Names.GetString(node.Name.Local)}";
     }
 
     private static string DescribeModule(string? systemId) =>
-        systemId is null ? "the principal module" : "module '" + systemId + "'";
+        systemId is null ? "the principal module" : $"module '{systemId}'";
 
     private readonly struct Winner
     {

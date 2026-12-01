@@ -74,7 +74,7 @@ public class ContentSubsumptionSubstitutionTests
         var head = Declaration("a", global: true);
         var members = Enumerable
             .Range(0, SubsumptionSide.MaxPositions + 1)
-            .Select(i => Declaration("m" + i, global: true))
+            .Select(i => Declaration($"m{i}", global: true))
             .ToArray();
 
         await Assert

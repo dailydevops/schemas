@@ -77,8 +77,8 @@ internal static class ReaderHarness
     {
         var uri = names.GetString(name.NamespaceUri);
         var prefix = names.GetString(name.Prefix);
-        return (uri.Length > 0 ? "{" + uri + "}" : string.Empty)
-            + (prefix.Length > 0 ? prefix + ":" : string.Empty)
+        return (uri.Length > 0 ? $"{{{uri}}}" : string.Empty)
+            + (prefix.Length > 0 ? $"{prefix}:" : string.Empty)
             + names.GetString(name.Local);
     }
 
@@ -119,19 +119,16 @@ internal static class ReaderHarness
             builder.Append(
                 e.Kind switch
                 {
-                    XmlEventKind.StartDocument => "SD(" + e.Text + ")",
+                    XmlEventKind.StartDocument => $"SD({e.Text})",
                     XmlEventKind.EndDocument => "ED",
-                    XmlEventKind.StartElement => "<" + Name(names, e.Name),
-                    XmlEventKind.NamespaceDeclaration => "xmlns:"
-                        + names.GetString(e.Prefix)
-                        + "="
-                        + names.GetString(e.Uri),
-                    XmlEventKind.Attribute => "@" + Name(names, e.Name) + "=" + e.Text,
+                    XmlEventKind.StartElement => $"<{Name(names, e.Name)}",
+                    XmlEventKind.NamespaceDeclaration => $"xmlns:{names.GetString(e.Prefix)}={names.GetString(e.Uri)}",
+                    XmlEventKind.Attribute => $"@{Name(names, e.Name)}={e.Text}",
                     XmlEventKind.EndAttributes => ">",
-                    XmlEventKind.EndElement => "/" + Name(names, e.Name),
-                    XmlEventKind.Comment => "C'" + e.Text + "'",
-                    XmlEventKind.ProcessingInstruction => "PI(" + names.GetString(e.Prefix) + "," + e.Text + ")",
-                    XmlEventKind.Doctype => "DT(" + e.Text + ")",
+                    XmlEventKind.EndElement => $"/{Name(names, e.Name)}",
+                    XmlEventKind.Comment => $"C'{e.Text}'",
+                    XmlEventKind.ProcessingInstruction => $"PI({names.GetString(e.Prefix)},{e.Text})",
+                    XmlEventKind.Doctype => $"DT({e.Text})",
                     _ => "?",
                 }
             );
