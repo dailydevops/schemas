@@ -4,7 +4,7 @@ namespace NetEvolve.Schemas.Schematron.Model;
 // The indices place the include among the lists of its parent (the number of entries before it): Index is the position among
 // the patterns of a container, among the rules of a pattern; the others are the positions among the variables, parameters, and
 // foreign children of a container. In a diagnostics Index is the position among the diagnostics; in a phase Index, LetIndex, and
-// ParagraphIndex are the positions among the activations, variables, and paragraphs. A rule keeps the include inline in its items, so its indices stay zero.
+// ParagraphIndex are the positions among the activations, variables, and paragraphs. In a container, ParagraphIndex, NamespaceIndex, and PhaseIndex are the positions among the paragraphs, namespace declarations, and phases. A rule keeps the include inline in its items, so its indices stay zero.
 internal sealed class SchematronInclude : SchematronNode
 {
     internal SchematronInclude(
@@ -14,7 +14,9 @@ internal sealed class SchematronInclude : SchematronNode
         int letIndex = 0,
         int parameterIndex = 0,
         int foreignIndex = 0,
-        int paragraphIndex = 0
+        int paragraphIndex = 0,
+        int namespaceIndex = 0,
+        int phaseIndex = 0
     )
         : base(location)
     {
@@ -24,6 +26,8 @@ internal sealed class SchematronInclude : SchematronNode
         ParameterIndex = parameterIndex;
         ForeignIndex = foreignIndex;
         ParagraphIndex = paragraphIndex;
+        NamespaceIndex = namespaceIndex;
+        PhaseIndex = phaseIndex;
     }
 
     internal string Href { get; }
@@ -40,4 +44,8 @@ internal sealed class SchematronInclude : SchematronNode
     internal int ForeignIndex { get; }
 
     internal int ParagraphIndex { get; }
+
+    internal int NamespaceIndex { get; }
+
+    internal int PhaseIndex { get; }
 }

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Model;
@@ -796,13 +797,121 @@ public class ModelResolverTests
     [Test]
     public async Task Include_RootAllowedByTheGrammarButNotRead_ReportsUnsupported()
     {
-        var files = new FakeResources().Add("file:///s/ph.sch", El("phase", " id=\"ph\"", string.Empty));
+        var files = new FakeResources().Add("file:///s/ph.sch", El("extends", " rule=\"a\"", string.Empty));
 
         var outcome = Resolve(Schema(Include("ph.sch")), files);
 
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(outcome.Problems[0].Message).Contains("phase");
+        await Assert.That(outcome.Problems[0].Message).Contains("extends");
+    }
+
+    [Test]
+    public async Task Include_NamespaceAndPhaseInSchema_SpliceIntoTheirListsAtThePosition()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/n.sch", El("ns", " prefix=\"x\" uri=\"urn:x\"", string.Empty))
+            .Add("file:///s/ph.sch", El("phase", " id=\"inc\"", El("active", " pattern=\"p\"", string.Empty)));
+        var body =
+            El("ns", " prefix=\"a\" uri=\"urn:a\"", string.Empty)
+            + Include("n.sch")
+            + El("phase", " id=\"first\"", string.Empty)
+            + Include("ph.sch")
+            + El("phase", " id=\"last\"", string.Empty)
+            + Pattern("p");
+
+        var outcome = Resolve(Schema(body), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Namespaces.Select(n => n.Prefix)).IsEquivalentTo(["a", "x"]);
+        await Assert.That(outcome.Schema.Phases.Select(p => p.Id)).IsEquivalentTo(["first", "inc", "last"]);
+        await Assert.That(outcome.Schema.Phases[1].Actives.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Include_PhaseWithNestedInclude_ResolvesTheNestedInclude()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/ph.sch", El("phase", " id=\"inc\"", Include("a.sch")))
+            .Add("file:///s/a.sch", El("active", " pattern=\"pa\"", string.Empty));
+
+        var outcome = Resolve(Schema(Include("ph.sch") + Pattern("pa")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Phases[0].Actives[0].Pattern).IsEqualTo("pa");
+        await Assert.That(outcome.Schema.Phases[0].Actives[0].Location.Source).IsEqualTo("file:///s/a.sch");
+    }
+
+    [Test]
+    public async Task Include_LetParamAndParagraphInSchema_SpliceIntoTheirLists()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/l.sch", El("let", " name=\"v\" value=\"1\"", string.Empty))
+            .Add("file:///s/pa.sch", El("param", " name=\"q\" value=\"2\"", string.Empty))
+            .Add("file:///s/p.sch", El("p", string.Empty, "t"));
+        var body =
+            El("p", string.Empty, "own")
+            + Include("p.sch")
+            + El("let", " name=\"a\" value=\"0\"", string.Empty)
+            + Include("l.sch")
+            + Include("pa.sch")
+            + Pattern("x");
+
+        var outcome = Resolve(Schema(body, Edition2025), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Paragraphs.Count).IsEqualTo(2);
+        await Assert.That(outcome.Schema.Lets.Select(l => l.Name)).IsEquivalentTo(["a", "v"]);
+        await Assert.That(outcome.Schema.Parameters.Single().Name).IsEqualTo("q");
+    }
+
+    [Test]
+    public async Task Include_ParamInSchemaOfEdition2016_ReportsEditionMismatch()
+    {
+        var files = new FakeResources().Add("file:///s/pa.sch", El("param", " name=\"q\"", string.Empty));
+
+        var outcome = Resolve(Schema(Include("pa.sch") + Pattern("x")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.EditionMismatch);
+    }
+
+    [Test]
+    public async Task Include_TitleDiagnosticsPropertiesAndRulesInSchema_MergeIntoTheSchema()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/t.sch", El("title", string.Empty, "inc"))
+            .Add("file:///s/d.sch", El("diagnostics", string.Empty, El("diagnostic", " id=\"dx\"", "x")))
+            .Add("file:///s/pr.sch", El("properties", string.Empty, El("property", " id=\"px\"", "x")))
+            .Add("file:///s/r.sch", El("rules", " id=\"rs\"", Rule("ar", AssertEl("1"))));
+        var body =
+            Include("t.sch")
+            + El("diagnostics", string.Empty, El("diagnostic", " id=\"d1\"", "a"))
+            + Include("d.sch")
+            + Include("pr.sch")
+            + Include("r.sch")
+            + Pattern("x");
+
+        var outcome = Resolve(Schema(body, Edition2025), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Title).IsNotNull();
+        await Assert.That(outcome.Schema.Diagnostics!.Items.Select(d => d.Id)).IsEquivalentTo(["d1", "dx"]);
+        await Assert.That(outcome.Schema.Properties!.Items.Single().Id).IsEqualTo("px");
+        await Assert.That(outcome.Schema.Rules.Single().Id).IsEqualTo("rs");
+    }
+
+    [Test]
+    public async Task Include_NamespaceInLibrary_ReportsModuleInvalid()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/lib.sch", El("library", string.Empty, Include("n.sch")))
+            .Add("file:///s/n.sch", El("ns", " prefix=\"x\" uri=\"urn:x\"", string.Empty));
+
+        var outcome = Resolve(Schema(Include("lib.sch") + Pattern("x"), Edition2025), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
     }
 
     [Test]

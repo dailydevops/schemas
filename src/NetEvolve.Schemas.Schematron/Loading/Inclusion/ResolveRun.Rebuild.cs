@@ -14,6 +14,10 @@ internal sealed partial class ResolveRun
         {
             case SchematronSchema schema:
                 var schemaParts = RebuildContainer(schema);
+                var namespaces = new List<SchematronNamespace>(schema.Namespaces.Count);
+                Interleave(schema.Namespaces, namespaces, schema.Includes, static i => i.NamespaceIndex, NamespacesOf);
+                var phases = new List<SchematronPhase>(schema.Phases.Count);
+                Interleave(RebuildPhases(schema.Phases), phases, schema.Includes, static i => i.PhaseIndex, PhasesOf);
                 return new SchematronSchema(
                     schema.Location,
                     schemaParts.Title,
@@ -29,8 +33,8 @@ internal sealed partial class ResolveRun
                     schema.Edition,
                     schema.DefaultPhase,
                     schema.QueryBinding,
-                    schema.Namespaces,
-                    RebuildPhases(schema.Phases),
+                    namespaces,
+                    phases,
                     schemaParts.Rules.ToArray(),
                     schemaParts.Foreign.ToArray()
                 )
@@ -51,6 +55,12 @@ internal sealed partial class ResolveRun
                     libraryParts.Rules.ToArray(),
                     libraryParts.Foreign.ToArray()
                 );
+            case SchematronPhase phase:
+                return RebuildPhase(phase);
+            case SchematronDiagnostics diagnostics:
+                return RebuildDiagnostics(diagnostics)!;
+            case SchematronRules rules:
+                return RebuildRules(rules);
             case SchematronPatternBase pattern:
                 return RebuildPattern(pattern);
             case SchematronRule rule:
@@ -68,7 +78,6 @@ internal sealed partial class ResolveRun
             Diagnostics = RebuildDiagnostics(container.Diagnostics),
             Properties = container.Properties,
         };
-        parts.Paragraphs.AddRange(container.Paragraphs);
 
         var patterns = new List<SchematronPatternBase>(container.Patterns.Count);
         foreach (var pattern in container.Patterns)
@@ -77,6 +86,7 @@ internal sealed partial class ResolveRun
         }
 
         var includes = container.Includes;
+        Interleave(container.Paragraphs, parts.Paragraphs, includes, static i => i.ParagraphIndex, ParagraphsOf);
         Interleave(patterns, parts.Patterns, includes, static i => i.Index, PatternsOf);
         Interleave(container.Lets, parts.Lets, includes, static i => i.LetIndex, LetsOf);
         Interleave(container.Parameters, parts.Parameters, includes, static i => i.ParameterIndex, ParametersOf);
@@ -89,11 +99,27 @@ internal sealed partial class ResolveRun
 
         foreach (var include in includes)
         {
-            if (_children[include].Resolved is SchematronLibrary library)
+            switch (_children[include].Resolved)
             {
-                parts.Rules.AddRange(library.Rules);
-                parts.Diagnostics = Combine(parts.Diagnostics, library.Diagnostics);
-                parts.Properties = Combine(parts.Properties, library.Properties);
+                case SchematronLibrary library:
+                    parts.Rules.AddRange(library.Rules);
+                    parts.Diagnostics = Combine(parts.Diagnostics, library.Diagnostics);
+                    parts.Properties = Combine(parts.Properties, library.Properties);
+                    break;
+                case SchematronRules rules:
+                    parts.Rules.Add(rules);
+                    break;
+                case SchematronDiagnostics diagnostics:
+                    parts.Diagnostics = Combine(parts.Diagnostics, diagnostics);
+                    break;
+                case SchematronProperties properties:
+                    parts.Properties = Combine(parts.Properties, properties);
+                    break;
+                case SchematronTitle title:
+                    parts.Title ??= title;
+                    break;
+                default:
+                    break;
             }
         }
 
@@ -197,10 +223,30 @@ internal sealed partial class ResolveRun
         };
 
     private static IReadOnlyList<SchematronLet> LetsOf(SchematronNode resolved) =>
-        resolved is SchematronLibrary library ? library.Lets : Array.Empty<SchematronLet>();
+        resolved switch
+        {
+            SchematronLibrary library => library.Lets,
+            SchematronLet let => [let],
+            _ => Array.Empty<SchematronLet>(),
+        };
 
     private static IReadOnlyList<SchematronParameter> ParametersOf(SchematronNode resolved) =>
-        resolved is SchematronLibrary library ? library.Parameters : Array.Empty<SchematronParameter>();
+        resolved switch
+        {
+            SchematronLibrary library => library.Parameters,
+            SchematronParameter parameter => [parameter],
+            _ => Array.Empty<SchematronParameter>(),
+        };
+
+    // The title and paragraphs of an included library are dropped (see ModelResolver).
+    private static IReadOnlyList<SchematronParagraph> ParagraphsOf(SchematronNode resolved) =>
+        resolved is SchematronParagraph paragraph ? [paragraph] : Array.Empty<SchematronParagraph>();
+
+    private static IReadOnlyList<SchematronNamespace> NamespacesOf(SchematronNode resolved) =>
+        resolved is SchematronNamespace ns ? [ns] : Array.Empty<SchematronNamespace>();
+
+    private static IReadOnlyList<SchematronPhase> PhasesOf(SchematronNode resolved) =>
+        resolved is SchematronPhase phase ? [phase] : Array.Empty<SchematronPhase>();
 
     private static IReadOnlyList<SchematronForeignElement> ForeignOf(SchematronNode resolved) =>
         resolved is SchematronLibrary library ? library.ForeignElements : Array.Empty<SchematronForeignElement>();
