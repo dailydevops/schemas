@@ -328,4 +328,64 @@ public class ModeTests
             .That(failure.Issues.Any(issue => issue.Message.Contains("streamable", StringComparison.Ordinal)))
             .IsTrue();
     }
+
+    [Test]
+    public async Task XslMode_DeclarationsOfOnePrecedenceSettingOtherAttributes_MergePerAttribute() =>
+        await AssertValid(
+            Principal(
+                Mode("name=\"m\" on-no-match=\"deep-skip\"")
+                    + Mode("name=\"m\" warning-on-no-match=\"yes\"")
+                    + Runs
+                    + Check("empty(f:runm(.))"),
+                "xslt3"
+            )
+        );
+
+    [Test]
+    public async Task XslMode_DeclarationsOfOnePrecedenceDisagreeingOnOneAttribute_AreXtse0545AlthoughOthersDiffer() =>
+        await AssertBuildError(
+            Principal(
+                Mode("name=\"m\" on-no-match=\"deep-skip\" warning-on-no-match=\"yes\"")
+                    + Mode("name=\"m\" on-no-match=\"fail\"")
+                    + Runs
+                    + Check("true()"),
+                "xslt3"
+            ),
+            "XTSE0545"
+        );
+
+    [Test]
+    public async Task XslMode_WarningSwitches_AreAccepted() =>
+        await AssertValid(
+            Principal(
+                Mode("name=\"m\" warning-on-no-match=\"yes\" warning-on-multiple-match=\"no\"")
+                    + Runs
+                    + Check("string-join(f:runm(.), '') = 'x'"),
+                "xslt3"
+            )
+        );
+
+    [Test]
+    public async Task XslMode_InvalidWarningSwitch_IsRejected() =>
+        await AssertBuildError(
+            Principal(Mode("name=\"m\" warning-on-no-match=\"maybe\"") + Runs + Check("true()"), "xslt3"),
+            "XTSE0020"
+        );
+
+    [Test]
+    public async Task Mode_UnnamedToken_IsTheDefaultModeUnderXslt3() =>
+        await AssertValid(
+            Principal($"{Tpl("b", "#unnamed", "U")}{Runs}" + Check("string-join(f:run(.), '') = 'U'"), "xslt3")
+        );
+
+    [Test]
+    public async Task Mode_UnnamedToken_IsRejectedUnderXslt2() =>
+        await AssertBuildError(Principal($"{Tpl("b", "#unnamed", "U")}{Runs}" + Check("true()")), "XTSE0020");
+
+    [Test]
+    public async Task Mode_WithoutMatch_IsXtse0500() =>
+        await AssertBuildError(
+            Principal("<xsl:template name=\"t\" mode=\"m\">x</xsl:template>" + Runs + Check("true()")),
+            "XTSE0500"
+        );
 }
