@@ -51,16 +51,18 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             out var onNoMatch
         );
         ok &= ReadChoice(context, "on-multiple-match", ["use-last", "fail"], out var onMultipleMatch);
-        var warnOnNoMatch = false;
-        var warnOnMultiple = true;
+        bool? warnOnNoMatch = null;
+        bool? warnOnMultiple = null;
         if (XsltElementReader.TryGetAttribute(element, "warning-on-no-match", out _))
         {
-            ok &= XsltTemplateNames.TryReadFlag(context, element, "warning-on-no-match", out warnOnNoMatch);
+            ok &= XsltTemplateNames.TryReadFlag(context, element, "warning-on-no-match", out var noMatchFlag);
+            warnOnNoMatch = noMatchFlag;
         }
 
         if (XsltElementReader.TryGetAttribute(element, "warning-on-multiple-match", out _))
         {
-            ok &= XsltTemplateNames.TryReadFlag(context, element, "warning-on-multiple-match", out warnOnMultiple);
+            ok &= XsltTemplateNames.TryReadFlag(context, element, "warning-on-multiple-match", out var multipleFlag);
+            warnOnMultiple = multipleFlag;
         }
 
         ok &= CheckUnsupported(context);
@@ -73,8 +75,8 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         executable = new XsltModeDeclaration(
             new XsltModeComponent(
                 key,
-                onNoMatch is null ? XsltOnNoMatch.TextOnlyCopy : ParseOnNoMatch(onNoMatch),
-                onMultipleMatch == "fail",
+                onNoMatch is null ? null : ParseOnNoMatch(onNoMatch),
+                onMultipleMatch is null ? null : onMultipleMatch == "fail",
                 warnOnNoMatch,
                 warnOnMultiple,
                 XsltElementResolver.LocationOf(element, null)

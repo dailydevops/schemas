@@ -47,6 +47,10 @@ internal static class XsltModes
         out string? reason
     )
     {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(token);
+        ArgumentNullException.ThrowIfNull(allowed);
+
         key = Default;
         constraint = null;
         reason = null;
@@ -104,6 +108,8 @@ internal static class XsltModes
     /// <returns><see langword="false"/> when a problem was reported.</returns>
     internal static bool TryReadTemplateModes(XsltCompileContext context, out string[]? modes)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
         modes = null;
         if (!XsltElementReader.TryGetAttribute(context.Element, "mode", out var text))
         {
@@ -149,6 +155,8 @@ internal static class XsltModes
     /// <returns><see langword="false"/> when a problem was reported.</returns>
     internal static bool TryReadApplyMode(XsltCompileContext context, out string mode)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
         mode = Default;
         if (!XsltElementReader.TryGetAttribute(context.Element, "mode", out var text))
         {

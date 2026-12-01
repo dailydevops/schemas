@@ -44,14 +44,29 @@ internal sealed class XsltTemplateTableBuilder
         ArgumentNullException.ThrowIfNull(mode);
 
         problem = default;
-        if (!_modes.TryGetValue(mode.Key, out var existing) || precedence > existing.Precedence)
+        if (!_modes.TryGetValue(mode.Key, out var existing))
         {
             _modes[mode.Key] = (mode, precedence);
             return true;
         }
 
-        if (existing.Precedence != precedence || existing.Mode.Agrees(mode))
+        // Per attribute (XSLT 3.0 6.6.1): the higher precedence wins, equal precedences must agree.
+        // Limit: one precedence is kept per mode, the highest seen.
+        if (precedence > existing.Precedence)
         {
+            _modes[mode.Key] = (existing.Mode.Overlay(mode), precedence);
+            return true;
+        }
+
+        if (existing.Precedence != precedence)
+        {
+            _modes[mode.Key] = (mode.Overlay(existing.Mode), existing.Precedence);
+            return true;
+        }
+
+        if (existing.Mode.Agrees(mode))
+        {
+            _modes[mode.Key] = (existing.Mode.Overlay(mode), precedence);
             return true;
         }
 
