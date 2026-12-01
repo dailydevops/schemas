@@ -19,12 +19,28 @@ public sealed partial class RegexProgram
 
     // One state: the sorted program counters of the threads that wait for a character or have reached the end. The transition
     // slots are written at most once each, with the final reference, so concurrent readers see null or the target.
+#if NET10_0_OR_GREATER
+    // The transition row stored in the state object itself: one load per character instead of two.
+    [System.Runtime.CompilerServices.InlineArray(DfaAlphabet)]
+    private struct Transitions
+    {
+        private DfaState? _first;
+    }
+#endif
+
     private sealed class DfaState
     {
         public readonly int[] Counters;
         public readonly bool Accepting;
         public readonly bool AcceptsAtEnd;
+#if NET10_0_OR_GREATER
+        // Not readonly: BuildTransition writes a slot by reference; the row is only ever accessed through the state.
+#pragma warning disable CA1051, S1104, IDE0044
+        public Transitions Next;
+#pragma warning restore CA1051, S1104, IDE0044
+#else
         public readonly DfaState?[] Next = new DfaState?[DfaAlphabet];
+#endif
 
         public DfaState(int[] counters, bool accepting, bool acceptsAtEnd)
         {

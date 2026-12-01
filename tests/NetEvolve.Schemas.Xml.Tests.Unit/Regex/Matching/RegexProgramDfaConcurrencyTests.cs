@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Matching;
 
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 using NetEvolve.Schemas.Xml.Regex.Matching;
@@ -22,8 +23,11 @@ public class RegexProgramDfaConcurrencyTests
     }
 
     [Test]
-    public async Task Match_SharedProgramFromSeveralThreads_AnswersLikeTheSimulation()
+    public async Task Match_SharedProgramFromSeveralThreads_AnswersLikeTheSimulation(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var program = Compile("[a-z]+(-[0-9]{1,3}|[A-Z]*)x?");
         var inputs = new[] { "abc", "abc-12", "abc-1234", "abcDEF", "abcx", "ABC", "a-", "q-999x", "zz9", "" };
         var limits = RegexStepLimits.Default;
@@ -38,22 +42,25 @@ public class RegexProgramDfaConcurrencyTests
         var tasks = new Task[8];
         for (var t = 0; t < tasks.Length; t++)
         {
-            tasks[t] = Task.Run(() =>
-            {
-                for (var round = 0; round < 200; round++)
+            tasks[t] = Task.Run(
+                () =>
                 {
-                    for (var i = 0; i < inputs.Length; i++)
+                    for (var round = 0; round < 200; round++)
                     {
-                        if (shared.Match(inputs[i].AsSpan(), limits) != expected[i])
+                        for (var i = 0; i < inputs.Length; i++)
                         {
-                            _ = System.Threading.Interlocked.Increment(ref mismatches);
+                            if (shared.Match(inputs[i].AsSpan(), limits) != expected[i])
+                            {
+                                _ = Interlocked.Increment(ref mismatches);
+                            }
                         }
                     }
-                }
-            });
+                },
+                cancellationToken
+            );
         }
 
-        await Task.WhenAll(tasks);
+        await Task.WhenAll(tasks).WaitAsync(cancellationToken);
         await Assert.That(mismatches).IsEqualTo(0);
     }
 }
