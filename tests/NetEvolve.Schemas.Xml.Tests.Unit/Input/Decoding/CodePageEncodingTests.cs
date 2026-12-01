@@ -198,7 +198,6 @@ public class CodePageEncodingTests
     public static (string Name, string Clr, string Text)[] HookEncodings() =>
         [
             ("Shift_JIS", "shift_jis", "日本語 ｶﾅ"),
-            ("EUC-JP", "euc-jp", "日本語 ｶﾅ"),
             ("ISO-2022-JP", "iso-2022-jp", "日本語 abc"),
             ("windows-1252", "windows-1252", "café €"),
         ];
@@ -232,7 +231,6 @@ public class CodePageEncodingTests
 
     [Test]
     [Arguments("Shift_JIS", "shift_jis")]
-    [Arguments("EUC-JP", "euc-jp")]
     [Arguments("ISO-2022-JP", "iso-2022-jp")]
     [Arguments("windows-1252", "windows-1252")]
     public async Task Hook_Absent_KeepsXml4001(string name, string clr)
@@ -312,8 +310,6 @@ public class CodePageEncodingTests
     [Test]
     [Arguments("Shift_JIS", "shift_jis", "81 20")]
     [Arguments("Shift_JIS", "shift_jis", "81")]
-    [Arguments("EUC-JP", "euc-jp", "A4 20")]
-    [Arguments("EUC-JP", "euc-jp", "A4")]
     [Arguments("ISO-2022-JP", "iso-2022-jp", "1B 24 42 46")]
     public async Task Hook_MalformedBytes_IsXml4003(
         string name,

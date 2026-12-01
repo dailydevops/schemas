@@ -52,8 +52,54 @@ internal static class XmlCodePointReader
             XmlInputEncoding.UsAscii => ReadSingleByte(source, 0x7F, out consumed, out codePoint),
             XmlInputEncoding.Ebcdic or XmlInputEncoding.Cp037 or XmlInputEncoding.Cp500 or XmlInputEncoding.Cp1047 =>
                 ReadEbcdic(encoding, source, out consumed, out codePoint),
+            XmlInputEncoding.EucJp => ReadEucJp(source, out consumed, out codePoint),
             _ => ReadSingleByte(source, 0xFF, out consumed, out codePoint),
         };
+    }
+
+    // EUC-JP code sets 0 (ASCII), 1 (JIS X 0208, two bytes) and 2 (half-width katakana behind 0x8E). Code set 3 (0x8F, JIS X 0212)
+    // is not embedded and is malformed, like every other byte that starts no sequence.
+    private static ReadStatus ReadEucJp(ReadOnlySpan<byte> source, out int consumed, out int codePoint)
+    {
+        consumed = 1;
+        codePoint = source[0];
+        if (codePoint < 0x80)
+        {
+            return ReadStatus.Ok;
+        }
+
+        var katakana = codePoint == 0x8E;
+        if (!katakana && codePoint is < 0xA1 or > 0xFE)
+        {
+            return ReadStatus.Invalid;
+        }
+
+        if (source.Length < 2)
+        {
+            return ReadStatus.NeedMoreData;
+        }
+
+        var trail = source[1];
+        if (katakana)
+        {
+            if (trail is < 0xA1 or > 0xDF)
+            {
+                return ReadStatus.Invalid;
+            }
+
+            consumed = 2;
+            codePoint = 0xFF61 + (trail - 0xA1);
+            return ReadStatus.Ok;
+        }
+
+        if (trail is < 0xA1 or > 0xFE || !XmlEucJpTables.TryMap(codePoint, trail, out var value))
+        {
+            return ReadStatus.Invalid;
+        }
+
+        consumed = 2;
+        codePoint = value;
+        return ReadStatus.Ok;
     }
 
     private static ReadStatus ReadSingleByte(ReadOnlySpan<byte> source, int max, out int consumed, out int codePoint)
