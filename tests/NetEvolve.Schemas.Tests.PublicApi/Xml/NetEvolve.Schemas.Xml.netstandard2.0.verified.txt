@@ -1476,7 +1476,7 @@ namespace NetEvolve.Schemas.Xml.Model
         protected override bool TryCopyStringValue(int index, System.Span<char> destination, out int charsWritten) { }
         public bool TryGetElementById(string id, out NetEvolve.Schemas.Xml.Contracts.XmlNode element) { }
     }
-    public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
+    public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlDoctypeDeclarationsSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
     {
         public XmlTreeBuilder(NetEvolve.Schemas.Xml.Contracts.XmlNameTable? names = null, System.Uri? documentUri = null, bool trackPositions = true) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
@@ -1489,6 +1489,7 @@ namespace NetEvolve.Schemas.Xml.Model
         public NetEvolve.Schemas.Xml.Model.XmlDocumentTree Complete() { }
         public void Dispose() { }
         public void Doctype(in NetEvolve.Schemas.Xml.Contracts.XmlDoctypeInfo doctype) { }
+        public void DoctypeDeclarations(NetEvolve.Schemas.Xml.Dtd.Model.IDtdDeclarations declarations) { }
         public void EndAttributes() { }
         public void EndDocument() { }
         public void EndElement(NetEvolve.Schemas.Xml.Contracts.XmlName name) { }
