@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Results.Mapping;
@@ -42,7 +43,7 @@ internal static class ValidationRun
     // The longest message of a finding, in characters: the text node limit of the Xml package.
     private static readonly int MaxMessageLength = XmlReaderLimits.Default.MaxTextNodeLength;
 
-    // Units of the run-wide evaluation budget (design #150 EP-16): one per visited node and per rule firing. Not yet an option.
+    // Units of the run-wide evaluation budget (design #150 EP-16): one per visited node and per rule firing, shared with the XPath work budget. Not yet an option.
     private const long EvaluationBudgetUnits = 1_000_000_000;
 
     /// <summary>Validates an instance.</summary>
@@ -238,6 +239,13 @@ internal static class ValidationRun
             embedded,
             severityFilter
         );
+        var budget = new EvaluationBudget(EvaluationBudgetUnits);
+        if (run is XPathQueryRun xpathRun)
+        {
+            // One budget for the run: the XPath evaluations charge the units that the pattern evaluator charges.
+            xpathRun.WorkBudget = budget.Work;
+        }
+
         var evaluator = new PatternEvaluator(
             program.Matcher,
             run,
@@ -245,7 +253,7 @@ internal static class ValidationRun
             assertions,
             events,
             problems,
-            new EvaluationBudget(EvaluationBudgetUnits),
+            budget,
             cancellationToken
         );
         if (program.Plan.PhaseFrom is { } from && !TrySelectScope(from, run, binder, document, problems, evaluator))

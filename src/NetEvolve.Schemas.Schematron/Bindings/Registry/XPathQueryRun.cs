@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -47,6 +48,7 @@ internal sealed class XPathQueryRun
     private readonly DocumentPool _documents = new();
     private readonly QueryResources _resources;
     private readonly CancellationToken _cancellationToken;
+    private XPathWorkBudget? _workBudget;
     private int _level;
     private bool _nested;
     private object? _functions;
@@ -57,6 +59,20 @@ internal sealed class XPathQueryRun
     private readonly Stack<(XdmSequence? Group, XdmSequence? Key, XPathRegexGroups? Regex)> _saved = new();
     private SchematronProblem _problem;
     private RunLoading? _loading;
+
+    /// <summary>Gets or sets the work budget that every evaluation of the run charges; <see langword="null"/> for none.</summary>
+    internal XPathWorkBudget? WorkBudget
+    {
+        get => _workBudget;
+        set
+        {
+            _workBudget = value;
+            foreach (var context in _contexts)
+            {
+                context.WorkBudget = value;
+            }
+        }
+    }
 
     internal XPathQueryRun(QueryResources resources, CancellationToken cancellationToken)
     {
@@ -550,7 +566,7 @@ internal sealed class XPathQueryRun
             return existing;
         }
 
-        var context = new XPathEvaluationContext { ResourceResolver = this };
+        var context = new XPathEvaluationContext { ResourceResolver = this, WorkBudget = _workBudget };
         context.Variables.AttachSlots(_values, _bound);
         Prepare(context);
         _contexts.Add(context);

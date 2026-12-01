@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Registry;
 
 using System;
 using System.Linq;
@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -418,6 +419,37 @@ public class XPathQueryBindingTests
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+    }
+
+    [Test]
+    public async Task Evaluate_WorkBudgetSpent_IsProblemXP0010()
+    {
+        using var run = (XPathQueryRun)Begin();
+        run.WorkBudget = new XPathWorkBudget(1);
+        var expression = Compile(Xpath2(), "count(//a) = 2");
+
+        var status = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out _);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.GetProblem().Constraint).IsEqualTo("XP0010");
+        await Assert.That(run.WorkBudget.IsExhausted).IsTrue();
+    }
+
+    [Test]
+    public async Task WorkBudget_SetAfterAContextExists_AppliesToTheExistingContext()
+    {
+        using var run = (XPathQueryRun)Begin();
+        var expression = Compile(Xpath2(), "count(//a) = 2");
+        var first = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out _);
+        var budget = new XPathWorkBudget(1);
+
+        run.WorkBudget = budget;
+        var second = run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out _);
+
+        await Assert.That(first).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(second).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.GetProblem().Constraint).IsEqualTo("XP0010");
+        await Assert.That(budget.IsExhausted).IsTrue();
     }
 
     [Test]
