@@ -34,7 +34,7 @@ public class PhaseFromTests
         var locations = await Locations(Schema("/doc/a"), Instance, cancellationToken);
 
         await Assert.That(locations.Length).IsEqualTo(1);
-        await Assert.That(locations[0]).Contains("/doc/a/item");
+        await Assert.That(locations[0]).IsEqualTo("(1,9)");
     }
 
     [Test]
@@ -53,7 +53,7 @@ public class PhaseFromTests
         var locations = await Locations(Schema("doc/b"), Instance, cancellationToken);
 
         await Assert.That(locations.Length).IsEqualTo(1);
-        await Assert.That(locations[0]).Contains("/doc/b/item");
+        await Assert.That(locations[0]).IsEqualTo("(1,23)");
     }
 
     [Test]
