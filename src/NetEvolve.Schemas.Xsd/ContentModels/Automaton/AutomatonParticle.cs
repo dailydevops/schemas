@@ -79,6 +79,14 @@ internal sealed class AutomatonParticle
         return new AutomatonParticle(AutomatonParticleKind.Element, minOccurs, maxOccurs, sorted, null, NoChildren);
     }
 
+    /// <summary>Creates an element particle that takes ownership of an already validated, ascending array of name ids.</summary>
+    /// <param name="minOccurs">The minimum occurrence.</param>
+    /// <param name="maxOccurs">The maximum occurrence.</param>
+    /// <param name="sortedNameIds">The accepted schema name ids: at least one, not negative, ascending; not copied.</param>
+    /// <returns>The particle.</returns>
+    internal static AutomatonParticle ElementOwning(long minOccurs, long maxOccurs, int[] sortedNameIds) =>
+        new(AutomatonParticleKind.Element, minOccurs, maxOccurs, sortedNameIds, null, NoChildren);
+
     /// <summary>Creates a wildcard particle.</summary>
     /// <param name="minOccurs">The minimum occurrence.</param>
     /// <param name="maxOccurs">The maximum occurrence.</param>

@@ -1,18 +1,18 @@
 [
   {
     "name": "ContentModelCompileBenchmarks.CompileMaxOccurs10",
-    "meanNs": 626,
-    "allocatedBytes": 1689
+    "meanNs": 470,
+    "allocatedBytes": 1312
   },
   {
     "name": "ContentModelCompileBenchmarks.CompileMaxOccurs10000",
-    "meanNs": 621,
-    "allocatedBytes": 1689
+    "meanNs": 470,
+    "allocatedBytes": 1312
   },
   {
     "name": "ContentModelCompileBenchmarks.CompileMaxOccursOneBillion",
-    "meanNs": 625,
-    "allocatedBytes": 1689
+    "meanNs": 470,
+    "allocatedBytes": 1312
   },
   {
     "name": "ContentModelMatchBenchmarks.MatchSequence",

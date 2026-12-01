@@ -89,6 +89,10 @@ internal sealed class SubstitutionGroups
         return _members.TryGetValue(head, out var list) ? list : [head];
     }
 
+    /// <summary>Gets the members of the group a head heads, without allocating when the element heads none.</summary>
+    internal bool TryGetGroup(ISubstitutionElement head, out List<ISubstitutionElement> members) =>
+        _members.TryGetValue(head, out members!);
+
     /// <summary>Gets the elements that may appear in an instance where the head is expected: the members that are not abstract.</summary>
     /// <param name="head">The head.</param>
     /// <returns>The elements.</returns>
