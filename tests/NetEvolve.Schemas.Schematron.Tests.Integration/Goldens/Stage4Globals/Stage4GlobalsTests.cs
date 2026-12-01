@@ -28,7 +28,7 @@ public class Stage4GlobalsTests
 
     public static IEnumerable<Func<string>> TestSets() =>
         [
-            () => Stage4Run.ConformanceTestSet,
+            .. Stage4Run.ConformanceTestSets.Select(name => (Func<string>)(() => name)),
             .. Stage4Run
                 .LoadManifest()
                 .OwnSchemas.Select(s => (Func<string>)(() => $"stage4-{Path.GetFileNameWithoutExtension(s.Path)}")),
