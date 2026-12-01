@@ -225,7 +225,7 @@ public class IncludedEntityStreamingTests
     [Test]
     public async Task IncludedEntityThatFailsEarly_IsNotReadToTheEnd()
     {
-        var resolver = Resolver(int.MaxValue, "<!ELEMENT a (x%ext;)>", $"| {new string('x', 2_000_000)}");
+        var resolver = Resolver(int.MaxValue, "<!ELEMENT a (x%ext;)>", $"|!{new string('x', 2_000_000)}");
 
         var (_, error) = SubsetHarness.Parse("<!ENTITY % ext SYSTEM \"pe.ent\">", resolver);
 
@@ -241,7 +241,8 @@ public class IncludedEntityStreamingTests
         var limits = XmlReaderLimits.Default.WithMaxDoctypeLength(64);
         var subset =
             "<!ENTITY % rest 'EMPTY>'><!ELEMENT a %rest;\n<!-- it's a comment -->\n"
-            + $"<!-- {new string('p', 200)} -->\n<!ELEMENT b EMPTY>";
+            + string.Concat(Enumerable.Repeat("<!-- ten chars -->\n", 20))
+            + "<!ELEMENT b EMPTY>";
 
         var (model, error) = SubsetHarness.Parse(
             string.Empty,

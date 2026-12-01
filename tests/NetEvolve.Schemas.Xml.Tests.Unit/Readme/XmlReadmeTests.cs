@@ -273,7 +273,11 @@ public class XmlReadmeTests
         ("MaxAttributeValueLength", XmlErrorCodes.XML1112.Alias, "Length of a normalized attribute value."),
         ("MaxStartTagCharacters", XmlErrorCodes.XML1113.Alias, "Characters of a buffered start tag."),
         ("MaxXmlDeclarationLength", XmlErrorCodes.XML1114.Alias, "Length of the XML declaration."),
-        ("MaxDoctypeLength", XmlErrorCodes.XML1115.Alias, "Length of the document type declaration."),
+        (
+            "MaxDoctypeLength",
+            XmlErrorCodes.XML1115.Alias,
+            "Length of the document type declaration and of one unit of an external subset; an external entity that is included inside a declaration is bounded by MaxEntityExpansionCharacters instead."
+        ),
     ];
 
     [Test]

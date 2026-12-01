@@ -68,36 +68,6 @@ internal sealed class ExternalSubsetText : IDisposable
         return true;
     }
 
-    /// <summary>Reads the rest of the entity into one string, for an entity that is one unit of the declaration that includes it.</summary>
-    /// <param name="maxLength">The most characters; more is <c>XML1115</c>.</param>
-    /// <param name="text">The text when the method returns <see langword="true"/>.</param>
-    /// <param name="error">The error when the method returns <see langword="false"/>.</param>
-    /// <returns><see langword="true"/> when the entity was read completely.</returns>
-    internal bool TryReadAll(int maxLength, out string? text, out XmlErrorCode? error)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(maxLength, 0);
-
-        text = null;
-        var builder = new StringBuilder();
-        while (TryAppend(builder))
-        {
-            if (builder.Length > maxLength)
-            {
-                error = XmlErrorCodes.XML1115;
-                return false;
-            }
-        }
-
-        error = Error;
-        if (error is not null)
-        {
-            return false;
-        }
-
-        text = builder.ToString();
-        return true;
-    }
-
     /// <summary>Closes the entity; repeated calls do nothing.</summary>
     public void Dispose() => _frame.Dispose();
 }

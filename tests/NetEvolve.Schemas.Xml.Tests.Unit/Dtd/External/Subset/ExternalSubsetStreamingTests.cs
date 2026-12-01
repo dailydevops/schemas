@@ -271,46 +271,6 @@ public class ExternalSubsetStreamingTests
     }
 
     [Test]
-    public async Task Text_TryReadAll_ReadsTheRest_AndStopsAtTheBound()
-    {
-        var reader = new ExternalSubsetReader(
-            LoaderHarness.Open(SubsetHarness.Serving("0123456789")),
-            XmlReaderLimits.Default
-        );
-
-        _ = reader.TryOpen(
-            ResourceKind.ExternalSubset,
-            "doc",
-            null,
-            "ext.dtd",
-            SubsetHarness.DocumentUri,
-            out var all,
-            out _
-        );
-        var readAll = all!.TryReadAll(10, out var text, out var error);
-        all.Dispose();
-
-        _ = reader.TryOpen(
-            ResourceKind.ExternalSubset,
-            "doc",
-            null,
-            "ext.dtd",
-            SubsetHarness.DocumentUri,
-            out var cut,
-            out _
-        );
-        using var ownedCut = cut;
-        var readCut = cut!.TryReadAll(9, out var none, out var cutError);
-
-        await Assert.That(readAll).IsTrue();
-        await Assert.That(text).IsEqualTo("0123456789");
-        await Assert.That(error).IsNull();
-        await Assert.That(readCut).IsFalse();
-        await Assert.That(none).IsNull();
-        await Assert.That(cutError).IsSameReferenceAs(XmlErrorCodes.XML1115);
-    }
-
-    [Test]
     public async Task Text_ReadingFailure_IsReportedThroughTheError()
     {
         var content = Encoding.UTF8.GetBytes("<!ELEMENT a EMPTY>").Concat(new byte[] { 0xFF }).ToArray();
@@ -338,7 +298,7 @@ public class ExternalSubsetStreamingTests
     }
 
     [Test]
-    public async Task Text_Guards_RejectNullBuilderAndNegativeBound()
+    public async Task Text_Guards_RejectNullBuilder()
     {
         var reader = new ExternalSubsetReader(
             LoaderHarness.Open(SubsetHarness.Serving("<!ELEMENT a EMPTY>")),
@@ -356,6 +316,5 @@ public class ExternalSubsetStreamingTests
         using var owned = entity;
 
         await Assert.That(() => entity!.TryAppend(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => entity!.TryReadAll(-1, out _, out _)).Throws<ArgumentOutOfRangeException>();
     }
 }
