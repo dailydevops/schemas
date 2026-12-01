@@ -12,8 +12,10 @@ using NetEvolve.Schemas.Schematron.Svrl;
 /// </summary>
 /// <remarks>
 /// The requirement id of an expectation is the text before the first <c>|</c> in the message of an assert of the rule set; the failed
-/// asserts and successful reports of a run name the requirement ids that failed. The expectations of <see cref="DocumentReadIds"/> are
-/// dropped, and a test is skipped with a reason when it names a Java handler class other than the standard one or uses an operation that is
+/// asserts and successful reports of a run name the requirement ids that failed. The rule sets read the data feeds
+/// of the archive through the <c>datafiles_directory</c> parameter. A result other than <c>PASS</c> (<c>FAIL</c>, <c>WARNING</c>)
+/// expects the requirement to be reported, <c>PASS</c> expects it absent. <c>INFORMATIONAL</c> is not judged: the templates expect it for
+/// a content that holds the requirement and for one that violates it alike (<c>A-21-1</c>). A test is skipped with a reason when it names a Java handler class other than the standard one or uses an operation that is
 /// not interpreted yet.
 /// </remarks>
 internal static partial class ScapvalUnitTests
@@ -23,9 +25,6 @@ internal static partial class ScapvalUnitTests
 
     /// <summary>The only Java handler class whose assessment is a plain Schematron run.</summary>
     public const string StandardHandler = "gov.nist.secauto.scap.validation.decima.requirements.SCAPSchematronHandler";
-
-    /// <summary>The requirement ids whose asserts read a data directory through <c>document()</c>.</summary>
-    public static readonly IReadOnlyCollection<string> DocumentReadIds = ["SRC-74-1", "A-21-1"];
 
     private static readonly XNamespace Decima = "http://decima.nist.gov/xml/unit-test";
     private static readonly XNamespace Svrl = "http://purl.oclc.org/dsdl/svrl";
@@ -92,7 +91,10 @@ internal static partial class ScapvalUnitTests
         var handler = (string?)assessment.Attribute("handler-class");
         if (!string.Equals(handler, StandardHandler, StringComparison.Ordinal))
         {
-            return Skip(id, $"The assessment names the Java handler class {handler}.");
+            return Skip(
+                id,
+                $"The assessment names the Java handler class {handler}, whose derived requirement (COMP-1) is defined outside the archive."
+            );
         }
 
         var template = test.Elements().Single(e => e.Name.LocalName == "template");
@@ -107,11 +109,14 @@ internal static partial class ScapvalUnitTests
 
         var expectations = test.Descendants(Decima + "assert-derived-requirement")
             .Select(e => (Id: (string)e.Attribute("requirement-id")!, Result: (string)e.Attribute("result")!))
-            .Where(e => !DocumentReadIds.Contains(e.Id) && e.Result is "PASS" or "FAIL")
+            .Where(e => e.Result is "PASS" or "FAIL" or "WARNING")
             .ToList();
         if (expectations.Count == 0)
         {
-            return Skip(id, "No expectation remains after the assertions that read a data directory are dropped.");
+            return Skip(
+                id,
+                "The test names no derived requirement with a result that is judged (INFORMATIONAL is not)."
+            );
         }
 
         var ruleSet = ResolveClasspath(root, "main", (string)assessment.Attribute("ruleset")!);
@@ -124,7 +129,7 @@ internal static partial class ScapvalUnitTests
 
         if (!validators.TryGetValue(ruleSet, out var validator))
         {
-            validators[ruleSet] = validator = ScapvalRun.Build(ruleSet);
+            validators[ruleSet] = validator = ScapvalRun.Build(ruleSet, DataDirectory(root));
         }
 
         var baseFile = ResolveClasspath(root, "test", (string)template.Attribute("template")!);
@@ -133,13 +138,15 @@ internal static partial class ScapvalUnitTests
 
         var failed = Failed(validator, document, new Uri(baseFile).AbsoluteUri, cancellationToken);
         var wrong = expectations
-            .Where(e => failed.Contains(e.Id) != string.Equals(e.Result, "FAIL", StringComparison.Ordinal))
+            .Where(e => failed.Contains(e.Id) == string.Equals(e.Result, "PASS", StringComparison.Ordinal))
             .Select(e => $"{e.Id} expected {e.Result}")
             .ToList();
         return wrong.Count == 0
             ? new CaseResult(id, TestSet, CaseOutcome.Pass)
             : new CaseResult(id, TestSet, CaseOutcome.Fail, $"{string.Join(", ", wrong)}.");
     }
+
+    private static string DataDirectory(string root) => Path.Combine(root, "main", "resources", "data_feeds");
 
     private static string ResolveClasspath(string root, string source, string classpath) =>
         Path.Combine(

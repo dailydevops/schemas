@@ -9,13 +9,13 @@ using System.Xml.XPath;
 /// Applies the edit operations of a SCAPVal decima unit-test template to its base document.
 /// </summary>
 /// <remarks>
-/// Supports <c>delete</c> and <c>insert-child</c>; any other operation throws <see cref="NotSupportedException"/>. The selecting XPath
+/// Supports <c>delete</c>, <c>insert-child</c> and <c>replace</c>; any other operation throws <see cref="NotSupportedException"/>. The selecting XPath
 /// expressions are XPath 1.0 plus the <c>*:name</c> wildcard-prefix test of XPath 2.0, which is rewritten to a <c>local-name()</c> test.
 /// </remarks>
 internal static partial class ScapvalTemplate
 {
     /// <summary>The operations this interpreter applies.</summary>
-    public static readonly IReadOnlyCollection<string> SupportedOperations = ["delete", "insert-child"];
+    public static readonly IReadOnlyCollection<string> SupportedOperations = ["delete", "insert-child", "replace"];
 
     /// <summary>Applies the operations of a template element to a document.</summary>
     /// <param name="document">The base document, edited in place.</param>
@@ -60,6 +60,13 @@ internal static partial class ScapvalTemplate
                     foreach (var parent in matches.OfType<XElement>())
                     {
                         parent.Add(operation.Nodes().Select(n => n is XElement e ? new XElement(e) : n));
+                    }
+
+                    break;
+                case "replace":
+                    foreach (var node in matches.OfType<XNode>())
+                    {
+                        node.ReplaceWith(operation.Nodes().Select(n => n is XElement e ? new XElement(e) : n));
                     }
 
                     break;
