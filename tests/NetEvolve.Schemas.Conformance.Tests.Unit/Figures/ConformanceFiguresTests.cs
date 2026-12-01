@@ -248,6 +248,24 @@ public class ConformanceFiguresTests
         await Assert.That(root).Contains("| 10 | 9 | 90.0% |").And.Contains("| 10 | 8 | 80.0% |");
     }
 
+    [Test]
+    public async Task Generate_WithBlockIds_RendersOnlyThoseBlocks()
+    {
+        var counts = new Dictionary<string, SuiteCounts>(StringComparer.Ordinal)
+        {
+            ["NetEvolve.Schemas.XPath"] = new(10, 2, 3),
+        };
+
+        var (texts, stale) = ConformanceFigures.Generate(
+            Root(),
+            new FigureResults("net10.0", counts),
+            new HashSet<string>(["xpath20"], StringComparer.Ordinal)
+        );
+
+        await Assert.That(stale.Select(b => b.Id)).IsEquivalentTo(["xpath20"]);
+        await Assert.That(texts.Keys).IsEquivalentTo(["src/NetEvolve.Schemas.XPath/README.md"]);
+    }
+
     private static string Root()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
