@@ -16,9 +16,9 @@ using System.Runtime.InteropServices;
 /// </summary>
 /// <remarks>
 /// Not thread-safe. The byte order mark found by detection is consumed here, not by the caller, and its bytes count in
-/// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (octet orders 1234 and 4321), ISO-8859-1 and US-ASCII are
+/// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (all four octet orders), ISO-8859-1 and US-ASCII are
 /// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), EUC-JP (code sets 0 to 2, #1700) Shift_JIS (#1699) and ISO-2022-JP (#1701); every other encoding is <c>XML4001</c> unless the caller-supplied
-/// hook resolves the declared name (DEF-64 stays open). Declared names are matched ASCII case-insensitively.
+/// hook resolves the declared name. Declared names are matched ASCII case-insensitively.
 /// </remarks>
 internal sealed class XmlInputDecoder
 {
@@ -90,13 +90,6 @@ internal sealed class XmlInputDecoder
         Func<string, Encoding?>? resolver = null
     )
     {
-        if (detection.Encoding is XmlInputEncoding.Ucs4Order2143 or XmlInputEncoding.Ucs4Order3412)
-        {
-            decoder = null;
-            error = new XmlDecodingError(XmlErrorCodes.XML4001, 0);
-            return false;
-        }
-
         decoder = new XmlInputDecoder(detection, reportNonChar, resolver);
         error = default;
         return true;
@@ -474,7 +467,12 @@ internal sealed class XmlInputDecoder
         var detected = _detection.Encoding;
         var bom = _detection.HasByteOrderMark;
         var isUtf16 = detected is XmlInputEncoding.Utf16LittleEndian or XmlInputEncoding.Utf16BigEndian;
-        var isUcs4 = detected is XmlInputEncoding.Ucs4Order1234 or XmlInputEncoding.Ucs4Order4321;
+        var isUcs4 =
+            detected
+            is XmlInputEncoding.Ucs4Order1234
+                or XmlInputEncoding.Ucs4Order4321
+                or XmlInputEncoding.Ucs4Order2143
+                or XmlInputEncoding.Ucs4Order3412;
         target = declared switch
         {
             Declared.Utf8 => XmlInputEncoding.Utf8,

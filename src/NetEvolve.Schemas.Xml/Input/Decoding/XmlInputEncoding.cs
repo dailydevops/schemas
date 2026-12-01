@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.Xml.Input.Decoding;
 
 /// <summary>An encoding family detected from the first bytes (XML 1.0 Appendix F) or confirmed by the declared name.</summary>
 /// <remarks>
-/// Limitation: UCS-4 octet orders 2143 and 3412 (DEF-64) are detected but not decoded. EBCDIC is decoded only once the
+/// Limitation: EBCDIC is decoded only once the
 /// declaration names one of the embedded code pages or the caller-supplied hook resolves the name; EUC-JP (#1700), Shift_JIS (#1699) and ISO-2022-JP (#1701) are embedded.
 /// The ASCII-compatible row of Appendix F is reported as <see cref="Utf8"/>; the declared name later selects
 /// <see cref="Iso88591"/> or <see cref="UsAscii"/>.
@@ -24,10 +24,10 @@ internal enum XmlInputEncoding
     /// <summary>UCS-4, octet order 4321 (little endian).</summary>
     Ucs4Order4321,
 
-    /// <summary>UCS-4, octet order 2143. Detected only.</summary>
+    /// <summary>UCS-4, octet order 2143.</summary>
     Ucs4Order2143,
 
-    /// <summary>UCS-4, octet order 3412. Detected only.</summary>
+    /// <summary>UCS-4, octet order 3412.</summary>
     Ucs4Order3412,
 
     /// <summary>EBCDIC with a code page not yet known; read as IBM037 until the declaration names the page.</summary>

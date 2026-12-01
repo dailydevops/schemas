@@ -66,8 +66,30 @@ internal static class XmlCodePointReader
             XmlInputEncoding.Utf8 => ReadUtf8(source, out consumed, out codePoint),
             XmlInputEncoding.Utf16LittleEndian => ReadUtf16(source, true, out consumed, out codePoint),
             XmlInputEncoding.Utf16BigEndian => ReadUtf16(source, false, out consumed, out codePoint),
-            XmlInputEncoding.Ucs4Order1234 => ReadUcs4(source, false, out consumed, out codePoint),
-            XmlInputEncoding.Ucs4Order4321 => ReadUcs4(source, true, out consumed, out codePoint),
+            XmlInputEncoding.Ucs4Order1234 => ReadUcs4(
+                source,
+                XmlInputEncoding.Ucs4Order1234,
+                out consumed,
+                out codePoint
+            ),
+            XmlInputEncoding.Ucs4Order4321 => ReadUcs4(
+                source,
+                XmlInputEncoding.Ucs4Order4321,
+                out consumed,
+                out codePoint
+            ),
+            XmlInputEncoding.Ucs4Order2143 => ReadUcs4(
+                source,
+                XmlInputEncoding.Ucs4Order2143,
+                out consumed,
+                out codePoint
+            ),
+            XmlInputEncoding.Ucs4Order3412 => ReadUcs4(
+                source,
+                XmlInputEncoding.Ucs4Order3412,
+                out consumed,
+                out codePoint
+            ),
             XmlInputEncoding.UsAscii => ReadSingleByte(source, 0x7F, out consumed, out codePoint),
             XmlInputEncoding.Ebcdic or XmlInputEncoding.Cp037 or XmlInputEncoding.Cp500 or XmlInputEncoding.Cp1047 =>
                 ReadEbcdic(encoding, source, out consumed, out codePoint),
@@ -383,7 +405,7 @@ internal static class XmlCodePointReader
 
     private static ReadStatus ReadUcs4(
         ReadOnlySpan<byte> source,
-        bool littleEndian,
+        XmlInputEncoding order,
         out int consumed,
         out int codePoint
     )
@@ -395,9 +417,18 @@ internal static class XmlCodePointReader
             return ReadStatus.NeedMoreData;
         }
 
-        var value = littleEndian
-            ? (uint)(source[0] | (source[1] << 8) | (source[2] << 16)) | ((uint)source[3] << 24)
-            : ((uint)source[0] << 24) | (uint)((source[1] << 16) | (source[2] << 8) | source[3]);
+        // The octets of the stream, named by their place in the big endian value (1 is the most significant).
+        uint b0 = source[0],
+            b1 = source[1],
+            b2 = source[2],
+            b3 = source[3];
+        var value = order switch
+        {
+            XmlInputEncoding.Ucs4Order1234 => (b0 << 24) | (b1 << 16) | (b2 << 8) | b3,
+            XmlInputEncoding.Ucs4Order4321 => (b3 << 24) | (b2 << 16) | (b1 << 8) | b0,
+            XmlInputEncoding.Ucs4Order2143 => (b1 << 24) | (b0 << 16) | (b3 << 8) | b2,
+            _ => (b2 << 24) | (b3 << 16) | (b0 << 8) | b1,
+        };
         if (value > 0x10FFFF || value is >= 0xD800 and <= 0xDFFF)
         {
             return ReadStatus.Invalid;
