@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Results.Mapping;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -153,11 +154,13 @@ internal static class ValidationRun
         if (program.XsltTables is { } tables && run is IXsltFunctionRun functionRun)
         {
             // The slots of the functions lie above every slot of the plan, so the run grows its slot table on the first bind.
+            var callDepth = new XsltCallDepth();
             var caller = new XsltFunctionCaller(
                 functionRun,
                 binder,
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
-                cancellationToken
+                cancellationToken,
+                depth: callDepth
             );
             var host = new XsltFunctionHost(tables.Functions, caller, functionRun);
             if (tables.Accumulators.Count > 0)
@@ -175,7 +178,7 @@ internal static class ValidationRun
 
             // Always present, so that xsl:apply-templates runs the built-in rules also in a schema without a template. A recoverable
             // error of the templates (XTRE0540) is a warning issue and does not fail the run.
-            host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder)
+            host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder, depth: callDepth)
             {
                 Warn = warning =>
                     collector.Add(

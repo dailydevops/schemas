@@ -16,9 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// call never disturbs the values of its caller. Not thread-safe: one caller per run.
 /// </summary>
 /// <remarks>
-/// Limitation: the depth counter is the one of the function calls only. Design #150 EP-16 shares one counter with every nested
-/// evaluation of the run, which needs the run state of the evaluation package; until then a run that nests calls and instruction
-/// recursion is bounded by the sum of both limits.
+/// The depth counter is an <see cref="XsltCallDepth"/>; the caller of the templates of the same run charges the same one, so function
+/// calls and template recursion share one limit (design #150 EP-16).
 /// </remarks>
 internal sealed class XsltFunctionCaller
 {
@@ -32,7 +31,7 @@ internal sealed class XsltFunctionCaller
     private readonly ISlotBinder _binder;
     private readonly XmlNameTable _names;
     private readonly CancellationToken _cancellationToken;
-    private readonly int _maxDepth;
+    private readonly XsltCallDepth _depth;
     private readonly XsltFrame _frame;
     private ItemSequenceSink?[] _sinks = [];
     private SchematronProblem _problem;
@@ -44,13 +43,15 @@ internal sealed class XsltFunctionCaller
     /// <param name="cancellationToken">The token checked at the entry of every call.</param>
     /// <param name="maxDepth">The limit of nested calls, 1 to <see cref="MaxDepthCeiling"/>.</param>
     /// <param name="messages">The diagnostic channel that the <c>xsl:message</c> instructions of the bodies send to, or <see langword="null"/> to drop the messages.</param>
+    /// <param name="depth">The counter shared with the other callers of the run, or <see langword="null"/> for an own counter with the limit <paramref name="maxDepth"/>.</param>
     internal XsltFunctionCaller(
         IXsltFunctionRun run,
         ISlotBinder binder,
         XmlNameTable names,
         CancellationToken cancellationToken,
         int maxDepth = DefaultMaxDepth,
-        IXsltMessageSink? messages = null
+        IXsltMessageSink? messages = null,
+        XsltCallDepth? depth = null
     )
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -63,12 +64,12 @@ internal sealed class XsltFunctionCaller
         _binder = binder;
         _names = names;
         _cancellationToken = cancellationToken;
-        _maxDepth = maxDepth;
+        _depth = depth ?? new XsltCallDepth(maxDepth);
         _frame = new XsltFrame(run, cancellationToken) { Messages = messages };
     }
 
-    /// <summary>Gets the number of calls that are active now.</summary>
-    internal int Depth { get; private set; }
+    /// <summary>Gets the number of nested evaluations that are active now, of the whole run.</summary>
+    internal int Depth => _depth.Current;
 
     /// <summary>
     /// Gets or sets the current merge group and key of the <c>xsl:merge</c> that is running, or <see langword="null"/> outside one. The
@@ -93,18 +94,18 @@ internal sealed class XsltFunctionCaller
 
         result = XdmSequence.Empty;
         _cancellationToken.ThrowIfCancellationRequested();
-        if (Depth >= _maxDepth)
+        if (_depth.IsExhausted)
         {
             return Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationLimitStop,
-                    $"The limit of {_maxDepth} nested calls of stylesheet functions was reached in a call of '{function.DisplayName}'.",
+                    $"The limit of {_depth.Max} nested calls of stylesheet functions was reached in a call of '{function.DisplayName}'.",
                     function.Location
                 )
             );
         }
 
-        Depth++;
+        _depth.Enter();
         var saved = function.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(function.SlotCount);
         var entered = false;
 
@@ -148,7 +149,7 @@ internal sealed class XsltFunctionCaller
             }
 
             Restore(function, saved);
-            Depth--;
+            _depth.Exit();
         }
     }
 
@@ -156,7 +157,7 @@ internal sealed class XsltFunctionCaller
     // is one level deeper and uses its own.
     private ItemSequenceSink SinkForDepth()
     {
-        var index = Depth - 1;
+        var index = _depth.Current - 1;
         if (index >= _sinks.Length)
         {
             Array.Resize(ref _sinks, Math.Max(index + 1, _sinks.Length * 2));
