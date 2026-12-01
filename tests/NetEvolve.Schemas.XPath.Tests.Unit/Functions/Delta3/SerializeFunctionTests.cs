@@ -193,6 +193,20 @@ public class SerializeFunctionTests
     }
 
     [Test]
+    public async Task Serialize_XhtmlMethod_EscapesWhitespaceInAttributesAndCarriageReturnsInText(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root("<a x=\"1&#9;2&#10;3\" y=\"&#13;\">a&#13;&quot;<?p?></a>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "xhtml")))))
+            .IsEqualTo("<a x=\"1&#9;2&#10;3\" y=\"&#13;\">a&#13;\"<?p?></a>");
+    }
+
+    [Test]
     public async Task Serialize_XhtmlMethod_WritesDocumentChildrenAndTheDeclarationOnRequest(
         CancellationToken cancellationToken
     )
