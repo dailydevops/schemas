@@ -333,6 +333,12 @@ public sealed partial class RegexProgram
                     return Math.Min(Child(node) + (_backtracking && node.Value != RegexNode.NoGroup ? 2 : 0), Cap);
                 case RegexNodeKind.Repeat:
                     var body = Child(node);
+                    if (body == 0)
+                    {
+                        // An empty body ends the expansion loops at once.
+                        return 0;
+                    }
+
                     if (node.Max == RegexNode.Unbounded)
                     {
                         return Math.Min((body * node.Min) + body + 3, Cap);
@@ -342,9 +348,10 @@ public sealed partial class RegexProgram
                 case RegexNodeKind.Concat:
                 case RegexNodeKind.Alternation:
                     var total = 0L;
-                    var extra = node.Kind == RegexNodeKind.Alternation ? 2 : 0;
                     for (var child = node.FirstChild; child != RegexNode.NoNode; child = _nodes[child].NextSibling)
                     {
+                        // Only a non-last alternative carries the split and the jump.
+                        var extra = node.Kind == RegexNodeKind.Alternation && _nodes[child].NextSibling != RegexNode.NoNode ? 2 : 0;
                         total += ExpandedSize(_nodes[child]) + extra;
                     }
 
