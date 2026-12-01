@@ -106,6 +106,8 @@ public class ConformanceFiguresTests
         var counts = new Dictionary<string, SuiteCounts>(StringComparer.Ordinal)
         {
             ["NetEvolve.Schemas.XPath"] = new(10, 2, 3),
+            ["NetEvolve.Schemas.XPath XPath 3.0 tier"] = new(1, 2, 1),
+            ["NetEvolve.Schemas.XPath XPath 3.1 tier"] = new(3, 1, 0),
         };
         foreach (var version in new[] { "1.0", "1.1" })
         {
@@ -120,6 +122,9 @@ public class ConformanceFiguresTests
         await Assert
             .That(ConformanceFigures.FindBlock(texts["src/NetEvolve.Schemas.XPath/README.md"], "xpath20")!)
             .Contains("**10 of 12 decided cases pass, a rate of 83.3%**");
+        var tiers = ConformanceFigures.FindBlock(texts["src/NetEvolve.Schemas.XPath/README.md"], "xpath3-tiers")!;
+        await Assert.That(tiers).Contains("| XPath 3.0 | 4 | 1 | 2 | 1 | 33.3% |");
+        await Assert.That(tiers).Contains("| XPath 3.1 | 4 | 3 | 1 | 0 | 75.0% |");
     }
 
     private static string Root()

@@ -18,6 +18,7 @@ public static class ConformanceFigures
     public static IReadOnlyList<FigureBlock> Blocks { get; } =
     [
         new("src/NetEvolve.Schemas.XPath/README.md", "xpath20", XPath20),
+        new("src/NetEvolve.Schemas.XPath/README.md", "xpath3-tiers", XPath3Tiers),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd10", (results, _) => XsdTable(results, "1.0")),
         new("src/NetEvolve.Schemas.Xsd/README.md", "xsd11", (results, _) => XsdTable(results, "1.1")),
     ];
@@ -197,6 +198,25 @@ public static class ConformanceFigures
             + $"and {Number(counts.Skipped)} skipped cases do not count. The {Number(entries)} baseline entries are the files of "
             + $"`tests/conformance/baselines/qt3`, one file per test set ({Number(files.Length)} test sets), "
             + "and the run fails on a regression and on a listed case that passes.";
+    }
+
+    private static string XPath3Tiers(FigureResults results, string root)
+    {
+        var builder = new StringBuilder(
+            "| Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |\n| --- | ---: | ---: | ---: | ---: | ---: | --- |"
+        );
+        foreach (var (label, directory) in new[] { ("XPath 3.0", "qt3-xp30"), ("XPath 3.1", "qt3-xp31") })
+        {
+            var counts = results.Get($"{XpathSuite} {label} tier");
+            var files = Directory.GetFiles(Path.Combine(root, "tests", "conformance", "baselines", directory), "*.txt");
+            var entries = files.Sum(f => File.ReadLines(f).Count(l => l.Trim().Length > 0));
+            builder.Append(
+                CultureInfo.InvariantCulture,
+                $"\n| {label} | {Number(counts.Passed + counts.Failed + counts.Skipped)} | {Number(counts.Passed)} | {Number(counts.Failed)} | {Number(counts.Skipped)} | {Rate(counts.Passed, counts.Applicable)} | {Number(entries)} baseline entries in `tests/conformance/baselines/{directory}` |"
+            );
+        }
+
+        return builder.ToString();
     }
 
     private static string XsdTable(FigureResults results, string version)
