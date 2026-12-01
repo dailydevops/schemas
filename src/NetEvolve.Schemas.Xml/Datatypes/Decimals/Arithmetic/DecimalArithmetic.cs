@@ -58,6 +58,26 @@ public static class DecimalArithmetic
 
         // quotient x 10^fractionDigits = dividendMantissa x 10^e / divisorMantissa
         var exponent = (long)fractionDigits + divisor.Scale - dividend.Scale;
+#if NET7_0_OR_GREATER
+        if (
+            exponent is >= 0 and <= 19
+            && fractionDigits > int.MinValue + 64
+            && dividend.TryGetInlineMagnitude(out var inlineDividend)
+            && divisor.TryGetInlineMagnitude(out var inlineDivisor)
+        )
+        {
+            return new ArithmeticResult<XsdDecimal>(
+                DivideInline(
+                    inlineDividend,
+                    inlineDivisor,
+                    (int)exponent,
+                    dividend.Sign != divisor.Sign,
+                    fractionDigits
+                )
+            );
+        }
+#endif
+
         var numerator = dividend.Mantissa;
         var denominator = divisor.Mantissa;
         if (exponent >= 0)
@@ -88,6 +108,39 @@ public static class DecimalArithmetic
 
         return Make(quotient, fractionDigits);
     }
+
+#if NET7_0_OR_GREATER
+    // Both magnitudes fit 64 bits and the scaled numerator fits 128 bits: the same quotient and half-to-even decision as the BigInteger path.
+    private static XsdDecimal DivideInline(ulong dividend, ulong divisor, int exponent, bool negative, int scale)
+    {
+        var numerator = Math.BigMul(dividend, XsdDecimal.Pow10[exponent]);
+        var (quotient, rest) = UInt128.DivRem(numerator, divisor);
+        var remainder = (ulong)rest;
+        if (remainder > divisor - remainder || (remainder == divisor - remainder && ((ulong)quotient & 1UL) != 0))
+        {
+            quotient++;
+        }
+
+        if (quotient == UInt128.Zero)
+        {
+            return XsdDecimal.Zero;
+        }
+
+        while (quotient > ulong.MaxValue)
+        {
+            var (next, digit) = UInt128.DivRem(quotient, 10);
+            if (digit != UInt128.Zero)
+            {
+                return new XsdDecimal(negative ? -(BigInteger)quotient : quotient, scale);
+            }
+
+            quotient = next;
+            scale--;
+        }
+
+        return XsdDecimal.FromInline(negative, (ulong)quotient, scale);
+    }
+#endif
 
     /// <summary>Divides and truncates toward zero (<c>op:numeric-integer-divide</c>).</summary>
     /// <param name="dividend">The dividend.</param>
