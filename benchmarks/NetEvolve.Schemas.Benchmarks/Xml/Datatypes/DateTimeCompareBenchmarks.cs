@@ -19,15 +19,25 @@ public class DateTimeCompareBenchmarks
     private XsdDateTime _zonedB;
     private XsdDateTime _zoneless;
 
+    /// <summary>Gets or sets the input set: <c>Short</c>, <c>Typical</c>, or <c>Long</c> (length of the fraction).</summary>
+    [Params(DatatypeBenchmarkInput.Short, DatatypeBenchmarkInput.Typical, DatatypeBenchmarkInput.Long)]
+    public string Size { get; set; } = DatatypeBenchmarkInput.Short;
+
     /// <summary>Prepares the values.</summary>
     [GlobalSetup]
     public void Setup()
     {
+        var fraction = Size switch
+        {
+            DatatypeBenchmarkInput.Short => "",
+            DatatypeBenchmarkInput.Typical => ".5",
+            _ => ".1234567",
+        };
         _dateA = Parse("2024-03-15", XsdDateTimeKind.Date);
         _dateB = Parse("2024-11-02", XsdDateTimeKind.Date);
-        _zonedA = Parse("2024-03-15T10:20:30.5+01:00", XsdDateTimeKind.DateTime);
-        _zonedB = Parse("2024-03-15T12:20:30.5Z", XsdDateTimeKind.DateTime);
-        _zoneless = Parse("2024-03-15T10:20:30", XsdDateTimeKind.DateTime);
+        _zonedA = Parse($"2024-03-15T10:20:30{fraction}+01:00", XsdDateTimeKind.DateTime);
+        _zonedB = Parse($"2024-03-15T12:20:30{fraction}Z", XsdDateTimeKind.DateTime);
+        _zoneless = Parse($"2024-03-15T10:20:30{fraction}", XsdDateTimeKind.DateTime);
     }
 
     private static XsdDateTime Parse(string lexical, XsdDateTimeKind kind) =>
