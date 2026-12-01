@@ -224,6 +224,17 @@ public class XmlStreamReaderTests
     }
 
     [Test]
+    public async Task ReadAsync_UnsupportedUcs4OctetOrder_IsAnErrorNotACrash(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var run = await StreamRuns.StreamAsync([0x00, 0x00, 0x3C, 0x00], _ => 4, 16, null, cancellationToken);
+
+        await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(run.Code).IsNotNull();
+    }
+
+    [Test]
     public async Task ReadAsync_DocumentCharacterLimit_StopsReading(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
