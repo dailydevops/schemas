@@ -36,7 +36,7 @@ internal sealed class FakeQueryRun : IQueryRun
         return Status(value);
     }
 
-    public void BindVariable(int slot, string value) => Calls.Add("bind-literal:" + value);
+    public void BindVariable(int slot, string value) => Calls.Add($"bind-literal:{value}");
 
     public SchematronProblem GetProblem() => _problem;
 

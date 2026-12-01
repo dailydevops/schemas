@@ -209,8 +209,8 @@ internal static class StringTablesGenerator
 
     private static void AppendRanges(string name, List<(int First, int Last)> ranges, StringBuilder sb)
     {
-        AppendInts(name + "First", ranges.ConvertAll(r => r.First), sb);
-        AppendInts(name + "Last", ranges.ConvertAll(r => r.Last), sb);
+        AppendInts($"{name}First", ranges.ConvertAll(r => r.First), sb);
+        AppendInts($"{name}Last", ranges.ConvertAll(r => r.Last), sb);
     }
 
     // Combining class runs: the first and last code point of each maximal run of one non-zero class.
@@ -338,9 +338,9 @@ internal static class StringTablesGenerator
             }
         }
 
-        AppendInts(name + "Keys", keys, sb);
-        AppendInts(name + "Values", values, sb);
-        AppendInts(name + "Expansions", expansions, sb);
+        AppendInts($"{name}Keys", keys, sb);
+        AppendInts($"{name}Values", values, sb);
+        AppendInts($"{name}Expansions", expansions, sb);
     }
 
     private static StringBuilder Header(string version)
@@ -377,8 +377,8 @@ internal static class StringTablesGenerator
             _ = sb.Append(i % 16 == 0 ? "\n        " : " ");
             _ = sb.Append(
                 values[i] < 0
-                    ? "-0x" + (-(long)values[i]).ToString("X", CultureInfo.InvariantCulture)
-                    : "0x" + values[i].ToString("X", CultureInfo.InvariantCulture)
+                    ? $"-0x{(-(long)values[i]).ToString("X", CultureInfo.InvariantCulture)}"
+                    : $"0x{values[i].ToString("X", CultureInfo.InvariantCulture)}"
             );
             _ = sb.Append(',');
         }

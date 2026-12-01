@@ -201,7 +201,7 @@ public class DecimalFormatSlotTests
     public async Task ZeroDigit_IsTheFirstCharacterOfARunOfTenDigits(char candidate, bool valid)
     {
         var formats = new FormatNumberHarness.Formats().Add("f", new XPathDecimalFormat { ZeroDigit = candidate });
-        var picture = candidate + "." + candidate;
+        var picture = $"{candidate}.{candidate}";
 
         var result = FormatNumberHarness.Xpath31("integer:5", picture, "f", formats);
 

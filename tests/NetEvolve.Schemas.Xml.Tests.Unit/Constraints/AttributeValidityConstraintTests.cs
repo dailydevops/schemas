@@ -61,7 +61,7 @@ public class AttributeValidityConstraintTests
 
     [Test]
     public async Task EntityName_ValueOfAnUnparsedEntity_IsValid() =>
-        await IsValid(Doc(Notation + "<!ENTITY u SYSTEM \"u\" NDATA n><!ATTLIST r e ENTITY #IMPLIED>", "<r e=\"u\"/>"));
+        await IsValid(Doc($"{Notation}<!ENTITY u SYSTEM \"u\" NDATA n><!ATTLIST r e ENTITY #IMPLIED>", "<r e=\"u\"/>"));
 
     // Section 3.3.1, production 56: an NMTOKEN value matches Nmtoken.
     [Test]
@@ -76,37 +76,37 @@ public class AttributeValidityConstraintTests
     [Test]
     public async Task NotationAttributes_ValueOutsideTheList_ReportsXml5015() =>
         await ReportsValidity(
-            Doc(Notation + "<!NOTATION m SYSTEM \"m\"><!ATTLIST r t NOTATION (n) #IMPLIED>", "<r t=\"m\"/>"),
+            Doc($"{Notation}<!NOTATION m SYSTEM \"m\"><!ATTLIST r t NOTATION (n) #IMPLIED>", "<r t=\"m\"/>"),
             "XML5015"
         );
 
     [Test]
     public async Task NotationAttributes_ValueInTheList_IsValid() =>
-        await IsValid(Doc(Notation + "<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r t=\"n\"/>"));
+        await IsValid(Doc($"{Notation}<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r t=\"n\"/>"));
 
     // Section 3.3.1, production 58: at most one NOTATION attribute per element type.
     [Test]
     public async Task OneNotationPerElementType_TwoNotationAttributes_ReportsXml5016() =>
         await ReportsValidity(
-            Doc(Notation + "<!ATTLIST r t NOTATION (n) #IMPLIED u NOTATION (n) #IMPLIED>", "<r/>"),
+            Doc($"{Notation}<!ATTLIST r t NOTATION (n) #IMPLIED u NOTATION (n) #IMPLIED>", "<r/>"),
             "XML5016"
         );
 
     [Test]
     public async Task OneNotationPerElementType_OneNotationAttribute_IsValid() =>
-        await IsValid(Doc(Notation + "<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"));
+        await IsValid(Doc($"{Notation}<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"));
 
     // Section 3.3.1, production 58: no NOTATION attribute on an EMPTY element.
     [Test]
     public async Task NoNotationOnEmptyElement_NotationAttributeOnAnEmptyElement_ReportsXml5017() =>
         await ReportsValidity(
-            ConstraintHarness.Doc("<!ELEMENT r EMPTY>" + Notation + "<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"),
+            ConstraintHarness.Doc($"<!ELEMENT r EMPTY>{Notation}<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"),
             "XML5017"
         );
 
     [Test]
     public async Task NoNotationOnEmptyElement_NotationAttributeOnAnElementWithContent_IsValid() =>
-        await IsValid(Doc(Notation + "<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"));
+        await IsValid(Doc($"{Notation}<!ATTLIST r t NOTATION (n) #IMPLIED>", "<r/>"));
 
     // Section 3.3.1, productions 58 and 59: no token twice in an enumeration or a notation list.
     [Test]
@@ -115,7 +115,7 @@ public class AttributeValidityConstraintTests
 
     [Test]
     public async Task NoDuplicateTokens_NotationTwiceInAList_ReportsXml5018() =>
-        await ReportsValidity(Doc(Notation + "<!ATTLIST r t NOTATION (n|n) #IMPLIED>", "<r/>"), "XML5018");
+        await ReportsValidity(Doc($"{Notation}<!ATTLIST r t NOTATION (n|n) #IMPLIED>", "<r/>"), "XML5018");
 
     [Test]
     public async Task NoDuplicateTokens_DistinctTokens_IsValid() =>

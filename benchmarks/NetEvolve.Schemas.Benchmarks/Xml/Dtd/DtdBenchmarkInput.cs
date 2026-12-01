@@ -31,7 +31,7 @@ internal static class DtdBenchmarkInput
         + "<!ELEMENT price (#PCDATA)>\n";
 
     /// <summary>Gets the document with the declarations in its internal subset, as UTF-8.</summary>
-    public static byte[] InternalSubsetDocument { get; } = Utf8("<!DOCTYPE invoice [\n" + Declarations + "]>");
+    public static byte[] InternalSubsetDocument { get; } = Utf8($"<!DOCTYPE invoice [\n{Declarations}]>");
 
     /// <summary>Gets the document that refers to <c>invoice.dtd</c> as its external subset, as UTF-8.</summary>
     public static byte[] ExternalSubsetDocument { get; } = Utf8("<!DOCTYPE invoice SYSTEM \"invoice.dtd\">");

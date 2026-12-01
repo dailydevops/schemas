@@ -411,7 +411,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 CoreDiagnosticCodes.DepthLimitExceeded,
-                "The element nesting after inclusion exceeds " + _owner.Limits.MaxDepth + ".",
+                $"The element nesting after inclusion exceeds {_owner.Limits.MaxDepth}.",
                 position
             );
             return;
@@ -541,7 +541,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 SchematronDiagnosticCodes.AttributeInvalid,
-                "The parse attribute of xi:include must be 'xml' or 'text', not '" + parse + "'.",
+                $"The parse attribute of xi:include must be 'xml' or 'text', not '{parse}'.",
                 include.Position
             );
         }
@@ -581,7 +581,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 CoreDiagnosticCodes.ResourceReferenceInvalid,
-                "The reference '" + include.Href + "' is not a valid IRI reference.",
+                $"The reference '{include.Href}' is not a valid IRI reference.",
                 include.Position
             );
         }
@@ -589,7 +589,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 SchematronDiagnosticCodes.Unsupported,
-                "The reference '" + include.Href + "' has a fragment identifier, which is not supported yet.",
+                $"The reference '{include.Href}' has a fragment identifier, which is not supported yet.",
                 include.Position
             );
         }
@@ -620,7 +620,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             include.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The xpointer '" + include.XPointer + "' is not valid: " + error,
+                    $"The xpointer '{include.XPointer}' is not valid: {error}",
                     at
                 )
             );
@@ -677,7 +677,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 new SchematronProblem(
                     code,
                     code == SchematronDiagnosticCodes.Unsupported
-                        ? "The encoding '" + include.Encoding + "' is not supported."
+                        ? $"The encoding '{include.Encoding}' is not supported."
                         : "The text resource of xi:include cannot be decoded or holds a character XML does not allow.",
                     at
                 )
@@ -692,7 +692,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.IncludeCycle,
-                    "The reference closes a cycle through the document '" + systemId + "'.",
+                    $"The reference closes a cycle through the document '{systemId}'.",
                     at
                 )
             );
@@ -701,7 +701,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 CoreDiagnosticCodes.DepthLimitExceeded,
-                "The nesting of xi:include elements exceeds " + MaxIncludeNesting + ".",
+                $"The nesting of xi:include elements exceeds {MaxIncludeNesting}.",
                 include.Position
             );
         }
@@ -737,7 +737,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             include.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The xpointer '" + include.XPointer + "' addresses no node in the document '" + systemId + "'.",
+                    $"The xpointer '{include.XPointer}' addresses no node in the document '{systemId}'.",
                     at
                 )
             );
@@ -759,7 +759,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             include.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The xpointer '" + include.XPointer + "' addresses no node in the including document.",
+                    $"The xpointer '{include.XPointer}' addresses no node in the including document.",
                     at
                 )
             );
@@ -769,7 +769,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.IncludeCycle,
-                    "The xpointer '" + include.XPointer + "' includes a node that is being included already.",
+                    $"The xpointer '{include.XPointer}' includes a node that is being included already.",
                     at
                 )
             );
@@ -778,7 +778,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         {
             Fail(
                 CoreDiagnosticCodes.DepthLimitExceeded,
-                "The nesting of xi:include elements exceeds " + MaxIncludeNesting + ".",
+                $"The nesting of xi:include elements exceeds {MaxIncludeNesting}.",
                 include.Position
             );
         }

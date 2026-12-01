@@ -20,7 +20,7 @@ internal static class ConstraintHarness
     private const string BaseUri = "http://example.org/doc/";
 
     /// <summary>A document whose internal subset holds the declarations, followed by the content.</summary>
-    internal static string Doc(string declarations, string content) => "<!DOCTYPE r [" + declarations + "]>" + content;
+    internal static string Doc(string declarations, string content) => $"<!DOCTYPE r [{declarations}]>{content}";
 
     /// <summary>Runs a document whose external subset <c>ext.dtd</c> and external entities come from the resources.</summary>
     /// <param name="xml">The document.</param>
@@ -126,6 +126,6 @@ internal static class ConstraintHarness
         internal string Codes => string.Join(",", Validity);
 
         /// <inheritdoc />
-        public override string ToString() => Fatal is null ? "well-formed[" + Codes + "]" : "fatal " + Fatal;
+        public override string ToString() => Fatal is null ? $"well-formed[{Codes}]" : $"fatal {Fatal}";
     }
 }

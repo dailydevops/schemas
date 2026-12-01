@@ -107,7 +107,7 @@ internal static class FeatureDocuments
         Build(
             "doc xmlns:o=\"urn:benchmark:other\"",
             Count,
-            i => (i == 0 && !broken ? "<head>h</head>" : "") + "<o:x>1</o:x><body>b</body>",
+            i => $"{(i == 0 && !broken ? "<head>h</head>" : "")}<o:x>1</o:x><body>b</body>",
             "<o:x>1</o:x>"
         );
 

@@ -71,7 +71,7 @@ public class EditionSemanticsTests
         await Assert.That(schema).IsNull();
         await Assert.That(problems.Count).IsEqualTo(1);
         await Assert.That(problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.EditionUnknown);
-        await Assert.That(problems[0].Message).Contains("'" + edition + "'");
+        await Assert.That(problems[0].Message).Contains($"'{edition}'");
         await Assert.That(problems[0].Location.Source).IsEqualTo(CoreParserFixture.SystemId);
         await Assert.That(problems[0].Location.Line).IsEqualTo(1);
         await Assert.That(problems[0].Location.Column).IsEqualTo(1);

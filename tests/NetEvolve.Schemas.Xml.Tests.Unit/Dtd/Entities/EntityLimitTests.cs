@@ -140,8 +140,8 @@ public class EntityLimitTests
     {
         var limits = XmlReaderLimits.Default.WithMaxEntityDepth(3);
         var xml = "<!DOCTYPE a [<!ENTITY e1 \"x\"><!ENTITY e2 \"&e1;\"><!ENTITY e3 \"&e2;\"><!ENTITY e4 \"&e3;\">]>";
-        var atLimit = EntityHarness.Read(xml + "<a x=\"&e3;\"/>", limits);
-        var overLimit = EntityHarness.Read(xml + "<a x=\"&e4;\"/>", limits);
+        var atLimit = EntityHarness.Read($"{xml}<a x=\"&e3;\"/>", limits);
+        var overLimit = EntityHarness.Read($"{xml}<a x=\"&e4;\"/>", limits);
 
         await Assert.That(atLimit.Events).IsEqualTo("<a|@x=x|/a");
         await Assert.That(overLimit.Code).IsEqualTo("XML1110");

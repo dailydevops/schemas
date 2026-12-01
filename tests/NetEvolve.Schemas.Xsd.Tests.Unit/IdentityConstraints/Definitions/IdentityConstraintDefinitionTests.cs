@@ -26,7 +26,7 @@ public class IdentityConstraintDefinitionTests
     private XsdIssueReporter Reporter => new(_collector);
 
     private static string Schema(string constraints) =>
-        Header + "<xs:element name=\"e\" type=\"xs:string\">\n" + constraints + "\n</xs:element>" + Footer;
+        $"{Header}<xs:element name=\"e\" type=\"xs:string\">\n{constraints}\n</xs:element>{Footer}";
 
     private static List<SchemaSyntaxNode> Constraints(string schema)
     {

@@ -17,7 +17,7 @@ public class OverrideBuilderTests
     {
         var resolver = new MapResolver().Add(Target, AssemblyFixture.WrapSchema(targetBody));
         var root = AssemblyFixture.WrapSchema(
-            "<xs:override schemaLocation=\"a.xsd\">" + overrideBody + "</xs:override>" + rootBody
+            $"<xs:override schemaLocation=\"a.xsd\">{overrideBody}</xs:override>{rootBody}"
         );
 
         return SchemaValidator

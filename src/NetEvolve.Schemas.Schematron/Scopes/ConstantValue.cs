@@ -62,7 +62,7 @@ internal static class ConstantValue
             return false;
         }
 
-        type = XmlSchemaPrefix + ":" + local;
+        type = $"{XmlSchemaPrefix}:{local}";
         return true;
     }
 
@@ -94,7 +94,7 @@ internal static class ConstantValue
             && LiteralType(constructor.Arguments[0]) is not null
         )
         {
-            type = XmlSchemaPrefix + ":" + constructor.Name.LocalName;
+            type = $"{XmlSchemaPrefix}:{constructor.Name.LocalName}";
         }
 
         return type is not null;

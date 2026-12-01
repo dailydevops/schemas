@@ -113,7 +113,7 @@ public class GeneralComparisonTests
     [Test]
     public async Task UntypedAtomic_BeyondTheDigitCap_RaisesFoca0001()
     {
-        var digits = "u:" + new string('9', 5000);
+        var digits = $"u:{new string('9', 5000)}";
 
         await Assert.That(Outcome(digits, "=", "i:1")).IsEqualTo("FOCA0001");
         await Assert.That(Outcome("d:1", "<", digits)).IsEqualTo("FOCA0001");
@@ -232,7 +232,7 @@ public class GeneralComparisonTests
     public async Task String_IsComparedByCodepoint()
     {
         await Assert.That(Outcome("s:a", ">", "s:B")).IsEqualTo("true");
-        await Assert.That(Outcome("s:" + (char)0xFFFF, "<", "s:" + char.ConvertFromUtf32(0x10000))).IsEqualTo("true");
+        await Assert.That(Outcome($"s:{(char)0xFFFF}", "<", $"s:{char.ConvertFromUtf32(0x10000)}")).IsEqualTo("true");
         await Assert.That(Show(Run(Operator("<"), Many("s:z", "s:b"), One("s:c")))).IsEqualTo("true");
     }
 

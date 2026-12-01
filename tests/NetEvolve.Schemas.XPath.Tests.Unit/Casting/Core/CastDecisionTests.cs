@@ -79,7 +79,7 @@ public class CastDecisionTests
     [Arguments("xs:dateTimeStamp", "xs:dateTimeStamp")]
     public async Task BuiltInTypeWithoutARow_IsRejectedWithAMessageThatNamesTheLimit(string type, string named)
     {
-        var expression = "'x' cast as " + type;
+        var expression = $"'x' cast as {type}";
         _ = XPathParser.TryParse(expression.AsSpan(), out var syntax, out _);
         var statics = Statics.ToBuilder().WithVersion(XPathVersion.V31).Build();
         var table = new CastingCatalog().Table;
@@ -109,10 +109,10 @@ public class CastDecisionTests
     {
         var beyond = new string('1', XsdDecimal.DefaultMaxDigits + 1);
 
-        await Assert.That(Code("'" + beyond + "' cast as xs:decimal")).IsEqualTo("FOCA0001");
-        await Assert.That(Code("'" + beyond + "' cast as xs:integer")).IsEqualTo("FOCA0003");
+        await Assert.That(Code($"'{beyond}' cast as xs:decimal")).IsEqualTo("FOCA0001");
+        await Assert.That(Code($"'{beyond}' cast as xs:integer")).IsEqualTo("FOCA0003");
         await Assert
-            .That(Code("'" + new string('1', XsdDecimal.DefaultMaxDigits) + "' cast as xs:decimal"))
+            .That(Code($"'{new string('1', XsdDecimal.DefaultMaxDigits)}' cast as xs:decimal"))
             .IsEqualTo(string.Empty);
     }
 

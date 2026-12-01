@@ -54,8 +54,8 @@ public class CastStringFormTests
     [Arguments("xs:boolean('0')", "false")]
     public async Task Value_AsString_UsesTheCanonicalFormOfItsType(string value, string expected)
     {
-        await Assert.That(EvaluateRendered(value + " cast as xs:string")).IsEqualTo("string:" + expected);
-        await Assert.That(EvaluateRendered(value + " cast as xs:untypedAtomic")).IsEqualTo("untyped:" + expected);
+        await Assert.That(EvaluateRendered($"{value} cast as xs:string")).IsEqualTo($"string:{expected}");
+        await Assert.That(EvaluateRendered($"{value} cast as xs:untypedAtomic")).IsEqualTo($"untyped:{expected}");
     }
 
     [Test]
@@ -70,9 +70,9 @@ public class CastStringFormTests
     [Arguments("xs:integer('-42')")]
     public async Task FormOfAValue_ParsesBackToTheSameValue(string value)
     {
-        var form = EvaluateRendered(value + " cast as xs:string")["string:".Length..];
+        var form = EvaluateRendered($"{value} cast as xs:string")["string:".Length..];
         var target = EvaluateRendered(value).Split(':')[0];
 
-        await Assert.That(EvaluateRendered("'" + form + "' cast as xs:" + target)).IsEqualTo(EvaluateRendered(value));
+        await Assert.That(EvaluateRendered($"'{form}' cast as xs:{target}")).IsEqualTo(EvaluateRendered(value));
     }
 }

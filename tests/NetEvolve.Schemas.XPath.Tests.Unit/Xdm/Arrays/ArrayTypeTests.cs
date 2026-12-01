@@ -31,7 +31,7 @@ public class ArrayTypeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run(expression)).IsEqualTo("boolean:" + (expected ? "True" : "False"));
+        await Assert.That(Run(expression)).IsEqualTo($"boolean:{(expected ? "True" : "False")}");
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class ArrayTypeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run(expression)).IsEqualTo("boolean:" + (expected ? "True" : "False"));
+        await Assert.That(Run(expression)).IsEqualTo($"boolean:{(expected ? "True" : "False")}");
     }
 
     [Test]

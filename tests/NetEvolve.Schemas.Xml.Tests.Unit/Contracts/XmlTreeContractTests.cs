@@ -382,7 +382,7 @@ public class XmlTreeContractTests
         {
             if (method.IsAbstract && !method.IsSpecialName)
             {
-                accessors.Add(method.Name + ":" + method.IsFamilyOrAssembly);
+                accessors.Add($"{method.Name}:{method.IsFamilyOrAssembly}");
             }
         }
 

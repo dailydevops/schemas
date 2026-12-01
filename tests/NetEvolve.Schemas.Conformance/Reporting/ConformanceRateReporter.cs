@@ -258,7 +258,7 @@ public static class ConformanceRateReporter
         builder.Append("  - ");
 
         // A hierarchical id repeats its test set as the first segment; the test set is then not shown twice.
-        if (!id.StartsWith(testSet + "/", StringComparison.Ordinal))
+        if (!id.StartsWith($"{testSet}/", StringComparison.Ordinal))
         {
             builder.Append('`').Append(Code(testSet)).Append("` ");
         }
@@ -300,7 +300,7 @@ public static class ConformanceRateReporter
         }
 
         return line.Length > MaxReasonLength
-            ? Escape(line[..MaxReasonLength].ToString()) + "..."
+            ? $"{Escape(line[..MaxReasonLength].ToString())}..."
             : Escape(line.ToString());
     }
 

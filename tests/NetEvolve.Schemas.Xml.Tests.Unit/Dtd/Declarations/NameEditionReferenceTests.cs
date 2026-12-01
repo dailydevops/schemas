@@ -26,7 +26,7 @@ public class NameEditionReferenceTests
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var text = "&a" + Ij + ";";
+        var text = $"&a{Ij};";
 
         var fifth = XmlReferenceResolver.TryParseReference(text, out _, out _);
         var second = XmlReferenceResolver.TryParseReference(text, out _, out _, NameEdition.Xml10SecondEdition);
@@ -67,7 +67,7 @@ public class NameEditionReferenceTests
     public async Task XmlId_ValueOnlyTheFifthEditionAllows_FollowsTheEdition(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var xml = "<a xml:id='b" + Ij + "'/>";
+        var xml = $"<a xml:id='b{Ij}'/>";
         var options = XmlReaderOptions.Default.WithXmlId(true);
 
         await Assert.That(Code(options, xml)).IsNull();

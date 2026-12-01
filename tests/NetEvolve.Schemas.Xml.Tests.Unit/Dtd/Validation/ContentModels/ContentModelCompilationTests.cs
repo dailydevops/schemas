@@ -28,14 +28,14 @@ public class ContentModelCompilationTests
         var inner = Group(
             DtdParticleKind.Sequence,
             DtdOccurrence.Optional,
-            Name("a" + Number(count), DtdOccurrence.Optional)
+            Name($"a{Number(count)}", DtdOccurrence.Optional)
         );
         for (var i = count - 1; i >= 1; i--)
         {
             inner = Group(
                 DtdParticleKind.Sequence,
                 DtdOccurrence.Optional,
-                Name("a" + Number(i), DtdOccurrence.Optional),
+                Name($"a{Number(i)}", DtdOccurrence.Optional),
                 inner
             );
         }
@@ -60,7 +60,7 @@ public class ContentModelCompilationTests
         var items = new DtdContentParticle[count];
         for (var i = 0; i < count; i++)
         {
-            items[i] = Name("a" + Number(i + 1), DtdOccurrence.Optional);
+            items[i] = Name($"a{Number(i + 1)}", DtdOccurrence.Optional);
         }
 
         return Group(DtdParticleKind.Sequence, DtdOccurrence.Once, items);
@@ -73,7 +73,7 @@ public class ContentModelCompilationTests
         var list = new List<DtdElementDeclaration>(leaves + 1) { Children("r", model) };
         for (var i = 1; i <= leaves; i++)
         {
-            list.Add(Empty("a" + Number(i)));
+            list.Add(Empty($"a{Number(i)}"));
         }
 
         return list;

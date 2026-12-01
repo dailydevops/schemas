@@ -260,7 +260,7 @@ internal sealed class ContentSubsumption
     }
 
     private static ParticleViolation Fail(string clause, Particle at, string message) =>
-        new(XsdRuleCodes.CosContentActRestrict, "cos-content-act-restrict.2.subsumes." + clause, message, at.Location);
+        new(XsdRuleCodes.CosContentActRestrict, $"cos-content-act-restrict.2.subsumes.{clause}", message, at.Location);
 
     private static IXsdComponent? TypeOf(ElementDeclaration element) =>
         element.TypeDefinition
@@ -339,7 +339,7 @@ internal sealed class ContentSubsumption
         var name = element.Name.LocalName;
         if (element.IsNillable && !baseElement.IsNillable)
         {
-            return Fail("4.1", at, "The element '" + name + "' is nillable but the element of the base is not.");
+            return Fail("4.1", at, $"The element '{name}' is nillable but the element of the base is not.");
         }
 
         if (
@@ -350,11 +350,7 @@ internal sealed class ContentSubsumption
             )
         )
         {
-            return Fail(
-                "4.2",
-                at,
-                "The element '" + name + "' is fixed in the base and must keep the same fixed value."
-            );
+            return Fail("4.2", at, $"The element '{name}' is fixed in the base and must keep the same fixed value.");
         }
 
         if ((baseElement.Block & ~element.Block) != XsdDerivationMethod.None)
@@ -362,9 +358,7 @@ internal sealed class ContentSubsumption
             return Fail(
                 "4.4",
                 at,
-                "The disallowed substitutions of the element '"
-                    + name
-                    + "' must include those of the element of the base."
+                $"The disallowed substitutions of the element '{name}' must include those of the element of the base."
             );
         }
 

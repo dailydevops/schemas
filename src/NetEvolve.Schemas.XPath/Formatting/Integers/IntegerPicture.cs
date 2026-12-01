@@ -71,7 +71,7 @@ internal sealed class IntegerPicture
 
         if (!TryParseModifier(modifier, out var ordinal))
         {
-            problem = "The format modifier '" + modifier + "' is not valid.";
+            problem = $"The format modifier '{modifier}' is not valid.";
             return false;
         }
 

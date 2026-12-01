@@ -312,7 +312,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
 
         var names = _box.Value.Names;
         var local = names.GetString(name.Local);
-        var written = name.Prefix.IsEmpty ? local : names.GetString(name.Prefix) + ":" + local;
+        var written = name.Prefix.IsEmpty ? local : $"{names.GetString(name.Prefix)}:{local}";
         _names.Add(name, written);
 
         return written;

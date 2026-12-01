@@ -27,7 +27,7 @@ internal static partial class XsdBenchmarkInput
         Load(UblUrl, UblSha256, "xsd/", "xsd/maindoc/UBL-Invoice-2.1.xsd", "xml/UBL-Invoice-2.1-Example.xml")
     );
     private static readonly Lazy<Corpus> CiiCorpus = new(() =>
-        Load(CiiUrl, CiiSha256, CiiRoot, CiiRoot + "CrossIndustryInvoice_100pD16B.xsd", CiiExample)
+        Load(CiiUrl, CiiSha256, CiiRoot, $"{CiiRoot}CrossIndustryInvoice_100pD16B.xsd", CiiExample)
     );
 
     /// <summary>Gets the UBL 2.1 invoice schema and example.</summary>
@@ -50,8 +50,8 @@ internal static partial class XsdBenchmarkInput
     public static byte[] Repeat(byte[] instance, string elementName, int count)
     {
         var text = Encoding.UTF8.GetString(instance);
-        var start = text.LastIndexOf("<" + elementName, StringComparison.Ordinal);
-        var closing = "</" + elementName + ">";
+        var start = text.LastIndexOf($"<{elementName}", StringComparison.Ordinal);
+        var closing = $"</{elementName}>";
         var end = text.LastIndexOf(closing, StringComparison.Ordinal) + closing.Length;
         var block = text[start..end];
         var sb = new StringBuilder(text.Length + (block.Length + 1) * count).Append(text, 0, end);

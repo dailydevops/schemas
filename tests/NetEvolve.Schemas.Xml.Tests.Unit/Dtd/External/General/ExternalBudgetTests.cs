@@ -71,7 +71,7 @@ public class ExternalBudgetTests
         cancellationToken.ThrowIfCancellationRequested();
 
         // i (1) contains e (2) contains j (3): each kind alone nests at most two deep.
-        var declarations = "<!ENTITY i \"&e;\">" + ExternalE + "<!ENTITY j \"z\">";
+        var declarations = $"<!ENTITY i \"&e;\">{ExternalE}<!ENTITY j \"z\">";
         var allowed = XmlReaderLimits.Default.WithMaxEntityDepth(3);
         var tight = XmlReaderLimits.Default.WithMaxEntityDepth(2);
 
@@ -109,7 +109,7 @@ public class ExternalBudgetTests
         var resolver = Serving("&i;");
         var limits = XmlReaderLimits.Default.WithMaxEntityDepth(2);
 
-        var run = Read(Doc("<!ENTITY i \"&e;\">" + ExternalE, "&i;"), resolver, limits);
+        var run = Read(Doc($"<!ENTITY i \"&e;\">{ExternalE}", "&i;"), resolver, limits);
 
         await Assert.That(run.Code).IsEqualTo("XML0020");
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);

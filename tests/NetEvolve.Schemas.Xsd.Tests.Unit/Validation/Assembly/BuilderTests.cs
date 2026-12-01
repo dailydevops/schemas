@@ -175,7 +175,7 @@ public class BuilderTests
     [Test]
     public async Task Build_StreamIsReadFromItsCurrentPosition()
     {
-        var bytes = Utf8.GetBytes("<!-- junk -->" + AssemblyFixture.Schema);
+        var bytes = Utf8.GetBytes($"<!-- junk -->{AssemblyFixture.Schema}");
         using var stream = new MemoryStream(bytes) { Position = "<!-- junk -->".Length };
 
         var validator = BuildFromStream(stream);

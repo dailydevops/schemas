@@ -28,7 +28,7 @@ internal static class FunctionItemFixture
     {
         if (!XPathParser.TryParse(expression.AsSpan(), XPathVersion.V30, out var syntax, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         var statics = XPathStaticContext

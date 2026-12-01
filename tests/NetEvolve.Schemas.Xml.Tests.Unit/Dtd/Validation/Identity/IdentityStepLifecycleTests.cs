@@ -165,9 +165,9 @@ public class IdentityStepLifecycleTests
             elements[n] = Element(
                 "e",
                 "id",
-                "id" + n.ToString(CultureInfo.InvariantCulture),
+                $"id{n.ToString(CultureInfo.InvariantCulture)}",
                 n + 1,
-                n > 0 ? "id" + (n / 2).ToString(CultureInfo.InvariantCulture) : null
+                n > 0 ? $"id{(n / 2).ToString(CultureInfo.InvariantCulture)}" : null
             );
         }
 

@@ -11,7 +11,7 @@ public class NamespaceConstraintTests
         var parsed = NamespaceConstraint.TryParse(value, targetNamespace, out var constraint);
         if (!parsed)
         {
-            throw new InvalidOperationException("Not a namespace constraint: " + value);
+            throw new InvalidOperationException($"Not a namespace constraint: {value}");
         }
 
         return constraint!;

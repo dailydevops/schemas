@@ -10,7 +10,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Grouping.
 public class GroupAdjacentTests
 {
     private static string Problem(DiagnosticCode code, string? constraint = null) =>
-        "problem:" + code + (constraint is null ? string.Empty : "/" + constraint);
+        $"problem:{code}{(constraint is null ? string.Empty : $"/{constraint}")}";
 
     [Test]
     public async Task GroupAdjacent_StartsANewGroup_WheneverTheKeyChanges()

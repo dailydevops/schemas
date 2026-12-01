@@ -373,7 +373,7 @@ public static class DtdValidityCodes
     )
     {
         var code = new DtdValidityCode(
-            "XML" + alias.ToString("D4", CultureInfo.InvariantCulture),
+            $"XML{alias.ToString("D4", CultureInfo.InvariantCulture)}",
             number,
             kind,
             name,

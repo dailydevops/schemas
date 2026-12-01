@@ -258,9 +258,7 @@ public abstract class SchemaValidatorBase : ISchemaValidator
             new ValidationIssue(
                 CoreDiagnosticCodes.InputSizeLimitExceeded,
                 IssueSeverity.Error,
-                "The input exceeds MaxInputSize of "
-                    + _limits.MaxInputSize.ToString(CultureInfo.InvariantCulture)
-                    + ".",
+                $"The input exceeds MaxInputSize of {_limits.MaxInputSize.ToString(CultureInfo.InvariantCulture)}.",
                 new DocumentLocation(systemId, 0, 0)
             )
         );

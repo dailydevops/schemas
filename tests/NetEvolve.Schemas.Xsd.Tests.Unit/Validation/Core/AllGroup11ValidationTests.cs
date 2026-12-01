@@ -38,7 +38,7 @@ public class AllGroup11ValidationTests
         var validator = await SchemaValidator
             .ForXsd()
             .WithVersion(version)
-            .AddSchema((Head + schema + "</xs:schema>").AsMemory(), "file:///s.xsd")
+            .AddSchema(($"{Head}{schema}</xs:schema>").AsMemory(), "file:///s.xsd")
             .BuildAsync(cancellationToken);
         return await validator.ValidateAsync(instance.AsMemory(), "file:///i.xml", cancellationToken);
     }

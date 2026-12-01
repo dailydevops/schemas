@@ -155,12 +155,12 @@ internal sealed class NumberFormat
 
         if (grouped)
         {
-            problem = "The grouping-separator and grouping-size attributes of xsl:number are not valid: " + problem;
+            problem = $"The grouping-separator and grouping-size attributes of xsl:number are not valid: {problem}";
             return false;
         }
 
         // A token that is not a supported sequence is formatted as 1.
-        return IntegerPicture.TryParse("1" + modifier, out picture, out problem);
+        return IntegerPicture.TryParse($"1{modifier}", out picture, out problem);
     }
 
     // The token digits are mandatory; optional digit signs make room for the first separator, which the picture then repeats.

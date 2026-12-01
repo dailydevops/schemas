@@ -13,7 +13,7 @@ public class XmlTreeBuilderInheritNamespacesTests
         var result = new List<string>();
         for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
         {
-            result.Add(names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+            result.Add($"{names.GetString(ns.Name.Local)}={ns.StringValue}");
         }
 
         result.Sort(System.StringComparer.Ordinal);
@@ -43,7 +43,7 @@ public class XmlTreeBuilderInheritNamespacesTests
 
         if (childDeclares is not null)
         {
-            builder.NamespaceDeclaration(n.Intern(childDeclares), n.Intern("urn:" + childDeclares));
+            builder.NamespaceDeclaration(n.Intern(childDeclares), n.Intern($"urn:{childDeclares}"));
         }
 
         if (undeclare is not null)

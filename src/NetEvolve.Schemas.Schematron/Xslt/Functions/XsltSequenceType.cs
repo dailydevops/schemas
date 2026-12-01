@@ -53,7 +53,7 @@ internal sealed class XsltSequenceType
 
         type = null!;
         // The type is parsed as the right operand of instance of; anything that is not exactly one sequence type changes the shape of the tree.
-        if (!XPathParser.TryParse(("() instance of " + text).AsSpan(), out var tree, out diagnostic))
+        if (!XPathParser.TryParse(($"() instance of {text}").AsSpan(), out var tree, out diagnostic))
         {
             return false;
         }

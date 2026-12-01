@@ -163,7 +163,7 @@ internal static class Shape
 
         if (type.IsArray)
         {
-            return Name(type.GetElementType()!) + "[]";
+            return $"{Name(type.GetElementType()!)}[]";
         }
 
         if (!type.IsGenericType)

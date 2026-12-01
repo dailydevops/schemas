@@ -132,7 +132,7 @@ internal sealed class ModuleHarness
         foreach (var declaration in set.Declarations)
         {
             _ = XsltElementReader.TryGetAttribute(declaration.Element, "name", out var name);
-            parts.Add(name + "@" + declaration.Precedence);
+            parts.Add($"{name}@{declaration.Precedence}");
         }
 
         return string.Join(",", parts);

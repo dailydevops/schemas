@@ -7,7 +7,7 @@ internal sealed class TempDirectory : IDisposable
 {
     public string Root { get; } =
         Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "french-ctc-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"french-ctc-{Guid.NewGuid().ToString("N")}"))
             .FullName;
 
     public void Write(string relativePath, string content) =>

@@ -32,7 +32,7 @@ public readonly struct DiagnosticCode : IEquatable<DiagnosticCode>
     public override int GetHashCode() => Number;
 
     /// <inheritdoc />
-    public override string ToString() => "NES" + Number.ToString("D4", CultureInfo.InvariantCulture);
+    public override string ToString() => $"NES{Number.ToString("D4", CultureInfo.InvariantCulture)}";
 
     /// <summary>Determines whether two codes are equal.</summary>
     /// <param name="left">The first code.</param>

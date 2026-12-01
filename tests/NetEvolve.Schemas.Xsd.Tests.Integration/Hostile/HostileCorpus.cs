@@ -29,7 +29,7 @@ internal static class HostileCorpus
         )
         {
             var id = Path.GetFileName(directory);
-            var baseUri = "file:///hostile/" + id + "/";
+            var baseUri = $"file:///hostile/{id}/";
             var documents = new Dictionary<string, string>(StringComparer.Ordinal);
             string? instance = null;
             foreach (var file in System.IO.Directory.EnumerateFiles(directory))
@@ -59,7 +59,7 @@ internal static class HostileCorpus
             yield return new HostileCase(
                 id,
                 id[..id.IndexOf('-', StringComparison.Ordinal)],
-                documents.TryGetValue(baseUri + "schema.xsd", out var schema) ? schema : string.Empty,
+                documents.TryGetValue($"{baseUri}schema.xsd", out var schema) ? schema : string.Empty,
                 documents,
                 instance,
                 code,

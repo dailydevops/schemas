@@ -235,11 +235,11 @@ public class SchemaElementTests
         var (text, line, column) = Unmark(marked);
 
         var (document, issues) = Parse(text);
-        var node = Find(document, "simpleType/restriction/" + facet);
+        var node = Find(document, $"simpleType/restriction/{facet}");
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(node.Name.LocalName).IsEqualTo(facet);
-        await Assert.That(Attributes(node)).IsEqualTo("id=i;value=" + value);
+        await Assert.That(Attributes(node)).IsEqualTo($"id=i;value={value}");
         await Assert.That(node.Location.Line).IsEqualTo(line);
         await Assert.That(node.Location.Column).IsEqualTo(column);
     }
@@ -260,7 +260,7 @@ public class SchemaElementTests
     [Test]
     public async Task Document_KeepsBaseUriAndChildrenInDocumentOrder()
     {
-        var (document, _) = Parse(Open + "<xs:element name=\"a\"/>\n<xs:element name=\"b\"/>" + Close);
+        var (document, _) = Parse($"{Open}<xs:element name=\"a\"/>\n<xs:element name=\"b\"/>{Close}");
 
         await Assert.That(document.BaseUri).IsEqualTo(SystemId);
         await Assert.That(document.IsComplete).IsTrue();
@@ -290,7 +290,7 @@ public class SchemaElementTests
     [Test]
     public async Task Attributes_OfOtherNamespaces_AreKeptWithoutIssue()
     {
-        var (document, issues) = Parse(Open + "<xs:element name=\"e\" xmlns:f=\"urn:f\" f:note=\"x\"/>" + Close);
+        var (document, issues) = Parse($"{Open}<xs:element name=\"e\" xmlns:f=\"urn:f\" f:note=\"x\"/>{Close}");
 
         await Assert.That(issues.Count).IsEqualTo(0);
         var element = Find(document, "element");

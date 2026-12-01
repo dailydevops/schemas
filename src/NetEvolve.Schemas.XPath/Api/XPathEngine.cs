@@ -89,7 +89,7 @@ internal static class XPathEngine
                 new XPathDiagnostic(
                     VersionNotEnabled,
                     XPathErrorKind.Engine,
-                    "The language version " + context.Version + " is not enabled; only XPath 2.0 is.",
+                    $"The language version {context.Version} is not enabled; only XPath 2.0 is.",
                     -1,
                     0
                 )

@@ -27,7 +27,7 @@ public class ContentSubsumptionElementTests
     [Test]
     public async Task Element_Nillable_NeedsTheBaseToBeNillable()
     {
-        await AssertNotSubsumed(Pair(Declaration("a", nillable: true)), Pair(Declaration("a")), Subsumes + "4.1", 10);
+        await AssertNotSubsumed(Pair(Declaration("a", nillable: true)), Pair(Declaration("a")), $"{Subsumes}4.1", 10);
         await AssertSubsumed(Pair(Declaration("a")), Pair(Declaration("a", nillable: true)));
         await AssertSubsumed(Pair(Declaration("a", nillable: true)), Pair(Declaration("a", nillable: true)));
     }
@@ -40,19 +40,19 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a")),
             Pair(Declaration("a", constraint: fixedOne, value: "1")),
-            Subsumes + "4.2",
+            $"{Subsumes}4.2",
             10
         );
         await AssertNotSubsumed(
             Pair(Declaration("a", constraint: ElementValueConstraintKind.Default, value: "1")),
             Pair(Declaration("a", constraint: fixedOne, value: "1")),
-            Subsumes + "4.2",
+            $"{Subsumes}4.2",
             10
         );
         await AssertNotSubsumed(
             Pair(Declaration("a", constraint: fixedOne, value: "2")),
             Pair(Declaration("a", constraint: fixedOne, value: "1")),
-            Subsumes + "4.2",
+            $"{Subsumes}4.2",
             10
         );
         await AssertSubsumed(
@@ -87,7 +87,7 @@ public class ContentSubsumptionElementTests
         }
         else
         {
-            await AssertNotSubsumed(restriction, baseParticle, Subsumes + "4.2", 10);
+            await AssertNotSubsumed(restriction, baseParticle, $"{Subsumes}4.2", 10);
         }
     }
 
@@ -97,13 +97,13 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a")),
             Pair(Declaration("a", block: XsdDerivationMethod.Extension)),
-            Subsumes + "4.4",
+            $"{Subsumes}4.4",
             10
         );
         await AssertNotSubsumed(
             Pair(Declaration("a", block: XsdDerivationMethod.Extension)),
             Pair(Declaration("a", block: XsdDerivationMethod.Extension | XsdDerivationMethod.Restriction)),
-            Subsumes + "4.4",
+            $"{Subsumes}4.4",
             10
         );
         await AssertSubsumed(
@@ -128,7 +128,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a", type: TypeFixture.Xs("boolean"))),
             Pair(Declaration("a", type: TypeFixture.Xs("string"))),
-            Subsumes + "4.5",
+            $"{Subsumes}4.5",
             10
         );
 
@@ -143,7 +143,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a", type: extended)),
             Pair(Declaration("a", type: parent)),
-            Subsumes + "4.5",
+            $"{Subsumes}4.5",
             10
         );
     }
@@ -158,7 +158,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a")),
             Pair(Declaration("a", type: TypeFixture.Xs("string"))),
-            Subsumes + "4.5",
+            $"{Subsumes}4.5",
             10
         );
     }
@@ -177,7 +177,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Pair(Declaration("a", constraint: fixedKind, value: "01", inlineType: syntax)),
             baseParticle,
-            Subsumes + "4.2",
+            $"{Subsumes}4.2",
             10
         );
     }
@@ -206,7 +206,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Seq([El("a"), Pair(Declaration("a", nillable: true), 20)]),
             Seq([El("a"), El("a")]),
-            Subsumes + "4.1",
+            $"{Subsumes}4.1",
             20
         );
 
@@ -215,7 +215,7 @@ public class ContentSubsumptionElementTests
         await AssertNotSubsumed(
             Seq([Pair(Declaration("a", nillable: true), 30), El("b")], 1, 3),
             Seq([Pair(Declaration("a")), El("b")], 1, 3),
-            Subsumes + "4.1",
+            $"{Subsumes}4.1",
             30
         );
 }

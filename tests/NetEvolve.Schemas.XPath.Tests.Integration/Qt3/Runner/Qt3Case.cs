@@ -31,5 +31,5 @@ internal sealed record Qt3Case(
     public IReadOnlyList<object>? ResultVariable { get; init; }
 
     /// <summary>Gets the stable case id, <c>&lt;test-set&gt;/&lt;case-name&gt;</c>.</summary>
-    public string Id => TestSet + "/" + Name;
+    public string Id => $"{TestSet}/{Name}";
 }

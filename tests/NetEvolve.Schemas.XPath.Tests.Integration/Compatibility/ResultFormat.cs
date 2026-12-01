@@ -22,16 +22,16 @@ internal static class ResultFormat
         : double.IsPositiveInfinity(value) ? "number:INF"
         : double.IsNegativeInfinity(value) ? "number:-INF"
         : value == 0 ? (1 / value < 0 ? "number:-0" : "number:0")
-        : "number:" + value.ToString("R", CultureInfo.InvariantCulture);
+        : $"number:{value.ToString("R", CultureInfo.InvariantCulture)}";
 
-    public static string Text(string value) => "string:" + value;
+    public static string Text(string value) => $"string:{value}";
 
     public static string Boolean(bool value) => value ? "boolean:true" : "boolean:false";
 
-    public static string Nodes(IEnumerable<string> labels) => "nodes:" + string.Join(" ", labels);
+    public static string Nodes(IEnumerable<string> labels) => $"nodes:{string.Join(" ", labels)}";
 
     public static string Label(char kind, string localName, int position) =>
-        kind.ToString() + ":" + localName + "#" + position.ToString(CultureInfo.InvariantCulture);
+        $"{kind.ToString()}:{localName}#{position.ToString(CultureInfo.InvariantCulture)}";
 
     /// <summary>Renders a result of the library.</summary>
     /// <param name="result">The result.</param>
@@ -60,7 +60,7 @@ internal static class ResultFormat
 
             return NumericPromotion.TryToDouble(item, out var number)
                 ? Number(number)
-                : "other:" + item.Kind.ToString();
+                : $"other:{item.Kind.ToString()}";
         }
 
         var positions = Positions(root);
@@ -69,7 +69,7 @@ internal static class ResultFormat
         {
             if (!result[i].TryGetNode(out var node))
             {
-                return "other:" + result[i].Kind.ToString();
+                return $"other:{result[i].Kind.ToString()}";
             }
 
             labels.Add(Label(Kind(node.Kind), LocalName(node), positions[node]));

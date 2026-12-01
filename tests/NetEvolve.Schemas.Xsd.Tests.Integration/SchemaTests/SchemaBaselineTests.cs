@@ -56,7 +56,7 @@ public class SchemaBaselineTests
         var sizes = selection
             .Selected.GroupBy(c => c.TestSet, StringComparer.Ordinal)
             .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .Select(g => g.Key + "\t" + g.Count().ToString(System.Globalization.CultureInfo.InvariantCulture) + "\n");
+            .Select(g => $"{g.Key}\t{g.Count().ToString(System.Globalization.CultureInfo.InvariantCulture)}\n");
         await File.WriteAllTextAsync(TestSetSizes.ManifestPath, string.Concat(sizes), cancellationToken);
 
         await Assert.That(failures).IsNotEmpty();

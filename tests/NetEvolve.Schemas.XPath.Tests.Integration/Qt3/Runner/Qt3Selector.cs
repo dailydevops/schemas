@@ -40,7 +40,7 @@ internal static class Qt3Selector
         {
             if (!IsMet(dependency))
             {
-                reasons.Add(dependency.Type + " " + dependency.Value);
+                reasons.Add($"{dependency.Type} {dependency.Value}");
             }
         }
     }

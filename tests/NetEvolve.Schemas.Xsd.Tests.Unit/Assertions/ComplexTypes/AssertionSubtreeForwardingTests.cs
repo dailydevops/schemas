@@ -113,7 +113,7 @@ public class AssertionSubtreeForwardingTests
 
         var issues = AssertionFixture.Run(
             instance,
-            "\n<r" + Xsi + " xsi:noNamespaceSchemaLocation=\"x.xsd\" k=\"v\"><a>10</a></r>"
+            $"\n<r{Xsi} xsi:noNamespaceSchemaLocation=\"x.xsd\" k=\"v\"><a>10</a></r>"
         );
 
         await Assert.That(issues).IsEmpty();

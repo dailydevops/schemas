@@ -22,8 +22,8 @@ internal static class CompositionFixture
         "<xs:schema xmlns:xs=\""
         + Xs
         + "\""
-        + (targetNamespace is null ? string.Empty : " targetNamespace=\"" + targetNamespace + "\"")
-        + (targetNamespace is null ? string.Empty : " xmlns:t=\"" + targetNamespace + "\"")
+        + (targetNamespace is null ? string.Empty : $" targetNamespace=\"{targetNamespace}\"")
+        + (targetNamespace is null ? string.Empty : $" xmlns:t=\"{targetNamespace}\"")
         + ">\n"
         + body
         + "\n</xs:schema>";
@@ -64,7 +64,7 @@ internal static class CompositionFixture
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 
     /// <summary>Describes the components of a unit as <c>kind:name</c> pairs in order.</summary>

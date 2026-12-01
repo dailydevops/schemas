@@ -18,8 +18,8 @@ public class ContextFunctionTests
         var actualPosition = NodesHarness.RunWith(c => c.SetContextItem(item, position, size), "position");
         var actualSize = NodesHarness.RunWith(c => c.SetContextItem(item, position, size), "last");
 
-        await Assert.That(actualPosition).IsEqualTo("integer:" + position);
-        await Assert.That(actualSize).IsEqualTo("integer:" + size);
+        await Assert.That(actualPosition).IsEqualTo($"integer:{position}");
+        await Assert.That(actualSize).IsEqualTo($"integer:{size}");
     }
 
     [Test]

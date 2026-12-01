@@ -22,20 +22,13 @@ internal static class ReferenceFixture
     internal static string Schema(string targetNamespace, params string[][] elements)
     {
         var text =
-            "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:t=\"urn:t\" xmlns:o=\"urn:o\" targetNamespace=\""
-            + targetNamespace
-            + "\">\n";
+            $"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:t=\"urn:t\" xmlns:o=\"urn:o\" targetNamespace=\"{targetNamespace}\">\n";
         for (var i = 0; i < elements.Length; i++)
         {
-            text +=
-                "<xs:element name=\"e"
-                + i
-                + "\" type=\"xs:string\">\n"
-                + string.Join("\n", elements[i])
-                + "\n</xs:element>\n";
+            text += $"<xs:element name=\"e{i}\" type=\"xs:string\">\n{string.Join("\n", elements[i])}\n</xs:element>\n";
         }
 
-        return text + "</xs:schema>";
+        return $"{text}</xs:schema>";
     }
 
     internal static List<SchemaSyntaxNode> Elements(string schema)

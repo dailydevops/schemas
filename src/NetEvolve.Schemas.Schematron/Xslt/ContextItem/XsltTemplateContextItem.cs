@@ -61,7 +61,7 @@ internal sealed class XsltTemplateContextItem
 
         problem = new SchematronProblem(
             SchematronDiagnosticCodes.EvaluationFailed,
-            text + " (XTTE3090).",
+            $"{text} (XTTE3090).",
             _location,
             "XTTE3090"
         );

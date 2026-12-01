@@ -117,10 +117,10 @@ public class NameDatatypesTests
         foreach (var type in new[] { "Name", "NCName", "NMTOKEN", "ID" })
         {
             await Assert.That(IsValid(type, LowestSupplementary, XsdVersion.V11)).IsTrue();
-            await Assert.That(IsValid(type, "a" + HighestName, XsdVersion.V11)).IsTrue();
+            await Assert.That(IsValid(type, $"a{HighestName}", XsdVersion.V11)).IsTrue();
             await Assert.That(IsValid(type, HighestName, XsdVersion.V11)).IsTrue();
             await Assert.That(IsValid(type, PastName, XsdVersion.V11)).IsFalse();
-            await Assert.That(IsValid(type, "a" + PastName, XsdVersion.V11)).IsFalse();
+            await Assert.That(IsValid(type, $"a{PastName}", XsdVersion.V11)).IsFalse();
             // The Second Edition classes are closed and have no supplementary members.
             await Assert.That(IsValid(type, LowestSupplementary, XsdVersion.V10)).IsFalse();
         }

@@ -15,7 +15,7 @@ public class SchemaSetTests
         components = new RefComponent[200];
         for (var i = 0; i < components.Length; i++)
         {
-            components[i] = new RefComponent(XsdComponentKind.ElementDeclaration, "e" + i, i + 1);
+            components[i] = new RefComponent(XsdComponentKind.ElementDeclaration, $"e{i}", i + 1);
             registry.Add(components[i]);
         }
 
@@ -33,7 +33,7 @@ public class SchemaSetTests
             for (var i = 0; i < components.Length; i++)
             {
                 if (
-                    !set.TryGet(XsdComponentKind.ElementDeclaration, Name("e" + i), out var found)
+                    !set.TryGet(XsdComponentKind.ElementDeclaration, Name($"e{i}"), out var found)
                     || !ReferenceEquals(found, components[i])
                 )
                 {

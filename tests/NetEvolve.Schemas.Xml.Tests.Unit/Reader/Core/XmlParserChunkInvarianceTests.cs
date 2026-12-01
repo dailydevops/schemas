@@ -133,10 +133,10 @@ public class XmlParserChunkInvarianceTests
                 }
 
                 var run = new string(spaces);
-                yield return () => (run + "<?xml version=\"1.0\"?><a/>", Limit);
-                yield return () => (run + "<a/>", Limit);
-                yield return () => (run + "<?xml", Limit);
-                yield return () => (run + "<?xml version=\"1.0\"?", Limit);
+                yield return () => ($"{run}<?xml version=\"1.0\"?><a/>", Limit);
+                yield return () => ($"{run}<a/>", Limit);
+                yield return () => ($"{run}<?xml", Limit);
+                yield return () => ($"{run}<?xml version=\"1.0\"?", Limit);
             }
         }
     }
@@ -175,7 +175,7 @@ public class XmlParserChunkInvarianceTests
     )
     {
         var limits = XmlReaderLimits.Default.WithMaxXmlDeclarationLength(3);
-        var run = Run(new string(' ', spaces) + "<?xml version=\"1.0\"?><a/>", -1, 0, false, limits);
+        var run = Run($"{new string(' ', spaces)}<?xml version=\"1.0\"?><a/>", -1, 0, false, limits);
 
         await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Error);
         await Assert.That(run.Code?.Alias).IsEqualTo("XML0007");

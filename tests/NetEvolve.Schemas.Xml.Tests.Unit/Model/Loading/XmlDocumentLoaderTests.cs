@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Model.Loading;
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Model.Loading;
 
 using System;
 using System.Buffers;
@@ -454,7 +454,7 @@ public class XmlDocumentLoaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        using var stream = new ChunkedReadStream(Encoding.UTF8.GetBytes("<a>" + new string('x', 400) + "</a>"), _ => 20)
+        using var stream = new ChunkedReadStream(Encoding.UTF8.GetBytes($"<a>{new string('x', 400)}</a>"), _ => 20)
         {
             CancelOnRead = 3,
             Source = source,
@@ -470,7 +470,7 @@ public class XmlDocumentLoaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var stream = new ChunkedReadStream(Encoding.UTF8.GetBytes("<a>" + new string('x', 400) + "</a>"), _ => 20)
+        using var stream = new ChunkedReadStream(Encoding.UTF8.GetBytes($"<a>{new string('x', 400)}</a>"), _ => 20)
         {
             FaultOnRead = 2,
         };

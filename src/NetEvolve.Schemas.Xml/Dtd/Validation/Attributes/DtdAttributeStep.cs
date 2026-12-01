@@ -84,11 +84,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     DtdValidityCodes.XML5903,
                     DtdValidityCodes.XML5903.DefaultSeverity,
                     default,
-                    "attribute '"
-                        + definition.Name
-                        + "' of element type '"
-                        + element
-                        + "' is defined more than once; the first definition binds"
+                    $"attribute '{definition.Name}' of element type '{element}' is defined more than once; the first definition binds"
                 );
             }
         }
@@ -101,7 +97,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     DtdValidityCodes.XML5902,
                     DtdValidityCodes.XML5902.DefaultSeverity,
                     default,
-                    "attributes are declared for element type '" + pair.Key + "'"
+                    $"attributes are declared for element type '{pair.Key}'"
                 );
             }
 
@@ -192,13 +188,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     DtdValidityCodes.XML5021,
                     IssueSeverity.Error,
                     default,
-                    "attribute '"
-                        + definition.Name
-                        + "' of element type '"
-                        + element
-                        + "' has the default value '"
-                        + literal
-                        + "'"
+                    $"attribute '{definition.Name}' of element type '{element}' has the default value '{literal}'"
                 );
             }
 
@@ -231,13 +221,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     DtdValidityCodes.XML5018,
                     IssueSeverity.Error,
                     default,
-                    "token '"
-                        + token
-                        + "' appears more than once in attribute '"
-                        + definition.Name
-                        + "' of element type '"
-                        + element
-                        + "'"
+                    $"token '{token}' appears more than once in attribute '{definition.Name}' of element type '{element}'"
                 );
             }
         }
@@ -259,7 +243,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     DtdValidityCodes.XML5020,
                     IssueSeverity.Error,
                     context.Locate(element.Position),
-                    "attribute '" + name + "' of element '" + element.Name.ToString() + "' is absent"
+                    $"attribute '{name}' of element '{element.Name.ToString()}' is absent"
                 );
             }
         }
@@ -291,11 +275,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                 DtdValidityCodes.XML5005,
                 IssueSeverity.Error,
                 context.Locate(attribute.Position),
-                "attribute '"
-                    + attribute.Name.ToString()
-                    + "' of element '"
-                    + element.Name.ToString()
-                    + "' is not declared"
+                $"attribute '{attribute.Name.ToString()}' of element '{element.Name.ToString()}' is not declared"
             );
 
             return;
@@ -349,11 +329,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             DtdValidityCodes.XML5019,
             IssueSeverity.Error,
             context.Locate(attribute.Position),
-            "attribute '"
-                + attribute.Name.ToString()
-                + "' has the value '"
-                + attribute.Value.ToString()
-                + "', which is not one of its declared values"
+            $"attribute '{attribute.Name.ToString()}' has the value '{attribute.Value.ToString()}', which is not one of its declared values"
         );
     }
 
@@ -372,13 +348,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             DtdValidityCodes.XML5022,
             IssueSeverity.Error,
             context.Locate(attribute.Position),
-            "attribute '"
-                + attribute.Name.ToString()
-                + "' has the value '"
-                + attribute.Value.ToString()
-                + "', but is fixed to '"
-                + fixedValue
-                + "'"
+            $"attribute '{attribute.Name.ToString()}' has the value '{attribute.Value.ToString()}', but is fixed to '{fixedValue}'"
         );
     }
 
@@ -406,11 +376,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             DtdValidityCodes.XML5014,
             IssueSeverity.Error,
             context.Locate(attribute.Position),
-            "attribute '"
-                + attribute.Name.ToString()
-                + "' has the value '"
-                + token.ToString()
-                + "', which is not a name token"
+            $"attribute '{attribute.Name.ToString()}' has the value '{token.ToString()}', which is not a name token"
         );
 
     // What one element type needs at a start tag: the definitions by attribute name, the expanded fixed defaults by

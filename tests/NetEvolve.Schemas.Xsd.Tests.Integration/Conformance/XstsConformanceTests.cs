@@ -113,8 +113,8 @@ public class XstsConformanceTests
             await Assert
                 .That(selected.ContainsKey(testSet))
                 .IsTrue()
-                .Because(testSet + " is not a test set of the selection.");
-            await Assert.That(baseline.Count).IsGreaterThan(0).Because(testSet + " has an empty baseline file.");
+                .Because($"{testSet} is not a test set of the selection.");
+            await Assert.That(baseline.Count).IsGreaterThan(0).Because($"{testSet} has an empty baseline file.");
             await Assert.That(baseline.Ids.Where(id => !selected[testSet].Contains(id))).IsEmpty();
         }
     }

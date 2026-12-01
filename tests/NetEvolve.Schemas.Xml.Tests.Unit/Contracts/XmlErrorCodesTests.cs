@@ -89,7 +89,7 @@ public class XmlErrorCodesTests
         {
             if (code.Code.Number != Formula(code.Alias) || !DiagnosticRanges.Xml.Contains(code.Code))
             {
-                failures.Add(code.Alias + " -> " + code.Code);
+                failures.Add($"{code.Alias} -> {code.Code}");
             }
         }
 

@@ -30,7 +30,7 @@ internal static class QNameFixture
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(
@@ -68,7 +68,7 @@ internal static class QNameFixture
     public static XdmSequence Evaluate(string expression, XPathStaticContext statics)
     {
         var compiled = Compile(expression, statics, out var diagnostic)
-            ?? throw new InvalidOperationException("The test expression does not compile: " + diagnostic.Code);
+            ?? throw new InvalidOperationException($"The test expression does not compile: {diagnostic.Code}");
 
         using var context = new XPathEvaluationContext();
         return compiled.Evaluate(context);
@@ -78,20 +78,20 @@ internal static class QNameFixture
     public static XdmItem Item(string expression, XPathStaticContext statics)
     {
         var result = Evaluate(expression, statics);
-        return result.Count == 1 ? result[0] : throw new InvalidOperationException("count:" + result.Count);
+        return result.Count == 1 ? result[0] : throw new InvalidOperationException($"count:{result.Count}");
     }
 
     /// <summary>The string value of the single item that the expression casts to <c>xs:string</c>, in the given context.</summary>
     public static string Text(string expression, XPathStaticContext statics)
     {
-        _ = Item("(" + expression + ") cast as xs:string", statics).TryGetString(out var text);
+        _ = Item($"({expression}) cast as xs:string", statics).TryGetString(out var text);
         return text ?? string.Empty;
     }
 
     /// <summary>Whether the <c>castable as</c> of the expression is true.</summary>
     public static bool Castable(string expression, string type, XPathStaticContext statics)
     {
-        _ = Item("(" + expression + ") castable as xs:" + type, statics).TryGetBoolean(out var value);
+        _ = Item($"({expression}) castable as xs:{type}", statics).TryGetBoolean(out var value);
         return value;
     }
 }

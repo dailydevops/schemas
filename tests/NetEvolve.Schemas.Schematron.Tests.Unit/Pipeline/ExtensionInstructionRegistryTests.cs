@@ -55,7 +55,7 @@ public class ExtensionInstructionRegistryTests
     private static SchematronValidatorBuilder Registered(string schema) =>
         Builder(schema)
             .WithExtensions(registry =>
-                registry.Add("urn:ex", "hello", attributes => "hello " + attributes["who"] + "/" + attributes.Count)
+                registry.Add("urn:ex", "hello", attributes => $"hello {attributes["who"]}/{attributes.Count}")
             );
 
     [Test]

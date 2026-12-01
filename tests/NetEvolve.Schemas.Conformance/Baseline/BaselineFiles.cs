@@ -15,7 +15,7 @@ public static class BaselineFiles
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         ArgumentException.ThrowIfNullOrWhiteSpace(testSet);
-        return Path.Combine(directory, testSet + ".txt");
+        return Path.Combine(directory, $"{testSet}.txt");
     }
 
     /// <summary>Loads the baseline of a test set; a missing file is an empty baseline.</summary>

@@ -162,7 +162,7 @@ internal static class ScapvalRun
             validator = null;
             var detail = exception is SchemaCompilationException compilation
                 ? string.Join(", ", compilation.Issues.Select(i => i.Code.ToString()).Distinct(StringComparer.Ordinal))
-                : exception.GetType().Name + ": " + exception.Message;
+                : $"{exception.GetType().Name}: {exception.Message}";
             return $"{BuildBlockedPrefix}: {detail}.";
         }
     }

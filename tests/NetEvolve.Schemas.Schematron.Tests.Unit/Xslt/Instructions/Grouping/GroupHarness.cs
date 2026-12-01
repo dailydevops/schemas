@@ -89,7 +89,7 @@ internal sealed class GroupHarness
         }
 
         var problem = Frame.TakeProblem();
-        return "problem:" + problem.Code + (problem.Constraint is null ? string.Empty : "/" + problem.Constraint);
+        return $"problem:{problem.Code}{(problem.Constraint is null ? string.Empty : $"/{problem.Constraint}")}";
     }
 
     private XsltExecutable? Compile(XPathNode element, QueryStaticScope scope, XsltPosition position)

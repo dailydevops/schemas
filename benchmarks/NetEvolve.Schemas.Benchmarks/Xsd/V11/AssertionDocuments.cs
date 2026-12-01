@@ -112,7 +112,7 @@ internal static class AssertionDocuments
         if (!accepted.IsValid)
         {
             throw new InvalidOperationException(
-                "The valid instance of the benchmark is rejected: " + accepted.Issues[0].Message
+                $"The valid instance of the benchmark is rejected: {accepted.Issues[0].Message}"
             );
         }
 

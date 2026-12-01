@@ -69,7 +69,7 @@ public class RuleSelectionTests
         _ = h.Evaluate();
 
         await Assert.That(h.Binding.Evaluated).DoesNotContain("never");
-        await Assert.That(h.Calls).DoesNotContain("bind:" + h.Plan.RuleStart);
+        await Assert.That(h.Calls).DoesNotContain($"bind:{h.Plan.RuleStart}");
         await Assert.That(h.Log.Fired).IsEqualTo("r1,r1");
     }
 
@@ -197,7 +197,7 @@ public class RuleSelectionTests
 
         _ = h.Evaluate();
 
-        var bind = h.Calls.IndexOf("bind:" + h.Plan.PatternStart);
+        var bind = h.Calls.IndexOf($"bind:{h.Plan.PatternStart}");
         var match = h.Calls.IndexOf("match:a");
         await Assert.That(bind).IsGreaterThanOrEqualTo(0);
         await Assert.That(bind).IsLessThan(match);

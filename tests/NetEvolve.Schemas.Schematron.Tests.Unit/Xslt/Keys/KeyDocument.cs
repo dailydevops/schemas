@@ -130,14 +130,14 @@ internal sealed class KeyDocument
         _nodes[key] = new XPathNode(node);
         for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
-            _nodes[key + "@" + names.GetString(attribute.Name.Local)] = new XPathNode(attribute);
+            _nodes[$"{key}@{names.GetString(attribute.Name.Local)}"] = new XPathNode(attribute);
         }
 
         for (var child = node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             if (child.Kind == XmlNodeKind.Text)
             {
-                _nodes[key + "#text"] = new XPathNode(child);
+                _nodes[$"{key}#text"] = new XPathNode(child);
             }
             else
             {

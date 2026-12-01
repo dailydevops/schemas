@@ -76,13 +76,13 @@ public class RegexErrorTests
 
         await Assert
             .That(ApiFixture.Run($"matches('{input}', '(a+)+\\1b')"))
-            .IsEqualTo("error:" + RegexErrors.LimitExceeded);
+            .IsEqualTo($"error:{RegexErrors.LimitExceeded}");
         await Assert
             .That(ApiFixture.Run($"replace('{input}', '(a+)+\\1b', 'x')"))
-            .IsEqualTo("error:" + RegexErrors.LimitExceeded);
+            .IsEqualTo($"error:{RegexErrors.LimitExceeded}");
         await Assert
             .That(ApiFixture.Run($"tokenize('{input}', '(a+)+\\1b')"))
-            .IsEqualTo("error:" + RegexErrors.LimitExceeded);
+            .IsEqualTo($"error:{RegexErrors.LimitExceeded}");
     }
 
     [Test]
@@ -90,6 +90,6 @@ public class RegexErrorTests
     {
         var pattern = "(a{1000}){1000}";
 
-        await Assert.That(ApiFixture.Run($"matches('a', '{pattern}')")).IsEqualTo("error:" + RegexErrors.LimitExceeded);
+        await Assert.That(ApiFixture.Run($"matches('a', '{pattern}')")).IsEqualTo($"error:{RegexErrors.LimitExceeded}");
     }
 }

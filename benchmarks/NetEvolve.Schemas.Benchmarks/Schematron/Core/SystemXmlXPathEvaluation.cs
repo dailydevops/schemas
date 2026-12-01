@@ -18,7 +18,7 @@ internal sealed class SystemXmlXPathEvaluation
     {
         var namespaces = new XmlNamespaceManager(new NameTable());
         namespaces.AddNamespace("i", SchematronBenchmarkInput.Namespace);
-        _context = XPathExpression.Compile("//" + SchematronBenchmarkInput.Context, namespaces);
+        _context = XPathExpression.Compile($"//{SchematronBenchmarkInput.Context}", namespaces);
         _tests = new XPathExpression[ruleCount];
         for (var i = 0; i < ruleCount; i++)
         {

@@ -135,7 +135,7 @@ public class SchemaCompilerTests
     [Test]
     public async Task Compile_MalformedRoot_ReportsTheReaderErrorAndNoSet()
     {
-        var compilation = Compile("<xs:schema xmlns:xs=\"" + Xs + "\"><xs:element");
+        var compilation = Compile($"<xs:schema xmlns:xs=\"{Xs}\"><xs:element");
 
         await Assert.That(compilation.IsValid).IsFalse();
         await Assert.That(compilation.Result.Issues.Count).IsEqualTo(1);

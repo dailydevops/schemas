@@ -101,16 +101,11 @@ public class ElementIdentityConstraintsTests
         var text = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n";
         for (var i = 0; i < elements.Length; i++)
         {
-            text +=
-                "<xs:element name=\"e"
-                + i
-                + "\" type=\"xs:string\">\n"
-                + string.Join("\n", elements[i])
-                + "\n</xs:element>\n";
+            text += $"<xs:element name=\"e{i}\" type=\"xs:string\">\n{string.Join("\n", elements[i])}\n</xs:element>\n";
         }
 
         var result = new List<ElementIdentityConstraints>();
-        foreach (var node in ReferenceFixture.Elements(text + "</xs:schema>"))
+        foreach (var node in ReferenceFixture.Elements($"{text}</xs:schema>"))
         {
             result.Add(ElementIdentityConstraints.Create(node, ChameleonScope, _registry, XsdVersion.V11, Reporter));
         }

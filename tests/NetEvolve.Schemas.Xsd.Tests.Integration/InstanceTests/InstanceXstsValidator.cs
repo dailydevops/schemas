@@ -65,7 +65,7 @@ internal sealed class InstanceXstsValidator : IXstsValidator
     // The build is shared by every case of the group; two cases that race for it build twice at worst and keep one result.
     internal Task<IXsdValidator?> ValidatorOf(XstsSelectedCase xstsCase) =>
         _validators.GetOrAdd(
-            xstsCase.TestSet + "|" + xstsCase.Version + "|" + xstsCase.Case.Group,
+            $"{xstsCase.TestSet}|{xstsCase.Version}|{xstsCase.Case.Group}",
             static (_, state) => state.Validator.BuildAsync(state.Version, state.Documents, CancellationToken.None),
             (Validator: this, xstsCase.Version, Documents: xstsCase.Case.SchemaDocuments)
         );

@@ -39,13 +39,13 @@ internal static class CompatibilityEngine
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out var diagnostic))
         {
-            return "error:" + diagnostic.Code;
+            return $"error:{diagnostic.Code}";
         }
 
         var statics = XPathStaticContext.Default.ToBuilder().WithXPath10Compatibility(compatibility).Build();
         if (!ExpressionCompiler.TryCompile(syntax!, expression, statics, Registry(), out var compiled, out diagnostic))
         {
-            return "error:" + diagnostic.Code;
+            return $"error:{diagnostic.Code}";
         }
 
         var root = Root(document);
@@ -57,7 +57,7 @@ internal static class CompatibilityEngine
         }
         catch (XPathException exception)
         {
-            return "error:" + exception.Diagnostic.Code;
+            return $"error:{exception.Diagnostic.Code}";
         }
     }
 

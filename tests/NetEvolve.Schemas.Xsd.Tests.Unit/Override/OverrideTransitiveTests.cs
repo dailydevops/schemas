@@ -17,14 +17,14 @@ public class OverrideTransitiveTests
     private const string Replacement = "<xs:simpleType name=\"T\"><xs:restriction base=\"xs:int\"/></xs:simpleType>";
 
     private static string Override(string location, string children) =>
-        "\n  <xs:override schemaLocation=\"" + location + "\">" + children + "</xs:override>";
+        $"\n  <xs:override schemaLocation=\"{location}\">{children}</xs:override>";
 
     [Test]
     public async Task Override_AppliesToAComponentOfADocumentTheTargetIncludes()
     {
         var resolver = new MapResolver()
             .Add("file:///a.xsd", Schema("<xs:include schemaLocation=\"b.xsd\"/><xs:element name=\"E\"/>"))
-            .Add("file:///b.xsd", Schema(Simple + "<xs:element name=\"F\"/>"));
+            .Add("file:///b.xsd", Schema($"{Simple}<xs:element name=\"F\"/>"));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Replacement)), resolver);
 
@@ -95,7 +95,7 @@ public class OverrideTransitiveTests
     public async Task OverrideCycle_ThroughAnInclude_Terminates_AndLoadsEachDocumentOnce()
     {
         var resolver = new MapResolver()
-            .Add("file:///a.xsd", Schema("<xs:include schemaLocation=\"b.xsd\"/>" + Simple))
+            .Add("file:///a.xsd", Schema($"<xs:include schemaLocation=\"b.xsd\"/>{Simple}"))
             .Add("file:///b.xsd", Schema("<xs:include schemaLocation=\"a.xsd\"/><xs:element name=\"E\"/>"));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Replacement)), resolver);
@@ -113,10 +113,10 @@ public class OverrideTransitiveTests
     {
         var resolver = new MapResolver().Add(
             "file:///b.xsd",
-            Schema("<xs:include schemaLocation=\"root.xsd\"/>" + Simple + "<xs:element name=\"E\"/>")
+            Schema($"<xs:include schemaLocation=\"root.xsd\"/>{Simple}<xs:element name=\"E\"/>")
         );
 
-        var (set, issues) = Load(Schema(Override("b.xsd", Replacement) + "<xs:element name=\"R\"/>"), resolver);
+        var (set, issues) = Load(Schema($"{Override("b.xsd", Replacement)}<xs:element name=\"R\"/>"), resolver);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(set.Units.Count).IsEqualTo(2);
@@ -130,7 +130,7 @@ public class OverrideTransitiveTests
     public async Task OverrideCycle_OfTwoDocumentsThatOverrideEachOther_Terminates()
     {
         var resolver = new MapResolver()
-            .Add("file:///a.xsd", Schema(Override("b.xsd", Replacement) + "<xs:element name=\"E\"/>"))
+            .Add("file:///a.xsd", Schema($"{Override("b.xsd", Replacement)}<xs:element name=\"E\"/>"))
             .Add("file:///b.xsd", Schema(Override("a.xsd", Replacement) + Simple));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Replacement)), resolver);

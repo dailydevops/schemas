@@ -45,8 +45,8 @@ public class DeterminismScratchReuseTests
 
             await Assert.That(deterministic).IsEqualTo(fresh.Deterministic);
             await Assert
-                .That(issues.Select(i => i.Code + "|" + i.Message).ToArray())
-                .IsEquivalentTo(fresh.Issues.Select(i => i.Code + "|" + i.Message).ToArray());
+                .That(issues.Select(i => $"{i.Code}|{i.Message}").ToArray())
+                .IsEquivalentTo(fresh.Issues.Select(i => $"{i.Code}|{i.Message}").ToArray());
         }
     }
 

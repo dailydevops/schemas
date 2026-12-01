@@ -96,7 +96,7 @@ internal static class NodeDump
         {
             if (!own.Contains(pair.Key))
             {
-                _ = text.Append(' ').Append(pair.Key.Length == 0 ? "xmlns=''" : "xmlns:" + pair.Key + "=''");
+                _ = text.Append(' ').Append(pair.Key.Length == 0 ? "xmlns=''" : $"xmlns:{pair.Key}=''");
             }
         }
 
@@ -124,7 +124,7 @@ internal static class NodeDump
     private static string Prefix(XmlNode ns) => ns.Tree!.Names.GetString(ns.Name.Local);
 
     private static string Declaration(XmlNode ns) =>
-        (Prefix(ns).Length == 0 ? "xmlns" : "xmlns:" + Prefix(ns)) + "='" + ns.StringValue + "'";
+        $"{(Prefix(ns).Length == 0 ? "xmlns" : $"xmlns:{Prefix(ns)}")}='{ns.StringValue}'";
 
     private static string Qualified(XmlNode node)
     {
@@ -132,6 +132,6 @@ internal static class NodeDump
         var name = node.Name;
         var prefix = names.GetString(name.Prefix);
         var local = names.GetString(name.Local);
-        return prefix.Length == 0 ? local : prefix + ":" + local;
+        return prefix.Length == 0 ? local : $"{prefix}:{local}";
     }
 }

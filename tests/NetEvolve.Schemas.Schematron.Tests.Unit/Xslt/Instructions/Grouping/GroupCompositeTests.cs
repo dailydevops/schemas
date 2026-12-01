@@ -84,9 +84,7 @@ public class GroupCompositeTests
     {
         var harness = new GroupHarness(Composite("group-adjacent", "no", "@k, @j"), "i=a/x", "xslt3");
 
-        await Assert
-            .That(harness.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTTE1100");
+        await Assert.That(harness.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTTE1100");
     }
 
     [Test]
@@ -96,7 +94,7 @@ public class GroupCompositeTests
     {
         var harness = new GroupHarness(Composite(attribute, "yes", "hex:0A"), "i=a", "xslt3");
 
-        await Assert.That(harness.Result()).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed);
+        await Assert.That(harness.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}");
         await Assert.That(harness.Output).IsEqualTo(string.Empty);
     }
 
@@ -106,6 +104,6 @@ public class GroupCompositeTests
         var harness = new GroupHarness(Composite("group-adjacent", "yes", "@k, @j, @k, @j"), "i=a/x", "xslt3");
         harness.Frame.MaxSequenceLength = 3;
 
-        await Assert.That(harness.Result()).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(harness.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationLimitStop}");
     }
 }

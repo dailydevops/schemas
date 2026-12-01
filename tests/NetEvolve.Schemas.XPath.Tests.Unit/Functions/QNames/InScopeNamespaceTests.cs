@@ -12,7 +12,7 @@ public class InScopeNamespaceTests
 {
     private static string[] Prefixes(string element)
     {
-        var shown = QNamesHarness.Run("in-scope-prefixes", "node:" + element);
+        var shown = QNamesHarness.Run("in-scope-prefixes", $"node:{element}");
         if (shown.Length == 0)
         {
             return [];

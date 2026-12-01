@@ -22,7 +22,7 @@ public class HintLimitTests
     [Test]
     public async Task TheDocumentCountLimitCoversTheHintsOfARun()
     {
-        var resolver = HintFixture.Resolver().Add("file:///p.xsd", "<xs:schema xmlns:xs=\"" + HintFixture.Xs + "\"/>");
+        var resolver = HintFixture.Resolver().Add("file:///p.xsd", $"<xs:schema xmlns:xs=\"{HintFixture.Xs}\"/>");
         var validator = HintFixture.Build(resolver, limits: ValidationLimits.Default.WithMaxExternalResources(1));
         var instance = HintFixture.BaseRoot("xsi:schemaLocation=\"urn:h h.xsd urn:p p.xsd\"", string.Empty);
 

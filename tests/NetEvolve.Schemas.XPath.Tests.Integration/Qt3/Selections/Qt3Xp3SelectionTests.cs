@@ -142,7 +142,7 @@ public class Qt3Xp3SelectionTests
             var selection = Select(level, "", TestCase("c1", Dependency("feature", feature)));
 
             await Assert.That(selection.Selected).IsEmpty();
-            await Assert.That(selection.Excluded[0].Reason).StartsWith("feature " + feature);
+            await Assert.That(selection.Excluded[0].Reason).StartsWith($"feature {feature}");
             await Assert.That(selection.Excluded[0].Reason).Contains(deferred);
         }
     }
@@ -203,7 +203,7 @@ public class Qt3Xp3SelectionTests
         await Assert.That(selection.Selected.Count).IsEqualTo(selected ? 1 : 0);
         if (!selected)
         {
-            await Assert.That(selection.Excluded[0].Reason).StartsWith(type + " " + value);
+            await Assert.That(selection.Excluded[0].Reason).StartsWith($"{type} {value}");
         }
     }
 
@@ -227,7 +227,7 @@ public class Qt3Xp3SelectionTests
 
         await Assert.That(selection.Selected).IsEmpty();
         await Assert.That(selection.Excluded.Count).IsEqualTo(2);
-        await Assert.That(selection.Excluded[0].Reason).StartsWith("test set " + testSet);
+        await Assert.That(selection.Excluded[0].Reason).StartsWith($"test set {testSet}");
         await Assert.That(selection.Excluded[0].Reason).Contains(deferred);
     }
 
@@ -374,7 +374,7 @@ public class Qt3Xp3SelectionTests
         var keys = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Qt3Xp3Exclusions.All)
         {
-            await Assert.That(keys.Add(entry.Kind + ":" + entry.Key)).IsTrue();
+            await Assert.That(keys.Add($"{entry.Kind}:{entry.Key}")).IsTrue();
         }
     }
 
@@ -421,7 +421,7 @@ public class Qt3Xp3SelectionTests
         await Assert
             .That(actual)
             .IsEqualTo(recorded.ReplaceLineEndings("\n"))
-            .Because("the recorded per test set counts of " + level);
+            .Because($"the recorded per test set counts of {level}");
     }
 
     [Test]
@@ -455,7 +455,7 @@ public class Qt3Xp3SelectionTests
                     {
                         if (entry.Kind == Qt3ExclusionKind.Dependency && Qt3Xp3Exclusions.Matches(entry, dependency))
                         {
-                            offending.Add(testCase.Id + ": " + entry.Key);
+                            offending.Add($"{testCase.Id}: {entry.Key}");
                         }
                     }
                 }

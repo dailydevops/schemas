@@ -88,7 +88,7 @@ public sealed class DtdValidationContext
         ArgumentNullException.ThrowIfNull(code);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)severity, (int)IssueSeverity.Error);
 
-        var message = argument is null ? code.Message : code.Message + " (" + argument + ")";
+        var message = argument is null ? code.Message : $"{code.Message} ({argument})";
         _issues.Add(new ValidationIssue(code.Code, severity, message, OrDocumentType(location), code.Name));
     }
 
@@ -101,7 +101,7 @@ public sealed class DtdValidationContext
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)clause, (int)XmlStandaloneClause.WhiteSpace);
         ArgumentOutOfRangeException.ThrowIfLessThan((int)clause, (int)XmlStandaloneClause.Defaults);
 
-        var detail = argument is null ? "clause: " + clause : "clause: " + clause + ", " + argument;
+        var detail = argument is null ? $"clause: {clause}" : $"clause: {clause}, {argument}";
         Report(DtdValidityCodes.XML5003, IssueSeverity.Error, location, detail);
     }
 

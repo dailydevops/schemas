@@ -90,7 +90,7 @@ public class AssertionFacetValueTests
     public async Task ForAUnionType_TheValueHasTheTypeOfTheMatchingMember(string text, string member, string other)
     {
         using var fixture = new FacetAssertionFixture();
-        var test = "$value instance of xs:" + member + " and not($value instance of xs:" + other + ")";
+        var test = $"$value instance of xs:{member} and not($value instance of xs:{other})";
         var type = fixture.Base("union:integer+string", test);
 
         var holds = fixture.Check(type, text);

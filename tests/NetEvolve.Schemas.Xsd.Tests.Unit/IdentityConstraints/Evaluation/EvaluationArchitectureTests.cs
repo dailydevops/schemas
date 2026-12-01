@@ -44,7 +44,7 @@ public class EvaluationArchitectureTests
                         || ns.StartsWith("System.Text.Json", StringComparison.Ordinal)
                     )
                     {
-                        forbidden.Add(type.Name + "." + method.Name + " -> " + declaring.FullName);
+                        forbidden.Add($"{type.Name}.{method.Name} -> {declaring.FullName}");
                     }
                 }
             }

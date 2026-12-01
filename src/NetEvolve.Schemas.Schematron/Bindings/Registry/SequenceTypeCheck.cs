@@ -51,7 +51,7 @@ internal sealed class SequenceTypeCheck
 
         check = null!;
         // The type is the right operand of instance of; anything that is not exactly one sequence type changes the shape of the tree.
-        if (!XPathParser.TryParse(("() instance of " + text).AsSpan(), out var tree, out diagnostic))
+        if (!XPathParser.TryParse(($"() instance of {text}").AsSpan(), out var tree, out diagnostic))
         {
             return false;
         }

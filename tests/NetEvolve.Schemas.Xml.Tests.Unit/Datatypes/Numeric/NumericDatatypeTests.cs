@@ -88,7 +88,7 @@ public class NumericDatatypeTests
     {
         var digits = new string('9', 200);
 
-        var result = Integer("integer").Parse("-" + digits);
+        var result = Integer("integer").Parse($"-{digits}");
 
         await Assert.That(result.Success).IsTrue();
         await Assert
@@ -289,7 +289,7 @@ public class NumericDatatypeTests
             .That(Integer("unsignedLong").Parse("18446744073709551615").Value)
             .IsEqualTo(new XsdInteger(ulong.MaxValue));
         await Assert
-            .That(Integer("integer").Parse("1" + new string('0', 30)).Value)
+            .That(Integer("integer").Parse($"1{new string('0', 30)}").Value)
             .IsEqualTo(new XsdInteger(BigInteger.Pow(10, 30)));
     }
 

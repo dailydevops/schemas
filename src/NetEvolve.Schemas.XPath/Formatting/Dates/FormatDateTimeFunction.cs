@@ -241,7 +241,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
     private XPathException InvalidCalendar(string name) =>
         DateFormatErrors.InvalidPicture(
             _xslt20,
-            "The calendar '" + name + "' is not a valid name or names no known calendar."
+            $"The calendar '{name}' is not a valid name or names no known calendar."
         );
 
     private static bool IsNcName(string text)

@@ -180,7 +180,7 @@ public class TypeAlternativeWiringTests
     )
     {
         var result = Run(
-            "<" + root + " xmlns=\"urn:t\" xmlns:t=\"urn:t\" t:mode=\"small\"><innerMode>50</innerMode></" + root + ">"
+            $"<{root} xmlns=\"urn:t\" xmlns:t=\"urn:t\" t:mode=\"small\"><innerMode>50</innerMode></{root}>"
         );
 
         await Assert.That(result.IsValid).IsEqualTo(expected);
@@ -201,7 +201,7 @@ public class TypeAlternativeWiringTests
     [Arguments(" xsi:type=\"t:byteNum\">5</num>", true)]
     public async Task Validate_XsiTypeMustBeDerivedFromTheTypeThatTheTableSelected(string rest, bool expected)
     {
-        var result = Run("<num " + XsiDeclarations + rest);
+        var result = Run($"<num {XsiDeclarations}{rest}");
 
         await Assert.That(result.IsValid).IsEqualTo(expected);
     }

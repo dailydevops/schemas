@@ -36,7 +36,7 @@ public class MapTests
                 values.Add(Show(entry.Value[i]));
             }
 
-            parts.Add(Show(entry.Key) + "=[" + string.Join(",", values) + "]");
+            parts.Add($"{Show(entry.Key)}=[{string.Join(",", values)}]");
         }
 
         parts.Sort(StringComparer.Ordinal);

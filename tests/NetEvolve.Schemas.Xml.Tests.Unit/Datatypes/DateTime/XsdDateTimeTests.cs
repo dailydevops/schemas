@@ -27,7 +27,7 @@ public class XsdDateTimeTests
     [Arguments("01.123456789012345670", "1.12345678901234567")]
     public async Task Parse_Seconds_AreNormalizedLikeTheDecimalParser(string seconds, string expected)
     {
-        var value = P("07:08:" + seconds, XsdDateTimeKind.Time);
+        var value = P($"07:08:{seconds}", XsdDateTimeKind.Time);
 
         await Assert.That(value.Second).IsEqualTo(XsdDecimal.Parse(expected).Value);
     }
@@ -292,7 +292,7 @@ public class XsdDateTimeTests
     [Test]
     public async Task Parse_FractionOverTheDigitCap_ReportsTheDigitCap()
     {
-        var lexical = "07:08:09." + new string('1', DecimalDigitCap);
+        var lexical = $"07:08:09.{new string('1', DecimalDigitCap)}";
         var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.Time, XsdVersion.V11);
 
         await Assert.That(result.Error).IsEqualTo(DatatypeError.DigitCap);
@@ -304,7 +304,7 @@ public class XsdDateTimeTests
     [Arguments(DecimalDigitCap - 1, false)]
     public async Task Parse_FractionAtTheDigitCapBoundary_IsValidUpToTheCap(int fractionDigits, bool valid)
     {
-        var lexical = "07:08:09." + new string('1', fractionDigits);
+        var lexical = $"07:08:09.{new string('1', fractionDigits)}";
         var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.Time, XsdVersion.V11);
 
         await Assert.That(result.Success).IsEqualTo(valid);
@@ -351,7 +351,7 @@ public class XsdDateTimeTests
     [Test]
     public async Task Parse_Hour24WithANonZeroDigitBeyondTheCap_ReportsTheInvalidForm()
     {
-        var lexical = "24:00:00." + new string('0', DecimalDigitCap) + "1";
+        var lexical = $"24:00:00.{new string('0', DecimalDigitCap)}1";
         var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.Time, XsdVersion.V11);
 
         await Assert.That(result.Error).IsEqualTo(DatatypeError.InvalidLexicalForm);
@@ -382,7 +382,7 @@ public class XsdDateTimeTests
     [Test]
     public async Task Parse_YearAndFractionBeyondTheCapWithAValidForm_ReportsTheYearCap()
     {
-        var lexical = "100000000000000000-05-15T12:30:00." + new string('1', DecimalDigitCap + 1) + "Z";
+        var lexical = $"100000000000000000-05-15T12:30:00.{new string('1', DecimalDigitCap + 1)}Z";
         var result = XsdDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
 
         await Assert.That(result.Error).IsEqualTo(DatatypeError.YearOrComponentCap);

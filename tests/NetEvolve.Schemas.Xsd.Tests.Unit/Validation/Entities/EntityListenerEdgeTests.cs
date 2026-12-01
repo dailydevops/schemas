@@ -70,7 +70,7 @@ public class EntityListenerEdgeTests
     {
         var sink = new Capture();
         using var reader = XmlPipelineReader.Create(
-            ("<!DOCTYPE r [" + subset + "]><r/>").AsSpan(),
+            ($"<!DOCTYPE r [{subset}]><r/>").AsSpan(),
             XmlReaderOptions.Default.WithDtdProcessing(true)
         );
         _ = reader.Pump(ref sink);
@@ -193,7 +193,7 @@ public class EntityListenerEdgeTests
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + local);
+        throw new InvalidOperationException($"No built-in type {local}");
     }
 
     [Test]

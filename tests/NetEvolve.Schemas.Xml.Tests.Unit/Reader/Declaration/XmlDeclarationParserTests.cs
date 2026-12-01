@@ -90,7 +90,7 @@ public class XmlDeclarationParserTests
     {
         const string Decl = "<?xml version='1.0'?>";
 
-        var result = Run(Decl + "<root/>", XmlDeclarationKind.Xml);
+        var result = Run($"{Decl}<root/>", XmlDeclarationKind.Xml);
 
         await Assert.That(result.Length).IsEqualTo(Decl.Length);
     }

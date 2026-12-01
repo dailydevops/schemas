@@ -155,7 +155,7 @@ public class ElementAssessmentTests
             schema.ElementOnly(SchemaFixture.Seq(SchemaFixture.Part("a", SchemaFixture.Simple("string"), 2, 3)))
         );
 
-        var issues = ValidationHarness.Run(schema, "<r>" + Repeat("<a/>", count) + "</r>");
+        var issues = ValidationHarness.Run(schema, $"<r>{Repeat("<a/>", count)}</r>");
 
         await Assert.That(issues.Count == 0).IsEqualTo(valid);
     }
@@ -181,7 +181,7 @@ public class ElementAssessmentTests
             )
         );
 
-        var issues = ValidationHarness.Run(schema, "<r>\n" + Repeat("<a/>", 5000) + "</r>");
+        var issues = ValidationHarness.Run(schema, $"<r>\n{Repeat("<a/>", 5000)}</r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Code).IsEqualTo(ValidationHarness.Code("engine-content-model-run"));
@@ -385,7 +385,7 @@ public class ElementAssessmentTests
         var open = Repeat("<a>\n", 40);
         var close = Repeat("</a>", 40);
 
-        var issues = ValidationHarness.Run(schema, "<r>\n" + open + "<n>x</n>" + close + "<n>1</n></r>");
+        var issues = ValidationHarness.Run(schema, $"<r>\n{open}<n>x</n>{close}<n>1</n></r>");
 
         await AssertIssue(issues, "cvc-datatype-valid", "cvc-datatype-valid", 42, "'n'");
     }
@@ -510,7 +510,7 @@ public class ElementAssessmentTests
         var alternatives = new Particle[65_537];
         for (var i = 0; i < alternatives.Length; i++)
         {
-            alternatives[i] = SchemaFixture.Part("e" + i, SchemaFixture.Simple("string"));
+            alternatives[i] = SchemaFixture.Part($"e{i}", SchemaFixture.Simple("string"));
         }
 
         schema.Global("r", schema.ElementOnly(SchemaFixture.Choice(alternatives)));

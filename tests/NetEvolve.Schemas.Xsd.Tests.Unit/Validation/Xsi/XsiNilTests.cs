@@ -37,7 +37,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" xsi:nil=\"true\"/>", null, null, probe);
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"true\"/>", null, null, probe);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(probe.Nilled[0]).IsTrue();
@@ -51,7 +51,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" xsi:nil=\"" + value + "\"/>", null, null, probe);
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"{value}\"/>", null, null, probe);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(probe.Nilled[0]).IsTrue();
@@ -64,7 +64,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" xsi:nil=\"" + value + "\"/>", null, null, probe);
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"{value}\"/>", null, null, probe);
 
         await XsiHarness.AssertIssue(issues, "cvc-complex-type", "cvc-complex-type.2.4", 1, "'a'");
         await Assert.That(probe.Nilled[0]).IsFalse();
@@ -75,8 +75,8 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var nilled = XsiHarness.Run(Simple(type: "int"), Open + " xsi:nil=\"true\"/>", null, null, probe);
-        var empty = XsiHarness.Run(Simple(type: "int"), Open + "/>");
+        var nilled = XsiHarness.Run(Simple(type: "int"), $"{Open} xsi:nil=\"true\"/>", null, null, probe);
+        var empty = XsiHarness.Run(Simple(type: "int"), $"{Open}/>");
 
         await Assert.That(nilled.Count).IsEqualTo(0);
         await Assert.That(probe.SimpleValues).IsEqualTo(0);
@@ -91,13 +91,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(
-            Required(),
-            Open + " k=\"1\" xsi:nil=\"true\">" + content + "</r>",
-            null,
-            null,
-            probe
-        );
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"true\">{content}</r>", null, null, probe);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 1, "'r'");
         await Assert.That(probe.Nilled[0]).IsTrue();
@@ -107,7 +101,7 @@ public class XsiNilTests
     [Test]
     public async Task NilledElement_WithAChild_IsInvalid_AndTheChildIsNotAssessed()
     {
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" xsi:nil=\"true\"\n><a><z/></a>\n<a/></r>", null);
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"true\"\n><a><z/></a>\n<a/></r>", null);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 2, "'a'");
     }
@@ -115,7 +109,7 @@ public class XsiNilTests
     [Test]
     public async Task NilledElement_WithCharacterDataBeforeAChild_ReportsItsContentOnce()
     {
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" xsi:nil=\"true\">x<a/>y</r>");
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" xsi:nil=\"true\">x<a/>y</r>");
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 1, "character data");
     }
@@ -126,7 +120,7 @@ public class XsiNilTests
         var schema = new XsiFixture();
         _ = schema.Global("r", schema.Complex("empty"), true);
 
-        var issues = XsiHarness.Run(schema, Open + " xsi:nil=\"true\">x</r>");
+        var issues = XsiHarness.Run(schema, $"{Open} xsi:nil=\"true\">x</r>");
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 1);
     }
@@ -137,7 +131,7 @@ public class XsiNilTests
         var schema = new XsiFixture();
         _ = schema.Global("r", schema.Complex("mixed", SchemaFixture.Seq(XsiFixture.Child("a")), mixed: true), true);
 
-        var issues = XsiHarness.Run(schema, Open + " xsi:nil=\"true\">x</r>");
+        var issues = XsiHarness.Run(schema, $"{Open} xsi:nil=\"true\">x</r>");
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 1);
     }
@@ -149,7 +143,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(Simple(false), Open + " xsi:nil=\"" + value + "\">x</r>", null, null, probe);
+        var issues = XsiHarness.Run(Simple(false), $"{Open} xsi:nil=\"{value}\">x</r>", null, null, probe);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.1", 1, "'r'");
         await Assert.That(probe.Nilled[0]).IsFalse();
@@ -158,7 +152,7 @@ public class XsiNilTests
     [Test]
     public async Task NilTrue_OnAnElementWithAFixedValue_IsInvalid()
     {
-        var issues = XsiHarness.Run(Simple(kind: ElementValueConstraintKind.Fixed), Open + " xsi:nil=\"true\"/>");
+        var issues = XsiHarness.Run(Simple(kind: ElementValueConstraintKind.Fixed), $"{Open} xsi:nil=\"true\"/>");
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.2", 1, "fixed");
     }
@@ -170,7 +164,7 @@ public class XsiNilTests
 
         var issues = XsiHarness.Run(
             Simple(kind: ElementValueConstraintKind.Fixed),
-            Open + " xsi:nil=\"false\"/>",
+            $"{Open} xsi:nil=\"false\"/>",
             null,
             null,
             probe
@@ -187,7 +181,7 @@ public class XsiNilTests
 
         var issues = XsiHarness.Run(
             Simple(kind: ElementValueConstraintKind.Default),
-            Open + " xsi:nil=\"true\"/>",
+            $"{Open} xsi:nil=\"true\"/>",
             null,
             null,
             probe
@@ -205,7 +199,7 @@ public class XsiNilTests
     {
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(Simple(), Open + " xsi:nil=\"" + value + "\">x</r>", null, null, probe);
+        var issues = XsiHarness.Run(Simple(), $"{Open} xsi:nil=\"{value}\">x</r>", null, null, probe);
 
         await XsiHarness.AssertIssue(issues, "cvc-datatype-valid", null, 1, "xsi:nil");
         await Assert.That(probe.Nilled[0]).IsFalse();
@@ -214,7 +208,7 @@ public class XsiNilTests
     [Test]
     public async Task NilledElement_StillRequiresItsRequiredAttributes()
     {
-        var issues = XsiHarness.Run(Required(), Open + " xsi:nil=\"true\"/>");
+        var issues = XsiHarness.Run(Required(), $"{Open} xsi:nil=\"true\"/>");
 
         await XsiHarness.AssertIssue(issues, "cvc-complex-type", "cvc-complex-type.4", 1, "'k'");
     }
@@ -222,7 +216,7 @@ public class XsiNilTests
     [Test]
     public async Task NilledElement_StillRejectsAnUndeclaredAttribute()
     {
-        var issues = XsiHarness.Run(Required(), Open + " k=\"1\" z=\"2\" xsi:nil=\"true\"/>");
+        var issues = XsiHarness.Run(Required(), $"{Open} k=\"1\" z=\"2\" xsi:nil=\"true\"/>");
 
         await XsiHarness.AssertIssue(issues, "cvc-complex-type", "cvc-complex-type.3.2.1", 1, "'z'");
     }
@@ -233,7 +227,7 @@ public class XsiNilTests
         var schema = new XsiFixture();
         _ = schema.Global("r", schema.Complex("typed", uses: schema.Use("n", type: "int")), true);
 
-        var issues = XsiHarness.Run(schema, Open + " n=\"x\" xsi:nil=\"true\"/>");
+        var issues = XsiHarness.Run(schema, $"{Open} n=\"x\" xsi:nil=\"true\"/>");
 
         await XsiHarness.AssertIssue(issues, "cvc-datatype-valid", null, 1, "'n'");
     }
@@ -241,7 +235,7 @@ public class XsiNilTests
     [Test]
     public async Task NilledSimpleElement_StillRejectsAnAttribute()
     {
-        var issues = XsiHarness.Run(Simple(), Open + " z=\"1\" xsi:nil=\"true\"/>");
+        var issues = XsiHarness.Run(Simple(), $"{Open} z=\"1\" xsi:nil=\"true\"/>");
 
         await XsiHarness.AssertIssue(issues, "cvc-type", "cvc-type.3.1.1", 1, "'z'");
     }
@@ -255,8 +249,8 @@ public class XsiNilTests
         _ = schema.Global("r", @base, true);
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var missing = XsiHarness.Run(schema, Open + " xsi:type=\"t:derived\" xsi:nil=\"true\"/>", check);
-        var given = XsiHarness.Run(schema, Open + " k=\"1\" xsi:type=\"t:derived\" xsi:nil=\"true\"/>", check);
+        var missing = XsiHarness.Run(schema, $"{Open} xsi:type=\"t:derived\" xsi:nil=\"true\"/>", check);
+        var given = XsiHarness.Run(schema, $"{Open} k=\"1\" xsi:type=\"t:derived\" xsi:nil=\"true\"/>", check);
 
         await XsiHarness.AssertIssue(missing, "cvc-complex-type", "cvc-complex-type.4", 1, "'k'");
         await Assert.That(given.Count).IsEqualTo(0);
@@ -275,7 +269,7 @@ public class XsiNilTests
         );
         var probe = new ElementProbe();
 
-        var issues = XsiHarness.Run(schema, Open + "><z xsi:nil=\"true\">x</z></r>", null, null, probe);
+        var issues = XsiHarness.Run(schema, $"{Open}><z xsi:nil=\"true\">x</z></r>", null, null, probe);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(probe.Nilled[0]).IsFalse();
@@ -288,7 +282,7 @@ public class XsiNilTests
 
         var issues = XsiHarness.Run(
             Required(),
-            Open + " xmlns:q=\"urn:q\" k=\"1\" q:nil=\"true\"><a>x</a></r>",
+            $"{Open} xmlns:q=\"urn:q\" k=\"1\" q:nil=\"true\"><a>x</a></r>",
             null,
             null,
             probe
@@ -312,12 +306,12 @@ public class XsiNilTests
 
         var issues = XsiHarness.Run(
             schema,
-            Open + ">\n<c xsi:nil=\"true\"/>\n<c xsi:nil=\"true\">x</c></r>",
+            $"{Open}>\n<c xsi:nil=\"true\"/>\n<c xsi:nil=\"true\">x</c></r>",
             null,
             null,
             probe
         );
-        var none = XsiHarness.Run(schema, Open + "><c xsi:nil=\"true\"/></r>", null, null, valid);
+        var none = XsiHarness.Run(schema, $"{Open}><c xsi:nil=\"true\"/></r>", null, null, valid);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.3.2.1", 3);
         await Assert.That(probe.Nilled.ToArray()).IsEquivalentTo([true, true, false]);

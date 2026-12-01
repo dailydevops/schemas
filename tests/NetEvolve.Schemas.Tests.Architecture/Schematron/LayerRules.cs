@@ -43,7 +43,7 @@ internal static class LayerRules
     // The first-level namespaces below the root, in a stable order.
     private static string[] FirstLevelNamespaces(LayerInput input)
     {
-        var prefix = input.Root + ".";
+        var prefix = $"{input.Root}.";
 
         return
         [

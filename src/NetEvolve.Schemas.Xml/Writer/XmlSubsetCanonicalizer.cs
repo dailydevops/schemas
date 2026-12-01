@@ -208,7 +208,7 @@ public static class XmlSubsetCanonicalizer
             declarations.Sort(static (l, r) => CompareCodePoints(l.Prefix, r.Prefix));
             foreach (var (prefix, uri) in declarations)
             {
-                _ = Text.Append(prefix.Length == 0 ? " xmlns" : " xmlns:" + prefix).Append("=\"");
+                _ = Text.Append(prefix.Length == 0 ? " xmlns" : $" xmlns:{prefix}").Append("=\"");
                 Escape(uri, true);
                 _ = Text.Append('"');
             }
@@ -236,7 +236,7 @@ public static class XmlSubsetCanonicalizer
             _ = Text.Append("</").Append(qname).Append('>');
         }
 
-        private static string QName(string prefix, string local) => prefix.Length == 0 ? local : prefix + ":" + local;
+        private static string QName(string prefix, string local) => prefix.Length == 0 ? local : $"{prefix}:{local}";
 
         private List<Attr> CollectAttributes(XmlNode element, bool parentIncluded)
         {
@@ -503,7 +503,7 @@ public static class XmlSubsetCanonicalizer
                 var bp = b.Groups[3].Value;
                 path = RemoveDots(
                     authority is not null && bp.Length == 0
-                        ? "/" + rp
+                        ? $"/{rp}"
                         : bp.AsSpan(0, bp.AsSpan().LastIndexOf('/') + 1).ToString() + rp
                 );
             }

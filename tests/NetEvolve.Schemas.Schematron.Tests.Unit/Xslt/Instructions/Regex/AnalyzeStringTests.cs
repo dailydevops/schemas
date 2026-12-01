@@ -18,7 +18,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Regex.Rx;
 public class AnalyzeStringTests
 {
     private static string Problem(DiagnosticCode code, string? constraint = null) =>
-        "problem:" + code + (constraint is null ? string.Empty : "/" + constraint);
+        $"problem:{code}{(constraint is null ? string.Empty : $"/{constraint}")}";
 
     [Test]
     public async Task Substrings_AreProcessedInInputOrder_MatchingAndNonMatching()

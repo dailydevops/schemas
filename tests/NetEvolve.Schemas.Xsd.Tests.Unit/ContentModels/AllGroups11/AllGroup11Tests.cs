@@ -32,7 +32,7 @@ public class AllGroup11Tests
     private static bool Step(AllGroup11Run run, int child, out MatchedParticle matched) =>
         child switch
         {
-            > 0 => run.TryStep(child, new XPathQName(string.Empty, "e" + child), out matched),
+            > 0 => run.TryStep(child, new XPathQName(string.Empty, $"e{child}"), out matched),
             Local => run.TryStep(-1, new XPathQName(string.Empty, "x"), out matched),
             Foreign => run.TryStep(-1, new XPathQName("urn:w", "x"), out matched),
             _ => run.TryStep(-1, new XPathQName("urn:o", "x"), out matched),

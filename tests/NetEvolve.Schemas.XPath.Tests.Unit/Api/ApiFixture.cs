@@ -39,7 +39,7 @@ internal static class ApiFixture
         var result = XPathExpression.TryCompile(expression, statics ?? Statics());
         if (!result.Success)
         {
-            return "error:" + result.Diagnostic.Code;
+            return $"error:{result.Diagnostic.Code}";
         }
 
         using var context = new XPathEvaluationContext();
@@ -49,7 +49,7 @@ internal static class ApiFixture
         }
 
         var outcome = result.Expression!.TryEvaluate(context);
-        return outcome.Status == XPathEvaluationStatus.Ok ? Render(outcome.Value) : "error:" + outcome.Diagnostic.Code;
+        return outcome.Status == XPathEvaluationStatus.Ok ? Render(outcome.Value) : $"error:{outcome.Diagnostic.Code}";
     }
 
     /// <summary>Renders the items of a value, separated by a bar.</summary>

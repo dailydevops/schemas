@@ -74,7 +74,7 @@ public class Qt3DocumentsTests
         var baselines = new HashSet<string>(StringComparer.Ordinal);
         foreach (var testSet in TestSets)
         {
-            var path = Path.Combine(RepositoryRoot(), "tests", "conformance", "baselines", "qt3", testSet + ".txt");
+            var path = Path.Combine(RepositoryRoot(), "tests", "conformance", "baselines", "qt3", $"{testSet}.txt");
             foreach (var line in await File.ReadAllLinesAsync(path, cancellationToken))
             {
                 if (line.Length > 0)

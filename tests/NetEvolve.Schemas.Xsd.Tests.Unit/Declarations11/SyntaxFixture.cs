@@ -33,7 +33,7 @@ internal static class SyntaxFixture
         var (document, issues) = Parse(text);
         if (issues.Count != 0)
         {
-            throw new InvalidOperationException("The test document is not a schema document: " + issues[0].Message);
+            throw new InvalidOperationException($"The test document is not a schema document: {issues[0].Message}");
         }
 
         return document.Root!;
@@ -54,8 +54,7 @@ internal static class SyntaxFixture
                 }
             }
 
-            node = next
-                ?? throw new InvalidOperationException("No '" + step + "' below '" + node.Name.LocalName + "'.");
+            node = next ?? throw new InvalidOperationException($"No '{step}' below '{node.Name.LocalName}'.");
         }
 
         return node;

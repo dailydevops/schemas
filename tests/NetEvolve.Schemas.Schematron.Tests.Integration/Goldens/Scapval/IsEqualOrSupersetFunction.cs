@@ -23,7 +23,7 @@ internal sealed class IsEqualOrSupersetFunction()
         invocation.Result = XdmSequence.Create(
             XdmItem.FromBoolean(
                 string.Equals(general, specific, StringComparison.OrdinalIgnoreCase)
-                    || specific.StartsWith(general + ":", StringComparison.OrdinalIgnoreCase)
+                    || specific.StartsWith($"{general}:", StringComparison.OrdinalIgnoreCase)
             )
         );
         return XPathEvaluationStatus.Ok;

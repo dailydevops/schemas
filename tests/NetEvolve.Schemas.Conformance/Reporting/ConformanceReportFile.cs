@@ -31,7 +31,7 @@ public static class ConformanceReportFile
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(targetFramework);
 
-        var name = (package + "." + targetFramework).ToCharArray();
+        var name = ($"{package}.{targetFramework}").ToCharArray();
         for (var i = 0; i < name.Length; i++)
         {
             if (!char.IsAsciiLetterOrDigit(name[i]) && name[i] is not ('.' or '-'))
@@ -40,7 +40,7 @@ public static class ConformanceReportFile
             }
         }
 
-        return new string(name) + ".jsonl";
+        return $"{new string(name)}.jsonl";
     }
 
     /// <summary>Renders the lines of the cases of the given test sets.</summary>

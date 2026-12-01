@@ -172,7 +172,7 @@ public class TemporalOperatorTableTests
             {
                 if (!table.TryGetContextual(relation, type, type, out _))
                 {
-                    missing.Add(relation + " " + type.Value);
+                    missing.Add($"{relation} {type.Value}");
                 }
             }
         }
@@ -183,7 +183,7 @@ public class TemporalOperatorTableTests
             {
                 if (!table.TryGetContextual(relation, type, type, out _))
                 {
-                    missing.Add(relation + " " + type.Value);
+                    missing.Add($"{relation} {type.Value}");
                 }
             }
         }

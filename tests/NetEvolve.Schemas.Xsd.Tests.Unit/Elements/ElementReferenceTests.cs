@@ -12,9 +12,7 @@ public class ElementReferenceTests
     public async Task ElementReference_WithADeclarationAttribute_IsASchemaError(string attributes)
     {
         var fixture = ElementFixture.Build(
-            "<xs:element name=\"e\"/><xs:group name=\"g\"><xs:sequence>\n<xs:element "
-                + attributes
-                + "/></xs:sequence></xs:group>"
+            $"<xs:element name=\"e\"/><xs:group name=\"g\"><xs:sequence>\n<xs:element {attributes}/></xs:sequence></xs:group>"
         );
 
         await Assert.That(fixture.Issues.Count).IsEqualTo(1);

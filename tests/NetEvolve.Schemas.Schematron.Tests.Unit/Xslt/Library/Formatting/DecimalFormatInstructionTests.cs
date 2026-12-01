@@ -57,7 +57,7 @@ public class DecimalFormatInstructionTests
         var declaration = fixture.CompileOne(Format("zz:ch", 10));
 
         await Assert.That(declaration).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0280");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0280");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(10);
     }
 
@@ -72,7 +72,7 @@ public class DecimalFormatInstructionTests
         var declaration = fixture.CompileOne(Format(name, 10));
 
         await Assert.That(declaration).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0020");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0020");
     }
 
     // Every attribute of the declaration is kept as written, so that the table passes it on to the decimal format of the XPath package.
@@ -147,7 +147,7 @@ public class DecimalFormatInstructionTests
         var declaration = fixture.CompileOne(Format(null, 10, attribute, value));
 
         await Assert.That(declaration).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0020");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0020");
         await Assert.That(fixture.Problems.Problems[0].Message).Contains(attribute);
     }
 
@@ -222,7 +222,7 @@ public class DecimalFormatInstructionTests
         var declaration = fixture.CompileOne(Format(null, 10, "exponent-separator", value));
 
         await Assert.That(declaration).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0020");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0020");
     }
 
     [Test]

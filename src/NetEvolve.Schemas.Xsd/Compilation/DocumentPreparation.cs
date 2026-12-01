@@ -132,9 +132,8 @@ internal static class DocumentPreparation
         }
 
         var problem =
-            !idType.Validate(id.AsSpan()).IsValid
-                ? "The id '" + id + "' is not a valid ID, which is a name without a colon."
-            : !ids.Add(id) ? "The id '" + id + "' is used by another element of the document."
+            !idType.Validate(id.AsSpan()).IsValid ? $"The id '{id}' is not a valid ID, which is a name without a colon."
+            : !ids.Add(id) ? $"The id '{id}' is used by another element of the document."
             : null;
         if (problem is not null)
         {

@@ -69,11 +69,11 @@ public class AttributeValueTypeTests
     [Arguments("xmlns:p")]
     public async Task ReservedAttributeNames_AreDeclaredLikeAnyOther(string name)
     {
-        var run = Run("<r ~" + name + "=\"x\"/>", Declared());
+        var run = Run($"<r ~{name}=\"x\"/>", Declared());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5005.Code);
-        await Assert.That(run.Issues[0].Message).Contains("'" + name + "'");
+        await Assert.That(run.Issues[0].Message).Contains($"'{name}'");
     }
 
     [Test]

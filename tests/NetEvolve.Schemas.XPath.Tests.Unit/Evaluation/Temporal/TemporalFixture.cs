@@ -84,7 +84,7 @@ internal static class TemporalFixture
     public static string Value(string expression, int implicitTimezoneMinutes = 0)
     {
         var (result, code) = Run(expression, implicitTimezoneMinutes);
-        return code.Length == 0 ? Describe(result) : "error:" + code;
+        return code.Length == 0 ? Describe(result) : $"error:{code}";
     }
 
     /// <summary>Renders a sequence as the kind and the string value of each item, so that one string tells the type and the value apart.</summary>
@@ -93,7 +93,7 @@ internal static class TemporalFixture
         var parts = new string[result.Count];
         for (var i = 0; i < parts.Length; i++)
         {
-            parts[i] = result[i].Kind + ":" + Format(result[i]);
+            parts[i] = $"{result[i].Kind}:{Format(result[i])}";
         }
 
         return string.Join(" ", parts);

@@ -45,19 +45,19 @@ internal sealed class ScriptedDtdValidationStep : IDtdValidationStep
     public void StartElement(in ValidationElement element)
     {
         LastStartElement = element;
-        Record("StartElement:" + element.Name.ToString());
+        Record($"StartElement:{element.Name.ToString()}");
     }
 
     public void EntityReference(in ValidationEntityReference reference)
     {
         LastEntityReference = reference;
-        Record("EntityReference:" + reference.Name.ToString());
+        Record($"EntityReference:{reference.Name.ToString()}");
     }
 
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind, in XmlPosition position)
     {
         LastPosition = position;
-        Record("Text:" + kind + ":" + text.ToString());
+        Record($"Text:{kind}:{text.ToString()}");
     }
 
     public void Comment(in XmlPosition position)
@@ -72,7 +72,7 @@ internal sealed class ScriptedDtdValidationStep : IDtdValidationStep
         Record("ProcessingInstruction");
     }
 
-    public void EndElement(in ValidationElement element) => Record("EndElement:" + element.Name.ToString());
+    public void EndElement(in ValidationElement element) => Record($"EndElement:{element.Name.ToString()}");
 
     public void EndDocument() => Record("End");
 

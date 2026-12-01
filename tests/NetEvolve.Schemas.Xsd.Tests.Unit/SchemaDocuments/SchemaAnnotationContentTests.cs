@@ -15,7 +15,7 @@ public class SchemaAnnotationContentTests
         ArgumentNullException.ThrowIfNull(content);
 
         var (document, issues) = Parse(
-            Open + "<xs:annotation>" + content + "</xs:annotation>\n<xs:element name=\"e\"/>" + Close
+            $"{Open}<xs:annotation>{content}</xs:annotation>\n<xs:element name=\"e\"/>{Close}"
         );
 
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -44,9 +44,7 @@ public class SchemaAnnotationContentTests
     public async Task SecondElement_AfterAnIssueOnTheFirst_IsStillChecked()
     {
         var (_, issues) = Parse(
-            Open
-                + "<xs:annotation><xs:documentation bad=\"1\"><p/></xs:documentation>\n<xs:appinfo bad=\"2\"/></xs:annotation>"
-                + Close
+            $"{Open}<xs:annotation><xs:documentation bad=\"1\"><p/></xs:documentation>\n<xs:appinfo bad=\"2\"/></xs:annotation>{Close}"
         );
 
         await Assert.That(issues.Count).IsEqualTo(2);
@@ -57,9 +55,7 @@ public class SchemaAnnotationContentTests
     [Test]
     public async Task NamespaceDeclaration_OnTheElement_DoesNotLeakToTheAnnotation()
     {
-        var (document, _) = Parse(
-            Open + "<xs:annotation><xs:documentation xmlns:p=\"urn:p\"/></xs:annotation>" + Close
-        );
+        var (document, _) = Parse($"{Open}<xs:annotation><xs:documentation xmlns:p=\"urn:p\"/></xs:annotation>{Close}");
 
         await Assert.That(Find(document, "annotation").TryResolvePrefix("p", out _)).IsFalse();
     }

@@ -234,7 +234,7 @@ public class DtdValidityCodesTests
             };
             if (code.Code.Number != expected)
             {
-                mismatches.Add(code.Alias + " -> " + code.Code);
+                mismatches.Add($"{code.Alias} -> {code.Code}");
             }
         }
 

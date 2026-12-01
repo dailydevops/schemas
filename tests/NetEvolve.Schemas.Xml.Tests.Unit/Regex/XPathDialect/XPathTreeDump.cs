@@ -42,7 +42,7 @@ internal static class XPathTreeDump
                 WriteChildren(
                     builder,
                     tree,
-                    node.Value == RegexNode.NoGroup ? "ng" : "g" + node.Value.ToString(CultureInfo.InvariantCulture),
+                    node.Value == RegexNode.NoGroup ? "ng" : $"g{node.Value.ToString(CultureInfo.InvariantCulture)}",
                     node
                 );
                 break;

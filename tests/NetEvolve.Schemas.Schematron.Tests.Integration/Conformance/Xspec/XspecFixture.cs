@@ -7,7 +7,7 @@ internal sealed class XspecFixture : IDisposable
 
     public XspecFixture() =>
         Root = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "xspec-fixture-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"xspec-fixture-{Guid.NewGuid().ToString("N")}"))
             .FullName;
 
     public string Root { get; }

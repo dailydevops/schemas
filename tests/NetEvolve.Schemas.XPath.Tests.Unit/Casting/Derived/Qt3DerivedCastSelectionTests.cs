@@ -134,7 +134,7 @@ public class Qt3DerivedCastSelectionTests
     private static XdmSequence Evaluate(string expression)
     {
         var (result, code) = Run(expression);
-        return code.Length == 0 ? result : throw new InvalidOperationException(expression + " raised " + code);
+        return code.Length == 0 ? result : throw new InvalidOperationException($"{expression} raised {code}");
     }
 
     private static bool Satisfies(string alternative, XdmSequence result, string code)
@@ -226,9 +226,9 @@ public class Qt3DerivedCastSelectionTests
         var parts = new string[result.Count];
         for (var i = 0; i < parts.Length; i++)
         {
-            parts[i] = result[i].Kind + ":" + Format(result[i]);
+            parts[i] = $"{result[i].Kind}:{Format(result[i])}";
         }
 
-        return "(" + string.Join(", ", parts) + ")";
+        return $"({string.Join(", ", parts)})";
     }
 }

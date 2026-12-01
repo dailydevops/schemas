@@ -91,7 +91,7 @@ public class Qt3Xp3BaselineTests
         {
             foreach (var id in baseline.Ids)
             {
-                if (!ids.Contains(id) || !id.StartsWith(testSet + "/", StringComparison.Ordinal) || !seen.Add(id))
+                if (!ids.Contains(id) || !id.StartsWith($"{testSet}/", StringComparison.Ordinal) || !seen.Add(id))
                 {
                     stray.Add($"{testSet}.txt: {id}");
                 }

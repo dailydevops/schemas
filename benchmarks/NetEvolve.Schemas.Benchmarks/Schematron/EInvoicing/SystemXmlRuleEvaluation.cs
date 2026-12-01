@@ -33,7 +33,7 @@ internal sealed class SystemXmlRuleEvaluation
         var navigator = Parse(document);
         foreach (var rule in schema.Patterns.SelectMany(p => p.Rules).Where(r => r.Context is not null))
         {
-            if (!TryCompile("//" + rule.Context, namespaces, out var context))
+            if (!TryCompile($"//{rule.Context}", namespaces, out var context))
             {
                 continue;
             }

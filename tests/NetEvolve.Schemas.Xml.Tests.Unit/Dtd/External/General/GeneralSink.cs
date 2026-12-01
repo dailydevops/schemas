@@ -48,8 +48,8 @@ internal sealed class GeneralSink : IXmlSink
     {
         Flush();
         var local = Names.GetString(name.Local);
-        _events.Add("<" + local);
-        Sample("<" + local);
+        _events.Add($"<{local}");
+        Sample($"<{local}");
         if (string.Equals(local, _throwAtElement, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("scripted sink failure");
@@ -59,7 +59,7 @@ internal sealed class GeneralSink : IXmlSink
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) { }
 
     public void Attribute(XmlName name, ReadOnlySpan<char> value) =>
-        _events.Add("@" + Names.GetString(name.Local) + "=" + value.ToString());
+        _events.Add($"@{Names.GetString(name.Local)}={value.ToString()}");
 
     public void EndAttributes() { }
 
@@ -67,8 +67,8 @@ internal sealed class GeneralSink : IXmlSink
     {
         Flush();
         var local = Names.GetString(name.Local);
-        _events.Add("/" + local);
-        Sample("/" + local);
+        _events.Add($"/{local}");
+        Sample($"/{local}");
     }
 
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind)
@@ -86,18 +86,18 @@ internal sealed class GeneralSink : IXmlSink
     public void Comment(ReadOnlySpan<char> text)
     {
         Flush();
-        _events.Add("!" + text.ToString());
+        _events.Add($"!{text.ToString()}");
     }
 
     public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data)
     {
         Flush();
-        _events.Add("?" + Names.GetString(target) + " " + data.ToString());
+        _events.Add($"?{Names.GetString(target)} {data.ToString()}");
     }
 
     public void Doctype(in XmlDoctypeInfo doctype) { }
 
-    private void Sample(string what) => _bases.Add(what + "@" + (_baseUri?.Invoke() ?? "(none)"));
+    private void Sample(string what) => _bases.Add($"{what}@{(_baseUri?.Invoke() ?? "(none)")}");
 
     private void Flush()
     {

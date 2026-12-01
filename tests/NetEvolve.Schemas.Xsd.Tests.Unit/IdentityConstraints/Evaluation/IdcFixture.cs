@@ -122,14 +122,14 @@ internal static class IdcFixture
 
     private static string Constraint(string kind, string name, string selector, string? refer, string[] fields)
     {
-        var text = "<xs:" + kind + " name=\"" + name + "\"" + (refer is null ? "" : " refer=\"" + refer + "\"") + ">";
-        text += "<xs:selector xpath=\"" + selector + "\"/>";
+        var text = $"<xs:{kind} name=\"{name}\"{(refer is null ? "" : $" refer=\"{refer}\"")}>";
+        text += $"<xs:selector xpath=\"{selector}\"/>";
         foreach (var field in fields)
         {
-            text += "<xs:field xpath=\"" + field + "\"/>";
+            text += $"<xs:field xpath=\"{field}\"/>";
         }
 
-        return text + "</xs:" + kind + ">";
+        return $"{text}</xs:{kind}>";
     }
 
     private static AttributeUse Use(

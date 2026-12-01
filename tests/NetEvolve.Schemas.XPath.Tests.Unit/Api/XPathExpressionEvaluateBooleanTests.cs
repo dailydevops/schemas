@@ -107,7 +107,7 @@ public class XPathExpressionEvaluateBooleanTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -119,7 +119,7 @@ public class XPathExpressionEvaluateBooleanTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 

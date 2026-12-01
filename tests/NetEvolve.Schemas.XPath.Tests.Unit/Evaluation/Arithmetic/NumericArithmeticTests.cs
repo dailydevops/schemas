@@ -35,7 +35,7 @@ public class NumericArithmeticTests
             {
                 foreach (var right in Types)
                 {
-                    var row = (left + ":6", op, right + ":4", ExpectedOf(op, left, right));
+                    var row = ($"{left}:6", op, $"{right}:4", ExpectedOf(op, left, right));
                     yield return () => row;
                 }
             }
@@ -51,7 +51,7 @@ public class NumericArithmeticTests
             string.Equals(op, "idiv", StringComparison.Ordinal) ? "i"
             : string.Equals(op, "div", StringComparison.Ordinal) && rank == 0 ? "d"
             : Types[rank];
-        return type + ":" + Results[op];
+        return $"{type}:{Results[op]}";
     }
 
     [Test]
@@ -201,8 +201,8 @@ public class NumericArithmeticTests
     [Test]
     public async Task Decimal_ProductBeyondTwentyEightDigits_IsExact()
     {
-        var tiny = "d:0." + new string('0', 30) + "1";
-        var expected = "decimal:0." + new string('0', 61) + "1";
+        var tiny = $"d:0.{new string('0', 30)}1";
+        var expected = $"decimal:0.{new string('0', 61)}1";
 
         await Assert.That(Describe(Run(tiny, "*", tiny))).IsEqualTo(expected);
 
@@ -219,7 +219,7 @@ public class NumericArithmeticTests
             "d:98765432109876543210.98765432109876543210"
         );
 
-        await Assert.That(Describe(actual)).IsEqualTo("decimal:" + whole + "." + fraction);
+        await Assert.That(Describe(actual)).IsEqualTo($"decimal:{whole}.{fraction}");
     }
 
     [Test]

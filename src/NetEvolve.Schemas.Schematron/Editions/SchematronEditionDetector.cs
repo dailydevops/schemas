@@ -42,7 +42,7 @@ internal static class SchematronEditionDetector
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        return "The " + AttributeName + " value '" + text + "' is not known.";
+        return $"The {AttributeName} value '{text}' is not known.";
     }
 
     /// <summary>Detects the edition and fails for an unknown value.</summary>

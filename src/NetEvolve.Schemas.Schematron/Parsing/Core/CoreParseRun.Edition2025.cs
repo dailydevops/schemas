@@ -39,7 +39,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.RootInvalid,
-                "The root element '" + LocalName(root) + "' is not 'library' in the Schematron namespace.",
+                $"The root element '{LocalName(root)}' is not 'library' in the Schematron namespace.",
                 Location(root)
             );
             return null;
@@ -85,7 +85,7 @@ internal sealed partial class CoreParseRun
 
         Report(
             SchematronDiagnosticCodes.EditionMismatch,
-            "The element '" + name + "' requires schematronEdition=\"2025\".",
+            $"The element '{name}' requires schematronEdition=\"2025\".",
             Location(element)
         );
         return false;
@@ -309,7 +309,7 @@ internal sealed partial class CoreParseRun
         {
             Report(
                 SchematronDiagnosticCodes.ElementMisplaced,
-                "The XSLT element '" + LocalName(element) + "' is not allowed in '" + LocalName(parent) + "'.",
+                $"The XSLT element '{LocalName(element)}' is not allowed in '{LocalName(parent)}'.",
                 Location(element)
             );
         }

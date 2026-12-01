@@ -25,7 +25,7 @@ internal static class FormatNumberErrors
 
         return Create(
             xslt20 ? XTDE1280 : FODF1280,
-            "The decimal format name '" + name + "' is not a valid name or names no decimal format."
+            $"The decimal format name '{name}' is not a valid name or names no decimal format."
         );
     }
 

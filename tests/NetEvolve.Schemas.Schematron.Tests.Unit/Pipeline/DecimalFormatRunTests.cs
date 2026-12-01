@@ -17,8 +17,7 @@ public class DecimalFormatRunTests
     private static ISchematronValidator Inline(string test, string declarations) =>
         Build(
             Wrap(
-                declarations
-                    + $"<pattern id=\"p\"><rule context=\"doc\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
+                $"{declarations}<pattern id=\"p\"><rule context=\"doc\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
                 $" queryBinding=\"xslt2\" schematronEdition=\"2025\" {Xsl}"
             )
         );

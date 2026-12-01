@@ -70,7 +70,7 @@ public class SortTests
         var smile = char.ConvertFromUtf32(0x1F600);
         var harness = Loop($"('{smile}', '�')", [Sort(".", null, 11)]);
 
-        await Assert.That(await Output(harness)).IsEqualTo("�" + smile);
+        await Assert.That(await Output(harness)).IsEqualTo($"�{smile}");
     }
 
     [Test]

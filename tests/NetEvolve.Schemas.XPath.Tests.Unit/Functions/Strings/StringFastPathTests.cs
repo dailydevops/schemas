@@ -25,7 +25,7 @@ public class StringFastPathTests
 
     private static readonly string AllAscii = string.Concat(Enumerable.Range(0, 0x80).Select(c => (char)c));
     private static readonly string LongMixed = string.Concat(
-        Enumerable.Repeat("Hello World 123 ßİ café " + Astral + Deseret + " end ", 40)
+        Enumerable.Repeat($"Hello World 123 ßİ café {Astral}{Deseret} end ", 40)
     );
 
     private static readonly string[] Inputs =
@@ -42,7 +42,7 @@ public class StringFastPathTests
         "digits 0123456789 and punctuation !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
         AllAscii,
         "café ß İ ı Σ ς ǅ",
-        "a" + Astral + "B" + Deseret + "c",
+        $"a{Astral}B{Deseret}c",
         "x\uD800y",
         "x\uDC00Y",
         "\uD83D",
@@ -67,7 +67,7 @@ public class StringFastPathTests
         (Astral, "x"),
         ("a", Astral),
         ("ab", Astral + Deseret),
-        ("a" + Astral, "bc"),
+        ($"a{Astral}", "bc"),
         ("a\uD800", "bc"),
         ("a", "b\uDC00"),
         ("\uD83D", "x"),

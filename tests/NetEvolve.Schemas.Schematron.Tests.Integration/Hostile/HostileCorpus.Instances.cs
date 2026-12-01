@@ -25,12 +25,7 @@ internal static partial class HostileCorpus
         var laughs = new System.Text.StringBuilder("<!DOCTYPE a [<!ENTITY e0 \"lol\">");
         for (var i = 1; i <= 9; i++)
         {
-            _ = laughs
-                .Append("<!ENTITY e")
-                .Append(i)
-                .Append(" \"")
-                .Append(Repeat("&e" + (i - 1) + ";", 10))
-                .Append("\">");
+            _ = laughs.Append("<!ENTITY e").Append(i).Append(" \"").Append(Repeat($"&e{(i - 1)};", 10)).Append("\">");
         }
 
         var billion = laughs.Append("]><a>&e9;</a>").ToString();
@@ -47,7 +42,7 @@ internal static partial class HostileCorpus
         yield return Make(
             "svrl-report-size",
             Schema(Rule("false()", "b")),
-            "<a>" + Repeat("<b/>", 200_000) + "</a>",
+            $"<a>{Repeat("<b/>", 200_000)}</a>",
             SchematronDiagnosticCodes.AssertionFailed.Number
         );
     }

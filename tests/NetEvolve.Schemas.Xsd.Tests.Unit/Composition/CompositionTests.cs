@@ -20,7 +20,7 @@ public class CompositionTests
     {
         ArgumentNullException.ThrowIfNull(directive);
 
-        var (set, issues) = Load(Schema("\n  " + directive), DenyAllResourceResolver.Instance);
+        var (set, issues) = Load(Schema($"\n  {directive}"), DenyAllResourceResolver.Instance);
 
         await Assert.That(set.Units.Count).IsEqualTo(1);
         await Assert.That(issues.Count).IsEqualTo(1);
@@ -137,7 +137,7 @@ public class CompositionTests
     {
         ArgumentNullException.ThrowIfNull(directive);
 
-        var (set, issues) = Load(Schema("\n  <xs:" + directive + " schemaLocation=\"gone.xsd\"/>"), new MapResolver());
+        var (set, issues) = Load(Schema($"\n  <xs:{directive} schemaLocation=\"gone.xsd\"/>"), new MapResolver());
 
         await Assert.That(set.Units.Count).IsEqualTo(1);
         await Assert.That(issues.Count).IsEqualTo(1);

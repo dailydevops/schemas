@@ -107,7 +107,7 @@ public class DatatypeBenchmarkTargetsTests
         ];
         var entries = await ReadTargets(cancellationToken);
         var selected = entries
-            .Where(t => zeroAllocation.Any(type => t.Name.StartsWith(type + ".", StringComparison.Ordinal)))
+            .Where(t => zeroAllocation.Any(type => t.Name.StartsWith($"{type}.", StringComparison.Ordinal)))
             .Where(t => !t.Name.EndsWith("(Size=Long)", StringComparison.Ordinal))
             .ToArray();
 

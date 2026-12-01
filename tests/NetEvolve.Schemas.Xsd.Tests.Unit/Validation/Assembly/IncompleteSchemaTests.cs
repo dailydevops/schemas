@@ -37,7 +37,7 @@ public class IncompleteSchemaTests
         """
     );
 
-    private static string Instance(string name) => "<" + name + " xmlns=\"urn:t\">3</" + name + ">";
+    private static string Instance(string name) => $"<{name} xmlns=\"urn:t\">3</{name}>";
 
     [Test]
     [Arguments(XsdVersion.V10)]
@@ -109,7 +109,7 @@ public class IncompleteSchemaTests
 
     private static string Wrap(string body) =>
         AssemblyFixture.WrapSchema(
-            "<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:outer\"/>" + body
+            $"<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:outer\"/>{body}"
         );
 
     [Test]
@@ -160,7 +160,7 @@ public class IncompleteSchemaTests
     {
         ArgumentNullException.ThrowIfNull(content);
         var schema = AssemblyFixture.WrapSchema(
-            "<xs:simpleType name=\"s\" xmlns:o=\"urn:other\">" + content + "</xs:simpleType>"
+            $"<xs:simpleType name=\"s\" xmlns:o=\"urn:other\">{content}</xs:simpleType>"
         );
 
         await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();

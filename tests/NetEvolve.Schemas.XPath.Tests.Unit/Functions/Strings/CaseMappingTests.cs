@@ -88,14 +88,14 @@ public class CaseMappingTests
             var text = char.ConvertFromUtf32(cp);
 
             // A cased letter precedes the sigma, then the code point: the sigma is final unless the code point is neither cased nor ignorable.
-            var before = CaseMapping.ToLower("\u0391" + text + "\u03A3", XPathLimits.Default);
+            var before = CaseMapping.ToLower($"\u0391{text}\u03A3", XPathLimits.Default);
             if ((before[^1] == '\u03C2') != (cased[cp] || ignorable[cp]))
             {
                 failures.Add($"before U+{cp:X4}");
             }
 
             // The code point follows the sigma: the sigma is final unless the code point is cased.
-            var after = CaseMapping.ToLower("\u0391\u03A3" + text, XPathLimits.Default);
+            var after = CaseMapping.ToLower($"\u0391\u03A3{text}", XPathLimits.Default);
             if ((after[1] == 'ς') == cased[cp])
             {
                 failures.Add($"after U+{cp:X4}");
@@ -185,8 +185,8 @@ public class CaseMappingTests
     [Test]
     public async Task ToLower_ABigString_IsMappedAcrossTheScratchBuffer()
     {
-        var source = new string('A', 5000) + "\u0130" + new string('B', 5000);
-        var expected = new string('a', 5000) + "i\u0307" + new string('b', 5000);
+        var source = $"{new string('A', 5000)}\u0130{new string('B', 5000)}";
+        var expected = $"{new string('a', 5000)}i\u0307{new string('b', 5000)}";
 
         await Assert.That(CaseMapping.ToLower(source, XPathLimits.Default)).IsEqualTo(expected);
     }

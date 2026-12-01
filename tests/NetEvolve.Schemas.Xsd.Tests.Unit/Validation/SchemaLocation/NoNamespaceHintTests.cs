@@ -11,7 +11,7 @@ public class NoNamespaceHintTests
     private static MapResolver Resolver() => new MapResolver().Add("file:///n.xsd", HintFixture.NoNamespaceSchema);
 
     private static string Instance(string content) =>
-        "<plain xmlns:xsi=\"" + HintFixture.Xsi + "\" " + Hint + ">" + content + "</plain>";
+        $"<plain xmlns:xsi=\"{HintFixture.Xsi}\" {Hint}>{content}</plain>";
 
     [Test]
     public async Task TheRequestHasNoNamespaceAndTheHintKind()
@@ -57,7 +57,7 @@ public class NoNamespaceHintTests
     {
         var resolver = Resolver();
         var validator = HintFixture.Build(resolver);
-        var instance = "<plain xmlns:xsi=\"" + HintFixture.Xsi + "\" xsi:noNamespaceSchemaLocation=\"n.xsd m.xsd\"/>";
+        var instance = $"<plain xmlns:xsi=\"{HintFixture.Xsi}\" xsi:noNamespaceSchemaLocation=\"n.xsd m.xsd\"/>";
 
         var result = HintFixture.Run(validator, instance);
 

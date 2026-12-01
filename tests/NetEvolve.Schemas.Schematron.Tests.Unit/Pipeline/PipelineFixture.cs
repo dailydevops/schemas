@@ -63,7 +63,7 @@ internal static class PipelineFixture
         """;
 
     internal static string Wrap(string body, string attributes = "") =>
-        "<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\"" + attributes + ">" + body + "</schema>";
+        $"<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\"{attributes}>{body}</schema>";
 
     internal static SchematronValidatorBuilder Builder(string schema, string? systemId = SchemaSystemId) =>
         SchemaValidator.ForSchematron(schema.AsSpan(), systemId);

@@ -110,7 +110,7 @@ public class CompilationFailureTests
     [Test]
     public async Task ParameterWithoutADefault_AndWithoutAValue_IsParamMissing()
     {
-        var schema = Wrap("<param name=\"p\"/>" + Pattern, " schematronEdition=\"2025\"");
+        var schema = Wrap($"<param name=\"p\"/>{Pattern}", " schematronEdition=\"2025\"");
 
         var failure = BuildFailure(schema);
 
@@ -150,7 +150,7 @@ public class CompilationFailureTests
     public async Task XsltDeclaration_ThatNoInstructionHandles_IsReportedAsUnsupported()
     {
         var failure = BuildFailure(
-            Wrap("<xsl:apply-imports xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"/>" + Pattern)
+            Wrap($"<xsl:apply-imports xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"/>{Pattern}")
         );
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
@@ -161,7 +161,7 @@ public class CompilationFailureTests
     public async Task XsltVariable_InASchema_Builds()
     {
         var validator = Build(
-            Wrap("<xsl:variable xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"v\" select=\"1\"/>" + Pattern)
+            Wrap($"<xsl:variable xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"v\" select=\"1\"/>{Pattern}")
         );
 
         await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
@@ -172,7 +172,7 @@ public class CompilationFailureTests
     {
         var validator = Build(
             Wrap(
-                "<xsl:variable xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"v\" select=\"1\"/>" + Pattern,
+                $"<xsl:variable xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" name=\"v\" select=\"1\"/>{Pattern}",
                 " queryBinding=\"xpath2\""
             )
         );
@@ -184,7 +184,7 @@ public class CompilationFailureTests
     public async Task XIncludeThatTheResolverDenies_IsReportedByTheParse()
     {
         var failure = BuildFailure(
-            Wrap("<xi:include xmlns:xi=\"http://www.w3.org/2001/XInclude\" href=\"part.xml\"/>" + Pattern)
+            Wrap($"<xi:include xmlns:xi=\"http://www.w3.org/2001/XInclude\" href=\"part.xml\"/>{Pattern}")
         );
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceDenied);
@@ -208,7 +208,7 @@ public class CompilationFailureTests
     [Test]
     public async Task ElementOfAnotherNamespace_IsIgnored()
     {
-        var validator = Build(Wrap("<x:meta xmlns:x=\"urn:x\"/>" + Pattern));
+        var validator = Build(Wrap($"<x:meta xmlns:x=\"urn:x\"/>{Pattern}"));
 
         await Assert.That(validator.Schema.Patterns.Count).IsEqualTo(1);
     }

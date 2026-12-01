@@ -30,7 +30,7 @@ public class IncludeVisibilityTests
         var inputs = new SchemaInput[roots.Length];
         for (var i = 0; i < roots.Length; i++)
         {
-            inputs[i] = SchemaInput.FromChars(roots[i].AsMemory(), "file:///r" + (i + 1) + ".xsd");
+            inputs[i] = SchemaInput.FromChars(roots[i].AsMemory(), $"file:///r{i + 1}.xsd");
         }
 
         return Compiler(XsdVersion.V10, resolver).Compile(inputs, CancellationToken.None);
@@ -65,7 +65,7 @@ public class IncludeVisibilityTests
     {
         var resolver = Resolver().Add("file:///mid.xsd", CompositionFixture.Schema(Include, Tns));
 
-        var compilation = CompileRoots(resolver, Schema("<xs:include schemaLocation=\"mid.xsd\"/>" + UseType));
+        var compilation = CompileRoots(resolver, Schema($"<xs:include schemaLocation=\"mid.xsd\"/>{UseType}"));
 
         await Assert.That(compilation.IsValid).IsTrue();
     }

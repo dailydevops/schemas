@@ -25,7 +25,7 @@ public class InvalidValueTests
     [Arguments("vc:facetUnavailable=\"nope:pattern\"")]
     public async Task AnInvalidValue_IsReportedAsSrcCipAtTheElementAndTheElementIsKept(string attribute)
     {
-        var (root, issues) = Run(Schema("<xs:element name=\"a\" type=\"xs:string\" " + attribute + "/>"));
+        var (root, issues) = Run(Schema($"<xs:element name=\"a\" type=\"xs:string\" {attribute}/>"));
 
         await Assert.That(Children(root!)).IsEqualTo("a");
         await Assert.That(issues.Count).IsEqualTo(1);

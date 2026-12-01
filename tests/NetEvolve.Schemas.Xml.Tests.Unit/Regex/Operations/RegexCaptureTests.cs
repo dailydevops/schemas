@@ -160,7 +160,7 @@ public class RegexCaptureTests
     public async Task Matches_AfterAMatch_CanEndAborted()
     {
         var operations = RegexOps.Create("(a)|b");
-        var text = "a" + RegexOps.Repeat("x", 100);
+        var text = $"a{RegexOps.Repeat("x", 100)}";
         var aborted = false;
         for (var ceiling = 1; ceiling < 400 && !aborted; ceiling++)
         {

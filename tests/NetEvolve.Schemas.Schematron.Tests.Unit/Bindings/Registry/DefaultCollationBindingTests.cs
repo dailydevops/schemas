@@ -87,9 +87,9 @@ public class DefaultCollationBindingTests
         await Assert.That(binding.DefaultCollationOf(Scope(null))).IsNull();
         await Assert.That(binding.DefaultCollationOf(Scope("urn:unknown"))).IsNull();
         await Assert.That(binding.DefaultCollationOf(Scope("   "))).IsNull();
-        await Assert.That(binding.DefaultCollationOf(Scope("urn:unknown " + Codepoint))!.Uri).IsEqualTo(Codepoint);
+        await Assert.That(binding.DefaultCollationOf(Scope($"urn:unknown {Codepoint}"))!.Uri).IsEqualTo(Codepoint);
         await Assert
-            .That(binding.DefaultCollationOf(Scope(CaseBlindCollation.UriText + " " + Codepoint))!.Uri)
+            .That(binding.DefaultCollationOf(Scope($"{CaseBlindCollation.UriText} {Codepoint}"))!.Uri)
             .IsEqualTo(CaseBlindCollation.UriText);
     }
 

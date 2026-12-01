@@ -239,8 +239,7 @@ internal static class Stage2Run
             {
                 // The rule set does not build: every case of it fails with the issues, which the known failures link.
                 var reason =
-                    "The rule set does not build: "
-                    + string.Join(" | ", exception.Issues.Select(i => i.Code).Distinct().Select(c => c.ToString()));
+                    $"The rule set does not build: {string.Join(" | ", exception.Issues.Select(i => i.Code).Distinct().Select(c => c.ToString()))}";
                 results.AddRange(cases.Select(c => new CaseResult(c.Id, c.Syntax, CaseOutcome.Fail, reason)));
             }
         }
@@ -262,8 +261,7 @@ internal static class Stage2Run
             catch (SchemaCompilationException exception)
             {
                 var reason =
-                    "The rule set does not build: "
-                    + string.Join(" | ", exception.Issues.Select(i => i.Code).Distinct().Select(c => c.ToString()));
+                    $"The rule set does not build: {string.Join(" | ", exception.Issues.Select(i => i.Code).Distinct().Select(c => c.ToString()))}";
                 results.Add(new CaseResult(id, EhfBuildTestSet, CaseOutcome.Fail, reason));
             }
         }

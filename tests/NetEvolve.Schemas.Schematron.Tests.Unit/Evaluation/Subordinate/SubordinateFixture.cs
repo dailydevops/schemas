@@ -17,7 +17,7 @@ internal static class SubordinateFixture
         var problems = new FakeProblemSink();
         return SchematronCoreParser.TryParse(Document(xml), RootId, problems, out var schema) && schema is not null
             ? schema
-            : throw new InvalidOperationException("The test schema must parse; problems: " + problems.Problems.Count);
+            : throw new InvalidOperationException($"The test schema must parse; problems: {problems.Problems.Count}");
     }
 
     internal static (bool Ok, FakeProblemSink Problems) Check(
@@ -34,5 +34,5 @@ internal static class SubordinateFixture
 
     /// <summary>A rule on <c>a</c> with one failing assert; <paramref name="attributes"/> are added to the rule.</summary>
     internal static string Failing(string attributes = "") =>
-        El("rule", " context=\"a\"" + attributes, "<assert test=\"false()\">m</assert>");
+        El("rule", $" context=\"a\"{attributes}", "<assert test=\"false()\">m</assert>");
 }

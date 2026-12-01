@@ -18,8 +18,7 @@ public class MapEntryKeyTests
     private static ISchematronValidator Inline(string declarations) =>
         Build(
             Wrap(
-                declarations
-                    + "<pattern id=\"p\"><rule context=\"a\"><assert test=\"exists($m)\">Failed.</assert></rule></pattern>",
+                $"{declarations}<pattern id=\"p\"><rule context=\"a\"><assert test=\"exists($m)\">Failed.</assert></rule></pattern>",
                 Attributes
             )
         );
@@ -54,8 +53,7 @@ public class MapEntryKeyTests
     public async Task MapEntry_NodeKeyWithoutText_IsTheEmptyStringKey()
     {
         var validator = Inline(
-            "<xsl:variable name=\"n\" as=\"element()\"><e xmlns=\"\"/></xsl:variable>"
-                + Map(Entry("$n", "1"), Entry("''", "2"))
+            $"<xsl:variable name=\"n\" as=\"element()\"><e xmlns=\"\"/></xsl:variable>{Map(Entry("$n", "1"), Entry("''", "2"))}"
         );
 
         await Assert.That(Raised(Validate(validator, "<a/>"), "XTDE3365")).IsTrue();
@@ -81,8 +79,7 @@ public class MapEntryKeyTests
     public async Task MapEntry_KeyThatAtomizesToTwoItems_IsXpty0004()
     {
         var validator = Inline(
-            "<xsl:variable name=\"n\" as=\"element()*\"><e xmlns=\"\">a</e><e xmlns=\"\">b</e></xsl:variable>"
-                + Map(Entry("$n", "1"))
+            $"<xsl:variable name=\"n\" as=\"element()*\"><e xmlns=\"\">a</e><e xmlns=\"\">b</e></xsl:variable>{Map(Entry("$n", "1"))}"
         );
 
         await Assert.That(Raised(Validate(validator, "<a/>"), "XPTY0004")).IsTrue();

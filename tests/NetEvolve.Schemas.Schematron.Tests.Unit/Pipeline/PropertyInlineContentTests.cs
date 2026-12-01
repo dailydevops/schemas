@@ -91,7 +91,7 @@ public class PropertyInlineContentTests
     {
         ArgumentNullException.ThrowIfNull(local);
 
-        var sink = Run("<xsl:if test=\"true()\"><" + local + ">x<value-of select=\"@id\"/>y</" + local + "></xsl:if>");
+        var sink = Run($"<xsl:if test=\"true()\"><{local}>x<value-of select=\"@id\"/>y</{local}></xsl:if>");
 
         await Assert.That(sink.Texts).IsEquivalentTo(["x7y"]);
     }

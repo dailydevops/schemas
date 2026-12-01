@@ -19,7 +19,7 @@ public class StandaloneDocumentDeclarationTests
         await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5003.Code);
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Standalone Document Declaration");
-        await Assert.That(issue.Message).Contains("clause: " + clause);
+        await Assert.That(issue.Message).Contains($"clause: {clause}");
         await Assert.That(issue.Location).IsEqualTo(at);
     }
 

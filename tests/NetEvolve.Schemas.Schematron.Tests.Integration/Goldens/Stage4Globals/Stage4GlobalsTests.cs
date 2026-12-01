@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Stage4Globals;
+namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Stage4Globals;
 
 using System.Text;
 using System.Text.Json;
@@ -31,7 +31,7 @@ public class Stage4GlobalsTests
             () => Stage4Run.ConformanceTestSet,
             .. Stage4Run
                 .LoadManifest()
-                .OwnSchemas.Select(s => (Func<string>)(() => "stage4-" + Path.GetFileNameWithoutExtension(s.Path))),
+                .OwnSchemas.Select(s => (Func<string>)(() => $"stage4-{Path.GetFileNameWithoutExtension(s.Path)}")),
         ];
 
     [Test]
@@ -239,7 +239,7 @@ public class Stage4GlobalsTests
     {
         public string Root { get; } =
             Directory
-                .CreateDirectory(Path.Combine(Path.GetTempPath(), "stage4-globals-" + Guid.NewGuid().ToString("N")))
+                .CreateDirectory(Path.Combine(Path.GetTempPath(), $"stage4-globals-{Guid.NewGuid().ToString("N")}"))
                 .FullName;
 
         public void Write(string relativePath, string content)

@@ -12,7 +12,7 @@ internal sealed class SandboxedFileSystemResourceResolverTests : IDisposable
 {
     private readonly string _workspace = Path.Combine(
         Path.GetTempPath(),
-        "nes-sandbox-" + Guid.NewGuid().ToString("N")
+        $"nes-sandbox-{Guid.NewGuid().ToString("N")}"
     );
     private readonly string _root;
 
@@ -206,8 +206,8 @@ internal sealed class SandboxedFileSystemResourceResolverTests : IDisposable
     public async Task Resolve_SiblingDirectoryWithRootAsPrefix_IsDenied(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        _ = Directory.CreateDirectory(_root + "-sibling");
-        await File.WriteAllTextAsync(Path.Combine(_root + "-sibling", "a.xml"), "<x/>", cancellationToken);
+        _ = Directory.CreateDirectory($"{_root}-sibling");
+        await File.WriteAllTextAsync(Path.Combine($"{_root}-sibling", "a.xml"), "<x/>", cancellationToken);
 
         using var result = Resolve("../root-sibling/a.xml");
 

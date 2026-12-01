@@ -36,7 +36,7 @@ public class OtherTableTests
     [MethodDataSource(nameof(BinaryAndUriPairs))]
     public async Task Cell_BehavesAsTheTableSays(int source, int target)
     {
-        var expression = Samples[source] + " cast as xs:" + Names[target];
+        var expression = $"{Samples[source]} cast as xs:{Names[target]}";
         var cell = Cell(source, target);
 
         if (cell == 'N')
@@ -51,8 +51,8 @@ public class OtherTableTests
         }
         else
         {
-            var literal = source == 0 ? "'" + Lexicals[target] + "'" : "xs:untypedAtomic('" + Lexicals[target] + "')";
-            await Assert.That(CastShow.KindOf(literal + " cast as xs:" + Names[target])).IsEqualTo(Kinds[target]);
+            var literal = source == 0 ? $"'{Lexicals[target]}'" : $"xs:untypedAtomic('{Lexicals[target]}')";
+            await Assert.That(CastShow.KindOf($"{literal} cast as xs:{Names[target]}")).IsEqualTo(Kinds[target]);
         }
     }
 

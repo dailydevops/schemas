@@ -24,7 +24,7 @@ public class IdrefTests
         await Assert.That(issues[0].Constraint).IsEqualTo("cvc-id.1");
         await Assert.That(issues[0].Location.Line).IsEqualTo(line);
         await Assert.That(issues[0].Location.Column).IsGreaterThan(0);
-        await Assert.That(issues[0].Message).Contains("'" + token + "'");
+        await Assert.That(issues[0].Message).Contains($"'{token}'");
     }
 
     [Test]

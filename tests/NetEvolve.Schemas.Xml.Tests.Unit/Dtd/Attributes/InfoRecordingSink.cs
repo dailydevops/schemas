@@ -31,13 +31,13 @@ internal sealed class InfoRecordingSink : IXmlAttributeInfoSink
 
     public void EndDocument() { }
 
-    public void StartElement(XmlName name, XmlPosition position) => _parts.Add("<" + Qualified(name));
+    public void StartElement(XmlName name, XmlPosition position) => _parts.Add($"<{Qualified(name)}");
 
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) =>
-        _parts.Add("#" + Names.GetString(prefix) + "=" + Names.GetString(uri));
+        _parts.Add($"#{Names.GetString(prefix)}={Names.GetString(uri)}");
 
     public void Attribute(XmlName name, ReadOnlySpan<char> value) =>
-        _parts.Add("@" + Qualified(name) + "=" + value.ToString());
+        _parts.Add($"@{Qualified(name)}={value.ToString()}");
 
     public void AttributeInfo(in ValidationAttributeInfo attribute)
     {
@@ -55,7 +55,7 @@ internal sealed class InfoRecordingSink : IXmlAttributeInfoSink
 
     public void EndAttributes() { }
 
-    public void EndElement(XmlName name) => _parts.Add("/" + Qualified(name));
+    public void EndElement(XmlName name) => _parts.Add($"/{Qualified(name)}");
 
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind) { }
 
@@ -69,8 +69,8 @@ internal sealed class InfoRecordingSink : IXmlAttributeInfoSink
     {
         var prefix = Names.GetString(name.Prefix);
         var uri = Names.GetString(name.NamespaceUri);
-        return (uri.Length == 0 ? string.Empty : "{" + uri + "}")
-            + (prefix.Length == 0 ? string.Empty : prefix + ":")
+        return (uri.Length == 0 ? string.Empty : $"{{{uri}}}")
+            + (prefix.Length == 0 ? string.Empty : $"{prefix}:")
             + Names.GetString(name.Local);
     }
 }

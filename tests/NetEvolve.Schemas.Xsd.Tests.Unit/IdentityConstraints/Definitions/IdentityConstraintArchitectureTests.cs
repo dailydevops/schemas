@@ -42,7 +42,7 @@ public class IdentityConstraintArchitectureTests
                     usesChecker |= string.Equals(declaring.FullName, Checker, StringComparison.Ordinal);
                     if (string.Equals(declaring.Namespace, "System.Linq", StringComparison.Ordinal))
                     {
-                        linq.Add(type.Name + "." + method.Name);
+                        linq.Add($"{type.Name}.{method.Name}");
                     }
                 }
             }

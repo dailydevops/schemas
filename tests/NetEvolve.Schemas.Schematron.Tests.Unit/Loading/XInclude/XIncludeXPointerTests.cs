@@ -12,7 +12,7 @@ public class XIncludeXPointerTests
     private static FakeResources Files(string part = Part) => new FakeResources().Add("file:///a/part.xml", part);
 
     private static string Pointer(string expression, string body = "") =>
-        Inc("part.xml", " xpointer=\"" + expression + "\"", body);
+        Inc("part.xml", $" xpointer=\"{expression}\"", body);
 
     [Test]
     public async Task Shorthand_SelectsTheElementWithTheXmlId()
@@ -84,7 +84,7 @@ public class XIncludeXPointerTests
     {
         ArgumentNullException.ThrowIfNull(expression);
 
-        var outcome = Run(Doc("\n  " + Pointer(expression)), Files());
+        var outcome = Run(Doc($"\n  {Pointer(expression)}"), Files());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid, 2, 3);
     }
@@ -97,7 +97,7 @@ public class XIncludeXPointerTests
     {
         ArgumentNullException.ThrowIfNull(expression);
 
-        var outcome = Run(Doc("a" + Pointer(expression, Fallback("<f/>")) + "b"), Files());
+        var outcome = Run(Doc($"a{Pointer(expression, Fallback("<f/>"))}b"), Files());
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root>a<f></f>b</root>");
@@ -111,7 +111,7 @@ public class XIncludeXPointerTests
         ArgumentNullException.ThrowIfNull(href);
         var files = Files();
 
-        var outcome = Run(Doc("<a xml:id=\"x\"><b/></a><xi:include" + href + " xpointer=\"x\"/>"), files);
+        var outcome = Run(Doc($"<a xml:id=\"x\"><b/></a><xi:include{href} xpointer=\"x\"/>"), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root><a id=\"x\"><b></b></a><a id=\"x\"><b></b></a></root>");
@@ -121,7 +121,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task WithoutHref_InAnIncludedDocument_AddressesThatDocument()
     {
-        var part = "<r xmlns:xi=\"" + Xi + "\"><a xml:id=\"x\"/><xi:include xpointer=\"element(/1/1)\"/></r>";
+        var part = $"<r xmlns:xi=\"{Xi}\"><a xml:id=\"x\"/><xi:include xpointer=\"element(/1/1)\"/></r>";
 
         var outcome = Run(Doc(Inc("part.xml")), Files(part));
 
@@ -132,7 +132,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task Pointer_IsEvaluatedAgainstTheAcquiredInfoset_NotTheSourceInfoset()
     {
-        var part = "<r xmlns:xi=\"" + Xi + "\"><xi:include href=\"empty.txt\" parse=\"text\"/></r>";
+        var part = $"<r xmlns:xi=\"{Xi}\"><xi:include href=\"empty.txt\" parse=\"text\"/></r>";
         var files = Files(part).Add("file:///a/empty.txt", "");
 
         var outcome = Run(Doc(Pointer("element(/1/1)")), files);
@@ -149,7 +149,7 @@ public class XIncludeXPointerTests
     {
         ArgumentNullException.ThrowIfNull(expression);
 
-        var outcome = Run(Doc("<xi:include xpointer=\"" + expression + "\"/>"), Files());
+        var outcome = Run(Doc($"<xi:include xpointer=\"{expression}\"/>"), Files());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle);
     }
@@ -175,7 +175,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task WithoutHref_AddressingNothing_UsesTheFallback()
     {
-        var outcome = Run(Doc("<xi:include xpointer=\"nope\">" + Fallback("<f/>") + "</xi:include>"), Files());
+        var outcome = Run(Doc($"<xi:include xpointer=\"nope\">{Fallback("<f/>")}</xi:include>"), Files());
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root><f></f></root>");
@@ -264,7 +264,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task XpointerScheme_FatalErrorInASelectedNode_StopsTheSplice()
     {
-        var part = "<r xmlns:xi=\"" + Xi + "\"><a><xi:include/></a><b/></r>";
+        var part = $"<r xmlns:xi=\"{Xi}\"><a><xi:include/></a><b/></r>";
 
         var outcome = Run(Doc(Pointer("xpointer(//a|//b)")), Files(part));
 
@@ -296,7 +296,7 @@ public class XIncludeXPointerTests
         ArgumentNullException.ThrowIfNull(expression);
         var part = "<r xmlns:n=\"urn:n\"><n:a/></r>";
 
-        var outcome = Run(Doc("\n  " + Pointer(expression)), Files(part));
+        var outcome = Run(Doc($"\n  {Pointer(expression)}"), Files(part));
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid, 2, 3);
     }
@@ -313,7 +313,7 @@ public class XIncludeXPointerTests
     {
         ArgumentNullException.ThrowIfNull(expression);
 
-        var outcome = Run(Doc("a" + Pointer(expression, Fallback("<f/>")) + "b"), Files());
+        var outcome = Run(Doc($"a{Pointer(expression, Fallback("<f/>"))}b"), Files());
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root>a<f></f>b</root>");
@@ -343,9 +343,7 @@ public class XIncludeXPointerTests
     public async Task WithoutHref_ChainOfSameDocumentIncludes_ResolvesTheBaseOfTheAncestorsOnce()
     {
         var part =
-            "<r xmlns:xi=\""
-            + Xi
-            + "\" xml:base=\"sub/\"><a xml:id=\"x\"><xi:include xpointer=\"y\"/></a><b xml:id=\"y\"/></r>";
+            $"<r xmlns:xi=\"{Xi}\" xml:base=\"sub/\"><a xml:id=\"x\"><xi:include xpointer=\"y\"/></a><b xml:id=\"y\"/></r>";
 
         var outcome = Run(Doc(Inc("part.xml", " xpointer=\"x\"")), Files(part));
 
@@ -357,8 +355,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task WithoutHref_SelectionBelowAnXmlBaseAncestor_KeepsItsBaseOnTheCopy()
     {
-        var part =
-            "<r xmlns:xi=\"" + Xi + "\"><s xml:base=\"sub/\"><a xml:id=\"x\"/></s><xi:include xpointer=\"x\"/></r>";
+        var part = $"<r xmlns:xi=\"{Xi}\"><s xml:base=\"sub/\"><a xml:id=\"x\"/></s><xi:include xpointer=\"x\"/></r>";
 
         var outcome = Run(Doc(Inc("part.xml")), Files(part));
 
@@ -369,7 +366,7 @@ public class XIncludeXPointerTests
     [Test]
     public async Task WithParseText_ReportsAttributeInvalid()
     {
-        var outcome = Run(Doc("\n  " + Inc("part.xml", " parse=\"text\" xpointer=\"x\"")), Files());
+        var outcome = Run(Doc($"\n  {Inc("part.xml", " parse=\"text\" xpointer=\"x\"")}"), Files());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.AttributeInvalid, 2, 3);
     }

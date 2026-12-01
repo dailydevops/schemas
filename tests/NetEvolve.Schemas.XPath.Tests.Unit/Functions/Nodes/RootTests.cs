@@ -17,8 +17,8 @@ public class RootTests
     [Arguments("o.doc", "node:o.doc")]
     public async Task Root_WithExplicitNode_ReturnsTheDocumentNodeOfItsTree(string node, string expected)
     {
-        await Assert.That(NodesHarness.Run("root", "node:" + node)).IsEqualTo(expected);
-        await Assert.That(NodesHarness.RunWithContextItem("node:o", "root", "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("root", $"node:{node}")).IsEqualTo(expected);
+        await Assert.That(NodesHarness.RunWithContextItem("node:o", "root", $"node:{node}")).IsEqualTo(expected);
     }
 
     [Test]
@@ -26,7 +26,7 @@ public class RootTests
     [Arguments("q", "node:o.doc")]
     [Arguments("b@lang", "node:doc")]
     public async Task Root_WithoutArgument_UsesTheContextItem(string node, string expected) =>
-        await Assert.That(NodesHarness.RunWithContextItem("node:" + node, "root")).IsEqualTo(expected);
+        await Assert.That(NodesHarness.RunWithContextItem($"node:{node}", "root")).IsEqualTo(expected);
 
     [Test]
     public async Task Root_WithTheEmptySequence_ReturnsTheEmptySequence()

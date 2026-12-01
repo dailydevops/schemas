@@ -122,7 +122,7 @@ public sealed partial class XmlWriter
     {
         for (var k = 1; ; k++)
         {
-            var symbol = InternChecked("ns" + k.ToString(CultureInfo.InvariantCulture));
+            var symbol = InternChecked($"ns{k.ToString(CultureInfo.InvariantCulture)}");
             if (!TryLookup(symbol.Value, out _))
             {
                 return symbol;

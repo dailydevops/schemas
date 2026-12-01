@@ -42,6 +42,6 @@ internal static class Fixture
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 }

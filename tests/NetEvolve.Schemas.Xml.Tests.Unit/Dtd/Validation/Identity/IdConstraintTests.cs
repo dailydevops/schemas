@@ -79,12 +79,12 @@ public class IdConstraintTests
     [Arguments("a:")]
     public async Task Id_ThatIsNotAName_ReportsXml5009AtTheAttribute(string value)
     {
-        var run = Run("<r ~id=\"" + value + "\"/>");
+        var run = Run($"<r ~id=\"{value}\"/>");
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5009.Code);
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected[0]);
-        await Assert.That(run.Issues[0].Message).Contains("'" + value + "'");
+        await Assert.That(run.Issues[0].Message).Contains($"'{value}'");
         await Assert.That(run.Issues[0].Message).Contains("not a name");
         await Assert.That(run.CountBeforeEnd).IsEqualTo(1);
     }
@@ -99,7 +99,7 @@ public class IdConstraintTests
     [Arguments("\U00010000x")]
     public async Task Id_ThatIsAName_IsValid(string value)
     {
-        var run = Run("<r id=\"" + value + "\"/>");
+        var run = Run($"<r id=\"{value}\"/>");
 
         await Assert.That(run.Issues).IsEmpty();
     }
@@ -164,7 +164,7 @@ public class IdConstraintTests
         {
             for (var n = 0; n < count; n++)
             {
-                step.StartElement(Element("e", "i" + n.ToString(CultureInfo.InvariantCulture), n + 1));
+                step.StartElement(Element("e", $"i{n.ToString(CultureInfo.InvariantCulture)}", n + 1));
             }
 
             await Assert.That(issues.Count).IsEqualTo(pass * count);

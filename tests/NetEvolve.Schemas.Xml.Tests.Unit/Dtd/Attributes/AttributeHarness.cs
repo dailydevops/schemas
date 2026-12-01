@@ -36,7 +36,7 @@ internal static class AttributeHarness
         var sink = new InfoRecordingSink();
         var status = reader.Pump(ref sink);
 
-        return status == XmlReadStatus.Completed ? sink.Dump : status + " " + reader.Diagnostic?.Code.Alias;
+        return status == XmlReadStatus.Completed ? sink.Dump : $"{status} {reader.Diagnostic?.Code.Alias}";
     }
 
     /// <summary>Reads the document from a stream that returns one byte per read.</summary>
@@ -48,7 +48,7 @@ internal static class AttributeHarness
         using var reader = new XmlStreamReader<InfoRecordingSink>(stream, sink, DtdOn, bufferSize: 1, leaveOpen: true);
         var status = await reader.ReadAsync(cancellationToken);
 
-        return status == XmlReadStatus.Completed ? sink.Dump : status + " " + reader.Diagnostic?.Code.Alias;
+        return status == XmlReadStatus.Completed ? sink.Dump : $"{status} {reader.Diagnostic?.Code.Alias}";
     }
 
     private static ReadOnlySequence<char> Segments(string xml)

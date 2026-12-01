@@ -50,7 +50,7 @@ internal static class ComparisonFixture
             "is" => ComparisonOperator.NodeIs,
             "<<" => ComparisonOperator.NodePrecedes,
             ">>" => ComparisonOperator.NodeFollows,
-            _ => throw new InvalidOperationException("Unknown operator: " + token),
+            _ => throw new InvalidOperationException($"Unknown operator: {token}"),
         };
 
     /// <summary>The general operator that has the same relation as a value operator.</summary>
@@ -63,7 +63,7 @@ internal static class ComparisonFixture
             "le" => "<=",
             "gt" => ">",
             "ge" => ">=",
-            _ => throw new InvalidOperationException("Unknown operator: " + valueToken),
+            _ => throw new InvalidOperationException($"Unknown operator: {valueToken}"),
         };
 
     public static ComparisonRelation Relation(string valueToken) =>
@@ -75,7 +75,7 @@ internal static class ComparisonFixture
             "le" => ComparisonRelation.LessThanOrEqual,
             "gt" => ComparisonRelation.GreaterThan,
             "ge" => ComparisonRelation.GreaterThanOrEqual,
-            _ => throw new InvalidOperationException("Unknown operator: " + valueToken),
+            _ => throw new InvalidOperationException($"Unknown operator: {valueToken}"),
         };
 
     /// <summary>A table with the entries of the numeric, string, and boolean types, as the composition root fills it.</summary>

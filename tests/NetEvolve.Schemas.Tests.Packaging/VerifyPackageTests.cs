@@ -152,7 +152,7 @@ public sealed class VerifyPackageTests
     )
     {
         var directory = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "verify-package-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"verify-package-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         var nuspec = new StringBuilder()
             .Append("<package xmlns=\"http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd\"><metadata>")

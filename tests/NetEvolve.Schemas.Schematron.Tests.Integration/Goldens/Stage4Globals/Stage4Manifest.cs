@@ -72,7 +72,7 @@ internal sealed record Stage4Manifest
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The stage 4 record is not valid JSON: " + exception.Message, exception);
+            throw new InvalidDataException($"The stage 4 record is not valid JSON: {exception.Message}", exception);
         }
     }
 

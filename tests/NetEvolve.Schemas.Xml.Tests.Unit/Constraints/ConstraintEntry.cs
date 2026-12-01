@@ -28,5 +28,5 @@ internal sealed record ConstraintEntry(
 )
 {
     /// <summary>Gets the key of the entry, the family and the name: a name such as Entity Declared exists in two families.</summary>
-    internal string Key => Kind + "/" + Name;
+    internal string Key => $"{Kind}/{Name}";
 }

@@ -84,6 +84,6 @@ internal static class Fx
         }
 
         content.Add(Sequence(select, line + 1 + parameters.Length));
-        return Function("f:" + name, type, line, [.. content]);
+        return Function($"f:{name}", type, line, [.. content]);
     }
 }

@@ -31,7 +31,7 @@ internal static class XsdRuleLookup
             }
         }
 
-        throw new InvalidOperationException("The rule catalog has no rule '" + id + "'.");
+        throw new InvalidOperationException($"The rule catalog has no rule '{id}'.");
     }
 
     /// <summary>Finds the rule with a code; a code missing from the catalog is a defect and throws.</summary>

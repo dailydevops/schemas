@@ -96,7 +96,7 @@ internal sealed class IdentityConstraintReference
             reporter.Report(
                 XsdRuleCodes.SrcResolve,
                 element.Location,
-                "The prefix or the value of ref '" + text + "' is not valid."
+                $"The prefix or the value of ref '{text}' is not valid."
             );
             return null;
         }
@@ -124,7 +124,7 @@ internal sealed class IdentityConstraintReference
             || found is not IdentityConstraintDefinition target
         )
         {
-            reporter.Report(XsdRuleCodes.SrcResolve, Location, "The identity constraint " + Name + " is not declared.");
+            reporter.Report(XsdRuleCodes.SrcResolve, Location, $"The identity constraint {Name} is not declared.");
             return false;
         }
 
@@ -133,13 +133,7 @@ internal sealed class IdentityConstraintReference
             reporter.Report(
                 XsdRuleLookup.Find(XsdRuleCodes.SrcIdentityConstraint),
                 Location,
-                "The identity constraint "
-                    + Name
-                    + " is a "
-                    + target.ConstraintKind
-                    + ", not a "
-                    + ConstraintKind
-                    + ".",
+                $"The identity constraint {Name} is a {target.ConstraintKind}, not a {ConstraintKind}.",
                 "src-identity-constraint.5"
             );
             return false;

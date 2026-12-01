@@ -18,7 +18,7 @@ public class DerivationValidRestrictionTests
     private async Task AssertSingle(string clause)
     {
         await Assert.That(_f.Issues).Count().IsEqualTo(1);
-        await Assert.That(_f.Issues[0].Constraint).IsEqualTo(Rule + "." + clause);
+        await Assert.That(_f.Issues[0].Constraint).IsEqualTo($"{Rule}.{clause}");
         await Assert.That(FakeRules.Find(_f.Issues[0].Code).Id).IsEqualTo(Rule);
         await Assert.That(_f.Issues[0].Location.Line).IsEqualTo(7);
     }

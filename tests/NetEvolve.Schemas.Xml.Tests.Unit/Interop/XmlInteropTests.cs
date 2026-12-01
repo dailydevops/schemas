@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Interop;
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Interop;
 
 using System;
 using System.Collections.Generic;
@@ -55,7 +55,7 @@ public class XmlInteropTests
     {
         var prefix = tree.Names.GetString(name.Prefix);
         var ns = tree.Names.GetString(name.NamespaceUri);
-        return (prefix.Length == 0 ? string.Empty : prefix + ":")
+        return (prefix.Length == 0 ? string.Empty : $"{prefix}:")
             + tree.Names.GetString(name.Local)
             + (ns.Length == 0 ? string.Empty : "{" + ns + "}");
     }
@@ -74,7 +74,7 @@ public class XmlInteropTests
                 var bindings = new List<string>();
                 for (var ns = node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
                 {
-                    bindings.Add(tree.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+                    bindings.Add($"{tree.Names.GetString(ns.Name.Local)}={ns.StringValue}");
                 }
 
                 bindings.Sort(StringComparer.Ordinal);

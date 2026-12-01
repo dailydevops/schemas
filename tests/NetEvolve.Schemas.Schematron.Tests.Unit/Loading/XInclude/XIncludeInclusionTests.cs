@@ -53,7 +53,7 @@ public class XIncludeInclusionTests
         var outcome = Run(Doc(Inc("part.xml")), files);
 
         await Assert.That(outcome.Ok).IsTrue();
-        await Assert.That(outcome.Text).IsEqualTo("<root><p" + Base + "part.xml\">expanded</p></root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root><p{Base}part.xml\">expanded</p></root>");
     }
 
     [Test]
@@ -89,11 +89,11 @@ public class XIncludeInclusionTests
     {
         var files = new FakeResources().Add("file:///a/part.xml", "<p/>");
 
-        var outcome = Run(Doc("a" + Inc("part.xml", " accept=\"text/xml\"") + "b"), files);
+        var outcome = Run(Doc($"a{Inc("part.xml", " accept=\"text/xml\"")}b"), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Problems.Count).IsEqualTo(0);
-        await Assert.That(outcome.Text).IsEqualTo("<root>a<p" + Base + "part.xml\"></p>b</root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root>a<p{Base}part.xml\"></p>b</root>");
         await Assert.That(files.Requests).IsEquivalentTo(["file:///a/part.xml"]);
     }
 
@@ -104,7 +104,7 @@ public class XIncludeInclusionTests
 
         var outcome = Run(Doc(Inc("part.xml", " parse=\"xml\"")), files);
 
-        await Assert.That(outcome.Text).IsEqualTo("<root><p" + Base + "part.xml\"></p></root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root><p{Base}part.xml\"></p></root>");
     }
 
     [Test]
@@ -114,7 +114,7 @@ public class XIncludeInclusionTests
 
         var outcome = Run(Doc(Inc("part.xml")), files);
 
-        await Assert.That(outcome.Text).IsEqualTo("<root><!--c--><p" + Base + "part.xml\"><q></q></p><?pi d?></root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root><!--c--><p{Base}part.xml\"><q></q></p><?pi d?></root>");
     }
 
     [Test]
@@ -143,7 +143,7 @@ public class XIncludeInclusionTests
     {
         var files = new FakeResources().Add("file:///a/t.txt", "hello <not-xml>");
 
-        var outcome = Run(Doc("a" + Inc("t.txt", " parse=\"text\"") + "b"), files);
+        var outcome = Run(Doc($"a{Inc("t.txt", " parse=\"text\"")}b"), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Text).IsEqualTo("<root>ahello <not-xml>b</root>");
@@ -166,15 +166,15 @@ public class XIncludeInclusionTests
         var files = new FakeResources().Add("file:///a/part.xml", "<p/>");
         var fallback = Fallback("<f>t<!--c--><?p d?></f>text");
 
-        var outcome = Run(Doc(Inc("part.xml", string.Empty, fallback) + "z"), files);
+        var outcome = Run(Doc($"{Inc("part.xml", string.Empty, fallback)}z"), files);
 
-        await Assert.That(outcome.Text).IsEqualTo("<root><p" + Base + "part.xml\"></p>z</root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root><p{Base}part.xml\"></p>z</root>");
     }
 
     [Test]
     public async Task Fallback_IsUsedWhenTheResourceIsMissing()
     {
-        var content = "<x/>text" + Fallback("<f a=\"1\">t</f>tail") + "<y/>";
+        var content = $"<x/>text{Fallback("<f a=\"1\">t</f>tail")}<y/>";
 
         var outcome = Run(Doc(Inc("none.xml", string.Empty, content)), new FakeResources());
 
@@ -191,7 +191,7 @@ public class XIncludeInclusionTests
         var outcome = Run(Doc(Inc("none.xml", string.Empty, Fallback(Inc("other.xml")))), files);
 
         await Assert.That(outcome.Ok).IsTrue();
-        await Assert.That(outcome.Text).IsEqualTo("<root><o" + Base + "other.xml\"></o></root>");
+        await Assert.That(outcome.Text).IsEqualTo($"<root><o{Base}other.xml\"></o></root>");
     }
 
     [Test]
@@ -231,7 +231,7 @@ public class XIncludeInclusionTests
     {
         // The fixture of the include resolution of issue 202, with the inclusion done by XInclude.
         var files = new FakeResources()
-            .Add("file:///a/sub/lib.xml", "<lib xmlns:xi=\"" + Xi + "\"><xi:include href=\"p.xml\"/></lib>")
+            .Add("file:///a/sub/lib.xml", $"<lib xmlns:xi=\"{Xi}\"><xi:include href=\"p.xml\"/></lib>")
             .Add("file:///a/sub/p.xml", "<p/>");
 
         var outcome = Run(Doc(Inc("sub/lib.xml")), files, systemId: "file:///a/root.xml");
@@ -298,7 +298,7 @@ public class XIncludeInclusionTests
     public async Task Base_OfNestedIncludedContent_IsRelativeToTheIncludingDocument()
     {
         var files = new FakeResources()
-            .Add("file:///a/sub/lib.xml", "<lib xmlns:xi=\"" + Xi + "\"><xi:include href=\"../p.xml\"/></lib>")
+            .Add("file:///a/sub/lib.xml", $"<lib xmlns:xi=\"{Xi}\"><xi:include href=\"../p.xml\"/></lib>")
             .Add("file:///a/p.xml", "<p/>");
 
         var outcome = Run(Doc(Inc("sub/lib.xml")), files);
@@ -324,10 +324,10 @@ public class XIncludeInclusionTests
     public async Task Positions_OfIncludedElements_AreThePositionOfTheXIncludeElement()
     {
         var files = new FakeResources()
-            .Add("file:///a/lib.xml", "\n\n<lib xmlns:xi=\"" + Xi + "\">\n<xi:include href=\"p.xml\"/></lib>")
+            .Add("file:///a/lib.xml", $"\n\n<lib xmlns:xi=\"{Xi}\">\n<xi:include href=\"p.xml\"/></lib>")
             .Add("file:///a/p.xml", "\n\n\n<p/>");
 
-        var outcome = Run(Doc("\n  " + Inc("lib.xml")), files);
+        var outcome = Run(Doc($"\n  {Inc("lib.xml")}"), files);
         var tree = (XmlDocumentTree)outcome.Document.Tree!;
         var lib = FirstChildElement(outcome.Document);
 
@@ -351,12 +351,12 @@ public class XIncludeInclusionTests
     public async Task Attributes_OfIncludeAndFallbackThatXIncludeDoesNotReadAreIgnored()
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
-        var fallback = "<xi:fallback id=\"x\">" + Inc("never.xml") + "</xi:fallback>";
+        var fallback = $"<xi:fallback id=\"x\">{Inc("never.xml")}</xi:fallback>";
 
         var loaded = Run(Doc(Inc("p.xml", " xml:lang=\"en\"", fallback)), files);
         var missing = Run(Doc(Inc("none.xml", " xml:lang=\"en\"", "<xi:fallback id=\"x\"><f/></xi:fallback>")), files);
 
-        await Assert.That(loaded.Text).IsEqualTo("<root><p" + Base + "p.xml\" lang=\"\"></p></root>");
+        await Assert.That(loaded.Text).IsEqualTo($"<root><p{Base}p.xml\" lang=\"\"></p></root>");
         await Assert.That(files.Requests).IsEquivalentTo(["file:///a/p.xml", "file:///a/none.xml"]);
         await Assert.That(missing.Text).IsEqualTo("<root><f></f></root>");
     }

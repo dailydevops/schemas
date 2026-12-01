@@ -57,8 +57,8 @@ public class SeamShapeTests
     ];
 
     private static Type Seam(string name) =>
-        typeof(SchematronValidatorBuilder).Assembly.GetType(SeamNamespace + "." + name)
-        ?? throw new InvalidOperationException("Missing seam type " + name);
+        typeof(SchematronValidatorBuilder).Assembly.GetType($"{SeamNamespace}.{name}")
+        ?? throw new InvalidOperationException($"Missing seam type {name}");
 
     [Test]
     public async Task Seams_Interfaces_ExistAndAreInternal()

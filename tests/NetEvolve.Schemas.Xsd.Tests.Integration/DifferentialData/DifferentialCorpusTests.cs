@@ -34,7 +34,7 @@ public class DifferentialCorpusTests
         foreach (var differentialCase in await DifferentialCorpus.LoadAsync(cancellationToken))
         {
             if (
-                differentialCase.Id.StartsWith(testSet + "/", StringComparison.Ordinal)
+                differentialCase.Id.StartsWith($"{testSet}/", StringComparison.Ordinal)
                 && !tracked.ContainsKey(differentialCase.Id)
             )
             {

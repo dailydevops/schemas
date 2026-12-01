@@ -185,7 +185,7 @@ public class CollationWiringTests
             .Build();
         if (!XPathParser.TryParse(expression.AsSpan(), XPathVersion.V31, out var syntax, out var diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(

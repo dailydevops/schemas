@@ -112,7 +112,7 @@ public class BenchmarkGateTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var dir = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "gate-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"gate-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         var file = Path.Combine(dir, "results.json");
         await File.WriteAllTextAsync(file, Results(100, 0, 200, 200, 24), cancellationToken);
@@ -137,7 +137,7 @@ public class BenchmarkGateTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var dir = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "gate-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"gate-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         var file = Path.Combine(dir, "results.json");
         await File.WriteAllTextAsync(file, Results(100, 0, 200, 200, 24), cancellationToken);

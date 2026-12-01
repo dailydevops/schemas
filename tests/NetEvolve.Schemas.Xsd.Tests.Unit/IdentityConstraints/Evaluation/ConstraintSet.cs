@@ -35,7 +35,7 @@ internal sealed class ConstraintSet
     /// <summary>Declares the constraints, given as schema text, on the element of that local name.</summary>
     public ConstraintSet On(string element, params string[] constraints)
     {
-        var text = Header + "<xs:element name=\"x\">\n" + string.Concat(constraints) + "\n</xs:element>\n</xs:schema>";
+        var text = $"{Header}<xs:element name=\"x\">\n{string.Concat(constraints)}\n</xs:element>\n</xs:schema>";
         var reporter = new XsdIssueReporter(_collector);
         var document = SchemaDocumentParser.Parse(text.AsSpan(), "file:///t.xsd", reporter);
         var declaration = document.Root!.GetChildNode(0);

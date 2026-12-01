@@ -58,7 +58,7 @@ internal readonly struct TypeSelection
         reporter.Report(
             XsdRuleCodes.CvcType,
             location,
-            "The type table of element '" + element.LocalName + "' selected xs:error, which has no valid instance."
+            $"The type table of element '{element.LocalName}' selected xs:error, which has no valid instance."
         );
         return false;
     }

@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Stage4Globals;
+namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Stage4Globals;
 
 using System.Buffers;
 using System.Text;
@@ -51,7 +51,7 @@ internal static class Stage4OwnSchemaRunner
             foreach (var document in schema.Documents)
             {
                 var id = $"{name}/{Path.GetFileName(document.Path)}";
-                var testSet = "stage4-" + name;
+                var testSet = $"stage4-{name}";
                 var instancePath = Path.Combine(stageDirectory, "documents", document.Path);
                 var instance = File.ReadAllBytes(instancePath);
                 var (observation, problem) = Validate(
@@ -112,7 +112,7 @@ internal static class Stage4OwnSchemaRunner
         var errors = svrl.Descendants(Svrl + "error").Select(e => e.ToString(SaveOptions.DisableFormatting)).ToList();
         if (errors.Count > 0)
         {
-            return (null, "The SVRL holds an svrl:error: " + string.Join(" ", errors));
+            return (null, $"The SVRL holds an svrl:error: {string.Join(" ", errors)}");
         }
 
         var fired = svrl.Descendants(Svrl + "fired-rule")

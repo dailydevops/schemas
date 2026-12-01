@@ -21,8 +21,7 @@ public class AccumulatorRunTests
 
     private static string Schema(string declarations, string context, string test) =>
         Wrap(
-            declarations
-                + $"<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
+            $"{declarations}<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"{test}\">Failed.</assert></rule></pattern>",
             Attributes
         );
 

@@ -23,11 +23,11 @@ internal sealed record HostileCase(
 )
 {
     /// <summary>The base address of the documents of a case.</summary>
-    public string BaseUri => "file:///hostile/" + Id + "/";
+    public string BaseUri => $"file:///hostile/{Id}/";
 
-    public string SchemaUri => BaseUri + "schema.xsd";
+    public string SchemaUri => $"{BaseUri}schema.xsd";
 
-    public string InstanceUri => BaseUri + "instance.xml";
+    public string InstanceUri => $"{BaseUri}instance.xml";
 
     public override string ToString() => Id;
 }

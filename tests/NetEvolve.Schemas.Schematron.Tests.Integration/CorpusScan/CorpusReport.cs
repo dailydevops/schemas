@@ -18,7 +18,7 @@ internal static class CorpusReport
 
         foreach (var scan in scans)
         {
-            blocks.Add("### " + scan.Name);
+            blocks.Add($"### {scan.Name}");
             if (scan.Elements.Count == 0 && scan.Functions.Count == 0)
             {
                 blocks.Add("No XSLT constructs found.");
@@ -28,11 +28,11 @@ internal static class CorpusReport
             if (scan.Unresolved.Count > 0)
             {
                 blocks.Add("Unresolved includes:");
-                blocks.Add(string.Join("\n", scan.Unresolved.Select(u => "- `" + u + "`")));
+                blocks.Add(string.Join("\n", scan.Unresolved.Select(u => $"- `{u}`")));
             }
         }
 
-        return string.Join("\n\n", blocks) + "\n";
+        return $"{string.Join("\n\n", blocks)}\n";
     }
 
     private static void AddTable(List<string> blocks, string heading, IReadOnlyDictionary<string, int> counts)

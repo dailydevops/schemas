@@ -137,7 +137,7 @@ public class XmlIdTests
         ArgumentNullException.ThrowIfNull(type);
 
         var tree = XmlDocumentLoader.Load(
-            ("<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST r xml:id " + type + " #IMPLIED>]><r xml:id=\" q \"/>").AsSpan(),
+            ($"<!DOCTYPE r [<!ELEMENT r ANY><!ATTLIST r xml:id {type} #IMPLIED>]><r xml:id=\" q \"/>").AsSpan(),
             On.WithDtdProcessing(true)
         );
         var attribute = tree.Document.FirstChild.FirstAttribute;

@@ -8,8 +8,7 @@ public class WhitespaceDeclarationBuildTests
 {
     private static string Schema(string declaration) =>
         Wrap(
-            declaration
-                + "<pattern id=\"p\"><rule context=\"doc\"><assert test=\"true()\">Ok.</assert></rule></pattern>",
+            $"{declaration}<pattern id=\"p\"><rule context=\"doc\"><assert test=\"true()\">Ok.</assert></rule></pattern>",
             " queryBinding=\"xslt2\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\""
         );
 

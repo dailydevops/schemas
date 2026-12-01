@@ -103,7 +103,7 @@ internal static class CompileChecks
             var (name, location) = context.NotationValues[i];
             if (!context.Registry.TryGet(XsdSymbolSpace.Notations, name, out _))
             {
-                reporter.Report(XsdRuleCodes.SrcResolve, location, "No notation named '" + name + "' is declared.");
+                reporter.Report(XsdRuleCodes.SrcResolve, location, $"No notation named '{name}' is declared.");
             }
         }
 

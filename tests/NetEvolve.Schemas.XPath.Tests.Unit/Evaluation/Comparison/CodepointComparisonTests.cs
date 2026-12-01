@@ -67,8 +67,8 @@ public class CodepointComparisonTests
     [Test]
     public async Task ThePositionOfTheDifference_IsAfterACommonPrefixOfSurrogates()
     {
-        var left = "a" + Supplementary(0x10000) + Basic(0xFFFF);
-        var right = "a" + Supplementary(0x10000) + Supplementary(0x10000);
+        var left = $"a{Supplementary(0x10000)}{Basic(0xFFFF)}";
+        var right = $"a{Supplementary(0x10000)}{Supplementary(0x10000)}";
 
         await Assert.That(CodepointComparison.Compare(left, right)).IsLessThan(0);
         await Assert.That(CodepointComparison.Compare(right, left)).IsGreaterThan(0);

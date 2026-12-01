@@ -47,7 +47,7 @@ public class PatternIdStartMatchTests
         _ = matcher.Matches(compiled, run, new XPathNode(node), out var matched);
         if (matched)
         {
-            found.Add(node.Kind + ":" + node.Tree!.Names.GetString(node.Name.Local));
+            found.Add($"{node.Kind}:{node.Tree!.Names.GetString(node.Name.Local)}");
         }
 
         for (var attribute = node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextSibling)

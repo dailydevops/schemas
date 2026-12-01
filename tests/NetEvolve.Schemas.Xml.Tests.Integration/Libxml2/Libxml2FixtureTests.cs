@@ -128,7 +128,7 @@ public class Libxml2FixtureTests
     public async Task ErrorCatalog_AndRunner_ReadAFolderLikeTheArchive(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "libxml2-fixture-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), $"libxml2-fixture-{Guid.NewGuid().ToString("N")}");
         try
         {
             _ = Directory.CreateDirectory(Path.Combine(root, "test", "errors"));
@@ -159,7 +159,7 @@ public class Libxml2FixtureTests
     public async Task RegexCatalog_ReadsAFolderLikeTheArchive(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "libxml2-fixture-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), $"libxml2-fixture-{Guid.NewGuid().ToString("N")}");
         try
         {
             _ = Directory.CreateDirectory(Path.Combine(root, "test", "regexp"));

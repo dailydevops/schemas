@@ -31,7 +31,7 @@ internal static class ConstraintTestIndex
             {
                 if (Attribute.IsDefined(method, typeof(TestAttribute)))
                 {
-                    _ = tests.Add(name[root.Length..] + "." + method.Name);
+                    _ = tests.Add($"{name[root.Length..]}.{method.Name}");
                 }
             }
         }

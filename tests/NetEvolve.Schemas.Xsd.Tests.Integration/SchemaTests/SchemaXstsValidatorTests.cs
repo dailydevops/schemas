@@ -9,11 +9,11 @@ public class SchemaXstsValidatorTests
 {
     private const string Xs = "http://www.w3.org/2001/XMLSchema";
 
-    private static string Schema(string body) => "<xs:schema xmlns:xs=\"" + Xs + "\">" + body + "</xs:schema>";
+    private static string Schema(string body) => $"<xs:schema xmlns:xs=\"{Xs}\">{body}</xs:schema>";
 
     private static XstsSelectedCase Case(string version, bool expectValid, XstsKind kind, params string[] documents) =>
         new(
-            version + "/g/n",
+            $"{version}/g/n",
             version,
             expectValid,
             new XstsCase("set", "g", "n", kind, documents, null, "accepted", [], [])

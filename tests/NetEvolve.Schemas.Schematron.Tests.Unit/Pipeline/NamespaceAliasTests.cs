@@ -22,7 +22,7 @@ public class NamespaceAliasTests
 
     private static string Principal(string body) =>
         Wrap(
-            "<ns prefix=\"f\" uri=\"urn:f\"/>" + body,
+            $"<ns prefix=\"f\" uri=\"urn:f\"/>{body}",
             $" queryBinding=\"xslt2\" schematronEdition=\"2025\" {Xsl} xmlns:f=\"urn:f\" xmlns:axsl=\"urn:alias\" xmlns:other=\"urn:other\""
         );
 
@@ -48,7 +48,7 @@ public class NamespaceAliasTests
     public async Task LiteralElement_InTheAliasedNamespace_GetsTheResultNamespace()
     {
         var result = Run(
-            "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>" + Make,
+            $"<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>{Make}",
             $"namespace-uri(f:make()) = '{XslUri}' and local-name(f:make()) = 'template' and name(f:make()) = 'xsl:template'"
         );
 
@@ -59,7 +59,7 @@ public class NamespaceAliasTests
     public async Task LiteralAttribute_InTheAliasedNamespace_GetsTheResultNamespace()
     {
         var result = Run(
-            "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>" + Make,
+            $"<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>{Make}",
             $"namespace-uri(f:make()/@*[local-name() = 'mode']) = '{XslUri}' and namespace-uri(f:make()/@match) = ''"
         );
 
@@ -144,7 +144,7 @@ public class NamespaceAliasTests
                 "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"xsl\"/>"
             ),
             "namespace-uri(f:make()) = 'urn:other'",
-            "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"other\"/>" + Make
+            $"<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"other\"/>{Make}"
         );
 
         await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
@@ -164,12 +164,12 @@ public class NamespaceAliasTests
         var failure = BuildFailure(Principal(declaration + Rule("true()")));
 
         await Assert
-            .That(failure.Message + "|" + string.Join("|", failure.Issues.Select(issue => issue.Constraint)))
+            .That($"{failure.Message}|{string.Join("|", failure.Issues.Select(issue => issue.Constraint))}")
             .Contains(expected);
     }
 
     private static ISchematronValidator FromModule(string module, string test, string? principalBody = null) =>
-        Builder(Principal("<xsl:import href=\"lib.xsl\"/>" + principalBody + Rule(test)))
+        Builder(Principal($"<xsl:import href=\"lib.xsl\"/>{principalBody}{Rule(test)}"))
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();
 }

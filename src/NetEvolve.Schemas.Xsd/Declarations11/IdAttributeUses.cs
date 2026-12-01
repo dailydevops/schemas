@@ -93,11 +93,7 @@ internal static class IdAttributeUses
                 reporter.Report(
                     rule,
                     use.Location,
-                    "The attribute '"
-                        + use.Name
-                        + "' has an ID type, and an earlier attribute of the "
-                        + target
-                        + " has one: XSD 1.0 allows one.",
+                    $"The attribute '{use.Name}' has an ID type, and an earlier attribute of the {target} has one: XSD 1.0 allows one.",
                     clause
                 );
             }

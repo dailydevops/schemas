@@ -109,7 +109,7 @@ public class SubstitutionGroupTests
         var (groups, issues) = Build(head, viaExt, viaRes);
 
         await Assert.That(issues.Count).IsEqualTo(0);
-        await Assert.That(Names(groups.GetMembers(head))).IsEqualTo("head," + survivor);
+        await Assert.That(Names(groups.GetMembers(head))).IsEqualTo($"head,{survivor}");
     }
 
     [Test]

@@ -25,10 +25,10 @@ public class BinaryLexicalScanTests
         {
             foreach (var form in new[] { Plain(length), Wrapped(length) })
             {
-                await AssertSame(form + " ", BinaryKind.Base64Binary);
-                await AssertSame(" " + form, BinaryKind.Base64Binary);
-                await AssertSame(form + "=", BinaryKind.Base64Binary);
-                await AssertSame(form + "A", BinaryKind.Base64Binary);
+                await AssertSame($"{form} ", BinaryKind.Base64Binary);
+                await AssertSame($" {form}", BinaryKind.Base64Binary);
+                await AssertSame($"{form}=", BinaryKind.Base64Binary);
+                await AssertSame($"{form}A", BinaryKind.Base64Binary);
                 for (var i = 0; i < form.Length; i++)
                 {
                     foreach (var bad in new[] { '!', '=', ' ', 'ä', 'Ā', '\ud800', '-', '_' })
@@ -127,10 +127,10 @@ public class BinaryLexicalScanTests
             yield return Wrapped(length);
 
             var data = plain[..(plain.Length / 4 * 4)];
-            yield return data + "AQ==";
-            yield return data + "AAA=";
-            yield return data + "AQ =";
-            yield return data + "A Q= =";
+            yield return $"{data}AQ==";
+            yield return $"{data}AAA=";
+            yield return $"{data}AQ =";
+            yield return $"{data}A Q= =";
         }
     }
 

@@ -118,7 +118,7 @@ public class DtdValidatorBuilderTests
     [Test]
     public async Task Flag_OfTheGeneralEntities_EnablesOnlyExternalGeneralEntities()
     {
-        var xml = GeneralHarness.Doc(GeneralHarness.ExternalE + "<!ELEMENT doc ANY><!ELEMENT a EMPTY>", "&e;");
+        var xml = GeneralHarness.Doc($"{GeneralHarness.ExternalE}<!ELEMENT doc ANY><!ELEMENT a EMPTY>", "&e;");
         var resolver = GeneralHarness.Serving("<a/>");
 
         var withoutFlag = Run(xml, b => b.WithResolver(resolver).WithAllowExternalSubset(true), Main);

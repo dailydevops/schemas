@@ -209,7 +209,7 @@ internal sealed class CompilationRun
             _reporter.Report(
                 XsdRuleCodes.SchemaReference,
                 where,
-                "The target namespace of the schema document '" + reference + "' is not '" + expected + "'."
+                $"The target namespace of the schema document '{reference}' is not '{expected}'."
             );
             return new SchemaDocument(document.BaseUri, null, null, false);
         }
@@ -262,11 +262,7 @@ internal sealed class CompilationRun
                     document.ReadError.Position.Line,
                     document.ReadError.Position.Column
                 ),
-                "The schema document '"
-                    + (document.BaseUri ?? "(unnamed)")
-                    + "' could not be read: "
-                    + document.ReadError.Message
-                    + "."
+                $"The schema document '{document.BaseUri ?? "(unnamed)"}' could not be read: {document.ReadError.Message}."
             );
         }
 
@@ -318,10 +314,7 @@ internal sealed class CompilationRun
                 if (
                     uri is null
                     || seen.Add(
-                        uri
-                            + "\u0000"
-                            + unit.EffectiveNamespace
-                            + (unit.Overrides is null ? string.Empty : "\u0001" + unit.Overrides.Key)
+                        $"{uri}\u0000{unit.EffectiveNamespace}{(unit.Overrides is null ? string.Empty : $"\u0001{unit.Overrides.Key}")}"
                     )
                 )
                 {

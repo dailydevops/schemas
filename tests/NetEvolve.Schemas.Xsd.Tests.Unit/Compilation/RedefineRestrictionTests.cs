@@ -20,16 +20,16 @@ public class RedefineRestrictionTests
     {
         var resolver = new MapResolver().Add("file:///a.xsd", Schema(original));
         return Compile(
-            Schema("<xs:redefine schemaLocation=\"a.xsd\">" + redefinition + "</xs:redefine>"),
+            Schema($"<xs:redefine schemaLocation=\"a.xsd\">{redefinition}</xs:redefine>"),
             version,
             resolver
         );
     }
 
-    private static string Group(string content) => "<xs:group name=\"g\">" + content + "</xs:group>";
+    private static string Group(string content) => $"<xs:group name=\"g\">{content}</xs:group>";
 
     private static string AttributeGroup(string content) =>
-        "<xs:attributeGroup name=\"g\">" + content + "</xs:attributeGroup>";
+        $"<xs:attributeGroup name=\"g\">{content}</xs:attributeGroup>";
 
     [Test]
     [Arguments("<xs:sequence><xs:element name=\"a\"/></xs:sequence>")]
@@ -130,7 +130,7 @@ public class RedefineRestrictionTests
         await Assert.That(compilation.Result.Issues.Count).IsEqualTo(1);
         await Assert.That(compilation.Result.Issues[0].Code).IsEqualTo(XsdRuleCodes.SrcRedefine);
         await Assert.That(compilation.Result.Issues[0].Constraint).IsEqualTo("src-redefine.7.2.2");
-        await Assert.That(compilation.Result.Issues[0].Message).Contains("derivation-ok-restriction." + clause);
+        await Assert.That(compilation.Result.Issues[0].Message).Contains($"derivation-ok-restriction.{clause}");
     }
 
     [Test]

@@ -77,7 +77,7 @@ public class XmlReferenceResolverTests
     [Arguments("&#99999999999999999999;")]
     public async Task TryResolve_IllegalCharacterReference_ReportsLegalCharacter(string text)
     {
-        var (error, _, offset) = Resolve("ab" + text);
+        var (error, _, offset) = Resolve($"ab{text}");
 
         await Assert.That(error).IsEqualTo(XmlErrorCodes.XML0009);
         await Assert.That(offset).IsEqualTo(2);
@@ -101,7 +101,7 @@ public class XmlReferenceResolverTests
     [Arguments("&#")]
     public async Task TryResolve_MalformedReference_ReportsReferenceSyntax(string text)
     {
-        var (error, _, offset) = Resolve("ab" + text);
+        var (error, _, offset) = Resolve($"ab{text}");
 
         await Assert.That(error).IsEqualTo(XmlErrorCodes.XML0016);
         await Assert.That(offset).IsEqualTo(2);
@@ -114,7 +114,7 @@ public class XmlReferenceResolverTests
     [Arguments("&foo;")]
     public async Task TryResolve_UnknownEntity_ReportsEntityDeclared(string text)
     {
-        var (error, _, offset) = Resolve("ab" + text);
+        var (error, _, offset) = Resolve($"ab{text}");
 
         await Assert.That(error).IsEqualTo(XmlErrorCodes.XML0008);
         await Assert.That(offset).IsEqualTo(2);

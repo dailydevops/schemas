@@ -547,6 +547,6 @@ public class GlobalEvaluationTests
             out var compiled
         )
             ? compiled
-            : throw new InvalidOperationException("The assertion does not compile: " + Codes(fixture.Problems));
+            : throw new InvalidOperationException($"The assertion does not compile: {Codes(fixture.Problems)}");
     }
 }

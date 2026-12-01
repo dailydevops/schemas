@@ -335,11 +335,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
                 {
                     Report(
                         target.Location,
-                        "The key '"
-                            + definition.Name.LocalName
-                            + "' has no value for the field '"
-                            + definition.Fields[i]
-                            + "'.",
+                        $"The key '{definition.Name.LocalName}' has no value for the field '{definition.Fields[i]}'.",
                         "cvc-identity-constraint.4.2.1"
                     );
                 }
@@ -527,11 +523,11 @@ internal sealed class IdentityConstraintListener : ValidationListener
             var value = sequence.Lexicals[i];
             text +=
                 (i == 0 ? "'" : ", '")
-                + (value.Length <= MaxReportedValue ? value : value.AsSpan(0, MaxReportedValue).ToString() + "...")
+                + (value.Length <= MaxReportedValue ? value : $"{value.AsSpan(0, MaxReportedValue).ToString()}...")
                 + "'";
         }
 
-        return "[" + text + "]";
+        return $"[{text}]";
     }
 
     // The compiled paths of a constraint, shared by all its scopes and runs; immutable after construction.

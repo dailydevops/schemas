@@ -27,11 +27,11 @@ internal static class TypeFixture
     /// <summary>Parses the sequence type of <c>() instance of {type}</c>.</summary>
     public static SequenceType ParseType(string type)
     {
-        var text = "() instance of " + type;
+        var text = $"() instance of {type}";
         var parsed = XPathParser.TryParse(text.AsSpan(), out var expression, out var diagnostic);
         if (!parsed)
         {
-            throw new InvalidOperationException("The test type does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test type does not parse: {diagnostic.Code}");
         }
 
         return ((InstanceOfExpression)expression!).Type;
@@ -83,7 +83,7 @@ internal static class TypeFixture
         var parsed = XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic);
         if (!parsed)
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(syntax!, expression, Statics, Registry(), out var compiled, out diagnostic);
@@ -93,7 +93,7 @@ internal static class TypeFixture
     public static XdmSequence Evaluate(string expression)
     {
         var compiled = Compile(expression, out var diagnostic)
-            ?? throw new InvalidOperationException("The test expression does not compile: " + diagnostic.Code);
+            ?? throw new InvalidOperationException($"The test expression does not compile: {diagnostic.Code}");
 
         using var context = new XPathEvaluationContext();
         return compiled.Evaluate(context);

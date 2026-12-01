@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Integration.Differential;
 internal sealed class TempDirectory : IDisposable
 {
     public TempDirectory() =>
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "differential-" + Guid.NewGuid().ToString("N"));
+        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"differential-{Guid.NewGuid().ToString("N")}");
 
     public string Path { get; }
 

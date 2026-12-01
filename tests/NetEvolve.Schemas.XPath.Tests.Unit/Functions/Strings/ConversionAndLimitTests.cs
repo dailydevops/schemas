@@ -99,7 +99,7 @@ public class ConversionAndLimitTests
 
         AllocationAssert.NoAllocation(() => _ = function.Call(context, arguments), warmups: 50);
 
-        await Assert.That(Shown(local, arguments)).IsEqualTo("integer:" + (text.Length == 0 ? 0 : 4));
+        await Assert.That(Shown(local, arguments)).IsEqualTo($"integer:{(text.Length == 0 ? 0 : 4)}");
     }
 
     [Test]

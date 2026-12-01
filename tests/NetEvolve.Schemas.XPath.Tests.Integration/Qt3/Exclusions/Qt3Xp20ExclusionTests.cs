@@ -60,10 +60,10 @@ public class Qt3Xp20ExclusionTests
 
         var fromFiles = Qt3Xp20Exclusions
             .Load()
-            .Select(static e => e.CaseId + "\t" + e.Dependencies)
+            .Select(static e => $"{e.CaseId}\t{e.Dependencies}")
             .Order(StringComparer.Ordinal);
         var fromSelection = selection
-            .Excluded.Select(static e => e.CaseId + "\t" + e.Reason)
+            .Excluded.Select(static e => $"{e.CaseId}\t{e.Reason}")
             .Order(StringComparer.Ordinal);
 
         await Assert.That(fromFiles.SequenceEqual(fromSelection)).IsTrue();

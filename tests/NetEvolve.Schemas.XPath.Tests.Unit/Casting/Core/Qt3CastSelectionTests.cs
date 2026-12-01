@@ -177,6 +177,6 @@ public class Qt3CastSelectionTests
             parts[i] = Render(result[i]);
         }
 
-        return "(" + string.Join(", ", parts) + ")";
+        return $"({string.Join(", ", parts)})";
     }
 }

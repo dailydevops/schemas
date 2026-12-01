@@ -188,7 +188,7 @@ public class CollationFunctionTests
 
     [Test]
     public async Task DefaultCollation_ReturnsTheCodepointCollationUri() =>
-        await Assert.That(Shown("default-collation")).IsEqualTo("string:" + Codepoint);
+        await Assert.That(Shown("default-collation")).IsEqualTo($"string:{Codepoint}");
 
     [Test]
     public async Task DefaultCollation_WithAnArgument_IsNotResolved() =>
@@ -226,7 +226,7 @@ public class CollationFunctionTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 }

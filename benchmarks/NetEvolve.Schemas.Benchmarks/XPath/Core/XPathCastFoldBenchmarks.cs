@@ -67,7 +67,7 @@ public class XPathCastFoldBenchmarks
         [
             .. Expressions.Select(e =>
                 XPathEngine.TryCompile(e, e, Statics, XPathEngine.AllSlots, optimizations).Expression?.Compiled
-                ?? throw new InvalidOperationException("The expression does not compile: " + e)
+                ?? throw new InvalidOperationException($"The expression does not compile: {e}")
             ),
         ];
 }

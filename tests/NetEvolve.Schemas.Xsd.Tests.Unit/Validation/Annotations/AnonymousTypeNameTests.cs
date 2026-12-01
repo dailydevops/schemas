@@ -43,7 +43,7 @@ public sealed class AnonymousTypeNameTests
         var (r, a, n, b) = await NamesAsync(Schema, "urn:test:a.xsd", cancellationToken);
 
         await Assert.That(r.IsAnonymous).IsTrue();
-        await Assert.That(r.NamespaceName).IsEqualTo(Prefix + "urn%3Atest%3Aa.xsd");
+        await Assert.That(r.NamespaceName).IsEqualTo($"{Prefix}urn%3Atest%3Aa.xsd");
         await Assert.That(r.LocalName).IsEqualTo("type-1");
         await Assert.That(a.LocalName).IsEqualTo("type-2");
         await Assert.That(n.LocalName).IsEqualTo("type-3");

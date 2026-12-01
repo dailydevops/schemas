@@ -54,7 +54,7 @@ public class NameConstraintTests
     }
 
     private static string Ns(string token) =>
-        string.Equals(token, "L", StringComparison.Ordinal) ? string.Empty : "urn:" + token;
+        string.Equals(token, "L", StringComparison.Ordinal) ? string.Empty : $"urn:{token}";
 
     private static XPathQName Name(string ns, string local) => new(Ns(ns), local);
 

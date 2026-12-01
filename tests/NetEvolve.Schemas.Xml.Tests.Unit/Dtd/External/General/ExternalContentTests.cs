@@ -19,7 +19,7 @@ public class ExternalContentTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var run = Read(Doc(ExternalE, "A&e;B"), Serving(Markup));
-        var inline = Read(Doc(string.Empty, "A" + Markup + "B"), Serving(string.Empty));
+        var inline = Read(Doc(string.Empty, $"A{Markup}B"), Serving(string.Empty));
 
         await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Completed);
         await Assert.That(run.Events).IsEqualTo(MarkupEvents);
@@ -102,7 +102,7 @@ public class ExternalContentTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var declarations = "<!ENTITY i \"[&e;]\">" + ExternalE;
+        var declarations = $"<!ENTITY i \"[&e;]\">{ExternalE}";
 
         var run = Read(Doc(declarations, "&i;"), Serving("data"));
 
@@ -115,7 +115,7 @@ public class ExternalContentTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var declarations = "<!ENTITY i \"in\">" + ExternalE;
+        var declarations = $"<!ENTITY i \"in\">{ExternalE}";
 
         var run = Read(Doc(declarations, "&e;"), Serving("(&i;)"));
 

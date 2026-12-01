@@ -91,11 +91,7 @@ internal static class XPathLimitErrors
             new XPathDiagnostic(
                 code,
                 XPathErrorKind.Engine,
-                "The evaluation limit "
-                    + name
-                    + " of "
-                    + limit.ToString(CultureInfo.InvariantCulture)
-                    + " was exceeded.",
+                $"The evaluation limit {name} of {limit.ToString(CultureInfo.InvariantCulture)} was exceeded.",
                 location.Offset,
                 location.Length
             )

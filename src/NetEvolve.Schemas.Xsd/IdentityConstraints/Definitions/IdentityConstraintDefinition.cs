@@ -135,7 +135,7 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
                 reporter,
                 XsdRuleCodes.SchPropsCorrect,
                 element.Location,
-                "Two identity constraints have the expanded name " + name + "."
+                $"Two identity constraints have the expanded name {name}."
             );
             return null;
         }
@@ -170,7 +170,7 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
                 reporter,
                 XsdRuleCodes.SrcResolve,
                 Location,
-                "The identity constraint " + Refer + " is not declared or its namespace is not imported."
+                $"The identity constraint {Refer} is not declared or its namespace is not imported."
             );
         }
         else if (target.ConstraintKind == IdentityConstraintKind.Keyref)
@@ -286,13 +286,13 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
         var xpath = node.FindAttribute("xpath") ?? string.Empty;
         if (!XPathParser.TryParse(xpath.AsSpan(), out var tree, out var diagnostic))
         {
-            Report(reporter, code, node.Location, diagnostic.Message + " (offset " + diagnostic.Offset + ")");
+            Report(reporter, code, node.Location, $"{diagnostic.Message} (offset {diagnostic.Offset})");
             return false;
         }
 
         if (!profile.Accepts(tree!, out diagnostic))
         {
-            Report(reporter, code, node.Location, diagnostic.Message + " (offset " + diagnostic.Offset + ")");
+            Report(reporter, code, node.Location, $"{diagnostic.Message} (offset {diagnostic.Offset})");
             return false;
         }
 
@@ -300,7 +300,7 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
         var prefix = CollectBindings(tree!, node, found);
         if (prefix is not null)
         {
-            Report(reporter, code, node.Location, "The prefix '" + prefix + "' is not declared.");
+            Report(reporter, code, node.Location, $"The prefix '{prefix}' is not declared.");
             return false;
         }
 

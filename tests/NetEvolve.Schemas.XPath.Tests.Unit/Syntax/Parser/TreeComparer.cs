@@ -37,7 +37,7 @@ internal static class TreeComparer
                 var difference = Diff(
                     property.GetValue(expected),
                     property.GetValue(actual),
-                    path + "." + property.Name
+                    $"{path}.{property.Name}"
                 );
                 if (difference is not null)
                 {

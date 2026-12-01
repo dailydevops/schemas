@@ -26,14 +26,14 @@ public class ValidityConstraintTests
     [Test]
     public async Task StandaloneDocumentDeclaration_ExternallyDeclaredDefaultApplied_ReportsXml5003() =>
         await ReportsValidity(
-            Standalone + "<!DOCTYPE r SYSTEM \"ext.dtd\"><r/>",
+            $"{Standalone}<!DOCTYPE r SYSTEM \"ext.dtd\"><r/>",
             "XML5003",
             ("ext.dtd", ExternalDefault)
         );
 
     [Test]
     public async Task StandaloneDocumentDeclaration_ExternallyDeclaredDefaultSpecified_IsValid() =>
-        await IsValid(Standalone + "<!DOCTYPE r SYSTEM \"ext.dtd\"><r a=\"x\"/>", ("ext.dtd", ExternalDefault));
+        await IsValid($"{Standalone}<!DOCTYPE r SYSTEM \"ext.dtd\"><r a=\"x\"/>", ("ext.dtd", ExternalDefault));
 
     // Section 3, production 39.
     [Test]

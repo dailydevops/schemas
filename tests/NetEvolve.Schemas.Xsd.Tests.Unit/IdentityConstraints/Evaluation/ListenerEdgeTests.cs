@@ -125,12 +125,12 @@ public class ListenerEdgeTests
 
         var issues = IdcFixture.Run(
             IdcFixture.Schema(),
-            "<r><e a=\"" + value + "\"/><e a=\"" + value + "\"/></r>",
+            $"<r><e a=\"{value}\"/><e a=\"{value}\"/></r>",
             set.Listener()
         );
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains(new string('x', 64) + "...'");
+        await Assert.That(issues[0].Message).Contains($"{new string('x', 64)}...'");
         await Assert.That(issues[0].Message).DoesNotContain(new string('x', 65));
     }
 

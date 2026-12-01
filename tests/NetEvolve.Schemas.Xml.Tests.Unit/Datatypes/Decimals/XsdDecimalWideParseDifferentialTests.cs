@@ -35,7 +35,7 @@ public class XsdDecimalWideParseDifferentialTests
                     var negative = cases % 2 == 1;
                     if (negative)
                     {
-                        lexical = "-" + lexical;
+                        lexical = $"-{lexical}";
                     }
 
                     var result = XsdDecimal.Parse(lexical.AsSpan());

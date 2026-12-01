@@ -157,9 +157,7 @@ internal sealed class TypeTable
             reporter.Report(
                 XsdRuleCodes.TaPropsCorrect,
                 alternative.Location,
-                "The type of the alternative is neither xs:error nor derived from the declared type ("
-                    + result.ViolatedRule!.Id
-                    + ")."
+                $"The type of the alternative is neither xs:error nor derived from the declared type ({result.ViolatedRule!.Id})."
             );
         }
     }

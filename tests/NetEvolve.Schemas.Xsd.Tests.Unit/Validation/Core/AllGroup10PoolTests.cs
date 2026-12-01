@@ -28,7 +28,7 @@ public class AllGroup10PoolTests
         var validator = await SchemaValidator
             .ForXsd()
             .WithVersion(version)
-            .AddSchema((Head + Schema + "</xs:schema>").AsMemory(), "file:///s.xsd")
+            .AddSchema(($"{Head}{Schema}</xs:schema>").AsMemory(), "file:///s.xsd")
             .BuildAsync(cancellationToken);
         return await validator.ValidateAsync(instance.AsMemory(), "file:///i.xml", cancellationToken);
     }

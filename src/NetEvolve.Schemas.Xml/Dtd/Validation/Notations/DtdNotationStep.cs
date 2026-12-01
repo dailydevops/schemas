@@ -67,7 +67,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                     DtdValidityCodes.XML5026,
                     IssueSeverity.Error,
                     default,
-                    "notation '" + name + "' is declared more than once; the first declaration binds"
+                    $"notation '{name}' is declared more than once; the first declaration binds"
                 );
             }
         }
@@ -165,7 +165,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 DtdValidityCodes.XML5025,
                 IssueSeverity.Error,
                 default,
-                "unparsed entity '" + entity.Name + "' names the notation '" + notation + "', which is not declared"
+                $"unparsed entity '{entity.Name}' names the notation '{notation}', which is not declared"
             );
         }
     }
@@ -220,13 +220,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 DtdValidityCodes.XML5016,
                 IssueSeverity.Error,
                 default,
-                "element type '"
-                    + element
-                    + "' declares the NOTATION attribute '"
-                    + definition.Name
-                    + "' after '"
-                    + earlier[0].Name
-                    + "'"
+                $"element type '{element}' declares the NOTATION attribute '{definition.Name}' after '{earlier[0].Name}'"
             );
         }
 
@@ -236,11 +230,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 DtdValidityCodes.XML5017,
                 IssueSeverity.Error,
                 default,
-                "element type '"
-                    + element
-                    + "' is declared EMPTY but has the NOTATION attribute '"
-                    + definition.Name
-                    + "'"
+                $"element type '{element}' is declared EMPTY but has the NOTATION attribute '{definition.Name}'"
             );
         }
 
@@ -252,13 +242,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                     DtdValidityCodes.XML5025,
                     IssueSeverity.Error,
                     default,
-                    "attribute '"
-                        + definition.Name
-                        + "' of element type '"
-                        + element
-                        + "' lists the notation '"
-                        + notation
-                        + "', which is not declared"
+                    $"attribute '{definition.Name}' of element type '{element}' lists the notation '{notation}', which is not declared"
                 );
             }
         }
@@ -298,7 +282,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
             DtdValidityCodes.XML5013,
             IssueSeverity.Error,
             _context.Locate(attribute.Position),
-            "attribute '" + attribute.Name.ToString() + "' has the " + what + " '" + name + "', " + reason
+            $"attribute '{attribute.Name.ToString()}' has the {what} '{name}', {reason}"
         );
     }
 
@@ -336,11 +320,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 DtdValidityCodes.XML5015,
                 IssueSeverity.Error,
                 _context.Locate(attribute.Position),
-                "attribute '"
-                    + attribute.Name.ToString()
-                    + "' has the value '"
-                    + value.ToString()
-                    + "', which is not one of its notations"
+                $"attribute '{attribute.Name.ToString()}' has the value '{value.ToString()}', which is not one of its notations"
             );
 
             return;

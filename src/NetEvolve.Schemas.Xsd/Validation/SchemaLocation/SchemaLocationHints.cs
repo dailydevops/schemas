@@ -154,9 +154,7 @@ internal sealed class SchemaLocationHints
         {
             Report(
                 location,
-                "The value of xsi:noNamespaceSchemaLocation has "
-                    + count
-                    + " tokens, but it must be exactly one location."
+                $"The value of xsi:noNamespaceSchemaLocation has {count} tokens, but it must be exactly one location."
             );
             return model;
         }
@@ -211,7 +209,7 @@ internal sealed class SchemaLocationHints
         var resolution = UriReference.Resolve(reference, _documentUri);
         if (resolution.Uri is null && resolution.Code == CoreDiagnosticCodes.ResourceReferenceInvalid)
         {
-            Core(resolution.Code, where, "The schema location '" + reference + "' is not a valid URI reference.");
+            Core(resolution.Code, where, $"The schema location '{reference}' is not a valid URI reference.");
             return model;
         }
 
@@ -358,7 +356,7 @@ internal sealed class SchemaLocationHints
                     ? new ValidationIssue(
                         CoreDiagnosticCodes.ExternalResourceLimitExceeded,
                         issue.Severity,
-                        "More than " + _limits.MaxExternalResources + " external resources are used.",
+                        $"More than {_limits.MaxExternalResources} external resources are used.",
                         issue.Location,
                         issue.Constraint
                     )
@@ -378,7 +376,7 @@ internal sealed class SchemaLocationHints
         Core(
             CoreDiagnosticCodes.ExternalResourceLimitExceeded,
             where,
-            "More than " + _limits.MaxExternalResources + " external resources are used."
+            $"More than {_limits.MaxExternalResources} external resources are used."
         );
     }
 
@@ -387,6 +385,5 @@ internal sealed class SchemaLocationHints
     private void Core(DiagnosticCode code, DocumentLocation where, string message) =>
         _reporter.Add(new ValidationIssue(code, IssueSeverity.Error, message, where, SchemaReference.Id));
 
-    private static string Describe(string namespaceName) =>
-        namespaceName.Length == 0 ? "(none)" : "'" + namespaceName + "'";
+    private static string Describe(string namespaceName) => namespaceName.Length == 0 ? "(none)" : $"'{namespaceName}'";
 }

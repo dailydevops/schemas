@@ -145,13 +145,7 @@ internal sealed class IncludeFetcher
                 + (
                     error is null
                         ? "."
-                        : ": "
-                            + error.Message
-                            + " (line "
-                            + error.Position.Line
-                            + ", column "
-                            + error.Position.Column
-                            + ")."
+                        : $": {error.Message} (line {error.Position.Line}, column {error.Position.Column})."
                 ),
             at
         );

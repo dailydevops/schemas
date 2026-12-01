@@ -20,10 +20,10 @@ public class OverrideRedefineTests
     private const string Group = "<xs:group name=\"G\"><xs:sequence><xs:element name=\"a\"/></xs:sequence></xs:group>";
 
     private static string Override(string location, string children) =>
-        "\n  <xs:override schemaLocation=\"" + location + "\">" + children + "</xs:override>";
+        $"\n  <xs:override schemaLocation=\"{location}\">{children}</xs:override>";
 
     private static string Redefine(string location, string children) =>
-        "\n  <xs:redefine schemaLocation=\"" + location + "\">" + children + "</xs:redefine>";
+        $"\n  <xs:redefine schemaLocation=\"{location}\">{children}</xs:redefine>";
 
     [Test]
     public async Task Override_OfAChildOfARedefine_WithoutASelfReference_IsAnInvalidRedefinition()
@@ -129,8 +129,7 @@ public class OverrideRedefineTests
 
         var (set, issues) = Load(
             Schema(
-                "<xs:include schemaLocation=\"a.xsd\"/>"
-                    + Override("a.xsd", "<xs:simpleType name=\"T\"><xs:restriction base=\"xs:int\"/></xs:simpleType>")
+                $"<xs:include schemaLocation=\"a.xsd\"/>{Override("a.xsd", "<xs:simpleType name=\"T\"><xs:restriction base=\"xs:int\"/></xs:simpleType>")}"
             ),
             resolver
         );

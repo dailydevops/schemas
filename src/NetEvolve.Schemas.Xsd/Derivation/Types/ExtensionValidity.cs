@@ -41,7 +41,7 @@ internal static class ExtensionValidity
         {
             return Violation(
                 "cos-ct-extends.1.1",
-                "The base type " + TypeComponents.Describe(baseType) + " is final for extension."
+                $"The base type {TypeComponents.Describe(baseType)} is final for extension."
             );
         }
 
@@ -56,9 +56,7 @@ internal static class ExtensionValidity
             {
                 return Violation(
                     "cos-ct-extends.1.2",
-                    "The attribute '"
-                        + baseUse.Name.LocalName
-                        + "' of the base type is missing from the type, or has another type there."
+                    $"The attribute '{baseUse.Name.LocalName}' of the base type is missing from the type, or has another type there."
                 );
             }
         }

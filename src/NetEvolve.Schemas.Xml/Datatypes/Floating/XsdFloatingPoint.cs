@@ -171,7 +171,7 @@ public static class XsdFloatingPoint
         var sign = negative ? "-" : string.Empty;
         if (value == 0)
         {
-            return sign + "0.0E0";
+            return $"{sign}0.0E0";
         }
 
         var digits = BinaryFloat.ShortestDigits(Math.Abs(value), single, out var exponent);

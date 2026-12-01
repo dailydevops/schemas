@@ -57,7 +57,7 @@ internal static class Qt3Xp20Exclusions
                 "a case for another language or version than XPath 2.0",
                 null
             ),
-            _ => throw new InvalidOperationException("Unclassified dependency: " + dependency),
+            _ => throw new InvalidOperationException($"Unclassified dependency: {dependency}"),
         };
 
     // A case of another language or version is not applicable whatever else it needs, so its spec dependency is the only reason.
@@ -125,7 +125,7 @@ internal static class Qt3Xp20Exclusions
                 var columns = line.Split('\t');
                 if (columns.Length != 4)
                 {
-                    throw new FormatException(Path.GetFileName(file) + ": expected four columns: " + line);
+                    throw new FormatException($"{Path.GetFileName(file)}: expected four columns: {line}");
                 }
                 entries.Add(new Qt3Xp20ExclusionEntry(columns[0], columns[1], columns[2], columns[3]));
             }
@@ -143,14 +143,14 @@ internal static class Qt3Xp20Exclusions
         {
             if (string.IsNullOrWhiteSpace(entry.Reason))
             {
-                problems.Add(entry.CaseId + ": no reason");
+                problems.Add($"{entry.CaseId}: no reason");
             }
             var defs = entry.DefIds.Split([','], StringSplitOptions.RemoveEmptyEntries);
             foreach (var def in defs)
             {
                 if (Array.IndexOf(AllowedDefIds, def) < 0)
                 {
-                    problems.Add(entry.CaseId + ": unknown deferred feature " + def);
+                    problems.Add($"{entry.CaseId}: unknown deferred feature {def}");
                 }
             }
             foreach (var dependency in Primary(entry.Dependencies.Split(["; "], StringSplitOptions.RemoveEmptyEntries)))
@@ -158,7 +158,7 @@ internal static class Qt3Xp20Exclusions
                 var expected = dependency.DefId;
                 if (expected is not null && Array.IndexOf(defs, expected) < 0)
                 {
-                    problems.Add(entry.CaseId + ": " + dependency.Reason + " needs " + expected);
+                    problems.Add($"{entry.CaseId}: {dependency.Reason} needs {expected}");
                 }
             }
         }

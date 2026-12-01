@@ -69,7 +69,7 @@ internal sealed class SubstitutionGroups11
             var heads = Reach(element, reach);
             if (heads.Contains(element))
             {
-                Report(reporter, element, "The substitution group affiliation of '" + element.Name + "' is circular.");
+                Report(reporter, element, $"The substitution group affiliation of '{element.Name}' is circular.");
             }
             else if (!LeadsIntoCircle(heads, reach))
             {
@@ -227,11 +227,7 @@ internal sealed class SubstitutionGroups11
             Report(
                 reporter,
                 element,
-                "The type of '"
-                    + element.Name
-                    + "' is not derived from the type of its substitution group head '"
-                    + head.Name
-                    + "'."
+                $"The type of '{element.Name}' is not derived from the type of its substitution group head '{head.Name}'."
             );
             return false;
         }
@@ -241,11 +237,7 @@ internal sealed class SubstitutionGroups11
             Report(
                 reporter,
                 element,
-                "The substitution group head '"
-                    + head.Name
-                    + "' is final for the derivation of the type of '"
-                    + element.Name
-                    + "'."
+                $"The substitution group head '{head.Name}' is final for the derivation of the type of '{element.Name}'."
             );
             return false;
         }

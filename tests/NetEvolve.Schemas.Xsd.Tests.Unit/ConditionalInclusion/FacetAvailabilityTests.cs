@@ -21,7 +21,7 @@ public class FacetAvailabilityTests
     [Arguments("facetUnavailable", "", "")]
     public async Task FacetAttribute_KeepsOrPrunesTheElement(string attribute, string value, string expected)
     {
-        var (root, issues) = Run(Element("vc:" + attribute + "=\"" + value + "\""));
+        var (root, issues) = Run(Element($"vc:{attribute}=\"{value}\""));
 
         await Assert.That(Children(root!)).IsEqualTo(expected);
         await Assert.That(issues.Count).IsEqualTo(0);

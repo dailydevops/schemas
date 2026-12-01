@@ -20,8 +20,7 @@ public class RedefineTests
     private const string BaseAttributeGroup =
         "<xs:attributeGroup name=\"T\"><xs:attribute name=\"a\"/></xs:attributeGroup>";
 
-    private static string Redefine(string child) =>
-        "\n  <xs:redefine schemaLocation=\"a.xsd\">" + child + "</xs:redefine>";
+    private static string Redefine(string child) => $"\n  <xs:redefine schemaLocation=\"a.xsd\">{child}</xs:redefine>";
 
     private static (SchemaDocumentSet Set, IReadOnlyList<ValidationIssue> Issues) Run(
         string original,
@@ -110,7 +109,7 @@ public class RedefineTests
     [Test]
     public async Task Redefine_LeavesOtherComponentsOfTheRedefinedDocumentUntouched()
     {
-        var original = BaseSimple + "<xs:element name=\"e\"/>";
+        var original = $"{BaseSimple}<xs:element name=\"e\"/>";
         var (set, issues) = Run(original, "<xs:simpleType name=\"T\"><xs:restriction base=\"T\"/></xs:simpleType>");
 
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -257,9 +256,7 @@ public class RedefineTests
             .Add(
                 "file:///d.xsd",
                 Schema(
-                    "<xs:redefine schemaLocation=\"c.xsd\">"
-                        + string.Format(System.Globalization.CultureInfo.InvariantCulture, redefinedInC, "d")
-                        + "</xs:redefine>"
+                    $"<xs:redefine schemaLocation=\"c.xsd\">{string.Format(System.Globalization.CultureInfo.InvariantCulture, redefinedInC, "d")}</xs:redefine>"
                 )
             )
             .Add(
@@ -288,9 +285,7 @@ public class RedefineTests
             .Add(
                 "file:///d.xsd",
                 Schema(
-                    "<xs:redefine schemaLocation=\"c.xsd\">"
-                        + string.Format(System.Globalization.CultureInfo.InvariantCulture, redefinedInC, "d")
-                        + "</xs:redefine>"
+                    $"<xs:redefine schemaLocation=\"c.xsd\">{string.Format(System.Globalization.CultureInfo.InvariantCulture, redefinedInC, "d")}</xs:redefine>"
                 )
             )
             .Add(

@@ -75,7 +75,7 @@ public sealed class ResourceLoader
             return Fail(
                 ResourceLoadStatus.LimitExceeded,
                 CoreDiagnosticCodes.ExternalResourceLimitExceeded,
-                "More than " + _limits.MaxExternalResources + " external resources are referenced."
+                $"More than {_limits.MaxExternalResources} external resources are referenced."
             );
         }
 
@@ -90,8 +90,8 @@ public sealed class ResourceLoader
                 ResourceLoadStatus.Failed,
                 resolution.Code,
                 resolution.Code == CoreDiagnosticCodes.ResourceBaseUriMissing
-                    ? "The reference '" + reference + "' is relative and the base URI is not absolute."
-                    : "The reference '" + reference + "' is not a valid URI reference."
+                    ? $"The reference '{reference}' is relative and the base URI is not absolute."
+                    : $"The reference '{reference}' is not a valid URI reference."
             );
         }
 
@@ -113,9 +113,7 @@ public sealed class ResourceLoader
                 ResourceLoadStatus.Failed,
                 notFound ? CoreDiagnosticCodes.ResourceNotFound : CoreDiagnosticCodes.ResourceDenied,
                 result.Message
-                    ?? "The resource '"
-                        + (resolution.Uri ?? reference)
-                        + (notFound ? "' was not found." : "' was denied.")
+                    ?? $"The resource '{resolution.Uri ?? reference}{(notFound ? "' was not found." : "' was denied.")}"
             );
         }
 
@@ -125,7 +123,7 @@ public sealed class ResourceLoader
             : Fail(
                 ResourceLoadStatus.LimitExceeded,
                 CoreDiagnosticCodes.ResourceSizeLimitExceeded,
-                "The resource '" + (systemId ?? reference) + "' is larger than " + _limits.MaxResourceSize + " bytes.",
+                $"The resource '{systemId ?? reference}' is larger than {_limits.MaxResourceSize} bytes.",
                 systemId
             );
     }

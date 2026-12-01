@@ -298,7 +298,7 @@ public class XsdFloatingTests
         var value = BitConverter.Int64BitsToDouble((long)bits);
 
         await Assert.That(XsdFloatingPoint.ToCanonicalString(value)).IsEqualTo(expected);
-        await Assert.That(XsdFloatingPoint.ToCanonicalString(-value)).IsEqualTo("-" + expected);
+        await Assert.That(XsdFloatingPoint.ToCanonicalString(-value)).IsEqualTo($"-{expected}");
     }
 
     [Test]
@@ -321,7 +321,7 @@ public class XsdFloatingTests
         var value = BitConverter.Int32BitsToSingle((int)bits);
 
         await Assert.That(XsdFloatingPoint.ToCanonicalString(value)).IsEqualTo(expected);
-        await Assert.That(XsdFloatingPoint.ToCanonicalString(-value)).IsEqualTo("-" + expected);
+        await Assert.That(XsdFloatingPoint.ToCanonicalString(-value)).IsEqualTo($"-{expected}");
     }
 
     [Test]

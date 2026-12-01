@@ -24,7 +24,7 @@ public class OverrideDocumentDefaultsTests
     private const string Defaults = " elementFormDefault=\"qualified\" blockDefault=\"#all\" finalDefault=\"#all\"";
 
     private static string Document(string attributes, string body) =>
-        "<xs:schema xmlns:xs=\"" + Xs + "\" targetNamespace=\"urn:t\"" + attributes + ">" + body + "</xs:schema>";
+        $"<xs:schema xmlns:xs=\"{Xs}\" targetNamespace=\"urn:t\"{attributes}>{body}</xs:schema>";
 
     // Builds the replacing element and its local child in the unit of the overridden document.
     private static (ElementDeclaration Global, ElementDeclaration Local) BuildReplaced(
@@ -33,7 +33,7 @@ public class OverrideDocumentDefaultsTests
     )
     {
         var (set, _) = Load(
-            Document(overriding, "<xs:override schemaLocation=\"a.xsd\">" + Replacement + "</xs:override>"),
+            Document(overriding, $"<xs:override schemaLocation=\"a.xsd\">{Replacement}</xs:override>"),
             new Composition.MapResolver().Add(A, Document(overridden, "<xs:element name=\"T\"/>"))
         );
         var unit = new UnitScope(set.Units[1]);

@@ -92,7 +92,7 @@ internal static class NodesHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -153,7 +153,7 @@ internal static class NodesHarness
                 XsdBinary.Parse(payload, BinaryKind.Base64Binary).Value,
                 BinaryKind.Base64Binary
             ),
-            _ => throw new ArgumentException("Unknown item kind " + kind, nameof(text)),
+            _ => throw new ArgumentException($"Unknown item kind {kind}", nameof(text)),
         };
     }
 
@@ -182,7 +182,7 @@ internal static class NodesHarness
             {
                 if (entry.Value.IsSameNode(in node))
                 {
-                    return "node:" + entry.Key;
+                    return $"node:{entry.Key}";
                 }
             }
 
@@ -192,7 +192,7 @@ internal static class NodesHarness
         if (item.TryGetQName(out var qname))
         {
             return "QName:"
-                + (qname!.Prefix is null ? string.Empty : qname.Prefix + ":")
+                + (qname!.Prefix is null ? string.Empty : $"{qname.Prefix}:")
                 + qname.Name.LocalName
                 + "{"
                 + qname.Name.NamespaceName
@@ -201,26 +201,26 @@ internal static class NodesHarness
 
         if (item.TryGetString(out var text))
         {
-            return "string:" + text;
+            return $"string:{text}";
         }
 
         if (item.TryGetAnyUri(out var uri))
         {
-            return "anyURI:" + uri;
+            return $"anyURI:{uri}";
         }
 
         if (item.TryGetUntypedAtomic(out var untyped))
         {
-            return "untypedAtomic:" + untyped;
+            return $"untypedAtomic:{untyped}";
         }
 
         if (item.TryGetBoolean(out var boolean))
         {
-            return "boolean:" + (boolean ? "true" : "false");
+            return $"boolean:{(boolean ? "true" : "false")}";
         }
 
         return item.TryGetInteger(out var integer)
-            ? "integer:" + integer.ToString(CultureInfo.InvariantCulture)
+            ? $"integer:{integer.ToString(CultureInfo.InvariantCulture)}"
             : item.Kind.ToString();
     }
 

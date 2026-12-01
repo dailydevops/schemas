@@ -79,7 +79,7 @@ public class DtdValidationStepContractTests
 
         for (var i = 0; i < 3; i++)
         {
-            context.Report(DtdValidityCodes.XML5012, IssueSeverity.Error, context.Locate(Position), "id" + i);
+            context.Report(DtdValidityCodes.XML5012, IssueSeverity.Error, context.Locate(Position), $"id{i}");
         }
 
         var result = issues.ToResult();
@@ -192,7 +192,7 @@ public class DtdValidationStepContractTests
         context.ReportStandalone(XmlStandaloneClause.Defaults, context.Locate(Position));
 
         var issue = issues.ToResult().Issues[0];
-        await Assert.That(issue.Message).EndsWith("(clause: " + XmlStandaloneClause.Defaults + ")");
+        await Assert.That(issue.Message).EndsWith($"(clause: {XmlStandaloneClause.Defaults})");
     }
 
     [Test]

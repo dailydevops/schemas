@@ -29,7 +29,7 @@ internal static class DateFormatErrors
     public static XPathException ComponentNotAvailable(bool xslt20, char component, string type) =>
         Create(
             xslt20 ? XTDE1350 : FOFD1350,
-            "The component '" + component + "' is not available for a value of type " + type + "."
+            $"The component '{component}' is not available for a value of type {type}."
         );
 
     private static XPathException Create(XPathErrorCode code, string message) =>

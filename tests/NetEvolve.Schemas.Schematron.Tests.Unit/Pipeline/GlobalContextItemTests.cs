@@ -14,8 +14,7 @@ public class GlobalContextItemTests
 
     private static string Schema(string declarations) =>
         Wrap(
-            declarations
-                + "<pattern id=\"p\"><rule context=\"/*\"><assert test=\"true()\">Ok.</assert></rule></pattern>",
+            $"{declarations}<pattern id=\"p\"><rule context=\"/*\"><assert test=\"true()\">Ok.</assert></rule></pattern>",
             " queryBinding=\"xslt3\" schematronEdition=\"2025\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\""
         );
 

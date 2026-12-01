@@ -83,5 +83,5 @@ internal sealed class SchemaCompilerBridge
     }
 
     private static Type Find(Assembly assembly, string name) =>
-        assembly.GetType(Namespace + "." + name) ?? throw new TypeLoadException(Namespace + "." + name);
+        assembly.GetType($"{Namespace}.{name}") ?? throw new TypeLoadException($"{Namespace}.{name}");
 }

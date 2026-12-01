@@ -49,7 +49,7 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
     private const char ErrorKind = 'E';
 
     // One line break and two spaces per nesting level.
-    private static readonly string Layout = "\n" + new string(' ', 2 * MaxDepth);
+    private static readonly string Layout = $"\n{new string(' ', 2 * MaxDepth)}";
 
     private readonly SpanInterningNameTable _table = new(MaxDistinctNames);
     private readonly SvrlNames _names;
@@ -270,7 +270,7 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         Close(_names.Output);
         if (summary.IsTruncated)
         {
-            _xml.Comment(" evaluation stopped, code " + summary.StopCode.ToString() + " ");
+            _xml.Comment($" evaluation stopped, code {summary.StopCode.ToString()} ");
         }
 
         if (summary.SuppressedEvaluationErrors > 0)

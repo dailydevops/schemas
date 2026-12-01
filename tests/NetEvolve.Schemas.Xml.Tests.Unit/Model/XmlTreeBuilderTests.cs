@@ -209,7 +209,7 @@ public class XmlTreeBuilderTests
                     throw new InvalidOperationException("Namespace node must belong to its element or an ancestor.");
                 }
 
-                list.Add(tree.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+                list.Add($"{tree.Names.GetString(ns.Name.Local)}={ns.StringValue}");
             }
 
             list.Sort(StringComparer.Ordinal);
@@ -263,7 +263,7 @@ public class XmlTreeBuilderTests
         var list = new List<string>();
         for (var ns = element.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
         {
-            list.Add(tree.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+            list.Add($"{tree.Names.GetString(ns.Name.Local)}={ns.StringValue}");
         }
 
         list.Sort(StringComparer.Ordinal);

@@ -167,7 +167,7 @@ internal sealed partial class StreamingValidator
             }
         }
 
-        throw new InvalidOperationException("The built-in type '" + wanted + "' is not registered.");
+        throw new InvalidOperationException($"The built-in type '{wanted}' is not registered.");
     }
 
     // An element that is not assessed (no declaration) assesses an attribute only when a global declaration names it.
@@ -200,11 +200,7 @@ internal sealed partial class StreamingValidator
                 frame,
                 entry.Location,
                 ValidationRules.Type,
-                "The type of element "
-                    + Display(frame.QName)
-                    + " is a simple type, so it must not have the attribute "
-                    + Display(qname)
-                    + ".",
+                $"The type of element {Display(frame.QName)} is a simple type, so it must not have the attribute {Display(qname)}.",
                 "cvc-type.3.1.1"
             );
             FireAttribute(frame, entry, null, null, false, false);
@@ -253,11 +249,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.ComplexType,
-                    "The required attribute "
-                        + Display(uses[u].Name)
-                        + " is missing on element "
-                        + Display(frame.QName)
-                        + ".",
+                    $"The required attribute {Display(uses[u].Name)} is missing on element {Display(frame.QName)}.",
                     "cvc-complex-type.4"
                 );
             }
@@ -276,7 +268,7 @@ internal sealed partial class StreamingValidator
                 frame,
                 entry.Location,
                 ValidationRules.ComplexType,
-                "The attribute " + Display(qname) + " is not allowed on element " + Display(frame.QName) + ".",
+                $"The attribute {Display(qname)} is not allowed on element {Display(frame.QName)}.",
                 "cvc-complex-type.3.2.1"
             );
             FireAttribute(frame, entry, null, null, false, false);
@@ -352,11 +344,7 @@ internal sealed partial class StreamingValidator
             Report(
                 ValidationRules.Type,
                 entry.Location,
-                "The type of attribute "
-                    + Display(qname)
-                    + " depends on the type "
-                    + Display(absent)
-                    + ", which is not declared.",
+                $"The type of attribute {Display(qname)} depends on the type {Display(absent)}, which is not declared.",
                 "cvc-type.1"
             );
             valid = false;
@@ -367,7 +355,7 @@ internal sealed partial class StreamingValidator
             Report(
                 ValidationRules.Au,
                 entry.Location,
-                "The value '" + Shorten(value) + "' of attribute " + Display(qname) + " is not its fixed value.",
+                $"The value '{Shorten(value)}' of attribute {Display(qname)} is not its fixed value.",
                 null
             );
             valid = false;

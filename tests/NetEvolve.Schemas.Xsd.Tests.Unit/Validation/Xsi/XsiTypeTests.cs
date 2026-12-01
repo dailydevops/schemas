@@ -33,7 +33,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types();
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var issues = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -44,7 +44,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types();
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var issues = XsiHarness.Run(schema, Ext + ">\n<a>x</a></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}>\n<a>x</a></r>", check);
 
         await XsiHarness.AssertIssue(issues, "cvc-complex-type", "cvc-complex-type.2.4", 2, "'a'");
     }
@@ -56,7 +56,7 @@ public class XsiTypeTests
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
         var probe = new ElementProbe();
 
-        _ = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check, null, probe);
+        _ = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check, null, probe);
 
         await Assert.That(probe.StartTypes[0]).IsSameReferenceAs(derived);
     }
@@ -70,7 +70,7 @@ public class XsiTypeTests
         );
         var check = new ScriptedDerivationCheck().Allow(derived, @base, XsdDerivationMethod.None);
 
-        _ = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check);
+        _ = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check);
 
         await Assert.That(check.Calls.Count).IsEqualTo(1);
         await Assert.That(check.Calls[0].Derived).IsSameReferenceAs(derived);
@@ -87,7 +87,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types(XsdDerivationMethod.Extension);
         var check = new ScriptedDerivationCheck().Allow(derived, @base, XsdDerivationMethod.Extension);
 
-        var issues = XsiHarness.Run(schema, "\n" + Ext + "><a>x</a></r>", check);
+        var issues = XsiHarness.Run(schema, $"\n{Ext}><a>x</a></r>", check);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.4.3", 2, "'{urn:t}derived'");
         await Assert.That(issues[0].Message).Contains("'r'");
@@ -100,7 +100,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types(typeBlock: XsdDerivationMethod.Restriction);
         var check = new ScriptedDerivationCheck().Allow(derived, @base, XsdDerivationMethod.Restriction);
 
-        var issues = XsiHarness.Run(schema, Ext + "><a>x</a></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}><a>x</a></r>", check);
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.4.3", 1);
     }
@@ -110,7 +110,7 @@ public class XsiTypeTests
     {
         var (schema, _, _) = Types();
 
-        var issues = XsiHarness.Run(schema, Ext + "><a>x</a></r>", new ScriptedDerivationCheck());
+        var issues = XsiHarness.Run(schema, $"{Ext}><a>x</a></r>", new ScriptedDerivationCheck());
 
         await XsiHarness.AssertIssue(issues, "cvc-elt", "cvc-elt.4.3", 1, "is not validly derived");
     }
@@ -121,7 +121,7 @@ public class XsiTypeTests
         var (schema, _, _) = Types();
         var check = new ScriptedDerivationCheck();
 
-        var issues = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:base\"><a>x</a></r>", check);
+        var issues = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:base\"><a>x</a></r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(check.Calls.Count).IsEqualTo(0);
@@ -134,7 +134,7 @@ public class XsiTypeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + " xsi:type=\"t:nope\"><a>x</a></r>",
+            $"<r {XsiFixture.Prefixes} xsi:type=\"t:nope\"><a>x</a></r>",
             new ScriptedDerivationCheck()
         );
 
@@ -148,7 +148,7 @@ public class XsiTypeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r xmlns:xsi=\"" + XsiFixture.Xsi + "\" xsi:type=\"q:derived\"><a>x</a></r>",
+            $"<r xmlns:xsi=\"{XsiFixture.Xsi}\" xsi:type=\"q:derived\"><a>x</a></r>",
             new ScriptedDerivationCheck()
         );
 
@@ -165,7 +165,7 @@ public class XsiTypeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + " xsi:type=\"" + value + "\"><a>x</a></r>",
+            $"<r {XsiFixture.Prefixes} xsi:type=\"{value}\"><a>x</a></r>",
             new ScriptedDerivationCheck()
         );
 
@@ -179,7 +179,7 @@ public class XsiTypeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + " xsi:type=\"xml:foo\"><a>x</a></r>",
+            $"<r {XsiFixture.Prefixes} xsi:type=\"xml:foo\"><a>x</a></r>",
             new ScriptedDerivationCheck()
         );
 
@@ -200,7 +200,7 @@ public class XsiTypeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + " xsi:type=\"&#x20; t:derived&#xA;\"><b>x</b></r>",
+            $"<r {XsiFixture.Prefixes} xsi:type=\"&#x20; t:derived&#xA;\"><b>x</b></r>",
             check
         );
 
@@ -213,7 +213,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types(abstractDerived: true);
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var issues = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check);
 
         await XsiHarness.AssertIssue(issues, "cvc-type", "cvc-type.2", 1, "'{urn:t}derived'");
     }
@@ -224,7 +224,7 @@ public class XsiTypeTests
         var (schema, @base, derived) = Types(abstractBase: true);
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var issues = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -248,8 +248,8 @@ public class XsiTypeTests
         _ = schema.Global("r", @base);
         var check = new ScriptedDerivationCheck().Allow(derived, @base, XsdDerivationMethod.Restriction);
 
-        var invalid = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:short\">abcd</r>", check);
-        var valid = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:short\">abc</r>", check);
+        var invalid = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:short\">abcd</r>", check);
+        var valid = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:short\">abc</r>", check);
 
         await XsiHarness.AssertIssue(invalid, "cvc-maxLength-valid", null, 1);
         await Assert.That(valid.Count).IsEqualTo(0);
@@ -264,7 +264,7 @@ public class XsiTypeTests
         _ = schema.Global("r", @base);
         var check = new ScriptedDerivationCheck().Allow(derived, @base);
 
-        var issues = XsiHarness.Run(schema, Ext + "><b>x</b></r>", check);
+        var issues = XsiHarness.Run(schema, $"{Ext}><b>x</b></r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -278,7 +278,7 @@ public class XsiTypeTests
         _ = schema.Global("r", @base);
         var check = new ScriptedDerivationCheck().Allow(derived, @base, XsdDerivationMethod.Restriction);
 
-        var issues = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:short\">abc</r>", check);
+        var issues = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:short\">abc</r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -293,13 +293,13 @@ public class XsiTypeTests
 
         var valid = XsiHarness.Run(
             schema,
-            "<r xmlns:xsi=\"" + XsiFixture.Xsi + "\"" + xs + " xsi:type=\"xs:token\">x</r>",
+            $"<r xmlns:xsi=\"{XsiFixture.Xsi}\"{xs} xsi:type=\"xs:token\">x</r>",
             null,
             assessor
         );
         var unrelated = XsiHarness.Run(
             schema,
-            "<r xmlns:xsi=\"" + XsiFixture.Xsi + "\"" + xs + " xsi:type=\"xs:int\">7</r>",
+            $"<r xmlns:xsi=\"{XsiFixture.Xsi}\"{xs} xsi:type=\"xs:int\">7</r>",
             null,
             assessor
         );
@@ -314,7 +314,7 @@ public class XsiTypeTests
         var schema = new XsiFixture();
         _ = schema.Global("r", schema.Complex("empty"));
 
-        var issues = XsiHarness.Run(schema, "<r xmlns:x=\"" + XsiFixture.Xsi + "\" x:type=\"t\" x:nil=\"true\"/>");
+        var issues = XsiHarness.Run(schema, $"<r xmlns:x=\"{XsiFixture.Xsi}\" x:type=\"t\" x:nil=\"true\"/>");
 
         await Assert.That(issues.Count).IsEqualTo(2);
         await Assert.That(issues[0].Constraint).IsEqualTo("cvc-elt.4.2");
@@ -354,8 +354,8 @@ public class XsiTypeTests
     [Test]
     public async Task StrictWildcard_UndeclaredElementWithValidXsiType_IsAssessedAgainstThatType()
     {
-        var ok = XsiHarness.Run(StrictWildcard(), "<r " + XsiFixture.Prefixes + "><b xsi:type=\"t:int\">12</b></r>");
-        var bad = XsiHarness.Run(StrictWildcard(), "<r " + XsiFixture.Prefixes + "><b xsi:type=\"t:int\">ab</b></r>");
+        var ok = XsiHarness.Run(StrictWildcard(), $"<r {XsiFixture.Prefixes}><b xsi:type=\"t:int\">12</b></r>");
+        var bad = XsiHarness.Run(StrictWildcard(), $"<r {XsiFixture.Prefixes}><b xsi:type=\"t:int\">ab</b></r>");
 
         await Assert.That(ok.Count).IsEqualTo(0);
         await Assert.That(bad.Count).IsEqualTo(1);
@@ -365,11 +365,8 @@ public class XsiTypeTests
     [Test]
     public async Task StrictWildcard_UndeclaredElementWithoutResolvableXsiType_IsAnError()
     {
-        var none = XsiHarness.Run(StrictWildcard(), "<r " + XsiFixture.Prefixes + "><b><c/></b></r>");
-        var unknown = XsiHarness.Run(
-            StrictWildcard(),
-            "<r " + XsiFixture.Prefixes + "><b xsi:type=\"t:nope\"><c/></b></r>"
-        );
+        var none = XsiHarness.Run(StrictWildcard(), $"<r {XsiFixture.Prefixes}><b><c/></b></r>");
+        var unknown = XsiHarness.Run(StrictWildcard(), $"<r {XsiFixture.Prefixes}><b xsi:type=\"t:nope\"><c/></b></r>");
 
         await Assert.That(none.Count).IsEqualTo(1);
         await Assert.That(none[0].Constraint).IsEqualTo("cvc-wildcard.2");

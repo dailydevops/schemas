@@ -28,7 +28,7 @@ internal static class FrenchCtcRunner
         {
             var path = Path.Combine(suiteRoot, ruleSet.Schema);
             var id = $"{ruleSet.Name}/{BuildCase}";
-            var testSet = "stage3-" + ruleSet.Name;
+            var testSet = $"stage3-{ruleSet.Name}";
             try
             {
                 _ = SchemaValidator

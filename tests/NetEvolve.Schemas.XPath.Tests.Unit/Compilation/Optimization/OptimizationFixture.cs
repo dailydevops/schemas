@@ -26,7 +26,7 @@ internal static class OptimizationFixture
     {
         var result = XPathEngine.TryCompile(text, text, statics, XPathEngine.AllSlots, optimizations);
         return result.Expression?.Compiled
-            ?? throw new InvalidOperationException("The expression does not compile: " + result.Diagnostic.Code);
+            ?? throw new InvalidOperationException($"The expression does not compile: {result.Diagnostic.Code}");
     }
 
     /// <summary>Compiles and evaluates an expression with the document of the tree as the context item.</summary>

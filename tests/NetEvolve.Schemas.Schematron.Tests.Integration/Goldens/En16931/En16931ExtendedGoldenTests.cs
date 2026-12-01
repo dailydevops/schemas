@@ -45,7 +45,7 @@ public class En16931ExtendedGoldenTests
             new Dictionary<string, KnownFailureBaseline>(StringComparer.Ordinal)
         );
         ConformanceRateReporter.Collect(
-            En16931Run.RatePackage + ", " + testSet,
+            $"{En16931Run.RatePackage}, {testSet}",
             TargetFrameworkName.Of(typeof(En16931ExtendedGoldenTests).Assembly),
             report
         );
@@ -54,7 +54,7 @@ public class En16931ExtendedGoldenTests
         await Assert.That(results.All(r => r.TestSet == testSet)).IsTrue();
         foreach (var result in results)
         {
-            await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because(result.CaseId + ": " + result.Reason);
+            await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because($"{result.CaseId}: {result.Reason}");
         }
     }
 

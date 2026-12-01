@@ -76,7 +76,7 @@ public class ValueSetTests
     [Arguments("max", "integer:2|integer:1")]
     public async Task CollationArgument_TheCodepointCollation_IsAccepted(string function, string argument)
     {
-        var result = SequencesHarness.Run(function, argument, "string:" + SequencesHarness.Codepoint);
+        var result = SequencesHarness.Run(function, argument, $"string:{SequencesHarness.Codepoint}");
 
         await Assert.That(result).DoesNotStartWith("error:");
     }
@@ -90,7 +90,7 @@ public class ValueSetTests
         string second
     )
     {
-        var result = SequencesHarness.Run(function, first, second, "string:" + SequencesHarness.Codepoint);
+        var result = SequencesHarness.Run(function, first, second, $"string:{SequencesHarness.Codepoint}");
 
         await Assert.That(result).DoesNotStartWith("error:");
     }

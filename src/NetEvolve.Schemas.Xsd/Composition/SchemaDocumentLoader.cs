@@ -146,16 +146,16 @@ internal sealed class SchemaDocumentLoader
             }
         }
 
-        throw new InvalidOperationException("The rule catalog has no rule " + id + ".");
+        throw new InvalidOperationException($"The rule catalog has no rule {id}.");
     }
 
     private static string? TargetNamespaceOf(SchemaSyntaxNode root) => root.FindAttribute("targetNamespace");
 
-    private static string Key(string uri, string effectiveNamespace) => uri + "\u0000" + effectiveNamespace;
+    private static string Key(string uri, string effectiveNamespace) => $"{uri}\u0000{effectiveNamespace}";
 
     /// <summary>Gives the namespace part of the key of a unit; a unit under an override set is not the plain unit of its document.</summary>
     private static string Scope(string effectiveNamespace, OverrideSet? overrides) =>
-        overrides is null ? effectiveNamespace : effectiveNamespace + "\u0001" + overrides.Key;
+        overrides is null ? effectiveNamespace : $"{effectiveNamespace}\u0001{overrides.Key}";
 
     private static bool IsSchemaElement(SchemaSyntaxNode node, string localName) =>
         string.Equals(node.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
@@ -270,7 +270,7 @@ internal sealed class SchemaDocumentLoader
             _reporter.Report(
                 SrcImport,
                 node.Location,
-                "The namespace '" + imported + "' of the import is the target namespace of the importing schema."
+                $"The namespace '{imported}' of the import is the target namespace of the importing schema."
             );
             return;
         }
@@ -314,9 +314,7 @@ internal sealed class SchemaDocumentLoader
                 _reporter.Report(
                     SrcRedefine,
                     child.Location,
-                    "The redefinition of '"
-                        + name
-                        + "' does not refer to the component it redefines in the way the specification demands."
+                    $"The redefinition of '{name}' does not refer to the component it redefines in the way the specification demands."
                 );
                 continue;
             }
@@ -345,7 +343,7 @@ internal sealed class SchemaDocumentLoader
         var resolution = UriReference.Resolve(reference, unit.Document.BaseUri);
         if (resolution.Uri is null && resolution.Code == CoreDiagnosticCodes.ResourceReferenceInvalid)
         {
-            Core(resolution.Code, node, rule, "The schema location '" + reference + "' is not a valid URI reference.");
+            Core(resolution.Code, node, rule, $"The schema location '{reference}' is not a valid URI reference.");
             return null;
         }
 
@@ -509,7 +507,7 @@ internal sealed class SchemaDocumentLoader
             CoreDiagnosticCodes.ExternalResourceLimitExceeded,
             node,
             rule,
-            "More than " + _limits.MaxExternalResources + " schema documents are referenced."
+            $"More than {_limits.MaxExternalResources} schema documents are referenced."
         );
     }
 
@@ -624,7 +622,7 @@ internal sealed class SchemaDocumentLoader
             CoreDiagnosticCodes.ResourceSizeLimitExceeded,
             node,
             rule,
-            "The schema document is larger than " + limit + " bytes."
+            $"The schema document is larger than {limit} bytes."
         );
 
     private SchemaDocument? Parse(ReadOnlySpan<byte> content, string? baseUri, SchemaSyntaxNode node)
@@ -796,11 +794,7 @@ internal sealed class SchemaDocumentLoader
                 _reporter.Report(
                     SrcExpredef,
                     redefinition.Node.Location,
-                    "The redefined schema document has no "
-                        + redefinition.Node.Name.LocalName
-                        + " named '"
-                        + redefinition.Name
-                        + "'."
+                    $"The redefined schema document has no {redefinition.Node.Name.LocalName} named '{redefinition.Name}'."
                 );
                 _ = redefinition.Unit.Components.Remove(redefinition.Node);
                 continue;

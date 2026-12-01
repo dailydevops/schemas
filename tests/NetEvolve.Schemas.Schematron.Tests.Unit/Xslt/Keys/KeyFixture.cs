@@ -146,7 +146,7 @@ internal sealed class KeyFixture
         var codes = new List<string>();
         foreach (var problem in problems.Problems)
         {
-            codes.Add(problem.Code + (problem.Constraint is null ? string.Empty : "/" + problem.Constraint));
+            codes.Add(problem.Code + (problem.Constraint is null ? string.Empty : $"/{problem.Constraint}"));
         }
 
         return string.Join(",", codes);

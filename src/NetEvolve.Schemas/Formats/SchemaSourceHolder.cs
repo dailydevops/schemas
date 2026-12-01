@@ -195,7 +195,7 @@ public sealed class SchemaSourceHolder
             new ValidationIssue(
                 CoreDiagnosticCodes.ResourceSizeLimitExceeded,
                 IssueSeverity.Error,
-                "The schema is larger than " + limits.MaxResourceSize + " (MaxResourceSize).",
+                $"The schema is larger than {limits.MaxResourceSize} (MaxResourceSize).",
                 new DocumentLocation(SystemId, 0, 0)
             ),
         ]);

@@ -70,7 +70,7 @@ internal static class SubstitutionGroupList
                 reporter.Report(
                     XsdRuleLookup.SrcResolve,
                     element.Location,
-                    "The substitution group head '" + tokens[i] + "' is not a QName with a declared prefix."
+                    $"The substitution group head '{tokens[i]}' is not a QName with a declared prefix."
                 );
             }
             else if (!heads.Contains(head))

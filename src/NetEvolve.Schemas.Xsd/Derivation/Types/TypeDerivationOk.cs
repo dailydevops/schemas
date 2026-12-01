@@ -77,7 +77,7 @@ internal sealed class TypeDerivationOk
                 return Violation(
                     XsdRuleCodes.CosCtDerivedOk,
                     "cos-ct-derived-ok.2.3.1",
-                    TypeComponents.Describe(derived) + " is not derived from " + TypeComponents.Describe(baseType) + "."
+                    $"{TypeComponents.Describe(derived)} is not derived from {TypeComponents.Describe(baseType)}."
                 );
             }
 
@@ -129,7 +129,7 @@ internal sealed class TypeDerivationOk
                 return Violation(
                     XsdRuleCodes.CosStDerivedOk,
                     "cos-st-derived-ok.2.1",
-                    "The restriction of " + TypeComponents.Describe(current) + " is blocked or final."
+                    $"The restriction of {TypeComponents.Describe(current)} is blocked or final."
                 );
             }
 
@@ -200,7 +200,7 @@ internal sealed class TypeDerivationOk
         Violation(
             XsdRuleCodes.CosStDerivedOk,
             "cos-st-derived-ok.2.2",
-            TypeComponents.Describe(derived) + " is not derived from " + TypeComponents.Describe(baseType) + "."
+            $"{TypeComponents.Describe(derived)} is not derived from {TypeComponents.Describe(baseType)}."
         );
 
     private static TypeViolation Violation(DiagnosticCode code, string clause, string message) =>

@@ -45,7 +45,7 @@ internal static class ValidationHarness
         var status = reader.Pump(ref validator);
         if (status != XmlReadStatus.Completed)
         {
-            throw new InvalidOperationException("The instance is not well-formed: " + reader.Diagnostic?.Message);
+            throw new InvalidOperationException($"The instance is not well-formed: {reader.Diagnostic?.Message}");
         }
 
         return collector.ToResult().Issues;
@@ -61,6 +61,6 @@ internal static class ValidationHarness
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 }

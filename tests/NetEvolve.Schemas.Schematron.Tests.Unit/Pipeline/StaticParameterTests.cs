@@ -44,23 +44,23 @@ public class StaticParameterTests
 
     [Test]
     public async Task StaticVariable_InAUseWhenCondition_ChoosesTheDeclaration() =>
-        await Holds("<xsl:variable name=\"mode\" static=\"yes\" select=\"'a'\"/>" + TwoFunctions, "f:x() = 1");
+        await Holds($"<xsl:variable name=\"mode\" static=\"yes\" select=\"'a'\"/>{TwoFunctions}", "f:x() = 1");
 
     [Test]
     public async Task StaticParameter_DefaultValue_ChoosesTheDeclaration() =>
-        await Holds("<xsl:param name=\"mode\" static=\"yes\" select=\"'b'\"/>" + TwoFunctions, "f:x() = 2");
+        await Holds($"<xsl:param name=\"mode\" static=\"yes\" select=\"'b'\"/>{TwoFunctions}", "f:x() = 2");
 
     [Test]
     public async Task StaticParameter_ValueFromTheBuilder_OverridesTheDefault() =>
-        await Holds("<xsl:param name=\"mode\" static=\"yes\" select=\"'b'\"/>" + TwoFunctions, "f:x() = 1", "a");
+        await Holds($"<xsl:param name=\"mode\" static=\"yes\" select=\"'b'\"/>{TwoFunctions}", "f:x() = 1", "a");
 
     [Test]
     public async Task StaticParameter_Required_TakesTheValueOfTheBuilder() =>
-        await Holds("<xsl:param name=\"mode\" static=\"yes\" required=\"yes\"/>" + TwoFunctions, "f:x() = 2", "z");
+        await Holds($"<xsl:param name=\"mode\" static=\"yes\" required=\"yes\"/>{TwoFunctions}", "f:x() = 2", "z");
 
     [Test]
     public async Task StaticParameter_RequiredWithoutAValue_FailsTheBuild() =>
-        await Fails("<xsl:param name=\"mode\" static=\"yes\" required=\"yes\"/>" + TwoFunctions, "NES3111");
+        await Fails($"<xsl:param name=\"mode\" static=\"yes\" required=\"yes\"/>{TwoFunctions}", "NES3111");
 
     [Test]
     public async Task StaticParameter_TypedValue_IsConvertedBeforeTheCondition() =>

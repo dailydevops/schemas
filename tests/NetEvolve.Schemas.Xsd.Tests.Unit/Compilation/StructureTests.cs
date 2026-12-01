@@ -49,7 +49,7 @@ public class StructureTests
         // The children of the schema element cross the 64 positions that a position set holds inline. An include after the
         // declarations breaks the order of the model at the far end of the list.
         var declarations = string.Concat(Enumerable.Repeat("<xs:element name=\"e\"/>", count));
-        var body = valid ? declarations : declarations + "<xs:include schemaLocation=\"a.xsd\"/>";
+        var body = valid ? declarations : $"{declarations}<xs:include schemaLocation=\"a.xsd\"/>";
 
         await Assert.That(IsValid(body)).IsEqualTo(valid);
     }
@@ -59,7 +59,7 @@ public class StructureTests
     {
         // The child names are held in a reused buffer; a shorter list checked next must not see the names left by a longer one.
         var invalid = Parse(
-            string.Concat(Enumerable.Repeat("<xs:element name=\"e\"/>", 70)) + "<xs:include schemaLocation=\"a.xsd\"/>"
+            $"{string.Concat(Enumerable.Repeat("<xs:element name=\"e\"/>", 70))}<xs:include schemaLocation=\"a.xsd\"/>"
         );
         var valid = Parse("<xs:element name=\"e\"/>");
         var empty = Parse(string.Empty);

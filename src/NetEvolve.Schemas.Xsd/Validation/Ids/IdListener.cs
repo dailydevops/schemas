@@ -144,7 +144,7 @@ internal sealed class IdListener : ValidationListener
                 _reporter!.Report(
                     IdRule,
                     pending.Location,
-                    "There is no ID with the value '" + Shorten(token) + "' for this reference.",
+                    $"There is no ID with the value '{Shorten(token)}' for this reference.",
                     "cvc-id.1"
                 );
             }
@@ -262,7 +262,7 @@ internal sealed class IdListener : ValidationListener
             _reporter!.Report(
                 ComplexTypeRule,
                 location,
-                "The element has a further attribute of type ID: '" + Shorten(token) + "'.",
+                $"The element has a further attribute of type ID: '{Shorten(token)}'.",
                 "cvc-complex-type.5.2"
             );
         }
@@ -272,7 +272,7 @@ internal sealed class IdListener : ValidationListener
             _reporter!.Report(
                 IdRule,
                 location,
-                "The value '" + Shorten(token) + "' is already the ID of another element or attribute.",
+                $"The value '{Shorten(token)}' is already the ID of another element or attribute.",
                 "cvc-id.2"
             );
         }
@@ -306,7 +306,7 @@ internal sealed class IdListener : ValidationListener
             _reporter!.Report(
                 DatatypeRule,
                 location,
-                "The value '" + Shorten(token) + "' is not valid: no notation declaration has this name.",
+                $"The value '{Shorten(token)}' is not valid: no notation declaration has this name.",
                 null
             );
         }
@@ -328,7 +328,7 @@ internal sealed class IdListener : ValidationListener
     }
 
     private static string Shorten(ReadOnlySpan<char> value) =>
-        value.Length <= MaxReportedValue ? value.ToString() : value.Slice(0, MaxReportedValue).ToString() + "...";
+        value.Length <= MaxReportedValue ? value.ToString() : $"{value.Slice(0, MaxReportedValue).ToString()}...";
 
     private enum IdKind
     {

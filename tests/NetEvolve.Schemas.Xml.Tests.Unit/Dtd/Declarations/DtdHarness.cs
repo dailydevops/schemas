@@ -101,8 +101,8 @@ internal static class DtdHarness
     private static string DumpType(DtdAttributeDefinition attribute) =>
         attribute.Type switch
         {
-            DtdAttributeType.Enumeration => "(" + string.Join("|", attribute.Values) + ")",
-            DtdAttributeType.Notation => "NOTATION(" + string.Join("|", attribute.Values) + ")",
+            DtdAttributeType.Enumeration => $"({string.Join("|", attribute.Values)})",
+            DtdAttributeType.Notation => $"NOTATION({string.Join("|", attribute.Values)})",
             _ => attribute.Type.ToString().ToUpperInvariant(),
         };
 
@@ -111,8 +111,8 @@ internal static class DtdHarness
         {
             DtdDefaultKind.Required => "#REQUIRED",
             DtdDefaultKind.Implied => "#IMPLIED",
-            DtdDefaultKind.Fixed => "#FIXED \"" + attribute.DefaultValue + "\"",
-            _ => "\"" + attribute.DefaultValue + "\"",
+            DtdDefaultKind.Fixed => $"#FIXED \"{attribute.DefaultValue}\"",
+            _ => $"\"{attribute.DefaultValue}\"",
         };
 
     private static string DumpEntity(DtdEntityDeclaration entity)
@@ -123,6 +123,6 @@ internal static class DtdHarness
         }
 
         return $"{entity.Name} {entity.PublicId ?? "-"} {entity.SystemId}"
-            + (entity.NotationName is null ? "" : " NDATA " + entity.NotationName);
+            + (entity.NotationName is null ? "" : $" NDATA {entity.NotationName}");
     }
 }

@@ -26,7 +26,7 @@ public class JsonXmlFunctionTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -81,7 +81,7 @@ public class JsonXmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run(expression)).IsEqualTo("error:" + code);
+        await Assert.That(Run(expression)).IsEqualTo($"error:{code}");
     }
 
     [Test]
@@ -115,7 +115,7 @@ public class JsonXmlFunctionTests
         ArgumentNullException.ThrowIfNull(json);
         var expression = json.StartsWith("fn:", StringComparison.Ordinal)
             ? json
-            : "fn:xml-to-json(fn:json-to-xml('" + json + "'))";
+            : $"fn:xml-to-json(fn:json-to-xml('{json}'))";
 
         await Assert.That(Run(expression)).IsEqualTo(expected);
     }
@@ -125,14 +125,14 @@ public class JsonXmlFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var xml = "<string xmlns=\"" + Ns + "\" escaped=\"true\">a\\nb\\u0041</string>";
+        var xml = $"<string xmlns=\"{Ns}\" escaped=\"true\">a\\nb\\u0041</string>";
 
-        await Assert.That(Run("fn:xml-to-json(fn:parse-xml('" + xml + "'))")).IsEqualTo("string:\"a\\nb\\u0041\"");
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo("string:\"a\\nb\\u0041\"");
         await Assert
-            .That(Run("fn:xml-to-json(fn:parse-xml('<string xmlns=\"" + Ns + "\" escaped=\"true\">a\\qb</string>'))"))
+            .That(Run($"fn:xml-to-json(fn:parse-xml('<string xmlns=\"{Ns}\" escaped=\"true\">a\\qb</string>'))"))
             .IsEqualTo("error:FOJS0007");
         await Assert
-            .That(Run("fn:xml-to-json(fn:parse-xml('<string xmlns=\"" + Ns + "\" escaped=\"true\">a\\u12</string>'))"))
+            .That(Run($"fn:xml-to-json(fn:parse-xml('<string xmlns=\"{Ns}\" escaped=\"true\">a\\u12</string>'))"))
             .IsEqualTo("error:FOJS0007");
     }
 
@@ -148,11 +148,11 @@ public class JsonXmlFunctionTests
             + "<null key=\"z\"> </null><array key=\"a\"> <string>x</string> </array></map>";
 
         await Assert
-            .That(Run("fn:xml-to-json(fn:parse-xml('" + map + "'))"))
+            .That(Run($"fn:xml-to-json(fn:parse-xml('{map}'))"))
             .IsEqualTo("string:{\"n\":1,\"b\":true,\"z\":null,\"a\":[\"x\"]}");
-        await Assert.That(Run("fn:xml-to-json(fn:parse-xml('" + map + "')/*)")).StartsWith("string:{");
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{map}')/*)")).StartsWith("string:{");
         await Assert
-            .That(Run("fn:xml-to-json(fn:parse-xml('<!-- a --><null xmlns=\"" + Ns + "\"/>'))"))
+            .That(Run($"fn:xml-to-json(fn:parse-xml('<!-- a --><null xmlns=\"{Ns}\"/>'))"))
             .IsEqualTo("string:null");
     }
 
@@ -199,8 +199,8 @@ public class JsonXmlFunctionTests
 
         // A fragment with several top-level elements cannot be parsed as a document, so the last case wraps it.
         var expression = xml.EndsWith("<x/>", StringComparison.Ordinal)
-            ? "fn:xml-to-json(fn:parse-xml-fragment('" + xml + "'))"
-            : "fn:xml-to-json(fn:parse-xml('" + xml + "'))";
+            ? $"fn:xml-to-json(fn:parse-xml-fragment('{xml}'))"
+            : $"fn:xml-to-json(fn:parse-xml('{xml}'))";
 
         await Assert.That(Run(expression)).IsEqualTo("error:FOJS0006");
     }

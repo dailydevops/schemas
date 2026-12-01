@@ -42,9 +42,9 @@ internal static class ConditionalInclusionFixture
     }
 
     /// <summary>Wraps declarations into a schema document that declares the prefixes <c>xs</c> and <c>vc</c>.</summary>
-    public static string Schema(string body) => Header + body + "\n</xs:schema>";
+    public static string Schema(string body) => $"{Header}{body}\n</xs:schema>";
 
     /// <summary>One element declaration <c>a</c> that carries the given attributes.</summary>
     public static string Element(string attributes) =>
-        Schema("<xs:element name=\"a\" type=\"xs:string\" " + attributes + "/>");
+        Schema($"<xs:element name=\"a\" type=\"xs:string\" {attributes}/>");
 }

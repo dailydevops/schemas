@@ -156,7 +156,7 @@ internal static class CountingAutomatonCompiler
                 reporter.Report(
                     XsdRuleCodes.EngineRules[0],
                     location,
-                    "The content model has more than " + MaxPositions + " positions."
+                    $"The content model has more than {MaxPositions} positions."
                 );
                 return null;
             }
@@ -166,7 +166,7 @@ internal static class CountingAutomatonCompiler
                 reporter.Report(
                     XsdRuleCodes.EngineRules[1],
                     location,
-                    "The content model has more than " + MaxTransitions + " transitions."
+                    $"The content model has more than {MaxTransitions} transitions."
                 );
                 return null;
             }

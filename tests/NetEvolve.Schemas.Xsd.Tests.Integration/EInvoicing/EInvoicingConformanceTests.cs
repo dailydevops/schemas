@@ -49,7 +49,7 @@ public class EInvoicingConformanceTests
             report
         );
 
-        var failures = results.Where(r => r.Outcome == CaseOutcome.Fail).Select(r => r.CaseId + ": " + r.Reason);
+        var failures = results.Where(r => r.Outcome == CaseOutcome.Fail).Select(r => $"{r.CaseId}: {r.Reason}");
         await Assert.That(results).IsNotEmpty();
         await Assert.That(report.TestSets).HasSingleItem();
         await Assert.That(report.IsSuccess).IsTrue().Because(string.Join(Environment.NewLine, failures));
@@ -78,7 +78,7 @@ public class EInvoicingConformanceTests
         var ids = manifest
             .Sets.SelectMany(s =>
                 s.Documents.SelectMany(g => EInvoicingRunner.ListDocuments(roots[g.Suite], g))
-                    .Select(d => s.Name + "/" + d)
+                    .Select(d => $"{s.Name}/{d}")
             )
             .ToList();
 

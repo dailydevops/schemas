@@ -143,7 +143,7 @@ public class SchemaLocationHintTests
     {
         var resolver = HintFixture.Resolver();
         var validator = HintFixture.Build(resolver);
-        var instance = HintFixture.BaseRoot(string.Empty, "<h:root " + Hint + "><h:b/></h:root>");
+        var instance = HintFixture.BaseRoot(string.Empty, $"<h:root {Hint}><h:b/></h:root>");
 
         var result = HintFixture.Run(validator, instance);
 
@@ -165,12 +165,9 @@ public class SchemaLocationHintTests
 
         var valid = HintFixture.Run(
             validator,
-            HintFixture.BaseRoot(string.Empty, "<h:root " + Hint + "><h:a>1</h:a></h:root>")
+            HintFixture.BaseRoot(string.Empty, $"<h:root {Hint}><h:a>1</h:a></h:root>")
         );
-        var invalid = HintFixture.Run(
-            validator,
-            HintFixture.BaseRoot(string.Empty, "<h:root " + Hint + "><h:b/></h:root>")
-        );
+        var invalid = HintFixture.Run(validator, HintFixture.BaseRoot(string.Empty, $"<h:root {Hint}><h:b/></h:root>"));
 
         await Assert.That(valid.IsValid).IsTrue();
         var issue = await Assert.That(HintFixture.Errors(invalid)).HasSingleItem();
@@ -194,7 +191,7 @@ public class SchemaLocationHintTests
     {
         var resolver = HintFixture.Resolver();
         var validator = HintFixture.Build(resolver);
-        var instance = HintFixture.BaseRoot(Hint, "<x xmlns=\"urn:x\" " + Hint + "/><h:root><h:a>1</h:a></h:root>");
+        var instance = HintFixture.BaseRoot(Hint, $"<x xmlns=\"urn:x\" {Hint}/><h:root><h:a>1</h:a></h:root>");
 
         var result = HintFixture.Run(validator, instance);
 
@@ -213,7 +210,7 @@ public class SchemaLocationHintTests
             + "<xs:sequence><xs:any namespace=\"##other\" processContents=\"skip\"/></xs:sequence></xs:complexType></xs:element></xs:schema>";
         var validator = HintFixture.Build(schema, resolver);
 
-        var result = HintFixture.Run(validator, HintFixture.BaseRoot(string.Empty, "<h:root " + Hint + "/>"));
+        var result = HintFixture.Run(validator, HintFixture.BaseRoot(string.Empty, $"<h:root {Hint}/>"));
 
         await Assert.That(result.IsValid).IsTrue();
         await Assert.That(resolver.Requests).IsEmpty();

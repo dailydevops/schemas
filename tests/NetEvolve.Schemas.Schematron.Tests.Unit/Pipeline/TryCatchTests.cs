@@ -82,7 +82,7 @@ public class TryCatchTests
 
     [Test]
     public async Task Try_ElementOutput_IsRolledBack() =>
-        await AssertValueAsync(Try("<e xmlns=\"\">x</e>" + Value("1 idiv 0"), Catch(Value("'c'"))), "c");
+        await AssertValueAsync(Try($"<e xmlns=\"\">x</e>{Value("1 idiv 0")}", Catch(Value("'c'"))), "c");
 
     [Test]
     public async Task Try_ElementOutput_IsKeptWhenNothingFails()
@@ -96,9 +96,7 @@ public class TryCatchTests
     public async Task Try_RollbackOutputNo_AttributeLandsOnTheEnclosingElement()
     {
         var content =
-            "<e xmlns=\"\">"
-            + Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'")), " rollback-output=\"no\"")
-            + "</e>";
+            $"<e xmlns=\"\">{Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'")), " rollback-output=\"no\"")}</e>";
 
         var result = Validate(Inline(content, "$t/e/@x = '1'"), "<a/>");
 
@@ -108,8 +106,7 @@ public class TryCatchTests
     [Test]
     public async Task Try_Rollback_AttributeInTheBody_IsTheUnsupportedConstructError()
     {
-        var content =
-            "<e xmlns=\"\">" + Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'"))) + "</e>";
+        var content = $"<e xmlns=\"\">{Try("<xsl:attribute name=\"x\">1</xsl:attribute>", Catch(Value("'c'")))}</e>";
 
         var result = Validate(Inline(content, "$t/e/@x = '1'"), "<a/>");
 
@@ -207,18 +204,14 @@ public class TryCatchTests
     [Test]
     public async Task Try_FallbackChild_IsIgnored() =>
         await AssertValueAsync(
-            "<xsl:try><xsl:fallback>x</xsl:fallback>" + Value("'a'") + Catch(Value("'c'")) + "</xsl:try>",
+            $"<xsl:try><xsl:fallback>x</xsl:fallback>{Value("'a'")}{Catch(Value("'c'"))}</xsl:try>",
             "a"
         );
 
     [Test]
     public async Task Try_CatchExcludedByUseWhen_IsDropped() =>
         await AssertValueAsync(
-            "<xsl:try>"
-                + Value("1 idiv 0")
-                + Catch(Value("'x'"), " use-when=\"false()\"")
-                + Catch(Value("'c'"))
-                + "</xsl:try>",
+            $"<xsl:try>{Value("1 idiv 0")}{Catch(Value("'x'"), " use-when=\"false()\"")}{Catch(Value("'c'"))}</xsl:try>",
             "c"
         );
 
@@ -268,7 +261,7 @@ public class TryCatchTests
     [Test]
     public async Task Try_ResourceLimit_IsNotCaught()
     {
-        var large = "<codes>" + new string('x', 3000) + "</codes>";
+        var large = $"<codes>{new string('x', 3000)}</codes>";
         var result = Validate(
             Inline(
                 Try(Value("string(doc('large.xml'))"), Catch(Value("'c'"))),

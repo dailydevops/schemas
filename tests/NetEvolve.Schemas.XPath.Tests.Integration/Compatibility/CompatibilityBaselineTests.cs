@@ -41,7 +41,7 @@ public class CompatibilityBaselineTests
         if (ListedDifferences.All.TryGetValue(key, out var listed))
         {
             await Assert.That(ours).IsEqualTo(listed.Ours);
-            await Assert.That(baseline).IsNotEqualTo(ours).Because("a listed difference must still differ: " + key);
+            await Assert.That(baseline).IsNotEqualTo(ours).Because($"a listed difference must still differ: {key}");
         }
         else
         {

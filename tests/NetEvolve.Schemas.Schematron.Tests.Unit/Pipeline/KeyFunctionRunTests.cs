@@ -16,7 +16,7 @@ public class KeyFunctionRunTests
     private static ISchematronValidator Inline(string rule, string declarations = Key) =>
         Build(
             Wrap(
-                declarations + $"<pattern id=\"p\"><rule context=\"doc\">{rule}</rule></pattern>",
+                $"{declarations}<pattern id=\"p\"><rule context=\"doc\">{rule}</rule></pattern>",
                 $" queryBinding=\"xslt2\" schematronEdition=\"2025\" {Xsl}"
             )
         );

@@ -9,7 +9,7 @@ public class SchemaLocationTests
     public async Task SchemaSyntax_Attribute_LocationIsTheNameOfTheAttribute()
     {
         var (document, issues) = Parse(
-            Open + "  <xs:element\n      name=\"e\"\n      type=\"xs:string\"\n        minOccurs=\"0\"/>" + Close
+            $"{Open}  <xs:element\n      name=\"e\"\n      type=\"xs:string\"\n        minOccurs=\"0\"/>{Close}"
         );
 
         var element = Find(document, "element");
@@ -28,7 +28,7 @@ public class SchemaLocationTests
     [Test]
     public async Task Error_OnAnAttribute_IsLocatedAtTheNameOfTheAttribute()
     {
-        var (_, issues) = Parse(Open + "  <xs:element\n      name=\"e\"\n      bogus=\"1\"/>" + Close);
+        var (_, issues) = Parse($"{Open}  <xs:element\n      name=\"e\"\n      bogus=\"1\"/>{Close}");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Location.Line).IsEqualTo(4);
@@ -38,7 +38,7 @@ public class SchemaLocationTests
     [Test]
     public async Task Error_OnAnAttributeValue_IsLocatedAtTheNameOfTheAttribute()
     {
-        var (_, issues) = Parse(Open + "  <xs:element\n      name=\"e\"\n      minOccurs=\"x\"/>" + Close);
+        var (_, issues) = Parse($"{Open}  <xs:element\n      name=\"e\"\n      minOccurs=\"x\"/>{Close}");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Location.Line).IsEqualTo(4);
@@ -49,7 +49,7 @@ public class SchemaLocationTests
     public async Task Error_OnAnAttributeOfAnOpaqueElement_IsLocatedAtTheNameOfTheAttribute()
     {
         var (_, issues) = Parse(
-            Open + "  <xs:annotation>\n    <xs:appinfo\n        bogus=\"1\"/></xs:annotation>" + Close
+            $"{Open}  <xs:annotation>\n    <xs:appinfo\n        bogus=\"1\"/></xs:annotation>{Close}"
         );
 
         await Assert.That(issues.Count).IsEqualTo(1);

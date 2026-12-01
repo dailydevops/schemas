@@ -16,7 +16,7 @@ public class GenerateIdTests
 {
     private const string Prefix = "string:";
 
-    private static string Id(string node) => NodesHarness.Run("generate-id", "node:" + node)[Prefix.Length..];
+    private static string Id(string node) => NodesHarness.Run("generate-id", $"node:{node}")[Prefix.Length..];
 
     private static bool IsNcName(string text)
     {
@@ -45,9 +45,9 @@ public class GenerateIdTests
     [Arguments("pi")]
     public async Task GenerateId_ForTheSameNode_ReturnsTheSameId(string node)
     {
-        var first = NodesHarness.Run("generate-id", "node:" + node);
-        var second = NodesHarness.Run("generate-id", "node:" + node);
-        var viaContext = NodesHarness.RunWithContextItem("node:" + node, "generate-id");
+        var first = NodesHarness.Run("generate-id", $"node:{node}");
+        var second = NodesHarness.Run("generate-id", $"node:{node}");
+        var viaContext = NodesHarness.RunWithContextItem($"node:{node}", "generate-id");
 
         await Assert.That(first).StartsWith(Prefix);
         await Assert.That(second).IsEqualTo(first);
@@ -73,7 +73,7 @@ public class GenerateIdTests
 
         foreach (var key in NodesHarness.Nodes.Keys)
         {
-            await Assert.That(seen.Add(Id(key))).IsTrue().Because("the id of " + key + " repeats an earlier one");
+            await Assert.That(seen.Add(Id(key))).IsTrue().Because($"the id of {key} repeats an earlier one");
         }
 
         await Assert.That(seen.Count).IsEqualTo(NodesHarness.Nodes.Count);
@@ -86,7 +86,7 @@ public class GenerateIdTests
         {
             var id = Id(key);
 
-            await Assert.That(IsNcName(id)).IsTrue().Because("'" + id + "' of " + key + " is not an NCName");
+            await Assert.That(IsNcName(id)).IsTrue().Because($"'{id}' of {key} is not an NCName");
         }
     }
 

@@ -26,7 +26,7 @@ public class JsonFunctionTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -163,7 +163,7 @@ public class JsonFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run(expression)).IsEqualTo("error:" + code);
+        await Assert.That(Run(expression)).IsEqualTo($"error:{code}");
     }
 
     [Test]
@@ -175,7 +175,7 @@ public class JsonFunctionTests
 
         var deep = new string('[', 100_000);
 
-        await Assert.That(Run("fn:parse-json('" + deep + "')")).StartsWith("error:");
+        await Assert.That(Run($"fn:parse-json('{deep}')")).StartsWith("error:");
     }
 
     [Test]
@@ -196,18 +196,15 @@ public class JsonFunctionTests
 
         var resolver = new DocumentsHarness.FakeResolver().Add(Uri, "{\"a\": [1, 2]}");
 
-        await Assert.That(Run("array:size(map:get(fn:json-doc('" + Uri + "'), 'a'))", resolver)).IsEqualTo("integer:2");
+        await Assert.That(Run($"array:size(map:get(fn:json-doc('{Uri}'), 'a'))", resolver)).IsEqualTo("integer:2");
         await Assert
-            .That(Run("map:get(fn:json-doc('" + Uri + "', map { 'liberal': true() }), 'a') => array:size()", resolver))
+            .That(Run($"map:get(fn:json-doc('{Uri}', map {{ 'liberal': true() }}), 'a') => array:size()", resolver))
             .IsEqualTo("integer:2");
         await Assert.That(Run("fn:json-doc(())", resolver)).IsEqualTo("()");
         await Assert.That(Run("fn:json-doc((), map { })", resolver)).IsEqualTo("()");
         await Assert
             .That(
-                Run(
-                    "map:get(fn:json-doc('" + Uri + "', map { 'duplicates': 'use-last' }), 'a') => array:size()",
-                    resolver
-                )
+                Run($"map:get(fn:json-doc('{Uri}', map {{ 'duplicates': 'use-last' }}), 'a') => array:size()", resolver)
             )
             .IsEqualTo("integer:2");
     }
@@ -217,7 +214,7 @@ public class JsonFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run("fn:json-doc('" + Uri + "')")).IsEqualTo("error:FOUT1170");
+        await Assert.That(Run($"fn:json-doc('{Uri}')")).IsEqualTo("error:FOUT1170");
         await Assert
             .That(Run("fn:json-doc('missing.json')", new DocumentsHarness.FakeResolver()))
             .IsEqualTo("error:FOUT1170");
@@ -234,6 +231,6 @@ public class JsonFunctionTests
 
         var resolver = new DocumentsHarness.FakeResolver().Add(Uri, "[1,");
 
-        await Assert.That(Run("fn:json-doc('" + Uri + "')", resolver)).IsEqualTo("error:FOJS0001");
+        await Assert.That(Run($"fn:json-doc('{Uri}')", resolver)).IsEqualTo("error:FOJS0001");
     }
 }

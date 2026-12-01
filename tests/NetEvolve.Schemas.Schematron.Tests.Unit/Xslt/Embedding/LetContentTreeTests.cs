@@ -167,7 +167,7 @@ public class LetContentTreeTests
         var declarations = new List<string>();
         for (var ns = outer.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
         {
-            declarations.Add(outer.Tree!.Names.GetString(ns.Name.Local) + "=" + ns.StringValue);
+            declarations.Add($"{outer.Tree!.Names.GetString(ns.Name.Local)}={ns.StringValue}");
         }
 
         await Assert.That(declarations).IsEquivalentTo(["=urn:a"]);

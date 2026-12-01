@@ -277,7 +277,7 @@ public class PatternXslt30Tests
     {
         var schema = PipelineFixture.Wrap(
             "<pattern id=\"p\"><rule context=\"(a | b)[@k]\"><assert test=\"false()\">Hit.</assert></rule></pattern>",
-            " queryBinding=\"" + binding + "\""
+            $" queryBinding=\"{binding}\""
         );
 
         if (accepted)

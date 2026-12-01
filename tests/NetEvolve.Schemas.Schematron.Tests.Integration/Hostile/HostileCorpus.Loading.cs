@@ -89,8 +89,8 @@ internal static partial class HostileCorpus
                 ("external-include-unc", "<include href=\"file://attacker/share/rules.sch\"/>"),
                 ("external-xinclude-file", "<xi:include href=\"file:///etc/passwd\" parse=\"text\"/>"),
                 ("external-xinclude-network", "<xi:include href=\"http://127.0.0.1:9/rules.xml\"/>"),
-                ("external-xslt-import", "<xsl:import href=\"file:///secret/lib.xsl\"/>" + Rule("true()")),
-                ("external-xslt-include", "<xsl:include href=\"http://127.0.0.1:9/lib.xsl\"/>" + Rule("true()")),
+                ("external-xslt-import", $"<xsl:import href=\"file:///secret/lib.xsl\"/>{Rule("true()")}"),
+                ("external-xslt-include", $"<xsl:include href=\"http://127.0.0.1:9/lib.xsl\"/>{Rule("true()")}"),
             }
         )
         {
@@ -109,7 +109,7 @@ internal static partial class HostileCorpus
         {
             yield return Make(
                 id,
-                Schema(Rule("exists(" + test + ")")),
+                Schema(Rule($"exists({test})")),
                 One,
                 SchematronDiagnosticCodes.EvaluationFailed.Number,
                 external: true
@@ -118,7 +118,7 @@ internal static partial class HostileCorpus
 
         yield return Make(
             "external-dtd-schema",
-            "<!DOCTYPE schema [<!ENTITY x SYSTEM \"file:///etc/passwd\">]>" + Schema("<p>&x;</p>" + Rule("true()")),
+            $"<!DOCTYPE schema [<!ENTITY x SYSTEM \"file:///etc/passwd\">]>{Schema("<p>&x;</p>" + Rule("true()"))}",
             One,
             XmlErrorCodes.XML2001.Code.Number,
             external: true

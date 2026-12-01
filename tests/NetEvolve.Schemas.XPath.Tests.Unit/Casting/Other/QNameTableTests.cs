@@ -41,7 +41,7 @@ public class QNameTableTests
     [MethodDataSource(nameof(QNamePairs))]
     public async Task Cell_BehavesAsTheTableSays(int source, int target)
     {
-        var expression = Samples[source] + " cast as xs:" + Names[target];
+        var expression = $"{Samples[source]} cast as xs:{Names[target]}";
         var cell = Cell(source, target);
 
         if (cell == 'N')

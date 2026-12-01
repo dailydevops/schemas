@@ -171,7 +171,7 @@ public class InheritedAttributeTests
         var stack = new InheritedAttributes();
         for (var i = 0; i < 40; i++)
         {
-            stack.Enter([new TypeAlternativeAttribute(new XPathQName(string.Empty, "a" + i), 0, 1, true)], "v");
+            stack.Enter([new TypeAlternativeAttribute(new XPathQName(string.Empty, $"a{i}"), 0, 1, true)], "v");
         }
 
         await Assert.That(stack.Depth).IsEqualTo(40);
@@ -187,11 +187,7 @@ public class InheritedAttributeTests
     public async Task TheInheritableAttribute_IsReadFromTheAttributeSyntax(string written, bool expected)
     {
         var root = SyntaxFixture.ParseDocument(
-            SyntaxFixture.WithNamespace
-                + "<xs:attribute name=\"k\" type=\"xs:string\" "
-                + written
-                + "/>"
-                + SyntaxFixture.EndOfSchema
+            $"{SyntaxFixture.WithNamespace}<xs:attribute name=\"k\" type=\"xs:string\" {written}/>{SyntaxFixture.EndOfSchema}"
         );
 
         await Assert.That(AttributeInheritance.IsInheritable(root.GetChildNode(0))).IsEqualTo(expected);

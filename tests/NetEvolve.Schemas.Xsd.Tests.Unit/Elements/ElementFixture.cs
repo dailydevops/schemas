@@ -87,7 +87,7 @@ internal sealed class ElementFixture
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 
     private T Get<T>(XsdComponentKind kind, string local)

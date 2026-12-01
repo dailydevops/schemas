@@ -16,7 +16,7 @@ public class XmlParserProductionTests
             }
         }
 
-        throw new ArgumentException("Unknown code " + alias, nameof(alias));
+        throw new ArgumentException($"Unknown code {alias}", nameof(alias));
     }
 
     // Productions 39 to 44: element, STag, Attribute, ETag, content, EmptyElemTag.
@@ -229,7 +229,7 @@ public class XmlParserProductionTests
     {
         var run = ReaderHarness.Run("<a>\r\n <b/></a>");
 
-        await Assert.That(run.Positions).IsEqualTo(new XmlPosition(1, 1, 0) + ";" + new XmlPosition(2, 2, 6) + ";");
+        await Assert.That(run.Positions).IsEqualTo($"{new XmlPosition(1, 1, 0)};{new XmlPosition(2, 2, 6)};");
     }
 
     [Test]

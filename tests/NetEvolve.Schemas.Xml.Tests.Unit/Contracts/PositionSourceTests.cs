@@ -24,14 +24,14 @@ public class PositionSourceTests
 
         public IReadOnlyList<string> Seen => _seen;
 
-        private void Note(string kind) => _seen.Add(kind + "@" + Source!.Current.CharOffset);
+        private void Note(string kind) => _seen.Add($"{kind}@{Source!.Current.CharOffset}");
 
         public void StartDocument(in XmlDeclaration declaration) { }
 
         public void EndDocument() { }
 
         public void StartElement(XmlName name, XmlPosition position) =>
-            _seen.Add("start@" + position.CharOffset + "=" + Source!.Current.CharOffset);
+            _seen.Add($"start@{position.CharOffset}={Source!.Current.CharOffset}");
 
         public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) { }
 
@@ -57,14 +57,14 @@ public class PositionSourceTests
         return
         [
             "start@0=0",
-            "attribute@" + At("a="),
-            "attribute@" + At("b="),
-            "text@" + At("text"),
-            "start@" + At("<e/>") + "=" + At("<e/>"),
-            "end@" + At("<e/>"),
-            "comment@" + At("<!--"),
-            "pi@" + At("<?p"),
-            "end@" + At("</r"),
+            $"attribute@{At("a=")}",
+            $"attribute@{At("b=")}",
+            $"text@{At("text")}",
+            $"start@{At("<e/>")}={At("<e/>")}",
+            $"end@{At("<e/>")}",
+            $"comment@{At("<!--")}",
+            $"pi@{At("<?p")}",
+            $"end@{At("</r")}",
         ];
     }
 
@@ -166,7 +166,7 @@ public class PositionSourceTests
 
         public void EndElement(XmlName name) { }
 
-        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) => Seen.Add("text@" + Token!().CharOffset);
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) => Seen.Add($"text@{Token!().CharOffset}");
 
         public void Comment(ReadOnlySpan<char> text) { }
 

@@ -11,9 +11,7 @@ public sealed class XIncludeFallbackNamespaceTests
     [Test]
     public async Task PrefixDeclaredOnTheInclude_IsInScopeForTheFallbackContent()
     {
-        var xml = Doc(
-            "<xi:include href=\"none.xml\" xmlns:f=\"urn:f\">" + Fallback("<x a=\"f:y\"/>") + "</xi:include>"
-        );
+        var xml = Doc($"<xi:include href=\"none.xml\" xmlns:f=\"urn:f\">{Fallback("<x a=\"f:y\"/>")}</xi:include>");
 
         var outcome = Run(xml, new FakeResources());
 
@@ -91,7 +89,7 @@ public sealed class XIncludeFallbackNamespaceTests
             var prefix = names.GetString(ns.Name.Local);
             if (prefix is not ("" or "xml" or "xi"))
             {
-                found.Add(prefix + "=" + ns.StringValue);
+                found.Add($"{prefix}={ns.StringValue}");
             }
         }
 

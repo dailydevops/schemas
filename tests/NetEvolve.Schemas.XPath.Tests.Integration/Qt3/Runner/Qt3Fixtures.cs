@@ -22,7 +22,7 @@ internal static class Qt3Fixtures
         {
             _ = catalog.Append(CultureInfo.InvariantCulture, $"<test-set name=\"{name}\" file=\"{name}.xml\"/>");
             File.WriteAllText(
-                Path.Combine(directory.Path, name + ".xml"),
+                Path.Combine(directory.Path, $"{name}.xml"),
                 $"<test-set xmlns=\"{CatalogNamespace}\" name=\"{name}\">{body}</test-set>"
             );
         }

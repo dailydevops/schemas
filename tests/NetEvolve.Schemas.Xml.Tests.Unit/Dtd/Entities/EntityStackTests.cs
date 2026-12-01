@@ -175,11 +175,8 @@ public class EntityStackTests
     private static long Allocated(int count, Action<int>? disturb = null)
     {
         var xml =
-            "<!DOCTYPE a [<!ENTITY e \"<b/>text\"><!ENTITY v \"value\">]><a x=\""
-            + new StringBuilder().Insert(0, "&v;", count)
-            + "\">"
-            + new StringBuilder().Insert(0, "&e;", count)
-            + "</a>";
+            $"<!DOCTYPE a [<!ENTITY e \"<b/>text\"><!ENTITY v \"value\">]><a x=\"{new StringBuilder().Insert(0, "&v;", count)}\">"
+            + $"{new StringBuilder().Insert(0, "&e;", count)}</a>";
         var options = XmlReaderOptions.Default.WithDtdProcessing(true);
         var run = 0;
 

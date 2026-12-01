@@ -102,7 +102,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
 
         if (declaration is null)
         {
-            ReportElement(in element, "element '" + element.Name.ToString() + "' is not declared");
+            ReportElement(in element, $"element '{element.Name.ToString()}' is not declared");
         }
 
         if (_depth == _frames.Length)
@@ -180,7 +180,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
         {
             ReportElement(
                 in element,
-                "the content of '" + frame.Element.Name + "' ends before its content model is complete"
+                $"the content of '{frame.Element.Name}' ends before its content model is complete"
             );
         }
     }
@@ -239,7 +239,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
 
         if (!allowed)
         {
-            Fail(ref parent, child.Position, "element '" + child.Name.ToString() + "'");
+            Fail(ref parent, child.Position, $"element '{child.Name.ToString()}'");
         }
     }
 
@@ -250,8 +250,8 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
         var name = frame.Element!.Name;
         var detail =
             frame.Element.Kind == DtdContentKind.Empty
-                ? "'" + name + "' is declared EMPTY but contains " + what
-                : what + " is not allowed in the content of '" + name + "'";
+                ? $"'{name}' is declared EMPTY but contains {what}"
+                : $"{what} is not allowed in the content of '{name}'";
         _context!.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, _context.Locate(position), detail);
     }
 
@@ -354,11 +354,7 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
 
         var severity = mode == DtdNonDeterminism.Reject ? IssueSeverity.Error : IssueSeverity.Warning;
         var detail =
-            "content model of '"
-            + element
-            + "': '"
-            + compiler.NameOf(model.AmbiguousName)
-            + "' can match more than one occurrence";
+            $"content model of '{element}': '{compiler.NameOf(model.AmbiguousName)}' can match more than one occurrence";
         context.Report(DtdValidityCodes.XML5911, severity, default, detail);
     }
 

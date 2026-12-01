@@ -15,7 +15,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Grouping.
 public class GroupByTests
 {
     private static string Problem(DiagnosticCode code, string? constraint = null) =>
-        "problem:" + code + (constraint is null ? string.Empty : "/" + constraint);
+        $"problem:{code}{(constraint is null ? string.Empty : $"/{constraint}")}";
 
     [Test]
     public async Task GroupBy_YieldsGroupsInOrderOfFirstAppearance_WithTheExpectedMembers()

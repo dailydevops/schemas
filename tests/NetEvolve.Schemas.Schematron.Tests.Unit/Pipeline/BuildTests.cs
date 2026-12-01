@@ -66,7 +66,7 @@ public class BuildTests
     [Test]
     public async Task Build_Stream_ReadsFromTheCurrentPositionAndNeverDisposesTheStream()
     {
-        var bytes = Utf8("junk" + Schema);
+        var bytes = Utf8($"junk{Schema}");
         using var stream = new MemoryStream(bytes);
         stream.Position = 4;
 
@@ -112,7 +112,7 @@ public class BuildTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var bytes = Utf8("junk" + Schema);
+        var bytes = Utf8($"junk{Schema}");
         using var stream = new MemoryStream(bytes);
         stream.Position = 4;
 

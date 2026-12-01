@@ -122,7 +122,7 @@ internal sealed class ParticleRestriction
     private static string Describe(Particle particle) =>
         particle.Term switch
         {
-            ElementDeclaration element => "the element '" + element.Name.LocalName + "'",
+            ElementDeclaration element => $"the element '{element.Name.LocalName}'",
             IWildcard => "a wildcard",
             _ => ParticleStructure.GroupOf(particle)!.Compositor switch
             {
@@ -141,13 +141,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RangeOk,
                 "range-ok.1",
                 at,
-                "The minimum occurrence "
-                    + Show(min)
-                    + " of "
-                    + what
-                    + " is below the minimum "
-                    + Show(baseParticle.MinOccurs)
-                    + " of the base particle."
+                $"The minimum occurrence {Show(min)} of {what} is below the minimum {Show(baseParticle.MinOccurs)} of the base particle."
             );
         }
 
@@ -156,13 +150,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RangeOk,
                 "range-ok.2",
                 at,
-                "The maximum occurrence "
-                    + Show(max)
-                    + " of "
-                    + what
-                    + " is above the maximum "
-                    + Show(baseParticle.MaxOccurs)
-                    + " of the base particle."
+                $"The maximum occurrence {Show(max)} of {what} is above the maximum {Show(baseParticle.MaxOccurs)} of the base particle."
             )
             : ParticleViolation.None;
     }
@@ -175,11 +163,7 @@ internal sealed class ParticleRestriction
             XsdRuleCodes.CosParticleRestrict,
             "cos-particle-restrict.2",
             restriction,
-            "The table of Particle Valid (Restriction) forbids "
-                + Describe(restriction)
-                + " as a restriction of "
-                + Describe(baseParticle)
-                + "."
+            $"The table of Particle Valid (Restriction) forbids {Describe(restriction)} as a restriction of {Describe(baseParticle)}."
         );
 
     private static IXsdComponent? TypeOf(ElementDeclaration element) =>
@@ -312,11 +296,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RcaseNameAndTypeOK,
                 "rcase-NameAndTypeOK.1",
                 r,
-                "The element '"
-                    + element.Name.LocalName
-                    + "' is not the element '"
-                    + baseElement.Name.LocalName
-                    + "' of the base particle."
+                $"The element '{element.Name.LocalName}' is not the element '{baseElement.Name.LocalName}' of the base particle."
             );
         }
 
@@ -340,7 +320,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RcaseNameAndTypeOK,
                 "rcase-NameAndTypeOK.3.2.1",
                 r,
-                "The element '" + element.Name.LocalName + "' is nillable but the element of the base particle is not."
+                $"The element '{element.Name.LocalName}' is nillable but the element of the base particle is not."
             );
         }
 
@@ -356,9 +336,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RcaseNameAndTypeOK,
                 "rcase-NameAndTypeOK.3.2.2",
                 r,
-                "The element '"
-                    + element.Name.LocalName
-                    + "' is fixed in the base particle and must keep the same fixed value."
+                $"The element '{element.Name.LocalName}' is fixed in the base particle and must keep the same fixed value."
             );
         }
 
@@ -470,9 +448,7 @@ internal sealed class ParticleRestriction
                 XsdRuleCodes.RcaseNSCompat,
                 "rcase-NSCompat.1",
                 r,
-                "The namespace of the element '"
-                    + element.Name.LocalName
-                    + "' is not allowed by the wildcard of the base particle."
+                $"The namespace of the element '{element.Name.LocalName}' is not allowed by the wildcard of the base particle."
             );
         }
 
@@ -547,8 +523,7 @@ internal sealed class ParticleRestriction
                     XsdRuleCodes.RcaseNSRecurseCheckCardinality,
                     "rcase-NSRecurseCheckCardinality.1",
                     members[i],
-                    "A member of the group is not a valid restriction of the wildcard of the base particle: "
-                        + member.Message
+                    $"A member of the group is not a valid restriction of the wildcard of the base particle: {member.Message}"
                 );
             }
         }
@@ -627,7 +602,7 @@ internal sealed class ParticleRestriction
                     XsdRuleCodes.RcaseRecurse,
                     "rcase-Recurse.2.1",
                     members[i],
-                    Describe(members[i]) + " has no base particle left to restrict."
+                    $"{Describe(members[i])} has no base particle left to restrict."
                 );
             }
         }
@@ -679,7 +654,7 @@ internal sealed class ParticleRestriction
                     XsdRuleCodes.RcaseRecurseLax,
                     "rcase-RecurseLax.2",
                     members[i],
-                    Describe(members[i]) + " does not restrict a base particle after the one of the previous particle."
+                    $"{Describe(members[i])} does not restrict a base particle after the one of the previous particle."
                 );
             }
         }
@@ -730,8 +705,8 @@ internal sealed class ParticleRestriction
                     fitsTaken ? "rcase-RecurseUnordered.2.1" : "rcase-RecurseUnordered.2.2",
                     members[i],
                     fitsTaken
-                        ? Describe(members[i]) + " restricts a base particle that another particle already restricts."
-                        : Describe(members[i]) + " does not restrict any base particle."
+                        ? $"{Describe(members[i])} restricts a base particle that another particle already restricts."
+                        : $"{Describe(members[i])} does not restrict any base particle."
                 );
             }
 
@@ -771,7 +746,7 @@ internal sealed class ParticleRestriction
                     XsdRuleCodes.RcaseMapAndSum,
                     "rcase-MapAndSum.1",
                     members[i],
-                    Describe(members[i]) + " does not restrict any particle of the base choice."
+                    $"{Describe(members[i])} does not restrict any particle of the base choice."
                 );
             }
         }

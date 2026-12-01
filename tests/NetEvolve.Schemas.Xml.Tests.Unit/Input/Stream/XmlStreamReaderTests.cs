@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
 
 using System;
 using System.Collections.Generic;
@@ -169,7 +169,7 @@ public class XmlStreamReaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var xml = "<?xml version=\"1.0\"" + new string(' ', 300) + "encoding=\"ISO-8859-1\"?><a>café ü</a>";
+        var xml = $"<?xml version=\"1.0\"{new string(' ', 300)}encoding=\"ISO-8859-1\"?><a>café ü</a>";
         var bytes = Encoding.GetEncoding("ISO-8859-1").GetBytes(xml);
 
         var run = await StreamRuns.StreamAsync(bytes, _ => 7, 16, null, cancellationToken);
@@ -184,7 +184,7 @@ public class XmlStreamReaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var bytes = Utf8("<a><!--" + new string('x', 300_000) + "--><b>" + new string('y', 300_000) + "</b></a>");
+        var bytes = Utf8($"<a><!--{new string('x', 300_000)}--><b>{new string('y', 300_000)}</b></a>");
 
         var run = await StreamRuns.StreamAsync(bytes, _ => 1, 16, null, cancellationToken);
 
@@ -198,7 +198,7 @@ public class XmlStreamReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         // The feeder rule of #108 AP2: the parser is pumped once per bufferSize characters, not once per byte.
-        var bytes = Utf8("<a>" + new string('x', 640) + "</a>");
+        var bytes = Utf8($"<a>{new string('x', 640)}</a>");
         using var stream = new ChunkedReadStream(bytes, _ => 1);
         using var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(), null, 64);
 
@@ -215,7 +215,7 @@ public class XmlStreamReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxTokenLength(1_000));
-        var bytes = Utf8("<a><!--" + new string('x', 5_000) + "--></a>");
+        var bytes = Utf8($"<a><!--{new string('x', 5_000)}--></a>");
 
         var run = await StreamRuns.StreamAsync(bytes, _ => 3, 16, options, cancellationToken);
 
@@ -229,7 +229,7 @@ public class XmlStreamReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxDocumentCharacters(8));
-        var bytes = Utf8("<a>" + new string('x', 100_000) + "</a>");
+        var bytes = Utf8($"<a>{new string('x', 100_000)}</a>");
         using var stream = new ChunkedReadStream(bytes, _ => 100);
         using var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(options), options, 64);
 

@@ -195,7 +195,7 @@ public class DecimalFormatTableTests
         );
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate + "/XTSE1290");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.LetDuplicate}/XTSE1290");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(20);
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("decimal-separator").And.Contains("ch");
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("line 10");
@@ -212,7 +212,7 @@ public class DecimalFormatTableTests
         var (ok, table) = Build(fixture, (1, F(null, 10, "NaN", "a")), (1, F(null, 20, "NaN", "b")));
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate + "/XTSE1290");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.LetDuplicate}/XTSE1290");
         await Assert.That(table.TryGetDecimalFormat(default, out _)).IsFalse();
     }
 
@@ -322,7 +322,7 @@ public class DecimalFormatTableTests
         );
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate + "/XTSE1290");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.LetDuplicate}/XTSE1290");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(30);
     }
 
@@ -337,7 +337,7 @@ public class DecimalFormatTableTests
         var (ok, table) = Build(fixture, (1, F("ch", 10, "zero-digit", zeroDigit)));
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE1295");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE1295");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(10);
         await Assert.That(table.Count).IsEqualTo(0);
     }
@@ -355,7 +355,7 @@ public class DecimalFormatTableTests
         );
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE1300");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE1300");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(10);
         await Assert.That(table.TryGetDecimalFormat(Name("ch"), out _)).IsFalse();
     }
@@ -368,7 +368,7 @@ public class DecimalFormatTableTests
         var (ok, _) = Build(fixture, (1, F("ch", 10, "zero-digit", "٠", "digit", "٠")));
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE1300");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE1300");
     }
 
     // The minus sign is no character of a picture (XSLT 2.0 XTSE1300 lists seven variables, and it is none of them).

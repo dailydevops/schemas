@@ -68,8 +68,8 @@ internal static class EformsComparer
             .Intersect(actual.Select(f => f.Key), StringComparer.Ordinal)
             .ToHashSet(StringComparer.Ordinal);
         return Difference(
-            expected.Where(f => shared.Contains(f.Key)).Select(f => f.Key + "\t" + f.Text),
-            actual.Where(f => shared.Contains(f.Key)).Select(f => f.Key + "\t" + f.Text)
+            expected.Where(f => shared.Contains(f.Key)).Select(f => $"{f.Key}\t{f.Text}"),
+            actual.Where(f => shared.Contains(f.Key)).Select(f => $"{f.Key}\t{f.Text}")
         );
     }
 

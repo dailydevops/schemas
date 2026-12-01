@@ -145,8 +145,7 @@ public class DefaultAttributeWiringTests
     public async Task Build_ADuplicateAttributeUseOfTheTypeAndTheGroup_IsReported()
     {
         var schema = AssemblyFixture.WrapSchema(
-            Groups
-                + "<xs:element name=\"e\"><xs:complexType><xs:attribute name=\"req\"/></xs:complexType></xs:element>",
+            $"{Groups}<xs:element name=\"e\"><xs:complexType><xs:attribute name=\"req\"/></xs:complexType></xs:element>",
             "defaultAttributes=\"t:dg\""
         );
 
@@ -165,7 +164,7 @@ public class DefaultAttributeWiringTests
 
         var included = AssemblyFixture.WrapSchema("<xs:element name=\"inc\"><xs:complexType/></xs:element>");
         var root = AssemblyFixture.WrapSchema(
-            "<xs:include schemaLocation=\"inc.xsd\"/>" + Groups,
+            $"<xs:include schemaLocation=\"inc.xsd\"/>{Groups}",
             "defaultAttributes=\"t:dg\""
         );
         var validator = await SchemaValidator

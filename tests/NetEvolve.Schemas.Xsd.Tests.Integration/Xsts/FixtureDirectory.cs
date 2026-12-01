@@ -4,7 +4,7 @@ internal sealed class FixtureDirectory : IDisposable
 {
     public FixtureDirectory() =>
         Path = FixtureSuite.Create(
-            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "xsts-runner-" + Guid.NewGuid().ToString("N"))
+            System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"xsts-runner-{Guid.NewGuid().ToString("N")}")
         );
 
     public string Path { get; }

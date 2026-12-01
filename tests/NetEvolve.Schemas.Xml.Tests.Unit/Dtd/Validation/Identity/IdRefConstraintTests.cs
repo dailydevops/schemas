@@ -113,14 +113,14 @@ public class IdRefConstraintTests
     [Arguments(":")]
     public async Task Idref_ThatIsNotAName_ReportsXml5012AtOnceWithTheAttributePosition(string value)
     {
-        var run = Run("<r id=\"a\" ~ref=\"" + value + "\"/>");
+        var run = Run($"<r id=\"a\" ~ref=\"{value}\"/>");
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.CountBeforeEnd).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5012.Code);
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected[0]);
         await Assert.That(run.Issues[0].Message).Contains("not a name");
-        await Assert.That(run.Issues[0].Message).Contains("'" + value + "'");
+        await Assert.That(run.Issues[0].Message).Contains($"'{value}'");
     }
 
     [Test]
@@ -207,7 +207,7 @@ public class IdRefConstraintTests
     public async Task Idrefs_ThatIsNotNamesSeparatedBySingleSpaces_ReportsTheOffendingToken(string value)
     {
         // Production 6 separates the names by exactly one space; the reader normalizes the value before the step sees it.
-        var run = Run("<r id=\"first\"><b ~refs=\"" + value + "\"/></r>");
+        var run = Run($"<r id=\"first\"><b ~refs=\"{value}\"/></r>");
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5012.Code);

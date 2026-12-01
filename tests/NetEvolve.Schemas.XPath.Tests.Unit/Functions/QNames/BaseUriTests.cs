@@ -22,8 +22,8 @@ public class BaseUriTests
     [Arguments("o.doc", "")]
     public async Task BaseUri_GivesTheBaseUriOfTheNodeOrTheEmptySequence(string node, string expected)
     {
-        await Assert.That(QNamesHarness.Run("base-uri", "node:" + node)).IsEqualTo(expected);
-        await Assert.That(QNamesHarness.RunWithContextItem("node:" + node, "base-uri")).IsEqualTo(expected);
+        await Assert.That(QNamesHarness.Run("base-uri", $"node:{node}")).IsEqualTo(expected);
+        await Assert.That(QNamesHarness.RunWithContextItem($"node:{node}", "base-uri")).IsEqualTo(expected);
     }
 
     [Test]

@@ -40,7 +40,7 @@ internal static class XspecEngine
             var key = (
                 xspecCase.SchemaPath,
                 xspecCase.Phase,
-                xspecCase.Context.Path ?? "inline:" + xspecCase.Context.Xml
+                xspecCase.Context.Path ?? $"inline:{xspecCase.Context.Xml}"
             );
             if (!validations.TryGetValue(key, out var validation))
             {

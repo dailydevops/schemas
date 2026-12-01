@@ -96,7 +96,7 @@ internal static class FacetAssertionEvaluator
                 reporter?.Report(
                     XsdRuleCodes.CvcAssertionsValid,
                     location,
-                    "The value '" + text + "' does not satisfy the assertions of any member type of the union."
+                    $"The value '{text}' does not satisfy the assertions of any member type of the union."
                 );
                 return false;
             }
@@ -119,7 +119,7 @@ internal static class FacetAssertionEvaluator
                 reporter?.Report(
                     XsdRuleCodes.CvcAssertionsValid,
                     location,
-                    "The value '" + text + "' does not satisfy the assertion '" + tests[i].Test + "': " + failure + "."
+                    $"The value '{text}' does not satisfy the assertion '{tests[i].Test}': {failure}."
                 );
             }
         }
@@ -197,5 +197,5 @@ internal static class FacetAssertionEvaluator
     }
 
     private static string Describe(XPathDiagnostic diagnostic) =>
-        "the test raised the error " + diagnostic.Code + " (" + diagnostic.Message + ")";
+        $"the test raised the error {diagnostic.Code} ({diagnostic.Message})";
 }

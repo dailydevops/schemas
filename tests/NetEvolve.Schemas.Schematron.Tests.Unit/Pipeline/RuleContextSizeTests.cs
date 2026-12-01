@@ -17,11 +17,7 @@ public class RuleContextSizeTests
 
     private static string Rule(string test, string context = "a", string attributes = "") =>
         Wrap(
-            "<pattern id=\"p\"><rule context=\""
-                + context
-                + "\"><assert test=\""
-                + test
-                + "\">fail</assert></rule></pattern>",
+            $"<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"{test}\">fail</assert></rule></pattern>",
             attributes
         );
 

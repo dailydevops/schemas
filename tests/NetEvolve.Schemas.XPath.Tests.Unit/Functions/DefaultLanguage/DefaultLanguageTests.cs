@@ -62,7 +62,7 @@ public class DefaultLanguageTests
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(language);
 
-        await Assert.That(Run("string(default-language())", language, true)).IsEqualTo("string:" + language);
+        await Assert.That(Run("string(default-language())", language, true)).IsEqualTo($"string:{language}");
     }
 
     [Test]

@@ -20,7 +20,7 @@ public class SchemaRateReportTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var directory = new TempDirectory();
-        var summary = directory.Path + "-summary.md";
+        var summary = $"{directory.Path}-summary.md";
         var schemaCases = new HashSet<string>(StringComparer.Ordinal)
         {
             KeyOf("ibmMeta-date", "1.0/g/schema-pass"),
@@ -46,7 +46,7 @@ public class SchemaRateReportTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var directory = new TempDirectory();
-        var summary = directory.Path + "-summary.md";
+        var summary = $"{directory.Path}-summary.md";
         var none = new HashSet<string>(StringComparer.Ordinal);
 
         Publish(Results("ibmMeta-date"), none, null);

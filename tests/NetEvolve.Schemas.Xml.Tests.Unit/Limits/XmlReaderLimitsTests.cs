@@ -92,7 +92,7 @@ public class XmlReaderLimitsTests
             {
                 if (!string.Equals(otherName, name, StringComparison.Ordinal) && otherGet(copy) != otherDefault)
                 {
-                    failures.Add(name + "->" + otherName);
+                    failures.Add($"{name}->{otherName}");
                 }
             }
         }
@@ -121,7 +121,7 @@ public class XmlReaderLimitsTests
 
             if (get(with(XmlReaderLimits.Default, 1)) != 1)
             {
-                failures.Add(name + ":1");
+                failures.Add($"{name}:1");
             }
         }
 

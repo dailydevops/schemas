@@ -166,7 +166,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         ref bool inherit
     )
     {
-        var written = "xsl:" + local;
+        var written = $"xsl:{local}";
         switch (local)
         {
             case "version":

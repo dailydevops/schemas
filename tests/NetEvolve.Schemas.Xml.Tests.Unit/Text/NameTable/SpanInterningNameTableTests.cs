@@ -61,13 +61,13 @@ public class SpanInterningNameTableTests
         var symbols = new XmlSymbol[500];
         for (var i = 0; i < strings.Length; i++)
         {
-            _ = table.TryIntern(("name" + i).AsSpan(), out symbols[i]);
+            _ = table.TryIntern(($"name{i}").AsSpan(), out symbols[i]);
             strings[i] = table.GetString(symbols[i]);
         }
 
         for (var i = 0; i < strings.Length; i++)
         {
-            _ = table.TryGet(("name" + i).AsSpan(), out var again);
+            _ = table.TryGet(($"name{i}").AsSpan(), out var again);
             await Assert.That(again).IsEqualTo(symbols[i]);
             await Assert.That(ReferenceEquals(table.GetString(again), strings[i])).IsTrue();
         }
@@ -98,7 +98,7 @@ public class SpanInterningNameTableTests
         var table = new SpanInterningNameTable(1000);
         for (var i = 0; i < 100; i++)
         {
-            _ = table.TryIntern(("n" + i).AsSpan(), out _);
+            _ = table.TryIntern(($"n{i}").AsSpan(), out _);
         }
 
         table.Freeze();
@@ -108,7 +108,7 @@ public class SpanInterningNameTableTests
         {
             for (var i = 0; i < 2000; i++)
             {
-                var name = "n" + (i % 100);
+                var name = $"n{(i % 100)}";
                 if (
                     !table.TryGet(name.AsSpan(), out var s)
                     || !string.Equals(table.GetString(s), name, StringComparison.Ordinal)

@@ -76,7 +76,7 @@ internal sealed class Qt3Engine : IQt3Engine
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            return EngineResult.NotBoundBecause("an unexpected exception: " + exception.GetType().Name);
+            return EngineResult.NotBoundBecause($"an unexpected exception: {exception.GetType().Name}");
         }
     }
 
@@ -184,13 +184,13 @@ internal sealed class Qt3Engine : IQt3Engine
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
-            throw new InvalidDataException("The source document " + source.File + " did not load.", exception);
+            throw new InvalidDataException($"The source document {source.File} did not load.", exception);
         }
     }
 
     private XmlDocumentTree Load(Qt3Source source) =>
         _documents
-            .GetOrAdd(source.File + "\n" + source.Uri, _ => new Lazy<XmlDocumentTree>(
+            .GetOrAdd($"{source.File}\n{source.Uri}", _ => new Lazy<XmlDocumentTree>(
                 () =>
                     XmlDocumentLoader.LoadFromMemory(
                         File.ReadAllBytes(source.File),
@@ -259,7 +259,7 @@ internal sealed class Qt3Engine : IQt3Engine
             int integer => XdmItem.FromInteger(integer),
             long integer => XdmItem.FromInteger(integer),
             double number => XdmItem.FromDouble(number),
-            _ => throw new ArgumentException("Unsupported item " + item.GetType(), nameof(item)),
+            _ => throw new ArgumentException($"Unsupported item {item.GetType()}", nameof(item)),
         };
 
     // A diagnostic outside the specifications is no error result: error code="*" would pass it.

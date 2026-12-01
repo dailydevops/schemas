@@ -22,7 +22,7 @@ public class LangTests
         string test,
         string node,
         string expected
-    ) => await Assert.That(NodesHarness.Run("lang", "string:" + test, "node:" + node)).IsEqualTo(expected);
+    ) => await Assert.That(NodesHarness.Run("lang", $"string:{test}", $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("en", "a", "boolean:true")]
@@ -34,7 +34,7 @@ public class LangTests
     [Arguments("en", "pi", "boolean:true")]
     [Arguments("en", "h", "boolean:true")]
     public async Task Lang_WithXmlLangOnAnAncestor_InheritsIt(string test, string node, string expected) =>
-        await Assert.That(NodesHarness.Run("lang", "string:" + test, "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("lang", $"string:{test}", $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("de", "b", "boolean:true")]
@@ -46,7 +46,7 @@ public class LangTests
     [Arguments("EN", "g", "boolean:true")]
     [Arguments("fr", "g", "boolean:false")]
     public async Task Lang_TheNearestXmlLangDecides_EvenWhenItDoesNotMatch(string test, string node, string expected) =>
-        await Assert.That(NodesHarness.Run("lang", "string:" + test, "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("lang", $"string:{test}", $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("en", "doc")]
@@ -55,7 +55,7 @@ public class LangTests
     [Arguments("en", "q")]
     [Arguments("en", "o.doc")]
     public async Task Lang_WithoutAnyXmlLang_IsFalse(string test, string node) =>
-        await Assert.That(NodesHarness.Run("lang", "string:" + test, "node:" + node)).IsEqualTo("boolean:false");
+        await Assert.That(NodesHarness.Run("lang", $"string:{test}", $"node:{node}")).IsEqualTo("boolean:false");
 
     [Test]
     [Arguments("string:", "d", "boolean:true")]
@@ -64,7 +64,7 @@ public class LangTests
     [Arguments("()", "r", "boolean:false")]
     [Arguments("string:en", "d", "boolean:false")]
     public async Task Lang_WithTheEmptyTestLanguage_IsTheZeroLengthString(string test, string node, string expected) =>
-        await Assert.That(NodesHarness.Run("lang", test, "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run("lang", test, $"node:{node}")).IsEqualTo(expected);
 
     [Test]
     [Arguments("de", "c", "boolean:true")]
@@ -74,7 +74,7 @@ public class LangTests
     [Arguments("EN-us", "r", "boolean:true")]
     public async Task Lang_WithoutNodeArgument_UsesTheContextItem(string test, string contextNode, string expected) =>
         await Assert
-            .That(NodesHarness.RunWithContextItem("node:" + contextNode, "lang", "string:" + test))
+            .That(NodesHarness.RunWithContextItem($"node:{contextNode}", "lang", $"string:{test}"))
             .IsEqualTo(expected);
 
     [Test]

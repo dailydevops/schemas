@@ -17,7 +17,7 @@ internal static class Libxml2ErrorCatalog
         foreach (var path in paths)
         {
             var id = Path.GetFileName(path);
-            var messages = Path.Combine(root, "result", "errors", id + ".err");
+            var messages = Path.Combine(root, "result", "errors", $"{id}.err");
             cases.Add((id, path, MustReject(File.Exists(messages) ? File.ReadAllText(messages) : string.Empty)));
         }
 

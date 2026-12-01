@@ -121,5 +121,5 @@ internal static class Strict10Constructs
         string kind,
         string name,
         string outcome
-    ) => reporter.Report(rule, location, "The XSD 1.1 " + kind + " '" + name + "' is " + outcome + ".");
+    ) => reporter.Report(rule, location, $"The XSD 1.1 {kind} '{name}' is {outcome}.");
 }

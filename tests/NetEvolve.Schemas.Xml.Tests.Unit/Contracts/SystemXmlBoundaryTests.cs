@@ -106,7 +106,7 @@ public class SystemXmlBoundaryTests
             {
                 if (IsSystemXml(referenced))
                 {
-                    result.Add(type.FullName + " -> " + referenced.FullName);
+                    result.Add($"{type.FullName} -> {referenced.FullName}");
                 }
             }
         }

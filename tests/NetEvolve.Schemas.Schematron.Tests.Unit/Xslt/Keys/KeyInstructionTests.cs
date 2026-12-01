@@ -75,7 +75,7 @@ public class KeyInstructionTests
         var key = fixture.CompileOne(Kx.Key("zz:k", "*", "'1'", 10));
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0280");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0280");
         await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(10);
     }
 
@@ -87,7 +87,7 @@ public class KeyInstructionTests
         var key = fixture.CompileOne(Kx.Key("1k", "*", "'1'", 10));
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid + "/XTSE0020");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid}/XTSE0020");
     }
 
     [Test]
@@ -146,7 +146,7 @@ public class KeyInstructionTests
         var key = fixture.CompileOne(Kx.Key("k", "*", "'1'", 10, Kx.Text("key", 11)));
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced + "/XTSE1205");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.ElementMisplaced}/XTSE1205");
     }
 
     [Test]
@@ -157,7 +157,7 @@ public class KeyInstructionTests
         var key = fixture.CompileOne(Kx.Key("k", "*", null, 10));
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.AttributeMissing + "/XTSE1205");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.AttributeMissing}/XTSE1205");
     }
 
     [Test]
@@ -168,7 +168,7 @@ public class KeyInstructionTests
         var key = fixture.CompileOne(Kx.Key("k", "*", "invalid", 10));
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid + "/XPST0003");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.ExpressionInvalid}/XPST0003");
     }
 
     [Test]
@@ -218,7 +218,7 @@ public class KeyInstructionTests
         );
 
         await Assert.That(key).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported + "/XTSE1210");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.XsltUnsupported}/XTSE1210");
         await Assert.That(fixture.Problems.Problems[0].Message).Contains("http://example.com/collation");
     }
 
@@ -286,7 +286,7 @@ public class KeyInstructionTests
         await Assert.That(key).IsNull();
         await Assert
             .That(Codes(fixture.Problems))
-            .IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid.ToString() + "/XTSE0020");
+            .IsEqualTo($"{SchematronDiagnosticCodes.AttributeInvalid.ToString()}/XTSE0020");
     }
 
     [Test]
@@ -348,7 +348,7 @@ public class KeyInstructionTests
         var executable = fixture.Compile(Declaration(Kx.Key("k", "*", "'1'", 10)), XsltPosition.Instruction);
 
         await Assert.That(executable).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced + "/XTSE0010");
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo($"{SchematronDiagnosticCodes.ElementMisplaced}/XTSE0010");
     }
 
     [Test]

@@ -24,7 +24,7 @@ internal static class SchematronConformanceRunner
         {
             foreach (var binding in schematronCase.Bindings)
             {
-                var testSet = binding + "." + schematronCase.TestSet;
+                var testSet = $"{binding}.{schematronCase.TestSet}";
                 var observed = await validator.ValidateAsync(schematronCase, binding, cancellationToken);
                 results.Add(
                     observed.Outcome == schematronCase.Expect && observed.Reason is null

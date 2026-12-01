@@ -54,12 +54,12 @@ public class ComparisonLoweringTests
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out var diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         if (!ExpressionCompiler.TryCompile(syntax!, expression, Statics, Registry(), out var compiled, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not compile: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not compile: {diagnostic.Code}");
         }
 
         var tree = new CountingTree(5);
@@ -157,7 +157,7 @@ public class ComparisonLoweringTests
             var token in new[] { "=", "!=", "<", "<=", ">", ">=", "eq", "ne", "lt", "le", "gt", "ge", "is", "<<", ">>" }
         )
         {
-            var expression = token is "is" or "<<" or ">>" ? "$first " + token + " $second" : "1 " + token + " 2";
+            var expression = token is "is" or "<<" or ">>" ? $"$first {token} $second" : $"1 {token} 2";
 
             await Assert.That(Result(expression)).IsNotEqualTo("XP0002");
         }

@@ -36,7 +36,7 @@ internal static class Qt3Xp3Selector
             CollectUnmet(set.Dependencies, accepted, reasons);
             if (TestSetEntries.TryGetValue(set.Name, out var entry))
             {
-                reasons.Add("test set " + set.Name + ": " + entry.Describe());
+                reasons.Add($"test set {set.Name}: {entry.Describe()}");
             }
 
             var setReasons = reasons.Count;
@@ -88,7 +88,7 @@ internal static class Qt3Xp3Selector
             {
                 if (Qt3Xp3Exclusions.Matches(entry, dependency))
                 {
-                    reasons.Add(entry.Key + ": " + entry.Describe());
+                    reasons.Add($"{entry.Key}: {entry.Describe()}");
                 }
             }
         }
@@ -96,17 +96,17 @@ internal static class Qt3Xp3Selector
 
     private static void CollectMentioned(Qt3Case testCase, List<string> reasons)
     {
-        var text = testCase.Query + "\n" + testCase.Assertion.Value;
+        var text = $"{testCase.Query}\n{testCase.Assertion.Value}";
         if (testCase.QueryFile is not null && File.Exists(testCase.QueryFile))
         {
-            text += "\n" + File.ReadAllText(testCase.QueryFile);
+            text += $"\n{File.ReadAllText(testCase.QueryFile)}";
         }
 
         foreach (var (pattern, entry) in PatternEntries)
         {
             if (pattern.IsMatch(text))
             {
-                reasons.Add("mentions " + entry.Key + ": " + entry.Describe());
+                reasons.Add($"mentions {entry.Key}: {entry.Describe()}");
             }
         }
     }

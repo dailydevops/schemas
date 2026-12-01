@@ -14,7 +14,7 @@ public class VersionRangeTests
     [Arguments(" 1.2 ")]
     public async Task MinVersionAbove11_PrunesTheElement(string value)
     {
-        var (root, issues) = Run(Element("vc:minVersion=\"" + value + "\""));
+        var (root, issues) = Run(Element($"vc:minVersion=\"{value}\""));
 
         await Assert.That(root!.ChildCount).IsEqualTo(0);
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -31,7 +31,7 @@ public class VersionRangeTests
     [Arguments(".5")]
     public async Task MinVersionAtOrBelow11_KeepsTheElement(string value)
     {
-        var (root, issues) = Run(Element("vc:minVersion=\"" + value + "\""));
+        var (root, issues) = Run(Element($"vc:minVersion=\"{value}\""));
 
         await Assert.That(Children(root!)).IsEqualTo("a");
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -47,7 +47,7 @@ public class VersionRangeTests
     [Arguments("-1.5")]
     public async Task MaxVersionAtOrBelow11_PrunesTheElement(string value)
     {
-        var (root, issues) = Run(Element("vc:maxVersion=\"" + value + "\""));
+        var (root, issues) = Run(Element($"vc:maxVersion=\"{value}\""));
 
         await Assert.That(root!.ChildCount).IsEqualTo(0);
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -60,7 +60,7 @@ public class VersionRangeTests
     [Arguments("3.2")]
     public async Task MaxVersionAbove11_KeepsTheElement(string value)
     {
-        var (root, issues) = Run(Element("vc:maxVersion=\"" + value + "\""));
+        var (root, issues) = Run(Element($"vc:maxVersion=\"{value}\""));
 
         await Assert.That(Children(root!)).IsEqualTo("a");
         await Assert.That(issues.Count).IsEqualTo(0);
@@ -79,7 +79,7 @@ public class VersionRangeTests
         string expected
     )
     {
-        var (root, issues) = Run(Element("vc:minVersion=\"" + minVersion + "\" vc:maxVersion=\"" + maxVersion + "\""));
+        var (root, issues) = Run(Element($"vc:minVersion=\"{minVersion}\" vc:maxVersion=\"{maxVersion}\""));
 
         await Assert.That(Children(root!)).IsEqualTo(expected);
         await Assert.That(issues.Count).IsEqualTo(0);

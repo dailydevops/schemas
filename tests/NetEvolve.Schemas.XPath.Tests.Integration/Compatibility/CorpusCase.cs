@@ -6,5 +6,5 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Compatibility;
 internal sealed record CorpusCase(string Document, string Expression)
 {
     /// <summary>Gets the key of the case: the document and the expression, which is unique in the corpus.</summary>
-    public string Key => Document + "|" + Expression;
+    public string Key => $"{Document}|{Expression}";
 }

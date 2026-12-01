@@ -72,5 +72,5 @@ internal static class XIncludeCatalogReader
 
     // Resolves the reference against the base directory with the URI rules, so '..' segments collapse.
     private static string Combine(string baseDir, string reference) =>
-        Uri.UnescapeDataString(new Uri(new Uri("http://h/" + baseDir + "/"), reference).AbsolutePath).TrimStart('/');
+        Uri.UnescapeDataString(new Uri(new Uri($"http://h/{baseDir}/"), reference).AbsolutePath).TrimStart('/');
 }

@@ -136,7 +136,7 @@ public class TreeDefaultsTests
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var input = TreeFixture.Load("<root><" + local + "/></root>");
+        var input = TreeFixture.Load($"<root><{local}/></root>");
 
         var result = TreeFixture.Validator(Schema).Validate(input.Document, cancellationToken);
 

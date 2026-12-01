@@ -36,7 +36,7 @@ internal sealed class XsltWhitespaceInstruction(bool strip) : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        var display = "xsl:" + Name.LocalName;
+        var display = $"xsl:{Name.LocalName}";
         if (!XsltElementReader.TryGetAttribute(element, "elements", out var elements))
         {
             XsltProblems.Report(

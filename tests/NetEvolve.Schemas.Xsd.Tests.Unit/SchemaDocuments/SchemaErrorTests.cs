@@ -22,7 +22,7 @@ public class SchemaErrorTests
             }
         }
 
-        throw new InvalidOperationException("No rule " + ruleId);
+        throw new InvalidOperationException($"No rule {ruleId}");
     }
 
     [Test]
@@ -172,7 +172,7 @@ public class SchemaErrorTests
     [Test]
     public async Task Error_WhitespaceAndCommentsInAnElementOnlyElement_AreAccepted()
     {
-        var (_, issues) = Parse(Open + "  <xs:notation name=\"n\" public=\"p\">\n  <!-- c -->\t</xs:notation>" + Close);
+        var (_, issues) = Parse($"{Open}  <xs:notation name=\"n\" public=\"p\">\n  <!-- c -->\t</xs:notation>{Close}");
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -181,9 +181,7 @@ public class SchemaErrorTests
     public async Task Error_MisplacedElement_SkipsItsSubtreeWithoutFollowUpIssues()
     {
         var (document, issues) = Parse(
-            Open
-                + "<xs:attribute name=\"a\"><xs:sequence><xs:foo bar=\"1\"/><xs:any/></xs:sequence></xs:attribute>"
-                + Close
+            $"{Open}<xs:attribute name=\"a\"><xs:sequence><xs:foo bar=\"1\"/><xs:any/></xs:sequence></xs:attribute>{Close}"
         );
 
         await Assert.That(issues.Count).IsEqualTo(1);
@@ -193,7 +191,7 @@ public class SchemaErrorTests
     [Test]
     public async Task Error_MultipleProblems_AreAllReportedInDocumentOrder()
     {
-        var (_, issues) = Parse(Open + "<xs:element name=\"e\" bogus=\"1\" minOccurs=\"x\"/>\n<xs:include/>" + Close);
+        var (_, issues) = Parse($"{Open}<xs:element name=\"e\" bogus=\"1\" minOccurs=\"x\"/>\n<xs:include/>{Close}");
 
         await Assert.That(issues.Count).IsEqualTo(3);
         await Assert.That(issues[0].Constraint).IsEqualTo("src-element");
@@ -221,7 +219,7 @@ public class SchemaErrorTests
     [Test]
     public async Task Error_IllFormedDocument_ReturnsTheReaderErrorAndNoRoot()
     {
-        var (document, _) = Parse(Open + "<xs:element name=\"e\">" + Close);
+        var (document, _) = Parse($"{Open}<xs:element name=\"e\">{Close}");
 
         await Assert.That(document.IsComplete).IsFalse();
         await Assert.That(document.Root).IsNull();

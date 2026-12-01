@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Integration.Conformance.Runner;
+namespace NetEvolve.Schemas.Schematron.Tests.Integration.Conformance.Runner;
 
 internal sealed class FakeSchematronValidator(Func<SchematronCase, SchematronOutcome> verdict) : ISchematronValidator
 {
@@ -11,7 +11,7 @@ internal sealed class FakeSchematronValidator(Func<SchematronCase, SchematronOut
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        Calls.Add(schematronCase.Id + "@" + binding);
+        Calls.Add($"{schematronCase.Id}@{binding}");
         return Task.FromResult(new SchematronObservation(verdict(schematronCase)));
     }
 }

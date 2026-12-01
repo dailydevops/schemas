@@ -40,7 +40,7 @@ public class AggregateTests
     [Arguments("avg")]
     public async Task UntypedAtomic_BeyondTheDigitCap_RaisesFOCA0001(string function) =>
         await Assert
-            .That(SequencesHarness.Run(function, "untypedAtomic:" + new string('9', 5000)))
+            .That(SequencesHarness.Run(function, $"untypedAtomic:{new string('9', 5000)}"))
             .IsEqualTo("error:FOCA0001");
 
     [Test]

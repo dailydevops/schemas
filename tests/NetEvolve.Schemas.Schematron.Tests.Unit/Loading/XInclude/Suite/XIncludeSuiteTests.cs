@@ -60,7 +60,7 @@ public class XIncludeSuiteTests
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "xinclude-catalog-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), $"xinclude-catalog-{Guid.NewGuid().ToString("N")}");
         _ = Directory.CreateDirectory(root);
         try
         {
@@ -111,7 +111,7 @@ public class XIncludeSuiteTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var suite = new XIncludeFixtureSuite();
-        var wide = "<doc>" + new string('x', 400) + "</doc>";
+        var wide = $"<doc>{new string('x', 400)}</doc>";
         await File.WriteAllTextAsync(Path.Combine(suite.Root, "Alpha", "result", "other.xml"), wide, cancellationToken);
 
         var results = XIncludeRunner.Run(

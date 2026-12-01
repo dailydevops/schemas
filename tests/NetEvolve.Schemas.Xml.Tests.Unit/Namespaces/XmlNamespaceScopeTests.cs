@@ -60,14 +60,14 @@ public class XmlNamespaceScopeTests
                     return e;
                 }
 
-                resolved += " " + Format(name);
+                resolved += $" {Format(name)}";
             }
 
             return null;
         }
 
         internal string Format(XmlName name) =>
-            "{" + Table.GetString(name.NamespaceUri) + "}" + Table.GetString(name.Local);
+            $"{{{Table.GetString(name.NamespaceUri)}}}{Table.GetString(name.Local)}";
     }
 
     [Test]
@@ -145,7 +145,7 @@ public class XmlNamespaceScopeTests
         var s = new Script();
 
         await Assert.That(s.Start("a", out var r, "xml:lang", "en")).IsNull();
-        await Assert.That(r).IsEqualTo("{}a {" + XmlUri + "}lang");
+        await Assert.That(r).IsEqualTo($"{{}}a {{{XmlUri}}}lang");
     }
 
     [Test]
@@ -315,14 +315,14 @@ public class XmlNamespaceScopeTests
         var seen = string.Empty;
         foreach (var b in bindings)
         {
-            seen += s.Table.GetString(b.Prefix) + "=" + s.Table.GetString(b.Uri) + ";";
+            seen += $"{s.Table.GetString(b.Prefix)}={s.Table.GetString(b.Uri)};";
         }
 
         await Assert.That(copied).IsEqualTo(4);
 
         await Assert.That(s.Scope.InScopeCount).IsEqualTo(4);
         await Assert.That(seen).Contains("p=urn:2;").And.Contains("q=urn:q;").And.Contains("=urn:d;");
-        await Assert.That(seen).Contains("xml=" + XmlUri + ";").And.DoesNotContain("urn:1");
+        await Assert.That(seen).Contains($"xml={XmlUri};").And.DoesNotContain("urn:1");
     }
 
     [Test]
@@ -420,7 +420,7 @@ public class XmlNamespaceScopeTests
                 checkedNames++;
             }
 
-            var declared = "xmlns:" + name;
+            var declared = $"xmlns:{name}";
             var plainDeclare = new Script().Scope.Declare(declared, "urn:x", out _);
             var trustedDeclare = new Script().Scope.Declare(declared, "urn:x", out _, isName: true);
             await Assert.That(trustedDeclare).IsEqualTo(plainDeclare);

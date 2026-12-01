@@ -82,7 +82,7 @@ public class NumberTests
     // invalid form, so it raises FOCA0001 as in function conversion (#621, #660), where the specification would give a number or NaN.
     [Test]
     public async Task Number_OfALexicalFormBeyondTheDigitCap_RaisesFOCA0001() =>
-        await Assert.That(NumericsHarness.Run("number", "string:" + new string('9', 5000))).IsEqualTo("error:FOCA0001");
+        await Assert.That(NumericsHarness.Run("number", $"string:{new string('9', 5000)}")).IsEqualTo("error:FOCA0001");
 
     [Test]
     [Arguments("integer:7", "double:7")]

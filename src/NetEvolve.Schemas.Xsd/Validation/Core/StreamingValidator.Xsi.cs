@@ -73,7 +73,7 @@ internal sealed partial class StreamingValidator
                 Report(
                     ValidationRules.AssessElt,
                     frame.Location,
-                    "No declaration was found for the root element " + Display(frame.QName) + ".",
+                    $"No declaration was found for the root element {Display(frame.QName)}.",
                     "cvc-assess-elt.1"
                 );
             }
@@ -86,7 +86,7 @@ internal sealed partial class StreamingValidator
             Invalid(
                 frame,
                 ValidationRules.Type,
-                "The type " + Display(abstractType.Name) + " of element " + Display(frame.QName) + " is abstract.",
+                $"The type {Display(abstractType.Name)} of element {Display(frame.QName)} is abstract.",
                 "cvc-type.2"
             );
         }
@@ -108,11 +108,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.Elt,
-                    "The value '"
-                        + Shorten(value)
-                        + "' of attribute xsi:type of element "
-                        + element
-                        + " is not a QName.",
+                    $"The value '{Shorten(value)}' of attribute xsi:type of element {element} is not a QName.",
                     "cvc-elt.4.1"
                 );
                 break;
@@ -132,11 +128,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.Elt,
-                    "The type "
-                        + Display(result.Name)
-                        + " of attribute xsi:type of element "
-                        + element
-                        + " is unknown.",
+                    $"The type {Display(result.Name)} of attribute xsi:type of element {element} is unknown.",
                     "cvc-elt.4.2"
                 );
                 break;
@@ -169,7 +161,7 @@ internal sealed partial class StreamingValidator
                 frame,
                 _textStart,
                 ValidationRules.Elt,
-                "The element " + Display(frame.QName) + " has xsi:nil true, so it must not have character data.",
+                $"The element {Display(frame.QName)} has xsi:nil true, so it must not have character data.",
                 "cvc-elt.3.2.1"
             );
         }
@@ -190,7 +182,7 @@ internal sealed partial class StreamingValidator
             Invalid(
                 frame,
                 ValidationRules.Elt,
-                "The element " + Display(frame.QName) + " is not nillable, so it must not have the attribute xsi:nil.",
+                $"The element {Display(frame.QName)} is not nillable, so it must not have the attribute xsi:nil.",
                 "cvc-elt.3.1"
             );
         }
@@ -199,11 +191,7 @@ internal sealed partial class StreamingValidator
             Report(
                 ValidationRules.ForFacet(FacetKind.None),
                 frame.Location,
-                "The value '"
-                    + Shorten(value)
-                    + "' of attribute xsi:nil of element "
-                    + Display(frame.QName)
-                    + " is not a boolean.",
+                $"The value '{Shorten(value)}' of attribute xsi:nil of element {Display(frame.QName)} is not a boolean.",
                 null
             );
             frame.IsValid = false;
@@ -216,7 +204,7 @@ internal sealed partial class StreamingValidator
                 Invalid(
                     frame,
                     ValidationRules.Elt,
-                    "The element " + Display(frame.QName) + " has a fixed value, so it must not have xsi:nil true.",
+                    $"The element {Display(frame.QName)} has a fixed value, so it must not have xsi:nil true.",
                     "cvc-elt.3.2.2"
                 );
             }

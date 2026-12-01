@@ -83,9 +83,7 @@ public class ConstraintOwnerTests
     {
         var compilation = CompilationFixture.Compile(
             CompilationFixture.Schema(
-                "<xs:element name=\"e\">"
-                    + Constraint("k")
-                    + "</xs:element><xs:attribute name=\"a\" type=\"t:missing\"/>"
+                $"<xs:element name=\"e\">{Constraint("k")}</xs:element><xs:attribute name=\"a\" type=\"t:missing\"/>"
             )
         );
 
@@ -94,14 +92,10 @@ public class ConstraintOwnerTests
     }
 
     private static string Constraint(string name) =>
-        "<xs:key name=\"" + name + "\"><xs:selector xpath=\"x\"/><xs:field xpath=\"@a\"/></xs:key>";
+        $"<xs:key name=\"{name}\"><xs:selector xpath=\"x\"/><xs:field xpath=\"@a\"/></xs:key>";
 
     private static string Root(string targetNamespace) =>
-        "<xs:schema xmlns:xs=\""
-        + CompilationFixture.Xs
-        + "\" targetNamespace=\""
-        + targetNamespace
-        + "\"><xs:include schemaLocation=\"c.xsd\"/></xs:schema>";
+        $"<xs:schema xmlns:xs=\"{CompilationFixture.Xs}\" targetNamespace=\"{targetNamespace}\"><xs:include schemaLocation=\"c.xsd\"/></xs:schema>";
 
     private static ReadOnlyMemory<byte> Utf8(string text) => new UTF8Encoding(false).GetBytes(text);
 

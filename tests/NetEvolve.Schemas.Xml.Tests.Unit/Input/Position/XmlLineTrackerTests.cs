@@ -156,7 +156,7 @@ public class XmlLineTrackerTests
     [Test]
     public void Normalize_InputWithoutCr_AllocatesNothing()
     {
-        var input = new string('a', 64) + "\n" + new string('b', 64);
+        var input = $"{new string('a', 64)}\n{new string('b', 64)}";
         var destination = new char[input.Length];
 
         AllocationAssert.NoAllocation(() =>

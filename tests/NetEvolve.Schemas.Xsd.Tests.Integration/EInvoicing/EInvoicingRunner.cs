@@ -81,7 +81,7 @@ internal static class EInvoicingRunner
                 var documentRoot = rootOf(group.Suite);
                 foreach (var relative in ListDocuments(documentRoot, group))
                 {
-                    var id = set.Name + "/" + relative;
+                    var id = $"{set.Name}/{relative}";
                     if (excluded.Contains(id))
                     {
                         continue;
@@ -117,14 +117,13 @@ internal static class EInvoicingRunner
 
     private static CaseResult Result(EInvoicingSet set, string name, string? reason) =>
         reason is null
-            ? new CaseResult(set.Name + "/" + name, set.Name, CaseOutcome.Pass)
-            : new CaseResult(set.Name + "/" + name, set.Name, CaseOutcome.Fail, reason);
+            ? new CaseResult($"{set.Name}/{name}", set.Name, CaseOutcome.Pass)
+            : new CaseResult($"{set.Name}/{name}", set.Name, CaseOutcome.Fail, reason);
 
     private static string? Reject(EngineResult build) =>
         build.Schema == Verdict.Valid
             ? null
-            : "the schema set is rejected"
-                + (build.Issues.Count > 0 ? " at " + Position(build.Issues[0]) : string.Empty);
+            : $"the schema set is rejected{(build.Issues.Count > 0 ? $" at {Position(build.Issues[0])}" : string.Empty)}";
 
     private static async Task<string?> Compare(
         OursEngine ours,
@@ -149,7 +148,7 @@ internal static class EInvoicingRunner
 
         if (string.Equals(group.Expectation, Valid, StringComparison.Ordinal))
         {
-            return observed.Instance == Verdict.Valid ? null : "an official example is rejected" + At(observed);
+            return observed.Instance == Verdict.Valid ? null : $"an official example is rejected{At(observed)}";
         }
 
         var expected = await baseline.RunAsync(differentialCase, cancellationToken);
@@ -158,12 +157,12 @@ internal static class EInvoicingRunner
         {
             (true, false) or (false, true) => null,
             (true, true) => "the documented deviation from System.Xml.Schema no longer applies",
-            _ => $"the verdict is {observed.Instance}, System.Xml.Schema gives {expected.Instance}" + At(observed),
+            _ => $"the verdict is {observed.Instance}, System.Xml.Schema gives {expected.Instance}{At(observed)}",
         };
     }
 
     private static string At(EngineResult result) =>
-        result.Issues.Count > 0 ? " at " + Position(result.Issues[0]) : string.Empty;
+        result.Issues.Count > 0 ? $" at {Position(result.Issues[0])}" : string.Empty;
 
     private static string Position(IssuePosition position) => $"{position.Line}:{position.Column}";
 }

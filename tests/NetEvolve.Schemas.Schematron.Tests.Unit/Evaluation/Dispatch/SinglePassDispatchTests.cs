@@ -21,7 +21,7 @@ public class SinglePassDispatchTests
         var patterns = new SchematronPatternBase[10];
         for (var i = 0; i < patterns.Length; i++)
         {
-            patterns[i] = Pattern("p" + i, Rule("r" + i, "a", Fails("m" + i)));
+            patterns[i] = Pattern($"p{i}", Rule($"r{i}", "a", Fails($"m{i}")));
         }
 
         using var h = new PatternHarness(Schema(patterns), E("r", E("a"), E("b", E("a"))));
@@ -260,7 +260,7 @@ public class SinglePassDispatchTests
                 rules[r] = Rule($"p{p}r{r}", context, Holds());
             }
 
-            patterns[p] = random.Next(3) == 0 ? Group("p" + p, rules) : Pattern("p" + p, rules);
+            patterns[p] = random.Next(3) == 0 ? Group($"p{p}", rules) : Pattern($"p{p}", rules);
         }
 
         return Schema(patterns);

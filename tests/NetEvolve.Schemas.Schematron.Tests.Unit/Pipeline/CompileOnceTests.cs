@@ -138,7 +138,7 @@ public class CompileOnceTests
 
         for (var i = 0; i < ValidationContextPool.MaxGrowth + 1; i++)
         {
-            _ = second.Names.Intern("n" + i);
+            _ = second.Names.Intern($"n{i}");
         }
 
         program.Contexts.Return(second);
@@ -159,14 +159,8 @@ public class CompileOnceTests
         {
             documents[i] =
                 i % 2 == 0
-                    ? "<invoice xmlns=\"urn:invoice\"><number>"
-                        + i
-                        + "</number><total>"
-                        + (i * 300)
-                        + "</total><buyer>b"
-                        + i
-                        + "</buyer></invoice>"
-                    : "<invoice xmlns=\"urn:invoice\"><extra" + i + "/><total>" + (i * 300) + "</total></invoice>";
+                    ? $"<invoice xmlns=\"urn:invoice\"><number>{i}</number><total>{i * 300}</total><buyer>b{i}</buyer></invoice>"
+                    : $"<invoice xmlns=\"urn:invoice\"><extra{i}/><total>{i * 300}</total></invoice>";
         }
 
         var expected = new string[documents.Length];

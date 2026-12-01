@@ -30,7 +30,7 @@ internal static class ProbeBuild
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var root = Path.Combine(Path.GetTempPath(), "schemas-probe-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(Path.GetTempPath(), $"schemas-probe-{Guid.NewGuid().ToString("N")}");
         try
         {
             var project = await CreateScratchRootAsync(root, relativeFile, source, cancellationToken)
@@ -73,7 +73,7 @@ internal static class ProbeBuild
         var folder = Path.GetDirectoryName(relativeFile)
             ?.Replace(Path.DirectorySeparatorChar, '.')
             .Replace(Path.AltDirectorySeparatorChar, '.');
-        var ns = string.IsNullOrEmpty(folder) ? "Probe" : "Probe." + folder;
+        var ns = string.IsNullOrEmpty(folder) ? "Probe" : $"Probe.{folder}";
         await File.WriteAllTextAsync(sourceFile, $"namespace {ns};\n{source}\n", Encoding.UTF8, cancellationToken)
             .ConfigureAwait(false);
 

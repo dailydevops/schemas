@@ -170,9 +170,7 @@ public class PruningTests
     public async Task AKeptRoot_KeepsItsChildren()
     {
         var (root, issues) = Run(
-            "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:vc=\""
-                + Vc
-                + "\" vc:minVersion=\"1.1\"><xs:element name=\"a\"/></xs:schema>"
+            $"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:vc=\"{Vc}\" vc:minVersion=\"1.1\"><xs:element name=\"a\"/></xs:schema>"
         );
 
         await Assert.That(Children(root!)).IsEqualTo("a");

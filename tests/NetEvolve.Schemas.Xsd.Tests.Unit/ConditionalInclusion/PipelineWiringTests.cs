@@ -73,11 +73,7 @@ public class PipelineWiringTests
 
         // An excluded second declaration disappears; a kept one is a duplicate component.
         var schema = Schema(
-            "<xs:element name=\"e\" type=\"xs:string\"/><xs:element name=\"e\" type=\"xs:string\" vc:"
-                + attribute
-                + "=\""
-                + value
-                + "\"/>"
+            $"<xs:element name=\"e\" type=\"xs:string\"/><xs:element name=\"e\" type=\"xs:string\" vc:{attribute}=\"{value}\"/>"
         );
 
         if (excluded)

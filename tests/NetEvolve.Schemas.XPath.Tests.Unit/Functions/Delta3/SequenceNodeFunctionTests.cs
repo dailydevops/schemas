@@ -179,15 +179,15 @@ public class SequenceNodeFunctionTests
 
         await Assert.That(Path(document)).IsEqualTo("/");
         await Assert.That(Path(a)).IsEqualTo(Prefix);
-        await Assert.That(Path(Delta3Harness.Child(a, 0))).IsEqualTo(Prefix + "/Q{urn:x}b[1]");
-        await Assert.That(Path(b2)).IsEqualTo(Prefix + "/Q{urn:x}b[2]");
-        await Assert.That(Path(Delta3Harness.Attribute(b2, 0))).IsEqualTo(Prefix + "/Q{urn:x}b[2]/@id");
-        await Assert.That(Path(Delta3Harness.Attribute(b2, 1))).IsEqualTo(Prefix + "/Q{urn:x}b[2]/@Q{urn:p}k");
-        await Assert.That(Path(Delta3Harness.Child(a, 2))).IsEqualTo(Prefix + "/text()[1]");
-        await Assert.That(Path(Delta3Harness.Child(a, 3))).IsEqualTo(Prefix + "/comment()[1]");
-        await Assert.That(Path(Delta3Harness.Child(a, 4))).IsEqualTo(Prefix + "/processing-instruction(pi)[1]");
-        await Assert.That(Path(Delta3Harness.Child(a, 5))).IsEqualTo(Prefix + "/Q{urn:p}e[1]");
-        await Assert.That(Path(Delta3Harness.Child(a, 6))).IsEqualTo(Prefix + "/processing-instruction(pi)[2]");
+        await Assert.That(Path(Delta3Harness.Child(a, 0))).IsEqualTo($"{Prefix}/Q{{urn:x}}b[1]");
+        await Assert.That(Path(b2)).IsEqualTo($"{Prefix}/Q{{urn:x}}b[2]");
+        await Assert.That(Path(Delta3Harness.Attribute(b2, 0))).IsEqualTo($"{Prefix}/Q{{urn:x}}b[2]/@id");
+        await Assert.That(Path(Delta3Harness.Attribute(b2, 1))).IsEqualTo($"{Prefix}/Q{{urn:x}}b[2]/@Q{{urn:p}}k");
+        await Assert.That(Path(Delta3Harness.Child(a, 2))).IsEqualTo($"{Prefix}/text()[1]");
+        await Assert.That(Path(Delta3Harness.Child(a, 3))).IsEqualTo($"{Prefix}/comment()[1]");
+        await Assert.That(Path(Delta3Harness.Child(a, 4))).IsEqualTo($"{Prefix}/processing-instruction(pi)[1]");
+        await Assert.That(Path(Delta3Harness.Child(a, 5))).IsEqualTo($"{Prefix}/Q{{urn:p}}e[1]");
+        await Assert.That(Path(Delta3Harness.Child(a, 6))).IsEqualTo($"{Prefix}/processing-instruction(pi)[2]");
     }
 
     [Test]

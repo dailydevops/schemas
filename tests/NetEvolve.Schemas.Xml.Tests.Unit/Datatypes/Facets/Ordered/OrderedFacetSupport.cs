@@ -20,7 +20,7 @@ internal static class OrderedFacetSupport
     }
 
     internal static AtomicDescriptor<T> Restrict<T>(string typeName, XsdVersion version, params IFacet[] facets) =>
-        new(typeName + "Restricted", Base<T>(typeName, version), null, facets);
+        new($"{typeName}Restricted", Base<T>(typeName, version), null, facets);
 
     internal static IFacet Bound<T>(FacetKind kind, string typeName, string boundLexical, XsdVersion version)
         where T : struct

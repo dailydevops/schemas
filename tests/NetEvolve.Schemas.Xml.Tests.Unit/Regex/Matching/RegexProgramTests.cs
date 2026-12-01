@@ -377,7 +377,7 @@ public class RegexProgramTests
         var input = new string('a', 200);
 
         await Assert.That(program.Match(input, Limits)).IsEqualTo(RegexMatchResult.NoMatch);
-        await Assert.That(program.Match(input + "b", Limits)).IsEqualTo(RegexMatchResult.Match);
+        await Assert.That(program.Match($"{input}b", Limits)).IsEqualTo(RegexMatchResult.Match);
     }
 
     [Test]

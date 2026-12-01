@@ -174,7 +174,7 @@ public static class ArchiveExtractor
     {
         var name = ReadString(h, 0, 100);
         // ustar stores long paths as prefix + name.
-        return h[257] == (byte)'u' && ReadString(h, 345, 155) is { Length: > 0 } prefix ? prefix + "/" + name : name;
+        return h[257] == (byte)'u' && ReadString(h, 345, 155) is { Length: > 0 } prefix ? $"{prefix}/{name}" : name;
     }
 
     private static string ReadString(byte[] h, int offset, int length)

@@ -158,7 +158,7 @@ public class DocumentFunctionTests
         var resolver = new Resolver();
         for (var i = 0; i <= 16; i++)
         {
-            _ = resolver.Add("file:///schemas/rules/d" + i + ".xml", "<d/>");
+            _ = resolver.Add($"file:///schemas/rules/d{i}.xml", "<d/>");
         }
 
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
@@ -166,7 +166,7 @@ public class DocumentFunctionTests
 
         for (var i = 0; i < 16; i++)
         {
-            await Assert.That(Run("document", context, functions, Sequence("d" + i + ".xml"))).IsEqualTo("nodes:1");
+            await Assert.That(Run("document", context, functions, Sequence($"d{i}.xml"))).IsEqualTo("nodes:1");
         }
 
         await Assert.That(Run("document", context, functions, Sequence("d16.xml"))).IsEqualTo("error:XTRE1160");

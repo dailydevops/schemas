@@ -111,7 +111,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
         }
         catch (XPathException)
         {
-            throw Error(Xtre1160, XPathErrorKind.Dynamic, "The document '" + uri + "' cannot be retrieved.");
+            throw Error(Xtre1160, XPathErrorKind.Dynamic, $"The document '{uri}' cannot be retrieved.");
         }
 
         _ = loaded[0].TryGetNode(out var node);

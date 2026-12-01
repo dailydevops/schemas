@@ -80,7 +80,7 @@ internal static class FlowFixture
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(
@@ -189,7 +189,7 @@ internal static class FlowFixture
                 case "boom":
                     throw XPathErrors.Exception(XPathErrorCodes.FORG0001);
                 default:
-                    throw new InvalidOperationException("Unknown test function: " + name);
+                    throw new InvalidOperationException($"Unknown test function: {name}");
             }
         }
     }

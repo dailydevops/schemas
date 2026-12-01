@@ -23,7 +23,7 @@ internal static class CorpusScanRun
             if (CorpusScanner.IsRuleSet(file))
             {
                 var relative = Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '/');
-                scans.Add(CorpusScanner.Scan(file, root, key + "/" + relative));
+                scans.Add(CorpusScanner.Scan(file, root, $"{key}/{relative}"));
             }
         }
         return scans;
@@ -75,7 +75,7 @@ internal static class CorpusScanRun
         var summary = Environment.GetEnvironmentVariable(JobSummaryVariable);
         if (!string.IsNullOrWhiteSpace(summary))
         {
-            File.AppendAllText(summary, report + "\n");
+            File.AppendAllText(summary, $"{report}\n");
             return summary;
         }
 

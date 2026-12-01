@@ -22,13 +22,9 @@ public class FacetFactoryTests
     // context, not from a compiled set, so a facet that the check rejects is still seen.
     private static IFacet[] Facets(string baseType, string facets)
     {
-        var inherited = Built("<xs:simpleType name=\"p\"><xs:restriction base=\"" + baseType + "\"/></xs:simpleType>");
+        var inherited = Built($"<xs:simpleType name=\"p\"><xs:restriction base=\"{baseType}\"/></xs:simpleType>");
         var type = Built(
-            "<xs:simpleType name=\"s\"><xs:restriction base=\""
-                + baseType
-                + "\">"
-                + facets
-                + "</xs:restriction></xs:simpleType>"
+            $"<xs:simpleType name=\"s\"><xs:restriction base=\"{baseType}\">{facets}</xs:restriction></xs:simpleType>"
         );
 
         return type.Facets.Skip(inherited.Facets.Count).ToArray();
@@ -64,7 +60,7 @@ public class FacetFactoryTests
     [Arguments("collapse")]
     public async Task WhiteSpace_OfEveryMode_IsCarried(string mode)
     {
-        var facets = Facets("xs:string", "<xs:whiteSpace value=\"" + mode + "\"/>");
+        var facets = Facets("xs:string", $"<xs:whiteSpace value=\"{mode}\"/>");
 
         await Assert.That(facets.Single()).IsTypeOf<WhiteSpaceFacet>();
     }

@@ -76,7 +76,7 @@ internal sealed class SchematronEngine : ISchematronValidator
                     {
                         Reason =
                             $"Schema {i + 1} of {schematronCase.Schemas.Count}"
-                            + (observation.Reason is null ? "." : ": " + observation.Reason),
+                            + (observation.Reason is null ? "." : $": {observation.Reason}"),
                     };
             }
         }
@@ -100,7 +100,7 @@ internal sealed class SchematronEngine : ISchematronValidator
             var builder = SchemaValidator
                 .ForSchematron(
                     Utf8.GetBytes(WithQueryBinding(schematronCase.Schemas[index], binding)),
-                    BaseUri + "schema-" + index + ".sch"
+                    $"{BaseUri}schema-{index}.sch"
                 )
                 .WithResolver(resolver);
             validator = (schematronCase.Phase is { } phase ? builder.WithPhase(phase) : builder).Build();

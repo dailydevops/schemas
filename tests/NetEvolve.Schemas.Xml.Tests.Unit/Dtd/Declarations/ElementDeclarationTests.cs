@@ -62,7 +62,7 @@ public class ElementDeclarationTests
     public async Task DeeplyNestedContentModel_RaisesTheDepthLimit()
     {
         var limits = XmlReaderLimits.Default.WithMaxElementDepth(8);
-        var subset = "<!ELEMENT a " + new string('(', 9) + "b" + new string(')', 9) + ">";
+        var subset = $"<!ELEMENT a {new string('(', 9)}b{new string(')', 9)}>";
 
         var (_, error) = DtdHarness.Parse(subset, limits: limits);
 

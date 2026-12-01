@@ -100,7 +100,7 @@ public class ContentSubsumptionLimitTests
             var members = new Particle[count];
             for (var i = 0; i < count; i++)
             {
-                members[i] = Seq([El("e" + i)], 2, 3);
+                members[i] = Seq([El($"e{i}")], 2, 3);
             }
 
             return Seq(members);
@@ -116,7 +116,7 @@ public class ContentSubsumptionLimitTests
         var members = new Particle[1500];
         for (var i = 0; i < members.Length; i++)
         {
-            members[i] = El("e" + i, 0, 1);
+            members[i] = El($"e{i}", 0, 1);
         }
 
         await AssertVerdict(Seq(members), El("a"), SubsumptionVerdict.Undecided);
@@ -134,7 +134,7 @@ public class ContentSubsumptionLimitTests
         {
             var below = level;
             level = ModelGroupDefinition.Create(
-                new XPathQName(Tns, "g" + i),
+                new XPathQName(Tns, $"g{i}"),
                 At(1),
                 ModelGroup.Create(
                     ModelGroupCompositor.Sequence,
@@ -156,12 +156,12 @@ public class ContentSubsumptionLimitTests
             var members = new List<Particle>();
             for (var i = 0; i < 12; i++)
             {
-                members.Add(Seq([El("c" + i)], 2, 3));
+                members.Add(Seq([El($"c{i}")], 2, 3));
             }
 
             for (var i = 0; i < 14_000; i++)
             {
-                members.Add(El("e" + i));
+                members.Add(El($"e{i}"));
             }
 
             return Seq(members.ToArray());
@@ -176,7 +176,7 @@ public class ContentSubsumptionLimitTests
         var wildcards = new Particle[400];
         for (var i = 0; i < wildcards.Length; i++)
         {
-            wildcards[i] = Any(Only("urn:" + i));
+            wildcards[i] = Any(Only($"urn:{i}"));
         }
 
         var outcome = Subsumption(10).Check(Seq([El("a")]), Cho(wildcards));

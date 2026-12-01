@@ -41,8 +41,8 @@ public class ValueComparisonTests
                 {
                     foreach (var op in Operators)
                     {
-                        var left = leftKind + ":" + pair[0];
-                        var right = rightKind + ":" + pair[1];
+                        var left = $"{leftKind}:{pair[0]}";
+                        var right = $"{rightKind}:{pair[1]}";
                         var expected = Holds(op, pair[0], pair[1]) ? "true" : "false";
                         var captured = op;
                         yield return () => (left, captured, right, expected);
@@ -173,9 +173,9 @@ public class ValueComparisonTests
         var supplementary = char.ConvertFromUtf32(0x10000);
         var highBasic = new string((char)0xFFFF, 1);
 
-        await Assert.That(Outcome("s:" + highBasic, "lt", "s:" + supplementary)).IsEqualTo("true");
-        await Assert.That(Outcome("s:" + supplementary, "gt", "s:" + highBasic)).IsEqualTo("true");
-        await Assert.That(Outcome("s:" + supplementary, "eq", "s:" + supplementary)).IsEqualTo("true");
+        await Assert.That(Outcome($"s:{highBasic}", "lt", $"s:{supplementary}")).IsEqualTo("true");
+        await Assert.That(Outcome($"s:{supplementary}", "gt", $"s:{highBasic}")).IsEqualTo("true");
+        await Assert.That(Outcome($"s:{supplementary}", "eq", $"s:{supplementary}")).IsEqualTo("true");
     }
 
     [Test]

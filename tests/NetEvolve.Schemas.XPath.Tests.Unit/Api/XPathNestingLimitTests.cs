@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 /// <summary>The nesting bound of the parser follows <see cref="XPathStaticContext.MaxRecursionDepth"/> (#640).</summary>
 public class XPathNestingLimitTests
 {
-    private static string Parens(int depth) => new string('(', depth) + "1" + new string(')', depth);
+    private static string Parens(int depth) => $"{new string('(', depth)}1{new string(')', depth)}";
 
     [Test]
     public async Task Default_IsTheParserBound()

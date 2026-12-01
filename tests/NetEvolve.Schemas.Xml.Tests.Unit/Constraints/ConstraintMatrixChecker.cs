@@ -52,7 +52,7 @@ internal static class ConstraintMatrixChecker
                     new(
                         ConstraintViolationKind.MissingEntry,
                         code.Alias,
-                        "No entry maps the " + kind + " constraint '" + code.Name + "' of the error table."
+                        $"No entry maps the {kind} constraint '{code.Name}' of the error table."
                     )
                 );
             }
@@ -70,11 +70,7 @@ internal static class ConstraintMatrixChecker
         if (!codeByAlias.TryGetValue(entry.Code, out var code))
         {
             violations.Add(
-                new(
-                    ConstraintViolationKind.UnknownCode,
-                    entry.Key,
-                    "The code '" + entry.Code + "' is in no error table."
-                )
+                new(ConstraintViolationKind.UnknownCode, entry.Key, $"The code '{entry.Code}' is in no error table.")
             );
             return;
         }
@@ -93,15 +89,7 @@ internal static class ConstraintMatrixChecker
                 new(
                     ConstraintViolationKind.Mismatch,
                     entry.Key,
-                    "The entry disagrees with the error table about "
-                        + code.Alias
-                        + ": "
-                        + kind
-                        + " '"
-                        + code.Name
-                        + "' in section '"
-                        + code.Section
-                        + "'."
+                    $"The entry disagrees with the error table about {code.Alias}: {kind} '{code.Name}' in section '{code.Section}'."
                 )
             );
         }
@@ -168,7 +156,7 @@ internal static class ConstraintMatrixChecker
                         new(
                             ConstraintViolationKind.UnknownXmlConfCase,
                             entry.Key,
-                            "The xmlconf case '" + id + "' does not exist."
+                            $"The xmlconf case '{id}' does not exist."
                         )
                     );
                 }
@@ -176,7 +164,7 @@ internal static class ConstraintMatrixChecker
             else if (!testExists(reference))
             {
                 violations.Add(
-                    new(ConstraintViolationKind.UnknownTest, entry.Key, "The test '" + reference + "' does not exist.")
+                    new(ConstraintViolationKind.UnknownTest, entry.Key, $"The test '{reference}' does not exist.")
                 );
             }
         }
@@ -204,7 +192,7 @@ internal static class ConstraintMatrixChecker
                     new(
                         ConstraintViolationKind.InvalidGap,
                         entry.Key,
-                        "The gap names no issue ('" + issue + "'); an issue reference is '#' and its number."
+                        $"The gap names no issue ('{issue}'); an issue reference is '#' and its number."
                     )
                 );
             }
@@ -223,7 +211,7 @@ internal static class ConstraintMatrixChecker
                     new(
                         ConstraintViolationKind.InvalidGap,
                         entry.Key,
-                        "The probe '" + probe + "' of the gap does not exist."
+                        $"The probe '{probe}' of the gap does not exist."
                     )
                 );
             }

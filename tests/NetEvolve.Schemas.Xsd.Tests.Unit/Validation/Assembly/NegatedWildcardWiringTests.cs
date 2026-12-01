@@ -24,10 +24,7 @@ public class NegatedWildcardWiringTests
 
     private static string AttributeRoot(string anyAttribute) =>
         Schema(
-            "<xs:element name=\"root\"><xs:complexType>"
-                + anyAttribute
-                + "</xs:complexType></xs:element>"
-                + "<xs:attribute name=\"g\" type=\"xs:string\"/>"
+            $"<xs:element name=\"root\"><xs:complexType>{anyAttribute}</xs:complexType></xs:element><xs:attribute name=\"g\" type=\"xs:string\"/>"
         );
 
     private static async Task AssertValid(string schema, string instance) =>
@@ -44,7 +41,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Element_NotNamespaceWithANamespaceName_RejectsThatNamespaceOnly()
     {
-        var schema = ElementRoot("<xs:any notNamespace=\"urn:x\"" + Skip + "/>");
+        var schema = ElementRoot($"<xs:any notNamespace=\"urn:x\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:x\"/></root>");
         await AssertValid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:y\"/></root>");
@@ -54,7 +51,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Element_NotNamespaceLocal_RejectsTheAbsentNamespace()
     {
-        var schema = ElementRoot("<xs:any notNamespace=\"##local\"" + Skip + "/>");
+        var schema = ElementRoot($"<xs:any notNamespace=\"##local\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"\"/></root>");
         await AssertValid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:x\"/></root>");
@@ -63,7 +60,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Element_NotNamespaceTargetNamespace_RejectsTheTargetNamespace()
     {
-        var schema = ElementRoot("<xs:any notNamespace=\"##targetNamespace\"" + Skip + "/>");
+        var schema = ElementRoot($"<xs:any notNamespace=\"##targetNamespace\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><a/></root>");
         await AssertValid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:x\"/></root>");
@@ -73,7 +70,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Element_NotQNameWithNames_RejectsOnlyThoseNames()
     {
-        var schema = ElementRoot("<xs:any notQName=\"x:a y:b\"" + Skip + "/>");
+        var schema = ElementRoot($"<xs:any notQName=\"x:a y:b\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:x\"/></root>");
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><b xmlns=\"urn:y\"/></root>");
@@ -84,7 +81,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Element_NotQNameDefined_RejectsTheNamesOfGlobalElementDeclarations()
     {
-        var schema = ElementRoot("<xs:any notQName=\"##defined\"" + Skip + "/>");
+        var schema = ElementRoot($"<xs:any notQName=\"##defined\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\"><g/></root>");
         await AssertValid(schema, "<root xmlns=\"urn:t\"><other/></root>");
@@ -127,7 +124,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Attribute_NotNamespace_RejectsThatNamespaceOnly()
     {
-        var schema = AttributeRoot("<xs:anyAttribute notNamespace=\"urn:x ##local\"" + Skip + "/>");
+        var schema = AttributeRoot($"<xs:anyAttribute notNamespace=\"urn:x ##local\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\" xmlns:x=\"urn:x\" x:a=\"1\"/>");
         await AssertInvalid(schema, "<root xmlns=\"urn:t\" a=\"1\"/>");
@@ -137,7 +134,7 @@ public class NegatedWildcardWiringTests
     [Test]
     public async Task Attribute_NotQNameWithNamesAndDefined_RejectsThem()
     {
-        var schema = AttributeRoot("<xs:anyAttribute notQName=\"x:a ##defined\"" + Skip + "/>");
+        var schema = AttributeRoot($"<xs:anyAttribute notQName=\"x:a ##defined\"{Skip}/>");
 
         await AssertInvalid(schema, "<root xmlns=\"urn:t\" xmlns:x=\"urn:x\" x:a=\"1\"/>");
         await AssertInvalid(schema, "<root xmlns=\"urn:t\" xmlns:t=\"urn:t\" t:g=\"1\"/>");
@@ -264,7 +261,7 @@ public class NegatedWildcardWiringTests
     public async Task Element_OverlappingNegatedWildcards_AreAmbiguous()
     {
         var schema = ElementRoot(
-            "<xs:any notNamespace=\"urn:x\" minOccurs=\"0\"" + Skip + "/><xs:any notNamespace=\"urn:y\"" + Skip + "/>"
+            $"<xs:any notNamespace=\"urn:x\" minOccurs=\"0\"{Skip}/><xs:any notNamespace=\"urn:y\"{Skip}/>"
         );
 
         var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
@@ -276,7 +273,7 @@ public class NegatedWildcardWiringTests
     public async Task Element_DisjointNegatedWildcards_AreDeterministic()
     {
         var schema = ElementRoot(
-            "<xs:any namespace=\"urn:x\" minOccurs=\"0\"" + Skip + "/><xs:any notNamespace=\"urn:x\"" + Skip + "/>"
+            $"<xs:any namespace=\"urn:x\" minOccurs=\"0\"{Skip}/><xs:any notNamespace=\"urn:x\"{Skip}/>"
         );
 
         await AssertValid(schema, "<root xmlns=\"urn:t\"><a xmlns=\"urn:x\"/><b xmlns=\"urn:y\"/></root>");
@@ -293,9 +290,7 @@ public class NegatedWildcardWiringTests
         var exception = AssemblyFixture.Failure(() =>
             AssemblyFixture.Build(
                 Schema(
-                    "<xs:element name=\"root\"><xs:complexType><xs:sequence>"
-                        + any
-                        + "</xs:sequence></xs:complexType></xs:element>"
+                    $"<xs:element name=\"root\"><xs:complexType><xs:sequence>{any}</xs:sequence></xs:complexType></xs:element>"
                 )
             )
         );
@@ -311,7 +306,7 @@ public class NegatedWildcardWiringTests
     public async Task Attribute_InvalidCombinations_AreLocatedSchemaErrors(string any)
     {
         var exception = AssemblyFixture.Failure(() =>
-            AssemblyFixture.Build(Schema("<xs:complexType name=\"c\">" + any + "</xs:complexType>"))
+            AssemblyFixture.Build(Schema($"<xs:complexType name=\"c\">{any}</xs:complexType>"))
         );
 
         var issue = exception.Issues[0];

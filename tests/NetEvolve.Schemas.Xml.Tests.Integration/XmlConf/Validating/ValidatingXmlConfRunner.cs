@@ -91,13 +91,13 @@ internal static class ValidatingXmlConfRunner
     {
         if (!outcome.IsWellFormed)
         {
-            return "The reader reported a fatal status " + outcome.Diagnostic?.Code.Alias + ".";
+            return $"The reader reported a fatal status {outcome.Diagnostic?.Code.Alias}.";
         }
 
         var errors = ErrorCodes(outcome);
         return (type, errors.Count) switch
         {
-            (XmlConfType.Valid, > 0) => "The document is valid but the run reported " + string.Join(", ", errors) + ".",
+            (XmlConfType.Valid, > 0) => $"The document is valid but the run reported {string.Join(", ", errors)}.",
             (XmlConfType.Invalid, 0) => "The document is invalid but the run reported no validity issue.",
             _ => null,
         };

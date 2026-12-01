@@ -57,8 +57,8 @@ public class XPathParserTests
         }
 
         var eleven = twelve.Substring(0, twelve.Length - 3);
-        var withTwelve = XPathRegex.Tree(twelve + "\\12");
-        var withEleven = XPathRegex.Tree(eleven + "\\12");
+        var withTwelve = XPathRegex.Tree($"{twelve}\\12");
+        var withEleven = XPathRegex.Tree($"{eleven}\\12");
 
         await Assert.That(XPathTreeDump.Of(withTwelve)).EndsWith("\\12)");
         await Assert.That(XPathTreeDump.Of(withEleven)).EndsWith("\\1 c32)");

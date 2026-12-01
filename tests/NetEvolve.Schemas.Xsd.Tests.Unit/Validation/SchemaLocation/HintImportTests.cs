@@ -34,15 +34,7 @@ public class HintImportTests
 
         var result = HintFixture.Run(
             validator,
-            "<b:root xmlns:b=\""
-                + NsB
-                + "\" xmlns:xsi=\""
-                + HintFixture.Xsi
-                + "\" xsi:schemaLocation=\""
-                + NsA
-                + " a.xsd "
-                + NsB
-                + " b.xsd\"><x>1</x></b:root>"
+            $"<b:root xmlns:b=\"{NsB}\" xmlns:xsi=\"{HintFixture.Xsi}\" xsi:schemaLocation=\"{NsA} a.xsd {NsB} b.xsd\"><x>1</x></b:root>"
         );
 
         await Assert.That(HintFixture.Errors(result)).IsEmpty();

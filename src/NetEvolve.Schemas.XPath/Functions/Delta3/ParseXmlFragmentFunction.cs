@@ -26,7 +26,7 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
     /// <inheritdoc />
     protected override XmlDocumentTree Parse(string text)
     {
-        var wrapped = "<w>" + WithoutDeclaration(text) + "</w>";
+        var wrapped = $"<w>{WithoutDeclaration(text)}</w>";
         var parsed = XmlDocumentLoader.LoadFromMemory(wrapped.AsMemory(), Options, BaseUri);
 
         using var builder = new XmlTreeBuilder(documentUri: BaseUri, trackPositions: false);

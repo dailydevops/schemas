@@ -531,10 +531,10 @@ internal static class ConstructionOutput
         string what
     ) =>
         sink.Kind == SequenceSinkKind.Tree
-            ? Error(frame, location, "XTDE0420", what + " cannot be content of a document node.")
+            ? Error(frame, location, "XTDE0420", $"{what} cannot be content of a document node.")
             : Unsupported(
                 frame,
                 location,
-                what + " cannot be constructed here (limitation); the sink returns no parentless node."
+                $"{what} cannot be constructed here (limitation); the sink returns no parentless node."
             );
 }

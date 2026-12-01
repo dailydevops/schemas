@@ -64,7 +64,7 @@ internal static class EntityHarness
         {
             if (text.Length > 0)
             {
-                parts.Add("'" + text + "'");
+                parts.Add($"'{text}'");
                 text.Clear();
             }
         }
@@ -78,14 +78,14 @@ internal static class EntityHarness
                     break;
                 case XmlEventKind.StartElement:
                     Flush();
-                    parts.Add("<" + sink.Names.GetString(e.Name.Local));
+                    parts.Add($"<{sink.Names.GetString(e.Name.Local)}");
                     break;
                 case XmlEventKind.Attribute:
-                    parts.Add("@" + sink.Names.GetString(e.Name.Local) + "=" + e.Text);
+                    parts.Add($"@{sink.Names.GetString(e.Name.Local)}={e.Text}");
                     break;
                 case XmlEventKind.EndElement:
                     Flush();
-                    parts.Add("/" + sink.Names.GetString(e.Name.Local));
+                    parts.Add($"/{sink.Names.GetString(e.Name.Local)}");
                     break;
                 default:
                     break;

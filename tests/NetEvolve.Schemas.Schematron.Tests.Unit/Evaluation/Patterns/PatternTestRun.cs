@@ -31,7 +31,7 @@ internal sealed class PatternTestRun : IQueryRun
 
     public QueryStatus TryBindVariable(int slot, QueryExpression value, in QueryFocus focus)
     {
-        _log.Add("bind:" + slot);
+        _log.Add($"bind:{slot}");
         if (string.Equals(((AssertionTestExpression)value).Text, "bad", StringComparison.Ordinal))
         {
             Raise("XPDY0002");
@@ -45,7 +45,7 @@ internal sealed class PatternTestRun : IQueryRun
     public void BindVariable(int slot, string value)
     {
         _ = _bound.Add(slot);
-        _log.Add("bind-literal:" + slot);
+        _log.Add($"bind-literal:{slot}");
     }
 
     /// <summary>Gets a value indicating whether the slot holds a value, as the variable table of a real run does.</summary>
@@ -61,7 +61,7 @@ internal sealed class PatternTestRun : IQueryRun
     internal void Raise(string xpathCode) =>
         _problem = new SchematronProblem(
             SchematronDiagnosticCodes.EvaluationFailed,
-            "dynamic error " + xpathCode,
+            $"dynamic error {xpathCode}",
             FakeModel.Origin,
             xpathCode
         );
