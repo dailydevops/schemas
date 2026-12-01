@@ -249,6 +249,19 @@ public class XIncludeTextTests
     }
 
     [Test]
+    [Arguments("4321", "UTF-32")]
+    [Arguments("2143", "UCS-4")]
+    [Arguments("3412", "ISO-10646-UCS-4")]
+    public async Task Ucs4_NamedWithoutMark_TakesTheOrderFromTheFirstCharacters(string order, string name)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(name);
+        var outcome = RunText(Ucs4(order, '<', '?', 'a'), name);
+
+        await Assert.That(outcome.Text).IsEqualTo("<root><?a</root>");
+    }
+
+    [Test]
     [Arguments("UTF-32BE", new byte[] { 0x00, 0x00, 0xD8, 0x00 })]
     [Arguments("UTF-32BE", new byte[] { 0x00, 0x11, 0x00, 0x00 })]
     [Arguments("UTF-32LE", new byte[] { 0x00, 0x00, 0x11, 0x00 })]
