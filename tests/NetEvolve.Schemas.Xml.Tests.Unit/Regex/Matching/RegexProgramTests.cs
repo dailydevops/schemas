@@ -102,10 +102,10 @@ public class RegexProgramTests
     }
 
     [Test]
-    public async Task Repeat_AboveTheProgramSizeCap_IsRejectedWithTheLimitError()
+    public async Task Repeat_BodyAboveTheProgramSizeCap_IsRejectedWithTheLimitError()
     {
         var t = new TreeBuilder();
-        t.WithRoot(t.Repeat(t.Char('a'), 1, 1_000_000));
+        t.WithRoot(t.Repeat(t.Concat(t.Repeat(t.Char('a'), 1, 40_000), t.Repeat(t.Char('b'), 1, 40_000)), 2, 9));
 
         var error = t.TryCompile();
 
@@ -192,21 +192,23 @@ public class RegexProgramTests
     }
 
     [Test]
-    public async Task Repeat_MinimumBeyondAnyInputLengthOfAnEmptyMatchingBody_StaysWithinTheLimitError()
+    public async Task Repeat_MinimumBeyondAnyInputLengthOfAnEmptyMatchingBody_CompilesAndStopsAtTheStepCeiling()
     {
         var t = new TreeBuilder();
         t.WithRoot(t.Repeat(t.Repeat(t.Char('a'), 0, 1), int.MaxValue, int.MaxValue));
+        var limits = RegexStepLimits.Default.WithMaxNfaSteps(10_000);
 
-        await Assert.That(t.TryCompile()).IsEqualTo(RegexError.LimitExceeded);
+        await Assert.That(t.TryCompile()).IsEqualTo(RegexError.None);
+        await Assert.That(t.Compile().Match("", limits)).IsEqualTo(RegexMatchResult.Aborted);
     }
 
     [Test]
-    public async Task Repeat_NestedCounts_AreCappedByTheProgramSize()
+    public async Task Repeat_NestedCounts_RunOnCounters()
     {
         var t = new TreeBuilder();
         t.WithRoot(t.Repeat(t.Repeat(t.Char('a'), 1, 1000), 1, 1000));
 
-        await Assert.That(t.TryCompile()).IsEqualTo(RegexError.LimitExceeded);
+        await Assert.That(t.TryCompile()).IsEqualTo(RegexError.None);
     }
 
     [Test]

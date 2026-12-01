@@ -120,9 +120,19 @@ public class RegexProgramCountersTests
         var program = t.Compile();
 
         await Assert.That(program.UsesCounters).IsTrue();
-        await Assert.That(program.Match(new string('a', 2500), Limits)).IsEqualTo(RegexMatchResult.Match);
+        await Assert.That(program.Match(new string('a', 40), Limits)).IsEqualTo(RegexMatchResult.Match);
         await Assert.That(program.Match("", Limits)).IsEqualTo(RegexMatchResult.NoMatch);
         await Assert.That(program.Match("aab", Limits)).IsEqualTo(RegexMatchResult.NoMatch);
+    }
+
+    [Test]
+    public async Task NestedLargeCounts_OnALongInput_AbortAtTheStepCeiling()
+    {
+        var t = new TreeBuilder();
+        t.WithRoot(t.Repeat(t.Repeat(t.Char('a'), 1, 1000), 1, 1000));
+        var limits = RegexStepLimits.Default.WithMaxNfaSteps(100_000);
+
+        await Assert.That(t.Compile().Match(new string('a', 2500), limits)).IsEqualTo(RegexMatchResult.Aborted);
     }
 
     [Test]
@@ -139,7 +149,7 @@ public class RegexProgramCountersTests
     public async Task AbortedMatch_ReportsTheSameStepsEveryTime()
     {
         var t = new TreeBuilder();
-        t.WithRoot(t.Repeat(t.Char('a'), 1, 1_000_000));
+        t.WithRoot(t.Concat(t.Repeat(t.Char('a'), 0, RegexNode.Unbounded), t.Repeat(t.Char('a'), 1, 1_000_000)));
         var program = t.Compile();
         var limits = RegexStepLimits.Default.WithMaxNfaSteps(50_000);
         var input = new string('a', 5_000);

@@ -35,6 +35,12 @@ public sealed partial class RegexProgram
 
         // Matches the text of capture group A again; B is 1 when the comparison ignores case.
         BackRef,
+
+        // The counter machine of large counted repeats: A is the counter. Init sets it to zero, Test chooses between the body
+        // and the exit by the counter and the bounds of its CounterInfo, Next counts one iteration.
+        CounterInit,
+        CounterTest,
+        CounterNext,
     }
 
     [StructLayout(LayoutKind.Auto)]
@@ -91,10 +97,21 @@ public sealed partial class RegexProgram
         private readonly bool _xpath;
         private readonly RegexOptions _options;
         private readonly bool _backtracking;
+        private readonly int _counterThreshold;
         private readonly List<Instruction> _code = [];
+        private readonly List<CounterInfo> _counters = [];
 
-        public Emitter(ReadOnlySpan<RegexNode> nodes, bool xpath, RegexOptions options, bool backtracking)
+        // A counted repeat whose expanded size exceeds the counter threshold runs on counter instructions; a negative
+        // threshold never uses them.
+        public Emitter(
+            ReadOnlySpan<RegexNode> nodes,
+            bool xpath,
+            RegexOptions options,
+            bool backtracking,
+            int counterThreshold = -1
+        )
         {
+            _counterThreshold = counterThreshold;
             _nodes = nodes.ToArray();
             _xpath = xpath;
             _options = options;
@@ -111,6 +128,8 @@ public sealed partial class RegexProgram
         public int LoopCount { get; private set; }
 
         public Instruction[] ToArray() => _code.ToArray();
+
+        public CounterInfo[] Counters => _counters.ToArray();
 
         public int Add(Opcode opcode, int a, int b)
         {
@@ -249,6 +268,12 @@ public sealed partial class RegexProgram
                 return;
             }
 
+            if (UsesCounters(node))
+            {
+                EmitCounted(node, depth);
+                return;
+            }
+
             // Counted repeats are expanded (AP-15 A); an empty child cannot grow the program, so it ends the loops.
             for (var i = 0; i < node.Min && Error == RegexError.None; i++)
             {
@@ -290,6 +315,74 @@ public sealed partial class RegexProgram
                     Patch(split, b: _code.Count);
                 }
             }
+        }
+
+        // A repeat that expands to more than the threshold, and that is a count rather than a star, plus, or option.
+        private bool UsesCounters(RegexNode node) =>
+            _counterThreshold >= 0
+            && (node.Max == RegexNode.Unbounded ? node.Min > 1 : node.Max > 1)
+            && ExpandedSize(node) > _counterThreshold;
+
+        // An upper bound of the instructions of a subtree when every counted repeat is expanded, saturated well above any limit.
+        private long ExpandedSize(RegexNode node)
+        {
+            const long Cap = 1L << 31;
+            switch (node.Kind)
+            {
+                case RegexNodeKind.Group:
+                    return Math.Min(Child(node) + (_backtracking && node.Value != RegexNode.NoGroup ? 2 : 0), Cap);
+                case RegexNodeKind.Repeat:
+                    var body = Child(node);
+                    if (node.Max == RegexNode.Unbounded)
+                    {
+                        return Math.Min((body * node.Min) + body + 3, Cap);
+                    }
+
+                    return Math.Min((body * node.Max) + (node.Max - node.Min), Cap);
+                case RegexNodeKind.Concat:
+                case RegexNodeKind.Alternation:
+                    var total = 0L;
+                    var extra = node.Kind == RegexNodeKind.Alternation ? 2 : 0;
+                    for (var child = node.FirstChild; child != RegexNode.NoNode; child = _nodes[child].NextSibling)
+                    {
+                        total += ExpandedSize(_nodes[child]) + extra;
+                    }
+
+                    return Math.Min(total, Cap);
+                case RegexNodeKind.Empty:
+                    return 0;
+                default:
+                    return 1;
+            }
+        }
+
+        private long Child(RegexNode node) =>
+            node.FirstChild == RegexNode.NoNode ? 0 : ExpandedSize(_nodes[node.FirstChild]);
+
+        // Init, then a test that either enters the body or leaves, the body, one count, and the jump back to the test. The
+        // backtracking machine also marks the iteration so that an empty one past the minimum cannot repeat forever.
+        private void EmitCounted(RegexNode node, int depth)
+        {
+            var id = _counters.Count;
+            _counters.Add(default);
+            _ = Add(Opcode.CounterInit, id, 0);
+            var test = Add(Opcode.CounterTest, id, 0);
+            var mark = LoopCount;
+            if (_backtracking)
+            {
+                LoopCount++;
+                _ = Add(Opcode.Mark, mark, 0);
+            }
+
+            Emit(node.FirstChild, depth + 1);
+            _ = Add(Opcode.CounterNext, id, 0);
+            if (_backtracking)
+            {
+                _ = Add(Opcode.Progress, mark, id + 1);
+            }
+
+            _ = Add(Opcode.Jump, test, 0);
+            _counters[id] = new CounterInfo(node.Min, node.Max, _code.Count, node.IsLazy);
         }
 
         // The fewest code units a subtree consumes, capped at int.MaxValue; a back reference and an anchor count as none.
