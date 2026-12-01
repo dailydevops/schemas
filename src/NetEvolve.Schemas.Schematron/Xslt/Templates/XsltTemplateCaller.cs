@@ -24,15 +24,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// priority is the recoverable error XTRE0540, reported once per pair of templates and run through <see cref="Warn"/>. A node that no
 /// template matches gets the built-in rule of the default mode: an element or document applies the templates to its children, a text or
 /// attribute node copies its string value, and anything else produces nothing. The built-in rule counts against the same depth limit.
-/// Limitations: the depth counter is the one of the template calls only, with the limit of the stylesheet function calls, so a run that
-/// nests both is bounded by the sum of the two limits (design #150 EP-16); the tunnel parameters pass through a stylesheet function
+/// The depth counter is shared with the function caller of the run (design #150 EP-16).
+/// Limitation: the tunnel parameters pass through a stylesheet function
 /// that calls a template, where the specification starts the function with none.
 /// </remarks>
 internal sealed class XsltTemplateCaller
 {
     private readonly IXsltFunctionRun _run;
     private readonly ISlotBinder _binder;
-    private readonly int _maxDepth;
+    private readonly XsltCallDepth _depth;
 
     private Dictionary<string, XdmSequence>? _tunnel;
     private HashSet<long>? _reported;
@@ -41,12 +41,14 @@ internal sealed class XsltTemplateCaller
     /// <param name="table">The named templates that won the import precedence.</param>
     /// <param name="run">The run that holds the slot values.</param>
     /// <param name="binder">The binder of the schema-level slots of the run.</param>
-    /// <param name="maxDepth">The limit of nested calls, 1 to <see cref="XsltFunctionCaller.MaxDepthCeiling"/>.</param>
+    /// <param name="maxDepth">The limit of nested calls, 1 to <see cref="XsltFunctionCaller.MaxDepthCeiling"/>; ignored with <paramref name="depth"/>.</param>
+    /// <param name="depth">The counter shared with the other callers of the run, or <see langword="null"/> for an own counter.</param>
     internal XsltTemplateCaller(
         XsltTemplateTable table,
         IXsltFunctionRun run,
         ISlotBinder binder,
-        int maxDepth = XsltFunctionCaller.DefaultMaxDepth
+        int maxDepth = XsltFunctionCaller.DefaultMaxDepth,
+        XsltCallDepth? depth = null
     )
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -58,7 +60,7 @@ internal sealed class XsltTemplateCaller
         Table = table;
         _run = run;
         _binder = binder;
-        _maxDepth = maxDepth;
+        _depth = depth ?? new XsltCallDepth(maxDepth);
     }
 
     /// <summary>Gets the named templates.</summary>
@@ -67,8 +69,8 @@ internal sealed class XsltTemplateCaller
     /// <summary>Gets or sets the receiver of the warning for a recoverable error; <see langword="null"/> drops it.</summary>
     internal Action<SchematronProblem>? Warn { get; set; }
 
-    /// <summary>Gets the number of calls that are active now.</summary>
-    internal int Depth { get; private set; }
+    /// <summary>Gets the number of nested evaluations that are active now, of the whole run.</summary>
+    internal int Depth => _depth.Current;
 
     /// <summary>Calls a template.</summary>
     /// <param name="template">The template.</param>
@@ -90,18 +92,18 @@ internal sealed class XsltTemplateCaller
         ArgumentNullException.ThrowIfNull(arguments);
 
         frame.CancellationToken.ThrowIfCancellationRequested();
-        if (Depth >= _maxDepth)
+        if (_depth.IsExhausted)
         {
             return frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationLimitStop,
-                    $"The limit of {_maxDepth} nested calls of named templates was reached in a call of '{template.DisplayName}'.",
+                    $"The limit of {_depth.Max} nested calls of named templates was reached in a call of '{template.DisplayName}'.",
                     template.Location
                 )
             );
         }
 
-        Depth++;
+        _depth.Enter();
         var saved = template.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(template.SlotCount);
         var inherited = _tunnel;
         var focus = frame.Focus;
@@ -141,7 +143,7 @@ internal sealed class XsltTemplateCaller
             frame.Focus = focus;
             _tunnel = inherited;
             Restore(template, saved);
-            Depth--;
+            _depth.Exit();
         }
     }
 
@@ -311,12 +313,12 @@ internal sealed class XsltTemplateCaller
         DocumentLocation location
     )
     {
-        if (Depth >= _maxDepth)
+        if (_depth.IsExhausted)
         {
             return frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationLimitStop,
-                    $"The limit of {_maxDepth} nested applications of templates was reached.",
+                    $"The limit of {_depth.Max} nested applications of templates was reached.",
                     location
                 )
             );
@@ -339,14 +341,14 @@ internal sealed class XsltTemplateCaller
             );
         }
 
-        Depth++;
+        _depth.Enter();
         try
         {
             return TryApply(frame, sink, children, null, arguments, location);
         }
         finally
         {
-            Depth--;
+            _depth.Exit();
         }
     }
 
