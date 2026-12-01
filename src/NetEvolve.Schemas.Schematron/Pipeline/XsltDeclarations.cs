@@ -603,7 +603,7 @@ internal sealed class XsltDeclarations
         return aliases.Count == 0 ? XsltNamespaceAliasTable.Empty : new XsltNamespaceAliasTable(aliases);
     }
 
-    // The second pass holds the declarations that are compiled in the scope of the plan: the functions, the attribute sets, the accumulators, and the keys.
+    // The second pass holds the declarations that are compiled in the scope of the plan: the functions, the templates, the modes, the attribute sets, the accumulators, and the keys.
     private static XsltModuleSet Select(XsltModuleSet modules, bool functions)
     {
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
@@ -614,6 +614,7 @@ internal sealed class XsltDeclarations
                 (
                     XsltElementReader.IsXslt(node, "function")
                     || XsltElementReader.IsXslt(node, "template")
+                    || XsltElementReader.IsXslt(node, "mode")
                     || XsltElementReader.IsXslt(node, "attribute-set")
                     || XsltElementReader.IsXslt(node, "accumulator")
                     || XsltElementReader.IsXslt(node, "key")

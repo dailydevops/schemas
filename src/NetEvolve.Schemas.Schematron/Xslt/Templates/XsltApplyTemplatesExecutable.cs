@@ -18,13 +18,15 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
     private readonly XsltCallArgument[] _arguments;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
+    private readonly string _mode;
 
     internal XsltApplyTemplatesExecutable(
         QueryExpression select,
         XsltSortKey[] keys,
         XsltCallArgument[] arguments,
         int slotEnd,
-        DocumentLocation location
+        DocumentLocation location,
+        string mode = XsltModes.Default
     )
     {
         ArgumentNullException.ThrowIfNull(select);
@@ -36,6 +38,7 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
         _arguments = arguments;
         SlotEnd = slotEnd;
         _location = location;
+        _mode = mode;
         var slots = new SlotSet().Add(select);
         foreach (var key in keys)
         {
@@ -106,6 +109,6 @@ internal sealed class XsltApplyTemplatesExecutable : XsltExecutable, IXsltSlotRe
             values[i] = new XsltTemplateArgument(argument.Key, argument.Tunnel, value);
         }
 
-        return caller.TryApply(frame, sink, items, _keys.Length == 0 ? null : order, values, _location);
+        return caller.TryApply(frame, sink, items, _keys.Length == 0 ? null : order, values, _location, _mode);
     }
 }
