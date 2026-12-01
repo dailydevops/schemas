@@ -35,6 +35,7 @@ public sealed class SchematronValidatorBuilder
     private bool _globalPatternLets;
     private bool _dtdProcessing;
     private readonly List<HostFunctionRegistration> _hostFunctions = [];
+    private readonly SchematronExtensionRegistry _extensions = new();
     private SeverityFilter? _severityFilter;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
 
@@ -149,6 +150,21 @@ public sealed class SchematronValidatorBuilder
         return this;
     }
 
+    /// <summary>
+    /// Registers extension namespaces and the instructions in them for this validation (#1712). Without a registration, an
+    /// extension instruction keeps the XSLT 2.0 section 18.2 behavior: its <c>xsl:fallback</c> children run, and one without a
+    /// fallback is NES3204.
+    /// </summary>
+    /// <param name="configure">Registers the instructions; it runs at once.</param>
+    /// <returns>This builder.</returns>
+    public SchematronValidatorBuilder WithExtensions(Action<ISchematronExtensionRegistry> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        configure(_extensions);
+        return this;
+    }
+
     internal SchematronValidatorBuilder UsePipeline(ISchematronPipeline pipeline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
@@ -190,7 +206,8 @@ public sealed class SchematronValidatorBuilder
             resolver,
             _globalPatternLets,
             _dtdProcessing,
-            [.. _hostFunctions]
+            [.. _hostFunctions],
+            _extensions.Snapshot()
         );
 
         return new SchematronValidator(

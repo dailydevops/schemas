@@ -43,14 +43,15 @@ internal sealed class XsltDeclarations
         IReadOnlyList<string> variableNames,
         XsltNamespaceAliasTable aliases,
         XsltModuleSet? modules = null,
-        XsltStaticValues? statics = null
+        XsltStaticValues? statics = null,
+        IXsltInstructionRegistry? registry = null
     )
     {
         _statics = statics ?? modules?.Statics;
         _aliases = aliases;
         _schema = schema;
         _binding = binding;
-        _registry = XsltRegistryCatalog.Shared.Default;
+        _registry = registry ?? XsltRegistryCatalog.Shared.Default;
         _variableNames = variableNames;
         _templates = modules is null
             ? XsltTemplateSignatures.Empty
@@ -250,6 +251,7 @@ internal sealed class XsltDeclarations
     /// <param name="modules">The linked modules.</param>
     /// <param name="binding">The binding that compiles the expressions.</param>
     /// <param name="problems">The sink of the problems.</param>
+    /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <param name="tables">The tables of the declarations that compiled; the function table is empty.</param>
     /// <returns><see langword="true"/> when every declaration compiled and no table reported a conflict.</returns>
     internal static bool TryCompileGlobals(
@@ -257,7 +259,8 @@ internal sealed class XsltDeclarations
         XsltModuleSet modules,
         IQueryBinding binding,
         IProblemSink problems,
-        out XsltModuleTables tables
+        out XsltModuleTables tables,
+        IXsltInstructionRegistry? registry = null
     )
     {
         ArgumentNullException.ThrowIfNull(schema);
@@ -265,7 +268,7 @@ internal sealed class XsltDeclarations
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var step = new XsltDeclarations(schema, binding, [], AliasesOf(modules), null, modules.Statics);
+        var step = new XsltDeclarations(schema, binding, [], AliasesOf(modules), null, modules.Statics, registry);
         return XsltModuleCompiler.TryCompile(
             Select(modules, functions: false),
             step._registry,
@@ -284,6 +287,7 @@ internal sealed class XsltDeclarations
     /// <param name="globals">The tables of the first pass.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="tables">The tables with the functions.</param>
+    /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when every function compiled and no table reported a conflict.</returns>
     internal static bool TryCompileFunctions(
         SchematronSchema schema,
@@ -292,7 +296,8 @@ internal sealed class XsltDeclarations
         ScopePlan plan,
         XsltModuleTables globals,
         IProblemSink problems,
-        out XsltModuleTables tables
+        out XsltModuleTables tables,
+        IXsltInstructionRegistry? registry = null
     )
     {
         ArgumentNullException.ThrowIfNull(schema);
@@ -310,7 +315,7 @@ internal sealed class XsltDeclarations
             names.Add(string.Empty);
         }
 
-        var step = new XsltDeclarations(schema, binding, names, AliasesOf(modules), modules);
+        var step = new XsltDeclarations(schema, binding, names, AliasesOf(modules), modules, null, registry);
         var ok = XsltModuleCompiler.TryCompile(
             Select(modules, functions: true),
             step._registry,
@@ -344,6 +349,7 @@ internal sealed class XsltDeclarations
     /// <param name="tables">The tables with the functions; the result holds the compiled bodies too.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="result">The tables with the compiled bodies.</param>
+    /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when every body compiled.</returns>
     internal static bool TryCompileGlobalContents(
         SchematronSchema schema,
@@ -352,7 +358,8 @@ internal sealed class XsltDeclarations
         ScopePlan plan,
         XsltModuleTables tables,
         IProblemSink problems,
-        out XsltModuleTables result
+        out XsltModuleTables result,
+        IXsltInstructionRegistry? registry = null
     )
     {
         ArgumentNullException.ThrowIfNull(schema);
@@ -380,7 +387,7 @@ internal sealed class XsltDeclarations
                 names.Add(string.Empty);
             }
 
-            var step = new XsltDeclarations(schema, binding, names, aliases, modules);
+            var step = new XsltDeclarations(schema, binding, names, aliases, modules, null, registry);
             var instruction = new ContentInstruction(slot);
             var compiled = step.Compile(
                 declaration.Element,
@@ -446,6 +453,7 @@ internal sealed class XsltDeclarations
     /// <param name="scope">The scope of the rule.</param>
     /// <param name="problems">The sink of the problems.</param>
     /// <param name="executable">The compiled instruction when the result is <see langword="true"/>.</param>
+    /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when the instruction compiled.</returns>
     internal static bool TryCompilePropertyInstruction(
         SchematronSchema schema,
@@ -454,7 +462,8 @@ internal sealed class XsltDeclarations
         XPathNode element,
         QueryStaticScope scope,
         IProblemSink problems,
-        out XsltExecutable executable
+        out XsltExecutable executable,
+        IXsltInstructionRegistry? registry = null
     )
     {
         ArgumentNullException.ThrowIfNull(schema);
@@ -468,7 +477,9 @@ internal sealed class XsltDeclarations
             binding,
             scope.VariableNames,
             modules is null ? XsltNamespaceAliasTable.Empty : AliasesOf(modules),
-            modules
+            modules,
+            null,
+            registry
         );
         if (
             !XsltElementResolver.TryResolve(
