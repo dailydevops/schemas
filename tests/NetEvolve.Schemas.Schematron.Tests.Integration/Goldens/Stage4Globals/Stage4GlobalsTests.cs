@@ -69,6 +69,15 @@ public class Stage4GlobalsTests
     }
 
     [Test]
+    public async Task Results_NameEachCaseOncePerTestSet_SoTheReportRowsAreUnique(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var results = await Stage4Run.GetResultsAsync(cancellationToken);
+
+        await Assert.That(results.Select(r => (r.TestSet, r.CaseId)).Distinct().Count()).IsEqualTo(results.Count);
+    }
+
+    [Test]
     public async Task KnownFailures_EveryEntry_NamesARunCaseAndHasAnIssueAndAReason(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
