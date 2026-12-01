@@ -72,6 +72,31 @@ public class SubstitutionGroupPipelineTests
     }
 
     [Test]
+    public async Task Head_ThatIsNotDeclared_InXsd11_IsReportedAsUnresolved()
+    {
+        var compilation = Compile(Schema("<xs:element name=\"m\" substitutionGroup=\"t:missing\"/>"), XsdVersion.V11);
+
+        await Assert.That(Codes(compilation)).Contains(XsdRuleCodes.SrcResolve);
+    }
+
+    [Test]
+    public async Task Member_WithSeveralHeadsAndNoType_HasTheTypeOfTheFirstHead()
+    {
+        var compilation = Compile(
+            Schema(
+                Types
+                    + "<xs:element name=\"a\" type=\"t:b\"/><xs:element name=\"b\" type=\"t:b\"/><xs:element name=\"m\" substitutionGroup=\"t:a t:b\"/>"
+            ),
+            XsdVersion.V11
+        );
+
+        await Assert.That(compilation.IsValid).IsTrue();
+        await Assert
+            .That(Get<ElementDeclaration>(compilation, XsdComponentKind.ElementDeclaration, "m").TypeDefinition)
+            .IsSameReferenceAs(Get(compilation, XsdComponentKind.ComplexType, "b"));
+    }
+
+    [Test]
     public async Task Head_WithAnAnonymousType_IsComparedWithTheTypeOfTheMember()
     {
         var compilation = Compile(
