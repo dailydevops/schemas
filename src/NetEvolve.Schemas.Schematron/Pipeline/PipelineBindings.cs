@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.Schematron.Pipeline;
 
+using System;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Math;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 
@@ -33,6 +35,9 @@ internal static class PipelineBindings
 
         var functions = new XsltFunctionScope(binding, statics);
         activeHost = functions.ActiveHost;
-        return functions.StaticContext;
+        // The binding exslt adds the function libraries of the EXSLT modules, each under its own namespace (#68).
+        return string.Equals(binding.Name, "exslt", StringComparison.Ordinal)
+            ? functions.StaticContext.ToBuilder().WithLibrary(ExsltMath.Create()).Build()
+            : functions.StaticContext;
     }
 }
