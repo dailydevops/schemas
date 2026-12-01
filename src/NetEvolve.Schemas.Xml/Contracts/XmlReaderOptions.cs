@@ -34,7 +34,7 @@ public sealed class XmlReaderOptions
     /// With the option on, references to the internal general entities of the document type declaration are expanded in
     /// content and in attribute values, bounded by <see cref="XmlReaderLimits.MaxEntityExpansionCharacters"/> and
     /// <see cref="XmlReaderLimits.MaxEntityDepth"/>. Limitations: only the declarations of the internal subset are parsed
-    /// (XML-14) unless the internal option <see cref="ExternalAccess"/> is set, which also reads the external subset and the
+    /// (XML-14) unless <see cref="ExternalAccess"/> is set, which also reads the external subset and the
     /// external parameter entities (XML-20) and the external general entities that content references (XML-62); without
     /// it a reference to an external parsed entity in content is <see cref="XmlErrorCodes.XML2002"/>, and in an attribute value it is
     /// always <see cref="XmlErrorCodes.XML0022"/>; an undeclared entity is skipped, not an
@@ -79,16 +79,18 @@ public sealed class XmlReaderOptions
 
     /// <summary>Gets the options of external access to the external subset and the external parameter entities; <see langword="null"/> when they are not read.</summary>
     /// <remarks>
-    /// Internal until the composition into validation (XML-68) approves a public shape. It takes effect only with
+    /// Additive and opt-in; the default of <see cref="DtdProcessing"/> is unchanged. It takes effect only with
     /// <see cref="DtdProcessing"/>. With options (even <see cref="DtdValidationOptions.Default"/>) a document type
     /// declaration with a system identifier requests the external subset through the resolver gate: a kind whose flag is off
     /// is refused with <see cref="XmlErrorCodes.XML2002"/> without a resolver call. Without options the external subset and
     /// the external parameter entities are skipped, as before.
     /// </remarks>
-    internal DtdValidationOptions? ExternalAccess => _externalAccess;
+    public DtdValidationOptions? ExternalAccess => _externalAccess;
 
     /// <summary>Gets the absolute base URI of the document, against which a relative system identifier of the document type declaration resolves; <see langword="null"/> when unknown.</summary>
-    internal string? BaseUri => _baseUri;
+#pragma warning disable CA1056 // URIs are strings, like ResourceRequest.BaseUri (#103).
+    public string? BaseUri => _baseUri;
+#pragma warning restore CA1056
 
     /// <summary>Gets a value indicating whether the version <c>1.1</c> in the XML declaration is accepted; <see langword="false"/> by default, which rejects it with <see cref="XmlErrorCodes.XML0010"/>.</summary>
     /// <remarks>
@@ -111,7 +113,7 @@ public sealed class XmlReaderOptions
     /// <summary>Returns a copy with other <see cref="ExternalAccess"/>.</summary>
     /// <param name="value">The options, <see langword="null"/> to leave the external subset unread.</param>
     /// <returns>The new options.</returns>
-    internal XmlReaderOptions WithExternalAccess(DtdValidationOptions? value)
+    public XmlReaderOptions WithExternalAccess(DtdValidationOptions? value)
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._externalAccess = value;
@@ -122,7 +124,7 @@ public sealed class XmlReaderOptions
     /// <summary>Returns a copy with another <see cref="BaseUri"/>.</summary>
     /// <param name="value">The base URI, <see langword="null"/> when unknown.</param>
     /// <returns>The new options.</returns>
-    internal XmlReaderOptions WithBaseUri(string? value)
+    public XmlReaderOptions WithBaseUri(string? value)
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._baseUri = value;
