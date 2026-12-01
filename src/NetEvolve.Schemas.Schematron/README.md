@@ -353,7 +353,7 @@ The package is measured against the official Schematron conformance suite, relea
 
 ### Schematron conformance suite
 
-**140 of 166 applicable cases pass, a rate of 84.3%** on `net10.0`, the leg that runs the suites. The other cases are the 26 known failures below, and 3 excluded cases do not count. The 84 selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (26 baseline entries in 10 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+**144 of 166 applicable cases pass, a rate of 86.7%** on `net10.0`, the leg that runs the suites. The other cases are the 22 known failures below, and 3 excluded cases do not count. The 84 selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (22 baseline entries in 10 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
 
@@ -365,8 +365,8 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 | --- | --- | --- | --- |
 | `xslt-1.iso-instance-document-selection` | 2 | 0 | 0.0% |
 | `xslt-2.iso-instance-document-selection` | 2 | 0 | 0.0% |
-| `xslt-1.iso-schema-composition` | 11 | 6 | 54.5% |
-| `xslt-2.iso-schema-composition` | 11 | 6 | 54.5% |
+| `xslt-1.iso-schema-composition` | 11 | 8 | 72.7% |
+| `xslt-2.iso-schema-composition` | 11 | 8 | 72.7% |
 | `xslt-1.iso-pattern-templating` | 12 | 11 | 91.6% |
 | `xslt-2.iso-pattern-templating` | 12 | 11 | 91.6% |
 | `xslt-1.iso-reporting` | 45 | 41 | 91.1% |
@@ -386,12 +386,13 @@ The suite file of the binding `xslt-3-2025` lists three cases that no selected b
 
 #### Known failures
 
-**[#575](https://github.com/dailydevops/schemas/issues/575)** (4 cases): A fragment identifier in the href of include and extends is not supported (NES3007).
+**[#575](https://github.com/dailydevops/schemas/issues/575)** (1 case): The namespace bindings of the included document are not preserved for the extends target; the case expects the run to be Invalid, but the run is Valid because the missing bindings are not detected.
 
 - `iso-schema-composition/extends-href-fragment-xml-id-preserve-ns.xml`
-- `iso-schema-composition/extends-href-fragment-xml-id.xml`
+
+**[#575](https://github.com/dailydevops/schemas/issues/575)** (1 case): The namespace bindings of the included document are not preserved for the included fragment (NES3202, a prefix cannot be expanded).
+
 - `iso-schema-composition/include-href-fragment-xml-id-preserve-ns.xml`
-- `iso-schema-composition/include-href-fragment-xml-id.xml`
 
 **[#575](https://github.com/dailydevops/schemas/issues/575)** (1 case): An extends with href needs a library that holds exactly one abstract rule; a rule document with a recursive extends is not accepted (NES3101).
 
@@ -460,7 +461,7 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 - **XSLT in a schema.** Declarations of XSLT build, and stylesheet functions and keys are callable from XPath, but a `let` with element content binds a document node, which one suite case does not expect ([#877](https://github.com/dailydevops/schemas/issues/877)); see [XSLT constructs](#xslt-constructs).
 - **Attributes that are accepted and ignored.** The `documents` attribute of a pattern ([#913](https://github.com/dailydevops/schemas/issues/913), feature [#388](https://github.com/dailydevops/schemas/issues/388)) and the `visit-each` attribute of a rule ([#934](https://github.com/dailydevops/schemas/issues/934), feature [#387](https://github.com/dailydevops/schemas/issues/387)) neither fail the build nor take effect.
 - **Phase attributes.** A phase with `from` ([#385](https://github.com/dailydevops/schemas/issues/385)) fails the build with `NES3007`. The `when` attribute of the selected phase ([#386](https://github.com/dailydevops/schemas/issues/386)) is an XPath condition evaluated once per document, with the document node as the context item and the schema, parameter, and phase variables in scope; a false result activates no pattern, so the document is valid and no rule fires, and an expression that fails to compile or to evaluate is an error. Design choice: the free sources do not fix these semantics.
-- **Include and extends.** An `href` with a fragment identifier is not supported ([#575](https://github.com/dailydevops/schemas/issues/575)).
+- **Include and extends.** An `href` with a fragment identifier selects the element with that `id` or `xml:id` in the target document; a fragment that matches no element is `ModuleInvalid`. The namespace bindings of the included document are not yet preserved for the selected fragment ([#575](https://github.com/dailydevops/schemas/issues/575)).
 - **SVRL.** An SVRL `id` is written only for an author id, and a `svrl:error` in the output is not a failure of the run.
 - **Messages.** White space only text around `value-of` is kept in a message ([#920](https://github.com/dailydevops/schemas/issues/920)).
 - **Locations.** A problem of an expression is located by the base URI of the schema and by the line and column within the text of the expression, and a dynamic problem has no line and column ([#881](https://github.com/dailydevops/schemas/issues/881)). `last()` in a predicate without a known size equals `position()` ([#883](https://github.com/dailydevops/schemas/issues/883)).

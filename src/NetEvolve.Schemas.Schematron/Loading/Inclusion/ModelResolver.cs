@@ -30,8 +30,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// Limitations: the title and paragraphs of an included library are dropped; a reference to the referencing document itself
-/// (an <c>href</c> that starts with <c>#</c>) is <c>SCH-UNSUPPORTED</c>, as is an included document whose root the grammar allows at the place but no stage reads (see
-/// <c>CoreParseRun.Inclusion.cs</c>); a root the grammar does not allow, a library with other than one abstract rule behind
+/// (an <c>href</c> that starts with <c>#</c>) is <c>SCH-UNSUPPORTED</c>, as is an included document whose root the grammar allows at the place but no
+/// stage reads (see <c>CoreParseRun.Inclusion.cs</c>); a root the grammar does not allow, a library with other than one abstract rule behind
 /// <c>extends</c>, and a document that is not well formed are <c>SCH-MODULE-INVALID</c>; a cycle closed by an <c>include</c> is
 /// <c>SCH-INCLUDE-CYCLE</c>, one closed by an <c>extends</c> is <c>SCH-ABSTRACT-INVALID</c>; a by-id <c>extends</c> inside a
 /// library rule that is reached by <c>href</c> is looked up in the including document by the expansion stage; the
