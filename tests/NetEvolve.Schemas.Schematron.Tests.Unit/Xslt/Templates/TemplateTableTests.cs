@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
@@ -202,6 +203,52 @@ public class TemplateTableTests
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(declaration.Component.DisplayName).IsEqualTo("t");
     }
+
+    [Test]
+    public async Task Call_WhenAFunctionCallHoldsTheSharedDepth_StopsWithTheLimitCode()
+    {
+        using var run = new MiniRun();
+        var depth = new XsltCallDepth(2);
+        var functions = new XsltFunctionCaller(
+            run,
+            new RecordingSlotBinder(),
+            new SpanInterningNameTable(100),
+            default,
+            depth: depth
+        );
+        var templates = new XsltTemplateCaller(XsltTemplateTable.Empty, run, new RecordingSlotBinder(), depth: depth);
+        depth.Enter();
+        depth.Enter();
+        var frame = new XsltFrame(run);
+
+        var status = templates.TryCall(Component("t", 1, slotCount: 0), frame, new FakeSequenceSink(), []);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(frame.TakeProblem().Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(functions.Depth).IsEqualTo(2);
+        await Assert.That(templates.Depth).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Call_WithinTheSharedDepth_RunsAndReleasesTheCharge()
+    {
+        using var run = new MiniRun();
+        var depth = new XsltCallDepth(2);
+        var templates = new XsltTemplateCaller(XsltTemplateTable.Empty, run, new RecordingSlotBinder(), depth: depth);
+        depth.Enter();
+        var frame = new XsltFrame(run);
+
+        var status = templates.TryCall(Component("t", 1, slotCount: 0), frame, new FakeSequenceSink(), []);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(depth.Current).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(XsltFunctionCaller.MaxDepthCeiling + 1)]
+    public async Task CallDepth_WithALimitOutsideTheRange_IsRejected(int max) =>
+        await Assert.That(() => new XsltCallDepth(max)).Throws<System.ArgumentOutOfRangeException>();
 
     [Test]
     public async Task BuiltIn_MoreChildrenThanTheSequenceLimit_IsTheCodedLimitError()
