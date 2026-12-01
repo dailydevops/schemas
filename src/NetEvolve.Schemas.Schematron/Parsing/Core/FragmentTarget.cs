@@ -12,6 +12,12 @@ internal enum FragmentTarget
     /// <summary>An <c>include</c> in <c>rule</c>: an <c>assert</c>, <c>report</c>, or <c>p</c> root.</summary>
     Rule,
 
+    /// <summary>An <c>include</c> in <c>diagnostics</c>: a <c>diagnostic</c> root.</summary>
+    Diagnostics,
+
+    /// <summary>An <c>include</c> in <c>phase</c>: a <c>p</c>, <see langword="let"/>, or <c>active</c> root.</summary>
+    Phase,
+
     /// <summary>An <c>extends</c> with <c>href</c>: a <c>library</c> root.</summary>
     Library,
 

@@ -89,6 +89,18 @@ internal sealed partial class ResolveRun : IProblemSink
                     Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Container);
                 }
 
+                ScanDiagnostics(index, container.Diagnostics);
+                if (container is SchematronSchema schema)
+                {
+                    foreach (var phase in schema.Phases)
+                    {
+                        foreach (var include in phase.Includes)
+                        {
+                            Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Phase);
+                        }
+                    }
+                }
+
                 foreach (var rules in container.Rules)
                 {
                     ScanRules(index, rules.Rules);
@@ -108,6 +120,19 @@ internal sealed partial class ResolveRun : IProblemSink
                 break;
             default:
                 break;
+        }
+    }
+
+    private void ScanDiagnostics(int index, SchematronDiagnostics? diagnostics)
+    {
+        if (diagnostics is null)
+        {
+            return;
+        }
+
+        foreach (var include in diagnostics.Includes)
+        {
+            Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Diagnostics);
         }
     }
 

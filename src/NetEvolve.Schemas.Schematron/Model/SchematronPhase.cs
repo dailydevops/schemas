@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Model;
 
+using System;
 using System.Collections.Generic;
 
 /// <summary>The <c>phase</c> element.</summary>
@@ -12,7 +13,8 @@ public sealed class SchematronPhase : SchematronNode
         string? when,
         IReadOnlyList<SchematronParagraph> paragraphs,
         IReadOnlyList<SchematronLet> lets,
-        IReadOnlyList<SchematronActive> actives
+        IReadOnlyList<SchematronActive> actives,
+        IReadOnlyList<SchematronInclude>? includes = null
     )
         : base(location)
     {
@@ -22,6 +24,7 @@ public sealed class SchematronPhase : SchematronNode
         Paragraphs = paragraphs;
         Lets = lets;
         Actives = actives;
+        Includes = includes ?? Array.Empty<SchematronInclude>();
     }
 
     /// <summary>Gets the phase id.</summary>
@@ -41,4 +44,7 @@ public sealed class SchematronPhase : SchematronNode
 
     /// <summary>Gets the activated patterns.</summary>
     public IReadOnlyList<SchematronActive> Actives { get; }
+
+    // The include elements, placed by their indices; replaced by stage Resolve.
+    internal IReadOnlyList<SchematronInclude> Includes { get; }
 }
