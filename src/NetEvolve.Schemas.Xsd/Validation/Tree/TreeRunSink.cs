@@ -1,9 +1,9 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Tree;
 
 using System;
-using System.Text;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 
 /// <summary>
@@ -178,11 +178,11 @@ internal sealed class TreeRunSink : IXmlSink
         Observe();
     }
 
-    // A tree keeps no document type declaration, only its entity names; the validator gets them as an internal subset, so the entity check
-    // of the streaming path serves the tree too. The names are XML names, so they need no escaping; the identifiers are never read.
+    // A tree keeps no document type declaration, only its entity names; the validator gets them as parsed declarations, so the entity check
+    // of the streaming path serves the tree too. The identifiers are never read.
     private void EmitDeclarations()
     {
-        if (_source is null)
+        if (_source is null || _inner is not IXmlDoctypeDeclarationsSink target)
         {
             return;
         }
@@ -194,24 +194,20 @@ internal sealed class TreeRunSink : IXmlSink
             return;
         }
 
-        var subset = new StringBuilder();
+        var builder = new DtdDeclarationBuilder(string.Empty, null, null);
         for (var i = 0; i < unparsed.Count; i++)
         {
-            _ = subset
-                .Append("<!ENTITY ")
-                .Append(unparsed[i].Name)
-                .Append(" SYSTEM \"x\" NDATA ")
-                .Append(unparsed[i].NotationName)
-                .Append('>');
+            builder.AddEntity(
+                new DtdEntityDeclaration(unparsed[i].Name, false, null, null, "x", unparsed[i].NotationName)
+            );
         }
 
         for (var i = 0; i < parsed.Count; i++)
         {
-            _ = subset.Append("<!ENTITY ").Append(parsed[i]).Append(" \"\">");
+            builder.AddEntity(new DtdEntityDeclaration(parsed[i], false, string.Empty, null, null, null));
         }
 
-        var text = subset.ToString();
-        _inner.Doctype(new XmlDoctypeInfo(default, default, default, text.AsSpan()));
+        target.DoctypeDeclarations(builder.Build());
     }
 
     // The issues that the last event added belong to the innermost open element, or to the document when none is open.
