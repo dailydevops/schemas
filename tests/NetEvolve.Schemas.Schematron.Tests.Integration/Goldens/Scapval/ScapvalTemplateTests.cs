@@ -66,9 +66,14 @@ public class ScapvalTemplateTests
     [Test]
     public async Task Apply_ModifyAttribute_SetsTheValueOfEveryMatchingAttribute()
     {
-        var document = Edit("<r xmlns:a='urn:a'><a:v op='x'/><a:v op='y'/></r>", "<modify-attribute xpath='//*:v/@op' value='bad'/>");
+        var document = Edit(
+            "<r xmlns:a='urn:a'><a:v op='x'/><a:v op='y'/></r>",
+            "<modify-attribute xpath='//*:v/@op' value='bad'/>"
+        );
 
-        await Assert.That(document.Root!.Elements().Select(e => e.Attribute("op")!.Value)).IsEquivalentTo(["bad", "bad"]);
+        await Assert
+            .That(document.Root!.Elements().Select(e => e.Attribute("op")!.Value))
+            .IsEquivalentTo(["bad", "bad"]);
     }
 
     [Test]
@@ -102,7 +107,9 @@ public class ScapvalTemplateTests
             "<add-attribute xpath='//a:p' name='negate' value='true'/>"
         );
 
-        await Assert.That(document.Root!.Elements().Select(e => e.Attribute("negate")!.Value)).IsEquivalentTo(["true", "true"]);
+        await Assert
+            .That(document.Root!.Elements().Select(e => e.Attribute("negate")!.Value))
+            .IsEquivalentTo(["true", "true"]);
     }
 
     [Test]
