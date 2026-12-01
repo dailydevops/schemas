@@ -360,7 +360,7 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 
 ### DTD validation conformance
 
-**Validation rate: 98.8%** (932 of 943 applicable cases). The run feeds the 957 valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
+**Validation rate: 99.8%** (942 of 943 applicable cases). The run feeds the 957 valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
 
 14 cases are not run, because the reader cannot read them; they are skipped, count neither as passed nor as failed, and stay in the reader baseline:
 
@@ -371,11 +371,10 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 | Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
 
-11 cases fail, all of them invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
+1 case fails, all of them invalid documents for which the run reports no validity error. They are the known gaps of the validation. Unlike the reader, the validation run has no baseline directory: the known gaps are the table `Known` in `tests/NetEvolve.Schemas.Xml.Tests.Integration/XmlConf/Validating/ValidatingXmlConfGaps.cs`, and the run fails on a new failure and on a listed case that passes.
 
 | Failure class | Cases | Reason |
 | --- | --- | --- |
-| Parse-time anomaly not recorded | 10 | The declaration parser records no parse-time anomaly ([#608](https://github.com/dailydevops/schemas/issues/608)), so the nesting and uniqueness constraints are not reported. |
 | Expanded entity reference | 1 | The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported. |
 
 ## Limitations

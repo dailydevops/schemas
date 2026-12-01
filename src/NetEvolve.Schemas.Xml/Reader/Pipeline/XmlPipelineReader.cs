@@ -51,7 +51,13 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         _pending = pending;
         _documentBaseUri = options.BaseUri;
         _doctype = options.DtdProcessing
-            ? new DtdDoctypeHandler(options.Limits, options.ExternalAccess, options.BaseUri, options.NameEdition)
+            ? new DtdDoctypeHandler(
+                options.Limits,
+                options.ExternalAccess,
+                options.BaseUri,
+                options.NameEdition,
+                options.RecordDeclarationFacts
+            )
             : null;
         _parser = new XmlParser(
             options.Limits,

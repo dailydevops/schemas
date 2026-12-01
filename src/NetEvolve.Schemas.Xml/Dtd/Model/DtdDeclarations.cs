@@ -9,6 +9,8 @@ using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 /// <remarks>Limitation: the declarations of the external subset and of the external parameter entities join the model only when the reader has external access enabled (XML-20); otherwise only the internal subset is read.</remarks>
 internal sealed class DtdDeclarations : IDtdDeclarations, IDtdAnomalySource
 {
+    private readonly IReadOnlyDictionary<string, DocumentLocation>? _notationLocations;
+
     internal DtdDeclarations(
         string name,
         string? publicId,
@@ -22,7 +24,8 @@ internal sealed class DtdDeclarations : IDtdDeclarations, IDtdAnomalySource
         IReadOnlyList<string>? duplicateNotations = null,
         IReadOnlyList<DtdEntityDeclaration>? duplicateEntities = null,
         IReadOnlyList<(string Element, DtdAttributeDefinition Definition)>? duplicateAttributes = null,
-        IReadOnlyList<DtdAnomaly>? anomalies = null
+        IReadOnlyList<DtdAnomaly>? anomalies = null,
+        IReadOnlyDictionary<string, DocumentLocation>? notationLocations = null
     )
     {
         Name = name;
@@ -38,10 +41,17 @@ internal sealed class DtdDeclarations : IDtdDeclarations, IDtdAnomalySource
         DuplicateEntities = duplicateEntities ?? Array.Empty<DtdEntityDeclaration>();
         DuplicateAttributes = duplicateAttributes ?? Array.Empty<(string, DtdAttributeDefinition)>();
         Anomalies = anomalies ?? Array.Empty<DtdAnomaly>();
+        _notationLocations = notationLocations;
     }
 
-    /// <summary>Gets the parse-time facts the parser recorded; only the skipped undeclared parameter-entity references so far (#935).</summary>
+    /// <summary>Gets the parse-time facts the parser recorded: the skipped undeclared parameter-entity references (#935) and, when they were requested, a dropped second element declaration and the three nesting facts (#608).</summary>
     public IReadOnlyList<DtdAnomaly> Anomalies { get; }
+
+    /// <summary>Gets where a notation declaration was written.</summary>
+    /// <param name="name">The notation name.</param>
+    /// <returns>The location, <see langword="default"/> when the notation is unknown or the parser did not record locations.</returns>
+    internal DocumentLocation NotationLocation(string name) =>
+        _notationLocations is not null && _notationLocations.TryGetValue(name, out var location) ? location : default;
 
     /// <summary>Gets the root element name of the declaration.</summary>
     public string Name { get; }

@@ -9,8 +9,9 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// </summary>
 /// <remarks>
 /// Limitation: the external subset and the external parameter entities are read only when the reader has external access
-/// enabled (XML-20), and the view records neither the position
-/// of each declaration nor the anomalies that only the declaration parser can see (#608). The parser model behind the
+/// enabled (XML-20), and the view exposes neither the position
+/// of each declaration nor the anomalies that only the declaration parser can see; the internal parser model records both
+/// (#608). The parser model behind the
 /// view stays internal; consumers depend on this interface only. Not intended for implementation by consumers.
 /// Adding a member to this interface later is a breaking change for every implementer; #608 (per-declaration locations
 /// and parse-time anomalies) may therefore need a second interface instead of new members here.

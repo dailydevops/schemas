@@ -19,13 +19,36 @@ internal sealed class DtdDeclarationBuilder
     private List<string>? _duplicateNotations;
     private List<DtdEntityDeclaration>? _duplicateEntities;
     private List<(string Element, DtdAttributeDefinition Definition)>? _duplicateAttributes;
+    private readonly bool _recordAnomalies;
+    private Dictionary<string, DocumentLocation>? _notationLocations;
     private List<DtdAnomaly>? _anomalies;
 
-    internal DtdDeclarationBuilder(string name, string? publicId, string? systemId)
+    /// <summary>Initializes a new instance of the <see cref="DtdDeclarationBuilder"/> class.</summary>
+    /// <param name="name">The root element name.</param>
+    /// <param name="publicId">The public identifier, or <see langword="null"/>.</param>
+    /// <param name="systemId">The system identifier, or <see langword="null"/>.</param>
+    /// <param name="recordAnomalies"><see langword="true"/> when the validating pipeline asks for the parse-time facts of design #122, D4 (a dropped second element declaration and the nesting facts the parser reports through <see cref="AddAnomaly"/>).</param>
+    internal DtdDeclarationBuilder(string name, string? publicId, string? systemId, bool recordAnomalies = false)
     {
         _name = name;
         _publicId = publicId;
         _systemId = systemId;
+        _recordAnomalies = recordAnomalies;
+    }
+
+    /// <summary>Gets a value indicating whether the parse-time facts are recorded.</summary>
+    internal bool RecordAnomalies => _recordAnomalies;
+
+    /// <summary>Records a parse-time fact when the facts were requested; otherwise does nothing.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <param name="location">Where the construct starts.</param>
+    /// <param name="name">The element type name for <see cref="DtdAnomalyKind.ElementRedeclared"/>, otherwise <see langword="null"/>.</param>
+    internal void AddAnomaly(DtdAnomalyKind kind, DocumentLocation location, string? name = null)
+    {
+        if (_recordAnomalies)
+        {
+            (_anomalies ??= []).Add(new DtdAnomaly(kind, location, name));
+        }
     }
 
     /// <summary>Gets a value indicating whether the declaration names an external subset.</summary>
@@ -36,12 +59,24 @@ internal sealed class DtdDeclarationBuilder
 
     /// <summary>Records the skipped reference to an undeclared parameter entity (Entity Declared, production 69).</summary>
     /// <param name="name">The entity name.</param>
-    internal void AddUndeclaredParameterEntityReference(string name) =>
-        (_anomalies ??= []).Add(new DtdAnomaly(DtdAnomalyKind.UndeclaredParameterEntityReference, default, name));
+    /// <param name="location">Where the reference stands, <see langword="default"/> when the parser did not record locations.</param>
+    internal void AddUndeclaredParameterEntityReference(string name, DocumentLocation location = default) =>
+        (_anomalies ??= []).Add(new DtdAnomaly(DtdAnomalyKind.UndeclaredParameterEntityReference, location, name));
 
     /// <summary>Adds an element declaration unless the element is already declared.</summary>
     /// <param name="declaration">The declaration.</param>
-    internal void AddElement(DtdElementDeclaration declaration) => AddFirst(_elements, declaration.Name, declaration);
+    internal void AddElement(DtdElementDeclaration declaration)
+    {
+        if (!_elements.TryGetValue(declaration.Name, out _))
+        {
+            _elements.Add(declaration.Name, declaration);
+        }
+        else
+        {
+            // Unique Element Type Declaration (section 3.2) is decided from this fact.
+            AddAnomaly(DtdAnomalyKind.ElementRedeclared, declaration.Location, declaration.Name);
+        }
+    }
 
     /// <summary>Adds an attribute definition unless the element already defines the attribute.</summary>
     /// <param name="element">The element type name.</param>
@@ -87,25 +122,21 @@ internal sealed class DtdDeclarationBuilder
 
     /// <summary>Adds a notation unless it is already declared.</summary>
     /// <param name="notation">The notation.</param>
-    internal void AddNotation(XmlNotation notation)
+    /// <param name="location">Where the declaration was written, <see langword="default"/> when the parser did not record locations.</param>
+    internal void AddNotation(XmlNotation notation, DocumentLocation location = default)
     {
         if (!_notations.TryGetValue(notation.Name, out _))
         {
             _notations.Add(notation.Name, notation);
+            if (location.Line != 0)
+            {
+                (_notationLocations ??= new(StringComparer.Ordinal)).Add(notation.Name, location);
+            }
         }
         else
         {
             // Unique Notation Name (section 4.7) is decided from this record; it stays null for a document without a repeat.
             (_duplicateNotations ??= []).Add(notation.Name);
-        }
-    }
-
-    // Dictionary.TryAdd does not exist on netstandard2.0.
-    private static void AddFirst<T>(Dictionary<string, T> map, string key, T value)
-    {
-        if (!map.TryGetValue(key, out _))
-        {
-            map.Add(key, value);
         }
     }
 
@@ -147,7 +178,8 @@ internal sealed class DtdDeclarationBuilder
             _duplicateNotations,
             _duplicateEntities,
             _duplicateAttributes,
-            _anomalies
+            _anomalies,
+            _notationLocations
         );
     }
 }

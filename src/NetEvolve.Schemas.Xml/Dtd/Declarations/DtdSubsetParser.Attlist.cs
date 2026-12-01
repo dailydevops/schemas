@@ -18,6 +18,7 @@ internal sealed partial class DtdSubsetParser
             var separated = SkipSpaces();
             if (Current('>'))
             {
+                CheckDeclarationClose();
                 _pos++;
                 return true;
             }
@@ -37,6 +38,7 @@ internal sealed partial class DtdSubsetParser
     // Production 53.
     private bool ParseAttributeDefinition(string element)
     {
+        var at = Here();
         if (!ScanName(out var name) || !RequireSpace() || !ParseAttributeType(out var type, out var values))
         {
             return false;
@@ -71,7 +73,7 @@ internal sealed partial class DtdSubsetParser
             return false;
         }
 
-        _builder.AddAttribute(element, new DtdAttributeDefinition(name, type, values, kind, value, _inExternal));
+        _builder.AddAttribute(element, new DtdAttributeDefinition(name, type, values, kind, value, _inExternal, at));
         return true;
     }
 
