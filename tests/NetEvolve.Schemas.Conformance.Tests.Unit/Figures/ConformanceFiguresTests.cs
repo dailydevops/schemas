@@ -230,7 +230,7 @@ public class ConformanceFiguresTests
             .That(ConformanceFigures.FindBlock(schematron, "schematron-suite")!)
             .Contains("**6 of 8 applicable cases pass, a rate of 75.0%**")
             .And.Contains("2 known failures")
-            .And.Contains("1 excluded cases");
+            .And.Contains("the excluded cases listed below do not count");
         await Assert
             .That(ConformanceFigures.FindBlock(schematron, "schematron-sets")!)
             .IsEqualTo(

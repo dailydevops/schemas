@@ -1,6 +1,6 @@
 using NetEvolve.Schemas.Conformance.Figures;
 
-// dotnet run --project tests/NetEvolve.Schemas.Conformance.Report -- --report <folder> [--check] [--framework net10.0] [--root <repo>]
+// dotnet run --project tests/NetEvolve.Schemas.Conformance.Report -- --report <folder> [--check] [--framework net10.0] [--root <repo>] [--blocks <id,id,...>]
 var options = new Dictionary<string, string>(StringComparer.Ordinal);
 var check = false;
 for (var i = 0; i < args.Length; i++)
@@ -29,7 +29,10 @@ if (!options.TryGetValue("--report", out var report) || !Directory.Exists(report
 var root = options.GetValueOrDefault("--root") ?? Directory.GetCurrentDirectory();
 var (texts, stale) = ConformanceFigures.Generate(
     root,
-    ConformanceFigures.ReadReport(report, options.GetValueOrDefault("--framework") ?? "net10.0")
+    ConformanceFigures.ReadReport(report, options.GetValueOrDefault("--framework") ?? "net10.0"),
+    options.TryGetValue("--blocks", out var blocks)
+        ? blocks.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal)
+        : null
 );
 
 foreach (var block in stale)

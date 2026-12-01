@@ -6,8 +6,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Conformance.Figures;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Schematron.Model;
@@ -589,13 +591,16 @@ public class SchematronReadmeTests
     }
 
     [Test]
-    public async Task Conformance_StatedBaselineEntriesEqualTheCommittedBaselines()
+    [Arguments("schematron-suite")]
+    [Arguments("schematron-sets")]
+    [Arguments("schematron-stage4")]
+    [Arguments("schematron-en16931")]
+    [Arguments("schematron-en16931-extended")]
+    public async Task Conformance_FiguresAreGeneratedBlocks(string id)
     {
-        var readme = ReadmeSamples.ReadText(Readme);
-        var (entries, fileCount) = CountEntries();
+        ArgumentNullException.ThrowIfNull(id);
 
-        await Assert.That(readme).Contains($"{entries} baseline entries in {fileCount} files");
-        await Assert.That(readme).Contains($"{entries} known failures");
+        await Assert.That(ConformanceFigures.FindBlock(ReadmeSamples.ReadText(Readme), id)).IsNotNull();
     }
 
     [Test]
@@ -647,7 +652,10 @@ public class SchematronReadmeTests
     {
         var readme = ReadmeSamples.ReadText(Readme);
 
-        await Assert.That(readme).DoesNotContain("<!--");
+        // The generated conformance blocks are the only comments.
+        await Assert
+            .That(Regex.Replace(readme, "<!-- conformance:[a-z0-9-]+:(begin|end) -->", ""))
+            .DoesNotContain("<!--");
         await Assert.That(readme).DoesNotContain("YourPackageName");
         await Assert.That(readme).DoesNotContain("YourRepo");
         await Assert.That(readme).DoesNotContain("x.x.x");
@@ -695,24 +703,6 @@ public class SchematronReadmeTests
         {
             await Assert.That(compiled).Contains(block);
         }
-    }
-
-    private static (int Entries, int Files) CountEntries()
-    {
-        var files = Directory.GetFiles(RepositoryPath("tests/conformance/baselines/schematron-conformance"), "*.txt");
-        var entries = 0;
-        foreach (var file in files)
-        {
-            foreach (var line in File.ReadAllLines(file))
-            {
-                if (line.Trim().Length > 0)
-                {
-                    entries++;
-                }
-            }
-        }
-
-        return (entries, files.Length);
     }
 
     private static string RepositoryPath(string relativePath)

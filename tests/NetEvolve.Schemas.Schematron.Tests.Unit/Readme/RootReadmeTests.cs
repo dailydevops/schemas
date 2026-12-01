@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Readme;
 
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Conformance.Figures;
 using NetEvolve.Schemas.Testing.Readme;
 
 // The usage example of the root readme is the compiled quick start of the Schematron package readme, character for character.
@@ -24,7 +26,11 @@ public class RootReadmeTests
     {
         var readme = ReadmeSamples.ReadText(Readme);
 
-        await Assert.That(readme).DoesNotContain("<!--");
+        // The generated conformance block is the only comment.
+        await Assert
+            .That(Regex.Replace(readme, "<!-- conformance:[a-z0-9-]+:(begin|end) -->", ""))
+            .DoesNotContain("<!--");
+        await Assert.That(ConformanceFigures.FindBlock(readme, "root")).IsNotNull();
         await Assert.That(readme).DoesNotContain("YourRepo");
         await Assert.That(readme).DoesNotContain("ProjectName");
 

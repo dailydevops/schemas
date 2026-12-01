@@ -114,6 +114,12 @@ public class XmlConfSuiteTests
             cancellationToken
         );
 
+        ConformanceRateReporter.Collect(
+            "NetEvolve.Schemas.Xml (editions one to four)",
+            TargetFrameworkName.Of(typeof(XmlConfSuiteTests).Assembly),
+            ConformanceReport.Compare(results, new Dictionary<string, KnownFailureBaseline>(StringComparer.Ordinal))
+        );
+
         await Assert.That(cases.Count).IsEqualTo(OlderEditionCaseCount);
         await Assert.That(cases.Count(c => c.Type == XmlConfType.NotWellFormed)).IsEqualTo(312);
         await Assert.That(cases.Count(c => c.Type == XmlConfType.Error)).IsEqualTo(1);
@@ -158,6 +164,11 @@ public class XmlConfSuiteTests
         );
 
         var report = ConformanceReport.Compare(results, XmlConfSuite.LoadBaselines(selection));
+        ConformanceRateReporter.Collect(
+            "NetEvolve.Schemas.Xml",
+            TargetFrameworkName.Of(typeof(XmlConfSuiteTests).Assembly),
+            report
+        );
 
         await Assert.That(report.IsSuccess).IsTrue();
         await Assert.That(report.Counts.Passed).IsGreaterThan(0);
