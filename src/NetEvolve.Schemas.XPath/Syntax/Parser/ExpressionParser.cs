@@ -35,6 +35,9 @@ internal ref partial struct ExpressionParser
     private readonly bool _v31;
     private XPathLexer _lexer;
     private XPathToken _current;
+    private XPathToken _peeked;
+    private XPathLexer _peekedLexer;
+    private bool _hasPeeked;
     private int _lastEnd;
     private int _depth;
     private readonly int _maxNestingDepth;
@@ -382,7 +385,17 @@ internal ref partial struct ExpressionParser
     {
         var token = _current;
         _lastEnd = token.Span.End;
-        _current = _lexer.Next();
+        if (_hasPeeked)
+        {
+            _current = _peeked;
+            _lexer = _peekedLexer;
+            _hasPeeked = false;
+        }
+        else
+        {
+            _current = _lexer.Next();
+        }
+
         return token;
     }
 
@@ -406,10 +419,17 @@ internal ref partial struct ExpressionParser
     }
 
     // The kind of the token after the current one, without consuming anything.
-    private readonly XPathTokenKind PeekKind()
+    // The token and the advanced lexer are cached so Advance reuses them instead of lexing the token again.
+    private XPathTokenKind PeekKind()
     {
-        var lookahead = _lexer;
-        return lookahead.Next().Kind;
+        if (!_hasPeeked)
+        {
+            _peekedLexer = _lexer;
+            _peeked = _peekedLexer.Next();
+            _hasPeeked = true;
+        }
+
+        return _peeked.Kind;
     }
 
     private readonly SourceSpan Span(int start) => new(start, _lastEnd - start);
