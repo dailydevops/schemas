@@ -32,6 +32,29 @@ public class XIncludeXPointerTests
     }
 
     [Test]
+    public async Task Shorthand_SelectsTheElementWhoseAttributeTheInternalSubsetTypesAsId()
+    {
+        const string part = "<!DOCTYPE r [<!ATTLIST a k ID #IMPLIED>]><r><a k=\"x\"><b/></a></r>";
+
+        var outcome = Run(Doc(Pointer("x")), Files(part));
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).Contains("<a k=\"x\"");
+    }
+
+    [Test]
+    public async Task Shorthand_AnExternalSubsetIsNotRead_SoItsIdDeclarationsDoNotApply()
+    {
+        const string part = "<!DOCTYPE r SYSTEM \"part.dtd\"><r><a k=\"x\"><b/></a></r>";
+        var files = Files(part).Add("file:///a/part.dtd", "<!ATTLIST a k ID #IMPLIED>");
+
+        var outcome = Run(Doc(Pointer("x")), files);
+
+        await AssertSingle(outcome, SchematronDiagnosticCodes.ModuleInvalid);
+        await Assert.That(files.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("element(/1)", "<root><r base=\"part.xml\"><a id=\"x\"><b></b></a><c><d k=\"v\"></d></c></r></root>")]
     [Arguments("element(/1/2)", "<root><c base=\"part.xml\"><d k=\"v\"></d></c></root>")]
     [Arguments("element(/1/2/1)", "<root><d k=\"v\" base=\"part.xml\"></d></root>")]
