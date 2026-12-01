@@ -407,7 +407,11 @@ internal sealed class ValidationModel
                 case ElementDeclaration element:
                     Push(element);
                     terms.Add(element);
-                    return AutomatonParticle.Element(particle.MinOccurs, particle.MaxOccurs, IdsOf(element));
+                    return AutomatonParticle.ElementOwning(
+                        particle.MinOccurs,
+                        particle.MaxOccurs,
+                        SortedIdsOf(element)
+                    );
                 case IWildcard unbound:
                     var wildcard = Bind(unbound);
                     terms.Add(wildcard);
@@ -470,6 +474,32 @@ internal sealed class ValidationModel
             }
 
             return ids.ToArray();
+        }
+
+        // The ascending ids for an element particle; ids are never negative, so no further validation is needed.
+        private int[] SortedIdsOf(ElementDeclaration element)
+        {
+            if (Substitutions is null || !element.IsGlobal || !Substitutions.TryGetGroup(element, out var members))
+            {
+                return [IdOf(element.Name)];
+            }
+
+            var ids = new List<int>(members.Count) { IdOf(element.Name) };
+            for (var i = 0; i < members.Count; i++)
+            {
+                if (!ReferenceEquals(members[i], element) && !members[i].IsAbstract)
+                {
+                    ids.Add(IdOf(members[i].Name));
+                }
+            }
+
+            var array = ids.ToArray();
+            if (array.Length > 1)
+            {
+                Array.Sort(array);
+            }
+
+            return array;
         }
 
         private int IdOf(XPathQName name)
