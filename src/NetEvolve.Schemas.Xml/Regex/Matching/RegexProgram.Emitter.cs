@@ -351,7 +351,10 @@ public sealed partial class RegexProgram
                     for (var child = node.FirstChild; child != RegexNode.NoNode; child = _nodes[child].NextSibling)
                     {
                         // Only a non-last alternative carries the split and the jump.
-                        var extra = node.Kind == RegexNodeKind.Alternation && _nodes[child].NextSibling != RegexNode.NoNode ? 2 : 0;
+                        var extra =
+                            node.Kind == RegexNodeKind.Alternation && _nodes[child].NextSibling != RegexNode.NoNode
+                                ? 2
+                                : 0;
                         total += ExpandedSize(_nodes[child]) + extra;
                     }
 
