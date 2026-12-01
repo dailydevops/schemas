@@ -325,6 +325,9 @@ internal static class SchemaStructure
                 var bits = Word(position >> 6) >> (position & 63);
                 if (bits != 0)
                 {
+#if NET
+                    return position + System.Numerics.BitOperations.TrailingZeroCount(bits);
+#else
                     while ((bits & 1) == 0)
                     {
                         bits >>= 1;
@@ -332,6 +335,7 @@ internal static class SchemaStructure
                     }
 
                     return position;
+#endif
                 }
 
                 position = ((position >> 6) + 1) << 6;

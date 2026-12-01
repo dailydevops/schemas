@@ -271,10 +271,14 @@ internal sealed class HamtMap
     private static int Index(uint map, uint bit)
     {
         var below = map & (bit - 1);
+#if NET
+        return System.Numerics.BitOperations.PopCount(below);
+#else
         below -= (below >> 1) & 0x55555555u;
         below = (below & 0x33333333u) + ((below >> 2) & 0x33333333u);
         below = (below + (below >> 4)) & 0x0F0F0F0Fu;
         return (int)((below * 0x01010101u) >> 24);
+#endif
     }
 
     /// <summary>One node of the trie: entries and children by bitmap, or, below the last level of the hash, the entries that share the whole hash.</summary>

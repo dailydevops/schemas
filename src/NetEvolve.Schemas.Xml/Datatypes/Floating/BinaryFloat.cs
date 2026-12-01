@@ -344,7 +344,14 @@ internal static class BinaryFloat
     }
 
     // The 128-bit product of two 64-bit values.
-    private static void Multiply(ulong a, ulong b, out ulong high, out ulong low)
+    internal static void Multiply(ulong a, ulong b, out ulong high, out ulong low) =>
+#if NET
+        high = Math.BigMul(a, b, out low);
+#else
+        MultiplyPortable(a, b, out high, out low);
+#endif
+
+    internal static void MultiplyPortable(ulong a, ulong b, out ulong high, out ulong low)
     {
         var a0 = a & LowHalf;
         var a1 = a >> 32;
@@ -359,7 +366,24 @@ internal static class BinaryFloat
     }
 
     // Divides the 128-bit value high:low by divisor; the quotient is known to fit 64 bits.
-    private static ulong Divide(ulong high, ulong low, ulong divisor, out ulong remainder)
+    internal static ulong Divide(ulong high, ulong low, ulong divisor, out ulong remainder)
+    {
+#if NET7_0_OR_GREATER
+        if (high == 0)
+        {
+            remainder = low % divisor;
+            return low / divisor;
+        }
+
+        var quotient = new UInt128(high, low) / divisor;
+        remainder = low - ((ulong)quotient * divisor);
+        return (ulong)quotient;
+#else
+        return DividePortable(high, low, divisor, out remainder);
+#endif
+    }
+
+    internal static ulong DividePortable(ulong high, ulong low, ulong divisor, out ulong remainder)
     {
         if (high == 0)
         {
@@ -369,7 +393,7 @@ internal static class BinaryFloat
 
         ulong quotient = 0;
         ulong rest = 0;
-        for (var i = 63 + Bits(high); i >= 0; i--)
+        for (var i = 63 + BitsPortable(high); i >= 0; i--)
         {
             var bit = i >= 64 ? (high >> (i - 64)) & 1 : (low >> i) & 1;
             var carry = rest >> 63;
@@ -386,7 +410,14 @@ internal static class BinaryFloat
         return quotient;
     }
 
-    private static int Bits(ulong value)
+    internal static int Bits(ulong value) =>
+#if NET
+        64 - System.Numerics.BitOperations.LeadingZeroCount(value);
+#else
+        BitsPortable(value);
+#endif
+
+    internal static int BitsPortable(ulong value)
     {
         var bits = 0;
         if (value >= 1UL << 32)
@@ -416,7 +447,14 @@ internal static class BinaryFloat
         return bits;
     }
 
-    private static int BitLength(BigInteger value)
+    internal static int BitLength(BigInteger value) =>
+#if NET
+        (int)value.GetBitLength();
+#else
+        BitLengthPortable(value);
+#endif
+
+    internal static int BitLengthPortable(BigInteger value)
     {
         var bytes = value.ToByteArray();
         var length = bytes.Length;
