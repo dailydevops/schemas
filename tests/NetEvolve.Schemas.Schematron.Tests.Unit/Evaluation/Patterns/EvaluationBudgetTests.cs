@@ -23,6 +23,19 @@ public class EvaluationBudgetTests
     }
 
     [Test]
+    public async Task Work_SharesTheUnitsWithTheXPathWorkBudget()
+    {
+        var budget = new EvaluationBudget(10);
+
+        _ = budget.Work.Charge(4);
+        _ = budget.Charge(1);
+
+        await Assert.That(budget.Used).IsEqualTo(5);
+        await Assert.That(budget.Work.Used).IsEqualTo(5);
+        await Assert.That(budget.Work.Limit).IsEqualTo(10);
+    }
+
+    [Test]
     public async Task Budget_IsCumulativeAcrossEvaluations()
     {
         var budget = new EvaluationBudget(1_000);
