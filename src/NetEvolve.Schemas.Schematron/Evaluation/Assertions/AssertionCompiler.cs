@@ -197,8 +197,12 @@ internal static class AssertionCompiler
     )
     {
         var ok = TryCompileParts(binding, message.Parts, scope, problems, out var parts, contents);
+        CompiledAnnotations? roles = null;
+        ok &=
+            role is null
+            || AnnotationCompiler.TryCompile(role, null, null, message.Location, scope, binding, problems, out roles);
         compiled = ok
-            ? new CompiledMessage(id, message.Location, parts!, message.Language, role, scheme, fpi, icon, see)
+            ? new CompiledMessage(id, message.Location, parts!, message.Language, roles?.Role, scheme, fpi, icon, see)
             : null;
         return ok;
     }
@@ -406,7 +410,7 @@ internal static class AssertionCompiler
             if (string.Equals(diagnostics[i].Id, id, StringComparison.Ordinal))
             {
                 var diagnostic = diagnostics[i];
-                return (diagnostic.Message, null, null, diagnostic.Fpi, diagnostic.Icon, diagnostic.See);
+                return (diagnostic.Message, diagnostic.Role, null, diagnostic.Fpi, diagnostic.Icon, diagnostic.See);
             }
         }
 

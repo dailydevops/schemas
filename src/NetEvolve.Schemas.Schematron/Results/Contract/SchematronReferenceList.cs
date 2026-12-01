@@ -41,11 +41,6 @@ public readonly ref struct SchematronReferenceList
     /// <returns>The language.</returns>
     internal string LanguageAt(int index) => (uint)index < (uint)_languages.Length ? _languages[index] : string.Empty;
 
-    /// <summary>Gets the <c>role</c> of a property reference, or an empty string when it has none (#918). A static value, copied verbatim.</summary>
-    /// <param name="index">The zero-based index.</param>
-    /// <returns>The role.</returns>
-    internal string RoleAt(int index) => (uint)index < (uint)_roles.Length ? _roles[index] : string.Empty;
-
     /// <summary>Gets the <c>scheme</c> of a property reference, or an empty string when it has none (#918).</summary>
     /// <param name="index">The zero-based index.</param>
     /// <returns>The scheme.</returns>
@@ -81,6 +76,14 @@ public readonly ref struct SchematronReferenceList
     /// <param name="index">The zero-based index.</param>
     /// <returns>The id.</returns>
     public string IdAt(int index) => _ids[index];
+
+    /// <summary>
+    /// Gets the <c>role</c> of a reference, or an empty string when it has none (#808). A static value is copied verbatim; a whole-value
+    /// variable reference is the value it had when the assertion fired.
+    /// </summary>
+    /// <param name="index">The zero-based index.</param>
+    /// <returns>The role.</returns>
+    public string Role(int index) => (uint)index < (uint)_roles.Length ? _roles[index] : string.Empty;
 
     /// <summary>Gets the rendered text of a reference.</summary>
     /// <param name="index">The zero-based index.</param>
