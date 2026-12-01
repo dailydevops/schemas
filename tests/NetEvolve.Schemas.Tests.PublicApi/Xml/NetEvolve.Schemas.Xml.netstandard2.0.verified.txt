@@ -74,6 +74,30 @@ namespace NetEvolve.Schemas.Xml.Contracts
     {
         void SkippedEntityReference(System.ReadOnlySpan<char> name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position);
     }
+    public readonly struct XmlAttributeInfoStructSink<TSink> : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IEquatable<NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink>>
+        where TSink :  struct, NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink
+    {
+        public XmlAttributeInfoStructSink(TSink sink) { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
+        public TSink& Sink { get; }
+        public void Attribute(NetEvolve.Schemas.Xml.Contracts.XmlName name, System.ReadOnlySpan<char> value) { }
+        public void AttributeInfo(in NetEvolve.Schemas.Xml.Dtd.Contracts.ValidationAttributeInfo attribute) { }
+        public void Comment(System.ReadOnlySpan<char> text) { }
+        public void Doctype(in NetEvolve.Schemas.Xml.Contracts.XmlDoctypeInfo doctype) { }
+        public void EndAttributes() { }
+        public void EndDocument() { }
+        public void EndElement(NetEvolve.Schemas.Xml.Contracts.XmlName name) { }
+        public bool Equals(NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink> other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public void NamespaceDeclaration(NetEvolve.Schemas.Xml.Contracts.XmlSymbol prefix, NetEvolve.Schemas.Xml.Contracts.XmlSymbol uri) { }
+        public void ProcessingInstruction(NetEvolve.Schemas.Xml.Contracts.XmlSymbol target, System.ReadOnlySpan<char> data) { }
+        public void StartDocument(in NetEvolve.Schemas.Xml.Contracts.XmlDeclaration declaration) { }
+        public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
+        public void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind) { }
+        public static bool operator !=(NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink> left, NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink> right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink> left, NetEvolve.Schemas.Xml.Contracts.XmlAttributeInfoStructSink<TSink> right) { }
+    }
     public readonly ref struct XmlDeclaration
     {
         public XmlDeclaration(System.ReadOnlySpan<char> version, System.ReadOnlySpan<char> encoding, bool? standalone) { }

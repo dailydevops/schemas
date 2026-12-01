@@ -35,7 +35,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// parser unusable. A doctype handler that also implements <see cref="IXmlAttributeDeclarations"/> makes the parser apply the
 /// attribute definitions of the document type declaration when a start tag is complete (XML-16): it normalizes the values by
 /// their declared types, adds the defaulted attributes before the namespace layer runs, and offers the declaration facts of
-/// every attribute to a sink of a reference type that implements <see cref="IXmlAttributeInfoSink"/>. Not thread-safe.
+/// every attribute to a sink of a reference type that implements <see cref="IXmlAttributeInfoSink"/>, or to a struct sink wrapped in <see cref="XmlAttributeInfoStructSink{TSink}"/>. Not thread-safe.
 /// </remarks>
 internal sealed partial class XmlParser : IXmlReader, IDisposable
 {
