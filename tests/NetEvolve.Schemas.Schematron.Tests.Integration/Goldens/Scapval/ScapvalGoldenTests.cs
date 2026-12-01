@@ -68,6 +68,24 @@ public class ScapvalGoldenTests
     }
 
     [Test]
+    [Arguments("test/resources/unit-tests/scap-1.2/APPLICATION/requirement-A27-scenario-4.xml")]
+    [Arguments("test/resources/unit-tests/scap-1.3/APPLICATION/requirement-A27-scenario-4.xml")]
+    [Arguments("test/resources/unit-tests/scap-1.4/APPLICATION/requirement-A27-scenario-4.xml")]
+    public async Task TemplateBase_ThatIsItselfATemplate_IsResolvedAndTheMissingQuestionnaireIsReported(
+        string caseId,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(caseId);
+        var results = (await ScapvalRun.GetResultsAsync(cancellationToken))[ScapvalRun.TemplateSet];
+
+        var result = results.Single(r => string.Equals(r.CaseId, caseId, StringComparison.Ordinal));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass).Because(result.Reason ?? string.Empty);
+    }
+
+    [Test]
     public async Task Corpus_HoldsEveryRuleSet(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
