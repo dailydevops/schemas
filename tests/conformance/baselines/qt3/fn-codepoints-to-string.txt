@@ -1,3 +1,0 @@
-fn-codepoints-to-string/K-CodepointToStringFunc-14
-fn-codepoints-to-string/K-CodepointToStringFunc-15
-fn-codepoints-to-string/K-CodepointToStringFunc-8

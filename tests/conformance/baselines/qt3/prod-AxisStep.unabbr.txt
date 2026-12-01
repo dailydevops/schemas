@@ -1,2 +1,0 @@
-prod-AxisStep.unabbr/unabbreviatedSyntax-4
-prod-AxisStep.unabbr/unabbreviatedSyntax-5

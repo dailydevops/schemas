@@ -1,2 +1,0 @@
-fn-compare/K-compareFunc-15
-fn-compare/compare-001

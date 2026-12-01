@@ -1,2 +1,0 @@
-fn-local-name/K-NodeLocalNameFunc-2
-fn-local-name/fn-local-name-66

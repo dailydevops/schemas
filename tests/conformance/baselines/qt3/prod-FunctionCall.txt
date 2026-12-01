@@ -1,6 +1,0 @@
-prod-FunctionCall/K-FunctionCallExpr-10
-prod-FunctionCall/K-FunctionCallExpr-18
-prod-FunctionCall/K-FunctionCallExpr-19
-prod-FunctionCall/K-FunctionCallExpr-20
-prod-FunctionCall/K-FunctionCallExpr-21
-prod-FunctionCall/K-FunctionCallExpr-6
