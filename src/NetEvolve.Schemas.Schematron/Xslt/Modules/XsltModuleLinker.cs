@@ -136,7 +136,12 @@ internal sealed class XsltModuleLinker
         for (var i = 0; i < declarations.Length; i++)
         {
             var placement = _placements[i];
-            declarations[i] = new XsltModuleDeclaration(placement.Element, placement.SystemId, placement.Level.Rank);
+            declarations[i] = new XsltModuleDeclaration(
+                placement.Element,
+                placement.SystemId,
+                placement.Level.Rank,
+                placement.Level.First
+            );
         }
 
         set = new XsltModuleSet(declarations);
@@ -206,7 +211,7 @@ internal sealed class XsltModuleLinker
             return;
         }
 
-        Push(stack, module, isImport ? new Level() : parent.Level, isImport);
+        Push(stack, module, isImport ? new Level { First = _rank + 1 } : parent.Level, isImport);
     }
 
     // Finds the module by the resolved URI before asking the loader, so that a module that is reached again costs no load, and by the
@@ -394,6 +399,9 @@ internal sealed class XsltModuleLinker
     private sealed class Level
     {
         internal int Rank { get; set; }
+
+        // The lowest rank of the levels this level imports, directly or indirectly; those are the ranks First to Rank - 1.
+        internal int First { get; set; } = 1;
     }
 
     private sealed class Frame

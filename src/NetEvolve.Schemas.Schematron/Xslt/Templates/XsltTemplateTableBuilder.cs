@@ -16,7 +16,8 @@ internal sealed class XsltTemplateTableBuilder
     /// <summary>Adds a matching template to the rules; the same template at the same precedence is added once.</summary>
     /// <param name="template">The template; its match pattern is set.</param>
     /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
-    internal void AddMatch(XsltTemplateComponent template, int precedence)
+    /// <param name="firstImported">The lowest precedence of the modules its module imports, or <see langword="null"/> for none.</param>
+    internal void AddMatch(XsltTemplateComponent template, int precedence, int? firstImported = null)
     {
         ArgumentNullException.ThrowIfNull(template);
 
@@ -28,7 +29,7 @@ internal sealed class XsltTemplateTableBuilder
             }
         }
 
-        _rules.Add(new XsltMatchRule(template, precedence, _rules.Count));
+        _rules.Add(new XsltMatchRule(template, precedence, _rules.Count, firstImported));
     }
 
     /// <summary>Adds a template.</summary>
