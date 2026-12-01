@@ -302,7 +302,7 @@ internal sealed partial class XmlParser
         }
     }
 
-    private static IXmlAttributeInfoSink? FindInfoSink<TSink>(ref TSink sink)
+    internal static IXmlAttributeInfoSink? FindInfoSink<TSink>(ref TSink sink)
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
             ,

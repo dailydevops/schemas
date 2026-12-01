@@ -6,6 +6,8 @@ using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Traversal;
 
@@ -14,7 +16,7 @@ using NetEvolve.Schemas.Xml.Model.Traversal;
 /// that an <c>xi:include</c> element, which it reads, is replaced by the content of its resource, or by its <c>xi:fallback</c>
 /// content when the resource cannot be used (see <see cref="XIncludeResolver"/>).
 /// </summary>
-internal sealed class XIncludeRun : IXmlSink, IDisposable
+internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 {
     private const string XIncludeNamespace = "http://www.w3.org/2001/XInclude";
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
@@ -54,7 +56,8 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
     private int _skip;
     private int _depth;
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _heldDeclarations = [];
-    private readonly List<(XmlName Name, string Value)> _heldAttributes = [];
+    private readonly List<(XmlName Name, string Value, DtdAttributeType? Type, bool IsSpecified)> _heldAttributes = [];
+    private LastPut _lastPut;
     private IncludeState? _carrier;
     private bool _failed;
     private bool _baseSeen;
@@ -141,6 +144,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     public void StartElement(XmlName name, XmlPosition position)
     {
+        _lastPut = LastPut.None;
         if (_failed)
         {
             return;
@@ -168,6 +172,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri)
     {
+        _lastPut = LastPut.None;
         if (_failed || _skip > 0)
         {
             return;
@@ -197,6 +202,7 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
 
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
+        _lastPut = LastPut.None;
         if (_failed || _skip > 0)
         {
             return;
@@ -248,11 +254,43 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
         if (_carrier is null)
         {
             _builder.Attribute(name, value);
+            _lastPut = LastPut.Builder;
         }
         else
         {
-            _heldAttributes.Add((name, value.ToString()));
+            _heldAttributes.Add((name, value.ToString(), null, true));
+            _lastPut = LastPut.Held;
         }
+    }
+
+    /// <summary>Passes the declaration facts of the attribute that was written last on to the tree; an attribute that was dropped has none.</summary>
+    public void AttributeInfo(in ValidationAttributeInfo attribute)
+    {
+        switch (_lastPut)
+        {
+            case LastPut.Builder:
+                _builder.AttributeInfo(in attribute);
+                break;
+            case LastPut.Held when _heldAttributes.Count > 0:
+                var last = _heldAttributes.Count - 1;
+                _heldAttributes[last] = (
+                    _heldAttributes[last].Name,
+                    _heldAttributes[last].Value,
+                    attribute.DeclaredType,
+                    attribute.IsSpecified
+                );
+                break;
+            case LastPut.None:
+            default:
+                break;
+        }
+    }
+
+    private enum LastPut
+    {
+        None,
+        Builder,
+        Held,
     }
 
     /// <summary>
@@ -276,9 +314,11 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
             _builder.NamespaceDeclaration(prefix, uri);
         }
 
-        foreach (var (name, value) in _heldAttributes)
+        foreach (var (name, value, type, isSpecified) in _heldAttributes)
         {
             _builder.Attribute(name, value.AsSpan());
+            // The builder uses only the type and the flag, so the name, value, and position stay default.
+            _builder.AttributeInfo(new ValidationAttributeInfo(default, default, type, isSpecified, default));
         }
 
         _heldDeclarations.Clear();

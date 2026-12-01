@@ -1,9 +1,1 @@
 # Known failures of the W3C XInclude test suite: case id, issue, reason (tab separated).
-Nist-include-28	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-Nist-include-29	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-Nist-include-30	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-Nist-include-34	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-eduni-2	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-eduni-3	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-harold-57	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
-harold-73	#1355	An attribute that the document type declaration types as ID is not carried into the merged tree, so an xpointer that addresses it finds no node.
