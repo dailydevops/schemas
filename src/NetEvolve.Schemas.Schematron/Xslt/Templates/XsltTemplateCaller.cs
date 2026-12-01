@@ -224,7 +224,7 @@ internal sealed class XsltTemplateCaller
         DocumentLocation location
     )
     {
-        if (Choose(frame, in node, int.MinValue, int.MaxValue, out var chosen) == QueryStatus.Problem)
+        if (Choose(frame, in node, int.MinValue, int.MaxValue, null, out var chosen) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
@@ -270,18 +270,43 @@ internal sealed class XsltTemplateCaller
         ISequenceSink sink,
         XsltTemplateArgument[] arguments,
         DocumentLocation location
+    ) => TryContinue(frame, sink, arguments, location, nextMatch: false);
+
+    /// <summary>
+    /// Applies the next template rule that matches the context node after the current template rule (XSLT 2.0 section 6.7): the best
+    /// match among the rules that rank below it by import precedence, priority, and declaration order, else the built-in rule.
+    /// </summary>
+    /// <param name="frame">The frame of the caller; its context item is the node.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <param name="arguments">The evaluated <c>xsl:with-param</c> values.</param>
+    /// <param name="location">The location of the <c>xsl:next-match</c> element.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> without a current template rule (XTDE0560), or when a match or a body failed.</returns>
+    internal QueryStatus TryNextMatch(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    ) => TryContinue(frame, sink, arguments, location, nextMatch: true);
+
+    private QueryStatus TryContinue(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location,
+        bool nextMatch
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
         ArgumentNullException.ThrowIfNull(arguments);
 
+        var name = nextMatch ? "xsl:next-match" : "xsl:apply-imports";
         if (_current is not { } current)
         {
             return frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
-                    "The xsl:apply-imports instruction was evaluated without a current template rule (XTDE0560).",
+                    $"The {name} instruction was evaluated without a current template rule (XTDE0560).",
                     location,
                     "XTDE0560"
                 )
@@ -293,26 +318,37 @@ internal sealed class XsltTemplateCaller
             return frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
-                    "The context item of xsl:apply-imports is not a node (XTTE0510).",
+                    $"The context item of {name} is not a node (XTTE0510).",
                     location,
                     "XTTE0510"
                 )
             );
         }
 
-        if (
-            Choose(frame, in node, current.FirstImported, current.Precedence - 1, out var chosen) == QueryStatus.Problem
-        )
-        {
-            return QueryStatus.Problem;
-        }
-
-        return Run(frame, sink, in node, chosen, arguments, location);
+        var status = nextMatch
+            ? Choose(frame, in node, int.MinValue, current.Precedence, current, out var chosen)
+            : Choose(frame, in node, current.FirstImported, current.Precedence - 1, null, out chosen);
+        return status == QueryStatus.Problem ? status : Run(frame, sink, in node, chosen, arguments, location);
     }
 
     // Finds the template for a node; the patterns are matched in declaration order, so a tie goes to the later template.
-    private QueryStatus Choose(XsltFrame frame, in XPathNode node, int lowest, int highest, out XsltMatchRule? chosen)
+    // With <paramref name="after"/>, only the rules that rank below it in the order of precedence, priority, and declaration take part.
+    private QueryStatus Choose(
+        XsltFrame frame,
+        in XPathNode node,
+        int lowest,
+        int highest,
+        XsltMatchRule? after,
+        out XsltMatchRule? chosen
+    )
     {
+        var afterPriority = 0m;
+        if (after is { } current && PriorityOf(frame, in node, current, out afterPriority) == QueryStatus.Problem)
+        {
+            chosen = null;
+            return QueryStatus.Problem;
+        }
+
         chosen = null;
         XsltMatchRule best = default;
         var bestPriority = 0m;
@@ -345,7 +381,7 @@ internal sealed class XsltTemplateCaller
                 && (
                     rule.Precedence < best.Precedence || (rule.Precedence == best.Precedence && priority < bestPriority)
                 );
-            if (!matched || beaten)
+            if (!matched || beaten || (after is { } limit && !Ranks(rule, priority, limit, afterPriority)))
             {
                 continue;
             }
@@ -361,6 +397,33 @@ internal sealed class XsltTemplateCaller
             return ReportConflict(frame, earlier, best);
         }
 
+        return QueryStatus.Ok;
+    }
+
+    // Whether the rule is ordered after the limit rule: lower precedence, else lower priority, else earlier in declaration order.
+    private static bool Ranks(XsltMatchRule rule, decimal priority, XsltMatchRule limit, decimal limitPriority) =>
+        rule.Precedence != limit.Precedence ? rule.Precedence < limit.Precedence
+        : priority != limitPriority ? priority < limitPriority
+        : rule.Ordinal < limit.Ordinal;
+
+    // The priority that the rule has for the node: the explicit one, else the default of the best matching alternative.
+    private QueryStatus PriorityOf(XsltFrame frame, in XPathNode node, XsltMatchRule rule, out decimal priority)
+    {
+        priority = 0m;
+        var pattern = rule.Template.Match!;
+        if (_binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (
+            PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out _, out var found) == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
+
+        priority = rule.Template.Priority ?? found;
         return QueryStatus.Ok;
     }
 

@@ -82,11 +82,7 @@ public class NextMatchTests
     [Test]
     public async Task NextMatch_WithoutFurtherRule_RunsTheBuiltInRuleForAnElement() =>
         // The built-in rule of an element applies the templates to the children.
-        await AssertOutput(
-            Tpl("b", "[" + Next + "]") + Tpl("c", "c"),
-            "[c]",
-            "<a><b><c/></b></a>"
-        );
+        await AssertOutput(Tpl("b", "[" + Next + "]") + Tpl("c", "c"), "[c]", "<a><b><c/></b></a>");
 
     [Test]
     public async Task NextMatch_SkipsARuleThatDoesNotMatch() =>
@@ -133,20 +129,17 @@ public class NextMatchTests
         await AssertValid(
             Schema(
                 Principal(
-                    $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "[<xsl:apply-imports/>]")}{Run}{Rule("[lib<any>]")}"
+                    $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "[<xsl:apply-imports/>]")}{Run}{Rule("[lib(any)]")}"
                 ),
-                ("lib.xsl", Tpl("b", "lib&lt;" + Next + "&gt;", " priority=\"2\"") + Tpl("*", "any", " priority=\"1\""))
+                ("lib.xsl", Tpl("b", "lib(" + Next + ")", " priority=\"2\"") + Tpl("*", "any", " priority=\"1\""))
             )
         );
 
     [Test]
     public async Task NextMatch_PassesTheWithParamValues() =>
         await AssertOutput(
-            Tpl(
-                "b",
-                "<xsl:next-match><xsl:with-param name=\"v\" select=\"'x'\"/></xsl:next-match>",
-                " priority=\"2\""
-            ) + Tpl("b", "<xsl:param name=\"v\"/>low-<xsl:value-of select=\"$v\"/>", " priority=\"1\""),
+            Tpl("b", "<xsl:next-match><xsl:with-param name=\"v\" select=\"'x'\"/></xsl:next-match>", " priority=\"2\"")
+                + Tpl("b", "<xsl:param name=\"v\"/>low-<xsl:value-of select=\"$v\"/>", " priority=\"1\""),
             "low-x"
         );
 
@@ -203,9 +196,7 @@ public class NextMatchTests
     public async Task NextMatch_WithAnAtomicContextItem_IsTheDynamicErrorXtte0510()
     {
         var validator = Build(
-            Principal(
-                Tpl("b", "<xsl:for-each select=\"1\"><xsl:next-match/></xsl:for-each>") + Run + Rule("x")
-            )
+            Principal(Tpl("b", "<xsl:for-each select=\"1\"><xsl:next-match/></xsl:for-each>") + Run + Rule("x"))
         );
 
         var result = Validate(validator, "<a><b/></a>");
@@ -222,7 +213,10 @@ public class NextMatchTests
                     "b",
                     "<xsl:next-match><xsl:with-param name=\"v\" select=\"1 idiv 0\"/></xsl:next-match>",
                     " priority=\"2\""
-                ) + Tpl("b", "low", " priority=\"1\"") + Run + Rule("x")
+                )
+                    + Tpl("b", "low", " priority=\"1\"")
+                    + Run
+                    + Rule("x")
             )
         );
 
@@ -251,9 +245,7 @@ public class NextMatchTests
     public async Task NextMatch_WithAnInvalidWithParam_IsAStaticError()
     {
         var failure = BuildFailure(
-            Principal(
-                Tpl("b", "<xsl:next-match><xsl:with-param select=\"1\"/></xsl:next-match>") + Run + Rule("x")
-            )
+            Principal(Tpl("b", "<xsl:next-match><xsl:with-param select=\"1\"/></xsl:next-match>") + Run + Rule("x"))
         );
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);

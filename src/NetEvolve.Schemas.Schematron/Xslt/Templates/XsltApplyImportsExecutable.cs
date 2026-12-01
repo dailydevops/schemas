@@ -7,21 +7,29 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 /// <summary>
-/// A compiled <c>xsl:apply-imports</c> (XSLT 2.0 section 6.6): it evaluates the <c>xsl:with-param</c> values in the focus of the
-/// caller, then hands them to the template caller of the run, which applies the imported rules to the context node.
+/// A compiled <c>xsl:apply-imports</c> (XSLT 2.0 section 6.6) or <c>xsl:next-match</c> (section 6.7): it evaluates the <c>xsl:with-param</c>
+/// values in the focus of the caller, then hands them to the template caller of the run, which applies the imported rules, or the next
+/// matching rule, to the context node.
 /// </summary>
 internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly XsltCallArgument[] _arguments;
     private readonly DocumentLocation _location;
     private readonly int[] _slots;
+    private readonly bool _nextMatch;
 
-    internal XsltApplyImportsExecutable(XsltCallArgument[] arguments, int slotEnd, DocumentLocation location)
+    internal XsltApplyImportsExecutable(
+        XsltCallArgument[] arguments,
+        int slotEnd,
+        bool nextMatch,
+        DocumentLocation location
+    )
     {
         ArgumentNullException.ThrowIfNull(arguments);
 
         _arguments = arguments;
         SlotEnd = slotEnd;
+        _nextMatch = nextMatch;
         _location = location;
         var set = new SlotSet();
         foreach (var argument in arguments)
@@ -49,7 +57,11 @@ internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotRead
             || run.FunctionCalls is not XsltFunctionHost { Templates: { } caller }
         )
         {
-            return ConstructionOutput.Unsupported(frame, _location, "The run cannot apply imports.");
+            return ConstructionOutput.Unsupported(
+                frame,
+                _location,
+                _nextMatch ? "The run cannot apply the next match." : "The run cannot apply imports."
+            );
         }
 
         // The values are all evaluated before the rule binds its slots, which may overlap the slots of the caller.
@@ -65,6 +77,8 @@ internal sealed class XsltApplyImportsExecutable : XsltExecutable, IXsltSlotRead
             values[i] = new XsltTemplateArgument(argument.Key, argument.Tunnel, value);
         }
 
-        return caller.TryApplyImports(frame, sink, values, _location);
+        return _nextMatch
+            ? caller.TryNextMatch(frame, sink, values, _location)
+            : caller.TryApplyImports(frame, sink, values, _location);
     }
 }
