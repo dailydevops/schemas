@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
-/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint collation is the only built-in collation, a
+/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint and the HTML ASCII case-insensitive collation are the built-in collations, a
 /// relative URI is resolved against the static base URI before the lookup, and every URI that is not registered is FOCH0002 instead of a
 /// silent fallback. Immutable and thread-safe: a host adds a collation through <see cref="With"/>, which returns a new registry.
 /// </summary>
@@ -22,12 +22,13 @@ internal sealed class CollationRegistry
 
     private CollationRegistry(Dictionary<string, XPathCollation> collations) => _collations = collations;
 
-    /// <summary>Gets the registry of the built-in collations: the codepoint collation.</summary>
+    /// <summary>Gets the registry of the built-in collations: the codepoint collation and the HTML ASCII case-insensitive collation.</summary>
     public static CollationRegistry Default { get; } =
         new(
             new Dictionary<string, XPathCollation>(StringComparer.Ordinal)
             {
                 [CodepointCollation.Instance.Uri] = CodepointCollation.Instance,
+                [HtmlAsciiCaseInsensitiveCollation.Instance.Uri] = HtmlAsciiCaseInsensitiveCollation.Instance,
             }
         );
 
