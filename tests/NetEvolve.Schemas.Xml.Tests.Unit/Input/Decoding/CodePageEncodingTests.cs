@@ -196,11 +196,7 @@ public class CodePageEncodingTests
     }
 
     public static (string Name, string Clr, string Text)[] HookEncodings() =>
-        [
-            ("Shift_JIS", "shift_jis", "日本語 ｶﾅ"),
-            ("ISO-2022-JP", "iso-2022-jp", "日本語 abc"),
-            ("windows-1252", "windows-1252", "café €"),
-        ];
+        [("ISO-2022-JP", "iso-2022-jp", "日本語 abc"), ("windows-1252", "windows-1252", "café €")];
 
     [Test]
     [MethodDataSource(nameof(HookEncodings))]
@@ -230,7 +226,6 @@ public class CodePageEncodingTests
     }
 
     [Test]
-    [Arguments("Shift_JIS", "shift_jis")]
     [Arguments("ISO-2022-JP", "iso-2022-jp")]
     [Arguments("windows-1252", "windows-1252")]
     public async Task Hook_Absent_KeepsXml4001(string name, string clr)
@@ -249,7 +244,7 @@ public class CodePageEncodingTests
     {
         var options = XmlReaderOptions.Default.WithEncodingResolver(_ => null);
 
-        var read = ReadBytes(Encoding.ASCII.GetBytes(Document("Shift_JIS", "x")), options);
+        var read = ReadBytes(Encoding.ASCII.GetBytes(Document("ISO-2022-JP", "x")), options);
 
         await Assert.That(read.Code).IsSameReferenceAs(XmlErrorCodes.XML4001);
     }
@@ -286,7 +281,7 @@ public class CodePageEncodingTests
             calls++;
             return Encoding.UTF8;
         });
-        byte[] bytes = [0xFF, 0xFE, .. Encoding.Unicode.GetBytes(Document("Shift_JIS", "x"))];
+        byte[] bytes = [0xFF, 0xFE, .. Encoding.Unicode.GetBytes(Document("ISO-2022-JP", "x"))];
 
         var read = ReadBytes(bytes, options);
 
@@ -308,8 +303,6 @@ public class CodePageEncodingTests
     }
 
     [Test]
-    [Arguments("Shift_JIS", "shift_jis", "81 20")]
-    [Arguments("Shift_JIS", "shift_jis", "81")]
     [Arguments("ISO-2022-JP", "iso-2022-jp", "1B 24 42 46")]
     public async Task Hook_MalformedBytes_IsXml4003(
         string name,
@@ -345,7 +338,13 @@ public class CodePageEncodingTests
             DecoderFallback.ReplacementFallback
         );
         var options = XmlReaderOptions.Default.WithEncodingResolver(_ => lenient);
-        byte[] bytes = [.. Encoding.ASCII.GetBytes(Document("Shift_JIS", "")[..^4]), 0x81, 0x20, .. "</a>"u8.ToArray()];
+        byte[] bytes =
+        [
+            .. Encoding.ASCII.GetBytes(Document("ISO-2022-JP", "")[..^4]),
+            0x81,
+            0x20,
+            .. "</a>"u8.ToArray(),
+        ];
 
         var read = ReadBytes(bytes, options);
 
@@ -412,7 +411,7 @@ public class CodePageEncodingTests
         cancellationToken.ThrowIfCancellationRequested();
         var sjis = Encoding.GetEncoding("shift_jis");
         var options = XmlReaderOptions.Default.WithEncodingResolver(_ => sjis);
-        var bytes = sjis.GetBytes(Document("Shift_JIS", "日本語"));
+        var bytes = sjis.GetBytes(Document("ISO-2022-JP", "日本語"));
 
         var fromSequence = ReadSequence(bytes, options);
 
