@@ -116,6 +116,15 @@ public class StreamBufferPoolingTests
 
         internal byte[] Captured() => _captured;
 
+        public override async Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+#pragma warning disable VSTHRD003 // The gate is the test's own controlled signal
+            await _gate.Task;
+#pragma warning restore VSTHRD003
+            _captured = buffer.AsSpan(offset, count).ToArray();
+        }
+
         public override async ValueTask WriteAsync(
             ReadOnlyMemory<byte> buffer,
             CancellationToken cancellationToken = default
