@@ -52,7 +52,10 @@ public static class SchematronValidatorServiceCollectionExtensions
     /// under the same key forwards to it.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="serviceKey">The key that names exactly one validator.</param>
+    /// <param name="serviceKey">
+    /// The key that names exactly one validator, or <c>KeyedService.AnyKey</c> to register one validator per requested key; the callbacks
+    /// then run once per requested key, receive that concrete key, and each validator is cached per key.
+    /// </param>
     /// <param name="schema">Opens the schema stream on the first resolve; the stream is disposed after the build.</param>
     /// <param name="configure">Sets the builder options, for example the phase, on the first resolve, or <see langword="null"/>.</param>
     /// <param name="systemId">The base URI of the schema for relative <c>include</c> references, or <see langword="null"/>.</param>

@@ -214,7 +214,7 @@ The `configure` callbacks are the only configuration surface. They run once, on 
 ## Limitations
 
 - **Keyed registration needs a keyed container.** The container must implement `IKeyedServiceProvider` (`Microsoft.Extensions.DependencyInjection` 8.0 or later). There is no fallback for other containers.
-- **Wildcard key in the wrappers.** The XSD, Schematron, and DTD registrations pass `KeyedService.AnyKey` through to this behavior, but it is not yet documented or tested there.
+- **Wildcard key in the wrappers.** The XSD and DTD registrations pass `KeyedService.AnyKey` through to this behavior, but it is not yet documented or tested there. The Schematron registration is documented and tested.
 - **Singleton only.** There is no option for a scoped or transient validator.
 - **XSD 1.1 is incomplete.** The version is selectable, but a 1.1 construct that is not wired in yet fails the build; see the readme of `NetEvolve.Schemas.Xsd`.
 - **No XML 1.1.** DTD validation does not support XML 1.1 documents.
