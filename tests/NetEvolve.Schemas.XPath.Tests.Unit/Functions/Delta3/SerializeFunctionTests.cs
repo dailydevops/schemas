@@ -146,6 +146,82 @@ public class SerializeFunctionTests
         await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), XdmSequence.Empty))).IsEqualTo("<a/>");
     }
 
+    private const string Xhtml = "http://www.w3.org/1999/xhtml";
+
+    [Test]
+    public async Task Serialize_XhtmlMethod_EmptyXhtmlElementsFollowTheMethodRules(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root($"<html xmlns=\"{Xhtml}\"><br/><p/><img src=\"a\"/><x:y xmlns:x=\"urn:u\"/><p>t</p></html>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "xhtml")))))
+            .IsEqualTo(
+                $"<html xmlns=\"{Xhtml}\"><br /><p></p><img src=\"a\" /><x:y xmlns:x=\"urn:u\"/><p>t</p></html>"
+            );
+    }
+
+    [Test]
+    public async Task Serialize_XhtmlMethod_ElementsOutsideTheXhtmlNamespaceKeepTheXmlForm(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", Root("<br><p/></br>"), Params(("method", "xhtml")))))
+            .IsEqualTo("<br><p/></br>");
+    }
+
+    [Test]
+    public async Task Serialize_XhtmlMethod_EscapesAndWritesEveryNodeKind(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a x=\"1&amp;&lt;&quot;\">t&amp;&lt;&gt;<!--c--><?p d?></a>")[0].TryGetNode(out var element);
+        var items = XdmSequence.Create([
+            XdmItem.FromString("a"),
+            XdmItem.FromInteger(1),
+            XdmItem.FromNode(in element),
+            XdmItem.FromString("<"),
+        ]);
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", items, Params(("method", "xhtml")))))
+            .IsEqualTo("a 1<a x=\"1&amp;&lt;&quot;\">t&amp;&lt;&gt;<!--c--><?p d?></a>&lt;");
+    }
+
+    [Test]
+    public async Task Serialize_XhtmlMethod_WritesDocumentChildrenAndTheDeclarationOnRequest(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var document = Delta3Harness.Call("parse-xml", Delta3Harness.Str("<a><b/></a>"));
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:method value=\"xhtml\"/><output:omit-xml-declaration value=\"no\"/></output:serialization-parameters>"
+        );
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", document, parameters)))
+            .IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-8\"?><a><b/></a>");
+    }
+
+    [Test]
+    public async Task Serialize_XhtmlMethod_AttributeNode_RaisesSenr0001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a x=\"1\"/>")[0].TryGetNode(out var element);
+        var attribute = Delta3Harness.Nodes(element.FirstAttribute());
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", attribute, Params(("method", "xhtml"))))
+            .IsEqualTo("SENR0001");
+    }
+
     [Test]
     [Arguments("json")]
     [Arguments("html")]
