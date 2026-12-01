@@ -151,8 +151,8 @@ internal sealed class ValidationCore : IValidationCore
         }
         else if (source.IsSingleSegment)
         {
-            using var reader = XmlPipelineReader.Create(source.Chars, _options);
-            run.Pump(reader);
+            using var reader = XmlPipelineReader.CreateForBorrowedChars(_options);
+            run.PumpBorrowed(reader, source.Chars);
         }
         else
         {
@@ -198,6 +198,19 @@ internal sealed class ValidationCore : IValidationCore
             var sink = CreateSink();
             sink.UsePositions(reader);
             if (reader.Pump(ref sink) != XmlReadStatus.Completed)
+            {
+                Report(reader.Diagnostic);
+            }
+        }
+
+        // The characters are read in place during the call, so the reader holds no copy of the document.
+        internal void PumpBorrowed(XmlPipelineReader reader, ReadOnlySpan<char> input)
+        {
+            ArgumentNullException.ThrowIfNull(reader);
+
+            var sink = CreateSink();
+            sink.UsePositions(reader);
+            if (reader.PumpBorrowed(input, ref sink) != XmlReadStatus.Completed)
             {
                 Report(reader.Diagnostic);
             }

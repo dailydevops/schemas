@@ -30,7 +30,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// </para>
 /// <para>
 /// Limitations: span inputs load synchronously and only the stream path is async; the stream is read from its current
-/// position to its end and is left open; a <see cref="ReadOnlySpan{T}"/> is copied or decoded during the call, and a
+/// position to its end and is left open; a <see cref="ReadOnlySpan{T}"/> of characters is read in place and one of bytes is decoded during the call, and a
 /// <see cref="ReadOnlyMemory{T}"/> and a <see cref="ReadOnlySequence{T}"/> are read during the call only; the notation and
 /// unparsed entity declarations of a document type declaration are not added to the tree (#731); the validating load
 /// is XML-68 and XML-69; loading from <c>XmlReader</c> or <c>XDocument</c> is XML-18 and the resolver-backed
@@ -48,8 +48,21 @@ public static class XmlDocumentLoader
     public static XmlDocumentTree Load(ReadOnlySpan<char> input, XmlReaderOptions? options = null, Uri? baseUri = null)
     {
         options = WithBaseUri(options, baseUri);
-        using var reader = XmlPipelineReader.Create(input, options);
-        return Build(reader, options, baseUri);
+        using var reader = XmlPipelineReader.CreateForBorrowedChars(options);
+        using var builder = NewBuilder(options, baseUri);
+        XmlReadStatus status;
+        if (options.DtdProcessing || options.XmlId)
+        {
+            var sink = builder;
+            status = reader.PumpBorrowed(input, ref sink);
+        }
+        else
+        {
+            var sink = new XmlTreeBuilderSink(builder);
+            status = reader.PumpBorrowed(input, ref sink);
+        }
+
+        return Complete(builder, options, status, reader.Diagnostic);
     }
 
     /// <summary>Loads a document from bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>

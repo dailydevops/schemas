@@ -93,6 +93,19 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         return new XmlPipelineReader(options ?? XmlReaderOptions.Default, owned.WrittenMemory, owned, null);
     }
 
+    // A reader without input: the characters are handed to PumpBorrowed, which reads them in place during that call.
+    internal static XmlPipelineReader CreateForBorrowedChars(XmlReaderOptions? options = null) =>
+        new(options ?? XmlReaderOptions.Default, default, null, null);
+
+    // Reads the whole document from characters that the caller keeps alive and unchanged for this call.
+    internal XmlReadStatus PumpBorrowed<TSink>(ReadOnlySpan<char> document, ref TSink sink)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+        => _parser.PumpBorrowed(document, ref sink);
+
     /// <summary>Creates a reader that decodes the bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>

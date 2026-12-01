@@ -145,6 +145,33 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             allows ref struct
 #endif
     {
+        var carried = _carry is { Length: > 0 };
+        return PumpCore(carried ? default : _chunk.Span, ref sink);
+    }
+
+    /// <summary>Reads a complete document from characters that are borrowed for this call only.</summary>
+    /// <param name="document">The whole document; it must stay unchanged until the call returns and is not retained.</param>
+    /// <param name="sink">The sink that receives the events.</param>
+    /// <typeparam name="TSink">The sink type.</typeparam>
+    /// <returns>The status.</returns>
+    internal XmlReadStatus PumpBorrowed<TSink>(ReadOnlySpan<char> document, ref TSink sink)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
+        _isFinal = true;
+        return PumpCore(document, ref sink);
+    }
+
+    private XmlReadStatus PumpCore<TSink>(ReadOnlySpan<char> chunk, ref TSink sink)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
         if (!TryStart(sink.Names, out var early))
         {
             return early;
@@ -157,7 +184,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             // While a frame is open the tokenizer reads its text, which is final by itself unless it is the text of an
             // external entity that is still being read.
             var inFrame = _frameCount > 0;
-            var span = inFrame ? FrameSpan() : (fromCarry ? _carry!.WrittenSpan : _chunk.Span).Slice(pos);
+            var span = inFrame ? FrameSpan() : (fromCarry ? _carry!.WrittenSpan : chunk).Slice(pos);
             if (!Tokenize(span, inFrame ? FrameIsFinal() : _isFinal, out var status, out var token, out var consumed))
             {
                 return XmlReadStatus.Error;
@@ -174,7 +201,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
             if (status == XmlTokenStatus.NeedMoreData)
             {
-                if (NeedMore(inFrame, fromCarry, pos) is { } stop)
+                if (NeedMore(inFrame, fromCarry, pos, chunk) is { } stop)
                 {
                     return stop;
                 }
@@ -206,14 +233,14 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     // The tokenizer needs more characters: the outer input keeps its tail for the next chunk, a frame refills from its source.
     // Returns the status to hand back to the caller, or null when the pump goes on.
-    private XmlReadStatus? NeedMore(bool inFrame, bool fromCarry, int pos)
+    private XmlReadStatus? NeedMore(bool inFrame, bool fromCarry, int pos, ReadOnlySpan<char> chunk)
     {
         if (inFrame)
         {
             return RefillFrame() ? null : XmlReadStatus.Error;
         }
 
-        KeepTail(fromCarry, pos);
+        KeepTail(fromCarry, pos, chunk);
         return XmlReadStatus.NeedMoreData;
     }
 
@@ -282,7 +309,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     }
 
     // Keeps the unconsumed tail for the next chunk; a buffer that was fully consumed from the front is compacted only when something was consumed.
-    private void KeepTail(bool fromCarry, int consumed)
+    private void KeepTail(bool fromCarry, int consumed, ReadOnlySpan<char> chunk)
     {
         if (fromCarry)
         {
@@ -301,7 +328,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
         var carry = _carry ??= new PooledBuffer<char>(256);
         carry.Clear();
-        carry.Append(_chunk.Span.Slice(consumed));
+        carry.Append(chunk.Slice(consumed));
         _chunk = default;
     }
 
