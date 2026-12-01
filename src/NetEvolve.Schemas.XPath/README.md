@@ -219,7 +219,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**14,508 of 14,548 decided cases pass, a rate of 99.7%** on `net10.0`, the leg that runs the suites by default. The other 40 are known failures, and 738 skipped cases do not count. The 778 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,228 of 15,286 decided cases pass, a rate of 99.6%** on `net10.0`, the leg that runs the suites by default. The other 58 are known failures, and 0 skipped cases do not count. The 58 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
@@ -244,12 +244,14 @@ Each deferred feature is its own issue.
 
 ### XPath 3.0 and 3.1
 
-The QT3 runner compiles every query as XPath 2.0, because the compile entry does not enable the later versions (a runner mode for XPath 3.0 and 3.1 is missing). The numbers of the two later selections are therefore the results of cases that an XPath 2.0 engine can decide, and they are not a statement of conformance to XPath 3.0 or 3.1. A case counts once, in the first tier that selects it, so the figures cover the cases that the earlier tier does not select. They are not published by the workflow yet; they were counted on 2026-11-24 with the pinned suite on `net10.0`.
+The QT3 runner compiles every query as XPath 2.0, because the compile entry does not enable the later versions (a runner mode for XPath 3.0 and 3.1 is missing). The numbers of the two later selections are therefore the results of cases that an XPath 2.0 engine can decide, and they are not a statement of conformance to XPath 3.0 or 3.1. A case counts once, in the first tier that selects it, so the figures cover the cases that the earlier tier does not select. The figures are generated from the conformance run on `net10.0` with the pinned suite, like the XPath 2.0 figures.
 
+<!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,030 | 1,125 | 2,731 | 174 | 29.1% | 2,905 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,721 | 238 | 1,227 | 256 | 16.2% | 1,483 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.0 | 4,030 | 1,142 | 2,888 | 0 | 28.3% | 2,888 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.1 | 1,721 | 245 | 1,476 | 0 | 14.2% | 1,476 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+<!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md). The conformance statement for XPath 3.0 and 3.1 is planned as XP-76.
 
