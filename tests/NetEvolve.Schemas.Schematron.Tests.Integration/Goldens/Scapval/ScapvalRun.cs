@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Scapval;
 
+using System.Text;
 using NetEvolve.Schemas.Conformance.Fetch;
 using NetEvolve.Schemas.Conformance.Manifest;
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.En16931;
 
 /// <summary>
@@ -77,15 +79,36 @@ internal static class ScapvalRun
     public static string CaseId(string root, string file) => Path.GetRelativePath(root, file).Replace('\\', '/');
 
     /// <summary>Builds the validator of a rule set.</summary>
+    /// <remarks>
+    /// The rule sets declare the data directory as <c>&lt;sch:let name="datafiles_directory" value="'datafiles'"/&gt;</c>, a schema <see langword="let"/>
+    /// that is not an external parameter; the Java validator overrides it, so the declaration is rewritten to the directory given, and the
+    /// documents of that directory are served through a sandboxed resolver.
+    /// </remarks>
     /// <param name="schemaPath">The full path of the schema.</param>
+    /// <param name="dataDirectory">The full path of the data directory the rule sets read through <c>document()</c>, or <see langword="null"/> to keep the default.</param>
     /// <returns>The validator.</returns>
-    public static ISchematronValidator Build(string schemaPath)
+    public static ISchematronValidator Build(string schemaPath, string? dataDirectory = null)
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(schemaPath);
-        return SchemaValidator
-            .ForSchematron(File.ReadAllBytes(schemaPath), new Uri(schemaPath).AbsoluteUri)
-            .WithHostFunction(new IsEqualOrSupersetFunction(), IsEqualOrSupersetFunction.Prefix)
-            .Build();
+        var source = File.ReadAllText(schemaPath);
+        if (dataDirectory is not null)
+        {
+            source = source.Replace(
+                "name=\"datafiles_directory\" value=\"'datafiles'\"",
+                $"name=\"datafiles_directory\" value=\"'{new Uri(dataDirectory).AbsoluteUri}'\"",
+                StringComparison.Ordinal
+            );
+        }
+
+        var builder = SchemaValidator
+            .ForSchematron(Encoding.UTF8.GetBytes(source), new Uri(schemaPath).AbsoluteUri)
+            .WithHostFunction(new IsEqualOrSupersetFunction(), IsEqualOrSupersetFunction.Prefix);
+        if (dataDirectory is not null)
+        {
+            _ = builder.WithResolver(new SandboxedFileSystemResourceResolver(dataDirectory));
+        }
+
+        return builder.Build();
     }
 
     /// <summary>Fetches the archive by its pinned checksum, or reuses the cache.</summary>
