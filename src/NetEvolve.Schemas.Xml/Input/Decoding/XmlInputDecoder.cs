@@ -17,7 +17,7 @@ using System.Runtime.InteropServices;
 /// <remarks>
 /// Not thread-safe. The byte order mark found by detection is consumed here, not by the caller, and its bytes count in
 /// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (octet orders 1234 and 4321), ISO-8859-1 and US-ASCII are
-/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), EUC-JP (code sets 0 to 2, #1700) and Shift_JIS (#1699); every other encoding is <c>XML4001</c> unless the caller-supplied
+/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), EUC-JP (code sets 0 to 2, #1700) Shift_JIS (#1699) and ISO-2022-JP (#1701); every other encoding is <c>XML4001</c> unless the caller-supplied
 /// hook resolves the declared name (DEF-64 stays open). Declared names are matched ASCII case-insensitively.
 /// </remarks>
 internal sealed class XmlInputDecoder
@@ -41,6 +41,7 @@ internal sealed class XmlInputDecoder
         Cp1047,
         EucJp,
         ShiftJis,
+        Iso2022Jp,
         Custom,
     }
 
@@ -52,6 +53,7 @@ internal sealed class XmlInputDecoder
     private Encoding? _customEncoding;
     private Decoder? _custom;
     private int _carryCount;
+    private int _mode;
     private int _skip;
     private long _fed;
 
@@ -185,8 +187,18 @@ internal sealed class XmlInputDecoder
                 }
             }
 
-            var status = XmlCodePointReader.Read(_encoding, bytes.Slice(pos), out var consumed, out var codePoint);
-            if (status == XmlCodePointReader.ReadStatus.Ok && !IsReportedNonChar(codePoint))
+            var status = XmlCodePointReader.Read(
+                _encoding,
+                bytes.Slice(pos),
+                ref _mode,
+                out var consumed,
+                out var codePoint
+            );
+            if (status == XmlCodePointReader.ReadStatus.Ok && codePoint < 0)
+            {
+                pos += consumed;
+            }
+            else if (status == XmlCodePointReader.ReadStatus.Ok && !IsReportedNonChar(codePoint))
             {
                 written += Write(codePoint, free.Slice(written));
                 pos += consumed;
@@ -346,6 +358,7 @@ internal sealed class XmlInputDecoder
         var status = XmlCodePointReader.Read(
             _encoding,
             unit.Slice(0, carried + take),
+            ref _mode,
             out var consumed,
             out var codePoint
         );
@@ -360,6 +373,13 @@ internal sealed class XmlInputDecoder
                 pos += take;
                 return true;
             default:
+                if (codePoint < 0)
+                {
+                    pos += consumed - carried;
+                    _carryCount = 0;
+                    return true;
+                }
+
                 if (IsReportedNonChar(codePoint))
                 {
                     error = new XmlDecodingError(XmlErrorCodes.XML0002, baseOffset + pos - carried);
@@ -388,7 +408,8 @@ internal sealed class XmlInputDecoder
     /// <c>EBCDIC-CP-BE</c>, <c>EBCDIC-CP-CH</c>, <c>IBM1047</c> and <c>CP1047</c>; they need EBCDIC input. EUC-JP is
     /// <c>EUC-JP</c>, <c>EUC_JP</c>, <c>EUCJP</c>, <c>Extended_UNIX_Code_Packed_Format_for_Japanese</c> and <c>csEUCPkdFmtJapanese</c>; it needs
     /// ASCII-compatible input without a byte order mark. Shift_JIS is <c>Shift_JIS</c>, <c>Shift-JIS</c>, <c>SJIS</c>, <c>MS_Kanji</c>,
-    /// <c>csShiftJIS</c>, <c>Windows-31J</c> and <c>csWindows31J</c>, with the same input requirements. A name the
+    /// <c>csShiftJIS</c>, <c>Windows-31J</c> and <c>csWindows31J</c>, with the same input requirements. ISO-2022-JP is
+    /// <c>ISO-2022-JP</c> and <c>csISO2022JP</c>, with the same input requirements. A name the
     /// hook resolves is accepted for ASCII-compatible input without a byte order mark and for EBCDIC input.
     /// </remarks>
     internal bool TryConfirmEncoding(ReadOnlySpan<char> declaredName, out XmlDecodingError error)
@@ -468,6 +489,7 @@ internal sealed class XmlInputDecoder
             Declared.Cp1047 => XmlInputEncoding.Cp1047,
             Declared.EucJp => XmlInputEncoding.EucJp,
             Declared.ShiftJis => XmlInputEncoding.ShiftJis,
+            Declared.Iso2022Jp => XmlInputEncoding.Iso2022Jp,
             Declared.Custom => XmlInputEncoding.Custom,
             _ => detected,
         };
@@ -475,7 +497,7 @@ internal sealed class XmlInputDecoder
         return declared switch
         {
             Declared.Utf8 => detected == XmlInputEncoding.Utf8,
-            Declared.Latin1 or Declared.Ascii or Declared.EucJp or Declared.ShiftJis => detected
+            Declared.Latin1 or Declared.Ascii or Declared.EucJp or Declared.ShiftJis or Declared.Iso2022Jp => detected
                 == XmlInputEncoding.Utf8
                 && !bom,
             // Section 4.3.3: UTF-16 requires a byte order mark; the sniffed pattern alone is not enough.
@@ -521,12 +543,14 @@ internal sealed class XmlInputDecoder
         || Is(name, "WINDOWS-31J")
         || Is(name, "CSWINDOWS31J")
             ? Declared.ShiftJis
+        : Is(name, "ISO-2022-JP") || Is(name, "CSISO2022JP") ? Declared.Iso2022Jp
         : Declared.Unknown;
 
     private void Restart(XmlInputEncoding encoding)
     {
         _encoding = encoding;
         _carryCount = 0;
+        _mode = 0;
         _skip = _detection.BomLength;
         _fed = 0;
     }
