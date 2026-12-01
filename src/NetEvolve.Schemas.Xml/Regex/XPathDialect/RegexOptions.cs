@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Xml.Regex.XPathDialect;
 using System;
 
 /// <summary>The options of the XPath dialect, the letters of the <c>$flags</c> argument of the XPath regular expression functions.</summary>
-/// <remarks>Limitation: the flag <c>q</c> of the later Functions and Operators editions is not supported; it is deferred by the approved design (AP-13 A) and is an invalid flag, <c>RX0010</c>.</remarks>
+/// <remarks>The flag <c>q</c> (Functions and Operators 3.0 and later) makes the pattern literal text; <c>x</c> is ignored under it, and <c>i</c> still applies. Whether a language version allows it is decided by the caller, not by the options.</remarks>
 [Flags]
 public enum RegexOptions
 {
@@ -21,4 +21,7 @@ public enum RegexOptions
 
     /// <summary><c>x</c>: whitespace outside character classes is removed from the pattern.</summary>
     FreeSpacing = 8,
+
+    /// <summary><c>q</c>: the pattern is literal text; every character matches itself, so no character is a metacharacter, and <see cref="FreeSpacing"/> is ignored. Defined by Functions and Operators 3.0 and later.</summary>
+    Literal = 16,
 }

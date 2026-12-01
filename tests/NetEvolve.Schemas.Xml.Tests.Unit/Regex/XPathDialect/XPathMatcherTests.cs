@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 using NetEvolve.Schemas.Xml.Regex.Matching;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xml.Regex.XPathDialect;
 using NetEvolve.Schemas.Xml.Tests.Unit.Regex.Matching;
 
@@ -613,5 +614,53 @@ public class XPathMatcherTests
         var result = new string[count];
         Array.Fill(result, value);
         return result;
+    }
+
+    // The flag q (#404): the pattern is literal text, so a metacharacter matches itself; x is ignored and i still folds the case.
+    [Test]
+    [Arguments("a.c", "xa.cx", "a.c")]
+    [Arguments("a.c", "xabcx", null)]
+    [Arguments("a+", "caa+", "a+")]
+    [Arguments("(a|b)", "x(a|b)", "(a|b)")]
+    [Arguments("[a-z]", "q[a-z]", "[a-z]")]
+    [Arguments("^a$", "x^a$x", "^a$")]
+    [Arguments("a\\d", "a\\d", "a\\d")]
+    [Arguments("{2}", "a{2}", "{2}")]
+    [Arguments("a b", "xa bx", "a b")]
+    [Arguments("a b", "xabx", null)]
+    [Arguments("", "abc", "")]
+    [Arguments("é\U0001D11E", "xé\U0001D11E", "é\U0001D11E")]
+    public async Task Literal_TheFlagQ_TreatsThePatternAsText(string pattern, string input, string? expected) =>
+        await Assert.That(XPathRegex.Found(pattern, input, RegexOptions.Literal)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("a.c", "xA.Cx", "A.C")]
+    [Arguments("a.c", "xAbCx", null)]
+    [Arguments("[a]", "x[A]", "[A]")]
+    public async Task Literal_WithIgnoreCase_FoldsTheCaseOfTheText(string pattern, string input, string? expected) =>
+        await Assert
+            .That(XPathRegex.Found(pattern, input, RegexOptions.Literal | RegexOptions.IgnoreCase))
+            .IsEqualTo(expected);
+
+    [Test]
+    public async Task Literal_WithTheOtherFlags_IgnoresThem()
+    {
+        // s: the dot is text, so it does not match a line break; m: the anchors are text; x: the space is text.
+        const RegexOptions Flags =
+            RegexOptions.Literal | RegexOptions.DotAll | RegexOptions.MultiLine | RegexOptions.FreeSpacing;
+
+        await Assert.That(XPathRegex.Found("a.c", "a\nc", Flags)).IsNull();
+        await Assert.That(XPathRegex.Found("^a", "a", Flags)).IsNull();
+        await Assert.That(XPathRegex.Found("a b", "a b", Flags)).IsEqualTo("a b");
+    }
+
+    [Test]
+    public async Task Literal_WithALoneSurrogate_IsAnInvalidPattern()
+    {
+        var result = RegexParser.Parse("a\ud800", XPathRegex.Syntax(RegexOptions.Literal));
+
+        await Assert.That(result.Succeeded).IsFalse();
+        await Assert.That(result.Error).IsEqualTo(RegexError.InvalidUtf16);
+        await Assert.That(result.Position).IsEqualTo(1);
     }
 }
