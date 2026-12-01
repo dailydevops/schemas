@@ -11,7 +11,7 @@ using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
 
 /// <summary>
 /// Design #122 D9 rule 5: an external entity is read through the frame in chunks and never buffered completely. The
-/// declaration parser keeps one window with the unit that it parses; the unit is bounded by <c>MaxDoctypeLength</c>.
+/// declaration parser keeps one window with the unit that it parses; a unit of the subset itself is bounded by <c>MaxDoctypeLength</c>, an included entity by the expansion budget (#699).
 /// </summary>
 public class ExternalSubsetStreamingTests
 {
@@ -120,31 +120,23 @@ public class ExternalSubsetStreamingTests
         await Assert.That(model).IsEqualTo("E:a:EMPTY");
     }
 
+    // An included external entity is bounded by the expansion budget, not by MaxDoctypeLength (#699).
     [Test]
-    public async Task ExternalEntityInsideADeclaration_BeyondTheBound_RaisesXml1115()
+    public async Task ExternalEntityInsideADeclaration_BeyondTheUnitBound_IsNotBoundedByIt()
     {
         var limits = XmlReaderLimits.Default.WithMaxDoctypeLength(64);
         var big = string.Concat(Enumerable.Repeat("|x", 500));
-        var small = string.Concat(Enumerable.Repeat("|x", 5));
 
-        var (_, beyond) = Parse(
+        var (model, error) = Parse(
             "<!ENTITY % ext SYSTEM \"pe.ent\">",
             new ReadCountingResolver(maxRead: 1)
                 .Add(EntityUri, Encoding.UTF8.GetBytes(big))
                 .Add(SubsetHarness.SubsetUri, Encoding.UTF8.GetBytes("<!ELEMENT a (x%ext;)>")),
             limits
         );
-        var (model, within) = Parse(
-            "<!ENTITY % ext SYSTEM \"pe.ent\">",
-            new ReadCountingResolver(maxRead: 1)
-                .Add(EntityUri, Encoding.UTF8.GetBytes(small))
-                .Add(SubsetHarness.SubsetUri, Encoding.UTF8.GetBytes("<!ELEMENT a (x%ext;)>")),
-            limits
-        );
 
-        await Assert.That(beyond).IsSameReferenceAs(XmlErrorCodes.XML1115);
-        await Assert.That(within).IsNull();
-        await Assert.That(model).Contains("E:a:(x|x|x|x|x|x)");
+        await Assert.That(error).IsNull();
+        await Assert.That(model).Contains($"E:a:(x{big})");
     }
 
     [Test]
