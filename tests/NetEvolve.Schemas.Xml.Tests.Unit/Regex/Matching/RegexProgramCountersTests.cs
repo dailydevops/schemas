@@ -75,6 +75,16 @@ public class RegexProgramCountersTests
     }
 
     [Test]
+    public async Task EmptyBodyLargeCount_Xsd_KeepsTheSmallExpandedProgram()
+    {
+        var program = Compile("(){2,100000000}a", RegexDialect.Xsd, RegexProgram.MaxProgramSize);
+
+        await Assert.That(program.UsesCounters).IsFalse();
+        await Assert.That(program.Match("a", Limits)).IsEqualTo(RegexMatchResult.Match);
+        await Assert.That(program.Match("b", Limits)).IsEqualTo(RegexMatchResult.NoMatch);
+    }
+
+    [Test]
     public async Task LargeCountedRepeat_Xsd_CompilesAndMatchesAtItsBounds()
     {
         var t = new TreeBuilder();
