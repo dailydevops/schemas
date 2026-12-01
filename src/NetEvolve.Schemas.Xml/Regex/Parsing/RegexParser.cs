@@ -24,7 +24,8 @@ using NetEvolve.Schemas.Xml.Text.Unicode;
 /// whitespace of the pattern before it is read, the flag <c>i</c> turns each character and each character or range of a class
 /// into the set of its case variants by the simple case folding of the embedded tables before a class is negated or has a
 /// class subtracted, and category and block escapes stay unaffected; the flags <c>s</c> and <c>m</c> belong to the matcher.
-/// The flag <c>q</c> is not supported (approved design AP-13 A). A hyphen in a character class is a literal only at its start or
+/// The flag <c>q</c> reads the whole pattern as literal text (<see cref="RegexOptions.Literal"/>; the flag <c>x</c> is ignored then,
+/// the flag <c>i</c> still applies). A hyphen in a character class is a literal only at its start or
 /// end, and a counted repeat is limited to <see cref="int.MaxValue"/>.
 /// </remarks>
 public static class RegexParser
