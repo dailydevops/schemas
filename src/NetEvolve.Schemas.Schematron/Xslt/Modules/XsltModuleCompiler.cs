@@ -220,7 +220,7 @@ internal static class XsltModuleCompiler
             case XsltTemplateDeclaration template:
                 if (template.Component.Match is not null)
                 {
-                    templates.AddMatch(template.Component, declaration.Precedence);
+                    templates.AddMatch(template.Component, declaration.Precedence, declaration.FirstImported);
                 }
 
                 if (template.Component.Name is not { } templateName)

@@ -36,6 +36,7 @@ internal sealed class XsltTemplateCaller
 
     private Dictionary<string, XdmSequence>? _tunnel;
     private HashSet<long>? _reported;
+    private XsltMatchRule? _current;
 
     /// <summary>Initializes a new instance of the <see cref="XsltTemplateCaller"/> class.</summary>
     /// <param name="table">The named templates that won the import precedence.</param>
@@ -211,18 +212,94 @@ internal sealed class XsltTemplateCaller
         DocumentLocation location
     )
     {
-        if (Choose(frame, in node, out var chosen) == QueryStatus.Problem)
+        if (Choose(frame, in node, int.MinValue, int.MaxValue, out var chosen) == QueryStatus.Problem)
         {
             return QueryStatus.Problem;
         }
 
-        return chosen is null
-            ? TryBuiltIn(frame, sink, in node, arguments, location)
-            : TryCall(chosen, frame, sink, arguments);
+        return Run(frame, sink, in node, chosen, arguments, location);
+    }
+
+    // Runs the chosen rule, or the built-in one, as the current template rule.
+    private QueryStatus Run(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XPathNode node,
+        XsltMatchRule? chosen,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        var outer = _current;
+        _current = chosen;
+        try
+        {
+            return chosen is { } rule
+                ? TryCall(rule.Template, frame, sink, arguments)
+                : TryBuiltIn(frame, sink, in node, arguments, location);
+        }
+        finally
+        {
+            _current = outer;
+        }
+    }
+
+    /// <summary>
+    /// Applies the rules of the modules that the module of the current template rule imports to the context node (XSLT 2.0 section 6.6):
+    /// the best match among them, else the built-in rule.
+    /// </summary>
+    /// <param name="frame">The frame of the caller; its context item is the node.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <param name="arguments">The evaluated <c>xsl:with-param</c> values.</param>
+    /// <param name="location">The location of the <c>xsl:apply-imports</c> element.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> without a current template rule (XTDE0560), or when a match or a body failed.</returns>
+    internal QueryStatus TryApplyImports(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(sink);
+        ArgumentNullException.ThrowIfNull(arguments);
+
+        if (_current is not { } current)
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    "The xsl:apply-imports instruction was evaluated without a current template rule (XTDE0560).",
+                    location,
+                    "XTDE0560"
+                )
+            );
+        }
+
+        if (!frame.Focus.Item.TryGetNode(out var node))
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    "The context item of xsl:apply-imports is not a node (XTTE0510).",
+                    location,
+                    "XTTE0510"
+                )
+            );
+        }
+
+        if (
+            Choose(frame, in node, current.FirstImported, current.Precedence - 1, out var chosen) == QueryStatus.Problem
+        )
+        {
+            return QueryStatus.Problem;
+        }
+
+        return Run(frame, sink, in node, chosen, arguments, location);
     }
 
     // Finds the template for a node; the patterns are matched in declaration order, so a tie goes to the later template.
-    private QueryStatus Choose(XsltFrame frame, in XPathNode node, out XsltTemplateComponent? chosen)
+    private QueryStatus Choose(XsltFrame frame, in XPathNode node, int lowest, int highest, out XsltMatchRule? chosen)
     {
         chosen = null;
         XsltMatchRule best = default;
@@ -230,6 +307,11 @@ internal sealed class XsltTemplateCaller
         XsltMatchRule? tied = null;
         foreach (var rule in Table.Rules)
         {
+            if (rule.Precedence < lowest || rule.Precedence > highest)
+            {
+                continue;
+            }
+
             var pattern = rule.Template.Match!;
             if (
                 _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
@@ -252,7 +334,7 @@ internal sealed class XsltTemplateCaller
             }
 
             tied = chosen is not null && rule.Precedence == best.Precedence && priority == bestPriority ? best : null;
-            chosen = rule.Template;
+            chosen = rule;
             best = rule;
             bestPriority = priority;
         }
