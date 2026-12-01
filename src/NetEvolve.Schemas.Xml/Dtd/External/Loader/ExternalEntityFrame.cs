@@ -21,16 +21,13 @@ using NetEvolve.Schemas.Xml.Reader.Declaration;
 /// is valid until the next call. The stream of the resolver is disposed at the end of the entity, on every error, when
 /// the reading throws, and by <see cref="Dispose"/>, whichever comes first. The characters that decoded before an invalid
 /// byte are delivered before the error is reported. The encoding follows Appendix F and the text declaration like the
-/// reader of documents; the probing of the head is a sync copy of the logic of the stream reader, whose version is private
-/// and async. Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (octet orders 1234 and 4321), ISO-8859-1, US-ASCII, and the EBCDIC pages IBM037, IBM500 and IBM1047 is <c>XML4001</c> (DEF-64); the encoding hook of the
+/// reader of documents; the probing of the head is shared with the stream reader (<see cref="XmlHeadProbe"/>). Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (octet orders 1234 and 4321), ISO-8859-1, US-ASCII, and the EBCDIC pages IBM037, IBM500 and IBM1047 is <c>XML4001</c> (DEF-64); the encoding hook of the
 /// reader options does not apply here. Not thread-safe.
 /// </remarks>
 internal sealed class ExternalEntityFrame : IDisposable
 {
     private const int ReadSize = 4096;
     private const int DetectionLength = 4;
-    private const string DeclarationStart = "<?xml";
-    private const string DeclarationEnd = "?>";
 
     private readonly ExternalEntityLoader _loader;
     private readonly XmlReaderLimits _limits;
@@ -225,23 +222,28 @@ internal sealed class ExternalEntityFrame : IDisposable
     private bool TryDecide(ReadOnlySpan<byte> head, out XmlErrorCode? error)
     {
         error = null;
-        _ = XmlEncodingDetector.TryDetect(head, _ended, out var detection);
-        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var createError))
+        var characters = _decoded!;
+        if (
+            !XmlHeadProbe.TryProbe(
+                head,
+                _ended,
+                XmlDeclarationKind.Text,
+                characters,
+                _limits.MaxXmlDeclarationLength,
+                null,
+                out var detection,
+                out var declared,
+                out var createError
+            )
+        )
+        {
+            return false;
+        }
+
+        if (createError.Code is not null)
         {
             error = createError.Code;
             return true;
-        }
-
-        var characters = _decoded!;
-        var decoded = probe!.TryDecode(head, _ended, characters, out _);
-        var declared = XmlDeclarationParser.Parse(characters.WrittenSpan, XmlDeclarationKind.Text);
-        var incomplete = declared.IsPresent
-            ? !declared.IsValid && characters.WrittenSpan.IndexOf(DeclarationEnd.AsSpan()) < 0
-            : DeclarationStart.AsSpan().StartsWith(characters.WrittenSpan);
-        if (!_ended && decoded && incomplete && characters.Length < _limits.MaxXmlDeclarationLength)
-        {
-            characters.Clear();
-            return false;
         }
 
         if (declared.IsPresent && !declared.IsValid)
