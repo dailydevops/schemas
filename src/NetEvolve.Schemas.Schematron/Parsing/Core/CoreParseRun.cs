@@ -158,7 +158,10 @@ internal sealed partial class CoreParseRun
                             parts.Patterns.Count,
                             parts.Lets.Count,
                             parts.Parameters.Count,
-                            parts.Foreign.Count
+                            parts.Foreign.Count,
+                            parts.Paragraphs.Count,
+                            parts.Namespaces.Count,
+                            parts.Phases.Count
                         )
                     );
                     break;

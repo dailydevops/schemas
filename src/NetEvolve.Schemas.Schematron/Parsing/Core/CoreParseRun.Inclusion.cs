@@ -9,7 +9,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <remarks>
 /// <para>
 /// Limitations: <c>include</c> is read in <c>schema</c>, <c>library</c>, <c>pattern</c>, <see langword="group"/>, <c>rule</c>,
-/// <c>diagnostics</c>, and <c>phase</c>. <c>extends</c> is read in <c>rule</c> only (top-level
+/// <c>diagnostics</c>, and <c>phase</c>; in a <c>schema</c> or <c>library</c> the included document may also be a <c>ns</c>
+/// (schema only), <c>phase</c> (schema only), <see langword="let"/>, <c>param</c>, <c>p</c>, <c>title</c>, <c>diagnostics</c>, <c>properties</c>, or <c>rules</c>. <c>extends</c> is read in <c>rule</c> only (top-level
 /// <c>extends</c> is #389). An included document is parsed as a fragment of one of the roots listed at
 /// <see cref="FragmentTarget"/>; the other roots the grammar allows at the place report <see cref="FragmentStatus.Unsupported"/>.
 /// </para>
@@ -57,6 +58,13 @@ internal sealed partial class CoreParseRun
             CoreElement.Diagnostic => ParseDiagnostic(root),
             CoreElement.Let => ParseLet(root),
             CoreElement.Active => ParseActive(root),
+            CoreElement.Ns => ParseNamespace(root),
+            CoreElement.Title => ParseTitle(root),
+            CoreElement.Param => Gate2025(root, "param") ? ParseParam(root) : null,
+            CoreElement.Phase => ParsePhase(root),
+            CoreElement.Rules => Gate2025(root, "rules") ? ParseRules(root) : null,
+            CoreElement.Diagnostics => ParseDiagnostics(root),
+            CoreElement.Properties => ParseProperties(root),
             _ => ParseParagraph(root),
         };
         return _failed || fragment is null ? FragmentStatus.Failed : FragmentStatus.Parsed;
@@ -65,7 +73,8 @@ internal sealed partial class CoreParseRun
     private static bool IsAllowedRoot(FragmentTarget target, CoreElement kind) =>
         target switch
         {
-            FragmentTarget.Container => kind is CoreElement.Library or CoreElement.Pattern or CoreElement.Group,
+            FragmentTarget.Container => kind is CoreElement.Ns or CoreElement.Phase || IsLibraryContent(kind),
+            FragmentTarget.LibraryContainer => IsLibraryContent(kind),
             FragmentTarget.Pattern => kind == CoreElement.Rule,
             FragmentTarget.Rule => kind is CoreElement.Assert or CoreElement.Report or CoreElement.Paragraph,
             FragmentTarget.Diagnostics => kind == CoreElement.Diagnostic,
@@ -74,21 +83,24 @@ internal sealed partial class CoreParseRun
             _ => kind == CoreElement.Library,
         };
 
+    private static bool IsLibraryContent(CoreElement kind) =>
+        kind
+            is CoreElement.Library
+                or CoreElement.Pattern
+                or CoreElement.Group
+                or CoreElement.Let
+                or CoreElement.Param
+                or CoreElement.Paragraph
+                or CoreElement.Title
+                or CoreElement.Diagnostics
+                or CoreElement.Properties
+                or CoreElement.Rules;
+
     // The roots the grammar allows at the place, which no release-1 work package reads as an included document.
     private static bool IsSupportedLater(FragmentTarget target, CoreElement kind) =>
         target switch
         {
-            FragmentTarget.Container => kind
-                is CoreElement.Title
-                    or CoreElement.Ns
-                    or CoreElement.Paragraph
-                    or CoreElement.Param
-                    or CoreElement.Let
-                    or CoreElement.Phase
-                    or CoreElement.Rules
-                    or CoreElement.Diagnostics
-                    or CoreElement.Properties
-                    or CoreElement.Extends,
+            FragmentTarget.Container or FragmentTarget.LibraryContainer => kind == CoreElement.Extends,
             FragmentTarget.Pattern => kind
                 is CoreElement.Title
                     or CoreElement.Paragraph
@@ -104,7 +116,9 @@ internal sealed partial class CoreParseRun
         int letIndex = 0,
         int parameterIndex = 0,
         int foreignIndex = 0,
-        int paragraphIndex = 0
+        int paragraphIndex = 0,
+        int namespaceIndex = 0,
+        int phaseIndex = 0
     )
     {
         var href = Required(element, "href");
@@ -116,7 +130,9 @@ internal sealed partial class CoreParseRun
             letIndex,
             parameterIndex,
             foreignIndex,
-            paragraphIndex
+            paragraphIndex,
+            namespaceIndex,
+            phaseIndex
         )
         {
             Language = InheritedLanguage(element),
