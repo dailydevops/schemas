@@ -19,20 +19,29 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:serialize</c> (Functions and Operators 3.1, 14.8 and XSLT and XQuery Serialization 3.1): the sequence normalized (arrays
-/// flattened, a document node replaced by its children, adjacent atomic values separated by one space) and written with the xml or
-/// the text method. The parameters come from a map or from an <c>output:serialization-parameters</c> element.
+/// flattened, a document node replaced by its children, adjacent atomic values separated by one space) and written with the xml, the text or
+/// the xhtml method. The parameters come from a map or from an <c>output:serialization-parameters</c> element.
 /// </summary>
 /// <remarks>
-/// Limitation: the methods json, adaptive, html, and xhtml are SESU0013; of the parameters only <c>method</c> and
+/// Limitation: the methods json, adaptive, and html are SESU0013; of the parameters only <c>method</c> and
 /// <c>omit-xml-declaration</c> take effect (the default of the latter is yes, as for the function), every other one is read and
-/// ignored, so the output is never indented and never escapes through a character map. Features beyond the two methods are tracked
-/// in their own issues; the QT3 exclusions for fn-serialize stay until they land.
+/// ignored, so the output is never indented and never escapes through a character map. The xhtml method writes the empty-element
+/// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element. Features beyond these methods are
+/// tracked in their own issues; the QT3 exclusions for fn-serialize stay until they land.
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
 {
     private const string OutputNamespace = "http://www.w3.org/2010/xslt-xquery-serialization";
     private const int MaxDistinctNames = 1_000_000;
     private const string Wrapper = "w";
+    private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
+
+    private enum Method
+    {
+        Xml,
+        Text,
+        Xhtml,
+    }
 
     /// <summary>Initializes a new instance of the <see cref="SerializeFunction"/> class.</summary>
     /// <param name="withParameters"><see langword="true"/> for the two-argument form.</param>
@@ -43,9 +52,25 @@ internal sealed class SerializeFunction : Delta3Function
     /// <exception cref="Errors.XPathException">A parameter or the method is invalid or unsupported, or an item cannot be serialized.</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        var (text, omitDeclaration) =
-            invocation.Arguments.Length > 1 ? ReadParameters(invocation.Arguments[1]) : (false, true);
+        var (method, omitDeclaration) =
+            invocation.Arguments.Length > 1 ? ReadParameters(invocation.Arguments[1]) : (Method.Xml, true);
         var items = invocation.Arguments[0];
+        if (method == Method.Xhtml)
+        {
+            var sink = new XhtmlSerializationSink(new SpanInterningNameTable(MaxDistinctNames));
+            var unused = false;
+            var none = new StringBuilder();
+            for (var i = 0; i < items.Count; i++)
+            {
+                Write(items[i], false, sink, none, ref unused);
+            }
+
+            var markup = sink.ToString();
+            invocation.Result = XdmSequence.Create(XdmItem.FromString(omitDeclaration ? markup : Declaration + markup));
+            return XPathEvaluationStatus.Ok;
+        }
+
+        var text = method == Method.Text;
         var output = new CharBuffer();
         using var writer = new XmlWriter(output, new SpanInterningNameTable(MaxDistinctNames));
         var builder = new StringBuilder();
@@ -72,14 +97,14 @@ internal sealed class SerializeFunction : Delta3Function
 
         writer.EndElement(wrapper);
         writer.EndDocument();
-        var markup = output.ToString();
+        var written = output.ToString();
         // The writer emits no declaration here, so the result is "<w>...</w>" or "<w/>"; strip the wrapper by length.
-        var body = markup.Equals("<w/>", StringComparison.Ordinal)
+        var body = written.Equals("<w/>", StringComparison.Ordinal)
             ? string.Empty
-            : markup.Substring(3, markup.Length - 7);
+            : written.Substring(3, written.Length - 7);
         if (!omitDeclaration)
         {
-            body = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + body;
+            body = Declaration + body;
         }
 
         invocation.Result = XdmSequence.Create(XdmItem.FromString(body));
@@ -92,7 +117,7 @@ internal sealed class SerializeFunction : Delta3Function
     private static void Write(
         in XdmItem item,
         bool text,
-        XmlWriter writer,
+        IXmlSink writer,
         StringBuilder builder,
         ref bool previousAtomic
     )
@@ -133,7 +158,7 @@ internal sealed class SerializeFunction : Delta3Function
         Append(value, text, writer, builder);
     }
 
-    private static void Append(string value, bool text, XmlWriter writer, StringBuilder builder)
+    private static void Append(string value, bool text, IXmlSink writer, StringBuilder builder)
     {
         if (text)
         {
@@ -145,7 +170,7 @@ internal sealed class SerializeFunction : Delta3Function
         }
     }
 
-    private static void WriteNode(XmlNode node, bool text, XmlWriter writer, StringBuilder builder)
+    private static void WriteNode(XmlNode node, bool text, IXmlSink writer, StringBuilder builder)
     {
         if (node.Kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
@@ -169,14 +194,14 @@ internal sealed class SerializeFunction : Delta3Function
         }
     }
 
-    // The method is text or xml; the second value is omit-xml-declaration.
-    private static (bool Text, bool OmitDeclaration) ReadParameters(in XdmSequence argument)
+    // The method is xml, text or xhtml; the second value is omit-xml-declaration.
+    private static (Method Method, bool OmitDeclaration) ReadParameters(in XdmSequence argument)
     {
-        var text = false;
+        var method = Method.Xml;
         var omit = true;
         if (argument.IsEmpty)
         {
-            return (text, omit);
+            return (method, omit);
         }
 
         if (XdmMap.TryRead(in argument, out var map))
@@ -195,10 +220,10 @@ internal sealed class SerializeFunction : Delta3Function
 
                 var value = entry.Value[0];
                 _ = value.TryGetString(out var asString);
-                Apply(key!, asString, value.TryGetBoolean(out var asBoolean) ? asBoolean : null, ref text, ref omit);
+                Apply(key!, asString, value.TryGetBoolean(out var asBoolean) ? asBoolean : null, ref method, ref omit);
             }
 
-            return (text, omit);
+            return (method, omit);
         }
 
         if (
@@ -234,10 +259,10 @@ internal sealed class SerializeFunction : Delta3Function
                 }
 
                 var raw = attribute.StringValue();
-                Apply(name, raw, ParseBoolean(raw), ref text, ref omit);
+                Apply(name, raw, ParseBoolean(raw), ref method, ref omit);
             }
 
-            return (text, omit);
+            return (method, omit);
         }
 
         throw SerializeErrors.InvalidParameter();
@@ -255,15 +280,16 @@ internal sealed class SerializeFunction : Delta3Function
         node.Tree!.Names.GetString(node.Name().NamespaceUri) == OutputNamespace
         && (local is null || node.Tree.Names.GetString(node.Name().Local) == local);
 
-    private static void Apply(string key, string? asString, bool? asBoolean, ref bool text, ref bool omit)
+    private static void Apply(string key, string? asString, bool? asBoolean, ref Method method, ref bool omit)
     {
         switch (key)
         {
             case "method":
-                text = asString switch
+                method = asString switch
                 {
-                    "xml" => false,
-                    "text" => true,
+                    "xml" => Method.Xml,
+                    "text" => Method.Text,
+                    "xhtml" => Method.Xhtml,
                     null => throw SerializeErrors.InvalidParameter(),
                     _ => throw SerializeErrors.UnsupportedMethod(),
                 };
