@@ -31,7 +31,7 @@ public class ArithmeticLoweringTests
         var parsed = XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic);
         if (!parsed)
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(
@@ -48,7 +48,7 @@ public class ArithmeticLoweringTests
     private static XdmSequence Evaluate(string expression)
     {
         var compiled = Compile(expression, out var diagnostic)
-            ?? throw new InvalidOperationException("The test expression does not compile: " + diagnostic.Code);
+            ?? throw new InvalidOperationException($"The test expression does not compile: {diagnostic.Code}");
 
         using var context = new XPathEvaluationContext();
         context.Variables.Set(Float, XdmItem.FromFloat(1.5f));

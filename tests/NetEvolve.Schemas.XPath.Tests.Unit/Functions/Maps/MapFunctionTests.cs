@@ -91,15 +91,15 @@ public class MapFunctionTests
 
         const string Source = "let $m := map { 1 : 'a', 2 : 'b' }, ";
         await Assert
-            .That(Run(Source + "$p := map:put($m, 3, 'c') return (map:size($m), map:size($p))"))
+            .That(Run($"{Source}$p := map:put($m, 3, 'c') return (map:size($m), map:size($p))"))
             .IsEqualTo("integer:2, integer:3");
         await Assert
-            .That(Run(Source + "$p := map:put($m, 1, 'z') return ($m(1), $p(1))"))
+            .That(Run($"{Source}$p := map:put($m, 1, 'z') return ($m(1), $p(1))"))
             .IsEqualTo("string:a, string:z");
         await Assert
             .That(
                 Run(
-                    Source + "$r := map:remove($m, 1) return (map:size($m), map:size($r), exists($m(1)), exists($r(1)))"
+                    $"{Source}$r := map:remove($m, 1) return (map:size($m), map:size($r), exists($m(1)), exists($r(1)))"
                 )
             )
             .IsEqualTo("integer:2, integer:1, boolean:True, boolean:False");

@@ -13,7 +13,7 @@ public static partial class HostileCorpus
         {
             ["file:///etc/passwd"] = () => "root:x:0:0",
             ["http://169.254.169.254/latest/meta-data/"] = () => "<!ENTITY secret \"s\">",
-            [Origin + "x.dtd"] = () => "<!ENTITY secret \"s\">",
+            [$"{Origin}x.dtd"] = () => "<!ENTITY secret \"s\">",
         };
 
     private static IEnumerable<HostileCase> ExternalSubsets()

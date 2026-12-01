@@ -25,7 +25,7 @@ public class ParameterEntityExpansionLimitTests
     {
         var limits = XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(100_000);
 
-        var (_, error) = SubsetHarness.ParseSubset(Bomb(12, "%") + "<!ENTITY g \"%a12;\">", limits);
+        var (_, error) = SubsetHarness.ParseSubset($"{Bomb(12, "%")}<!ENTITY g \"%a12;\">", limits);
 
         await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML1109);
     }
@@ -33,7 +33,7 @@ public class ParameterEntityExpansionLimitTests
     [Test]
     public async Task BombInEntityValues_WithDefaultLimits_EndsInTheExpansionLimit()
     {
-        var (_, error) = SubsetHarness.ParseSubset(Bomb(12, "%") + "<!ENTITY g \"%a12;\">");
+        var (_, error) = SubsetHarness.ParseSubset($"{Bomb(12, "%")}<!ENTITY g \"%a12;\">");
 
         await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML1109);
     }
@@ -43,7 +43,7 @@ public class ParameterEntityExpansionLimitTests
     {
         var limits = XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(1_000);
 
-        var (_, error) = SubsetHarness.ParseSubset(Bomb(8, "&#37;", "|x") + "<!ELEMENT e (x%a8;)>", limits);
+        var (_, error) = SubsetHarness.ParseSubset($"{Bomb(8, "&#37;", "|x")}<!ELEMENT e (x%a8;)>", limits);
 
         await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML1109);
     }
@@ -61,7 +61,7 @@ public class ParameterEntityExpansionLimitTests
             );
         }
 
-        var (_, error) = SubsetHarness.ParseSubset(subset + "%a8;", limits);
+        var (_, error) = SubsetHarness.ParseSubset($"{subset}%a8;", limits);
 
         await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML1109);
     }

@@ -37,8 +37,8 @@ public class GroupFunctionTests
         context.Host.CurrentGroupingKey = key;
         var call = new XPathFunctionCall(context, default);
         return found.Invoke(ref call) == XPathEvaluationStatus.Error
-            ? "error:" + call.Diagnostic.Code
-            : "count:" + call.Result.Count;
+            ? $"error:{call.Diagnostic.Code}"
+            : $"count:{call.Result.Count}";
     }
 
     private static XdmSequence Items(params long[] values)
@@ -71,9 +71,7 @@ public class GroupFunctionTests
             string.Empty,
             "xslt3"
         );
-        await Assert
-            .That(harness.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTDE1061");
+        await Assert.That(harness.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTDE1061");
     }
 
     [Test]
@@ -89,9 +87,7 @@ public class GroupFunctionTests
             "xslt3"
         );
         await Assert.That(xslt2.Result()).IsEqualTo("0;");
-        await Assert
-            .That(xslt3.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTDE1071");
+        await Assert.That(xslt3.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTDE1071");
     }
 
     [Test]
@@ -114,12 +110,8 @@ public class GroupFunctionTests
             "xslt3"
         );
 
-        await Assert
-            .That(group.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTDE1061");
-        await Assert
-            .That(key.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTDE1071");
+        await Assert.That(group.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTDE1061");
+        await Assert.That(key.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTDE1071");
     }
 
     [Test]

@@ -21,8 +21,7 @@ public class VariableRootedPatternRunTests
     private static ISchematronValidator Context(string context, string binding = "xslt2") =>
         Build(
             Wrap(
-                Let
-                    + $"<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"false()\">hit</assert></rule></pattern>",
+                $"{Let}<pattern id=\"p\"><rule context=\"{context}\"><assert test=\"false()\">hit</assert></rule></pattern>",
                 $" queryBinding=\"{binding}\" schematronEdition=\"2025\"{Xsl}"
             )
         );
@@ -101,7 +100,7 @@ public class VariableRootedPatternRunTests
         );
         var schema = Wrap(
             "<pattern id=\"p\"><rule context=\"doc('codes.xml')//c\"><assert test=\"false()\">hit</assert></rule></pattern>",
-            " queryBinding=\"xslt2\" schematronEdition=\"2025\"" + Xsl
+            $" queryBinding=\"xslt2\" schematronEdition=\"2025\"{Xsl}"
         );
         var validator = await SchemaValidator
             .ForSchematron(schema, "file:///schemas/rules.sch")

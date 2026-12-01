@@ -222,7 +222,7 @@ internal sealed class PatternBuilder(
         var source = text.Substring(predicate.Location.Offset, predicate.Location.Length);
         if (numeric)
         {
-            source = "position() = (" + source + ")";
+            source = $"position() = ({source})";
         }
 
         if (!binding.TryCompile(source.AsSpan(), QueryExpressionKind.Boolean, scope, out compiled, out problem))

@@ -11,7 +11,7 @@ using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 public class AnnotationLanguagePipelineTests
 {
     private static string Annotated(string element, string lang) =>
-        Schema("<xs:annotation><xs:" + element + " xml:lang=\"" + lang + "\"/></xs:annotation>");
+        Schema($"<xs:annotation><xs:{element} xml:lang=\"{lang}\"/></xs:annotation>");
 
     [Test]
     [Arguments("documentation", "")]

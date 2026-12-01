@@ -45,7 +45,7 @@ internal sealed class EventLog : ISchematronReportSink
 
     public void FiredRule(in SchematronRuleEvent rule)
     {
-        Events.Add("fired:" + rule.Id.ToString());
+        Events.Add($"fired:{rule.Id.ToString()}");
         Rules.Add(
             (
                 rule.Id.ToString(),
@@ -66,7 +66,7 @@ internal sealed class EventLog : ISchematronReportSink
 
     public void ErrorOccurred(in SchematronErrorEvent errorEvent)
     {
-        Events.Add("error:" + errorEvent.Code.ToString());
+        Events.Add($"error:{errorEvent.Code.ToString()}");
         Errors.Add(
             (
                 errorEvent.Code.ToString(),

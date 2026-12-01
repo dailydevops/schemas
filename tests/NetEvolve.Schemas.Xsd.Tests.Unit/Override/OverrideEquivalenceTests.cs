@@ -19,12 +19,12 @@ public class OverrideEquivalenceTests
     private const string Other = "<xs:element name=\"X\"/>";
 
     private static string Override(string location, string children) =>
-        "\n  <xs:override schemaLocation=\"" + location + "\">" + children + "</xs:override>";
+        $"\n  <xs:override schemaLocation=\"{location}\">{children}</xs:override>";
 
     [Test]
     public async Task Override_WithEqualChildrenTwice_IsOneUnitOfTheDocument()
     {
-        var resolver = new MapResolver().Add("file:///a.xsd", Schema(Simple + "<xs:element name=\"E\"/>"));
+        var resolver = new MapResolver().Add("file:///a.xsd", Schema($"{Simple}<xs:element name=\"E\"/>"));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Replacement) + Override("a.xsd", Replacement)), resolver);
 
@@ -36,7 +36,7 @@ public class OverrideEquivalenceTests
     [Test]
     public async Task Override_WithEqualChildrenInAnotherOrder_IsOneUnitOfTheDocument()
     {
-        var resolver = new MapResolver().Add("file:///a.xsd", Schema(Simple + "<xs:element name=\"E\"/>"));
+        var resolver = new MapResolver().Add("file:///a.xsd", Schema($"{Simple}<xs:element name=\"E\"/>"));
         const string element = "<xs:element name=\"E\" type=\"xs:int\"/>";
 
         var (set, issues) = Load(
@@ -74,7 +74,7 @@ public class OverrideEquivalenceTests
     {
         var resolver = new MapResolver()
             .Add("file:///a.xsd", Schema("<xs:include schemaLocation=\"b.xsd\"/><xs:element name=\"E\"/>"))
-            .Add("file:///b.xsd", Schema(Simple + "<xs:element name=\"F\"/>"));
+            .Add("file:///b.xsd", Schema($"{Simple}<xs:element name=\"F\"/>"));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Other)), resolver);
 
@@ -90,7 +90,7 @@ public class OverrideEquivalenceTests
     public async Task Override_ThatMatchesNothingBelowAnIncludeCycle_LeavesEveryDocumentAPlainUnit()
     {
         var resolver = new MapResolver()
-            .Add("file:///a.xsd", Schema("<xs:include schemaLocation=\"b.xsd\"/>" + Simple))
+            .Add("file:///a.xsd", Schema($"<xs:include schemaLocation=\"b.xsd\"/>{Simple}"))
             .Add("file:///b.xsd", Schema("<xs:include schemaLocation=\"a.xsd\"/><xs:element name=\"E\"/>"));
 
         var (set, issues) = Load(Schema(Override("a.xsd", Other)), resolver);
@@ -127,7 +127,7 @@ public class OverrideEquivalenceTests
             .Add("file:///a.xsd", Schema("<xs:include schemaLocation=\"b.xsd\"/>"))
             .Add("file:///b.xsd", Schema(Simple));
 
-        var (set, issues) = Load(Schema("<xs:include schemaLocation=\"a.xsd\"/>" + Override("a.xsd", Other)), resolver);
+        var (set, issues) = Load(Schema($"<xs:include schemaLocation=\"a.xsd\"/>{Override("a.xsd", Other)}"), resolver);
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(set.Units.Count).IsEqualTo(3);

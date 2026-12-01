@@ -72,10 +72,10 @@ internal sealed class StreamEventDump
         {
             XmlEventKind.StartElement => Name(e.Name) + e.Position,
             XmlEventKind.EndElement => Name(e.Name),
-            XmlEventKind.Attribute => Name(e.Name) + "=" + e.Text,
+            XmlEventKind.Attribute => $"{Name(e.Name)}={e.Text}",
             XmlEventKind.StartDocument or XmlEventKind.Comment => e.Text,
-            XmlEventKind.ProcessingInstruction => names.GetString(e.Prefix) + " " + e.Text,
-            XmlEventKind.NamespaceDeclaration => names.GetString(e.Prefix) + "=" + names.GetString(e.Uri),
+            XmlEventKind.ProcessingInstruction => $"{names.GetString(e.Prefix)} {e.Text}",
+            XmlEventKind.NamespaceDeclaration => $"{names.GetString(e.Prefix)}={names.GetString(e.Uri)}",
             _ => string.Empty,
         };
     }

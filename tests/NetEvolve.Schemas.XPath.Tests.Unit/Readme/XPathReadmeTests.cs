@@ -201,7 +201,7 @@ public class XPathReadmeTests
         await Assert.That(Cell(readme, "External resources")).IsEqualTo(Format(core.MaxExternalResources));
         await Assert
             .That(Cell(readme, "Resource size"))
-            .IsEqualTo(Format(core.MaxResourceSize / (1024 * 1024)) + " MiB");
+            .IsEqualTo($"{Format(core.MaxResourceSize / (1024 * 1024))} MiB");
     }
 
     [Test]
@@ -234,8 +234,7 @@ public class XPathReadmeTests
     public async Task Exclusion_NamesItsDefIdAndLinksTheIssue(string id, int issue)
     {
         var readme = ReadmeSamples.ReadText(Readme);
-        var link =
-            "(https://github.com/dailydevops/schemas/issues/" + issue.ToString(CultureInfo.InvariantCulture) + ")";
+        var link = $"(https://github.com/dailydevops/schemas/issues/{issue.ToString(CultureInfo.InvariantCulture)})";
 
         var found = false;
         foreach (var line in readme.Split('\n'))
@@ -366,7 +365,7 @@ public class XPathReadmeTests
     // The trimmed second cell of the first table row whose first cell is the given text.
     private static string Cell(string readme, string firstCell)
     {
-        var prefix = "| " + firstCell + " |";
+        var prefix = $"| {firstCell} |";
         foreach (var line in readme.Split('\n'))
         {
             if (line.StartsWith(prefix, StringComparison.Ordinal))
@@ -375,6 +374,6 @@ public class XPathReadmeTests
             }
         }
 
-        throw new InvalidOperationException("No table row for " + firstCell);
+        throw new InvalidOperationException($"No table row for {firstCell}");
     }
 }

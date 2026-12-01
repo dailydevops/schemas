@@ -40,11 +40,11 @@ public class ParticleRestrictionIdentityConstraintTests
             + " name=\""
             + name
             + "\""
-            + (refer.Length == 0 ? string.Empty : " refer=\"t:" + refer + "\"")
+            + (refer.Length == 0 ? string.Empty : $" refer=\"t:{refer}\"")
             + "><xs:selector xpath=\""
             + selector
             + "\"/>"
-            + string.Concat(fields.Select(f => "<xs:field xpath=\"" + f + "\"/>"))
+            + string.Concat(fields.Select(f => $"<xs:field xpath=\"{f}\"/>"))
             + "</xs:"
             + kind
             + "></xs:element></xs:schema>";

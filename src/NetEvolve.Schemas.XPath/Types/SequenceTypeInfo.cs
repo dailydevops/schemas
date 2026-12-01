@@ -247,23 +247,23 @@ internal sealed class SequenceTypeInfo
 
         var general =
             super.EndsWith("()", StringComparison.Ordinal) || super.EndsWith("(*,*)", StringComparison.Ordinal);
-        return general && sub.StartsWith(super.Split('(')[0] + "(", StringComparison.Ordinal);
+        return general && sub.StartsWith($"{super.Split('(')[0]}(", StringComparison.Ordinal);
     }
 
     private static string? NodeKey(KindTest test) =>
         test switch
         {
             AnyKindTest => null,
-            ElementTest element => "element(" + Name(element.Name) + "," + Name(element.TypeName) + ")",
-            AttributeTest attribute => "attribute(" + Name(attribute.Name) + "," + Name(attribute.TypeName) + ")",
-            DocumentTest { Element: { } element } => "document-node(" + NodeKey(element) + ")",
+            ElementTest element => $"element({Name(element.Name)},{Name(element.TypeName)})",
+            AttributeTest attribute => $"attribute({Name(attribute.Name)},{Name(attribute.TypeName)})",
+            DocumentTest { Element: { } element } => $"document-node({NodeKey(element)})",
             DocumentTest => "document-node()",
-            ProcessingInstructionTest instruction => "processing-instruction(" + instruction.Target + ")",
-            _ => test.GetType().Name + "()",
+            ProcessingInstructionTest instruction => $"processing-instruction({instruction.Target})",
+            _ => $"{test.GetType().Name}()",
         };
 
     private static string Name(QualifiedName? name) =>
-        name is null ? "*" : (name.Prefix is null ? string.Empty : name.Prefix + ":") + name.LocalName;
+        name is null ? "*" : (name.Prefix is null ? string.Empty : $"{name.Prefix}:") + name.LocalName;
 
     private enum ItemKind
     {

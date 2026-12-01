@@ -174,18 +174,18 @@ internal static class SchemaStructure
     private static void AddTypeModels(Dictionary<string, Node> models)
     {
         models["simpleType"] = Parse("annotation? (restriction|list|union)");
-        models["restriction@simpleType"] = Parse("annotation? simpleType? " + Facets + "*");
+        models["restriction@simpleType"] = Parse($"annotation? simpleType? {Facets}*");
         models["list"] = Parse("annotation? simpleType?");
         models["union"] = Parse("annotation? simpleType*");
         models["complexType"] = Parse(
-            "annotation? (simpleContent|complexContent|(openContent? " + Particles + " " + Attributes + "))"
+            $"annotation? (simpleContent|complexContent|(openContent? {Particles} {Attributes}))"
         );
         models["simpleContent"] = Parse("annotation? (restriction|extension)");
         models["complexContent"] = Parse("annotation? (restriction|extension)");
-        models["restriction@simpleContent"] = Parse("annotation? simpleType? " + Facets + "* " + Attributes);
-        models["extension@simpleContent"] = Parse("annotation? " + Attributes);
-        models["restriction@complexContent"] = Parse("annotation? openContent? " + Particles + " " + Attributes);
-        models["extension@complexContent"] = Parse("annotation? openContent? " + Particles + " " + Attributes);
+        models["restriction@simpleContent"] = Parse($"annotation? simpleType? {Facets}* {Attributes}");
+        models["extension@simpleContent"] = Parse($"annotation? {Attributes}");
+        models["restriction@complexContent"] = Parse($"annotation? openContent? {Particles} {Attributes}");
+        models["extension@complexContent"] = Parse($"annotation? openContent? {Particles} {Attributes}");
         models["attribute"] = Parse("annotation? simpleType?");
         models["attributeGroup@definition"] = Parse("annotation? (attribute|attributeGroup)* anyAttribute?");
     }

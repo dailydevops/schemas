@@ -51,7 +51,7 @@ internal sealed class SvrlReport
         }
         catch (XmlParseException exception)
         {
-            throw new InvalidDataException("The SVRL output is not well formed: " + exception.Message, exception);
+            throw new InvalidDataException($"The SVRL output is not well formed: {exception.Message}", exception);
         }
     }
 
@@ -62,7 +62,7 @@ internal sealed class SvrlReport
     public bool Holds(string xpath)
     {
         ArgumentNullException.ThrowIfNull(xpath);
-        var compiled = XPathExpression.TryCompile("boolean(" + xpath + ")", Statics);
+        var compiled = XPathExpression.TryCompile($"boolean({xpath})", Statics);
         if (!compiled.Success)
         {
             throw new InvalidDataException(

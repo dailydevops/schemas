@@ -74,7 +74,7 @@ internal static class DerivedFixture
         var result = CastFixture.Evaluate(expression);
         if (result.Count != 1)
         {
-            return "count:" + result.Count;
+            return $"count:{result.Count}";
         }
 
         var item = result[0];
@@ -82,13 +82,13 @@ internal static class DerivedFixture
             NumberText.TryFormat(item, out var text)
             || TemporalConversions.TryFormat(item, out text)
             || OtherConversions.TryFormat(item, out text);
-        return XdmTypes.NameOf(item.TypeId) + ":" + text;
+        return $"{XdmTypes.NameOf(item.TypeId)}:{text}";
     }
 
     /// <summary>Whether <c>castable as</c> of the expression is true.</summary>
     public static bool Castable(string expression, string type)
     {
-        var result = CastFixture.Evaluate("(" + expression + ") castable as xs:" + type);
+        var result = CastFixture.Evaluate($"({expression}) castable as xs:{type}");
         _ = result[0].TryGetBoolean(out var value);
         return value;
     }

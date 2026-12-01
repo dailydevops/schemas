@@ -59,17 +59,17 @@ public class UnparsedTextTests
     {
         var resolver = Serving("hello");
 
-        await Assert.That(DocumentsHarness.Run("unparsed-text('" + T + "')", resolver)).IsEqualTo("error:XPST0017");
+        await Assert.That(DocumentsHarness.Run($"unparsed-text('{T}')", resolver)).IsEqualTo("error:XPST0017");
         await Assert
-            .That(DocumentsHarness.Run("unparsed-text-available('" + T + "')", resolver))
+            .That(DocumentsHarness.Run($"unparsed-text-available('{T}')", resolver))
             .IsEqualTo("error:XPST0017");
         await Assert
-            .That(DocumentsHarness.Run("unparsed-text('" + T + "')", resolver, host: XPathHostRequirements.Xslt20Host))
+            .That(DocumentsHarness.Run($"unparsed-text('{T}')", resolver, host: XPathHostRequirements.Xslt20Host))
             .IsEqualTo("hello");
         await Assert
             .That(
                 DocumentsHarness.Run(
-                    "unparsed-text-available('" + T + "')",
+                    $"unparsed-text-available('{T}')",
                     resolver,
                     host: XPathHostRequirements.Xslt20Host
                 )
@@ -99,17 +99,9 @@ public class UnparsedTextTests
         var resolver = Serving("a\nb");
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
 
+        await Assert.That(DocumentsHarness.Run($"unparsed-text-lines('{T}')", resolver)).IsEqualTo("error:XPST0017");
         await Assert
-            .That(DocumentsHarness.Run("unparsed-text-lines('" + T + "')", resolver))
-            .IsEqualTo("error:XPST0017");
-        await Assert
-            .That(
-                DocumentsHarness.Run(
-                    "unparsed-text-lines('" + T + "')",
-                    resolver,
-                    host: XPathHostRequirements.Xslt20Host
-                )
-            )
+            .That(DocumentsHarness.Run($"unparsed-text-lines('{T}')", resolver, host: XPathHostRequirements.Xslt20Host))
             .IsEqualTo("error:XPST0017");
         await Assert
             .That(DocumentsHarness.RunFunction("unparsed-text-lines", version, XPathHostRequirements.None, context, T))
@@ -268,7 +260,7 @@ public class UnparsedTextTests
     [Test]
     public async Task UnparsedText_CharactersBeyondTheBasicPlane_ArePreserved()
     {
-        var text = "a" + char.ConvertFromUtf32(0x1F600) + "b";
+        var text = $"a{char.ConvertFromUtf32(0x1F600)}b";
         var resolver = Serving(text);
 
         await Assert.That(Run("unparsed-text", resolver, T)).IsEqualTo(text);
@@ -296,7 +288,7 @@ public class UnparsedTextTests
     [Test]
     public async Task UnparsedTextLines_NextLineAndLineSeparatorAreNoLineEnding()
     {
-        var text = "a" + Nel + "b" + LineSeparator + "c";
+        var text = $"a{Nel}b{LineSeparator}c";
         var resolver = Serving(text);
 
         await Assert.That(Run("unparsed-text-lines", resolver, T)).IsEqualTo(text);
@@ -322,13 +314,13 @@ public class UnparsedTextTests
         var resolver = new DocumentsHarness.FakeResolver();
         for (var i = 0; i < 17; i++)
         {
-            _ = resolver.Add("http://example.com/t" + i, "x");
+            _ = resolver.Add($"http://example.com/t{i}", "x");
         }
 
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         for (var i = 0; i < 16; i++)
         {
-            await Assert.That(RunIn("unparsed-text", context, "http://example.com/t" + i)).IsEqualTo("x");
+            await Assert.That(RunIn("unparsed-text", context, $"http://example.com/t{i}")).IsEqualTo("x");
         }
 
         await Assert.That(RunIn("unparsed-text", context, "http://example.com/t16")).IsEqualTo("error:FOUT1170");
@@ -341,14 +333,14 @@ public class UnparsedTextTests
         var resolver = new DocumentsHarness.FakeResolver();
         for (var i = 0; i < 16; i++)
         {
-            _ = resolver.Add("http://example.com/d" + i, "<r/>");
+            _ = resolver.Add($"http://example.com/d{i}", "<r/>");
         }
 
         _ = resolver.Add("http://example.com/t", "x");
         using var context = new XPathEvaluationContext { ResourceResolver = resolver };
         for (var i = 0; i < 16; i++)
         {
-            _ = DocumentsHarness.Run("doc('http://example.com/d" + i + "')", context);
+            _ = DocumentsHarness.Run($"doc('http://example.com/d{i}')", context);
         }
 
         await Assert.That(RunIn("unparsed-text", context, "http://example.com/t")).IsEqualTo("error:FOUT1170");

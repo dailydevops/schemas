@@ -9,7 +9,7 @@ internal static class DifferentialCorpus
     /// <summary>Gets the case id used in the deviation files: the test set and the case id of the selection.</summary>
     /// <param name="selected">The selected case.</param>
     /// <returns>The id, <c>testSet/version/group/name</c>.</returns>
-    public static string IdOf(XstsSelectedCase selected) => selected.TestSet + "/" + selected.Id;
+    public static string IdOf(XstsSelectedCase selected) => $"{selected.TestSet}/{selected.Id}";
 
     /// <summary>Selects the cases of XSD 1.0, sorted by id.</summary>
     /// <param name="cancellationToken">A token to cancel the wait.</param>

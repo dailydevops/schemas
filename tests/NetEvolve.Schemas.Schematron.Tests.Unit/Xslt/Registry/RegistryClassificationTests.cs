@@ -264,7 +264,7 @@ public class RegistryClassificationTests
 
         await Assert.That(resolved).IsFalse();
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(problem.Message).Contains("xsl:" + local);
+        await Assert.That(problem.Message).Contains($"xsl:{local}");
         await Assert.That(problem.Location.Line).IsEqualTo(11);
         await Assert.That(problem.Location.Column).IsEqualTo(13);
     }

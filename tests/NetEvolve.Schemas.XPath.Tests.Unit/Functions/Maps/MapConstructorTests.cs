@@ -129,7 +129,7 @@ public class MapConstructorTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Run(expression)).IsEqualTo("boolean:" + expected);
+        await Assert.That(Run(expression)).IsEqualTo($"boolean:{expected}");
     }
 
     [Test]

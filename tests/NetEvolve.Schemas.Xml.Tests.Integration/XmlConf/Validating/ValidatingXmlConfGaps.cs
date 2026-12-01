@@ -19,9 +19,7 @@ internal static class ValidatingXmlConfGaps
         "The document is missing from the pinned archive. Also in the reader baseline of the suite.";
 
     private static string EntityReferences(string constraint) =>
-        "The reader has no event for an expanded entity reference, so the constraint "
-        + constraint
-        + " is not reported.";
+        $"The reader has no event for an expanded entity reference, so the constraint {constraint} is not reported.";
 
     /// <summary>
     /// The cases that are not run because the reader cannot read them; each is a skipped result. The rate counts them

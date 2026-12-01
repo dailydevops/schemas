@@ -37,7 +37,7 @@ internal static class ArithmeticFixture
             'u' => XdmItem.FromUntypedAtomic(text),
             's' => XdmItem.FromString(text),
             'b' => XdmItem.FromBoolean(string.Equals(text, "true", StringComparison.Ordinal)),
-            _ => throw new InvalidOperationException("Unknown item kind: " + spec),
+            _ => throw new InvalidOperationException($"Unknown item kind: {spec}"),
         };
     }
 
@@ -50,7 +50,7 @@ internal static class ArithmeticFixture
             "div" => ArithmeticOperator.Divide,
             "idiv" => ArithmeticOperator.IntegerDivide,
             "mod" => ArithmeticOperator.Modulo,
-            _ => throw new InvalidOperationException("Unknown operator: " + token),
+            _ => throw new InvalidOperationException($"Unknown operator: {token}"),
         };
 
     /// <summary>A table with the numeric operators, as the composition root fills it.</summary>
@@ -104,36 +104,36 @@ internal static class ArithmeticFixture
     {
         if (item.TryGetInteger(out var integer))
         {
-            return "integer:" + integer.ToString(CultureInfo.InvariantCulture);
+            return $"integer:{integer.ToString(CultureInfo.InvariantCulture)}";
         }
 
         if (item.TryGetDecimal(out var number))
         {
             var kind = item.TypeId == XdmTypeId.XsInteger ? "integer" : "decimal";
-            return kind + ":" + number;
+            return $"{kind}:{number}";
         }
 
         if (item.TryGetDouble(out var wide))
         {
-            return "double:" + Describe(wide);
+            return $"double:{Describe(wide)}";
         }
 
         if (item.TryGetFloat(out var narrow))
         {
-            return "float:" + Describe(narrow);
+            return $"float:{Describe(narrow)}";
         }
 
         if (item.TryGetBoolean(out var flag))
         {
-            return "boolean:" + flag;
+            return $"boolean:{flag}";
         }
 
         if (item.TryGetString(out var text))
         {
-            return "string:" + text;
+            return $"string:{text}";
         }
 
-        return "kind:" + item.Kind;
+        return $"kind:{item.Kind}";
     }
 
     public static string Describe(in XdmSequence sequence)

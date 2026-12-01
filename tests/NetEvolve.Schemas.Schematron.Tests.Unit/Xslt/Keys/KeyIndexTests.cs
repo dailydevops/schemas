@@ -31,7 +31,7 @@ public class KeyIndexTests
     )
     {
         var status = provider.TryLookup(Key(key), values, document[from], subtree, out var nodes);
-        return status == QueryStatus.Ok ? document.Keys(Nodes(nodes)) : "problem:" + provider.GetProblem().Constraint;
+        return status == QueryStatus.Ok ? document.Keys(Nodes(nodes)) : $"problem:{provider.GetProblem().Constraint}";
     }
 
     [Test]

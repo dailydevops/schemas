@@ -13,7 +13,7 @@ public class InstanceRateReportTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         using var directory = new TempDirectory();
-        var summary = directory.Path + "-summary.md";
+        var summary = $"{directory.Path}-summary.md";
         List<CaseResult> results =
         [
             new("1.0/g/instance-pass", "ibmMeta-date", CaseOutcome.Pass),

@@ -63,7 +63,7 @@ public class XsiNamespaceScopeTests
 
         for (var i = 0; i < 40; i++)
         {
-            scope.Declare(names.Intern(("p" + i).AsSpan()), names.Intern(("urn:" + i).AsSpan()));
+            scope.Declare(names.Intern(($"p{i}").AsSpan()), names.Intern(($"urn:{i}").AsSpan()));
         }
 
         await Assert.That(scope.Count).IsEqualTo(40);

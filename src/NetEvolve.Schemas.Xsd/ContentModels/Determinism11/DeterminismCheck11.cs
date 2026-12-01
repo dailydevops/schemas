@@ -121,5 +121,5 @@ internal static class DeterminismCheck11
         );
 
     private static string Describe(IXsdComponent term) =>
-        term is IWildcard wildcard ? "wildcard " + NegatedWildcard.ConstraintOf(wildcard) : "element " + term.Name;
+        term is IWildcard wildcard ? $"wildcard {NegatedWildcard.ConstraintOf(wildcard)}" : $"element {term.Name}";
 }

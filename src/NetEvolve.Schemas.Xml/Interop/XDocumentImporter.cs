@@ -136,7 +136,7 @@ internal static class XDocumentImporter
                 generated ??= [];
                 if (!Generated(generated, attributeUri, out _))
                 {
-                    var name = "p" + (generated.Count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    var name = $"p{(generated.Count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                     generated.Add((attributeUri, name));
                     emitter.NamespaceDeclaration(name, attributeUri);
                 }

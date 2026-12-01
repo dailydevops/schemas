@@ -26,8 +26,8 @@ internal static class DatatypeBenchmarkInput
         size switch
         {
             Short => "123456789012345678901234567890.5",
-            Typical => "-" + new string('7', 60) + "." + new string('3', 20),
-            _ => new string('9', 300) + "." + new string('1', 100),
+            Typical => $"-{new string('7', 60)}.{new string('3', 20)}",
+            _ => $"{new string('9', 300)}.{new string('1', 100)}",
         };
 
     /// <summary>A lexical form of a bounded integer (<c>xs:int</c>).</summary>

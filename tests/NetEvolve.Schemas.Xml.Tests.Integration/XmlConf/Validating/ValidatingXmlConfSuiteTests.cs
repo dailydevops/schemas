@@ -53,9 +53,9 @@ public class ValidatingXmlConfSuiteTests
         foreach (var testSet in results.Select(r => r.TestSet).Distinct(StringComparer.Ordinal))
         {
             var ids = ValidatingXmlConfGaps
-                .Known.Keys.Where(id => id.StartsWith(testSet + "/", StringComparison.Ordinal))
+                .Known.Keys.Where(id => id.StartsWith($"{testSet}/", StringComparison.Ordinal))
                 .OrderBy(id => id, StringComparer.Ordinal);
-            baselines[testSet] = KnownFailureBaseline.Parse(string.Concat(ids.Select(id => id + "\n")));
+            baselines[testSet] = KnownFailureBaseline.Parse(string.Concat(ids.Select(id => $"{id}\n")));
         }
 
         return baselines;

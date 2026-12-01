@@ -39,7 +39,7 @@ public sealed record EInvoicingManifest(
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("The e-invoicing record is not valid: " + exception.Message, exception);
+            throw new InvalidDataException($"The e-invoicing record is not valid: {exception.Message}", exception);
         }
     }
 }

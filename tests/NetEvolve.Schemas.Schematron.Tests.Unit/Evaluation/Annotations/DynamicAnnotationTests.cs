@@ -25,7 +25,7 @@ public class DynamicAnnotationTests
     {
         var schema = Schema(Pattern("p", RuleWith("r", "a", null, null, [Let("s")], Failing(severity: "$s"))));
         using var h = new PatternHarness(schema, E("r", E("a"), E("a")));
-        h.Matcher.OnMatch = calls => h.Binding.Texts["$s"] = "v" + calls;
+        h.Matcher.OnMatch = calls => h.Binding.Texts["$s"] = $"v{calls}";
 
         _ = h.Evaluate();
 
@@ -284,7 +284,7 @@ public class DynamicAnnotationTests
             Pattern("p", RuleWith("r", "a", "$r", null, [Let("r")], Failing(message: "one"), Failing(message: "two")))
         );
         using var h = new PatternHarness(schema, E("r", E("a"), E("a")));
-        h.Matcher.OnMatch = calls => h.Binding.Texts["$r"] = "v" + calls;
+        h.Matcher.OnMatch = calls => h.Binding.Texts["$r"] = $"v{calls}";
 
         _ = h.Evaluate();
 

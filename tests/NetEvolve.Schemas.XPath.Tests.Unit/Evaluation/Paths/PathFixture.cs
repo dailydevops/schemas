@@ -77,7 +77,7 @@ internal static class PathFixture
                 {
                     "position" => new FocusNode(static c => c.Position),
                     "last" => new FocusNode(static c => c.Size),
-                    _ => throw new InvalidOperationException("Unknown test function: " + n.Name.LocalName),
+                    _ => throw new InvalidOperationException($"Unknown test function: {n.Name.LocalName}"),
                 }
         );
         registry.Register<ComparisonExpression>(
@@ -104,7 +104,7 @@ internal static class PathFixture
         var parsed = XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic);
         if (!parsed)
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(syntax!, expression, Statics, Registry(), out var compiled, out diagnostic);

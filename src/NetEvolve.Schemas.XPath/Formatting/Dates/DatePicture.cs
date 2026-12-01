@@ -288,7 +288,7 @@ internal sealed class DatePicture
             return true;
         }
 
-        if (!IntegerPicture.TryParse(token + ";" + second, out var picture, out problem))
+        if (!IntegerPicture.TryParse($"{token};{second}", out var picture, out problem))
         {
             return false;
         }

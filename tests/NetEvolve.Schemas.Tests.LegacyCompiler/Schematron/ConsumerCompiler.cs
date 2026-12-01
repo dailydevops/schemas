@@ -15,7 +15,7 @@ internal static class ConsumerCompiler
     internal static ConsumerCompilation Compile(string source, LanguageVersion languageVersion)
     {
         var compilation = CSharpCompilation.Create(
-            "Consumer" + Guid.NewGuid().ToString("N"),
+            $"Consumer{Guid.NewGuid().ToString("N")}",
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(languageVersion))],
             _references.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)

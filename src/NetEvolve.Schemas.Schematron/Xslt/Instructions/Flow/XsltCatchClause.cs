@@ -147,6 +147,5 @@ internal sealed class XsltCatchClause
         return frame.Run.TryBindVariable(FirstSlot + variable, value, frame.Focus) == QueryStatus.Ok;
     }
 
-    private static string Literal(string? text) =>
-        "'" + string.Join("''", (text ?? string.Empty).Split((char)39)) + "'";
+    private static string Literal(string? text) => $"'{string.Join("''", (text ?? string.Empty).Split((char)39))}'";
 }

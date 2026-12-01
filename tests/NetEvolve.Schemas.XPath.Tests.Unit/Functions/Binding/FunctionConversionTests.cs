@@ -36,7 +36,7 @@ public class FunctionConversionTests
         var parsed = XsdDecimal.Parse(lexical);
         return parsed.Success
             ? XdmItem.FromDecimal(parsed.Value)
-            : throw new InvalidOperationException("Not a decimal: " + lexical);
+            : throw new InvalidOperationException($"Not a decimal: {lexical}");
     }
 
     private static XdmItem Moment(string lexical, XsdDateTimeKind kind) =>
@@ -267,7 +267,7 @@ public class FunctionConversionTests
     public async Task UntypedAtomic_FractionBeyondTheDigitCap_RaisesFOCA0001() =>
         await BindingHarness.AssertFails(
             Type(XPathItemType.Decimal),
-            One(XdmItem.FromUntypedAtomic("0." + new string('9', 5000))),
+            One(XdmItem.FromUntypedAtomic($"0.{new string('9', 5000)}")),
             "FOCA0001"
         );
 

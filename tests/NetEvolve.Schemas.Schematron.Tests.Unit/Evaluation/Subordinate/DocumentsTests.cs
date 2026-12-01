@@ -12,7 +12,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion.Inclusion
 public class DocumentsTests
 {
     private static string Documents(string attributes = " documents=\"other.xml\"") =>
-        Schema(El("pattern", " id=\"p1\"" + attributes, Failing()));
+        Schema(El("pattern", $" id=\"p1\"{attributes}", Failing()));
 
     [Test]
     public async Task Pattern_Documents_DefaultResolver_DeniesAll()

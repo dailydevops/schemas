@@ -38,7 +38,7 @@ public class ModelGroupDefinitionTests
     [Arguments("all", "All")]
     public async Task GroupDefinition_ReadsEveryCompositor(string tag, string expected)
     {
-        var fixture = ElementFixture.Build("<xs:group name=\"g\"><xs:" + tag + "/></xs:group>");
+        var fixture = ElementFixture.Build($"<xs:group name=\"g\"><xs:{tag}/></xs:group>");
 
         await Assert.That(fixture.Group("g").ModelGroup.Compositor.ToString()).IsEqualTo(expected);
     }
@@ -59,7 +59,7 @@ public class ModelGroupDefinitionTests
     public async Task CompositorWithOccurrenceAttribute_IsASchemaError(string attributes)
     {
         var fixture = ElementFixture.Build(
-            "<xs:group name=\"g\"><xs:all " + attributes + "><xs:element name=\"a\"/></xs:all></xs:group>"
+            $"<xs:group name=\"g\"><xs:all {attributes}><xs:element name=\"a\"/></xs:all></xs:group>"
         );
 
         await Assert.That(fixture.Issues.Count).IsEqualTo(1);

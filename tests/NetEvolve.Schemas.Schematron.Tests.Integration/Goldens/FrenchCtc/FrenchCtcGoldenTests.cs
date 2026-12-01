@@ -16,7 +16,7 @@ using NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.Stage3Documents;
 public class FrenchCtcGoldenTests
 {
     public static IEnumerable<Func<string>> TestSets() =>
-        FrenchCtcRun.LoadManifest().RuleSets.Select(r => (Func<string>)(() => "stage3-" + r.Name));
+        FrenchCtcRun.LoadManifest().RuleSets.Select(r => (Func<string>)(() => $"stage3-{r.Name}"));
 
     [Test]
     [MethodDataSource(nameof(TestSets))]

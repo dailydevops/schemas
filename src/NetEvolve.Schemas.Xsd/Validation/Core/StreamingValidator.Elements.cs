@@ -153,9 +153,7 @@ internal sealed partial class StreamingValidator
                         frame,
                         _textStart,
                         ValidationRules.ComplexType,
-                        "The content type of element "
-                            + Display(frame.QName)
-                            + " is empty, so it must not have character data.",
+                        $"The content type of element {Display(frame.QName)} is empty, so it must not have character data.",
                         "cvc-complex-type.2.1"
                     );
                 }
@@ -302,7 +300,7 @@ internal sealed partial class StreamingValidator
                 parent,
                 location,
                 ValidationRules.ComplexType,
-                "Invalid content was found starting with element " + Display(qname) + ". " + Expected(parent, false),
+                $"Invalid content was found starting with element {Display(qname)}. {Expected(parent, false)}",
                 "cvc-complex-type.2.4"
             );
             return;
@@ -387,11 +385,7 @@ internal sealed partial class StreamingValidator
             Invalid(
                 frame,
                 ValidationRules.Type,
-                "The type "
-                    + Display(declaration.AbsentTypeName)
-                    + " of element "
-                    + Display(declaration.Name)
-                    + " is not declared.",
+                $"The type {Display(declaration.AbsentTypeName)} of element {Display(declaration.Name)} is not declared.",
                 "cvc-type.1"
             );
         }
@@ -401,7 +395,7 @@ internal sealed partial class StreamingValidator
             Invalid(
                 frame,
                 ValidationRules.Elt,
-                "The element declaration " + Display(declaration.Name) + " is abstract.",
+                $"The element declaration {Display(declaration.Name)} is abstract.",
                 "cvc-elt.2"
             );
         }
@@ -416,11 +410,7 @@ internal sealed partial class StreamingValidator
             Invalid(
                 frame,
                 ValidationRules.Type,
-                "The type of element "
-                    + Display(frame.QName)
-                    + " depends on the type "
-                    + Display(absent)
-                    + ", which is not declared.",
+                $"The type of element {Display(frame.QName)} depends on the type {Display(absent)}, which is not declared.",
                 "cvc-type.1"
             );
         }
@@ -559,7 +549,7 @@ internal sealed partial class StreamingValidator
                 frame,
                 Here(frame.Location),
                 ValidationRules.ComplexType,
-                "The content of element " + Display(frame.QName) + " is not complete. " + Expected(frame, true),
+                $"The content of element {Display(frame.QName)} is not complete. {Expected(frame, true)}",
                 "cvc-complex-type.2.4"
             );
         }
@@ -655,7 +645,7 @@ internal sealed partial class StreamingValidator
 
     internal static string Display(XPathQName name) =>
         name.LocalName.Length == 0 ? "(anonymous)"
-        : name.NamespaceName.Length == 0 ? "'" + name.LocalName + "'"
+        : name.NamespaceName.Length == 0 ? $"'{name.LocalName}'"
         : "'{" + name.NamespaceName + "}" + name.LocalName + "'";
 
     private static bool IsWhitespace(ReadOnlySpan<char> text)

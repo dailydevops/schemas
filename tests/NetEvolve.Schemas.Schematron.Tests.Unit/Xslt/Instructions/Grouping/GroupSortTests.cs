@@ -154,9 +154,7 @@ public class GroupSortTests
             By("int:1, 'a'", ".", 10, Sort("current-grouping-key()", null, 11), Members(12))
         );
 
-        await Assert
-            .That(harness.Result())
-            .IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/XTDE1030");
+        await Assert.That(harness.Result()).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/XTDE1030");
     }
 
     [Test]
@@ -166,7 +164,7 @@ public class GroupSortTests
 
         var result = harness.Result();
 
-        await Assert.That(result).IsEqualTo("problem:" + SchematronDiagnosticCodes.EvaluationFailed + "/FOER0000");
+        await Assert.That(result).IsEqualTo($"problem:{SchematronDiagnosticCodes.EvaluationFailed}/FOER0000");
         await Assert.That(harness.Run.CurrentGroup).IsNull();
         await Assert.That(harness.Run.CurrentGroupingKey).IsNull();
     }

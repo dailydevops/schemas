@@ -19,11 +19,11 @@ public class DeviationDataTests
             await Assert
                 .That(string.IsNullOrWhiteSpace(entry.SpecificationReference))
                 .IsFalse()
-                .Because(entry.CaseId + " has no specification reference.");
+                .Because($"{entry.CaseId} has no specification reference.");
             await Assert
                 .That(string.IsNullOrWhiteSpace(entry.Reason))
                 .IsFalse()
-                .Because(entry.CaseId + " has no reason.");
+                .Because($"{entry.CaseId} has no reason.");
         }
     }
 
@@ -56,7 +56,7 @@ public class DeviationDataTests
         cancellationToken.ThrowIfCancellationRequested();
         var document = await File.ReadAllTextAsync(DeviationData.DocumentPath, cancellationToken);
 
-        await Assert.That(document).Contains("baseline-runtime: " + Load().BaselineRuntime);
+        await Assert.That(document).Contains($"baseline-runtime: {Load().BaselineRuntime}");
     }
 
     [Test]

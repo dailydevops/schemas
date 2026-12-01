@@ -181,7 +181,7 @@ public class RegexProgramSearchAutomatonTests
     {
         var program = Compile("(a|b)*c$");
         var limits = RegexStepLimits.Default.WithMaxNfaSteps(maxSteps);
-        var input = new string('a', 50) + "c";
+        var input = $"{new string('a', 50)}c";
 
         await Assert.That(program.Match(input.AsSpan(), limits)).IsEqualTo(Reference(program, input, limits));
     }
@@ -259,7 +259,7 @@ public class RegexProgramSearchAutomatonTests
     {
         // Programs of up to 128 instructions simulate on a stack buffer, larger ones on a rented array.
         var program = Compile(RegexOps.Repeat("a", repeat));
-        var input = "b" + RegexOps.Repeat("a", repeat) + "b";
+        var input = $"b{RegexOps.Repeat("a", repeat)}b";
 
         var result = program.Match(input.AsSpan(), RegexStepLimits.Default, out _);
 

@@ -69,7 +69,7 @@ internal sealed class AssertionHarness : IDisposable
         if (!AssertionCompiler.TryCompile(assertion, Rule, Schema, Binding, in at, Problems, out var compiled))
         {
             throw new InvalidOperationException(
-                "The assertion does not compile: " + string.Join("; ", Problems.Problems.ConvertAll(p => p.Message))
+                $"The assertion does not compile: {string.Join("; ", Problems.Problems.ConvertAll(p => p.Message))}"
             );
         }
 

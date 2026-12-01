@@ -94,7 +94,7 @@ public class AllGroupLimits10Tests
     [Test]
     public async Task GroupReferenceInsideAnAllGroup_IsNotAnElementMember()
     {
-        var fixture = Build(Inner + "<xs:group name=\"g\"><xs:all>\n<xs:group ref=\"t:inner\"/></xs:all></xs:group>");
+        var fixture = Build($"{Inner}<xs:group name=\"g\"><xs:all>\n<xs:group ref=\"t:inner\"/></xs:all></xs:group>");
 
         await Assert.That(CheckDefinition(fixture, XsdVersion.V10)).IsEqualTo(1);
         await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(0);

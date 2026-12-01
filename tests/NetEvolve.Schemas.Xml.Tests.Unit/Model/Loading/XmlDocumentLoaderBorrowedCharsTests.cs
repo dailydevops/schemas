@@ -43,7 +43,7 @@ public class XmlDocumentLoaderBorrowedCharsTests
     public async Task Load_CharSpan_AllocatesNoMoreThanTheMemoryOverload(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var xml = "<r>" + new string('x', 4_096) + "</r>";
+        var xml = $"<r>{new string('x', 4_096)}</r>";
         var memory = xml.AsMemory();
 
         for (var i = 0; i < 5; i++)

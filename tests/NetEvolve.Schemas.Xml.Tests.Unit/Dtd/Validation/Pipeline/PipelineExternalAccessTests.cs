@@ -63,7 +63,7 @@ public class PipelineExternalAccessTests
     public async Task ExternalGeneralEntity_LoadedThroughTheResolver_ReachesTheSteps()
     {
         var resolver = GeneralHarness.Serving("<a>t</a>");
-        var xml = GeneralHarness.Doc(GeneralHarness.ExternalE + "<!ELEMENT doc ANY><!ELEMENT a EMPTY>", "&e;");
+        var xml = GeneralHarness.Doc($"{GeneralHarness.ExternalE}<!ELEMENT doc ANY><!ELEMENT a EMPTY>", "&e;");
         var options = DtdValidatingPipeline.ReaderOptions(LoaderHarness.Open(resolver), null, DocumentUri);
         var sink = new RecordingSink();
 
@@ -85,7 +85,7 @@ public class PipelineExternalAccessTests
     public async Task ExternalGeneralEntity_WithTheFlagOff_IsAFatalStatus()
     {
         var resolver = GeneralHarness.Serving("<a>t</a>");
-        var xml = GeneralHarness.Doc(GeneralHarness.ExternalE + "<!ELEMENT doc ANY>", "&e;");
+        var xml = GeneralHarness.Doc($"{GeneralHarness.ExternalE}<!ELEMENT doc ANY>", "&e;");
         var options = DtdValidationOptions.Default.WithResolver(resolver).WithAllowExternalSubset(true);
 
         var result = Validate(xml, options);

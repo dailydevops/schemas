@@ -68,7 +68,7 @@ public class SchematronEngineConformanceTests
         await Assert
             .That(
                 selection
-                    .Selected.SelectMany(c => c.Bindings.Select(binding => binding + "." + c.TestSet))
+                    .Selected.SelectMany(c => c.Bindings.Select(binding => $"{binding}.{c.TestSet}"))
                     .Distinct(StringComparer.Ordinal)
             )
             .IsEquivalentTo(SchematronEngineRun.TestSets);
@@ -76,7 +76,7 @@ public class SchematronEngineConformanceTests
         {
             var ids = selection
                 .Selected.Where(c =>
-                    c.Bindings.Any(b => string.Equals(b + "." + c.TestSet, testSet, StringComparison.Ordinal))
+                    c.Bindings.Any(b => string.Equals($"{b}.{c.TestSet}", testSet, StringComparison.Ordinal))
                 )
                 .Select(c => c.Id);
             foreach (var id in BaselineFiles.Load(SchematronSuite.BaselineDirectory, testSet).Ids)

@@ -74,11 +74,11 @@ internal static class DocumentsHarness
         var compiled = XPathExpression.TryCompile(expression.AsSpan(), statics, host);
         if (!compiled.Success)
         {
-            return "error:" + compiled.Diagnostic.Code;
+            return $"error:{compiled.Diagnostic.Code}";
         }
 
         var outcome = compiled.Expression!.TryEvaluate(context);
-        return outcome.Status == XPathEvaluationStatus.Ok ? Render(outcome.Value) : "error:" + outcome.Diagnostic.Code;
+        return outcome.Status == XPathEvaluationStatus.Ok ? Render(outcome.Value) : $"error:{outcome.Diagnostic.Code}";
     }
 
     /// <summary>Calls a function instance with arguments given as strings (<c>()</c> is the empty sequence).</summary>
@@ -98,7 +98,7 @@ internal static class DocumentsHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -143,8 +143,8 @@ internal static class DocumentsHarness
             return node.Kind switch
             {
                 XdmNodeKind.Document => "doc",
-                XdmNodeKind.Element => "e:" + LocalName(node),
-                XdmNodeKind.Attribute => "a:" + LocalName(node) + "=" + node.Node.StringValue,
+                XdmNodeKind.Element => $"e:{LocalName(node)}",
+                XdmNodeKind.Attribute => $"a:{LocalName(node)}={node.Node.StringValue}",
                 _ => node.Kind.ToString(),
             };
         }

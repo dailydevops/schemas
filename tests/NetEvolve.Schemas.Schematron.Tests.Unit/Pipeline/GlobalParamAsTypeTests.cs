@@ -74,7 +74,7 @@ public class GlobalParamAsTypeTests
         await Assert
             .That(result.Issues.Any(i => (i.Message + i.Constraint).Contains("XTTE0590", StringComparison.Ordinal)))
             .IsTrue()
-            .Because(string.Join("; ", result.Issues.Select(i => i.Code + " " + i.Message + " " + i.Constraint)));
+            .Because(string.Join("; ", result.Issues.Select(i => $"{i.Code} {i.Message} {i.Constraint}")));
     }
 
     [Test]

@@ -52,32 +52,29 @@ internal static class PipelineHarness
         public void EndDocument() => Events.Add("EndDocument");
 
         public void StartElement(XmlName name, XmlPosition position) =>
-            Events.Add("<" + Names.GetString(name.Local) + "@" + position.Line + ":" + position.Column);
+            Events.Add($"<{Names.GetString(name.Local)}@{position.Line}:{position.Column}");
 
         public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) =>
-            Events.Add("#" + Names.GetString(prefix) + "=" + Names.GetString(uri));
+            Events.Add($"#{Names.GetString(prefix)}={Names.GetString(uri)}");
 
         public void Attribute(XmlName name, ReadOnlySpan<char> value) =>
-            Events.Add("@" + Names.GetString(name.Local) + "=" + value.ToString());
+            Events.Add($"@{Names.GetString(name.Local)}={value.ToString()}");
 
         public void AttributeInfo(in ValidationAttributeInfo attribute) =>
-            Events.Add(
-                "info:" + attribute.Name.ToString() + ":" + attribute.DeclaredType + ":" + attribute.IsSpecified
-            );
+            Events.Add($"info:{attribute.Name.ToString()}:{attribute.DeclaredType}:{attribute.IsSpecified}");
 
         public void EndAttributes() => Events.Add("EndAttributes");
 
-        public void EndElement(XmlName name) => Events.Add("/" + Names.GetString(name.Local));
+        public void EndElement(XmlName name) => Events.Add($"/{Names.GetString(name.Local)}");
 
-        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
-            Events.Add("text:" + kind + ":" + text.ToString());
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) => Events.Add($"text:{kind}:{text.ToString()}");
 
-        public void Comment(ReadOnlySpan<char> text) => Events.Add("comment:" + text.ToString());
+        public void Comment(ReadOnlySpan<char> text) => Events.Add($"comment:{text.ToString()}");
 
         public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) =>
-            Events.Add("pi:" + Names.GetString(target) + ":" + data.ToString());
+            Events.Add($"pi:{Names.GetString(target)}:{data.ToString()}");
 
-        public void Doctype(in XmlDoctypeInfo doctype) => Events.Add("doctype:" + doctype.Name.ToString());
+        public void Doctype(in XmlDoctypeInfo doctype) => Events.Add($"doctype:{doctype.Name.ToString()}");
     }
 
     /// <summary>A struct sink that counts the elements; it keeps its state only when the pipeline hands it back.</summary>
@@ -123,16 +120,12 @@ internal static class PipelineHarness
         {
             var parts = new List<string>
             {
-                element.Name.ToString() + "@" + element.Position.Line + ":" + element.Position.Column,
+                $"{element.Name.ToString()}@{element.Position.Line}:{element.Position.Column}",
             };
             foreach (var attribute in element.Attributes.Span)
             {
                 parts.Add(
-                    attribute.Name.ToString()
-                        + "="
-                        + attribute.Value.ToString()
-                        + ":"
-                        + (attribute.DeclaredType?.ToString() ?? "-")
+                    $"{attribute.Name.ToString()}={attribute.Value.ToString()}:{(attribute.DeclaredType?.ToString() ?? "-")}"
                         + (attribute.IsSpecified ? string.Empty : "!")
                         + (attribute.IsChangedByNormalization ? "~" : string.Empty)
                 );
@@ -150,7 +143,7 @@ internal static class PipelineHarness
         public void ProcessingInstruction(in XmlPosition position) { }
 
         public void EndElement(in ValidationElement element) =>
-            Elements.Add("/" + element.Name.ToString() + "@" + element.Position.Line + ":" + element.Position.Column);
+            Elements.Add($"/{element.Name.ToString()}@{element.Position.Line}:{element.Position.Column}");
 
         public void EndDocument() { }
     }

@@ -155,9 +155,9 @@ internal static class XmlConfOutputRunner
     private static string Identifiers(XmlNotation notation) =>
         (notation.PublicId, notation.SystemId) switch
         {
-            (not null, not null) => " PUBLIC '" + notation.PublicId + "' '" + notation.SystemId + "'",
-            (not null, null) => " PUBLIC '" + notation.PublicId + "'",
-            _ => " SYSTEM '" + notation.SystemId + "'",
+            (not null, not null) => $" PUBLIC '{notation.PublicId}' '{notation.SystemId}'",
+            (not null, null) => $" PUBLIC '{notation.PublicId}'",
+            _ => $" SYSTEM '{notation.SystemId}'",
         };
 
     // The same detection as the cases of the pipeline reader: UTF-16 by its byte order mark, otherwise one byte per character.

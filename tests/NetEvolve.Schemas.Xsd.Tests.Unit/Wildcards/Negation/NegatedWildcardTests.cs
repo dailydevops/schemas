@@ -53,8 +53,8 @@ public class NegatedWildcardTests
     )
     {
         var node = attributeWildcard
-            ? Parse("<xs:any/>", "<xs:anyAttribute " + attributes + "/>")
-            : Parse("<xs:any " + attributes + "/>");
+            ? Parse("<xs:any/>", $"<xs:anyAttribute {attributes}/>")
+            : Parse($"<xs:any {attributes}/>");
         return NegatedWildcard.TryCreate(
             node,
             new SchemaNamespaceScope(scopeNamespace, false),
@@ -152,7 +152,7 @@ public class NegatedWildcardTests
     [Arguments("strict", "Strict")]
     public async Task TryCreate_ReadsProcessContents(string value, string expected)
     {
-        var created = TryCreate("processContents=\"" + value + "\"", false, out var wildcard);
+        var created = TryCreate($"processContents=\"{value}\"", false, out var wildcard);
 
         await Assert.That(created).IsTrue();
         await Assert.That(wildcard!.ProcessContents).IsEqualTo(Enum.Parse<XsdProcessContents>(expected));

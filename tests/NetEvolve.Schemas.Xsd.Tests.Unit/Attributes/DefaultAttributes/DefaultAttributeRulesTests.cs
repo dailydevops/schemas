@@ -56,9 +56,7 @@ public class DefaultAttributeRulesTests
     private static SchemaSyntaxNode Schema(string attributes)
     {
         var (document, _) = SchemaFixture.Parse(
-            "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:t=\"urn:test\" targetNamespace=\"urn:test\" "
-                + attributes
-                + "/>"
+            $"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:t=\"urn:test\" targetNamespace=\"urn:test\" {attributes}/>"
         );
         return document.Root!;
     }

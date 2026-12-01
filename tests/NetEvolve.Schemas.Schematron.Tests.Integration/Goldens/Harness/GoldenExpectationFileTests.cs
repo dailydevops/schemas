@@ -14,7 +14,7 @@ public class GoldenExpectationFileTests
 
     private static string Write(string json)
     {
-        var path = Path.Combine(Path.GetTempPath(), "golden-expect-" + Guid.NewGuid().ToString("N") + ".json");
+        var path = Path.Combine(Path.GetTempPath(), $"golden-expect-{Guid.NewGuid().ToString("N")}.json");
         File.WriteAllText(path, json);
         return path;
     }
@@ -82,7 +82,7 @@ public class GoldenExpectationFileTests
     [Test]
     public async Task Load_MissingFile_ThrowsGoldenSourceExceptionNamingTheFile()
     {
-        var path = Path.Combine(Path.GetTempPath(), "golden-expect-missing-" + Guid.NewGuid().ToString("N") + ".json");
+        var path = Path.Combine(Path.GetTempPath(), $"golden-expect-missing-{Guid.NewGuid().ToString("N")}.json");
 
         var ex = await Assert.ThrowsAsync<GoldenSourceException>(() =>
         {

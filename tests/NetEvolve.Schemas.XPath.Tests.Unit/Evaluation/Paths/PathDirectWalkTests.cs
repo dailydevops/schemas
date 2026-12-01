@@ -74,6 +74,6 @@ public class PathDirectWalkTests
     private static string PredicateOnEveryStep(string expression) =>
         string.Join(
             "/",
-            System.Linq.Enumerable.Select(expression.Split('/'), static s => s.Length == 0 ? s : s + "[1 = 1]")
+            System.Linq.Enumerable.Select(expression.Split('/'), static s => s.Length == 0 ? s : $"{s}[1 = 1]")
         );
 }

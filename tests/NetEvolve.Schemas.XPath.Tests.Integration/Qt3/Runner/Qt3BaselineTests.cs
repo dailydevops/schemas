@@ -33,7 +33,7 @@ public class Qt3BaselineTests
             foreach (var id in baseline.Ids)
             {
                 owners[id] = owners.GetValueOrDefault(id) + 1;
-                if (!id.StartsWith(testSet + "/", StringComparison.Ordinal))
+                if (!id.StartsWith($"{testSet}/", StringComparison.Ordinal))
                 {
                     foreign.Add($"{testSet}.txt: {id}");
                 }

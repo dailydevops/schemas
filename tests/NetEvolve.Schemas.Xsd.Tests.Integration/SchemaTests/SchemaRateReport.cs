@@ -18,7 +18,7 @@ internal static class SchemaRateReport
     /// <param name="testSet">The test set.</param>
     /// <param name="caseId">The case id.</param>
     /// <returns>The key.</returns>
-    public static string KeyOf(string testSet, string caseId) => testSet + "|" + caseId;
+    public static string KeyOf(string testSet, string caseId) => $"{testSet}|{caseId}";
 
     /// <summary>Publishes the rate of the schema tests among the results.</summary>
     /// <param name="results">The case results of the run.</param>

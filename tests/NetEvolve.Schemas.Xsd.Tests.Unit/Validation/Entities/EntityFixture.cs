@@ -60,7 +60,7 @@ internal static class EntityFixture
 
     /// <summary>Wraps the content of the root element into a document with the given internal subset, none for <see langword="null"/>.</summary>
     public static string Document(string? subset, string content) =>
-        (subset is null ? string.Empty : "<!DOCTYPE r [" + subset + "]>\n") + "<r>\n" + content + "</r>";
+        $"{(subset is null ? string.Empty : $"<!DOCTYPE r [{subset}]>\n")}<r>\n{content}</r>";
 
     /// <summary>Runs the instance with an <see cref="EntityListener"/>, with DTD processing on.</summary>
     public static IReadOnlyList<ValidationIssue> Run(SchemaFixture schema, string xml) =>
@@ -93,7 +93,7 @@ internal static class EntityFixture
         var status = reader.Pump(ref sink);
         if (status != XmlReadStatus.Completed)
         {
-            throw new InvalidOperationException("The instance is not well-formed: " + reader.Diagnostic?.Message);
+            throw new InvalidOperationException($"The instance is not well-formed: {reader.Diagnostic?.Message}");
         }
 
         return collector.ToResult().Issues;

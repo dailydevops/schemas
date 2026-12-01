@@ -94,6 +94,6 @@ internal static class CoreParserFixture
         );
         return result && schema is not null
             ? schema
-            : throw new InvalidOperationException("The fixture document must parse; problems: " + problems.Count);
+            : throw new InvalidOperationException($"The fixture document must parse; problems: {problems.Count}");
     }
 }

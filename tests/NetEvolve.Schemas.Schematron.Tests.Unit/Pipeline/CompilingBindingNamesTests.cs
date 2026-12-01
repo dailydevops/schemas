@@ -44,7 +44,7 @@ public class CompilingBindingNamesTests
     public async Task Record_NameSetBeyondTheCap_StopsCollecting()
     {
         var binding = new CompilingBinding(new NoBinding());
-        var text = string.Join(' ', System.Linq.Enumerable.Range(0, 5000).Select(i => "n" + i));
+        var text = string.Join(' ', System.Linq.Enumerable.Range(0, 5000).Select(i => $"n{i}"));
 
         binding.Record(text.AsSpan(), Scope());
 
@@ -72,7 +72,7 @@ public class CompilingBindingNamesTests
     public async Task Record_NamespaceNameAtTheCap_IsNotAdded()
     {
         var binding = new CompilingBinding(new NoBinding());
-        var text = string.Join(' ', System.Linq.Enumerable.Range(0, 4095).Select(i => "n" + i));
+        var text = string.Join(' ', System.Linq.Enumerable.Range(0, 4095).Select(i => $"n{i}"));
         binding.Record(text.AsSpan(), Scope());
 
         binding.Record("cbc:last cbc:more".AsSpan(), Scope());

@@ -121,7 +121,7 @@ internal static class XIncludeRunner
         }
         catch (XmlParseException failure)
         {
-            return xcase.Type == XIncludeCaseType.Error ? null : "The input is not well formed: " + failure.Message;
+            return xcase.Type == XIncludeCaseType.Error ? null : $"The input is not well formed: {failure.Message}";
         }
 
         if (xcase.Type == XIncludeCaseType.Error)
@@ -145,7 +145,7 @@ internal static class XIncludeRunner
         }
         catch (Exception failure) when (failure is XmlParseException or IOException)
         {
-            return "The reference result cannot be read: " + failure.Message;
+            return $"The reference result cannot be read: {failure.Message}";
         }
 
         var actual = XIncludeCanonicalForm.Of(merged);
@@ -154,5 +154,5 @@ internal static class XIncludeRunner
             : $"The merged tree differs from the reference result. Expected {Shorten(expected)} but was {Shorten(actual)}.";
     }
 
-    private static string Shorten(string text) => text.Length <= 200 ? text : text[..200] + "...";
+    private static string Shorten(string text) => text.Length <= 200 ? text : $"{text[..200]}...";
 }

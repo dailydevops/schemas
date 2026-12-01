@@ -94,7 +94,7 @@ public class OpenContentValidationTests
     [Test]
     public async Task Interleave_StillRequiresTheDeclaredContent()
     {
-        var issues = Run(Schema(AThenB(), OwnOpen(OpenContentMode.Interleave)), "<r" + Foreign + "><a/><f:x/></r>");
+        var issues = Run(Schema(AThenB(), OwnOpen(OpenContentMode.Interleave)), $"<r{Foreign}><a/><f:x/></r>");
 
         await AssertContentIssue(issues, "cvc-complex-type.2.4", "'b'");
     }
@@ -134,8 +134,8 @@ public class OpenContentValidationTests
         );
         var schema = Schema(content, OwnOpen(OpenContentMode.Suffix));
 
-        var ok = Run(schema, "<r" + Foreign + "><a/><b/><f:x/></r>");
-        var bad = Run(schema, "<r" + Foreign + "><a/><f:x/><b/></r>");
+        var ok = Run(schema, $"<r{Foreign}><a/><b/><f:x/></r>");
+        var bad = Run(schema, $"<r{Foreign}><a/><f:x/><b/></r>");
 
         await Assert.That(ok.Count).IsEqualTo(0);
         await AssertContentIssue(bad, "cvc-complex-type.2.4", "'b'");
@@ -148,7 +148,7 @@ public class OpenContentValidationTests
     {
         var schema = Schema(AThenB(), defaultOpenContent: Open(OpenContentMode.Interleave));
 
-        var issues = Run(schema, "<r" + Foreign + "><a/><f:x/><b/></r>");
+        var issues = Run(schema, $"<r{Foreign}><a/><f:x/><b/></r>");
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -158,7 +158,7 @@ public class OpenContentValidationTests
     {
         var withDefault = Schema(AThenB(), defaultOpenContent: Open(OpenContentMode.Interleave));
         var removed = Schema(AThenB(), OwnOpen(OpenContentMode.None), Open(OpenContentMode.Interleave));
-        var xml = "<r" + Foreign + "><a/><f:x/><b/></r>";
+        var xml = $"<r{Foreign}><a/><f:x/><b/></r>";
 
         await Assert.That(Run(withDefault, xml).Count).IsEqualTo(0);
         await AssertContentIssue(Run(removed, xml), "cvc-complex-type.2.4", "urn:foreign");
@@ -168,7 +168,7 @@ public class OpenContentValidationTests
     public async Task DefaultOpenContent_ForEmptyContent_AppliesOnlyWithAppliesToEmpty()
     {
         var wildcard = SchemaFixture.Wild("##other", XsdProcessContents.Lax);
-        var xml = "<r" + Foreign + "><f:x/></r>";
+        var xml = $"<r{Foreign}><f:x/></r>";
 
         var without = new SchemaFixture();
         without.Global(
@@ -240,9 +240,9 @@ public class OpenContentValidationTests
         var schema = Schema(AThenB(), OwnOpen(OpenContentMode.Interleave, "##other", XsdProcessContents.Strict));
         schema.Global("x", schema.Empty(), namespaceName: "urn:foreign");
 
-        var known = Run(schema, "<r" + Foreign + "><a/><f:x/><b/></r>");
-        var unknown = Run(schema, "<r" + Foreign + "><a/><f:y/><b/></r>");
-        var invalid = Run(schema, "<r" + Foreign + "><a/><f:x>text</f:x><b/></r>");
+        var known = Run(schema, $"<r{Foreign}><a/><f:x/><b/></r>");
+        var unknown = Run(schema, $"<r{Foreign}><a/><f:y/><b/></r>");
+        var invalid = Run(schema, $"<r{Foreign}><a/><f:x>text</f:x><b/></r>");
 
         await Assert.That(known.Count).IsEqualTo(0);
         await Assert.That(unknown.Count).IsEqualTo(1);
@@ -256,7 +256,7 @@ public class OpenContentValidationTests
     {
         var schema = Schema(AThenB(), OwnOpen(OpenContentMode.Interleave, "##other", XsdProcessContents.Skip));
 
-        var issues = Run(schema, "<r" + Foreign + "><a/><f:x><anything at=\"all\"/></f:x><b/></r>");
+        var issues = Run(schema, $"<r{Foreign}><a/><f:x><anything at=\"all\"/></f:x><b/></r>");
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -273,8 +273,8 @@ public class OpenContentValidationTests
         var schema = Schema(content, OwnOpen(OpenContentMode.Interleave));
         schema.Version = XsdVersion.V10;
 
-        var ok = Run(schema, "<r" + Foreign + "><f:x/><b/><f:x/><a/><f:x/></r>");
-        var missing = Run(schema, "<r" + Foreign + "><f:x/><b/></r>");
+        var ok = Run(schema, $"<r{Foreign}><f:x/><b/><f:x/><a/><f:x/></r>");
+        var missing = Run(schema, $"<r{Foreign}><f:x/><b/></r>");
 
         await Assert.That(ok.Count).IsEqualTo(0);
         await Assert.That(missing.Count).IsEqualTo(1);
@@ -286,7 +286,7 @@ public class OpenContentValidationTests
     {
         var schema = Schema(AThenB(), OwnOpen(OpenContentMode.Interleave), mixed: true);
 
-        var issues = Run(schema, "<r" + Foreign + ">t<a/>u<f:x/>v<b/>w</r>");
+        var issues = Run(schema, $"<r{Foreign}>t<a/>u<f:x/>v<b/>w</r>");
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -308,7 +308,7 @@ public class OpenContentValidationTests
         );
         schema.Global("r", parent);
 
-        var issues = Run(schema, "<r" + Foreign + "><f:x/><c><a/></c><c><f:x/><a/></c></r>");
+        var issues = Run(schema, $"<r{Foreign}><f:x/><c><a/></c><c><f:x/><a/></c></r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Constraint).IsEqualTo("cvc-complex-type.2.4");
@@ -335,7 +335,7 @@ public class OpenContentValidationTests
 
         // The wildcard allows every name, so it would take the a that the run refuses at its ceiling; the engine limit is
         // reported instead.
-        var issues = Run(Schema(content, OwnOpen(mode, "##any")), "<r>" + elements + "</r>");
+        var issues = Run(Schema(content, OwnOpen(mode, "##any")), $"<r>{elements}</r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Code).IsEqualTo(ValidationHarness.Code("engine-content-model-run"));
@@ -364,7 +364,7 @@ public class OpenContentValidationTests
             SchemaFixture.Part("b", SchemaFixture.Simple("string"), 0, 1)
         );
 
-        var issues = Run(Schema(content, OwnOpen(OpenContentMode.Suffix)), "<r" + Foreign + "><a/><f:x/><b/></r>");
+        var issues = Run(Schema(content, OwnOpen(OpenContentMode.Suffix)), $"<r{Foreign}><a/><f:x/><b/></r>");
 
         await AssertContentIssue(
             issues,

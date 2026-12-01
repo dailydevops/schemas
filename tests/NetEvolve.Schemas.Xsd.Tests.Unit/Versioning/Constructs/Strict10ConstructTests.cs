@@ -269,7 +269,7 @@ public class Strict10ConstructTests
         while (queue.Count > 0)
         {
             var (name, parent) = queue.Dequeue();
-            if (!seen.Add(name + "@" + parent))
+            if (!seen.Add($"{name}@{parent}"))
             {
                 continue;
             }
@@ -279,7 +279,7 @@ public class Strict10ConstructTests
             {
                 if (!Strict10ConstructTable.HasElement(name))
                 {
-                    missing.Add("element " + name);
+                    missing.Add($"element {name}");
                 }
             }
             else
@@ -291,7 +291,7 @@ public class Strict10ConstructTests
                         && !Strict10ConstructTable.HasAttribute(attribute.Name)
                     )
                     {
-                        missing.Add("attribute " + attribute.Name + " on " + name);
+                        missing.Add($"attribute {attribute.Name} on {name}");
                     }
                 }
             }

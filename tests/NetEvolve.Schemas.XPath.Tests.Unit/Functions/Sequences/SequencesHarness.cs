@@ -120,7 +120,7 @@ internal static class SequencesHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 
@@ -128,7 +128,7 @@ internal static class SequencesHarness
     internal static XPathFunction Resolve(string local, int arity) =>
         TryResolve(local, arity, out var function)
             ? function!
-            : throw new InvalidOperationException(local + " is not registered for " + arity + " arguments.");
+            : throw new InvalidOperationException($"{local} is not registered for {arity} arguments.");
 
     /// <summary>Calls a function with sequences that the caller built, in a fresh evaluation context.</summary>
     internal static XdmSequence CallWith(string local, params XdmSequence[] arguments)
@@ -181,7 +181,7 @@ internal static class SequencesHarness
             "float" => XdmItem.FromFloat((float)ParseFloating(payload)),
             "date" => XdmItem.FromDateTime(XsdDateTime.Parse(payload, XsdDateTimeKind.Date, XsdVersion.V10).Value),
             "duration" => XdmItem.FromDuration(XsdDuration.Parse(payload, DurationKind.Duration).Value),
-            _ => throw new ArgumentException("Unknown item kind " + kind, nameof(text)),
+            _ => throw new ArgumentException($"Unknown item kind {kind}", nameof(text)),
         };
     }
 
@@ -206,47 +206,47 @@ internal static class SequencesHarness
     {
         if (item.TryGetNode(out var node))
         {
-            return "node:" + PathOf(node);
+            return $"node:{PathOf(node)}";
         }
 
         if (item.TryGetAnyUri(out var uri))
         {
-            return "anyURI:" + uri;
+            return $"anyURI:{uri}";
         }
 
         if (item.TryGetFloat(out var single))
         {
-            return "float:" + CastFixture.RenderFloat(single);
+            return $"float:{CastFixture.RenderFloat(single)}";
         }
 
         if (item.TryGetDouble(out var wide))
         {
-            return "double:" + CastFixture.RenderDouble(wide);
+            return $"double:{CastFixture.RenderDouble(wide)}";
         }
 
         if (item.TryGetDateTime(out var date))
         {
-            return "date:" + date;
+            return $"date:{date}";
         }
 
         if (item.TryGetDuration(out var duration))
         {
-            return "duration:" + duration;
+            return $"duration:{duration}";
         }
 
         if (item.TryGetDecimal(out var number))
         {
-            return "decimal:" + number;
+            return $"decimal:{number}";
         }
 
         if (item.TryGetUntypedAtomic(out var untyped))
         {
-            return "untypedAtomic:" + untyped;
+            return $"untypedAtomic:{untyped}";
         }
 
         if (item.TryGetString(out var text))
         {
-            return "string:" + text;
+            return $"string:{text}";
         }
 
         if (item.TryGetBoolean(out var boolean) && item.Kind == XdmItemKind.Boolean)
@@ -255,8 +255,8 @@ internal static class SequencesHarness
         }
 
         return item.TryGetInteger(out var integer)
-            ? "integer:" + integer.ToString(CultureInfo.InvariantCulture)
-            : "other:" + item.Kind;
+            ? $"integer:{integer.ToString(CultureInfo.InvariantCulture)}"
+            : $"other:{item.Kind}";
     }
 
     private static double ParseFloating(string payload) =>
@@ -287,7 +287,7 @@ internal static class SequencesHarness
         var parent = node.Parent();
         if (node.Kind == XdmNodeKind.Attribute)
         {
-            return PathOf(parent) + "@" + node.Tree!.Names.GetString(node.Name().Local);
+            return $"{PathOf(parent)}@{node.Tree!.Names.GetString(node.Name().Local)}";
         }
 
         var position = 0;
@@ -301,7 +301,7 @@ internal static class SequencesHarness
             position++;
         }
 
-        return PathOf(parent) + "/" + position.ToString(CultureInfo.InvariantCulture);
+        return $"{PathOf(parent)}/{position.ToString(CultureInfo.InvariantCulture)}";
     }
 
     private static XPathNode ResolveNode(string path)
@@ -332,7 +332,7 @@ internal static class SequencesHarness
             }
         }
 
-        throw new ArgumentException("No attribute " + attribute + " at " + path, nameof(path));
+        throw new ArgumentException($"No attribute {attribute} at {path}", nameof(path));
     }
 
     private static Dictionary<string, XmlDocumentTree> BuildAll()

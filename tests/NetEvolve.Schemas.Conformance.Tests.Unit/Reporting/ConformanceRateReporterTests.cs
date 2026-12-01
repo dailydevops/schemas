@@ -186,7 +186,7 @@ public class ConformanceRateReporterTests
     {
         var text = ConformanceRateReporter.Render("P", "net10.0", Failing("s", "c", new string('a', 400)));
 
-        await Assert.That(text).EndsWith("`: " + new string('a', 300) + "...\n");
+        await Assert.That(text).EndsWith($"`: {new string('a', 300)}...\n");
     }
 
     [Test]

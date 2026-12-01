@@ -37,8 +37,8 @@ public class OpenContentAllGroup11Tests
     {
         var schema = Schema(OpenContentMode.Interleave);
 
-        var valid = ValidationHarness.Run(schema, "<r" + Foreign + "><a/><f:z/><a/><b/></r>");
-        var invalid = ValidationHarness.Run(schema, "<r" + Foreign + "><a/><f:z/></r>");
+        var valid = ValidationHarness.Run(schema, $"<r{Foreign}><a/><f:z/><a/><b/></r>");
+        var invalid = ValidationHarness.Run(schema, $"<r{Foreign}><a/><f:z/></r>");
 
         await Assert.That(valid.Count).IsEqualTo(0);
         await Assert.That(invalid.Count).IsEqualTo(1);
@@ -50,9 +50,9 @@ public class OpenContentAllGroup11Tests
     {
         var schema = Schema(OpenContentMode.Suffix);
 
-        var valid = ValidationHarness.Run(schema, "<r" + Foreign + "><b/><a/><f:z/></r>");
-        var early = ValidationHarness.Run(schema, "<r" + Foreign + "><b/><f:z/><a/></r>");
-        var incomplete = ValidationHarness.Run(schema, "<r" + Foreign + "><b/><f:z/></r>");
+        var valid = ValidationHarness.Run(schema, $"<r{Foreign}><b/><a/><f:z/></r>");
+        var early = ValidationHarness.Run(schema, $"<r{Foreign}><b/><f:z/><a/></r>");
+        var incomplete = ValidationHarness.Run(schema, $"<r{Foreign}><b/><f:z/></r>");
 
         await Assert.That(valid.Count).IsEqualTo(0);
         await Assert.That(early.Count).IsEqualTo(0 + 1);

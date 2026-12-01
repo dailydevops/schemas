@@ -140,7 +140,7 @@ public class XPathDefaultNamespaceEvaluationTests
     public async Task DefaultNamespace_MatchesTheDefaultNamespaceOfTheSchemaDocument()
     {
         var issues = Run(
-            Schema(" xmlns=\"urn:t\"" + Attr("##defaultNamespace"), Unique("e", null, "k", null)),
+            Schema($" xmlns=\"urn:t\"{Attr("##defaultNamespace")}", Unique("e", null, "k", null)),
             EqualChildren
         );
 

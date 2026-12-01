@@ -131,7 +131,7 @@ internal sealed class DocumentPool
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(absolute);
 
-        var key = encoding is null ? absolute : absolute + "\0" + encoding;
+        var key = encoding is null ? absolute : $"{absolute}\0{encoding}";
         if (!_texts.TryGetValue(key, out var entry))
         {
             entry = TryReserveRequest()

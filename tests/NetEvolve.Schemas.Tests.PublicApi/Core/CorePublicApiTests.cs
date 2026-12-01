@@ -43,6 +43,6 @@ internal sealed class CorePublicApiTests
     private static string VerifiedFile(string targetFramework, [CallerFilePath] string sourceFile = "") =>
         Path.Combine(
             Path.GetDirectoryName(sourceFile)!,
-            PublicApiHarness.SnapshotName(AssemblyName, targetFramework) + ".verified.txt"
+            $"{PublicApiHarness.SnapshotName(AssemblyName, targetFramework)}.verified.txt"
         );
 }

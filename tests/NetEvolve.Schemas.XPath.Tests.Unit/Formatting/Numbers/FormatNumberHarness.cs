@@ -91,7 +91,7 @@ internal static class FormatNumberHarness
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 

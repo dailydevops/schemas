@@ -44,7 +44,7 @@ internal static class CastTargetResolver
 
         if (!table.IsTarget(id))
         {
-            var written = name.Prefix is null ? name.LocalName : name.Prefix + ":" + name.LocalName;
+            var written = name.Prefix is null ? name.LocalName : $"{name.Prefix}:{name.LocalName}";
             var diagnostic = XPathDiagnostic.Create(
                 XPathErrorCodes.XPST0051,
                 name.Location.Offset,

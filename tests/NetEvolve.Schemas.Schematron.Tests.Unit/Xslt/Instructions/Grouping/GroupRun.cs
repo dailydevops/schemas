@@ -33,7 +33,7 @@ internal sealed class GroupRun(GroupBinding owner) : IXsltGroupRun
         set
         {
             _group = value;
-            Writes.Add("group:" + (value is { } g ? g.Count.ToString(CultureInfo.InvariantCulture) : "-"));
+            Writes.Add($"group:{(value is { } g ? g.Count.ToString(CultureInfo.InvariantCulture) : "-")}");
         }
     }
 
@@ -43,7 +43,7 @@ internal sealed class GroupRun(GroupBinding owner) : IXsltGroupRun
         set
         {
             _key = value;
-            Writes.Add("key:" + (value is { } k ? (k.Count == 0 ? "empty" : GroupBinding.Show(k[0])) : "-"));
+            Writes.Add($"key:{(value is { } k ? (k.Count == 0 ? "empty" : GroupBinding.Show(k[0])) : "-")}");
         }
     }
 

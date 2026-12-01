@@ -33,7 +33,7 @@ internal static class LimitsFixture
             static (n, c) =>
                 string.Equals(n.Name.LocalName, "repeat", StringComparison.Ordinal)
                     ? new RepeatStandIn(n.Location, c.Lower(n.Arguments[0]), c.Lower(n.Arguments[1]))
-                    : throw new InvalidOperationException("Unknown test function: " + n.Name.LocalName)
+                    : throw new InvalidOperationException($"Unknown test function: {n.Name.LocalName}")
         );
         return registry;
     }
@@ -43,7 +43,7 @@ internal static class LimitsFixture
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(

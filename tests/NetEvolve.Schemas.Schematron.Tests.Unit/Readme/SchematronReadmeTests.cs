@@ -206,7 +206,7 @@ public class SchematronReadmeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Directory.CreateDirectory(
-            Path.Combine(Path.GetTempPath(), "schematron-readme-" + Guid.NewGuid().ToString("N"))
+            Path.Combine(Path.GetTempPath(), $"schematron-readme-{Guid.NewGuid().ToString("N")}")
         );
         try
         {
@@ -355,7 +355,7 @@ public class SchematronReadmeTests
             await Assert
                 .That(async () => await SchemaValidator.ForSchematron(Binding(name)).BuildAsync(cancellationToken))
                 .ThrowsNothing();
-            await Assert.That(Row(readme, "`" + name + "`")![1]).StartsWith("supported");
+            await Assert.That(Row(readme, $"`{name}`")![1]).StartsWith("supported");
         }
 
         foreach (var name in OtherBindings)
@@ -363,7 +363,7 @@ public class SchematronReadmeTests
             var failure = await Failure(Binding(name), cancellationToken);
 
             await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.BindingUnsupported);
-            await Assert.That(Row(readme, "`" + name + "`")![1]).DoesNotStartWith("supported");
+            await Assert.That(Row(readme, $"`{name}`")![1]).DoesNotStartWith("supported");
         }
     }
 
@@ -374,7 +374,7 @@ public class SchematronReadmeTests
 
         foreach (var name in OtherBindings)
         {
-            var status = Row(readme, "`" + name + "`")![1];
+            var status = Row(readme, $"`{name}`")![1];
             var hasId =
                 status.StartsWith("planned", StringComparison.Ordinal)
                     && status.Contains("SCH-21", StringComparison.Ordinal)
@@ -396,7 +396,7 @@ public class SchematronReadmeTests
         foreach (var local in XsltElementNames.All())
         {
             var name = new XPathQName(XsltInstructionRegistry.Namespace, local);
-            var listed = Row(readme, "`xsl:" + local + "`");
+            var listed = Row(readme, $"`xsl:{local}`");
             if (listed is { Length: > 2 } && HasStage(listed[2]))
             {
                 stageRows++;
@@ -409,8 +409,8 @@ public class SchematronReadmeTests
 
             rows++;
             var row = listed;
-            await Assert.That(row).IsNotNull().Because("xsl:" + local);
-            await Assert.That(HasStage(row![2])).IsTrue().Because("xsl:" + local);
+            await Assert.That(row).IsNotNull().Because($"xsl:{local}");
+            await Assert.That(HasStage(row![2])).IsTrue().Because($"xsl:{local}");
         }
 
         // Every registered instruction has a staged row, and no other xsl: element has one.
@@ -444,7 +444,7 @@ public class SchematronReadmeTests
                 continue;
             }
 
-            var token = "`xsl:" + local + "`";
+            var token = $"`xsl:{local}`";
             var found = false;
             foreach (var line in lines)
             {
@@ -455,7 +455,7 @@ public class SchematronReadmeTests
                     );
             }
 
-            await Assert.That(found).IsTrue().Because("xsl:" + local);
+            await Assert.That(found).IsTrue().Because($"xsl:{local}");
         }
     }
 
@@ -480,7 +480,7 @@ public class SchematronReadmeTests
 
         await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
         await Assert.That(failure.Issues[0].Code.ToString()).IsEqualTo("NES3204");
-        await Assert.That(failure.Issues[0].Message).Contains("xsl:" + element);
+        await Assert.That(failure.Issues[0].Message).Contains($"xsl:{element}");
     }
 
     [Test]
@@ -527,7 +527,7 @@ public class SchematronReadmeTests
     public async Task DocumentTypeDeclaration_InTheSchema_IsRejected(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var failure = await Failure("<!DOCTYPE sch:schema>" + OrderSchema, cancellationToken);
+        var failure = await Failure($"<!DOCTYPE sch:schema>{OrderSchema}", cancellationToken);
 
         await Assert.That(failure.Issues[0].Code.Number).IsLessThan(3000);
     }
@@ -811,7 +811,7 @@ public class SchematronReadmeTests
     // The trimmed cells of the first table row whose first cell is the given text, or null.
     private static string[]? Row(string readme, string firstCell)
     {
-        var prefix = "| " + firstCell + " |";
+        var prefix = $"| {firstCell} |";
         foreach (var line in readme.Split('\n'))
         {
             if (line.StartsWith(prefix, StringComparison.Ordinal))

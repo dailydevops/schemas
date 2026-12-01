@@ -137,7 +137,7 @@ internal sealed class GlobalFixture
         var table = Table(0, [.. globals]);
         if (!TryPlan(schema, table, out var plan))
         {
-            throw new InvalidOperationException("The scopes do not plan: " + Codes(Problems));
+            throw new InvalidOperationException($"The scopes do not plan: {Codes(Problems)}");
         }
 
         var run = new MiniRun();
@@ -173,7 +173,7 @@ internal sealed class GlobalFixture
         var codes = new List<string>();
         foreach (var problem in problems.Problems)
         {
-            codes.Add(problem.Code + (problem.Constraint is null ? string.Empty : "/" + problem.Constraint));
+            codes.Add(problem.Code + (problem.Constraint is null ? string.Empty : $"/{problem.Constraint}"));
         }
 
         return string.Join(",", codes);
@@ -231,7 +231,7 @@ internal sealed class GlobalFixture
         }
 
         /// <summary>Gets the number of times the run evaluated the value of a name.</summary>
-        internal int Binds(string name) => Run.Count("bind:" + Slot(name));
+        internal int Binds(string name) => Run.Count($"bind:{Slot(name)}");
 
         /// <summary>Gets the value of a name as text, or <see langword="null"/> when it is not bound.</summary>
         internal string? Value(string name)

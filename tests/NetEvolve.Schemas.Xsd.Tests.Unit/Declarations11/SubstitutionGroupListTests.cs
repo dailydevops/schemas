@@ -14,7 +14,7 @@ public class SubstitutionGroupListTests
     private static readonly SchemaNamespaceScope Scope = new("urn:s", false);
 
     private static string Element(string attributes) =>
-        WithNamespace + "  ^<xs:element name=\"e\" type=\"xs:string\" " + attributes + "/>" + EndOfSchema;
+        $"{WithNamespace}  ^<xs:element name=\"e\" type=\"xs:string\" {attributes}/>{EndOfSchema}";
 
     [Test]
     public async Task Read_Version11_ReturnsEveryHeadInListOrder()

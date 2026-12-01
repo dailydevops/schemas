@@ -87,7 +87,7 @@ public class DeterminismDifferentialTests
         {
             // The message names the second particle last, as source(line,column).
             var message = issue.Message;
-            var start = message.LastIndexOf(Source + "(", StringComparison.Ordinal) + Source.Length + 1;
+            var start = message.LastIndexOf($"{Source}(", StringComparison.Ordinal) + Source.Length + 1;
             var end = start;
             while (char.IsDigit(message[end]))
             {
@@ -95,7 +95,7 @@ public class DeterminismDifferentialTests
             }
 
             var line = message.Substring(start, end - start);
-            pairs.Add(issue.Location.Line.ToString(CultureInfo.InvariantCulture) + "," + line);
+            pairs.Add($"{issue.Location.Line.ToString(CultureInfo.InvariantCulture)},{line}");
         }
 
         return pairs;
@@ -156,7 +156,7 @@ public class DeterminismDifferentialTests
                 var (rightOriginal, rightName) = copies[right];
                 if (leftOriginal < rightOriginal && leftName == rightName)
                 {
-                    pairs.Add(leftOriginal + "," + rightOriginal);
+                    pairs.Add($"{leftOriginal},{rightOriginal}");
                 }
             }
         }

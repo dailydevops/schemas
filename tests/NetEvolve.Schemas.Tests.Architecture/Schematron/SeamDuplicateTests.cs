@@ -63,7 +63,7 @@ public class SeamDuplicateTests
     {
         var found = SeamDuplicates
             .Find([typeof(SeamDuplicateTests).Assembly], SeamDuplicates.Seams)
-            .Where(entry => entry.StartsWith(seam + ": ", StringComparison.Ordinal));
+            .Where(entry => entry.StartsWith($"{seam}: ", StringComparison.Ordinal));
 
         await Assert.That(found).IsEquivalentTo(ExpectedDuplicates[seam].Select(name => $"{seam}: {Fixtures}.{name}"));
     }

@@ -84,17 +84,17 @@ internal static class AxisFixture
         var names = node.Tree!.Names;
         var name = node.Name();
         var qualified = names.GetString(name.Prefix) is { Length: > 0 } prefix
-            ? prefix + ":" + names.GetString(name.Local)
+            ? $"{prefix}:{names.GetString(name.Local)}"
             : names.GetString(name.Local);
         return node.Kind switch
         {
             XdmNodeKind.Document => "/",
             XdmNodeKind.Element => qualified,
-            XdmNodeKind.Attribute => "@" + qualified,
-            XdmNodeKind.Namespace => "~" + names.GetString(name.Local),
-            XdmNodeKind.Text => "'" + node.StringValue() + "'",
-            XdmNodeKind.Comment => "#" + node.StringValue(),
-            _ => "?" + qualified,
+            XdmNodeKind.Attribute => $"@{qualified}",
+            XdmNodeKind.Namespace => $"~{names.GetString(name.Local)}",
+            XdmNodeKind.Text => $"'{node.StringValue()}'",
+            XdmNodeKind.Comment => $"#{node.StringValue()}",
+            _ => $"?{qualified}",
         };
     }
 

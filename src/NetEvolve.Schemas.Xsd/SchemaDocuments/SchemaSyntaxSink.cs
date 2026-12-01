@@ -86,7 +86,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
                 Report(
                     XsdRuleCodes.SchPropsCorrect,
                     location,
-                    "The root element must be 'schema' in the namespace '" + SchemaGrammar.Namespace + "'."
+                    $"The root element must be 'schema' in the namespace '{SchemaGrammar.Namespace}'."
                 );
                 _skipDepth = 1;
                 return;
@@ -110,7 +110,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
             )
         )
         {
-            Report(parent.Code, location, "The element '" + local + "' is not allowed here in '" + parent.Name + "'.");
+            Report(parent.Code, location, $"The element '{local}' is not allowed here in '{parent.Name}'.");
             _skipDepth = 1;
             return;
         }
@@ -153,7 +153,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
             var attribute = ns.Length == 0 ? rule.FindAttribute(local) : null;
             if (attribute is null)
             {
-                Report(rule.Code, location, "The attribute '" + local + "' is not allowed on '" + rule.Name + "'.");
+                Report(rule.Code, location, $"The attribute '{local}' is not allowed on '{rule.Name}'.");
                 return;
             }
 
@@ -162,7 +162,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
                 Report(
                     rule.Code,
                     location,
-                    "The value '" + text + "' of the attribute '" + local + "' on '" + rule.Name + "' is not valid."
+                    $"The value '{text}' of the attribute '{local}' on '{rule.Name}' is not valid."
                 );
             }
         }
@@ -207,11 +207,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
         {
             if (attribute.Required && _current.FindAttribute(attribute.Name) is null)
             {
-                Report(
-                    rule.Code,
-                    _current.Location,
-                    "The attribute '" + attribute.Name + "' is required on '" + rule.Name + "'."
-                );
+                Report(rule.Code, _current.Location, $"The attribute '{attribute.Name}' is required on '{rule.Name}'.");
             }
         }
     }
@@ -260,7 +256,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
                 Report(
                     rule.Code,
                     AttributeLocation(_current.Location),
-                    "The element '" + rule.Name + "' must not have character data."
+                    $"The element '{rule.Name}' must not have character data."
                 );
                 return;
             }

@@ -738,9 +738,7 @@ public class ModuleLinkerTests
                 System.Globalization.CultureInfo.InvariantCulture
             );
             var body =
-                index + 1 < depth
-                    ? Sheet(Import("m" + (index + 1) + ".xsl"), Decl("v" + index))
-                    : Sheet(Decl("v" + index));
+                index + 1 < depth ? Sheet(Import($"m{index + 1}.xsl"), Decl($"v{index}")) : Sheet(Decl($"v{index}"));
             return ResourceResult.Found(new ReadOnlyMemory<byte>(System.Text.Encoding.UTF8.GetBytes(body)), uri);
         }
     }

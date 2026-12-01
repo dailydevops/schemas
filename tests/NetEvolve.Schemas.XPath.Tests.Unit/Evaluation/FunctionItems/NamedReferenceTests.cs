@@ -81,7 +81,7 @@ public class NamedReferenceTests
         await Assert.That(Run("local-name-from-QName(function-name(abs#1))")).IsEqualTo("string:abs");
         await Assert
             .That(Run("string(namespace-uri-from-QName(function-name(abs#1)))"))
-            .IsEqualTo("string:" + FnNamespace);
+            .IsEqualTo($"string:{FnNamespace}");
         await Assert.That(Run("function-name(function() { 1 })")).IsEqualTo("()");
     }
 
@@ -106,7 +106,7 @@ public class NamedReferenceTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var name = "QName('" + FnNamespace + "', 'abs')";
+        var name = $"QName('{FnNamespace}', 'abs')";
         await Assert.That(Run($"function-lookup({name}, 1)(-2)")).IsEqualTo("integer:2");
         await Assert.That(Run($"function-lookup({name}, 2)")).IsEqualTo("()");
         await Assert.That(Run("function-lookup(QName('urn:none', 'abs'), 1)")).IsEqualTo("()");
@@ -119,7 +119,7 @@ public class NamedReferenceTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var name = "QName('" + FnNamespace + "', 'string')";
+        var name = $"QName('{FnNamespace}', 'string')";
         await Assert.That(Run($"function-lookup({name}, 0)()", withContextItem: true)).IsEqualTo("string:5");
     }
 }

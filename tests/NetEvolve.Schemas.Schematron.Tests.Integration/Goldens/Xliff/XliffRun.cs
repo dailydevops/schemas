@@ -335,7 +335,7 @@ internal static class XliffRun
         (expectValid, problems.Count) switch
         {
             (true, 0) or (false, > 0) => null,
-            (true, _) => "Expected valid but observed invalid: " + string.Join(", ", problems) + ".",
+            (true, _) => $"Expected valid but observed invalid: {string.Join(", ", problems)}.",
             _ => "Expected invalid but observed valid.",
         };
 

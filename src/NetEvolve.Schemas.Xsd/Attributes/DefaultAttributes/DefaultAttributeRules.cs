@@ -70,7 +70,7 @@ internal static class DefaultAttributeRules
             reporter.Report(
                 XsdRuleLookup.SrcResolve,
                 schema.Location,
-                "The default attribute group '" + value + "' is not declared."
+                $"The default attribute group '{value}' is not declared."
             );
             return null;
         }

@@ -70,9 +70,9 @@ public class ParseIetfDateTests
     [Arguments("-1400", "-14:00")]
     public async Task TimeZones(string zone, string expectedOffset)
     {
-        var expected = "1994-06-06T07:29:35" + expectedOffset;
-        await Assert.That(Run("Wed, 06 Jun 1994 07:29:35 " + zone)).IsEqualTo(expected);
-        await Assert.That(Run("Wed, 06 Jun 1994 07:29:35" + zone)).IsEqualTo(expected);
+        var expected = $"1994-06-06T07:29:35{expectedOffset}";
+        await Assert.That(Run($"Wed, 06 Jun 1994 07:29:35 {zone}")).IsEqualTo(expected);
+        await Assert.That(Run($"Wed, 06 Jun 1994 07:29:35{zone}")).IsEqualTo(expected);
     }
 
     [Test]
@@ -172,7 +172,7 @@ public class ParseIetfDateTests
         }
         catch (XPathException failure)
         {
-            return "error:" + failure.Diagnostic.Code;
+            return $"error:{failure.Diagnostic.Code}";
         }
     }
 }

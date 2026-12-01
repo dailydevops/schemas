@@ -447,12 +447,7 @@ internal sealed class AssertionListener : ValidationListener
             _reporter!.Report(
                 AssertionRule,
                 location,
-                "The assertion '"
-                    + assertion.Test
-                    + "' raised the dynamic error "
-                    + diagnostic.Code
-                    + ": "
-                    + diagnostic.Message
+                $"The assertion '{assertion.Test}' raised the dynamic error {diagnostic.Code}: {diagnostic.Message}"
             );
         }
         else if (!satisfied)
@@ -460,7 +455,7 @@ internal sealed class AssertionListener : ValidationListener
             _reporter!.Report(
                 AssertionRule,
                 location,
-                "The element does not satisfy the assertion '" + assertion.Test + "'."
+                $"The element does not satisfy the assertion '{assertion.Test}'."
             );
         }
     }

@@ -58,8 +58,8 @@ public class DescendantAttributeTests
     )
     {
         var tree = XmlDocumentLoader.Load(Xml.AsSpan());
-        var actual = Evaluate("string-join(for $n in " + shortcut + " return string($n), ',')", tree.Document);
-        var wanted = Evaluate("string-join(for $n in " + expanded + " return string($n), ',')", tree.Document);
+        var actual = Evaluate($"string-join(for $n in {shortcut} return string($n), ',')", tree.Document);
+        var wanted = Evaluate($"string-join(for $n in {expanded} return string($n), ',')", tree.Document);
 
         await Assert.That(actual).IsEqualTo(wanted);
     }

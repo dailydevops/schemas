@@ -34,14 +34,14 @@ internal static class AssertionIdentifier
 
         if (ruleId is { Length: > 0 })
         {
-            return ruleId + "#a" + Text(assertion);
+            return $"{ruleId}#a{Text(assertion)}";
         }
 
         // The ordinals already make the identifier unique in the effective model.
-        return "#p" + Text(pattern) + ".r" + Text(rule) + ".a" + Text(assertion);
+        return $"#p{Text(pattern)}.r{Text(rule)}.a{Text(assertion)}";
     }
 
-    private static string Expanded(string id, int expansion) => expansion > 0 ? id + "#i" + Text(expansion) : id;
+    private static string Expanded(string id, int expansion) => expansion > 0 ? $"{id}#i{Text(expansion)}" : id;
 
     private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

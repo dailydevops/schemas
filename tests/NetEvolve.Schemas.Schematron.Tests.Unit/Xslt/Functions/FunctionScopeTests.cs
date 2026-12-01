@@ -44,7 +44,7 @@ public class FunctionScopeTests
         await Assert.That(second).IsEqualTo(QueryStatus.Ok);
         await Assert.That(MiniQuery.Integer(again)).IsEqualTo(17);
         var baseSlot = fixture.Plan!.Globals[1].Slot;
-        await Assert.That(run.Count("bind:" + baseSlot)).IsEqualTo(1);
+        await Assert.That(run.Count($"bind:{baseSlot}")).IsEqualTo(1);
     }
 
     [Test]

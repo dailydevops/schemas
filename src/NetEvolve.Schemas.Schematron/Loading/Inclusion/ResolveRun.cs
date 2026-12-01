@@ -153,7 +153,7 @@ internal sealed partial class ResolveRun : IProblemSink
         {
             Report(
                 SchematronDiagnosticCodes.Unsupported,
-                "The reference '" + href + "' points into the referencing document, which is not supported yet.",
+                $"The reference '{href}' points into the referencing document, which is not supported yet.",
                 at
             );
             return;
@@ -181,7 +181,7 @@ internal sealed partial class ResolveRun : IProblemSink
                 kind == ModuleKind.SchematronInclude
                     ? SchematronDiagnosticCodes.IncludeCycle
                     : SchematronDiagnosticCodes.AbstractTargetInvalid,
-                "The reference '" + href + "' closes a cycle through the module '" + loaded.SystemId + "'.",
+                $"The reference '{href}' closes a cycle through the module '{loaded.SystemId}'.",
                 at
             );
             return;
@@ -202,7 +202,7 @@ internal sealed partial class ResolveRun : IProblemSink
             {
                 Report(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The module '" + loaded.SystemId + "' has no element with the id '" + fragmentId + "'.",
+                    $"The module '{loaded.SystemId}' has no element with the id '{fragmentId}'.",
                     at
                 );
                 return;
@@ -247,11 +247,7 @@ internal sealed partial class ResolveRun : IProblemSink
             case FragmentStatus.WrongRoot:
                 Report(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The root element '"
-                        + rootName
-                        + "' of the module '"
-                        + loaded.SystemId
-                        + "' is not allowed at the place of the reference.",
+                    $"The root element '{rootName}' of the module '{loaded.SystemId}' is not allowed at the place of the reference.",
                     at
                 );
                 break;

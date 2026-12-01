@@ -62,7 +62,7 @@ public class DescendantNameIndexTests
     [Test]
     public async Task Evaluate_NamesThatShareABucket_AreNotMixedUp()
     {
-        var names = Enumerable.Range(0, 200).Select(n => "e" + n).ToArray();
+        var names = Enumerable.Range(0, 200).Select(n => $"e{n}").ToArray();
         var builder = new StringBuilder("<r>");
         foreach (var name in names)
         {

@@ -23,13 +23,13 @@ public class SystemPropertyTests
     [Arguments("xsl:supports-backwards-compatibility", "no")]
     [Arguments("xsl:supports-namespace-axis", "yes")]
     public async Task SystemProperty_ForAStandardPropertyName_ReturnsTheDocumentedValue(string name, string expected) =>
-        await Assert.That(Run(Scope(), "system-property", S(name))).IsEqualTo("string:" + expected);
+        await Assert.That(Run(Scope(), "system-property", S(name))).IsEqualTo($"string:{expected}");
 
     [Test]
     public async Task SystemProperty_ProductVersion_IsTheVersionOfTheAssembly() =>
         await Assert
             .That(Run(Scope(), "system-property", S("xsl:product-version")))
-            .IsEqualTo("string:" + ProductVersion);
+            .IsEqualTo($"string:{ProductVersion}");
 
     [Test]
     public async Task SystemProperty_ForTheSameNamespaceUnderAnotherPrefix_ReturnsTheValue() =>

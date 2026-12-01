@@ -142,7 +142,7 @@ public static partial class HostileCorpus
             "name-element-two-million-characters-unterminated",
             HostileCategory.HugeName,
             XmlErrorCodes.XML1105,
-            () => "<" + Repeat("n", 2_000_000)
+            () => $"<{Repeat("n", 2_000_000)}"
         );
         yield return new HostileCase(
             "name-limit-of-eight",
@@ -200,33 +200,33 @@ public static partial class HostileCorpus
             "text-node-16777217-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r>" + Repeat("x", 16_777_217) + "</r>"
+            () => $"<r>{Repeat("x", 16_777_217)}</r>"
         );
         yield return new HostileCase(
             "text-cdata-16777217-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r><![CDATA[" + Repeat("x", 16_777_217) + "]]></r>"
+            () => $"<r><![CDATA[{Repeat("x", 16_777_217)}]]></r>"
         );
         yield return new HostileCase(
             "text-node-from-101-character-references",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r>" + Repeat("&#65;", 101) + "</r>",
+            () => $"<r>{Repeat("&#65;", 101)}</r>",
             Limits: TightText
         );
         yield return new HostileCase(
             "text-node-coalesced-from-text-and-cdata",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r>" + Repeat("x<![CDATA[x]]>", 51) + "</r>",
+            () => $"<r>{Repeat("x<![CDATA[x]]>", 51)}</r>",
             Limits: TightText
         );
         yield return new HostileCase(
             "text-node-limit-of-100",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r>" + Repeat("x", 101) + "</r>",
+            () => $"<r>{Repeat("x", 101)}</r>",
             Limits: TightText
         );
     }
@@ -237,19 +237,19 @@ public static partial class HostileCorpus
             "text-attribute-value-1048577-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1112,
-            () => "<r a=\"" + Repeat("x", 1_048_577) + "\"/>"
+            () => $"<r a=\"{Repeat("x", 1_048_577)}\"/>"
         );
         yield return new HostileCase(
             "text-comment-1048577-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1106,
-            () => "<r><!--" + Repeat("x", 1_048_577) + "--></r>"
+            () => $"<r><!--{Repeat("x", 1_048_577)}--></r>"
         );
         yield return new HostileCase(
             "text-processing-instruction-1048577-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1106,
-            () => "<r><?p " + Repeat("x", 1_048_577) + "?></r>"
+            () => $"<r><?p {Repeat("x", 1_048_577)}?></r>"
         );
     }
 
@@ -259,14 +259,14 @@ public static partial class HostileCorpus
             "limit-document-characters-of-100",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1101,
-            () => "<r>" + Repeat("x", 100) + "</r>",
+            () => $"<r>{Repeat("x", 100)}</r>",
             Limits: XmlReaderLimits.Default.WithMaxDocumentCharacters(100)
         );
         yield return new HostileCase(
             "limit-node-count-of-ten",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1108,
-            () => "<r>" + Repeat("<a/>", 11) + "</r>",
+            () => $"<r>{Repeat("<a/>", 11)}</r>",
             Limits: XmlReaderLimits.Default.WithMaxNodeCount(10)
         );
         yield return new HostileCase(
@@ -295,13 +295,13 @@ public static partial class HostileCorpus
             "limit-xml-declaration-1025-characters",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1114,
-            () => "<?xml version=\"1.0\"" + Repeat(" ", 1_025) + "?><r/>"
+            () => $"<?xml version=\"1.0\"{Repeat(" ", 1_025)}?><r/>"
         );
         yield return new HostileCase(
             "limit-document-type-declaration-1048577-characters",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1115,
-            () => "<!DOCTYPE r [" + Repeat(" ", 1_048_577) + "]><r/>"
+            () => $"<!DOCTYPE r [{Repeat(" ", 1_048_577)}]><r/>"
         );
     }
 
@@ -322,55 +322,55 @@ public static partial class HostileCorpus
             "unterminated-comment-two-million-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1106,
-            () => "<r><!--" + Repeat("x", 2_000_000)
+            () => $"<r><!--{Repeat("x", 2_000_000)}"
         );
         yield return new HostileCase(
             "unterminated-processing-instruction-two-million-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1106,
-            () => "<r><?p " + Repeat("x", 2_000_000)
+            () => $"<r><?p {Repeat("x", 2_000_000)}"
         );
         yield return new HostileCase(
             "unterminated-cdata-17-million-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r><![CDATA[" + Repeat("x", 17_000_000)
+            () => $"<r><![CDATA[{Repeat("x", 17_000_000)}"
         );
         yield return new HostileCase(
             "unterminated-text-17-million-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1107,
-            () => "<r>" + Repeat("x", 17_000_000)
+            () => $"<r>{Repeat("x", 17_000_000)}"
         );
         yield return new HostileCase(
             "unterminated-attribute-value-two-million-characters",
             HostileCategory.HugeText,
             XmlErrorCodes.XML1112,
-            () => "<r a=\"" + Repeat("x", 2_000_000)
+            () => $"<r a=\"{Repeat("x", 2_000_000)}"
         );
         yield return new HostileCase(
             "unterminated-start-tag-of-whitespace",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1113,
-            () => "<r" + Repeat(" ", 4_300_000)
+            () => $"<r{Repeat(" ", 4_300_000)}"
         );
         yield return new HostileCase(
             "unterminated-document-type-declaration",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1115,
-            () => "<!DOCTYPE r [" + Repeat("x", 2_000_000)
+            () => $"<!DOCTYPE r [{Repeat("x", 2_000_000)}"
         );
         yield return new HostileCase(
             "malformed-xml-declaration-of-5000-characters",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML0003,
-            () => "<?xml version=\"1.0\"" + Repeat("x", 5_000)
+            () => $"<?xml version=\"1.0\"{Repeat("x", 5_000)}"
         );
         yield return new HostileCase(
             "unterminated-xml-declaration-of-whitespace",
             HostileCategory.OtherLimit,
             XmlErrorCodes.XML1114,
-            () => "<?xml version=\"1.0\"" + Repeat(" ", 2_000_000)
+            () => $"<?xml version=\"1.0\"{Repeat(" ", 2_000_000)}"
         );
         yield return new HostileCase(
             "limit-distinct-names-1048577",

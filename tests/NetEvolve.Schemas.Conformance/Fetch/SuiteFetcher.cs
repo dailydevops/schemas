@@ -45,7 +45,7 @@ public sealed class SuiteFetcher
         cancellationToken.ThrowIfCancellationRequested();
         Directory.CreateDirectory(_cacheRoot);
         var temp = Path.Combine(_cacheRoot, TempPrefix + Guid.NewGuid().ToString("N"));
-        var archivePath = temp + ".archive";
+        var archivePath = $"{temp}.archive";
         try
         {
             using (var source = await _transport.OpenAsync(manifest.SourceUrl, cancellationToken).ConfigureAwait(false))

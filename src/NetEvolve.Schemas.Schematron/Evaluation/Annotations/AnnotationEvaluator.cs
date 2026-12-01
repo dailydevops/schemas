@@ -220,8 +220,7 @@ internal sealed class AnnotationEvaluator : IDisposable
             _problems.Add(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
-                    Prefix(constraint)
-                        + $"The flag attribute '{annotation.Source}' has no token; a flag needs at least one.",
+                    $"{Prefix(constraint)}The flag attribute '{annotation.Source}' has no token; a flag needs at least one.",
                     annotation.Location
                 )
             );
@@ -245,7 +244,7 @@ internal sealed class AnnotationEvaluator : IDisposable
                 + (
                     _single.Count == 0
                         ? "the empty sequence."
-                        : _single.Count.ToString(CultureInfo.InvariantCulture) + " items."
+                        : $"{_single.Count.ToString(CultureInfo.InvariantCulture)} items."
                 );
         }
 

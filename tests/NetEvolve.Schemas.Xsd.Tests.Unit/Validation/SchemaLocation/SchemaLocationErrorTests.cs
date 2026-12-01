@@ -37,7 +37,7 @@ public class SchemaLocationErrorTests
     {
         var resolver = HintFixture.Resolver();
         var validator = HintFixture.Build(resolver);
-        var instance = HintFixture.BaseRoot(string.Empty, "<h:other/><h:root " + Hint + "/>");
+        var instance = HintFixture.BaseRoot(string.Empty, $"<h:other/><h:root {Hint}/>");
 
         var result = HintFixture.Run(validator, instance);
 
@@ -76,7 +76,7 @@ public class SchemaLocationErrorTests
     [Test]
     public async Task SchemaLocationWithAnyWhitespaceBetweenTokens_LoadsEveryPair()
     {
-        var resolver = HintFixture.Resolver().Add("file:///p.xsd", "<xs:schema xmlns:xs=\"" + HintFixture.Xs + "\"/>");
+        var resolver = HintFixture.Resolver().Add("file:///p.xsd", $"<xs:schema xmlns:xs=\"{HintFixture.Xs}\"/>");
         var validator = HintFixture.Build(resolver);
         var instance = HintFixture.BaseRoot("xsi:schemaLocation=\"  urn:h\th.xsd\r\n urn:p   p.xsd \"", string.Empty);
 
@@ -92,15 +92,11 @@ public class SchemaLocationErrorTests
         var resolver = new MapResolver()
             .Add(
                 "file:///g.xsd",
-                "<xs:schema xmlns:xs=\""
-                    + HintFixture.Xs
-                    + "\" targetNamespace=\"urn:g\"><xs:import namespace=\"urn:t\" schemaLocation=\"t.xsd\"/></xs:schema>"
+                $"<xs:schema xmlns:xs=\"{HintFixture.Xs}\" targetNamespace=\"urn:g\"><xs:import namespace=\"urn:t\" schemaLocation=\"t.xsd\"/></xs:schema>"
             )
             .Add(
                 "file:///t.xsd",
-                "<xs:schema xmlns:xs=\""
-                    + HintFixture.Xs
-                    + "\" targetNamespace=\"urn:t\"><xs:element name=\"r\" type=\"xs:int\"/></xs:schema>"
+                $"<xs:schema xmlns:xs=\"{HintFixture.Xs}\" targetNamespace=\"urn:t\"><xs:element name=\"r\" type=\"xs:int\"/></xs:schema>"
             );
         var validator = HintFixture.Build(resolver);
         var instance = HintFixture.BaseRoot("xsi:schemaLocation=\"urn:g g.xsd\"", string.Empty);
@@ -118,7 +114,7 @@ public class SchemaLocationErrorTests
     {
         var resolver = HintFixture.Resolver();
         var validator = HintFixture.Build(resolver);
-        var instance = "<r xmlns=\"urn:t\" xmlns:xsi=\"" + HintFixture.Xsi + "\" xsi:schemaLocation=\"urn:t s.xsd\"/>";
+        var instance = $"<r xmlns=\"urn:t\" xmlns:xsi=\"{HintFixture.Xsi}\" xsi:schemaLocation=\"urn:t s.xsd\"/>";
 
         var result = HintFixture.Run(validator, instance);
 
@@ -147,7 +143,7 @@ public class SchemaLocationErrorTests
     {
         var resolver = new MapResolver().Add(
             HintFixture.HintedId,
-            "<xs:schema xmlns:xs=\"" + HintFixture.Xs + "\" targetNamespace=\"urn:h\"><xs:bad/></xs:schema>"
+            $"<xs:schema xmlns:xs=\"{HintFixture.Xs}\" targetNamespace=\"urn:h\"><xs:bad/></xs:schema>"
         );
         var validator = HintFixture.Build(resolver);
 
@@ -240,7 +236,7 @@ public class SchemaLocationErrorTests
 
         var result = HintFixture.Run(
             validator,
-            HintFixture.BaseRoot("xsi:schemaLocation=\"urn:h " + location + "\"", "<h:root/>")
+            HintFixture.BaseRoot($"xsi:schemaLocation=\"urn:h {location}\"", "<h:root/>")
         );
 
         var issue = await Assert.That(HintFixture.Errors(result)).HasSingleItem();

@@ -12,10 +12,7 @@ public class UnknownFunctionDiagnosticTests
 {
     // Line 1 is the schema element, so the lines below are the ones the author sees.
     private static string Schema(string body) =>
-        "<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\">\n"
-        + "  <ns prefix=\"j\" uri=\"urn:j\"/>\n"
-        + body
-        + "</schema>";
+        $"<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\">\n  <ns prefix=\"j\" uri=\"urn:j\"/>\n{body}</schema>";
 
     [Test]
     public async Task Assertion_NamesTheFunctionWithItsArity_AtTheAssertion()

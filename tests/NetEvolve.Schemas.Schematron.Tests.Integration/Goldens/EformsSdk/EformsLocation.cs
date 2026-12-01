@@ -38,7 +38,7 @@ internal static partial class EformsLocation
             .Replace(location, match =>
             {
                 var name = match.Groups[1].Value;
-                var prefix = !first && prefixes.TryGetValue(match.Groups[2].Value, out var p) ? p + ":" : string.Empty;
+                var prefix = !first && prefixes.TryGetValue(match.Groups[2].Value, out var p) ? $"{p}:" : string.Empty;
                 first = false;
                 return new StringBuilder("/").Append(prefix).Append(name).Append(match.Groups[3].Value).ToString();
             });

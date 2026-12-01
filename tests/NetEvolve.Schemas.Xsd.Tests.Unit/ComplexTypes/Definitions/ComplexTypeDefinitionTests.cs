@@ -129,7 +129,7 @@ public class ComplexTypeDefinitionTests
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + localName);
+        throw new InvalidOperationException($"No built-in type {localName}");
     }
 
     private async Task AssertSingleIssue(string ruleId, string clause)
@@ -151,7 +151,7 @@ public class ComplexTypeDefinitionTests
             }
         }
 
-        throw new InvalidOperationException("No rule " + id);
+        throw new InvalidOperationException($"No rule {id}");
     }
 
     // ---- content kinds ----------------------------------------------------------------------------------------------

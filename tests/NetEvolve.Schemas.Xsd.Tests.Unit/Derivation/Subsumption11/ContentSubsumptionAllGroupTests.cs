@@ -122,7 +122,7 @@ public class ContentSubsumptionAllGroupTests
         var members = new Particle[SubsumptionSearch.MaxVariables + 1];
         for (var i = 0; i < members.Length; i++)
         {
-            members[i] = El("m" + i, 0, 1);
+            members[i] = El($"m{i}", 0, 1);
         }
 
         var outcome = Check(All(members), All(members));

@@ -66,6 +66,6 @@ public class SiblingIsolationTests
         [
             .. ArchitectureRules
                 .FindDisallowedReferences(name, referenced)
-                .Where(violation => violation.EndsWith(" -> " + sibling, StringComparison.Ordinal)),
+                .Where(violation => violation.EndsWith($" -> {sibling}", StringComparison.Ordinal)),
         ];
 }

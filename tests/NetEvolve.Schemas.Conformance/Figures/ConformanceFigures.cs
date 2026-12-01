@@ -68,7 +68,7 @@ public static class ConformanceFigures
 
         var start = text.IndexOf(Begin(id), StringComparison.Ordinal) + Begin(id).Length;
         var end = text.IndexOf(End(id), StringComparison.Ordinal);
-        return text[..start] + "\n" + content + "\n" + text[end..];
+        return $"{text[..start]}\n{content}\n{text[end..]}";
     }
 
     /// <summary>Reads the report files of a folder and counts the cases per suite.</summary>

@@ -31,8 +31,7 @@ internal static class DefaultNamespaceFixture
     internal static readonly SchemaNamespaceScope Scope = new(Tns, false);
 
     /// <summary>Gets the attribute text for a value, empty for <see langword="null"/>.</summary>
-    internal static string Attr(string? value) =>
-        value is null ? string.Empty : " xpathDefaultNamespace=\"" + value + "\"";
+    internal static string Attr(string? value) => value is null ? string.Empty : $" xpathDefaultNamespace=\"{value}\"";
 
     /// <summary>A schema document with the given attributes on the schema element and the constraints on the element <c>x</c>.</summary>
     internal static string Schema(string schemaAttributes, string constraints) =>
@@ -46,15 +45,7 @@ internal static class DefaultNamespaceFixture
 
     /// <summary>A <c>unique</c> constraint whose selector and field carry the given attribute values.</summary>
     internal static string Unique(string selector, string? selectorValue, string field, string? fieldValue) =>
-        "<xs:unique name=\"u\"><xs:selector xpath=\""
-        + selector
-        + "\""
-        + Attr(selectorValue)
-        + "/><xs:field xpath=\""
-        + field
-        + "\""
-        + Attr(fieldValue)
-        + "/></xs:unique>";
+        $"<xs:unique name=\"u\"><xs:selector xpath=\"{selector}\"{Attr(selectorValue)}/><xs:field xpath=\"{field}\"{Attr(fieldValue)}/></xs:unique>";
 
     internal static SchemaSyntaxNode Parse(string schema) =>
         SchemaDocumentParser
@@ -91,7 +82,7 @@ internal static class DefaultNamespaceFixture
         var listener = new IdentityConstraintListener(new ScriptedAssessor(), version, element =>
             string.Equals(element.Name.LocalName, "r", StringComparison.Ordinal) ? definitions : null
         );
-        var xml = "<r" + (namespaced ? " xmlns=\"" + Tns + "\"" : string.Empty) + ">\n" + body + "\n</r>";
+        var xml = $"<r{(namespaced ? $" xmlns=\"{Tns}\"" : string.Empty)}>\n{body}\n</r>";
         return IdcFixture.Run(IdcFixture.Schema(ns: namespaced ? Tns : string.Empty), xml, listener);
     }
 }

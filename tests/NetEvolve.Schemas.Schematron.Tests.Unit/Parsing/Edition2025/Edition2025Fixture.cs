@@ -38,7 +38,7 @@ internal static class Edition2025Fixture
         var (schema, problems, result) = Parse(root);
         return result && schema is not null
             ? schema
-            : throw new InvalidOperationException("The document must parse; problems: " + problems.Count);
+            : throw new InvalidOperationException($"The document must parse; problems: {problems.Count}");
     }
 
     internal static (SchematronLibrary? Library, List<SchematronProblem> Problems, bool Result) ParseLibrary(

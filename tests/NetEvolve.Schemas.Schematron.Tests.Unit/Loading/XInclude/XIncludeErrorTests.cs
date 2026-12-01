@@ -24,7 +24,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task MissingResource_WithoutFallback_ReportsNes0102AtTheInclude()
     {
-        var outcome = Run(Doc("\n  " + Inc("none.xml")), new FakeResources());
+        var outcome = Run(Doc($"\n  {Inc("none.xml")}"), new FakeResources());
 
         await AssertSingle(outcome, CoreDiagnosticCodes.ResourceNotFound, 2, 3);
     }
@@ -32,7 +32,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task ResolverDenied_ReportsNes0100AtTheInclude()
     {
-        var outcome = Run(Doc("\n  " + Inc("p.xml")), DenyAllResourceResolver.Instance);
+        var outcome = Run(Doc($"\n  {Inc("p.xml")}"), DenyAllResourceResolver.Instance);
 
         await AssertSingle(outcome, CoreDiagnosticCodes.ResourceDenied, 2, 3);
     }
@@ -40,7 +40,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task ResolverDenied_ForTextIncludes_ReportsNes0100()
     {
-        var outcome = Run(Doc("\n  " + Inc("p.txt", " parse=\"text\"")), DenyAllResourceResolver.Instance);
+        var outcome = Run(Doc($"\n  {Inc("p.txt", " parse=\"text\"")}"), DenyAllResourceResolver.Instance);
 
         await AssertSingle(outcome, CoreDiagnosticCodes.ResourceDenied, 2, 3);
     }
@@ -76,7 +76,7 @@ public class XIncludeErrorTests
     {
         var files = new FakeResources().Add(RootUri, Doc(Inc("root.xml")));
 
-        var outcome = Run(Doc("\n  " + Inc("root.xml")), files);
+        var outcome = Run(Doc($"\n  {Inc("root.xml")}"), files);
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.IncludeCycle, 2, 3);
     }
@@ -265,7 +265,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task UnknownParseValue_ReportsAttributeInvalid()
     {
-        var outcome = Run(Doc("\n  " + Inc("p.xml", " parse=\"binary\"")), new FakeResources());
+        var outcome = Run(Doc($"\n  {Inc("p.xml", " parse=\"binary\"")}"), new FakeResources());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.AttributeInvalid, 2, 3);
     }
@@ -273,7 +273,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task FallbackOutsideAnInclude_ReportsElementMisplaced()
     {
-        var outcome = Run(Doc("\n  " + Fallback("<f/>")), new FakeResources());
+        var outcome = Run(Doc($"\n  {Fallback("<f/>")}"), new FakeResources());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.ElementMisplaced, 2, 3);
     }
@@ -317,7 +317,7 @@ public class XIncludeErrorTests
     public async Task OtherChildrenOfAnInclude_AreIgnoredWhenTheFallbackIsUsed()
     {
         var outcome = Run(
-            Doc(Inc("none.xml", string.Empty, "t<ext/><!--c--><?p d?>" + Fallback("<f/>"))),
+            Doc(Inc("none.xml", string.Empty, $"t<ext/><!--c--><?p d?>{Fallback("<f/>")}")),
             new FakeResources()
         );
 
@@ -327,7 +327,7 @@ public class XIncludeErrorTests
     [Test]
     public async Task FirstFatalError_StopsTheRun()
     {
-        var outcome = Run(Doc("<xi:other/><xi:other/>" + Inc("none.xml")), new FakeResources());
+        var outcome = Run(Doc($"<xi:other/><xi:other/>{Inc("none.xml")}"), new FakeResources());
 
         await AssertSingle(outcome, SchematronDiagnosticCodes.ElementUnknown);
     }

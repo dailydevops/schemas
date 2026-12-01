@@ -54,6 +54,6 @@ internal static class CompatibilityDocuments
         var sink = builder;
         return reader.Pump(ref sink) == XmlReadStatus.Completed
             ? new XPathNode(builder.Complete().Document)
-            : throw new InvalidOperationException("The test document '" + key + "' is not well formed.");
+            : throw new InvalidOperationException($"The test document '{key}' is not well formed.");
     }
 }

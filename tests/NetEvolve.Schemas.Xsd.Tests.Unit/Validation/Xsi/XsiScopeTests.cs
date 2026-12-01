@@ -34,7 +34,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r xmlns=\"urn:t\"" + Xsi + " xmlns:t=\"urn:t\"><c xmlns=\"\" xsi:type=\"t:derived\"/></r>",
+            $"<r xmlns=\"urn:t\"{Xsi} xmlns:t=\"urn:t\"><c xmlns=\"\" xsi:type=\"t:derived\"/></r>",
             check
         );
 
@@ -48,9 +48,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r xmlns=\"urn:t\""
-                + Xsi
-                + ">\n<c xmlns=\"\" xmlns:t=\"urn:t\"/>\n<c xmlns=\"\" xsi:type=\"t:derived\"/></r>",
+            $"<r xmlns=\"urn:t\"{Xsi}>\n<c xmlns=\"\" xmlns:t=\"urn:t\"/>\n<c xmlns=\"\" xsi:type=\"t:derived\"/></r>",
             check
         );
 
@@ -64,9 +62,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r xmlns=\"urn:t\""
-                + Xsi
-                + " xmlns:t=\"urn:other\"><c xmlns=\"\" xmlns:t=\"urn:t\" xsi:type=\"t:derived\"/></r>",
+            $"<r xmlns=\"urn:t\"{Xsi} xmlns:t=\"urn:other\"><c xmlns=\"\" xmlns:t=\"urn:t\" xsi:type=\"t:derived\"/></r>",
             check
         );
 
@@ -80,7 +76,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r xmlns=\"urn:t\"" + Xsi + " xmlns:t=\"urn:other\" xsi:type=\"t:derived\"/>",
+            $"<r xmlns=\"urn:t\"{Xsi} xmlns:t=\"urn:other\" xsi:type=\"t:derived\"/>",
             check
         );
 
@@ -92,7 +88,7 @@ public class XsiScopeTests
     {
         var (schema, check) = Schema();
 
-        var issues = XsiHarness.Run(schema, "<r xmlns=\"urn:t\"" + Xsi + " xsi:type=\"derived\"/>", check);
+        var issues = XsiHarness.Run(schema, $"<r xmlns=\"urn:t\"{Xsi} xsi:type=\"derived\"/>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -102,11 +98,7 @@ public class XsiScopeTests
     {
         var (schema, check) = Schema();
 
-        var issues = XsiHarness.Run(
-            schema,
-            "<r xmlns=\"urn:t\"" + Xsi + "><c xmlns=\"\" xsi:type=\"plain\"/></r>",
-            check
-        );
+        var issues = XsiHarness.Run(schema, $"<r xmlns=\"urn:t\"{Xsi}><c xmlns=\"\" xsi:type=\"plain\"/></r>", check);
 
         await Assert.That(issues.Count).IsEqualTo(0);
     }
@@ -129,7 +121,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r" + Xsi + ">\n<z xmlns:t=\"urn:t\"><y xmlns:t=\"urn:t\"/></z>\n<c xsi:type=\"t:derived\"/></r>",
+            $"<r{Xsi}>\n<z xmlns:t=\"urn:t\"><y xmlns:t=\"urn:t\"/></z>\n<c xsi:type=\"t:derived\"/></r>",
             check
         );
 
@@ -143,12 +135,8 @@ public class XsiScopeTests
         _ = schema.Complex("derived", SchemaFixture.Seq(XsiFixture.Child("b")));
         var check = new ScriptedDerivationCheck();
 
-        var valid = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:derived\"><b>x</b></r>", check);
-        var invalid = XsiHarness.Run(
-            schema,
-            "<r " + XsiFixture.Prefixes + " xsi:type=\"t:derived\">\n<a>x</a></r>",
-            check
-        );
+        var valid = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:derived\"><b>x</b></r>", check);
+        var invalid = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:derived\">\n<a>x</a></r>", check);
 
         await Assert.That(valid.Count).IsEqualTo(0);
         await XsiHarness.AssertIssue(invalid, "cvc-complex-type", "cvc-complex-type.2.4", 2, "'a'");
@@ -160,7 +148,7 @@ public class XsiScopeTests
     {
         var schema = new XsiFixture();
 
-        var issues = XsiHarness.Run(schema, "<r " + XsiFixture.Prefixes + " xsi:type=\"t:nope\"/>");
+        var issues = XsiHarness.Run(schema, $"<r {XsiFixture.Prefixes} xsi:type=\"t:nope\"/>");
 
         await Assert.That(issues.Count).IsEqualTo(2);
         await Assert.That(issues[0].Constraint).IsEqualTo("cvc-elt.4.2");
@@ -183,7 +171,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + ">\n<z xsi:type=\"t:derived\"><a>x</a></z></r>",
+            $"<r {XsiFixture.Prefixes}>\n<z xsi:type=\"t:derived\"><a>x</a></z></r>",
             new ScriptedDerivationCheck()
         );
 
@@ -204,7 +192,7 @@ public class XsiScopeTests
 
         var issues = XsiHarness.Run(
             schema,
-            "<r " + XsiFixture.Prefixes + "><z xsi:type=\"t:nope\"/></r>",
+            $"<r {XsiFixture.Prefixes}><z xsi:type=\"t:nope\"/></r>",
             new ScriptedDerivationCheck()
         );
 

@@ -9,7 +9,7 @@ public class XIncludeTextTests
 {
     private static Outcome RunText(byte[] bytes, string? encoding, string fallback = "")
     {
-        var attributes = " parse=\"text\"" + (encoding is null ? string.Empty : $" encoding=\"{encoding}\"");
+        var attributes = $" parse=\"text\"{(encoding is null ? string.Empty : $" encoding=\"{encoding}\"")}";
         return Run(Doc(Inc("t.txt", attributes, fallback)), new ByteResources().Add("file:///a/t.txt", bytes));
     }
 

@@ -118,7 +118,7 @@ public class KeyFunctionTests
     [Arguments("a:b:c")]
     [Arguments("")]
     public async Task Key_InvalidName_IsXTDE1260(string name) =>
-        await Assert.That(Run(new FakeProvider(), "node:c", "string:" + name, "string:v")).IsEqualTo("error:XTDE1260");
+        await Assert.That(Run(new FakeProvider(), "node:c", $"string:{name}", "string:v")).IsEqualTo("error:XTDE1260");
 
     // The error channel of the provider is the exception: the code of the provider is the code of the call.
     [Test]

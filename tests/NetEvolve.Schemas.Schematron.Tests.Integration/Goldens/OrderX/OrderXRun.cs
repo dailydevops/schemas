@@ -239,7 +239,7 @@ internal static class OrderXRun
         var errors = svrl.Descendants(Svrl + "error").Select(e => e.ToString(SaveOptions.DisableFormatting)).ToList();
         if (errors.Count > 0)
         {
-            return "The SVRL holds an svrl:error: " + string.Join(" ", errors);
+            return $"The SVRL holds an svrl:error: {string.Join(" ", errors)}";
         }
 
         var fatal = svrl.Descendants()
@@ -251,6 +251,6 @@ internal static class OrderXRun
             .Distinct(StringComparer.Ordinal)
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToList();
-        return fatal.Count == 0 ? null : "Expected valid but observed invalid: " + string.Join(", ", fatal) + ".";
+        return fatal.Count == 0 ? null : $"Expected valid but observed invalid: {string.Join(", ", fatal)}.";
     }
 }

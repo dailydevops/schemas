@@ -39,7 +39,7 @@ internal static class XmlLayering
                 .GetTypes()
                 .Select(type => type.Namespace)
                 .OfType<string>()
-                .Where(ns => ns.StartsWith(Root + ".", StringComparison.Ordinal))
+                .Where(ns => ns.StartsWith($"{Root}.", StringComparison.Ordinal))
                 .Select(ns => ns[(Root.Length + 1)..].Split('.')[0])
                 .Distinct(StringComparer.Ordinal)
                 .Except(allowed, StringComparer.Ordinal)

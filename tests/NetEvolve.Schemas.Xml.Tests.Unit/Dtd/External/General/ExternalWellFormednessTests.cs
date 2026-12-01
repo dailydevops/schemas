@@ -162,7 +162,7 @@ public class ExternalWellFormednessTests
 
         var resolver = Serving("&i;");
 
-        var run = Read(Doc("<!ENTITY i \"&e;\">" + ExternalE, "&i;"), resolver);
+        var run = Read(Doc($"<!ENTITY i \"&e;\">{ExternalE}", "&i;"), resolver);
 
         await Assert.That(run.Code).IsEqualTo("XML0020");
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);
@@ -178,7 +178,7 @@ public class ExternalWellFormednessTests
         var resolver = new RecordingResolver()
             .Add(EntityUri, LoaderHarness.Utf8("&f;"))
             .Add("http://example.org/doc/f.ent", LoaderHarness.Utf8("&e;"));
-        var declarations = ExternalE + "<!ENTITY f SYSTEM \"f.ent\">";
+        var declarations = $"{ExternalE}<!ENTITY f SYSTEM \"f.ent\">";
 
         var run = Read(Doc(declarations, "&e;"), resolver);
 

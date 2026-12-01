@@ -30,7 +30,7 @@ public class XliffGoldenTests
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(set);
         var results = (await XliffRun.GetResultsAsync(cancellationToken))[set];
-        var known = XliffRun.KnownFailures.Keys.Where(id => id.Contains("/" + set + "/", StringComparison.Ordinal));
+        var known = XliffRun.KnownFailures.Keys.Where(id => id.Contains($"/{set}/", StringComparison.Ordinal));
 
         var report = ConformanceReport.Compare(
             results,

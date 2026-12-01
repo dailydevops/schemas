@@ -104,9 +104,7 @@ internal static class RestrictionValidity
             ? TypeViolation.None
             : Violation(
                 "2.2",
-                "The attribute '"
-                    + use.Name.LocalName
-                    + "' is neither an attribute of the base nor allowed by its attribute wildcard."
+                $"The attribute '{use.Name.LocalName}' is neither an attribute of the base nor allowed by its attribute wildcard."
             );
 
     // The clause 2.1: a use that restates one of the base type.
@@ -120,10 +118,7 @@ internal static class RestrictionValidity
         var name = use.Name.LocalName;
         if (baseUse.Required && !use.Required)
         {
-            return Violation(
-                "2.1.1",
-                "The attribute '" + name + "' is required in the base type and must stay required."
-            );
+            return Violation("2.1.1", $"The attribute '{name}' is required in the base type and must stay required.");
         }
 
         if (
@@ -134,7 +129,7 @@ internal static class RestrictionValidity
         {
             return Violation(
                 "2.1.2",
-                "The type of the attribute '" + name + "' must be derived from the type in the base type."
+                $"The type of the attribute '{name}' must be derived from the type in the base type."
             );
         }
 
@@ -151,7 +146,7 @@ internal static class RestrictionValidity
             )
             ? Violation(
                 "2.1.3",
-                "The attribute '" + name + "' is fixed in the base type and must keep the same fixed value."
+                $"The attribute '{name}' is fixed in the base type and must keep the same fixed value."
             )
             : TypeViolation.None;
     }
@@ -166,7 +161,7 @@ internal static class RestrictionValidity
             {
                 return Violation(
                     "3",
-                    "The attribute '" + baseUse.Name.LocalName + "' is required in the base type and must be required."
+                    $"The attribute '{baseUse.Name.LocalName}' is required in the base type and must be required."
                 );
             }
         }
@@ -288,5 +283,5 @@ internal static class RestrictionValidity
     }
 
     private static TypeViolation Violation(string clause, string message) =>
-        new(XsdRuleCodes.DerivationOkRestriction, "derivation-ok-restriction." + clause, message);
+        new(XsdRuleCodes.DerivationOkRestriction, $"derivation-ok-restriction.{clause}", message);
 }

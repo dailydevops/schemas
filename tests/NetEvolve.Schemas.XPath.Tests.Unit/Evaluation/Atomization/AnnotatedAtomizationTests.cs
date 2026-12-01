@@ -36,7 +36,7 @@ public class AnnotatedAtomizationTests
         }
         catch (XPathException exception)
         {
-            return "error:" + exception.Diagnostic.QName.LocalName;
+            return $"error:{exception.Diagnostic.QName.LocalName}";
         }
     }
 

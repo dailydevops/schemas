@@ -242,7 +242,7 @@ internal sealed class XspecFileReader(string testSet, List<XspecCase> selected, 
     private static XspecScope Scenario(XElement scenario, XspecScope scope)
     {
         var label = Normalize((string?)scenario.Attribute("label") ?? scenario.Element(X + "label")?.Value ?? "");
-        var path = scope.Path.Length == 0 ? label : scope.Path + " " + label;
+        var path = scope.Path.Length == 0 ? label : $"{scope.Path} {label}";
         var skip = scope.Skip
             ?? (
                 scenario.Attribute("pending") is { } pending ? $"The scenario is pending: {pending.Value}"
@@ -277,7 +277,7 @@ internal sealed class XspecFileReader(string testSet, List<XspecCase> selected, 
 
     private void Expect(XElement element, XspecScope scope, XspecExpectKind kind)
     {
-        var name = "x:" + element.Name.LocalName;
+        var name = $"x:{element.Name.LocalName}";
         var reason = scope.Skip
             ?? (
                 element.Attribute("pending") is { } pending ? $"The expectation is pending: {pending.Value}"
@@ -314,7 +314,7 @@ internal sealed class XspecFileReader(string testSet, List<XspecCase> selected, 
         );
         selected.Add(
             new XspecCase(
-                CaseId(scope, name + (expectation.Id is null ? "" : " " + expectation.Id)),
+                CaseId(scope, name + (expectation.Id is null ? "" : $" {expectation.Id}")),
                 testSet,
                 scope.SchemaPath,
                 scope.Phase,

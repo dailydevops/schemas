@@ -402,7 +402,7 @@ public class XPathMatcherTests
         var flagged = XPathRegex.Compile("a.b\\s", S | M | I);
         var large = XPathRegex.Compile("(?:ab){70}c");
         var largeInput = string.Concat(new string('x', 5), new string('a', 3), "ab", new string('c', 3));
-        var largeMatch = string.Concat(Repeated("ab", 70)) + "c";
+        var largeMatch = $"{string.Concat(Repeated("ab", 70))}c";
 
         AllocationAssert.NoAllocation(() =>
         {
@@ -421,13 +421,13 @@ public class XPathMatcherTests
     public async Task Program_LargerThanTheStackBuffer_SearchesOnPooledMemory()
     {
         var pattern = "(?:ab){70}c";
-        var input = "zz" + string.Concat(Repeated("ab", 70)) + "c";
+        var input = $"zz{string.Concat(Repeated("ab", 70))}c";
 
         var expected = input.Substring(2);
 
         await Assert.That(XPathRegex.Found(pattern, input)).IsEqualTo(expected);
-        await Assert.That(XPathRegex.Found("(?:ab){70}(x)\\1", input + "x")).IsNull();
-        await Assert.That(XPathRegex.Found("(?:ab){70}(c)\\1", input + "c")).IsEqualTo(expected + "c");
+        await Assert.That(XPathRegex.Found("(?:ab){70}(x)\\1", $"{input}x")).IsNull();
+        await Assert.That(XPathRegex.Found("(?:ab){70}(c)\\1", $"{input}c")).IsEqualTo($"{expected}c");
     }
 
     [Test]

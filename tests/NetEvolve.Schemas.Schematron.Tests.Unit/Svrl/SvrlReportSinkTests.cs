@@ -619,7 +619,7 @@ public class SvrlReportSinkTests
                 SvrlRuns.Pattern(s, "big");
                 for (var i = 0; i < 100; i++)
                 {
-                    SvrlRuns.FiredRule(s, "r", "context-" + i);
+                    SvrlRuns.FiredRule(s, "r", $"context-{i}");
                 }
 
                 SvrlRuns.Assert(s, "late", "dropped");
@@ -665,7 +665,7 @@ public class SvrlReportSinkTests
         var root = Root(text);
         var declared = root.Attributes()
             .Where(a => a.IsNamespaceDeclaration)
-            .Select(a => a.Name.LocalName + "=" + a.Value)
+            .Select(a => $"{a.Name.LocalName}={a.Value}")
             .ToArray();
         var reported = root.Elements(Svrl + "ns-prefix-in-attribute-values").Select(e => e.Attribute("prefix")!.Value);
 

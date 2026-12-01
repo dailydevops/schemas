@@ -135,7 +135,7 @@ internal sealed class XPathSubsetChecker : IXPathSubsetProfile
                 violation = new XPathDiagnostic(
                     new XPathErrorCode(RuleNamespace, rule.Name),
                     XPathErrorKind.Static,
-                    rule.Name + ": " + rule.Description,
+                    $"{rule.Name}: {rule.Description}",
                     location.Offset,
                     location.Length
                 );

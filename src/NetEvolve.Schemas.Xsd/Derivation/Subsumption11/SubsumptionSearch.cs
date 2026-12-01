@@ -177,7 +177,7 @@ internal sealed class SubsumptionSearch
     }
 
     private static string Describe(IXsdComponent term) =>
-        term is ElementDeclaration element ? "the element '" + element.Name.LocalName + "'" : "a wildcard";
+        term is ElementDeclaration element ? $"the element '{element.Name.LocalName}'" : "a wildcard";
 
     private static Atom[] AtomsOf(SubsumptionSide side, int offset, int start, int count)
     {
@@ -585,7 +585,7 @@ internal sealed class SubsumptionSearch
             "cos-content-act-restrict.1",
             at,
             "The content of the restriction can end "
-                + (work.Restriction == 0 ? "here" : "after " + Describe(_restriction.Terms[work.Restriction - 1]))
+                + (work.Restriction == 0 ? "here" : $"after {Describe(_restriction.Terms[work.Restriction - 1])}")
                 + ", where the base content model requires more content."
         );
     }
@@ -633,9 +633,7 @@ internal sealed class SubsumptionSearch
             : Fail(
                 "cos-content-act-restrict.1",
                 _restriction.Particles[move.Target],
-                "The restriction accepts "
-                    + Describe(_restriction.Terms[move.Target])
-                    + " where the base content model does not."
+                $"The restriction accepts {Describe(_restriction.Terms[move.Target])} where the base content model does not."
             );
     }
 

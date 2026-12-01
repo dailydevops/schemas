@@ -195,7 +195,7 @@ public class DeclarationConstraintTests
                 text.Append("&f").Append(level - 1).Append(';');
             }
 
-            model.Entity("f" + level, text.ToString());
+            model.Entity($"f{level}", text.ToString());
         }
 
         var declarations = model.Attlist("r", NmToken("n", DtdDefaultKind.Default, "a b&f4;")).Build();

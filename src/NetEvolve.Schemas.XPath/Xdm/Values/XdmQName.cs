@@ -27,7 +27,7 @@ internal sealed class XdmQName : IEquatable<XdmQName>
 
     /// <summary>Gets the lexical form: <c>prefix:local</c>, or the local name alone.</summary>
     /// <returns>The lexical form.</returns>
-    public override string ToString() => Prefix is null ? Name.LocalName : Prefix + ":" + Name.LocalName;
+    public override string ToString() => Prefix is null ? Name.LocalName : $"{Prefix}:{Name.LocalName}";
 
     /// <inheritdoc />
     public bool Equals(XdmQName? other) => other is not null && Name.Equals(other.Name);

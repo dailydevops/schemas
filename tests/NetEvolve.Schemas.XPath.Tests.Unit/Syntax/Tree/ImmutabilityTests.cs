@@ -34,7 +34,7 @@ public class ImmutabilityTests
             {
                 if (property.SetMethod is { IsPublic: true } || property.SetMethod is { IsFamily: true })
                 {
-                    offenders.Add(type.Name + "." + property.Name);
+                    offenders.Add($"{type.Name}.{property.Name}");
                 }
             }
 
@@ -42,7 +42,7 @@ public class ImmutabilityTests
             {
                 if (!field.IsInitOnly && !field.IsLiteral)
                 {
-                    offenders.Add(type.Name + "." + field.Name);
+                    offenders.Add($"{type.Name}.{field.Name}");
                 }
             }
         }
@@ -61,7 +61,7 @@ public class ImmutabilityTests
                 var propertyType = property.PropertyType;
                 if (propertyType.IsArray || IsMutableCollection(propertyType))
                 {
-                    offenders.Add(type.Name + "." + property.Name);
+                    offenders.Add($"{type.Name}.{property.Name}");
                 }
             }
         }

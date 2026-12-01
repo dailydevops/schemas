@@ -44,14 +44,14 @@ public class IdListenerEdgeTests
         for (var i = 0; i < 40; i++, line++)
         {
             _ = builder.Append("<e ref=\"tok").Append(i).Append("\"/>\n");
-            expected.Add((line, "tok" + i));
+            expected.Add((line, $"tok{i}"));
         }
 
         for (var i = 0; i < 10; i++, line++)
         {
             _ = builder.Append("<e refs=\"many").Append(i).Append(" more").Append(i).Append("\"/>\n");
-            expected.Add((line, "many" + i));
-            expected.Add((line, "more" + i));
+            expected.Add((line, $"many{i}"));
+            expected.Add((line, $"more{i}"));
         }
 
         var issues = IdFixture.Run(IdFixture.Schema(), builder.Append("</r>").ToString());
@@ -61,7 +61,7 @@ public class IdListenerEdgeTests
         {
             await Assert.That(issues[i].Constraint).IsEqualTo("cvc-id.1");
             await Assert.That(issues[i].Location.Line).IsEqualTo(expected[i].Line);
-            await Assert.That(issues[i].Message).Contains("'" + expected[i].Token + "'");
+            await Assert.That(issues[i].Message).Contains($"'{expected[i].Token}'");
         }
     }
 
@@ -70,10 +70,10 @@ public class IdListenerEdgeTests
     {
         var token = new string('x', 100);
 
-        var issues = IdFixture.Run(IdFixture.Schema(), "<r><e ref=\"" + token + "\"/></r>");
+        var issues = IdFixture.Run(IdFixture.Schema(), $"<r><e ref=\"{token}\"/></r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("'" + new string('x', 64) + "...'");
+        await Assert.That(issues[0].Message).Contains($"'{new string('x', 64)}...'");
         await Assert.That(issues[0].Message).DoesNotContain(new string('x', 65));
     }
 
@@ -82,10 +82,10 @@ public class IdListenerEdgeTests
     {
         var token = new string('y', 100);
 
-        var issues = IdFixture.Run(IdFixture.Schema(), "<r><e id=\"" + token + "\"/><e id=\"" + token + "\"/></r>");
+        var issues = IdFixture.Run(IdFixture.Schema(), $"<r><e id=\"{token}\"/><e id=\"{token}\"/></r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("'" + new string('y', 64) + "...'");
+        await Assert.That(issues[0].Message).Contains($"'{new string('y', 64)}...'");
         await Assert.That(issues[0].Message).DoesNotContain(new string('y', 65));
     }
 
@@ -94,10 +94,10 @@ public class IdListenerEdgeTests
     {
         var token = new string('z', 64);
 
-        var issues = IdFixture.Run(IdFixture.Schema(), "<r><e ref=\"" + token + "\"/></r>");
+        var issues = IdFixture.Run(IdFixture.Schema(), $"<r><e ref=\"{token}\"/></r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("'" + token + "'");
+        await Assert.That(issues[0].Message).Contains($"'{token}'");
     }
 
     [Test]

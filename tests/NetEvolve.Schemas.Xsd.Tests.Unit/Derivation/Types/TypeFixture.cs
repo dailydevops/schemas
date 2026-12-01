@@ -55,7 +55,7 @@ internal sealed class TypeFixture
             }
         }
 
-        throw new InvalidOperationException("No built-in type " + localName);
+        throw new InvalidOperationException($"No built-in type {localName}");
     }
 
     /// <summary>A built-in simple type as the components of a schema see it: a wrapper without a base type.</summary>

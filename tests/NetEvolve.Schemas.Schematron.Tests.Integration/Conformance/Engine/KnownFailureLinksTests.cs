@@ -30,7 +30,7 @@ public class KnownFailureLinksTests
     [Arguments("set/one.xml\t#832\t ")]
     [Arguments("\t#832\treason")]
     public async Task Parse_LineWithoutAValidIssueOrReason_Throws(string line) =>
-        await Assert.That(() => KnownFailureLinks.Parse(line + "\n")).Throws<InvalidDataException>();
+        await Assert.That(() => KnownFailureLinks.Parse($"{line}\n")).Throws<InvalidDataException>();
 
     [Test]
     public async Task Parse_CaseListedTwice_Throws() =>

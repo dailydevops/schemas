@@ -68,7 +68,7 @@ internal sealed class SubstitutionGroups
             var chain = Walk(element, elements.Count);
             if (chain == Chain.OnCycle)
             {
-                Report(reporter, element, "The substitution group affiliation of '" + element.Name + "' is circular.");
+                Report(reporter, element, $"The substitution group affiliation of '{element.Name}' is circular.");
             }
             else if (chain == Chain.Open && IsAffiliationValid(element, head, derivation, reporter))
             {
@@ -187,11 +187,7 @@ internal sealed class SubstitutionGroups
             Report(
                 reporter,
                 element,
-                "The type of '"
-                    + element.Name
-                    + "' is not derived from the type of its substitution group head '"
-                    + head.Name
-                    + "'."
+                $"The type of '{element.Name}' is not derived from the type of its substitution group head '{head.Name}'."
             );
             return false;
         }
@@ -201,11 +197,7 @@ internal sealed class SubstitutionGroups
             Report(
                 reporter,
                 element,
-                "The substitution group head '"
-                    + head.Name
-                    + "' is final for the derivation of the type of '"
-                    + element.Name
-                    + "'."
+                $"The substitution group head '{head.Name}' is final for the derivation of the type of '{element.Name}'."
             );
             return false;
         }

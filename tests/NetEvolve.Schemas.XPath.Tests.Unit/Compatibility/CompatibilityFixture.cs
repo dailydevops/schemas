@@ -79,7 +79,7 @@ internal static class CompatibilityFixture
     {
         if (!XPathParser.TryParse(expression.AsSpan(), out var syntax, out diagnostic))
         {
-            throw new InvalidOperationException("The test expression does not parse: " + diagnostic.Code);
+            throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         _ = ExpressionCompiler.TryCompile(

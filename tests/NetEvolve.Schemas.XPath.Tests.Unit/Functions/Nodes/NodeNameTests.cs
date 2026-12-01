@@ -38,8 +38,8 @@ public class NodeNameTests
     [Arguments("namespace-uri", "cm", "anyURI:")]
     public async Task Function_WithExplicitNode_ReturnsTheNamePart(string function, string node, string expected)
     {
-        await Assert.That(NodesHarness.Run(function, "node:" + node)).IsEqualTo(expected);
-        await Assert.That(NodesHarness.RunWithContextItem("node:doc", function, "node:" + node)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.Run(function, $"node:{node}")).IsEqualTo(expected);
+        await Assert.That(NodesHarness.RunWithContextItem("node:doc", function, $"node:{node}")).IsEqualTo(expected);
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class NodeNameTests
     [Arguments("namespace-uri", "h", "anyURI:urn:d")]
     [Arguments("namespace-uri", "r", "anyURI:")]
     public async Task Function_WithoutArgument_UsesTheContextItem(string function, string node, string expected) =>
-        await Assert.That(NodesHarness.RunWithContextItem("node:" + node, function)).IsEqualTo(expected);
+        await Assert.That(NodesHarness.RunWithContextItem($"node:{node}", function)).IsEqualTo(expected);
 
     // The lexical name of a prefixed node is built once per name table, so a rule that reads name() on every node does not allocate a string per call.
     [Test]

@@ -110,8 +110,8 @@ public class FacetAssertionWiringTests
     {
         const string Xsi = " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:t=\"urn:t\"";
 
-        await Assert.That(Count("<any xmlns=\"urn:t\"" + Xsi + " xsi:type=\"t:positive\">-1</any>")).IsEqualTo(1);
-        await Assert.That(Count("<any xmlns=\"urn:t\"" + Xsi + " xsi:type=\"t:positive\">1</any>")).IsEqualTo(0);
+        await Assert.That(Count($"<any xmlns=\"urn:t\"{Xsi} xsi:type=\"t:positive\">-1</any>")).IsEqualTo(1);
+        await Assert.That(Count($"<any xmlns=\"urn:t\"{Xsi} xsi:type=\"t:positive\">1</any>")).IsEqualTo(0);
     }
 
     [Test]
@@ -120,7 +120,7 @@ public class FacetAssertionWiringTests
         const string Xsi =
             " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"";
 
-        await Assert.That(Count("<any xmlns=\"urn:t\"" + Xsi + " xsi:type=\"xs:int\">-1</any>")).IsEqualTo(0);
+        await Assert.That(Count($"<any xmlns=\"urn:t\"{Xsi} xsi:type=\"xs:int\">-1</any>")).IsEqualTo(0);
     }
 
     [Test]

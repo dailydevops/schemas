@@ -15,7 +15,7 @@ public class LengthAndSpaceTests
     [Arguments("a\u00E9\u4E2D", 3)]
     [Arguments("e\u0301", 2)] // a combining mark is a code point of its own
     public async Task StringLength_CountsCodePoints(string text, int expected) =>
-        await Assert.That(Shown("string-length", Str(text))).IsEqualTo("integer:" + expected);
+        await Assert.That(Shown("string-length", Str(text))).IsEqualTo($"integer:{expected}");
 
     [Test]
     public async Task StringLength_EmptySequence_IsZero() =>

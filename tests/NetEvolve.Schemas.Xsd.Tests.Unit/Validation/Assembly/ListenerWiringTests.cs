@@ -147,8 +147,8 @@ public class ListenerWiringTests
     [Test]
     public async Task Entities_AgainstTheUnparsedEntitiesOfTheDoctype()
     {
-        var declared = Run(Entities, Declarations + "<root xmlns=\"urn:t\" ent=\"pic\"/>", dtd: true);
-        var undeclared = Run(Entities, Declarations + "<root xmlns=\"urn:t\" ent=\"nope\"/>", dtd: true);
+        var declared = Run(Entities, $"{Declarations}<root xmlns=\"urn:t\" ent=\"pic\"/>", dtd: true);
+        var undeclared = Run(Entities, $"{Declarations}<root xmlns=\"urn:t\" ent=\"nope\"/>", dtd: true);
         var noDeclarations = Run(Entities, "<root xmlns=\"urn:t\" ent=\"pic\"/>", dtd: true);
 
         await Assert.That(declared.IsValid).IsTrue();

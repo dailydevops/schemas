@@ -19,7 +19,7 @@ internal static class PathQuery
     {
         if (!XPathParser.TryParse(path.AsSpan(), out var syntax, out var parseFailure))
         {
-            throw new InvalidOperationException("The path does not parse: " + parseFailure.Code);
+            throw new InvalidOperationException($"The path does not parse: {parseFailure.Code}");
         }
 
         var registry = new LoweringRegistry();
@@ -35,7 +35,7 @@ internal static class PathQuery
             )
         )
         {
-            throw new InvalidOperationException("The path does not compile: " + failure.Code);
+            throw new InvalidOperationException($"The path does not compile: {failure.Code}");
         }
 
         using var evaluation = new XPathEvaluationContext();

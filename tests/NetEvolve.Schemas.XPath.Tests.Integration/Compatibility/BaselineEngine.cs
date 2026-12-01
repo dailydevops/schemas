@@ -34,12 +34,12 @@ internal static class BaselineEngine
                 string text => ResultFormat.Text(text),
                 bool flag => ResultFormat.Boolean(flag),
                 XPathNodeIterator nodes => Nodes(nodes, positions),
-                _ => "other:" + result.GetType().Name,
+                _ => $"other:{result.GetType().Name}",
             };
         }
         catch (XPathException exception)
         {
-            return "error:" + exception.GetType().Name;
+            return $"error:{exception.GetType().Name}";
         }
     }
 

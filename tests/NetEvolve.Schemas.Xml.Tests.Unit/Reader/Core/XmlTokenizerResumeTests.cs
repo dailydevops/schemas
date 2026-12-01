@@ -38,7 +38,7 @@ public class XmlTokenizerResumeTests
     [Test]
     public async Task Next_CommentOneCharPerCall_ScanWorkIsLinear()
     {
-        var text = "<!--" + new string('x', Size) + "-->";
+        var text = $"<!--{new string('x', Size)}-->";
         var (kind, scanned) = FeedOneCharPerCall(text);
 
         await Assert.That(kind).IsEqualTo(XmlTokenKind.Comment);
@@ -48,7 +48,7 @@ public class XmlTokenizerResumeTests
     [Test]
     public async Task Next_ProcessingInstructionOneCharPerCall_ScanWorkIsLinear()
     {
-        var text = "<?t " + new string('x', Size) + "?>";
+        var text = $"<?t {new string('x', Size)}?>";
         var (kind, scanned) = FeedOneCharPerCall(text);
 
         await Assert.That(kind).IsEqualTo(XmlTokenKind.ProcessingInstruction);
@@ -58,7 +58,7 @@ public class XmlTokenizerResumeTests
     [Test]
     public async Task Next_ProcessingInstructionWithLongWhiteSpace_ScanWorkIsLinear()
     {
-        var text = "<?t" + new string(' ', Size) + "d?>";
+        var text = $"<?t{new string(' ', Size)}d?>";
         var (kind, scanned) = FeedOneCharPerCall(text);
 
         await Assert.That(kind).IsEqualTo(XmlTokenKind.ProcessingInstruction);

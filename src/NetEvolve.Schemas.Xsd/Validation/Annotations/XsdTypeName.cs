@@ -36,7 +36,7 @@ public readonly struct XsdTypeName : IEquatable<XsdTypeName>
             ? Anonymous
             : new XsdTypeName(
                 AnonymousNamespacePrefix + Uri.EscapeDataString(type!.Location.Source ?? string.Empty),
-                "type-" + ordinal.ToString(CultureInfo.InvariantCulture),
+                $"type-{ordinal.ToString(CultureInfo.InvariantCulture)}",
                 true
             );
     }

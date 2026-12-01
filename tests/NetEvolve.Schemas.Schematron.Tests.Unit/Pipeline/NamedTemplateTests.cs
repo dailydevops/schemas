@@ -158,7 +158,7 @@ public class NamedTemplateTests
     {
         var validator = Inline(
             Tpl("twice", Seq("$x * 2"), "<xsl:param name=\"x\"/>")
-                + Run(Call("twice", "<xsl:with-param name=\"x\" as=\"xs:integer\">" + Seq("4") + "</xsl:with-param>")),
+                + Run(Call("twice", $"<xsl:with-param name=\"x\" as=\"xs:integer\">{Seq("4")}</xsl:with-param>")),
             "f:run() = 8"
         );
 
@@ -182,7 +182,7 @@ public class NamedTemplateTests
     {
         var validator = Inline(
             Tpl("twice", Seq("$x * 2"), "<xsl:param name=\"x\"/>")
-                + Run("<xsl:variable name=\"n\" select=\"4\"/>" + Call("twice", With("x", "$n + 1"))),
+                + Run($"<xsl:variable name=\"n\" select=\"4\"/>{Call("twice", With("x", "$n + 1"))}"),
             "f:run() = 10"
         );
 
@@ -214,7 +214,7 @@ public class NamedTemplateTests
     public async Task Call_FromAForEach_KeepsTheFocusOfTheCaller()
     {
         var validator = Inline(
-            Tpl("square", Seq(". * .")) + Run("<xsl:for-each select=\"1 to 3\">" + Call("square") + "</xsl:for-each>"),
+            Tpl("square", Seq(". * .")) + Run($"<xsl:for-each select=\"1 to 3\">{Call("square")}</xsl:for-each>"),
             "sum(f:run()) = 14 and count(f:run()) = 3"
         );
 
@@ -225,8 +225,8 @@ public class NamedTemplateTests
     public async Task Call_DoesNotDisturbTheLocalVariablesOfTheCaller()
     {
         var validator = Inline(
-            Tpl("t", "<xsl:variable name=\"a\" select=\"99\"/>" + Seq("$a"))
-                + Run("<xsl:variable name=\"a\" select=\"1\"/>" + Call("t") + Seq("$a")),
+            Tpl("t", $"<xsl:variable name=\"a\" select=\"99\"/>{Seq("$a")}")
+                + Run($"<xsl:variable name=\"a\" select=\"1\"/>{Call("t")}{Seq("$a")}"),
             "string-join(for $v in f:run() return string($v), ',') = '99,1'"
         );
 
@@ -237,7 +237,7 @@ public class NamedTemplateTests
     public async Task Body_ReadsAGlobalVariable()
     {
         var validator = Inline(
-            "<xsl:variable name=\"g\" select=\"'global'\"/>" + Tpl("t", Seq("$g")) + Run(Call("t")),
+            $"<xsl:variable name=\"g\" select=\"'global'\"/>{Tpl("t", Seq("$g"))}{Run(Call("t"))}",
             "f:run() = 'global'"
         );
 
@@ -248,10 +248,7 @@ public class NamedTemplateTests
     public async Task Call_InTheContentOfAGlobalVariable_Runs()
     {
         var validator = Inline(
-            Tpl("answer", Seq("42"))
-                + "<xsl:variable name=\"v\" as=\"xs:integer\">"
-                + Call("answer")
-                + "</xsl:variable>",
+            $"{Tpl("answer", Seq("42"))}<xsl:variable name=\"v\" as=\"xs:integer\">{Call("answer")}</xsl:variable>",
             "$v = 42"
         );
 
@@ -406,13 +403,10 @@ public class NamedTemplateTests
     [Test]
     public async Task Template_OfTheSchema_WinsOverTheSameNameInAnImportedModule()
     {
-        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("t", Seq("'imported'")) + "</xsl:stylesheet>";
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Tpl("t", Seq("'imported'"))}</xsl:stylesheet>";
         var validator = Builder(
                 Principal(
-                    "<xsl:import href=\"lib.xsl\"/>"
-                        + Tpl("t", Seq("'schema'"))
-                        + Run(Call("t"))
-                        + Rule("f:run() = 'schema'")
+                    $"<xsl:import href=\"lib.xsl\"/>{Tpl("t", Seq("'schema'"))}{Run(Call("t"))}{Rule("f:run() = 'schema'")}"
                 )
             )
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
@@ -424,9 +418,9 @@ public class NamedTemplateTests
     [Test]
     public async Task Template_OfAnImportedModule_IsCalledFromTheSchema()
     {
-        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("t", Seq("'imported'")) + "</xsl:stylesheet>";
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Tpl("t", Seq("'imported'"))}</xsl:stylesheet>";
         var validator = Builder(
-                Principal("<xsl:import href=\"lib.xsl\"/>" + Run(Call("t")) + Rule("f:run() = 'imported'"))
+                Principal($"<xsl:import href=\"lib.xsl\"/>{Run(Call("t"))}{Rule("f:run() = 'imported'")}")
             )
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();
@@ -496,7 +490,7 @@ public class NamedTemplateTests
             "element-child" => Tpl("t", Seq("1")) + Run(Call("t", "<xsl:text>x</xsl:text>")),
             "text-child" => Tpl("t", Seq("1")) + Run(Call("t", "x")),
             "select-and-content" => Tpl("t", Seq("1"), "<xsl:param name=\"x\"/>")
-                + Run(Call("t", "<xsl:with-param name=\"x\" select=\"1\">" + Seq("2") + "</xsl:with-param>")),
+                + Run(Call("t", $"<xsl:with-param name=\"x\" select=\"1\">{Seq("2")}</xsl:with-param>")),
             "invalid-param-name" => Tpl("t", Seq("1"), "<xsl:param name=\"1 2\"/>"),
             "invalid-with-param-name" => Tpl("t", Seq("1"))
                 + Run(Call("t", "<xsl:with-param name=\"1 2\" select=\"1\"/>")),
@@ -523,7 +517,7 @@ public class NamedTemplateTests
                 + Run(Call("t", "<xsl:with-param name=\"x\" as=\"xs:integer\" select=\"'abc'\"/>")),
             "param-default-fails" => Tpl("t", Seq("$x"), "<xsl:param name=\"x\" select=\"1 idiv 0\"/>")
                 + Run(Call("t")),
-            _ => "<xsl:variable name=\"g\" select=\"1 idiv 0\"/>" + Tpl("t", Seq("$g")) + Run(Call("t")),
+            _ => $"<xsl:variable name=\"g\" select=\"1 idiv 0\"/>{Tpl("t", Seq("$g"))}{Run(Call("t"))}",
         };
         var validator = Inline(declarations, "f:run() = 1");
 
@@ -581,12 +575,12 @@ public class NamedTemplateTests
             "param-select-and-content" => Tpl(
                 "t",
                 Seq("1"),
-                "<xsl:param name=\"x\" select=\"1\">" + Seq("2") + "</xsl:param>"
+                $"<xsl:param name=\"x\" select=\"1\">{Seq("2")}</xsl:param>"
             ),
             "param-select-syntax" => Tpl("t", Seq("1"), "<xsl:param name=\"x\" select=\"1 +\"/>"),
             "with-param-select-syntax" => Tpl("t", Seq("1"), "<xsl:param name=\"x\"/>")
                 + Run(Call("t", With("x", "1 +"))),
-            _ => Tpl("t", Seq("1"), "<xsl:param name=\"x\">" + Seq("1 +") + "</xsl:param>"),
+            _ => Tpl("t", Seq("1"), $"<xsl:param name=\"x\">{Seq("1 +")}</xsl:param>"),
         };
 
         var failure = Capture(() => _ = Inline(declarations, "true()"));
@@ -653,7 +647,7 @@ public class NamedTemplateTests
     public async Task Template_WithXsParamAfterTheFirstInstruction_IsMisplaced()
     {
         var failure = Capture(() =>
-            _ = Inline(Tpl("t", Seq("1") + "<xsl:param name=\"x\"/>") + Run(Call("t")), "true()")
+            _ = Inline(Tpl("t", $"{Seq("1")}<xsl:param name=\"x\"/>") + Run(Call("t")), "true()")
         );
 
         await Assert.That(failure.Issues.Select(issue => issue.Constraint)).Contains("XTSE0010");

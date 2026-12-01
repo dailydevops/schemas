@@ -44,7 +44,7 @@ public class CorpusScanRunTests
 
         foreach (var pin in pins)
         {
-            await Assert.That(scans.Any(s => s.Name.StartsWith(pin.Key + "/", StringComparison.Ordinal))).IsTrue();
+            await Assert.That(scans.Any(s => s.Name.StartsWith($"{pin.Key}/", StringComparison.Ordinal))).IsTrue();
         }
         await Assert.That(File.Exists(path)).IsTrue();
     }

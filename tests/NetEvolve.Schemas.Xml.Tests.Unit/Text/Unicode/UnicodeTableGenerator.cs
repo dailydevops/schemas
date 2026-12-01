@@ -164,7 +164,7 @@ internal static class UnicodeTableGenerator
             _ = sb.Append(i % 16 == 0 ? "\n        " : " ");
             _ = sb.Append(
                 string.Equals(type, "int", StringComparison.Ordinal)
-                    ? "0x" + values[i].ToString("X", CultureInfo.InvariantCulture)
+                    ? $"0x{values[i].ToString("X", CultureInfo.InvariantCulture)}"
                     : values[i].ToString(CultureInfo.InvariantCulture)
             );
             _ = sb.Append(',');

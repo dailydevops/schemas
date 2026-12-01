@@ -43,7 +43,7 @@ internal static class Stage3Runner
         foreach (var ruleSet in manifest.RuleSets)
         {
             var schemaPath = Path.Combine(suiteRoot, ruleSet.Schema);
-            var testSet = "stage3-" + ruleSet.Name;
+            var testSet = $"stage3-{ruleSet.Name}";
             foreach (var document in ruleSet.Documents)
             {
                 var id = $"{ruleSet.Name}/{Path.GetFileName(document.Document)}";
@@ -91,7 +91,7 @@ internal static class Stage3Runner
                 resolver: null,
                 cancellationToken
             );
-            var id = DefaultResolverTestSet + "/" + ruleSet.Name;
+            var id = $"{DefaultResolverTestSet}/{ruleSet.Name}";
             var message =
                 failure is not null ? $"{failure.GetType().Name}: {failure.Message}"
                 : HasDenial(svrl!, code) ? null
@@ -183,7 +183,7 @@ internal static class Stage3Runner
         var errors = svrl.Descendants(Svrl + "error").Select(e => e.ToString(SaveOptions.DisableFormatting)).ToList();
         if (errors.Count > 0)
         {
-            return (null, false, "The SVRL holds an svrl:error: " + string.Join(" ", errors));
+            return (null, false, $"The SVRL holds an svrl:error: {string.Join(" ", errors)}");
         }
 
         var failed = svrl.Descendants()

@@ -25,7 +25,7 @@ public class HelperTests
     [Arguments("double:NaN", "float:NaN")]
     public async Task AreEqual_ValuesThatAreEqual_HaveTheSameHashCode(string first, string second)
     {
-        var (left, right) = Pair(first + "|" + second);
+        var (left, right) = Pair($"{first}|{second}");
 
         await Assert.That(AtomicEquality.AreEqual(in left, in right, nanEqual: true)).IsTrue();
         await Assert.That(AtomicEquality.HashCode(in left)).IsEqualTo(AtomicEquality.HashCode(in right));
@@ -36,7 +36,7 @@ public class HelperTests
     [Arguments("float:NaN", "double:NaN")]
     public async Task AreEqual_NaN_IsEqualToNaNOnlyWhenAskedTo(string first, string second)
     {
-        var (left, right) = Pair(first + "|" + second);
+        var (left, right) = Pair($"{first}|{second}");
 
         await Assert.That(AtomicEquality.AreEqual(in left, in right, nanEqual: false)).IsFalse();
         await Assert.That(AtomicEquality.AreEqual(in left, in right, nanEqual: true)).IsTrue();
@@ -51,7 +51,7 @@ public class HelperTests
     [Arguments("node:d1", "string:a")]
     public async Task AreEqual_ValuesThatAreDifferentOrCannotBeCompared_AreNotEqual(string first, string second)
     {
-        var (left, right) = Pair(first + "|" + second);
+        var (left, right) = Pair($"{first}|{second}");
 
         await Assert.That(AtomicEquality.AreEqual(in left, in right, nanEqual: true)).IsFalse();
     }

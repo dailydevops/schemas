@@ -109,7 +109,7 @@ public class RegexProgramEquivalenceTests
     {
         var program = Compile("(a|b)*c");
         var limits = RegexStepLimits.Default.WithMaxNfaSteps(maxSteps);
-        var input = new string('a', 50) + "c";
+        var input = $"{new string('a', 50)}c";
 
         await Assert.That(program.Match(input.AsSpan(), limits)).IsEqualTo(Reference(program, input, limits));
     }

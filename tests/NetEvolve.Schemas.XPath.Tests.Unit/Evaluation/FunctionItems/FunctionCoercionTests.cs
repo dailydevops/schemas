@@ -75,8 +75,8 @@ public class FunctionCoercionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         const string Recursive = "for $g in function($f, $n) { if ($n = 0) then 0 else $f($f, $n - 1) } return $g($g, ";
-        await Assert.That(Run(Recursive + "10)")).IsEqualTo("integer:0");
-        await Assert.That(Code(Recursive + "1000000)")).IsEqualTo("XP0003");
+        await Assert.That(Run($"{Recursive}10)")).IsEqualTo("integer:0");
+        await Assert.That(Code($"{Recursive}1000000)")).IsEqualTo("XP0003");
     }
 
     [Test]
@@ -110,7 +110,7 @@ public class FunctionCoercionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var probe = new Probe();
-        var name = "QName('" + FnNamespace + "', 'tick')";
+        var name = $"QName('{FnNamespace}', 'tick')";
         await Assert.That(Run($"function-lookup({name}, 0)()", probe)).IsEqualTo("integer:1");
         await Assert.That(Run($"function-lookup({name}, -1)")).IsEqualTo("()");
         await Assert

@@ -181,7 +181,7 @@ public class XsdReadmeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "xsd-readme-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"xsd-readme-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         try
         {
@@ -241,7 +241,7 @@ public class XsdReadmeTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Directory
-            .CreateDirectory(Path.Combine(Path.GetTempPath(), "xsd-readme-" + Guid.NewGuid().ToString("N")))
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"xsd-readme-{Guid.NewGuid().ToString("N")}"))
             .FullName;
         try
         {

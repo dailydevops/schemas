@@ -25,7 +25,7 @@ public class Stage3DocumentsTests
 {
     public static IEnumerable<Func<string>> TestSets() =>
         [
-            .. Stage3Run.LoadManifest().RuleSets.Select(r => (Func<string>)(() => "stage3-" + r.Name)),
+            .. Stage3Run.LoadManifest().RuleSets.Select(r => (Func<string>)(() => $"stage3-{r.Name}")),
             () => Stage3Runner.DefaultResolverTestSet,
         ];
 
@@ -288,7 +288,7 @@ public class Stage3DocumentsTests
     {
         public string Root { get; } =
             Directory
-                .CreateDirectory(Path.Combine(Path.GetTempPath(), "stage3-documents-" + Guid.NewGuid().ToString("N")))
+                .CreateDirectory(Path.Combine(Path.GetTempPath(), $"stage3-documents-{Guid.NewGuid().ToString("N")}"))
                 .FullName;
 
         public void Write(string relativePath, string content)

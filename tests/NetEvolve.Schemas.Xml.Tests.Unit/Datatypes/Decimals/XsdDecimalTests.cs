@@ -38,9 +38,9 @@ public class XsdDecimalTests
     [Test]
     public async Task Parse_MoreThan29SignificantDigits_UsesTheBigIntegerPathWithoutLoss()
     {
-        var value = P(Digits40 + ".5");
+        var value = P($"{Digits40}.5");
 
-        await Assert.That(value.Mantissa).IsEqualTo(BigInteger.Parse(Digits40 + "5", CultureInfo.InvariantCulture));
+        await Assert.That(value.Mantissa).IsEqualTo(BigInteger.Parse($"{Digits40}5", CultureInfo.InvariantCulture));
         await Assert.That(value.Scale).IsEqualTo(1);
     }
 
@@ -117,7 +117,7 @@ public class XsdDecimalTests
     public async Task Parse_MoreDigitsThanTheCap_ReturnsDigitCapAtTheOffendingDigit()
     {
         var atCap = XsdDecimal.Parse(new string('1', 4096).AsSpan());
-        var overCap = XsdDecimal.Parse(("-" + new string('1', 2048) + "." + new string('1', 2049)).AsSpan());
+        var overCap = XsdDecimal.Parse(($"-{new string('1', 2048)}.{new string('1', 2049)}").AsSpan());
         var custom = XsdDecimal.Parse("123456".AsSpan(), 5);
 
         await Assert.That(atCap.Success).IsTrue();
@@ -149,7 +149,7 @@ public class XsdDecimalTests
     {
         await Assert.That(P("1") != P("1.01")).IsTrue();
         await Assert.That(P("1").Equals((object)"1")).IsFalse();
-        await Assert.That(P(Digits40) != P(Digits40 + "1")).IsTrue();
+        await Assert.That(P(Digits40) != P($"{Digits40}1")).IsTrue();
     }
 
     [Test]
@@ -225,7 +225,7 @@ public class XsdDecimalTests
     public async Task Negate_FlipsTheSignAndKeepsZero()
     {
         await Assert.That(P("1.5").Negate().ToString()).IsEqualTo("-1.5");
-        await Assert.That(P("-" + Digits40).Negate().ToString()).IsEqualTo(Digits40);
+        await Assert.That(P($"-{Digits40}").Negate().ToString()).IsEqualTo(Digits40);
         await Assert.That(P("0").Negate()).IsEqualTo(XsdDecimal.Zero);
         await Assert.That(P("0.0").Negate().Sign).IsEqualTo(0);
     }
@@ -257,7 +257,7 @@ public class XsdDecimalTests
     [Test]
     public async Task Digits_OfAValueBeyondTheInlinePath_AreCounted()
     {
-        var value = P(Digits40 + ".1234567890123456789012345678901234567891");
+        var value = P($"{Digits40}.1234567890123456789012345678901234567891");
 
         await Assert.That(value.TotalDigits).IsEqualTo(80);
         await Assert.That(value.FractionDigits).IsEqualTo(40);

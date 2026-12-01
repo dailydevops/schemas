@@ -16,36 +16,26 @@ public class OpenContentCompilationTests
         "<xs:sequence><xs:element name=\"a\" type=\"xs:string\"/><xs:element name=\"b\" type=\"xs:string\"/></xs:sequence>";
 
     private static string Mode(string mode) =>
-        "<xs:openContent mode=\""
-        + mode
-        + "\"><xs:any namespace=\"##other\" processContents=\"lax\"/></xs:openContent>";
+        $"<xs:openContent mode=\"{mode}\"><xs:any namespace=\"##other\" processContents=\"lax\"/></xs:openContent>";
 
     private static string DefaultOpen(string attributes) =>
-        "<xs:defaultOpenContent"
-        + attributes
-        + "><xs:any namespace=\"##other\" processContents=\"lax\"/></xs:defaultOpenContent>";
+        $"<xs:defaultOpenContent{attributes}><xs:any namespace=\"##other\" processContents=\"lax\"/></xs:defaultOpenContent>";
 
     private static string Root(string type) =>
-        "<xs:element name=\"r\" type=\"t:c\"/><xs:complexType name=\"c\">" + type + "</xs:complexType>";
+        $"<xs:element name=\"r\" type=\"t:c\"/><xs:complexType name=\"c\">{type}</xs:complexType>";
 
     private static bool Valid(string schema, string body) =>
         AssemblyFixture
             .Run(
                 AssemblyFixture.Build(AssemblyFixture.WrapSchema(schema)),
-                "<r xmlns=\"urn:t\" xmlns:f=\"urn:foreign\">" + body + "</r>"
+                $"<r xmlns=\"urn:t\" xmlns:f=\"urn:foreign\">{body}</r>"
             )
             .IsValid;
 
     private static ComplexTypeDefinition Compile(string body, string attributes = "")
     {
         var compilation = CompilationFixture.Compile(
-            "<xs:schema xmlns:xs=\""
-                + CompilationFixture.Xs
-                + "\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\" "
-                + attributes
-                + ">"
-                + body
-                + "</xs:schema>",
+            $"<xs:schema xmlns:xs=\"{CompilationFixture.Xs}\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\" {attributes}>{body}</xs:schema>",
             XsdVersion.V11
         );
         return CompilationFixture.Get<ComplexTypeDefinition>(compilation, XsdComponentKind.ComplexType, "c");
@@ -56,7 +46,7 @@ public class OpenContentCompilationTests
     [Arguments("suffix", "Suffix")]
     public async Task Compile_OpenContent_SetsModeAndWildcard(string mode, string expected)
     {
-        var type = Compile("<xs:complexType name=\"c\">" + Mode(mode) + Ab + "</xs:complexType>");
+        var type = Compile($"<xs:complexType name=\"c\">{Mode(mode)}{Ab}</xs:complexType>");
 
         await Assert.That(type.OpenContent).IsNotNull();
         await Assert.That(type.OpenContent!.Mode.ToString()).IsEqualTo(expected);
@@ -66,7 +56,7 @@ public class OpenContentCompilationTests
     [Test]
     public async Task Compile_ModeNone_HasNoOpenContent()
     {
-        var type = Compile("<xs:complexType name=\"c\"><xs:openContent mode=\"none\"/>" + Ab + "</xs:complexType>");
+        var type = Compile($"<xs:complexType name=\"c\"><xs:openContent mode=\"none\"/>{Ab}</xs:complexType>");
 
         await Assert.That(type.OpenContent).IsNull();
     }
@@ -112,7 +102,7 @@ public class OpenContentCompilationTests
         await Assert.That(Valid(defaultOpen + Root(Ab), "<a/><b/><f:x/>")).IsTrue();
         await Assert.That(Valid(defaultOpen + Root(Ab), "<a/><f:x/><b/>")).IsFalse();
         await Assert
-            .That(Valid(defaultOpen + Root("<xs:openContent mode=\"none\"/>" + Ab), "<a/><b/><f:x/>"))
+            .That(Valid(defaultOpen + Root($"<xs:openContent mode=\"none\"/>{Ab}"), "<a/><b/><f:x/>"))
             .IsFalse();
         await Assert.That(Valid(defaultOpen + Root(Mode("interleave") + Ab), "<a/><f:x/><b/>")).IsTrue();
     }
@@ -120,8 +110,8 @@ public class OpenContentCompilationTests
     [Test]
     public async Task Compile_DefaultOpenContent_AppliesToEmptyOnlyWithTheAttribute()
     {
-        var type = Compile(DefaultOpen(" appliesToEmpty=\"true\"") + "<xs:complexType name=\"c\"/>");
-        var none = Compile(DefaultOpen("") + "<xs:complexType name=\"c\"/>");
+        var type = Compile($"{DefaultOpen(" appliesToEmpty=\"true\"")}<xs:complexType name=\"c\"/>");
+        var none = Compile($"{DefaultOpen("")}<xs:complexType name=\"c\"/>");
 
         await Assert.That(type.OpenContent).IsNotNull();
         await Assert.That(none.OpenContent).IsNull();
@@ -139,11 +129,7 @@ public class OpenContentCompilationTests
             + Mode("suffix")
             + "</xs:extension></xs:complexContent></xs:complexType>";
         var compilation = CompilationFixture.Compile(
-            "<xs:schema xmlns:xs=\""
-                + CompilationFixture.Xs
-                + "\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\">"
-                + body
-                + "</xs:schema>",
+            $"<xs:schema xmlns:xs=\"{CompilationFixture.Xs}\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\">{body}</xs:schema>",
             XsdVersion.V11
         );
 
@@ -155,9 +141,7 @@ public class OpenContentCompilationTests
     public async Task Restriction_WideningTheOpenContent_IsALocatedSchemaError()
     {
         var baseType =
-            "<xs:complexType name=\"b\"><xs:openContent mode=\"suffix\"><xs:any namespace=\"urn:foreign\"/></xs:openContent>"
-            + Ab
-            + "</xs:complexType>";
+            $"<xs:complexType name=\"b\"><xs:openContent mode=\"suffix\"><xs:any namespace=\"urn:foreign\"/></xs:openContent>{Ab}</xs:complexType>";
         string Derived(string open) =>
             "<xs:complexType name=\"c\"><xs:complexContent><xs:restriction base=\"t:b\">"
             + open
@@ -168,12 +152,7 @@ public class OpenContentCompilationTests
                 "|",
                 CompilationFixture
                     .Compile(
-                        "<xs:schema xmlns:xs=\""
-                            + CompilationFixture.Xs
-                            + "\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\">"
-                            + baseType
-                            + Derived(open)
-                            + "</xs:schema>",
+                        $"<xs:schema xmlns:xs=\"{CompilationFixture.Xs}\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\">{baseType}{Derived(open)}</xs:schema>",
                         XsdVersion.V11
                     )
                     .Result.Issues.Select(i => i.Constraint)

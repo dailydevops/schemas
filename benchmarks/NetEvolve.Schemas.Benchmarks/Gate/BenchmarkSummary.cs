@@ -47,7 +47,7 @@ internal static class BenchmarkSummary
         var hasTarget = t is not null && !isBaseline;
         return string.Join(
             " | ",
-            "| " + name,
+            $"| {name}",
             Number(r.MeanNs),
             hasTarget ? Number(t!.MeanNs) : "-",
             hasTarget ? Delta(r.MeanNs, t!.MeanNs) : "-",
@@ -56,7 +56,7 @@ internal static class BenchmarkSummary
             hasTarget ? Delta(r.AllocatedBytes, t!.AllocatedBytes) : "-",
             ratio is { } v ? Ratio(v) : "-",
             hasTarget && t!.BaselineRatio is { } tr ? Ratio(tr) : "-",
-            Status(r, t, ratio, isBaseline) + " |"
+            $"{Status(r, t, ratio, isBaseline)} |"
         );
     }
 

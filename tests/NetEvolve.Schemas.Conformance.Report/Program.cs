@@ -35,8 +35,8 @@ var (texts, stale) = ConformanceFigures.Generate(
 foreach (var block in stale)
 {
     Console.WriteLine($"{block.Readme}: block '{block.Id}' is {(check ? "stale" : "refreshed")}");
-    Console.WriteLine("  - " + block.Committed.ReplaceLineEndings("\n  - "));
-    Console.WriteLine("  + " + block.Generated.ReplaceLineEndings("\n  + "));
+    Console.WriteLine($"  - {block.Committed.ReplaceLineEndings("\n  - ")}");
+    Console.WriteLine($"  + {block.Generated.ReplaceLineEndings("\n  + ")}");
 }
 
 if (check)

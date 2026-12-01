@@ -35,7 +35,7 @@ public class EnumerationTests
     [Arguments("Maybe")]
     public async Task Enumeration_WithADeclaredValue_ReportsNothing(string value)
     {
-        var run = Run("<r e=\"" + value + "\"/>", Choices());
+        var run = Run($"<r e=\"{value}\"/>", Choices());
 
         await Assert.That(run.Issues).IsEmpty();
     }
@@ -49,7 +49,7 @@ public class EnumerationTests
     [Arguments("ye")]
     public async Task Enumeration_WithAValueThatIsNotDeclared_IsReported(string value)
     {
-        var run = Run("<r ~e=\"" + value + "\"/>", Choices());
+        var run = Run($"<r ~e=\"{value}\"/>", Choices());
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Code).IsEqualTo(DtdValidityCodes.XML5019.Code);

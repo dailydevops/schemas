@@ -44,7 +44,7 @@ internal static class InclusionFixture
         var sink = builder;
         if (reader.Pump(ref sink) != XmlReadStatus.Completed)
         {
-            throw new InvalidOperationException("The test document is not well formed: " + reader.Diagnostic?.Message);
+            throw new InvalidOperationException($"The test document is not well formed: {reader.Diagnostic?.Message}");
         }
 
         return builder.Complete().Document;
@@ -55,7 +55,7 @@ internal static class InclusionFixture
         var problems = new FakeProblemSink();
         return SchematronCoreParser.TryParse(Document(xml), systemId, problems, out var schema) && schema is not null
             ? new ParsedModule(schema)
-            : throw new InvalidOperationException("The test schema must parse; problems: " + problems.Problems.Count);
+            : throw new InvalidOperationException($"The test schema must parse; problems: {problems.Problems.Count}");
     }
 
     internal static Outcome Resolve(

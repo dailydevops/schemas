@@ -75,8 +75,7 @@ internal static class SchemaFixture
                 }
             }
 
-            node = next
-                ?? throw new InvalidOperationException("No '" + step + "' below '" + node.Name.LocalName + "'.");
+            node = next ?? throw new InvalidOperationException($"No '{step}' below '{node.Name.LocalName}'.");
         }
 
         return node;

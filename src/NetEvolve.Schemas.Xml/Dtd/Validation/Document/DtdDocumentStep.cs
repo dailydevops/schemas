@@ -94,7 +94,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
         var declarations = context.Declarations;
         if (_depth == 0 && _hasDocumentType && !element.Name.Span.SequenceEqual(declarations.Name.AsSpan()))
         {
-            var detail = "root element '" + element.Name.ToString() + "', document type '" + declarations.Name + "'";
+            var detail = $"root element '{element.Name.ToString()}', document type '{declarations.Name}'";
             context.Report(
                 DtdValidityCodes.XML5001,
                 DtdValidityCodes.XML5001.DefaultSeverity,
@@ -147,7 +147,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                 DtdValidityCodes.XML5024,
                 DtdValidityCodes.XML5024.DefaultSeverity,
                 location,
-                "entity '" + reference.Name.ToString() + "'"
+                $"entity '{reference.Name.ToString()}'"
             );
 
             return;
@@ -165,7 +165,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
             && entity.InExternalText
         )
         {
-            context.ReportStandalone(XmlStandaloneClause.Entities, location, "entity '" + name + "'");
+            context.ReportStandalone(XmlStandaloneClause.Entities, location, $"entity '{name}'");
         }
     }
 
@@ -197,7 +197,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
         context.ReportStandalone(
             XmlStandaloneClause.WhiteSpace,
             context.Locate(offending),
-            "element '" + frame.Name + "' has element content"
+            $"element '{frame.Name}' has element content"
         );
     }
 
@@ -236,9 +236,8 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
             };
             var detail =
                 fact.Name is null ? null
-                : fact.Kind == DtdAnomalyKind.UndeclaredParameterEntityReference
-                    ? "parameter entity '" + fact.Name + "'"
-                : "'" + fact.Name + "'";
+                : fact.Kind == DtdAnomalyKind.UndeclaredParameterEntityReference ? $"parameter entity '{fact.Name}'"
+                : $"'{fact.Name}'";
             context.Report(code, code.DefaultSeverity, fact.Location, detail);
         }
     }
@@ -271,7 +270,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                             DtdValidityCodes.XML5008,
                             DtdValidityCodes.XML5008.DefaultSeverity,
                             default,
-                            "'" + item.Name + "' in the declaration of '" + element.Name + "'"
+                            $"'{item.Name}' in the declaration of '{element.Name}'"
                         );
                     }
 
@@ -313,7 +312,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                 DtdValidityCodes.XML5901,
                 DtdValidityCodes.XML5901.DefaultSeverity,
                 default,
-                "'" + name + "' in the declaration of '" + declaring + "'"
+                $"'{name}' in the declaration of '{declaring}'"
             );
         }
     }
@@ -368,7 +367,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                 context.ReportStandalone(
                     XmlStandaloneClause.Defaults,
                     context.Locate(tag.Position),
-                    "attribute '" + definition.Name + "' of '" + element + "'"
+                    $"attribute '{definition.Name}' of '{element}'"
                 );
             }
             else if (attribute.IsSpecified && attribute.IsChangedByNormalization && IsNormalized(definition.Type))
@@ -376,7 +375,7 @@ internal sealed class DtdDocumentStep : IDtdValidationStep
                 context.ReportStandalone(
                     XmlStandaloneClause.Normalization,
                     context.Locate(attribute.Position),
-                    "attribute '" + definition.Name + "' of '" + element + "'"
+                    $"attribute '{definition.Name}' of '{element}'"
                 );
             }
         }

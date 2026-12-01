@@ -97,7 +97,7 @@ public class PatternStepLimitDescriptorTests
     {
         var list = new ListDescriptor("l", Restricted("x", "(a*)*b"));
 
-        var result = list.Validate(("x " + Pathological).AsSpan(), out var itemIndex);
+        var result = list.Validate(($"x {Pathological}").AsSpan(), out var itemIndex);
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Error).IsEqualTo(DatatypeError.InvalidListItem);

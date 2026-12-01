@@ -111,7 +111,7 @@ public class ExternalDisposalTests
 
         var resolver = new ReadCountingResolver(maxRead: 64).Add(
             EntityUri,
-            LoaderHarness.Utf8("<</e>" + new string('x', 200_000))
+            LoaderHarness.Utf8($"<</e>{new string('x', 200_000)}")
         );
 
         var run = Read(Doc(ExternalE, "&e;"), resolver);

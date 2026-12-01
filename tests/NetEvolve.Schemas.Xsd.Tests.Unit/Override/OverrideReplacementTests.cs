@@ -14,7 +14,7 @@ public class OverrideReplacementTests
     private const string A = "file:///a.xsd";
 
     private static string Override(string children) =>
-        "\n  <xs:override schemaLocation=\"a.xsd\">" + children + "</xs:override>";
+        $"\n  <xs:override schemaLocation=\"a.xsd\">{children}</xs:override>";
 
     [Test]
     [Arguments(
@@ -56,13 +56,13 @@ public class OverrideReplacementTests
 
         var (set, issues) = Load(
             Schema(Override(replacement)),
-            new MapResolver().Add(A, Schema("<xs:element name=\"Z\"/>" + original + "<xs:element name=\"Y\"/>"))
+            new MapResolver().Add(A, Schema($"<xs:element name=\"Z\"/>{original}<xs:element name=\"Y\"/>"))
         );
 
         await Assert.That(issues.Count).IsEqualTo(0);
         await Assert.That(set.Units.Count).IsEqualTo(2);
         await Assert.That(Names(set.Units[0])).IsEqualTo(string.Empty);
-        await Assert.That(Names(set.Units[1])).IsEqualTo("element:Z," + kind + ":T,element:Y");
+        await Assert.That(Names(set.Units[1])).IsEqualTo($"element:Z,{kind}:T,element:Y");
         await Assert.That(ReferenceEquals(set.Units[1].Components[1], OverrideChild(set.Units[0], 0, 0))).IsTrue();
         await Assert.That(set.Units[0].Included.Contains(set.Units[1])).IsTrue();
     }
@@ -152,9 +152,7 @@ public class OverrideReplacementTests
             Schema(Override("<xs:element name=\"T\" type=\"xs:int\"/>")),
             new MapResolver().Add(
                 A,
-                "<xs:schema xmlns:xs=\""
-                    + Xs
-                    + "\" elementFormDefault=\"qualified\"><xs:element name=\"T\"/></xs:schema>"
+                $"<xs:schema xmlns:xs=\"{Xs}\" elementFormDefault=\"qualified\"><xs:element name=\"T\"/></xs:schema>"
             )
         );
 

@@ -340,11 +340,7 @@ internal sealed class BuildContext
 
         if (!unit.Scope.TryResolve(context, lexical, out var name))
         {
-            Report(
-                XsdRuleCodes.SrcResolve,
-                location,
-                "The type '" + lexical + "' is not a QName with a declared prefix."
-            );
+            Report(XsdRuleCodes.SrcResolve, location, $"The type '{lexical}' is not a QName with a declared prefix.");
             return null;
         }
 
@@ -368,7 +364,7 @@ internal sealed class BuildContext
         }
         else
         {
-            Report(XsdRuleCodes.SrcResolve, location, "No type named '" + name + "' is declared.");
+            Report(XsdRuleCodes.SrcResolve, location, $"No type named '{name}' is declared.");
         }
 
         return null;
@@ -390,7 +386,7 @@ internal sealed class BuildContext
             Report(
                 XsdRuleCodes.SrcResolve,
                 context.Location,
-                "The attribute '" + lexical + "' is not a QName with a declared prefix."
+                $"The attribute '{lexical}' is not a QName with a declared prefix."
             );
             return null;
         }
@@ -405,7 +401,7 @@ internal sealed class BuildContext
             return (AttributeDeclaration)imported!;
         }
 
-        Report(XsdRuleCodes.SrcResolve, context.Location, "No attribute named '" + name + "' is declared.");
+        Report(XsdRuleCodes.SrcResolve, context.Location, $"No attribute named '{name}' is declared.");
         return null;
     }
 
@@ -435,7 +431,7 @@ internal sealed class BuildContext
             Report(
                 XsdRuleCodes.SrcResolve,
                 context.Location,
-                "The attribute group '" + lexical + "' is not a QName with a declared prefix."
+                $"The attribute group '{lexical}' is not a QName with a declared prefix."
             );
             return null;
         }
@@ -450,7 +446,7 @@ internal sealed class BuildContext
             return (AttributeGroupDefinition)imported!;
         }
 
-        Report(XsdRuleCodes.SrcResolve, context.Location, "No attribute group named '" + name + "' is declared.");
+        Report(XsdRuleCodes.SrcResolve, context.Location, $"No attribute group named '{name}' is declared.");
         return null;
     }
 
@@ -482,7 +478,7 @@ internal sealed class BuildContext
                 Report(
                     XsdRuleCodes.SrcResolve,
                     root.Location,
-                    "The default attribute group '" + lexical + "' is not declared."
+                    $"The default attribute group '{lexical}' is not declared."
                 );
             }
         }
@@ -638,9 +634,7 @@ internal sealed class BuildContext
             Report(
                 XsdRuleCodes.StPropsCorrect,
                 definition.Node.Location,
-                "The definition of '"
-                    + definition.Name
-                    + "' is circular: it refers to itself directly or through other definitions.",
+                $"The definition of '{definition.Name}' is circular: it refers to itself directly or through other definitions.",
                 "st-props-correct.2"
             );
         }
@@ -649,9 +643,7 @@ internal sealed class BuildContext
             Report(
                 XsdRuleCodes.CtPropsCorrect,
                 definition.Node.Location,
-                "The definition of '"
-                    + definition.Name
-                    + "' is circular: it refers to itself directly or through other definitions.",
+                $"The definition of '{definition.Name}' is circular: it refers to itself directly or through other definitions.",
                 "ct-props-correct.3"
             );
         }

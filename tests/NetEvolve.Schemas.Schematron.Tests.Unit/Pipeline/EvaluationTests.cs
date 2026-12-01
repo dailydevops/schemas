@@ -21,7 +21,7 @@ public class EvaluationTests
     private const string Xs = "<ns prefix=\"xs\" uri=\"http://www.w3.org/2001/XMLSchema\"/>";
 
     private static string Rule(string assertions, string context = "a") =>
-        "<pattern id=\"p\"><rule context=\"" + context + "\">" + assertions + "</rule></pattern>";
+        $"<pattern id=\"p\"><rule context=\"{context}\">{assertions}</rule></pattern>";
 
     private static string Messages(ValidationResult result) =>
         string.Join("|", result.Issues.Select(issue => issue.Message));
@@ -178,7 +178,7 @@ public class EvaluationTests
     public async Task SchemaDeclaredXsPrefix_ForAnotherNamespace_KeepsItsOwnBinding()
     {
         var schema = Wrap(
-            "<ns prefix=\"xs\" uri=\"urn:other\"/>" + Rule("<assert test=\"xs:decimal(@n) gt 1\">Small.</assert>"),
+            $"<ns prefix=\"xs\" uri=\"urn:other\"/>{Rule("<assert test=\"xs:decimal(@n) gt 1\">Small.</assert>")}",
             " queryBinding=\"xslt2\""
         );
 
@@ -313,8 +313,7 @@ public class EvaluationTests
     public async Task Sink_Begin_CarriesTheTitleVersionPhaseEditionNamespacesAndInstance()
     {
         var schema = Wrap(
-            "<title>Invoice rules</title><ns prefix=\"i\" uri=\"urn:invoice\"/>"
-                + Rule("<assert test=\"true()\">x</assert>"),
+            $"<title>Invoice rules</title><ns prefix=\"i\" uri=\"urn:invoice\"/>{Rule("<assert test=\"true()\">x</assert>")}",
             " schemaVersion=\"1.2\" schematronEdition=\"2025\""
         );
         var sink = new RecordingSink();
@@ -443,19 +442,19 @@ public class EvaluationTests
             OnBegin?.Invoke();
         }
 
-        public void ActivePattern(in SchematronPatternEvent pattern) => Events.Add("pattern:" + pattern.Id.ToString());
+        public void ActivePattern(in SchematronPatternEvent pattern) => Events.Add($"pattern:{pattern.Id.ToString()}");
 
-        public void FiredRule(in SchematronRuleEvent rule) => Events.Add("rule:" + rule.Id.ToString());
+        public void FiredRule(in SchematronRuleEvent rule) => Events.Add($"rule:{rule.Id.ToString()}");
 
         public void Finding(in SchematronFinding finding)
         {
             Events.Add((finding.IsReport ? "successful:" : "failed:") + finding.Id.ToString());
-            Events.Add("issue:" + (finding.Issue is not null));
+            Events.Add($"issue:{finding.Issue is not null}");
         }
 
         public void ErrorOccurred(in SchematronErrorEvent errorEvent) =>
-            Events.Add("error:" + errorEvent.Code.ToString());
+            Events.Add($"error:{errorEvent.Code.ToString()}");
 
-        public void Finish(in SchematronRunSummary summary) => Events.Add("finish:" + summary.IsTruncated);
+        public void Finish(in SchematronRunSummary summary) => Events.Add($"finish:{summary.IsTruncated}");
     }
 }

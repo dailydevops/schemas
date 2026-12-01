@@ -50,7 +50,7 @@ internal sealed class FacetAssertionFixture : IDisposable
             StaticContext,
             new DocumentLocation("file:///s.xsd", line, 7),
             Types.Reporter
-        ) ?? throw new InvalidOperationException("The assertion does not compile: " + test);
+        ) ?? throw new InvalidOperationException($"The assertion does not compile: {test}");
     }
 
     /// <summary>A base type (see <see cref="FacetFixture.Base"/>) that declares the given assertions.</summary>

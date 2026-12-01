@@ -47,7 +47,7 @@ public class BinaryFloatPrimitivesTests
         {
             foreach (var digits in new[] { "3", "3.4028235", "16777217", "9999999999999999999", "1.17549435" })
             {
-                var lexical = digits + "E" + exponent.ToString(CultureInfo.InvariantCulture);
+                var lexical = $"{digits}E{exponent.ToString(CultureInfo.InvariantCulture)}";
                 var expectedSingle = float.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
                 var expectedDouble = double.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
 

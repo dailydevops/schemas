@@ -73,8 +73,8 @@ public class EvaluationMemoryTests
         Skip.Test("The allocation bound is calibrated for net6.0 and newer.");
 #endif
         var schema = IdcFixture.Schema();
-        var small = Document(1_000, static i => "a=\"" + i + "\"");
-        var large = Document(100_000, static i => "a=\"" + i + "\"");
+        var small = Document(1_000, static i => $"a=\"{i}\"");
+        var large = Document(100_000, static i => $"a=\"{i}\"");
 
         var smallBytes = Measure(schema, small, new ConstraintSet(), out _);
         var largeBytes = Measure(schema, large, new ConstraintSet(), out _);
@@ -88,8 +88,8 @@ public class EvaluationMemoryTests
     {
         var set = new ConstraintSet().On("r", IdcFixture.Key("k", "e", "@a"));
         var schema = IdcFixture.Schema();
-        var small = Document(1_000, static i => "a=\"" + i + "\"");
-        var large = Document(10_000, static i => "a=\"" + i + "\"");
+        var small = Document(1_000, static i => $"a=\"{i}\"");
+        var large = Document(10_000, static i => $"a=\"{i}\"");
 
         var smallBytes = Measure(schema, small, set, out var smallIssues);
         var largeBytes = Measure(schema, large, set, out var largeIssues);

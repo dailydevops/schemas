@@ -129,10 +129,8 @@ public class MatchingTemplateTests
     public async Task Precedence_OfTheSchema_BeatsAHigherPriorityOfAnImportedModule()
     {
         var module =
-            $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("b", "imported", " priority=\"5\"") + "</xsl:stylesheet>";
-        var validator = Builder(
-                Principal("<xsl:import href=\"lib.xsl\"/>" + Tpl("b", "schema") + Run() + Rule("schema"))
-            )
+            $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Tpl("b", "imported", " priority=\"5\"")}</xsl:stylesheet>";
+        var validator = Builder(Principal($"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "schema")}{Run()}{Rule("schema")}"))
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();
 
@@ -145,8 +143,8 @@ public class MatchingTemplateTests
     [Test]
     public async Task Precedence_OfAnImportedTemplate_AppliesWhenTheSchemaHasNone()
     {
-        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("b", "imported") + "</xsl:stylesheet>";
-        var validator = Builder(Principal("<xsl:import href=\"lib.xsl\"/>" + Run() + Rule("imported")))
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Tpl("b", "imported")}</xsl:stylesheet>";
+        var validator = Builder(Principal($"<xsl:import href=\"lib.xsl\"/>{Run()}{Rule("imported")}"))
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();
 
@@ -192,7 +190,7 @@ public class MatchingTemplateTests
     [Test]
     public async Task Pattern_ReadingAGlobalVariable_IsEvaluatedAgainstIt() =>
         await AssertOutput(
-            "<xsl:variable name=\"g\" select=\"'two'\"/>" + Tpl("b[@id = $g]", "hit") + Tpl("b", "miss"),
+            $"<xsl:variable name=\"g\" select=\"'two'\"/>{Tpl("b[@id = $g]", "hit")}{Tpl("b", "miss")}",
             "<a><b id=\"one\"/><b id=\"two\"/></a>",
             "misshit"
         );
@@ -200,7 +198,7 @@ public class MatchingTemplateTests
     [Test]
     public async Task Body_ReadsAGlobalVariable() =>
         await AssertOutput(
-            "<xsl:variable name=\"g\" select=\"'G'\"/>" + Tpl("b", "<xsl:value-of select=\"$g\"/>"),
+            $"<xsl:variable name=\"g\" select=\"'G'\"/>{Tpl("b", "<xsl:value-of select=\"$g\"/>")}",
             "<a><b/></a>",
             "G"
         );
@@ -269,7 +267,7 @@ public class MatchingTemplateTests
     {
         var nested = string.Concat(Enumerable.Repeat("<b>", 200)) + string.Concat(Enumerable.Repeat("</b>", 200));
 
-        var result = Validate(Inline(string.Empty, string.Empty), "<a>" + nested + "</a>");
+        var result = Validate(Inline(string.Empty, string.Empty), $"<a>{nested}</a>");
 
         await Assert.That(result.IsValid).IsFalse();
     }
@@ -334,9 +332,9 @@ public class MatchingTemplateTests
     [Test]
     public async Task Precedence_OfAModuleImportedTwice_IsNoConflictWithItself()
     {
-        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>" + Tpl("b", "imported") + "</xsl:stylesheet>";
+        var module = $"<xsl:stylesheet version=\"2.0\" {Xsl}>{Tpl("b", "imported")}</xsl:stylesheet>";
         var validator = Builder(
-                Principal("<xsl:import href=\"lib.xsl\"/><xsl:import href=\"lib.xsl\"/>" + Run() + Rule("imported"))
+                Principal($"<xsl:import href=\"lib.xsl\"/><xsl:import href=\"lib.xsl\"/>{Run()}{Rule("imported")}")
             )
             .WithResolver(new InMemoryResourceResolver().Add("file:///lib.xsl", Encoding.UTF8.GetBytes(module)))
             .BuildNow();

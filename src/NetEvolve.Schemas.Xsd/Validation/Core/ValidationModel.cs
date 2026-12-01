@@ -353,7 +353,7 @@ internal sealed class ValidationModel
                 _reporter.Report(
                     XsdRuleCodes.EngineRules[0],
                     content.Location,
-                    "The all group nests deeper than " + AllGroup11Compiler.MaxNesting + " levels."
+                    $"The all group nests deeper than {AllGroup11Compiler.MaxNesting} levels."
                 );
             }
 

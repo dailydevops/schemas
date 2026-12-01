@@ -104,8 +104,8 @@ internal static class LocalTargetNamespace
             reporter.Report(
                 rule,
                 node.Location,
-                "An " + kind + " declaration with a targetNamespace must have a name.",
-                clause + ".1"
+                $"An {kind} declaration with a targetNamespace must have a name.",
+                $"{clause}.1"
             );
         }
 
@@ -114,8 +114,8 @@ internal static class LocalTargetNamespace
             reporter.Report(
                 rule,
                 node.Location,
-                "An " + kind + " declaration with a targetNamespace must not have a form.",
-                clause + ".2"
+                $"An {kind} declaration with a targetNamespace must not have a form.",
+                $"{clause}.2"
             );
         }
 
@@ -150,10 +150,8 @@ internal static class LocalTargetNamespace
             reporter.Report(
                 rule,
                 node.Location,
-                "An "
-                    + kind
-                    + " declaration with a targetNamespace other than that of the schema must be inside a complex type.",
-                clause + ".3.1"
+                $"An {kind} declaration with a targetNamespace other than that of the schema must be inside a complex type.",
+                $"{clause}.3.1"
             );
         }
         else if (restriction is null || BaseIsAnyType(restriction))
@@ -164,7 +162,7 @@ internal static class LocalTargetNamespace
                 "An "
                     + kind
                     + " declaration with a targetNamespace other than that of the schema must be inside the restriction of a type other than xs:anyType.",
-                clause + ".3.2"
+                $"{clause}.3.2"
             );
         }
     }

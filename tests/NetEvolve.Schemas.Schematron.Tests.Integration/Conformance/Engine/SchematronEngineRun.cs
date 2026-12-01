@@ -21,7 +21,7 @@ internal static class SchematronEngineRun
 
     /// <summary>The test sets, one per selected binding and case folder (<c>xslt-2.iso-reporting</c>), one baseline file each when it has known failures.</summary>
     public static IReadOnlyList<string> TestSets { get; } =
-    [.. Bindings.SelectMany(binding => Folders.Select(folder => binding + "." + folder))];
+    [.. Bindings.SelectMany(binding => Folders.Select(folder => $"{binding}.{folder}"))];
 
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static IReadOnlyList<CaseResult>? s_results;

@@ -27,7 +27,7 @@ internal static class ConstructionSheet
             return status == XmlReadStatus.Completed
                 ? builder.Complete()
                 : throw new InvalidOperationException(
-                    "The test document is not well formed: " + reader.Diagnostic?.Message
+                    $"The test document is not well formed: {reader.Diagnostic?.Message}"
                 );
         }
         finally
