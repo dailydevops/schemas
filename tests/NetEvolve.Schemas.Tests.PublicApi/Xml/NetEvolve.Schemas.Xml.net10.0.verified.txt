@@ -1756,6 +1756,7 @@ namespace NetEvolve.Schemas.Xml.Regex.XPathDialect
         IgnoreCase = 4,
         FreeSpacing = 8,
         Literal = 16,
+        FullCaseFolding = 32,
     }
     public static class RegexOptionsParser
     {
