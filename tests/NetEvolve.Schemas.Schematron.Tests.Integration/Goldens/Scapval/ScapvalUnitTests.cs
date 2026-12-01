@@ -27,6 +27,7 @@ internal static partial class ScapvalUnitTests
     public const string StandardHandler = "gov.nist.secauto.scap.validation.decima.requirements.SCAPSchematronHandler";
 
     private static readonly XNamespace Decima = "http://decima.nist.gov/xml/unit-test";
+    private static readonly XNamespace TemplateNamespace = "http://csrc.nist.gov/ns/decima/template/1.0";
     private static readonly XNamespace Svrl = "http://purl.oclc.org/dsdl/svrl";
     private static readonly XNamespace Sch = "http://purl.oclc.org/dsdl/schematron";
 
@@ -133,7 +134,7 @@ internal static partial class ScapvalUnitTests
         }
 
         var baseFile = ResolveClasspath(root, "test", (string)template.Attribute("template")!);
-        var document = XDocument.Load(baseFile);
+        var document = LoadBase(baseFile);
         ScapvalTemplate.Apply(document, template);
 
         var failed = Failed(validator, document, new Uri(baseFile).AbsoluteUri, cancellationToken);
@@ -144,6 +145,21 @@ internal static partial class ScapvalUnitTests
         return wrong.Count == 0
             ? new CaseResult(id, TestSet, CaseOutcome.Pass)
             : new CaseResult(id, TestSet, CaseOutcome.Fail, $"{string.Join(", ", wrong)}.");
+    }
+
+    /// <summary>Loads a base document; a base that is itself a template (it names a <c>template</c> of its own) is resolved first.</summary>
+    private static XDocument LoadBase(string file)
+    {
+        var document = XDocument.Load(file);
+        var root = document.Root!;
+        if (root.Name != TemplateNamespace + "template" || (string?)root.Attribute("template") is not { } parent)
+        {
+            return document;
+        }
+
+        var resolved = LoadBase(Path.Combine(Path.GetDirectoryName(file)!, parent));
+        ScapvalTemplate.Apply(resolved, root);
+        return resolved;
     }
 
     private static string DataDirectory(string root) => Path.Combine(root, "main", "resources", "data_feeds");
