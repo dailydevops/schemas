@@ -163,6 +163,7 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
             imports?.IsVisible(Location, Refer) == false
             || !registry.TryGet(XsdComponentKind.IdentityConstraint, Refer, out var found)
             || found is not IdentityConstraintDefinition target
+            || imports?.IsVisible(Location, target) == false
         )
         {
             Report(
