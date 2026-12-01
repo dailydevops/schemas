@@ -384,6 +384,7 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public NetEvolve.Schemas.Xml.Contracts.XmlNode Document { get; }
         public abstract NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
         public abstract System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Contracts.XmlNotation> Notations { get; }
+        public virtual System.Collections.Generic.IReadOnlyList<string> ParsedEntityNames { get; }
         public long TreeId { get; }
         public abstract System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Contracts.XmlUnparsedEntity> UnparsedEntities { get; }
         protected abstract int CompareDocumentOrder(int first, int second);
@@ -1450,6 +1451,7 @@ namespace NetEvolve.Schemas.Xml.Model
         public int Count { get; }
         public override NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
         public override System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Contracts.XmlNotation> Notations { get; }
+        public override System.Collections.Generic.IReadOnlyList<string> ParsedEntityNames { get; }
         public override System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Contracts.XmlUnparsedEntity> UnparsedEntities { get; }
         protected override int CompareDocumentOrder(int first, int second) { }
         protected override NetEvolve.Schemas.Xml.Dtd.Model.DtdAttributeType? GetAttributeType(int index) { }
@@ -1475,6 +1477,7 @@ namespace NetEvolve.Schemas.Xml.Model
         public XmlTreeBuilder(NetEvolve.Schemas.Xml.Contracts.XmlNameTable? names = null, System.Uri? documentUri = null, bool trackPositions = true) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
         public void AddNotation(NetEvolve.Schemas.Xml.Contracts.XmlNotation notation) { }
+        public void AddParsedEntityName(string name) { }
         public void AddUnparsedEntity(NetEvolve.Schemas.Xml.Contracts.XmlUnparsedEntity entity) { }
         public void Attribute(NetEvolve.Schemas.Xml.Contracts.XmlName name, System.ReadOnlySpan<char> value) { }
         public void AttributeInfo(in NetEvolve.Schemas.Xml.Dtd.Contracts.ValidationAttributeInfo attribute) { }

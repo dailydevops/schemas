@@ -36,6 +36,10 @@ public abstract class XmlTree
     /// <summary>Gets the unparsed entity declarations of the document, empty without a doctype handler.</summary>
     public abstract IReadOnlyList<XmlUnparsedEntity> UnparsedEntities { get; }
 
+    /// <summary>Gets the names of the parsed general entities declared in the document type declaration, empty by default and without a doctype handler.</summary>
+    /// <remarks>A parsed entity is any general entity without a notation. A tree that keeps these names lets a check tell a parsed from an undeclared entity; an implementer that does not override this property is unaffected.</remarks>
+    public virtual IReadOnlyList<string> ParsedEntityNames => [];
+
     /// <summary>Gets the notation declarations of the document, empty without a doctype handler.</summary>
     public abstract IReadOnlyList<XmlNotation> Notations { get; }
 

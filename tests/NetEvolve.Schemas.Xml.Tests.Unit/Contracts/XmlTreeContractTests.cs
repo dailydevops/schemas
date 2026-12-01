@@ -179,6 +179,10 @@ public class XmlTreeContractTests
     }
 
     [Test]
+    public async Task ParsedEntityNames_OfATreeThatDoesNotOverride_IsEmpty() =>
+        await Assert.That(Build().Tree.ParsedEntityNames).Count().IsEqualTo(0);
+
+    [Test]
     public async Task CompareDocumentOrder_InOneTree_FollowsElementNamespacesAttributesThenChildren()
     {
         var sample = Build();

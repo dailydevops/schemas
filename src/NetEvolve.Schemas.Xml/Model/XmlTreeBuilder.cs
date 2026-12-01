@@ -50,6 +50,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     private readonly PooledBuffer<NamespaceBinding> _scope = new();
     private readonly List<XmlUnparsedEntity> _unparsedEntities = [];
     private readonly List<XmlNotation> _notations = [];
+    private readonly List<string> _parsedEntityNames = [];
     private int[] _open = new int[16];
     private int _depth;
     private XmlNameTable _nameTable;
@@ -80,6 +81,14 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
     {
         ArgumentNullException.ThrowIfNull(entity);
         _unparsedEntities.Add(entity);
+    }
+
+    /// <summary>Adds the name of a parsed general entity to the tree that <see cref="Complete"/> returns next.</summary>
+    /// <param name="name">The entity name.</param>
+    public void AddParsedEntityName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        _parsedEntityNames.Add(name);
     }
 
     /// <summary>Adds a notation declaration to the tree that <see cref="Complete"/> returns next.</summary>
@@ -316,7 +325,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
             _ids,
             Facts(count),
             [.. _unparsedEntities],
-            [.. _notations]
+            [.. _notations],
+            [.. _parsedEntityNames]
         );
 
         if (_ownsNames)
@@ -573,6 +583,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IDisposable
         _scope.Clear();
         _unparsedEntities.Clear();
         _notations.Clear();
+        _parsedEntityNames.Clear();
         _ids = null;
         _openText = XmlTree.NoNode;
         _inTag = false;

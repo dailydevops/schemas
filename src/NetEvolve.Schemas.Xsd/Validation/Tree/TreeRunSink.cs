@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Tree;
 
 using System;
+using System.Text;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -29,6 +30,7 @@ internal sealed class TreeRunSink : IXmlSink
     private readonly ValidationIssueCollector _collector;
     private readonly TreeIssueLog _log;
     private readonly TreeDefaults _defaults;
+    private readonly XmlTree? _source;
     private int[] _open = new int[16];
     private int _depth;
     private int _ordinal;
@@ -40,12 +42,14 @@ internal sealed class TreeRunSink : IXmlSink
     /// <param name="collector">The collector that the validator run reports to.</param>
     /// <param name="log">The log that receives the element ordinal of every issue.</param>
     /// <param name="defaults">The sink that the annotation listener of the validator run reports to, which keeps the defaults for the copy.</param>
+    /// <param name="source">The tree that is pumped; null for none; its entity declarations reach the validator as a document type declaration (#1667).</param>
     internal TreeRunSink(
         IXmlSink inner,
         XmlTreeBuilder copy,
         ValidationIssueCollector collector,
         TreeIssueLog log,
-        TreeDefaults defaults
+        TreeDefaults defaults,
+        XmlTree? source = null
     )
     {
         ArgumentNullException.ThrowIfNull(inner);
@@ -59,6 +63,7 @@ internal sealed class TreeRunSink : IXmlSink
         _collector = collector;
         _log = log;
         _defaults = defaults;
+        _source = source;
     }
 
     /// <inheritdoc />
@@ -69,6 +74,7 @@ internal sealed class TreeRunSink : IXmlSink
     {
         _inner.StartDocument(in declaration);
         _copy.StartDocument(in declaration);
+        EmitDeclarations();
         Observe();
     }
 
@@ -170,6 +176,42 @@ internal sealed class TreeRunSink : IXmlSink
         _inner.Doctype(in doctype);
         _copy.Doctype(in doctype);
         Observe();
+    }
+
+    // A tree keeps no document type declaration, only its entity names; the validator gets them as an internal subset, so the entity check
+    // of the streaming path serves the tree too. The names are XML names, so they need no escaping; the identifiers are never read.
+    private void EmitDeclarations()
+    {
+        if (_source is null)
+        {
+            return;
+        }
+
+        var unparsed = _source.UnparsedEntities;
+        var parsed = _source.ParsedEntityNames;
+        if (unparsed.Count == 0 && parsed.Count == 0)
+        {
+            return;
+        }
+
+        var subset = new StringBuilder();
+        for (var i = 0; i < unparsed.Count; i++)
+        {
+            _ = subset
+                .Append("<!ENTITY ")
+                .Append(unparsed[i].Name)
+                .Append(" SYSTEM \"x\" NDATA ")
+                .Append(unparsed[i].NotationName)
+                .Append('>');
+        }
+
+        for (var i = 0; i < parsed.Count; i++)
+        {
+            _ = subset.Append("<!ENTITY ").Append(parsed[i]).Append(" \"\">");
+        }
+
+        var text = subset.ToString();
+        _inner.Doctype(new XmlDoctypeInfo(default, default, default, text.AsSpan()));
     }
 
     // The issues that the last event added belong to the innermost open element, or to the document when none is open.

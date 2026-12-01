@@ -58,6 +58,7 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly XmlNameTable _nameTable;
     private readonly IReadOnlyList<XmlUnparsedEntity> _unparsedEntities;
     private readonly IReadOnlyList<XmlNotation> _notations;
+    private readonly IReadOnlyList<string> _parsedEntityNames;
     private readonly bool _hasXmlBase;
     private readonly XmlSymbol _xmlBaseLocal;
     private readonly XmlSymbol _xmlNamespace;
@@ -86,7 +87,8 @@ public sealed class XmlDocumentTree : XmlTree
         Dictionary<string, int>? ids,
         byte[]? facts,
         XmlUnparsedEntity[] unparsedEntities,
-        XmlNotation[] notations
+        XmlNotation[] notations,
+        string[] parsedEntityNames
     )
     {
         _nameTable = names;
@@ -107,6 +109,7 @@ public sealed class XmlDocumentTree : XmlTree
         _facts = facts;
         _unparsedEntities = Array.AsReadOnly(unparsedEntities);
         _notations = Array.AsReadOnly(notations);
+        _parsedEntityNames = Array.AsReadOnly(parsedEntityNames);
         _hasXmlBase =
             names.TryGet("base".AsSpan(), out _xmlBaseLocal)
             && names.TryGet(XmlNamespaceUri.AsSpan(), out _xmlNamespace);
@@ -123,6 +126,9 @@ public sealed class XmlDocumentTree : XmlTree
 
     /// <inheritdoc />
     public override IReadOnlyList<XmlNotation> Notations => _notations;
+
+    /// <inheritdoc />
+    public override IReadOnlyList<string> ParsedEntityNames => _parsedEntityNames;
 
     /// <summary>Gets the source position recorded for a node.</summary>
     /// <param name="index">The node index, see <see cref="XmlNode.Index"/>.</param>
