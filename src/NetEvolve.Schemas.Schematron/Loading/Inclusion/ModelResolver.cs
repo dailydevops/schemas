@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <para>
 /// An <c>include</c> is replaced by the root element of its document: a <c>library</c> contributes its patterns, parameters,
 /// variables, and foreign children at the position and its <c>rules</c>, diagnostics, and properties at the end; a <c>pattern</c>
-/// or <see langword="group"/>, a <c>rule</c>, or an <c>assert</c>, <c>report</c>, or <c>p</c> takes the place of the element. An <c>extends</c>
+/// or <see langword="group"/>, a <c>rule</c>, or an <c>assert</c>, <c>report</c>, or <c>p</c> takes the place of the element In a <c>schema</c> an <c>ns</c>, <c>phase</c>, <see langword="let"/>, <c>param</c>, or <c>p</c> root is spliced into the list it belongs to at the position of the <c>include</c>; a <c>diagnostics</c>, <c>properties</c>, or <c>rules</c> root is appended to those of the container, and a <c>title</c> root is used when the container has none (<c>ns</c> and <c>phase</c> are not allowed in a <c>library</c>). An <c>extends</c>
 /// with <c>href</c> names a <c>library</c> that holds exactly one abstract rule; its variables and items are copied into the
 /// extending rule at the position of the <c>extends</c>, in the order the expansion by id uses. Locations keep the system
 /// identifier of the module an element came from, and a relative reference is resolved against the system identifier of the

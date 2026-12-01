@@ -86,7 +86,13 @@ internal sealed partial class ResolveRun : IProblemSink
             case SchematronContainer container:
                 foreach (var include in container.Includes)
                 {
-                    Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Container);
+                    Load(
+                        index,
+                        include,
+                        include.Href,
+                        ModuleKind.SchematronInclude,
+                        container is SchematronSchema ? FragmentTarget.Container : FragmentTarget.LibraryContainer
+                    );
                 }
 
                 ScanDiagnostics(index, container.Diagnostics);
@@ -94,10 +100,7 @@ internal sealed partial class ResolveRun : IProblemSink
                 {
                     foreach (var phase in schema.Phases)
                     {
-                        foreach (var include in phase.Includes)
-                        {
-                            Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Phase);
-                        }
+                        ScanPhase(index, phase);
                     }
                 }
 
@@ -112,6 +115,15 @@ internal sealed partial class ResolveRun : IProblemSink
                 }
 
                 break;
+            case SchematronPhase phase:
+                ScanPhase(index, phase);
+                break;
+            case SchematronDiagnostics diagnostics:
+                ScanDiagnostics(index, diagnostics);
+                break;
+            case SchematronRules rules:
+                ScanRules(index, rules.Rules);
+                break;
             case SchematronPatternBase pattern:
                 ScanPattern(index, pattern);
                 break;
@@ -120,6 +132,14 @@ internal sealed partial class ResolveRun : IProblemSink
                 break;
             default:
                 break;
+        }
+    }
+
+    private void ScanPhase(int index, SchematronPhase phase)
+    {
+        foreach (var include in phase.Includes)
+        {
+            Load(index, include, include.Href, ModuleKind.SchematronInclude, FragmentTarget.Phase);
         }
     }
 
