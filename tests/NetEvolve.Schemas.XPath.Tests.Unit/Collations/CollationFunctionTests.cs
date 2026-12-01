@@ -74,12 +74,21 @@ public class CollationFunctionTests
     [Test]
     [Arguments("http://www.example.com/COLLATION/NOT/SUPPORTED")]
     [Arguments(Uca)]
-    [Arguments(Html)]
     public async Task Compare_UnregisteredAbsoluteCollation_IsFOCH0002(string collation)
     {
         await Assert.That(Shown("compare", Str("a"), Str("a"), Str(collation))).IsEqualTo("error:FOCH0002");
         await Assert.That(Shown("compare", XdmSequence.Empty, Str("a"), Str(collation))).IsEqualTo("error:FOCH0002");
     }
+
+    [Test]
+    [Arguments("a", "A", "integer:0")]
+    [Arguments("a", "b", "integer:-1")]
+    [Arguments("é", "É", "integer:1")]
+    public async Task Compare_HtmlAsciiCaseInsensitiveCollation_FoldsAsciiLettersOnly(
+        string first,
+        string second,
+        string expected
+    ) => await Assert.That(Shown("compare", Str(first), Str(second), Str(Html))).IsEqualTo(expected);
 
     [Test]
     public async Task Compare_RelativeCollationWithoutAStaticBaseUri_IsFOCH0002()

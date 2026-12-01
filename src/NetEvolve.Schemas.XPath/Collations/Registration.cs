@@ -8,8 +8,8 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 /// (#123, AP8, option B), so no shared list names the group. The group holds <c>fn:compare</c>, <c>fn:codepoint-equal</c>, and <c>fn:default-collation</c>.
 /// </summary>
 /// <remarks>
-/// Limitations: the codepoint collation is the only collation that ships; every other collation URI is FOCH0002 (#123 AP19, DEF-43 (#55),
-/// DEF-76 (#88)) unless a host registers one on the static context (<c>XPathStaticContext.Builder.WithCollation</c>); the functions that take a
+/// Limitations: the codepoint and the HTML ASCII case-insensitive collation ship; every other collation URI is FOCH0002 (#123 AP19, DEF-43 (#55))
+/// unless a host registers one on the static context (<c>XPathStaticContext.Builder.WithCollation</c>); the functions that take a
 /// collation argument resolve it through that registry (#752).
 /// </remarks>
 internal static class Registration
