@@ -37,8 +37,6 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     where TSink : IXmlSink
 {
     private const int DefaultBufferSize = 4096;
-    private const string DeclarationStart = "<?xml";
-    private const string DeclarationEnd = "?>";
 
     private enum State : byte
     {
@@ -273,24 +271,28 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     // The bytes are then decoded again from the first one with the confirmed encoding, like the pipeline reader does.
     private bool TryDecideEncoding(ReadOnlySpan<byte> head, bool ended)
     {
-        _ = XmlEncodingDetector.TryDetect(head, ended, out var detection);
-        if (!XmlInputDecoder.TryCreate(detection, out var probe, out var error, resolver: _encodingResolver))
+        var characters = _chars!;
+        if (
+            !XmlHeadProbe.TryProbe(
+                head,
+                ended,
+                XmlDeclarationKind.Xml,
+                characters,
+                _limits.MaxXmlDeclarationLength,
+                _encodingResolver,
+                out var detection,
+                out var declared,
+                out var error
+            )
+        )
+        {
+            return false;
+        }
+
+        if (error.Code is not null)
         {
             _decodeError = error.Code;
             return true;
-        }
-
-        var characters = _chars!;
-        var decoded = probe!.TryDecode(head, ended, characters, out _);
-        var declared = XmlDeclarationParser.Parse(characters.WrittenSpan, XmlDeclarationKind.Xml);
-        // A cut inside a pseudo-attribute name is an error of the grammar like any other, so a declaration without its end marker is incomplete.
-        var incomplete = declared.IsPresent
-            ? !declared.IsValid && characters.WrittenSpan.IndexOf(DeclarationEnd.AsSpan()) < 0
-            : DeclarationStart.AsSpan().StartsWith(characters.WrittenSpan);
-        if (!ended && decoded && incomplete && characters.Length < _limits.MaxXmlDeclarationLength)
-        {
-            characters.Clear();
-            return false;
         }
 
         _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _, resolver: _encodingResolver);

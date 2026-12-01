@@ -121,6 +121,22 @@ public class ExternalEntityFrameTests
     }
 
     [Test]
+    public async Task TryLoad_UnsupportedUcs4OctetOrder_IsAFailure_AndTheStreamIsDisposed(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (resolver, loader) = Setup([0x00, 0x00, 0x3C, 0x00]);
+
+        var (frame, failure) = Load(loader, "e", "e.ent", DocumentUri, cancellationToken);
+
+        await Assert.That(frame).IsNull();
+        await Assert.That(failure.Code).IsNotNull();
+        await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+    }
+
+    [Test]
     public async Task TryLoad_EbcdicWithoutTextDeclaration_IsXml4001(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
