@@ -20,8 +20,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The parts are evaluated left to right and the first one that addresses a node wins. A part of another scheme is skipped,
 /// which is the framework rule for a scheme the processor does not know; a pointer that addresses nothing is a resource error. An element is addressed by a shorthand pointer or the <c>NCName</c> of an
 /// <c>element()</c> part through an <c>xml:id</c> attribute or an attribute the tree types as <c>ID</c>. A resource with a document type declaration
-/// is read without its external entities, but the merged tree does not carry the <c>ID</c> types of its attributes, so in practice
-/// only <c>xml:id</c> applies (DTD ID typing, XML-16). An <c>xmlns()</c> part binds a prefix
+/// is read without its external entities; the declaration facts of its attributes (type and specified flag) travel with the merged tree, so
+/// an attribute that the DTD declares as <c>ID</c> is an ID as well (XML-16). An <c>xmlns()</c> part binds a prefix
 /// for the <c>xpointer()</c> parts after it. An <c>xpointer()</c> part is an XPath expression that is evaluated with the document
 /// node as the context item and addresses the location set of its result.
 /// </para>
