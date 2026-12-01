@@ -182,6 +182,30 @@ public class DtdValidatorStreamingTests
     }
 
     [Test]
+    public async Task NonSeekableStream_ThatExceedsMaxInputSizeAfterAnEarlyFatalError_ReturnsNes0001Alone(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var validator = Build(b => b.WithLimits(ValidationLimits.Default.WithMaxInputSize(10_000)));
+        var bytes = new byte[20_000];
+        Utf8("<!DOCTYPE r [<!ELEMENT r ANY>]><r></x>").CopyTo(bytes, 0);
+        bytes.AsSpan(40).Fill((byte)' ');
+        using var stream = new NonSeekableStream(bytes);
+
+        var result = await validator.ValidateAsync(stream, Main, cancellationToken);
+
+        await Assert.That(result.Issues.Count).IsEqualTo(1);
+        await Assert.That(result.Issues[0].Code.ToString()).IsEqualTo("NES0001");
+    }
+
+    private sealed class NonSeekableStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override bool CanSeek => false;
+    }
+
+    [Test]
     public async Task Stream_WhoseTokenIsCanceledWhileReading_StopsReading()
     {
         using var source = new CancellationTokenSource();
