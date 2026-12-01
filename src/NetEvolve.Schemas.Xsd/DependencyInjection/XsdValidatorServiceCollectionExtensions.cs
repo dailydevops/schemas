@@ -14,6 +14,11 @@ using NetEvolve.Schemas;
 /// is required; <c>KeyedService.AnyKey</c> builds one validator per requested key).
 /// </para>
 /// <para>
+/// Registered under <c>KeyedService.AnyKey</c>, <see cref="AddKeyedXsdValidator"/> runs the schema and configure callbacks once for
+/// each requested key and passes them that concrete key, never <c>AnyKey</c> itself. Each key gets its own validator, cached as a
+/// singleton for that key.
+/// </para>
+/// <para>
 /// Nothing is opened, read, or compiled at registration. The first resolve opens the schema stream, adds it to a new
 /// <see cref="XsdValidatorBuilder"/>, runs the configure callback, and builds the validator, which every later resolve returns. A
 /// problem of the schema set surfaces from that first resolve as a <see cref="SchemaCompilationException"/>; a failed build is not
