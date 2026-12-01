@@ -115,6 +115,23 @@ public class ConformanceFiguresTests
             counts[$"NetEvolve.Schemas.Xsd XSTS {version} instance tests"] = new(18, 2, 0);
         }
 
+        foreach (
+            var suite in new[]
+            {
+                "NetEvolve.Schemas.Xml",
+                "NetEvolve.Schemas.Xml (editions one to four)",
+                "NetEvolve.Schemas.Xml (DTD validation)",
+                "NetEvolve.Schemas.Schematron",
+                "NetEvolve.Schemas.Schematron (stage 4 goldens)",
+                "NetEvolve.Schemas.Schematron (EN 16931 goldens)",
+                "NetEvolve.Schemas.Schematron (EN 16931 goldens), edifact",
+                "NetEvolve.Schemas.Schematron (EN 16931 goldens), ubl-testfiles",
+            }
+        )
+        {
+            counts[suite] = new(1, 0, 0);
+        }
+
         var (texts, _) = ConformanceFigures.Generate(root, new FigureResults("net10.0", counts));
         var xsd = texts["src/NetEvolve.Schemas.Xsd/README.md"];
 
