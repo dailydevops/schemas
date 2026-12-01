@@ -110,11 +110,76 @@ internal sealed class FunctionRegistry
     /// <param name="arity">The number of arguments.</param>
     /// <param name="activeHost">The host slots the host provides.</param>
     /// <returns><see langword="true"/> when a function matches.</returns>
-    /// <remarks>Limitation: the arity is required; the one-argument form of <c>function-available</c> would have to enumerate the host layers, which the static context does not expose (#587).</remarks>
+    /// <remarks>Limitation: this overload needs the arity; <see cref="IsAvailable(XPathStaticContext, XPathQName, XPathHostRequirements)"/> answers the one-argument form (#587).</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="arity"/> is negative.</exception>
     public bool IsAvailable(XPathStaticContext context, XPathQName name, int arity, XPathHostRequirements activeHost) =>
         TryResolve(context, name, arity, activeHost, out _);
+
+    /// <summary>Answers the one-argument form of <c>function-available</c>: whether a function of the name is found for some arity.</summary>
+    /// <param name="context">The static context.</param>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="activeHost">The host slots the host provides.</param>
+    /// <returns><see langword="true"/> when <see cref="TryResolve"/> finds a function of the name for at least one arity.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    public bool IsAvailable(XPathStaticContext context, XPathQName name, XPathHostRequirements activeHost)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        // The host function that wins can change only where a candidate starts or ends, so the minimum arity and the one after the maximum cover every case.
+        var hosts = context.HostFunctionsNamed(name);
+        for (var i = 0; i < hosts.Count; i++)
+        {
+            if (
+                ResolvesActive(context, name, hosts[i].MinArity, activeHost)
+                || (
+                    hosts[i].MaxArity < int.MaxValue && ResolvesActive(context, name, hosts[i].MaxArity + 1, activeHost)
+                )
+            )
+            {
+                return true;
+            }
+        }
+
+        var version = (XPathVersionMask)(1 << (int)context.Version);
+        for (var i = 0; i < _user.Length; i++)
+        {
+            if (MatchesAnyArity(_user[i], name, version, activeHost))
+            {
+                return true;
+            }
+        }
+
+        if (_builtIn.TryGetValue(name, out var candidates))
+        {
+            for (var i = 0; i < candidates.Length; i++)
+            {
+                if (MatchesAnyArity(candidates[i], name, version, activeHost))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ResolvesActive(
+        XPathStaticContext context,
+        XPathQName name,
+        int arity,
+        XPathHostRequirements activeHost
+    ) => context.TryResolveFunction(name, arity, out var host) && IsActive(host!, activeHost);
+
+    private static bool MatchesAnyArity(
+        XPathFunction function,
+        XPathQName name,
+        XPathVersionMask version,
+        XPathHostRequirements activeHost
+    ) =>
+        function.Name == name
+        && (function.Versions & version) != XPathVersionMask.None
+        && IsActive(function, activeHost);
 
     /// <summary>Asks whether the catalog of built-in functions defines a name and arity under a language version; host and user functions do not count.</summary>
     /// <param name="version">The language version.</param>
