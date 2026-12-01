@@ -61,7 +61,8 @@ internal sealed partial class DtdSubsetParser
                 null,
                 null,
                 _inExternal,
-                _open.Count > 0
+                _open.Count > 0,
+                _unitLocation
             );
             return true;
         }
@@ -87,7 +88,8 @@ internal sealed partial class DtdSubsetParser
             notation,
             _baseUri,
             _inExternal,
-            _open.Count > 0
+            _open.Count > 0,
+            _unitLocation
         );
         return true;
     }
@@ -107,7 +109,7 @@ internal sealed partial class DtdSubsetParser
             return false;
         }
 
-        _builder.AddNotation(new XmlNotation(name, systemId, publicId));
+        _builder.AddNotation(new XmlNotation(name, systemId, publicId), _unitLocation);
         return true;
     }
 }

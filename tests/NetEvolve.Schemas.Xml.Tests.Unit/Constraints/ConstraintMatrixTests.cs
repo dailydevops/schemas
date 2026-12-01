@@ -70,13 +70,7 @@ public class ConstraintMatrixTests
     ];
 
     // The gaps that are recorded, each with its tracking issue; a gap that is not in this table is silent.
-    private static readonly (string Key, string Issue)[] RecordedGaps =
-    [
-        ("Validity/Proper Declaration/PE Nesting", "#608"),
-        ("Validity/Unique Element Type Declaration", "#608"),
-        ("Validity/Proper Group/PE Nesting", "#608"),
-        ("Validity/Proper Conditional Section/PE Nesting", "#608"),
-    ];
+    private static readonly (string Key, string Issue)[] RecordedGaps = [];
 
     private static readonly Lazy<IReadOnlyList<ConstraintViolation>> Violations = new(() =>
         ConstraintMatrixChecker.Check(

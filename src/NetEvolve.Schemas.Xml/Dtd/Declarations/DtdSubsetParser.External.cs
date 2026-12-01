@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.External.Subset;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 // The part of the declaration parser that reads external text (XML-20, #291). It lives with the external subset code and
@@ -23,7 +24,8 @@ internal sealed partial class DtdSubsetParser
         int Position,
         bool InExternal,
         string? BaseUri,
-        ExternalSubsetText? ChildOwner
+        ExternalSubsetText? ChildOwner,
+        DtdTextCursor Cursor
     )> _frames = [];
 
     // The parameter entities whose replacement text is open, outermost first (WFC No Recursion).
@@ -51,8 +53,9 @@ internal sealed partial class DtdSubsetParser
         string? BaseUri,
         int FrameBase,
         int SectionDepth,
-        ExternalSubsetText? Source
-    ) SaveContext() => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source);
+        ExternalSubsetText? Source,
+        DtdTextCursor Cursor
+    ) SaveContext() => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source, _cursor);
 
     private void RestoreContext(
         (
@@ -63,9 +66,10 @@ internal sealed partial class DtdSubsetParser
             string? BaseUri,
             int FrameBase,
             int SectionDepth,
-            ExternalSubsetText? Source
+            ExternalSubsetText? Source,
+            DtdTextCursor Cursor
         ) saved
-    ) => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source) = saved;
+    ) => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source, _cursor) = saved;
 
     private bool IsOpen(DtdEntityDeclaration entity)
     {
@@ -127,7 +131,14 @@ internal sealed partial class DtdSubsetParser
                 return Fail(error!);
             }
 
-            return ParseSequence(string.Empty, 0, inExternal: true, opened!.BaseUri, opened);
+            return ParseSequence(
+                string.Empty,
+                0,
+                inExternal: true,
+                opened!.BaseUri,
+                opened,
+                new DtdTextCursor(opened.BaseUri, 1, 1)
+            );
         }
         finally
         {
@@ -158,7 +169,13 @@ internal sealed partial class DtdSubsetParser
         var frame = _frames[_frames.Count - 1];
         _frames.RemoveAt(_frames.Count - 1);
         _open.RemoveAt(_open.Count - 1);
-        (_text, _pos, _inExternal, _baseUri) = (frame.Text, frame.Position, frame.InExternal, frame.BaseUri);
+        (_text, _pos, _inExternal, _baseUri, _cursor) = (
+            frame.Text,
+            frame.Position,
+            frame.InExternal,
+            frame.BaseUri,
+            frame.Cursor
+        );
         frame.ChildOwner?.Dispose();
 
         return true;
@@ -203,6 +220,7 @@ internal sealed partial class DtdSubsetParser
     // until its end; an undeclared entity is skipped (VC Entity Declared), an external one is read through the loader.
     private bool TryEnterReference()
     {
+        var at = Here();
         _pos++;
         if (!ScanName(out var name))
         {
@@ -218,7 +236,7 @@ internal sealed partial class DtdSubsetParser
         _builder.HasParameterEntityReferences = true;
         if (!_builder.TryGetParameterEntity(name, out var entity))
         {
-            _builder.AddUndeclaredParameterEntityReference(name);
+            _builder.AddUndeclaredParameterEntityReference(name, at);
 
             return true;
         }
@@ -233,17 +251,18 @@ internal sealed partial class DtdSubsetParser
             return Fail(XmlErrorCodes.XML1110);
         }
 
-        return PushFrame(entity);
+        return PushFrame(entity, at);
     }
 
     // The entity closes when the frame returns to its parent; an error closes it with the sequence.
-    private bool PushFrame(DtdEntityDeclaration entity)
+    private bool PushFrame(DtdEntityDeclaration entity, DocumentLocation at)
     {
         ExternalSubsetText? owner = null;
         try
         {
             var text = entity.Value;
             var baseUri = _baseUri;
+            var cursor = new DtdTextCursor(at.Source, at.Line, at.Column, pinned: true);
             if (text is null)
             {
                 if (!TryOpen(entity, out owner))
@@ -257,16 +276,17 @@ internal sealed partial class DtdSubsetParser
                 }
 
                 baseUri = owner.BaseUri;
+                cursor = new DtdTextCursor(baseUri, 1, 1);
             }
             else if (!Charge(text.Length))
             {
                 return Fail(XmlErrorCodes.XML1109);
             }
 
-            _frames.Add((_text, _pos, _inExternal, _baseUri, owner));
+            _frames.Add((_text, _pos, _inExternal, _baseUri, owner, _cursor));
             _open.Add(entity);
             owner = null;
-            (_text, _pos, _baseUri) = (text!, 0, baseUri);
+            (_text, _pos, _baseUri, _cursor) = (text!, 0, baseUri, cursor);
 
             return true;
         }
@@ -292,7 +312,7 @@ internal sealed partial class DtdSubsetParser
         _builder.HasParameterEntityReferences = true;
         if (!_builder.TryGetParameterEntity(name, out var entity))
         {
-            _builder.AddUndeclaredParameterEntityReference(name);
+            _builder.AddUndeclaredParameterEntityReference(name, Here());
 
             return true;
         }
@@ -358,6 +378,13 @@ internal sealed partial class DtdSubsetParser
             return FailHere();
         }
 
+        // Proper Conditional Section/PE Nesting (section 3.4): the `[` comes from another text than the `<![`.
+        var reported = _record && !ReferenceEquals(_unitCursor, _cursor);
+        if (reported)
+        {
+            _builder.AddAnomaly(DtdAnomalyKind.ConditionalSectionNesting, _unitLocation);
+        }
+
         _pos++;
         if (!include)
         {
@@ -370,6 +397,11 @@ internal sealed partial class DtdSubsetParser
         }
 
         _sectionDepth++;
+        if (_record)
+        {
+            _sections.Add((_unitCursor, _unitLocation, reported));
+        }
+
         return true;
     }
 
@@ -377,6 +409,15 @@ internal sealed partial class DtdSubsetParser
     private bool CloseSection()
     {
         _sectionDepth--;
+        if (_record)
+        {
+            var (cursor, location, reported) = _sections[_sections.Count - 1];
+            _sections.RemoveAt(_sections.Count - 1);
+            if (!reported && !ReferenceEquals(cursor, _cursor))
+            {
+                _builder.AddAnomaly(DtdAnomalyKind.ConditionalSectionNesting, location);
+            }
+        }
 
         return true;
     }
@@ -466,6 +507,7 @@ internal sealed partial class DtdSubsetParser
     private bool Refill()
     {
         var rest = _text.Length - _pos;
+        _ = Here();
         var builder = new StringBuilder(_text, _pos, rest, rest + RefillCapacity);
         do
         {
@@ -477,6 +519,7 @@ internal sealed partial class DtdSubsetParser
 
         _text = builder.ToString();
         _pos = 0;
+        _cursor.Restart();
 
         return _source.Error is null || Fail(_source.Error);
     }

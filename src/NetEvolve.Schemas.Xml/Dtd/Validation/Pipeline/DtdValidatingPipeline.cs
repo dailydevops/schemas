@@ -142,7 +142,7 @@ internal static class DtdValidatingPipeline
         ];
     }
 
-    /// <summary>Derives the options of the reader: DTD processing on, the options of external access, and the base URI of the document.</summary>
+    /// <summary>Derives the options of the reader: DTD processing on, the options of external access, the base URI of the document, and the recording of declaration locations and parse-time facts.</summary>
     /// <param name="options">The options of validation.</param>
     /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
     /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
@@ -158,7 +158,8 @@ internal static class DtdValidatingPipeline
         return (readerOptions ?? XmlReaderOptions.Default)
             .WithDtdProcessing(true)
             .WithExternalAccess(options)
-            .WithBaseUri(documentUri);
+            .WithBaseUri(documentUri)
+            .WithRecordDeclarationFacts(true);
     }
 
     /// <summary>Pumps a reader into the validating sink and collects the issues.</summary>

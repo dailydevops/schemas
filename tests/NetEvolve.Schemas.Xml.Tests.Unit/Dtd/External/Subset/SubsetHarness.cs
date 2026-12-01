@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Xml.Dtd.External.Subset;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Declarations;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>Parses a document type declaration whose external text comes from a scripted resolver and dumps the model.</summary>
 internal static class SubsetHarness
@@ -35,13 +36,24 @@ internal static class SubsetHarness
         string systemId = "ext.dtd",
         XmlReaderLimits? limits = null,
         DtdValidationOptions? options = null,
-        string? baseUri = DocumentUri
+        string? baseUri = DocumentUri,
+        bool recordFacts = false,
+        XmlPosition subsetStart = default
     )
     {
         limits ??= XmlReaderLimits.Default;
         var reader = new ExternalSubsetReader(options ?? LoaderHarness.Open(resolver), limits);
         var info = new XmlDoctypeInfo("doc".AsSpan(), default, systemId.AsSpan(), internalSubset.AsSpan());
-        var error = DtdSubsetParser.Parse(in info, limits, reader, baseUri, out var declarations);
+        var error = DtdSubsetParser.Parse(
+            in info,
+            limits,
+            reader,
+            baseUri,
+            NameEdition.Xml10FifthEdition,
+            out var declarations,
+            recordFacts,
+            subsetStart
+        );
 
         return (declarations, error);
     }

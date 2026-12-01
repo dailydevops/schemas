@@ -17,11 +17,11 @@ internal sealed partial class DtdSubsetParser
         DtdElementDeclaration declaration;
         if (Match("EMPTY"))
         {
-            declaration = new DtdElementDeclaration(name, DtdContentKind.Empty, null, _inExternal);
+            declaration = new DtdElementDeclaration(name, DtdContentKind.Empty, null, _inExternal, _unitLocation);
         }
         else if (Match("ANY"))
         {
-            declaration = new DtdElementDeclaration(name, DtdContentKind.Any, null, _inExternal);
+            declaration = new DtdElementDeclaration(name, DtdContentKind.Any, null, _inExternal, _unitLocation);
         }
         else if (Current('('))
         {
@@ -30,7 +30,7 @@ internal sealed partial class DtdSubsetParser
                 return false;
             }
 
-            declaration = new DtdElementDeclaration(name, kind, content, _inExternal);
+            declaration = new DtdElementDeclaration(name, kind, content, _inExternal, _unitLocation);
         }
         else
         {
@@ -49,20 +49,21 @@ internal sealed partial class DtdSubsetParser
     // Productions 47 and 51 at `(`: mixed content when `#PCDATA` follows, otherwise element content.
     private bool ParseContent(out DtdContentKind kind, out DtdContentParticle? content)
     {
+        var opener = Opener();
         _pos++;
         _ = SkipSpaces();
         if (Match("#PCDATA"))
         {
             kind = DtdContentKind.Mixed;
-            return ParseMixed(out content);
+            return ParseMixed(opener, out content);
         }
 
         kind = DtdContentKind.Children;
-        return ParseGroup(1, out content);
+        return ParseGroup(1, opener, out content);
     }
 
     // Production 51 after `(` and `#PCDATA`; names need the `*` that follows the group.
-    private bool ParseMixed(out DtdContentParticle? content)
+    private bool ParseMixed((DtdTextCursor Cursor, DocumentLocation Location) opener, out DtdContentParticle? content)
     {
         content = null;
         var names = new List<DtdContentParticle>();
@@ -71,6 +72,7 @@ internal sealed partial class DtdSubsetParser
             _ = SkipSpaces();
             if (Current(')'))
             {
+                CheckGroupClose(opener);
                 _pos++;
                 break;
             }
@@ -110,7 +112,11 @@ internal sealed partial class DtdSubsetParser
     }
 
     // Productions 47 to 50 after `(`; `depth` counts the open groups.
-    private bool ParseGroup(int depth, out DtdContentParticle? group)
+    private bool ParseGroup(
+        int depth,
+        (DtdTextCursor Cursor, DocumentLocation Location) opener,
+        out DtdContentParticle? group
+    )
     {
         group = null;
         if (depth > _limits.MaxElementDepth)
@@ -132,6 +138,7 @@ internal sealed partial class DtdSubsetParser
             _ = SkipSpaces();
             if (Current(')'))
             {
+                CheckGroupClose(opener);
                 _pos++;
                 break;
             }
@@ -161,8 +168,9 @@ internal sealed partial class DtdSubsetParser
     {
         if (Current('('))
         {
+            var opener = Opener();
             _pos++;
-            return ParseGroup(depth + 1, out particle);
+            return ParseGroup(depth + 1, opener, out particle);
         }
 
         particle = null;

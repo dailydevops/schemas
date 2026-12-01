@@ -14,12 +14,13 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// options of external access are given, the external subset and the external parameter entities. It also answers the
 /// attribute definitions of an element type (<see cref="IXmlAttributeDeclarations"/>, XML-16) from the model it parsed.
 /// </summary>
-internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDeclarations
+internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin, IXmlAttributeDeclarations
 {
     private readonly XmlReaderLimits _limits;
     private readonly ExternalSubsetReader? _external;
     private readonly string? _baseUri;
     private readonly NameEdition _nameEdition;
+    private readonly bool _recordFacts;
     private DtdAttributeTable? _attributes;
 
     internal DtdDoctypeHandler(XmlReaderLimits limits, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
@@ -35,14 +36,17 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
     /// <param name="options">The options of external access, <see langword="null"/> to leave the external subset unread.</param>
     /// <param name="baseUri">The absolute base URI of the document, or <see langword="null"/>.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
+    /// <param name="recordFacts"><see langword="true"/> to record the location of each declaration and the parse-time facts (#608).</param>
     internal DtdDoctypeHandler(
         XmlReaderLimits limits,
         DtdValidationOptions? options,
         string? baseUri,
-        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition,
+        bool recordFacts = false
     )
         : this(limits, nameEdition)
     {
+        _recordFacts = recordFacts;
         _external = options is null ? null : new ExternalSubsetReader(options, limits);
         _baseUri = baseUri;
     }
@@ -61,9 +65,24 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlAttributeDecla
         (_attributes ??= new DtdAttributeTable(this)).Find(elementName);
 
     /// <inheritdoc />
+    public bool RecordsLocations => _recordFacts;
+
+    /// <inheritdoc />
+    public XmlPosition SubsetStart { private get; set; }
+
+    /// <inheritdoc />
     public XmlErrorCode? Handle(in XmlDoctypeInfo doctype)
     {
-        var error = DtdSubsetParser.Parse(in doctype, _limits, _external, _baseUri, _nameEdition, out var declarations);
+        var error = DtdSubsetParser.Parse(
+            in doctype,
+            _limits,
+            _external,
+            _baseUri,
+            _nameEdition,
+            out var declarations,
+            _recordFacts,
+            SubsetStart
+        );
         Declarations = declarations;
 
         // The default values of the attribute definitions are checked once the declarations are complete (XML-16); the parser

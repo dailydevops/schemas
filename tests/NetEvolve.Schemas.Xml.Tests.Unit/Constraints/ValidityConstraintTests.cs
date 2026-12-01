@@ -139,4 +139,48 @@ public class ValidityConstraintTests
     [Test]
     public async Task EntityDeclared_DeclaredParameterEntityReference_IsValid() =>
         await IsValid(ExternalSubsetDocument, ("ext.dtd", "<!ENTITY % d \"<!ELEMENT r ANY>\"> %d;"));
+
+    // Section 2.8, the nesting constraints of parameter entities, decided while the declarations are parsed (#608).
+    [Test]
+    public async Task ProperDeclarationPeNesting_DeclarationEndingInAnotherReplacementText_ReportsXml5002() =>
+        await ReportsValidity(ExternalSubsetDocument, "XML5002", ("ext.dtd", "<!ENTITY % p \"ANY>\"><!ELEMENT r %p;"));
+
+    [Test]
+    public async Task ProperDeclarationPeNesting_DeclarationInsideOneReplacementText_IsValid() =>
+        await IsValid(ExternalSubsetDocument, ("ext.dtd", "<!ENTITY % p \"ANY\"><!ELEMENT r %p;>"));
+
+    // Section 3.2, production 45.
+    [Test]
+    public async Task UniqueElementTypeDeclaration_SecondDeclarationOfAnElementType_ReportsXml5006() =>
+        await ReportsValidity(Doc("<!ELEMENT r ANY><!ELEMENT r EMPTY>", "<r/>"), "XML5006");
+
+    [Test]
+    public async Task UniqueElementTypeDeclaration_EachElementTypeDeclaredOnce_IsValid() =>
+        await IsValid(Doc("<!ELEMENT r ANY><!ELEMENT a EMPTY>", "<r/>"));
+
+    // Section 3.2.1, production 49.
+    [Test]
+    public async Task ProperGroupPeNesting_GroupEndingInAnotherReplacementText_ReportsXml5007() =>
+        await ReportsValidity(
+            ExternalSubsetDocument,
+            "XML5007",
+            ("ext.dtd", "<!ENTITY % p \"(a|b\"><!ELEMENT r %p;)* >")
+        );
+
+    [Test]
+    public async Task ProperGroupPeNesting_GroupInsideOneReplacementText_IsValid() =>
+        await IsValid(ExternalSubsetDocument, ("ext.dtd", "<!ENTITY % p \"(a|b)*\"><!ELEMENT r %p;>"));
+
+    // Section 3.4, production 61.
+    [Test]
+    public async Task ProperConditionalSectionPeNesting_BracketInAnotherReplacementText_ReportsXml5023() =>
+        await ReportsValidity(
+            ExternalSubsetDocument,
+            "XML5023",
+            ("ext.dtd", "<!ENTITY % e \"[ <!ELEMENT r ANY> ]]>\"> <![INCLUDE %e;")
+        );
+
+    [Test]
+    public async Task ProperConditionalSectionPeNesting_SectionInsideOneText_IsValid() =>
+        await IsValid(ExternalSubsetDocument, ("ext.dtd", "<![INCLUDE[ <!ELEMENT r ANY> ]]>"));
 }

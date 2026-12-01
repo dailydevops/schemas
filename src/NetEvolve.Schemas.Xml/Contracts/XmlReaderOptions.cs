@@ -15,6 +15,7 @@ public sealed class XmlReaderOptions
     private string? _baseUri;
     private bool _allowXml11Declaration;
     private bool _xmlId;
+    private bool _recordDeclarationFacts;
     private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
     private Func<string, Encoding?>? _encodingResolver;
 
@@ -98,6 +99,21 @@ public sealed class XmlReaderOptions
     /// only through its declaration reads. XML 1.1 itself (#62) is not supported. Honored by <see cref="Reader.Pipeline.XmlPipelineReader"/>.
     /// </remarks>
     internal bool AllowXml11Declaration => _allowXml11Declaration;
+
+    /// <summary>Gets a value indicating whether the declaration parser records the location of each declaration and the parse-time facts of design #122, D4.</summary>
+    /// <remarks>Internal; the validating pipeline asks for them (#608). Off by default, so a plain read does not pay for them. Takes effect only with <see cref="DtdProcessing"/>.</remarks>
+    internal bool RecordDeclarationFacts => _recordDeclarationFacts;
+
+    /// <summary>Returns a copy with another <see cref="RecordDeclarationFacts"/>.</summary>
+    /// <param name="value"><see langword="true"/> to record locations and parse-time facts.</param>
+    /// <returns>The new options.</returns>
+    internal XmlReaderOptions WithRecordDeclarationFacts(bool value)
+    {
+        var copy = (XmlReaderOptions)MemberwiseClone();
+        copy._recordDeclarationFacts = value;
+
+        return copy;
+    }
 
     /// <summary>Returns a copy with another <see cref="AllowXml11Declaration"/>.</summary>
     /// <param name="value"><see langword="true"/> to accept the version <c>1.1</c>.</param>
