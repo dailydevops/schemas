@@ -152,6 +152,7 @@ public static class RegexParser
 
         private readonly ReadOnlySpan<char> _p;
         private readonly NameEdition _names;
+        private readonly bool _legacyUnicode;
         private readonly RegexDialect _dialect;
         private readonly RegexOptions _options;
         private readonly int[]? _map;
@@ -181,6 +182,7 @@ public static class RegexParser
         {
             _p = pattern;
             _names = syntax.Names;
+            _legacyUnicode = syntax.LegacyUnicode;
             _dialect = syntax.Dialect;
             _options = syntax.Options;
             _map = map;
@@ -899,15 +901,26 @@ public static class RegexParser
             return EscapeKind.Set;
         }
 
-        private static int[]? BlockRanges(ReadOnlySpan<char> name)
+        private int[]? BlockRanges(ReadOnlySpan<char> name)
         {
-            var handle = UnicodeTables.FindBlock(name);
+            var handle = _legacyUnicode ? UnicodeTables31.FindBlock(name) : UnicodeTables.FindBlock(name);
             if (handle == UnicodeTables.NoBlock)
             {
                 return null;
             }
 
             var builder = new RegexSetMath.Builder();
+            if (_legacyUnicode)
+            {
+                for (var row = handle; UnicodeTables31.IsBlockRow(row); )
+                {
+                    row = UnicodeTables31.GetBlockRange(row, out var first, out var last);
+                    builder.Add(first, last);
+                }
+
+                return builder.Build();
+            }
+
             for (var row = handle; UnicodeTables.IsBlockRow(row); )
             {
                 row = UnicodeTables.GetBlockRange(row, out var first, out var last);
@@ -917,7 +930,7 @@ public static class RegexParser
             return builder.Build();
         }
 
-        private static int[]? CategoryRanges(ReadOnlySpan<char> name)
+        private int[]? CategoryRanges(ReadOnlySpan<char> name)
         {
             var mask = CategoryMask(name);
             return mask == 0 ? null : MaskRanges(mask);
@@ -946,12 +959,15 @@ public static class RegexParser
             return mask;
         }
 
-        private static int[] MaskRanges(int mask)
+        private int[] MaskRanges(int mask)
         {
             var builder = new RegexSetMath.Builder();
-            for (var i = 0; i < UnicodeTables.CategoryRunCount; i++)
+            var runs = _legacyUnicode ? UnicodeTables31.CategoryRunCount : UnicodeTables.CategoryRunCount;
+            for (var i = 0; i < runs; i++)
             {
-                var category = UnicodeTables.GetCategoryRun(i, out var first, out var last);
+                var category = _legacyUnicode
+                    ? UnicodeTables31.GetCategoryRun(i, out var first, out var last)
+                    : UnicodeTables.GetCategoryRun(i, out first, out last);
                 if (((mask >> (int)category) & 1) != 0)
                 {
                     builder.Add(first, last);
