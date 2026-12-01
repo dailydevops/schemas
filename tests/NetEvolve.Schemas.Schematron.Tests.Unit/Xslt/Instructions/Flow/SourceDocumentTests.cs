@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow;
 
 using System;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -118,11 +119,17 @@ public class SourceDocumentTests
     [Arguments("x{{y}}.xml")]
     [Arguments("it's.xml")]
     [Arguments("it's{'a'}'.xml")]
-    public async Task SourceDocument_WithEscapedBracesOrApostrophes_Compiles(string href)
+    public async Task SourceDocument_WithEscapedBracesOrApostrophes_Compiles(
+        string href,
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(href);
 
-        await Assert.That(await Builder(Compile("xslt3", $"href=\"{href}\"")).BuildAsync()).IsNotNull();
+        await Assert
+            .That(await Builder(Compile("xslt3", $"href=\"{href}\"")).BuildAsync(cancellationToken))
+            .IsNotNull();
     }
 
     [Test]
