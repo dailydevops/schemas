@@ -119,6 +119,26 @@ public class WellFormednessConstraintTests
             "XML0008"
         );
 
+    // Section 4.1: with standalone="yes" a declaration inside the replacement text of a parameter entity does not count.
+    [Test]
+    public async Task EntityDeclared_StandaloneEntityDeclaredInAnInternalParameterEntity_IsFatalXml0008() =>
+        await ReportsFatal(
+            "<?xml version=\"1.0\" standalone=\"yes\"?><!DOCTYPE r [<!ENTITY % p \"<!ENTITY e 'x'>\">%p;<!ELEMENT r ANY>]><r>&e;</r>",
+            "XML0008"
+        );
+
+    [Test]
+    public async Task EntityDeclared_NonStandaloneEntityDeclaredInAnInternalParameterEntity_IsWellFormed() =>
+        await IsWellFormed(
+            "<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY % p \"<!ENTITY e 'x'>\">%p;<!ELEMENT r ANY>]><r>&e;</r>"
+        );
+
+    [Test]
+    public async Task EntityDeclared_StandaloneEntityDeclaredInTheInternalSubset_IsWellFormed() =>
+        await IsWellFormed(
+            "<?xml version=\"1.0\" standalone=\"yes\"?><!DOCTYPE r [<!ENTITY e 'x'><!ELEMENT r ANY>]><r>&e;</r>"
+        );
+
     [Test]
     public async Task EntityDeclared_ReferenceToADeclaredEntity_IsWellFormed() =>
         await IsWellFormed(Doc("<!ENTITY e \"x\">", "<r>&e;</r>"));

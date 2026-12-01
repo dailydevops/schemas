@@ -12,11 +12,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <remarks>
 /// An undeclared entity is a well-formedness error exactly when section 4.1 says no other declaration can exist (no DTD,
 /// <c>standalone="yes"</c>, or an internal subset without a parameter-entity reference and without an external subset);
-/// with <c>standalone="yes"</c> an entity that is declared in the external subset or in an external parameter entity does
-/// not count as declared. Otherwise the reference is skipped and the validity constraint Entity Declared is left to the
-/// validation steps (the sink hears of the skipped reference through <c>IXmlSkippedEntitySink</c>). Limitation: an entity that is declared in the
-/// replacement text of an internal parameter entity counts as declared with <c>standalone="yes"</c>, although section 4.1
-/// excludes parameter entities.
+/// with <c>standalone="yes"</c> an entity that is declared in the external subset or in the replacement text of a
+/// parameter entity does not count as declared. Otherwise the reference is skipped and the validity constraint Entity
+/// Declared is left to the validation steps (the sink hears of the skipped reference through <c>IXmlSkippedEntitySink</c>).
 /// An external parsed entity in content is handed back for the caller to load when the resolver is created for external
 /// content (XML-62); otherwise it is <c>XML2002</c>, and in an attribute value it is always <c>XML0022</c>.
 /// The name lookup allocates once per document type declaration and nothing per reference.
@@ -68,7 +66,7 @@ internal sealed class GeneralEntityResolver
         if (
             key is null
             || !_declarations!.GeneralEntities.TryGetValue(key, out var declared)
-            || (standalone && declared.InExternalText)
+            || (standalone && (declared.InExternalText || declared.InParameterEntity))
         )
         {
             return IsUndeclaredFatal(standalone) ? XmlErrorCodes.XML0008 : null;

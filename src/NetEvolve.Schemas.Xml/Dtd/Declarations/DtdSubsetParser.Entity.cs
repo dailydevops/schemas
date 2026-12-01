@@ -52,7 +52,17 @@ internal sealed partial class DtdSubsetParser
                 return false;
             }
 
-            declaration = new DtdEntityDeclaration(name, isParameter, value, null, null, null, null, _inExternal);
+            declaration = new DtdEntityDeclaration(
+                name,
+                isParameter,
+                value,
+                null,
+                null,
+                null,
+                null,
+                _inExternal,
+                _open.Count > 0
+            );
             return true;
         }
 
@@ -76,7 +86,8 @@ internal sealed partial class DtdSubsetParser
             systemId,
             notation,
             _baseUri,
-            _inExternal
+            _inExternal,
+            _open.Count > 0
         );
         return true;
     }
