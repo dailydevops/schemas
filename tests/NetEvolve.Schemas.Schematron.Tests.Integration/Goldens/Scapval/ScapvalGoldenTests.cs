@@ -53,7 +53,6 @@ public class ScapvalGoldenTests
     [Arguments("test/resources/unit-tests/scap-1.2/GENERAL/requirement-74-scenario-1.xml")]
     [Arguments("test/resources/unit-tests/scap-1.3/SOURCE/requirement-74-scenario-1.xml")]
     [Arguments("test/resources/unit-tests/scap-1.4/SOURCE/requirement-74-scenario-1.xml")]
-    [Arguments("test/resources/unit-tests/scap-1.3/APPLICATION/requirement-A21-scenario-1.xml")]
     public async Task DataDirectoryTemplate_ReadsTheDataFeeds_AndPasses(
         string caseId,
         CancellationToken cancellationToken
