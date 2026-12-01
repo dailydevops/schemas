@@ -224,7 +224,7 @@ internal sealed class ValidationCore : IValidationCore
             var builder = new XmlTreeBuilder(inner.Names, node.DocumentUri);
             try
             {
-                var sink = new TreeRunSink(inner, builder, _collector, issues, defaults);
+                var sink = new TreeRunSink(inner, builder, _collector, issues, defaults, node.Tree!);
                 var isElement = node.Kind == XmlNodeKind.Element;
                 if (isElement)
                 {
