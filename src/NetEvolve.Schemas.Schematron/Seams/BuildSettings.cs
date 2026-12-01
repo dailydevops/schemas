@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>The builder configuration a pipeline compiles against: phase, parameters, limits, and resolver.</summary>
 internal sealed class BuildSettings
@@ -13,7 +14,8 @@ internal sealed class BuildSettings
         IResourceResolver resolver,
         bool globalPatternLets = false,
         bool dtdProcessing = false,
-        IReadOnlyList<HostFunctionRegistration>? hostFunctions = null
+        IReadOnlyList<HostFunctionRegistration>? hostFunctions = null,
+        IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null
     )
     {
         ArgumentNullException.ThrowIfNull(phase);
@@ -28,6 +30,7 @@ internal sealed class BuildSettings
         GlobalPatternLets = globalPatternLets;
         DtdProcessing = dtdProcessing;
         HostFunctions = hostFunctions ?? [];
+        Extensions = extensions ?? new Dictionary<XPathQName, SchematronExtensionInstruction>();
     }
 
     internal string Phase { get; }
@@ -46,4 +49,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the host functions that the caller registered for this build (#1371).</summary>
     internal IReadOnlyList<HostFunctionRegistration> HostFunctions { get; }
+
+    /// <summary>Gets the extension instructions that the caller registered for this build (#1712).</summary>
+    internal IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction> Extensions { get; }
 }

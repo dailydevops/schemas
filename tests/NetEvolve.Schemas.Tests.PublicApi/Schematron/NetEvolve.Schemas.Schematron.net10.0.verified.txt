@@ -46,6 +46,7 @@ namespace NetEvolve.Schemas
         protected override NetEvolve.Schemas.ISchematronValidator CreateValidator(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver) { }
         protected override System.Threading.Tasks.ValueTask<NetEvolve.Schemas.ISchematronValidator> CreateValidatorAsync(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver, System.Threading.CancellationToken cancellationToken) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithDtdProcessing(bool enabled) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithExtensions(System.Action<NetEvolve.Schemas.Schematron.ISchematronExtensionRegistry> configure) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithGlobalPatternLets(bool enabled) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithHostFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function, string? prefix = null) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
@@ -55,6 +56,10 @@ namespace NetEvolve.Schemas
 }
 namespace NetEvolve.Schemas.Schematron
 {
+    public interface ISchematronExtensionRegistry
+    {
+        NetEvolve.Schemas.Schematron.ISchematronExtensionRegistry Add(string namespaceName, string localName, NetEvolve.Schemas.Schematron.SchematronExtensionInstruction instruction);
+    }
     public interface ISchematronReportSink
     {
         void ActivePattern(in NetEvolve.Schemas.Schematron.SchematronPatternEvent pattern);
@@ -107,6 +112,7 @@ namespace NetEvolve.Schemas.Schematron
         public System.ReadOnlySpan<char> Location { get; }
         public System.ReadOnlySpan<char> Message { get; }
     }
+    public delegate string SchematronExtensionInstruction(System.Collections.Generic.IReadOnlyDictionary<string, string> attributes);
     public readonly ref struct SchematronFinding
     {
         public System.ReadOnlySpan<char> Constraint { get; }

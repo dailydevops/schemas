@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -18,6 +19,7 @@ internal sealed class XsltPropertyContentCompiler : IPropertyContentCompiler
     private readonly IQueryBinding _binding;
     private readonly XsltModuleSet? _modules;
     private readonly int _slotBase;
+    private readonly IXsltInstructionRegistry? _registry;
 
     // The slot base is the first slot that no plan, function, template, or global content uses: the locals of an instruction (an
     // xsl:variable in an xsl:if, for example) take the slots from there, so a call to a function from inside the property never
@@ -26,9 +28,11 @@ internal sealed class XsltPropertyContentCompiler : IPropertyContentCompiler
         SchematronSchema schema,
         IQueryBinding binding,
         XsltModuleSet? modules,
-        int slotBase = 0
+        int slotBase = 0,
+        IXsltInstructionRegistry? registry = null
     )
     {
+        _registry = registry;
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(binding);
 
@@ -78,7 +82,8 @@ internal sealed class XsltPropertyContentCompiler : IPropertyContentCompiler
                 element,
                 scope,
                 problems,
-                out var executable
+                out var executable,
+                _registry
             )
         )
         {
