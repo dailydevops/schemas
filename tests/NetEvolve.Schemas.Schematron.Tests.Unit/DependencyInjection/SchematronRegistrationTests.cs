@@ -38,6 +38,35 @@ public class SchematronRegistrationTests
     }
 
     [Test]
+    public async Task AnyKey_PassesTheRequestedKeyToBothCallbacks_AndCachesOneValidatorPerKey()
+    {
+        var schemaKeys = new List<object?>();
+        var configureKeys = new List<object?>();
+        using var provider = new ServiceCollection()
+            .AddKeyedSchematronValidator(
+                KeyedService.AnyKey,
+                (_, key) =>
+                {
+                    schemaKeys.Add(key);
+                    return Open((string)key! == "number" ? NumberSchema : TotalSchema);
+                },
+                (_, key, _) => configureKeys.Add(key)
+            )
+            .BuildServiceProvider();
+
+        var number = provider.GetRequiredKeyedService<ISchematronValidator>("number");
+        var total = provider.GetRequiredKeyedService<ISchematronValidator>("total");
+
+        await Assert.That(number).IsNotSameReferenceAs(total);
+        await Assert.That(provider.GetRequiredKeyedService<ISchematronValidator>("number")).IsSameReferenceAs(number);
+        await Assert.That(provider.GetRequiredKeyedService<ISchemaValidator>("total")).IsSameReferenceAs(total);
+        await Assert.That(string.Join(",", schemaKeys)).IsEqualTo("number,total");
+        await Assert.That(string.Join(",", configureKeys)).IsEqualTo("number,total");
+        await Assert.That(Messages(Validate(number))).IsEqualTo("An invoice needs a number.");
+        await Assert.That(Messages(Validate(total))).IsEqualTo("The invoice is large.");
+    }
+
+    [Test]
     public async Task Plain_ResolvesOneSingletonValidator_AndRegistersNothingElse()
     {
         var services = new ServiceCollection().AddSchematronValidator(_ => Open(NumberSchema));
