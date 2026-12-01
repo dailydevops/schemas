@@ -7,7 +7,6 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Override;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;

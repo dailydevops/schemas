@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Components;
+namespace NetEvolve.Schemas.Xsd.Diagnostics;
 
 using System;
 using NetEvolve.Schemas.Formats;
