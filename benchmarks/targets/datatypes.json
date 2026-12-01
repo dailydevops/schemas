@@ -237,6 +237,21 @@
     "baselineRatio": 23.9
   },
   {
+    "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Short)",
+    "meanNs": 61.0,
+    "allocatedBytes": 128
+  },
+  {
+    "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Typical)",
+    "meanNs": 85.0,
+    "allocatedBytes": 200
+  },
+  {
+    "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Long)",
+    "meanNs": 3933.0,
+    "allocatedBytes": 3600
+  },
+  {
     "name": "DurationParseBenchmarks.ParseDuration(Size=Short)",
     "meanNs": 41.4,
     "allocatedBytes": 0,
