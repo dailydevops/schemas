@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Compilation;
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
@@ -58,7 +59,7 @@ internal static class SchemaStructure
     private static readonly Dictionary<string, Node> Models = Build();
 
     // A model never changes the list, so the many elements without children share one.
-    private static readonly List<string> NoNames = [];
+    private static readonly string[] NoNames = [];
 
     /// <summary>Tells whether the children of an element are in an order and number that its content model allows.</summary>
     /// <param name="node">The element, an element of the schema namespace.</param>
@@ -82,18 +83,31 @@ internal static class SchemaStructure
             return true;
         }
 
-        var names = node.ChildCount == 0 ? NoNames : new List<string>(node.ChildCount);
-        for (var i = 0; i < node.ChildCount; i++)
+        if (node.ChildCount == 0)
         {
-            var child = node.GetChildNode(i);
-            if (string.Equals(child.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal))
-            {
-                names.Add(child.Name.LocalName);
-            }
+            return model.Step(Positions.Start, NoNames, 0).Contains(0);
         }
 
-        var reached = model.Step(Positions.Start, names);
-        return reached.Contains(names.Count);
+        // The child names go into a pooled buffer, so checking an element allocates no list.
+        var names = ArrayPool<string>.Shared.Rent(node.ChildCount);
+        try
+        {
+            var count = 0;
+            for (var i = 0; i < node.ChildCount; i++)
+            {
+                var child = node.GetChildNode(i);
+                if (string.Equals(child.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal))
+                {
+                    names[count++] = child.Name.LocalName;
+                }
+            }
+
+            return model.Step(Positions.Start, names, count).Contains(count);
+        }
+        finally
+        {
+            ArrayPool<string>.Shared.Return(names, clearArray: true);
+        }
     }
 
     /// <summary>Gets the content model of an element in a readable form.</summary>
@@ -362,17 +376,17 @@ internal static class SchemaStructure
         internal string Text { get; set; } = string.Empty;
 
         // The positions in the child list that follow from the given positions by matching this model.
-        internal abstract Positions Step(Positions from, List<string> names);
+        internal abstract Positions Step(Positions from, string[] names, int count);
     }
 
     private sealed class Name(string name) : Node
     {
-        internal override Positions Step(Positions from, List<string> names)
+        internal override Positions Step(Positions from, string[] names, int count)
         {
             var to = Positions.Empty;
             for (var position = from.Next(0); position >= 0; position = from.Next(position + 1))
             {
-                if (position < names.Count && string.Equals(names[position], name, StringComparison.Ordinal))
+                if (position < count && string.Equals(names[position], name, StringComparison.Ordinal))
                 {
                     to = to.Add(position + 1);
                 }
@@ -384,12 +398,12 @@ internal static class SchemaStructure
 
     private sealed class Sequence(List<Node> items) : Node
     {
-        internal override Positions Step(Positions from, List<string> names)
+        internal override Positions Step(Positions from, string[] names, int count)
         {
             var current = from;
             foreach (var item in items)
             {
-                current = item.Step(current, names);
+                current = item.Step(current, names, count);
             }
 
             return current;
@@ -398,12 +412,12 @@ internal static class SchemaStructure
 
     private sealed class Choice(List<Node> alternatives) : Node
     {
-        internal override Positions Step(Positions from, List<string> names)
+        internal override Positions Step(Positions from, string[] names, int count)
         {
             var to = Positions.Empty;
             foreach (var alternative in alternatives)
             {
-                to = to.Union(alternative.Step(from, names));
+                to = to.Union(alternative.Step(from, names, count));
             }
 
             return to;
@@ -412,12 +426,12 @@ internal static class SchemaStructure
 
     private sealed class Repeat(Node item, bool allowsNone, bool allowsMany) : Node
     {
-        internal override Positions Step(Positions from, List<string> names)
+        internal override Positions Step(Positions from, string[] names, int count)
         {
             var to = allowsNone ? from : Positions.Empty;
             var owned = false;
-            var capacity = (names.Count >> 6) + 1;
-            var current = item.Step(from, names);
+            var capacity = (count >> 6) + 1;
+            var current = item.Step(from, names, count);
             while (!current.IsEmpty && !to.IsSupersetOf(current))
             {
                 to = to.UnionInto(current, capacity, ref owned);
@@ -426,7 +440,7 @@ internal static class SchemaStructure
                     break;
                 }
 
-                current = item.Step(current, names);
+                current = item.Step(current, names, count);
             }
 
             return to;

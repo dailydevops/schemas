@@ -55,6 +55,21 @@ public class StructureTests
     }
 
     [Test]
+    public async Task IsValid_AfterALongList_IgnoresTheNamesOfAnEarlierCheck()
+    {
+        // The child names are held in a reused buffer; a shorter list checked next must not see the names left by a longer one.
+        var invalid = Parse(
+            string.Concat(Enumerable.Repeat("<xs:element name=\"e\"/>", 70)) + "<xs:include schemaLocation=\"a.xsd\"/>"
+        );
+        var valid = Parse("<xs:element name=\"e\"/>");
+        var empty = Parse(string.Empty);
+
+        await Assert.That(SchemaStructure.IsValid(invalid)).IsFalse();
+        await Assert.That(SchemaStructure.IsValid(valid)).IsTrue();
+        await Assert.That(SchemaStructure.IsValid(empty)).IsTrue();
+    }
+
+    [Test]
     [Arguments(63, 1, true)]
     [Arguments(64, 64, true)]
     [Arguments(127, 1, true)]
