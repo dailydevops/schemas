@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Writer;
 
 using System;
 using System.Buffers;
+using System.Runtime.InteropServices;
 
 /// <summary>
 /// Adapts a character buffer writer to a byte buffer writer, as UTF-8 or UTF-16 little endian. A high surrogate at the
@@ -106,12 +107,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     private void EncodeUtf16(ReadOnlySpan<char> chars)
     {
         var dest = _bytes.GetSpan(chars.Length * 2);
-        for (var i = 0; i < chars.Length; i++)
-        {
-            dest[2 * i] = (byte)chars[i];
-            dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
-        }
-
+        CopyUtf16(chars, dest, BitConverter.IsLittleEndian);
         _bytes.Advance(chars.Length * 2);
     }
 
@@ -122,12 +118,11 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         if (_high == 0)
         {
             // Plain ASCII dominates markup: copy the leading run without the surrogate bookkeeping.
-            var ascii = dest.Slice(0, chars.Length);
-            while (written < ascii.Length && chars[written] < 0x80)
-            {
-                ascii[written] = (byte)chars[written];
-                written++;
-            }
+#if NET
+            _ = System.Text.Ascii.FromUtf16(chars, dest, out written);
+#else
+            written = CopyAsciiScalar(chars, dest);
+#endif
         }
 
         for (var i = written; i < chars.Length; i++)
@@ -157,6 +152,43 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
 
         _bytes.Advance(written);
+    }
+
+    /// <summary>Copies the leading ASCII run one character at a time and returns its length.</summary>
+    internal static int CopyAsciiScalar(ReadOnlySpan<char> chars, Span<byte> dest)
+    {
+        var written = 0;
+        var ascii = dest.Slice(0, chars.Length);
+        while (written < ascii.Length && chars[written] < 0x80)
+        {
+            ascii[written] = (byte)chars[written];
+            written++;
+        }
+
+        return written;
+    }
+
+    /// <summary>Writes the characters as little-endian bytes: in bulk when the machine is little endian.</summary>
+    internal static void CopyUtf16(ReadOnlySpan<char> chars, Span<byte> dest, bool littleEndian)
+    {
+        if (littleEndian)
+        {
+            MemoryMarshal.AsBytes(chars).CopyTo(dest);
+        }
+        else
+        {
+            CopyUtf16Scalar(chars, dest);
+        }
+    }
+
+    /// <summary>Writes each character as two little-endian bytes, one character at a time.</summary>
+    internal static void CopyUtf16Scalar(ReadOnlySpan<char> chars, Span<byte> dest)
+    {
+        for (var i = 0; i < chars.Length; i++)
+        {
+            dest[2 * i] = (byte)chars[i];
+            dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
+        }
     }
 
     private static int Utf8(int codePoint, Span<byte> dest)
