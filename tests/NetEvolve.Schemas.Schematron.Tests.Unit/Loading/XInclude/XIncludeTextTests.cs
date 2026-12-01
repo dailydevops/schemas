@@ -222,7 +222,9 @@ public class XIncludeTextTests
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(name);
         // The byte order mark is U+FEFF in the order of the data; UTF-32 and UCS-4 take the order from it.
-        var explicitOrder = name.EndsWith("BE", StringComparison.OrdinalIgnoreCase) || name.EndsWith("LE", StringComparison.OrdinalIgnoreCase);
+        var explicitOrder =
+            name.EndsWith("BE", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith("LE", StringComparison.OrdinalIgnoreCase);
         var bytes = explicitOrder ? Ucs4(order, 'a', 0xE9, 0x1F600) : Ucs4(order, 0xFEFF, 'a', 0xE9, 0x1F600);
 
         var outcome = RunText(bytes, name);
