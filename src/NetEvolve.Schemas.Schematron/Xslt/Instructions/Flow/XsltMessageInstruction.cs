@@ -16,11 +16,11 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <remarks>
 /// Content that holds a literal result element, <c>xsl:element</c>, <c>xsl:comment</c>, <c>xsl:processing-instruction</c>,
-/// <c>xsl:document</c>, <c>xsl:copy</c>, or <c>xsl:namespace</c> is built as a temporary tree, and the message is its string value
+/// <c>xsl:document</c>, <c>xsl:copy</c>, <c>xsl:namespace</c>, <c>xsl:apply-templates</c>, or <c>xsl:call-template</c> is built as a temporary tree, and the message is its string value
 /// (#820); any other content stays in the pooled text sink, which keeps the allocation budget of a message that does not construct nodes.
-/// <para>Limitation (#820 follow-up): the choice is made at compile time from the content of the message itself. Nodes that are
-/// built elsewhere, by a template reached through <c>xsl:apply-templates</c> or <c>xsl:call-template</c>, or by a function body,
-/// still use the text sink and fail with NES3204.</para>
+/// <para>The choice is made at compile time from the content of the message itself. A template body is unknown at that point and
+/// may construct nodes, so the two template instructions select the tree path; a function body builds its nodes in its own item
+/// sink and needs no tree for the message.</para>
 /// <para>Limitations: the structure of a message is not kept, the message is the string value of the constructed content; the
 /// <c>terminate</c> value is an attribute value template (#681); where the messages of a validation run go is #683.</para>
 /// </remarks>
@@ -35,6 +35,9 @@ internal sealed class XsltMessageInstruction : IXsltInstruction
         "document",
         "copy",
         "namespace",
+        // Templates build nodes outside the lexical content of the message (#1571).
+        "apply-templates",
+        "call-template",
     ];
 
     /// <inheritdoc />
