@@ -41,7 +41,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// W3C canonicalization (<see cref="XmlWriterOptions.Canonicalization"/>) writes Canonical XML 1.0, Canonical XML 1.1 or
 /// Exclusive XML Canonicalization 1.0 of the whole document, with or without comments. It always produces UTF-8 without
 /// a byte order mark; namespace declarations precede the attributes, which are sorted by namespace URI and local name.
-/// Canonicalization of document subsets is not supported. Canonical XML 1.1 equals 1.0 for whole documents.
+/// Canonicalization of document subsets is available through <see cref="XmlSubsetCanonicalizer"/>. Canonical XML 1.1 equals 1.0 for whole documents.
 /// </para>
 /// </remarks>
 public sealed partial class XmlWriter : IXmlSink, IDisposable

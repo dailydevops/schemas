@@ -1770,6 +1770,10 @@ namespace NetEvolve.Schemas.Xml.Writer
         Exclusive10 = 5,
         Exclusive10WithComments = 6,
     }
+    public static class XmlSubsetCanonicalizer
+    {
+        public static void Canonicalize(NetEvolve.Schemas.Xml.Contracts.XmlNode root, System.Func<NetEvolve.Schemas.Xml.Contracts.XmlNode, bool> isIncluded, NetEvolve.Schemas.Xml.Writer.XmlCanonicalizationMethod method, System.Buffers.IBufferWriter<byte> output, System.Collections.Generic.IReadOnlyCollection<string>? inclusiveNamespacePrefixes = null) { }
+    }
     public sealed class XmlWriteException : System.Exception
     {
         public XmlWriteException() { }
