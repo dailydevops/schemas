@@ -91,6 +91,7 @@ public class PumpAttributeInfoTests
             null
         );
         sink.Doctype(default);
+        sink.DoctypeDeclarations(reader.Declarations!);
         XmlTreePump.Pump(tree.Document, sink);
 
         return issues.Count;

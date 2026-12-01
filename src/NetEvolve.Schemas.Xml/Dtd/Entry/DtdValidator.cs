@@ -1,10 +1,10 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Entry;
 
 using System;
-using System.Buffers;
+using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Formats;
-using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
@@ -22,15 +22,16 @@ using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 /// come from the options.
 /// </para>
 /// <para>
-/// Limitations: the pipeline reads complete in-memory input, so a <see cref="System.IO.Stream"/> is buffered completely
-/// (see <see cref="SchemaValidatorBase"/>) and a sequence of several segments is copied once into a pooled buffer before the
-/// run; the stream and sequence readers expose no declaration model (#926). The core limit
+/// Input: bytes and characters are read in place; a sequence of several segments is read in chunks by the sequence reader and
+/// never flattened; <c>ValidateAsync(Stream)</c> reads the stream in chunks and stops at the first fatal error, while the
+/// synchronous <c>Validate(Stream)</c> buffers it completely (see <see cref="SchemaValidatorBase"/>). Every input kind gives the
+/// same issues. Limitations: the core limit
 /// <see cref="ValidationLimits.MaxResourceSize"/> bounds the bytes of every external resource, which is refused with
 /// <c>XML1120</c> (<c>NES0007</c>) when it is larger. The resolver calls are bounded by
 /// <see cref="DtdValidationLimits.MaxExternalEntityRequests"/> (32 by default); <see cref="ValidationLimits.MaxExternalResources"/>
 /// lowers that cap only when set explicitly to a value other than its default of 16 (the smaller value wins), and a breach of
-/// either is reported with <c>NES0006</c>. The run observes the cancellation token only before it
-/// starts.
+/// either is reported with <c>NES0006</c>. The run observes the cancellation token before it starts and, for a stream, between
+/// reads.
 /// </para>
 /// </remarks>
 internal sealed class DtdValidator : SchemaValidatorBase, IDtdValidator
@@ -52,6 +53,18 @@ internal sealed class DtdValidator : SchemaValidatorBase, IDtdValidator
                 .WithMaxEntityDepth(options.Limits.MaxEntityDepth)
         );
     }
+
+    /// <inheritdoc />
+    protected override async ValueTask<ValidationResult> ValidateStreamAsync(
+        Stream stream,
+        string? systemId,
+        CancellationToken cancellationToken
+    ) =>
+        WithCoreCode(
+            await DtdValidatingPipeline
+                .ValidateAsync(stream, _options, _readerOptions, systemId, cancellationToken)
+                .ConfigureAwait(false)
+        );
 
     /// <inheritdoc />
     protected override ValidationResult ValidateCore(in DocumentSource source, CancellationToken cancellationToken) =>
@@ -97,38 +110,13 @@ internal sealed class DtdValidator : SchemaValidatorBase, IDtdValidator
         return new ValidationResult(copy, run.Issues.IsTruncated, run.Issues.HasDroppedErrors);
     }
 
-    private DtdPipelineResult ValidateBytes(in DocumentSource source)
-    {
-        if (source.IsSingleSegment)
-        {
-            return DtdValidatingPipeline.Validate(source.Bytes, _options, _readerOptions, source.SystemId);
-        }
+    private DtdPipelineResult ValidateBytes(in DocumentSource source) =>
+        source.IsSingleSegment
+            ? DtdValidatingPipeline.Validate(source.Bytes, _options, _readerOptions, source.SystemId)
+            : DtdValidatingPipeline.Validate(source.ByteSequence, _options, _readerOptions, source.SystemId);
 
-        using var flat = Flatten(source.ByteSequence);
-
-        return DtdValidatingPipeline.Validate(flat.WrittenSpan, _options, _readerOptions, source.SystemId);
-    }
-
-    private DtdPipelineResult ValidateChars(in DocumentSource source)
-    {
-        if (source.IsSingleSegment)
-        {
-            return DtdValidatingPipeline.Validate(source.Chars, _options, _readerOptions, source.SystemId);
-        }
-
-        using var flat = Flatten(source.CharSequence);
-
-        return DtdValidatingPipeline.Validate(flat.WrittenSpan, _options, _readerOptions, source.SystemId);
-    }
-
-    // The length is at most MaxInputSize, which the base class checked and which is below the largest array.
-    private static PooledBuffer<T> Flatten<T>(in ReadOnlySequence<T> sequence)
-    {
-        var length = checked((int)sequence.Length);
-        var buffer = new PooledBuffer<T>(length);
-        sequence.CopyTo(buffer.GetFreeSpan());
-        buffer.Advance(length);
-
-        return buffer;
-    }
+    private DtdPipelineResult ValidateChars(in DocumentSource source) =>
+        source.IsSingleSegment
+            ? DtdValidatingPipeline.Validate(source.Chars, _options, _readerOptions, source.SystemId)
+            : DtdValidatingPipeline.Validate(source.CharSequence, _options, _readerOptions, source.SystemId);
 }

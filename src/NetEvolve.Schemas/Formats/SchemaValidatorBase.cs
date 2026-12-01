@@ -10,9 +10,11 @@ using NetEvolve.Schemas.Resources;
 
 /// <summary>Base of every format validator: all overloads funnel into <see cref="ValidateCore"/>.</summary>
 /// <remarks>
-/// Limitation: a <see cref="Stream"/> is buffered completely before the core runs, so the input is not parsed
-/// incrementally and holds up to <c>MaxInputSize + 1</c> bytes of pooled memory. Only <see cref="Stream"/> arguments are
-/// null-checked; the core runs synchronously, also for the asynchronous memory and sequence overloads.
+/// Limitation: by default a <see cref="Stream"/> is buffered completely before the core runs, so the input is not parsed
+/// incrementally and holds up to <c>MaxInputSize + 1</c> bytes of pooled memory; a format that reads incrementally overrides
+/// <see cref="ValidateStreamAsync"/> for the asynchronous overload, and the synchronous overload always buffers. Only
+/// <see cref="Stream"/> arguments are null-checked; the core runs synchronously, also for the asynchronous memory and
+/// sequence overloads.
 /// </remarks>
 public abstract class SchemaValidatorBase : ISchemaValidator
 {
@@ -113,6 +115,39 @@ public abstract class SchemaValidatorBase : ISchemaValidator
     /// <returns>The validation result.</returns>
     protected abstract ValidationResult ValidateCore(in DocumentSource source, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Validates a stream asynchronously. The default reads the stream to its end into a pooled buffer and runs
+    /// <see cref="ValidateCore"/>; a format that parses incrementally overrides it.
+    /// </summary>
+    /// <param name="stream">The stream, read from its current position and left open. It ends after <c>MaxInputSize + 1</c> bytes, and the base class then reports <c>NES0001</c> whatever the override returns, so the override need not count bytes.</param>
+    /// <param name="systemId">The system identifier of the document, <see langword="null"/> when unknown.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The validation result.</returns>
+    protected virtual async ValueTask<ValidationResult> ValidateStreamAsync(
+        Stream stream,
+        string? systemId,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var buffer = new PooledStreamBuffer(stream, _limits.MaxInputSize);
+        int read;
+        do
+        {
+#if NETSTANDARD2_0
+            read = await stream
+                .ReadAsync(buffer.Array, buffer.Offset, buffer.Count, cancellationToken)
+                .ConfigureAwait(false);
+#else
+            read = await stream.ReadAsync(buffer.Window, cancellationToken).ConfigureAwait(false);
+#endif
+        } while (read > 0 && buffer.Advance(read));
+
+        return Buffered(buffer, read > 0, systemId, cancellationToken);
+    }
+
     private static Stream NotNull(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -211,20 +246,11 @@ public abstract class SchemaValidatorBase : ISchemaValidator
             return InputSizeExceeded(systemId);
         }
 
-        using var buffer = new PooledStreamBuffer(stream, _limits.MaxInputSize);
-        int read;
-        do
-        {
-#if NETSTANDARD2_0
-            read = await stream
-                .ReadAsync(buffer.Array, buffer.Offset, buffer.Count, cancellationToken)
-                .ConfigureAwait(false);
-#else
-            read = await stream.ReadAsync(buffer.Window, cancellationToken).ConfigureAwait(false);
-#endif
-        } while (read > 0 && buffer.Advance(read));
+        // The hook sees the stream through a wrapper that stops at MaxInputSize, so an incremental override is bounded too.
+        using var limited = new LimitedReadStream(stream, _limits.MaxInputSize);
+        var result = await ValidateStreamAsync(limited, systemId, cancellationToken).ConfigureAwait(false);
 
-        return Buffered(buffer, read > 0, systemId, cancellationToken);
+        return limited.IsExceeded ? InputSizeExceeded(systemId) : result;
     }
 
     // The span-holding source is created here, outside the async method, because a ref struct cannot live in one.

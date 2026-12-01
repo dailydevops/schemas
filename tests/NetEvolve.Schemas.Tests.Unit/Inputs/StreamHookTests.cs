@@ -25,6 +25,7 @@ public class StreamHookTests
 
         protected override ValidationResult ValidateCore(in DocumentSource source, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             CoreCalls++;
             return ValidationResult.Valid;
         }
@@ -35,12 +36,13 @@ public class StreamHookTests
             CancellationToken cancellationToken
         )
         {
+            cancellationToken.ThrowIfCancellationRequested();
             HookCalls++;
             SystemId = systemId;
             Token = cancellationToken;
             var buffer = new byte[1024];
             int read;
-            while ((read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken)) > 0)
+            while ((read = await stream.ReadAsync(buffer.AsMemory(), cancellationToken)) > 0)
             {
                 Consumed += read;
             }
@@ -49,9 +51,14 @@ public class StreamHookTests
         }
     }
 
+    private static ValidationResult SyncStream(HookValidator validator, Stream stream) =>
+        validator.Validate(stream, "urn:doc");
+
     [Test]
     public async Task ValidateAsync_Stream_RunsTheHookWithTheSystemIdAndTheToken(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var validator = new HookValidator();
         using var stream = new MemoryStream(new byte[100]);
 
@@ -71,7 +78,7 @@ public class StreamHookTests
         var validator = new HookValidator();
         using var stream = new MemoryStream(new byte[100]);
 
-        var result = validator.Validate(stream, "urn:doc");
+        var result = SyncStream(validator, stream);
 
         await Assert.That(result.IsValid).IsTrue();
         await Assert.That(validator.HookCalls).IsEqualTo(0);
@@ -83,6 +90,8 @@ public class StreamHookTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var validator = new HookValidator(ValidationLimits.Default.WithMaxInputSize(50));
         using var stream = new TrackingStream(new byte[100], canSeek: false);
 
