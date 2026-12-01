@@ -22,7 +22,7 @@ public class VisitEachRunTests
         var result = Validate(Build(schema), "<doc><item ok=\"1\"/><item/></doc>");
 
         await Assert.That(result.Issues.Count).IsEqualTo(1);
-        await Assert.That(result.Issues[0].Location.ToString()).Contains("item[2]");
+        await Assert.That(result.Issues[0].Location.ToString()).IsEqualTo("file:///invoice.xml(1,20)");
     }
 
     [Test]
@@ -45,7 +45,7 @@ public class VisitEachRunTests
         var result = Validate(Build(schema), "<doc><item n=\"a\"/><item n=\"b\"/></doc>");
 
         await Assert.That(result.Issues.Count).IsEqualTo(1);
-        await Assert.That(result.Issues[0].Location.ToString()).Contains("item[2]");
+        await Assert.That(result.Issues[0].Location.ToString()).IsEqualTo("file:///invoice.xml(1,19)");
     }
 
     [Test]

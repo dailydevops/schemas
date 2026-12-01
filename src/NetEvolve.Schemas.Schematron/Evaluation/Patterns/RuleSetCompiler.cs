@@ -120,6 +120,30 @@ internal static class RuleSetCompiler
             problems.Add(in problem);
         }
 
+        QueryExpression? visitEach = null;
+        if (!string.IsNullOrEmpty(scope.Rule.VisitEach))
+        {
+            // Evaluated with each context node as the item, in the scope of the pattern: the lets of the rule are bound per visited node.
+            if (
+                binding.TryCompile(
+                    scope.Rule.VisitEach.AsSpan(),
+                    QueryExpressionKind.Nodes,
+                    pattern.Scope,
+                    out var compiledVisit,
+                    out var visitProblem
+                )
+            )
+            {
+                visitEach = compiledVisit.At(scope.Rule.Location);
+            }
+            else
+            {
+                visitProblem = visitProblem.At(scope.Rule.Location);
+                problems.Add(in visitProblem);
+                ok = false;
+            }
+        }
+
         var assertions = new List<CompiledAssertion>(scope.Rule.Items.Count);
         var ordinal = 0;
         foreach (var item in scope.Rule.Items)
@@ -165,7 +189,15 @@ internal static class RuleSetCompiler
         );
 
         rule = ok
-            ? new CompiledRule(scope, context, scope.Rule.Id ?? string.Empty, text, [.. assertions], annotations)
+            ? new CompiledRule(
+                scope,
+                context,
+                scope.Rule.Id ?? string.Empty,
+                text,
+                [.. assertions],
+                annotations,
+                visitEach
+            )
             : null!;
         return ok;
     }

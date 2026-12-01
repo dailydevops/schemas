@@ -14,7 +14,8 @@ internal sealed class CompiledRule
         string id,
         string contextText,
         CompiledAssertion[] assertions,
-        CompiledAnnotations? annotations = null
+        CompiledAnnotations? annotations = null,
+        QueryExpression? visitEach = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -29,7 +30,11 @@ internal sealed class CompiledRule
         ContextText = contextText;
         Assertions = assertions;
         Annotations = annotations ?? CompiledAnnotations.None;
+        VisitEach = visitEach;
     }
+
+    /// <summary>Gets the compiled <c>visit-each</c> expression, or <see langword="null"/> when the rule fires on its context nodes.</summary>
+    internal QueryExpression? VisitEach { get; }
 
     /// <summary>Gets the rule with its variables and the scope its assertions compile in.</summary>
     internal RuleScope Scope { get; }
