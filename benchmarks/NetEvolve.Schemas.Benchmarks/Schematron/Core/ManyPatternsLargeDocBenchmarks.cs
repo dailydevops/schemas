@@ -9,8 +9,9 @@ using NetEvolve.Schemas.Schematron;
 /// Validation against hundreds of patterns that each select a different element name, on a large instance. Unlike the
 /// rule sets of <see cref="ValidationBenchmarks"/>, whose rules all share one context, every rule here can match only the
 /// elements of its own name, so the figure shows what the name-test prefilter of the single-pass dispatch saves over asking
-/// every rule about every element. There is no <c>System.Xml</c> equivalent of the dispatch, so the first measured value is the
-/// target. The time target is deliberately loose (above the slowest run measured on a loaded machine, 10.6 ms mean; quiet median about 5.6 ms) so it does not flake, and the allocation target is the strict gate. Fired rules per run are <c>PatternCount * InstancesPerName</c>.
+/// every rule about every element. There is no <c>System.Xml</c> equivalent of the dispatch, so the first measured value is
+/// the target. The time target is deliberately loose, above the slowest run measured on a loaded machine, so it does not
+/// flake; the allocation target is the strict gate. Fired rules per run are <c>PatternCount * InstancesPerName</c>.
 /// </summary>
 #pragma warning disable CA1515 // BenchmarkDotNet requires public benchmark classes
 public class ManyPatternsLargeDocBenchmarks
