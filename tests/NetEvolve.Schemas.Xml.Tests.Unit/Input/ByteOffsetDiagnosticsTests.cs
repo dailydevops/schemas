@@ -2,9 +2,11 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Input;
 
 using System;
 using System.Buffers;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Sequence;
 using NetEvolve.Schemas.Xml.Input.Stream;
@@ -12,6 +14,7 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Sequence;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
+using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>Byte offsets of diagnostics for byte and stream input (#401): the index of the first byte of the offending character.</summary>
 public class ByteOffsetDiagnosticsTests
@@ -279,6 +282,50 @@ public class ByteOffsetDiagnosticsTests
 
         await Assert.That(single.Diagnostic!.ByteOffset).IsNotNull();
         await Assert.That(single.Diagnostic!.ByteOffset).IsEqualTo(multi.Diagnostic!.ByteOffset);
+    }
+
+    // The window that makes the offsets possible must cost nothing per chunk on the success path: many small reads allocate
+    // the same as a few large ones, apart from what the test stream itself allocates per read.
+    [Test]
+    public async Task Stream_HappyPath_AllocationDoesNotGrowWithTheNumberOfChunks(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var xml = "<root>" + string.Concat(Enumerable.Repeat("<item a=\"é\">text €</item>\n", 400)) + "</root>";
+        var bytes = Bytes(0, xml);
+
+        // The test stream allocates per read, so its own cost is measured by draining it and taken off.
+        var few = AllocationAssert.Measure(() => CountEvents(bytes, 8192), warmups: 20, repeats: 10);
+        var many = AllocationAssert.Measure(() => CountEvents(bytes, 64), warmups: 20, repeats: 10);
+        var drainFew = AllocationAssert.Measure(() => Drain(bytes, 8192), warmups: 20, repeats: 10);
+        var drainMany = AllocationAssert.Measure(() => Drain(bytes, 64), warmups: 20, repeats: 10);
+
+        await Assert.That(CountEvents(bytes, 64)).IsGreaterThan(0);
+        await Assert.That(many - drainMany).IsLessThanOrEqualTo(few - drainFew + 2048);
+    }
+
+    private static readonly byte[] Scratch = new byte[8192];
+
+    private static void Drain(byte[] bytes, int chunk)
+    {
+        using var stream = new ChunkedReadStream(bytes, _ => chunk);
+        var buffer = Scratch.AsMemory(0, chunk);
+#pragma warning disable VSTHRD002 // The allocation meter needs a synchronous action; the test stream completes synchronously.
+        while (stream.ReadAsync(buffer, CancellationToken.None).AsTask().GetAwaiter().GetResult() > 0) { }
+#pragma warning restore VSTHRD002
+    }
+
+    private static int CountEvents(byte[] bytes, int chunk)
+    {
+        using var stream = new ChunkedReadStream(bytes, _ => chunk);
+        using var reader = new XmlStreamReader<CountingStructSink>(
+            stream,
+            new CountingStructSink(new SpanInterningNameTable(1_000))
+        );
+#pragma warning disable VSTHRD002 // The allocation meter needs a synchronous action; the test stream completes synchronously.
+        var status = reader.ReadAsync().AsTask().GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
+        return status == XmlReadStatus.Completed ? reader.Sink.Count : -1;
     }
 
     [Test]

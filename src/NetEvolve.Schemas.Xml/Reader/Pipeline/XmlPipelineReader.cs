@@ -35,7 +35,9 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
 
     private readonly XmlParser _parser;
     private readonly PooledBuffer<char>? _owned;
-    private readonly XmlErrorCode? _pending;
+    private readonly XmlDecodingError _pending;
+    private readonly XmlInputEncoding? _byteEncoding;
+    private readonly int _byteOrderMarkLength;
     private readonly DtdDoctypeHandler? _doctype;
     private readonly string? _documentBaseUri;
     private XmlDiagnostic? _diagnostic;
@@ -44,9 +46,13 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         XmlReaderOptions options,
         ReadOnlyMemory<char> characters,
         PooledBuffer<char>? owned,
-        XmlErrorCode? pending
+        XmlDecodingError pending,
+        XmlInputEncoding? byteEncoding = null,
+        int byteOrderMarkLength = 0
     )
     {
+        _byteEncoding = byteEncoding;
+        _byteOrderMarkLength = byteOrderMarkLength;
         _owned = owned;
         _pending = pending;
         _documentBaseUri = options.BaseUri;
@@ -68,7 +74,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
             options.NameEdition
         );
         // Decoding stopped past the document limit: the parser reports that limit at the character that crosses it, as for chars.
-        _parser.Feed(characters, pending is null || ReferenceEquals(pending, XmlErrorCodes.XML1101));
+        _parser.Feed(characters, pending.Code is null || ReferenceEquals(pending.Code, XmlErrorCodes.XML1101));
     }
 
     /// <inheritdoc />
@@ -80,7 +86,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     XmlPosition IXmlPositionSource.Current => _parser.EventPosition;
 
     /// <inheritdoc />
-    public XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;
+    public XmlDiagnostic? Diagnostic => _diagnostic ?? _parser.Diagnostic;
 
     /// <summary>Gets the declarations of the document type declaration, <see langword="null"/> without one or when <see cref="XmlReaderOptions.DtdProcessing"/> is off.</summary>
     internal DtdDeclarations? Declarations => _doctype?.Declarations;
@@ -96,12 +102,12 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     {
         var owned = new PooledBuffer<char>(input.Length);
         owned.Append(input);
-        return new XmlPipelineReader(options ?? XmlReaderOptions.Default, owned.WrittenMemory, owned, null);
+        return new XmlPipelineReader(options ?? XmlReaderOptions.Default, owned.WrittenMemory, owned, default);
     }
 
     // A reader without input: the characters are handed to PumpBorrowed, which reads them in place during that call.
     internal static XmlPipelineReader CreateForBorrowedChars(XmlReaderOptions? options = null) =>
-        new(options ?? XmlReaderOptions.Default, default, null, null);
+        new(options ?? XmlReaderOptions.Default, default, null, default);
 
     // Reads the whole document from characters that the caller keeps alive and unchanged for this call.
     internal XmlReadStatus PumpBorrowed<TSink>(ReadOnlySpan<char> document, ref TSink sink)
@@ -130,8 +136,15 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
                         + DecodeChunkLength
                 )
         );
-        var pending = Decode(input, options.Limits.MaxDocumentCharacters, owned, options.EncodingResolver);
-        return new XmlPipelineReader(options, owned.WrittenMemory, owned, pending);
+        var pending = Decode(
+            input,
+            options.Limits.MaxDocumentCharacters,
+            owned,
+            options.EncodingResolver,
+            out var encoding,
+            out var bomLength
+        );
+        return new XmlPipelineReader(options, owned.WrittenMemory, owned, pending, encoding, bomLength);
     }
 
     /// <summary>Creates a reader over the characters, which are read in place.</summary>
@@ -139,7 +152,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
     /// <returns>The reader.</returns>
     public static XmlPipelineReader CreateFromMemory(ReadOnlyMemory<char> input, XmlReaderOptions? options = null) =>
-        new(options ?? XmlReaderOptions.Default, input, null, null);
+        new(options ?? XmlReaderOptions.Default, input, null, default);
 
     /// <summary>Creates a reader that decodes the bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
@@ -157,14 +170,63 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
 #endif
     {
         var status = _parser.Pump(ref sink);
-        if (status == XmlReadStatus.NeedMoreData && _pending is not null)
+        if (status == XmlReadStatus.Error && _parser.Diagnostic is { } found)
+        {
+            _diagnostic = found.WithByteOffset(ResolveByteOffset(found.Position.CharOffset));
+        }
+
+        if (status == XmlReadStatus.NeedMoreData && _pending.Code is not null)
         {
             // The characters before the decoding error ended without an error of their own.
-            _diagnostic = new XmlDiagnostic(_pending, _parser.Position);
+            _diagnostic = new XmlDiagnostic(_pending.Code, _parser.Position, _pending.ByteOffset);
             return XmlReadStatus.Error;
         }
 
         return status;
+    }
+
+    // The decoded characters are kept, so the byte offset follows from the bytes the characters before the target take in the encoding.
+    // ponytail: encodings without a fixed width per character (Shift_JIS, EUC-JP, ISO-2022-JP, EBCDIC code pages and hook-resolved
+    // ones) report no offset here; the stream and sequence readers resolve those by decoding again.
+    private long? ResolveByteOffset(long charOffset)
+    {
+        if (_byteEncoding is not { } encoding || _owned is null || charOffset > _owned.Length)
+        {
+            return null;
+        }
+
+        var before = _owned.WrittenSpan.Slice(0, (int)charOffset);
+        long? count = encoding switch
+        {
+            XmlInputEncoding.Utf8 => Encoding.UTF8.GetByteCount(before.ToString()),
+            XmlInputEncoding.Utf16LittleEndian or XmlInputEncoding.Utf16BigEndian => 2L * before.Length,
+            XmlInputEncoding.Ucs4Order1234
+            or XmlInputEncoding.Ucs4Order4321
+            or XmlInputEncoding.Ucs4Order2143
+            or XmlInputEncoding.Ucs4Order3412 => 4L * CodePoints(before),
+            XmlInputEncoding.Iso88591
+            or XmlInputEncoding.UsAscii
+            or XmlInputEncoding.Ebcdic
+            or XmlInputEncoding.Cp037
+            or XmlInputEncoding.Cp500
+            or XmlInputEncoding.Cp1047 => before.Length,
+            _ => null,
+        };
+        return _byteOrderMarkLength + count;
+    }
+
+    private static int CodePoints(ReadOnlySpan<char> text)
+    {
+        var count = 0;
+        foreach (var c in text)
+        {
+            if (!char.IsLowSurrogate(c))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>Returns the buffers.</summary>
@@ -175,17 +237,21 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
     }
 
     // Decodes with the detected encoding, then again with the declared one when it differs; returns the error that stopped decoding.
-    private static XmlErrorCode? Decode(
+    private static XmlDecodingError Decode(
         ReadOnlySpan<byte> input,
         long maxCharacters,
         PooledBuffer<char> output,
-        Func<string, Encoding?>? resolver
+        Func<string, Encoding?>? resolver,
+        out XmlInputEncoding? encoding,
+        out int byteOrderMarkLength
     )
     {
+        encoding = null;
         _ = XmlEncodingDetector.TryDetect(input, true, out var detection);
+        byteOrderMarkLength = detection.BomLength;
         if (!XmlInputDecoder.TryCreate(detection, out var decoder, out var error, resolver: resolver))
         {
-            return error.Code;
+            return error;
         }
 
         var failure = DecodeAll(decoder!, input, maxCharacters, output);
@@ -194,9 +260,10 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         if (!decoder.TryConfirmDeclaration(declared.IsValid ? declared.Encoding : default, out error))
         {
             output.Clear();
-            return error.Code;
+            return error;
         }
 
+        encoding = decoder.Encoding;
         if (decoder.Encoding == detected)
         {
             return failure;
@@ -206,7 +273,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
         return DecodeAll(decoder, input, maxCharacters, output);
     }
 
-    private static XmlErrorCode? DecodeAll(
+    private static XmlDecodingError DecodeAll(
         XmlInputDecoder decoder,
         ReadOnlySpan<byte> input,
         long maxCharacters,
@@ -220,18 +287,18 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
             var isFinal = offset + take >= input.Length;
             if (!decoder.TryDecode(input.Slice(offset, take), isFinal, output, out var error))
             {
-                return error.Code;
+                return error;
             }
 
             // The parser reports the limit at the character that crosses it; decoding stops once it is crossed.
             if (output.Length > maxCharacters)
             {
-                return XmlErrorCodes.XML1101;
+                return new XmlDecodingError(XmlErrorCodes.XML1101, 0);
             }
 
             if (isFinal)
             {
-                return null;
+                return default;
             }
 
             offset += take;

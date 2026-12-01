@@ -24,6 +24,7 @@ internal sealed class XmlByteSequenceFeeder : XmlSequenceFeeder
     private readonly ArrayPool<byte>? _bytePool;
     private XmlSegmentCursor<byte> _cursor;
     private XmlInputDecoder? _decoder;
+    private XmlDecoderState _initial;
     private bool _exhausted;
 
     internal XmlByteSequenceFeeder(
@@ -69,6 +70,28 @@ internal sealed class XmlByteSequenceFeeder : XmlSequenceFeeder
 
         characters.Clear();
         _decoder = decoder;
+        _initial = decoder.Capture();
+    }
+
+    // Decodes the sequence again from its first byte, which is only needed once an error is reported.
+    private protected override long? ResolveByteOffset(long charOffset)
+    {
+        var fork = _decoder?.Fork(_initial);
+        if (fork is null)
+        {
+            return null;
+        }
+
+        using var resolver = new XmlByteOffsetResolver(fork, 0, 0, charOffset);
+        foreach (var segment in _input)
+        {
+            if (resolver.Push(segment.Span))
+            {
+                break;
+            }
+        }
+
+        return resolver.Offset;
     }
 
     internal override bool Fill(int wanted)
