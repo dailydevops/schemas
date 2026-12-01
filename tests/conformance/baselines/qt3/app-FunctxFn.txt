@@ -1,4 +1,1 @@
 app-FunctxFn/functx-fn-doc-available-1
-app-FunctxFn/functx-fn-resolve-uri-4
-app-FunctxFn/functx-fn-resolve-uri-5
-app-FunctxFn/functx-fn-resolve-uri-all

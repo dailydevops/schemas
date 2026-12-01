@@ -14,8 +14,7 @@ public class CompoundAssertionTests
     private static readonly Qt3Assertion False = new("assert-false");
     private static readonly Qt3Assertion Unsupported = new("serialization-matches", Value: "x");
 
-    private static Qt3Assertion Compound(string kind, params Qt3Assertion[] children) =>
-        new(kind, Children: children);
+    private static Qt3Assertion Compound(string kind, params Qt3Assertion[] children) => new(kind, Children: children);
 
     private static CaseResult Run(Qt3Assertion assertion, EngineResult result) =>
         Qt3Runner.Run(Case(assertion), new FakeEngine(_ => result));
@@ -108,8 +107,16 @@ public class CompoundAssertionTests
     [Test]
     public async Task Compound_WithEvaluatedChildren_AsksTheEngineForEachExpression()
     {
-        var assertion = Compound("any-of", new Qt3Assertion("assert-eq", Value: "1"), new Qt3Assertion("assert", Value: "$result = 2"));
-        var engine = new FakeEngine(c => c.ResultVariable is null ? EngineResult.Value(2) : EngineResult.Value(c.Query.Contains("eq", StringComparison.Ordinal) ? false : true));
+        var assertion = Compound(
+            "any-of",
+            new Qt3Assertion("assert-eq", Value: "1"),
+            new Qt3Assertion("assert", Value: "$result = 2")
+        );
+        var engine = new FakeEngine(c =>
+            c.ResultVariable is null
+                ? EngineResult.Value(2)
+                : EngineResult.Value(c.Query.Contains("eq", StringComparison.Ordinal) ? false : true)
+        );
 
         await Assert.That(Qt3Runner.Run(Case(assertion), engine).Outcome).IsEqualTo(CaseOutcome.Pass);
     }

@@ -1,6 +1,0 @@
-prod-GeneralComp.eq/K-GenCompEq-10
-prod-GeneralComp.eq/K-GenCompEq-32
-prod-GeneralComp.eq/K-GenCompEq-33
-prod-GeneralComp.eq/K-GenCompEq-34
-prod-GeneralComp.eq/K-GenCompEq-35
-prod-GeneralComp.eq/K-GenCompEq-9

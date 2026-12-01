@@ -1,3 +1,0 @@
-op-numeric-multiply/K-NumericMultiply-32
-op-numeric-multiply/K-NumericMultiply-33
-op-numeric-multiply/op-numeric-multiplymix2args-1

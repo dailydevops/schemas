@@ -1,8 +1,1 @@
-fn-min/K2-SeqMINFunc-5
-fn-min/fn-min-13
-fn-min/fn-min-14
-fn-min/fn-min-16
 fn-min/fn-min-17
-fn-min/fn-min-18
-fn-min/fn-min-8
-fn-min/fn-min-9

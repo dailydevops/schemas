@@ -1,3 +1,0 @@
-fn-resolve-uri/fn-resolve-uri-32
-fn-resolve-uri/fn-resolve-uri-33
-fn-resolve-uri/fn-resolve-uri-9

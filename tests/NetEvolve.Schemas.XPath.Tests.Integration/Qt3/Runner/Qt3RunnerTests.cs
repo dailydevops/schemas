@@ -114,10 +114,9 @@ public class Qt3RunnerTests
     }
 
     [Test]
-    [Arguments("any-of")]
-    [Arguments("all-of")]
-    [Arguments("not")]
-    public async Task Run_AnyOfWrappingActiveKinds_IsSkippedNeverPassed(string compound)
+    [Arguments("any-of", CaseOutcome.Pass)]
+    [Arguments("all-of", CaseOutcome.Fail)]
+    public async Task Run_CompoundOverActiveKinds_IsDecidedFromTheChildren(string compound, CaseOutcome expected)
     {
         using var temp = new TempDirectory();
         var root = WriteSuite(
@@ -130,7 +129,7 @@ public class Qt3RunnerTests
         var result = Qt3Runner.Run(testCase, engine);
 
         await Assert.That(testCase.Assertion.Kind).IsEqualTo(compound);
-        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Skipped);
+        await Assert.That(result.Outcome).IsEqualTo(expected);
     }
 
     [Test]

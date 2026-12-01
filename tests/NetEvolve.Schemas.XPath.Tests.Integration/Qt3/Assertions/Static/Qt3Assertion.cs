@@ -7,13 +7,15 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 /// <param name="NormalizeSpace">The <c>normalize-space</c> attribute of an <c>assert-string-value</c> assertion.</param>
 /// <param name="File">The path of the file attribute of an <c>assert-xml</c> assertion; the expected XML is then in that file.</param>
 /// <param name="IgnorePrefixes">The <c>ignore-prefixes</c> attribute of an <c>assert-xml</c> assertion.</param>
+/// <param name="Children">The child assertions of a compound assertion (any-of, all-of, not).</param>
 internal sealed record Qt3Assertion(
     string Kind,
     string? ErrorCode = null,
     string Value = "",
     bool NormalizeSpace = false,
     string? File = null,
-    bool IgnorePrefixes = false
+    bool IgnorePrefixes = false,
+    IReadOnlyList<Qt3Assertion>? Children = null
 )
 {
     /// <summary>Gets a value indicating whether the static checker decides this kind from the result alone.</summary>
@@ -24,4 +26,7 @@ internal sealed record Qt3Assertion(
 
     /// <summary>Gets a value indicating whether the structural checker decides this kind: it compares the result with an expression, a sequence type, or serialized XML.</summary>
     public bool IsStructural => Kind is "assert-deep-eq" or "assert-permutation" or "assert-type" or "assert-xml";
+
+    /// <summary>Gets a value indicating whether this is a compound assertion that combines the verdicts of its child assertions.</summary>
+    public bool IsCompound => Kind is "any-of" or "all-of" or "not";
 }
