@@ -476,8 +476,12 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
     {
         if (!_big.IsZero)
         {
-            // ponytail: formats the number to count digits; a log10 estimate with a correction would avoid the string.
+#if NET5_0_OR_GREATER
+            BigDigitBounds(out var low, out var high);
+            return low == high ? low : FormattedLength(high);
+#else
             return _big.ToString(CultureInfo.InvariantCulture).Length;
+#endif
         }
 
         var digits = 1;
@@ -489,12 +493,77 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         return digits;
     }
 
+#if NET5_0_OR_GREATER
+    // floor(log10(2) * 2^32) and its successor: the first never overestimates, the second never underestimates.
+    private const long Log2Low = 1292913986;
+    private const long Log2High = 1292913987;
+
+    // The digit count d of the big magnitude satisfies low <= d <= high, and high - low is at most 1.
+    private void BigDigitBounds(out int low, out int high)
+    {
+        // 2^(bits - 1) <= magnitude < 2^bits
+        var bits = _big.GetBitLength();
+        low = (int)(((bits - 1) * Log2Low) >> 32) + 1;
+        high = (int)((bits * Log2High) >> 32) + 1;
+    }
+
+    // The exponent e of value = mantissa x 10^-scale lies in [e - 1, e) as a power of ten, with e = digits - scale.
+    private void ExponentRange(out long minimum, out long maximum)
+    {
+        if (_big.IsZero)
+        {
+            minimum = maximum = MantissaDigits() - (long)Scale;
+            return;
+        }
+
+        BigDigitBounds(out var low, out var high);
+        minimum = low - (long)Scale;
+        maximum = high - (long)Scale;
+    }
+
+    // The exact digit count, formatted into a buffer instead of a string; the digit count is at most bound.
+    private int FormattedLength(int bound)
+    {
+        char[]? rented = null;
+        var length = bound + 1;
+        var buffer = length <= 512 ? stackalloc char[512] : (rented = ArrayPool<char>.Shared.Rent(length));
+        try
+        {
+            // The buffer holds one character more than the largest possible digit count.
+            _ = _big.TryFormat(buffer, out var written, default, CultureInfo.InvariantCulture);
+            return written;
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<char>.Shared.Return(rented);
+            }
+        }
+    }
+#endif
+
     private int CompareMagnitude(XsdDecimal other)
     {
         if (Scale == other.Scale)
         {
             return _big.IsZero && other._big.IsZero ? _mag.CompareTo(other._mag) : Magnitude.CompareTo(other.Magnitude);
         }
+
+#if NET5_0_OR_GREATER
+        // A big magnitude has its digit count bracketed by its bit length; disjoint exponent ranges decide without formatting it.
+        ExponentRange(out var minimum, out var maximum);
+        other.ExponentRange(out var otherMinimum, out var otherMaximum);
+        if (maximum < otherMinimum)
+        {
+            return -1;
+        }
+
+        if (minimum > otherMaximum)
+        {
+            return 1;
+        }
+#endif
 
         // value = mantissa x 10^-scale lies in [10^(digits-scale-1), 10^(digits-scale)); decide by that exponent first.
         var exponent = MantissaDigits() - Scale;
