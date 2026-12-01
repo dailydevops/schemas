@@ -185,6 +185,131 @@ public class XIncludeTextTests
         await Assert.That(outcome.Text).IsEqualTo("<root>Hello</root>");
     }
 
+    private static byte[] Ucs4(string order, params int[] units)
+    {
+        var bytes = new byte[units.Length * 4];
+        for (var i = 0; i < units.Length; i++)
+        {
+            var u = units[i];
+            byte[] b = [(byte)(u >> 24), (byte)(u >> 16), (byte)(u >> 8), (byte)u];
+            // Octet order names say where the most significant octet goes: 1234, 4321, 2143, 3412.
+            var map = order switch
+            {
+                "1234" => new[] { 0, 1, 2, 3 },
+                "4321" => [3, 2, 1, 0],
+                "2143" => [1, 0, 3, 2],
+                _ => [2, 3, 0, 1],
+            };
+            for (var k = 0; k < 4; k++)
+            {
+                bytes[(i * 4) + k] = b[map[k]];
+            }
+        }
+
+        return bytes;
+    }
+
+    [Test]
+    [Arguments("1234", "UTF-32BE")]
+    [Arguments("4321", "UTF-32LE")]
+    [Arguments("1234", "UTF-32")]
+    [Arguments("1234", "UCS-4")]
+    [Arguments("4321", "iso-10646-ucs-4")]
+    [Arguments("2143", "UCS-4")]
+    [Arguments("3412", "UCS-4")]
+    public async Task Ucs4_DecodesEveryOctetOrder(string order, string name)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(name);
+        // The byte order mark is U+FEFF in the order of the data; UTF-32 and UCS-4 take the order from it.
+        var explicitOrder = name.EndsWith("BE", StringComparison.OrdinalIgnoreCase) || name.EndsWith("LE", StringComparison.OrdinalIgnoreCase);
+        var bytes = explicitOrder ? Ucs4(order, 'a', 0xE9, 0x1F600) : Ucs4(order, 0xFEFF, 'a', 0xE9, 0x1F600);
+
+        var outcome = RunText(bytes, name);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root>aé😀</root>");
+    }
+
+    [Test]
+    [Arguments("1234")]
+    [Arguments("4321")]
+    [Arguments("2143")]
+    [Arguments("3412")]
+    public async Task Ucs4_IsDetectedFromTheByteOrderMark_AndFromTheFirstCharacters(string order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        var marked = RunText(Ucs4(order, 0xFEFF, 'a', 'b'), null);
+        var unmarked = RunText(Ucs4(order, '<', '?', 'a'), null);
+
+        await Assert.That(marked.Text).IsEqualTo("<root>ab</root>");
+        await Assert.That(unmarked.Text).IsEqualTo("<root><?a</root>");
+    }
+
+    [Test]
+    [Arguments("UTF-32BE", new byte[] { 0x00, 0x00, 0xD8, 0x00 })]
+    [Arguments("UTF-32BE", new byte[] { 0x00, 0x11, 0x00, 0x00 })]
+    [Arguments("UTF-32LE", new byte[] { 0x00, 0x00, 0x11, 0x00 })]
+    [Arguments("UTF-32BE", new byte[] { 0x00, 0x00, 0x00, 0x61, 0x00 })]
+    [Arguments("UTF-32BE", new byte[] { 0x00, 0x00, 0x00, 0x01 })]
+    [Arguments("UCS-4", new byte[] { 0x00, 0x00, 0xFF, 0xFE, 0x00, 0x00, 0x00, 0xD8 })]
+    public async Task Ucs4_InvalidUnits_ReportModuleInvalid(string name, byte[] bytes)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var outcome = RunText(bytes, name);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task Utf32Bom_IsNotTakenForUtf16()
+    {
+        // FF FE 00 00 starts like the UTF-16LE mark.
+        var outcome = RunText(Ucs4("4321", 0xFEFF, 'x'), null);
+
+        await Assert.That(outcome.Text).IsEqualTo("<root>x</root>");
+    }
+
+    [Test]
+    [Arguments("ISO-8859-15", new byte[] { 0xA4, 0xA6, 0xA8, 0xB4, 0xB8, 0xBC, 0xBD, 0xBE, 0xE9 }, "€ŠšŽžŒœŸé")]
+    [Arguments("windows-1252", new byte[] { 0x80, 0x82, 0x8A, 0x93, 0x94, 0x9F, 0xE9, 0x61 }, "€‚Š“”Ÿéa")]
+    [Arguments("cp1252", new byte[] { 0x99 }, "™")]
+    public async Task SingleByteEncodings_Decode(string name, byte[] bytes, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(expected);
+        var outcome = RunText(bytes, name);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo($"<root>{expected}</root>");
+    }
+
+    [Test]
+    [Arguments(0x81)]
+    [Arguments(0x8D)]
+    [Arguments(0x8F)]
+    [Arguments(0x90)]
+    [Arguments(0x9D)]
+    public async Task Windows1252_UndefinedBytes_ReportModuleInvalid(int value)
+    {
+        var outcome = RunText([0x61, (byte)value], "windows-1252");
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    [Arguments("windows-1252")]
+    [Arguments("iso-8859-15")]
+    public async Task SingleByteEncodings_RejectControlCharacters(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var outcome = RunText([0x61, 0x01], name);
+
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
     [Test]
     public async Task UnsupportedEncoding_ReportsUnsupported()
     {
