@@ -92,6 +92,15 @@ internal static class Fl
     internal static XmlElem Message(string? select, string? terminate, int line, params object[] content) =>
         Build("message", line, [("select", select), ("terminate", terminate)], content);
 
+    /// <summary>An <c>xsl:assert</c>.</summary>
+    internal static XmlElem XslAssert(
+        string? test,
+        string? select,
+        string? errorCode,
+        int line,
+        params object[] content
+    ) => Build("assert", line, [("test", test), ("select", select), ("error-code", errorCode)], content);
+
     /// <summary>An <c>xsl:sequence</c> with a <see langword="select"/>.</summary>
     internal static XmlElem Seq(string select, int line) => Build("sequence", line, [("select", select)], []);
 
