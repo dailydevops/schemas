@@ -1,8 +1,0 @@
-prod-InstanceofExpr/K-SeqExprInstanceOf-54
-prod-InstanceofExpr/K-SeqExprInstanceOf-55
-prod-InstanceofExpr/K-SeqExprInstanceOf-56
-prod-InstanceofExpr/K-SeqExprInstanceOf-57
-prod-InstanceofExpr/K-SeqExprInstanceOf-58
-prod-InstanceofExpr/K-SeqExprInstanceOf-59
-prod-InstanceofExpr/K-SeqExprInstanceOf-62
-prod-InstanceofExpr/K-SeqExprInstanceOf-63

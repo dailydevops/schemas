@@ -1,8 +1,0 @@
-fn-sum/fn-sum-10
-fn-sum/fn-sum-14
-fn-sum/fn-sum-7
-fn-sum/fn-sum-9
-fn-sum/fn-sumdbl3args-1
-fn-sum/fn-sumdbl3args-6
-fn-sum/fn-sumflt3args-1
-fn-sum/fn-sumflt3args-6

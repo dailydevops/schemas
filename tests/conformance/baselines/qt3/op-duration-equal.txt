@@ -1,2 +1,0 @@
-op-duration-equal/distinct-duration-equal-1
-op-duration-equal/distinct-duration-equal-2

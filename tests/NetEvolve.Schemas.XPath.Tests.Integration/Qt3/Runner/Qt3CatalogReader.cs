@@ -41,29 +41,37 @@ internal static class Qt3CatalogReader
                     test?.Value ?? string.Empty,
                     queryFile is null ? null : Path.Combine(directory, queryFile),
                     (string?)element.Element(Ns + "environment")?.Attribute("ref"),
-                    new Qt3Assertion(
-                        assertion?.Name.LocalName ?? "none",
-                        (string?)assertion?.Attribute("code"),
-                        assertion?.Value ?? string.Empty,
-                        string.Equals(
-                            (string?)assertion?.Attribute("normalize-space"),
-                            "true",
-                            StringComparison.Ordinal
-                        ),
-                        assertion?.Attribute("file") is { } assertionFile
-                            ? Path.Combine(directory, assertionFile.Value)
-                            : null,
-                        string.Equals(
-                            (string?)assertion?.Attribute("ignore-prefixes"),
-                            "true",
-                            StringComparison.Ordinal
-                        )
-                    ),
+                    assertion is null ? new Qt3Assertion("none") : ReadAssertion(assertion, directory),
                     ReadDependencies(element)
                 )
             );
         }
         return new Qt3TestSet(name, ReadDependencies(root), cases);
+    }
+
+    private static Qt3Assertion ReadAssertion(XElement element, string directory)
+    {
+        var kind = element.Name.LocalName;
+        var isCompound = kind is "any-of" or "all-of" or "not";
+        List<Qt3Assertion>? children = null;
+        if (isCompound)
+        {
+            children = [];
+            foreach (var child in element.Elements())
+            {
+                children.Add(ReadAssertion(child, directory));
+            }
+        }
+
+        return new Qt3Assertion(
+            kind,
+            (string?)element.Attribute("code"),
+            isCompound ? string.Empty : element.Value,
+            string.Equals((string?)element.Attribute("normalize-space"), "true", StringComparison.Ordinal),
+            element.Attribute("file") is { } assertionFile ? Path.Combine(directory, assertionFile.Value) : null,
+            string.Equals((string?)element.Attribute("ignore-prefixes"), "true", StringComparison.Ordinal),
+            children
+        );
     }
 
     private static List<Qt3Dependency> ReadDependencies(XElement parent)

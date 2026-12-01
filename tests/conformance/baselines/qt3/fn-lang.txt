@@ -1,2 +1,0 @@
-fn-lang/K-NodeLangFunc-2
-fn-lang/K-NodeLangFunc-3

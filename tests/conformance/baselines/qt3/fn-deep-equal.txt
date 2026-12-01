@@ -1,2 +1,0 @@
-fn-deep-equal/K-SeqDeepEqualFunc-4
-fn-deep-equal/K-SeqDeepEqualFunc-5

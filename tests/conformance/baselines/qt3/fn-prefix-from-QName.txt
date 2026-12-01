@@ -1,2 +1,0 @@
-fn-prefix-from-QName/fn-prefix-from-qname-21
-fn-prefix-from-QName/fn-prefix-from-qname-22
