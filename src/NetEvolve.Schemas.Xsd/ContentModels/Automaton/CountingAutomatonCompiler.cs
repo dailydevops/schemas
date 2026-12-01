@@ -53,6 +53,8 @@ internal static class CountingAutomatonCompiler
 
     private sealed class Node
     {
+        public static readonly List<Node> NoChildren = [];
+
         public Node(AutomatonParticle particle, Node? parent)
         {
             Particle = particle;
@@ -68,7 +70,8 @@ internal static class CountingAutomatonCompiler
 
         public bool Counted { get; }
 
-        public List<Node> Children { get; } = [];
+        // Only a sequence or a choice has children; a leaf shares the shared empty list.
+        public List<Node> Children { get; set; } = NoChildren;
 
         public int Position { get; set; } = -1;
 
@@ -78,9 +81,9 @@ internal static class CountingAutomatonCompiler
 
         public bool Nullable { get; set; }
 
-        public List<int> First { get; } = [];
+        public int[] First { get; set; } = [];
 
-        public List<int> Last { get; } = [];
+        public int[] Last { get; set; } = [];
     }
 
     [StructLayout(LayoutKind.Auto)]
@@ -186,6 +189,11 @@ internal static class CountingAutomatonCompiler
                 return node;
             }
 
+            if (particle.Children.Length > 0)
+            {
+                node.Children = new List<Node>(particle.Children.Length);
+            }
+
             foreach (var child in particle.Children)
             {
                 if (child.MaxOccurs == 0)
@@ -210,8 +218,8 @@ internal static class CountingAutomatonCompiler
             {
                 case AutomatonParticleKind.Element:
                 case AutomatonParticleKind.Wildcard:
-                    node.First.Add(node.Position);
-                    node.Last.Add(node.Position);
+                    // One array serves both sets; the arrays are never modified.
+                    node.First = node.Last = [node.Position];
                     node.BodyNullable = false;
                     break;
                 case AutomatonParticleKind.Sequence:
@@ -261,22 +269,60 @@ internal static class CountingAutomatonCompiler
 
             node.BodyNullable = allNullable;
 
-            foreach (var child in children)
+            var firstEnd = 0;
+            var firstLength = 0;
+            while (firstEnd < children.Count)
             {
-                node.First.AddRange(child.First);
-                if (!child.Nullable)
+                firstLength += children[firstEnd].First.Length;
+                if (!children[firstEnd++].Nullable)
                 {
                     break;
                 }
             }
 
-            for (var i = children.Count - 1; i >= 0; i--)
+            if (firstEnd == 1)
             {
-                node.Last.AddRange(children[i].Last);
-                if (!children[i].Nullable)
+                node.First = children[0].First;
+            }
+            else
+            {
+                var first = new int[firstLength];
+                var at = 0;
+                for (var i = 0; i < firstEnd; i++)
+                {
+                    children[i].First.CopyTo(first, at);
+                    at += children[i].First.Length;
+                }
+
+                node.First = first;
+            }
+
+            var lastStart = children.Count;
+            var lastLength = 0;
+            while (lastStart > 0)
+            {
+                lastLength += children[--lastStart].Last.Length;
+                if (!children[lastStart].Nullable)
                 {
                     break;
                 }
+            }
+
+            if (lastStart == children.Count - 1)
+            {
+                node.Last = children[lastStart].Last;
+            }
+            else
+            {
+                var last = new int[lastLength];
+                var at = 0;
+                for (var i = children.Count - 1; i >= lastStart; i--)
+                {
+                    children[i].Last.CopyTo(last, at);
+                    at += children[i].Last.Length;
+                }
+
+                node.Last = last;
             }
 
             for (var i = 0; i < children.Count; i++)
@@ -305,6 +351,8 @@ internal static class CountingAutomatonCompiler
         private void ComputeChoice(Node node)
         {
             var anyNullable = false;
+            var firstLength = 0;
+            var lastLength = 0;
             foreach (var child in node.Children)
             {
                 Compute(child);
@@ -314,10 +362,24 @@ internal static class CountingAutomatonCompiler
                 }
 
                 anyNullable |= child.Nullable;
-                node.First.AddRange(child.First);
-                node.Last.AddRange(child.Last);
+                firstLength += child.First.Length;
+                lastLength += child.Last.Length;
             }
 
+            var first = new int[firstLength];
+            var last = new int[lastLength];
+            var firstAt = 0;
+            var lastAt = 0;
+            foreach (var child in node.Children)
+            {
+                child.First.CopyTo(first, firstAt);
+                firstAt += child.First.Length;
+                child.Last.CopyTo(last, lastAt);
+                lastAt += child.Last.Length;
+            }
+
+            node.First = first;
+            node.Last = last;
             node.BodyNullable = anyNullable;
         }
 
