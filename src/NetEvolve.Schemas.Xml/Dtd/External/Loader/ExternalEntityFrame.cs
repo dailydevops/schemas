@@ -21,7 +21,7 @@ using NetEvolve.Schemas.Xml.Reader.Declaration;
 /// is valid until the next call. The stream of the resolver is disposed at the end of the entity, on every error, when
 /// the reading throws, and by <see cref="Dispose"/>, whichever comes first. The characters that decoded before an invalid
 /// byte are delivered before the error is reported. The encoding follows Appendix F and the text declaration like the
-/// reader of documents; the probing of the head is shared with the stream reader (<see cref="XmlHeadProbe"/>). Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (octet orders 1234 and 4321), ISO-8859-1, US-ASCII, and the EBCDIC pages IBM037, IBM500 and IBM1047 is <c>XML4001</c> (DEF-64); the encoding hook of the
+/// reader of documents; the probing of the head is shared with the stream reader (<see cref="XmlHeadProbe"/>). Limitation: an encoding other than UTF-8, UTF-16, UCS-4 (all four octet orders), ISO-8859-1, US-ASCII, and the EBCDIC pages IBM037, IBM500 and IBM1047 is <c>XML4001</c>; the encoding hook of the
 /// reader options does not apply here. Not thread-safe.
 /// </remarks>
 internal sealed class ExternalEntityFrame : IDisposable

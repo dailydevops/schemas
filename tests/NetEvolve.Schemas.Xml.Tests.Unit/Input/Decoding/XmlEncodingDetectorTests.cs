@@ -1,6 +1,5 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Decoding;
 
-using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Decoding;
 using static DecodingTestHelper;
 
@@ -31,21 +30,6 @@ internal sealed class XmlEncodingDetectorTests
         await Assert.That(detection.Encoding.ToString()).IsEqualTo(expected);
         await Assert.That(detection.BomLength).IsEqualTo(bomLength);
         await Assert.That(detection.HasByteOrderMark).IsEqualTo(bomLength > 0);
-    }
-
-    [Test]
-    [Arguments("00 00 FF FE")]
-    [Arguments("FE FF 00 00")]
-    [Arguments("00 00 3C 00")]
-    [Arguments("00 3C 00 00")]
-    public async Task TryCreate_RowOfDeferredEncodings_YieldsUnsupportedEncodingCode(string hex)
-    {
-        var created = XmlInputDecoder.TryCreate(Detect(Hex(hex)), out var decoder, out var error);
-
-        await Assert.That(created).IsFalse();
-        await Assert.That(decoder).IsNull();
-        await Assert.That(error.Code).IsEqualTo(XmlErrorCodes.XML4001);
-        await Assert.That(error.ByteOffset).IsEqualTo(0L);
     }
 
     [Test]

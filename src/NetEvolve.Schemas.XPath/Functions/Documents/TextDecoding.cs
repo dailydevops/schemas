@@ -18,7 +18,7 @@ using NetEvolve.Schemas.XPath.Functions.Strings;
 /// </para>
 /// <para>
 /// Limitations: the supported names are <c>UTF-8</c>, <c>UTF-16</c>, <c>UTF-16LE</c>, <c>UTF-16BE</c>, <c>ISO-8859-1</c>, and
-/// <c>US-ASCII</c>, matched without regard to case, the set of the XML declaration of the core (DEF-62, DEF-64); every other name is
+/// <c>US-ASCII</c>, matched without regard to case, the set of the XML declaration of the core (DEF-62); every other name is
 /// FOUT1190. <c>UTF-16</c> without a byte order mark is big endian (RFC 2781). The resolver gives no media type, so no encoding
 /// is inferred from one.
 /// </para>

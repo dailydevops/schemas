@@ -121,19 +121,16 @@ public class ExternalEntityFrameTests
     }
 
     [Test]
-    public async Task TryLoad_UnsupportedUcs4OctetOrder_IsAFailure_AndTheStreamIsDisposed(
-        CancellationToken cancellationToken
-    )
+    public async Task Frame_Ucs4OctetOrder2143_LoadsIntoAUtf8Document(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var (resolver, loader) = Setup([0x00, 0x00, 0x3C, 0x00]);
+        var (_, loader) = Setup([0x00, 0x00, 0x3C, 0x00, 0x00, 0x00, 0x62, 0x00]);
 
         var (frame, failure) = Load(loader, "e", "e.ent", DocumentUri, cancellationToken);
 
-        await Assert.That(frame).IsNull();
-        await Assert.That(failure.Code).IsNotNull();
-        await Assert.That(resolver.Streams[0].IsDisposed).IsTrue();
+        await Assert.That(failure.Code).IsNull();
+        await Assert.That(Drain(frame!).Text).IsEqualTo("<b");
     }
 
     [Test]

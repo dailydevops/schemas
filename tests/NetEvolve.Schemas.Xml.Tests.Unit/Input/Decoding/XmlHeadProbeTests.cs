@@ -66,23 +66,23 @@ internal sealed class XmlHeadProbeTests
     }
 
     [Test]
-    public async Task TryProbe_UnsupportedUcs4Order_ReportsError()
+    public async Task TryProbe_Ucs4Order2143_IsDecodable()
     {
         using var characters = new PooledBuffer<char>(64);
 
-        var result = XmlHeadProbe.TryProbe(
+        _ = XmlHeadProbe.TryProbe(
             new byte[] { 0x00, 0x00, 0x3C, 0x00 },
             false,
             XmlDeclarationKind.Xml,
             characters,
             Limit,
             null,
-            out _,
+            out var detection,
             out _,
             out var error
         );
 
-        await Assert.That(result).IsTrue();
-        await Assert.That(error.Code).IsNotNull();
+        await Assert.That(detection.Encoding).IsEqualTo(XmlInputEncoding.Ucs4Order2143);
+        await Assert.That(error.Code).IsNull();
     }
 }
