@@ -205,6 +205,10 @@ var result = validator.Validate("<!DOCTYPE note SYSTEM \"note.dtd\"><note/>", sy
 
 Here `directory` holds `note.dtd` with `<!ELEMENT note EMPTY>`, and `result` is valid. The resolver serves files below `directory` only. The relative system identifier `note.dtd` resolves against `systemId`.
 
+### Dependency injection
+
+`AddDtdValidator` and `AddKeyedDtdValidator` (namespace `Microsoft.Extensions.DependencyInjection`, package `NetEvolve.Schemas.DependencyInjection`) register a lazily built singleton `IDtdValidator`. `AddKeyedDtdValidator` also accepts `KeyedService.AnyKey`: the configure callback then runs once for each requested key and receives that concrete key, and each key gets its own cached validator.
+
 ## Configuration
 
 ### Security defaults
