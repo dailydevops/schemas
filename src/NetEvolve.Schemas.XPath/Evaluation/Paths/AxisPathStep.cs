@@ -179,9 +179,18 @@ internal class AxisPathStep : PathStep
             delivered.Clear();
         }
 
+        // The walk is charged in batches of 1,024 nodes, so one large step can still hit the budget or the cancellation token.
+        var visited = 1L;
+        var charged = 0L;
         var iterator = new XPathAxisIterator(node, _axis, state.Matcher);
         while (iterator.MoveNext())
         {
+            if (++visited - charged >= 1024)
+            {
+                context.Charge(visited - charged);
+                charged = visited;
+            }
+
             var current = XdmItem.FromNode(iterator.Current);
             if (
                 _typed is null
@@ -201,6 +210,7 @@ internal class AxisPathStep : PathStep
             }
         }
 
+        context.Charge(visited - charged);
         if (direct)
         {
             return;
