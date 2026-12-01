@@ -11,7 +11,9 @@ using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings.StringsHarness
 /// </summary>
 public class SearchTests
 {
-    private const string Other = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
+    private const string Html = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
+
+    private const string Other = "http://www.w3.org/2013/collation/UCA";
 
     [Test]
     [Arguments("contains", "tattoo", "t", "boolean:true")]
@@ -85,6 +87,21 @@ public class SearchTests
     [Arguments("substring-after", "tat", "string:too")]
     public async Task CodepointCollationArgument_IsAccepted(string local, string second, string expected) =>
         await Assert.That(Shown(local, Str("tattoo"), Str(second), Str(Codepoint))).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("contains", "TAT", "boolean:true")]
+    [Arguments("contains", "ÉT", "boolean:false")]
+    [Arguments("starts-with", "TAT", "boolean:true")]
+    [Arguments("starts-with", "OO", "boolean:false")]
+    [Arguments("ends-with", "TOO", "boolean:true")]
+    [Arguments("ends-with", "TAT", "boolean:false")]
+    [Arguments("substring-before", "TOO", "string:tat")]
+    [Arguments("substring-after", "TAT", "string:too")]
+    public async Task HtmlAsciiCaseInsensitiveCollationArgument_FoldsAsciiLettersOnly(
+        string local,
+        string second,
+        string expected
+    ) => await Assert.That(Shown(local, Str("tattoo"), Str(second), Str(Html))).IsEqualTo(expected);
 
     [Test]
     [Arguments("contains")]

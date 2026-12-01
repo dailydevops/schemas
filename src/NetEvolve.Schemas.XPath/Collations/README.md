@@ -4,20 +4,23 @@ The collation registry of the XPath 2.0 engine (Functions and Operators 1.0, sec
 the two functions that compare strings: `fn:compare` (two and three arguments) and `fn:codepoint-equal`. One registration file
 (`Registration.cs`) stages the group into the default function catalog.
 
-## Only the codepoint collation ships
+## Two built-in collations
 
-The Unicode codepoint collation, `http://www.w3.org/2005/xpath-functions/collation/codepoint`, is the only built-in collation. It
+The HTML ASCII case-insensitive collation, `http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive`
+(Functions and Operators 3.1, 5.3.2), folds the letters A to Z to a to z and compares every other character by code point; `é` and
+`É` stay different. The Unicode codepoint collation, `http://www.w3.org/2005/xpath-functions/collation/codepoint`, is the other built-in collation. It
 orders strings by Unicode code point, not by UTF-16 code unit: a supplementary character follows U+FFFD, which a comparison of the
 code units gets the other way round. No operating system culture data is used, so the result is the same on every target framework
 (`netstandard2.0`, `net10.0`, `net11.0`), and a comparison allocates nothing.
 
 Every other collation URI is the error `FOCH0002`, never a silent fallback. This covers an unknown absolute URI, the Unicode
-Collation Algorithm collations (DEF-43, #55), and the HTML ASCII case-insensitive collation (DEF-76, #88).
+Collation Algorithm collations (DEF-43, #55).
 
 | Type                | Role                                                                                                       |
 | ------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `Collation`         | A collation: `Compare`, `AreEqual`, and the substring matching `StartsWith`, `EndsWith`, and `TryFind`.    |
-| `CodepointCollation`| The one built-in collation; a match never starts or ends inside a surrogate pair.                          |
+| `CodepointCollation`| A built-in collation; a match never starts or ends inside a surrogate pair.                                |
+| `HtmlAsciiCaseInsensitiveCollation` | A built-in collation; folds the ASCII letters A to Z only.                                   |
 | `CollationRegistry` | Maps a collation URI to a collation; immutable, `With` returns a new registry; `Resolve` raises `FOCH0002`. |
 | `CompareFunction`, `CodepointEqualFunction`, `DefaultCollationFunction` | `fn:compare`, `fn:codepoint-equal`, and `fn:default-collation`. |
 
@@ -36,7 +39,7 @@ overrides the built-in one (the layering of the function registry).
 
 ## Limitations
 
-- Only the codepoint collation ships; other collations raise `FOCH0002`.
+- Only the codepoint and the HTML ASCII case-insensitive collation ship; other collations raise `FOCH0002`.
 - A host registers a collation with `XPathStaticContext.Builder.WithCollation(XPathCollation)`. The function registry binds every
   function that takes a collation argument (`fn:compare`, `fn:contains`, `fn:starts-with`, `fn:ends-with`, `fn:substring-before`,
   `fn:substring-after`, `fn:index-of`, `fn:distinct-values`, `fn:deep-equal`, `fn:min`, `fn:max`, `fn:contains-token`,
