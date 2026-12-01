@@ -68,8 +68,8 @@ public class DeclarationLocationTests
                 attribute
             )
         );
-        builder.AddEntity(new DtdEntityDeclaration("g", false, "v", null, null, null, null, false, general));
-        builder.AddEntity(new DtdEntityDeclaration("p", true, "v", null, null, null, null, false, parameter));
+        builder.AddEntity(new DtdEntityDeclaration("g", false, "v", null, null, null, null, false, false, general));
+        builder.AddEntity(new DtdEntityDeclaration("p", true, "v", null, null, null, null, false, false, parameter));
         builder.AddNotation(new XmlNotation("n", "u", null), notation);
 
         var model = builder.Build();
