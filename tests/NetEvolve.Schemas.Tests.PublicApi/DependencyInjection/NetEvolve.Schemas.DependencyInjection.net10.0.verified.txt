@@ -6,5 +6,6 @@
             where TValidator :  class, NetEvolve.Schemas.ISchemaValidator { }
         public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddSchemaValidator<TValidator>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Func<System.IServiceProvider, TValidator> factory)
             where TValidator :  class, NetEvolve.Schemas.ISchemaValidator { }
+        public static void WarmUpSchemaValidators(this System.IServiceProvider provider) { }
     }
 }

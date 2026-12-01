@@ -45,8 +45,8 @@ public class SchematronRegistrationTests
 
         var validator = provider.GetRequiredService<ISchematronValidator>();
 
-        await Assert.That(services.Count).IsEqualTo(1);
-        await Assert.That(services.Single().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
+        await Assert.That(services.Count).IsEqualTo(2);
+        await Assert.That(services.First().Lifetime).IsEqualTo(ServiceLifetime.Singleton);
         await Assert.That(provider.GetRequiredService<ISchematronValidator>()).IsSameReferenceAs(validator);
         await Assert.That(provider.GetService<ISchemaValidator>()).IsNull();
         await Assert.That(Messages(Validate(validator))).IsEqualTo("An invoice needs a number.");
@@ -212,6 +212,6 @@ public class SchematronRegistrationTests
             .That(Messages(Validate(provider.GetRequiredKeyedService<ISchematronValidator>("k"))))
             .IsEqualTo("An invoice needs a number.");
         await Assert.That(calls).IsEqualTo(0);
-        await Assert.That(services.Count).IsEqualTo(3);
+        await Assert.That(services.Count).IsEqualTo(4);
     }
 }
