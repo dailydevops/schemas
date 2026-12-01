@@ -623,19 +623,6 @@ public class NamedTemplateTests
     }
 
     [Test]
-    [Arguments("<xsl:template name=\"t\" match=\"/\" mode=\"m\"/>")]
-    [Arguments("<xsl:template match=\"/\" mode=\"m\"/>")]
-    public async Task Template_WithAMatchAndAMode_IsTheUnsupportedConstructError(string declaration)
-    {
-        var failure = Capture(() => _ = Inline(declaration, "true()"));
-
-        var issue = failure.Issues.Single();
-
-        await Assert.That(issue.Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(issue.Message).Contains("xsl:template");
-    }
-
-    [Test]
     public async Task Template_WithAnAsAttribute_IsTheUnsupportedConstructError()
     {
         var failure = Capture(() => _ = Inline("<xsl:template name=\"t\" as=\"xs:integer\"/>", "true()"));

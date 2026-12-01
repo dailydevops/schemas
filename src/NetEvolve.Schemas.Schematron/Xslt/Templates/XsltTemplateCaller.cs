@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -37,6 +38,7 @@ internal sealed class XsltTemplateCaller
     private Dictionary<string, XdmSequence>? _tunnel;
     private HashSet<long>? _reported;
     private XsltMatchRule? _current;
+    private string _mode = XsltModes.Default;
 
     /// <summary>Initializes a new instance of the <see cref="XsltTemplateCaller"/> class.</summary>
     /// <param name="table">The named templates that won the import precedence.</param>
@@ -155,6 +157,7 @@ internal sealed class XsltTemplateCaller
     /// <param name="order">The order of the items after sorting, or <see langword="null"/> for the order of the sequence.</param>
     /// <param name="arguments">The evaluated <c>xsl:with-param</c> values; the built-in rule passes them on to the children.</param>
     /// <param name="location">The location of the <c>xsl:apply-templates</c> element.</param>
+    /// <param name="mode">The key of the mode, or <see cref="XsltModes.Current"/> for the mode of the running rule.</param>
     /// <returns><see cref="QueryStatus.Problem"/> when an item is no node, or a match or a body failed.</returns>
     /// <exception cref="OperationCanceledException">The token of the frame is canceled.</exception>
     internal QueryStatus TryApply(
@@ -163,14 +166,22 @@ internal sealed class XsltTemplateCaller
         ItemBuffer items,
         int[]? order,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
+        DocumentLocation location,
+        string mode = XsltModes.Default
     )
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(sink);
         ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(mode);
 
         var outer = frame.Focus;
+        var outerMode = _mode;
+        if (!string.Equals(mode, XsltModes.Current, StringComparison.Ordinal))
+        {
+            _mode = mode;
+        }
+
         try
         {
             for (var i = 0; i < items.Count; i++)
@@ -201,6 +212,7 @@ internal sealed class XsltTemplateCaller
         finally
         {
             frame.Focus = outer;
+            _mode = outerMode;
         }
     }
 
@@ -312,6 +324,11 @@ internal sealed class XsltTemplateCaller
                 continue;
             }
 
+            if (!rule.Template.AppliesTo(_mode))
+            {
+                continue;
+            }
+
             var pattern = rule.Template.Match!;
             if (
                 _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
@@ -341,28 +358,40 @@ internal sealed class XsltTemplateCaller
 
         if (tied is { } earlier)
         {
-            ReportConflict(earlier, best);
+            return ReportConflict(frame, earlier, best);
         }
 
         return QueryStatus.Ok;
     }
 
-    private void ReportConflict(XsltMatchRule earlier, XsltMatchRule last)
+    // on-multiple-match="fail" makes the tie the dynamic error XTDE0540; otherwise it is the recoverable error XTRE0540.
+    private QueryStatus ReportConflict(XsltFrame frame, XsltMatchRule earlier, XsltMatchRule last)
     {
-        _reported ??= [];
-        if (Warn is not { } warn || !_reported.Add(((long)earlier.Ordinal << 32) | (uint)last.Ordinal))
+        var mode = Table.ModeOf(_mode);
+        var fail = mode.FailOnMultiple;
+        var code = fail ? "XTDE0540" : "XTRE0540";
+        var problem = new SchematronProblem(
+            SchematronDiagnosticCodes.EvaluationFailed,
+            $"The templates '{earlier.Template.DisplayName}' (line {earlier.Template.Location.Line}) and '{last.Template.DisplayName}' (line {last.Template.Location.Line}) both match a node with the same import precedence and priority{(fail ? string.Empty : "; the last one in declaration order is chosen")} ({code}).",
+            last.Template.Location,
+            code
+        );
+        if (fail)
         {
-            return;
+            return frame.Fail(problem);
         }
 
-        warn(
-            new SchematronProblem(
-                SchematronDiagnosticCodes.EvaluationFailed,
-                $"The templates '{earlier.Template.DisplayName}' (line {earlier.Template.Location.Line}) and '{last.Template.DisplayName}' (line {last.Template.Location.Line}) both match a node with the same import precedence and priority; the last one in declaration order is chosen (XTRE0540).",
-                last.Template.Location,
-                "XTRE0540"
-            )
-        );
+        _reported ??= [];
+        if (
+            mode.WarnOnMultiple
+            && Warn is { } warn
+            && _reported.Add(((long)earlier.Ordinal << 32) | (uint)last.Ordinal)
+        )
+        {
+            warn(problem);
+        }
+
+        return QueryStatus.Ok;
     }
 
     private QueryStatus TryBuiltIn(
@@ -373,26 +402,88 @@ internal sealed class XsltTemplateCaller
         DocumentLocation location
     )
     {
-        switch (node.Kind)
+        var mode = Table.ModeOf(_mode);
+        if (mode.WarnOnNoMatch && Warn is { } warn)
         {
-            case XdmNodeKind.Document:
-            case XdmNodeKind.Element:
-                return TryApplyToChildren(frame, sink, in node, arguments, location);
-            case XdmNodeKind.Text:
-            case XdmNodeKind.Attribute:
-                sink.Text(node.Node.StringValue.AsSpan());
+            warn(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"No template matches a node in the mode '{_mode}'; the built-in rule applies.",
+                    location
+                )
+            );
+        }
+
+        var container = node.Kind is XdmNodeKind.Document or XdmNodeKind.Element;
+        switch (mode.OnNoMatch)
+        {
+            case XsltOnNoMatch.Fail:
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"No template matches a node in the mode '{_mode}', and its on-no-match is fail (XTDE0555).",
+                        location,
+                        "XTDE0555"
+                    )
+                );
+            case XsltOnNoMatch.DeepSkip:
                 return QueryStatus.Ok;
+            case XsltOnNoMatch.ShallowSkip:
+                return container
+                    ? TryApplyToContent(frame, sink, in node, arguments, location, attributes: true)
+                    : QueryStatus.Ok;
+            case XsltOnNoMatch.DeepCopy:
+                return PushCopy(frame, sink, in node, location);
+            case XsltOnNoMatch.ShallowCopy:
+                return container
+                    ? new XsltCopyExecutable(
+                        new XsltBodyExecutable([new XsltBuiltInContentExecutable(this, arguments, location)]),
+                        location,
+                        0
+                    ).TryExecute(frame, sink)
+                    : PushCopy(frame, sink, in node, location);
             default:
-                return QueryStatus.Ok;
+                switch (node.Kind)
+                {
+                    case XdmNodeKind.Document:
+                    case XdmNodeKind.Element:
+                        return TryApplyToContent(frame, sink, in node, arguments, location, attributes: false);
+                    case XdmNodeKind.Text:
+                    case XdmNodeKind.Attribute:
+                        sink.Text(node.Node.StringValue.AsSpan());
+                        return QueryStatus.Ok;
+                    default:
+                        return QueryStatus.Ok;
+                }
         }
     }
 
-    private QueryStatus TryApplyToChildren(
+    private static QueryStatus PushCopy(
+        XsltFrame frame,
+        ISequenceSink sink,
+        in XPathNode node,
+        DocumentLocation location
+    )
+    {
+        var item = XdmItem.FromNode(node);
+        return ConstructionOutput.PushCopy(frame, sink, in item, in location);
+    }
+
+    /// <summary>Applies the templates of the current mode to the children of a node, and to its attributes first when asked; the built-in rules do this.</summary>
+    /// <param name="frame">The frame of the caller.</param>
+    /// <param name="sink">The sink that receives the result.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="arguments">The values that the built-in rule passes on.</param>
+    /// <param name="location">The location of the instruction.</param>
+    /// <param name="attributes"><see langword="true"/> to include the attributes of an element.</param>
+    /// <returns>The status.</returns>
+    internal QueryStatus TryApplyToContent(
         XsltFrame frame,
         ISequenceSink sink,
         in XPathNode node,
         XsltTemplateArgument[] arguments,
-        DocumentLocation location
+        DocumentLocation location,
+        bool attributes
     )
     {
         if (_depth.IsExhausted)
@@ -407,6 +498,15 @@ internal sealed class XsltTemplateCaller
         }
 
         using var children = new ItemBuffer(frame.MaxSequenceLength);
+        for (
+            var attribute = attributes ? node.Node.FirstAttribute : default;
+            !attribute.IsEmpty;
+            attribute = attribute.NextAttribute
+        )
+        {
+            children.Item(XdmItem.FromNode(new XPathNode(attribute)));
+        }
+
         for (var child = node.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
             children.Item(XdmItem.FromNode(new XPathNode(child)));
@@ -426,7 +526,7 @@ internal sealed class XsltTemplateCaller
         _depth.Enter();
         try
         {
-            return TryApply(frame, sink, children, null, arguments, location);
+            return TryApply(frame, sink, children, null, arguments, location, XsltModes.Current);
         }
         finally
         {

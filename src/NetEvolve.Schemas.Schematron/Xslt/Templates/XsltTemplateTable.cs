@@ -15,13 +15,20 @@ internal sealed class XsltTemplateTable
 
     private readonly Dictionary<XPathQName, XsltTemplateComponent> _byName;
 
-    internal XsltTemplateTable(Dictionary<XPathQName, XsltTemplateComponent> byName, XsltMatchRule[] rules)
+    private readonly Dictionary<string, XsltModeComponent>? _modes;
+
+    internal XsltTemplateTable(
+        Dictionary<XPathQName, XsltTemplateComponent> byName,
+        XsltMatchRule[] rules,
+        Dictionary<string, XsltModeComponent>? modes = null
+    )
     {
         ArgumentNullException.ThrowIfNull(byName);
         ArgumentNullException.ThrowIfNull(rules);
 
         _byName = byName;
         Rules = rules;
+        _modes = modes;
         foreach (var template in byName.Values)
         {
             SlotEnd = Math.Max(SlotEnd, template.SlotBase + template.SlotCount);
@@ -35,6 +42,12 @@ internal sealed class XsltTemplateTable
 
     /// <summary>Gets the matching templates in declaration order.</summary>
     internal XsltMatchRule[] Rules { get; }
+
+    /// <summary>Gets the declaration of a mode.</summary>
+    /// <param name="key">The key of the mode.</param>
+    /// <returns>The <c>xsl:mode</c> declaration, or <see cref="XsltModeComponent.Implicit"/> for a mode that is not declared.</returns>
+    internal XsltModeComponent ModeOf(string key) =>
+        _modes is not null && _modes.TryGetValue(key, out var mode) ? mode : XsltModeComponent.Implicit;
 
     /// <summary>Gets the number of named templates.</summary>
     internal int Count => _byName.Count;

@@ -302,21 +302,6 @@ public class MatchingTemplateTests
     }
 
     [Test]
-    [Arguments("<xsl:template match=\"b\" mode=\"m\"/>")]
-    [Arguments("<xsl:template match=\"b\" mode=\"#all\"/>")]
-    [Arguments("<xsl:function name=\"f:x\"><xsl:apply-templates mode=\"m\"/></xsl:function>")]
-    public async Task Unsupported_Mode_IsTheUnsupportedConstructError(string declaration)
-    {
-        var failure = Capture(() => _ = Build(Principal(declaration + Rule("x"))));
-
-        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert
-            .That(failure.Issues[0].Message)
-            .Contains("xsl:template", StringComparison.Ordinal)
-            .Or.Contains("apply-templates", StringComparison.Ordinal);
-    }
-
-    [Test]
     [Arguments("<xsl:text>x</xsl:text>")]
     [Arguments("x")]
     public async Task StaticError_InTheContentOfApply_IsXTSE0010(string content)

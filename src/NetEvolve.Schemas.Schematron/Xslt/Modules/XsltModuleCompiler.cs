@@ -236,6 +236,15 @@ internal static class XsltModuleCompiler
                 }
 
                 break;
+            case XsltModeDeclaration mode:
+                key = $"m|{mode.Component.Key}";
+                if (templates.TryAddMode(mode.Component, declaration.Precedence, out problem))
+                {
+                    Track(winners, key, declaration);
+                    return true;
+                }
+
+                break;
             case XsltGlobalDeclaration global:
                 key = $"g|{global.Name.NamespaceName}|{global.Name.LocalName}";
                 if (globals.TryAdd(global, declaration.Precedence, out problem))
