@@ -532,7 +532,7 @@ internal static class XIncludeText
             case "UTF-32" or "UCS-4" or "ISO-10646-UCS-4":
                 encoding = Utf8;
                 var marked = Ucs4Mark(bytes);
-                kind = marked ?? Kind.Ucs4Order1234;
+                kind = marked ?? Ucs4Unmarked(bytes) ?? Kind.Ucs4Order1234;
                 skip = marked is null ? 0 : 4;
                 return true;
             case "ISO-8859-15":
