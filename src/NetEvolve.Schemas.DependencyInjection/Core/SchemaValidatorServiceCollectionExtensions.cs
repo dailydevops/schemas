@@ -31,13 +31,23 @@ public static class SchemaValidatorServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(factory);
 
-        var added = !services.Any(static d => d.ServiceType == typeof(TValidator) && !d.IsKeyedService);
+        var added = true;
+        for (var i = 0; i < services.Count; i++)
+        {
+            var d = services[i];
+            if (d.ServiceType == typeof(TValidator) && !d.IsKeyedService)
+            {
+                added = false;
+                break;
+            }
+        }
+
         services.TryAddSingleton(factory);
 
         if (added)
         {
             // Resolving the marker resolves the validator; registered only when this call added the validator (repeat-safe).
-            services.AddSingleton<WarmUpMarker>(static provider =>
+            _ = services.AddSingleton<WarmUpMarker>(static provider =>
             {
                 _ = provider.GetRequiredService<TValidator>();
                 return WarmUpMarker.Instance;
