@@ -213,4 +213,33 @@ public class XsdRegistrationTests
         await Assert.That(calls).IsEqualTo(0);
         await Assert.That(services.Count).IsEqualTo(4);
     }
+
+    [Test]
+    public async Task Keyed_AnyKey_BuildsOneValidatorPerRequestedKey_AndPassesTheConcreteKeyToBothCallbacks()
+    {
+        var schemaKeys = new List<object?>();
+        var configureKeys = new List<object?>();
+        using var provider = new ServiceCollection()
+            .AddKeyedXsdValidator(
+                KeyedService.AnyKey,
+                (_, key) =>
+                {
+                    schemaKeys.Add(key);
+                    return Open(RootSchema);
+                },
+                (_, key, _) => configureKeys.Add(key)
+            )
+            .BuildServiceProvider();
+
+        var a = provider.GetRequiredKeyedService<IXsdValidator>("a");
+        var b = provider.GetRequiredKeyedService<IXsdValidator>("b");
+
+        await Assert.That(a).IsNotSameReferenceAs(b);
+        await Assert.That(provider.GetRequiredKeyedService<IXsdValidator>("a")).IsSameReferenceAs(a);
+        await Assert.That(provider.GetRequiredKeyedService<ISchemaValidator>("b")).IsSameReferenceAs(b);
+        await Assert.That(string.Join(",", schemaKeys)).IsEqualTo("a,b");
+        await Assert.That(string.Join(",", configureKeys)).IsEqualTo("a,b");
+        await Assert.That(IsValid(a, ValidRoot)).IsTrue();
+        await Assert.That(IsValid(b, InvalidRoot)).IsFalse();
+    }
 }

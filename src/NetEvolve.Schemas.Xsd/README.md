@@ -204,6 +204,10 @@ var result = await validator.ValidateAsync(
 
 Here the hinted schema is loaded from `directory`, and the result has one issue with the code `NES4616`. A hinted schema document may refer to components of the configured schema (import its namespace) but cannot redeclare them. Its identity constraints, ID, and entity checks run.
 
+### Dependency injection
+
+`AddXsdValidator` and `AddKeyedXsdValidator` (namespace `Microsoft.Extensions.DependencyInjection`, package `NetEvolve.Schemas.DependencyInjection`) register a lazily compiled singleton `IXsdValidator`. `AddKeyedXsdValidator` also accepts `KeyedService.AnyKey`: the schema and configure callbacks then run once for each requested key and receive that concrete key, and each key gets its own cached validator.
+
 ## Configuration
 
 ### Resolver defaults
