@@ -21,13 +21,13 @@ public class UnparsedEntityTests
     private const XPathHostRequirements Host = XPathHostRequirements.Xslt20Host;
 
     [Test]
-    [Arguments("unparsed-entity-uri('pic')", "string:pic.gif")]
-    [Arguments("unparsed-entity-uri('pub')", "string:pub.gif")]
-    [Arguments("unparsed-entity-public-id('pub')", "string:-//PUB")]
-    [Arguments("unparsed-entity-public-id('pic')", "string:")]
-    [Arguments("unparsed-entity-uri('missing')", "string:")]
-    [Arguments("unparsed-entity-public-id('missing')", "string:")]
-    [Arguments("unparsed-entity-uri('text')", "string:")]
+    [Arguments("unparsed-entity-uri('pic')", "pic.gif")]
+    [Arguments("unparsed-entity-uri('pub')", "pub.gif")]
+    [Arguments("unparsed-entity-public-id('pub')", "-//PUB")]
+    [Arguments("unparsed-entity-public-id('pic')", "")]
+    [Arguments("unparsed-entity-uri('missing')", "")]
+    [Arguments("unparsed-entity-public-id('missing')", "")]
+    [Arguments("unparsed-entity-uri('text')", "")]
     public async Task Call_WithTheDocumentAsContextItem_ReadsTheDeclaration(string expression, string expected) =>
         await Assert.That(DocumentsHarness.Run(expression, contextXml: Xml, host: Host)).IsEqualTo(expected);
 
@@ -35,7 +35,7 @@ public class UnparsedEntityTests
     public async Task Call_WithAnInnerContextNode_ReadsTheDocumentOfTheNode() =>
         await Assert
             .That(DocumentsHarness.Run("/doc/a/unparsed-entity-uri('pic')", contextXml: Xml, host: Host))
-            .IsEqualTo("string:pic.gif");
+            .IsEqualTo("pic.gif");
 
     [Test]
     public async Task Call_WithTheDocumentAsSecondArgument_ReadsTheDeclaration() =>
@@ -48,15 +48,15 @@ public class UnparsedEntityTests
                     host: Host
                 )
             )
-            .IsEqualTo("string:pic.gif");
+            .IsEqualTo("pic.gif");
 
     [Test]
-    public async Task Call_WithoutDtdProcessing_ReturnsTheEmptyString()
+    public async Task Call_WithADocumentWithoutADocumentType_ReturnsTheEmptyString()
     {
         using var context = new XPathEvaluationContext();
-        context.SetContextItem(XdmItem.FromNode(new XPathNode(XmlDocumentLoader.Load(Xml.AsSpan()).Document)));
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(XmlDocumentLoader.Load("<doc/>".AsSpan()).Document)));
 
-        await Assert.That(DocumentsHarness.Run("unparsed-entity-uri('pic')", context, host: Host)).IsEqualTo("string:");
+        await Assert.That(DocumentsHarness.Run("unparsed-entity-uri('pic')", context, host: Host)).IsEqualTo("");
     }
 
     [Test]
