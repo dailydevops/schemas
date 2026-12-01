@@ -52,13 +52,18 @@ public sealed class ListDescriptor : IDatatypeDescriptor
     /// <summary>Validates a lexical form and reports which item failed.</summary>
     /// <param name="lexical">The lexical form.</param>
     /// <param name="itemIndex">The zero-based index of the failing item, -1 when valid.</param>
-    /// <returns>The result; the offset is relative to <paramref name="lexical"/>.</returns>
+    /// <returns>The result; the offset is relative to <paramref name="lexical"/>, and <see cref="ValidationResult.Diagnostic"/> carries the diagnostic of the failing item, for example <see cref="DatatypeError.PatternStepLimit"/>.</returns>
     public ValidationResult Validate(ReadOnlySpan<char> lexical, out int itemIndex)
     {
         var failure = Check(lexical, out itemIndex, out _);
         return failure.IsValid
             ? ValidationResult.Valid
-            : ValidationResult.Invalid(DatatypeError.InvalidListItem, failure.FailedFacet, failure.Offset);
+            : ValidationResult.Invalid(
+                DatatypeError.InvalidListItem,
+                failure.FailedFacet,
+                failure.Offset,
+                failure.Diagnostic
+            );
     }
 
     /// <summary>Parses a lexical form.</summary>
@@ -88,7 +93,12 @@ public sealed class ListDescriptor : IDatatypeDescriptor
             if (!result.IsValid)
             {
                 itemIndex = count;
-                return ValidationResult.Invalid(result.Error, result.FailedFacet, item.Offset + result.Offset);
+                return ValidationResult.Invalid(
+                    result.Error,
+                    result.FailedFacet,
+                    item.Offset + result.Offset,
+                    result.ReportedDiagnostic
+                );
             }
 
             count++;

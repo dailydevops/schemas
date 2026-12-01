@@ -7,8 +7,15 @@ using System.Runtime.InteropServices;
 [StructLayout(LayoutKind.Auto)]
 public readonly record struct ValidationResult
 {
-    private ValidationResult(bool isValid, DatatypeError error, FacetKind failedFacet, int offset)
+    private ValidationResult(
+        bool isValid,
+        DatatypeError error,
+        FacetKind failedFacet,
+        int offset,
+        DatatypeError diagnostic
+    )
     {
+        Diagnostic = diagnostic;
         IsValid = isValid;
         Error = error;
         FailedFacet = failedFacet;
@@ -16,7 +23,7 @@ public readonly record struct ValidationResult
     }
 
     /// <summary>Gets the result of a valid lexical form.</summary>
-    public static ValidationResult Valid => new(true, DatatypeError.None, FacetKind.None, 0);
+    public static ValidationResult Valid => new(true, DatatypeError.None, FacetKind.None, 0, DatatypeError.None);
 
     /// <summary>Gets a value indicating whether the lexical form is valid.</summary>
     public bool IsValid { get; }
@@ -26,6 +33,9 @@ public readonly record struct ValidationResult
 
     /// <summary>Gets the facet that failed, <see cref="FacetKind.None"/> when valid or when the lexical form itself is invalid.</summary>
     public FacetKind FailedFacet { get; }
+
+    /// <summary>Gets the diagnostic of a nested check that could not be decided, such as <see cref="DatatypeError.PatternStepLimit"/> of an item of a list or a member of a union; <see cref="DatatypeError.None"/> otherwise.</summary>
+    public DatatypeError Diagnostic { get; }
 
     /// <summary>Gets the zero-based offset of the error in the lexical form, zero when valid.</summary>
     public int Offset { get; }
@@ -40,6 +50,28 @@ public readonly record struct ValidationResult
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(offset, 0);
 
-        return new(false, error, failedFacet, offset);
+        return new(false, error, failedFacet, offset, DatatypeError.None);
     }
+
+    /// <summary>Creates a result for an invalid lexical form that carries the diagnostic of a nested check.</summary>
+    /// <param name="error">The error.</param>
+    /// <param name="failedFacet">The failed facet, or <see cref="FacetKind.None"/>.</param>
+    /// <param name="offset">The zero-based offset of the error in the lexical form.</param>
+    /// <param name="diagnostic">The diagnostic of the nested check, or <see cref="DatatypeError.None"/>.</param>
+    /// <returns>The result.</returns>
+    /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
+    public static ValidationResult Invalid(
+        DatatypeError error,
+        FacetKind failedFacet,
+        int offset,
+        DatatypeError diagnostic
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(offset, 0);
+
+        return new(false, error, failedFacet, offset, diagnostic);
+    }
+
+    // The diagnostic a result reports to an enclosing list or union: its own code, or the one it carries from a nested check.
+    internal DatatypeError ReportedDiagnostic => Error == DatatypeError.PatternStepLimit ? Error : Diagnostic;
 }
