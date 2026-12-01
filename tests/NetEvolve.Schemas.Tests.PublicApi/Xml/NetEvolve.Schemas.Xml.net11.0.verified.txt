@@ -505,6 +505,10 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
     {
         NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
     }
+    public interface IFixedFacetSource
+    {
+        NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
+    }
     public interface ILexicalFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet
     {
         bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical);
@@ -560,13 +564,14 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Core
 {
-    public sealed class AtomicDescriptor<TValue> : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<TValue>
+    public sealed class AtomicDescriptor<TValue> : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<TValue>, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFixedFacetSource
     {
         public AtomicDescriptor(string name, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion lexicalMode, NetEvolve.Schemas.Xml.Datatypes.Core.ILexicalMapping<TValue> mapping) { }
         public AtomicDescriptor(string name, NetEvolve.Schemas.Xml.Datatypes.Core.AtomicDescriptor<TValue> baseType, NetEvolve.Schemas.Xml.Datatypes.Core.WhitespaceMode? whitespace, System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> facets) { }
         public AtomicDescriptor(string name, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor baseType, NetEvolve.Schemas.Xml.Datatypes.Core.ILexicalMapping<TValue> mapping, NetEvolve.Schemas.Xml.Datatypes.Core.WhitespaceMode? whitespace, System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> facets) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor? BaseType { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> Facets { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public bool IsOrdered { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion LexicalMode { get; }
         public string Name { get; }
@@ -605,11 +610,12 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core
         bool IsIdentical(in TValue a, in TValue b, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version);
         TValue Map(System.ReadOnlySpan<char> normalized, NetEvolve.Schemas.Xml.Datatypes.Core.WhitespaceMode mode, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version);
     }
-    public sealed class ListDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor
+    public sealed class ListDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFixedFacetSource
     {
         public ListDescriptor(string name, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor itemType) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor? BaseType { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> Facets { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public bool IsOrdered { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor ItemType { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion LexicalMode { get; }
@@ -621,11 +627,12 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Validate(System.ReadOnlySpan<char> lexical) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.ValidationResult Validate(System.ReadOnlySpan<char> lexical, out int itemIndex) { }
     }
-    public sealed class UnionDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor
+    public sealed class UnionDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFixedFacetSource
     {
         public UnionDescriptor(string name, System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor> members) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor? BaseType { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> Facets { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public bool IsOrdered { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion LexicalMode { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor> Members { get; }
@@ -758,6 +765,13 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Duration
         Duration = 0,
         YearMonth = 1,
         DayTime = 2,
+    }
+    public sealed class DurationShapeFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
+    {
+        public DurationShapeFacet(NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind shape) { }
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind Shape { get; }
+        public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical) { }
     }
     public readonly struct XsdDuration : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration>
     {
@@ -912,6 +926,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered
         public BoundFacet(NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind kind, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<TValue> type, TValue bound) { }
         public TValue Bound { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public TValue Value { get; }
         public bool IsSatisfiedBy(in TValue value) { }
     }
     public sealed class ExplicitTimezoneFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime>
@@ -1021,11 +1036,12 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Floating
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Names
 {
-    public sealed class NameListDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor
+    public sealed class NameListDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFixedFacetSource
     {
         public NameListDescriptor(string name, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor itemType) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor? BaseType { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> Facets { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public bool IsOrdered { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor ItemType { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion LexicalMode { get; }
@@ -1039,6 +1055,12 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Names
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Numeric
 {
+    public sealed class IntegerBound : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger>
+    {
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger Value { get; }
+        public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
+    }
     public readonly struct XsdInteger : System.IComparable<NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger>, System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger>
     {
         public XsdInteger(System.Numerics.BigInteger value) { }
@@ -1107,12 +1129,13 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Uri
         Rfc2396 = 0,
         Rfc3987 = 1,
     }
-    public sealed class AnyUriDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<NetEvolve.Schemas.Xml.Datatypes.Strings.XsdString>
+    public sealed class AnyUriDescriptor : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor, NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<NetEvolve.Schemas.Xml.Datatypes.Strings.XsdString>, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFixedFacetSource
     {
         public AnyUriDescriptor(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor? BaseType { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Uri.AnyUriBasis Basis { get; }
         public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet> Facets { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Uri.AnyUriGrammar Grammar { get; }
         public bool IsOrdered { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion LexicalMode { get; }

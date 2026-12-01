@@ -502,12 +502,13 @@ internal static class SimpleTypeFacetCheck
             }
         }
 
-        // The bounds are values of the type, so they are parsed with its datatype: a lexical error is not a representation of the
-        // facet, and a value outside the facets of the base type, such as 300 for the built-in byte type, is not a valid restriction of it.
+        // The bounds are values of the type, so they are parsed with its lexical space: a lexical error is not a representation of the
+        // facet, and a value outside the range that the base type lists, such as 300 for the built-in byte type, is not a valid restriction of it.
         private Bounds<TValue> ParseBounds<TValue>(IDatatypeDescriptor<TValue> type)
             where TValue : struct
         {
             var bounds = new Bounds<TValue>();
+            var lexical = LexicalSpace(type);
             for (var i = 0; i < _step.Count; i++)
             {
                 var kind = _step[i].Kind;
@@ -516,8 +517,9 @@ internal static class SimpleTypeFacetCheck
                     continue;
                 }
 
-                var parsed = type.Parse(_step[i].Value.AsSpan());
-                if (parsed.Success && NeighborInValueSpace(type, parsed.Value, kind))
+                var parsed = lexical.Parse(_step[i].Value.AsSpan());
+                var inRange = parsed.Success && InValueSpace(parsed.Value, kind);
+                if (inRange)
                 {
                     bounds.Set(kind, parsed.Value);
                     continue;
@@ -545,23 +547,40 @@ internal static class SimpleTypeFacetCheck
             return bounds;
         }
 
-        // The bounds of the built-in integer types cannot be read (see FacetBase), and the value space is discrete: an exclusive
-        // bound lies inside the range of the base only when the value next to it, inside the bound, is in the range as well.
-        private static bool NeighborInValueSpace<TValue>(IDatatypeDescriptor<TValue> type, TValue value, FacetKind kind)
+        // The integer family is parsed with its unrestricted root, so the range of the base type is compared through its bound facets.
+        private static IDatatypeDescriptor<TValue> LexicalSpace<TValue>(IDatatypeDescriptor<TValue> type)
             where TValue : struct
         {
-            if (
-                kind is not (FacetKind.MaxExclusive or FacetKind.MinExclusive)
-                || type is not IDatatypeDescriptor<XsdInteger> integerType
-                || value is not XsdInteger integer
-            )
+            if (type is not IDatatypeDescriptor<XsdInteger> integer)
+            {
+                return type;
+            }
+
+            while (integer.BaseType is IDatatypeDescriptor<XsdInteger> parent)
+            {
+                integer = parent;
+            }
+
+            return (IDatatypeDescriptor<TValue>)integer;
+        }
+
+        // The value space is discrete: an exclusive bound lies inside the range of the base only when the value next to it, inside
+        // the bound, is in the range as well.
+        private bool InValueSpace<TValue>(TValue value, FacetKind kind)
+            where TValue : struct
+        {
+            if (value is not XsdInteger integer)
             {
                 return true;
             }
 
-            var neighbor =
-                kind == FacetKind.MaxExclusive ? integer.Value - BigInteger.One : integer.Value + BigInteger.One;
-            return integerType.Parse(neighbor.ToString(CultureInfo.InvariantCulture).AsSpan()).Success;
+            var bound = kind switch
+            {
+                FacetKind.MaxExclusive => integer.Value - BigInteger.One,
+                FacetKind.MinExclusive => integer.Value + BigInteger.One,
+                _ => integer.Value,
+            };
+            return _facts.InIntegerRange(integer.Value) && _facts.InIntegerRange(bound);
         }
 
         private bool Has(Func<FacetKind, bool> predicate)

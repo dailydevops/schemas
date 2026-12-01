@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -16,7 +17,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// such as <c>http://[</c> validates. <see cref="AnyUriGrammar.Strict"/> is recorded but not implemented (#411, #412). The
 /// descriptor has no base type, because a primitive descriptor does not take one.
 /// </remarks>
-public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>
+public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFacetSource
 {
     private readonly AtomicDescriptor<XsdString> _inner;
 
@@ -56,6 +57,9 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>
 
     /// <inheritdoc />
     public IReadOnlyList<IFacet> Facets => _inner.Facets;
+
+    /// <inheritdoc />
+    public FacetKindSet FixedFacets => _inner.FixedFacets;
 
     /// <inheritdoc />
     public ValidationResult Validate(ReadOnlySpan<char> lexical) => _inner.Validate(lexical);

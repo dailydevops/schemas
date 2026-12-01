@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
@@ -22,11 +23,10 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// primitive and no datatype; its facets are the ones the definition lists.
 /// </para>
 /// <para>
-/// Limitations: the facets of the built-in integer types (for example the range of the built-in byte type) are internal to the Xml package and
-/// cannot be read, so the check of a bound against the base of such a type goes through the datatype, which rejects a value outside
-/// its range; the other facets of the built-in types are read from the facet list. Facets that no check models, such as
-/// <c>assertions</c>, are ignored. The type system fixes <c>whiteSpace</c> for every family but strings and <c>fractionDigits</c> for
-/// the integer family; these two flags are seeded here because the datatype contract does not carry flags.
+/// Limitations: the facets of the built-in types are read from the facet list of the datatype, and the flags that the type system
+/// fixes from <see cref="IFixedFacetSource"/>; the fixed zero of <c>fractionDigits</c> for the integer family is implied by the flag, because
+/// the integer types do not list the facet. Facets that no check models, such as <c>assertions</c>, are ignored. A list or union definition has no
+/// datatype; a list definition fixes <c>whiteSpace</c>, a union definition fixes nothing.
 /// </para>
 /// </remarks>
 internal sealed class FacetBase
@@ -104,17 +104,32 @@ internal sealed class FacetBase
     /// <summary>Seeds the facets that the type system fixes for this family.</summary>
     /// <param name="inherited">The facets that the base type fixes.</param>
     /// <returns>The union of the inherited facets and the fixed facets of the family.</returns>
-    internal FacetKindSet SeedFixed(FacetKindSet inherited)
-    {
-        var fixedFacets = inherited;
-        if (Variety != DatatypeVariety.Union && Primitive != PrimitiveKind.StringType)
+    internal FacetKindSet SeedFixed(FacetKindSet inherited) =>
+        _descriptor switch
         {
-            fixedFacets = fixedFacets.With(FacetKind.WhiteSpace);
+            IFixedFacetSource source => inherited.Union(source.FixedFacets),
+            null when Variety == DatatypeVariety.List => inherited.With(FacetKind.WhiteSpace),
+            _ => inherited,
+        };
+
+    /// <summary>Determines whether an integer lies inside the inclusive bounds that the built-in base type lists.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> when no bound of the datatype excludes <paramref name="value"/>.</returns>
+    internal bool InIntegerRange(BigInteger value)
+    {
+        var facets = _descriptor?.Facets;
+        for (var i = 0; facets is not null && i < facets.Count; i++)
+        {
+            if (
+                facets[i] is IntegerBound bound
+                && (bound.Kind == FacetKind.MinInclusive ? value < bound.Value.Value : value > bound.Value.Value)
+            )
+            {
+                return false;
+            }
         }
 
-        return _descriptor is IDatatypeDescriptor<XsdInteger>
-            ? fixedFacets.With(FacetKind.FractionDigits)
-            : fixedFacets;
+        return true;
     }
 
     /// <summary>Reads the effective length and whitespace facets of the base type.</summary>
