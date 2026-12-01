@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Api;
 
 using System;
 using System.Collections.Concurrent;
+using NetEvolve.Schemas.Xml.Regex.Operations;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -20,6 +21,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Functions.Numerics;
+using NetEvolve.Schemas.XPath.Functions.Regex;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -198,11 +200,57 @@ internal static class XPathEngine
             function = constructor.BindTo(node.Arguments[0], statics);
         }
 
+        // A literal pattern (and literal flags) of a built-in regex function is compiled once, here; an invalid one keeps the plain call,
+        // so the error stays a dynamic error of the evaluation (FORX0001, FORX0002).
+        if (
+            !statics.XPath10Compatibility
+            && function is BoundRegexFunction regex
+            && BindRegex(regex, arguments) is { } operations
+        )
+        {
+            return new BoundRegexCallNode(regex, arguments, operations);
+        }
+
         // In XPath 1.0 compatibility mode the node of the mode converts the arguments first (XPath 2.0, 3.1.5).
         // A call whose parameters are all sequences keeps the plain node: the conversion changes nothing, and the rewrites of the optimizer match it.
         return statics.XPath10Compatibility && TakesSingleItem(function, arity)
             ? new CompatibilityCallNode(function, arguments)
             : new CallNode(function, arguments);
+    }
+
+    // The operations of a literal pattern and literal flags, or null when either is computed or the compilation fails.
+    private static RegexOperations? BindRegex(BoundRegexFunction function, ExecutableNode[] arguments)
+    {
+        var flagsIndex = function.MaxArity - 1;
+        var flags = string.Empty;
+        if (
+            arguments.Length < 2
+            || arguments[1] is not ConstantNode { Value: { Count: 1 } pattern }
+            || !pattern[0].TryGetString(out var text)
+        )
+        {
+            return null;
+        }
+
+        if (arguments.Length > flagsIndex)
+        {
+            if (
+                arguments[flagsIndex] is not ConstantNode { Value: { Count: 1 } literal }
+                || !literal[0].TryGetString(out flags)
+            )
+            {
+                return null;
+            }
+        }
+
+        try
+        {
+            return function.Cache.Get(text!, flags!);
+        }
+        catch (XPathException)
+        {
+            return null;
+        }
     }
 
     // CompatibilityFunctionConversion.Convert is the identity for every occurrence but one item and an optional item.

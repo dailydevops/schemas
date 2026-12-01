@@ -118,5 +118,10 @@
     "meanNs": 14000.0,
     "allocatedBytes": 720,
     "baselineRatio": 6.5
+  },
+  {
+    "name": "XPathRegexBenchmarks.LiteralPatterns",
+    "meanNs": 8000.0,
+    "allocatedBytes": 472
   }
 ]
