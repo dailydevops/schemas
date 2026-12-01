@@ -42,6 +42,8 @@ public class StructureTests
     [Arguments(63, false)]
     [Arguments(64, false)]
     [Arguments(200, false)]
+    [Arguments(4100, true)]
+    [Arguments(4100, false)]
     public async Task IsValid_ForALongListOfChildren_FollowsTheModel(int count, bool valid)
     {
         // The children of the schema element cross the 64 positions that a position set holds inline. An include after the
