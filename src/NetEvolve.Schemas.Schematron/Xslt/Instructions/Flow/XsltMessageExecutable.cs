@@ -87,40 +87,9 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
             terminate = string.Equals(word, "yes", StringComparison.Ordinal);
         }
 
-        string message;
-        if (_tree)
+        if (TryBuild(frame, out var message) == QueryStatus.Problem)
         {
-            if (!TryBuildTree(frame, out message!))
-            {
-                return QueryStatus.Problem;
-            }
-        }
-        else
-        {
-            using var text = new TextSink(frame.MaxMessageLength);
-            if (_select is not null && frame.Run.TryEvaluate(_select, frame.Focus, text) == QueryStatus.Problem)
-            {
-                return QueryStatus.Problem;
-            }
-
-            if (_body.TryExecute(frame, text) == QueryStatus.Problem)
-            {
-                return QueryStatus.Problem;
-            }
-
-            if (text.Failure is { } failure)
-            {
-                return frame.Fail(
-                    new SchematronProblem(SchematronDiagnosticCodes.EvaluationFailed, failure, _location)
-                );
-            }
-
-            if (text.IsTruncated)
-            {
-                return LimitExceeded(frame, text.MaxLength);
-            }
-
-            message = text.ToString();
+            return QueryStatus.Problem;
         }
 
         frame.Messages?.Message(message, _location);
@@ -134,6 +103,49 @@ internal sealed class XsltMessageExecutable : XsltExecutable, IXsltSlotReader, I
                 )
             )
             : QueryStatus.Ok;
+    }
+
+    /// <summary>Builds the message from the select and the content; <c>xsl:assert</c> reuses it for the message of its error.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="message">The string value of the message when the status is <see cref="QueryStatus.Ok"/>.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> when the evaluation failed or the message is longer than the limit.</returns>
+    internal QueryStatus TryBuild(XsltFrame frame, out string message)
+    {
+        message = string.Empty;
+        if (_tree)
+        {
+            if (!TryBuildTree(frame, out var built))
+            {
+                return QueryStatus.Problem;
+            }
+
+            message = built!;
+            return QueryStatus.Ok;
+        }
+
+        using var text = new TextSink(frame.MaxMessageLength);
+        if (_select is not null && frame.Run.TryEvaluate(_select, frame.Focus, text) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (_body.TryExecute(frame, text) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (text.Failure is { } failure)
+        {
+            return frame.Fail(new SchematronProblem(SchematronDiagnosticCodes.EvaluationFailed, failure, _location));
+        }
+
+        if (text.IsTruncated)
+        {
+            return LimitExceeded(frame, text.MaxLength);
+        }
+
+        message = text.ToString();
+        return QueryStatus.Ok;
     }
 
     private QueryStatus LimitExceeded(XsltFrame frame, int maxLength) =>

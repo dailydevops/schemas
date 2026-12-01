@@ -17,11 +17,12 @@ public class XsltAssertionsTests
         Wrap(
             Ns
                 + $"<xsl:function name=\"f:check\"><xsl:param name=\"n\"/>{assertion}<xsl:sequence select=\"true()\"/></xsl:function>"
-                + "<pattern id=\"p\"><rule context=\"a\"><assert test=\"f:check(number(.))\">Failed.</assert></rule></pattern>",
+                + "<pattern id=\"p\"><rule context=\"a\"><assert test=\"f:check(.)\">Failed.</assert></rule></pattern>",
             Attributes
         );
 
-    private const string Plain = "<xsl:assert test=\"$n &lt; 10\">Too big: <xsl:value-of select=\"$n\"/></xsl:assert>";
+    private const string Plain =
+        "<xsl:assert test=\"number($n) &lt; 10\">Too big: <xsl:value-of select=\"$n\"/></xsl:assert>";
 
     [Test]
     public async Task Default_IsOff()
