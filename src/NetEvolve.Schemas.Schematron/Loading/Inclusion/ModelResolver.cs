@@ -24,11 +24,13 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// with <c>href</c> names a <c>library</c> that holds exactly one abstract rule; its variables and items are copied into the
 /// extending rule at the position of the <c>extends</c>, in the order the expansion by id uses. Locations keep the system
 /// identifier of the module an element came from, and a relative reference is resolved against the system identifier of the
-/// module that holds it. A library is read under the edition and query binding of the including schema.
+/// module that holds it. A fragment identifier selects the element with that <c>id</c> or <c>xml:id</c> in the document, which is
+/// then read as the root (an <c>extends</c> with a fragment names a <c>library</c> or one abstract <c>rule</c>); no such element is
+/// <c>SCH-MODULE-INVALID</c>. A library is read under the edition and query binding of the including schema.
 /// </para>
 /// <para>
-/// Limitations: the title and paragraphs of an included library are dropped; a reference with a fragment identifier is
-/// <c>SCH-UNSUPPORTED</c>, as is an included document whose root the grammar allows at the place but no stage reads (see
+/// Limitations: the title and paragraphs of an included library are dropped; a reference to the referencing document itself
+/// (an <c>href</c> that starts with <c>#</c>) is <c>SCH-UNSUPPORTED</c>, as is an included document whose root the grammar allows at the place but no stage reads (see
 /// <c>CoreParseRun.Inclusion.cs</c>); a root the grammar does not allow, a library with other than one abstract rule behind
 /// <c>extends</c>, and a document that is not well formed are <c>SCH-MODULE-INVALID</c>; a cycle closed by an <c>include</c> is
 /// <c>SCH-INCLUDE-CYCLE</c>, one closed by an <c>extends</c> is <c>SCH-ABSTRACT-INVALID</c>; a by-id <c>extends</c> inside a

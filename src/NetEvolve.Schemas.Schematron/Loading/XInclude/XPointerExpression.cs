@@ -245,14 +245,14 @@ internal sealed class XPointerExpression
         return default;
     }
 
-    private static XmlNode FindId(XmlNode document, string id)
+    internal static XmlNode FindId(XmlNode document, string id, bool plainId = false)
     {
         var node = document.FirstChild;
         while (!node.IsEmpty)
         {
             if (node.Kind == XmlNodeKind.Element)
             {
-                if (HasId(node, id))
+                if (HasId(node, id, plainId))
                 {
                     return node;
                 }
@@ -279,13 +279,13 @@ internal sealed class XPointerExpression
         return default;
     }
 
-    private static bool HasId(XmlNode element, string id)
+    private static bool HasId(XmlNode element, string id, bool plainId)
     {
         var names = element.Tree!.Names;
         for (var a = element.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
         {
             if (
-                (a.AttributeType == DtdAttributeType.Id || IsXmlId(a, names))
+                (a.AttributeType == DtdAttributeType.Id || IsXmlId(a, names) || (plainId && IsPlainId(a, names)))
                 && string.Equals(a.StringValue, id, StringComparison.Ordinal)
             )
             {
@@ -295,6 +295,11 @@ internal sealed class XPointerExpression
 
         return false;
     }
+
+    // The unqualified id attribute of the Schematron elements, typed xsd:ID by the grammar.
+    private static bool IsPlainId(XmlNode attribute, XmlNameTable names) =>
+        attribute.Name.NamespaceUri.IsEmpty
+        && string.Equals(names.GetString(attribute.Name.Local), "id", StringComparison.Ordinal);
 
     private static bool IsXmlId(XmlNode attribute, XmlNameTable names) =>
         !attribute.Name.NamespaceUri.IsEmpty

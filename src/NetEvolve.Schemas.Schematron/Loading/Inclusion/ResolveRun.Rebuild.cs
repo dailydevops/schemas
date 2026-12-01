@@ -309,6 +309,21 @@ internal sealed partial class ResolveRun
     private SchematronRule? AbstractRuleOf(SchematronExtends extends)
     {
         var module = _children[extends];
+        if (module.Resolved is SchematronRule selected)
+        {
+            // A fragment identifier selected one rule; it must be abstract to be extended.
+            if (!selected.IsAbstract)
+            {
+                Report(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The rule selected in the module '" + module.SystemId + "' is not abstract.",
+                    extends.Location
+                );
+            }
+
+            return selected.IsAbstract ? selected : null;
+        }
+
         var library = (SchematronLibrary)module.Resolved!;
         SchematronRule? found = null;
         var count = 0;
