@@ -257,6 +257,37 @@ internal static class SchemaStructure
             return new Positions(words);
         }
 
+        // Adds the positions of the other set to this one. The array of a set that the caller owns (it came out of this method) is
+        // written in place, sized once for a child list of the given length, so a repeat that walks a long child list does not
+        // allocate a fresh array per step.
+        internal Positions UnionInto(Positions other, int capacity, ref bool owned)
+        {
+            if (owned && _words is not null && other.WordCount <= _words.Length)
+            {
+                for (var i = 0; i < other.WordCount; i++)
+                {
+                    _words[i] |= other.Word(i);
+                }
+
+                return this;
+            }
+
+            if (_words is null && other._words is null && (_word == 0 || other._word == 0 || _index == other._index))
+            {
+                return Union(other);
+            }
+
+            var words = new ulong[Math.Max(Math.Max(WordCount, other.WordCount), capacity)];
+            CopyTo(words);
+            for (var i = 0; i < other.WordCount; i++)
+            {
+                words[i] |= other.Word(i);
+            }
+
+            owned = true;
+            return new Positions(words);
+        }
+
         internal bool IsSupersetOf(Positions other)
         {
             for (var i = 0; i < other.WordCount; i++)
@@ -384,10 +415,12 @@ internal static class SchemaStructure
         internal override Positions Step(Positions from, List<string> names)
         {
             var to = allowsNone ? from : Positions.Empty;
+            var owned = false;
+            var capacity = (names.Count >> 6) + 1;
             var current = item.Step(from, names);
             while (!current.IsEmpty && !to.IsSupersetOf(current))
             {
-                to = to.Union(current);
+                to = to.UnionInto(current, capacity, ref owned);
                 if (!allowsMany)
                 {
                     break;
