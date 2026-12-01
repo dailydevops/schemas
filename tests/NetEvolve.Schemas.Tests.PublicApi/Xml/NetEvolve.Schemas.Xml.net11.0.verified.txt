@@ -43,6 +43,10 @@ namespace NetEvolve.Schemas.Xml.Contracts
     {
         void AttributeInfo(in NetEvolve.Schemas.Xml.Dtd.Contracts.ValidationAttributeInfo attribute);
     }
+    public interface IXmlDoctypeDeclarationsSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
+    {
+        void DoctypeDeclarations(NetEvolve.Schemas.Xml.Dtd.Model.IDtdDeclarations declarations);
+    }
     public interface IXmlPositionSource
     {
         NetEvolve.Schemas.Xml.Contracts.XmlPosition Current { get; }

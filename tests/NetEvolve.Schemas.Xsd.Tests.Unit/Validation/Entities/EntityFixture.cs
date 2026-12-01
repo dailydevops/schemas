@@ -70,7 +70,8 @@ internal static class EntityFixture
         SchemaFixture schema,
         string xml,
         ISimpleValueAssessor assessor,
-        EntityListener? listener
+        EntityListener? listener,
+        XmlReaderOptions? options = null
     )
     {
         listener ??= new EntityListener(assessor);
@@ -85,7 +86,10 @@ internal static class EntityFixture
                 [listener]
             )
         );
-        using var reader = XmlPipelineReader.Create(xml.AsSpan(), XmlReaderOptions.Default.WithDtdProcessing(true));
+        using var reader = XmlPipelineReader.Create(
+            xml.AsSpan(),
+            options ?? XmlReaderOptions.Default.WithDtdProcessing(true)
+        );
         var status = reader.Pump(ref sink);
         if (status != XmlReadStatus.Completed)
         {
