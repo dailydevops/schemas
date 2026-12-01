@@ -12,6 +12,8 @@ public class DefaultCollationPipelineTests
 {
     private const string Codepoint = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
 
+    private const string HtmlAscii = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
+
     private const string Attributes =
         " queryBinding=\"xslt2\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:f=\"urn:f\"";
 
@@ -47,5 +49,27 @@ public class DefaultCollationPipelineTests
         var failure = BuildFailure(Schema(Function(" default-collation=\"urn:a urn:b\"")), "file:///schemas/rules.sch");
 
         await Assert.That(failure.Message).Contains("NES3204");
+    }
+
+    [Test]
+    public async Task XsltElement_WithTheHtmlAsciiCollation_ComparesStringsCaseBlind()
+    {
+        var schema = Schema(
+            $"<xsl:function name=\"f:x\" default-collation=\"{HtmlAscii}\"><xsl:sequence select=\"if ('A' eq 'a') then 1 else 0\"/></xsl:function>"
+        );
+
+        await Assert.That(Validate(Builder(schema, "file:///schemas/rules.sch").BuildNow(), "<doc/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task XsltElement_WithoutTheCollation_ComparesStringsByCodepoint()
+    {
+        var schema = Schema(
+            "<xsl:function name=\"f:x\"><xsl:sequence select=\"if ('A' eq 'a') then 1 else 0\"/></xsl:function>"
+        );
+
+        await Assert
+            .That(Validate(Builder(schema, "file:///schemas/rules.sch").BuildNow(), "<doc/>").IsValid)
+            .IsFalse();
     }
 }
