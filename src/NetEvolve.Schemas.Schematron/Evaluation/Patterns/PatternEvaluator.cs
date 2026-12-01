@@ -28,7 +28,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// The events carry the resolved <c>role</c> and <c>flag</c> of the element itself, a dynamic value is read at delivery (see <see cref="AnnotationEvaluator"/>).
-/// Limitations: <c>visit-each</c> and <c>documents</c> are SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
+/// A rule with <c>visit-each</c> fires once per node its expression selects (maintainer decision of #387): the expression is evaluated
+/// with the matched context node as the item, the lets and assertions run with the visited node as the context item, and only the
+/// context node counts as matched for the rules after it.
+/// Limitations: <c>documents</c> is SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
 /// the rules by node name is the <see cref="DispatchIndex"/>: with two or more patterns one traversal collects the candidate nodes of all
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
@@ -58,6 +61,7 @@ internal sealed class PatternEvaluator
     private readonly CancellationToken _cancellationToken;
     private readonly ContextErrorCounter _contextErrors = new();
     private readonly RuleContextSize _ruleSize;
+    private readonly VisitSink _visitSink = new();
     private int _visited;
     private int _traversals;
 
@@ -363,7 +367,7 @@ internal sealed class PatternEvaluator
                 continue;
             }
 
-            if (Fire(rule, in candidate) || !set.IsGroup)
+            if ((rule.VisitEach is null ? Fire(rule, in candidate) : FireVisited(rule, in candidate)) || !set.IsGroup)
             {
                 return StopRequested;
             }
@@ -372,8 +376,37 @@ internal sealed class PatternEvaluator
         return StopRequested;
     }
 
+    // visit-each: the expression is evaluated with the context node as the item; the rule then fires once per selected node, in
+    // the order of the selection, with that node as the context item. Only the context node counts as matched (the caller).
+    private bool FireVisited(CompiledRule rule, in XPathNode context)
+    {
+        var expression = rule.VisitEach!;
+        _ruleSize.Begin(rule.Context, in context);
+        var focus = QueryFocus.ForItem(XdmItem.FromNode(context), 1, -1, _ruleSize);
+        _visitSink.Nodes.Clear();
+        if (
+            _binder.EnsureBound(expression.ReferencedSlots) != QueryStatus.Ok
+            || _run.TryEvaluate(expression, in focus, _visitSink) != QueryStatus.Ok
+        )
+        {
+            _problems.Add(LocatedProblem(rule.Scope.Rule.Location));
+            return StopRequested;
+        }
+
+        var nodes = _visitSink.Nodes;
+        for (var i = 0; i < nodes.Count; i++)
+        {
+            if (Fire(rule, nodes[i], i + 1, nodes.Count))
+            {
+                return true;
+            }
+        }
+
+        return StopRequested;
+    }
+
     // Resolves the dynamic role and flags of the rule, delivers the event, then evaluates the assertions in document order.
-    private bool Fire(CompiledRule rule, in XPathNode node)
+    private bool Fire(CompiledRule rule, in XPathNode node, int position = 1, int size = -1)
     {
         // One unit per rule firing.
         if (_budget is not null && !_budget.Charge(1))
@@ -382,8 +415,9 @@ internal sealed class PatternEvaluator
         }
 
         // last() is the number of siblings the rule context matches; it is counted only when last() is evaluated.
+        // A visited node has no such siblings: its position and size are those of the visit-each selection.
         _ruleSize.Begin(rule.Context, in node);
-        var focus = QueryFocus.ForItem(XdmItem.FromNode(node), 1, -1, _ruleSize);
+        var focus = QueryFocus.ForItem(XdmItem.FromNode(node), position, size, size < 0 ? _ruleSize : null);
         _binder.BeginFiring(rule.Scope, in focus);
         _assertions.Annotations.BeginRule(rule.Annotations);
         var (role, flags) = _assertions.Annotations.ResolveRuleEvent(
@@ -419,15 +453,16 @@ internal sealed class PatternEvaluator
     private static string Text(XmlNameTable table, XmlSymbol symbol) =>
         table.TryGetString(symbol, out var text) && text is not null ? text : string.Empty;
 
+    // A predicate of the context has no location of its own; the problem is at the rule that holds it.
+    private SchematronProblem LocatedProblem(DocumentLocation ruleLocation)
+    {
+        var problem = _run.GetProblem();
+        return problem.Location.Line == 0 ? problem.At(ruleLocation) : problem;
+    }
+
     private void ReportContextError(int ruleIndex, DocumentLocation ruleLocation)
     {
-        // A predicate of the context has no location of its own; the problem is at the rule that holds it.
-        var problem = _run.GetProblem();
-        if (problem.Location.Line == 0)
-        {
-            problem = problem.At(ruleLocation);
-        }
-
+        var problem = LocatedProblem(ruleLocation);
         if (_contextErrors.Increment(ruleIndex, problem.Constraint) <= MaxReportedContextErrors)
         {
             _problems.Add(in problem);

@@ -216,7 +216,7 @@ See the [core](src/NetEvolve.Schemas/README.md#limits) and [XML](src/NetEvolve.S
 - **XSD 1.1 is partial.** The XSD 1.1 features are not wired into compilation and validation ([#360](https://github.com/dailydevops/schemas/issues/360)), except the assertions on complex types, which run in the default builder ([#318](https://github.com/dailydevops/schemas/issues/318)). None of the XSTS 1.1 cases passes yet.
 - **XSD 1.0 instance validation is incomplete.** 60.2% of the XSTS 1.0 instance cases pass; the rest are baselined.
 - **XML 1.1 is not supported.** The reader accepts XML 1.0 only and cannot switch namespace processing off.
-- **Schematron supports a subset of XSLT.** `xsl:apply-imports`, `xsl:next-match`, and other elements are rejected with `NES3204`, and stylesheet functions and keys are not callable from a rule yet. The pattern attribute `documents` and the rule attribute `visit-each` are accepted and ignored. See the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#limitations) for the full list with issue links.
+- **Schematron supports a subset of XSLT.** `xsl:apply-imports`, `xsl:next-match`, and other elements are rejected with `NES3204`, and stylesheet functions and keys are not callable from a rule yet. The pattern attribute `documents` is accepted and ignored. See the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#limitations) for the full list with issue links.
 - **Compilers older than C# 14** call the static extension classes directly instead of `SchemaValidator.For<Format>()`.
 
 ## Contributing
