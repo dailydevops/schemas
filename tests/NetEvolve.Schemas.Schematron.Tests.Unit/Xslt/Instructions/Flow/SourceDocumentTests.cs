@@ -23,7 +23,9 @@ public class SourceDocumentTests
         + "<xsl:function name=\"f:named\" as=\"xs:string*\">"
         + "<xsl:source-document href=\"{'a'}.xml\"><xsl:sequence select=\"string(count(list/i))\"/></xsl:source-document></xsl:function>"
         + "<xsl:function name=\"f:plain\" as=\"xs:string*\">"
-        + "<xsl:source-document href=\"b.xml\"><xsl:sequence select=\"string(count(list/i))\"/></xsl:source-document></xsl:function>";
+        + "<xsl:source-document href=\"b.xml\"><xsl:sequence select=\"string(count(list/i))\"/></xsl:source-document></xsl:function>"
+        + "<xsl:function name=\"f:apos\" as=\"xs:string*\">"
+        + "<xsl:source-document href=\"it's.xml\"><xsl:sequence select=\"string(count(list/i))\"/></xsl:source-document></xsl:function>";
 
     private static ISchematronValidator Inline(string test, IResourceResolver? resolver = null) =>
         Builder(
@@ -93,6 +95,47 @@ public class SourceDocumentTests
         await Assert
             .That(BuildFailure(Compile(binding, attributes)).Issues[0].Code)
             .IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    [Arguments("a}.xml", "right curly bracket")]
+    [Arguments("a}", "right curly bracket")]
+    [Arguments("{", "left curly bracket")]
+    [Arguments("{a.xml", "left curly bracket")]
+    [Arguments("{'a.xml", "left curly bracket")]
+    public async Task SourceDocument_WithAMalformedHref_IsAStaticError(string href, string constraint)
+    {
+        ArgumentNullException.ThrowIfNull(href);
+        ArgumentNullException.ThrowIfNull(constraint);
+
+        var failure = BuildFailure(Compile("xslt3", $"href=\"{href}\""));
+
+        await Assert.That(failure.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+        await Assert.That(failure.Issues[0].Message).Contains(constraint);
+    }
+
+    [Test]
+    [Arguments("x{{y}}.xml")]
+    [Arguments("it's.xml")]
+    [Arguments("it's{'a'}'.xml")]
+    public async Task SourceDocument_WithEscapedBracesOrApostrophes_Compiles(string href)
+    {
+        ArgumentNullException.ThrowIfNull(href);
+
+        await Assert.That(await Builder(Compile("xslt3", $"href=\"{href}\"")).BuildAsync()).IsNotNull();
+    }
+
+    [Test]
+    public async Task SourceDocument_WithAnApostropheInTheHref_LoadsTheDocument()
+    {
+        var resolver = new InMemoryResourceResolver().Add(
+            "file:///schemas/it's.xml",
+            Encoding.UTF8.GetBytes("<list><i>1</i></list>")
+        );
+
+        var result = Validate(Inline("f:apos() = '1'", resolver), "<doc/>");
+
+        await Assert.That(result.IsValid).IsTrue();
     }
 
     private static string Compile(string binding, string attributes) =>
