@@ -247,6 +247,21 @@ public static class XmlTreePump
             if (info is not null)
             {
                 // The model keeps neither the position nor the normalization flag of an attribute, so they stay default.
+                // A tree builder uses only the type and the flag, so it gets no name and value (they would be allocated for nothing).
+                if (info is XmlTreeBuilder)
+                {
+                    info.AttributeInfo(
+                        new ValidationAttributeInfo(
+                            default,
+                            default,
+                            tree.GetAttributeType(at),
+                            tree.GetIsSpecified(at),
+                            default
+                        )
+                    );
+                    continue;
+                }
+
                 var written = name.Prefix.IsEmpty
                     ? tree.Names.GetString(name.Local)
                     : tree.Names.GetString(name.Prefix) + ":" + tree.Names.GetString(name.Local);

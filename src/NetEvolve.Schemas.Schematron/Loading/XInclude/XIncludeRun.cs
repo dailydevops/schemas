@@ -315,6 +315,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         foreach (var (name, value, type, isSpecified) in _heldAttributes)
         {
             _builder.Attribute(name, value.AsSpan());
+            // The builder uses only the type and the flag, so the name, value, and position stay default.
             _builder.AttributeInfo(new ValidationAttributeInfo(default, default, type, isSpecified, default));
         }
 
