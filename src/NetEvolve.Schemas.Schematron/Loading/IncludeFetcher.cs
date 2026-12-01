@@ -82,6 +82,25 @@ internal sealed class IncludeFetcher
         return result.Status == ResourceLoadStatus.Failed ? FetchStatus.Recoverable : FetchStatus.Fatal;
     }
 
+    /// <summary>
+    /// Gets the reader options that read the internal subset of a document type declaration: the entities expand under the entity
+    /// limits of <paramref name="limits"/>, an external subset or an external entity is never fetched.
+    /// </summary>
+    /// <param name="limits">The validator limits.</param>
+    /// <returns>The options.</returns>
+    internal static XmlReaderOptions EntityOptions(ValidationLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+
+        return XmlReaderOptions
+            .Default.WithDtdProcessing(true)
+            .WithLimits(
+                XmlReaderLimits
+                    .Default.WithMaxEntityExpansionCharacters(limits.MaxEntityExpansion)
+                    .WithMaxEntityDepth(limits.MaxEntityDepth)
+            );
+    }
+
     /// <summary>Reads the bytes of a fetched resource into a tree.</summary>
     /// <param name="content">The bytes.</param>
     /// <param name="kind">What the resource is called in the message, for example <c>module</c>.</param>
@@ -89,6 +108,7 @@ internal sealed class IncludeFetcher
     /// <param name="at">The location a problem is reported at.</param>
     /// <param name="document">The document node, empty when the content is not well formed.</param>
     /// <param name="problem">The <see cref="SchematronDiagnosticCodes.ModuleInvalid"/> problem when the result is <see langword="false"/>.</param>
+    /// <param name="options">The reader options, or <see langword="null"/> for the secure defaults that refuse a document type declaration.</param>
     /// <returns><see langword="true"/> when the content is well formed.</returns>
     internal static bool TryParse(
         ReadOnlySpan<byte> content,
@@ -96,13 +116,14 @@ internal sealed class IncludeFetcher
         string systemId,
         DocumentLocation at,
         out XmlNode document,
-        out SchematronProblem problem
+        out SchematronProblem problem,
+        XmlReaderOptions? options = null
     )
     {
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(systemId);
 
-        using var reader = XmlPipelineReader.Create(content);
+        using var reader = XmlPipelineReader.Create(content, options);
         using var builder = new XmlTreeBuilder();
         var sink = builder;
         if (reader.Pump(ref sink) == XmlReadStatus.Completed)

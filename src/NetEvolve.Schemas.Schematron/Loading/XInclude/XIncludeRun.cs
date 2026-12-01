@@ -705,7 +705,17 @@ internal sealed class XIncludeRun : IXmlSink, IDisposable
                 include.Position
             );
         }
-        else if (!IncludeFetcher.TryParse(content.Span, "document", systemId, at, out var document, out var problem))
+        else if (
+            !IncludeFetcher.TryParse(
+                content.Span,
+                "document",
+                systemId,
+                at,
+                out var document,
+                out var problem,
+                IncludeFetcher.EntityOptions(_owner.Limits)
+            )
+        )
         {
             include.Fail(in problem);
         }

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Xml.Model;
@@ -8,6 +9,80 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFi
 public class XIncludeInclusionTests
 {
     private const string Base = " base=\"";
+
+    [Test]
+    public async Task Xml_TopLevelIncludeOfSeveralElements_IsFatal()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><p/><p/></r>");
+
+        var outcome = Run($"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//p)\"/>", files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Xml_TopLevelIncludeOfAComment_IsFatal()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><!--c--></r>");
+
+        var outcome = Run(
+            $"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//comment())\"/>",
+            files
+        );
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Xml_TopLevelIncludeOfOneElement_Succeeds()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<r><p/></r>");
+
+        var outcome = Run($"<xi:include xmlns:xi=\"{Xi}\" href=\"part.xml\" xpointer=\"xpointer(//p)\"/>", files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
+    public async Task Xml_IncludedDocumentWithAnInternalSubset_ExpandsItsEntities()
+    {
+        var files = new FakeResources().Add("file:///a/part.xml", "<!DOCTYPE p [<!ENTITY e \"expanded\">]><p>&e;</p>");
+
+        var outcome = Run(Doc(Inc("part.xml")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Text).IsEqualTo("<root><p" + Base + "part.xml\">expanded</p></root>");
+    }
+
+    [Test]
+    public async Task Xml_IncludedDocumentWithAnExternalEntity_IsNotFetched()
+    {
+        var files = new FakeResources().Add(
+            "file:///a/part.xml",
+            "<!DOCTYPE p [<!ENTITY x SYSTEM \"secret.txt\">]><p>&x;</p>"
+        );
+
+        _ = Run(Doc(Inc("part.xml")), files);
+
+        await Assert.That(files.Requests).IsEquivalentTo(["file:///a/part.xml"]);
+    }
+
+    [Test]
+    public async Task Xml_IncludedDocumentWithAnEntityBomb_FailsTheInclude()
+    {
+        var files = new FakeResources().Add(
+            "file:///a/part.xml",
+            "<!DOCTYPE p [<!ENTITY a \"0123456789\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\">]><p>&c;</p>"
+        );
+        var limits = ValidationLimits.Default.WithMaxEntityExpansion(50);
+
+        var outcome = Run(Doc(Inc("part.xml")), files, limits);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+    }
 
     [Test]
     public async Task Xml_ReplacesTheElementWithTheIncludedDocumentElement()

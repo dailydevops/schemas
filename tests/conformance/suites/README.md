@@ -222,7 +222,7 @@ loader, because the resolver is not public API.
   resolver reports a problem.
 - **Exclusions:** cases with the feature `unexpanded-entities` or
   `unparsed-entities`, and the four cases that read a live http resource, are skipped with their reason. Shorthand pointers and the
-  `element()`, `xmlns()` and `xpointer()` schemes are supported and run; a location set is spliced in document order, and a comment, processing instruction, text or document node is included. The cases that need a document type declaration stay in the baseline, linked to #1355.
+  `element()`, `xmlns()` and `xpointer()` schemes are supported and run; a location set is spliced in document order, and a comment, processing instruction, text or document node is included. Included documents and inputs with a document type declaration are read without loading external entities. The eight cases whose pointer addresses an attribute that the declaration types as `ID` stay in the baseline, linked to #1355.
 - **Baseline:** `tests/conformance/baselines/xinclude/<contributor>.txt` lists the failed cases of one contributor folder.
   `known-failure-links.tsv` links each entry to its issue and reason, separated by tabs; an entry without a line, or a line
   without an entry, fails the test.
