@@ -9,13 +9,21 @@ using System.Xml.XPath;
 /// Applies the edit operations of a SCAPVal decima unit-test template to its base document.
 /// </summary>
 /// <remarks>
-/// Supports <c>delete</c>, <c>insert-child</c> and <c>replace</c>; any other operation throws <see cref="NotSupportedException"/>. The selecting XPath
+/// Supports <c>delete</c>, <c>insert-child</c>, <c>replace</c>, <c>modify-attribute</c>, <c>insert-sibling</c> (after the match, before with <c>before="true"</c>) and <c>add-attribute</c>; any other operation throws <see cref="NotSupportedException"/>. The selecting XPath
 /// expressions are XPath 1.0 plus the <c>*:name</c> wildcard-prefix test of XPath 2.0, which is rewritten to a <c>local-name()</c> test.
 /// </remarks>
 internal static partial class ScapvalTemplate
 {
     /// <summary>The operations this interpreter applies.</summary>
-    public static readonly IReadOnlyCollection<string> SupportedOperations = ["delete", "insert-child", "replace"];
+    public static readonly IReadOnlyCollection<string> SupportedOperations =
+    [
+        "delete",
+        "insert-child",
+        "replace",
+        "modify-attribute",
+        "insert-sibling",
+        "add-attribute",
+    ];
 
     /// <summary>Applies the operations of a template element to a document.</summary>
     /// <param name="document">The base document, edited in place.</param>
@@ -67,6 +75,43 @@ internal static partial class ScapvalTemplate
                     foreach (var node in matches.OfType<XNode>())
                     {
                         node.ReplaceWith(operation.Nodes().Select(n => n is XElement e ? new XElement(e) : n));
+                    }
+
+                    break;
+                case "modify-attribute":
+                    foreach (var attribute in matches.OfType<XAttribute>())
+                    {
+                        attribute.Value = (string?)operation.Attribute("value") ?? string.Empty;
+                    }
+
+                    break;
+                case "insert-sibling":
+                    var before = string.Equals(
+                        (string?)operation.Attribute("before"),
+                        "true",
+                        StringComparison.Ordinal
+                    );
+                    foreach (var node in matches.OfType<XNode>())
+                    {
+                        var content = operation.Nodes().Select(n => n is XElement e ? new XElement(e) : n).ToList();
+                        if (before)
+                        {
+                            node.AddBeforeSelf(content);
+                        }
+                        else
+                        {
+                            node.AddAfterSelf(content);
+                        }
+                    }
+
+                    break;
+                case "add-attribute":
+                    foreach (var element in matches.OfType<XElement>())
+                    {
+                        element.SetAttributeValue(
+                            XName.Get((string)operation.Attribute("name")!),
+                            (string?)operation.Attribute("value") ?? string.Empty
+                        );
                     }
 
                     break;
