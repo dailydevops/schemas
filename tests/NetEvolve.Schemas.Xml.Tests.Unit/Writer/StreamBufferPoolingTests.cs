@@ -68,6 +68,39 @@ public class StreamBufferPoolingTests
     }
 
     [Test]
+    public async Task StreamBuffer_GetMemoryAndGetSpan_GrowAndFlushTheWrittenBytes(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var target = new MemoryStream();
+        using var buffer = new StreamBuffer(target);
+        var payload = new byte[5000];
+        for (var i = 0; i < payload.Length; i++)
+        {
+            payload[i] = (byte)i;
+        }
+
+        payload.AsSpan(0, 10).CopyTo(buffer.GetMemory(10).Span);
+        buffer.Advance(10);
+        payload.AsSpan(10).CopyTo(buffer.GetSpan(payload.Length - 10));
+        buffer.Advance(payload.Length - 10);
+        await buffer.FlushAsync(cancellationToken);
+        await buffer.FlushAsync(cancellationToken);
+
+        await Assert.That(target.ToArray()).IsEquivalentTo(payload);
+    }
+
+    [Test]
+    public async Task StreamBuffer_FlushAsync_WithCanceledToken_Throws()
+    {
+        using var target = new MemoryStream();
+        using var buffer = new StreamBuffer(target);
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+
+        await Assert.That(async () => await buffer.FlushAsync(cts.Token)).Throws<OperationCanceledException>();
+    }
+
+    [Test]
     public async Task Stream_DisposeTwice_IsHarmless(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
