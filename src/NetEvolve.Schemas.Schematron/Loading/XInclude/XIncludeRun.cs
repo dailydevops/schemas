@@ -144,6 +144,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     public void StartElement(XmlName name, XmlPosition position)
     {
+        _lastPut = LastPut.None;
         if (_failed)
         {
             return;
@@ -171,6 +172,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri)
     {
+        _lastPut = LastPut.None;
         if (_failed || _skip > 0)
         {
             return;
@@ -269,7 +271,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
             case LastPut.Builder:
                 _builder.AttributeInfo(in attribute);
                 break;
-            case LastPut.Held:
+            case LastPut.Held when _heldAttributes.Count > 0:
                 var last = _heldAttributes.Count - 1;
                 _heldAttributes[last] = (
                     _heldAttributes[last].Name,
