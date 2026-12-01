@@ -110,22 +110,6 @@ public class XmlConfReadmeTests
     private static readonly (string Label, string Reason, string[] Ids)[] ValidationFailures =
     [
         (
-            "Parse-time anomaly not recorded",
-            "The declaration parser records no parse-time anomaly ([#608](https://github.com/dailydevops/schemas/issues/608)), so the nesting and uniqueness constraints are not reported.",
-            [
-                "eduni-errata-2e/rmt-e2e-14",
-                "ibm/ibm-invalid-P45-ibm45i01.xml",
-                "ibm/ibm-invalid-P49-ibm49i01.xml",
-                "ibm/ibm-invalid-P50-ibm50i01.xml",
-                "ibm/ibm-invalid-P51-ibm51i01.xml",
-                "sun/el04",
-                "xmltest/invalid--002",
-                "xmltest/invalid--005",
-                "xmltest/invalid--006",
-                "xmltest/invalid-not-sa-022",
-            ]
-        ),
-        (
             "Expanded entity reference",
             "The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported.",
             ["eduni-errata-2e/rmt-e2e-15a"]
@@ -244,7 +228,13 @@ public class XmlConfReadmeTests
             .Contains($"**Validation rate: {rate}** ({Number(passed)} of {Number(applicable)} applicable cases)");
         await Assert.That(readme).Contains($"the {Number(results.Count)} valid and invalid cases");
         await Assert.That(readme).Contains($"{Number(notRun)} cases are not run");
-        await Assert.That(readme).Contains($"{Number(failed)} cases fail, all of them invalid documents");
+        await Assert
+            .That(readme)
+            .Contains(
+                failed == 1
+                    ? "1 case fails, all of them invalid documents"
+                    : $"{Number(failed)} cases fail, all of them invalid documents"
+            );
 
         // The classes of the readme partition the two tables of the gaps.
         await Assert.That(NotRun.Sum(c => c.Ids.Length)).IsEqualTo(ValidatingXmlConfGaps.Excluded.Count);

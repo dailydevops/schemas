@@ -18,11 +18,6 @@ internal static class ValidatingXmlConfGaps
     private const string Missing =
         "The document is missing from the pinned archive. Also in the reader baseline of the suite.";
 
-    private static string Anomalies(string constraint) =>
-        "The declaration parser records no parse-time anomaly (#608), so the constraint "
-        + constraint
-        + " is not reported.";
-
     private static string EntityReferences(string constraint) =>
         "The reader has no event for an expanded entity reference, so the constraint "
         + constraint
@@ -55,16 +50,6 @@ internal static class ValidatingXmlConfGaps
     public static IReadOnlyDictionary<string, string> Known { get; } =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["eduni-errata-2e/rmt-e2e-14"] = Anomalies("Proper Declaration/PE Nesting"),
             ["eduni-errata-2e/rmt-e2e-15a"] = EntityReferences("Element Valid for EMPTY content"),
-            ["ibm/ibm-invalid-P45-ibm45i01.xml"] = Anomalies("Unique Element Type Declaration"),
-            ["ibm/ibm-invalid-P49-ibm49i01.xml"] = Anomalies("Proper Group/PE Nesting"),
-            ["ibm/ibm-invalid-P50-ibm50i01.xml"] = Anomalies("Proper Group/PE Nesting"),
-            ["ibm/ibm-invalid-P51-ibm51i01.xml"] = Anomalies("Proper Group/PE Nesting"),
-            ["sun/el04"] = Anomalies("Unique Element Type Declaration"),
-            ["xmltest/invalid--002"] = Anomalies("Proper Group/PE Nesting"),
-            ["xmltest/invalid--005"] = Anomalies("Proper Declaration/PE Nesting"),
-            ["xmltest/invalid--006"] = Anomalies("Proper Declaration/PE Nesting"),
-            ["xmltest/invalid-not-sa-022"] = Anomalies("Proper Conditional Section/PE Nesting"),
         };
 }
