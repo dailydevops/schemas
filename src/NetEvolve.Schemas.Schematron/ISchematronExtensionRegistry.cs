@@ -13,6 +13,7 @@ public interface ISchematronExtensionRegistry
     /// <param name="localName">The local name of the instruction element.</param>
     /// <param name="instruction">The instruction.</param>
     /// <returns>This registry.</returns>
+    /// <exception cref="ArgumentException">The namespace is the XSLT or the Schematron namespace.</exception>
     ISchematronExtensionRegistry Add(
         string namespaceName,
         string localName,

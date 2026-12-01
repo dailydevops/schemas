@@ -44,7 +44,7 @@ internal sealed class XsltExtensionRegistry : IXsltInstructionRegistry
         _inner.TryGetSynthetic(kind, out instruction);
 
     /// <inheritdoc />
-    public bool IsAvailable(in XPathQName name) => _instructions.ContainsKey(name) || _inner.IsAvailable(in name);
+    public bool IsAvailable(in XPathQName name) => _inner.IsAvailable(in name);
 
     // A host registered instruction (#1712): the literal attributes go to the host, its text goes to the result.
     private sealed class Instruction(XPathQName name, SchematronExtensionInstruction instruction) : IXsltInstruction
