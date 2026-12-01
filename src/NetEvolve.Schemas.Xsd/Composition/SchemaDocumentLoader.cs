@@ -48,12 +48,12 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// </remarks>
 internal sealed class SchemaDocumentLoader
 {
-    private static readonly XsdRule SrcInclude = Rule("src-include");
-    private static readonly XsdRule SrcRedefine = Rule("src-redefine");
-    private static readonly XsdRule SrcExpredef = Rule("src-expredef");
-    private static readonly XsdRule SrcImport = Rule("src-import");
-    private static readonly XsdRule SrcOverride = Rule("src-override");
-    private static readonly XsdRule SchemaReference = Rule("schema_reference");
+    private static readonly XsdRule SrcInclude = XsdRuleLookup.Find(XsdRuleCodes.SrcInclude);
+    private static readonly XsdRule SrcRedefine = XsdRuleLookup.Find(XsdRuleCodes.SrcRedefine);
+    private static readonly XsdRule SrcExpredef = XsdRuleLookup.Find(XsdRuleCodes.SrcExpredef);
+    private static readonly XsdRule SrcImport = XsdRuleLookup.Find(XsdRuleCodes.SrcImport);
+    private static readonly XsdRule SrcOverride = XsdRuleLookup.Find(XsdRuleCodes.SrcOverride);
+    private static readonly XsdRule SchemaReference = XsdRuleLookup.Find(XsdRuleCodes.SchemaReference);
 
     private readonly IResourceResolver _resolver;
     private readonly ValidationLimits _limits;
@@ -134,19 +134,6 @@ internal sealed class SchemaDocumentLoader
         }
 
         return new SchemaDocumentSet(new List<SchemaUnit>(_units), new List<RedefinitionRestriction>(_restrictions));
-    }
-
-    private static XsdRule Rule(string id)
-    {
-        foreach (var rule in XsdRuleCatalog.All)
-        {
-            if (string.Equals(rule.Id, id, StringComparison.Ordinal))
-            {
-                return rule;
-            }
-        }
-
-        throw new InvalidOperationException($"The rule catalog has no rule {id}.");
     }
 
     private static string? TargetNamespaceOf(SchemaSyntaxNode root) => root.FindAttribute("targetNamespace");

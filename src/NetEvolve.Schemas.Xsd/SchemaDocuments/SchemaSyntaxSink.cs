@@ -333,15 +333,6 @@ internal sealed class SchemaSyntaxSink : IXmlSink
         }
     }
 
-    private void Report(DiagnosticCode code, DocumentLocation location, string message)
-    {
-        foreach (var rule in XsdRuleCatalog.All)
-        {
-            if (rule.Code == code)
-            {
-                _reporter.Report(rule, location, message);
-                return;
-            }
-        }
-    }
+    private void Report(DiagnosticCode code, DocumentLocation location, string message) =>
+        _reporter.Report(XsdRuleLookup.Find(code), location, message);
 }
