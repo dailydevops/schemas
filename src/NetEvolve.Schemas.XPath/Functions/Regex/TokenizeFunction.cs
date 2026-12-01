@@ -18,9 +18,10 @@ internal sealed class TokenizeFunction : BoundRegexFunction
 {
     /// <summary>Initializes a new instance of the <see cref="TokenizeFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
-    public TokenizeFunction(PatternCache cache)
-        : base("tokenize", 2, 3, [OptionalString, OneString, OneString], cache) { }
+    public TokenizeFunction(PatternCache cache, XPathVersionMask versions = XPathVersionMask.All)
+        : base("tokenize", 2, 3, [OptionalString, OneString, OneString], cache, versions) { }
 
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)

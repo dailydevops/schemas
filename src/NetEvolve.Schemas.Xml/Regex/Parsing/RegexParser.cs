@@ -55,6 +55,12 @@ public static class RegexParser
             return new(RegexError.LimitExceeded, limits.MaxPatternLength);
         }
 
+        // The flag q: the pattern is text, so the flag x does not remove anything and no character is special.
+        if ((syntax.Options & RegexOptions.Literal) != RegexOptions.None)
+        {
+            return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).RunLiteral();
+        }
+
         if ((syntax.Options & RegexOptions.FreeSpacing) == RegexOptions.None)
         {
             return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).Run();
@@ -212,6 +218,29 @@ public static class RegexParser
             return _pos < _p.Length
                 ? new(RegexError.Unbalanced, Original(_pos))
                 : new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options));
+        }
+
+        // The flag q: every code point is a character, which the flag i widens to its case variants.
+        internal RegexParseResult RunLiteral()
+        {
+            var start = _sp;
+            while (_pos < _p.Length)
+            {
+                if (!ReadCodePoint(out var codePoint))
+                {
+                    return new(_error, _errorPos);
+                }
+
+                Push(AddCharacter(codePoint));
+            }
+
+            var root = (_sp - start) switch
+            {
+                0 => Add(RegexNode.Empty()),
+                1 => _stack[--_sp],
+                _ => Add(RegexNode.Concat(LinkChildren(start))),
+            };
+            return new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options));
         }
 
         private readonly bool IsXPath => _dialect == RegexDialect.XPath;

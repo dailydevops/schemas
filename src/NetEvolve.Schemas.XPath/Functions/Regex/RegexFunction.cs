@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Regex;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Regex.Operations;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Strings;
@@ -14,13 +15,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// functions read the input through the <see cref="MatchSegmentEnumerator"/>.
 /// </summary>
 /// <remarks>
-/// Limitations: the dialect is that of the XPath regular expressions of the Xml package; the flag <c>q</c> of the later editions is an
+/// Limitations: the dialect is that of the XPath regular expressions of the Xml package; the flag <c>q</c> is valid only in the registration of XPath 3.0 and later, an
 /// invalid flag (FORX0001), and a step ceiling of the regex engine ends a function with the engine code of
 /// <see cref="RegexErrors.LimitExceeded"/>, although the specification defines an answer.
 /// </remarks>
 internal abstract class RegexFunction : TextFunction
 {
     private readonly PatternCache _cache;
+    private readonly XPathVersionMask _versions;
 
     /// <summary>Initializes a new instance of the <see cref="RegexFunction"/> class.</summary>
     /// <param name="localName">The local name.</param>
@@ -28,6 +30,7 @@ internal abstract class RegexFunction : TextFunction
     /// <param name="maxArity">The maximum number of arguments.</param>
     /// <param name="parameters">The declared parameter types.</param>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="localName"/>, <paramref name="parameters"/>, or <paramref name="cache"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="localName"/> is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The arity range is invalid, or the number of parameter types lies outside it.</exception>
@@ -36,17 +39,30 @@ internal abstract class RegexFunction : TextFunction
         int minArity,
         int maxArity,
         IReadOnlyList<XPathParameterType> parameters,
-        PatternCache cache
+        PatternCache cache,
+        XPathVersionMask versions = XPathVersionMask.All
     )
         : base(localName, minArity, maxArity, parameters)
     {
         ArgumentNullException.ThrowIfNull(cache);
 
         _cache = cache;
+        _versions = versions;
     }
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions => _versions;
 
     /// <summary>Gets the cache of the compiled patterns.</summary>
     internal PatternCache Cache => _cache;
+
+    /// <summary>Gets the operations of a pattern and its flags; the flag <c>q</c> is valid when this registration is not one of XPath 2.0.</summary>
+    /// <param name="pattern">The pattern.</param>
+    /// <param name="flags">The flag letters, the empty string for none.</param>
+    /// <returns>The operations.</returns>
+    /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
+    internal RegexOperations Compile(string pattern, string flags) =>
+        _cache.Get(pattern, flags, (_versions & XPathVersionMask.V20) == XPathVersionMask.None);
 
     /// <summary>Gets the operations of the pattern of a call: the second argument, with the flags at <paramref name="flagsIndex"/> when the call has them.</summary>
     /// <param name="arguments">The converted arguments of the call.</param>
@@ -54,5 +70,5 @@ internal abstract class RegexFunction : TextFunction
     /// <returns>The operations.</returns>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
     protected RegexOperations Compile(ReadOnlySpan<XdmSequence> arguments, int flagsIndex) =>
-        _cache.Get(Text(arguments[1]), flagsIndex < arguments.Length ? Text(arguments[flagsIndex]) : string.Empty);
+        Compile(Text(arguments[1]), flagsIndex < arguments.Length ? Text(arguments[flagsIndex]) : string.Empty);
 }

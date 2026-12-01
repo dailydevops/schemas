@@ -10,9 +10,10 @@ internal sealed class MatchesFunction : BoundRegexFunction
 {
     /// <summary>Initializes a new instance of the <see cref="MatchesFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
-    public MatchesFunction(PatternCache cache)
-        : base("matches", 2, 3, [OptionalString, OneString, OneString], cache) { }
+    public MatchesFunction(PatternCache cache, XPathVersionMask versions = XPathVersionMask.All)
+        : base("matches", 2, 3, [OptionalString, OneString, OneString], cache, versions) { }
 
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)
