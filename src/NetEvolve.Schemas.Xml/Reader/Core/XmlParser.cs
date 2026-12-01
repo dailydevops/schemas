@@ -2,8 +2,10 @@ namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Declarations;
 using NetEvolve.Schemas.Xml.Limits;
 using NetEvolve.Schemas.Xml.Namespaces;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
@@ -602,6 +604,19 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
         _doctypeSeen = true;
         sink.Doctype(in info);
+        if (_doctypeHandler is DtdDoctypeHandler { Declarations: { } declarations })
+        {
+            // Only a sink of a reference type is offered the event: a boxed copy of a struct sink would lose its state.
+#if NET9_0_OR_GREATER
+            var target = !typeof(TSink).IsValueType
+                ? Unsafe.As<TSink, object>(ref sink) as IXmlDoctypeDeclarationsSink
+                : null;
+#else
+            var target = !typeof(TSink).IsValueType ? sink as IXmlDoctypeDeclarationsSink : null;
+#endif
+            target?.DoctypeDeclarations(declarations);
+        }
+
         return true;
     }
 

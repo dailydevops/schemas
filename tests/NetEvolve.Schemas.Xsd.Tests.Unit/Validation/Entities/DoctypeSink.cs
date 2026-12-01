@@ -2,10 +2,11 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Entities;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>Forwards every reader event to the validator; the validator hands the document type declaration to the listeners.</summary>
-internal sealed class DoctypeSink(StreamingValidator validator) : IXmlSink
+internal sealed class DoctypeSink(StreamingValidator validator) : IXmlDoctypeDeclarationsSink
 {
     public XmlNameTable Names => validator.Names;
 
@@ -31,4 +32,6 @@ internal sealed class DoctypeSink(StreamingValidator validator) : IXmlSink
         validator.ProcessingInstruction(target, data);
 
     public void Doctype(in XmlDoctypeInfo doctype) => validator.Doctype(in doctype);
+
+    public void DoctypeDeclarations(IDtdDeclarations declarations) => validator.DoctypeDeclarations(declarations);
 }

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Entities;
 using System;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -13,15 +14,15 @@ public class DoctypeHookTests
 {
     private sealed class Recorder(ListenerInterest interest) : ValidationListener
     {
-        public string? Subset { get; private set; }
+        public IDtdDeclarations? Declarations { get; private set; }
         public int Calls { get; private set; }
 
         public override ListenerInterest Interest => interest;
 
-        public override void Doctype(in XmlDoctypeInfo doctype)
+        public override void Doctype(IDtdDeclarations declarations)
         {
             Calls++;
-            Subset = doctype.InternalSubset.ToString();
+            Declarations = declarations;
         }
     }
 
@@ -52,7 +53,7 @@ public class DoctypeHookTests
         Run(EntityFixture.Document("<!ENTITY a \"b\">", string.Empty), interested, other);
 
         await Assert.That(interested.Calls).IsEqualTo(1);
-        await Assert.That(interested.Subset).IsEqualTo("<!ENTITY a \"b\">");
+        await Assert.That(interested.Declarations!.GeneralEntities.ContainsKey("a")).IsTrue();
         await Assert.That(other.Calls).IsEqualTo(0);
     }
 

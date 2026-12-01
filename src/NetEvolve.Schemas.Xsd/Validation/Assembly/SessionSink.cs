@@ -3,13 +3,14 @@ namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>
 /// The sink of one run: forwards every reader event to the streaming validator and observes the cancellation token at every
 /// element boundary (design #146 DP-11).
 /// </summary>
-internal sealed class SessionSink : IXmlSink
+internal sealed class SessionSink : IXmlDoctypeDeclarationsSink
 {
     private readonly StreamingValidator _validator;
     private readonly CancellationToken _cancellationToken;
@@ -65,4 +66,7 @@ internal sealed class SessionSink : IXmlSink
 
     /// <inheritdoc />
     public void Doctype(in XmlDoctypeInfo doctype) => _validator.Doctype(in doctype);
+
+    /// <inheritdoc />
+    public void DoctypeDeclarations(IDtdDeclarations declarations) => _validator.DoctypeDeclarations(declarations);
 }

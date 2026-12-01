@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
@@ -75,8 +76,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     private ValidationListener[] _onDoctype = [];
     private ValidationListener[] _onContent = [];
 
-    private DoctypeCopy? _doctype;
-    private readonly XmlReaderLimits? _readerLimits;
+    private IDtdDeclarations? _declarations;
     private ValidationModel _model;
     private NameBinding _binding;
     private XsiTypeResolver _xsi;
@@ -135,7 +135,6 @@ internal sealed partial class StreamingValidator : IXmlSink
 
         _model = model;
         _hints = hints;
-        _readerLimits = readerLimits;
         _facetAssertions = facetAssertions;
         _inherited = typeAlternatives ? new InheritedAttributes() : null;
         _derivation = derivation;
@@ -234,22 +233,21 @@ internal sealed partial class StreamingValidator : IXmlSink
     public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) => _inText = false;
 
     /// <inheritdoc />
-    public void Doctype(in XmlDoctypeInfo doctype)
+    public void Doctype(in XmlDoctypeInfo doctype) { }
+
+    /// <summary>Hands the parsed declarations of the document type declaration to the interested listeners.</summary>
+    /// <param name="declarations">The declarations.</param>
+    internal void DoctypeDeclarations(IDtdDeclarations declarations)
     {
         for (var i = 0; i < _onDoctype.Length; i++)
         {
-            _onDoctype[i].Doctype(in doctype);
+            _onDoctype[i].Doctype(declarations);
         }
 
-        // A listener that a hint adds later has not seen the declaration.
+        // A listener that a hint adds later has not seen the declarations.
         if (_hints is not null)
         {
-            _doctype = new DoctypeCopy(
-                doctype.Name.ToString(),
-                doctype.PublicId.ToString(),
-                doctype.SystemId.ToString(),
-                doctype.InternalSubset.ToString()
-            );
+            _declarations = declarations;
         }
     }
 

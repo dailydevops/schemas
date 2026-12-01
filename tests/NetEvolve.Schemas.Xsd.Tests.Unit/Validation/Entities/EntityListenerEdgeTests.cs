@@ -4,6 +4,8 @@ using System;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -32,8 +34,48 @@ public class EntityListenerEdgeTests
         return (listener, collector);
     }
 
-    private static void Receive(EntityListener listener, string subset) =>
-        listener.Doctype(new XmlDoctypeInfo("r".AsSpan(), default, default, subset.AsSpan()));
+    private sealed class Capture : IXmlDoctypeDeclarationsSink
+    {
+        public IDtdDeclarations? Declarations { get; private set; }
+
+        public XmlNameTable Names { get; } = new SpanInterningNameTable(100);
+
+        public void StartDocument(in XmlDeclaration declaration) { }
+
+        public void EndDocument() { }
+
+        public void StartElement(XmlName name, XmlPosition position) { }
+
+        public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) { }
+
+        public void Attribute(XmlName name, ReadOnlySpan<char> value) { }
+
+        public void EndAttributes() { }
+
+        public void EndElement(XmlName name) { }
+
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) { }
+
+        public void Comment(ReadOnlySpan<char> text) { }
+
+        public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) { }
+
+        public void Doctype(in XmlDoctypeInfo doctype) { }
+
+        public void DoctypeDeclarations(IDtdDeclarations declarations) => Declarations = declarations;
+    }
+
+    // The declarations come from the reader, the way the validator receives them.
+    private static void Receive(EntityListener listener, string subset)
+    {
+        var sink = new Capture();
+        using var reader = XmlPipelineReader.Create(
+            ("<!DOCTYPE r [" + subset + "]><r/>").AsSpan(),
+            XmlReaderOptions.Default.WithDtdProcessing(true)
+        );
+        _ = reader.Pump(ref sink);
+        listener.Doctype(sink.Declarations!);
+    }
 
     private static void Attribute(EntityListener listener, IXsdComponent? type, string value) =>
         listener.Attribute(new AttributeInfo(1, default, Here, null, value.AsSpan(), type, true, false));
@@ -111,18 +153,6 @@ public class EntityListenerEdgeTests
     }
 
     [Test]
-    public async Task Doctype_ThatIsNotWellFormed_LeavesEveryValueInvalid()
-    {
-        var (listener, collector) = Begin("<!ENTITY pic SYSTEM");
-
-        Value(listener, SchemaFixture.Simple("ENTITY"), "pic");
-
-        var issues = collector.ToResult().Issues;
-        await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("no document type declaration");
-    }
-
-    [Test]
     public async Task Doctype_ReceivedTwice_KeepsOnlyTheLastDeclarations()
     {
         var (listener, collector) = Begin("<!NOTATION g SYSTEM \"g\"><!ENTITY first SYSTEM \"f.gif\" NDATA g>");
@@ -150,24 +180,6 @@ public class EntityListenerEdgeTests
         Value(listener, SchemaFixture.Simple("ENTITY"), "pic");
 
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(1);
-    }
-
-    [Test]
-    public async Task Limits_OfTheListener_BoundTheParseOfTheDeclarations()
-    {
-        var limits = ValidationLimits.Default;
-        var collector = new ValidationIssueCollector(limits);
-        var listener = new EntityListener(new ScriptedAssessor(), XmlReaderLimits.Default.WithMaxNameLength(4));
-        listener.BeginRun(
-            new ValidationRunContext(limits, new SpanInterningNameTable(100), new XsdIssueReporter(collector))
-        );
-        Receive(listener, "<!NOTATION g SYSTEM \"g\"><!ENTITY longname SYSTEM \"p.gif\" NDATA g>");
-
-        Value(listener, SchemaFixture.Simple("ENTITY"), "longname");
-
-        var issues = collector.ToResult().Issues;
-        await Assert.That(issues.Count).IsEqualTo(1);
-        await Assert.That(issues[0].Message).Contains("no document type declaration");
     }
 
     private static IXsdComponent BuiltIn(string local)
