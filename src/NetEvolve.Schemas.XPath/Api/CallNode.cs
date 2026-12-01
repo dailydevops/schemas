@@ -62,6 +62,7 @@ internal sealed class CallNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        context.Charge(1);
         if (_producer is not null && ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance))
         {
             return EvaluateOverList(context);

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
@@ -12,10 +13,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 public sealed class XPathEvaluationContext : IDisposable
 {
     private const int MaxTimezoneMinutes = 14 * 60;
+    private const int TokenCheckInterval = 1024;
 
     private bool _disposed;
     private int _implicitTimezoneMinutes;
     private DateTimeOffset? _currentDateTime;
+    private int _unitsSinceCheck;
     private XPathLimits _limits = XPathLimits.Default;
     private IXdmTypeAnnotationSource _annotations = UntypedAnnotationSource.Instance;
 
@@ -64,6 +67,41 @@ public sealed class XPathEvaluationContext : IDisposable
             ArgumentNullException.ThrowIfNull(value);
 
             _limits = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the work budget of the run; <see langword="null"/> for none. Every evaluation charges one unit per node an axis step
+    /// visits, per function call, and per <see langword="for"/> iteration, and ends with the engine diagnostic XP0010 once the budget is spent.
+    /// Stays through <see cref="Reset"/>, so the units of several evaluations add up.
+    /// </summary>
+    public XPathWorkBudget? WorkBudget { get; set; }
+
+    /// <summary>
+    /// Gets or sets the token that cancels an evaluation: it is checked every 1,024 charged units, and a cancelled token ends the
+    /// evaluation with an <see cref="OperationCanceledException"/>. Stays through <see cref="Reset"/>.
+    /// </summary>
+    public CancellationToken CancellationToken { get; set; }
+
+    /// <summary>Charges work units to the budget and checks the token every 1,024 units.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <exception cref="XPathException">The work budget is spent (XP0010).</exception>
+    /// <exception cref="OperationCanceledException">The token is cancelled.</exception>
+    internal void Charge(long units)
+    {
+        if (WorkBudget is { } budget && !budget.Charge(units))
+        {
+            throw XPathLimitErrors.WorkBudget(budget.Limit);
+        }
+
+        if (CancellationToken.CanBeCanceled)
+        {
+            _unitsSinceCheck = (int)Math.Min(_unitsSinceCheck + units, int.MaxValue);
+            if (_unitsSinceCheck >= TokenCheckInterval)
+            {
+                _unitsSinceCheck = 0;
+                CancellationToken.ThrowIfCancellationRequested();
+            }
         }
     }
 

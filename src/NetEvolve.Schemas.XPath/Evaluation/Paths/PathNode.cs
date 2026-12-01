@@ -299,16 +299,23 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             context.Limits.MaxSequenceSize,
             limit > 0 ? results.Count + limit : 0
         );
-        _ = Walk(0, start, ref state, ref results);
+        _ = Walk(context, 0, start, ref state, ref results);
     }
 
-    private bool Walk(int index, in XPathNode node, ref WalkState state, ref XdmItemList results)
+    private bool Walk(
+        XPathEvaluationContext context,
+        int index,
+        in XPathNode node,
+        ref WalkState state,
+        ref XdmItemList results
+    )
     {
         var steps = _direct!;
         var last = index == steps.Length - 1;
         var iterator = new XPathAxisIterator(node, steps[index].Axis, state.Matchers[index]);
         while (iterator.MoveNext())
         {
+            context.Charge(1);
             if (!last)
             {
                 // The list pipeline holds the nodes of a step in one list, which the sequence size limit bounds.
@@ -317,7 +324,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
                     throw XPathLimitErrors.SequenceSize(state.SizeLimit, _location);
                 }
 
-                if (!Walk(index + 1, iterator.Current, ref state, ref results))
+                if (!Walk(context, index + 1, iterator.Current, ref state, ref results))
                 {
                     return false;
                 }

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Limits;
 
 using System.Globalization;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -32,6 +33,9 @@ internal static class XPathLimitErrors
 
     /// <summary>The absolute scale of a decimal is above <see cref="XPathLimits.MaxDecimalScale"/>.</summary>
     internal static readonly XPathErrorCode DecimalScaleExceeded = new(EngineNamespace, "XP0009");
+
+    /// <summary>The work charged to the <see cref="XPathWorkBudget"/> of the evaluation context exceeds its limit.</summary>
+    internal static readonly XPathErrorCode WorkBudgetExceeded = new(EngineNamespace, "XP0010");
 
     /// <summary>Builds the exception for a breach of <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>
     /// <param name="limit">The configured value.</param>
@@ -74,6 +78,12 @@ internal static class XPathLimitErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException DecimalScale(int limit, in SourceSpan location) =>
         Breach(DecimalScaleExceeded, nameof(XPathLimits.MaxDecimalScale), limit, location);
+
+    /// <summary>Builds the exception for a spent <see cref="XPathWorkBudget"/>.</summary>
+    /// <param name="limit">The limit of the budget.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException WorkBudget(long limit) =>
+        Breach(WorkBudgetExceeded, nameof(XPathEvaluationContext.WorkBudget), limit, default);
 
     // Built on the failure path only; the checks themselves compare and call this.
     private static XPathException Breach(XPathErrorCode code, string name, long limit, in SourceSpan location) =>

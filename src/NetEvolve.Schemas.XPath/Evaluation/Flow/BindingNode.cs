@@ -69,6 +69,7 @@ internal abstract class BindingNode : ExecutableNode
                 {
                     for (var value = first; ; value++)
                     {
+                        context.Charge(1);
                         variables.Set(_name, XdmItem.FromInteger(value));
                         if (!Visit(context, ref state))
                         {
@@ -91,6 +92,7 @@ internal abstract class BindingNode : ExecutableNode
             var count = items.Count;
             for (var i = 0; i < count; i++)
             {
+                context.Charge(1);
                 variables.Set(_name, items[i]);
                 if (!Visit(context, ref state))
                 {

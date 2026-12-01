@@ -173,11 +173,13 @@ namespace NetEvolve.Schemas.XPath.Context
     {
         public XPathEvaluationContext() { }
         public System.Collections.Generic.IDictionary<string, System.Collections.Generic.IReadOnlyList<string>> AvailableCollections { get; }
+        public System.Threading.CancellationToken CancellationToken { get; set; }
         public string? DefaultCollection { get; set; }
         public string? DefaultLanguage { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathHostSlots Host { get; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
+        public NetEvolve.Schemas.XPath.Limits.XPathWorkBudget? WorkBudget { get; set; }
         public void Dispose() { }
         public void Reset() { }
         public void SetContextItem(in NetEvolve.Schemas.XPath.Xdm.Values.XdmItem item, int position, System.Func<int> sizeProvider) { }
@@ -267,6 +269,17 @@ namespace NetEvolve.Schemas.XPath.Errors
         public XPathException(string code, string message, NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? errorObject) { }
         public NetEvolve.Schemas.XPath.Errors.XPathDiagnostic Diagnostic { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence? ErrorObject { get; }
+    }
+}
+namespace NetEvolve.Schemas.XPath.Limits
+{
+    public sealed class XPathWorkBudget
+    {
+        public XPathWorkBudget(long limit) { }
+        public bool IsExhausted { get; }
+        public long Limit { get; }
+        public long Used { get; }
+        public bool Charge(long units) { }
     }
 }
 namespace NetEvolve.Schemas.XPath.Xdm.Nodes
