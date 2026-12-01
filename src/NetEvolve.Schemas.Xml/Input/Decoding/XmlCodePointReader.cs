@@ -35,6 +35,25 @@ internal static class XmlCodePointReader
         out int codePoint
     )
     {
+        var mode = 0;
+        return Read(encoding, source, ref mode, out consumed, out codePoint);
+    }
+
+    /// <summary>Reads one code point of an encoding that may carry a shift state.</summary>
+    /// <param name="encoding">The encoding of the bytes.</param>
+    /// <param name="source">The bytes, starting at the first byte of a sequence.</param>
+    /// <param name="mode">The shift state of ISO-2022-JP; updated only when the status is <see cref="ReadStatus.Ok"/>.</param>
+    /// <param name="consumed">The number of bytes of the sequence when the status is <see cref="ReadStatus.Ok"/>.</param>
+    /// <param name="codePoint">The code point when the status is <see cref="ReadStatus.Ok"/>; <c>-1</c> for an escape sequence that yields no character.</param>
+    /// <returns>The status.</returns>
+    internal static ReadStatus Read(
+        XmlInputEncoding encoding,
+        ReadOnlySpan<byte> source,
+        ref int mode,
+        out int consumed,
+        out int codePoint
+    )
+    {
         consumed = 0;
         codePoint = 0;
         if (source.Length == 0)
@@ -54,6 +73,7 @@ internal static class XmlCodePointReader
                 ReadEbcdic(encoding, source, out consumed, out codePoint),
             XmlInputEncoding.EucJp => ReadEucJp(source, out consumed, out codePoint),
             XmlInputEncoding.ShiftJis => ReadShiftJis(source, out consumed, out codePoint),
+            XmlInputEncoding.Iso2022Jp => ReadIso2022Jp(source, ref mode, out consumed, out codePoint),
             _ => ReadSingleByte(source, 0xFF, out consumed, out codePoint),
         };
     }
@@ -132,6 +152,104 @@ internal static class XmlCodePointReader
 
         var trail = source[1];
         if (trail is < 0x40 or 0x7F or > 0xFC || !XmlShiftJisTables.TryMap(codePoint, trail, out var value))
+        {
+            return ReadStatus.Invalid;
+        }
+
+        consumed = 2;
+        codePoint = value;
+        return ReadStatus.Ok;
+    }
+
+    // ISO-2022-JP (RFC 1468): 7-bit bytes, ASCII (ESC ( B), JIS X 0201 Roman (ESC ( J) and JIS X 0208 (ESC $ @, ESC $ B, mode 2,
+    // mapped through the EUC-JP table). Controls below 0x21 are single characters in every mode; SO, SI and bytes from 0x80 are malformed.
+    private static ReadStatus ReadIso2022Jp(
+        ReadOnlySpan<byte> source,
+        ref int mode,
+        out int consumed,
+        out int codePoint
+    )
+    {
+        consumed = 1;
+        codePoint = source[0];
+        if (codePoint == 0x1B)
+        {
+            if (source.Length < 2)
+            {
+                return ReadStatus.NeedMoreData;
+            }
+
+            var intro = source[1];
+            if (intro != (byte)'(' && intro != (byte)'$')
+            {
+                return ReadStatus.Invalid;
+            }
+
+            if (source.Length < 3)
+            {
+                return ReadStatus.NeedMoreData;
+            }
+
+            var final = source[2];
+            var next =
+                intro == (byte)'('
+                    ? final switch
+                    {
+                        (byte)'B' => 0,
+                        (byte)'J' => 1,
+                        _ => -1,
+                    }
+                : final is (byte)'@' or (byte)'B' ? 2
+                : -1;
+            if (next < 0)
+            {
+                return ReadStatus.Invalid;
+            }
+
+            mode = next;
+            consumed = 3;
+            codePoint = -1;
+            return ReadStatus.Ok;
+        }
+
+        if (codePoint is 0x0E or 0x0F or >= 0x80)
+        {
+            return ReadStatus.Invalid;
+        }
+
+        if (codePoint < 0x21 || (mode != 2 && codePoint == 0x7F))
+        {
+            return ReadStatus.Ok;
+        }
+
+        if (mode == 1)
+        {
+            codePoint = codePoint switch
+            {
+                0x5C => 0xA5,
+                0x7E => 0x203E,
+                _ => codePoint,
+            };
+            return ReadStatus.Ok;
+        }
+
+        if (mode == 0)
+        {
+            return ReadStatus.Ok;
+        }
+
+        if (codePoint == 0x7F)
+        {
+            return ReadStatus.Invalid;
+        }
+
+        if (source.Length < 2)
+        {
+            return ReadStatus.NeedMoreData;
+        }
+
+        var trail = source[1];
+        if (trail is < 0x21 or > 0x7E || !XmlEucJpTables.TryMap(codePoint | 0x80, trail | 0x80, out var value))
         {
             return ReadStatus.Invalid;
         }
