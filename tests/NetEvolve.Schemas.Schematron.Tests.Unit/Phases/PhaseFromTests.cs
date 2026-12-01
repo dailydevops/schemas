@@ -100,4 +100,47 @@ public class PhaseFromTests
 
         await Assert.That(result.Issues.Count).IsEqualTo(2);
     }
+
+    private static async Task<bool> IsValid(string schema, string instance, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validator = await SchemaValidator.ForSchematron(schema).WithPhase("scoped").BuildAsync(cancellationToken);
+        return (await validator.ValidateAsync(instance.AsMemory(), cancellationToken: cancellationToken)).IsValid;
+    }
+
+    [Test]
+    public async Task FromWithDynamicError_FailsTheRun(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(await IsValid(Schema("error()"), Instance, cancellationToken)).IsFalse();
+    }
+
+    [Test]
+    public async Task FromReadingAFailedVariable_FailsTheRun(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = Schema("$bad")
+            .Replace("<sch:active", "<sch:let name=\"bad\" value=\"error()\"/><sch:active", StringComparison.Ordinal);
+
+        await Assert.That(await IsValid(schema, Instance, cancellationToken)).IsFalse();
+    }
+
+    [Test]
+    public async Task FromFailing_FailsTheRunEvenWhenWhenIsFalse(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // from is evaluated before when: a false when must not hide the failed selection.
+        await Assert.That(await IsValid(Schema("error()", "false()"), Instance, cancellationToken)).IsFalse();
+    }
+
+    [Test]
+    public async Task FromWithEmptySelection_StillEvaluatesWhen(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // An empty selection is not an error; when still runs and its failure fails the run.
+        await Assert.That(await IsValid(Schema("/doc/none", "error()"), Instance, cancellationToken)).IsFalse();
+    }
 }

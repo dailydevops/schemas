@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Phases;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Phases;
 
 using System;
 using System.Collections.Generic;
