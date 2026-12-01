@@ -85,7 +85,7 @@ public class SubstitutionGroupPipelineTests
         var compilation = Compile(
             Schema(
                 Types
-                    + "<xs:element name=\"a\" type=\"t:b\"/><xs:element name=\"b\" type=\"t:b\"/><xs:element name=\"m\" substitutionGroup=\"t:a t:b\"/>"
+                    + "<xs:element name=\"a\" type=\"t:d\"/><xs:element name=\"b\" type=\"t:b\"/><xs:element name=\"m\" substitutionGroup=\"t:a t:b\"/>"
             ),
             XsdVersion.V11
         );
@@ -93,7 +93,7 @@ public class SubstitutionGroupPipelineTests
         await Assert.That(compilation.IsValid).IsTrue();
         await Assert
             .That(Get<ElementDeclaration>(compilation, XsdComponentKind.ElementDeclaration, "m").TypeDefinition)
-            .IsSameReferenceAs(Get(compilation, XsdComponentKind.ComplexType, "b"));
+            .IsSameReferenceAs(Get(compilation, XsdComponentKind.ComplexType, "d"));
     }
 
     [Test]
