@@ -319,5 +319,7 @@ the XSD part rows are published through the job summary path. Run the explicit X
 `XstsConformanceTests` and never run a whole `Qt3Xp3ConformanceTests` class: its `Baseline_Regenerate` test deletes the
 baselines.
 
-Not generated yet: the packaging READMEs (they state no figures), the remaining Schematron rule-set rows, and the
-workflow wiring (a post-merge refresh on `main` or a `--check` step, and the pack job).
+The `Conformance` workflow runs the generator with `--check` after a merge to `main` (called from `pack-verify.yml`) and on
+demand, never on a pull request. A stale block therefore fails the run on `main`; refresh it with the commands above.
+
+Not generated yet: the packaging READMEs (they state no figures) and the remaining Schematron rule-set rows.
