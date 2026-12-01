@@ -17,7 +17,7 @@ using System.Runtime.InteropServices;
 /// <remarks>
 /// Not thread-safe. The byte order mark found by detection is consumed here, not by the caller, and its bytes count in
 /// the offsets. Limitation: only UTF-8, UTF-16 and UCS-4 (octet orders 1234 and 4321), ISO-8859-1 and US-ASCII are
-/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62); every other encoding is <c>XML4001</c> unless the caller-supplied
+/// decoded, and the EBCDIC code pages IBM037, IBM500 and IBM1047 from embedded tables (DEF-62), and EUC-JP (code sets 0 to 2, #1700); every other encoding is <c>XML4001</c> unless the caller-supplied
 /// hook resolves the declared name (DEF-64 stays open). Declared names are matched ASCII case-insensitively.
 /// </remarks>
 internal sealed class XmlInputDecoder
@@ -39,6 +39,7 @@ internal sealed class XmlInputDecoder
         Cp037,
         Cp500,
         Cp1047,
+        EucJp,
         Custom,
     }
 
@@ -383,7 +384,9 @@ internal sealed class XmlInputDecoder
     /// <c>UTF-32</c>, <c>UTF-32BE</c> and <c>UTF-32LE</c>. IANA aliases such as <c>UTF8</c>, <c>ASCII</c>, <c>latin1</c>
     /// or <c>ISO_8859-1</c> are <c>XML4001</c> unless the hook resolves them. The EBCDIC pages are <c>IBM037</c>, <c>CP037</c>,
     /// <c>EBCDIC-CP-US</c>, <c>EBCDIC-CP-CA</c>, <c>EBCDIC-CP-WT</c>, <c>EBCDIC-CP-NL</c>, <c>IBM500</c>, <c>CP500</c>,
-    /// <c>EBCDIC-CP-BE</c>, <c>EBCDIC-CP-CH</c>, <c>IBM1047</c> and <c>CP1047</c>; they need EBCDIC input. A name the
+    /// <c>EBCDIC-CP-BE</c>, <c>EBCDIC-CP-CH</c>, <c>IBM1047</c> and <c>CP1047</c>; they need EBCDIC input. EUC-JP is
+    /// <c>EUC-JP</c>, <c>EUC_JP</c>, <c>EUCJP</c>, <c>Extended_UNIX_Code_Packed_Format_for_Japanese</c> and <c>csEUCPkdFmtJapanese</c>; it needs
+    /// ASCII-compatible input without a byte order mark. A name the
     /// hook resolves is accepted for ASCII-compatible input without a byte order mark and for EBCDIC input.
     /// </remarks>
     internal bool TryConfirmEncoding(ReadOnlySpan<char> declaredName, out XmlDecodingError error)
@@ -461,6 +464,7 @@ internal sealed class XmlInputDecoder
             Declared.Cp037 => XmlInputEncoding.Cp037,
             Declared.Cp500 => XmlInputEncoding.Cp500,
             Declared.Cp1047 => XmlInputEncoding.Cp1047,
+            Declared.EucJp => XmlInputEncoding.EucJp,
             Declared.Custom => XmlInputEncoding.Custom,
             _ => detected,
         };
@@ -468,7 +472,7 @@ internal sealed class XmlInputDecoder
         return declared switch
         {
             Declared.Utf8 => detected == XmlInputEncoding.Utf8,
-            Declared.Latin1 or Declared.Ascii => detected == XmlInputEncoding.Utf8 && !bom,
+            Declared.Latin1 or Declared.Ascii or Declared.EucJp => detected == XmlInputEncoding.Utf8 && !bom,
             // Section 4.3.3: UTF-16 requires a byte order mark; the sniffed pattern alone is not enough.
             Declared.Utf16 => isUtf16 && bom,
             Declared.Ucs4 => isUcs4,
@@ -498,6 +502,12 @@ internal sealed class XmlInputDecoder
         : Is(name, "IBM500") || Is(name, "CP500") || Is(name, "EBCDIC-CP-BE") || Is(name, "EBCDIC-CP-CH")
             ? Declared.Cp500
         : Is(name, "IBM1047") || Is(name, "CP1047") ? Declared.Cp1047
+        : Is(name, "EUC-JP")
+        || Is(name, "EUC_JP")
+        || Is(name, "EUCJP")
+        || Is(name, "EXTENDED_UNIX_CODE_PACKED_FORMAT_FOR_JAPANESE")
+        || Is(name, "CSEUCPKDFMTJAPANESE")
+            ? Declared.EucJp
         : Declared.Unknown;
 
     private void Restart(XmlInputEncoding encoding)
