@@ -69,6 +69,6 @@ public class ComplexTypeBaselineTests
         await Assert
             .That(tracked.Select(row => row[1]).OrderBy(id => id, StringComparer.Ordinal))
             .IsEquivalentTo(Failing10(testSet));
-        await Assert.That(tracked.Where(row => !row[2].StartsWith('#', StringComparison.Ordinal))).IsEmpty();
+        await Assert.That(tracked.Where(row => row[2][0] != '#')).IsEmpty();
     }
 }
