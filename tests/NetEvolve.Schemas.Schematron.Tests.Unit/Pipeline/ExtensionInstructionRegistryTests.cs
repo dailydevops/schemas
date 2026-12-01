@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -116,5 +117,44 @@ public class ExtensionInstructionRegistryTests
 
     [Test]
     public async Task WithExtensions_NullConfigure_Throws() =>
-        await Assert.That(() => Builder(Schema("v")).WithExtensions(null!)).Throws<System.ArgumentNullException>();
+        await Assert.That(() => Builder(Schema("v")).WithExtensions(null!)).Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task RegisteredInstruction_LastRegistrationWins()
+    {
+        var schema = Schema("v=<ex:hello/>", " xsl:extension-element-prefixes=\"ex\"");
+        var builder = Builder(schema)
+            .WithExtensions(registry => registry.Add("urn:ex", "hello", _ => "one").Add("urn:ex", "hello", _ => "two"));
+
+        await Assert.That(Run(builder)).IsEqualTo("v=two");
+    }
+
+    [Test]
+    public async Task Add_NullOrEmptyArguments_Throw()
+    {
+        await Assert
+            .That(() => Builder(Schema("v")).WithExtensions(r => r.Add(null!, "hello", _ => "")))
+            .Throws<ArgumentNullException>();
+        await Assert
+            .That(() => Builder(Schema("v")).WithExtensions(r => r.Add("urn:ex", null!, _ => "")))
+            .Throws<ArgumentNullException>();
+        await Assert
+            .That(() => Builder(Schema("v")).WithExtensions(r => r.Add("urn:ex", "hello", null!)))
+            .Throws<ArgumentNullException>();
+        await Assert
+            .That(() => Builder(Schema("v")).WithExtensions(r => r.Add("", "hello", _ => "")))
+            .Throws<ArgumentException>();
+    }
+
+    [Test]
+    [Arguments("http://www.w3.org/1999/XSL/Transform")]
+    [Arguments("http://purl.oclc.org/dsdl/schematron")]
+    public async Task Add_XsltOrSchematronNamespace_Throws(string namespaceName)
+    {
+        ArgumentNullException.ThrowIfNull(namespaceName);
+
+        await Assert
+            .That(() => Builder(Schema("v")).WithExtensions(r => r.Add(namespaceName, "hello", _ => "")))
+            .Throws<ArgumentException>();
+    }
 }
