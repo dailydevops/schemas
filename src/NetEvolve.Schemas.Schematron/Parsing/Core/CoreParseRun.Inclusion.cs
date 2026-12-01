@@ -8,8 +8,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Limitations: <c>include</c> is read in <c>schema</c>, <c>library</c>, <c>pattern</c>, <see langword="group"/>, and <c>rule</c>; in
-/// <c>diagnostics</c> and <c>phase</c> it stays <c>SCH-UNSUPPORTED</c>. <c>extends</c> is read in <c>rule</c> only (top-level
+/// Limitations: <c>include</c> is read in <c>schema</c>, <c>library</c>, <c>pattern</c>, <see langword="group"/>, <c>rule</c>,
+/// <c>diagnostics</c>, and <c>phase</c>. <c>extends</c> is read in <c>rule</c> only (top-level
 /// <c>extends</c> is #389). An included document is parsed as a fragment of one of the roots listed at
 /// <see cref="FragmentTarget"/>; the other roots the grammar allows at the place report <see cref="FragmentStatus.Unsupported"/>.
 /// </para>
@@ -54,6 +54,9 @@ internal sealed partial class CoreParseRun
             CoreElement.Rule => ParseRule(root),
             CoreElement.Assert => ParseAssert(root),
             CoreElement.Report => ParseReport(root),
+            CoreElement.Diagnostic => ParseDiagnostic(root),
+            CoreElement.Let => ParseLet(root),
+            CoreElement.Active => ParseActive(root),
             _ => ParseParagraph(root),
         };
         return _failed || fragment is null ? FragmentStatus.Failed : FragmentStatus.Parsed;
@@ -65,6 +68,8 @@ internal sealed partial class CoreParseRun
             FragmentTarget.Container => kind is CoreElement.Library or CoreElement.Pattern or CoreElement.Group,
             FragmentTarget.Pattern => kind == CoreElement.Rule,
             FragmentTarget.Rule => kind is CoreElement.Assert or CoreElement.Report or CoreElement.Paragraph,
+            FragmentTarget.Diagnostics => kind == CoreElement.Diagnostic,
+            FragmentTarget.Phase => kind is CoreElement.Paragraph or CoreElement.Let or CoreElement.Active,
             FragmentTarget.LibraryOrRule => kind is CoreElement.Library or CoreElement.Rule,
             _ => kind == CoreElement.Library,
         };
@@ -98,12 +103,21 @@ internal sealed partial class CoreParseRun
         int index = 0,
         int letIndex = 0,
         int parameterIndex = 0,
-        int foreignIndex = 0
+        int foreignIndex = 0,
+        int paragraphIndex = 0
     )
     {
         var href = Required(element, "href");
         RejectChildren(element, "include");
-        return new SchematronInclude(Location(element), href, index, letIndex, parameterIndex, foreignIndex)
+        return new SchematronInclude(
+            Location(element),
+            href,
+            index,
+            letIndex,
+            parameterIndex,
+            foreignIndex,
+            paragraphIndex
+        )
         {
             Language = InheritedLanguage(element),
         };

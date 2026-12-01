@@ -30,7 +30,7 @@ internal sealed partial class ResolveRun
                     schema.DefaultPhase,
                     schema.QueryBinding,
                     schema.Namespaces,
-                    schema.Phases,
+                    RebuildPhases(schema.Phases),
                     schemaParts.Rules.ToArray(),
                     schemaParts.Foreign.ToArray()
                 )
@@ -65,7 +65,7 @@ internal sealed partial class ResolveRun
         var parts = new ContainerParts
         {
             Title = container.Title,
-            Diagnostics = container.Diagnostics,
+            Diagnostics = RebuildDiagnostics(container.Diagnostics),
             Properties = container.Properties,
         };
         parts.Paragraphs.AddRange(container.Paragraphs);
@@ -98,6 +98,70 @@ internal sealed partial class ResolveRun
         }
 
         return parts;
+    }
+
+    private SchematronDiagnostics? RebuildDiagnostics(SchematronDiagnostics? diagnostics)
+    {
+        if (diagnostics is null || diagnostics.Includes.Count == 0)
+        {
+            return diagnostics;
+        }
+
+        var items = new List<SchematronDiagnostic>(diagnostics.Items.Count + diagnostics.Includes.Count);
+        Interleave(
+            diagnostics.Items,
+            items,
+            diagnostics.Includes,
+            static i => i.Index,
+            static resolved => resolved is SchematronDiagnostic d ? [d] : Array.Empty<SchematronDiagnostic>()
+        );
+        return new SchematronDiagnostics(diagnostics.Location, items);
+    }
+
+    private SchematronPhase[] RebuildPhases(IReadOnlyList<SchematronPhase> phases)
+    {
+        var rebuilt = new SchematronPhase[phases.Count];
+        for (var i = 0; i < rebuilt.Length; i++)
+        {
+            rebuilt[i] = RebuildPhase(phases[i]);
+        }
+
+        return rebuilt;
+    }
+
+    private SchematronPhase RebuildPhase(SchematronPhase phase)
+    {
+        if (phase.Includes.Count == 0)
+        {
+            return phase;
+        }
+
+        var paragraphs = new List<SchematronParagraph>();
+        var lets = new List<SchematronLet>();
+        var actives = new List<SchematronActive>();
+        var includes = phase.Includes;
+        Interleave(
+            phase.Paragraphs,
+            paragraphs,
+            includes,
+            static i => i.ParagraphIndex,
+            static r => r is SchematronParagraph p ? [p] : Array.Empty<SchematronParagraph>()
+        );
+        Interleave(
+            phase.Lets,
+            lets,
+            includes,
+            static i => i.LetIndex,
+            static r => r is SchematronLet l ? [l] : Array.Empty<SchematronLet>()
+        );
+        Interleave(
+            phase.Actives,
+            actives,
+            includes,
+            static i => i.Index,
+            static r => r is SchematronActive a ? [a] : Array.Empty<SchematronActive>()
+        );
+        return new SchematronPhase(phase.Location, phase.Id, phase.From, phase.When, paragraphs, lets, actives);
     }
 
     // The own entries in order, with the contribution of each include before the entry its index names.

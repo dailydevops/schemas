@@ -735,6 +735,65 @@ public class ModelResolverTests
     }
 
     [Test]
+    public async Task Include_DiagnosticInDiagnostics_SplicesAtThePositionOfTheInclude()
+    {
+        var files = new FakeResources().Add("file:///s/d.sch", El("diagnostic", " id=\"dx\"", "x"));
+        var diagnostics = El(
+            "diagnostics",
+            string.Empty,
+            El("diagnostic", " id=\"d1\"", "a") + Include("d.sch") + El("diagnostic", " id=\"d2\"", "b")
+        );
+
+        var outcome = Resolve(Schema(diagnostics + Pattern("p")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        var items = outcome.Schema.Diagnostics!.Items;
+        await Assert.That(items.Count).IsEqualTo(3);
+        await Assert.That(items[0].Id).IsEqualTo("d1");
+        await Assert.That(items[1].Id).IsEqualTo("dx");
+        await Assert.That(items[1].Location.Source).IsEqualTo("file:///s/d.sch");
+        await Assert.That(items[2].Id).IsEqualTo("d2");
+        await Assert.That(outcome.Schema.Diagnostics!.Includes.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Include_ActiveLetAndParagraphInPhase_SpliceIntoTheirLists()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/a.sch", El("active", " pattern=\"pa\"", string.Empty))
+            .Add("file:///s/l.sch", El("let", " name=\"v\" value=\"1\"", string.Empty))
+            .Add("file:///s/p.sch", El("p", string.Empty, "t"));
+        var phase = El(
+            "phase",
+            " id=\"ph\"",
+            Include("p.sch") + Include("l.sch") + El("active", " pattern=\"p1\"", string.Empty) + Include("a.sch")
+        );
+
+        var outcome = Resolve(Schema(phase + Pattern("p1") + Pattern("pa")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        var resolved = outcome.Schema.Phases[0];
+        await Assert.That(resolved.Paragraphs.Count).IsEqualTo(1);
+        await Assert.That(resolved.Lets.Count).IsEqualTo(1);
+        await Assert.That(resolved.Lets[0].Name).IsEqualTo("v");
+        await Assert.That(resolved.Actives.Count).IsEqualTo(2);
+        await Assert.That(resolved.Actives[0].Pattern).IsEqualTo("p1");
+        await Assert.That(resolved.Actives[1].Pattern).IsEqualTo("pa");
+        await Assert.That(resolved.Includes.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Include_WrongRootInDiagnostics_ReportsModuleInvalid()
+    {
+        var files = new FakeResources().Add("file:///s/x.sch", Pattern("px"));
+
+        var outcome = Resolve(Schema(El("diagnostics", string.Empty, Include("x.sch")) + Pattern("p")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
     public async Task Include_RootAllowedByTheGrammarButNotRead_ReportsUnsupported()
     {
         var files = new FakeResources().Add("file:///s/ph.sch", El("phase", " id=\"ph\"", string.Empty));

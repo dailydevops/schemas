@@ -134,22 +134,62 @@ public class CoreParserInclusionTests
         );
 
     [Test]
-    public async Task Include_InDiagnostics_StaysUnsupported() =>
-        await AssertSingle(
-            E("schema", 1, 1, E("diagnostics", 2, 3, E("include", 3, 5, A("href", "x"))), E("pattern", 4, 3)),
-            SchematronDiagnosticCodes.Unsupported,
-            3,
-            5
+    public async Task Include_InDiagnostics_IsParsedWithItsPositionAmongTheDiagnostics()
+    {
+        var (schema, problems, result) = Parse(
+            E(
+                "schema",
+                1,
+                1,
+                E(
+                    "diagnostics",
+                    2,
+                    3,
+                    E("diagnostic", 3, 5, A("id", "d1"), "D"),
+                    E("include", 4, 5, A("href", "d.sch"))
+                ),
+                E("pattern", 5, 3)
+            )
         );
 
+        await Assert.That(result).IsTrue();
+        await Assert.That(problems.Count).IsEqualTo(0);
+        var include = schema!.Diagnostics!.Includes[0];
+        await Assert.That(include.Href).IsEqualTo("d.sch");
+        await Assert.That(include.Index).IsEqualTo(1);
+        await Assert.That(include.Location.Line).IsEqualTo(4);
+    }
+
     [Test]
-    public async Task Include_InPhase_StaysUnsupported() =>
-        await AssertSingle(
-            E("schema", 1, 1, E("phase", 2, 3, A("id", "p"), E("include", 3, 5, A("href", "x"))), E("pattern", 4, 3)),
-            SchematronDiagnosticCodes.Unsupported,
-            3,
-            5
+    public async Task Include_InPhase_IsParsedWithItsPositionAmongTheLists()
+    {
+        var (schema, problems, result) = Parse(
+            E(
+                "schema",
+                1,
+                1,
+                E(
+                    "phase",
+                    2,
+                    3,
+                    A("id", "ph"),
+                    E("p", 3, 5, "t"),
+                    E("let", 4, 5, A("name", "a"), A("value", "1")),
+                    E("include", 5, 5, A("href", "x.sch")),
+                    E("active", 6, 5, A("pattern", "p1"))
+                ),
+                E("pattern", 7, 3)
+            )
         );
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(problems.Count).IsEqualTo(0);
+        var include = schema!.Phases[0].Includes[0];
+        await Assert.That(include.Href).IsEqualTo("x.sch");
+        await Assert.That(include.Index).IsEqualTo(0);
+        await Assert.That(include.LetIndex).IsEqualTo(1);
+        await Assert.That(include.ParagraphIndex).IsEqualTo(1);
+    }
 
     [Test]
     public async Task Extends_TopLevel_StaysUnsupported() =>
@@ -233,6 +273,8 @@ public class CoreParserInclusionTests
     [Arguments("Rule", "report", SchematronEdition.Iso2016)]
     [Arguments("Rule", "p", SchematronEdition.Iso2016)]
     [Arguments("Library", "library", SchematronEdition.Iso2025)]
+    [Arguments("Diagnostics", "diagnostic", SchematronEdition.Iso2016)]
+    [Arguments("Phase", "p", SchematronEdition.Iso2016)]
     public async Task Fragment_RootAllowedAtThePlace_IsParsed(string targetName, string root, SchematronEdition edition)
     {
         var target = Enum.Parse<FragmentTarget>(targetName);

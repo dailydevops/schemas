@@ -465,6 +465,7 @@ internal sealed partial class CoreParseRun
         var paragraphs = new List<SchematronParagraph>();
         var lets = new List<SchematronLet>();
         var actives = new List<SchematronActive>();
+        var includes = new List<SchematronInclude>();
 
         var id = Required(element, "id");
         var from = Attribute(element, "from");
@@ -483,6 +484,9 @@ internal sealed partial class CoreParseRun
                 case CoreElement.Active:
                     actives.Add(ParseActive(child));
                     break;
+                case CoreElement.Include:
+                    includes.Add(ParseInclude(child, actives.Count, lets.Count, 0, 0, paragraphs.Count));
+                    break;
                 default:
                     Reject(child, kind, "phase");
                     break;
@@ -496,7 +500,8 @@ internal sealed partial class CoreParseRun
             when,
             paragraphs.ToArray(),
             lets.ToArray(),
-            actives.ToArray()
+            actives.ToArray(),
+            includes.ToArray()
         );
     }
 
@@ -509,6 +514,7 @@ internal sealed partial class CoreParseRun
     private SchematronDiagnostics ParseDiagnostics(XmlNode element)
     {
         var items = new List<SchematronDiagnostic>();
+        var includes = new List<SchematronInclude>();
         for (var child = FirstChild(element); !child.IsEmpty; child = NextChild(child))
         {
             var kind = Classify(child);
@@ -517,13 +523,16 @@ internal sealed partial class CoreParseRun
                 case CoreElement.Diagnostic:
                     items.Add(ParseDiagnostic(child));
                     break;
+                case CoreElement.Include:
+                    includes.Add(ParseInclude(child, items.Count));
+                    break;
                 default:
                     Reject(child, kind, "diagnostics");
                     break;
             }
         }
 
-        return new SchematronDiagnostics(Location(element), items.ToArray());
+        return new SchematronDiagnostics(Location(element), items.ToArray(), includes.ToArray());
     }
 
     private SchematronDiagnostic ParseDiagnostic(XmlNode element)
