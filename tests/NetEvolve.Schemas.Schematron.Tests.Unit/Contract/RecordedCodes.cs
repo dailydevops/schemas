@@ -45,6 +45,7 @@ internal static class RecordedCodes
         new("XsltUnsupported", 3204, "SCH-XSLT-UNSUPPORTED", Declarations, "compile"),
         new("VariableUndefined", 3300, "SCH-VAR-UNDEFINED", Variables, "compile, evaluate"),
         new("EvaluationFailed", 3301, "SCH-EVAL-FAILED", Variables, "evaluate"),
+        new("XsltMessage", 3302, "SCH-XSLT-MESSAGE", Variables, "evaluate"),
         new("AssertionFailed", 3400, "SCH-ASSERT-FAILED", Findings, "evaluate"),
         new("ReportFired", 3401, "SCH-REPORT-FIRED", Findings, "evaluate"),
         new("SvrlBufferLimit", 3500, "SCH-SVRL-BUFFER-LIMIT", Output, "evaluate"),
