@@ -112,6 +112,14 @@ internal sealed class PooledBuffer<T> : IDisposable
         return new Span<T>(array, _length, array.Length - _length);
     }
 
+    /// <summary>Gets the unused tail of the backing array as memory; call <see cref="EnsureCapacity"/> first and <see cref="Advance"/> after writing.</summary>
+    /// <returns>The free memory.</returns>
+    internal Memory<T> GetFreeMemory()
+    {
+        var array = Array();
+        return new Memory<T>(array, _length, array.Length - _length);
+    }
+
     /// <summary>Marks <paramref name="count"/> elements of the free span as written.</summary>
     /// <param name="count">The number of elements written.</param>
     internal void Advance(int count)

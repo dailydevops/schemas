@@ -121,10 +121,10 @@ public class StreamBufferPoolingTests
             CancellationToken cancellationToken = default
         )
         {
+            cancellationToken.ThrowIfCancellationRequested();
 #pragma warning disable VSTHRD003 // The gate is the test's own controlled signal
             await _gate.Task;
 #pragma warning restore VSTHRD003
-            cancellationToken.ThrowIfCancellationRequested();
             _captured = buffer.ToArray();
         }
 
