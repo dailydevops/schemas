@@ -16,6 +16,19 @@ public class ExsltMathTests
             $" queryBinding=\"{binding}\""
         );
 
+    [Arguments("math:constant('SQRRT2', 3) = 1.414")]
+    [Arguments("math:constant('LOG2E', 3) = 1.443")]
+    [Arguments("math:constant('LN10', 3) = 2.303")]
+    [Arguments("math:constant('SQRT1_2', 3) = 0.707")]
+    [Arguments("math:constant('PI', -1) = 3.141592653589793")]
+    [Arguments("math:constant('PI', 16) = 3.141592653589793")]
+    [Arguments("math:constant('PI', number('x')) = 3.141592653589793")]
+    [Arguments("math:min((1, 2)) = 1")]
+    [Arguments("math:max((1, 2)) = 2")]
+    [Arguments("math:min(('4', '2')) = 2")]
+    [Arguments("string(math:max(('4', 'x'))) = 'NaN'")]
+    [Arguments("string(math:min((1, number('x')))) = 'NaN'")]
+    [Arguments("string(math:max(true())) = 'NaN'")]
     [Test]
     [Arguments("math:abs(-2.5) = 2.5")]
     [Arguments("math:sqrt(9) = 3")]
