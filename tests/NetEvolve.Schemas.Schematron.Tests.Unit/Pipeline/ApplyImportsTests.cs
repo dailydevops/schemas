@@ -157,4 +157,70 @@ public class ApplyImportsTests
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
+
+    [Test]
+    public async Task ApplyImports_InAForEach_KeepsTheCurrentRuleOfTheEnclosingTemplate() =>
+        // Limitation: xsl:for-each does not reset the current template rule, so the imported rule is still found.
+        await AssertValid(
+            Schema(
+                Principal(
+                    $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "<xsl:for-each select=\".\">[<xsl:apply-imports/>]</xsl:for-each>")}{Run}{Rule("[lib]")}"
+                ),
+                ("lib.xsl", Tpl("b", "lib"))
+            )
+        );
+
+    [Test]
+    public async Task ApplyImports_WithAnAtomicContextItem_IsTheDynamicErrorXtte0510()
+    {
+        var validator = Schema(
+            Principal(
+                $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "<xsl:for-each select=\"1\"><xsl:apply-imports/></xsl:for-each>")}{Run}{Rule("x")}"
+            ),
+            ("lib.xsl", Tpl("b", "lib"))
+        );
+
+        var result = Validate(validator, "<a><b/></a>");
+
+        await Assert.That(result.Issues.Any(issue => issue.Constraint == "XTTE0510")).IsTrue();
+    }
+
+    [Test]
+    public async Task ApplyImports_WithAFailingWithParamValue_FailsTheRun()
+    {
+        var validator = Schema(
+            Principal(
+                $"<xsl:import href=\"lib.xsl\"/>{Tpl("b", "<xsl:apply-imports><xsl:with-param name=\"v\" select=\"1 idiv 0\"/></xsl:apply-imports>")}{Run}{Rule("x")}"
+            ),
+            ("lib.xsl", Tpl("b", "lib"))
+        );
+
+        var result = Validate(validator, "<a><b/></a>");
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task ApplyImports_WithTextContent_IsAStaticError()
+    {
+        var failure = BuildFailure(
+            Principal(
+                $"<xsl:template match=\"b\"><xsl:apply-imports>text</xsl:apply-imports></xsl:template>{Run}{Rule("x")}"
+            )
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task ApplyImports_WithAnInvalidWithParam_IsAStaticError()
+    {
+        var failure = BuildFailure(
+            Principal(
+                $"<xsl:template match=\"b\"><xsl:apply-imports><xsl:with-param select=\"1\"/></xsl:apply-imports></xsl:template>{Run}{Rule("x")}"
+            )
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
 }
