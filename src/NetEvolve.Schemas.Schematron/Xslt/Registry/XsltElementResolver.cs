@@ -60,7 +60,14 @@ internal static class XsltElementResolver
             case XsltElementClass.NotXslt:
                 if (IsExtensionInstruction(element, namespaceUri, where))
                 {
-                    // XSLT 2.0 section 18.2: no extension is available, so the xsl:fallback children run, or the instruction fails.
+                    // A host registered instruction runs (#1712); otherwise XSLT 2.0 section 18.2 applies: no extension is
+                    // available, so the xsl:fallback children run, or the instruction fails.
+                    if (registry.TryGet(in name, out instruction))
+                    {
+                        problem = default;
+                        return true;
+                    }
+
                     if (
                         HasFallback(element)
                         && registry.TryGetSynthetic(XsltSyntheticElement.UnknownInstruction, out instruction)

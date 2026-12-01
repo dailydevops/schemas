@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
 
 /// <summary>
 /// The stage Compile (design #137 AP-26): the binding is resolved, the phase selected, the parameters checked, the variables planned,
@@ -92,6 +93,10 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             conditions = XsltDeclarations.TryFilter(effective, modules, resolved, settings, problems, out modules);
         }
 
+        IXsltInstructionRegistry? extensions =
+            settings.Extensions.Count > 0
+                ? new XsltExtensionRegistry(XsltRegistryCatalog.Shared.Default, settings.Extensions)
+                : null;
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );
@@ -108,7 +113,14 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         XsltModuleTables? tables = null;
         if (linked)
         {
-            ok &= XsltDeclarations.TryCompileGlobals(effective, modules, binding, problems, out var globals);
+            ok &= XsltDeclarations.TryCompileGlobals(
+                effective,
+                modules,
+                binding,
+                problems,
+                out var globals,
+                extensions
+            );
             ok &= CheckParameters(effective, settings, globals.Globals, problems);
             ok &= ScopePlanner.TryPlan(
                 effective,
@@ -127,7 +139,8 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 plan,
                 globals,
                 problems,
-                out var withFunctions
+                out var withFunctions,
+                extensions
             );
             ok &= XsltDeclarations.TryCompileGlobalContents(
                 effective,
@@ -136,7 +149,8 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 plan,
                 withFunctions,
                 problems,
-                out var withContents
+                out var withContents,
+                extensions
             );
             tables = withContents;
         }
@@ -153,7 +167,8 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
                 effective,
                 binding,
                 linked ? modules : null,
-                tables is null ? plan.SlotCount : XsltDeclarations.PropertySlotBase(plan, tables)
+                tables is null ? plan.SlotCount : XsltDeclarations.PropertySlotBase(plan, tables),
+                extensions
             )
             : null;
         var sets = new List<CompiledRuleSet>(plan.Patterns.Count);
