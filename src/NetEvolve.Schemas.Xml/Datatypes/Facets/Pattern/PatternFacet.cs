@@ -17,13 +17,13 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// <remarks>
 /// Limitations: the facet checks the lexical form it is given, which a descriptor has already normalized by its whitespace mode.
 /// A match that reaches the step ceiling of the <see cref="RegexStepLimits"/> is reported as <see cref="PatternDiagnosticCode.StepLimitExceeded"/>
-/// and the value is treated as not validated, although the specification defines an answer for it; <see cref="IsSatisfiedBy"/> is then
-/// <see langword="false"/>. The syntax is the XSD dialect of the regex parser, so its limits apply (pattern length, nesting, program size,
+/// and the value is treated as not validated, although the specification defines an answer for it; <see cref="IsSatisfiedBy(ReadOnlySpan{char})"/> is then
+/// <see langword="false"/>, and a descriptor reports <see cref="DatatypeError.PatternStepLimit"/> beside <see cref="FacetKind.Pattern"/>. The syntax is the XSD dialect of the regex parser, so its limits apply (pattern length, nesting, program size,
 /// and no back references or reluctant quantifiers; <c>^</c> and <c>$</c> are literal characters). In both XSD modes <c>\i \I \c \C</c> read the XML 1.0 Fifth Edition name
 /// characters, as the XSD test suite expects since its 2011 update; the name datatypes keep the Second Edition in the 1.0 mode. Whether a pattern is a valid restriction of the pattern of the base type is not
 /// checked, as the specification does not define it either.
 /// </remarks>
-public sealed class PatternFacet : ILexicalFacet
+public sealed class PatternFacet : IDiagnosticLexicalFacet
 {
     private readonly RegexProgram[] _programs;
     private readonly string[] _patterns;
@@ -90,6 +90,18 @@ public sealed class PatternFacet : ILexicalFacet
 
     /// <inheritdoc />
     public bool IsSatisfiedBy(ReadOnlySpan<char> lexical) => Match(lexical, out _);
+
+    /// <inheritdoc />
+    /// <remarks>The diagnostic is <see cref="DatatypeError.PatternStepLimit"/> when no pattern matched and one reached its step ceiling.</remarks>
+    public bool IsSatisfiedBy(ReadOnlySpan<char> lexical, out DatatypeError diagnostic)
+    {
+        var satisfied = Match(lexical, out var reason);
+        diagnostic =
+            reason.Code == PatternDiagnosticCode.StepLimitExceeded
+                ? DatatypeError.PatternStepLimit
+                : DatatypeError.None;
+        return satisfied;
+    }
 
     /// <summary>Determines whether a lexical form satisfies the facet and reports why it does not when a step ceiling was reached.</summary>
     /// <param name="lexical">The lexical form, already whitespace-normalized.</param>

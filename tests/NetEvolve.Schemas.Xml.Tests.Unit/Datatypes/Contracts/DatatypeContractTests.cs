@@ -55,7 +55,8 @@ public class DatatypeContractTests
         await Assert.That(Enum.GetName((DatatypeError)11)).IsEqualTo("YearOrComponentCap");
         await Assert.That(Enum.GetName((DatatypeError)13)).IsEqualTo("InvalidCharacter");
         await Assert.That(Enum.GetName((DatatypeError)14)).IsEqualTo("UnboundPrefix");
-        await Assert.That(Enum.GetValues<DatatypeError>().Length).IsEqualTo(12);
+        await Assert.That(Enum.GetName((DatatypeError)15)).IsEqualTo("PatternStepLimit");
+        await Assert.That(Enum.GetValues<DatatypeError>().Length).IsEqualTo(13);
     }
 
     [Test]

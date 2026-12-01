@@ -119,7 +119,12 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>
     public ParseResult<TValue> Parse(ReadOnlySpan<char> lexical)
     {
         var error = Evaluate(lexical, true, out var value, out _, out var offset);
-        return error == DatatypeError.None ? new ParseResult<TValue>(value) : new ParseResult<TValue>(error, offset);
+        return error == DatatypeError.None
+            ? new ParseResult<TValue>(value)
+            : new ParseResult<TValue>(
+                error == DatatypeError.PatternStepLimit ? DatatypeError.FacetViolation : error,
+                offset
+            );
     }
 
     /// <inheritdoc />
@@ -282,10 +287,14 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>
         // Facets in the fixed order of the design: lexical facets first, then the value-space facets.
         foreach (var lexicalFacet in _lexicalFacets)
         {
-            if (!lexicalFacet.IsSatisfiedBy(normalized))
+            var diagnostic = DatatypeError.None;
+            var satisfied = lexicalFacet is IDiagnosticLexicalFacet reporting
+                ? reporting.IsSatisfiedBy(normalized, out diagnostic)
+                : lexicalFacet.IsSatisfiedBy(normalized);
+            if (!satisfied)
             {
                 failedFacet = lexicalFacet.Kind;
-                return DatatypeError.FacetViolation;
+                return diagnostic == DatatypeError.None ? DatatypeError.FacetViolation : diagnostic;
             }
         }
 

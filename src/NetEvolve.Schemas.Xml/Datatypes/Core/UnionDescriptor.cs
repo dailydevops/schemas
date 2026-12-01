@@ -67,10 +67,34 @@ public sealed class UnionDescriptor : IDatatypeDescriptor
     }
 
     /// <inheritdoc />
-    public ValidationResult Validate(ReadOnlySpan<char> lexical) =>
-        TryGetMemberIndex(lexical, out _)
-            ? ValidationResult.Valid
-            : ValidationResult.Invalid(DatatypeError.NoUnionMember, FacetKind.None, 0);
+    public ValidationResult Validate(ReadOnlySpan<char> lexical) => Validate(lexical, out _);
+
+    /// <summary>Validates a lexical form and reports which member could not decide it.</summary>
+    /// <param name="lexical">The lexical form.</param>
+    /// <param name="diagnosticMemberIndex">The zero-based index of the first member that reported a diagnostic when no member accepts the form, -1 otherwise.</param>
+    /// <returns>The result; when no member accepts, <see cref="ValidationResult.Diagnostic"/> carries the diagnostic of that member, for example <see cref="DatatypeError.PatternStepLimit"/>.</returns>
+    public ValidationResult Validate(ReadOnlySpan<char> lexical, out int diagnosticMemberIndex)
+    {
+        diagnosticMemberIndex = -1;
+        var diagnostic = DatatypeError.None;
+        for (var i = 0; i < Members.Count; i++)
+        {
+            var result = Members[i].Validate(lexical);
+            if (result.IsValid)
+            {
+                diagnosticMemberIndex = -1;
+                return ValidationResult.Valid;
+            }
+
+            if (diagnosticMemberIndex < 0 && result.ReportedDiagnostic != DatatypeError.None)
+            {
+                diagnosticMemberIndex = i;
+                diagnostic = result.ReportedDiagnostic;
+            }
+        }
+
+        return ValidationResult.Invalid(DatatypeError.NoUnionMember, FacetKind.None, 0, diagnostic);
+    }
 
     /// <summary>Parses a lexical form.</summary>
     /// <param name="lexical">The lexical form.</param>
