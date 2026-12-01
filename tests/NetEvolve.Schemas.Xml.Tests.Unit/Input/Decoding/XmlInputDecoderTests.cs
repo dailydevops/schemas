@@ -130,11 +130,11 @@ internal sealed class XmlInputDecoderTests
     [Arguments("00 00 FE FF 00 11 00 00", 4L)] // UCS-4 above U+10FFFF
     [Arguments("00 00 FE FF 00 00 D8 00", 4L)] // UCS-4 surrogate
     [Arguments("00 00 FE FF 00 00 00", 4L)] // UCS-4 truncated
-    [Arguments("00 00 FF FE 00 00 11 00", 4L)] // 2143: above U+10FFFF
+    [Arguments("00 00 FF FE 11 00 00 00", 4L)] // 2143: above U+10FFFF
     [Arguments("00 00 FF FE 00 00 00 D8", 4L)] // 2143: surrogate
     [Arguments("00 00 FF FE 00 00 00", 4L)] // 2143: truncated
-    [Arguments("FE FF 00 00 11 00 00 00", 4L)] // 3412: above U+10FFFF
-    [Arguments("FE FF 00 00 00 D8 00 00", 4L)] // 3412: surrogate
+    [Arguments("FE FF 00 00 00 00 00 11", 4L)] // 3412: above U+10FFFF
+    [Arguments("FE FF 00 00 D8 00 00 00", 4L)] // 3412: surrogate
     [Arguments("FE FF 00 00 00 00 00", 4L)] // 3412: truncated
     public Task Decode_MalformedUtf16AndUcs4_YieldsMalformedCodeAndOffset(string hex, long offset) =>
         AssertMalformed(Hex(hex), offset);
