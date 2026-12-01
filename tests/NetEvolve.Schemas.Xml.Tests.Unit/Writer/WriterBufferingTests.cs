@@ -130,6 +130,20 @@ public class WriterBufferingTests
     }
 
     [Test]
+    public async Task CharToByteWriter_ScalarFallbacks_MatchTheBulkEncoding()
+    {
+        var text = "abc\u00E9def";
+        var ascii = new byte[text.Length];
+        var utf16 = new byte[text.Length * 2];
+
+        var count = CharToByteWriter.CopyAsciiScalar(text.AsSpan(), ascii);
+        CharToByteWriter.CopyUtf16Scalar(text.AsSpan(), utf16);
+
+        await Assert.That(count).IsEqualTo(3);
+        await Assert.That(utf16).IsEquivalentTo(MemoryMarshal.AsBytes(text.AsSpan()).ToArray());
+    }
+
+    [Test]
     public async Task CharToByteWriter_WriteCharacters_FlushesWhenTheScratchBufferIsFull()
     {
         var bytes = new ArrayBufferWriter<byte>();

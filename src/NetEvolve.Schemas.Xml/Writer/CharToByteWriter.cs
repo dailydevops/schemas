@@ -113,11 +113,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
         else
         {
-            for (var i = 0; i < chars.Length; i++)
-            {
-                dest[2 * i] = (byte)chars[i];
-                dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
-            }
+            CopyUtf16Scalar(chars, dest);
         }
 
         _bytes.Advance(chars.Length * 2);
@@ -133,12 +129,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
 #if NET
             _ = System.Text.Ascii.FromUtf16(chars, dest, out written);
 #else
-            var ascii = dest.Slice(0, chars.Length);
-            while (written < ascii.Length && chars[written] < 0x80)
-            {
-                ascii[written] = (byte)chars[written];
-                written++;
-            }
+            written = CopyAsciiScalar(chars, dest);
 #endif
         }
 
@@ -169,6 +160,30 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
 
         _bytes.Advance(written);
+    }
+
+    /// <summary>Copies the leading ASCII run one character at a time and returns its length.</summary>
+    internal static int CopyAsciiScalar(ReadOnlySpan<char> chars, Span<byte> dest)
+    {
+        var written = 0;
+        var ascii = dest.Slice(0, chars.Length);
+        while (written < ascii.Length && chars[written] < 0x80)
+        {
+            ascii[written] = (byte)chars[written];
+            written++;
+        }
+
+        return written;
+    }
+
+    /// <summary>Writes each character as two little-endian bytes, one character at a time.</summary>
+    internal static void CopyUtf16Scalar(ReadOnlySpan<char> chars, Span<byte> dest)
+    {
+        for (var i = 0; i < chars.Length; i++)
+        {
+            dest[2 * i] = (byte)chars[i];
+            dest[(2 * i) + 1] = (byte)(chars[i] >> 8);
+        }
     }
 
     private static int Utf8(int codePoint, Span<byte> dest)
