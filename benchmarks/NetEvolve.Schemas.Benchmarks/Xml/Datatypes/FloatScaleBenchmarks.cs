@@ -10,15 +10,41 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 public class FloatScaleBenchmarks
 #pragma warning restore CA1515
 {
-    private readonly string _float = "3.4028235E-5";
-    private readonly string _double = "0.30000000000000004";
+    private string _float = "";
+    private string _double = "";
+
+    /// <summary>Gets or sets the input set: <c>Short</c>, <c>Typical</c>, or <c>Long</c>.</summary>
+    [Params(DatatypeBenchmarkInput.Short, DatatypeBenchmarkInput.Typical, DatatypeBenchmarkInput.Long)]
+    public string Size { get; set; } = DatatypeBenchmarkInput.Short;
+
+    /// <summary>Prepares the lexical forms and proves that both parsers accept them.</summary>
+    [GlobalSetup]
+    public void Setup()
+    {
+        (_float, _double) = Size switch
+        {
+            DatatypeBenchmarkInput.Short => ("1.5", "0.30000000000000004"),
+            DatatypeBenchmarkInput.Typical => ("3.14159", "0.17976931348623157"),
+            _ => ("3.4028235E-5", "12345678901234567E-17"),
+        };
+        if (
+            !XsdFloatingPoint.ParseSingle(_float.AsSpan(), XsdVersion.V11).Success
+            || !XsdFloatingPoint.ParseDouble(_double.AsSpan(), XsdVersion.V11).Success
+        )
+        {
+            throw new InvalidOperationException($"The library rejects '{_float}' or '{_double}'.");
+        }
+
+        _ = XmlConvert.ToSingle(_float);
+        _ = XmlConvert.ToDouble(_double);
+    }
 
     /// <summary>Baseline: the <c>System.Xml</c> conversion of an <c>xs:float</c> form.</summary>
     /// <returns>The parsed value.</returns>
     [Benchmark(Baseline = true)]
     public float ParseSingleSystemXml() => XmlConvert.ToSingle(_float);
 
-    /// <summary>Parses an <c>xs:float</c> form with a negative exponent.</summary>
+    /// <summary>Parses an <c>xs:float</c> form.</summary>
     /// <returns>The parse outcome.</returns>
     [Benchmark]
     public bool ParseSingle() => XsdFloatingPoint.ParseSingle(_float.AsSpan(), XsdVersion.V11).Success;

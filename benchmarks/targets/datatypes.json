@@ -438,14 +438,38 @@
     "allocatedBytes": 0
   },
   {
-    "name": "FloatScaleBenchmarks.ParseSingle",
-    "meanNs": 43.1,
+    "name": "FloatScaleBenchmarks.ParseSingle(Size=Short)",
+    "meanNs": 44.4,
+    "allocatedBytes": 0,
+    "baselineRatio": 1.3
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseSingle(Size=Typical)",
+    "meanNs": 46.3,
+    "allocatedBytes": 0,
+    "baselineRatio": 1.0
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseSingle(Size=Long)",
+    "meanNs": 45.1,
     "allocatedBytes": 0,
     "baselineRatio": 0.9
   },
   {
-    "name": "FloatScaleBenchmarks.ParseDouble17Digits",
-    "meanNs": 62.3,
+    "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Short)",
+    "meanNs": 64.5,
+    "allocatedBytes": 0,
+    "baselineRatio": 1.9
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Typical)",
+    "meanNs": 67.6,
+    "allocatedBytes": 0,
+    "baselineRatio": 1.5
+  },
+  {
+    "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Long)",
+    "meanNs": 64.0,
     "allocatedBytes": 0,
     "baselineRatio": 1.3
   }
