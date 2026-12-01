@@ -76,16 +76,15 @@ public class DocumentsTests
     }
 
     [Test]
-    public async Task Pattern_DocumentsAndVisitEach_ReportEveryProblem()
+    public async Task Pattern_DocumentsWithVisitEach_ReportsOnlyDocuments()
     {
         var xml = Schema(El("pattern", " id=\"p1\" documents=\"other.xml\"", Failing(" visit-each=\"b\"")));
 
         var (ok, problems) = Check(xml, DenyAllResourceResolver.Instance);
 
         await Assert.That(ok).IsFalse();
-        await Assert.That(problems.Problems.Count).IsEqualTo(2);
+        await Assert.That(problems.Problems.Count).IsEqualTo(1);
         await Assert.That(problems.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.DocumentDenied);
-        await Assert.That(problems.Problems[1].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
     }
 
     [Test]

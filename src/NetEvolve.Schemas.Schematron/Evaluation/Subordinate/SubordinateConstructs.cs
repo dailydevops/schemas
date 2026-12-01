@@ -6,22 +6,22 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
-/// Reports the two constructs that let a pattern look at nodes outside the main document walk: <c>rule/@visit-each</c> and
-/// <c>pattern/@documents</c> (also <c>group/@documents</c>). Both are deferred by decisions Q6 and Q7 of #106 (#387, #388), so
+/// Reports the construct that lets a pattern look at documents outside the main document walk:
+/// <c>pattern/@documents</c> (also <c>group/@documents</c>). It is deferred by decision Q7 of #106 (#388), so
 /// evaluation never sees them.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>visit-each</c> is <c>SCH-UNSUPPORTED</c>. <c>documents</c> is <c>SCH-DOC-DENIED</c> when the resolver is
+/// <c>documents</c> is <c>SCH-DOC-DENIED</c> when the resolver is
 /// <see cref="DenyAllResourceResolver.Instance"/> and <c>SCH-UNSUPPORTED</c> naming <c>documents</c> for any other resolver (design
 /// #137 AP-22). The resolver is never called: <c>documents</c> is a path expression that computes URIs, so there is no concrete
-/// reference to request. The check runs on the expanded patterns, so an instance that inherits <c>documents</c> or a rule that
-/// carries <c>visit-each</c> from an abstract definition is reported; abstract patterns and abstract rules are never evaluated and
+/// reference to request. The check runs on the expanded patterns, so an instance that inherits <c>documents</c> is reported;
+/// abstract patterns are never evaluated and
 /// are skipped. An empty value counts as absent. Every problem is reported, in document order.
 /// </para>
 /// <para>
-/// Limitations: the model keeps the location of the element, not of the attribute, so the problem points at the <c>rule</c> or
-/// at the pattern or group. Like the phase check, the problems are raised in the compile stage, not the load stage of the design.
+/// Limitations: the model keeps the location of the element, not of the attribute, so the problem points at
+/// the pattern or group. Like the phase check, the problems are raised in the compile stage, not the load stage of the design.
 /// </para>
 /// </remarks>
 internal static class SubordinateConstructs
@@ -57,23 +57,6 @@ internal static class SubordinateConstructs
                     ? $"The attribute 'documents' of '{pattern.Id}' is denied: the resolver refuses every document."
                     : $"The attribute 'documents' of '{pattern.Id}' is not supported.";
                 problems.Add(new SchematronProblem(code, message, pattern.Location));
-                ok = false;
-            }
-
-            foreach (var rule in pattern.Rules)
-            {
-                if (rule.IsAbstract || string.IsNullOrEmpty(rule.VisitEach))
-                {
-                    continue;
-                }
-
-                problems.Add(
-                    new SchematronProblem(
-                        SchematronDiagnosticCodes.Unsupported,
-                        $"The attribute 'visit-each' of rule '{rule.Id}' is not supported.",
-                        rule.Location
-                    )
-                );
                 ok = false;
             }
         }

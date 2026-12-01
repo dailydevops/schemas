@@ -240,20 +240,6 @@ public class CompilationFailureTests
     }
 
     [Test]
-    public async Task VisitEachOnAnEvaluatedRule_IsUnsupported()
-    {
-        var schema = Wrap(
-            "<pattern id=\"p\"><rule context=\"@a\" visit-each=\"tokenize(.)\"><assert test=\"true()\">m</assert></rule></pattern>",
-            " schematronEdition=\"2025\""
-        );
-
-        var failure = BuildFailure(schema);
-
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(failure.Issues.Single().Message).Contains("visit-each");
-    }
-
-    [Test]
     public async Task DocumentsOnAnEvaluatedPattern_IsDocumentDenied()
     {
         var schema = Wrap(
@@ -279,20 +265,5 @@ public class CompilationFailureTests
         var validator = Builder(schema).WithPhase("on").BuildNow();
 
         await Assert.That(validator).IsNotNull();
-    }
-
-    [Test]
-    public async Task VisitEachInAPatternOfTheSelectedPhase_IsUnsupported()
-    {
-        var schema = Wrap(
-            "<phase id=\"on\"><active pattern=\"p2\"/></phase>"
-                + "<pattern id=\"p1\"><rule context=\"a\"><assert test=\"true()\">m</assert></rule></pattern>"
-                + "<pattern id=\"p2\"><rule context=\"@a\" visit-each=\"tokenize(.)\"><assert test=\"true()\">m</assert></rule></pattern>",
-            " schematronEdition=\"2025\""
-        );
-
-        var failure = Capture(() => _ = Builder(schema).WithPhase("on").Build());
-
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
     }
 }
