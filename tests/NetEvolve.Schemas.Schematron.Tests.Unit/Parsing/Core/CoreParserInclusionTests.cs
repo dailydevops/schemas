@@ -301,8 +301,8 @@ public class CoreParserInclusionTests
     }
 
     [Test]
-    [Arguments("Container", "phase", "Unsupported")]
-    [Arguments("Container", "ns", "Unsupported")]
+    [Arguments("LibraryContainer", "ns", "WrongRoot")]
+    [Arguments("LibraryContainer", "phase", "WrongRoot")]
     [Arguments("Container", "extends", "Unsupported")]
     [Arguments("Container", "rule", "WrongRoot")]
     [Arguments("Container", "schema", "WrongRoot")]
