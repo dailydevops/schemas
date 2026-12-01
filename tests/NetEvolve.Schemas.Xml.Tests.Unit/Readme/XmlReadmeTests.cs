@@ -232,9 +232,9 @@ public class XmlReadmeTests
             .That(CodeOf("<!DOCTYPE a [<!ENTITY x SYSTEM \"x.xml\">]><a b=\"&x;\"/>", dtd))
             .IsEqualTo("XML0022");
         await Assert.That(CodeOf("<!DOCTYPE a SYSTEM \"a.dtd\"><a>&x;</a>", dtd)).IsNull();
-        // The notations of the declaration are not added to the tree.
+        // The notations of the declaration are added to the tree.
         var tree = XmlDocumentLoader.Load("<!DOCTYPE a [<!NOTATION n SYSTEM \"n\">]><a/>".AsSpan(), dtd);
-        await Assert.That(tree.Notations).IsEmpty();
+        await Assert.That(tree.Notations.Count).IsEqualTo(1);
         await Assert.That(tree.UnparsedEntities).IsEmpty();
         // The reader does not validate: an element that its declaration forbids is accepted; the validator of the entry point reports it.
         await Assert.That(CodeOf("<!DOCTYPE a [<!ELEMENT a EMPTY>]><a>x</a>", dtd)).IsNull();
