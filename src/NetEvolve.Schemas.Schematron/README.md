@@ -251,6 +251,8 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:preserve-space` | declaration | 5 | Overrides `xsl:strip-space` by import precedence, then priority, then position; see below. |
 | `xsl:global-context-item` | declaration | 5 | Checks the validated document against `as` (default `item()`) unless `use` is `absent`; see below. |
 | `xsl:namespace-alias` | declaration | 4 | Rewrites the namespace and the prefix of literal result elements, their attributes, and their namespace nodes; the declaration of the higher import precedence wins, two at one precedence are `XTSE0810`. `xsl:element`, `xsl:attribute`, and `xsl:namespace` are not aliased. `#default` in the Schematron schema itself designates the namespace of the XSLT element, so use a prefix there. |
+| `xsl:output` | declaration | 5 | Parsed, checked, and ignored ([#33](https://github.com/dailydevops/schemas/issues/33)): the attributes `name`, `method` (`XTSE1570`), `use-character-maps`, and the boolean parameters and the empty content are static checks; the declaration is not applied to the SVRL output. |
+| `xsl:character-map` | declaration | 5 | Parsed, checked, and ignored ([#33](https://github.com/dailydevops/schemas/issues/33)): the required QName `name`, `use-character-maps`, and the `xsl:output-character` children (`character` one character, unique per map `XTSE1520`, plus `string`) are static checks; the map is not applied to the SVRL output, and the references of `use-character-maps` to declared maps are not checked yet. `xsl:output-character` outside `xsl:character-map` is `NES3204`. |
 | `xsl:element` | instruction | 4 | |
 | `xsl:attribute` | instruction | 4 | |
 | `xsl:attribute-set` | declaration | 4 | The sets of one name merge by import precedence and document order; `use-attribute-sets` on `xsl:element`, `xsl:copy`, and literal result elements and on a set expands nested sets first. A set reached through several paths (a diamond) applies at every path, so the later application overrides attributes set in between. The sets see the global variables only; `visibility` and `streamable` are not supported. |
@@ -287,7 +289,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
 | `xsl:assert` | DEF-15 ([#27](https://github.com/dailydevops/schemas/issues/27)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
-| `xsl:output`, `xsl:character-map`, `xsl:output-character` | DEF-21 ([#33](https://github.com/dailydevops/schemas/issues/33)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
 An XSLT element that neither XSLT 2.0 nor 3.0 defines, and an extension instruction (an element in a namespace that `extension-element-prefixes` designates; the engine implements no extension namespace, [#1576](https://github.com/dailydevops/schemas/issues/1576)), run their `xsl:fallback` children in their place ([#39](https://github.com/dailydevops/schemas/issues/39)); without a fallback it raises `NES3204`, and a defined but deferred element above raises `NES3204` even with a fallback child.
