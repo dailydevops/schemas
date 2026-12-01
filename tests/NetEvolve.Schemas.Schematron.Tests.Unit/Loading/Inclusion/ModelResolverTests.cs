@@ -608,14 +608,118 @@ public class ModelResolverTests
     }
 
     [Test]
-    public async Task Include_FragmentIdentifier_ReportsUnsupportedWithoutLoading()
+    public async Task Include_FragmentIdentifier_SelectsThePatternById()
     {
-        var files = new FakeResources().Add("file:///s/x.sch", Pattern("px"));
+        var files = new FakeResources().Add("file:///s/x.sch", Library(Pattern("pa") + Pattern("pb")));
+
+        var outcome = Resolve(Schema(Pattern("own") + Include("x.sch#pb")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["own", "pb"]);
+        await Assert.That(files.Requests).IsEquivalentTo(["file:///s/x.sch"]);
+    }
+
+    [Test]
+    public async Task Include_FragmentIdentifier_SelectsTheElementByXmlId()
+    {
+        const string library =
+            "<library xmlns=\"http://purl.oclc.org/dsdl/schematron\"><pattern id=\"pa\"/><pattern xml:id=\"px\" id=\"pb\"/></library>";
+        var files = new FakeResources().Add("file:///s/x.sch", library);
 
         var outcome = Resolve(Schema(Include("x.sch#px")), files);
 
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["pb"]);
+    }
+
+    [Test]
+    public async Task Include_FragmentIdentifier_SelectsARuleForAPattern()
+    {
+        const string library =
+            "<library xmlns=\"http://purl.oclc.org/dsdl/schematron\"><rules><rule id=\"r1\" context=\"c1\"/><rule id=\"r2\" context=\"c2\"/></rules></library>";
+        var files = new FakeResources().Add("file:///s/x.sch", library);
+
+        var outcome = Resolve(Schema(Pattern("p", Include("x.sch#r2"))), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Patterns[0].Rules.Count).IsEqualTo(1);
+        await Assert.That(outcome.Schema.Patterns[0].Rules[0].Context).IsEqualTo("c2");
+    }
+
+    [Test]
+    public async Task Include_FragmentIdentifier_WithoutMatchingElement_ReportsModuleInvalidAtTheInclude()
+    {
+        var files = new FakeResources().Add("file:///s/x.sch", Library(Pattern("pa")));
+
+        var outcome = Resolve(Schema(Include("x.sch#missing")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+        await Assert.That(outcome.Problems[0].Message).Contains("missing");
+    }
+
+    [Test]
+    public async Task Include_FragmentIdentifier_ElementNotAllowedAtThePlace_ReportsModuleInvalid()
+    {
+        var files = new FakeResources().Add("file:///s/x.sch", Library(Pattern("pa", Rule("c", AssertEl("1")))));
+
+        var outcome = Resolve(Schema(Include("x.sch#pa")), files);
+        var rejected = Resolve(Schema(Pattern("p", Include("x.sch#pa"))), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(rejected.Ok).IsFalse();
+        await Assert.That(rejected.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task Include_FragmentIdentifier_WithoutDocumentPart_ReportsUnsupportedWithoutLoading()
+    {
+        var files = new FakeResources();
+
+        var outcome = Resolve(Schema(Include("#px")), files);
+
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
         await Assert.That(files.Requests.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Extends_Href_FragmentIdentifier_SelectsOneAbstractRuleOfALibraryWithSeveral()
+    {
+        var files = new FakeResources().Add(
+            "file:///s/lib.sch",
+            Library(
+                "<rules><rule abstract=\"true\" id=\"a\">"
+                    + AssertEl("fromA")
+                    + "</rule><rule abstract=\"true\" id=\"b\">"
+                    + AssertEl("fromB")
+                    + "</rule></rules>"
+            )
+        );
+        var root = Schema(Pattern("p", Rule("x", "<extends href=\"lib.sch#b\"/>" + AssertEl("own"))), Edition2025);
+
+        var outcome = Resolve(root, files);
+
+        var items = outcome.Schema.Patterns[0].Rules[0].Items;
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(items.Count).IsEqualTo(2);
+        await Assert.That(((SchematronAssert)items[0]).Test).IsEqualTo("fromB");
+        await Assert.That(((SchematronAssert)items[1]).Test).IsEqualTo("own");
+    }
+
+    [Test]
+    public async Task Extends_Href_FragmentIdentifier_ToARuleThatIsNotAbstract_ReportsModuleInvalid()
+    {
+        var files = new FakeResources().Add(
+            "file:///s/lib.sch",
+            Library("<rules><rule id=\"a\" context=\"c\">" + AssertEl("1") + "</rule></rules>")
+        );
+        var root = Schema(Pattern("p", Rule("x", "<extends href=\"lib.sch#a\"/>")), Edition2025);
+
+        var outcome = Resolve(root, files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
     }
 
     [Test]
