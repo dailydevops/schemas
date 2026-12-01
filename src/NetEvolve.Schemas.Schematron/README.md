@@ -179,6 +179,10 @@ In XPath 2.0 expressions, the prefix `xs` is predeclared and bound to `http://ww
 
 The edition is read from the `schematronEdition` attribute of the `schema` element: an absent attribute and the value `2016` select the semantics of the earlier edition, the value `2025` selects the semantics of the 2025 edition, and any other value, compared exactly, fails at `Build` with `NES3009`. An element or an attribute that exists only in the 2025 edition, such as `param`, fails with `NES3008` unless the schema declares `schematronEdition="2025"`. The edition of the validator is `ISchematronValidator.Edition`, and the SVRL output carries `schematronEdition` for the 2025 edition only.
 
+### Dependency injection
+
+`AddSchematronValidator` and `AddKeyedSchematronValidator` (package `NetEvolve.Schemas.DependencyInjection`) register a lazily built singleton. `AddKeyedSchematronValidator` also accepts `KeyedService.AnyKey` as the key: the `schema` and `configure` callbacks then run once for each requested key and receive that concrete key, so one registration serves any number of keys, and each validator is cached per key. For example, resolving key `"invoice"` opens the schema for `"invoice"` only.
+
 ## XSLT constructs
 
 Schematron lets a schema embed XSLT: stylesheet functions, keys, variables, and the instructions of their bodies. The package ships a subset of XSLT 2.0, delivered in five stages that the rule sets of real schemas need:
