@@ -1,5 +1,3 @@
-#pragma warning disable CA2213 // Approved shape (#926): the wrapper never owns the caller's stream, so it must not dispose it.
-
 namespace NetEvolve.Schemas.Formats;
 
 using System;
@@ -14,7 +12,9 @@ using System.Threading.Tasks;
 /// </summary>
 internal sealed class LimitedReadStream : Stream
 {
+#pragma warning disable CA2213 // Approved shape (#926): the wrapper never owns the caller's stream, so it must not dispose it.
     private readonly Stream _inner;
+#pragma warning restore CA2213
     private readonly long _maxInputSize;
     private long _total;
 
@@ -29,7 +29,7 @@ internal sealed class LimitedReadStream : Stream
 
     /// <summary>
     /// Reads whatever a hook left unread, at most up to the byte after the limit, so a stop before the end cannot hide a breach.
-    /// A seekable stream needs none: its length was checked before the hook ran.
+    /// A seekable stream is skipped on the assumption that its Length was checked before the hook ran (a stream whose Length understates its content is not covered).
     /// </summary>
     internal async Task DrainAsync(CancellationToken cancellationToken)
     {
@@ -50,15 +50,15 @@ internal sealed class LimitedReadStream : Stream
 
     public override bool CanRead => _inner.CanRead;
 
-    public override bool CanSeek => _inner.CanSeek;
+    public override bool CanSeek => false;
 
     public override bool CanWrite => false;
 
-    public override long Length => _inner.Length;
+    public override long Length => throw new NotSupportedException();
 
     public override long Position
     {
-        get => _inner.Position;
+        get => throw new NotSupportedException();
         set => throw new NotSupportedException();
     }
 
