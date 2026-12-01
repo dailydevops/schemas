@@ -30,7 +30,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The events carry the resolved <c>role</c> and <c>flag</c> of the element itself, a dynamic value is read at delivery (see <see cref="AnnotationEvaluator"/>).
 /// A rule with <c>visit-each</c> fires once per node its expression selects (maintainer decision of #387): the expression is evaluated
 /// with the matched context node as the item, the lets and assertions run with the visited node as the context item, and only the
-/// context node counts as matched for the rules after it. Limitations: <c>documents</c> is SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
+/// context node counts as matched for the rules after it.
+/// Limitations: <c>documents</c> is SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
 /// the rules by node name is the <see cref="DispatchIndex"/>: with two or more patterns one traversal collects the candidate nodes of all
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
@@ -388,7 +389,7 @@ internal sealed class PatternEvaluator
             || _run.TryEvaluate(expression, in focus, _visitSink) != QueryStatus.Ok
         )
         {
-            ReportVisitError(rule);
+            _problems.Add(LocatedProblem(rule.Scope.Rule.Location));
             return StopRequested;
         }
 
@@ -402,17 +403,6 @@ internal sealed class PatternEvaluator
         }
 
         return StopRequested;
-    }
-
-    private void ReportVisitError(CompiledRule rule)
-    {
-        var problem = _run.GetProblem();
-        if (problem.Location.Line == 0)
-        {
-            problem = problem.At(rule.Scope.Rule.Location);
-        }
-
-        _problems.Add(in problem);
     }
 
     // Resolves the dynamic role and flags of the rule, delivers the event, then evaluates the assertions in document order.
@@ -452,32 +442,6 @@ internal sealed class PatternEvaluator
         return StopRequested;
     }
 
-    // Collects the nodes a visit-each expression selects; a value that is not a node selects nothing.
-    private sealed class VisitSink : ISequenceSink
-    {
-        internal List<XPathNode> Nodes { get; } = [];
-
-        public SequenceSinkKind Kind => SequenceSinkKind.Items;
-
-        public IXmlSink Content => throw new InvalidOperationException("Only a tree sink has content.");
-
-        public void Item(in XdmItem item)
-        {
-            if (item.TryGetNode(out var node))
-            {
-                Nodes.Add(node);
-            }
-        }
-
-        public void Text(ReadOnlySpan<char> text) { }
-
-        public IXmlSink BeginTree() =>
-            throw new InvalidOperationException("A node selection never builds a temporary tree.");
-
-        public XdmItem EndTree(IXmlSink tree) =>
-            throw new InvalidOperationException("A node selection never builds a temporary tree.");
-    }
-
     private static XPathQName NameOf(XmlNode node)
     {
         var symbols = node.Name;
@@ -489,15 +453,16 @@ internal sealed class PatternEvaluator
     private static string Text(XmlNameTable table, XmlSymbol symbol) =>
         table.TryGetString(symbol, out var text) && text is not null ? text : string.Empty;
 
+    // A predicate of the context has no location of its own; the problem is at the rule that holds it.
+    private SchematronProblem LocatedProblem(DocumentLocation ruleLocation)
+    {
+        var problem = _run.GetProblem();
+        return problem.Location.Line == 0 ? problem.At(ruleLocation) : problem;
+    }
+
     private void ReportContextError(int ruleIndex, DocumentLocation ruleLocation)
     {
-        // A predicate of the context has no location of its own; the problem is at the rule that holds it.
-        var problem = _run.GetProblem();
-        if (problem.Location.Line == 0)
-        {
-            problem = problem.At(ruleLocation);
-        }
-
+        var problem = LocatedProblem(ruleLocation);
         if (_contextErrors.Increment(ruleIndex, problem.Constraint) <= MaxReportedContextErrors)
         {
             _problems.Add(in problem);

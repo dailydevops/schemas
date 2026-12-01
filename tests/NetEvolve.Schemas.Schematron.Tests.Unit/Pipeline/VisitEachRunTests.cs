@@ -1,6 +1,11 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System;
 using System.Linq;
+using NetEvolve.Schemas;
+using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>The <c>visit-each</c> attribute of a rule (#387): the rule runs on every node the expression selects, relative to each context node.</summary>
@@ -77,5 +82,87 @@ public class VisitEachRunTests
         var schema = Schema("<rule context=\"/doc\" visit-each=\"(\"><assert test=\"true()\">x</assert></rule>");
 
         await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
+    }
+
+    [Test]
+    public async Task VisitEach_FailingEvaluation_IsReportedAsProblem()
+    {
+        var schema = Schema(
+            "<rule context=\"/doc\" visit-each=\"error()\"><assert test=\"false()\">fail</assert></rule>"
+        );
+
+        var result = Validate(Build(schema), "<doc><item/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues.Count).IsEqualTo(1);
+        await Assert.That(result.Issues[0].Message).DoesNotContain("fail");
+    }
+
+    [Test]
+    public async Task VisitEach_FailingPatternLet_IsReportedAsProblem()
+    {
+        var schema = Wrap(
+            "<pattern id=\"p\"><let name=\"x\" value=\"error()\"/>"
+                + "<rule context=\"/doc\" visit-each=\"item[$x]\"><assert test=\"false()\">fail</assert></rule></pattern>",
+            Attributes
+        );
+
+        var result = Validate(Build(schema), "<doc><item/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert
+            .That(result.Issues.Any(issue => issue.Message.Contains("fail", StringComparison.Ordinal)))
+            .IsFalse();
+    }
+
+    [Test]
+    public async Task VisitEach_PositionAndLast_ReferToTheSelection()
+    {
+        var schema = Schema(
+            "<rule context=\"/doc\" visit-each=\"item\"><assert test=\"position() = last()\">fail</assert></rule>"
+        );
+
+        await Assert.That(Locations(schema, "<doc><item/><item/><item/></doc>").Length).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task VisitEach_ValueThatIsNotANode_SelectsNothing()
+    {
+        var schema = Schema(
+            "<rule context=\"/doc\" visit-each=\"(item, 1)\"><assert test=\"false()\">fail</assert></rule>"
+        );
+
+        await Assert.That(Locations(schema, "<doc><item/></doc>").Length).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task VisitEach_StopsWhenTheIssueLimitIsReached(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var schema = Schema("<rule context=\"/doc\" visit-each=\"item\"><assert test=\"false()\">fail</assert></rule>");
+        var validator = await Builder(schema)
+            .WithLimits(ValidationLimits.Default.WithMaxIssues(1))
+            .BuildAsync(cancellationToken);
+
+        var result = Validate(validator, "<doc><item/><item/><item/></doc>");
+
+        await Assert
+            .That(result.Issues.Count(issue => issue.Message.Contains("fail", StringComparison.Ordinal)))
+            .IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task VisitSink_KeepsNodesOnly_AndRejectsTreeBuilding()
+    {
+        var sink = new VisitSink();
+        sink.Text("ignored");
+        sink.Item(XdmItem.FromInteger(1));
+
+        await Assert.That(sink.Nodes).IsEmpty();
+        await Assert.That(sink.Kind).IsEqualTo(SequenceSinkKind.Items);
+        await Assert.That(() => sink.Content).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.BeginTree()).Throws<InvalidOperationException>();
+        await Assert.That(() => sink.EndTree(null!)).Throws<InvalidOperationException>();
     }
 }
