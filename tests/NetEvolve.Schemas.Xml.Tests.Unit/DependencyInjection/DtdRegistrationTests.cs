@@ -113,4 +113,27 @@ public class DtdRegistrationTests
             )
             .IsTrue();
     }
+
+    [Test]
+    public async Task Keyed_AnyKey_BuildsOneValidatorPerRequestedKey_AndPassesTheConcreteKeyToTheCallback(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var configureKeys = new List<object?>();
+        using var provider = new ServiceCollection()
+            .AddKeyedDtdValidator(KeyedService.AnyKey, (_, key, _) => configureKeys.Add(key))
+            .BuildServiceProvider();
+
+        var a = provider.GetRequiredKeyedService<IDtdValidator>("a");
+        var b = provider.GetRequiredKeyedService<IDtdValidator>("b");
+
+        await Assert.That(a).IsNotSameReferenceAs(b);
+        await Assert.That(provider.GetRequiredKeyedService<IDtdValidator>("a")).IsSameReferenceAs(a);
+        await Assert.That(provider.GetRequiredKeyedService<ISchemaValidator>("b")).IsSameReferenceAs(b);
+        await Assert.That(string.Join(",", configureKeys)).IsEqualTo("a,b");
+        await Assert.That(IsValid(a, Valid, cancellationToken)).IsTrue();
+        await Assert.That(IsValid(b, Invalid, cancellationToken)).IsFalse();
+    }
 }

@@ -13,6 +13,11 @@ using NetEvolve.Schemas;
 /// is required; <c>KeyedService.AnyKey</c> builds one validator per requested key).
 /// </para>
 /// <para>
+/// Registered under <c>KeyedService.AnyKey</c>, <see cref="AddKeyedDtdValidator"/> runs the configure callback once for each
+/// requested key and passes it that concrete key, never <c>AnyKey</c> itself. Each key gets its own validator, cached as a singleton
+/// for that key.
+/// </para>
+/// <para>
 /// Nothing is built at registration. The first resolve creates a <see cref="DtdValidatorBuilder"/> through
 /// <c>SchemaValidator.ForDtd()</c>, runs the configure callback, and builds the validator, which every later resolve returns.
 /// The resolver stays deny-by-default: an external subset is refused unless the callback sets a resolver and enables the external
