@@ -62,8 +62,8 @@ public class RecursionDepthTests
     [Test]
     public async Task Compile_WithoutLimits_UsesTheDefaultDepth()
     {
-        var atDefault = Compile(Chain(256), null, out _);
-        var beyondDefault = Compile(Chain(257), null, out var diagnostic);
+        var atDefault = Compile(Chain(200), null, out _);
+        var beyondDefault = Compile(Chain(201), null, out var diagnostic);
 
         await Assert.That(atDefault).IsNotNull();
         await Assert.That(beyondDefault).IsNull();

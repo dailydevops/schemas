@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <remarks>
 /// <para>
 /// The defaults flow from the core <see cref="ValidationLimits"/> (<see cref="From"/>): the recursion depth is
-/// <see cref="ValidationLimits.MaxDepth"/>, because both are nesting depths; the five growth budgets (sequence size, range size, string
+/// <see cref="ValidationLimits.MaxDepth"/> up to <see cref="MaxRecursionDepthCeiling"/>, because both are nesting depths; the five growth budgets (sequence size, range size, string
 /// length, integer width, decimal scale) are <see cref="ValidationLimits.MaxEntityExpansion"/>, because each bounds the output of a construct that produces more than it
 /// reads. A caller overrides each budget with its <c>With</c> method. Every budget is finite and at least one; there is no unlimited value.
 /// </para>
@@ -30,8 +30,12 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// </remarks>
 internal sealed class XPathLimits
 {
-    /// <summary>The highest allowed <see cref="MaxRecursionDepth"/>, the ceiling of <see cref="ValidationLimits.MaxDepth"/>.</summary>
-    internal const int MaxRecursionDepthCeiling = ValidationLimits.MaxDepthCeiling;
+    /// <summary>
+    /// The highest allowed <see cref="MaxRecursionDepth"/>. It is independent of <see cref="ValidationLimits.MaxDepthCeiling"/>: it is the depth
+    /// at which the heaviest node chains (nested parentheses, function calls, predicates) still compile and evaluate on a 1 MB stack, the
+    /// default of Windows, in a Debug build of the parser with margin (#1855).
+    /// </summary>
+    internal const int MaxRecursionDepthCeiling = 200;
 
     /// <summary>The highest allowed <see cref="MaxSequenceSize"/>, the longest array of the runtime (<c>Array.MaxLength</c>, which the netstandard builds lack).</summary>
     internal const int MaxSequenceSizeCeiling = 2_147_483_591;
@@ -76,7 +80,7 @@ internal sealed class XPathLimits
 
     /// <summary>Takes the budgets from the core validation limits, unchanged.</summary>
     /// <param name="limits">The core limits.</param>
-    /// <returns>The limits: the depth is <see cref="ValidationLimits.MaxDepth"/>, the growth budgets are <see cref="ValidationLimits.MaxEntityExpansion"/>; the sequence size is clamped to <see cref="MaxSequenceSizeCeiling"/>, the integer width and the decimal scale to <see cref="int.MaxValue"/>.</returns>
+    /// <returns>The limits: the depth is <see cref="ValidationLimits.MaxDepth"/>, clamped to <see cref="MaxRecursionDepthCeiling"/>, the growth budgets are <see cref="ValidationLimits.MaxEntityExpansion"/>; the sequence size is clamped to <see cref="MaxSequenceSizeCeiling"/>, the integer width and the decimal scale to <see cref="int.MaxValue"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="limits"/> is <see langword="null"/>.</exception>
     public static XPathLimits From(ValidationLimits limits)
     {
@@ -85,7 +89,7 @@ internal sealed class XPathLimits
         var expansion = limits.MaxEntityExpansion;
         var numeric = (int)Math.Min(expansion, int.MaxValue);
         return new(
-            limits.MaxDepth,
+            Math.Min(limits.MaxDepth, MaxRecursionDepthCeiling),
             (int)Math.Min(expansion, MaxSequenceSizeCeiling),
             expansion,
             expansion,

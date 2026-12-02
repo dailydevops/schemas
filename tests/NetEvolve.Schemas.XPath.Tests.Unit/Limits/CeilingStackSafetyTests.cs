@@ -46,7 +46,7 @@ public class CeilingStackSafetyTests
 
     private static string Repeat(string unit, int count) => string.Concat(System.Linq.Enumerable.Repeat(unit, count));
 
-    // One nesting level per repetition; the shapes cover the nodes that recurse most on the way to the result: nested parentheses (parser),
+    // One nesting level per repetition, up to the ceiling; the shapes cover the nodes that recurse most on the way to the result: nested parentheses (parser),
     // operators, function calls, flow expressions, quantifiers, predicates and conditionals.
     private static string Shape(string name, int levels) =>
         name switch
@@ -56,7 +56,7 @@ public class CeilingStackSafetyTests
             "functions" => Repeat("abs(", levels) + "1" + new string(')', levels),
             "flwor" => Repeat("for $x in 1 return ", levels) + "1",
             "quantified" => Repeat("some $x in 1 satisfies ", levels) + "true()",
-            "predicates" => Repeat("(1)[.=", levels) + "1" + new string(']', levels),
+            "predicates" => Repeat("(1)[.=", levels / 2) + "1" + new string(']', levels / 2), // a predicate and its comparison are two levels
             "conditionals" => Repeat("if (1) then ", levels) + "1" + Repeat(" else 2", levels),
             _ => new string('-', levels) + "1",
         };
@@ -74,7 +74,7 @@ public class CeilingStackSafetyTests
     public async Task Evaluate_NestingBelowTheCeiling_SucceedsOnASmallStack(string shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        var xpath = Shape(shape, XPathLimits.MaxRecursionDepthCeiling / 2 - 4);
+        var xpath = Shape(shape, XPathLimits.MaxRecursionDepthCeiling - 4);
         var statics = AtTheCeiling();
 
         var status = OnSmallStack(() =>
