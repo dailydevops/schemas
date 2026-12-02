@@ -314,7 +314,7 @@ public class AccumulatorRunTests
         var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), document);
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
     }
 
     [Test]
@@ -327,7 +327,7 @@ public class AccumulatorRunTests
         var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
     }
 
     [Test]
@@ -340,7 +340,7 @@ public class AccumulatorRunTests
         var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
     }
 
     [Test]
