@@ -437,4 +437,67 @@ public class XmlInteropTests
         await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
         await Task.CompletedTask;
     }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceWithoutAnyDefaultInScope_GetsNoUndeclaration(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace p = "urn:p";
+        var built = new XDocument(
+            new XElement(p + "a", new XAttribute(XNamespace.Xmlns + "p", "urn:p"), new XElement("b", new XElement("c")))
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<p:a xmlns:p=\"urn:p\"><b><c/></b></p:a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementWithItsOwnDefaultDeclaration_KeepsIt(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(
+            new XElement(n + "a", new XElement("b", new XAttribute("xmlns", ""), new XAttribute("x", "1")))
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><b xmlns=\"\" x=\"1\"/></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_UndeclarationBelowElementsWithOtherAttributes_LooksPastThem(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(
+            new XElement(
+                n + "a",
+                new XAttribute("xmlns", "urn:n"),
+                new XAttribute(XNamespace.Xmlns + "q", "urn:q"),
+                new XAttribute("id", "1"),
+                new XElement(n + "m", new XAttribute("id", "2"), new XElement("b", new XAttribute("x", "1")))
+            )
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(
+            LoadX("<a xmlns=\"urn:n\" xmlns:q=\"urn:q\" id=\"1\"><m id=\"2\"><b xmlns=\"\" x=\"1\"/></m></a>")
+        );
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
 }
