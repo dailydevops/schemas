@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -7,7 +8,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:idref($arg as xs:string*[, $node as node()]) as node()*</c> (Functions and Operators 1.0, 15.5.3): the attributes, of the tree
-/// of the node, of type IDREF or IDREFS whose value has one of the whitespace separated tokens of the strings of the argument, in
+/// of the node, of type IDREF or IDREFS whose value has one of the string of the argument, each string being one candidate (it is trimmed and ignored unless it is an NCName), in
 /// document order and without duplicates. The values are compared as written, with case. Without a second argument the context item is the
 /// node.
 /// </summary>
@@ -34,15 +35,17 @@ internal sealed class IdRefFunction : IdentifierFunction
             for (var i = 0; i < values.Count; i++)
             {
                 _ = values[i].TryGetString(out var text);
-                var position = 0;
-                while (IdIndex.TryReadToken(text!, ref position, out var token))
+                var candidate = text!.Trim(' ', '\t', '\r', '\n');
+                if (
+                    candidate.Length > 0
+                    && candidate.AsSpan().IndexOf(':') < 0
+                    && XmlCharClass.NameLength(candidate.AsSpan()) == candidate.Length
+                    && index.TryGetReferences(candidate, out var attributes)
+                )
                 {
-                    if (index.TryGetReferences(token, out var attributes))
+                    foreach (var attribute in attributes!)
                     {
-                        foreach (var attribute in attributes!)
-                        {
-                            found.Add(XdmItem.FromNode(new XPathNode(attribute)));
-                        }
+                        found.Add(XdmItem.FromNode(new XPathNode(attribute)));
                     }
                 }
             }
