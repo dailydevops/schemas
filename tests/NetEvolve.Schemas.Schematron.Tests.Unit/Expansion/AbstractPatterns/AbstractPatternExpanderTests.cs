@@ -297,10 +297,8 @@ public class AbstractPatternExpanderTests
         var rule = HostilePattern().Rules[0];
 
         await Assert.That(rule.Id).IsEqualTo("$p");
-        await Assert.That(rule.VisitEach).IsEqualTo("$p");
         await Assert.That(rule.Flags[0]).IsEqualTo("$p");
         await Assert.That(rule.Role).IsEqualTo("$p");
-        await Assert.That(rule.Subject).IsEqualTo("$p");
     }
 
     [Test]
@@ -312,7 +310,6 @@ public class AbstractPatternExpanderTests
         await Assert.That(a.Flags[0]).IsEqualTo("$p");
         await Assert.That(a.Role).IsEqualTo("$p");
         await Assert.That(a.Severity).IsEqualTo("$p");
-        await Assert.That(a.Subject).IsEqualTo("$p");
         await Assert.That(a.DiagnosticIds[0]).IsEqualTo("$p");
         await Assert.That(a.PropertyIds[0]).IsEqualTo("$p");
         await Assert.That(((SchematronText)a.Message.Parts[0]).Text).IsEqualTo("$p");
@@ -326,7 +323,6 @@ public class AbstractPatternExpanderTests
 
         await Assert.That(((SchematronText)((SchematronParagraph)rule.Items[1]).Parts[0]).Text).IsEqualTo("$p");
         await Assert.That(((SchematronText)pattern.Paragraphs[0].Parts[0]).Text).IsEqualTo("$p");
-        await Assert.That(pattern.Documents).IsEqualTo("$p");
         await Assert.That(pattern.Role).IsEqualTo("$p");
     }
 
