@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Reader.Pull;
 using System;
 using System.Buffers;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -338,6 +339,17 @@ public class XmlPullReaderTests
 
         await Assert.That(ReferenceEquals(reader.Names, table)).IsTrue();
         await Assert.That(PullDump.Sync(reader)).Contains("SE :a{}");
+    }
+
+    [Test]
+    public async Task Read_LargeDocument_GrowsTheQueueAndMatchesThePushEvents(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var xml = "<r>" + new string('x', 5000) + string.Concat(Enumerable.Repeat("<i a=\"1\"/>", 100)) + "</r>";
+        using var reader = XmlPullReader.Create(xml);
+
+        await Assert.That(PullDump.Sync(reader)).IsEqualTo(Push(xml));
     }
 
     [Test]
