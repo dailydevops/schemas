@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.QNames;
 using System;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Functions.QNames;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>The guards of the helpers of the QName and URI group: every public or internal boundary refuses a null or a missing value.</summary>
@@ -15,9 +16,13 @@ public class HelperTests
     [Test]
     public async Task UriEscaping_ANullText_IsRefused()
     {
-        await Assert.That(() => UriEscaping.EncodeForUri(null!)).Throws<ArgumentNullException>();
-        await Assert.That(() => UriEscaping.IriToUri(null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => UriEscaping.EncodeForUri(null!, XPathLimits.Default)).Throws<ArgumentNullException>();
+        await Assert.That(() => UriEscaping.IriToUri(null!, XPathLimits.Default)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task UriEscaping_ANullLimit_IsRefused() =>
+        await Assert.That(() => UriEscaping.EncodeForUri("\u00E9", null!)).Throws<ArgumentNullException>();
 
     [Test]
     public async Task UriEscapingFunction_ANullEscape_IsRefused() =>
