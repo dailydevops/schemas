@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Declarations;
 using NetEvolve.Schemas.Xml.Input.Stream;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
 using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
@@ -73,5 +74,43 @@ public class ExternalLoadCancellationTests
         var resolver = new TokenResolver { CancelOnResolve = source };
 
         await Assert.That(async () => await ReadAsync(resolver, source.Token)).Throws<OperationCanceledException>();
+    }
+
+    [Test]
+    public async Task Handler_WithExternalAccess_KeepsTheTokenOnTheSharedLoader(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var source = new CancellationTokenSource();
+        var handler = new DtdDoctypeHandler(XmlReaderLimits.Default, LoaderHarness.Open(new TokenResolver()), null)
+        {
+            Token = source.Token,
+        };
+
+        await Assert.That(handler.Token).IsEqualTo(source.Token);
+        await Assert.That(handler.External!.Loader.Token).IsEqualTo(source.Token);
+    }
+
+    [Test]
+    public async Task Handler_WithoutExternalAccess_IgnoresTheToken(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var source = new CancellationTokenSource();
+        var handler = new DtdDoctypeHandler(XmlReaderLimits.Default) { Token = source.Token };
+
+        await Assert.That(handler.Token).IsEqualTo(CancellationToken.None);
+    }
+
+    [Test]
+    public async Task ReadAsync_WithDtdProcessingAndNoExternalAccess_Completes(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("<!DOCTYPE d [<!ELEMENT d ANY>]><d/>"));
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        using var reader = new XmlStreamReader<RecordingXmlSink>(stream, new RecordingXmlSink(), options);
+
+        await Assert.That(await reader.ReadAsync(cancellationToken)).IsEqualTo(XmlReadStatus.Completed);
     }
 }

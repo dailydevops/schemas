@@ -45,6 +45,9 @@ internal sealed class ExternalEntityLoader
     private XmlBudget _expansion;
     private readonly long _maxResourceSize;
 
+    /// <summary>Gets or sets the token of the read that is running; the loads of the external subset and the external entities pass it on, so the resolver and the frame reads observe the cancellation of that read.</summary>
+    internal CancellationToken Token { get; set; }
+
     /// <summary>Initializes a new instance of the <see cref="ExternalEntityLoader"/> class.</summary>
     /// <param name="options">The options: the resolver, the flags, and the limits of DTD validation.</param>
     /// <param name="limits">The reader limits: the depth, the expansion budget, and the length of the text declaration.</param>

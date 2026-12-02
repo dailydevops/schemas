@@ -55,6 +55,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     private readonly ArrayPool<byte> _bytePool;
     private readonly ArrayPool<char> _charPool;
     private readonly XmlParser _parser;
+    private readonly DtdDoctypeHandler? _doctype;
     private TSink _sink;
     private byte[]? _bytes;
     private PooledBuffer<char>? _chars;
@@ -118,6 +119,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
                 options.RecordDeclarationFacts
             )
             : null;
+        _doctype = doctype;
         _parser = new XmlParser(
             _limits,
             doctype,
@@ -170,6 +172,9 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         }
 
         _state = State.Running;
+        // The external subset and the external entities are loaded inside this read and observe its token.
+        _doctype?.Token = cancellationToken;
+
         try
         {
             _status = await ReadCoreAsync(cancellationToken).ConfigureAwait(false);
