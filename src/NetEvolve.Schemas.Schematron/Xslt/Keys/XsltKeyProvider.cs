@@ -38,6 +38,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     private readonly IXsltFunctionRun? _slots;
     private readonly Dictionary<(XPathNode Root, XPathQName Name), Dictionary<string, XsltKeyBucket>> _indexes = [];
     private readonly HashSet<(XPathNode Root, XPathQName Name)> _building = [];
+    private readonly bool _stringKeys;
     private readonly HashSet<Dictionary<string, XsltKeyBucket>> _composites = [];
     private ItemSequenceSink? _spare;
     private XmlTree? _lastTree;
@@ -53,6 +54,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     /// <param name="names">The name table of the run, for the sequences that a key value builds.</param>
     /// <param name="cancellationToken">The token checked for every node of an index build.</param>
     /// <param name="messages">The diagnostic channel that the <c>xsl:message</c> instructions of the key bodies send to, or <see langword="null"/> to drop the messages.</param>
+    /// <param name="stringKeys"><see langword="true"/> under a binding with XPath 1.0 compatibility: the key values and the lookup values compare as strings.</param>
     /// <exception cref="System.ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
     internal XsltKeyProvider(
         XsltKeyTable table,
@@ -61,6 +63,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         ISlotBinder binder,
         XmlNameTable names,
         IXsltMessageSink? messages = null,
+        bool stringKeys = false,
         CancellationToken cancellationToken = default
     )
     {
@@ -76,6 +79,8 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         _binder = binder;
         _names = names;
         _cancellationToken = cancellationToken;
+        _stringKeys = stringKeys;
+
         _frame = new XsltFrame(run, cancellationToken) { Messages = messages };
         _slots = run as IXsltFunctionRun;
     }
@@ -166,7 +171,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         // One value without a subtree gives the bucket as it is: in document order, without duplicates, and already a sequence.
         if (values.Count == 1 && !subtree)
         {
-            var single = XsltKeyValue.TryGetKey(values[0], out var singleKey);
+            var single = XsltKeyValue.TryGetKey(values[0], _stringKeys, out var singleKey);
             if (single == XsltKeyValueStatus.Unsupported)
             {
                 return Fail(null, $"The type of a value of the key '{name}' is not supported as a key value.");
@@ -183,7 +188,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         var found = new List<XPathNode>();
         for (var i = 0; i < values.Count; i++)
         {
-            var status = XsltKeyValue.TryGetKey(values[i], out var key);
+            var status = XsltKeyValue.TryGetKey(values[i], _stringKeys, out var key);
             if (status == XsltKeyValueStatus.Unsupported)
             {
                 return Fail(null, $"The type of a value of the key '{name}' is not supported as a key value.");
@@ -503,7 +508,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
 
         for (var i = 0; i < values.Count; i++)
         {
-            var result = XsltKeyValue.TryGetKey(values[i], out var key);
+            var result = XsltKeyValue.TryGetKey(values[i], _stringKeys, out var key);
             if (result == XsltKeyValueStatus.Unsupported)
             {
                 return Fail(
@@ -571,7 +576,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         XdmSequence values
     )
     {
-        var result = TryCompositeKey(values, out var key);
+        var result = TryCompositeKey(values, _stringKeys, out var key);
         if (result == XsltKeyValueStatus.Unsupported)
         {
             return Fail(
@@ -596,13 +601,13 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
 
     // A composite key is the whole sequence; every part is prefixed with its length, so no two different sequences share a text.
     // A NaN part equals nothing, so a sequence with one is never found.
-    private static XsltKeyValueStatus TryCompositeKey(XdmSequence values, out string key)
+    private static XsltKeyValueStatus TryCompositeKey(XdmSequence values, bool stringKeys, out string key)
     {
         var builder = new System.Text.StringBuilder();
         key = string.Empty;
         for (var i = 0; i < values.Count; i++)
         {
-            var status = XsltKeyValue.TryGetKey(values[i], out var part);
+            var status = XsltKeyValue.TryGetKey(values[i], stringKeys, out var part);
             if (status != XsltKeyValueStatus.Ok)
             {
                 return status;
@@ -625,7 +630,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     )
     {
         nodes = XdmSequence.Empty;
-        var status = TryCompositeKey(values, out var key);
+        var status = TryCompositeKey(values, _stringKeys, out var key);
         if (status == XsltKeyValueStatus.Unsupported)
         {
             return Fail(null, $"The type of a value of the key '{name}' is not supported as a key value.");
