@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Xsd.Compilation;
 
 using System.Collections.Generic;
-using System.Globalization;
 using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
@@ -263,24 +262,38 @@ internal static class FacetFactory
             _ => null,
         };
 
+    // The facet check has accepted the lexical form of a nonNegativeInteger: surrounding white space (collapsed), a leading plus, and a
+    // minus sign before zeros are part of it.
     private static bool TryInt(string value, out int number)
     {
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out number))
+        number = 0;
+        var text = value.Trim(' ', '\t', '\r', '\n');
+        var start = text.Length > 0 && text[0] is '+' or '-' ? 1 : 0;
+        if (text.Length == start)
         {
-            return true;
+            return false;
         }
 
-        // A value beyond the range of an int still is a non-negative integer when it is all digits: it clamps.
-        number = int.MaxValue;
-        foreach (var c in value)
+        var negative = start == 1 && text[0] == '-';
+        var overflow = false;
+        for (var i = start; i < text.Length; i++)
         {
-            if (c is < '0' or > '9')
+            var c = text[i];
+            if (c is < '0' or > '9' || (negative && c != '0'))
             {
                 return false;
             }
+
+            // A value beyond the range of an int still is a non-negative integer when it is all digits: it clamps.
+            if (!overflow)
+            {
+                var next = (number * 10L) + (c - '0');
+                overflow = next > int.MaxValue;
+                number = overflow ? int.MaxValue : (int)next;
+            }
         }
 
-        return value.Length > 0;
+        return true;
     }
 
     private static IFacet? Length(FacetDeclaration declaration, FacetBase? facts)
