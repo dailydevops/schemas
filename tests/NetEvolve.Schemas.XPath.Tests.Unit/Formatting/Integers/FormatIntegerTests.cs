@@ -210,4 +210,14 @@ public class FormatIntegerTests
                 .IsEqualTo(new XPathQName(FormatIntegerHarness.FunctionNamespace, "format-integer"));
         }
     }
+
+    [Test]
+    [Arguments("12", "\ud83a\udd50", "\ud83a\udd51\ud83a\udd52")]
+    [Arguments("12", "\ud835\udfd8\ud835\udfd8", "\ud835\udfd9\ud835\udfda")]
+    [Arguments("5", "\u0660\u0660", "\u0660\u0665")]
+    public async Task DecimalDigitFamily_FollowsTheTableOfTheRepository(
+        string value,
+        string picture,
+        string expected
+    ) => await Assert.That(FormatIntegerHarness.Format(value, picture)).IsEqualTo(expected);
 }

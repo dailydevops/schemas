@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.XPath.Formatting.Integers;
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using NetEvolve.Schemas.Xml.Text.Unicode;
 
 /// <summary>
 /// A parsed picture string of <c>format-integer</c> (Functions and Operators 3.1, 4.6.1): a primary format token and an optional
@@ -134,7 +134,7 @@ internal sealed class IntegerPicture
     {
         for (var i = 0; i < token.Length; i += char.IsHighSurrogate(token, i) ? 2 : 1)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(token, i) == UnicodeCategory.DecimalDigitNumber)
+            if (FormatUnicode.CategoryAt(token, i) == UnicodeGeneralCategory.Nd)
             {
                 return true;
             }
@@ -155,10 +155,10 @@ internal sealed class IntegerPicture
         for (var i = 0; i < token.Length; i += char.IsHighSurrogate(token, i) ? 2 : 1)
         {
             var length = char.IsHighSurrogate(token, i) ? 2 : 1;
-            var category = CharUnicodeInfo.GetUnicodeCategory(token, i);
-            if (category == UnicodeCategory.DecimalDigitNumber)
+            var category = FormatUnicode.CategoryAt(token, i);
+            if (category == UnicodeGeneralCategory.Nd)
             {
-                var familyZero = char.ConvertToUtf32(token, i) - (int)CharUnicodeInfo.GetDecimalDigitValue(token, i);
+                _ = FormatUnicode.TryGetDecimalDigitZero(FormatUnicode.CodePointAt(token, i), out var familyZero);
                 if (zero >= 0 && familyZero != zero)
                 {
                     problem = "The mandatory digit signs of the picture string are from different digit families.";
@@ -181,7 +181,7 @@ internal sealed class IntegerPicture
                 digits++;
                 previousSeparator = false;
             }
-            else if (IsAlphanumeric(category))
+            else if (FormatUnicode.IsAlphanumeric(category))
             {
                 problem = "The picture string mixes digits with letters or other numbers.";
                 return false;
@@ -243,14 +243,4 @@ internal sealed class IntegerPicture
 
         return (digits - 1) / interval == separators.Count ? interval : 0;
     }
-
-    private static bool IsAlphanumeric(UnicodeCategory category) =>
-        category
-            is UnicodeCategory.UppercaseLetter
-                or UnicodeCategory.LowercaseLetter
-                or UnicodeCategory.TitlecaseLetter
-                or UnicodeCategory.ModifierLetter
-                or UnicodeCategory.OtherLetter
-                or UnicodeCategory.LetterNumber
-                or UnicodeCategory.OtherNumber;
 }
