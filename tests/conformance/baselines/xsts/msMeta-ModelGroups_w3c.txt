@@ -1,10 +1,1 @@
-1.1/mgA020/mgA020
-1.1/mgAb004/mgAb004
-1.1/mgAb006/mgAb006
-1.1/mgAb007/mgAb007
-1.1/mgC013/mgC013
-1.1/mgO003/mgO003
 1.1/mgO013/mgO013
-1.1/mgP039/mgP039
-1.1/mgP042/mgP042
-1.1/mgP043/mgP043
