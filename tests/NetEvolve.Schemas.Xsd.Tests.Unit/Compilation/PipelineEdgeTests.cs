@@ -449,6 +449,8 @@ public class PipelineEdgeTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // The first line holds one BMP character and one surrogate pair (3 UTF-16 units), so the offset of the
         // reported position on line 2 must equal the line start plus the zero-based column in UTF-16 units.
         var text = "<!-- \u00e9\U0001F600 -->\n  <";
@@ -469,7 +471,7 @@ public class PipelineEdgeTests
         var lineStart = 0;
         for (var line = 1; line < location.Line; line++)
         {
-            lineStart = text.IndexOf('\n', lineStart) + 1;
+            lineStart += text.AsSpan(lineStart).IndexOf('\n') + 1;
         }
 
         await Assert.That(location.Line).IsEqualTo(2);
