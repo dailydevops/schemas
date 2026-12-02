@@ -22,8 +22,8 @@ using NetEvolve.Schemas.Xsd.Elements;
 /// Limitations: the validation model uses this compiler in XSD 1.1 mode only, and the construction of a complex type calls
 /// <see cref="Extend"/> in that mode only; XSD 1.0 keeps <c>AllGroup</c> and the sequence. A nested <c>all</c> group with another occurrence (a schema error, XSD-60), and a member
 /// that is neither an element declaration nor a wildcard, is left out. A substitution group closure of a member is not
-/// expanded unless the caller passes <c>idsOf</c>; a member accepts the name of its declaration only otherwise. Nesting deeper than <see cref="MaxNesting"/> levels is an
-/// internal, non-configurable ceiling; such a group is not compiled.
+/// expanded unless the caller passes <c>idsOf</c>; a member accepts the name of its declaration only otherwise. Nesting deeper than <see cref="MaxNesting"/> levels, and an expansion that visits more particles than the position ceiling of a content model, are
+/// internal, non-configurable ceilings; such a group is not compiled.
 /// </para>
 /// </remarks>
 internal static class AllGroup11Compiler
@@ -60,7 +60,8 @@ internal static class AllGroup11Compiler
 
         var members = new List<AutomatonParticle>();
         var memberTerms = new List<IXsdComponent>();
-        if (!Collect(group, 1, idOf, idsOf, bind, members, memberTerms))
+        var visited = 0;
+        if (!Collect(group, 1, idOf, idsOf, bind, members, memberTerms, ref visited))
         {
             return null;
         }
@@ -110,7 +111,8 @@ internal static class AllGroup11Compiler
         Func<ElementDeclaration, int[]>? idsOf,
         Func<IWildcard, IWildcard>? bind,
         List<AutomatonParticle> members,
-        List<IXsdComponent> terms
+        List<IXsdComponent> terms,
+        ref int visited
     )
     {
         if (depth > MaxNesting)
@@ -120,6 +122,13 @@ internal static class AllGroup11Compiler
 
         foreach (var particle in group.Particles)
         {
+            // Nested groups are flattened at every reference, so a group that several others name is walked once per path: the number of
+            // visited particles, empty groups included, is bounded like the positions of a content model.
+            if (++visited > CountingAutomatonCompiler.MaxPositions)
+            {
+                return false;
+            }
+
             if (particle.MaxOccurs == 0 || particle.MinOccurs > particle.MaxOccurs)
             {
                 continue;
@@ -142,7 +151,7 @@ internal static class AllGroup11Compiler
                     break;
                 case ModelGroup { Compositor: ModelGroupCompositor.All } nested
                     when particle.MinOccurs == 1 && particle.MaxOccurs == 1:
-                    if (!Collect(nested, depth + 1, idOf, idsOf, bind, members, terms))
+                    if (!Collect(nested, depth + 1, idOf, idsOf, bind, members, terms, ref visited))
                     {
                         return false;
                     }

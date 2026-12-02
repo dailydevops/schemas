@@ -39,6 +39,7 @@ public sealed class GroupExpansionCeilingTests
     }
 
     [Test]
+    [Arguments("<xs:all><xs:element name=\"a\"/></xs:all>", "all", XsdVersion.V11)]
     [Arguments("<xs:sequence><xs:element name=\"a\"/></xs:sequence>", "sequence", XsdVersion.V10)]
     [Arguments("<xs:sequence/>", "sequence", XsdVersion.V10)]
     [Arguments("<xs:sequence><xs:element name=\"a\"/></xs:sequence>", "sequence", XsdVersion.V11)]
