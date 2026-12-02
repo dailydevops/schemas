@@ -41,7 +41,7 @@ compiled again. Each set of flags has its own entry, so `i` and `ii` share one.
 
 ## Limitations
 
-- The flag `q` of the later Functions and Operators editions is an invalid flag (FORX0001), as in the Xml package (#100 AP-13, #404).
+- The flag `q` is accepted under XPath 3.0 and 3.1 and is an invalid flag (FORX0001) under XPath 2.0; `xsl:analyze-string` still rejects it (#404).
 - The name escapes `\i` and `\c` use the name characters of XML 1.0 Second Edition, the edition of XSD 1.0 that Functions and
   Operators 1.0 cites. XPath 3.x, which cites the Fifth Edition, is not enabled yet.
 - The cache cannot tell a literal from a computed string, because a function call has no per-call-site state; a computed pattern

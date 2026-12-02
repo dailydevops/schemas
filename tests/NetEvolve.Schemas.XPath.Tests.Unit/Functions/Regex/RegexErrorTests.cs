@@ -23,7 +23,7 @@ public class RegexErrorTests
         await Assert.That(ApiFixture.Run(expression)).IsEqualTo("error:FORX0001");
 
     [Test]
-    public async Task TheFlagQ_OfTheLaterEditions_IsAnInvalidFlag() =>
+    public async Task TheFlagQ_UnderXPath20_IsAnInvalidFlag() =>
         await Assert.That(ApiFixture.Run("matches('a.b', 'a.b', 'q')")).IsEqualTo("error:FORX0001");
 
     [Test]

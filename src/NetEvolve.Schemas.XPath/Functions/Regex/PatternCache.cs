@@ -31,8 +31,8 @@ using NetEvolve.Schemas.XPath.Errors;
 /// </remarks>
 internal sealed class PatternCache
 {
-    // One slot per set of flags: the four flags of RegexOptions give the values 0 to 15.
-    private const int Slots = 16;
+    // One slot per set of flags: the five flags of RegexOptions give the values 0 to 31.
+    private const int Slots = 32;
 
     private readonly ConditionalWeakTable<string, RegexOperations?[]> _entries = new();
     private readonly ConditionalWeakTable<RegexOperations, int[]> _parents = new();
@@ -47,18 +47,19 @@ internal sealed class PatternCache
     /// <summary>Gets the operations of a pattern, compiling them when this string instance has no operations for these flags yet.</summary>
     /// <param name="pattern">The pattern.</param>
     /// <param name="flags">The flag letters of the call, the empty string for none.</param>
+    /// <param name="allowLiteral">Whether the flag <c>q</c> is valid; it is not under XPath 2.0.</param>
     /// <returns>The operations.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">A flag is invalid (FORX0001), the pattern is invalid (FORX0002), or it exceeds a limit of the regex engine.</exception>
-    internal RegexOperations Get(string pattern, string flags)
+    internal RegexOperations Get(string pattern, string flags, bool allowLiteral = true)
     {
         ArgumentNullException.ThrowIfNull(pattern);
         ArgumentNullException.ThrowIfNull(flags);
 
         var error = RegexOptionsParser.TryParse(flags.AsSpan(), out var options, out _);
-        if (error != RegexError.None)
+        if (error != RegexError.None || (!allowLiteral && (options & RegexOptions.Literal) != RegexOptions.None))
         {
-            throw RegexErrors.Pattern(error);
+            throw RegexErrors.Pattern(error == RegexError.None ? RegexError.InvalidFlag : error);
         }
 
         var slots = _entries.TryGetValue(pattern, out var found)

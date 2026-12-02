@@ -20,9 +20,10 @@ internal sealed class ReplaceFunction : BoundRegexFunction
 
     /// <summary>Initializes a new instance of the <see cref="ReplaceFunction"/> class.</summary>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
-    public ReplaceFunction(PatternCache cache)
-        : base("replace", 3, 4, [OptionalString, OneString, OneString, OneString], cache) { }
+    public ReplaceFunction(PatternCache cache, XPathVersionMask versions = XPathVersionMask.All)
+        : base("replace", 3, 4, [OptionalString, OneString, OneString, OneString], cache, versions) { }
 
     /// <inheritdoc />
     internal override XPathEvaluationStatus InvokeBound(ref XPathFunctionCall invocation, RegexOperations operations)

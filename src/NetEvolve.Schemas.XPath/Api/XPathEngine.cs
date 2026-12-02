@@ -245,7 +245,7 @@ internal static class XPathEngine
 
         try
         {
-            return function.Cache.Get(text!, flags!);
+            return function.Compile(text!, flags!);
         }
         catch (XPathException)
         {

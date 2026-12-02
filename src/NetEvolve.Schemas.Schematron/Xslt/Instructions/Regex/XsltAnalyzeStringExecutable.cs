@@ -188,7 +188,7 @@ internal sealed class XsltAnalyzeStringExecutable : XsltExecutable, IXsltSlotRea
 
         try
         {
-            operations = PatternCache.Shared.Get(regex, flags);
+            operations = PatternCache.Shared.Get(regex, flags, allowLiteral: false);
         }
         catch (XPathException failure)
         {

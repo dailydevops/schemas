@@ -24,7 +24,8 @@ using NetEvolve.Schemas.Xml.Text.Unicode;
 /// whitespace of the pattern before it is read, the flag <c>i</c> turns each character and each character or range of a class
 /// into the set of its case variants by the simple case folding of the embedded tables before a class is negated or has a
 /// class subtracted, and category and block escapes stay unaffected; the flags <c>s</c> and <c>m</c> belong to the matcher.
-/// The flag <c>q</c> is not supported (approved design AP-13 A). A hyphen in a character class is a literal only at its start or
+/// The flag <c>q</c> reads the whole pattern as literal text (<see cref="RegexOptions.Literal"/>; the flag <c>x</c> is ignored then,
+/// the flag <c>i</c> still applies). A hyphen in a character class is a literal only at its start or
 /// end, and a counted repeat is limited to <see cref="int.MaxValue"/>.
 /// </remarks>
 public static class RegexParser
@@ -53,6 +54,12 @@ public static class RegexParser
         if (pattern.Length > limits.MaxPatternLength)
         {
             return new(RegexError.LimitExceeded, limits.MaxPatternLength);
+        }
+
+        // The flag q: the pattern is text, so the flag x does not remove anything and no character is special.
+        if ((syntax.Options & RegexOptions.Literal) != RegexOptions.None)
+        {
+            return new Parser(pattern, syntax, limits.MaxNesting, null, pattern.Length, pattern.Length).RunLiteral();
         }
 
         if ((syntax.Options & RegexOptions.FreeSpacing) == RegexOptions.None)
@@ -212,6 +219,29 @@ public static class RegexParser
             return _pos < _p.Length
                 ? new(RegexError.Unbalanced, Original(_pos))
                 : new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options));
+        }
+
+        // The flag q: every code point is a character, which the flag i widens to its case variants.
+        internal RegexParseResult RunLiteral()
+        {
+            var start = _sp;
+            while (_pos < _p.Length)
+            {
+                if (!ReadCodePoint(out var codePoint))
+                {
+                    return new(_error, _errorPos);
+                }
+
+                Push(AddCharacter(codePoint));
+            }
+
+            var root = (_sp - start) switch
+            {
+                0 => Add(RegexNode.Empty()),
+                1 => _stack[--_sp],
+                _ => Add(RegexNode.Concat(LinkChildren(start))),
+            };
+            return new(new RegexTree(_nodes, _count, root, _sets.ToArray(), _dialect, _options));
         }
 
         private readonly bool IsXPath => _dialect == RegexDialect.XPath;

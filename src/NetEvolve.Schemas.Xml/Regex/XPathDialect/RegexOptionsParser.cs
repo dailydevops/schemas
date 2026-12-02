@@ -4,7 +4,7 @@ using System;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 
 /// <summary>Parses the <c>$flags</c> string of the XPath regular expression functions into <see cref="RegexOptions"/>.</summary>
-/// <remarks>Limitation: only the letters <c>s</c>, <c>m</c>, <c>i</c>, and <c>x</c> are flags; the letter <c>q</c> of the later Functions and Operators editions is deferred by the approved design (AP-13 A) and is an invalid flag.</remarks>
+/// <remarks>The letters are <c>s</c>, <c>m</c>, <c>i</c>, <c>x</c>, and <c>q</c>; the letter <c>q</c> (Functions and Operators 3.0 and later) is parsed for every language version, the function layer rejects it under XPath 2.0.</remarks>
 public static class RegexOptionsParser
 {
     /// <summary>Parses flag letters.</summary>
@@ -23,6 +23,7 @@ public static class RegexOptionsParser
                 'm' => RegexOptions.MultiLine,
                 'i' => RegexOptions.IgnoreCase,
                 'x' => RegexOptions.FreeSpacing,
+                'q' => RegexOptions.Literal,
                 _ => RegexOptions.None,
             };
             if (flag == RegexOptions.None)

@@ -33,10 +33,14 @@ internal sealed class AnalyzeStringFunction : RegexFunction
     /// <param name="cache">The cache of the compiled patterns.</param>
     /// <exception cref="ArgumentNullException"><paramref name="cache"/> is <see langword="null"/>.</exception>
     public AnalyzeStringFunction(PatternCache cache)
-        : base("analyze-string", 2, 3, [OptionalString, OneString, OneString], cache) => _patterns = cache;
-
-    /// <inheritdoc />
-    public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;
+        : base(
+            "analyze-string",
+            2,
+            3,
+            [OptionalString, OneString, OneString],
+            cache,
+            XPathVersionMask.V30 | XPathVersionMask.V31
+        ) => _patterns = cache;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

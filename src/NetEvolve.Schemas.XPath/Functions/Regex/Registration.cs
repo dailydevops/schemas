@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Regex;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -27,9 +28,13 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The flag q exists from Functions and Operators 3.0 on, so XPath 2.0 has its own registration that rejects it (#404).
         var cache = PatternCache.Shared;
-        builder.Add(new MatchesFunction(cache));
-        builder.Add(new ReplaceFunction(cache));
-        builder.Add(new TokenizeFunction(cache));
+        builder.Add(new MatchesFunction(cache, XPathVersionMask.V20));
+        builder.Add(new ReplaceFunction(cache, XPathVersionMask.V20));
+        builder.Add(new TokenizeFunction(cache, XPathVersionMask.V20));
+        builder.Add(new MatchesFunction(cache, XPathVersionMask.V30 | XPathVersionMask.V31));
+        builder.Add(new ReplaceFunction(cache, XPathVersionMask.V30 | XPathVersionMask.V31));
+        builder.Add(new TokenizeFunction(cache, XPathVersionMask.V30 | XPathVersionMask.V31));
     }
 }

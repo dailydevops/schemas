@@ -41,11 +41,25 @@ public class RegexOptionsParserTests
         await Assert.That(flags).IsEqualTo(expected);
     }
 
-    // The flag q of the later Functions and Operators editions is deferred by the approved design (AP-13 A, #404).
+    // The flag q of Functions and Operators 3.0 and later (#404): the pattern is literal text; it combines with every other flag.
     [Test]
-    [Arguments("q", 0)]
-    [Arguments("iq", 1)]
-    [Arguments("qs", 0)]
+    [Arguments("q", RegexOptions.Literal)]
+    [Arguments("qi", RegexOptions.Literal | RegexOptions.IgnoreCase)]
+    [Arguments("iq", RegexOptions.Literal | RegexOptions.IgnoreCase)]
+    [Arguments("qs", RegexOptions.Literal | RegexOptions.DotAll)]
+    [Arguments("qm", RegexOptions.Literal | RegexOptions.MultiLine)]
+    [Arguments("qx", RegexOptions.Literal | RegexOptions.FreeSpacing)]
+    [Arguments("qqq", RegexOptions.Literal)]
+    public async Task TryParse_TheFlagQ_IsTheLiteralOption(string letters, RegexOptions expected)
+    {
+        var error = RegexOptionsParser.TryParse(letters, out var flags, out var position);
+
+        await Assert.That(error).IsEqualTo(RegexError.None);
+        await Assert.That(flags).IsEqualTo(expected);
+        await Assert.That(position).IsEqualTo(-1);
+    }
+
+    [Test]
     [Arguments("a", 0)]
     [Arguments("S", 0)]
     [Arguments("s m", 1)]
