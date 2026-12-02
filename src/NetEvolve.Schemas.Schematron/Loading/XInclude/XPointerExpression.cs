@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Loading.XInclude;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.XPath.Api;
@@ -132,16 +133,18 @@ internal sealed class XPointerExpression
 
     /// <summary>Selects the nodes the first evaluable part addresses.</summary>
     /// <param name="document">The document node of the resource.</param>
+    /// <param name="cancellationToken">The token that ends the evaluation of an <c>xpointer()</c> part.</param>
     /// <param name="selected">The selected nodes in document order; a shorthand or <c>element()</c> part selects one element.</param>
     /// <returns><see langword="true"/> when a part addressed at least one node.</returns>
-    internal bool TryEvaluate(XmlNode document, out List<XmlNode> selected)
+    internal bool TryEvaluate(XmlNode document, CancellationToken cancellationToken, out List<XmlNode> selected)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         selected = [];
         foreach (var part in _parts)
         {
             if (part.Query is not null)
             {
-                if (TryEvaluateQuery(part.Query, document, selected))
+                if (TryEvaluateQuery(part.Query, document, selected, cancellationToken))
                 {
                     return true;
                 }
@@ -207,9 +210,15 @@ internal sealed class XPointerExpression
 
     // XInclude 4.2.2: a location set of elements, comments, processing instructions, text and document nodes is included; an
     // attribute or namespace node, or an item that is no node, makes the part address nothing.
-    private static bool TryEvaluateQuery(XPathExpression query, XmlNode document, List<XmlNode> selected)
+    private static bool TryEvaluateQuery(
+        XPathExpression query,
+        XmlNode document,
+        List<XmlNode> selected,
+        CancellationToken cancellationToken
+    )
     {
-        using var context = new XPathEvaluationContext();
+        cancellationToken.ThrowIfCancellationRequested();
+        using var context = new XPathEvaluationContext { CancellationToken = cancellationToken };
         context.SetContextItem(XdmItem.FromNode(new XPathNode(document)));
         var result = query.TryEvaluate(context);
         if (result.Status != XPathEvaluationStatus.Ok)
