@@ -235,6 +235,80 @@ public class XmlStreamReaderTests
     }
 
     [Test]
+    public async Task ReadAsync_NeverEndingInstructionWhiteSpace_StopsAtTheTokenLimit(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxTokenLength(1_000));
+        using var stream = new EndlessSpacesStream("<a><?x");
+        using var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(options), options, 64);
+
+        var status = await reader.ReadAsync(cancellationToken);
+
+        await Assert.That(status).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(reader.Diagnostic!.Code).IsSameReferenceAs(XmlErrorCodes.XML1106);
+        await Assert.That(stream.Reads).IsLessThan(200);
+    }
+
+    [Test]
+    public async Task ReadAsync_CommentTailEndingInDashPastTheTokenLimit_ReportsXml1106(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = XmlReaderOptions.Default.WithLimits(XmlReaderLimits.Default.WithMaxTokenLength(1_000));
+        var bytes = Utf8($"<a><!--{new string('x', 5_000)}-");
+        using var stream = new ChunkedReadStream(bytes, _ => bytes.Length);
+        using var reader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(options), options, 8_192);
+
+        var status = await reader.ReadAsync(cancellationToken);
+
+        await Assert.That(status).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(reader.Diagnostic!.Code).IsSameReferenceAs(XmlErrorCodes.XML1106);
+    }
+
+    private sealed class EndlessSpacesStream(string head) : System.IO.Stream
+    {
+        private bool _head = true;
+
+        public int Reads { get; private set; }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            Reads++;
+            if (_head)
+            {
+                _head = false;
+                return Encoding.ASCII.GetBytes(head, 0, head.Length, buffer, offset);
+            }
+
+            buffer.AsSpan(offset, count).Fill((byte)' ');
+            return count;
+        }
+
+        public override void Flush() { }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Test]
     public async Task ReadAsync_DocumentCharacterLimit_StopsReading(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
