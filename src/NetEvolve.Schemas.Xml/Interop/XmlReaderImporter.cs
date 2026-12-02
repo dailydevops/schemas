@@ -70,8 +70,19 @@ internal static class XmlReaderImporter
                     TreeEmitter.Position(lineInfo, 0)
                 );
                 break;
+            case XmlNodeType.EntityReference:
+                // The expansion follows as ordinary nodes; the matching EndEntity node carries no content of its own.
+                if (!reader.CanResolveEntity)
+                {
+                    throw new XmlParseException(
+                        $"The entity reference '&{reader.Name};' cannot be resolved by the reader and would be lost."
+                    );
+                }
+
+                reader.ResolveEntity();
+                break;
             default:
-                // Entity references and their ends are not mapped (limitation of XML-18).
+                // The end of an entity and the node kinds without a model counterpart carry no content.
                 break;
         }
     }
