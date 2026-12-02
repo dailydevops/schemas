@@ -84,9 +84,9 @@ public class MergeTests
         + "<xsl:function name=\"f:unknown\" as=\"item()*\"><xsl:param name=\"a\"/>"
         + "<xsl:merge><xsl:merge-source select=\"$a\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"current-merge-group('nope')\"/></xsl:merge-action></xsl:merge></xsl:function>"
-        // 500,000 empty inputs and one input of $n items: every group scans all the heads.
+        // 50,000 empty inputs and one input of $n items: every group scans all the heads.
         + "<xsl:function name=\"f:sparse\" as=\"xs:string*\"><xsl:param name=\"n\"/>"
-        + "<xsl:merge><xsl:merge-source for-each-item=\"1 to 500000\" select=\"()\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge><xsl:merge-source for-each-item=\"1 to 50000\" select=\"()\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-source select=\"1 to $n\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action></xsl:merge></xsl:function>"
         // Two sources of $n inputs each, every input empty.
@@ -215,8 +215,8 @@ public class MergeTests
     [Test]
     public async Task Merge_ManyHeadsWithManyGroups_IsStoppedByTheWorkBudget()
     {
-        // 2,500 groups scan 500,001 heads each: more than the budget of a run, although neither count is over a limit.
-        var result = Validate(Inline("count(f:sparse(2500)) = 0"), "<doc/>");
+        // 25,000 groups scan 50,001 heads each: more than the budget of a run, although neither count is over a limit.
+        var result = Validate(Inline("count(f:sparse(25000)) = 0"), "<doc/>");
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
