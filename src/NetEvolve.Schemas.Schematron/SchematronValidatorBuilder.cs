@@ -231,7 +231,7 @@ public sealed class SchematronValidatorBuilder
             [.. _hostFunctions],
             _extensions.Snapshot(),
             _xsltAssertions,
-                        _compileOptions
+            _compileOptions
         );
 
         return new SchematronValidator(
