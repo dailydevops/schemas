@@ -1,11 +1,62 @@
 namespace NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 using System;
+using System.Text;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>Checks the lexical form of schema attribute values; white space around and between tokens is collapsed first.</summary>
 internal static class SchemaAttributeValues
 {
+    /// <summary>Collapses white space: tab, carriage return and line feed become a space, runs of spaces become one, and leading and trailing spaces go.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The collapsed value; <paramref name="value"/> itself when it is collapsed already.</returns>
+    internal static string Collapse(string value)
+    {
+        if (IsCollapsed(value))
+        {
+            return value;
+        }
+
+        var builder = new StringBuilder(value.Length);
+        var pending = false;
+        foreach (var c in value)
+        {
+            if (IsSpace(c))
+            {
+                pending = builder.Length > 0;
+                continue;
+            }
+
+            if (pending)
+            {
+                _ = builder.Append(' ');
+                pending = false;
+            }
+
+            _ = builder.Append(c);
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsCollapsed(string value)
+    {
+        if (value.Length > 0 && (value[0] == ' ' || value[value.Length - 1] == ' '))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (value[i] is '\t' or '\r' or '\n' || (value[i] == ' ' && i + 1 < value.Length && value[i + 1] == ' '))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     internal static bool IsValid(SchemaAttributeRule rule, string value)
     {
         var text = value.AsSpan().Trim(" \t\r\n".AsSpan());
