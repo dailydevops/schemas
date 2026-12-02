@@ -27,6 +27,7 @@ internal sealed class CountingBinding : IQueryBinding
 
     public IQueryRun BeginRun(QueryResources resources, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Runs++;
         return _inner.BeginRun(resources, cancellationToken);
     }
