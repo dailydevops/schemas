@@ -156,6 +156,7 @@ internal static class FunctionItemLowerings
         using var frame = context.BeginCapture();
         var names = new XPathQName[count];
         var scopes = new List<LoweringContext.VariableScope>(count);
+        var seen = new HashSet<XPathQName>();
         try
         {
             for (var i = 0; i < count; i++)
@@ -163,7 +164,7 @@ internal static class FunctionItemLowerings
                 var parameter = node.Parameters[i];
                 scopes.Add(context.DeclareVariable(parameter.Name));
                 names[i] = context.ResolveVariable(parameter.Name);
-                if (System.Array.IndexOf(names, names[i], 0, i) >= 0)
+                if (!seen.Add(names[i]))
                 {
                     throw XPathErrors.Exception(
                         XPathErrorCodes.XQST0039,
