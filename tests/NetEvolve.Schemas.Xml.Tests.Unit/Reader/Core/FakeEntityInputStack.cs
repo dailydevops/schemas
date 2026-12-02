@@ -43,5 +43,7 @@ internal sealed class FakeEntityInputStack : IXmlEntityInputStack
         return Result;
     }
 
+    public XmlErrorCode? TryCharge(int characters) => null;
+
     public void Leave() => Leaves++;
 }

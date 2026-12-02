@@ -48,6 +48,11 @@ internal interface IXmlEntityInputStack
         out IXmlEntityText? external
     );
 
+    /// <summary>Charges characters that were produced by expansion without an entity reference, such as the literal of an attribute default, to the expansion budget.</summary>
+    /// <param name="characters">The number of characters produced.</param>
+    /// <returns>The error code to report, or <see langword="null"/> when the budget still holds.</returns>
+    XmlErrorCode? TryCharge(int characters);
+
     /// <summary>Closes the frame of the last accepted expansion and gives its depth back.</summary>
     void Leave();
 }
