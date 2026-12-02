@@ -626,6 +626,20 @@ public class XPathQueryBindingTests
     }
 
     [Test]
+    public async Task Evaluate_TokenCancelledDuringALongEvaluation_Throws(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new CancellationTokenSource();
+        using var run = BeginWith(source.Token);
+        var expression = Compile(Xpath2(), "count(for $a in 1 to 3000, $b in 1 to 3000 return $a * $b) gt 0");
+        source.CancelAfter(TimeSpan.FromMilliseconds(20));
+
+        await Assert
+            .That(() => run.TryEvaluateBoolean(expression, new QueryFocus(Document, 1, 1), out _))
+            .Throws<OperationCanceledException>();
+    }
+
+    [Test]
     public async Task BeginRun_NullResources_Throws() =>
         await Assert.That(() => Xpath2().BeginRun(null!, default)).Throws<ArgumentNullException>();
 
