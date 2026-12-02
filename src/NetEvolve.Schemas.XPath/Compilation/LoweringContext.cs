@@ -30,6 +30,10 @@ internal sealed class LoweringContext
 
     // Created on the first variable or inline function: most expressions have neither.
     private List<XPathQName>? _scope;
+
+    // The innermost index of each name in _scope, and per entry the index it shadows (-1 for none): the lookups are hashed, not linear.
+    private Dictionary<XPathQName, int>? _innermost;
+    private List<int>? _shadowed;
     private readonly XPathOptimizations _optimizations;
     private List<CaptureFrame>? _captures;
     private int _depth;
@@ -103,7 +107,7 @@ internal sealed class LoweringContext
 
         var qname = Expand(name, string.Empty);
         hostSlot = -1;
-        if (_scope is not null && _scope.Contains(qname))
+        if (_innermost is not null && _innermost.ContainsKey(qname))
         {
             NoteReference(qname, hostSlot);
             return qname;
@@ -150,7 +154,13 @@ internal sealed class LoweringContext
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        (_scope ??= []).Add(Expand(name, string.Empty));
+        var qname = Expand(name, string.Empty);
+        var scope = _scope ??= [];
+        var innermost = _innermost ??= [];
+        _ = innermost.TryGetValue(qname, out var previous);
+        (_shadowed ??= []).Add(innermost.ContainsKey(qname) ? previous : -1);
+        innermost[qname] = scope.Count;
+        scope.Add(qname);
         return new VariableScope(this);
     }
 
@@ -173,7 +183,7 @@ internal sealed class LoweringContext
             return;
         }
 
-        var declared = _scope?.LastIndexOf(name) ?? -1;
+        var declared = _innermost is not null && _innermost.TryGetValue(name, out var index) ? index : -1;
         for (var i = 0; i < _captures.Count; i++)
         {
             if (declared < _captures[i].ScopeBase)
@@ -198,7 +208,22 @@ internal sealed class LoweringContext
         return new XPathQName(namespaceUri!, name.LocalName);
     }
 
-    private void EndScope() => _scope!.RemoveAt(_scope.Count - 1);
+    private void EndScope()
+    {
+        var last = _scope!.Count - 1;
+        var restored = _shadowed![last];
+        if (restored < 0)
+        {
+            _ = _innermost!.Remove(_scope[last]);
+        }
+        else
+        {
+            _innermost![_scope[last]] = restored;
+        }
+
+        _shadowed.RemoveAt(last);
+        _scope.RemoveAt(last);
+    }
 
     /// <summary>The free variables of one inline function body, collected while it is lowered.</summary>
     internal sealed class CaptureFrame : IDisposable
