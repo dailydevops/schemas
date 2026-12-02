@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Matching;
 
+using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 using NetEvolve.Schemas.Xml.Regex.Matching;
@@ -50,5 +51,29 @@ public class RegexProgramDfaBudgetTests
 
         await Assert.That(program.Match("abcx", RegexStepLimits.Default)).IsEqualTo(RegexMatchResult.Match);
         await Assert.That(program.DfaCounterTotal).IsGreaterThan(0L);
+    }
+
+    [Test]
+    public async Task Match_ManyStates_StopsBuildingAtTheStateCap()
+    {
+        var program = Compile("(a|b)*a(a|b){12}");
+        var input = string.Concat(Enumerable.Range(0, 4_000).Select(i => (i * 7919 % 3) == 0 ? "a" : "b"));
+
+        var result = program.Match(input, RegexStepLimits.Default);
+        var reference = program.Match(input, RegexStepLimits.Default, out _);
+
+        await Assert.That(result).IsEqualTo(reference);
+        await Assert.That(program.DfaCounterTotal).IsGreaterThan(0L);
+    }
+
+    [Test]
+    public async Task DfaCounterTotal_OfAProgramWithoutTheAutomaton_IsZero()
+    {
+        var syntax = new RegexSyntax(RegexDialect.XPath, NameEdition.Xml10FifthEdition);
+        var parsed = RegexParser.Parse("(a)\\1".AsSpan(), syntax);
+        _ = RegexProgram.TryCompile(parsed.Tree!, out var program);
+
+        await Assert.That(program!.IsDeterministic).IsFalse();
+        await Assert.That(program.DfaCounterTotal).IsEqualTo(0L);
     }
 }
