@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Subset;
 
+using System.Diagnostics;
 using NetEvolve.Schemas.Xml.Contracts;
 
 /// <summary>Section 3.4: INCLUDE and IGNORE sections in the external subset.</summary>
@@ -140,5 +141,26 @@ public class ConditionalSectionTests
 
         await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML1102);
         await Assert.That(atTheLimit).IsNull();
+    }
+
+    // In the replacement text of a parameter entity (not streamed) every opener used to search again for the same closer; a `]` and a `>` two characters apart between the openers keep the search from being
+    // vectorized, so the quadratic scan showed as seconds of work.
+    [Test]
+    public async Task IgnoredSection_WithManyNestedOpeners_IsScannedInOnePass()
+    {
+        const int openers = 100_000;
+        var subset =
+            "<!ENTITY % p \"<![IGNORE["
+            + string.Concat(Enumerable.Repeat("<![]x>", openers))
+            + string.Concat(Enumerable.Repeat("]]>", openers + 1))
+            + "\">%p;<!ELEMENT a ANY>";
+
+        var watch = Stopwatch.StartNew();
+        var (model, error) = SubsetHarness.ParseSubset(subset);
+        watch.Stop();
+
+        await Assert.That(error).IsNull();
+        await Assert.That(model).StartsWith("E:a:ANY|PE:p=");
+        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
     }
 }
