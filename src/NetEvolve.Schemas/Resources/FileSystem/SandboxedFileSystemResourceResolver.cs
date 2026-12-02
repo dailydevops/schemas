@@ -259,12 +259,7 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
             var segment = segments[i];
             if (segment.AsSpan().IndexOfAny('*', '?') < 0)
             {
-#if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
-                var entries = Directory.EnumerateFileSystemEntries(current, segment, CaseInsensitive);
-#else
-                var entries = Directory.EnumerateFileSystemEntries(current, segment);
-#endif
-                var match = StoredName(entries, segment);
+                var match = StoredNameIn(current, segment);
 
                 segments[i] = match ?? segment;
                 changed |= match is not null;
@@ -275,6 +270,17 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
 
         path = current;
         return changed;
+    }
+
+    /// <summary>Returns the stored name in <paramref name="directory"/> that differs from <paramref name="segment"/> only in letter case, or <see langword="null"/>.</summary>
+    internal static string? StoredNameIn(string directory, string segment)
+    {
+#if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
+        var entries = Directory.EnumerateFileSystemEntries(directory, segment, CaseInsensitive);
+#else
+        var entries = Directory.EnumerateFileSystemEntries(directory, segment);
+#endif
+        return StoredName(entries, segment);
     }
 
     /// <summary>Returns the stored file name (last path segment of an entry) that differs from <paramref name="segment"/> only in letter case, or <see langword="null"/> when the exact name is stored or no name matches.</summary>
