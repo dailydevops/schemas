@@ -89,6 +89,9 @@ internal sealed class XPathQueryRun
     public XdmSequence? CurrentGroupingKey { get; set; }
 
     /// <inheritdoc />
+    public bool ClearsGroupInTemplates { get; internal set; }
+
+    /// <inheritdoc />
     public XPathRegexGroups? RegexGroups { get; set; }
 
     /// <inheritdoc />

@@ -5,7 +5,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
 /// The current group in a called or applied template (XSLT 3.0 section 14.2.1, #1956): XSLT 2.0 keeps the group of the caller, XSLT 3.0
-/// starts the invoked template without one, so <c>current-group()</c> there is XTDE1061.
+/// starts the invoked template without one, so <c>current-group()</c> there is XTDE1061 and <c>current-grouping-key()</c> is XTDE1071.
 /// </summary>
 public class CurrentGroupInCalledTemplateTests
 {
@@ -57,15 +57,15 @@ public class CurrentGroupInCalledTemplateTests
     }
 
     [Test]
-    [Arguments(Named)]
-    [Arguments(Applied)]
-    [Arguments(Keyed)]
-    public async Task Xslt3_TheInvokedTemplate_HasNoCurrentGroup(string declarations)
+    [Arguments(Named, "XTDE1061")]
+    [Arguments(Applied, "XTDE1061")]
+    [Arguments(Keyed, "XTDE1071")]
+    public async Task Xslt3_TheInvokedTemplate_HasNoCurrentGroup(string declarations, string constraint)
     {
         var result = Validate(Inline("xslt3", declarations, "exists(f:run(.))"), Document);
 
         await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues[0].Constraint).IsEqualTo("XTDE1061");
+        await Assert.That(result.Issues[0].Constraint).IsEqualTo(constraint);
     }
 
     [Test]

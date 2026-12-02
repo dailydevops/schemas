@@ -351,7 +351,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(resources);
 
-        return new XPathQueryRun(resources, cancellationToken);
+        // XSLT 3.0 starts an invoked template without the current group of its caller (section 14.2.1); XSLT 2.0 keeps it.
+        return new XPathQueryRun(resources, cancellationToken)
+        {
+            ClearsGroupInTemplates = string.Equals(Name, "xslt3", StringComparison.Ordinal),
+        };
     }
 
     private static SchematronProblem StaticProblem(string source, QueryStaticScope scope, in XPathDiagnostic diagnostic)
