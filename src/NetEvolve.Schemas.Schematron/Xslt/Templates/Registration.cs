@@ -6,7 +6,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// <summary>
 /// The registration file of the named template instructions: its module initializer stages <see cref="Register"/> into the shared
 /// catalog (design #150 EP-10, option A), so no shared list names the folder. The folder registers <c>xsl:template</c> (a declaration),
-/// <c>xsl:call-template</c>, <c>xsl:apply-templates</c>, and <c>xsl:apply-imports</c> (instructions), <c>xsl:mode</c> (a declaration), and <c>xsl:with-param</c> (a structural child of <c>xsl:call-template</c>).
+/// <c>xsl:call-template</c>, <c>xsl:apply-templates</c>, and <c>xsl:apply-imports</c>, and <c>xsl:next-match</c> (instructions), <c>xsl:mode</c> (a declaration), and <c>xsl:with-param</c> (a structural child of <c>xsl:call-template</c>).
 /// </summary>
 /// <remarks>
 /// The <c>xsl:param</c> of a template is read by the template itself, so the entry of <c>xsl:param</c> keeps its positions.
@@ -32,6 +32,7 @@ internal static class Registration
         builder.Add(new XsltCallTemplateInstruction());
         builder.Add(new XsltApplyTemplatesInstruction());
         builder.Add(new XsltApplyImportsInstruction());
+        builder.Add(new XsltApplyImportsInstruction(nextMatch: true));
         builder.Add(new XsltModeInstruction());
         builder.Add(new XsltWithParamInstruction());
     }
