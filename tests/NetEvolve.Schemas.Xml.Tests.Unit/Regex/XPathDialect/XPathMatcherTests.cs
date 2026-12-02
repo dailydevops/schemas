@@ -241,6 +241,19 @@ public class XPathMatcherTests
         await Assert.That(XPathRegex.Found(pattern, input, I)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("(a){0}b\\1", "b", true)]
+    [Arguments("(a){0}b\\1", "ba", true)]
+    [Arguments("(a){0}b\\1c", "bd", false)]
+    [Arguments("(a){0}b\\1c", "bc", true)]
+    [Arguments("(a)|(b){0}\\2c", "c", true)]
+    [Arguments("x(?:(a)){0}\\1y", "xy", true)]
+    public async Task BackReference_ToAGroupUnderARepeatOfZero_MatchesTheEmptyString(
+        string pattern,
+        string input,
+        bool expected
+    ) => await Assert.That(XPathRegex.IsMatch(pattern, input)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("abc", "ABC")]
     [Arguments("[a-z]", "K")]
     [Arguments("k", "K")]
