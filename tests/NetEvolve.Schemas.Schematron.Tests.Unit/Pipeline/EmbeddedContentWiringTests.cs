@@ -56,21 +56,21 @@ public class EmbeddedContentWiringTests
     public async Task LetContent_PrefixedElement_KeepsThePrefix() =>
         await AssertHolds(
             "<let name=\"v\"><p:item xmlns:p=\"urn:p\"/></let>",
-            "name($v/*) = 'p:item' and namespace-uri($v/*) = 'urn:p'"
+            "name($v) = 'p:item' and namespace-uri($v) = 'urn:p'"
         );
 
     [Test]
     public async Task LetContent_PrefixedAttribute_KeepsThePrefix() =>
-        await AssertHolds("<let name=\"v\"><item xmlns:q=\"urn:q\" q:k=\"1\"/></let>", "name($v/*/@*) = 'q:k'");
+        await AssertHolds("<let name=\"v\"><item xmlns:q=\"urn:q\" q:k=\"1\"/></let>", "name($v/@*) = 'q:k'");
 
     [Test]
     public async Task LetContent_DeclarationOnAnAncestor_IsInScopeInTheContent() =>
-        await AssertHolds("<let name=\"v\"><r:item/></let>", "name($v/*) = 'r:item'", " xmlns:r=\"urn:r\"");
+        await AssertHolds("<let name=\"v\"><r:item/></let>", "name($v) = 'r:item'", " xmlns:r=\"urn:r\"");
 
     [Test]
     public async Task LetContent_DefaultNamespace_StaysTheDefaultNamespace() =>
         await AssertHolds(
             "<let name=\"v\"><item xmlns=\"urn:d\"><sub/></item></let>",
-            "name($v/*) = 'item' and namespace-uri($v/*/*) = 'urn:d' and name($v/*/*) = 'sub'"
+            "name($v) = 'item' and namespace-uri($v/*) = 'urn:d' and name($v/*) = 'sub'"
         );
 }

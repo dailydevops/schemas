@@ -47,7 +47,8 @@ public class Stage4GlobalsTests
             .ToList();
         var known = Stage4Run
             .LoadManifest()
-            .KnownFailures.Select(l => l.CaseId)
+            .KnownFailures.Where(f => f.TestSet is null || string.Equals(f.TestSet, testSet, StringComparison.Ordinal))
+            .Select(f => f.Link.CaseId)
             .Where(id => results.Any(r => string.Equals(r.CaseId, id, StringComparison.Ordinal)));
 
         var report = ConformanceReport.Compare(
@@ -83,8 +84,9 @@ public class Stage4GlobalsTests
         cancellationToken.ThrowIfCancellationRequested();
         var ids = (await Stage4Run.GetResultsAsync(cancellationToken)).Select(r => r.CaseId).ToList();
 
-        foreach (var link in Stage4Run.LoadManifest().KnownFailures)
+        foreach (var failure in Stage4Run.LoadManifest().KnownFailures)
         {
+            var link = failure.Link;
             await Assert.That(ids).Contains(link.CaseId);
             await Assert.That(link.Issue).IsGreaterThan(0);
             await Assert.That(string.IsNullOrWhiteSpace(link.Reason)).IsFalse();
