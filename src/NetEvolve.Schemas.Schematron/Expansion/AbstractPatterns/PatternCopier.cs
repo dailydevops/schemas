@@ -294,7 +294,9 @@ internal sealed class PatternCopier
                 return ReferenceEquals(substituted, path) ? part : new SchematronName(name.Location, substituted);
             case SchematronCopyOf copyOf:
                 var copied = _table.Apply(copyOf.Select);
-                return ReferenceEquals(copied, copyOf.Select) ? part : new SchematronCopyOf(copyOf.Location, copied);
+                return ReferenceEquals(copied, copyOf.Select)
+                    ? part
+                    : new SchematronCopyOf(copyOf.Location, copied, copyOf.CopyNamespaces);
             case SchematronXsltContent xslt:
                 return XsltContentSubstitution.Apply(_table, xslt);
             case SchematronEmphasis emphasis:
