@@ -77,6 +77,31 @@ public class AllGroupLimits10Tests
         await Assert.That(fixture.Issues.Count).IsEqualTo(0);
     }
 
+    // The duplicate check of the members is linear in the members, not quadratic (#1910).
+    [Test]
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task AllGroupWithManyMembers_IsCheckedInLinearTime(XsdVersion version)
+    {
+        const int Members = 60_000;
+        var body = new System.Text.StringBuilder("<xs:group name=\"g\"><xs:all>");
+        for (var i = 0; i < Members; i++)
+        {
+            _ = body.Append("<xs:element name=\"m").Append(i).Append("\" type=\"xs:int\"/>");
+        }
+
+        _ = body.Append("<xs:element name=\"m0\" type=\"xs:int\"/></xs:all></xs:group>");
+        var fixture = Build(body.ToString());
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var found = CheckDefinition(fixture, version);
+        watch.Stop();
+
+        await Assert.That(found).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
+        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
+    }
+
     [Test]
     public async Task EachViolationOfOneGroup_IsReportedOnItsOwnParticle()
     {
