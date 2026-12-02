@@ -392,6 +392,17 @@ public class XIncludeErrorTests
     }
 
     [Test]
+    public async Task Document_WithoutIncludes_IsNotCountedAgainstTheNodeBudget(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var limits = ValidationLimits.Default.WithMaxInputSize(10);
+
+        var outcome = Run(Doc("<a/><b/><c/><d/>"), new FakeResources(), limits);
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
     public async Task SameDocumentInclude_CancelledToken_Throws(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
