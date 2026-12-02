@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Operations;
 using System.Buffers;
 using NetEvolve.Schemas.Xml.Regex.Operations;
 
-/// <summary>Disposing an enumerator and its copy, which is what a <c>using</c> declaration with a <c>foreach</c> does, is safe.</summary>
+/// <summary>Disposing an enumerator and its copy, which is what a <see langword="using"/> declaration with a <see langword="foreach"/> does, is safe.</summary>
 public class RegexEnumeratorDisposeTests
 {
     private static int Count(RegexMatchEnumerator matches)
