@@ -109,6 +109,9 @@ public static class RegexParser
         return count;
     }
 
+    // The most alternatives a run of literals may expand to under the option FullCaseFolding (overlapping folds such as "ssss").
+    private const int MaxFoldAlternatives = 1024;
+
     private enum EscapeKind
     {
         Failed,
@@ -174,6 +177,8 @@ public static class RegexParser
         private bool[] _closed;
         private int _groupCount;
         private RegexSetMath.Builder? _literals;
+        private int _literalNode = RegexNode.NoNode;
+        private int _literalCodePoint;
         private int _pos;
         private RegexError _error;
         private int _errorPos;
@@ -247,6 +252,10 @@ public static class RegexParser
         }
 
         private readonly bool IsXPath => _dialect == RegexDialect.XPath;
+
+        private readonly bool FoldsFully =>
+            (_options & (RegexOptions.IgnoreCase | RegexOptions.FullCaseFolding))
+            == (RegexOptions.IgnoreCase | RegexOptions.FullCaseFolding);
 
         // The position in the pattern as the caller wrote it, before the whitespace of the flag x was removed.
         private readonly int Original(int position) =>
@@ -330,8 +339,13 @@ public static class RegexParser
         private int ParseBranch(int level)
         {
             var start = _sp;
+
+            // The option FullCaseFolding: the code point and the pattern position of each piece that is a bare literal, else -1.
+            var literals = FoldsFully ? new List<int>() : null;
+            var positions = literals is null ? null : new List<int>();
             while (_pos < _p.Length && _p[_pos] != '|' && _p[_pos] != ')')
             {
+                var at = _pos;
                 var piece = ParsePiece(level);
                 if (piece == RegexNode.NoNode)
                 {
@@ -339,6 +353,13 @@ public static class RegexParser
                 }
 
                 Push(piece);
+                literals?.Add(piece == _literalNode ? _literalCodePoint : -1);
+                positions?.Add(at);
+            }
+
+            if (literals is not null && !FoldRuns(start, literals, positions!))
+            {
+                return RegexNode.NoNode;
             }
 
             return (_sp - start) switch
@@ -530,21 +551,209 @@ public static class RegexParser
         // With the flag i a character stands for the set of its case variants.
         private int AddCharacter(int codePoint)
         {
+            int node;
             if (
                 (_options & RegexOptions.IgnoreCase) == RegexOptions.None
                 || !RegexCaseVariants.TryGetVariants(codePoint, out var variants)
             )
             {
-                return Add(RegexNode.Character(codePoint));
+                node = Add(RegexNode.Character(codePoint));
             }
-
-            var builder = new RegexSetMath.Builder();
-            for (var i = 0; i < variants.Length; i++)
+            else
             {
-                builder.Add(variants[i], variants[i]);
+                var builder = new RegexSetMath.Builder();
+                for (var i = 0; i < variants.Length; i++)
+                {
+                    builder.Add(variants[i], variants[i]);
+                }
+
+                node = AddSet(builder.Build());
             }
 
-            return AddSet(builder.Build());
+            _literalNode = node;
+            _literalCodePoint = codePoint;
+            return node;
+        }
+
+        // The option FullCaseFolding: each run of adjacent bare literals whose full folding contains a multi-code-point fold is
+        // replaced by the alternation of all ways to read the folded run, so "ss" and U+00DF match each other. Other runs, classes,
+        // quantified items, groups, and the wildcard keep the simple folding.
+        private bool FoldRuns(int start, List<int> literals, List<int> positions)
+        {
+            var result = new List<int>(literals.Count);
+            for (var i = 0; i < literals.Count; )
+            {
+                if (literals[i] < 0)
+                {
+                    result.Add(_stack[start + i++]);
+                    continue;
+                }
+
+                var end = i;
+                while (end < literals.Count && literals[end] >= 0)
+                {
+                    end++;
+                }
+
+                if (!FoldRun(start, literals, i, end, positions[i], result))
+                {
+                    return false;
+                }
+
+                i = end;
+            }
+
+            _sp = start;
+            foreach (var node in result)
+            {
+                Push(node);
+            }
+
+            return true;
+        }
+
+        private bool FoldRun(int start, List<int> literals, int from, int to, int position, List<int> result)
+        {
+            var folded = new List<int>();
+            for (var i = from; i < to; i++)
+            {
+                RegexFullCaseFolding.AppendFold(literals[i], folded);
+            }
+
+            var text = folded.ToArray();
+            var clusters = FindClusters(text);
+            if (clusters.Count == 0)
+            {
+                // No code point of the run has a full folding: the nodes of the simple folding stay.
+                for (var i = from; i < to; i++)
+                {
+                    result.Add(_stack[start + i]);
+                }
+
+                return true;
+            }
+
+            var at = 0;
+            foreach (var (first, last) in clusters)
+            {
+                for (; at < first; at++)
+                {
+                    result.Add(AddUnit(text, at, 1));
+                }
+
+                var cluster = AddCluster(text, first, last);
+                if (cluster == RegexNode.NoNode)
+                {
+                    SetError(RegexError.LimitExceeded, position);
+                    return false;
+                }
+
+                result.Add(cluster);
+                at = last;
+            }
+
+            for (; at < text.Length; at++)
+            {
+                result.Add(AddUnit(text, at, 1));
+            }
+
+            return true;
+        }
+
+        // The ranges [first, last) of the folded text in which windows of the full foldings overlap or stand alone.
+        private static List<(int First, int Last)> FindClusters(int[] text)
+        {
+            var clusters = new List<(int, int)>();
+            var position = 0;
+            while (position < text.Length)
+            {
+                var last = position;
+                for (var q = position; q < text.Length && (q == position || q < last); q++)
+                {
+                    for (var length = 2; length <= UnicodeTables.MaxFullFoldLength; length++)
+                    {
+                        if (q + length <= text.Length && RegexFullCaseFolding.IsFold(text.AsSpan(q, length)))
+                        {
+                            last = Math.Max(last, q + length);
+                        }
+                    }
+                }
+
+                if (last == position)
+                {
+                    position++;
+                }
+                else
+                {
+                    clusters.Add((position, last));
+                    position = last;
+                }
+            }
+
+            return clusters;
+        }
+
+        // A unit is one code point or one multi-code-point fold of the folded text; its node matches every code point with it.
+        private int AddUnit(int[] text, int at, int length) =>
+            length == 1
+                ? AddSet(RegexFullCaseFolding.SingleClass(text[at]))
+                : AddSet(RegexFullCaseFolding.MultiClass(text.AsSpan(at, length)));
+
+        // The alternation of every tiling of [first, last) into units; NoNode when there are more than MaxFoldAlternatives.
+        private int AddCluster(int[] text, int first, int last)
+        {
+            var counts = new int[last - first + 1];
+            counts[counts.Length - 1] = 1;
+            for (var p = last - 1; p >= first; p--)
+            {
+                var count = counts[p + 1 - first];
+                for (var length = 2; length <= UnicodeTables.MaxFullFoldLength; length++)
+                {
+                    if (p + length <= last && RegexFullCaseFolding.IsFold(text.AsSpan(p, length)))
+                    {
+                        count += counts[p + length - first];
+                    }
+                }
+
+                counts[p - first] = Math.Min(MaxFoldAlternatives + 1, count);
+            }
+
+            if (counts[0] > MaxFoldAlternatives)
+            {
+                return RegexNode.NoNode;
+            }
+
+            var mark = _sp;
+            AddTilings(text, first, last, []);
+            return Add(RegexNode.Alternation(LinkChildren(mark)));
+        }
+
+        private void AddTilings(int[] text, int p, int last, List<(int At, int Length)> units)
+        {
+            if (p == last)
+            {
+                // Nodes are chained through their sibling links, so every tiling needs nodes of its own.
+                var mark = _sp;
+                foreach (var (at, length) in units)
+                {
+                    Push(AddUnit(text, at, length));
+                }
+
+                Push(units.Count == 1 ? _stack[--_sp] : Add(RegexNode.Concat(LinkChildren(mark))));
+                return;
+            }
+
+            for (var length = 1; length <= UnicodeTables.MaxFullFoldLength && p + length <= last; length++)
+            {
+                if (length > 1 && !RegexFullCaseFolding.IsFold(text.AsSpan(p, length)))
+                {
+                    continue;
+                }
+
+                units.Add((p, length));
+                AddTilings(text, p + length, last, units);
+                units.RemoveAt(units.Count - 1);
+            }
         }
 
         private int AddSet(int[] ranges)

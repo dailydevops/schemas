@@ -20,6 +20,7 @@ never committed.
 | `FindBlock(ReadOnlySpan<char>)`           | Handle for a normalized block name (spaces and underscores removed, hyphens and case kept) |
 | `IsInBlock(int handle, int codePoint)`    | Whether a code point is in the named block                                              |
 | `SimpleCaseFold(int)`                     | Simple case folding (`C` and `S` entries of `CaseFolding.txt`)                          |
+| `FullCaseFold(int, Span<int>)`            | Full case folding (`F` entries): 2 or 3 code points, or 0 when the code point has none  |
 
 All lookups are allocation-free and accept any `int`; a value outside U+0000 to U+10FFFF is unassigned (`Cn`), in
 no block, and folds to itself.
@@ -28,8 +29,13 @@ no block, and folds to itself.
 
 - Unassigned code points and the noncharacters (U+FDD0 to U+FDEF, U+nFFFE, U+nFFFF) are `Cn`.
 - Surrogates (U+D800 to U+DFFF) are `Cs`; private use code points are `Co`, as in `UnicodeData.txt`.
-- Case folding is the simple folding only. Full foldings (`F`, for example U+00DF to `ss`) and the Turkic foldings
-  (`T`) are not applied.
+- `SimpleCaseFold` is the simple folding only, and it is the default of the regex engine (XPath F&O 3.1 section 5.6.2
+  defines the case variants of a character as single characters). The full foldings (`F` entries, for example U+00DF
+  to `ss`) are embedded as well and used only when the host sets `RegexOptions.FullCaseFolding` together with
+  `RegexOptions.IgnoreCase`; the parser then lets a run of adjacent literals match the multi-character folds (`ss`
+  and U+00DF match each other). Character classes, quantified items, groups, and back references keep the simple
+  folding, and an overlapping run such as `ssss` is limited to 1024 alternatives (a limit error). The Turkic
+  foldings (`T`) are not applied.
 - Block names are the `Blocks.txt` names. `FindBlock` additionally knows the superseded names that XSD 1.1 Part 2
   (G.4.2.3) cites as alias rows: `Greek` (U+0370 to U+03FF), `CombiningMarksforSymbols` (U+20D0 to U+20FF), and
   `PrivateUse` (U+E000 to U+F8FF, U+F0000 to U+FFFFD, U+100000 to U+10FFFD, the ranges as cited there), plus the

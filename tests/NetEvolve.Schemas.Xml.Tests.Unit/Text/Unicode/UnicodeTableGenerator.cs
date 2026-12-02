@@ -61,6 +61,18 @@ internal static class UnicodeTableGenerator
         AppendArray("int", "FoldKeys", ucd.Folds.ConvertAll(f => f.Key), sb);
         AppendArray("int", "FoldValues", ucd.Folds.ConvertAll(f => f.Value), sb);
 
+        var fullStarts = new List<int> { 0 };
+        var fullValues = new List<int>();
+        foreach (var (_, value) in ucd.FullFolds)
+        {
+            fullValues.AddRange(value);
+            fullStarts.Add(fullValues.Count);
+        }
+
+        AppendArray("int", "FullFoldKeys", ucd.FullFolds.ConvertAll(f => f.Key), sb);
+        AppendArray("int", "FullFoldStarts", fullStarts, sb);
+        AppendArray("int", "FullFoldValues", fullValues, sb);
+
         _ = sb.Append("}\n");
         return sb.ToString();
     }

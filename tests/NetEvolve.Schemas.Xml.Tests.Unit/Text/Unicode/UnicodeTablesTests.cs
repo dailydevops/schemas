@@ -93,6 +93,54 @@ public class UnicodeTablesTests
     }
 
     [Test]
+    public async Task FullCaseFold_EveryCodePoint_MatchesPinnedCaseFolding(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ucd = await UcdData.GetAsync(cancellationToken);
+        var expected = new Dictionary<int, int[]>();
+        foreach (var (key, value) in ucd.FullFolds)
+        {
+            expected[key] = value;
+        }
+
+        var failures = new List<string>();
+        var buffer = new int[UnicodeTables.MaxFullFoldLength];
+        for (var cp = 0; cp < UcdData.CodePointCount && failures.Count < MaxReported; cp++)
+        {
+            var length = UnicodeTables.FullCaseFold(cp, buffer);
+            var matches = expected.TryGetValue(cp, out var folded)
+                ? length == folded.Length && buffer.AsSpan(0, length).SequenceEqual(folded)
+                : length == 0;
+            if (!matches)
+            {
+                failures.Add($"U+{cp:X4}");
+            }
+        }
+
+        await AssertNoMismatch(failures);
+        await Assert.That(UnicodeTables.FullCaseFoldCount).IsEqualTo(ucd.FullFolds.Count);
+    }
+
+    [Test]
+    [Arguments(0xDF, new[] { 0x73, 0x73 })]
+    [Arguments(0x1E9E, new[] { 0x73, 0x73 })]
+    [Arguments(0xFB00, new[] { 0x66, 0x66 })]
+    [Arguments(0xFB03, new[] { 0x66, 0x66, 0x69 })]
+    [Arguments(0xFB05, new[] { 0x73, 0x74 })]
+    [Arguments(0xFB06, new[] { 0x73, 0x74 })]
+    [Arguments(0x41, new int[0])]
+    [Arguments(-1, new int[0])]
+    [Arguments(0x110000, new int[0])]
+    public async Task FullCaseFold_KnownCodePoints_ReturnsFolding(int codePoint, int[] expected)
+    {
+        var buffer = new int[UnicodeTables.MaxFullFoldLength];
+
+        var length = UnicodeTables.FullCaseFold(codePoint, buffer);
+
+        await Assert.That(buffer.AsSpan(0, length).ToArray()).IsEquivalentTo(expected);
+    }
+
+    [Test]
     public async Task Version_IsThePinnedManifestVersion(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

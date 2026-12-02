@@ -121,6 +121,39 @@ internal static partial class UnicodeTables
         return codePoint;
     }
 
+    /// <summary>The largest number of code points in a full case folding.</summary>
+    internal const int MaxFullFoldLength = 3;
+
+    /// <summary>Gets the number of full case foldings (status <c>F</c> of <c>CaseFolding.txt</c>).</summary>
+    internal static int FullCaseFoldCount => FullFoldKeys.Length;
+
+    /// <summary>Returns the full case folding of a code point when <c>CaseFolding.txt</c> lists one with status <c>F</c>.</summary>
+    /// <param name="codePoint">The code point.</param>
+    /// <param name="destination">Receives the folded code points; at least <see cref="MaxFullFoldLength"/> long.</param>
+    /// <returns>The number of folded code points, or 0 when the code point has no full folding.</returns>
+    internal static int FullCaseFold(int codePoint, Span<int> destination)
+    {
+        var index = Array.BinarySearch(FullFoldKeys, codePoint);
+        return index < 0 ? 0 : FullCaseFoldAt(index, destination);
+    }
+
+    /// <summary>Returns a full case folding by its position in the table, which is sorted by code point.</summary>
+    /// <param name="index">The position, from 0 to <see cref="FullCaseFoldCount"/> exclusive.</param>
+    /// <param name="destination">Receives the folded code points; at least <see cref="MaxFullFoldLength"/> long.</param>
+    /// <returns>The number of folded code points.</returns>
+    internal static int FullCaseFoldAt(int index, Span<int> destination)
+    {
+        var start = FullFoldStarts[index];
+        var length = FullFoldStarts[index + 1] - start;
+        FullFoldValues.AsSpan(start, length).CopyTo(destination);
+        return length;
+    }
+
+    /// <summary>Returns the code point of a full case folding by its position in the table.</summary>
+    /// <param name="index">The position, from 0 to <see cref="FullCaseFoldCount"/> exclusive.</param>
+    /// <returns>The code point that folds.</returns>
+    internal static int FullCaseFoldKey(int index) => FullFoldKeys[index];
+
     // Returns the index of the last run that starts at or before the code point; the first run starts at 0.
     private static int FloorIndex(int[] starts, int codePoint)
     {

@@ -18,7 +18,8 @@ internal sealed class UcdData
         byte[] categories,
         List<(int First, int Last, string Name)> blocks,
         short[] blockOfCodePoint,
-        List<(int Key, int Value)> folds
+        List<(int Key, int Value)> folds,
+        List<(int Key, int[] Value)> fullFolds
     )
     {
         Manifest = manifest;
@@ -26,6 +27,7 @@ internal sealed class UcdData
         Blocks = blocks;
         BlockOfCodePoint = blockOfCodePoint;
         Folds = folds;
+        FullFolds = fullFolds;
     }
 
     internal SuiteManifest Manifest { get; }
@@ -41,6 +43,9 @@ internal sealed class UcdData
 
     /// <summary>Gets the simple foldings (statuses C and S of <c>CaseFolding.txt</c>), sorted by key.</summary>
     internal List<(int Key, int Value)> Folds { get; }
+
+    /// <summary>Gets the full foldings (status F of <c>CaseFolding.txt</c>), sorted by key.</summary>
+    internal List<(int Key, int[] Value)> FullFolds { get; }
 
     internal static async Task<UcdData> GetAsync(CancellationToken cancellationToken = default)
     {
@@ -95,7 +100,14 @@ internal sealed class UcdData
             .ConfigureAwait(false);
 
         var (blocks, blockOf) = ParseBlocks(blockLines);
-        return new UcdData(manifest, ParseCategories(unicodeData), blocks, blockOf, ParseFolds(foldLines));
+        return new UcdData(
+            manifest,
+            ParseCategories(unicodeData),
+            blocks,
+            blockOf,
+            ParseFolds(foldLines),
+            ParseFullFolds(foldLines)
+        );
     }
 
     internal static byte[] ParseCategories(string[] lines)
@@ -163,6 +175,32 @@ internal sealed class UcdData
             if (fields[1].Trim() is "C" or "S")
             {
                 folds.Add((Hex(fields[0]), Hex(fields[2])));
+            }
+        }
+
+        folds.Sort(static (a, b) => a.Key.CompareTo(b.Key));
+        return folds;
+    }
+
+    private static List<(int Key, int[] Value)> ParseFullFolds(string[] lines)
+    {
+        var folds = new List<(int Key, int[] Value)>();
+        foreach (var line in lines)
+        {
+            if (line.Length == 0 || line[0] == '#')
+            {
+                continue;
+            }
+
+            var fields = line.Split(';');
+            if (fields[1].Trim() == "F")
+            {
+                folds.Add(
+                    (
+                        Hex(fields[0]),
+                        Array.ConvertAll(fields[2].Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries), Hex)
+                    )
+                );
             }
         }
 
