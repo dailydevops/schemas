@@ -102,6 +102,19 @@ public class AttributeDefaultLimitTests
     }
 
     [Test]
+    public async Task DefaultValue_LiteralIsChargedToTheExpansionBudgetForEveryElementItIsAppliedTo()
+    {
+        var limits = XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(8);
+        const string declarations = "<!ATTLIST b d CDATA \"abcd\">";
+
+        var two = AttributeHarness.Read(Doc(declarations, "<a><b/><b/></a>"), limits);
+        var three = AttributeHarness.Read(Doc(declarations, "<a><b/><b/><b/></a>"), limits);
+
+        await Assert.That(two.Code).IsNull();
+        await Assert.That(three.Code).IsEqualTo("XML1109");
+    }
+
+    [Test]
     public async Task DefaultValue_ReferencingAnEntityThatContainsLessThan_RaisesXml0013AtTheStartTag()
     {
         const string xml = "<!DOCTYPE a [<!ENTITY e \"<b/>\"><!ATTLIST a d CDATA \"&e;\">]>\n<a/>";
