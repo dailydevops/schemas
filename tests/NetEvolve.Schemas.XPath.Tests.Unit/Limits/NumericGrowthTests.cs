@@ -106,6 +106,19 @@ public class NumericGrowthTests
     }
 
     [Test]
+    [Arguments("10000000000.0 * 10000000000.0", 74, true)]
+    [Arguments("10000000000.0 * 10000000000.0", 72, false)]
+    [Arguments("-10000000000.0 * 10000000000.0", 72, false)]
+    public async Task Decimal_ProductWidth_AtAndBeyondTheLimit(string expression, int bits, bool fits)
+    {
+        var diagnostic = Evaluate(expression, XPathLimits.Default.WithMaxIntegerBits(bits), out _);
+
+        await Assert
+            .That(diagnostic.Code)
+            .IsEqualTo(fits ? string.Empty : XPathLimitErrors.IntegerWidthExceeded.ToString());
+    }
+
+    [Test]
     public async Task Decimal_DefaultLimit_AcceptsOrdinaryScales()
     {
         var diagnostic = Evaluate("1.5 * 2.25 + 0.001", XPathLimits.Default, out var result);
