@@ -248,6 +248,28 @@ public class SchematronReadmeTests
     }
 
     [Test]
+    public async Task CompileOptionsSample_EnablesXslEvaluate(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string schema = """
+            <schema xmlns="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt3" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+              <xsl:variable name="t"><xsl:evaluate xpath="'1 + 2'"/></xsl:variable>
+              <pattern><rule context="a"><assert test="string($t) = '3'">The sum is 3.</assert></rule></pattern>
+            </schema>
+            """;
+        const string systemId = "file:///schemas/rules.sch";
+
+        // <sample>
+        var options = new SchematronCompileOptions(allowDynamicEvaluation: true);
+        var validator = await SchemaValidator.ForSchematron(schema, systemId, options).BuildAsync(cancellationToken);
+        // </sample>
+
+        var result = await validator.ValidateAsync("<a/>".AsMemory(), cancellationToken: cancellationToken);
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task Include_WithoutAResolver_IsDeniedAtBuild(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -470,7 +492,7 @@ public class SchematronReadmeTests
     }
 
     [Test]
-    [Arguments("evaluate")]
+    [Arguments("import-schema")]
     public async Task XsltElement_NotInTheRegistry_InASchema_RaisesTheUnsupportedConstructError(
         string element,
         CancellationToken cancellationToken

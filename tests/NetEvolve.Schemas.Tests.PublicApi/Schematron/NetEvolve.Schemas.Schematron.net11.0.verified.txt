@@ -28,6 +28,11 @@ namespace NetEvolve.Schemas
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.IO.Stream schema, string? systemId = null) { }
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<byte> schema, string? systemId = null) { }
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<char> schema, string? systemId = null) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<byte> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<char> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.IO.Stream schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<byte> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<char> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
             public static class <M>$BA625B3221FA1E4BC76D571E2A3521B7 { }
         }
         extension(NetEvolve.Schemas.SchemaValidator)
@@ -37,6 +42,11 @@ namespace NetEvolve.Schemas
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<char> schema, string? systemId = null) { }
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<byte> schema, string? systemId = null) { }
             public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<char> schema, string? systemId = null) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.IO.Stream schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<byte> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.ReadOnlySpan<char> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<byte> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
+            public static NetEvolve.Schemas.SchematronValidatorBuilder ForSchematron(System.Buffers.ReadOnlySequence<char> schema, string? systemId, NetEvolve.Schemas.Schematron.SchematronCompileOptions options) { }
         }
     }
     public sealed class SchematronValidatorBuilder : NetEvolve.Schemas.Formats.SchemaValidatorBuilder<NetEvolve.Schemas.SchematronValidatorBuilder, NetEvolve.Schemas.ISchematronValidator>
@@ -70,6 +80,18 @@ namespace NetEvolve.Schemas.Schematron
         void Finding(in NetEvolve.Schemas.Schematron.SchematronFinding finding);
         void Finish(in NetEvolve.Schemas.Schematron.SchematronRunSummary summary);
         void FiredRule(in NetEvolve.Schemas.Schematron.SchematronRuleEvent rule);
+    }
+    public sealed class SchematronCompileOptions
+    {
+        public const int DefaultMaxCompiledExpressionCache = 64;
+        public const int DefaultMaxDynamicExpressionLength = 4096;
+        public const int MaxCompiledExpressionCacheCeiling = 100000;
+        public const int MaxDynamicExpressionLengthCeiling = 1000000;
+        public SchematronCompileOptions(bool allowDynamicEvaluation = false, int maxDynamicExpressionLength = 4096, int maxCompiledExpressionCache = 64) { }
+        public bool AllowDynamicEvaluation { get; }
+        public int MaxCompiledExpressionCache { get; }
+        public int MaxDynamicExpressionLength { get; }
+        public static NetEvolve.Schemas.Schematron.SchematronCompileOptions Default { get; }
     }
     public static class SchematronDiagnosticCodes
     {
