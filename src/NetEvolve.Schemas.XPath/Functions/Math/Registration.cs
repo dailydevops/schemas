@@ -25,10 +25,10 @@ internal static class Registration
 
         builder.Add(new MathFunction("pi", 0, false, static (_, _) => System.Math.PI));
         builder.Add(new MathFunction("exp", 1, true, static (x, _) => System.Math.Exp(x)));
-        builder.Add(new MathFunction("exp10", 1, true, static (x, _) => System.Math.Pow(10, x)));
+        builder.Add(new MathFunction("exp10", 1, true, static (x, _) => Pow(10, x)));
         builder.Add(new MathFunction("log", 1, true, static (x, _) => System.Math.Log(x)));
         builder.Add(new MathFunction("log10", 1, true, static (x, _) => System.Math.Log10(x)));
-        builder.Add(new MathFunction("pow", 2, true, static (x, y) => System.Math.Pow(x, y)));
+        builder.Add(new MathFunction("pow", 2, true, static (x, y) => Pow(x, y)));
         builder.Add(new MathFunction("sqrt", 1, true, static (x, _) => System.Math.Sqrt(x)));
         builder.Add(new MathFunction("sin", 1, true, static (x, _) => System.Math.Sin(x)));
         builder.Add(new MathFunction("cos", 1, true, static (x, _) => System.Math.Cos(x)));
@@ -37,5 +37,24 @@ internal static class Registration
         builder.Add(new MathFunction("acos", 1, true, static (x, _) => System.Math.Acos(x)));
         builder.Add(new MathFunction("atan", 1, true, static (x, _) => System.Math.Atan(x)));
         builder.Add(new MathFunction("atan2", 2, false, static (y, x) => System.Math.Atan2(y, x)));
+    }
+
+    /// <summary>
+    /// <see cref="System.Math.Pow(double, double)"/> with the IEEE special cases fixed, so that <c>pow(1, NaN)</c> and <c>pow(-1, ±INF)</c> give 1 on
+    /// every target framework (Functions and Operators 3.1, 4.8.5).
+    /// </summary>
+    internal static double Pow(double x, double y)
+    {
+        if (x == 1d || y == 0d)
+        {
+            return 1d;
+        }
+
+        if (x == -1d && double.IsInfinity(y))
+        {
+            return 1d;
+        }
+
+        return System.Math.Pow(x, y);
     }
 }
