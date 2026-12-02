@@ -106,9 +106,9 @@ public class NumericGrowthTests
     }
 
     [Test]
-    [Arguments("10000000000.0 * 10000000000.0", 74, true)]
-    [Arguments("10000000000.0 * 10000000000.0", 72, false)]
-    [Arguments("-10000000000.0 * 10000000000.0", 72, false)]
+    [Arguments("12345678901.5 * 12345678901.5", 75, true)]
+    [Arguments("12345678901.5 * 12345678901.5", 72, false)]
+    [Arguments("-12345678901.5 * 12345678901.5", 72, false)]
     public async Task Decimal_ProductWidth_AtAndBeyondTheLimit(string expression, int bits, bool fits)
     {
         var diagnostic = Evaluate(expression, XPathLimits.Default.WithMaxIntegerBits(bits), out _);

@@ -27,7 +27,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// (#100 AP-7); the decimal operations align scales with a power of ten, so their cost grows with the scale difference, and an integer beyond 64 bits grows, so a product or sum of large
 /// operands costs memory and time in proportion to its width; both are bounded by the evaluation limits <see cref="XPathLimits.MaxDecimalScale"/> and <see cref="XPathLimits.MaxIntegerBits"/>
 /// (#639), which end in the coded diagnostics XP0009 and XP0008 and are charged by the overloads that take the limits; the overloads
-/// without them use <see cref="XPathLimits.Default"/>. A decimal mantissa is not charged, only its scale; a decimal beyond the scale range of the Xml package
+/// without them use <see cref="XPathLimits.Default"/>. A decimal product is charged by the width of its mantissa as an integer product is; a decimal beyond the scale range of the Xml package
 /// raises FOAR0002. <c>idiv</c> of float
 /// and double is the truncated quotient of the division, as the specification equates it with <c>($a div $b) cast as xs:integer</c>,
 /// so it can differ from the exact quotient by the rounding of the division. Steady state allocates nothing for the 64-bit
@@ -270,6 +270,7 @@ internal static class NumericArithmetic
                 case ArithmeticOperator.Subtract:
                     return XdmItem.FromDecimal(a.Subtract(b));
                 case ArithmeticOperator.Multiply:
+                    limits.ThrowIfProductTooWide(a.Mantissa, b.Mantissa, NoLocation);
                     var product = a.Multiply(b);
                     limits.ThrowIfScaleTooLarge(product.Scale, NoLocation);
                     return XdmItem.FromDecimal(product);
