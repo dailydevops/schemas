@@ -34,6 +34,7 @@ public sealed class SchematronValidatorBuilder
     private string _phase = DefaultPhaseName;
     private bool _globalPatternLets;
     private bool _dtdProcessing;
+    private bool _xsltAssertions;
     private readonly List<HostFunctionRegistration> _hostFunctions = [];
     private readonly SchematronExtensionRegistry _extensions = new();
     private SeverityFilter? _severityFilter;
@@ -43,6 +44,13 @@ public sealed class SchematronValidatorBuilder
 
     /// <summary>Gets the phase: an id, <c>#ALL</c>, or <c>#DEFAULT</c> (the default, meaning <c>defaultPhase</c> or <c>#ALL</c>).</summary>
     public string Phase => _phase;
+
+    /// <summary>
+    /// Gets a value indicating whether the <c>xsl:assert</c> instructions of the embedded XSLT are evaluated (XSLT 3.0 section "Assertions");
+    /// <see langword="false"/> by default, which the specification allows: the instruction then does nothing and its test is not evaluated.
+    /// When <see langword="true"/>, a false <c>test</c> fails the evaluation with its <c>error-code</c>, or with <c>XTMM9001</c> when it has none.
+    /// </summary>
+    public bool EnableXsltAssertions => _xsltAssertions;
 
     /// <summary>Gets a copy of the external parameters. Ordinal keys; the enumeration order is unspecified.</summary>
     public IReadOnlyDictionary<string, string> Parameters => Snapshot(_parameters);
@@ -87,6 +95,15 @@ public sealed class SchematronValidatorBuilder
     public SchematronValidatorBuilder WithGlobalPatternLets(bool enabled)
     {
         _globalPatternLets = enabled;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="EnableXsltAssertions"/>; the last call wins.</summary>
+    /// <param name="enabled"><see langword="true"/> to evaluate <c>xsl:assert</c>.</param>
+    /// <returns>This builder.</returns>
+    public SchematronValidatorBuilder WithXsltAssertions(bool enabled)
+    {
+        _xsltAssertions = enabled;
         return this;
     }
 
@@ -207,7 +224,8 @@ public sealed class SchematronValidatorBuilder
             _globalPatternLets,
             _dtdProcessing,
             [.. _hostFunctions],
-            _extensions.Snapshot()
+            _extensions.Snapshot(),
+            _xsltAssertions
         );
 
         return new SchematronValidator(

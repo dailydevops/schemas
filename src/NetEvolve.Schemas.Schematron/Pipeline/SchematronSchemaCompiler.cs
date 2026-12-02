@@ -210,7 +210,8 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             new QueryResources(settings.Resolver, settings.Limits),
             plan,
             sets,
-            tables
+            tables,
+            settings.XsltAssertions
         );
         return true;
     }

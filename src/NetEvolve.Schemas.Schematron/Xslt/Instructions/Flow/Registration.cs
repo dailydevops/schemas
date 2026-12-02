@@ -7,7 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 /// <summary>
 /// The registration file of the flow instructions: its module initializer stages <see cref="Register"/> into the shared catalog
 /// (design #150 EP-10, option A), so no shared list names the folder. The folder registers <c>xsl:value-of</c>, <c>xsl:text</c>,
-/// <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>, <c>xsl:source-document</c>, <c>xsl:perform-sort</c>, <c>xsl:fork</c>, <c>xsl:try</c>, <c>xsl:message</c>, <c>xsl:map</c>, <c>xsl:map-entry</c>, <c>xsl:iterate</c>, <c>xsl:break</c>, <c>xsl:next-iteration</c>, <c>xsl:where-populated</c>, <c>xsl:on-empty</c>, and <c>xsl:on-non-empty</c> (instructions), and <c>xsl:when</c>,
+/// <c>xsl:if</c>, <c>xsl:choose</c>, <c>xsl:for-each</c>, <c>xsl:source-document</c>, <c>xsl:perform-sort</c>, <c>xsl:fork</c>, <c>xsl:try</c>, <c>xsl:message</c>, <c>xsl:assert</c>, <c>xsl:map</c>, <c>xsl:map-entry</c>, <c>xsl:iterate</c>, <c>xsl:break</c>, <c>xsl:next-iteration</c>, <c>xsl:where-populated</c>, <c>xsl:on-empty</c>, and <c>xsl:on-non-empty</c> (instructions), and <c>xsl:when</c>,
 /// <c>xsl:otherwise</c>, <c>xsl:catch</c>, <c>xsl:on-completion</c>, and <c>xsl:sort</c> (structural children of their parents).
 /// </summary>
 /// <remarks>
@@ -50,6 +50,7 @@ internal static class Registration
         builder.Add(new XsltNextIterationInstruction());
         builder.Add(new XsltOnCompletionInstruction());
         builder.Add(new XsltMessageInstruction());
+        builder.Add(new XsltAssertInstruction());
         builder.Add(new XsltMapInstruction());
         builder.Add(new XsltMapEntryInstruction());
         builder.Add(new XsltWherePopulatedInstruction());

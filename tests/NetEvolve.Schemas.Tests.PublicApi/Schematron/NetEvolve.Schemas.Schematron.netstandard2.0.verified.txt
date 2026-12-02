@@ -41,6 +41,7 @@ namespace NetEvolve.Schemas
     }
     public sealed class SchematronValidatorBuilder : NetEvolve.Schemas.Formats.SchemaValidatorBuilder<NetEvolve.Schemas.SchematronValidatorBuilder, NetEvolve.Schemas.ISchematronValidator>
     {
+        public bool EnableXsltAssertions { get; }
         public System.Collections.Generic.IReadOnlyDictionary<string, string> Parameters { get; }
         public string Phase { get; }
         protected override NetEvolve.Schemas.ISchematronValidator CreateValidator(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver) { }
@@ -52,6 +53,7 @@ namespace NetEvolve.Schemas
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPhase(string phase) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSeverityFilter(System.Collections.Generic.IReadOnlyList<string> severities, System.StringComparison comparison = 5) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithXsltAssertions(bool enabled) { }
     }
 }
 namespace NetEvolve.Schemas.Schematron

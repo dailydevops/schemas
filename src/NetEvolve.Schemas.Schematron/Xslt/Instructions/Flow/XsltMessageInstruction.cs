@@ -88,7 +88,7 @@ internal sealed class XsltMessageInstruction : IXsltInstruction
     }
 
     // Anything below the message that builds nodes: a literal result element (outside the XSLT namespace) or one of the instructions.
-    private static bool ConstructsNodes(XPathNode element)
+    internal static bool ConstructsNodes(XPathNode element)
     {
         var names = element.Tree!.Names;
         return Scan(element.Node.FirstChild);

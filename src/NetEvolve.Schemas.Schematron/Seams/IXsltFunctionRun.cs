@@ -45,6 +45,9 @@ internal interface IXsltFunctionRun : IQueryRun
     /// </summary>
     IXPathDecimalFormatProvider? DecimalFormats { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether <c>xsl:assert</c> is evaluated in this run (#27); the default is <see langword="false"/>.</summary>
+    bool XsltAssertions { get; set; }
+
     /// <summary>
     /// Gets or sets the filter that every document loaded by <c>document()</c> and <c>doc()</c> passes once (the whitespace declarations
     /// of the stylesheet, #1531); <see langword="null"/> keeps the documents as loaded.

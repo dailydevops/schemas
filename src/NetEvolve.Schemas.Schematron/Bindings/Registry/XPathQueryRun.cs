@@ -127,6 +127,9 @@ internal sealed class XPathQueryRun
     }
 
     /// <inheritdoc />
+    public bool XsltAssertions { get; set; }
+
+    /// <inheritdoc />
     public IXPathDecimalFormatProvider? DecimalFormats
     {
         get => _decimalFormats;
