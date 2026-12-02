@@ -78,14 +78,21 @@ internal readonly struct XPathParameterType
         ArgumentNullException.ThrowIfNull(context);
 
         var occurrence = syntax.Occurrence;
-        switch (syntax.ItemType)
+        // A parenthesized item type is the item type inside (XPath 3.1, 2.5.5), so the conversion rules apply to it as they do without parentheses.
+        var item = syntax.ItemType;
+        while (item is ParenthesizedItemType parenthesized)
+        {
+            item = parenthesized.Inner;
+        }
+
+        switch (item)
         {
             case AnyItemType:
                 return new(XPathItemType.Item, occurrence, default, null);
             case KindItemType { Test: AnyKindTest }:
                 return new(XPathItemType.Node, occurrence, default, null);
             case AtomicType:
-                var atomic = ItemTypeMatcher.Bind(syntax.ItemType, context).Type;
+                var atomic = ItemTypeMatcher.Bind(item, context).Type;
                 return new(
                     Named.TryGetValue(atomic, out var named) ? named : XPathItemType.Other,
                     occurrence,

@@ -143,6 +143,11 @@ public class FunctionCoercionTests
     [Arguments("1 instance of (xs:integer)", "boolean:True")]
     [Arguments("1 instance of (function(*))", "boolean:False")]
     [Arguments("(function($a as (xs:integer)) { $a })(1)", "integer:1")]
+    [Arguments("(function($a as (xs:double)) { $a })(1)", "double:1")]
+    [Arguments("function() as (xs:double) { 1 }()", "double:1")]
+    [Arguments("(function($a as (xs:string)) { $a })(xs:untypedAtomic('x'))", "string:x")]
+    [Arguments("(function($a as ((xs:double))) { $a })(1)", "double:1")]
+    [Arguments("(function($a as (xs:double)?) { $a })(())", "()")]
     public async Task AParenthesizedItemType_IsTheItemTypeInside(
         string expression,
         string expected,
