@@ -84,6 +84,16 @@ public class MergeTests
         + "<xsl:function name=\"f:unknown\" as=\"item()*\"><xsl:param name=\"a\"/>"
         + "<xsl:merge><xsl:merge-source select=\"$a\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
         + "<xsl:merge-action><xsl:sequence select=\"current-merge-group('nope')\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        // 50,000 empty inputs and one input of $n items: every group scans all the heads.
+        + "<xsl:function name=\"f:sparse\" as=\"xs:string*\"><xsl:param name=\"n\"/>"
+        + "<xsl:merge><xsl:merge-source for-each-item=\"1 to 50000\" select=\"()\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-source select=\"1 to $n\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action></xsl:merge></xsl:function>"
+        // Two sources of $n inputs each, every input empty.
+        + "<xsl:function name=\"f:empties\" as=\"xs:string*\"><xsl:param name=\"n\"/>"
+        + "<xsl:merge><xsl:merge-source for-each-item=\"1 to $n\" select=\"()\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-source for-each-item=\"1 to $n\" select=\"()\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
+        + "<xsl:merge-action><xsl:sequence select=\"string(current-merge-key())\"/></xsl:merge-action></xsl:merge></xsl:function>"
         // A function called from the action sees no merge key.
         + "<xsl:function name=\"f:nested\" as=\"item()*\"><xsl:param name=\"a\"/>"
         + "<xsl:merge><xsl:merge-source select=\"$a\"><xsl:merge-key select=\".\"/></xsl:merge-source>"
@@ -172,6 +182,41 @@ public class MergeTests
             Inline($"count(f:files(1 to {XsltFrame.DefaultMaxSequenceLength + 1})) = 0", Lists()),
             "<doc/>"
         );
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Merge_ItemsOverAllInputs_AboveTheSequenceLimit_IsTheCodedLimitError()
+    {
+        // 1,100 inputs of 1,000 items: each input is below the limit, the sum of them is not.
+        var result = Validate(
+            Inline(
+                "count(f:each(for $i in 1 to 1100 return string-join(for $j in 1 to 1000 return string($j), ','))) = 0"
+            ),
+            "<doc/>"
+        );
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Merge_InputsOverAllSources_AboveTheSequenceLimit_IsTheCodedLimitError()
+    {
+        var half = (XsltFrame.DefaultMaxSequenceLength / 2) + 1;
+        var result = Validate(Inline($"count(f:empties({half})) = 0"), "<doc/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
+    }
+
+    [Test]
+    public async Task Merge_ManyHeadsWithManyGroups_IsStoppedByTheWorkBudget()
+    {
+        // 25,000 groups scan 50,001 heads each: more than the budget of a run, although neither count is over a limit.
+        var result = Validate(Inline("count(f:sparse(25000)) = 0"), "<doc/>");
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Issues[0].Code).IsEqualTo(SchematronDiagnosticCodes.EvaluationLimitStop);
