@@ -55,6 +55,31 @@ public class FacetFactoryTests
     }
 
     [Test]
+    [Arguments("length", "+2")]
+    [Arguments("minLength", " 2 ")]
+    [Arguments("maxLength", "-0")]
+    [Arguments("maxLength", "\t+0002\n")]
+    public async Task Length_WrittenWithASignOrWhiteSpace_IsCarried(string facet, string value)
+    {
+        var facets = Facets("xs:string", $"<xs:{facet} value=\"{value}\"/>");
+
+        await Assert.That(facets.Count).IsEqualTo(1);
+        await Assert.That(facets[0]).IsTypeOf<LengthFacet>();
+    }
+
+    [Test]
+    [Arguments("totalDigits", "+3")]
+    [Arguments("totalDigits", " 3 ")]
+    [Arguments("fractionDigits", "-0")]
+    [Arguments("fractionDigits", "+1")]
+    public async Task Digits_WrittenWithASignOrWhiteSpace_AreCarried(string facet, string value)
+    {
+        var facets = Facets("xs:decimal", $"<xs:{facet} value=\"{value}\"/>");
+
+        await Assert.That(facets.Count).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("preserve")]
     [Arguments("replace")]
     [Arguments("collapse")]
