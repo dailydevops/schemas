@@ -80,9 +80,7 @@ public sealed class AnonymousTypeNameTests
         var systemId = "data:application/xml," + new string('a', 70_000);
         var (r, _, _, _) = await NamesAsync(Schema, systemId, cancellationToken);
 
-        await Assert
-            .That(r.NamespaceName)
-            .IsEqualTo(Prefix + "data%3Aapplication%2Fxml%2C" + new string('a', 70_000));
+        await Assert.That(r.NamespaceName).IsEqualTo(Prefix + "data%3Aapplication%2Fxml%2C" + new string('a', 70_000));
     }
 
     [Test]
