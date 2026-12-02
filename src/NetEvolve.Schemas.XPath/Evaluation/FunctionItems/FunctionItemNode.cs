@@ -32,7 +32,7 @@ internal sealed class FunctionItemNode : ExecutableNode
         ExecutableNode body,
         XPathQName[] free,
         int[] freeSlots,
-        int bodyDepth = 0
+        int bodyDepth
     )
     {
         ArgumentNullException.ThrowIfNull(signature);

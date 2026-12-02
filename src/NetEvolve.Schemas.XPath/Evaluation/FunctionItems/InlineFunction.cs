@@ -38,7 +38,7 @@ internal sealed class InlineFunction : XdmFunction
         ExecutableNode body,
         XPathQName[] closureNames,
         XdmSequence[] closureValues,
-        int bodyDepth = 0
+        int bodyDepth
     )
         : base(null, signature)
     {

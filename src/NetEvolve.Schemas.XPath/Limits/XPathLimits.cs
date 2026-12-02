@@ -37,8 +37,9 @@ internal sealed class XPathLimits
     /// </summary>
     internal const int MaxRecursionDepthCeiling = 200;
 
-    /// <summary>The factor of <see cref="MaxRecursionDepth"/> that bounds the evaluation levels of all calls in progress together, the depth of the bodies included.</summary>
-    internal const int FrameDepthFactor = 8;
+    /// <summary>The factor of <see cref="MaxRecursionDepth"/> that bounds the evaluation levels of all calls in progress together, the depth of the bodies included.
+    /// Each call costs one level plus the depth of its body, so a body deeper than about <c>FrameDepthFactor - 1</c> levels reaches the bound before the call depth does; the factor is kept small so that heavy node shapes fail with XP0003 before a 1 MB stack is exhausted.</summary>
+    internal const int FrameDepthFactor = 4;
 
     /// <summary>The highest allowed <see cref="MaxSequenceSize"/>, the longest array of the runtime (<c>Array.MaxLength</c>, which the netstandard builds lack).</summary>
     internal const int MaxSequenceSizeCeiling = 2_147_483_591;
