@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
+using NetEvolve.Schemas.XPath.Formatting;
 using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>
@@ -199,7 +200,7 @@ internal sealed class NumberFormat
     {
         for (var i = 0; i < token.Length; i += char.IsSurrogatePair(token, i) ? 2 : 1)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(token, i) != UnicodeCategory.DecimalDigitNumber)
+            if (!FormatUnicode.IsDecimalDigitAt(token, i))
             {
                 return false;
             }
@@ -208,14 +209,5 @@ internal sealed class NumberFormat
         return token.Length > 0;
     }
 
-    private static bool IsAlphanumeric(string text, int index) =>
-        CharUnicodeInfo.GetUnicodeCategory(text, index)
-            is UnicodeCategory.UppercaseLetter
-                or UnicodeCategory.LowercaseLetter
-                or UnicodeCategory.TitlecaseLetter
-                or UnicodeCategory.ModifierLetter
-                or UnicodeCategory.OtherLetter
-                or UnicodeCategory.DecimalDigitNumber
-                or UnicodeCategory.LetterNumber
-                or UnicodeCategory.OtherNumber;
+    private static bool IsAlphanumeric(string text, int index) => FormatUnicode.IsAlphanumericAt(text, index);
 }

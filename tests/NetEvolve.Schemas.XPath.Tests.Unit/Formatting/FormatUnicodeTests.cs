@@ -39,7 +39,10 @@ public class FormatUnicodeTests
     [Arguments(0x2160)]
     [Arguments(0x10FFFF)]
     [Arguments(-1)]
-    public async Task TryGetDecimalDigitZero_OfAnotherCharacter_IsFalse(int codePoint, CancellationToken cancellationToken)
+    public async Task TryGetDecimalDigitZero_OfAnotherCharacter_IsFalse(
+        int codePoint,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -52,24 +55,26 @@ public class FormatUnicodeTests
         cancellationToken.ThrowIfCancellationRequested();
 
         await Assert.That(FormatUnicode.CategoryAt("𞥑", 0)).IsEqualTo(UnicodeGeneralCategory.Nd);
-        await Assert.That(FormatUnicode.CategoryAt("a\ud83a", 1)).IsEqualTo(UnicodeGeneralCategory.Cn);
+        await Assert.That(FormatUnicode.CategoryAt("a\ud83a", 1)).IsEqualTo(UnicodeGeneralCategory.Cs);
         await Assert.That(FormatUnicode.CodePointAt("𞥑", 0)).IsEqualTo(0x1E951);
     }
 
     [Test]
-    [Arguments(UnicodeGeneralCategory.Lu, true)]
-    [Arguments(UnicodeGeneralCategory.Nd, true)]
-    [Arguments(UnicodeGeneralCategory.No, true)]
-    [Arguments(UnicodeGeneralCategory.Zs, false)]
-    [Arguments(UnicodeGeneralCategory.Po, false)]
-    public async Task IsAlphanumeric_IsTheLetterAndNumberCategories(
-        UnicodeGeneralCategory category,
+    [Arguments("A", true)]
+    [Arguments("5", true)]
+    [Arguments("\u00b2", true)]
+    [Arguments("\u2160", true)]
+    [Arguments(" ", false)]
+    [Arguments("-", false)]
+    public async Task IsAlphanumericAt_IsTheLetterAndNumberCategories(
+        string text,
         bool expected,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(FormatUnicode.IsAlphanumeric(category)).IsEqualTo(expected);
+        await Assert.That(FormatUnicode.IsAlphanumericAt(text, 0)).IsEqualTo(expected);
+        await Assert.That(FormatUnicode.IsDecimalDigitAt(text, 0)).IsEqualTo(text == "5");
     }
 }

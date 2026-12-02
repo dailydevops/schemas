@@ -389,9 +389,9 @@ internal sealed class DatePicture
             string? separator = null;
             for (var i = 0; i < token.Length; i += char.IsHighSurrogate(token, i) ? 2 : 1)
             {
-                if (CharUnicodeInfo.GetUnicodeCategory(token, i) == UnicodeCategory.DecimalDigitNumber)
+                if (FormatUnicode.TryGetDecimalDigitZero(FormatUnicode.CodePointAt(token, i), out var familyZero))
                 {
-                    zero = char.ConvertToUtf32(token, i) - (int)CharUnicodeInfo.GetDecimalDigitValue(token, i);
+                    zero = familyZero;
                     if (separator is null)
                     {
                         before++;
