@@ -45,14 +45,17 @@ internal static partial class UnicodeTables
     /// <summary>Finds a block by its normalized name (XSD 1.1 Part 2 G.4.2.3), including the superseded names.</summary>
     /// <param name="normalizedName">The name without white space and underscores; hyphens and case are kept.</param>
     /// <returns>A handle for <see cref="IsInBlock(int, int)"/>, or <see cref="NoBlock"/> when the name is unknown.</returns>
-    internal static int FindBlock(ReadOnlySpan<char> normalizedName)
+    internal static int FindBlock(ReadOnlySpan<char> normalizedName) => FindKey(NameKeys, normalizedName);
+
+    // Binary search of a sorted name table; the row of the name, or NoBlock.
+    internal static int FindKey(string[] keys, ReadOnlySpan<char> normalizedName)
     {
         var low = 0;
-        var high = NameKeys.Length - 1;
+        var high = keys.Length - 1;
         while (low <= high)
         {
             var mid = (int)((uint)(low + high) >> 1);
-            var order = normalizedName.SequenceCompareTo(NameKeys[mid].AsSpan());
+            var order = normalizedName.SequenceCompareTo(keys[mid].AsSpan());
             if (order == 0)
             {
                 return mid;

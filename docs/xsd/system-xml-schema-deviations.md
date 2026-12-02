@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14748 entries for 14705 cases |
+| Entries | 14749 entries for 14706 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -28,7 +28,7 @@ No builder option, switch, or code path in the library reproduces System.Xml.Sch
 | Class | Entries | Cases |
 |---|---:|---:|
 | Verdict differences: this library follows the specification | 1755 | 1714 |
-| Verdict differences: documented limitations of this library | 17 | 15 |
+| Verdict differences: documented limitations of this library | 18 | 16 |
 | Position differences: equivalent | 12976 | 12976 |
 | Differences on cases that a bug issue tracks (no entry) | 36 | |
 
@@ -2312,6 +2312,18 @@ Documented limitation: the default validation limit MaxAttributesPerElement reje
 
 ```text
 msMeta-AttributeGroup_w3c/1.0/attgD003/attgD003.v
+```
+
+### A pattern escape over code points that Unicode 3.1 leaves unassigned
+
+Documented limitation: the XSD 1.0 mode resolves the escapes `\p{..}`, `\P{..}`, `\d`, `\w`, and `\W` of the pattern facet with Unicode 3.1, the version that XSD 1.0 Part 2 Appendix F cites. A code point that was assigned after 3.1 belongs to the category Cn there, so `\w` does not match it. The suite case was written against a later Unicode version and expects the instance to be valid; the XSD 1.1 mode keeps the pinned current tables.
+
+- Difference: InstanceVerdict `instance verdict: ours=Invalid, baseline=Valid` (1)
+- Specification: XSD 1.0 Part 2, F (Regular Expressions: the character class escapes cite Unicode 3.1) and 4.3.4 (pattern)
+- Cases: 1
+
+```text
+msMeta-Regex_w3c/1.0/reZ003v/reZ003v.v
 ```
 
 ## Position differences: equivalent

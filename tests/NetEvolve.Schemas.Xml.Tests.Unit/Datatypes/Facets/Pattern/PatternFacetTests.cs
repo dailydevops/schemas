@@ -308,6 +308,47 @@ public class PatternFacetTests
         await Assert.That(diagnostic.Code).IsEqualTo(PatternDiagnosticCode.StepLimitExceeded);
     }
 
+    [Test]
+    [Arguments(XsdVersion.V10, @"\p{Lu}", "Ƞ", false)]
+    [Arguments(XsdVersion.V11, @"\p{Lu}", "Ƞ", true)]
+    [Arguments(XsdVersion.V10, @"\P{Lu}", "Ƞ", true)]
+    [Arguments(XsdVersion.V10, @"\p{Lu}", "A", true)]
+    [Arguments(XsdVersion.V10, @"\p{IsGothic}", "\U00010330", true)]
+    [Arguments(XsdVersion.V10, @"\p{IsGreek}", "α", true)]
+    [Arguments(XsdVersion.V10, @"\p{IsPrivateUse}", "", true)]
+    public async Task UnicodeEscapes_FollowTheTablesOfTheXsdVersion(
+        XsdVersion version,
+        string pattern,
+        string lexical,
+        bool expected
+    )
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+        ArgumentNullException.ThrowIfNull(lexical);
+        var created = PatternFacet.TryCreate([pattern], version, null, out var facet, out _);
+
+        await Assert.That(created).IsTrue();
+        await Assert.That(facet!.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments(XsdVersion.V10, @"\p{IsTagalog}", false)]
+    [Arguments(XsdVersion.V11, @"\p{IsTagalog}", true)]
+    [Arguments(XsdVersion.V10, @"\p{IsCyrillicSupplementary}", false)]
+    [Arguments(XsdVersion.V11, @"\p{IsCyrillicSupplementary}", true)]
+    [Arguments(XsdVersion.V10, @"\p{IsGreekandCoptic}", false)]
+    [Arguments(XsdVersion.V11, @"\p{IsGreekandCoptic}", true)]
+    public async Task BlockEscapes_UnknownInTheUnicodeOfTheVersion_AreInvalidPatterns(
+        XsdVersion version,
+        string pattern,
+        bool expectedValid
+    )
+    {
+        ArgumentNullException.ThrowIfNull(pattern);
+
+        await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
+    }
+
     private static PatternFacet Create(params string[] patterns) => Create(null, patterns);
 
     private static PatternFacet Create(RegexStepLimits? limits, params string[] patterns)

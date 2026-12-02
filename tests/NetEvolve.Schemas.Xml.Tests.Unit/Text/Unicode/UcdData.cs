@@ -98,7 +98,7 @@ internal sealed class UcdData
         return new UcdData(manifest, ParseCategories(unicodeData), blocks, blockOf, ParseFolds(foldLines));
     }
 
-    private static byte[] ParseCategories(string[] lines)
+    internal static byte[] ParseCategories(string[] lines)
     {
         var categories = new byte[CodePointCount];
         Array.Fill(categories, (byte)UnicodeGeneralCategory.Cn);
@@ -126,7 +126,7 @@ internal sealed class UcdData
         return categories;
     }
 
-    private static (List<(int First, int Last, string Name)> Blocks, short[] BlockOf) ParseBlocks(string[] lines)
+    internal static (List<(int First, int Last, string Name)> Blocks, short[] BlockOf) ParseBlocks(string[] lines)
     {
         var blocks = new List<(int First, int Last, string Name)>();
         var blockOf = new short[CodePointCount];
@@ -170,6 +170,6 @@ internal sealed class UcdData
         return folds;
     }
 
-    private static int Hex(string value) =>
+    internal static int Hex(string value) =>
         int.Parse(value.Trim(), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
 }
