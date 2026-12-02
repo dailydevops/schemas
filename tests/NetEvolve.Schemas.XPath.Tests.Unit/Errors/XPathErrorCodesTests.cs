@@ -71,7 +71,7 @@ public class XPathErrorCodesTests
     ];
 
     // XML Path Language (XPath) 3.0, appendix G, and XQuery and XPath Functions and Operators 3.0, appendix D: the conditions that function items add.
-    private static readonly string[] XPath30Codes = ["XQST0039", "FOTY0013"];
+    private static readonly string[] XPath30Codes = ["XQST0039", "FOTY0013", "FOTY0014"];
 
     // XML Path Language (XPath) 3.1, appendix F, and XQuery and XPath Functions and Operators 3.1, appendix D: the conditions that maps and arrays add.
     private static readonly string[] XPath31Codes =
@@ -119,10 +119,13 @@ public class XPathErrorCodesTests
     {
         var table = TableCodes("FO");
 
-        string[] foCodes = [.. XPath31Codes.Where(static c => c.StartsWith("FO", StringComparison.Ordinal))];
+        string[] foCodes =
+        [
+            .. XPath30Codes.Concat(XPath31Codes).Where(static c => c.StartsWith("FO", StringComparison.Ordinal)),
+        ];
 
-        await Assert.That(table.SetEquals([.. FunctionsCodes, "FOTY0013", .. foCodes])).IsTrue();
-        await Assert.That(table.Count).IsEqualTo(FunctionsCodes.Length + 1 + foCodes.Length);
+        await Assert.That(table.SetEquals([.. FunctionsCodes, .. foCodes])).IsTrue();
+        await Assert.That(table.Count).IsEqualTo(FunctionsCodes.Length + foCodes.Length);
     }
 
     [Test]

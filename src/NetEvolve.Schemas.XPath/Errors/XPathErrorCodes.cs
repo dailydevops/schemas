@@ -157,6 +157,10 @@ internal static class XPathErrorCodes
         "FOTY0013",
         "Atomization is not defined for a function item."
     );
+    internal static readonly XPathErrorCode FOTY0014 = Define(
+        "FOTY0014",
+        "The string value of a function item is not defined."
+    );
     internal static readonly XPathErrorCode XQST0039 = Define(
         "XQST0039",
         "Two parameters of an inline function expression have the same name."

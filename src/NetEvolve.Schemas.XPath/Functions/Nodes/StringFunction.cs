@@ -41,13 +41,18 @@ internal sealed class StringFunction : NodeFunction
     /// <summary>Gets the string value of an atomic item through the casting table.</summary>
     /// <param name="item">The item, not a node.</param>
     /// <returns>The string value.</returns>
-    /// <exception cref="XPathException">The item has no string form in the casting table (XPTY0004 or the error of the cast).</exception>
+    /// <exception cref="XPathException">The item has no string form in the casting table (XPTY0004 or the error of the cast), or the item is a function item, a map, or an array (FOTY0014).</exception>
     internal static string OfAtomic(in XdmItem item)
     {
         // A string or untypedAtomic item is its own string value: the casting table would hand the same text back.
         if (item.TryGetString(out var direct) || item.TryGetUntypedAtomic(out direct))
         {
             return direct!;
+        }
+
+        if (item.Kind == XdmItemKind.Function)
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.FOTY0014);
         }
 
         var status = CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var result);
