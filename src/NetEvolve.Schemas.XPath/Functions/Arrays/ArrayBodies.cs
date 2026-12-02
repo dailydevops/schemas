@@ -53,6 +53,7 @@ internal static class ArrayBodies
     public static XPathEvaluationStatus Append(ref XPathFunctionCall invocation)
     {
         var array = ArrayAt(invocation.Arguments, 0);
+        invocation.Context.Limits.ThrowIfSequenceTooLarge(array.Size + 1L, NoLocation);
         invocation.Context.Charge(array.Size);
         return ReturnArray(ref invocation, array.Append(invocation.Arguments[1].Materialize()));
     }
@@ -116,6 +117,7 @@ internal static class ArrayBodies
     {
         var array = ArrayAt(invocation.Arguments, 0);
         var index = Index(invocation.Arguments[1], array.Size + 1);
+        invocation.Context.Limits.ThrowIfSequenceTooLarge(array.Size + 1L, NoLocation);
         invocation.Context.Charge(array.Size);
         var members = new XdmSequence[array.Size + 1];
         for (var i = 0; i < index; i++)
@@ -173,11 +175,12 @@ internal static class ArrayBodies
     {
         var input = invocation.Arguments[0];
         var arrays = new XdmArray[input.Count];
-        var total = 0;
+        var total = 0L;
         for (var i = 0; i < arrays.Length; i++)
         {
             arrays[i] = ArrayOf(input[i]);
             total += arrays[i].Size;
+            invocation.Context.Limits.ThrowIfSequenceTooLarge(total, NoLocation);
         }
 
         if (arrays.Length == 1)
@@ -185,7 +188,7 @@ internal static class ArrayBodies
             return ReturnArray(ref invocation, arrays[0]);
         }
 
-        var members = new XdmSequence[total];
+        var members = new XdmSequence[(int)total];
         var next = 0;
         foreach (var array in arrays)
         {

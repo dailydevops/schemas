@@ -170,6 +170,18 @@ internal sealed class XPathLimits
         return new(MaxRecursionDepth, MaxSequenceSize, MaxRangeSize, MaxStringLength, MaxIntegerBits, value);
     }
 
+    /// <summary>Checks the number of items a sequence-like value would have, such as the members of an array.</summary>
+    /// <param name="size">The number of items.</param>
+    /// <param name="location">The location of the expression.</param>
+    /// <exception cref="XPathException"><paramref name="size"/> is above <see cref="MaxSequenceSize"/> (<see cref="XPathLimitErrors.SequenceSizeExceeded"/>).</exception>
+    internal void ThrowIfSequenceTooLarge(long size, in SourceSpan location)
+    {
+        if (size > MaxSequenceSize)
+        {
+            throw XPathLimitErrors.SequenceSize(MaxSequenceSize, location);
+        }
+    }
+
     /// <summary>Checks a recursion depth; one comparison, no allocation.</summary>
     /// <param name="depth">The depth reached, the root being one.</param>
     /// <param name="location">The location of the expression that reaches it.</param>
