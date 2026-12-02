@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using static FunctionItemFixture;
@@ -77,6 +78,20 @@ public class FunctionCoercionTests
         const string Recursive = "for $g in function($f, $n) { if ($n = 0) then 0 else $f($f, $n - 1) } return $g($g, ";
         await Assert.That(Run($"{Recursive}10)")).IsEqualTo("integer:0");
         await Assert.That(Code($"{Recursive}1000000)")).IsEqualTo("XP0003");
+    }
+
+    [Test]
+    public async Task NestedCalls_OfADeepBody_FailWithXP0003BeforeTheStackIsExhausted(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Each call level nests about 240 operator frames, so the call depth and the tree depth multiply well past the stack.
+        var body = "$g($g)" + string.Concat(Enumerable.Repeat(" + 1", 240));
+        var expression = "let $f := function($g) { " + body + " } return $f($f)";
+
+        await Assert.That(Code(expression)).IsEqualTo("XP0003");
     }
 
     [Test]
