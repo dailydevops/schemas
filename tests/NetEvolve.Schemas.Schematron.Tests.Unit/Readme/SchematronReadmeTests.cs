@@ -54,13 +54,13 @@ public class SchematronReadmeTests
         "xslt1",
         "xslt2",
         "xslt3",
+        "xpath3",
+        "xpath31",
         "exslt",
     ];
 
     private static readonly string[] OtherBindings =
     [
-        "xpath3",
-        "xpath31",
         "xpath4",
         "xquery",
         "xquery3",
