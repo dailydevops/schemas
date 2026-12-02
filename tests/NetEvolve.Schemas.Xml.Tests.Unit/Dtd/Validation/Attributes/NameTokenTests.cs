@@ -23,7 +23,7 @@ public class NameTokenTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Name Token");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4, 3L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5014.Message);
         await Assert.That(issue.Message).Contains("'a b'");
         await Assert.That(issue.Message).Contains("'n'");

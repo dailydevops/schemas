@@ -153,7 +153,7 @@ internal static class ContentModelHarness
     {
         var position = Position(script, index);
 
-        return new DocumentLocation(SystemId, position.Line, position.Column);
+        return new DocumentLocation(SystemId, position.Line, position.Column, position.CharOffset);
     }
 
     private static void Play(DtdContentModelStep step, string script)

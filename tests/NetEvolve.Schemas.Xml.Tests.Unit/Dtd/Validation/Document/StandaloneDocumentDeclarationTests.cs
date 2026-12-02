@@ -55,7 +55,11 @@ public class StandaloneDocumentDeclarationTests
         );
 
         await Assert.That(session.Result.Count).IsEqualTo(1);
-        await AssertStandalone(session.Result[0], XmlStandaloneClause.Defaults, new DocumentLocation(SystemId, 3, 1));
+        await AssertStandalone(
+            session.Result[0],
+            XmlStandaloneClause.Defaults,
+            new DocumentLocation(SystemId, 3, 1, 0L)
+        );
         await Assert.That(session.Result[0].Message).Contains("'a'");
     }
 
@@ -109,7 +113,11 @@ public class StandaloneDocumentDeclarationTests
             .Reference("e", outcome, At(3, 6));
 
         await Assert.That(session.Result.Count).IsEqualTo(1);
-        await AssertStandalone(session.Result[0], XmlStandaloneClause.Entities, new DocumentLocation(SystemId, 3, 6));
+        await AssertStandalone(
+            session.Result[0],
+            XmlStandaloneClause.Entities,
+            new DocumentLocation(SystemId, 3, 6, 0L)
+        );
         await Assert.That(session.Result[0].Message).Contains("'e'");
     }
 
@@ -177,7 +185,7 @@ public class StandaloneDocumentDeclarationTests
         await AssertStandalone(
             session.Result[0],
             XmlStandaloneClause.Normalization,
-            new DocumentLocation(SystemId, 3, 6)
+            new DocumentLocation(SystemId, 3, 6, 0L)
         );
         await Assert.That(session.Result[0].Message).Contains("'a'");
     }
@@ -269,7 +277,11 @@ public class StandaloneDocumentDeclarationTests
             .Text("  ", XmlTextKind.Text, At(3, 6));
 
         await Assert.That(session.Result.Count).IsEqualTo(1);
-        await AssertStandalone(session.Result[0], XmlStandaloneClause.WhiteSpace, new DocumentLocation(SystemId, 3, 6));
+        await AssertStandalone(
+            session.Result[0],
+            XmlStandaloneClause.WhiteSpace,
+            new DocumentLocation(SystemId, 3, 6, 0L)
+        );
         await Assert.That(session.Result[0].Message).Contains("'doc'");
     }
 
@@ -281,7 +293,11 @@ public class StandaloneDocumentDeclarationTests
             .Text("\n", XmlTextKind.LineBreak, At(3, 6));
 
         await Assert.That(session.Result.Count).IsEqualTo(1);
-        await AssertStandalone(session.Result[0], XmlStandaloneClause.WhiteSpace, new DocumentLocation(SystemId, 3, 6));
+        await AssertStandalone(
+            session.Result[0],
+            XmlStandaloneClause.WhiteSpace,
+            new DocumentLocation(SystemId, 3, 6, 0L)
+        );
     }
 
     [Test]
@@ -293,7 +309,11 @@ public class StandaloneDocumentDeclarationTests
             .Text("\n", XmlTextKind.Reference, At(3, 6));
 
         await Assert.That(session.Result.Count).IsEqualTo(1);
-        await AssertStandalone(session.Result[0], XmlStandaloneClause.WhiteSpace, new DocumentLocation(SystemId, 3, 6));
+        await AssertStandalone(
+            session.Result[0],
+            XmlStandaloneClause.WhiteSpace,
+            new DocumentLocation(SystemId, 3, 6, 0L)
+        );
     }
 
     [Test]
@@ -310,8 +330,8 @@ public class StandaloneDocumentDeclarationTests
             .Text(" ", XmlTextKind.Text, At(2, 6));
 
         await Assert.That(session.Result.Count).IsEqualTo(2);
-        await Assert.That(session.Result[0].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 6));
-        await Assert.That(session.Result[1].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6));
+        await Assert.That(session.Result[0].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 6, 0L));
+        await Assert.That(session.Result[1].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6, 0L));
     }
 
     [Test]

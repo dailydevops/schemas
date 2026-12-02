@@ -22,9 +22,11 @@ public class ResultModelShapeTests
             .IsEquivalentTo(
                 Shape.Sorted(
                     ".ctor(String,Int32,Int32)",
+                    ".ctor(String,Int32,Int32,Int64)",
                     "String Source { get }",
                     "Int32 Line { get }",
                     "Int32 Column { get }",
+                    "Int64 Offset { get }",
                     "Boolean Equals(DocumentLocation)",
                     "Boolean Equals(Object)",
                     "Int32 GetHashCode()",

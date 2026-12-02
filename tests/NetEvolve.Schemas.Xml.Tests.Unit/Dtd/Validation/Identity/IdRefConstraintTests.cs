@@ -54,7 +54,7 @@ public class IdRefConstraintTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("IDREF");
         await Assert.That(issue.Location).IsEqualTo(run.Expected[0]);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6, 9L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5012.Message);
         await Assert.That(issue.Message).Contains("'ghost'");
     }
@@ -65,7 +65,7 @@ public class IdRefConstraintTests
         var run = Run("<r id=\"y\"\n    ~ref=\"ghost\"/>");
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
-        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 5));
+        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 5, 14L));
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected[0]);
     }
 

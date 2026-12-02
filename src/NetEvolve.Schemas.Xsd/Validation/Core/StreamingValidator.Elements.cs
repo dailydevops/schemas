@@ -33,7 +33,7 @@ internal sealed partial class StreamingValidator
 
         _attributeCount = 0;
         _attributeLength = 0;
-        var location = new DocumentLocation(_documentUri, position.Line, position.Column);
+        var location = new DocumentLocation(_documentUri, position.Line, position.Column, position.CharOffset);
         var id = _binding.Bind(name, out var qname);
         if (_depth == 0)
         {

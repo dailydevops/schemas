@@ -25,7 +25,7 @@ public class RequiredAndFixedTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Required Attribute");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 1));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 1, 0L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5020.Message);
         await Assert.That(issue.Message).Contains("'a'");
         await Assert.That(issue.Message).Contains("'r'");
@@ -46,7 +46,7 @@ public class RequiredAndFixedTests
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected);
-        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 3));
+        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 2, 3, 12L));
     }
 
     [Test]
@@ -108,7 +108,7 @@ public class RequiredAndFixedTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Fixed Attribute Default");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4, 3L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5022.Message);
         await Assert.That(issue.Message).Contains("'w'");
         await Assert.That(issue.Message).Contains("'v'");

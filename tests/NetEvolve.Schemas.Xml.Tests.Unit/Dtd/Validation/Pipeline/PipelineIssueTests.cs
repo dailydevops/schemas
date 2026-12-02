@@ -26,10 +26,10 @@ public class PipelineIssueTests
         await Assert.That(issues[0].Code).IsEqualTo(DtdValidityCodes.XML5019.Code);
         await Assert.That(issues[0].Constraint).IsEqualTo("Enumeration");
         await Assert.That(issues[0].Severity).IsEqualTo(IssueSeverity.Error);
-        await Assert.That(issues[0].Location).IsEqualTo(new DocumentLocation(DocumentUri, 7, 4));
+        await Assert.That(issues[0].Location).IsEqualTo(new DocumentLocation(DocumentUri, 7, 4, 109L));
         await Assert.That(issues[1].Code).IsEqualTo(DtdValidityCodes.XML5020.Code);
         await Assert.That(issues[1].Constraint).IsEqualTo("Required Attribute");
-        await Assert.That(issues[1].Location).IsEqualTo(new DocumentLocation(DocumentUri, 8, 1));
+        await Assert.That(issues[1].Location).IsEqualTo(new DocumentLocation(DocumentUri, 8, 1, 123L));
     }
 
     [Test]

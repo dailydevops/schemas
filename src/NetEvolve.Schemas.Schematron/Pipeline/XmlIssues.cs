@@ -52,7 +52,12 @@ internal static class XmlIssues
             code.CoreCode == default ? code.Code : code.CoreCode,
             IssueSeverity.Error,
             diagnostic.Message,
-            new DocumentLocation(systemId, diagnostic.Position.Line, diagnostic.Position.Column),
+            new DocumentLocation(
+                systemId,
+                diagnostic.Position.Line,
+                diagnostic.Position.Column,
+                diagnostic.Position.CharOffset
+            ),
             code.Constraint
         );
     }

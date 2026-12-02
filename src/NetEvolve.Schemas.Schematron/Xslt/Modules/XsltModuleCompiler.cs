@@ -331,7 +331,8 @@ internal static class XsltModuleCompiler
                 new DocumentLocation(
                     problem.Location.Source ?? declaration.SystemId,
                     problem.Location.Line,
-                    problem.Location.Column
+                    problem.Location.Column,
+                    problem.Location.Offset
                 ),
                 problem.Constraint
             )

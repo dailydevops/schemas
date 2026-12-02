@@ -46,7 +46,10 @@ public class InstanceInputTests
             await Assert.That(assertion.Severity).IsEqualTo(IssueSeverity.Error).Because(kind);
             await Assert.That(assertion.Message).IsEqualTo("An invoice needs a number, Müller.").Because(kind);
             await Assert.That(assertion.Constraint).IsEqualTo("a1").Because(kind);
-            await Assert.That(assertion.Location).IsEqualTo(new DocumentLocation(InstanceSystemId, 1, 1)).Because(kind);
+            await Assert
+                .That(assertion.Location)
+                .IsEqualTo(new DocumentLocation(InstanceSystemId, 1, 1, 0L))
+                .Because(kind);
 
             var report = result.Issues[1];
             await Assert.That(report.Code).IsEqualTo(SchematronDiagnosticCodes.ReportFired).Because(kind);

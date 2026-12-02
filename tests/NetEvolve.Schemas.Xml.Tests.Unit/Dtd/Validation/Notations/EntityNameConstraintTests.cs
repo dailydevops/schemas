@@ -32,7 +32,7 @@ public class EntityNameConstraintTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Entity Name");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4, 3L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5013.Message);
         await Assert.That(issue.Message).Contains("'ghost'");
     }
@@ -149,7 +149,7 @@ public class EntityNameConstraintTests
 
         await Assert.That(run.Issues.Count).IsEqualTo(2);
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected);
-        await Assert.That(run.Issues[1].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 17));
+        await Assert.That(run.Issues[1].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 17, 16L));
     }
 
     [Test]

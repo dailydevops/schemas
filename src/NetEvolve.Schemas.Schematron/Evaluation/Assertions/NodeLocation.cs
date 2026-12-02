@@ -36,7 +36,7 @@ internal static class NodeLocation
         }
 
         var position = tree.GetPosition(element.Index);
-        return new DocumentLocation(source, position.Line, position.Column);
+        return new DocumentLocation(source, position.Line, position.Column, position.CharOffset);
     }
 
     /// <summary>Appends the location path that XPath 1.0 and 2.0 processors evaluate to the node.</summary>

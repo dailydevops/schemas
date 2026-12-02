@@ -292,7 +292,7 @@ internal sealed class DtdValidatingSink<TInner>
     {
         var position = _position.Current;
 
-        return new DocumentLocation(_documentUri, position.Line, position.Column);
+        return new DocumentLocation(_documentUri, position.Line, position.Column, position.CharOffset);
     }
 
     private void Begin(IDtdDeclarations declarations, DocumentLocation location)

@@ -306,7 +306,7 @@ internal sealed class ConditionalInclusionSink : IXmlSink, INamespaceContext
 
             _reporter.Report(
                 XsdRuleCodes.SrcCip,
-                new DocumentLocation(_baseUri, _position.Line, _position.Column),
+                new DocumentLocation(_baseUri, _position.Line, _position.Column, _position.CharOffset),
                 $"The value '{new string(_values, attribute.Start, attribute.Length)}' of the attribute 'vc:{local}' is not valid."
             );
         }
@@ -318,7 +318,7 @@ internal sealed class ConditionalInclusionSink : IXmlSink, INamespaceContext
         {
             _reporter.Report(
                 XsdRuleCodes.UnknownVersionControlAttribute,
-                new DocumentLocation(_baseUri, _position.Line, _position.Column),
+                new DocumentLocation(_baseUri, _position.Line, _position.Column, _position.CharOffset),
                 $"The attribute 'vc:{Names.GetString(_attributes[_unknown[i]].Name.Local)}' is not a version control attribute."
             );
         }

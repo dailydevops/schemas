@@ -316,7 +316,12 @@ internal static class DtdValidatingPipeline
                     diagnostic!.Code.Code,
                     IssueSeverity.Error,
                     diagnostic.Message,
-                    new DocumentLocation(documentUri, diagnostic.Position.Line, diagnostic.Position.Column),
+                    new DocumentLocation(
+                        documentUri,
+                        diagnostic.Position.Line,
+                        diagnostic.Position.Column,
+                        diagnostic.Position.CharOffset
+                    ),
                     diagnostic.Code.Constraint
                 )
             );

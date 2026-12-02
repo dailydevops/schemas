@@ -100,7 +100,7 @@ internal static class IdentityHarness
         foreach (var marker in markers)
         {
             var position = ContentModelHarness.Position(script, marker);
-            expected.Add(new DocumentLocation(SystemId, position.Line, position.Column));
+            expected.Add(new DocumentLocation(SystemId, position.Line, position.Column, position.CharOffset));
         }
 
         return new IdentityRun(issues, expected, beforeEnd);

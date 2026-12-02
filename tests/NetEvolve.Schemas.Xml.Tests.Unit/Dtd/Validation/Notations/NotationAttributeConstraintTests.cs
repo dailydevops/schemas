@@ -37,7 +37,7 @@ public class NotationAttributeConstraintTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Notation Attributes");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4, 3L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5015.Message);
         await Assert.That(issue.Message).Contains("'tiff'");
     }

@@ -260,7 +260,8 @@ internal sealed class CompilationRun
                 new DocumentLocation(
                     document.BaseUri,
                     document.ReadError.Position.Line,
-                    document.ReadError.Position.Column
+                    document.ReadError.Position.Column,
+                    document.ReadError.Position.CharOffset
                 ),
                 $"The schema document '{document.BaseUri ?? "(unnamed)"}' could not be read: {document.ReadError.Message}."
             );

@@ -98,7 +98,7 @@ internal static class NotationHarness
     {
         var position = Position(script, index);
 
-        return new DocumentLocation(SystemId, position.Line, position.Column);
+        return new DocumentLocation(SystemId, position.Line, position.Column, position.CharOffset);
     }
 
     private static void Play(DtdNotationStep step, string script, DtdDeclarations declarations)
