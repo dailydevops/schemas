@@ -88,6 +88,9 @@ public static class SchematronDiagnosticCodes
     /// <summary>A dynamic evaluation error. Symbolic name <c>SCH-EVAL-FAILED</c>, stage evaluate.</summary>
     public static readonly DiagnosticCode EvaluationFailed = new(3301);
 
+    /// <summary>The text of an <c>xsl:message</c>, an information issue at the instruction; validity is unchanged. Symbolic name <c>SCH-XSLT-MESSAGE</c>, stage evaluate.</summary>
+    public static readonly DiagnosticCode XsltMessage = new(3302);
+
     /// <summary>A failed <c>assert</c>. Symbolic name <c>SCH-ASSERT-FAILED</c>, stage evaluate.</summary>
     public static readonly DiagnosticCode AssertionFailed = new(3400);
 
