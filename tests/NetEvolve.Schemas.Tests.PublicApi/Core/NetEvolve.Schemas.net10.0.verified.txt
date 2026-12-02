@@ -52,8 +52,10 @@
     public readonly struct DocumentLocation : System.IEquatable<NetEvolve.Schemas.DocumentLocation>
     {
         public DocumentLocation(string? source, int line, int column) { }
+        public DocumentLocation(string? source, int line, int column, long offset) { }
         public int Column { get; }
         public int Line { get; }
+        public long Offset { get; }
         public string? Source { get; }
         public bool Equals(NetEvolve.Schemas.DocumentLocation other) { }
         public override bool Equals(object? obj) { }

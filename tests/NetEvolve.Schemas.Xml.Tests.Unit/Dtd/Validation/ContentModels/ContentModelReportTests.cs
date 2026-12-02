@@ -20,7 +20,7 @@ public class ContentModelReportTests
         await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5004.Code);
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Element Valid");
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 4, 3L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5004.Message);
         await Assert.That(issue.Message).Contains("'b'");
     }
@@ -31,7 +31,7 @@ public class ContentModelReportTests
         var run = Run("<r>\n  <a/>\n  ~<c/>\n</r>", null, WithLeaves(Children("r", "(a,b)")));
 
         await Assert.That(run.Issues.Count).IsEqualTo(1);
-        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 3, 3));
+        await Assert.That(run.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 3, 3, 13L));
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected);
     }
 
@@ -59,7 +59,7 @@ public class ContentModelReportTests
 
         await Assert.That(run.Issues.Count).IsEqualTo(2);
         await Assert.That(run.Issues[0].Location).IsEqualTo(run.Expected);
-        await Assert.That(run.Issues[1].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 15));
+        await Assert.That(run.Issues[1].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 15, 14L));
     }
 
     [Test]
@@ -185,7 +185,7 @@ public class ContentModelReportTests
 
         var result = issues.ToResult();
         await Assert.That(result.Issues.Count).IsEqualTo(1);
-        await Assert.That(result.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 9));
+        await Assert.That(result.Issues[0].Location).IsEqualTo(new DocumentLocation(SystemId, 1, 9, 8L));
     }
 
     [Test]

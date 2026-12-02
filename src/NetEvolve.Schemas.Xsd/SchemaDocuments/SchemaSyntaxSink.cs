@@ -78,7 +78,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
 
         var ns = Names.GetString(name.NamespaceUri);
         var local = Names.GetString(name.Local);
-        var location = new DocumentLocation(_baseUri, position.Line, position.Column);
+        var location = new DocumentLocation(_baseUri, position.Line, position.Column, position.CharOffset);
         if (_current is null)
         {
             if (!IsSchemaElement(ns, local) || !string.Equals(local, "schema", StringComparison.Ordinal))
@@ -283,7 +283,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
         }
 
         var position = _positions.Current;
-        return new DocumentLocation(_baseUri, position.Line, position.Column);
+        return new DocumentLocation(_baseUri, position.Line, position.Column, position.CharOffset);
     }
 
     private SchemaSyntaxNode Push(SchemaSyntaxNode node, SchemaElementRule rule)

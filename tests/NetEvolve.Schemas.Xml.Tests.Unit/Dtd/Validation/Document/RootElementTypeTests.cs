@@ -22,7 +22,7 @@ public class RootElementTypeTests
         await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5001.Code);
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Root Element Type");
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 3, 1));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 3, 1, 0L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5001.Message);
         await Assert.That(issue.Message).Contains("'other'");
         await Assert.That(issue.Message).Contains("'doc'");

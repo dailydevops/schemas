@@ -225,7 +225,8 @@ internal static class XsltElementResolver
         return new DocumentLocation(
             moduleSystemId ?? element.Node.DocumentUri?.OriginalString,
             position.Line,
-            position.Column
+            position.Column,
+            position.CharOffset
         );
     }
 }
