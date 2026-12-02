@@ -146,24 +146,42 @@ internal static class PathLowerings
         return true;
     }
 
-    // The same union over descendant steps, or null when an operand is not a child step that Selects as a descendant step.
+    // The same union over descendant steps, or null when an operand is not a child step that Selects as a descendant step. A union of
+    // many operands is a left-deep chain, so its spine is walked in a loop; the later lowering counts the depth and rejects it (#1849).
     private static Expression? Descendants(Expression expression, LoweringContext context)
     {
-        switch (expression)
+        Stack<SetExpression>? spine = null;
+        while (true)
         {
-            case ParenthesizedExpression { Inner: { } inner }:
-                return Descendants(inner, context);
-            case SetExpression { Operator: SetOperator.Union } set:
-                var left = Descendants(set.Left, context);
-                var right = left is null ? null : Descendants(set.Right, context);
+            while (expression is ParenthesizedExpression { Inner: { } inner })
+            {
+                expression = inner;
+            }
 
-                return right is null ? null : new SetExpression(set.Location, SetOperator.Union, left!, right);
-            case AxisStep { Axis: Axis.Child } child when Selects(child, context):
-                return new AxisStep(child.Location, Axis.Descendant, child.Test, child.Predicates);
-            default:
-                return null;
+            if (expression is not SetExpression { Operator: SetOperator.Union } set)
+            {
+                break;
+            }
+
+            (spine ??= new()).Push(set);
+            expression = set.Left;
         }
+
+        Expression? result = Descendant(expression, context);
+        while (result is not null && spine is { Count: > 0 })
+        {
+            var set = spine.Pop();
+            var right = Descendants(set.Right, context);
+            result = right is null ? null : new SetExpression(set.Location, SetOperator.Union, result, right);
+        }
+
+        return result;
     }
+
+    private static AxisStep? Descendant(Expression expression, LoweringContext context) =>
+        expression is AxisStep { Axis: Axis.Child } child && Selects(child, context)
+            ? new AxisStep(child.Location, Axis.Descendant, child.Test, child.Predicates)
+            : null;
 
     private static bool IsDescendantOrSelfNode(PathExpression node, int offset, int index) =>
         index + 1 < node.Steps.Count + offset

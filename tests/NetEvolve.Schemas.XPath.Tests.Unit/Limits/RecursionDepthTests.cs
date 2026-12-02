@@ -109,4 +109,26 @@ public class RecursionDepthTests
         await Assert.That(deep).IsNull();
         await Assert.That(diagnostic.QName).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded);
     }
+
+    [Test]
+    public async Task Compile_ALongUnionAfterDescendantShortcut_EndsInTheDiagnostic_NotInAStackOverflow()
+    {
+        // The descendant rewrite walked the union spine recursively, before any depth check of the lowering applied (#1849).
+        var compiled = Compile(
+            "//(" + string.Join("|", Enumerable.Repeat("a", 50_000)) + ")",
+            null,
+            out var diagnostic
+        );
+
+        await Assert.That(compiled).IsNull();
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded);
+    }
+
+    [Test]
+    public async Task Compile_AShortUnionAfterDescendantShortcut_Succeeds()
+    {
+        var compiled = Compile("//(a|b|c)", null, out _);
+
+        await Assert.That(compiled).IsNotNull();
+    }
 }
