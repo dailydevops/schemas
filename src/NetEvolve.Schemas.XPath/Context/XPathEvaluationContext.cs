@@ -123,6 +123,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of function items that are being called; a call of a function item recurses, so the depth is bounded by <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>
     internal int CallDepth { get; set; }
 
+    /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
+    internal long FrameDepth { get; set; }
+
     internal XdmItem? ContextItem => Focus.Item;
 
     internal int Position => Focus.Position;
@@ -212,6 +215,7 @@ public sealed class XPathEvaluationContext : IDisposable
 
         Focus = default;
         CallDepth = 0;
+        FrameDepth = 0;
         _currentDateTime = null;
         Variables.Clear();
         Host.Clear();
