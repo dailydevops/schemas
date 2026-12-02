@@ -64,6 +64,9 @@ internal sealed class PatternCopier
         return result;
     }
 
+    // The parameter references of an attribute that may be absent.
+    internal string? Optional(string? text) => text is null ? null : _table.Apply(text);
+
     private SchematronRule Rule(SchematronRule rule)
     {
         var items = new SchematronNode[rule.Items.Count];
@@ -76,10 +79,10 @@ internal sealed class PatternCopier
             rule.Location,
             rule.Id,
             rule.Context is null ? null : _table.Apply(rule.Context),
-            rule.VisitEach,
+            Optional(rule.VisitEach),
             rule.Flags,
             rule.Role,
-            rule.Subject,
+            Optional(rule.Subject),
             rule.IsAbstract,
             rule.Title,
             Lets(rule.Lets),
@@ -101,7 +104,7 @@ internal sealed class PatternCopier
                 assert.Flags,
                 assert.Role,
                 assert.Severity,
-                assert.Subject,
+                Optional(assert.Subject),
                 assert.DiagnosticIds,
                 assert.PropertyIds,
                 Message(assert.Message)
@@ -119,7 +122,7 @@ internal sealed class PatternCopier
                 report.Flags,
                 report.Role,
                 report.Severity,
-                report.Subject,
+                Optional(report.Subject),
                 report.DiagnosticIds,
                 report.PropertyIds,
                 Message(report.Message)

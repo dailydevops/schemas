@@ -65,7 +65,7 @@ internal static class PatternInstance
         lets.AddRange(site.Lets);
         var paragraphs = site.Paragraphs.Count > 0 ? site.Paragraphs : definition.Paragraphs;
         var rules = copier.Rules(definition.Rules);
-        var documents = site.Documents ?? definition.Documents;
+        var documents = site.Documents ?? copier.Optional(definition.Documents);
         var role = site.Role ?? definition.Role;
         var title = site.Title ?? definition.Title;
 
