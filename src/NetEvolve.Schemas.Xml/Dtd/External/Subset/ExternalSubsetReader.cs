@@ -76,7 +76,7 @@ internal sealed class ExternalSubsetReader
                     publicId,
                     systemId,
                     declaringBaseUri,
-                    CancellationToken.None,
+                    _loader.Token,
                     out frame,
                     out var failure
                 )

@@ -64,7 +64,7 @@ internal sealed class ExternalGeneralEntities
                     entity.PublicId,
                     entity.SystemId,
                     entity.BaseUri,
-                    CancellationToken.None,
+                    _loader.Token,
                     out frame,
                     out var failure
                 )

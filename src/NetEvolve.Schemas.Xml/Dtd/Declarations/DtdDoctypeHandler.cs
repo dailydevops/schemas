@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Declarations;
 
 using System;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Attributes;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
@@ -53,6 +54,19 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin,
 
     /// <summary>Gets the reader of the external entities, <see langword="null"/> when the options of external access are not given.</summary>
     internal ExternalSubsetReader? External => _external;
+
+    /// <summary>Gets or sets the token of the read that is running; the external loads observe it. It has no effect without external access.</summary>
+    internal CancellationToken Token
+    {
+        get => _external?.Loader.Token ?? default;
+        set
+        {
+            if (_external is { } external)
+            {
+                external.Loader.Token = value;
+            }
+        }
+    }
 
     /// <summary>Gets the absolute base URI of the document, <see langword="null"/> when it is not known.</summary>
     internal string? BaseUri => _baseUri;
