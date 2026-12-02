@@ -107,4 +107,50 @@ public class AnyUriDatatypeTests
     [Test]
     public async Task Constructor_RejectsAnUndefinedVersion() =>
         await Assert.That(() => new AnyUriDescriptor((XsdVersion)99)).Throws<ArgumentOutOfRangeException>();
+
+    [Test]
+    [Arguments("http://[")]
+    [Arguments("http://a/b c")]
+    [Arguments("a%zz")]
+    public async Task Strict_Rfc3987_RejectsMalformedReferences(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var descriptor = new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Strict);
+
+        var parsed = descriptor.Parse(lexical);
+
+        await Assert.That(descriptor.Grammar).IsEqualTo(AnyUriGrammar.Strict);
+        await Assert.That(parsed.Success).IsFalse();
+        await Assert.That(parsed.Error).IsEqualTo(DatatypeError.InvalidLexicalForm);
+        await Assert.That(descriptor.Validate(lexical).IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task Strict_Rfc3987_ReportsTheOffsetAndAcceptsValidReferences()
+    {
+        var descriptor = new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Strict);
+
+        await Assert.That(descriptor.Parse("http://[").ErrorOffset).IsEqualTo(7);
+        await Assert.That(descriptor.Parse("http://example.org/é?q#f").Success).IsTrue();
+        await Assert.That(descriptor.Parse("").Success).IsTrue();
+    }
+
+    [Test]
+    public async Task Strict_Rfc3987_CollapsesWhitespaceBeforeTheCheck() =>
+        await Assert.That(new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Strict).Parse("  http://a/b  ").Success).IsTrue();
+
+    [Test]
+    public async Task Lax_Constructor_AndExplicitLax_StayLax()
+    {
+        await Assert.That(new AnyUriDescriptor(XsdVersion.V11).Grammar).IsEqualTo(AnyUriGrammar.Lax);
+        await Assert.That(new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Lax).Parse("http://[").Success).IsTrue();
+    }
+
+    [Test]
+    public async Task Strict_Rfc2396_IsNotSupportedUntilTheRfc2396Checker() =>
+        await Assert.That(() => new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict)).Throws<NotSupportedException>();
+
+    [Test]
+    public async Task Undefined_Grammar_IsRejected() =>
+        await Assert.That(() => new AnyUriDescriptor(XsdVersion.V11, (AnyUriGrammar)7)).Throws<ArgumentOutOfRangeException>();
 }
