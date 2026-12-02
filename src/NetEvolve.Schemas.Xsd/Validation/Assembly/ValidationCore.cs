@@ -303,7 +303,8 @@ internal sealed class ValidationCore : IValidationCore
                             && _core._constraints.TryGetValue(element, out var constraints)
                                 ? constraints
                                 : hints?.ConstraintsOf(declaration),
-                        _core._plans
+                        _core._plans,
+                        declaration => declaration is ElementDeclaration element && _core._constraints.ContainsKey(element)
                     )
                 );
             }
