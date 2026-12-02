@@ -282,7 +282,7 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
 #if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
         var entries = Directory.EnumerateFileSystemEntries(directory, segment, CaseInsensitive);
 #else
-        var entries = Directory.EnumerateFileSystemEntries(directory, segment);
+        var entries = Directory.EnumerateFileSystemEntries(directory);
 #endif
         return StoredName(entries, segment);
     }

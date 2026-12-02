@@ -82,4 +82,17 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
         await Assert.That(stored).IsEqualTo(name);
     }
 #endif
+
+    [Test]
+    public async Task StoredNameIn_FileInOtherLetterCase_ReturnsStoredNameOnEveryTarget(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        await File.WriteAllTextAsync(Path.Combine(_root, "types.xsd"), "<f/>", cancellationToken);
+
+        var stored = SandboxedFileSystemResourceResolver.StoredNameIn(_root, "Types.xsd");
+
+        await Assert.That(stored).IsEqualTo("types.xsd");
+    }
 }
