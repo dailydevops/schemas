@@ -24,4 +24,11 @@ public enum RegexOptions
 
     /// <summary><c>q</c>: the pattern is literal text; every character matches itself, so no character is a metacharacter, and <see cref="FreeSpacing"/> is ignored. Defined by Functions and Operators 3.0 and later.</summary>
     Literal = 16,
+
+    /// <summary>
+    /// Full case folding for the flag <c>i</c>: a literal also matches the multi-character case folds of Unicode (for example
+    /// <c>ss</c> and U+00DF). Effective only together with <see cref="IgnoreCase"/>, off by default, and set by the host only:
+    /// there is no flag letter, because the Functions and Operators text defines case variants as single characters.
+    /// </summary>
+    FullCaseFolding = 32,
 }
