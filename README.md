@@ -215,8 +215,8 @@ See the [core](src/NetEvolve.Schemas/README.md#limits) and [XML](src/NetEvolve.S
 
 - **No release yet.** Names and APIs are provisional until the first release.
 - **XPath 3.0 and 3.1 evaluation is partial.** Syntax with version gating ([#328](https://github.com/dailydevops/schemas/issues/328)), function items and dynamic calls ([#353](https://github.com/dailydevops/schemas/issues/353)), `let`, simple map, and string concatenation ([#355](https://github.com/dailydevops/schemas/issues/355)), and maps, arrays, lookup, and arrow ([#356](https://github.com/dailydevops/schemas/issues/356)) are open. XPath 2.0 is the supported level.
-- **XSD 1.1 is partial.** The XSD 1.1 features are not wired into compilation and validation ([#360](https://github.com/dailydevops/schemas/issues/360)), except the assertions on complex types, which run in the default builder ([#318](https://github.com/dailydevops/schemas/issues/318)). None of the XSTS 1.1 cases passes yet.
-- **XSD 1.0 instance validation is incomplete.** 60.2% of the XSTS 1.0 instance cases pass; the rest are baselined.
+- **XSD 1.1 is partial.** The XSD 1.1 features are not wired into compilation and validation ([#360](https://github.com/dailydevops/schemas/issues/360)), except the assertions on complex types, which run in the default builder ([#318](https://github.com/dailydevops/schemas/issues/318)). The conformance table above gives the XSTS 1.1 figures.
+- **XSD 1.0 instance validation is incomplete.** The XSTS 1.0 instance cases that fail are baselined; the conformance table above gives the figures.
 - **XML 1.1 is not supported.** The reader accepts XML 1.0 only and cannot switch namespace processing off.
 - **Schematron supports a subset of XSLT.** `xsl:evaluate` and other elements are rejected with `NES3204`, and stylesheet functions and keys are not callable from a rule yet. The pattern attribute `documents` is accepted and ignored. See the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#limitations) for the full list with issue links.
 - **Compilers older than C# 14** call the static extension classes directly instead of `SchemaValidator.For<Format>()`.

@@ -457,7 +457,11 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 
 The OASIS XLIFF 2.1 advanced validation rule sets and the test suite of the XLIFF TC are pinned by checksum in [`tests/conformance/suites/xliff.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/xliff.json) and are fetched, never committed. The cases are every `.xlf` file of the `valid` and `invalid` folders of `test-suite/core` and `test-suite/modules`. The folder is the expected verdict; the observed verdict is the XSD step and the Schematron step together, with all nine rule sets attached to every instance as the upstream NVDL script does, and an attribute in the `fs` or `itsm` namespace that the module XSD does not declare reported as the NVDL attribute sections do.
 
-**181 of 221 applicable cases pass, a rate of 81.9%** on `net10.0`. The other cases are the 40 known failures below, none of which is an engine defect found so far; the causes were checked against the rule files of the pinned archive. Every known failure is an entry of `XliffRun.KnownFailures`, linked to an issue; a regression and an unexpected pass fail the run. Re-check the cases when the pin moves. The job summary publishes the row `NetEvolve.Schemas.Schematron (XLIFF 2.1 goldens)`.
+<!-- conformance:schematron-xliff:begin -->
+**181 of 221 applicable cases pass, a rate of 81.9%** on `net10.0`. The other cases are the 40 known failures below.
+<!-- conformance:schematron-xliff:end -->
+
+None of them is an engine defect found so far; the causes were checked against the rule files of the pinned archive. Every known failure is an entry of `XliffRun.KnownFailures`, linked to an issue; a regression and an unexpected pass fail the run. Re-check the cases when the pin moves. The job summary publishes the row `NetEvolve.Schemas.Schematron (XLIFF 2.1 goldens)`.
 
 ```bash
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/XliffGoldenTests/*"

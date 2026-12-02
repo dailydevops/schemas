@@ -601,6 +601,7 @@ public class SchematronReadmeTests
     [Arguments("schematron-suite")]
     [Arguments("schematron-sets")]
     [Arguments("schematron-stage4")]
+    [Arguments("schematron-xliff")]
     [Arguments("schematron-en16931")]
     [Arguments("schematron-en16931-extended")]
     public async Task Conformance_FiguresAreGeneratedBlocks(string id)
