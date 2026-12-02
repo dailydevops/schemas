@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Model;
@@ -1037,6 +1039,55 @@ public class ModelResolverTests
         await Assert.That(() => resolver.TryResolve(null!, loader, sink, out _)).Throws<ArgumentNullException>();
         await Assert.That(() => resolver.TryResolve(parsed, null!, sink, out _)).Throws<ArgumentNullException>();
         await Assert.That(() => resolver.TryResolve(parsed, loader, null!, out _)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task TryResolve_WithAToken_PassesItToTheLoadOfAnInclude(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new CancellationTokenSource();
+        var loader = new TokenRecordingModuleLoader();
+
+        _ = new ModelResolver().TryResolve(
+            Parse(Schema(Include("a.sch"))),
+            loader,
+            new FakeProblemSink(),
+            source.Token,
+            out _
+        );
+
+        await Assert.That(loader.Tokens.Count).IsEqualTo(1);
+        await Assert.That(loader.Tokens[0]).IsEqualTo(source.Token);
+    }
+
+    [Test]
+    public async Task TryResolve_WithAToken_PassesItToTheLoadOfAnXslInclude(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new CancellationTokenSource();
+        var loader = new TokenRecordingModuleLoader();
+        var parsed = Parse(
+            Schema("<xsl:include xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" href=\"a.xsl\"/>" + Pattern("p"))
+        );
+
+        _ = new ModelResolver(_ => null).TryResolve(parsed, loader, new FakeProblemSink(), source.Token, out _);
+
+        await Assert.That(loader.Tokens.Count).IsEqualTo(1);
+        await Assert.That(loader.Tokens[0]).IsEqualTo(source.Token);
+    }
+
+    [Test]
+    public async Task TryResolve_CancelledToken_StopsAtTheNextLoad(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+        var loader = new FakeModuleLoader();
+        var parsed = Parse(Schema(Include("a.sch")));
+
+        await Assert
+            .That(() => new ModelResolver().TryResolve(parsed, loader, new FakeProblemSink(), source.Token, out _))
+            .Throws<OperationCanceledException>();
     }
 
     [Test]

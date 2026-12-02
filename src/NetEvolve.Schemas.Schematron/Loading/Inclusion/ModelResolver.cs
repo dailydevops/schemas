@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -41,7 +42,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>extends</c>, and a document that is not well formed are <c>SCH-MODULE-INVALID</c>; a cycle closed by an <c>include</c> is
 /// <c>SCH-INCLUDE-CYCLE</c>, one closed by an <c>extends</c> is <c>SCH-ABSTRACT-INVALID</c>; a by-id <c>extends</c> inside a
 /// library rule that is reached by <c>href</c> is looked up in the including document by the expansion stage; the
-/// resolver takes no cancellation token, so loads are not cancellable; included content without
+/// loads observe the token of the build; included content without
 /// <c>xml:base</c> takes its own system identifier as base URI and content without <c>xml:lang</c> takes the language in effect at the
 /// <c>include</c> or <c>extends</c> (the fixup of an XInclude; an explicit attribute wins). The XSLT-namespace children of included libraries are kept in the foreign children of
 /// the schema at the position of the <c>include</c>; the module set of design #150 does not exist yet.
@@ -60,15 +61,32 @@ internal sealed class ModelResolver : IModelResolver
     internal ModelResolver(Func<SchematronSchema, XsltReferenceCondition?>? referenceCondition = null) =>
         _referenceCondition = referenceCondition;
 
-    public bool TryResolve(ParsedModule root, IModuleLoader loader, IProblemSink problems, out ResolvedModel model)
+    public bool TryResolve(ParsedModule root, IModuleLoader loader, IProblemSink problems, out ResolvedModel model) =>
+        TryResolve(root, loader, problems, default, out model);
+
+    /// <summary>Resolves the module with a token that the loads of every <c>include</c>, <c>extends</c>, <c>xsl:include</c>, and <c>xsl:import</c> observe.</summary>
+    /// <param name="root">The parsed root module.</param>
+    /// <param name="loader">The loader of the included modules.</param>
+    /// <param name="problems">The sink of the problems.</param>
+    /// <param name="cancellationToken">The token that cancels the loads.</param>
+    /// <param name="model">The resolved model.</param>
+    /// <returns><see langword="true"/> when no problem was reported.</returns>
+    internal bool TryResolve(
+        ParsedModule root,
+        IModuleLoader loader,
+        IProblemSink problems,
+        CancellationToken cancellationToken,
+        out ResolvedModel model
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(loader);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var schema = new ResolveRun(root.Schema, loader, problems).Run();
+        var schema = new ResolveRun(root.Schema, loader, problems, cancellationToken).Run();
         var modules = XsltModuleSet.Empty;
-        var ok = schema is not null && TryLink(schema, loader, problems, out modules);
+        var ok = schema is not null && TryLink(schema, loader, problems, cancellationToken, out modules);
         model = new ResolvedModel(schema ?? root.Schema, modules);
         return ok;
     }
@@ -79,9 +97,11 @@ internal sealed class ModelResolver : IModelResolver
         SchematronSchema schema,
         IModuleLoader loader,
         IProblemSink problems,
+        CancellationToken cancellationToken,
         out XsltModuleSet modules
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         modules = XsltModuleSet.Empty;
         if (!CoreParseRun.IsXsltBinding(schema.QueryBinding))
         {
@@ -126,7 +146,7 @@ internal sealed class ModelResolver : IModelResolver
             top.Add(new XPathNode(child));
         }
 
-        return new XsltModuleLinker(loader, problems, default, _referenceCondition?.Invoke(schema)).TryLink(
+        return new XsltModuleLinker(loader, problems, cancellationToken, _referenceCondition?.Invoke(schema)).TryLink(
             top,
             schema.Location.Source,
             out modules
