@@ -95,4 +95,65 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
 
         await Assert.That(stored).IsEqualTo("types.xsd");
     }
+
+    [Test]
+    [Arguments("a\"b", true, true)]
+    [Arguments("a<b", true, true)]
+    [Arguments("a>b", true, true)]
+    [Arguments("a|b", true, true)]
+    [Arguments("a*b", true, true)]
+    [Arguments("a?b", true, true)]
+    [Arguments("a<b", false, false)]
+    [Arguments("a.xsd", true, false)]
+    public async Task HasInvalidPathChar_SegmentAndPlatform_ReportsInvalidCharsOnWindowsOnly(
+        string segment,
+        bool isWindows,
+        bool expected
+    ) =>
+        await Assert
+            .That(SandboxedFileSystemResourceResolver.HasInvalidPathChar(segment, isWindows))
+            .IsEqualTo(expected);
+
+    [Test]
+    [Arguments("a%3Cb.xsd")]
+    [Arguments("dir/a%7Cb.xsd")]
+    [Arguments("a%2Ab.xsd")]
+    public async Task Resolve_SegmentWithInvalidPathChar_ReturnsNotFound(
+        string reference,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = new ResourceRequest(ResourceKind.SchemaDocument, reference, null, null);
+
+        using var result = new SandboxedFileSystemResourceResolver(_root).Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.NotFound);
+    }
+
+    [Test]
+    public async Task TrySkipInvalidSegment_InvalidSegmentOnWindows_ReplacesItWithPlaceholder()
+    {
+        var path = Path.Combine("r", "ok");
+        var exists = true;
+
+        var skipped = SandboxedFileSystemResourceResolver.TrySkipInvalidSegment("a<b", true, ref path, ref exists);
+
+        await Assert.That(skipped).IsTrue();
+        await Assert.That(exists).IsFalse();
+        await Assert.That(path).IsEqualTo(Path.Combine("r", "ok", "_"));
+    }
+
+    [Test]
+    public async Task TrySkipInvalidSegment_InvalidSegmentOffWindows_LeavesPathUnchanged()
+    {
+        var path = Path.Combine("r", "ok");
+        var exists = true;
+
+        var skipped = SandboxedFileSystemResourceResolver.TrySkipInvalidSegment("a<b", false, ref path, ref exists);
+
+        await Assert.That(skipped).IsFalse();
+        await Assert.That(exists).IsTrue();
+        await Assert.That(path).IsEqualTo(Path.Combine("r", "ok"));
+    }
 }
