@@ -3,8 +3,12 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Writer;
 using System;
 using System.Buffers;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.Xml.Writer;
 
 /// <summary>Pins the canonicalization of document subsets against the node-set rules of the three recommendations.</summary>
@@ -457,5 +461,33 @@ public class XmlSubsetCanonicalizerTests
         var actual = Run("<a><b/></a>", Below("b"), XmlCanonicalizationMethod.Exclusive10, "zz");
 
         await Assert.That(actual).IsEqualTo("<b></b>");
+    }
+
+    [Test]
+    public async Task Canonicalize_VeryDeepTree_DoesNotOverflowTheStack(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const int depth = 200_000;
+        var names = new SpanInterningNameTable(1000);
+        var name = names.Intern("", "a", "");
+        using var builder = new XmlTreeBuilder(names);
+        for (var i = 0; i < depth; i++)
+        {
+            builder.StartElement(name, default);
+        }
+
+        for (var i = 0; i < depth; i++)
+        {
+            builder.EndElement(name);
+        }
+
+        var tree = builder.Complete();
+        var buffer = new ArrayBufferWriter<byte>();
+
+        XmlSubsetCanonicalizer.Canonicalize(tree.Document, static _ => true, XmlCanonicalizationMethod.Xml10, buffer);
+
+        // Every level renders "<a>" and "</a>".
+        await Assert.That(buffer.WrittenCount).IsEqualTo(depth * 7);
     }
 }
