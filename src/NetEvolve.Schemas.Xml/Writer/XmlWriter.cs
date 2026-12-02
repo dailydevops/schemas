@@ -74,6 +74,8 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     private bool _inTag;
     private bool _tagOpen;
     private bool _rootSeen;
+    private bool _started;
+    private bool _doctypeSeen;
 
     /// <summary>Initializes a new instance of the <see cref="XmlWriter"/> class that writes characters.</summary>
     /// <param name="output">The destination.</param>
@@ -157,6 +159,13 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0010);
         }
 
+        // The declaration must be the very first output and may appear only once.
+        if (_started || _inTag || _tagOpen || _rootSeen)
+        {
+            throw Error(XmlErrorCodes.XML0011);
+        }
+
+        _started = true;
         if (_utf16)
         {
             _adapter!.WriteBom();
@@ -444,7 +453,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             return;
         }
 
-        if (_depth > 0 || _rootSeen)
+        if (_depth > 0 || _rootSeen || _doctypeSeen)
         {
             throw Error(XmlErrorCodes.XML0011);
         }
@@ -462,6 +471,8 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0011);
         }
 
+        _doctypeSeen = true;
+        _started = true;
         WriteDoctype(doctype);
         Emit();
     }
@@ -578,6 +589,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
     private void CloseTag()
     {
+        _started = true;
         if (_tagOpen)
         {
             _tagOpen = false;

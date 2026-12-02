@@ -76,17 +76,25 @@ public class WriterEdgeTests
     [Test]
     public async Task Doctype_SystemOnlyAndQuoting_AreWritten()
     {
-        var xml = Chars(
+        var quoted = Chars(
             (w, _) =>
             {
                 w.Doctype(new XmlDoctypeInfo("a", "", "a\"b", ""));
+                w.Start("a");
+                w.End("a");
+            }
+        );
+        var bare = Chars(
+            (w, _) =>
+            {
                 w.Doctype(new XmlDoctypeInfo("a", "", "", ""));
                 w.Start("a");
                 w.End("a");
             }
         );
 
-        await Assert.That(xml).IsEqualTo("<!DOCTYPE a SYSTEM 'a\"b'><!DOCTYPE a><a/>");
+        await Assert.That(quoted).IsEqualTo("<!DOCTYPE a SYSTEM 'a\"b'><a/>");
+        await Assert.That(bare).IsEqualTo("<!DOCTYPE a><a/>");
     }
 
     [Test]
