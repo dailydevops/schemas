@@ -38,7 +38,11 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
 
 #if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
     // A case-insensitive mount on a host that defaults to case-sensitive matching (macOS, a mounted volume) still reports the stored name.
-    private static readonly EnumerationOptions CaseInsensitive = new() { MatchCasing = MatchCasing.CaseInsensitive };
+    private static readonly EnumerationOptions CaseInsensitive = new()
+    {
+        MatchCasing = MatchCasing.CaseInsensitive,
+        AttributesToSkip = 0,
+    };
 #endif
 
     private readonly string _root;
