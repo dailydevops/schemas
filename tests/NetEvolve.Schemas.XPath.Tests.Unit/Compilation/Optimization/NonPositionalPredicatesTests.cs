@@ -11,12 +11,12 @@ public class NonPositionalPredicatesTests
     [Test]
     public async Task All_DefaultFunctionNamespaceIsNotTheBuiltInOne_IsFalse() =>
         await Assert
-            .That(NonPositionalPredicates.All(Array.Empty<Expression>(), "urn:other", "urn:built-in"))
+            .That(NonPositionalPredicates.All(Array.Empty<Expression>(), "urn:other", "urn:built-in", 100))
             .IsFalse();
 
     [Test]
     public async Task All_DefaultFunctionNamespaceIsTheBuiltInOne_IsTrueWithoutPredicates() =>
         await Assert
-            .That(NonPositionalPredicates.All(Array.Empty<Expression>(), "urn:built-in", "urn:built-in"))
+            .That(NonPositionalPredicates.All(Array.Empty<Expression>(), "urn:built-in", "urn:built-in", 100))
             .IsTrue();
 }

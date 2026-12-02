@@ -54,6 +54,9 @@ internal sealed class LoweringContext
     /// <summary>Gets the deepest level the lowering reached, the root being one.</summary>
     public int MaxDepth { get; private set; }
 
+    /// <summary>Gets the recursion depth limit of this compilation.</summary>
+    internal int MaxRecursionDepth => _limits.MaxRecursionDepth;
+
     /// <summary>Gets the static context.</summary>
     public XPathStaticContext StaticContext { get; }
 
