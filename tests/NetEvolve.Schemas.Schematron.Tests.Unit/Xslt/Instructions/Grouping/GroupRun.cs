@@ -47,6 +47,8 @@ internal sealed class GroupRun(GroupBinding owner) : IXsltGroupRun
         }
     }
 
+    public bool ClearsGroupInTemplates => false;
+
     public QueryStatus TryEvaluateBoolean(QueryExpression expression, in QueryFocus focus, out bool value)
     {
         value = false;
