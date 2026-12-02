@@ -246,6 +246,18 @@ public class DecimalArithmeticTests
     public async Task ToDouble_RoundsToNearest(string value, double expected) =>
         await Assert.That(DecimalArithmetic.ToDouble(P(value))).IsEqualTo(expected);
 
+    // Past the inline magnitude the conversion must not depend on the number parser of the runtime: the digits beyond a
+    // parser buffer would turn a value just above a tie into an exact tie on .NET Framework.
+    [Test]
+    [Arguments("9007199254740993.0000000000000000000000000000000000000001", 9007199254740994d)]
+    [Arguments("9007199254740993.0000000000000000000000000000000000000000", 9007199254740992d)]
+    [Arguments("9007199254740993.0000000000000000000000000000000000000000001", 9007199254740994d)]
+    [Arguments("9007199254740992.9999999999999999999999999999999999999999", 9007199254740992d)]
+    [Arguments("-9007199254740993.0000000000000000000000000000000000000001", -9007199254740994d)]
+    [Arguments("0.00000000000000000000000000000000000000001", 1e-41)]
+    public async Task ToDouble_WideMantissa_RoundsCorrectlyAtTheTie(string value, double expected) =>
+        await Assert.That(DecimalArithmetic.ToDouble(P(value))).IsEqualTo(expected);
+
     [Test]
     public async Task ToDouble_BeyondTheDoubleRange_IsInfinity()
     {
