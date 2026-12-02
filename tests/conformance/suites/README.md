@@ -321,8 +321,14 @@ the XSD part rows are published through the job summary path. Run the explicit X
 `XstsConformanceTests` and never run a whole `Qt3Xp3ConformanceTests` class: its `Baseline_Regenerate` test deletes the
 baselines.
 
-The `Conformance` workflow runs the generator with `--check` after a merge to `main` (called from `pack-verify.yml`) and on
-demand, never on a pull request. A stale block therefore fails the run on `main`; refresh it with the commands above.
+The `Conformance` workflow refreshes the figures itself: after a merge to `main` that changes a file of
+`tests/conformance/baselines` or a manifest `tests/conformance/suites/*.json`, and on demand, never on a pull request.
+Its job `Refresh README figures` runs the generator on the report of the run and commits the changed blocks to `main` as
+`chore(conformance): refresh the conformance figures [skip ci]`. A change that moves a figure without touching these
+paths (a selection, a golden case) is picked up by the next such run, or at once by a manual run of the workflow on
+`main`. The push uses the deploy key `conformance-figures` (secret `CONFORMANCE_FIGURES_DEPLOY_KEY` of the environment
+`conformance-figures`, which only runs on `main` can use); the ruleset of `main` admits deploy keys as bypass actors.
+The commands above remain for a local refresh.
 
 Not generated yet: the packaging READMEs (they state no figures) and the remaining Schematron rule-set rows. The test
 `Readmes_StateNoConformanceFigureOutsideAGeneratedBlock` fails when a README states a percentage or a pass count outside a block.

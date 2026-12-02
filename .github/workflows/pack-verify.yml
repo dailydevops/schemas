@@ -11,12 +11,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # After a merge to main only: the conformance run checks that the generated README figures are current, so the packed READMEs never carry stale figures.
-  figures:
-    name: Conformance figures
-    if: ${{ github.event_name == 'push' }}
-    uses: ./.github/workflows/conformance.yml
-
   pack:
     name: Pack and verify
     runs-on: ubuntu-latest
