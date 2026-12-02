@@ -120,7 +120,15 @@ internal sealed partial class XmlParser
             _referencePosition = _startPosition;
         }
 
-        if (!ExpandInAttributeValue(declared.DefaultText(index), _startPosition, isLiteral: true))
+        // The literal is produced for every element it is applied to, so it is charged like the text of an entity.
+        var text = declared.DefaultText(index);
+        var charge = _entityStack?.TryCharge(text.Length);
+        if (charge is not null)
+        {
+            return Fail(charge, _startPosition);
+        }
+
+        if (!ExpandInAttributeValue(text, _startPosition, isLiteral: true))
         {
             return false;
         }
