@@ -53,6 +53,10 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     private readonly List<XmlUnparsedEntity> _unparsedEntities = [];
     private readonly List<XmlNotation> _notations = [];
     private readonly List<string> _parsedEntityNames = [];
+    private readonly List<(int Start, string? Uri)> _entityBases = [];
+    private string? _documentBase;
+    private string? _currentBase;
+    private bool _baseSeen;
     private int[] _open = new int[16];
     private int _depth;
     private XmlNameTable _nameTable;
@@ -76,6 +80,10 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
 
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;
+
+    // Reports the base URI of the entity whose text the reader is reading; set by the loader for a document with a DTD.
+    // Each new row polls it, and a change starts a range of the table that maps the rows to the entity they come from.
+    internal Func<string?>? EntityBaseUri { get; set; }
 
     /// <summary>Adds an unparsed entity declaration to the tree that <see cref="Complete"/> returns next.</summary>
     /// <param name="entity">The declaration.</param>
@@ -347,7 +355,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             Facts(count),
             [.. _unparsedEntities],
             [.. _notations],
-            [.. _parsedEntityNames]
+            [.. _parsedEntityNames],
+            _entityBases.Count == 0 ? null : [.. _entityBases]
         );
 
         if (_ownsNames)
@@ -493,6 +502,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             throw new InvalidOperationException("A tree with an attribute or namespace root holds no other node.");
         }
 
+        if (EntityBaseUri is { } source)
+        {
+            TrackEntityBase(index, source());
+        }
+
         _kinds.Append((byte)kind);
         _parents.Append(parent);
         _names.Append(name);
@@ -506,6 +520,24 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         }
 
         return index;
+    }
+
+    private void TrackEntityBase(int index, string? current)
+    {
+        if (!_baseSeen)
+        {
+            _baseSeen = true;
+            _documentBase = _currentBase = current;
+            return;
+        }
+
+        if (string.Equals(current, _currentBase, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _currentBase = current;
+        _entityBases.Add((index, string.Equals(current, _documentBase, StringComparison.Ordinal) ? null : current));
     }
 
     // Materializes the in-scope namespace nodes of the element whose start tag is open, once, before its first attribute.
@@ -605,6 +637,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _unparsedEntities.Clear();
         _notations.Clear();
         _parsedEntityNames.Clear();
+        _entityBases.Clear();
+        _baseSeen = false;
         _ids = null;
         _openText = XmlTree.NoNode;
         _inTag = false;

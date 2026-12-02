@@ -59,6 +59,7 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly IReadOnlyList<XmlUnparsedEntity> _unparsedEntities;
     private readonly IReadOnlyList<XmlNotation> _notations;
     private readonly IReadOnlyList<string> _parsedEntityNames;
+    private readonly (int Start, string? Uri)[]? _entityBases; // ascending start rows; a null URI is the document
     private readonly bool _hasXmlBase;
     private readonly XmlSymbol _xmlBaseLocal;
     private readonly XmlSymbol _xmlNamespace;
@@ -88,9 +89,11 @@ public sealed class XmlDocumentTree : XmlTree
         byte[]? facts,
         XmlUnparsedEntity[] unparsedEntities,
         XmlNotation[] notations,
-        string[] parsedEntityNames
+        string[] parsedEntityNames,
+        (int Start, string? Uri)[]? entityBases = null
     )
     {
+        _entityBases = entityBases;
         _nameTable = names;
         _kinds = kinds;
         _parents = parents;
@@ -360,28 +363,30 @@ public sealed class XmlDocumentTree : XmlTree
     protected internal override Uri? GetBaseUri(int index)
     {
         // Namespace, attribute, text, comment and processing instruction nodes take the base URI of their parent.
+        // The base URI of the top node of an external entity is the URI of the entity (XML 1.0 section 4.2.2); the walk ends there.
         List<string>? chain = null;
+        var result = _documentUri;
         for (var current = index; current >= 0; current = _parents[current])
         {
-            if (KindOf(current) != XmlNodeKind.Element)
+            if (KindOf(current) == XmlNodeKind.Element && FindXmlBase(current) is { } value)
             {
-                continue;
+                (chain ??= []).Add(value);
+                if (IsAbsolute(value, out _))
+                {
+                    break;
+                }
             }
 
-            var value = FindXmlBase(current);
-            if (value is null)
+            if (
+                EntityBaseOf(current) is { } entity
+                && (_parents[current] < 0 || EntityBaseOf(_parents[current]) != entity)
+            )
             {
-                continue;
-            }
-
-            (chain ??= []).Add(value);
-            if (IsAbsolute(value, out _))
-            {
+                result = Uri.TryCreate(entity, UriKind.Absolute, out var entityUri) ? entityUri : null;
                 break;
             }
         }
 
-        var result = _documentUri;
         if (chain is not null)
         {
             for (var i = chain.Count - 1; i >= 0; i--)
@@ -391,6 +396,34 @@ public sealed class XmlDocumentTree : XmlTree
         }
 
         return result;
+    }
+
+    // The base URI of the external entity that the row comes from, null for a row of the document itself.
+    private string? EntityBaseOf(int row)
+    {
+        if (_entityBases is not { } ranges)
+        {
+            return null;
+        }
+
+        var low = 0;
+        var high = ranges.Length - 1;
+        string? found = null;
+        while (low <= high)
+        {
+            var mid = (low + high) >>> 1;
+            if (ranges[mid].Start <= row)
+            {
+                found = ranges[mid].Uri;
+                low = mid + 1;
+            }
+            else
+            {
+                high = mid - 1;
+            }
+        }
+
+        return found;
     }
 
     /// <inheritdoc />
