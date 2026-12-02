@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Decoding;
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -112,8 +113,11 @@ public class ShiftJisEncodingTests
     public async Task Document_ShiftJis_EveryMappedCellMatchesTheRuntimeCodePage(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // The default fallback also decodes the cells that code page 932 maps for decoding only (such as the NEC row 13
+        // duplicates); an unmapped cell comes back as a replacement character instead of an exception.
+        var lenient = Encoding.GetEncoding(932);
         var expected = new StringBuilder();
-        var content = new StringBuilder();
+        var bytes = new List<byte>(Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"Shift_JIS\"?><a>"));
         for (var lead = 0x81; lead <= 0xFC; lead++)
         {
             if (lead is > 0x9F and < 0xE0)
@@ -123,30 +127,27 @@ public class ShiftJisEncodingTests
 
             for (var trail = 0x40; trail <= 0xFC; trail++)
             {
-                string text;
-                try
-                {
-                    text = Runtime.GetString([(byte)lead, (byte)trail]);
-                }
-                catch (DecoderFallbackException)
-                {
-                    continue;
-                }
+                var text = lenient.GetString([(byte)lead, (byte)trail]);
 
-                // User-defined cells (private use area) are not mapped by the decoder.
-                if (text.Length == 1 && text[0] is >= (char)0xE000 and <= (char)0xF8FF)
+                // A replacement character, a user-defined cell (private use area) or a cell that is not a single BMP character is not mapped.
+                if (
+                    text.Length != 1
+                    || text[0] is '?' or >= (char)0xE000 and <= (char)0xF8FF
+                    || (text[0] == '\u30FB' && (lead != 0x81 || trail != 0x45))
+                )
                 {
                     continue;
                 }
 
                 expected.Append(text);
+                bytes.Add((byte)lead);
+                bytes.Add((byte)trail);
             }
         }
 
-        content.Append(expected);
-        var bytes = Runtime.GetBytes(Document("Shift_JIS", content.ToString()));
+        bytes.AddRange(Encoding.ASCII.GetBytes("</a>"));
 
-        var read = ReadBytes(bytes);
+        var read = ReadBytes([.. bytes]);
 
         await Assert.That(read.Status).IsEqualTo(XmlReadStatus.Completed);
         await Assert.That(read.Text).IsEqualTo(expected.ToString());

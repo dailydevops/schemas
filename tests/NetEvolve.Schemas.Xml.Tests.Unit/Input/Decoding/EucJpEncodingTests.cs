@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Input.Decoding;
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -109,31 +110,32 @@ public class EucJpEncodingTests
     public async Task Document_EucJp_EveryMappedCellMatchesTheRuntimeCodePage(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // The default fallback also decodes the cells that code page 51932 maps for decoding only; an unmapped cell comes
+        // back as a replacement character instead of an exception.
+        var lenient = Encoding.GetEncoding(51932);
         var expected = new StringBuilder();
-        var content = new StringBuilder();
+        var bytes = new List<byte>(Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"EUC-JP\"?><a>"));
         for (var lead = 0xA1; lead <= 0xFE; lead++)
         {
             for (var trail = 0xA1; trail <= 0xFE; trail++)
             {
-                string text;
-                try
-                {
-                    text = Runtime.GetString([(byte)lead, (byte)trail]);
-                }
-                catch (DecoderFallbackException)
+                var text = lenient.GetString([(byte)lead, (byte)trail]);
+
+                // A replacement character, or a cell that is not a single BMP character, is not mapped.
+                if (text.Length != 1 || text[0] == '?' || (text[0] == '\u30FB' && (lead != 0xA1 || trail != 0xA6)))
                 {
                     continue;
                 }
 
-                // Only characters that are XML Chars can be placed in content; the table holds no others.
                 expected.Append(text);
+                bytes.Add((byte)lead);
+                bytes.Add((byte)trail);
             }
         }
 
-        content.Append(expected);
-        var bytes = Runtime.GetBytes(Document("EUC-JP", content.ToString()));
+        bytes.AddRange(Encoding.ASCII.GetBytes("</a>"));
 
-        var read = ReadBytes(bytes);
+        var read = ReadBytes([.. bytes]);
 
         await Assert.That(read.Status).IsEqualTo(XmlReadStatus.Completed);
         await Assert.That(read.Text).IsEqualTo(expected.ToString());
