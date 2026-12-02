@@ -12,7 +12,9 @@ public class ArrayCopyBudgetTests
 {
     [Test]
     [Arguments("array:size(array:fold-left(array { 1 to 300 }, [], array:append#2))")]
-    [Arguments("array:size(array:fold-left(array { 1 to 300 }, [0], function($a, $m) { array:put($a, 1, $m) }))")]
+    [Arguments(
+        "array:size(array:fold-left(array { 1 to 300 }, array { 1 to 300 }, function($a, $m) { array:put($a, 1, $m) }))"
+    )]
     [Arguments(
         "array:size(array:fold-left(array { 1 to 300 }, [0], function($a, $m) { array:insert-before($a, 1, $m) }))"
     )]
