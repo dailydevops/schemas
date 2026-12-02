@@ -6,4 +6,7 @@ internal interface IFocusSizeSource
     /// <summary>Gets the number of items of the sequence the focus iterates.</summary>
     /// <returns>The size.</returns>
     int GetSize();
+
+    /// <summary>Gets <see cref="GetSize"/> as a delegate; implementers cache it so a focus does not allocate one per evaluation.</summary>
+    Func<int> SizeProvider => GetSize;
 }
