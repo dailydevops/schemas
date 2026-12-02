@@ -72,25 +72,63 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
                 memberIndex = own.IsValid ? memberIndex : -1;
                 return own;
             default:
-                return definition.Validator is { IsComplete: true } complete
-                    ? complete.Validate(lexical)
-                    : AssessOwn(definition, lexical, AssessBase(definition, lexical, out memberIndex));
+                return AssessRestriction(definition, lexical, out memberIndex);
         }
     }
 
-    private DatatypeResult AssessBase(SimpleTypeDefinition definition, ReadOnlySpan<char> lexical, out int memberIndex)
+    // Walks down the chain of restrictions with a loop, so the depth of a schema does not become the depth of the stack, then applies the
+    // validators of the levels that were passed from the deepest one up.
+    private DatatypeResult AssessRestriction(
+        SimpleTypeDefinition definition,
+        ReadOnlySpan<char> lexical,
+        out int memberIndex
+    )
     {
-        if (definition.BaseType is not null)
+        memberIndex = -1;
+        List<SimpleTypeDefinition>? pending = null;
+        var current = definition;
+        DatatypeResult result;
+        while (true)
         {
-            return Assess(definition.BaseType, lexical, out memberIndex);
+            if (current.Validator is { IsComplete: true } complete)
+            {
+                result = complete.Validate(lexical);
+                break;
+            }
+
+            if (current.Validator is not null)
+            {
+                (pending ??= []).Add(current);
+            }
+
+            if (current.BaseType is not { } baseType)
+            {
+                result =
+                    string.Equals(current.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+                    && _builtIns.TryGetValue(current.Name.LocalName, out var descriptor)
+                        ? descriptor.Validate(lexical)
+                        : DatatypeResult.Valid;
+                break;
+            }
+
+            if (baseType.Variety is DatatypeVariety.List or DatatypeVariety.Union)
+            {
+                result = AssessDefinition(baseType, lexical, out memberIndex);
+                break;
+            }
+
+            current = baseType;
         }
 
-        memberIndex = -1;
-        return
-            string.Equals(definition.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
-            && _builtIns.TryGetValue(definition.Name.LocalName, out var descriptor)
-            ? descriptor.Validate(lexical)
-            : DatatypeResult.Valid;
+        if (pending is not null)
+        {
+            for (var i = pending.Count - 1; i >= 0 && result.IsValid; i--)
+            {
+                result = pending[i].Validator!.Validate(lexical);
+            }
+        }
+
+        return result;
     }
 
     private static DatatypeResult AssessOwn(
