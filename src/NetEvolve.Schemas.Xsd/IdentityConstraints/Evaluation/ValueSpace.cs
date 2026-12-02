@@ -40,8 +40,11 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 internal sealed class ValueSpace
 {
     private const string AnySimpleType = "anySimpleType";
-    private const int FnvOffset = unchecked((int)2166136261);
+    private const int FnvBasis = unchecked((int)2166136261);
     private const int FnvPrime = 16777619;
+
+    // A per-process seed keeps an instance from steering the buckets of a key table with colliding values (FNV is invertible).
+    private static readonly int FnvOffset = unchecked(FnvBasis ^ Guid.NewGuid().GetHashCode());
 
     private readonly ISimpleValueAssessor _assessor;
     private readonly Dictionary<string, XsdBuiltInType> _builtIns = new(StringComparer.Ordinal);
