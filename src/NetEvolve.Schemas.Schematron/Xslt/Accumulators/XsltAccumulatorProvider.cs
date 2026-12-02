@@ -177,7 +177,7 @@ internal sealed class XsltAccumulatorProvider
     {
         var sink = _spare ?? new ItemSequenceSink(_names);
         _spare = null;
-        var status = TryInitial(accumulator, sink, out var value);
+        var status = TryInitial(accumulator, in root, sink, out var value);
         sink.Reset();
         _spare = sink;
         if (status == QueryStatus.Problem)
@@ -258,10 +258,17 @@ internal sealed class XsltAccumulatorProvider
     private QueryStatus TryLeave(XsltAccumulatorComponent accumulator, in XPathNode node, ref XdmSequence value) =>
         TryApply(accumulator, in node, atEnd: true, ref value);
 
-    private QueryStatus TryInitial(XsltAccumulatorComponent accumulator, ItemSequenceSink sink, out XdmSequence value)
+    // The initial value is evaluated with a singleton focus on the root node of the tree (XSLT 3.0 section 18.2.1).
+    private QueryStatus TryInitial(
+        XsltAccumulatorComponent accumulator,
+        in XPathNode root,
+        ItemSequenceSink sink,
+        out XdmSequence value
+    )
     {
         value = XdmSequence.Empty;
-        if (_run.TryEvaluate(accumulator.Initial, XsltFunctionFocus.None, sink) == QueryStatus.Problem)
+        var focus = new QueryFocus(root, 1, 1);
+        if (_run.TryEvaluate(accumulator.Initial, in focus, sink) == QueryStatus.Problem)
         {
             _problem = _frame.TakeProblem();
             return QueryStatus.Problem;

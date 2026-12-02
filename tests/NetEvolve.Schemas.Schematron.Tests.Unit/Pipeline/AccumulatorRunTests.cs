@@ -329,4 +329,15 @@ public class AccumulatorRunTests
 
         await Assert.That(Validate(validator, "<doc><first/><last/></doc>").IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task InitialValue_IsEvaluatedWithTheRootNodeAsTheContextItem()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"n\" initial-value=\"count(/*/item)\">"
+            + "<xsl:accumulator-rule match=\"item\" select=\"$value - 1\"/></xsl:accumulator>";
+        var validator = Inline("doc", "accumulator-before('n') = 2 and accumulator-after('n') = 0", declarations);
+
+        await Assert.That(Validate(validator, "<doc><item/><item/></doc>").IsValid).IsTrue();
+    }
 }
