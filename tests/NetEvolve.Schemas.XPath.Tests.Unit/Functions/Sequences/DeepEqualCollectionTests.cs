@@ -28,6 +28,14 @@ public class DeepEqualCollectionTests
     [Arguments("deep-equal(map { 1: 'x' }, map { 1.0: 'x' })", "boolean:True")]
     [Arguments("deep-equal(map { 'a': 1 }, [1])", "boolean:False")]
     [Arguments("deep-equal(map { 'a': 1 }, 'a')", "boolean:False")]
+    [Arguments("deep-equal([1], map { 'a': 1 })", "boolean:False")]
+    [Arguments("deep-equal('a', map { 'a': 1 })", "boolean:False")]
+    [Arguments("deep-equal('a', [1])", "boolean:False")]
+    [Arguments(
+        "deep-equal(map { 'a': 1 }, map { 'a': 1 }, 'http://www.w3.org/2005/xpath-functions/collation/codepoint')",
+        "boolean:True"
+    )]
+    [Arguments("deep-equal(map { 'a': (1, 2) }, map { 'a': (1, 3) })", "boolean:False")]
     public async Task DeepEqual_OnArraysAndMaps_ComparesTheirContent(
         string expression,
         string expected,
@@ -42,6 +50,11 @@ public class DeepEqualCollectionTests
     [Test]
     [Arguments("deep-equal(abs#1, abs#1)")]
     [Arguments("deep-equal(abs#1, 1)")]
+    [Arguments("deep-equal(1, abs#1)")]
+    [Arguments("deep-equal([1], abs#1)")]
+    [Arguments("deep-equal(map { 'a': 1 }, abs#1)")]
+    [Arguments("deep-equal(abs#1, [1])")]
+    [Arguments("deep-equal(abs#1, map { 'a': 1 })")]
     [Arguments("deep-equal([abs#1], [abs#1])")]
     [Arguments("deep-equal(map { 'a': abs#1 }, map { 'a': abs#1 })")]
     public async Task DeepEqual_OnOtherFunctionItems_RaisesFOTY0015(
