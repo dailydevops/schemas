@@ -222,6 +222,14 @@ public class FormatDateTimeTests
             .IsEqualTo("error:FOFD1340");
 
     [Test]
+    public async Task YearPictureWithMoreDigitsThanALong_KeepsEveryDigit()
+    {
+        var result = FormatDateTimeHarness.Format("format-date", "2003-09-07", "[Y" + new string('0', 25) + "]");
+
+        await Assert.That(result).IsEqualTo(new string('0', 21) + "2003");
+    }
+
+    [Test]
     [Arguments("[D,1000]", 1000)]
     [Arguments("[Y,*-1000]", 4)]
     public async Task WidthAtTheCap_IsAccepted(string picture, int length)
