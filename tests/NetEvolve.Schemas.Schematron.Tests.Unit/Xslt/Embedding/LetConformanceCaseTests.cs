@@ -14,12 +14,9 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Embedding.EmbeddingNod
 /// <summary>
 /// The case of the Schematron conformance suite <c>iso-rule-based-validation/let-value-element-content.xml</c>, as far as this package
 /// reaches it: a <see langword="let"/> whose content is an <c>xsl:message</c> with <c>terminate="yes"</c> and the text after it. The case
-/// parses, the value is a document node that holds the message as an element, nothing terminates, and the string value of the
-/// variable contains the text of the message (the test of the second schema of the case, <c>contains($foobar, 'NOT terminate')</c>).
-/// The end-to-end run of the case needs the XPath evaluator and the compile pipeline, which are not on main (#297), so the conformance
-/// baseline is not changed. The test of the first schema, <c>count($foobar[self::xsl:message]) = 1</c>, holds for a sequence of the
-/// content nodes and not for a document node; the document node is what the issue requires (design #150 EP-5, EP-8), see the
-/// decisions on #289.
+/// parses, the value is the sequence of the child nodes (the message element and the text node, maintainer decision of #877), nothing
+/// terminates, so <c>count($foobar[self::xsl:message]) = 1</c> holds, and the string value of the first item contains the text of the
+/// message.
 /// </summary>
 public class LetConformanceCaseTests
 {
@@ -58,20 +55,21 @@ public class LetConformanceCaseTests
     }
 
     [Test]
-    public async Task LetValueElementContent_IsADocumentThatHoldsTheMessageAsAnElement_AndDoesNotTerminate()
+    public async Task LetValueElementContent_IsTheChildNodesWithTheMessageAsAnElement_AndDoesNotTerminate()
     {
         using var run = new MiniRun();
 
         var status = new EmbeddedContent().TryBindLetContent(run, 0, null, ParseCase().Content!, out var problem);
 
         _ = run.TryGetValue(0, out var value);
-        var document = value[0];
+        _ = value[0].TryGetNode(out var message);
+        _ = value[1].TryGetNode(out var text);
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(problem.Code).IsEqualTo(default(DiagnosticCode));
-        await Assert.That(PathQuery.Select(in document, "/*").Count).IsEqualTo(1);
-        await Assert
-            .That(PathQuery.Describe(PathQuery.Select(in document, "/*")[0]))
-            .IsEqualTo("Element:message=This should NOT terminate the program");
+        await Assert.That(value.Count).IsEqualTo(2);
+        await Assert.That(message.Kind).IsEqualTo(XdmNodeKind.Element);
+        await Assert.That(message.StringValue()).IsEqualTo("This should NOT terminate the program");
+        await Assert.That(text.Kind).IsEqualTo(XdmNodeKind.Text);
     }
 
     [Test]
@@ -81,9 +79,10 @@ public class LetConformanceCaseTests
         _ = new EmbeddedContent().TryBindLetContent(run, 0, null, ParseCase().Content!, out _);
 
         _ = run.TryGetValue(0, out var value);
-        _ = value[0].TryGetNode(out var document);
+        _ = value[0].TryGetNode(out var message);
+        _ = value[1].TryGetNode(out var text);
 
-        await Assert.That(document.StringValue()).Contains("NOT terminate");
-        await Assert.That(document.StringValue()).Contains("ß");
+        await Assert.That(message.StringValue()).Contains("NOT terminate");
+        await Assert.That(text.StringValue()).Contains("ß");
     }
 }

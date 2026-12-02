@@ -84,11 +84,24 @@ internal sealed class EmbeddedContent : IEmbeddedContent
             : TryBindTyped(run, slot, declaredType, document, out problem);
     }
 
+    // Without a type the value is the sequence of the child nodes of the content, not a document node (maintainer decision of #877).
     private static QueryStatus Bind(IXsltFunctionRun values, int slot, XdmItem document, out SchematronProblem problem)
     {
-        values.SetValue(slot, XdmSequence.Create(document));
+        _ = document.TryGetNode(out var root);
+        values.SetValue(slot, XdmSequence.Create(ChildNodes(root)));
         problem = default;
         return QueryStatus.Ok;
+    }
+
+    private static XdmItem[] ChildNodes(XPathNode root)
+    {
+        var children = new List<XdmItem>();
+        for (var child = root.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            children.Add(XdmItem.FromNode(new XPathNode(child)));
+        }
+
+        return children.ToArray();
     }
 
     // A type beyond the four atomic ones (#392): the value is the sequence of the children of the built document, and the function
@@ -111,13 +124,7 @@ internal sealed class EmbeddedContent : IEmbeddedContent
             return QueryStatus.Problem;
         }
 
-        var children = new List<XdmItem>();
-        for (var child = root.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
-        {
-            children.Add(XdmItem.FromNode(new XPathNode(child)));
-        }
-
-        var sequence = XdmSequence.Create(children.ToArray());
+        var sequence = XdmSequence.Create(ChildNodes(root));
         if (typed.TryBindConverted(slot, in sequence, typeSource, "XPTY0004", default) == QueryStatus.Ok)
         {
             problem = default;

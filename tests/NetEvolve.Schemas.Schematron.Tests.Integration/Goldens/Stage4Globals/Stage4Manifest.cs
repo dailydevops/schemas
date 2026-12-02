@@ -24,7 +24,7 @@ internal sealed record Stage4Manifest
         string suite,
         IReadOnlyList<string> cases,
         IReadOnlyList<Stage4Schema> ownSchemas,
-        IReadOnlyList<KnownFailureLink> knownFailures
+        IReadOnlyList<Stage4KnownFailure> knownFailures
     )
     {
         ArgumentNullException.ThrowIfNullOrWhiteSpace(suite);
@@ -47,7 +47,7 @@ internal sealed record Stage4Manifest
     public IReadOnlyList<Stage4Schema> OwnSchemas { get; init; }
 
     /// <summary>Gets the cases that do not pass yet, each with its issue and reason.</summary>
-    public IReadOnlyList<KnownFailureLink> KnownFailures { get; init; }
+    public IReadOnlyList<Stage4KnownFailure> KnownFailures { get; init; }
 
     /// <summary>Reads the record.</summary>
     /// <param name="json">The JSON text.</param>
@@ -66,7 +66,10 @@ internal sealed record Stage4Manifest
                 [.. Items(root, "ownSchemas").Select(ReadSchema)],
                 [
                     .. Items(root, "knownFailures")
-                        .Select(e => new KnownFailureLink(Text(e, "id"), Number(e, "issue"), Text(e, "reason"))),
+                        .Select(e => new Stage4KnownFailure(
+                            new KnownFailureLink(Text(e, "id"), Number(e, "issue"), Text(e, "reason")),
+                            e.TryGetProperty("testSet", out var testSet) ? Text(testSet) : null
+                        )),
                 ]
             );
         }
