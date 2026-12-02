@@ -6,7 +6,7 @@ using System.Text;
 
 /// <summary>Decodes the bytes of an <c>xi:include</c> element with <c>parse="text"</c>.</summary>
 /// <remarks>
-/// Limitation: the encodings are a fixed set, UTF-8, UTF-16 (with and without byte order; unmarked text is detected by its leading &lt;? characters), US-ASCII, ISO-8859-1, and EBCDIC Cp037 (detected by its leading "&lt;?xm" bytes or named IBM037, CP037, EBCDIC-CP-US), so every
+/// Limitation: the encodings are a fixed set, UTF-8, UTF-16 (with and without byte order; unmarked text is detected by its leading &lt;? characters), US-ASCII, ISO-8859-1, EBCDIC Cp037 (detected by its leading "&lt;?xm" bytes or named IBM037, CP037, EBCDIC-CP-US), UTF-32 and UCS-4 (all four octet orders; UTF-32, UCS-4, and ISO-10646-UCS-4 take the order from a byte order mark or the leading &lt;? characters, UTF-32BE and UTF-32LE name it), ISO-8859-15, and windows-1252 (CP1252), so every
 /// target framework decodes alike; another name is <c>SCH-UNSUPPORTED</c>. A byte sequence the encoding forbids and a character
 /// XML does not allow are <c>SCH-MODULE-INVALID</c>. Line ends are kept as they are.
 /// </remarks>
@@ -287,6 +287,43 @@ internal static class XIncludeText
         0x009F,
     ];
 
+    // The characters of windows-1252 at 0x80..0x9F; 0xFFFF marks the five undefined bytes.
+    private static readonly ushort[] Windows1252High =
+    [
+        0x20AC,
+        0xFFFF,
+        0x201A,
+        0x0192,
+        0x201E,
+        0x2026,
+        0x2020,
+        0x2021,
+        0x02C6,
+        0x2030,
+        0x0160,
+        0x2039,
+        0x0152,
+        0xFFFF,
+        0x017D,
+        0xFFFF,
+        0xFFFF,
+        0x2018,
+        0x2019,
+        0x201C,
+        0x201D,
+        0x2022,
+        0x2013,
+        0x2014,
+        0x02DC,
+        0x2122,
+        0x0161,
+        0x203A,
+        0x0153,
+        0xFFFF,
+        0x017E,
+        0x0178,
+    ];
+
     /// <summary>Decodes the content.</summary>
     /// <param name="content">The bytes of the resource.</param>
     /// <param name="encoding">The value of the <c>encoding</c> attribute, or <see langword="null"/> to detect it.</param>
@@ -307,7 +344,7 @@ internal static class XIncludeText
         var bytes = segment.Array!;
         text = string.Empty;
         code = default;
-        if (!TrySelect(content.Span, encoding, out var selected, out var skip, out var ebcdic))
+        if (!TrySelect(content.Span, encoding, out var selected, out var skip, out var kind))
         {
             code = SchematronDiagnosticCodes.Unsupported;
             return false;
@@ -315,9 +352,13 @@ internal static class XIncludeText
 
         try
         {
-            text = ebcdic
-                ? DecodeCp037(bytes, segment.Offset, segment.Count)
-                : selected.GetString(bytes, segment.Offset + skip, segment.Count - skip);
+            text = kind switch
+            {
+                Kind.Cp037 => DecodeCp037(bytes, segment.Offset, segment.Count),
+                Kind.Latin9 or Kind.Windows1252 => DecodeSingleByte(bytes, segment.Offset, segment.Count, kind),
+                Kind.Framework => selected.GetString(bytes, segment.Offset + skip, segment.Count - skip),
+                _ => DecodeUcs4(bytes, segment.Offset + skip, segment.Count - skip, kind),
+            };
         }
         catch (DecoderFallbackException)
         {
@@ -338,6 +379,103 @@ internal static class XIncludeText
         return true;
     }
 
+    private static string DecodeSingleByte(byte[] bytes, int offset, int count, Kind kind)
+    {
+        var chars = new char[count];
+        for (var i = 0; i < count; i++)
+        {
+            var b = bytes[offset + i];
+            var c = (char)b;
+            if (kind == Kind.Windows1252 && b >= 0x80 && b <= 0x9F)
+            {
+                c = (char)Windows1252High[b - 0x80];
+                if (c == 0xFFFF)
+                {
+                    throw new DecoderFallbackException("Undefined windows-1252 byte.");
+                }
+            }
+            else if (kind == Kind.Latin9)
+            {
+                c = b switch
+                {
+                    0xA4 => '\u20AC',
+                    0xA6 => '\u0160',
+                    0xA8 => '\u0161',
+                    0xB4 => '\u017D',
+                    0xB8 => '\u017E',
+                    0xBC => '\u0152',
+                    0xBD => '\u0153',
+                    0xBE => '\u0178',
+                    _ => c,
+                };
+            }
+
+            chars[i] = c;
+        }
+
+        return new string(chars);
+    }
+
+    private static string DecodeUcs4(byte[] bytes, int offset, int count, Kind kind)
+    {
+        if (count % 4 != 0)
+        {
+            throw new DecoderFallbackException("Incomplete UCS-4 unit.");
+        }
+
+        var builder = new StringBuilder(count / 4);
+        for (var i = offset; i < offset + count; i += 4)
+        {
+            // The octet order names the position of each octet from the most significant one: 1234, 4321, 2143, 3412.
+            var unit = kind switch
+            {
+                Kind.Ucs4Order1234 => ((uint)bytes[i] << 24)
+                    | ((uint)bytes[i + 1] << 16)
+                    | ((uint)bytes[i + 2] << 8)
+                    | bytes[i + 3],
+                Kind.Ucs4Order4321 => ((uint)bytes[i + 3] << 24)
+                    | ((uint)bytes[i + 2] << 16)
+                    | ((uint)bytes[i + 1] << 8)
+                    | bytes[i],
+                Kind.Ucs4Order2143 => ((uint)bytes[i + 1] << 24)
+                    | ((uint)bytes[i] << 16)
+                    | ((uint)bytes[i + 3] << 8)
+                    | bytes[i + 2],
+                _ => ((uint)bytes[i + 2] << 24) | ((uint)bytes[i + 3] << 16) | ((uint)bytes[i] << 8) | bytes[i + 1],
+            };
+            if (unit > 0x10FFFF || (unit >= 0xD800 && unit <= 0xDFFF))
+            {
+                throw new DecoderFallbackException("Invalid UCS-4 unit.");
+            }
+
+            _ = unit < 0x10000 ? builder.Append((char)unit) : builder.Append(char.ConvertFromUtf32((int)unit));
+        }
+
+        return builder.ToString();
+    }
+
+    // The UCS-4 order read from a byte order mark (U+FEFF) at the start, or null.
+    private static Kind? Ucs4Mark(ReadOnlySpan<byte> b) =>
+        b.Length < 4 ? null
+        : b[0] == 0 && b[1] == 0 && b[2] == 0xFE && b[3] == 0xFF ? Kind.Ucs4Order1234
+        : b[0] == 0xFF && b[1] == 0xFE && b[2] == 0 && b[3] == 0 ? Kind.Ucs4Order4321
+        : b[0] == 0 && b[1] == 0 && b[2] == 0xFF && b[3] == 0xFE ? Kind.Ucs4Order2143
+        : b[0] == 0xFE && b[1] == 0xFF && b[2] == 0 && b[3] == 0 ? Kind.Ucs4Order3412
+        : null;
+
+    // "<?" in UCS-4 shows the octet order without a byte order mark (XML appendix F).
+    private static Kind? Ucs4Unmarked(ReadOnlySpan<byte> b) =>
+        b.Length < 8 ? null
+        : b[0] == 0 && b[1] == 0 && b[2] == 0 && b[3] == 0x3C && b[4] == 0 && b[5] == 0 && b[6] == 0 && b[7] == 0x3F
+            ? Kind.Ucs4Order1234
+        : b[0] == 0x3C && b[1] == 0 && b[2] == 0 && b[3] == 0 && b[4] == 0x3F && b[5] == 0 && b[6] == 0 && b[7] == 0
+            ? Kind.Ucs4Order4321
+        : b[0] == 0 && b[1] == 0 && b[2] == 0x3C && b[3] == 0 && b[4] == 0 && b[5] == 0 && b[6] == 0x3F && b[7] == 0
+            ? Kind.Ucs4Order2143
+        : b[0] == 0 && b[1] == 0x3C && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0x3F && b[6] == 0 && b[7] == 0
+            ? Kind.Ucs4Order3412
+        : null;
+
     private static string DecodeCp037(byte[] bytes, int offset, int count)
     {
         var chars = new char[count];
@@ -354,11 +492,11 @@ internal static class XIncludeText
         string? name,
         out Encoding encoding,
         out int skip,
-        out bool ebcdic
+        out Kind kind
     )
     {
         skip = 0;
-        ebcdic = false;
+        kind = Kind.Framework;
         var utf8Bom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
         var little = bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE;
         var big = bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF;
@@ -368,11 +506,42 @@ internal static class XIncludeText
                 when bytes.Length >= 4 && bytes[0] == 0x4C && bytes[1] == 0x6F && bytes[2] == 0xA7 && bytes[3] == 0x94:
                 // "<?xm" in EBCDIC (XML appendix F); Cp037 is the only EBCDIC code page supported.
                 encoding = Utf8;
-                ebcdic = true;
+                kind = Kind.Cp037;
                 return true;
             case "CP037" or "IBM037" or "EBCDIC-CP-US":
                 encoding = Utf8;
-                ebcdic = true;
+                kind = Kind.Cp037;
+                return true;
+            case null when Ucs4Mark(bytes) is { } order:
+                encoding = Utf8;
+                kind = order;
+                skip = 4;
+                return true;
+            case null when Ucs4Unmarked(bytes) is { } order:
+                encoding = Utf8;
+                kind = order;
+                return true;
+            case "UTF-32BE":
+                encoding = Utf8;
+                kind = Kind.Ucs4Order1234;
+                return true;
+            case "UTF-32LE":
+                encoding = Utf8;
+                kind = Kind.Ucs4Order4321;
+                return true;
+            case "UTF-32" or "UCS-4" or "ISO-10646-UCS-4":
+                encoding = Utf8;
+                var marked = Ucs4Mark(bytes);
+                kind = marked ?? Ucs4Unmarked(bytes) ?? Kind.Ucs4Order1234;
+                skip = marked is null ? 0 : 4;
+                return true;
+            case "ISO-8859-15":
+                encoding = Utf8;
+                kind = Kind.Latin9;
+                return true;
+            case "WINDOWS-1252" or "CP1252":
+                encoding = Utf8;
+                kind = Kind.Windows1252;
                 return true;
             case null:
                 // Without a byte order mark, "<?" in UTF-16 shows the byte order (XML appendix F).
@@ -413,5 +582,17 @@ internal static class XIncludeText
                 encoding = Utf8;
                 return false;
         }
+    }
+
+    private enum Kind
+    {
+        Framework,
+        Cp037,
+        Latin9,
+        Windows1252,
+        Ucs4Order1234,
+        Ucs4Order4321,
+        Ucs4Order2143,
+        Ucs4Order3412,
     }
 }
