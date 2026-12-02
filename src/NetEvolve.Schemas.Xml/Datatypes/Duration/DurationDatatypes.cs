@@ -28,19 +28,6 @@ internal static class DurationDatatypes
     private static AtomicDescriptor<XsdDuration> Derive(DatatypeRegistry registry, string name, DurationKind kind) =>
         new(name, (AtomicDescriptor<XsdDuration>)registry.Get("duration"), null, [new DurationShapeFacet(kind)]);
 
-    // The restriction of the derived types, which XSD defines as a pattern over the duration lexical space.
-    private sealed class DurationShapeFacet : ILexicalFacet
-    {
-        private readonly DurationKind _kind;
-
-        public DurationShapeFacet(DurationKind kind) => _kind = kind;
-
-        public FacetKind Kind => FacetKind.Pattern;
-
-        public bool IsSatisfiedBy(ReadOnlySpan<char> lexical) =>
-            DurationLexical.Scan(lexical, _kind, out _, out _) == DatatypeError.None;
-    }
-
     private sealed class DurationMapping : ILexicalMapping<XsdDuration>, IFusedLexicalMapping<XsdDuration>
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;

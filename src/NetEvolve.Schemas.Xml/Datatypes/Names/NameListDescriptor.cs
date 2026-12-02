@@ -11,7 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 /// and 3.4.12): the items are validated by a <see cref="ListDescriptor"/>, and an empty list is rejected first.
 /// </summary>
 /// <remarks>Limitation: the facets of further restrictions of these list types are DT-13; <see cref="BaseType"/> is <see langword="null"/>, like on <see cref="ListDescriptor"/>.</remarks>
-public sealed class NameListDescriptor : IDatatypeDescriptor
+public sealed class NameListDescriptor : IDatatypeDescriptor, IFixedFacetSource
 {
     private readonly ListDescriptor _list;
     private readonly LengthFacet _minLength = LengthFacet.MinLength(1, LengthUnit.Items);
@@ -44,6 +44,9 @@ public sealed class NameListDescriptor : IDatatypeDescriptor
 
     /// <inheritdoc />
     public IReadOnlyList<IFacet> Facets { get; }
+
+    /// <inheritdoc />
+    public FacetKindSet FixedFacets => FixedFacetRules.ForList();
 
     /// <summary>Gets the type of the items.</summary>
     public IDatatypeDescriptor ItemType => _list.ItemType;
