@@ -61,6 +61,16 @@ public class ApplyTemplatesTests
         );
 
     [Test]
+    public async Task Sort_EmptyKeyAsNumber_IsNaN_EqualToANonNumericKeyAndStable() =>
+        await AssertOutput(
+            Tpl("i", "<xsl:value-of select=\"@id\"/>"),
+            "<xsl:sort select=\"@k\" data-type=\"number\"/>",
+            "<a><i id=\"1\" k=\"x\"/><i id=\"2\"/></a>",
+            "12",
+            "$n/i"
+        );
+
+    [Test]
     public async Task Sort_SecondKey_BreaksATie() =>
         await AssertOutput(
             Tpl("b", "<xsl:value-of select=\"@k, @j\" separator=\"\"/>"),
