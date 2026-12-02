@@ -68,6 +68,38 @@ internal sealed class XmlInputDecoder
     /// <summary>Gets the encoding the decoder currently uses.</summary>
     internal XmlInputEncoding Encoding => _encoding;
 
+    /// <summary>Gets the number of bytes of an incomplete sequence that the decoder keeps for the next chunk.</summary>
+    internal int CarryCount => _carryCount;
+
+    /// <summary>Captures the state that decides how the next bytes decode.</summary>
+    /// <returns>The state; it is not usable for a decoder of a hook-resolved encoding, see <see cref="Fork"/>.</returns>
+    internal XmlDecoderState Capture() =>
+        new(_encoding, _carryCount, _mode, _skip, _fed, _carry[0], _carry[1], _carry[2]);
+
+    /// <summary>Creates a decoder that continues from a captured state, to decode bytes again without touching this decoder.</summary>
+    /// <param name="state">The state captured from this decoder.</param>
+    /// <returns>The decoder, or <see langword="null"/> for a hook-resolved encoding, whose decoder state cannot be copied.</returns>
+    internal XmlInputDecoder? Fork(in XmlDecoderState state)
+    {
+        if (state.Encoding == XmlInputEncoding.Custom)
+        {
+            return null;
+        }
+
+        var fork = new XmlInputDecoder(_detection, _reportNonChar, _resolver)
+        {
+            _encoding = state.Encoding,
+            _carryCount = state.CarryCount,
+            _mode = state.Mode,
+            _skip = state.Skip,
+            _fed = state.Fed,
+        };
+        fork._carry[0] = state.Carry0;
+        fork._carry[1] = state.Carry1;
+        fork._carry[2] = state.Carry2;
+        return fork;
+    }
+
     /// <summary>Creates a decoder for a detection result.</summary>
     /// <param name="detection">The detection result.</param>
     /// <param name="decoder">The decoder, or <see langword="null"/> when the encoding is not supported.</param>

@@ -60,6 +60,8 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     private PooledBuffer<char>? _chars;
     private XmlInputDecoder? _decoder;
     private XmlErrorCode? _decodeError;
+    private long _decodeOffset;
+    private XmlByteWindow _window;
     private XmlDiagnostic? _diagnostic;
     private XmlReadStatus _status;
     private long _fed;
@@ -139,7 +141,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     internal XmlPosition TokenStart => _parser.EventPosition;
 
     /// <summary>Gets the error, <see langword="null"/> unless <see cref="ReadAsync"/> returned <see cref="XmlReadStatus.Error"/>.</summary>
-    public XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;
+    public XmlDiagnostic? Diagnostic => _diagnostic ?? _parser.Diagnostic;
 
     /// <summary>Reads the stream to its end, or until the first error, and pushes the events into the sink.</summary>
     /// <param name="cancellationToken">The token that cancels the read.</param>
@@ -252,7 +254,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
             if (_decodeError is not null)
             {
                 // The characters before the decoding error ended without an error of their own.
-                _diagnostic = new XmlDiagnostic(_decodeError, _parser.Position);
+                _diagnostic = new XmlDiagnostic(_decodeError, _parser.Position, _decodeOffset);
                 return XmlReadStatus.Error;
             }
 
@@ -304,7 +306,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
 
         if (error.Code is not null)
         {
-            _decodeError = error.Code;
+            Fail(error);
             return true;
         }
 
@@ -313,16 +315,18 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         if (!decoder!.TryConfirmDeclaration(declared.IsValid ? declared.Encoding : default, out error))
         {
             characters.Clear();
-            _decodeError = error.Code;
+            Fail(error);
             return true;
         }
 
         characters.Clear();
+        _window.Begin(decoder.Capture(), _bytePool);
         if (!decoder!.TryDecode(head, ended, characters, out error))
         {
-            _decodeError = error.Code;
+            Fail(error);
         }
 
+        _window.Record(head, characters.Length, decoder.Capture());
         return true;
     }
 
@@ -337,9 +341,12 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         while (characters.Length < wanted)
         {
             var read = await ReadBytesAsync(cancellationToken).ConfigureAwait(false);
-            if (!_decoder!.TryDecode(new ReadOnlySpan<byte>(_bytes, 0, read), read == 0, characters, out var error))
+            var chunk = new ReadOnlySpan<byte>(_bytes, 0, read);
+            var decoded = _decoder!.TryDecode(chunk, read == 0, characters, out var error);
+            _window.Record(chunk, _fed + characters.Length, _decoder.Capture());
+            if (!decoded)
             {
-                _decodeError = error.Code;
+                Fail(error);
                 return true;
             }
 
@@ -369,7 +376,27 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         _fed += characters.Length;
         var status = _parser.Pump(ref _sink);
         characters.Clear();
+        if (status == XmlReadStatus.Error)
+        {
+            // The window still holds the bytes of the error: resolve before anything is dropped.
+            var found = _parser.Diagnostic;
+            if (found is not null)
+            {
+                _diagnostic = found.WithByteOffset(_window.Resolve(_decoder, found.Position.CharOffset));
+            }
+        }
+        else
+        {
+            _window.Trim(_parser.Position.CharOffset);
+        }
+
         return status;
+    }
+
+    private void Fail(XmlDecodingError error)
+    {
+        _decodeError = error.Code;
+        _decodeOffset = error.ByteOffset;
     }
 
     private void Release()
@@ -389,6 +416,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
 
         _chars?.Dispose();
         _chars = null;
+        _window.Dispose();
         _parser.Dispose();
     }
 }

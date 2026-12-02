@@ -29,6 +29,7 @@ internal abstract class XmlSequenceFeeder : IDisposable
 
     private readonly XmlParser _parser;
     private XmlErrorCode? _decodeError;
+    private long _decodeOffset;
     private XmlDiagnostic? _diagnostic;
     private XmlReadStatus? _status;
     private long _fed;
@@ -65,7 +66,7 @@ internal abstract class XmlSequenceFeeder : IDisposable
     internal XmlPosition EventPosition => _parser.EventPosition;
 
     /// <summary>Gets the error, <see langword="null"/> unless <see cref="Pump{TSink}"/> returned <see cref="XmlReadStatus.Error"/>.</summary>
-    internal XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;
+    internal XmlDiagnostic? Diagnostic => _diagnostic ?? _parser.Diagnostic;
 
     private protected XmlReaderLimits Limits { get; }
 
@@ -112,7 +113,16 @@ internal abstract class XmlSequenceFeeder : IDisposable
 
     /// <summary>Records the error that stops decoding; it is reported after the events of the characters before it.</summary>
     /// <param name="error">The decoding error.</param>
-    private protected void Fail(XmlDecodingError error) => _decodeError = error.Code;
+    private protected void Fail(XmlDecodingError error)
+    {
+        _decodeError = error.Code;
+        _decodeOffset = error.ByteOffset;
+    }
+
+    /// <summary>Maps a character offset of the decoded text to the byte offset of its first byte; characters have none.</summary>
+    /// <param name="charOffset">The character offset.</param>
+    /// <returns>The byte offset, or <see langword="null"/> when it is not known.</returns>
+    private protected virtual long? ResolveByteOffset(long charOffset) => null;
 
     private XmlReadStatus PumpCore<TSink>(ref TSink sink)
         where TSink : IXmlSink
@@ -132,6 +142,11 @@ internal abstract class XmlSequenceFeeder : IDisposable
             _fed += characters.Length;
             var status = _parser.Pump(ref sink);
             characters.Clear();
+            if (status == XmlReadStatus.Error && _parser.Diagnostic is { } found)
+            {
+                _diagnostic = found.WithByteOffset(ResolveByteOffset(found.Position.CharOffset));
+            }
+
             if (status != XmlReadStatus.NeedMoreData)
             {
                 return status;
@@ -140,7 +155,7 @@ internal abstract class XmlSequenceFeeder : IDisposable
             if (_decodeError is not null)
             {
                 // The characters before the decoding error ended without an error of their own.
-                _diagnostic = new XmlDiagnostic(_decodeError, _parser.Position);
+                _diagnostic = new XmlDiagnostic(_decodeError, _parser.Position, _decodeOffset);
                 return XmlReadStatus.Error;
             }
         }
