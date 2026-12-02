@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// Exact conversion between decimal and binary floating point. Both directions use <see cref="BigInteger"/> arithmetic only, so the
 /// results are identical on every target framework and never depend on the runtime's own parser or formatter.
 /// </summary>
-/// <remarks>Limitation: only <see cref="TryRound"/> is allocation-free; every other call uses arbitrary-precision arithmetic; the benchmarks are DT-58.</remarks>
+/// <remarks>Limitation: only <see cref="TryRound"/> is allocation-free; this type's arbitrary-precision path serves the canonical formatting, while parsing falls back to <see cref="BoundedBinaryFloat"/>; the benchmarks are DT-58.</remarks>
 internal static class BinaryFloat
 {
     private const ulong HiddenBit = 1UL << 52;
