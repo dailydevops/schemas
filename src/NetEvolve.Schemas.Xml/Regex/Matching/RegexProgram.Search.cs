@@ -65,6 +65,11 @@ public sealed partial class RegexProgram
             return Backtrack(input, startIndex, effective.MaxBacktrackSteps, out index, out length, out steps);
         }
 
+        if (_counters.Length != 0)
+        {
+            return SimulateCounted(input, startIndex, effective.MaxNfaSteps, out index, out length, out steps);
+        }
+
         var size = _program.Length;
         if (size <= StackProgramSize)
         {
@@ -304,7 +309,58 @@ public sealed partial class RegexProgram
                     break;
                 case Opcode.Progress:
                     // An iteration that matched the empty string leaves the loop instead of repeating forever.
-                    pc += slots[_captureSlots + instruction.A] == position ? 1 : 0;
+                    // In a counted loop that holds only once the minimum is reached.
+                    if (
+                        slots[_captureSlots + instruction.A] == position
+                        && (
+                            instruction.B == 0
+                            || slots[_counterBase + instruction.B - 1] >= _counters[instruction.B - 1].Min
+                        )
+                    )
+                    {
+                        pc++;
+                    }
+
+                    break;
+                case Opcode.CounterInit:
+                    SetSlot(ref stack, ref top, slots, _counterBase + instruction.A, 0);
+                    break;
+                case Opcode.CounterNext:
+                    var counter = _counterBase + instruction.A;
+                    var info = _counters[instruction.A];
+                    SetSlot(
+                        ref stack,
+                        ref top,
+                        slots,
+                        counter,
+                        info.Max == RegexNode.Unbounded && slots[counter] >= info.Min
+                            ? slots[counter]
+                            : slots[counter] + 1
+                    );
+                    break;
+                case Opcode.CounterTest:
+                    var test = _counters[instruction.A];
+                    var count = slots[_counterBase + instruction.A];
+                    if (count < test.Min)
+                    {
+                        break;
+                    }
+
+                    if (test.Max != RegexNode.Unbounded && count >= test.Max)
+                    {
+                        pc = test.Exit;
+                        continue;
+                    }
+
+                    // The preferred way is the body for a greedy repeat and the exit for a reluctant one; the other is pushed.
+                    if (test.Lazy)
+                    {
+                        Push(ref stack, ref top, BranchEntry, pc + 1, position);
+                        pc = test.Exit;
+                        continue;
+                    }
+
+                    Push(ref stack, ref top, BranchEntry, test.Exit, position);
                     break;
                 case Opcode.AssertStart:
                 case Opcode.AssertEnd:
@@ -327,6 +383,12 @@ public sealed partial class RegexProgram
                 return RegexMatchResult.NoMatch;
             }
         }
+    }
+
+    private static void SetSlot(ref int[] stack, ref int top, int[] slots, int slot, int value)
+    {
+        Push(ref stack, ref top, RestoreEntry, slot, slots[slot]);
+        slots[slot] = value;
     }
 
     // The instructions that test the position or the text without taking a character from the pattern.

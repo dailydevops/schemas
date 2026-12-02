@@ -16,8 +16,12 @@ using NetEvolve.Schemas.Xml.Regex.XPathDialect;
 /// <see cref="RegexStepLimits.MaxBacktrackSteps"/>.
 /// </summary>
 /// <remarks>
-/// Limitations: a counted repeat is expanded into the program, so the program size is capped at <see cref="MaxProgramSize"/>
-/// and, for example, <c>a{1,1000000}</c> is rejected with <see cref="RegexError.LimitExceeded"/> (approved design AP-15 A), except that a repeat whose required length exceeds any input, such as <c>a{2147483647}</c>, compiles to a program that never matches; the
+/// Limitations: a counted repeat is expanded into the program (approved design AP-15 A), so the program size is capped at
+/// <see cref="MaxProgramSize"/>; a counted repeat whose expansion would exceed it, such as <c>a{1,1000000}</c>, runs on counter
+/// instructions instead (DEF-90): a thread is a program counter with the values of the counters, the number of threads is
+/// bounded only by the step ceiling, and such a program does not use the automaton cache. A body that is itself larger than the
+/// cap is rejected with <see cref="RegexError.LimitExceeded"/>, and so is such a repeat in a pattern with capture groups that
+/// replace and tokenize run (DT-57); a repeat whose required length exceeds any input, such as <c>a{2147483647}</c>, compiles to a program that never matches; the
 /// tree nesting is capped at <see cref="MaxNesting"/>; a match that exceeds the step ceiling is
 /// <see cref="RegexMatchResult.Aborted"/> although the specification defines an answer; a lone surrogate in the input is
 /// matched as the code point of that surrogate. In the XPath dialect an alternation prefers its first matching alternative
@@ -49,6 +53,8 @@ public sealed partial class RegexProgram : IRegexMatcher
     private readonly bool _backtracking;
     private readonly int _captureSlots;
     private readonly int _slotCount;
+    private readonly CounterInfo[] _counters;
+    private readonly int _counterBase;
 
     private RegexProgram(
         Instruction[] program,
@@ -56,20 +62,30 @@ public sealed partial class RegexProgram : IRegexMatcher
         RegexDialect dialect,
         bool backtracking,
         int captureSlots,
-        int slotCount
+        int slotCount,
+        CounterInfo[]? counters = null,
+        int counterBase = 0
     )
     {
+        _counters = counters ?? [];
+        _counterBase = counterBase;
         _program = program;
         _sets = sets;
         _dialect = dialect;
         _backtracking = backtracking;
         _captureSlots = captureSlots;
         _slotCount = slotCount;
-        _dfa = !backtracking && (dialect == RegexDialect.Xsd || CanRunDeterministically(program)) ? new Dfa() : null;
+        _dfa =
+            !backtracking && _counters.Length == 0 && (dialect == RegexDialect.Xsd || CanRunDeterministically(program))
+                ? new Dfa()
+                : null;
     }
 
     /// <inheritdoc/>
     public RegexDialect Dialect => _dialect;
+
+    // True when a counted repeat runs on counter instructions instead of an expanded program.
+    internal bool UsesCounters => _counters.Length != 0;
 
     /// <summary>Compiles a syntax tree without options.</summary>
     /// <param name="nodes">The array-backed tree; its indexes, and the set indexes of its nodes, must be valid.</param>
@@ -84,14 +100,19 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         out RegexProgram? program
-    ) => Compile(nodes, root, sets, dialect, RegexOptions.None, out program);
+    ) => Compile(nodes, root, sets, dialect, RegexOptions.None, MaxProgramSize, out program);
 
     /// <summary>Compiles the tree of a parsed pattern for the dialect and with the options it was parsed with.</summary>
     /// <param name="tree">The tree.</param>
     /// <param name="program">The compiled program, <see langword="null"/> on an error.</param>
     /// <returns><see cref="RegexError.None"/>, <see cref="RegexError.InvalidBackReference"/>, or <see cref="RegexError.LimitExceeded"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="tree"/> is <see langword="null"/>.</exception>
-    public static RegexError TryCompile(RegexTree tree, out RegexProgram? program)
+    public static RegexError TryCompile(RegexTree tree, out RegexProgram? program) =>
+        TryCompile(tree, MaxProgramSize, out program);
+
+    // The counter threshold is the expanded size above which a counted repeat is compiled with counter instructions; tests
+    // lower it to run small patterns on the counter machinery.
+    internal static RegexError TryCompile(RegexTree tree, int counterThreshold, out RegexProgram? program)
     {
         ArgumentNullException.ThrowIfNull(tree);
 
@@ -101,7 +122,7 @@ public sealed partial class RegexProgram : IRegexMatcher
             sets[i] = tree.GetSet(i);
         }
 
-        return Compile(tree.Nodes, tree.Root, sets, tree.Dialect, tree.Options, out program);
+        return Compile(tree.Nodes, tree.Root, sets, tree.Dialect, tree.Options, counterThreshold, out program);
     }
 
     private static RegexError Compile(
@@ -110,13 +131,14 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         RegexOptions options,
+        int counterThreshold,
         out RegexProgram? program
     )
     {
         program = null;
         var xpath = dialect == RegexDialect.XPath;
         var backtracking = xpath && HasBackReference(nodes);
-        var emitter = new Emitter(nodes, xpath, options, backtracking);
+        var emitter = new Emitter(nodes, xpath, options, backtracking, counterThreshold);
         emitter.Emit(root, 0);
         _ = emitter.Add(Opcode.Match, 0, 0);
         if (emitter.Error == RegexError.None && emitter.MaxBackReference > emitter.MaxGroup)
@@ -136,6 +158,8 @@ public sealed partial class RegexProgram : IRegexMatcher
             dialect,
             backtracking,
             captureSlots,
+            captureSlots + emitter.LoopCount + emitter.Counters.Length,
+            emitter.Counters,
             captureSlots + emitter.LoopCount
         );
         return RegexError.None;
@@ -215,6 +239,11 @@ public sealed partial class RegexProgram : IRegexMatcher
         if (_dialect == RegexDialect.XPath)
         {
             return Search(input, 0, limits, out _, out _, out steps);
+        }
+
+        if (_counters.Length != 0)
+        {
+            return RunCounted(input, limits, out steps);
         }
 
         var size = _program.Length;

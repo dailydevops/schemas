@@ -589,7 +589,7 @@ public class XPathMatcherTests
     public async Task TryCompile_XPathProgramBeyondTheProgramSize_IsRejected()
     {
         var t = new TreeBuilder();
-        t.WithRoot(t.Repeat(t.Char('a'), 1, 200_000));
+        t.WithRoot(t.Repeat(t.Concat(t.Repeat(t.Char('a'), 1, 40_000), t.Repeat(t.Char('b'), 1, 40_000)), 2, 9));
 
         await Assert.That(t.TryCompile(RegexDialect.XPath)).IsEqualTo(RegexError.LimitExceeded);
     }

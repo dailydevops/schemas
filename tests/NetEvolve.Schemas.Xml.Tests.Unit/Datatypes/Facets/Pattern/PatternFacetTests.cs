@@ -194,12 +194,18 @@ public class PatternFacetTests
     [Test]
     public async Task PatternBeyondTheProgramSizeCap_IsACodedDiagnostic()
     {
-        var created = PatternFacet.TryCreate(["a{1,1000000}"], XsdVersion.V11, null, out _, out var diagnostic);
+        var created = PatternFacet.TryCreate(
+            ["(a{1,40000}b{1,40000}){2,9}"],
+            XsdVersion.V11,
+            null,
+            out _,
+            out var diagnostic
+        );
 
         await Assert.That(created).IsFalse();
         await Assert.That(diagnostic.Code).IsEqualTo(PatternDiagnosticCode.InvalidPattern);
         await Assert.That(diagnostic.RegexError).IsEqualTo(RegexError.LimitExceeded);
-        await Assert.That(diagnostic.Pattern).IsEqualTo("a{1,1000000}");
+        await Assert.That(diagnostic.Pattern).IsEqualTo("(a{1,40000}b{1,40000}){2,9}");
     }
 
     [Test]
