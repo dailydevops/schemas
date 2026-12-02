@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Writer;
 
+using NetEvolve.Schemas.Xml.Writer;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Writer.WriterHarness;
 
 public class NamespaceFixupTests
@@ -136,5 +137,36 @@ public class NamespaceFixupTests
         );
 
         await Assert.That(xml).IsEqualTo("<a xml:lang=\"en\"/>");
+    }
+
+    [Test]
+    public async Task ExplicitDefaultNamespace_ContradictingAnUnqualifiedElement_Throws()
+    {
+        var failure = Assert.Throws<XmlWriteException>(() =>
+            Chars(
+                (w, _) =>
+                {
+                    w.Start("a", decls: [("", "urn:x")]);
+                }
+            )
+        );
+
+        await Assert.That(failure).IsNotNull();
+    }
+
+    [Test]
+    public async Task ExplicitDefaultUndeclaration_ContradictingAnElementInANamespace_Throws()
+    {
+        var failure = Assert.Throws<XmlWriteException>(() =>
+            Chars(
+                (w, _) =>
+                {
+                    w.Start("b", "", "urn:b");
+                    w.Start("a", "", "urn:a", decls: [("", "")]);
+                }
+            )
+        );
+
+        await Assert.That(failure).IsNotNull();
     }
 }
