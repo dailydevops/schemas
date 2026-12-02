@@ -28,6 +28,7 @@ public class ExternalLoadCancellationTests
 
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Tokens.Add(cancellationToken);
             CancelOnResolve?.Cancel();
             var text = (request.ResolvedUri ?? request.Reference).EndsWith("s.dtd", StringComparison.Ordinal)
@@ -40,6 +41,8 @@ public class ExternalLoadCancellationTests
 
     private static async Task<XmlReadStatus> ReadAsync(TokenResolver resolver, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var options = Options(LoaderHarness.Open(resolver));
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Document));
         using var reader = new XmlStreamReader<RecordingXmlSink>(stream, new RecordingXmlSink(), options);
