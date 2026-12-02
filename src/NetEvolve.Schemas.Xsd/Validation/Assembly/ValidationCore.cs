@@ -304,7 +304,8 @@ internal sealed class ValidationCore : IValidationCore
                                 ? constraints
                                 : hints?.ConstraintsOf(declaration),
                         _core._plans,
-                        declaration => declaration is ElementDeclaration element && _core._constraints.ContainsKey(element)
+                        declaration =>
+                            declaration is ElementDeclaration element && _core._constraints.ContainsKey(element)
                     )
                 );
             }

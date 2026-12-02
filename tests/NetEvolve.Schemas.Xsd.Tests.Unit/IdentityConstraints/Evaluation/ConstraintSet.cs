@@ -77,8 +77,10 @@ internal sealed class ConstraintSet
             definition.ResolveRefer(_registry, reporter);
         }
 
-        return new IdentityConstraintListener(assessor ?? new ScriptedAssessor(), version, declaration =>
-                _byElement.TryGetValue(declaration.Name.LocalName, out var list) ? list : null,
+        return new IdentityConstraintListener(
+            assessor ?? new ScriptedAssessor(),
+            version,
+            declaration => _byElement.TryGetValue(declaration.Name.LocalName, out var list) ? list : null,
             plans,
             sharesPlans
         );
