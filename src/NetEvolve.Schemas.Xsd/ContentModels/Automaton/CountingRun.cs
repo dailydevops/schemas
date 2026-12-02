@@ -53,6 +53,9 @@ internal sealed class CountingRun
     /// <summary>Gets or sets a value indicating whether the general counting path is used even without counters (tests).</summary>
     internal bool ForceGeneralPath { get; set; }
 
+    /// <summary>Gets the number of configurations of the next set that merging has looked at (a bounded work counter for tests).</summary>
+    internal long ScannedConfigurations { get; private set; }
+
     /// <summary>Gets a value indicating whether a step was rejected because the configurations exceeded the ceiling.</summary>
     public bool CeilingExceeded { get; private set; }
 
@@ -326,6 +329,7 @@ internal sealed class CountingRun
 
         for (var j = 0; j < count; j++)
         {
+            ScannedConfigurations++;
             if (_nextPositions[j] == transition.Target && Dominates(j * _slots, dst))
             {
                 return false;
@@ -334,6 +338,7 @@ internal sealed class CountingRun
 
         for (var j = count - 1; j >= 0; j--)
         {
+            ScannedConfigurations++;
             if (_nextPositions[j] != transition.Target || !Dominates(dst, j * _slots))
             {
                 continue;
