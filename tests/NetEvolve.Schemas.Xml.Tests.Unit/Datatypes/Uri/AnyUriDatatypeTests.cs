@@ -137,7 +137,9 @@ public class AnyUriDatatypeTests
 
     [Test]
     public async Task Strict_Rfc3987_CollapsesWhitespaceBeforeTheCheck() =>
-        await Assert.That(new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Strict).Parse("  http://a/b  ").Success).IsTrue();
+        await Assert
+            .That(new AnyUriDescriptor(XsdVersion.V11, AnyUriGrammar.Strict).Parse("  http://a/b  ").Success)
+            .IsTrue();
 
     [Test]
     public async Task Lax_Constructor_AndExplicitLax_StayLax()
@@ -148,9 +150,13 @@ public class AnyUriDatatypeTests
 
     [Test]
     public async Task Strict_Rfc2396_IsNotSupportedUntilTheRfc2396Checker() =>
-        await Assert.That(() => new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict)).Throws<NotSupportedException>();
+        await Assert
+            .That(() => new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict))
+            .Throws<NotSupportedException>();
 
     [Test]
     public async Task Undefined_Grammar_IsRejected() =>
-        await Assert.That(() => new AnyUriDescriptor(XsdVersion.V11, (AnyUriGrammar)7)).Throws<ArgumentOutOfRangeException>();
+        await Assert
+            .That(() => new AnyUriDescriptor(XsdVersion.V11, (AnyUriGrammar)7))
+            .Throws<ArgumentOutOfRangeException>();
 }
