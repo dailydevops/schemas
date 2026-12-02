@@ -37,6 +37,9 @@ internal sealed class XPathLimits
     /// </summary>
     internal const int MaxRecursionDepthCeiling = 200;
 
+    /// <summary>The factor of <see cref="MaxRecursionDepth"/> that bounds the evaluation levels of all calls in progress together, the depth of the bodies included.</summary>
+    internal const int FrameDepthFactor = 8;
+
     /// <summary>The highest allowed <see cref="MaxSequenceSize"/>, the longest array of the runtime (<c>Array.MaxLength</c>, which the netstandard builds lack).</summary>
     internal const int MaxSequenceSizeCeiling = 2_147_483_591;
 
@@ -183,6 +186,21 @@ internal sealed class XPathLimits
             RuntimeHelpers.EnsureSufficientExecutionStack();
         }
         catch (InsufficientExecutionStackException)
+        {
+            throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
+        }
+    }
+
+    /// <summary>
+    /// Checks the evaluation levels that nested calls of function items take: the call depth and the depth of the called bodies multiply,
+    /// so the sum of the levels is bounded by <see cref="FrameDepthFactor"/> times <see cref="MaxRecursionDepth"/>. One comparison, no allocation.
+    /// </summary>
+    /// <param name="frames">The levels taken by the calls in progress, the call being made included.</param>
+    /// <param name="location">The location of the call.</param>
+    /// <exception cref="XPathException"><paramref name="frames"/> is above the bound (<see cref="XPathLimitErrors.RecursionDepthExceeded"/>).</exception>
+    public void ThrowIfTooManyFrames(long frames, in SourceSpan location)
+    {
+        if (frames > (long)MaxRecursionDepth * FrameDepthFactor)
         {
             throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
         }
