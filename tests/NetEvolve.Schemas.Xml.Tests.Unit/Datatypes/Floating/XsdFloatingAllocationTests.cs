@@ -125,6 +125,86 @@ public class XsdFloatingAllocationTests
     }
 
     [Test]
+    [Arguments("1.00000000000000011102230246251565404236316680908203126")]
+    [Arguments("3.14159265358979323846264338327950288419716939937510")]
+    [Arguments("123456789012345678901234567890E-10")]
+    [Arguments("-0.000000000000000000000000000123456789012345678901234567890")]
+    [Arguments("1.7976931348623158079372897140530341507993413271003782693617377898E308")]
+    [Arguments("2.4703282292062327208E-324")]
+    [Arguments("18446744073709551616")]
+    public async Task ParseDouble_MoreThanNineteenDigits_AllocatesNothing(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var result = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11);
+
+        AllocationAssert.NoAllocation(
+            () => _ = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11),
+            warmups: Warmups
+        );
+
+        await Assert.That(result.Success).IsTrue();
+    }
+
+    [Test]
+    [Arguments("3.4028235677973366E38")]
+    [Arguments("16777217.00000000000000000000001")]
+    [Arguments(
+        "1.40129846432481707092372958328991613128026194187651577175706828388979108268586060148663818836212158203125E-45"
+    )]
+    [Arguments("123456789012345678901234567890E-10")]
+    public async Task ParseSingle_MoreThanNineteenDigits_AllocatesNothing(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var result = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11);
+
+        AllocationAssert.NoAllocation(
+            () => _ = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11),
+            warmups: Warmups
+        );
+
+        await Assert.That(result.Success).IsTrue();
+    }
+
+    [Test]
+    public async Task ParseDouble_LongForms_AllocatesNothing()
+    {
+        // 800 and 4096 digits: the scanner keeps 800 digits in a stack buffer and the rounding uses stack limbs.
+        var forms = new[]
+        {
+            "1." + new string('3', 799) + "E-3",
+            "-" + new string('7', 4096) + "E-4100",
+            "0." + new string('0', 1000) + new string('9', 2000) + "E5",
+            new string('5', 1500) + "E-1500",
+        };
+
+        foreach (var lexical in forms)
+        {
+            var result = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11);
+
+            AllocationAssert.NoAllocation(
+                () => _ = XsdFloatingPoint.ParseDouble(lexical, XsdVersion.V11),
+                warmups: Warmups
+            );
+
+            await Assert.That(result.Success).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task ParseSingle_LongForms_AllocatesNothing()
+    {
+        var lexical = "1." + new string('3', 2000) + "E-3";
+        var result = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11);
+
+        AllocationAssert.NoAllocation(
+            () => _ = XsdFloatingPoint.ParseSingle(lexical, XsdVersion.V11),
+            warmups: Warmups
+        );
+
+        await Assert.That(result.Success).IsTrue();
+    }
+
+    [Test]
     public async Task ParseDouble_BeyondTheFastPath_StillRoundsCorrectly()
     {
         var wide = XsdFloatingPoint.ParseDouble(
