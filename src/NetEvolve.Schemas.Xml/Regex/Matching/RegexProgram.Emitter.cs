@@ -93,6 +93,14 @@ public sealed partial class RegexProgram
     // Compiles at most MaxProgramSize instructions; the first error wins and stops all emission.
     private sealed class Emitter
     {
+        // The most tree nodes one compilation visits; a counted repeat over a body that emits little, such as empty groups,
+        // visits the body once per iteration without growing the program.
+        private const long MaxVisits = 4_000_000;
+
+        // Per node index: the value plus one, zero while it is not computed.
+        private readonly long[] _minLengths;
+        private readonly long[] _expandedSizes;
+        private long _visits;
         private readonly RegexNode[] _nodes;
         private readonly bool _xpath;
         private readonly RegexOptions _options;
@@ -113,6 +121,8 @@ public sealed partial class RegexProgram
         {
             _counterThreshold = counterThreshold;
             _nodes = nodes.ToArray();
+            _minLengths = new long[_nodes.Length];
+            _expandedSizes = new long[_nodes.Length];
             _xpath = xpath;
             _options = options;
             _backtracking = backtracking;
@@ -156,6 +166,12 @@ public sealed partial class RegexProgram
                 return;
             }
 
+            if (++_visits > MaxVisits)
+            {
+                Fail(RegexError.LimitExceeded);
+                return;
+            }
+
             var node = _nodes[index];
             switch (node.Kind)
             {
@@ -183,7 +199,7 @@ public sealed partial class RegexProgram
                     EmitAlternation(node, depth);
                     break;
                 case RegexNodeKind.Repeat:
-                    EmitRepeat(node, depth);
+                    EmitRepeat(index, node, depth);
                     break;
                 case RegexNodeKind.Anchor when _xpath:
                     EmitAnchor(node);
@@ -253,7 +269,7 @@ public sealed partial class RegexProgram
             }
         }
 
-        private void EmitRepeat(RegexNode node, int depth)
+        private void EmitRepeat(int index, RegexNode node, int depth)
         {
             if (node.IsLazy && !_xpath)
             {
@@ -268,7 +284,7 @@ public sealed partial class RegexProgram
                 return;
             }
 
-            if (UsesCounters(node))
+            if (UsesCounters(index, node))
             {
                 EmitCounted(node, depth);
                 return;
@@ -318,13 +334,26 @@ public sealed partial class RegexProgram
         }
 
         // A repeat that expands to more than the threshold, and that is a count rather than a star, plus, or option.
-        private bool UsesCounters(RegexNode node) =>
+        private bool UsesCounters(int index, RegexNode node) =>
             _counterThreshold >= 0
             && (node.Max == RegexNode.Unbounded ? node.Min > 1 : node.Max > 1)
-            && ExpandedSize(node) > _counterThreshold;
+            && ExpandedSize(index) > _counterThreshold;
 
         // An upper bound of the instructions of a subtree when every counted repeat is expanded, saturated well above any limit.
-        private long ExpandedSize(RegexNode node)
+        private long ExpandedSize(int index)
+        {
+            var cached = _expandedSizes[index];
+            if (cached != 0)
+            {
+                return cached - 1;
+            }
+
+            var size = ComputeExpandedSize(_nodes[index]);
+            _expandedSizes[index] = size + 1;
+            return size;
+        }
+
+        private long ComputeExpandedSize(RegexNode node)
         {
             const long Cap = 1L << 31;
             switch (node.Kind)
@@ -355,7 +384,7 @@ public sealed partial class RegexProgram
                             node.Kind == RegexNodeKind.Alternation && _nodes[child].NextSibling != RegexNode.NoNode
                                 ? 2
                                 : 0;
-                        total += ExpandedSize(_nodes[child]) + extra;
+                        total += ExpandedSize(child) + extra;
                     }
 
                     return Math.Min(total, Cap);
@@ -366,8 +395,7 @@ public sealed partial class RegexProgram
             }
         }
 
-        private long Child(RegexNode node) =>
-            node.FirstChild == RegexNode.NoNode ? 0 : ExpandedSize(_nodes[node.FirstChild]);
+        private long Child(RegexNode node) => node.FirstChild == RegexNode.NoNode ? 0 : ExpandedSize(node.FirstChild);
 
         // Init, then a test that either enters the body or leaves, the body, one count, and the jump back to the test. The
         // backtracking machine also marks the iteration so that an empty one past the minimum cannot repeat forever.
@@ -403,7 +431,19 @@ public sealed partial class RegexProgram
                 return 0;
             }
 
-            var node = _nodes[index];
+            var cached = _minLengths[index];
+            if (cached != 0)
+            {
+                return cached - 1;
+            }
+
+            var length = ComputeMinLength(_nodes[index]);
+            _minLengths[index] = length + 1;
+            return length;
+        }
+
+        private long ComputeMinLength(RegexNode node)
+        {
             switch (node.Kind)
             {
                 case RegexNodeKind.Character:
