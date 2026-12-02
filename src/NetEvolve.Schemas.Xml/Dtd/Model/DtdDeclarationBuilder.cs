@@ -13,6 +13,7 @@ internal sealed class DtdDeclarationBuilder
     private readonly string? _systemId;
     private readonly Dictionary<string, DtdElementDeclaration> _elements = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<DtdAttributeDefinition>> _attributes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> _attributeNames = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DtdEntityDeclaration> _general = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DtdEntityDeclaration> _parameter = new(StringComparer.Ordinal);
     private readonly Dictionary<string, XmlNotation> _notations = new(StringComparer.Ordinal);
@@ -89,16 +90,18 @@ internal sealed class DtdDeclarationBuilder
             _attributes.Add(element, list);
         }
 
-        // ponytail: linear duplicate scan per attribute list; a hash set per list if one element declares thousands.
-        foreach (var existing in list)
+        if (!_attributeNames.TryGetValue(element, out var names))
         {
-            if (string.Equals(existing.Name, definition.Name, StringComparison.Ordinal))
-            {
-                // The optional warning XML5903 is decided from this record; it stays null for a document without a repeat.
-                (_duplicateAttributes ??= []).Add((element, definition));
+            names = new HashSet<string>(StringComparer.Ordinal);
+            _attributeNames.Add(element, names);
+        }
 
-                return;
-            }
+        if (!names.Add(definition.Name))
+        {
+            // The optional warning XML5903 is decided from this record; it stays null for a document without a repeat.
+            (_duplicateAttributes ??= []).Add((element, definition));
+
+            return;
         }
 
         list.Add(definition);
