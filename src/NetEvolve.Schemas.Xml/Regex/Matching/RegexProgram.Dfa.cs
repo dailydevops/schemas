@@ -17,6 +17,10 @@ public sealed partial class RegexProgram
     // The number of automaton states one program keeps; the next state is not built and the simulation takes over.
     private const int MaxDfaStates = 256;
 
+    // The counters all states of one program keep together (about 128 K integers, a few megabytes with the keys); no state is built
+    // once they reach it, and the simulation takes over; the first state is always built.
+    private const long MaxDfaCounters = 1L << 17;
+
     // One state: the sorted program counters of the threads that wait for a character or have reached the end. The transition
     // slots are written at most once each, with the final reference, so concurrent readers see null or the target.
 #if NET10_0_OR_GREATER
@@ -59,12 +63,15 @@ public sealed partial class RegexProgram
         private readonly Dictionary<string, DfaState> _states = [];
         private volatile DfaState? _start;
         private volatile bool _full;
+        private long _counterTotal;
 
         public bool IsFull => _full;
 
         public DfaState? Start => _start;
 
         public object Gate => _gate;
+
+        public long CounterTotal => Volatile.Read(ref _counterTotal);
 
         public DfaState? Intern(int[] counters, bool accepting, bool acceptsAtEnd, bool start)
         {
@@ -75,12 +82,13 @@ public sealed partial class RegexProgram
                 return existing;
             }
 
-            if (_states.Count >= MaxDfaStates)
+            if (_states.Count >= MaxDfaStates || _counterTotal >= MaxDfaCounters)
             {
                 _full = true;
                 return null;
             }
 
+            _counterTotal += counters.Length;
             var created = new DfaState(counters, accepting, acceptsAtEnd);
             _states.Add(key, created);
             return created;
@@ -90,6 +98,9 @@ public sealed partial class RegexProgram
     }
 
     private readonly Dfa? _dfa;
+
+    // The counters held by the cached automaton states, for the tests of the memory bound.
+    internal long DfaCounterTotal => _dfa?.CounterTotal ?? 0;
 
     // Whether the boolean match can run on the automaton.
     internal bool IsDeterministic => _dfa is not null;
