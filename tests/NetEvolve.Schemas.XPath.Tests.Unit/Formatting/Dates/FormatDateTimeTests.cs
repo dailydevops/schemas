@@ -211,6 +211,28 @@ public class FormatDateTimeTests
             .IsEqualTo("error:FOFD1340");
 
     [Test]
+    [Arguments("[D,999999999]")]
+    [Arguments("[Y,*-600000000]")]
+    [Arguments("[D,1001]")]
+    [Arguments("[Y,1-1001]")]
+    [Arguments("[f001,1001-1001]")]
+    public async Task WidthAboveTheCap_RaisesFOFD1340(string picture) =>
+        await Assert
+            .That(FormatDateTimeHarness.Format("format-date", "2003-09-07", picture))
+            .IsEqualTo("error:FOFD1340");
+
+    [Test]
+    [Arguments("[D,1000]", 1000)]
+    [Arguments("[Y,*-1000]", 4)]
+    public async Task WidthAtTheCap_IsAccepted(string picture, int length)
+    {
+        var result = FormatDateTimeHarness.Format("format-date", "2003-09-07", picture);
+
+        await Assert.That(result.Length).IsGreaterThanOrEqualTo(length);
+        await Assert.That(result).DoesNotStartWith("error:");
+    }
+
+    [Test]
     [Arguments("format-date", "[H]")]
     [Arguments("format-date", "[h]")]
     [Arguments("format-date", "[P]")]
