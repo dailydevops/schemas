@@ -185,7 +185,7 @@ internal static class IriReferenceChecker
         return Ipv6(s, start, end);
     }
 
-    private static int Ipv6(ReadOnlySpan<char> s, int start, int end)
+    internal static int Ipv6(ReadOnlySpan<char> s, int start, int end)
     {
         var i = start;
         var groups = 0;

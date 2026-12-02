@@ -149,10 +149,33 @@ public class AnyUriDatatypeTests
     }
 
     [Test]
-    public async Task Strict_Rfc2396_IsNotSupportedUntilTheRfc2396Checker() =>
-        await Assert
-            .That(() => new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict))
-            .Throws<NotSupportedException>();
+    [Arguments("http://[")]
+    [Arguments("a%zz")]
+    [Arguments("a#b#c")]
+    [Arguments("http:")]
+    public async Task Strict_Rfc2396_RejectsMalformedReferences(string lexical)
+    {
+        ArgumentNullException.ThrowIfNull(lexical);
+        var descriptor = new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict);
+
+        var parsed = descriptor.Parse(lexical);
+
+        await Assert.That(descriptor.Basis).IsEqualTo(AnyUriBasis.Rfc2396);
+        await Assert.That(descriptor.Grammar).IsEqualTo(AnyUriGrammar.Strict);
+        await Assert.That(parsed.Success).IsFalse();
+        await Assert.That(parsed.Error).IsEqualTo(DatatypeError.InvalidLexicalForm);
+    }
+
+    [Test]
+    public async Task Strict_Rfc2396_ReportsTheOffsetAndAcceptsValidReferences()
+    {
+        var descriptor = new AnyUriDescriptor(XsdVersion.V10, AnyUriGrammar.Strict);
+
+        await Assert.That(descriptor.Parse("http://[").ErrorOffset).IsEqualTo(7);
+        await Assert.That(descriptor.Parse("  http://example.org/a b?q#f ").Success).IsTrue();
+        await Assert.That(descriptor.Parse("").Success).IsTrue();
+        await Assert.That(Get(XsdVersion.V10).Parse("http://[").Success).IsTrue();
+    }
 
     [Test]
     public async Task Undefined_Grammar_IsRejected() =>
