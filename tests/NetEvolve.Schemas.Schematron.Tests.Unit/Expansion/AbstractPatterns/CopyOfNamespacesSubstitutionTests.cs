@@ -82,4 +82,13 @@ public class CopyOfNamespacesSubstitutionTests
         await Assert.That(copy.Select).IsEqualTo("child");
         await Assert.That(copy.CopyNamespaces).IsTrue();
     }
+
+    [Test]
+    public async Task Substitution_CopyOfWithoutParameterReference_KeepsTheSelectAndTheSetting()
+    {
+        var copy = Instantiate(false, "other");
+
+        await Assert.That(copy.Select).IsEqualTo("other");
+        await Assert.That(copy.CopyNamespaces).IsFalse();
+    }
 }
