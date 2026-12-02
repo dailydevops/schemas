@@ -168,7 +168,7 @@ The `queryBinding` of the schema selects the language of the expressions. Names 
 | `xquery4` | deferred: DEF-37 ([#49](https://github.com/dailydevops/schemas/issues/49)) | |
 | `xslt1.1` | deferred: DEF-59 ([#71](https://github.com/dailydevops/schemas/issues/71)) | |
 | `xslt4` | deferred: DEF-39 ([#51](https://github.com/dailydevops/schemas/issues/51)) | |
-| `exslt` | deferred: DEF-56 ([#68](https://github.com/dailydevops/schemas/issues/68)) | |
+| `exslt` | supported, in part (the EXSLT modules come step by step): [#68](https://github.com/dailydevops/schemas/issues/68) | The contract of `xslt1` plus the EXSLT modules. Implemented: Math (`abs`, `sqrt`, `power`, `constant`, `min`, `max`; namespace `http://exslt.org/math`, declare the prefix with `ns`). Every other EXSLT function raises XPST0017. |
 | `stx` | deferred: DEF-57 ([#69](https://github.com/dailydevops/schemas/issues/69)) | |
 
 The expressions run on the XPath engine of `NetEvolve.Schemas.XPath`, so its function library bounds what an expression can call. A rule context keeps XPath 2.0 semantics under every binding ([#838](https://github.com/dailydevops/schemas/issues/838)).
