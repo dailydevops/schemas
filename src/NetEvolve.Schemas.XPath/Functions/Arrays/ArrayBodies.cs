@@ -45,12 +45,17 @@ internal static class ArrayBodies
     {
         var array = ArrayAt(invocation.Arguments, 0);
         var index = Index(invocation.Arguments[1], array.Size);
+        invocation.Context.Charge(array.Size);
         return ReturnArray(ref invocation, array.Put(index, invocation.Arguments[2].Materialize()));
     }
 
     /// <summary><c>array:append</c>: a copy with a member added at the end.</summary>
-    public static XPathEvaluationStatus Append(ref XPathFunctionCall invocation) =>
-        ReturnArray(ref invocation, ArrayAt(invocation.Arguments, 0).Append(invocation.Arguments[1].Materialize()));
+    public static XPathEvaluationStatus Append(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        invocation.Context.Charge(array.Size);
+        return ReturnArray(ref invocation, array.Append(invocation.Arguments[1].Materialize()));
+    }
 
     /// <summary><c>array:subarray</c>: the members from a start position, up to a length.</summary>
     /// <exception cref="XPathException">The length is negative (FOAY0002), or the range is outside the array (FOAY0001).</exception>
@@ -111,6 +116,7 @@ internal static class ArrayBodies
     {
         var array = ArrayAt(invocation.Arguments, 0);
         var index = Index(invocation.Arguments[1], array.Size + 1);
+        invocation.Context.Charge(array.Size);
         var members = new XdmSequence[array.Size + 1];
         for (var i = 0; i < index; i++)
         {
