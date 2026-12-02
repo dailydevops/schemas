@@ -17,8 +17,8 @@ public sealed partial class RegexProgram
     // The number of automaton states one program keeps; the next state is not built and the simulation takes over.
     private const int MaxDfaStates = 256;
 
-    // The counters all states of one program keep together (about 128 K integers, a few megabytes with the keys); a state
-    // whose counters would exceed it is not built and the simulation takes over. The first state is always built.
+    // The counters all states of one program keep together (about 128 K integers, a few megabytes with the keys); no state is built
+    // once they reach it, and the simulation takes over; the first state is always built.
     private const long MaxDfaCounters = 1L << 17;
 
     // One state: the sorted program counters of the threads that wait for a character or have reached the end. The transition
@@ -82,10 +82,7 @@ public sealed partial class RegexProgram
                 return existing;
             }
 
-            if (
-                _states.Count >= MaxDfaStates
-                || (_states.Count > 0 && _counterTotal + counters.Length > MaxDfaCounters)
-            )
+            if (_states.Count >= MaxDfaStates || _counterTotal >= MaxDfaCounters)
             {
                 _full = true;
                 return null;

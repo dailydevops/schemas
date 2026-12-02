@@ -9,7 +9,8 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// <summary>The memory of the automaton cache is bounded by the counters its states hold, not by the number of states.</summary>
 public class RegexProgramDfaBudgetTests
 {
-    private const long CounterBudget = 1L << 17;
+    // The budget of the cache plus the counters of the one state that may cross it.
+    private const long CounterBudget = (1L << 17) + 50_000;
 
     private static RegexProgram Compile(string pattern)
     {
