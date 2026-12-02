@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Evaluation.Annotations;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>
 /// Compiles the <c>role</c>, <c>flag</c>, and <c>severity</c> attributes of one element (design #150 EP-6). An attribute whose whole
@@ -109,7 +110,7 @@ internal static class AnnotationCompiler
         for (var i = 1; i < text.Length; i++)
         {
             var c = text[i];
-            if (!char.IsLetterOrDigit(c) && c is not ('_' or '-' or '.' or ':'))
+            if (c != ':' && !XmlNames.IsNCNameChar(c))
             {
                 return false;
             }

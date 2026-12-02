@@ -295,6 +295,7 @@ public class FormatDateTimeTests
     [Arguments("en", "CB", "[Calendar: AD]September")]
     [Arguments("en", "Q{http://calendar.example.com/none}CB", "[Calendar: AD]September")]
     [Arguments("en", "cal:CB", "[Calendar: AD]September")]
+    [Arguments("en", "cal:\u1C90\u1C91", "[Calendar: AD]September")]
     [Arguments("fr", "JE", "[Language: en][Calendar: AD]September")]
     public async Task LanguageAndCalendar_FallBackToEnglishAndGregorian(
         string? language,
@@ -311,6 +312,8 @@ public class FormatDateTimeTests
     [Arguments("Q{}1")]
     [Arguments("Q{}ZODIAC")]
     [Arguments("1")]
+    [Arguments("cal:\u00AA")]
+    [Arguments("cal:a\u00AA")]
     public async Task UnknownCalendarWithoutNamespace_RaisesFOFD1340(string calendar) =>
         await Assert
             .That(FormatDateTimeHarness.Format("format-date", "2003-09-07", "[M01]", "en", calendar))

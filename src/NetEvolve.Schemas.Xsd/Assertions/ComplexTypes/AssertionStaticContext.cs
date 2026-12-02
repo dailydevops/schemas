@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
@@ -75,5 +76,5 @@ internal static class AssertionStaticContext
         return builder.Build();
     }
 
-    private static bool IsNameCharacter(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.';
+    private static bool IsNameCharacter(char c) => XmlNames.IsNCNameChar(c);
 }
