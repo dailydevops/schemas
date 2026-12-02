@@ -13,8 +13,9 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// whitespace collapse and no <see cref="System.Uri"/>. The versions differ in <see cref="Basis"/> only.
 /// </summary>
 /// <remarks>
-/// Limitation: the lexical check is lax in both versions: every string of XML <c>Char</c> is accepted, so a malformed reference
-/// such as <c>http://[</c> validates. <see cref="AnyUriGrammar.Strict"/> is recorded but not implemented (#411, #412). The
+/// Limitation: the default check is lax in both versions: every string of XML <c>Char</c> is accepted, so a malformed reference
+/// such as <c>http://[</c> validates. <see cref="AnyUriGrammar.Strict"/> checks the RFC 3987 <c>IRI-reference</c> grammar in XSD 1.1
+/// (#411); strict XSD 1.0 (RFC 2396) is not implemented (#412). The
 /// descriptor has no base type, because a primitive descriptor does not take one.
 /// </remarks>
 public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFacetSource
@@ -25,19 +26,38 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
     /// <param name="version">The XSD version whose rules apply.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is not a defined version.</exception>
     public AnyUriDescriptor(XsdVersion version)
+        : this(version, AnyUriGrammar.Lax) { }
+
+    /// <summary>Initializes a new instance of the <see cref="AnyUriDescriptor"/> class with an explicit strictness.</summary>
+    /// <param name="version">The XSD version whose rules apply.</param>
+    /// <param name="grammar">
+    /// <see cref="AnyUriGrammar.Lax"/> accepts every string of XML <c>Char</c>; <see cref="AnyUriGrammar.Strict"/> checks the
+    /// RFC 3987 <c>IRI-reference</c> grammar (XSD 1.1).
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> or <paramref name="grammar"/> is not a defined value.</exception>
+    /// <exception cref="NotSupportedException"><paramref name="grammar"/> is <see cref="AnyUriGrammar.Strict"/> and <paramref name="version"/> is <see cref="XsdVersion.V10"/>; the RFC 2396 checker is not implemented yet (#412).</exception>
+    public AnyUriDescriptor(XsdVersion version, AnyUriGrammar grammar)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)grammar, (int)AnyUriGrammar.Lax);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)grammar, (int)AnyUriGrammar.Strict);
+
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
-        _inner = new("anyURI", version, new AnyUriMapping());
+        if (grammar == AnyUriGrammar.Strict && version == XsdVersion.V10)
+        {
+            throw new NotSupportedException("The strict RFC 2396 check of anyURI is not implemented (#412).");
+        }
+
+        _inner = new("anyURI", version, new AnyUriMapping(grammar == AnyUriGrammar.Strict));
         Basis = version == XsdVersion.V10 ? AnyUriBasis.Rfc2396 : AnyUriBasis.Rfc3987;
-        Grammar = AnyUriGrammar.Lax;
+        Grammar = grammar;
     }
 
     /// <summary>Gets the specification that defines the lexical space in this version.</summary>
     public AnyUriBasis Basis { get; }
 
-    /// <summary>Gets the strictness of the lexical check; always <see cref="AnyUriGrammar.Lax"/> at present.</summary>
+    /// <summary>Gets the strictness of the lexical check.</summary>
     public AnyUriGrammar Grammar { get; }
 
     /// <inheritdoc />
@@ -73,7 +93,7 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
     /// <inheritdoc />
     public bool IsIdentical(in XsdString a, in XsdString b) => _inner.IsIdentical(in a, in b);
 
-    private sealed class AnyUriMapping : ILexicalMapping<XsdString>
+    private sealed class AnyUriMapping(bool strict) : ILexicalMapping<XsdString>
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 
@@ -85,6 +105,12 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
             if (errorOffset >= 0)
             {
                 return DatatypeError.InvalidCharacter;
+            }
+
+            errorOffset = strict ? IriReferenceChecker.IndexOfInvalid(normalized) : -1;
+            if (errorOffset >= 0)
+            {
+                return DatatypeError.InvalidLexicalForm;
             }
 
             errorOffset = 0;
