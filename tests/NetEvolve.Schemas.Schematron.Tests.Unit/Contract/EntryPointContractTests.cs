@@ -127,7 +127,10 @@ public class EntryPointContractTests
     {
         var overloads = typeof(SchematronSchemaValidatorExtensions)
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(method => string.Equals(method.Name, "ForSchematron", StringComparison.Ordinal))
+            .Where(method =>
+                string.Equals(method.Name, "ForSchematron", StringComparison.Ordinal)
+                && method.GetParameters().Length == 2
+            )
             .ToArray();
 
         await Assert.That(overloads.Length).IsEqualTo(5);

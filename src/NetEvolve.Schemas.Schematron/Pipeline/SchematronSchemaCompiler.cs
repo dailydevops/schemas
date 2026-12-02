@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Schematron.Phases;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 
@@ -93,10 +94,13 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             conditions = XsltDeclarations.TryFilter(effective, modules, resolved, settings, problems, out modules);
         }
 
-        IXsltInstructionRegistry? extensions =
+        // The registry of this build adds xsl:evaluate (#22), as the disabled error or the run-time compile, and the host extensions (#1712).
+        IXsltInstructionRegistry extensions = new XsltEvaluateRegistry(
             settings.Extensions.Count > 0
                 ? new XsltExtensionRegistry(XsltRegistryCatalog.Shared.Default, settings.Extensions)
-                : null;
+                : XsltRegistryCatalog.Shared.Default,
+            settings.CompileOptions
+        );
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );
