@@ -226,4 +226,21 @@ public class JsonXmlFunctionTests
         await Assert.That(DocumentsHarness.TryResolve("xml-to-json", 1, out _, XPathVersion.V30)).IsFalse();
         await Assert.That(DocumentsHarness.TryResolve("xml-to-json", 2, out _, XPathVersion.V31)).IsTrue();
     }
+
+    [Test]
+    [Arguments("-0", "-0")]
+    [Arguments(" -0.0 ", "-0")]
+    [Arguments("0.6822871999174", "0.6822871999174")]
+    public async Task XmlToJson_Number_KeepsTheSignOfZeroAndTheExactValue(
+        string text,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"fn:xml-to-json(fn:parse-xml('<number xmlns=\"{Ns}\">{text}</number>'))"))
+            .IsEqualTo($"string:{expected}");
+    }
 }

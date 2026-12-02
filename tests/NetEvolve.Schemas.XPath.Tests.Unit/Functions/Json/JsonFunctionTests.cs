@@ -233,4 +233,28 @@ public class JsonFunctionTests
 
         await Assert.That(Run($"fn:json-doc('{Uri}')", resolver)).IsEqualTo("error:FOJS0001");
     }
+
+    [Test]
+    [Arguments("fn:parse-json('-0')", long.MinValue)]
+    [Arguments("fn:parse-json('0')", 0L)]
+    [Arguments("fn:parse-json('-0e5')", long.MinValue)]
+    [Arguments("fn:parse-json('1e999')", 0x7FF0000000000000L)]
+    [Arguments("fn:parse-json('-1e999')", unchecked((long)0xFFF0000000000000UL))]
+    [Arguments("fn:parse-json('0.6822871999174')", 0x3FE5D54BF743FD1BL)]
+    public async Task ParseJson_Number_HasTheBitPatternOfTheExactValue(
+        string expression,
+        long bits,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var compiled = MapFixture.TryCompile(expression, out _)!;
+        using var context = new XPathEvaluationContext();
+        var result = compiled.Evaluate(context);
+
+        _ = result[0].TryGetDouble(out var value);
+
+        await Assert.That(BitConverter.DoubleToInt64Bits(value)).IsEqualTo(bits);
+    }
 }

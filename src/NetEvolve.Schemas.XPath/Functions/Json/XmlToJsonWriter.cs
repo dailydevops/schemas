@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -281,9 +283,10 @@ internal readonly struct XmlToJsonWriter
     private void Number(XmlNode element)
     {
         var text = Content(element, allowElements: false).Trim();
+        var parsed = XsdFloatingPoint.ParseDouble(text.AsSpan(), XsdVersion.V10);
+        var value = parsed.Value;
         if (
-            text.Length == 0
-            || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            !parsed.Success
             || double.IsNaN(value)
             || double.IsInfinity(value)
             || char.IsLetter(text[0])
