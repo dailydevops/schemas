@@ -40,5 +40,7 @@ internal static class Registration
         builder.Add(new UnparsedTextLinesFunction());
         builder.Add(new IdFunction());
         builder.Add(new IdRefFunction());
+        builder.Add(new UnparsedEntityFunction(false));
+        builder.Add(new UnparsedEntityFunction(true));
     }
 }
