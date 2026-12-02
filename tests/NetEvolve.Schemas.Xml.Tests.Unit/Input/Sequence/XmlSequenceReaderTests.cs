@@ -737,4 +737,15 @@ public class XmlSequenceReaderTests
         single.Dispose();
         multi.Dispose();
     }
+
+    [Test]
+    public async Task Create_SecondByteOrderMarkOnByteInput_RaisesXml0018()
+    {
+        byte[] bytes = [0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF, .. "<a/>"u8];
+
+        var run = SequenceRuns.Sequence(SequenceBuilder.Chunks(bytes, 2));
+
+        await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(run.Code).IsSameReferenceAs(XmlErrorCodes.XML0018);
+    }
 }

@@ -71,7 +71,8 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
             _doctype is null ? null : new XmlEntityInputStack(options.Limits, _doctype),
             options.AllowXml11Declaration,
             options.XmlId,
-            options.NameEdition
+            options.NameEdition,
+            stripByteOrderMark: byteEncoding is null
         );
         // Decoding stopped past the document limit: the parser reports that limit at the character that crosses it, as for chars.
         _parser.Feed(characters, pending.Code is null || ReferenceEquals(pending.Code, XmlErrorCodes.XML1101));

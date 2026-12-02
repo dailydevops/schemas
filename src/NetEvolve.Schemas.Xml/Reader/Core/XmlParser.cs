@@ -80,13 +80,15 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// <param name="allowXml11Declaration">Whether the version <c>1.1</c> in the XML declaration is accepted.</param>
     /// <param name="xmlId">Whether an <c>xml:id</c> attribute has the ID type.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
+    /// <param name="stripByteOrderMark">Whether a U+FEFF at the start of the characters is dropped; <see langword="false"/> for characters decoded from bytes, whose decoder consumed the byte order mark.</param>
     internal XmlParser(
         XmlReaderLimits limits,
         IXmlDoctypeHandler? doctypeHandler = null,
         IXmlEntityInputStack? entityStack = null,
         bool allowXml11Declaration = false,
         bool xmlId = false,
-        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition,
+        bool stripByteOrderMark = true
     )
     {
         _limits = limits;
@@ -101,7 +103,8 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             entityStack is not null,
             allowXml11Declaration,
             coarseTokens: true,
-            nameEdition: nameEdition
+            nameEdition: nameEdition,
+            stripByteOrderMark: stripByteOrderMark
         );
         _replacementTokenizer = XmlTokenizer.ForReplacementText(limits, nameEdition);
         _nodes = new XmlBudget(limits.MaxNodeCount, XmlErrorCodes.XML1108);

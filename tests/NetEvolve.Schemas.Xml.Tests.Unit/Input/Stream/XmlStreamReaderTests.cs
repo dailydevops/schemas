@@ -73,6 +73,12 @@ public class XmlStreamReaderTests
         yield return () => ("unclosed element", Utf8("<a><b>"));
         yield return () => ("empty stream", []);
         yield return () => ("byte order mark only", [0xEF, 0xBB, 0xBF]);
+        yield return () => ("second utf-8 byte order mark", [0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF, .. Utf8("<a/>")]);
+        yield return () =>
+            (
+                "second utf-16 byte order mark",
+                [0xFF, 0xFE, 0xFF, 0xFE, .. new UnicodeEncoding(false, false).GetBytes("<a/>")]
+            );
         yield return () => ("three bytes", Utf8("<a/"));
         yield return () => ("ebcdic detection", [0x4C, 0x6F, 0xA7, 0x94, 0x40]);
         yield return () => ("declaration with a bad version", Utf8("<?xml version=\"x\"?><a/>"));
