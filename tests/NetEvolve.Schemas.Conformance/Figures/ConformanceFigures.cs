@@ -33,6 +33,12 @@ public static class ConformanceFigures
         new("src/NetEvolve.Schemas.Schematron/README.md", "schematron-stage4", (results, _) =>
             Statement(results.Get($"{SchematronSuite} (stage 4 goldens)"))
         ),
+        new("src/NetEvolve.Schemas.Schematron/README.md", "schematron-xliff", (results, _) =>
+        {
+            var counts = results.Get($"{SchematronSuite} (XLIFF 2.1 goldens)");
+            return $"**{Number(counts.Passed)} of {Number(counts.Applicable)} applicable cases pass, a rate of {Rate(counts.Passed, counts.Applicable)}** on `{results.TargetFramework}`. "
+                + $"The other cases are the {Plural(counts.Failed, "known failure", "known failures")} below.";
+        }),
         new("src/NetEvolve.Schemas.Schematron/README.md", "schematron-en16931", (results, _) =>
             $"{Statement(results.Get(En16931Suite))} on `{results.TargetFramework}`."
         ),

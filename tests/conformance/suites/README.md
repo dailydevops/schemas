@@ -292,6 +292,7 @@ read from the selection files, so a feature or fix PR that changes a baseline or
 | `xml-editions` | `src/NetEvolve.Schemas.Xml/README.md` | `NetEvolve.Schemas.Xml (editions one to four)` |
 | `xml-validation` | `src/NetEvolve.Schemas.Xml/README.md` | `NetEvolve.Schemas.Xml (DTD validation)` |
 | `schematron-suite`, `schematron-sets` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron`, per test set, and `tests/conformance/baselines/schematron-conformance` |
+| `schematron-xliff` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron (XLIFF 2.1 goldens)` |
 | `schematron-stage4` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron (stage 4 goldens)` |
 | `schematron-en16931`, `schematron-en16931-extended` | `src/NetEvolve.Schemas.Schematron/README.md` | `NetEvolve.Schemas.Schematron (EN 16931 goldens)` and its `edifact` and `ubl-testfiles` test sets |
 | `root` | `README.md` | the rate table of all of the suites above (Xml, XPath, XSTS, Schematron, EN 16931) |
@@ -309,6 +310,7 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/Stage4GlobalsTests/*"
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931GoldenTests/*"
 dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/En16931ExtendedGoldenTests/*"
+dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*/XliffGoldenTests/*"
 dotnet run --project tests/NetEvolve.Schemas.Conformance.Report --configuration Release -- --report conformance-report
 ```
 
@@ -322,4 +324,5 @@ baselines.
 The `Conformance` workflow runs the generator with `--check` after a merge to `main` (called from `pack-verify.yml`) and on
 demand, never on a pull request. A stale block therefore fails the run on `main`; refresh it with the commands above.
 
-Not generated yet: the packaging READMEs (they state no figures) and the remaining Schematron rule-set rows.
+Not generated yet: the packaging READMEs (they state no figures) and the remaining Schematron rule-set rows. The test
+`Readmes_StateNoConformanceFigureOutsideAGeneratedBlock` fails when a README states a percentage or a pass count outside a block.
