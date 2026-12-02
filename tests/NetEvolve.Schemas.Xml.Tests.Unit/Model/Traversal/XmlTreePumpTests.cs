@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Model.Traversal;
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Traversal;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
 using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.Xml.Writer;
 
 public class XmlTreePumpTests
 {
@@ -250,6 +252,29 @@ public class XmlTreePumpTests
         await Assert.That(declarations.Length).IsEqualTo(1);
         await Assert.That(declarations[0].Prefix).IsEqualTo(names.Intern("p"));
         await Assert.That(declarations[0].Uri).IsEqualTo(names.Intern("urn:q"));
+    }
+
+    [Test]
+    [Arguments("", "<a xmlns=\"urn:d\"><b xmlns=\"\"/></a>")]
+    [Arguments("p", "<p:a xmlns:p=\"urn:d\"><b/></p:a>")]
+    public async Task Pump_ChildThatDoesNotInheritNamespaces_IsWrittenByTheXmlWriter(string prefix, string expected)
+    {
+        var names = new SpanInterningNameTable(1000);
+        var parent = names.Intern(prefix, "a", "urn:d");
+        var child = names.Intern("", "b", "");
+        using var builder = new XmlTreeBuilder(names);
+        builder.StartElement(parent, default);
+        builder.NamespaceDeclaration(names.Intern(prefix), names.Intern("urn:d"));
+        builder.StartElement(child, default, inheritNamespaces: false);
+        builder.EndElement(child);
+        builder.EndElement(parent);
+        var tree = builder.Complete();
+        var buffer = new ArrayBufferWriter<char>();
+        using var writer = new XmlWriter(buffer, names, new XmlWriterOptions());
+
+        XmlTreePump.Pump(tree.Document, writer);
+
+        await Assert.That(buffer.WrittenSpan.ToString()).IsEqualTo(expected);
     }
 
     [Test]
