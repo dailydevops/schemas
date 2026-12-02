@@ -27,6 +27,10 @@ internal readonly struct SortValue
     /// <summary>Gets the value of a key that is the empty sequence: equal to every other empty key and less than any other value.</summary>
     internal static SortValue Empty => default;
 
+    /// <summary>Gets the value of an empty key under <c>data-type="number"</c>: the result of <c>fn:number</c> of the empty sequence, which is NaN.</summary>
+    internal static SortValue Nan { get; } =
+        new(SortCategory.Number, NumberFunction.ToDouble(XdmItem.FromUntypedAtomic(string.Empty)), null);
+
     /// <summary>Classifies an atomized key item.</summary>
     /// <param name="item">The item: a node, whose string value is the key, or an atomic value.</param>
     /// <param name="asText">Whether <c>data-type="text"</c> converts every value to a string.</param>

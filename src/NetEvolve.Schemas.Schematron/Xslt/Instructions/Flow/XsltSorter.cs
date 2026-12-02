@@ -161,6 +161,12 @@ internal static class XsltSorter
 
         if (buffer.Count == 0)
         {
+            // Under data-type="number" the empty key is converted by fn:number, so it is NaN and not the empty key (XSLT 2.0 section 13.1.2).
+            if (asNumber)
+            {
+                value = SortValue.Nan;
+            }
+
             return QueryStatus.Ok;
         }
 
