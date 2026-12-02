@@ -248,7 +248,7 @@ public class WriterBufferingTests
             }
         });
 
-        await Assert.That(failure.ObjectName).IsEqualTo(nameof(CharToByteWriter));
+        await Assert.That(failure.ObjectName).IsEqualTo(typeof(CharToByteWriter).FullName);
     }
 
     [Test]

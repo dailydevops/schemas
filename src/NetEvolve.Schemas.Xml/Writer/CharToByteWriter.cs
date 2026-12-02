@@ -38,6 +38,8 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
     }
 
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_scratch.Length == 0, this);
+
     internal void WriteBom()
     {
         var span = _bytes.GetSpan(2);
@@ -73,6 +75,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
             var free = _scratch.Length - _count;
             if (free == 0)
             {
+                ThrowIfDisposed();
                 Flush();
                 continue;
             }
@@ -90,6 +93,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     {
         if (_count == _scratch.Length)
         {
+            ThrowIfDisposed();
             Flush();
         }
 
@@ -99,6 +103,7 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     /// <summary>Encodes the characters collected so far into the byte buffer.</summary>
     internal void Flush()
     {
+        ThrowIfDisposed();
         if (_count == 0)
         {
             return;
