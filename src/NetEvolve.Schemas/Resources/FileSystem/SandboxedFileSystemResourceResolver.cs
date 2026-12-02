@@ -237,6 +237,14 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
                 return "a path segment is not a plain name";
             }
 
+            if (HasInvalidPathChar(segment, IsWindows))
+            {
+                // .NET Framework throws for these characters; such a name cannot exist, so keep a valid placeholder path.
+                exists = false;
+                path = Path.Combine(path, "_");
+                continue;
+            }
+
             path = Path.Combine(path, segment);
             var state = exists ? Probe(path) : PathState.Missing;
             if (state == PathState.Escapes)
@@ -288,7 +296,9 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
     }
 
     /// <summary>Returns whether <paramref name="segment"/> holds a character that makes the Windows path APIs of .NET Framework throw.</summary>
-    internal static bool HasInvalidPathChar(string segment, bool isWindows) => false;
+    internal static bool HasInvalidPathChar(string segment, bool isWindows) =>
+        isWindows && segment.AsSpan().IndexOfAny('"', '<', '>') >= 0
+        || isWindows && segment.AsSpan().IndexOfAny('|', '*', '?') >= 0;
 
     /// <summary>Returns the stored file name (last path segment of an entry) that differs from <paramref name="segment"/> only in letter case, or <see langword="null"/> when the exact name is stored or no name matches.</summary>
     internal static string? StoredName(IEnumerable<string> entries, string segment)
