@@ -303,6 +303,57 @@ public class AccumulatorRunTests
     }
 
     [Test]
+    public async Task ValueThatGrowsPerNode_IsStoppedByTheRetainedItemLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"()\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"($value, .)\"/></xsl:accumulator>";
+        var document = "<doc>" + string.Concat(Enumerable.Repeat("<e/>", 1_500)) + "</doc>";
+
+        // 1,500 values of 1 to 1,500 items are 1.1 million retained items.
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), document);
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task ValueOfOneRuleAboveTheSequenceLimit_IsStoppedByTheLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"()\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"1 to 1000001\"/></xsl:accumulator>";
+
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task ValueOfOneInitialValueAboveTheSequenceLimit_IsStoppedByTheLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"1 to 1000001\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"$value\"/></xsl:accumulator>";
+
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task SingleItemValuesOverManyNodes_AreNotCountedAsRetainedSequences()
+    {
+        var document = "<doc>" + string.Concat(Enumerable.Repeat("<item/>", 3_000)) + "</doc>";
+
+        var result = Validate(Inline("doc", "accumulator-after('c') = 3000"), document);
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task NestedAccumulatorBuild_KeepsTheContextItemOfTheOuterRuleBody()
     {
         const string declarations =
