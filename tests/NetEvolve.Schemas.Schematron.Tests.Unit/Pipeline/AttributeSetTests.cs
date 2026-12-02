@@ -157,6 +157,20 @@ public class AttributeSetTests
     }
 
     [Test]
+    public async Task Declarations_OfOneName_ExpandTheUsedSetsAtTheStartOfTheDeclarationThatNamesThem()
+    {
+        var validator = Inline(
+            Set("base", Attr("x", "base"))
+                + Set("s", Attr("x", "first"))
+                + Set("s", string.Empty, "base")
+                + Var("<xsl:element name=\"e\" namespace=\"\" use-attribute-sets=\"s\"/>"),
+            "$t/e/@x = 'base'"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task Declarations_OfOneName_AreMerged_TheLaterOverridesTheEarlier()
     {
         var validator = Inline(
