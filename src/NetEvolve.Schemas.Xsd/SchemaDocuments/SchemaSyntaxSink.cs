@@ -165,6 +165,12 @@ internal sealed class SchemaSyntaxSink : IXmlSink
                     $"The value '{text}' of the attribute '{local}' on '{rule.Name}' is not valid."
                 );
             }
+
+            // The types of the schema for schemas collapse white space (Datatypes, 4.3.6), so the consumers read the collapsed value.
+            if (attribute.Kind != SchemaAttributeKind.Any)
+            {
+                text = SchemaAttributeValues.Collapse(text);
+            }
         }
 
         if (_opaqueRule is not null)
