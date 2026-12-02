@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Declarations;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Attributes;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Attributes.AttributeStepHarness;
@@ -103,6 +104,25 @@ public class AttributeStepLifecycleTests
 
         await Assert.That(issues.IsStopped).IsTrue();
         await Assert.That(issues.Count).IsEqualTo(1);
+    }
+
+    // The defaults of a document share one expansion budget; each default used to start with a fresh one.
+    [Test]
+    public async Task Defaults_ShareOneExpansionBudgetForTheDocument_RaiseXml1109WhenItIsSpent()
+    {
+        const string subset =
+            "<!ELEMENT r ANY><!ENTITY e \"xxxxxxxx\"><!ATTLIST r a CDATA \"&e;\" b CDATA \"&e;\" c CDATA \"&e;\">";
+        var info = new XmlDoctypeInfo("r".AsSpan(), default, default, subset.AsSpan());
+        var error = DtdSubsetParser.Parse(in info, XmlReaderLimits.Default, out var declarations);
+
+        // Each default costs nine characters, the reference and its text, so the three defaults need 27 together.
+        var fits = Begin(declarations!, XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(27));
+        var spent = Begin(declarations!, XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(26));
+
+        await Assert.That(error).IsNull();
+        await Assert.That(fits.Collector.IsStopped).IsFalse();
+        await Assert.That(spent.Collector.IsStopped).IsTrue();
+        await Assert.That(spent.Issues[^1].Code).IsEqualTo(XmlErrorCodes.XML1109.Code);
     }
 
     private const int WarmupRuns = 5;
