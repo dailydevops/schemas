@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Attributes.DefaultAttributes;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -75,7 +76,7 @@ internal static class DefaultAttributeRules
             return null;
         }
 
-        group.Resolve(registry, reporter);
+        group.Resolve(registry, reporter, XsdVersion.V11);
         return group;
     }
 

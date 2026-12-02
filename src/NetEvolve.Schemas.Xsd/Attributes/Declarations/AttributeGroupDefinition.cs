@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Attributes.Declarations;
 
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -91,11 +92,13 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
     /// <summary>Resolves the nested references of this group, and of the groups it reaches, exactly once.</summary>
     /// <param name="registry">The registry that holds the groups.</param>
     /// <param name="reporter">The reporter for unresolved references, cycles, duplicate uses, and wildcard intersections.</param>
-    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter)
+    /// <param name="version">The XSD version; a cycle of attribute group references is an error in XSD 1.0 only.</param>
+    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter, XsdVersion version)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(reporter);
 
+        _ = version;
         if (_state != ResolveState.Unresolved)
         {
             return;
@@ -135,7 +138,7 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
                 continue;
             }
 
-            nested.Resolve(registry, reporter);
+            nested.Resolve(registry, reporter, version);
             AddUses(nested._uses, all, declarations, reporter, direct: false);
             Intersect(ref wildcard, ref failed, nested.AttributeWildcard, reporter);
         }
