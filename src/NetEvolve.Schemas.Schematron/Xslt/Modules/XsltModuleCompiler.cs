@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -277,6 +278,9 @@ internal static class XsltModuleCompiler
                 return true;
             case XsltAttributeSetDeclaration:
                 // The sets of a name merge when an instruction uses them, from the table of the module set (#34).
+                return true;
+            case XsltSerializationDeclaration:
+                // Parsed and checked, then ignored: nothing applies the serialization declarations to the SVRL output (#33).
                 return true;
             case XsltNamespaceAliasDeclaration:
                 // The table that the literal result elements read is built before the bodies compile; the conflicts are checked at the end.
