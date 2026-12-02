@@ -43,13 +43,26 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
     {
         ArgumentNullException.ThrowIfNull(simpleType);
 
+        HashSet<SimpleTypeDefinition>? rejected = null;
+        return Assess(simpleType, lexical, out memberIndex, ref rejected);
+    }
+
+    // The rejected set holds the definitions that did not accept this lexical form already, so a member that several unions share is assessed
+    // once per call; it is created on demand and belongs to one lexical form.
+    private DatatypeResult Assess(
+        IXsdComponent simpleType,
+        ReadOnlySpan<char> lexical,
+        out int memberIndex,
+        ref HashSet<SimpleTypeDefinition>? rejected
+    )
+    {
         memberIndex = -1;
         switch (simpleType)
         {
             case XsdBuiltInType { Descriptor: { } descriptor }:
                 return descriptor.Validate(lexical);
             case SimpleTypeDefinition definition:
-                return AssessDefinition(definition, lexical, out memberIndex);
+                return AssessDefinition(definition, lexical, out memberIndex, ref rejected);
             default:
                 return DatatypeResult.Valid;
         }
@@ -58,7 +71,8 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
     private DatatypeResult AssessDefinition(
         SimpleTypeDefinition definition,
         ReadOnlySpan<char> lexical,
-        out int memberIndex
+        out int memberIndex,
+        ref HashSet<SimpleTypeDefinition>? rejected
     )
     {
         memberIndex = -1;
@@ -67,12 +81,12 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
             case DatatypeVariety.List:
                 return AssessOwn(definition, lexical, AssessList(definition.ItemType, lexical));
             case DatatypeVariety.Union:
-                var union = AssessUnion(definition, lexical, out memberIndex);
+                var union = AssessUnion(definition, lexical, out memberIndex, ref rejected);
                 var own = AssessOwn(definition, lexical, union);
                 memberIndex = own.IsValid ? memberIndex : -1;
                 return own;
             default:
-                return AssessRestriction(definition, lexical, out memberIndex);
+                return AssessRestriction(definition, lexical, out memberIndex, ref rejected);
         }
     }
 
@@ -81,7 +95,8 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
     private DatatypeResult AssessRestriction(
         SimpleTypeDefinition definition,
         ReadOnlySpan<char> lexical,
-        out int memberIndex
+        out int memberIndex,
+        ref HashSet<SimpleTypeDefinition>? rejected
     )
     {
         memberIndex = -1;
@@ -113,7 +128,7 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
 
             if (baseType.Variety is DatatypeVariety.List or DatatypeVariety.Union)
             {
-                result = AssessDefinition(baseType, lexical, out memberIndex);
+                result = AssessDefinition(baseType, lexical, out memberIndex, ref rejected);
                 break;
             }
 
@@ -156,15 +171,28 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
         return DatatypeResult.Valid;
     }
 
-    private DatatypeResult AssessUnion(SimpleTypeDefinition union, ReadOnlySpan<char> lexical, out int memberIndex)
+    private DatatypeResult AssessUnion(
+        SimpleTypeDefinition union,
+        ReadOnlySpan<char> lexical,
+        out int memberIndex,
+        ref HashSet<SimpleTypeDefinition>? rejected
+    )
     {
         for (var i = 0; i < union.MemberTypes.Count; i++)
         {
-            if (Assess(union.MemberTypes[i], lexical, out _).IsValid)
+            var member = union.MemberTypes[i];
+            if (rejected is not null && rejected.Contains(member))
+            {
+                continue;
+            }
+
+            if (Assess(member, lexical, out _, ref rejected).IsValid)
             {
                 memberIndex = i;
                 return DatatypeResult.Valid;
             }
+
+            _ = (rejected ??= []).Add(member);
         }
 
         memberIndex = -1;
