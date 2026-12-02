@@ -164,11 +164,17 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     )
     {
         var fixedValues = new string?[definitions.Count];
+        var enumerations = new DtdTokenSet?[definitions.Count];
         var required = new List<int>();
         for (var i = 0; i < definitions.Count; i++)
         {
             var definition = definitions[i];
             CheckDuplicateTokens(context, element, definition);
+            if (definition.Type == DtdAttributeType.Enumeration)
+            {
+                enumerations[i] = DtdTokenSet.Create(definition.Values);
+            }
+
             if (definition.DefaultKind == DtdDefaultKind.Required)
             {
                 required.Add(i);
@@ -213,7 +219,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             }
         }
 
-        return new ElementRules(new DtdElementAttributes(definitions), fixedValues, [.. required]);
+        return new ElementRules(new DtdElementAttributes(definitions), fixedValues, enumerations, [.. required]);
     }
 
     private static void CheckDuplicateTokens(
@@ -317,7 +323,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                 CheckNameTokens(context, in attribute);
                 break;
             case DtdAttributeType.Enumeration:
-                CheckEnumeration(context, in attribute, definition);
+                CheckEnumeration(context, in attribute, rules.Enumerations[index]!);
                 break;
             default:
                 break;
@@ -332,10 +338,10 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     private static void CheckEnumeration(
         DtdValidationContext context,
         in ValidationAttributeInfo attribute,
-        DtdAttributeDefinition definition
+        DtdTokenSet tokens
     )
     {
-        if (DtdAttributeValues.Contains(definition.Values, attribute.Value.Span))
+        if (tokens.Contains(attribute.Value.Span))
         {
             return;
         }
@@ -398,16 +404,24 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     // definition index, and the indexes of the required attributes.
     private sealed class ElementRules
     {
-        internal ElementRules(DtdElementAttributes attributes, string?[] fixedValues, int[] required)
+        internal ElementRules(
+            DtdElementAttributes attributes,
+            string?[] fixedValues,
+            DtdTokenSet?[] enumerations,
+            int[] required
+        )
         {
             Attributes = attributes;
             Fixed = fixedValues;
+            Enumerations = enumerations;
             Required = required;
         }
 
         internal DtdElementAttributes Attributes { get; }
 
         internal string?[] Fixed { get; }
+
+        internal DtdTokenSet?[] Enumerations { get; }
 
         internal int[] Required { get; }
     }
