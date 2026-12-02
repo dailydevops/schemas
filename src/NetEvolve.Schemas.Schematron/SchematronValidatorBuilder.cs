@@ -38,9 +38,14 @@ public sealed class SchematronValidatorBuilder
     private readonly List<HostFunctionRegistration> _hostFunctions = [];
     private readonly SchematronExtensionRegistry _extensions = new();
     private SeverityFilter? _severityFilter;
+    private readonly SchematronCompileOptions _compileOptions;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
 
-    internal SchematronValidatorBuilder(SchemaSourceHolder source) => _source = source;
+    internal SchematronValidatorBuilder(SchemaSourceHolder source, SchematronCompileOptions? compileOptions = null)
+    {
+        _source = source;
+        _compileOptions = compileOptions ?? SchematronCompileOptions.Default;
+    }
 
     /// <summary>Gets the phase: an id, <c>#ALL</c>, or <c>#DEFAULT</c> (the default, meaning <c>defaultPhase</c> or <c>#ALL</c>).</summary>
     public string Phase => _phase;
@@ -225,7 +230,8 @@ public sealed class SchematronValidatorBuilder
             _dtdProcessing,
             [.. _hostFunctions],
             _extensions.Snapshot(),
-            _xsltAssertions
+            _xsltAssertions,
+                        _compileOptions
         );
 
         return new SchematronValidator(

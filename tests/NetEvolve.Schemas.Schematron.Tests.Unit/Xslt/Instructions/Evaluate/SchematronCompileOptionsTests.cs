@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Evaluate;
 
 using System;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron;
 
@@ -69,4 +71,27 @@ public class SchematronCompileOptionsTests
         await Assert
             .That(() => SchemaValidator.ForSchematron("<schema/>".AsSpan(), null, null!))
             .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task EntryPoint_OptionsOverloads_MirrorTheFiveSourceKindsWithARequiredOptionsParameter()
+    {
+        var overloads = typeof(SchematronSchemaValidatorExtensions)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(method =>
+                string.Equals(method.Name, "ForSchematron", StringComparison.Ordinal)
+                && method.GetParameters().Length == 3
+            )
+            .ToArray();
+
+        await Assert.That(overloads.Length).IsEqualTo(5);
+        foreach (var overload in overloads)
+        {
+            var parameters = overload.GetParameters();
+            await Assert.That(parameters[1].Name).IsEqualTo("systemId");
+            await Assert.That(parameters[1].IsOptional).IsFalse();
+            await Assert.That(parameters[2].Name).IsEqualTo("options");
+            await Assert.That(parameters[2].ParameterType).IsEqualTo(typeof(SchematronCompileOptions));
+            await Assert.That(parameters[2].IsOptional).IsFalse();
+        }
+    }
 }

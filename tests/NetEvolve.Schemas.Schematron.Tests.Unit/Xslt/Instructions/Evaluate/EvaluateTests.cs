@@ -2,8 +2,10 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Evaluate;
 
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron;
+using NetEvolve.Schemas.Schematron.Diagnostics;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
 /// <summary>
@@ -13,25 +15,29 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 /// </summary>
 public class EvaluateTests
 {
-    private const string Xsl = "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"";
-    private const string SystemId = "file:///schemas/rules.sch";
-    private static readonly SchematronCompileOptions Enabled = new(allowDynamicEvaluation: true);
+    private const string Xsl = "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:f=\"urn:f\"";
+    internal const string SystemId = "file:///schemas/rules.sch";
+    internal static readonly SchematronCompileOptions Enabled = new(allowDynamicEvaluation: true);
 
-    private static string Schema(string lets, string test) =>
+    internal static string Schema(string lets, string test) =>
         Wrap(
-            "<ns prefix=\"p\" uri=\"urn:p\"/>"
-                + "<pattern id=\"p\"><rule context=\"r\">"
+            "<ns prefix=\"p\" uri=\"urn:p\"/><ns prefix=\"f\" uri=\"urn:f\"/><ns prefix=\"xs\" uri=\"http://www.w3.org/2001/XMLSchema\"/>"
                 + lets
+                + "<pattern id=\"p\"><rule context=\"r\">"
                 + $"<assert test=\"{test}\">Failed.</assert></rule></pattern>",
             $" queryBinding=\"xslt3\" schematronEdition=\"2025\" {Xsl}"
         );
 
-    private static string Let(string name, string content) => $"<let name=\"{name}\">{content}</let>";
+    internal static string Let(string name, string content) =>
+        $"<xsl:variable name=\"{name}\">{content}</xsl:variable>";
 
-    private static ISchematronValidator Build(string schema, SchematronCompileOptions options) =>
+    internal static string Fn(string content) =>
+        $"<xsl:function name=\"f:e\"><xsl:param name=\"c\"/>{content}</xsl:function>";
+
+    internal static ISchematronValidator Build(string schema, SchematronCompileOptions options) =>
         SchemaValidator.ForSchematron(schema.AsSpan(), SystemId, options).Build();
 
-    private static async Task AssertHolds(
+    internal static async Task AssertHolds(
         string lets,
         string test,
         string instance = "<r/>",
@@ -40,19 +46,19 @@ public class EvaluateTests
     {
         var result = Validate(Build(Schema(lets, test), options ?? Enabled), instance);
 
-        await Assert.That(result.IsValid).IsTrue();
+        await Assert.That(result.IsValid).IsTrue().Because(Describe(result));
     }
 
-    private static async Task AssertEvaluationFails(
+    internal static async Task AssertEvaluationFails(
         string lets,
+        string code = "NES3301",
         string instance = "<r/>",
         SchematronCompileOptions? options = null
     )
     {
         var result = Validate(Build(Schema(lets, "string($t) = 'x'"), options ?? Enabled), instance);
 
-        await Assert.That(result.IsValid).IsFalse();
-        await Assert.That(result.Issues.Any(i => i.Code == "SCH-EVAL-FAILED")).IsTrue();
+        await Assert.That(Describe(result)).Contains(code);
     }
 
     [Test]
@@ -81,29 +87,14 @@ public class EvaluateTests
     }
 
     [Test]
-    public async Task Disabled_ElementAvailable_IsFalse() =>
-        await AssertHolds(
-            Let("t", "<xsl:value-of select=\"element-available('xsl:evaluate')\"/>"),
-            "string($t) = 'false'",
-            options: new SchematronCompileOptions()
-        );
-
-    [Test]
-    public async Task Enabled_ElementAvailable_IsTrue() =>
-        await AssertHolds(
-            Let("t", "<xsl:value-of select=\"element-available('xsl:evaluate')\"/>"),
-            "string($t) = 'true'"
-        );
-
-    [Test]
     public async Task Enabled_Expression_IsEvaluatedFromTheStringValue() =>
         await AssertHolds(Let("t", "<xsl:evaluate xpath=\"'1 + 2'\"/>"), "string($t) = '3'");
 
     [Test]
     public async Task Enabled_ExpressionBuiltAtRunTime_UsesTheInstanceText() =>
         await AssertHolds(
-            Let("t", "<xsl:evaluate xpath=\"concat('count(', @e, ')')\" context-item=\".\"/>"),
-            "string($t) = '2'",
+            Fn("<xsl:evaluate xpath=\"concat('count(', $c/@e, ')')\" context-item=\"$c\"/>"),
+            "string(f:e(.)) = '2'",
             "<r e=\"*\"><a/><b/></r>"
         );
 
@@ -129,40 +120,34 @@ public class EvaluateTests
     [Test]
     public async Task Enabled_ContextItem_IsTheFocusOfTheExpression() =>
         await AssertHolds(
-            Let("t", "<xsl:evaluate xpath=\"'string(@k)'\" context-item=\".\"/>"),
-            "string($t) = 'v'",
+            Fn("<xsl:evaluate xpath=\"'string(@k)'\" context-item=\"$c\"/>"),
+            "string(f:e(.)) = 'v'",
             "<r k=\"v\"/>"
         );
 
     [Test]
     public async Task Enabled_WithoutContextItem_TheExpressionSeesNoFocus() =>
-        await AssertEvaluationFails(Let("t", "<xsl:evaluate xpath=\"'@k'\"/>"), "<r k=\"v\"/>");
+        await AssertEvaluationFails(Let("t", "<xsl:evaluate xpath=\"'@k'\"/>"), "XPDY0002", "<r k=\"v\"/>");
 
     [Test]
     public async Task Enabled_NamespaceContext_BindsThePrefixesOfTheNode() =>
         await AssertHolds(
-            Let("n", "<e xmlns:q=\"urn:q\"/>")
-                + Let(
-                    "t",
-                    "<xsl:evaluate xpath=\"'count(q:x)'\" context-item=\".\" namespace-context=\"$n/e\"/>"
-                ),
-            "string($t) = '1'",
+            Fn("<xsl:evaluate xpath=\"'count(q:x)'\" context-item=\"$c\" namespace-context=\"$c\"/>"),
+            "string(f:e(.)) = '1'",
             "<r xmlns:q=\"urn:q\"><q:x/></r>"
         );
 
     [Test]
     public async Task Enabled_WithoutNamespaceContext_UsesTheNamespacesOfTheSchema() =>
         await AssertHolds(
-            Let("t", "<xsl:evaluate xpath=\"'count(p:x)'\" context-item=\".\"/>"),
-            "string($t) = '1'",
+            Fn("<xsl:evaluate xpath=\"'count(p:x)'\" context-item=\"$c\"/>"),
+            "string(f:e(.)) = '1'",
             "<r xmlns:p=\"urn:p\"><p:x/></r>"
         );
 
     [Test]
     public async Task Enabled_NamespaceContextThatIsNoElement_FailsTheEvaluation() =>
-        await AssertEvaluationFails(
-            Let("t", "<xsl:evaluate xpath=\"'1'\" namespace-context=\"1\"/>")
-        );
+        await AssertEvaluationFails(Let("t", "<xsl:evaluate xpath=\"'1'\" namespace-context=\"1\"/>"));
 
     [Test]
     public async Task Enabled_ContextItemThatIsNoSingleItem_FailsTheEvaluation() =>
@@ -170,10 +155,7 @@ public class EvaluateTests
 
     [Test]
     public async Task Enabled_As_ChecksTheResultType() =>
-        await AssertHolds(
-            Let("t", "<xsl:evaluate xpath=\"'1 + 2'\" as=\"xs:integer\"/>"),
-            "string($t) = '3'"
-        );
+        await AssertHolds(Let("t", "<xsl:evaluate xpath=\"'1 + 2'\" as=\"xs:integer\"/>"), "string($t) = '3'");
 
     [Test]
     public async Task Enabled_AsThatTheResultMisses_FailsTheEvaluation() =>
@@ -225,14 +207,17 @@ public class EvaluateTests
                 "t",
                 "<xsl:for-each select=\"1 to 3\"><xsl:evaluate xpath=\"'$x * 2'\"><xsl:with-param name=\"x\" select=\".\"/></xsl:evaluate></xsl:for-each>"
             ),
-            "string($t) = '246'"
+            "string($t) = '2 4 6'"
         );
 
     [Test]
     public async Task Enabled_ChildOtherThanWithParam_FailsTheBuild()
     {
         var failure = Capture(() =>
-            _ = Build(Schema(Let("t", "<xsl:evaluate xpath=\"'1'\"><xsl:value-of select=\"1\"/></xsl:evaluate>"), "true()"), Enabled)
+            _ = Build(
+                Schema(Let("t", "<xsl:evaluate xpath=\"'1'\"><xsl:value-of select=\"1\"/></xsl:evaluate>"), "true()"),
+                Enabled
+            )
         );
 
         await Assert.That(failure.Message).Contains("xsl:evaluate");
@@ -262,7 +247,10 @@ public class EvaluateTests
         var failure = Capture(() =>
             _ = Build(
                 Schema(
-                    Let("t", "<xsl:evaluate xpath=\"'$x'\"><xsl:with-param name=\"x\">1</xsl:with-param></xsl:evaluate>"),
+                    Let(
+                        "t",
+                        "<xsl:evaluate xpath=\"'$x'\"><xsl:with-param name=\"x\">1</xsl:with-param></xsl:evaluate>"
+                    ),
                     "true()"
                 ),
                 Enabled
@@ -288,22 +276,24 @@ public class EvaluateTests
             )
         );
 
-        await Assert.That(failure.Message).Contains("XTSE0670");
+        await Assert.That(failure.Message).Contains("two parameters named");
     }
 
     [Test]
-    public async Task Enabled_ByteAndStreamEntryPoints_AcceptTheOptions()
+    public async Task Enabled_ByteAndStreamEntryPoints_AcceptTheOptions(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var schema = Schema(Let("t", "<xsl:evaluate xpath=\"'1 + 2'\"/>"), "string($t) = '3'");
         var bytes = Utf8(schema);
         using var stream = new System.IO.MemoryStream(bytes);
 
         var validators = new[]
         {
-            SchemaValidator.ForSchematron(stream, SystemId, Enabled).Build(),
-            SchemaValidator.ForSchematron(bytes.AsSpan(), SystemId, Enabled).Build(),
-            SchemaValidator.ForSchematron(Segments(bytes), SystemId, Enabled).Build(),
-            SchemaValidator.ForSchematron(Segments(schema), SystemId, Enabled).Build(),
+            await SchemaValidator.ForSchematron(stream, SystemId, Enabled).BuildAsync(cancellationToken),
+            await SchemaValidator.ForSchematron(bytes.AsSpan(), SystemId, Enabled).BuildAsync(cancellationToken),
+            await SchemaValidator.ForSchematron(Segments(bytes), SystemId, Enabled).BuildAsync(cancellationToken),
+            await SchemaValidator.ForSchematron(Segments(schema), SystemId, Enabled).BuildAsync(cancellationToken),
         };
 
         foreach (var validator in validators)

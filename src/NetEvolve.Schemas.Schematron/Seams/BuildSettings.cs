@@ -16,7 +16,8 @@ internal sealed class BuildSettings
         bool dtdProcessing = false,
         IReadOnlyList<HostFunctionRegistration>? hostFunctions = null,
         IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null,
-        bool xsltAssertions = false
+        bool xsltAssertions = false,
+        SchematronCompileOptions? compileOptions = null
     )
     {
         ArgumentNullException.ThrowIfNull(phase);
@@ -33,6 +34,7 @@ internal sealed class BuildSettings
         HostFunctions = hostFunctions ?? [];
         Extensions = extensions ?? new Dictionary<XPathQName, SchematronExtensionInstruction>();
         XsltAssertions = xsltAssertions;
+        CompileOptions = compileOptions ?? SchematronCompileOptions.Default;
     }
 
     internal string Phase { get; }
@@ -57,4 +59,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the extension instructions that the caller registered for this build (#1712).</summary>
     internal IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction> Extensions { get; }
+
+    /// <summary>Gets the options of the compile entry point (#22).</summary>
+    internal SchematronCompileOptions CompileOptions { get; }
 }

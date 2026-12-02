@@ -242,6 +242,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:on-completion` | child of `xsl:iterate` | 5 | Runs without a focus when the items are used up, not after `xsl:break`; `select` or a sequence constructor. |
 | `xsl:break` | instruction | 5 | Only in tail position of the body of `xsl:iterate`, also through `xsl:if` and `xsl:choose` (`XTSE3120`); `select` or a sequence constructor. |
 | `xsl:next-iteration` | instruction | 5 | Only in tail position (`XTSE3120`); its `xsl:with-param` children name parameters of the loop (`XTSE3130`), take `select` only, and are all evaluated before any is bound; a parameter that is not supplied keeps its value. |
+| `xsl:evaluate` | instruction | 5 | Off by default: without `SchematronCompileOptions.AllowDynamicEvaluation` the build fails with `NES3204`, `dynamic evaluation is disabled` ([#22](https://github.com/dailydevops/schemas/issues/22)). When on, the `xpath` expression yields one `xs:string` that is compiled at run time through the XPath binding with a restricted static context: only the `xsl:with-param` variables (`select` only, evaluated in the focus of the instruction), the namespaces of the element that `namespace-context` selects (the namespaces of the schema without it), and no enclosing local variable. `context-item` selects the focus (without it the expression has none), and `as` is limited to `xs:string`, `xs:boolean`, `xs:double`, and `xs:integer`. A text longer than `MaxDynamicExpressionLength`, a compile error, a wrong result type, and an evaluation error are `XTDE3160` at the element; compiled expressions sit in a cache of at most `MaxCompiledExpressionCache` entries per validator (least recently used first). `base-uri`, `schema-aware`, and `xpath-default-namespace` are rejected, and `xsl:fallback` children are ignored. |
 | `xsl:map` | instruction | 5 | The content must produce maps only (XTTE3375); the result merges their entries and a shared key is the dynamic error XTDE3365. `on-duplicates` is an expression that evaluates to a function item (compiled as XPath 3.1 under `xslt3`) and is called with the existing and the new value for each shared key; the rest of the `xslt3` expressions stay XPath 2.0 ([#1626](https://github.com/dailydevops/schemas/issues/1626)). |
 | `xsl:map-entry` | instruction | 5 | `key` is an expression that is atomized (`data`) and must give one atomic item (XPTY0004 otherwise); the value is `select` or the sequence constructor, not both (XTSE3280) ([#38](https://github.com/dailydevops/schemas/issues/38)). |
 | `xsl:try` | instruction | 5 | The body or the `select` attribute, then one or more `xsl:catch` ([#21](https://github.com/dailydevops/schemas/issues/21)). The output of the body is held back and dropped when a dynamic error is caught (`rollback-output="no"` writes straight through); `xsl:attribute` and `xsl:namespace` directly in the body need `rollback-output="no"`. Limit violations, denied resources, and cancellation are never caught. |
@@ -285,7 +286,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 
 | Element | Deferral |
 | --- | --- |
-| `xsl:evaluate` | DEF-10 ([#22](https://github.com/dailydevops/schemas/issues/22)) |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
@@ -326,6 +326,21 @@ The builder that `ForSchematron` returns takes the options of a build:
 | `WithResolver` | Sets the `IResourceResolver` for external resources; the default is `DenyAllResourceResolver`. |
 
 `WithReportSink` is a method of the built validator, not of the builder: it returns the view that delivers the events of a validation to an `ISchematronReportSink`, see [SVRL](#svrl).
+
+### Compile options and `xsl:evaluate`
+
+The overloads `ForSchematron(schema, systemId, options)` take a `SchematronCompileOptions` (issue [#22](https://github.com/dailydevops/schemas/issues/22)); the overloads without it keep the defaults.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `AllowDynamicEvaluation` | `false` | Compiles `xsl:evaluate` at run time. The expression text is data-driven input, so the switch is off: a schema that uses the element then fails the build with the message that dynamic evaluation is disabled. There is no allow-list or callback. |
+| `MaxDynamicExpressionLength` | 4096 | The longest expression text in characters; a longer one fails the evaluation. |
+| `MaxCompiledExpressionCache` | 64 | The most compiled expressions that one validator keeps; the least recently used entry goes first. |
+
+```csharp
+var options = new SchematronCompileOptions(allowDynamicEvaluation: true);
+var validator = await SchemaValidator.ForSchematron(schema, systemId, options).BuildAsync(cancellationToken);
+```
 
 ### Severity filter
 

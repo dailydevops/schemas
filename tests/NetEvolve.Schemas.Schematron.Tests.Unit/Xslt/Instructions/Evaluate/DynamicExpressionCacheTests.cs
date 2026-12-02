@@ -42,5 +42,7 @@ public class DynamicExpressionCacheTests
 
     [Test]
     public async Task GetOrAdd_NullFactory_Throws() =>
-        await Assert.That(() => new DynamicExpressionCache<string>(1).GetOrAdd("a", null!)).Throws<ArgumentNullException>();
+        await Assert
+            .That(() => new DynamicExpressionCache<string>(1).GetOrAdd("a", null!))
+            .Throws<ArgumentNullException>();
 }
