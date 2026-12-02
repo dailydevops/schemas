@@ -22,8 +22,7 @@ using NetEvolve.Schemas.Xsd.Elements;
 /// </para>
 /// <para>
 /// Two element members of one expanded name are also reported as <c>cos-nonambig</c> (Unique Particle Attribution), located at
-/// the later member (where the validator finds the duplicate) and naming both locations, in 1.0 and 1.1 mode. Limitations: the other rules are a no-op in 1.1 mode,
-/// where the relaxed rule is XSD-19 (#275); an element member against a wildcard member of a 1.1 all group is not reported, as
+/// the later member (where the validator finds the duplicate) and naming both locations, in 1.0 and 1.1 mode. In 1.1 mode the relaxed rule of Structures 1.1, 3.8.6.2 applies: an <c>all</c> group is the content of a complex type (occurring at most once) or the model group of a definition, a member is an element, a wildcard, or an <c>all</c> group that occurs exactly once. Limitations: an element member against a wildcard member of a 1.1 all group is not reported, as
 /// the element wins there.
 /// </para>
 /// </remarks>
@@ -69,11 +68,7 @@ internal static class AllGroupLimits10
             case ModelGroup group:
                 if (group.Compositor == ModelGroupCompositor.All)
                 {
-                    if (strict)
-                    {
-                        CheckPlacement(particle, isContent, reporter);
-                    }
-
+                    CheckPlacement(particle, isContent, strict, reporter);
                     CheckMembers(group, strict, reporter);
                 }
                 else
@@ -82,8 +77,8 @@ internal static class AllGroupLimits10
                 }
 
                 break;
-            case ModelGroupDefinition { ModelGroup.Compositor: ModelGroupCompositor.All } when strict:
-                CheckPlacement(particle, isContent, reporter);
+            case ModelGroupDefinition { ModelGroup.Compositor: ModelGroupCompositor.All }:
+                CheckPlacement(particle, isContent, strict, reporter);
                 break;
         }
     }
@@ -108,7 +103,7 @@ internal static class AllGroupLimits10
         }
     }
 
-    private static void CheckPlacement(Particle particle, bool isContent, XsdIssueReporter reporter)
+    private static void CheckPlacement(Particle particle, bool isContent, bool strict, XsdIssueReporter reporter)
     {
         if (!isContent)
         {
@@ -118,7 +113,7 @@ internal static class AllGroupLimits10
                 "An all group must be the whole content of a complex type or of a group definition."
             );
         }
-        else if (particle.MaxOccurs != 1)
+        else if (strict ? particle.MaxOccurs != 1 : particle.MaxOccurs > 1)
         {
             Report(reporter, particle, "An all group as the content of a complex type must occur exactly once.");
         }
@@ -158,6 +153,7 @@ internal static class AllGroupLimits10
 
             if (!strict)
             {
+                CheckRelaxedMember(member, reporter);
                 continue;
             }
 
@@ -175,6 +171,35 @@ internal static class AllGroupLimits10
                     Report(reporter, member, "An all group must not contain a model group in strict 1.0 mode.");
                     break;
             }
+        }
+    }
+
+    // XSD 1.1 (3.8.6.2): a member is an element, a wildcard, or an all group that occurs exactly once, inline or through a reference.
+    // The members of a referenced definition are checked with the definition.
+    private static void CheckRelaxedMember(Particle member, XsdIssueReporter reporter)
+    {
+        var inner = member.Term switch
+        {
+            ModelGroup group => group,
+            ModelGroupDefinition definition => definition.ModelGroup,
+            _ => null,
+        };
+        if (member.Term is not (ModelGroup or ModelGroupDefinition))
+        {
+            return;
+        }
+
+        if (inner is not { Compositor: ModelGroupCompositor.All } || member.MinOccurs != 1 || member.MaxOccurs != 1)
+        {
+            Report(
+                reporter,
+                member,
+                "A member of an all group must be an element, a wildcard, or an all group that occurs exactly once."
+            );
+        }
+        else if (member.Term is ModelGroup)
+        {
+            CheckMembers(inner, false, reporter);
         }
     }
 

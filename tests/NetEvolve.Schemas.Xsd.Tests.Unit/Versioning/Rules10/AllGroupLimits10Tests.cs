@@ -134,7 +134,7 @@ public class AllGroupLimits10Tests
 
         await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(1);
         await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-all-limited"));
-        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(2);
+        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(3);
     }
 
     [Test]
