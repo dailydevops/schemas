@@ -194,7 +194,7 @@ public class LetContentSlotTests
         _ = run.TryGetValue(0, out var value);
         _ = value[0].TryGetNode(out var node);
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(node.Kind).IsEqualTo(XdmNodeKind.Document);
+        await Assert.That(node.Kind).IsEqualTo(XdmNodeKind.Element);
     }
 
     [Test]
