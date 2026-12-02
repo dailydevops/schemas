@@ -420,6 +420,8 @@ internal sealed class XPathQueryRun
 
     public void ExitFunction() => (CurrentGroup, CurrentGroupingKey, RegexGroups) = _saved.Pop();
 
+    public bool TryChargeWork(long units) => _workBudget is null || _workBudget.Charge(units);
+
     public void FailWith(in SchematronProblem problem)
     {
         _problem = problem;
