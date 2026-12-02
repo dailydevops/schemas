@@ -33,7 +33,11 @@ internal sealed partial class StreamingValidator
 
     private IXsdComponent SelectAlternative(ElementFrame frame, TypeTable table, IXsdComponent declared)
     {
-        _alternativeEvaluator ??= new TypeAlternativeEvaluator();
+        _alternativeEvaluator ??= new TypeAlternativeEvaluator
+        {
+            CancellationToken = _cancellationToken,
+            WorkBudget = WorkBudget,
+        };
         var selection = _alternativeEvaluator.Select(
             table,
             declared,

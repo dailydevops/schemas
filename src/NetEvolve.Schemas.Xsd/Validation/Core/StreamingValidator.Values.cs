@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Core;
 
 using System;
+using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Components;
@@ -186,7 +188,11 @@ internal sealed partial class StreamingValidator
             definition,
             value.ToString(),
             _assessor,
-            _facetContext ??= new XPathEvaluationContext(),
+            _facetContext ??= new XPathEvaluationContext
+            {
+                CancellationToken = _cancellationToken,
+                WorkBudget = WorkBudget,
+            },
             location,
             _reporter
         );

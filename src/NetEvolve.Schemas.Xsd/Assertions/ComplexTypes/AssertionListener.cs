@@ -3,12 +3,14 @@ namespace NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
@@ -73,7 +75,10 @@ internal sealed class AssertionListener : ValidationListener
     private XmlNameTable? _names;
     private XsdIssueReporter? _reporter;
     private long _limit;
+    private long _buffered;
     private XPathEvaluationContext? _context;
+    private CancellationToken _token;
+    private XPathWorkBudget? _budget;
 
     // The namespace declarations in scope at the current element, the marks of the open elements, and the declarations of the start tag
     // that is being read; a subtree that starts below the root of the document gets the declarations of its ancestors from here.
@@ -118,6 +123,9 @@ internal sealed class AssertionListener : ValidationListener
         _names = context.Names;
         _reporter = context.Reporter;
         _limit = context.Limits.MaxInputSize;
+        _buffered = 0;
+        _token = context.CancellationToken;
+        _budget = context.WorkBudget;
     }
 
     /// <inheritdoc />
@@ -333,6 +341,7 @@ internal sealed class AssertionListener : ValidationListener
         }
 
         _count--;
+        _buffered -= last.Characters;
         if (last.Builder is { } builder)
         {
             Evaluate(last, builder.Complete(), info);
@@ -384,19 +393,25 @@ internal sealed class AssertionListener : ValidationListener
         && string.Equals(_names!.GetString(name.NamespaceUri), XsiNamespace, StringComparison.Ordinal)
         && _names.GetString(name.Local) is "type" or "nil" or "schemaLocation" or "noNamespaceSchemaLocation";
 
-    // The characters of the attribute values and the text are what MaxInputSize counts for char input; a subtree above it is dropped.
+    // The characters of the attribute values and the text are what MaxInputSize counts for char input. Every open subtree holds its own copy
+    // of what lies below it, so the copies of all open subtrees are summed: the buffers of a run stay within MaxInputSize, and the subtree
+    // that passes it is dropped. A subtree gives its characters back when it ends or is dropped.
     private bool Charge(Subtree subtree, int characters)
     {
         subtree.Characters += characters;
-        if (subtree.Characters <= _limit)
+        _buffered += characters;
+        if (_buffered <= _limit)
         {
             return true;
         }
 
+        _buffered -= subtree.Characters;
+        subtree.Characters = 0;
+
         _reporter!.Report(
             LimitRule,
             subtree.Location,
-            "The subtree of an element with assertions exceeds MaxInputSize of "
+            "The subtrees of the elements with assertions exceed MaxInputSize of "
                 + _limit.ToString(CultureInfo.InvariantCulture)
                 + " characters, so its assertions are not evaluated."
         );
@@ -410,6 +425,8 @@ internal sealed class AssertionListener : ValidationListener
         var node = XdmItem.FromNode(new XPathNode(tree.Document));
         var value = ValueOf(subtree, info);
         var context = _context ??= new XPathEvaluationContext();
+        context.CancellationToken = _token;
+        context.WorkBudget = _budget;
         var source = new AnnotationSource(subtree.Annotator!.Table, tree, _assessor);
         var assertions = subtree.Assertions!;
         for (var i = 0; i < assertions.Count; i++)
@@ -482,6 +499,7 @@ internal sealed class AssertionListener : ValidationListener
         }
 
         _count = 0;
+        _buffered = 0;
         while (_spare.Count > 0)
         {
             _spare.Pop().Dispose();

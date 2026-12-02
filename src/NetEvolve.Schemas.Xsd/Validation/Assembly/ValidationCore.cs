@@ -271,7 +271,8 @@ internal sealed class ValidationCore : IValidationCore
                 readerLimits: _core._options.Limits,
                 facetAssertions: _core._facetAssertions,
                 typeAlternatives: _core._hasTypeAlternatives,
-                hints: hints
+                hints: hints,
+                cancellationToken: _cancellationToken
             );
 
             return new SessionSink(validator, _cancellationToken);

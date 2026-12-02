@@ -1,12 +1,14 @@
 namespace NetEvolve.Schemas.Xsd.TypeAlternatives;
 
 using System;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -35,6 +37,18 @@ internal sealed class TypeAlternativeEvaluator : IDisposable
 {
     private readonly XmlTreeBuilder _builder = new(trackPositions: false);
     private readonly XPathEvaluationContext _context = new();
+
+    /// <summary>Sets the token of the run, which the evaluations observe.</summary>
+    internal CancellationToken CancellationToken
+    {
+        set => _context.CancellationToken = value;
+    }
+
+    /// <summary>Sets the work budget the evaluations of the run share.</summary>
+    internal XPathWorkBudget WorkBudget
+    {
+        set => _context.WorkBudget = value;
+    }
 
     /// <summary>Selects the type of an element.</summary>
     /// <param name="table">The type table of the element declaration.</param>

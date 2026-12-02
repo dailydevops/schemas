@@ -3,10 +3,12 @@ namespace NetEvolve.Schemas.Xsd.Validation.Core;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.ContentModels.AllGroups;
 using NetEvolve.Schemas.Xsd.ContentModels.AllGroups11;
@@ -99,6 +101,8 @@ internal sealed partial class StreamingValidator : IXmlSink
     private bool[] _seen = [];
     private readonly InheritedAttributes? _inherited; // exists only for a schema with type alternatives
     private TypeAlternativeEvaluator? _alternativeEvaluator;
+    private readonly CancellationToken _cancellationToken;
+    private XPathWorkBudget? _workBudget;
     private TypeAlternativeAttribute[] _taAttributes = [];
 
     /// <summary>Initializes a new instance of the <see cref="StreamingValidator"/> class.</summary>
@@ -113,6 +117,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <param name="hints">The schema location hints of the run, <see langword="null"/> to ignore them.</param>
     /// <param name="facetAssertions">The assertion facets of the simple types, <see langword="null"/> for none.</param>
     /// <param name="typeAlternatives">Whether an element declaration of the schema has type alternatives, so the inheritable attributes are kept.</param>
+    /// <param name="cancellationToken">The token of the run, which the XPath evaluations of the validator observe.</param>
     internal StreamingValidator(
         ValidationModel model,
         ISimpleValueAssessor assessor,
@@ -124,7 +129,8 @@ internal sealed partial class StreamingValidator : IXmlSink
         XmlReaderLimits? readerLimits = null,
         SchemaLocationHints? hints = null,
         FacetAssertions? facetAssertions = null,
-        bool typeAlternatives = false
+        bool typeAlternatives = false,
+        CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -141,6 +147,7 @@ internal sealed partial class StreamingValidator : IXmlSink
         _assessor = assessor;
         _reporter = reporter;
         _limits = limits;
+        _cancellationToken = cancellationToken;
         _documentUri = documentUri;
         Names = new SpanInterningNameTable((readerLimits ?? XmlReaderLimits.Default).MaxDistinctNames);
         _binding = new NameBinding(model, Names);
@@ -189,7 +196,8 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <inheritdoc />
     public void StartDocument(in XmlDeclaration declaration)
     {
-        var context = new ValidationRunContext(_limits, Names, _reporter);
+        _workBudget = new XPathWorkBudget(ValidationRunContext.XPathWorkLimit);
+        var context = new ValidationRunContext(_limits, Names, _reporter, _workBudget, _cancellationToken);
         for (var i = 0; i < _listeners.Length; i++)
         {
             _listeners[i].BeginRun(context);
