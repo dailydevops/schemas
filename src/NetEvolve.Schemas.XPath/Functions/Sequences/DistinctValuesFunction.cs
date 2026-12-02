@@ -33,12 +33,20 @@ internal sealed class DistinctValuesFunction : SequenceFunction, ICollationAware
             return XPathEvaluationStatus.Ok;
         }
 
-        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context, collation));
+        // Without a float or a double, equal numbers are equal exactly, so the hash can tell integers and decimals apart.
+        var exact = true;
+        for (var i = 0; i < count && exact; i++)
+        {
+            exact = items[i].Kind is not (XdmItemKind.XsFloat or XdmItemKind.XsDouble);
+        }
+
+        var seen = new HashSet<XdmItem>(AtomicEquality.CreateDistinctComparer(invocation.Context, collation, exact));
         var kept = default(XdmItemList);
         try
         {
             for (var i = 0; i < count; i++)
             {
+                invocation.Context.Charge(1);
                 var item = items[i];
                 if (seen.Add(item))
                 {

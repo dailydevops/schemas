@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
@@ -26,7 +27,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// months and seconds. Without a context, a date or time value is equal to another only by its representation.
 /// </para>
 /// <para>
-/// Limitation: the hash of a number is the hash of the <c>xs:float</c> it rounds to, so that values that promotion makes equal collide;
+/// Limitation: the hash of a number is the hash of the <c>xs:float</c> it rounds to, so that values that promotion makes equal collide
+/// (when the compared values hold no <c>xs:float</c> and no <c>xs:double</c>, integers and decimals hash by their exact value instead);
 /// a decimal that lies on a rounding boundary of <c>xs:float</c> and <c>xs:double</c> can in theory be equal to a float without the
 /// same hash, and is then kept as a distinct value.
 /// </para>
@@ -38,11 +40,13 @@ internal static class AtomicEquality
     /// <summary>Gets the comparer of <see cref="AreEqual"/> with NaN equal to NaN, the one <c>fn:distinct-values</c> uses.</summary>
     /// <param name="context">The dynamic context, which gives the implicit timezone.</param>
     /// <param name="collation">The collation that compares the strings, <see langword="null"/> for the codepoint collation.</param>
+    /// <param name="exactNumbers"><see langword="true"/> when the values hold no <c>xs:float</c> and no <c>xs:double</c>, so that integers and decimals hash by their exact value.</param>
     /// <returns>The comparer.</returns>
     public static IEqualityComparer<XdmItem> CreateDistinctComparer(
         XPathEvaluationContext context,
-        XPathCollation? collation = null
-    ) => new Comparer(context, collation);
+        XPathCollation? collation = null,
+        bool exactNumbers = false
+    ) => new Comparer(context, collation, exactNumbers);
 
     /// <summary>Determines whether two atomic values are equal.</summary>
     /// <param name="left">The first value.</param>
@@ -107,12 +111,23 @@ internal static class AtomicEquality
     /// <param name="item">The value.</param>
     /// <param name="implicitTimezoneMinutes">The implicit timezone in minutes from UTC.</param>
     /// <param name="collation">The collation whose equality the strings follow, <see langword="null"/> for the codepoint collation.</param>
+    /// <param name="exactNumbers"><see langword="true"/> when no <c>xs:float</c> and no <c>xs:double</c> is among the values that are compared, so that an integer or a decimal hashes by its exact value.</param>
     /// <returns>The hash code.</returns>
-    public static int HashCode(in XdmItem item, int implicitTimezoneMinutes = 0, XPathCollation? collation = null)
+    public static int HashCode(
+        in XdmItem item,
+        int implicitTimezoneMinutes = 0,
+        XPathCollation? collation = null,
+        bool exactNumbers = false
+    )
     {
         switch (FamilyOf(item))
         {
             case Family.Numeric:
+                if (exactNumbers && TryExactHash(in item, out var exact))
+                {
+                    return exact;
+                }
+
                 _ = NumericPromotion.TryToDouble(item, out var number);
                 if (double.IsNaN(number))
                 {
@@ -142,6 +157,25 @@ internal static class AtomicEquality
             default:
                 return item.GetHashCode();
         }
+    }
+
+    // Integers and decimals that are equal have the same normalized decimal, so its hash tells equal values apart where the float hash does not.
+    private static bool TryExactHash(in XdmItem item, out int hash)
+    {
+        if (item.TryGetDecimal(out var number))
+        {
+            hash = number.GetHashCode();
+            return true;
+        }
+
+        if (item.TryGetBigInteger(out var integer))
+        {
+            hash = new XsdDecimal(integer, 0).GetHashCode();
+            return true;
+        }
+
+        hash = 0;
+        return false;
     }
 
     private static bool IsNaN(in XdmItem item) =>
@@ -178,11 +212,12 @@ internal static class AtomicEquality
         Other,
     }
 
-    private sealed class Comparer(XPathEvaluationContext context, XPathCollation? collation)
+    private sealed class Comparer(XPathEvaluationContext context, XPathCollation? collation, bool exactNumbers)
         : IEqualityComparer<XdmItem>
     {
         public bool Equals(XdmItem x, XdmItem y) => AreEqual(in x, in y, nanEqual: true, context, collation);
 
-        public int GetHashCode(XdmItem obj) => HashCode(in obj, context.ImplicitTimezoneMinutes, collation);
+        public int GetHashCode(XdmItem obj) =>
+            HashCode(in obj, context.ImplicitTimezoneMinutes, collation, exactNumbers);
     }
 }
