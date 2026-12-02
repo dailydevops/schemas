@@ -245,7 +245,10 @@ public static class XmlDocumentLoader
 
     // A table of the options is shared and stays open; without one the document owns a table of the configured size.
     private static XmlTreeBuilder NewBuilder(XmlReaderOptions options, Uri? baseUri) =>
-        new(options.NameTable ?? new SpanInterningNameTable(options.Limits.MaxDistinctNames), baseUri);
+        new(options.NameTable ?? new SpanInterningNameTable(options.Limits.MaxDistinctNames), baseUri)
+        {
+            MaxNamespaceRows = options.Limits.MaxNodeCount,
+        };
 
     private static XmlDocumentTree Complete(
         XmlTreeBuilder builder,

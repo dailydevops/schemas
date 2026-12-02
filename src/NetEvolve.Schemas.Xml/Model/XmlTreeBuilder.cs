@@ -28,8 +28,10 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <see cref="Complete"/>; a table passed to the constructor is never frozen by the library.
 /// </para>
 /// <para>
-/// Limitation: <see cref="XmlDocumentTree"/> does not materialize the implicit <c>xml</c> namespace node. Limit accounting
-/// (node count, text length) is out of scope here and belongs to XML-08.
+/// Limitation: <see cref="XmlDocumentTree"/> does not materialize the implicit <c>xml</c> namespace node. The loaders charge
+/// the namespace rows against <c>MaxNodeCount</c> (the reader does not count namespace declarations as nodes) and an element
+/// whose declarations repeat what is in scope shares the rows of its owner; further limit accounting (text length) is out of
+/// scope here and belongs to XML-08.
 /// </para>
 /// </remarks>
 public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarationsSink, IDisposable
@@ -65,6 +67,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     private int _lastAttribute = XmlTree.NoNode;
     private bool _inTag;
     private bool _inheritNamespaces = true;
+    private int _namespaceRows;
+    private XmlPosition _tagPosition;
 
     /// <summary>Initializes a new instance of the <see cref="XmlTreeBuilder"/> class.</summary>
     /// <param name="names">A shared name table, or <see langword="null"/> for one table per tree that the builder owns and freezes.</param>
@@ -80,6 +84,9 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
 
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;
+
+    // The most namespace rows one tree may hold, charged in FlushTag; the loaders set the MaxNodeCount of the options.
+    internal int MaxNamespaceRows { get; set; } = int.MaxValue;
 
     // Reports the base URI of the entity whose text the reader is reading; set by the loader for a document with a DTD.
     // Each new row polls it, and a change starts a range of the table that maps the rows to the entity they come from.
@@ -176,6 +183,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     {
         FlushTag();
         _inheritNamespaces = inheritNamespaces;
+        _tagPosition = position;
         var row = AddRow(XmlNodeKind.Element, Parent(), name, position);
         _lastAttribute = XmlTree.NoNode;
         Push(row);
@@ -560,6 +568,23 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         }
 
         // The first element of a tree owns its scope even when it is empty; so does every element that declares or undeclares.
+        var owner = parent;
+        if (inside && _inheritNamespaces)
+        {
+            var kinds = _kinds.WrittenSpan;
+            var parents = _parents.WrittenSpan;
+            while ((kinds[owner] & XmlDocumentTree.OwnerFlag) == 0)
+            {
+                owner = parents[owner];
+            }
+
+            // A redeclaration of what is in scope already changes nothing: the element shares the rows of its owner.
+            if (IsRedundant(declared, owner))
+            {
+                return;
+            }
+        }
+
         _kinds.RefAt(element) |= XmlDocumentTree.OwnerFlag;
 
         _scope.Clear();
@@ -568,12 +593,6 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             var kinds = _kinds.WrittenSpan;
             var parents = _parents.WrittenSpan;
             var names = _names.WrittenSpan;
-            var owner = parent;
-            while ((kinds[owner] & XmlDocumentTree.OwnerFlag) == 0)
-            {
-                owner = parents[owner];
-            }
-
             for (
                 var row = owner + 1;
                 row < kinds.Length && (XmlNodeKind)kinds[row] == XmlNodeKind.Namespace && parents[row] == owner;
@@ -598,10 +617,52 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         }
 
         var scope = _scope.WrittenSpan;
+        if (scope.Length > MaxNamespaceRows - _namespaceRows)
+        {
+            // Every element that declares a namespace copies the inherited set, so the rows are charged like nodes.
+            throw new XmlParseException(new XmlDiagnostic(XmlErrorCodes.XML1108, _tagPosition));
+        }
+
+        _namespaceRows += scope.Length;
         for (var i = 0; i < scope.Length; i++)
         {
             _ = AddRow(XmlNodeKind.Namespace, element, new XmlName(default, scope[i].Prefix, scope[i].Uri), default);
         }
+    }
+
+    // True when every declaration binds a prefix to the URI that the rows of the owner give it already.
+    private bool IsRedundant(ReadOnlySpan<NamespaceBinding> declared, int owner)
+    {
+        if (declared.Length == 0)
+        {
+            return false;
+        }
+
+        var kinds = _kinds.WrittenSpan;
+        var parents = _parents.WrittenSpan;
+        var names = _names.WrittenSpan;
+        for (var i = 0; i < declared.Length; i++)
+        {
+            var found = false;
+            for (
+                var row = owner + 1;
+                !found
+                    && row < kinds.Length
+                    && (XmlNodeKind)kinds[row] == XmlNodeKind.Namespace
+                    && parents[row] == owner;
+                row++
+            )
+            {
+                found = names[row].Local == declared[i].Prefix && names[row].NamespaceUri == declared[i].Uri;
+            }
+
+            if (!found)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static bool IsRedeclared(ReadOnlySpan<NamespaceBinding> declared, XmlSymbol prefix)
@@ -643,6 +704,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _openText = XmlTree.NoNode;
         _inTag = false;
         _inheritNamespaces = true;
+        _namespaceRows = 0;
     }
 
     [StructLayout(LayoutKind.Auto)]
