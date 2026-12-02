@@ -23,6 +23,7 @@ internal sealed partial class ResolveRun : IProblemSink
     private readonly Dictionary<SchematronNode, InclusionModule> _children = [];
     private bool _failed;
     private bool _limitReported;
+    private bool _hasTopLevelExtends;
 
     internal ResolveRun(SchematronSchema schema, IModuleLoader loader, IProblemSink problems)
     {
@@ -49,6 +50,11 @@ internal sealed partial class ResolveRun : IProblemSink
         for (var i = _modules.Count - 1; i >= 0; i--)
         {
             _modules[i].Resolved = Rebuild(_modules[i]);
+        }
+
+        if (_hasTopLevelExtends)
+        {
+            CheckDuplicateIds((SchematronSchema)_modules[0].Resolved!);
         }
 
         return _failed ? null : (SchematronSchema?)_modules[0].Resolved;
@@ -86,6 +92,7 @@ internal sealed partial class ResolveRun : IProblemSink
             case SchematronContainer container:
                 foreach (var include in container.Includes)
                 {
+                    _hasTopLevelExtends |= include.FromExtends;
                     Load(
                         index,
                         include,

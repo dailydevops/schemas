@@ -14,7 +14,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// Stage Resolve: merges every <c>include</c> and every rule-level <c>extends</c> with <c>href</c> into the schema at the position
-/// of the reference, loading the documents through the shared <see cref="IModuleLoader"/> (design #137 AP-22, #202).
+/// of the reference, loading the documents through the shared <see cref="IModuleLoader"/> (design #137 AP-22, #202). An
+/// <c>extends</c> with <c>href</c> at the top level of a schema or library is merged like an <c>include</c>, and a duplicate id in
+/// such a schema is <c>SCH-ID-DUPLICATE</c> (#389).
 /// </summary>
 /// <remarks>
 /// <para>

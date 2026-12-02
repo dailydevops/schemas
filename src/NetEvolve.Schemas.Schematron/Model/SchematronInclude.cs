@@ -35,6 +35,9 @@ internal sealed class SchematronInclude : SchematronNode
     // The xml:lang in effect at the include, handed to the included content that sets none itself.
     internal string? Language { get; set; }
 
+    // True for an extends with href at the top level of a schema or library (#389), which is merged like an include.
+    internal bool FromExtends { get; set; }
+
     internal int Index { get; }
 
     internal int LetIndex { get; }
