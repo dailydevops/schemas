@@ -197,6 +197,40 @@ public class AllGroupLimits10Tests
     }
 
     [Test]
+    public async Task InlineNestedAllGroupInsideAnAllGroup_IsCheckedRecursivelyInVersion11Mode()
+    {
+        var fixture = Build(
+            "<xs:group name=\"inner\"><xs:all><xs:element name=\"a\" type=\"xs:int\"/><xs:element name=\"a\" type=\"xs:int\"/></xs:all></xs:group>"
+        );
+        var definition = Definition(
+            ModelGroupCompositor.All,
+            Particle.Create(Where, 1, 1, fixture.Group("inner").ModelGroup)
+        );
+
+        AllGroupLimits10.CheckDefinition(definition, XsdVersion.V11, fixture.Reporter);
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
+    }
+
+    [Test]
+    public async Task InlineChoiceInsideAnAllGroup_IsASchemaErrorInVersion11Mode()
+    {
+        var fixture = Build(
+            "<xs:group name=\"inner\"><xs:choice><xs:element name=\"a\" type=\"xs:int\"/></xs:choice></xs:group>"
+        );
+        var definition = Definition(
+            ModelGroupCompositor.All,
+            Particle.Create(Where, 1, 1, fixture.Group("inner").ModelGroup)
+        );
+
+        AllGroupLimits10.CheckDefinition(definition, XsdVersion.V11, fixture.Reporter);
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-all-limited"));
+    }
+
+    [Test]
     public async Task GroupReferenceToASequenceInsideASequence_IsNotAnAllGroup()
     {
         var fixture = Build(

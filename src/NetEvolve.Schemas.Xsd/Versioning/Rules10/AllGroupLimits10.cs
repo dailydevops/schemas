@@ -178,17 +178,12 @@ internal static class AllGroupLimits10
     // The members of a referenced definition are checked with the definition.
     private static void CheckRelaxedMember(Particle member, XsdIssueReporter reporter)
     {
-        var inner = member.Term switch
-        {
-            ModelGroup group => group,
-            ModelGroupDefinition definition => definition.ModelGroup,
-            _ => null,
-        };
         if (member.Term is not (ModelGroup or ModelGroupDefinition))
         {
             return;
         }
 
+        var inner = member.Term as ModelGroup ?? ((ModelGroupDefinition)member.Term).ModelGroup;
         if (inner is not { Compositor: ModelGroupCompositor.All } || member.MinOccurs != 1 || member.MaxOccurs != 1)
         {
             Report(
