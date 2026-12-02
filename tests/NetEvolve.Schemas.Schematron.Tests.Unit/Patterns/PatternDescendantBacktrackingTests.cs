@@ -55,4 +55,18 @@ public class PatternDescendantBacktrackingTests
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
         await Assert.That(matched).IsTrue();
     }
+
+    [Test]
+    public async Task Matches_DescendantStepWithAFailingPredicate_ReportsTheProblem()
+    {
+        var binding = new PatternTestBinding();
+        var matcher = new PatternMatcher(binding);
+        var compiled = Compile(matcher, "//a[bad]//z");
+        using var run = binding.BeginRun(null!, default);
+
+        var status = matcher.Matches(compiled, run, Deepest(3), out var matched);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(matched).IsFalse();
+    }
 }
