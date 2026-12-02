@@ -3,12 +3,14 @@ namespace NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
@@ -74,6 +76,8 @@ internal sealed class AssertionListener : ValidationListener
     private XsdIssueReporter? _reporter;
     private long _limit;
     private XPathEvaluationContext? _context;
+    private CancellationToken _token;
+    private XPathWorkBudget? _budget;
 
     // The namespace declarations in scope at the current element, the marks of the open elements, and the declarations of the start tag
     // that is being read; a subtree that starts below the root of the document gets the declarations of its ancestors from here.
@@ -118,6 +122,8 @@ internal sealed class AssertionListener : ValidationListener
         _names = context.Names;
         _reporter = context.Reporter;
         _limit = context.Limits.MaxInputSize;
+        _token = context.CancellationToken;
+        _budget = context.WorkBudget;
     }
 
     /// <inheritdoc />
@@ -410,6 +416,8 @@ internal sealed class AssertionListener : ValidationListener
         var node = XdmItem.FromNode(new XPathNode(tree.Document));
         var value = ValueOf(subtree, info);
         var context = _context ??= new XPathEvaluationContext();
+        context.CancellationToken = _token;
+        context.WorkBudget = _budget;
         var source = new AnnotationSource(subtree.Annotator!.Table, tree, _assessor);
         var assertions = subtree.Assertions!;
         for (var i = 0; i < assertions.Count; i++)
