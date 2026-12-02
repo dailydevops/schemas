@@ -61,10 +61,8 @@ public sealed class SchemaAttributeCollapseTests
     [Arguments("  ", "")]
     [Arguments(" a ", "a")]
     [Arguments("a\t\r\n b  c", "a b c")]
-    public async Task Collapse_NormalizesWhiteSpace(string value, string expected)
-    {
+    public async Task Collapse_NormalizesWhiteSpace(string value, string expected) =>
         await Assert.That(SchemaAttributeValues.Collapse(value)).IsEqualTo(expected);
-    }
 
     [Test]
     public async Task Use_WithTrailingWhiteSpace_IsRequired(CancellationToken cancellationToken)
