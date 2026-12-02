@@ -1,15 +1,6 @@
-1.1/all008/all008.xsd
-1.1/all009/all008.xsd
-1.1/all010/all008.xsd
-1.1/all011/all008.xsd
 1.1/all241/all241.xsd
 1.1/all242/all242.xsd
 1.1/all243/all243.xsd
 1.1/all303/all303.xsd
 1.1/all305/all305.xsd
-1.1/all308/all308.xsd
-1.1/all309/all309.xsd
-1.1/all310/all310.xsd
-1.1/all311/all311.xsd
-1.1/all312/all312.xsd
 1.1/all313/all313.xsd

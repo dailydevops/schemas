@@ -23,7 +23,6 @@ ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	-	The schema compiles witho
 msMeta-Additional_w3c	1.1/addB078/addB078	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/addB078A/addB078A	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/addB078B/addB078B	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/addB089/addB089	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addB110/addB110	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addB111/addB111	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addC001/addC001	-	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}base' is declared) where the suite expects a valid schema.
@@ -45,12 +44,6 @@ msMeta-Attribute_w3c	1.1/attP029/attP029	-	The schema compiles without an error;
 msMeta-Attribute_w3c	1.1/attP031/attP031	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Attribute_w3c	1.1/attZ013a/attZ013a	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Attribute_w3c	1.1/attZ013b/attZ013b	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-ComplexType_w3c	1.1/ctH013/ctH013	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ComplexType_w3c	1.1/ctH019/ctH019	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ComplexType_w3c	1.1/ctH020/ctH020	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ComplexType_w3c	1.1/ctH021/ctH021	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ComplexType_w3c	1.1/ctH022/ctH022	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ComplexType_w3c	1.1/ctH023/ctH023	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-DataTypes_w3c	1.1/IDREFS_length007_396/IDREFS_length007_396	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-DataTypes_w3c	1.1/IDREF_length006_525/IDREF_length006_525	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-DataTypes_w3c	1.1/IDREF_length007_526/IDREF_length007_526	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -90,20 +83,7 @@ msMeta-DataTypes_w3c	1.1/token_length007_351/token_length007_351	-	The schema co
 msMeta-Element_w3c	1.1/elemZ032a/elemZ032a	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Element_w3c	1.1/elemZ032b/elemZ032b	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-ModelGroups_w3c	1.1/mgA020/mgA020	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgAb004/mgAb004	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgAb006/mgAb006	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgAb007/mgAb007	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgC013/mgC013	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgO003/mgO003	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgP039/mgP039	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgP042/mgP042	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-ModelGroups_w3c	1.1/mgP043/mgP043	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Particles_w3c	1.1/particlesEa025/particlesEa025	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Particles_w3c	1.1/particlesFb002/particlesFb002	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Particles_w3c	1.1/particlesHa145/particlesHa145	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
-msMeta-Particles_w3c	1.1/particlesHa184/particlesHa184	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
 msMeta-Particles_w3c	1.1/particlesK006/particlesK006	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
 msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesZ033_g/particlesZ033_g	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -149,20 +129,11 @@ msMeta-SimpleType_w3c	1.1/stZ041/stZ041	-	The schema compiles without an error; 
 msMeta-SimpleType_w3c	1.1/stZ047/stZ047	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ055/stZ055	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Wildcards_w3c	1.1/wildZ013/wildZ013	-	The compilation reports NES4336 (The attribute wildcards of the type and its base type have no expressible union) where the suite expects a valid schema.
-saxonMeta-All	1.1/all008/all008.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all009/all008.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all010/all008.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all011/all008.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all241/all241.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all242/all242.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all243/all243.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all303/all303.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all305/all305.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all308/all308.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all309/all309.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all310/all310.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all311/all311.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all312/all312.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all313/all313.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta0010/cta0010	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
 saxonMeta-CTA	1.1/cta0011/cta0011	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
