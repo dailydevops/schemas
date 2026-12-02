@@ -68,6 +68,11 @@ public sealed partial class XmlWriter
         {
             if (!attribute && TryLookup(0, out var defaultUri) && defaultUri != 0)
             {
+                if (BoundSince(0, mark))
+                {
+                    throw Error(XmlErrorCodes.XML0006);
+                }
+
                 Declare(default, default);
             }
 
@@ -90,6 +95,11 @@ public sealed partial class XmlWriter
 
             if (effective == -1 || (prefix.IsEmpty && effective == 0))
             {
+                if (prefix.IsEmpty && BoundSince(0, mark))
+                {
+                    throw Error(XmlErrorCodes.XML0006);
+                }
+
                 Declare(prefix, uri);
                 return name;
             }
