@@ -84,7 +84,16 @@ internal static class ConstantFolding
         }
     }
 
-    // A literal has an effective boolean value, so the branch is picked without a way to fail.
-    private static ExecutableNode Branch(IfNode node, ConstantNode condition) =>
-        XPathAtomization.EffectiveBooleanValue(condition.Value) ? node.Then : node.Else;
+    // A folded constant (a date, say) may have no effective boolean value: the fold is not made, and the conditional raises where it is evaluated.
+    private static ExecutableNode Branch(IfNode node, ConstantNode condition)
+    {
+        try
+        {
+            return XPathAtomization.EffectiveBooleanValue(condition.Value) ? node.Then : node.Else;
+        }
+        catch (XPathException)
+        {
+            return node;
+        }
+    }
 }

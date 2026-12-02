@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Compilation.Optimization;
 
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
 using NetEvolve.Schemas.XPath.Context;
@@ -81,6 +82,23 @@ public class ConstantFoldingTests
 
         await Assert.That(on.Root).IsTypeOf<ArithmeticNode>();
         await Assert.That(Run("count(//x) + 1", XPathOptimizations.All, Tree)).IsEqualTo("3");
+    }
+
+    [Test]
+    public async Task Fold_ConditionWithoutAnEffectiveBooleanValue_IsLeftToTheEvaluation(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Expression = "if (1 = 2) then (if ('2020-01-01' cast as xs:date) then 1 else 2) else 3";
+
+        var on = Compile(Expression, XPathOptimizations.All);
+
+        await Assert.That(on.Root).IsTypeOf<ConstantNode>();
+        await Assert.That(Run(Expression, XPathOptimizations.All, Tree)).IsEqualTo("3");
+        await Assert
+            .That(Run("if ('2020-01-01' cast as xs:date) then 1 else 2", XPathOptimizations.All, Tree))
+            .IsEqualTo("FORG0006");
     }
 
     [Test]
