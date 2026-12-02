@@ -31,7 +31,7 @@ internal sealed class XsltModuleProblemSink : IProblemSink
         var located = new SchematronProblem(
             problem.Code,
             problem.Message,
-            new DocumentLocation(_systemId, problem.Location.Line, problem.Location.Column),
+            new DocumentLocation(_systemId, problem.Location.Line, problem.Location.Column, problem.Location.Offset),
             problem.Constraint
         );
         _inner.Add(in located);
