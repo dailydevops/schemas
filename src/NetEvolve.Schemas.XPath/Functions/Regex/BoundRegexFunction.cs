@@ -59,7 +59,12 @@ internal abstract class BoundRegexFunction : RegexFunction
     {
         for (var i = 0; i < arguments.Length; i++)
         {
-            arguments[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+            arguments[i] = FunctionConversion.Convert(
+                arguments[i],
+                ParameterTypeAt(i),
+                context.Annotations,
+                context.Limits
+            );
         }
 
         var call = new XPathFunctionCall(context, arguments);

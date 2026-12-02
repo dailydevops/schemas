@@ -97,7 +97,12 @@ internal abstract class XPathFunction : XPathHostFunction
         {
             for (var i = 0; i < count; i++)
             {
-                converted[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+                converted[i] = FunctionConversion.Convert(
+                    arguments[i],
+                    ParameterTypeAt(i),
+                    context.Annotations,
+                    context.Limits
+                );
             }
 
             return Run(context, new ReadOnlySpan<XdmSequence>(converted, 0, count));
@@ -121,7 +126,12 @@ internal abstract class XPathFunction : XPathHostFunction
 
         for (var i = 0; i < arguments.Length; i++)
         {
-            arguments[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+            arguments[i] = FunctionConversion.Convert(
+                arguments[i],
+                ParameterTypeAt(i),
+                context.Annotations,
+                context.Limits
+            );
         }
 
         return Run(context, arguments);

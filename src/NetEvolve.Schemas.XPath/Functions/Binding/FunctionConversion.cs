@@ -5,6 +5,7 @@ using System.Buffers;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -30,9 +31,15 @@ internal static class FunctionConversion
     /// <param name="argument">The argument as evaluated.</param>
     /// <param name="type">The expected type.</param>
     /// <param name="source">The annotation source that supplies typed values.</param>
+    /// <param name="limits">The limits that bound the nesting of arrays to atomize; the defaults when <see langword="null"/>.</param>
     /// <returns>The converted argument; the argument itself when nothing changes.</returns>
     /// <exception cref="XPathException">The argument does not match the type (XPTY0004), or an <c>xs:untypedAtomic</c> value cannot be cast (FORG0001, FOCA0001, FOCA0003).</exception>
-    public static XdmSequence Convert(in XdmSequence argument, XPathParameterType type, IXdmTypeAnnotationSource source)
+    public static XdmSequence Convert(
+        in XdmSequence argument,
+        XPathParameterType type,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits = null
+    )
     {
         // item()* takes every sequence as it is, so a lazy argument is not read here: fn:count, fn:exists, and fn:empty read it themselves.
         if (type is { ItemType: XPathItemType.Item, Occurrence: Occurrence.ZeroOrMore })
@@ -52,7 +59,7 @@ internal static class FunctionConversion
         // An atomic type is checked after the atomization, which flattens an array into the values of its members (XPath 3.1, 3.1.5.2).
         if (type.ItemType is not (XPathItemType.Item or XPathItemType.Node))
         {
-            var atomic = XPathAtomization.Atomize(argument, source);
+            var atomic = XPathAtomization.Atomize(argument, source, limits);
             return !MatchesOccurrence(atomic.Count, type.Occurrence)
                     ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
                 : atomic.IsEmpty ? atomic

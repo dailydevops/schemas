@@ -3,6 +3,8 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -14,6 +16,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class XPathAtomization
 {
+    private static readonly SourceSpan NoLocation = new(-1, 0);
+
     /// <summary>Atomizes a sequence with the untyped default: nodes yield <c>xs:untypedAtomic</c> or <c>xs:string</c> values.</summary>
     /// <param name="sequence">The sequence.</param>
     /// <returns>The atomic sequence; the input itself when it holds no node.</returns>
@@ -22,9 +26,15 @@ internal static class XPathAtomization
     /// <summary>Atomizes a sequence: atomic values pass through, and nodes yield their typed value, so annotated nodes keep their type.</summary>
     /// <param name="sequence">The sequence.</param>
     /// <param name="source">The annotation source that supplies typed values.</param>
+    /// <param name="limits">The limits whose recursion depth bounds the nesting of arrays; the defaults when <see langword="null"/>.</param>
     /// <returns>The atomic sequence; the input itself when it holds no node.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public static XdmSequence Atomize(in XdmSequence sequence, IXdmTypeAnnotationSource source)
+    /// <exception cref="XPathException">Arrays are nested deeper than the recursion depth allows (<see cref="XPathLimitErrors.RecursionDepthExceeded"/>).</exception>
+    public static XdmSequence Atomize(
+        in XdmSequence sequence,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits = null
+    )
     {
         ArgumentNullException.ThrowIfNull(source);
 
@@ -39,7 +49,7 @@ internal static class XPathAtomization
             var only = sequence[0];
             if (only.Kind == XdmItemKind.Function)
             {
-                return AtomizeItems(sequence, source);
+                return AtomizeItems(sequence, source, limits);
             }
 
             return only.IsNode ? AtomizeNode(only, source) : sequence;
@@ -52,7 +62,7 @@ internal static class XPathAtomization
             var item = sequence[i];
             if (item.Kind == XdmItemKind.Function)
             {
-                return AtomizeItems(sequence, source);
+                return AtomizeItems(sequence, source, limits);
             }
 
             work |= item.IsNode;
@@ -66,7 +76,7 @@ internal static class XPathAtomization
         // A typed source can yield zero or several items for one node (list types, nilled elements), so the result length is not known.
         if (!ReferenceEquals(source, UntypedAnnotationSource.Instance))
         {
-            return AtomizeItems(sequence, source);
+            return AtomizeItems(sequence, source, limits);
         }
 
         var items = new XdmItem[count];
@@ -174,15 +184,26 @@ internal static class XPathAtomization
     }
 
     // XPath 3.1, 2.4.2: an array atomizes to the atomized values of its members, in order; any other function item has no typed value.
-    private static XdmSequence AtomizeItems(in XdmSequence sequence, IXdmTypeAnnotationSource source)
+    private static XdmSequence AtomizeItems(
+        in XdmSequence sequence,
+        IXdmTypeAnnotationSource source,
+        XPathLimits? limits
+    )
     {
         var items = new List<XdmItem>();
-        AppendAtomized(sequence, source, items);
+        AppendAtomized(sequence, source, items, limits ?? XPathLimits.Default, 1);
         return items.Count == 0 ? XdmSequence.Empty : XdmSequence.Create(items.ToArray());
     }
 
-    private static void AppendAtomized(in XdmSequence sequence, IXdmTypeAnnotationSource source, List<XdmItem> items)
+    private static void AppendAtomized(
+        in XdmSequence sequence,
+        IXdmTypeAnnotationSource source,
+        List<XdmItem> items,
+        XPathLimits limits,
+        int depth
+    )
     {
+        limits.ThrowIfTooDeep(depth, NoLocation);
         var count = sequence.Count;
         for (var i = 0; i < count; i++)
         {
@@ -206,7 +227,7 @@ internal static class XPathAtomization
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    AppendAtomized(array[member], source, items);
+                    AppendAtomized(array[member], source, items, limits, depth + 1);
                 }
             }
             else
