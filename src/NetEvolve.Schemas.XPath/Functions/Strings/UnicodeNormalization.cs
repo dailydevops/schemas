@@ -5,6 +5,7 @@ using System.Buffers;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
 /// The normalization forms NFC, NFD, NFKC, NFKD, and fully-normalized of <c>fn:normalize-unicode</c> (Unicode Standard Annex 15), applied by embedded
@@ -133,7 +134,7 @@ internal static class UnicodeNormalization
             var index = 0;
             while (index < span.Length)
             {
-                count = Decompose(CodePoints.Next(span, ref index), compatibility, ref buffer, count, pool);
+                count = Decompose(CodePoints.Next(span, ref index), compatibility, ref buffer, count, pool, limits);
             }
 
             Reorder(buffer, count);
@@ -235,21 +236,28 @@ internal static class UnicodeNormalization
     }
 
     // Appends the full decomposition of a code point to the work area and returns the new count.
-    private static int Decompose(int codePoint, bool compatibility, ref int[] buffer, int count, ArrayPool<int> pool)
+    private static int Decompose(
+        int codePoint,
+        bool compatibility,
+        ref int[] buffer,
+        int count,
+        ArrayPool<int> pool,
+        XPathLimits limits
+    )
     {
         // The code points below U+00A0 have no decomposition, canonical or compatibility.
         if (codePoint < 0xA0)
         {
-            return Add(codePoint, ref buffer, count, pool);
+            return Add(codePoint, ref buffer, count, pool, limits);
         }
 
         var syllable = codePoint - SyllableBase;
         if ((uint)syllable < SyllableCount)
         {
-            count = Add(LeadBase + (syllable / VowelTrailCount), ref buffer, count, pool);
-            count = Add(VowelBase + (syllable % VowelTrailCount / TrailCount), ref buffer, count, pool);
+            count = Add(LeadBase + (syllable / VowelTrailCount), ref buffer, count, pool, limits);
+            count = Add(VowelBase + (syllable % VowelTrailCount / TrailCount), ref buffer, count, pool, limits);
             var trail = TrailBase + (syllable % TrailCount);
-            return trail == TrailBase ? count : Add(trail, ref buffer, count, pool);
+            return trail == TrailBase ? count : Add(trail, ref buffer, count, pool, limits);
         }
 
         // A compatibility mapping, when asked for, wins over the canonical one; the tables hold full (recursive) decompositions.
@@ -276,19 +284,22 @@ internal static class UnicodeNormalization
 
         if (!found)
         {
-            return Add(codePoint, ref buffer, count, pool);
+            return Add(codePoint, ref buffer, count, pool, limits);
         }
 
         foreach (var part in mapping)
         {
-            count = Add(part, ref buffer, count, pool);
+            count = Add(part, ref buffer, count, pool, limits);
         }
 
         return count;
     }
 
-    private static int Add(int codePoint, ref int[] buffer, int count, ArrayPool<int> pool)
+    private static int Add(int codePoint, ref int[] buffer, int count, ArrayPool<int> pool, XPathLimits limits)
     {
+        // The decomposition may be longer than the result, so the limit is checked before the work area grows (#1866).
+        limits.ThrowIfStringTooLong(count + 1L, new SourceSpan(-1, 0));
+
         if (count == buffer.Length)
         {
             var bigger = pool.Rent(buffer.Length * 2);
