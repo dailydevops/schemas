@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -24,6 +25,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class ArrayBodies
 {
+    private static readonly SourceSpan NoLocation = new(-1, 0);
+
     /// <summary><c>array:size</c>: the number of members.</summary>
     public static XPathEvaluationStatus Size(ref XPathFunctionCall invocation) =>
         Return(ref invocation, XdmSequence.Create(XdmItem.FromInteger(ArrayAt(invocation.Arguments, 0).Size)));
@@ -320,7 +323,7 @@ internal static class ArrayBodies
     public static XPathEvaluationStatus Flatten(ref XPathFunctionCall invocation)
     {
         var items = new List<XdmItem>();
-        Flatten(invocation.Arguments[0], items);
+        Flatten(invocation.Arguments[0], items, invocation.Context.Limits, 1);
         return Return(ref invocation, XdmSequence.Create(items.ToArray()));
     }
 
@@ -356,8 +359,9 @@ internal static class ArrayBodies
         Array.Copy(scratch, start, values, start, end - start);
     }
 
-    private static void Flatten(in XdmSequence sequence, List<XdmItem> items)
+    private static void Flatten(in XdmSequence sequence, List<XdmItem> items, XPathLimits limits, int depth)
     {
+        limits.ThrowIfTooDeep(depth, NoLocation);
         for (var i = 0; i < sequence.Count; i++)
         {
             var item = sequence[i];
@@ -365,7 +369,7 @@ internal static class ArrayBodies
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    Flatten(array[member], items);
+                    Flatten(array[member], items, limits, depth + 1);
                 }
             }
             else

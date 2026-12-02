@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Writer;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -31,6 +32,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
 {
+    private static readonly SourceSpan NoLocation = new(-1, 0);
+
     private const string OutputNamespace = "http://www.w3.org/2010/xslt-xquery-serialization";
     private const int MaxDistinctNames = 1_000_000;
     private const string Wrapper = "w";
@@ -55,6 +58,7 @@ internal sealed class SerializeFunction : Delta3Function
         var (method, omitDeclaration) =
             invocation.Arguments.Length > 1 ? ReadParameters(invocation.Arguments[1]) : (Method.Xml, true);
         var items = invocation.Arguments[0];
+        var limits = invocation.Context.Limits;
         if (method == Method.Xhtml)
         {
             var sink = new XhtmlSerializationSink(new SpanInterningNameTable(MaxDistinctNames));
@@ -62,7 +66,7 @@ internal sealed class SerializeFunction : Delta3Function
             var none = new StringBuilder();
             for (var i = 0; i < items.Count; i++)
             {
-                Write(items[i], false, sink, none, ref unused);
+                Write(items[i], false, sink, none, ref unused, limits, 1);
             }
 
             var markup = sink.ToString();
@@ -86,7 +90,7 @@ internal sealed class SerializeFunction : Delta3Function
         var previousAtomic = false;
         for (var i = 0; i < items.Count; i++)
         {
-            Write(items[i], text, writer, builder, ref previousAtomic);
+            Write(items[i], text, writer, builder, ref previousAtomic, limits, 1);
         }
 
         if (text)
@@ -119,9 +123,12 @@ internal sealed class SerializeFunction : Delta3Function
         bool text,
         IXmlSink writer,
         StringBuilder builder,
-        ref bool previousAtomic
+        ref bool previousAtomic,
+        XPathLimits limits,
+        int depth
     )
     {
+        limits.ThrowIfTooDeep(depth, NoLocation);
         if (item.TryGetFunction(out var function))
         {
             if (function is not XdmArray array)
@@ -134,7 +141,7 @@ internal sealed class SerializeFunction : Delta3Function
                 var values = array[member];
                 for (var j = 0; j < values.Count; j++)
                 {
-                    Write(values[j], text, writer, builder, ref previousAtomic);
+                    Write(values[j], text, writer, builder, ref previousAtomic, limits, depth + 1);
                 }
             }
 
