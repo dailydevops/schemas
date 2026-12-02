@@ -22,8 +22,19 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
     private const string CircularConstraint = "XTSE0720";
     private const string UnboundPrefixConstraint = "XTSE0280";
 
+    // The recursion depth is the length of a chain of use-attribute-sets, which is capped so that a long chain ends with a limit
+    // problem and not with a stack overflow.
+    private const int MaxChainDepth = 256;
+
     private readonly XsltAttributeSetTable _table;
     private readonly XsltAttributeCompiler? _compile;
+
+    // The expansion of a set, once computed without a problem: the attributes in application order, an element only at its last
+    // application, because a later application of the same element replaces the earlier one. The table does not change, so the
+    // expansion holds for every use of the set.
+    private readonly Dictionary<string, List<(XPathNode Element, string? SystemId)>> _expansions = new(
+        StringComparer.Ordinal
+    );
 
     internal XsltAttributeSets(XsltAttributeSetTable table, XsltAttributeCompiler? compile)
     {
@@ -52,13 +63,16 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
 
         body = null!;
         var attributes = new List<(XPathNode Element, string? SystemId)>();
-        var stack = new List<string>();
+        var active = new HashSet<string>(StringComparer.Ordinal);
         if (own is not null)
         {
-            stack.Add(own);
+            _ = active.Add(own);
         }
 
-        var ok = TryCollect(instruction, useAttributeSets, problems, stack, attributes);
+        // The sets that failed in this call: a diamond reaches one failing set on many paths, and each would walk it again.
+        var failed = new HashSet<string>(StringComparer.Ordinal);
+        var ok = TryCollect(instruction, useAttributeSets, problems, active, failed, attributes);
+        Deduplicate(attributes);
 
         // The check of a declaration stops here: its attributes are compiled by the instructions that use it.
         var executables = new List<XsltExecutable>(attributes.Count);
@@ -96,7 +110,8 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         XPathNode instruction,
         string value,
         IProblemSink problems,
-        List<string> stack,
+        HashSet<string> active,
+        HashSet<string> failed,
         List<(XPathNode Element, string? SystemId)> attributes
     )
     {
@@ -114,7 +129,7 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
                 );
                 ok = false;
             }
-            else if (stack.Contains(key))
+            else if (active.Contains(key))
             {
                 XsltProblems.Report(
                     problems,
@@ -123,6 +138,14 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
                     instruction,
                     CircularConstraint
                 );
+                ok = false;
+            }
+            else if (_expansions.TryGetValue(key, out var known))
+            {
+                attributes.AddRange(known);
+            }
+            else if (failed.Contains(key))
+            {
                 ok = false;
             }
             else if (!_table.TryGet(key, out var entries))
@@ -136,31 +159,83 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
                 );
                 ok = false;
             }
+            else if (active.Count > MaxChainDepth)
+            {
+                XsltProblems.Report(
+                    problems,
+                    CoreDiagnosticCodes.DepthLimitExceeded,
+                    $"The attribute sets used through '{token}' are nested deeper than {MaxChainDepth} sets.",
+                    instruction
+                );
+                _ = failed.Add(key);
+                ok = false;
+            }
             else
             {
-                stack.Add(key);
-
-                // Declaration by declaration: the used sets count as attributes at the beginning of the declaration that names them.
-                foreach (var entry in entries)
-                {
-                    if (XsltElementReader.TryGetAttribute(entry.Element, "use-attribute-sets", out var nested))
-                    {
-                        ok &= TryCollect(entry.Element, nested, problems, stack, attributes);
-                    }
-
-                    for (var child = entry.Element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
-                    {
-                        if (XsltElementReader.IsXslt(child, "attribute"))
-                        {
-                            attributes.Add((new XPathNode(child), entry.SystemId));
-                        }
-                    }
-                }
-
-                stack.RemoveAt(stack.Count - 1);
+                ok &= TryExpand(key, entries, problems, active, failed, attributes);
             }
         }
 
         return ok;
+    }
+
+    private bool TryExpand(
+        string key,
+        IReadOnlyList<XsltAttributeSetTable.Entry> entries,
+        IProblemSink problems,
+        HashSet<string> active,
+        HashSet<string> failed,
+        List<(XPathNode Element, string? SystemId)> attributes
+    )
+    {
+        var expansion = new List<(XPathNode Element, string? SystemId)>();
+        _ = active.Add(key);
+        var ok = true;
+
+        // Declaration by declaration: the used sets count as attributes at the beginning of the declaration that names them.
+        foreach (var entry in entries)
+        {
+            if (XsltElementReader.TryGetAttribute(entry.Element, "use-attribute-sets", out var nested))
+            {
+                ok &= TryCollect(entry.Element, nested, problems, active, failed, expansion);
+            }
+
+            for (var child = entry.Element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+            {
+                if (XsltElementReader.IsXslt(child, "attribute"))
+                {
+                    expansion.Add((new XPathNode(child), entry.SystemId));
+                }
+            }
+        }
+
+        _ = active.Remove(key);
+        if (!ok)
+        {
+            _ = failed.Add(key);
+            return false;
+        }
+
+        Deduplicate(expansion);
+        _expansions[key] = expansion;
+        attributes.AddRange(expansion);
+        return true;
+    }
+
+    // An xsl:attribute that is applied again later replaces its earlier application, so only the last one of an element stays: the
+    // result of the later application is the same, and a diamond of sets no longer grows with the number of its paths.
+    private static void Deduplicate(List<(XPathNode Element, string? SystemId)> attributes)
+    {
+        var seen = new HashSet<XPathNode>();
+        var write = attributes.Count;
+        for (var read = attributes.Count - 1; read >= 0; read--)
+        {
+            if (seen.Add(attributes[read].Element))
+            {
+                attributes[--write] = attributes[read];
+            }
+        }
+
+        attributes.RemoveRange(0, write);
     }
 }
