@@ -112,7 +112,9 @@ namespace NetEvolve.Schemas.Xml.Contracts
     public sealed class XmlDiagnostic
     {
         public XmlDiagnostic(NetEvolve.Schemas.Xml.Contracts.XmlErrorCode code, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
+        public XmlDiagnostic(NetEvolve.Schemas.Xml.Contracts.XmlErrorCode code, NetEvolve.Schemas.Xml.Contracts.XmlPosition position, long? byteOffset) { }
         public XmlDiagnostic(NetEvolve.Schemas.Xml.Contracts.XmlErrorCode code, NetEvolve.Schemas.Xml.Contracts.XmlPosition position, int entityDepth, string? innermostEntityName) { }
+        public long? ByteOffset { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlErrorCode Code { get; }
         public int EntityDepth { get; }
         public string? InnermostEntityName { get; }
