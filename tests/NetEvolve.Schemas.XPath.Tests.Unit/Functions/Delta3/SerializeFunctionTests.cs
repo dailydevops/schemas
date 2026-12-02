@@ -237,8 +237,113 @@ public class SerializeFunctionTests
     }
 
     [Test]
+    public async Task Serialize_HtmlMethod_VoidElementsHaveNoEndTagAndNoSlash(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root("<div><br/><IMG src=\"a\"/><hr></hr><input type=\"text\"/><p/></div>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
+            .IsEqualTo("<div><br><IMG src=\"a\"><hr><input type=\"text\"><p></p></div>");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_ElementsAreNeverSelfClosing(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root("<a><b/><c>t</c><x:y xmlns:x=\"urn:u\"/></a>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
+            .IsEqualTo("<a><b></b><c>t</c><x:y xmlns:x=\"urn:u\"></x:y></a>");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_XhtmlNamespaceElementsDropPrefixAndDeclaration(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root($"<h:html xmlns:h=\"{Xhtml}\"><h:br/><h:p/></h:html>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
+            .IsEqualTo("<html><br><p></p></html>");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_ScriptAndStyleContentIsRawText(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root("<html><script>if (a &lt; b &amp;&amp; c) {}</script><STYLE>a &gt; b {}</STYLE><p>a &lt; &amp;</p></html>");
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
+            .IsEqualTo("<html><script>if (a < b && c) {}</script><STYLE>a > b {}</STYLE><p>a &lt; &amp;</p></html>");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_BooleanAttributesAreMinimized(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var node = Root(
+            "<input checked=\"checked\" DISABLED=\"disabled\" readonly=\"yes\" value=\"checked\" title=\"a&lt;b&quot;&amp;\"/>"
+        );
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
+            .IsEqualTo("<input checked DISABLED readonly=\"yes\" value=\"checked\" title=\"a<b&quot;&amp;\">");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_WritesCommentsAndProcessingInstructionsAndNoDeclaration(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var document = Delta3Harness.Call("parse-xml", Delta3Harness.Str("<a><!--c--><?p d?>x</a>"));
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:method value=\"html\"/><output:omit-xml-declaration value=\"no\"/></output:serialization-parameters>"
+        );
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", document, parameters)))
+            .IsEqualTo("<a><!--c--><?p d>x</a>");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_WritesAtomicValuesAndEscapesText(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var items = XdmSequence.Create([XdmItem.FromString("a"), XdmItem.FromInteger(1), XdmItem.FromString("<&\r")]);
+
+        await Assert
+            .That(Text(Delta3Harness.Call("serialize", items, Params(("method", "html")))))
+            .IsEqualTo("a 1&lt;&amp;&#13;");
+    }
+
+    [Test]
+    public async Task Serialize_HtmlMethod_AttributeNode_RaisesSenr0001(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = Root("<a x=\"1\"/>")[0].TryGetNode(out var element);
+        var attribute = Delta3Harness.Nodes(element.FirstAttribute());
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", attribute, Params(("method", "html"))))
+            .IsEqualTo("SENR0001");
+    }
+
+    [Test]
     [Arguments("json")]
-    [Arguments("html")]
     [Arguments("adaptive")]
     [Arguments("nonsense")]
     public async Task Serialize_UnsupportedMethod_RaisesSesu0013(string method, CancellationToken cancellationToken)
