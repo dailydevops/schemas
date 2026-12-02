@@ -328,6 +328,76 @@ public class ByteOffsetDiagnosticsTests
         return status == XmlReadStatus.Completed ? reader.Sink.Count : -1;
     }
 
+    private static (byte[] Bytes, XmlReaderOptions Options) HookDocument()
+    {
+        var latin = Encoding.Latin1;
+        var options = XmlReaderOptions.Default.WithEncodingResolver(_ => latin);
+        return (latin.GetBytes("<?xml version=\"1.0\" encoding=\"x-hook\"?><r>é<2/></r>"), options);
+    }
+
+    [Test]
+    public async Task HookResolvedEncoding_ReportsNoByteOffsetOnStreamAndSequence(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (bytes, options) = HookDocument();
+        using var stream = new ChunkedReadStream(bytes, _ => 3);
+        using var streamReader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(options), options, 8);
+        var streamStatus = await streamReader.ReadAsync(cancellationToken);
+
+        using var sequenceReader = XmlSequenceReader.Create(SequenceBuilder.Chunks(bytes, 4), options);
+        var sink = StreamRuns.NewSink(options);
+        var sequenceStatus = sequenceReader.Pump(ref sink);
+
+        await Assert.That(streamStatus).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(streamReader.Diagnostic!.ByteOffset).IsNull();
+        await Assert.That(sequenceStatus).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(sequenceReader.Diagnostic!.ByteOffset).IsNull();
+    }
+
+    [Test]
+    public async Task Span_ShiftJisAndHookEncodings_ReportNoByteOffset(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var (hookBytes, options) = HookDocument();
+        using var hook = XmlPipelineReader.Create(hookBytes.AsSpan(), options);
+        var sink1 = StreamRuns.NewSink(options);
+        _ = hook.Pump(ref sink1);
+
+        using var shiftJis = XmlPipelineReader.Create(
+            Encoding.ASCII.GetBytes("<?xml version=\"1.0\" encoding=\"Shift_JIS\"?><r><2/></r>").AsSpan()
+        );
+        var sink2 = StreamRuns.NewSink();
+        _ = shiftJis.Pump(ref sink2);
+
+        await Assert.That(hook.Diagnostic!.ByteOffset).IsNull();
+        await Assert.That(shiftJis.Diagnostic!.ByteOffset).IsNull();
+    }
+
+    [Test]
+    public async Task EncodingMismatchInTheHead_ReportsADecoderErrorOnEveryByteInput(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // A UTF-8 BOM with a UTF-16 declaration fails before any chunk is recorded.
+        byte[] bytes = [0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"UTF-16\"?><r/>")];
+        using var stream = new ChunkedReadStream(bytes, _ => 2);
+        using var streamReader = new XmlStreamReader<RecordingXmlSink>(stream, StreamRuns.NewSink(), null, 8);
+        var streamStatus = await streamReader.ReadAsync(cancellationToken);
+
+        using var sequenceReader = XmlSequenceReader.Create(SequenceBuilder.Chunks(bytes, 3));
+        var sink = StreamRuns.NewSink();
+        var sequenceStatus = sequenceReader.Pump(ref sink);
+
+        await Assert.That(streamStatus).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(streamReader.Diagnostic!.Code).IsNotNull();
+        await Assert.That(sequenceStatus).IsEqualTo(XmlReadStatus.Error);
+        await Assert.That(sequenceReader.Diagnostic!.Code).IsNotNull();
+    }
+
     [Test]
     public async Task Constructors_SetTheByteOffset(CancellationToken cancellationToken)
     {
