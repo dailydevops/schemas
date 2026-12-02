@@ -253,7 +253,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
         InTag();
-        ValidateName(name);
+        ValidateName(name, attribute: true);
         CheckChars(value);
         for (var i = 0; i < _entryCount; i++)
         {

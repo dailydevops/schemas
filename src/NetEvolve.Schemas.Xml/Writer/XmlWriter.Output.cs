@@ -71,11 +71,20 @@ public sealed partial class XmlWriter
         }
     }
 
-    private void ValidateName(XmlName name)
+    private void ValidateName(XmlName name, bool attribute = false)
     {
         if (!IsValidNCName(name.Local) || (!name.Prefix.IsEmpty && !IsValidNCName(name.Prefix)))
         {
             throw Error(XmlErrorCodes.XML3004);
+        }
+
+        // Namespaces in XML 1.0, 3: the prefix xmlns must not be used, and xmlns is not an attribute name.
+        if (
+            (!name.Prefix.IsEmpty && string.Equals(Str(name.Prefix), "xmlns", StringComparison.Ordinal))
+            || (attribute && name.Prefix.IsEmpty && string.Equals(Str(name.Local), "xmlns", StringComparison.Ordinal))
+        )
+        {
+            throw Error(XmlErrorCodes.XML3002);
         }
 
         if (!HasOnlyChars(name.NamespaceUri))
