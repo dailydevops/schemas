@@ -69,4 +69,18 @@ public class PatternDescendantBacktrackingTests
         await Assert.That(status).IsEqualTo(QueryStatus.Problem);
         await Assert.That(matched).IsFalse();
     }
+
+    [Test]
+    public async Task Matches_ChildStepThatMatchesTheDocumentNode_HasNoParentToContinueWith()
+    {
+        var binding = new PatternTestBinding();
+        var matcher = new PatternMatcher(binding);
+        var compiled = Compile(matcher, "a/document-node()");
+        using var run = binding.BeginRun(null!, default);
+
+        var status = matcher.Matches(compiled, run, Node("doc"), out var matched);
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(matched).IsFalse();
+    }
 }
