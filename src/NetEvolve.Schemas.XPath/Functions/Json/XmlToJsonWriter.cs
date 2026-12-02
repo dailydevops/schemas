@@ -284,10 +284,9 @@ internal readonly struct XmlToJsonWriter
     {
         var text = Content(element, allowElements: false).Trim();
         var parsed = XsdFloatingPoint.ParseDouble(text.AsSpan(), XsdVersion.V10);
-        var value = parsed.Success ? parsed.Value : double.NaN;
+        var value = parsed.Value;
         if (
-            text.Length == 0
-            || !parsed.Success
+            !parsed.Success
             || double.IsNaN(value)
             || double.IsInfinity(value)
             || char.IsLetter(text[0])

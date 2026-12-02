@@ -370,12 +370,8 @@ internal ref struct JsonParser
         }
 
         var literal = _text.Substring(start, _position - start);
-        var parsed = XsdFloatingPoint.ParseDouble(literal.AsSpan(), XsdVersion.V10);
-        // The literal is valid JSON, so a failure is an overflow.
-        var value =
-            parsed.Success ? parsed.Value
-            : literal[0] == '-' ? double.NegativeInfinity
-            : double.PositiveInfinity;
+        // The literal is valid JSON, so it parses; an overflow gives the infinity of its sign.
+        var value = XsdFloatingPoint.ParseDouble(literal.AsSpan(), XsdVersion.V10).Value;
 
         return Leaf(
             "number",
