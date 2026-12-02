@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 
@@ -36,6 +37,9 @@ internal sealed class CountingRun
     private int[] _positions = new int[InitialConfigurations];
     private long[] _counters;
     private int[] _nextPositions = new int[InitialConfigurations];
+    private int[] _nextLinks = new int[InitialConfigurations];
+    private int[] _nextBackLinks = new int[InitialConfigurations];
+    private readonly Dictionary<int, int> _heads = [];
     private long[] _nextCounters;
     private int _count;
 
@@ -218,6 +222,7 @@ internal sealed class CountingRun
     {
         next = 0;
         chosen = -1;
+        _heads.Clear();
         var chosenIsWildcard = false;
         for (var i = 0; i < _count; i++)
         {
@@ -307,7 +312,10 @@ internal sealed class CountingRun
     /// counter, instead of every reachable pair of counts.
     /// </para>
     /// <para>
-    /// ponytail: linear scans, O(n^2) in the configurations; a hash set if profiling asks for it.
+    /// A dominating configuration agrees with the dominated one on every counter below its minimum (a smaller value that is
+    /// still below the minimum never dominates), so the next set is chained by its position and those values. Merging scans
+    /// the chain of the candidate's class and nothing else, which keeps the cost of a child linear in the live configurations
+    /// that share a class instead of quadratic in all of them; removal keeps the swap-remove of the flat buffers.
     /// </para>
     /// </remarks>
     /// <returns><see langword="true"/> when the candidate was added at the index of <paramref name="count"/>, which is advanced.</returns>
@@ -327,7 +335,16 @@ internal sealed class CountingRun
             }
         }
 
-        for (var j = 0; j < count; j++)
+        if (_nextLinks.Length < _nextPositions.Length)
+        {
+            // The position buffers swap with every step, so the chain arrays follow whichever one is the larger.
+            Array.Resize(ref _nextLinks, _nextPositions.Length);
+            Array.Resize(ref _nextBackLinks, _nextPositions.Length);
+        }
+
+        var key = ClassOf(transition.Target, dst);
+        var first = _heads.TryGetValue(key, out var head) ? head : -1;
+        for (var j = first; j >= 0; j = _nextLinks[j])
         {
             ScannedConfigurations++;
             if (_nextPositions[j] == transition.Target && Dominates(j * _slots, dst))
@@ -336,19 +353,28 @@ internal sealed class CountingRun
             }
         }
 
-        for (var j = count - 1; j >= 0; j--)
+        var cursor = first;
+        while (cursor >= 0)
         {
             ScannedConfigurations++;
+            var j = cursor;
+            cursor = _nextLinks[j];
             if (_nextPositions[j] != transition.Target || !Dominates(dst, j * _slots))
             {
                 continue;
             }
 
+            Unlink(j);
             count--;
             if (j != count)
             {
-                _nextPositions[j] = _nextPositions[count];
-                Array.Copy(_nextCounters, count * _slots, _nextCounters, j * _slots, _slots);
+                // The configuration that moves into slot j may be the next one of this chain.
+                if (cursor == count)
+                {
+                    cursor = j;
+                }
+
+                MoveLast(count, j);
             }
         }
 
@@ -358,8 +384,80 @@ internal sealed class CountingRun
             Array.Copy(_nextCounters, dst, _nextCounters, target, _slots);
         }
 
-        _nextPositions[count++] = transition.Target;
+        _nextPositions[count] = transition.Target;
+        Link(count, key);
+        count++;
         return true;
+    }
+
+    // The class of a configuration: its position and the counters below their minimum (the others count as one value).
+    private int ClassOf(int position, int offset)
+    {
+        var hash = position;
+        for (var s = 0; s < _slots; s++)
+        {
+            var value = _nextCounters[offset + s];
+            hash = unchecked((hash * 31) + (value < _automaton.SlotMinimum(s) ? (int)value : -1));
+        }
+
+        return hash;
+    }
+
+    private void Link(int index, int key)
+    {
+        var head = _heads.TryGetValue(key, out var first) ? first : -1;
+        _nextLinks[index] = head;
+        _nextBackLinks[index] = -1;
+        if (head >= 0)
+        {
+            _nextBackLinks[head] = index;
+        }
+
+        _heads[key] = index;
+    }
+
+    private void Unlink(int index)
+    {
+        var next = _nextLinks[index];
+        var previous = _nextBackLinks[index];
+        if (previous >= 0)
+        {
+            _nextLinks[previous] = next;
+        }
+        else
+        {
+            _heads[ClassOf(_nextPositions[index], index * _slots)] = next;
+        }
+
+        if (next >= 0)
+        {
+            _nextBackLinks[next] = previous;
+        }
+    }
+
+    // Moves the last configuration into the slot of a removed one and repairs the chain that pointed at it.
+    private void MoveLast(int last, int slot)
+    {
+        var previous = _nextBackLinks[last];
+        var next = _nextLinks[last];
+        var key = ClassOf(_nextPositions[last], last * _slots);
+        _nextPositions[slot] = _nextPositions[last];
+        Array.Copy(_nextCounters, last * _slots, _nextCounters, slot * _slots, _slots);
+        _nextLinks[slot] = next;
+        _nextBackLinks[slot] = previous;
+        if (previous >= 0)
+        {
+            _nextLinks[previous] = slot;
+        }
+        else
+        {
+            _heads[key] = slot;
+        }
+
+        if (next >= 0)
+        {
+            _nextBackLinks[next] = slot;
+        }
     }
 
     private bool Dominates(int xOffset, int yOffset)

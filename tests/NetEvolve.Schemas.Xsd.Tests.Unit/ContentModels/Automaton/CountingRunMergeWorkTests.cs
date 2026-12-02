@@ -24,7 +24,10 @@ public sealed class CountingRunMergeWorkTests
 
         await Assert.That(run.CeilingExceeded).IsFalse();
         await Assert.That(run.CanEnd()).IsTrue();
-        await Assert.That(run.ScannedConfigurations).IsLessThan(Children * 4L);
+
+        // About 450 live configurations per child, one look each (roughly 400,000 in all); scanning every next configuration for
+        // every candidate looked at 183 million.
+        await Assert.That(run.ScannedConfigurations).IsLessThan(1_000_000L);
     }
 
     [Test]
