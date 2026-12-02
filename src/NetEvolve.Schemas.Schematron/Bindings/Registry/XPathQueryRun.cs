@@ -571,7 +571,12 @@ internal sealed class XPathQueryRun
             return existing;
         }
 
-        var context = new XPathEvaluationContext { ResourceResolver = this, WorkBudget = _workBudget };
+        var context = new XPathEvaluationContext
+        {
+            ResourceResolver = this,
+            WorkBudget = _workBudget,
+            CancellationToken = _cancellationToken,
+        };
         context.Variables.AttachSlots(_values, _bound);
         Prepare(context);
         _contexts.Add(context);
