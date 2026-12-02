@@ -120,6 +120,8 @@ public class LetContentTypeTests
 
         public SchematronProblem GetProblem() => default;
 
+        public bool TryChargeWork(long units) => true;
+
         public void FailWith(in SchematronProblem problem) { }
 
         public void SetValue(int slot, in XdmSequence value) { }

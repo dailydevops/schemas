@@ -72,6 +72,21 @@ internal sealed class XsltFrame
         }
     }
 
+    /// <summary>Charges work units to the evaluation budget of the run; a run without a budget accepts every charge.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <param name="location">The location of the instruction that is charged.</param>
+    /// <returns><see cref="QueryStatus.Problem"/> with the coded limit error when the budget is spent; otherwise <see cref="QueryStatus.Ok"/>.</returns>
+    internal QueryStatus TryCharge(long units, DocumentLocation location) =>
+        Run is not IXsltFunctionRun run || run.TryChargeWork(units)
+            ? QueryStatus.Ok
+            : Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationLimitStop,
+                    "The evaluation budget of the run is spent.",
+                    location
+                )
+            );
+
     /// <summary>Records a problem that an instruction found itself, as opposed to one the run found while evaluating.</summary>
     /// <param name="problem">The problem.</param>
     /// <returns><see cref="QueryStatus.Problem"/>, for the caller to return.</returns>
