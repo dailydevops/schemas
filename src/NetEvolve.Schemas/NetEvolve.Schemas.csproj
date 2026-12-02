@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The Xml package throws the Stub.For exceptions of its signature-only members (XML-50); so does the XPath package (XP-50). The Xsd and Schematron packages reuse the internal URI resolution and content read of the resource helper (XSD-05, design #146 DP-24; SCH-05, design #202). -->
+  <!-- The Xml, XPath, Xsd and Schematron packages reuse the internal URI resolution (UriReference) of the resource helper (XSD-05, design #146 DP-24; SCH-05, design #202); the XPath package also reuses its content read (ResourceContent), and the Xsd package its resource loader switch (PassMissingBaseToResolver). -->
   <ItemGroup>
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xml" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.XPath" />
