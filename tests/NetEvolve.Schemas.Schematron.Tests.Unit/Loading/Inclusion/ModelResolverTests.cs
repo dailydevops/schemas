@@ -1082,4 +1082,180 @@ public class ModelResolverTests
             return result;
         }
     }
+
+    private static string RuleWithId(string id) => El("rule", $" context=\"c\" id=\"{id}\"", AssertEl("t"));
+
+    private static string TopExtends(string href) => $"<extends href=\"{href}\"/>";
+
+    [Test]
+    public async Task Extends_TopLevelHref_MergesTheLibraryAtThePositionOfTheElement()
+    {
+        var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp1") + Pattern("lp2")));
+
+        var outcome = Resolve(Schema(Pattern("p1") + TopExtends("lib.sch") + Pattern("p2")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(0);
+        await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["p1", "lp1", "lp2", "p2"]);
+        await Assert.That(outcome.Schema.Patterns[1].Location.Source).IsEqualTo("file:///s/lib.sch");
+        await Assert.That(outcome.Schema.Includes.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_InDocumentOrderWithInclude()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/a.sch", Library(Pattern("a")))
+            .Add("file:///s/b.sch", Library(Pattern("b")));
+
+        var outcome = Resolve(Schema(TopExtends("a.sch") + Pattern("own") + Include("b.sch")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["a", "own", "b"]);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_NestedLibrary_IsMerged()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/outer.sch", Library(Pattern("o1") + TopExtends("inner.sch") + Pattern("o2")))
+            .Add("file:///s/inner.sch", Library(Pattern("i1")));
+
+        var outcome = Resolve(Schema(TopExtends("outer.sch")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["o1", "i1", "o2"]);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_MergesLibraryRulesAndDiagnostics()
+    {
+        var files = new FakeResources().Add(
+            "file:///s/lib.sch",
+            Library(
+                "<rules><rule abstract=\"true\" id=\"ar\"><assert test=\"t\"/></rule></rules>"
+                    + "<diagnostics><diagnostic id=\"d1\">x</diagnostic></diagnostics>"
+            )
+        );
+
+        var outcome = Resolve(Schema(TopExtends("lib.sch") + Pattern("p"), Edition2025), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Rules[0].Rules[0].Id).IsEqualTo("ar");
+        await Assert.That(outcome.Schema.Diagnostics!.Items[0].Id).IsEqualTo("d1");
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_DuplicatePatternId_ReportsIdDuplicateAtTheLaterElement()
+    {
+        var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("same")));
+
+        var outcome = Resolve(Schema(Pattern("same") + "\n" + TopExtends("lib.sch")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IdDuplicate);
+        await Assert.That(outcome.Problems[0].Location.Source).IsEqualTo("file:///s/lib.sch");
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_DuplicateIdAcrossKinds_ReportsIdDuplicate()
+    {
+        var files = new FakeResources()
+            .Add(
+                "file:///s/a.sch",
+                Library("<rules><rule abstract=\"true\" id=\"x\"><assert test=\"t\"/></rule></rules>")
+            )
+            .Add(
+                "file:///s/b.sch",
+                Library("<rules><rule abstract=\"true\" id=\"x\"><assert test=\"t\"/></rule></rules>")
+            )
+            .Add("file:///s/c.sch", Library("<diagnostics><diagnostic id=\"d\">x</diagnostic></diagnostics>"))
+            .Add("file:///s/d.sch", Library("<diagnostics><diagnostic id=\"d\">y</diagnostic></diagnostics>"))
+            .Add("file:///s/e.sch", Library("<properties><property id=\"pr\">x</property></properties>"))
+            .Add("file:///s/f.sch", Library("<properties><property id=\"pr\">y</property></properties>"));
+        var body =
+            TopExtends("a.sch")
+            + TopExtends("b.sch")
+            + TopExtends("c.sch")
+            + TopExtends("d.sch")
+            + TopExtends("e.sch")
+            + TopExtends("f.sch");
+
+        var outcome = Resolve(Schema(body + Pattern("p"), Edition2025), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems.Count).IsEqualTo(3);
+        await Assert.That(outcome.Problems.All(p => p.Code == SchematronDiagnosticCodes.IdDuplicate)).IsTrue();
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_DuplicatePatternRuleId_ReportsIdDuplicate()
+    {
+        var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp", RuleWithId("rr"))));
+        var own = Pattern("p", RuleWithId("rr"));
+
+        var outcome = Resolve(Schema(own + TopExtends("lib.sch")), files);
+
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IdDuplicate);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_DuplicatePhaseId_ReportsIdDuplicate()
+    {
+        var files = new FakeResources().Add("file:///s/ph.sch", El("phase", " id=\"ph\"", string.Empty));
+        var body = El("phase", " id=\"ph\"", string.Empty) + Include("ph.sch") + TopExtends("lib.sch");
+        files.Add("file:///s/lib.sch", Library(Pattern("lp")));
+
+        var outcome = Resolve(Schema(body + Pattern("p")), files);
+
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IdDuplicate);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_UniqueIds_ReportsNothing()
+    {
+        var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp")));
+
+        var outcome = Resolve(Schema(Pattern("p") + TopExtends("lib.sch")), files);
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_DefaultResolver_DeniesWithoutLoad()
+    {
+        var counting = new CountingResolver(DenyAllResourceResolver.Instance);
+
+        var outcome = Resolve(Schema($"\n{TopExtends("x.sch")}"), counting);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(CoreDiagnosticCodes.ResourceDenied);
+        await Assert.That(outcome.Problems[0].Location.Line).IsEqualTo(2);
+        await Assert.That(counting.Found).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_TargetIsNotALibrary_ReportsModuleInvalid()
+    {
+        var files = new FakeResources().Add("file:///s/p.sch", Rule("c", AssertEl("t")));
+
+        var outcome = Resolve(Schema(TopExtends("p.sch")), files);
+
+        await Assert.That(outcome.Problems.Count).IsEqualTo(1);
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_Cycle_ReportsIncludeCycle()
+    {
+        var files = new FakeResources().Add("file:///s/lib.sch", Library(TopExtends("lib.sch")));
+
+        var outcome = Resolve(Schema(TopExtends("lib.sch")), files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IncludeCycle);
+    }
 }

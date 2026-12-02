@@ -201,6 +201,59 @@ public class CoreParserInclusionTests
         );
 
     [Test]
+    public async Task Extends_TopLevelRule_ReportsTheMissingRuleContext()
+    {
+        var (_, problems, _) = Parse(E("schema", 1, 1, E("extends", 2, 3, A("rule", "r")), E("pattern", 3, 3)));
+
+        await Assert.That(problems.Count).IsEqualTo(1);
+        await Assert.That(problems[0].Message).Contains("no rule context");
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_InSchema_IsReadLikeAnInclude()
+    {
+        var (schema, problems, result) = Parse(
+            E("schema", 1, 1, E("pattern", 2, 3), E("extends", 3, 3, A("href", "lib.sch")), E("pattern", 4, 3))
+        );
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(problems.Count).IsEqualTo(0);
+        var include = schema!.Includes[0];
+        await Assert.That(include.Href).IsEqualTo("lib.sch");
+        await Assert.That(include.Index).IsEqualTo(1);
+        await Assert.That(include.Location.Line).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelHref_InLibrary_IsReadLikeAnInclude()
+    {
+        var (schema, _, result) = Parse(
+            E("schema", 1, 1, E("library", 2, 3, E("extends", 3, 5, A("href", "x.sch")), E("pattern", 4, 5)))
+        );
+
+        await Assert.That(result).IsTrue();
+        await Assert.That(schema!.Includes.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Extends_TopLevelWithNeitherRuleNorHref_ReportsAttributeMissing() =>
+        await AssertSingle(
+            E("schema", 1, 1, E("extends", 2, 3), E("pattern", 3, 3)),
+            SchematronDiagnosticCodes.AttributeMissing,
+            2,
+            3
+        );
+
+    [Test]
+    public async Task Extends_TopLevelWithRuleAndHref_ReportsAttributeInvalid() =>
+        await AssertSingle(
+            E("schema", 1, 1, E("extends", 2, 3, A("rule", "r"), A("href", "h")), E("pattern", 3, 3)),
+            SchematronDiagnosticCodes.AttributeInvalid,
+            2,
+            3
+        );
+
+    [Test]
     public async Task Extends_InRule_IsParsedInBothForms()
     {
         var (schema, problems, result) = Parse(
