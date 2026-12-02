@@ -139,17 +139,15 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
             else
             {
                 stack.Add(key);
+
+                // Declaration by declaration: the used sets count as attributes at the beginning of the declaration that names them.
                 foreach (var entry in entries)
                 {
                     if (XsltElementReader.TryGetAttribute(entry.Element, "use-attribute-sets", out var nested))
                     {
                         ok &= TryCollect(entry.Element, nested, problems, stack, attributes);
                     }
-                }
 
-                stack.RemoveAt(stack.Count - 1);
-                foreach (var entry in entries)
-                {
                     for (var child = entry.Element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
                     {
                         if (XsltElementReader.IsXslt(child, "attribute"))
@@ -158,6 +156,8 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
                         }
                     }
                 }
+
+                stack.RemoveAt(stack.Count - 1);
             }
         }
 
