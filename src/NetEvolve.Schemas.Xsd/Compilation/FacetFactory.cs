@@ -97,7 +97,12 @@ internal static class FacetFactory
         if (enumeration.Count > 0 && facts is { Variety: DatatypeVariety.Atomic })
         {
             facets[enumerationSlot] = facts.Primitive is PrimitiveKind.StringType or PrimitiveKind.AnyUri
-                ? new LexicalEnumerationFacet(enumeration)
+                ? new LexicalEnumerationFacet(
+                    Normalized(
+                        enumeration,
+                        facts.CoreSet(default).WhiteSpace.GetValueOrDefault(WhitespaceMode.Preserve)
+                    )
+                )
                 : Enumeration(enumeration, facts.Descriptor)!;
         }
 
@@ -115,6 +120,31 @@ internal static class FacetFactory
 
         _ = facets.RemoveAll(static facet => facet is null);
         return facets;
+    }
+
+    // The listed values are values of the base value space, which the instance text reaches after the white space handling of the base.
+    private static List<string> Normalized(List<string> values, WhitespaceMode mode)
+    {
+        if (mode == WhitespaceMode.Preserve)
+        {
+            return values;
+        }
+
+        var result = new List<string>(values.Count);
+        foreach (var value in values)
+        {
+            var normalized = WhitespaceNormalizer.Apply(value.AsSpan(), mode, out var rented);
+            try
+            {
+                result.Add(normalized.ToString());
+            }
+            finally
+            {
+                rented?.Dispose();
+            }
+        }
+
+        return result;
     }
 
     // A union definition is described by the datatypes of its members; a member that is a list or a union definition is described by its item or
