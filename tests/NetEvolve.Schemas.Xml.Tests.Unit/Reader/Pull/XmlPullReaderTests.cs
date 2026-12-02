@@ -8,9 +8,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml;
 using NetEvolve.Schemas.Xml.Contracts;
-using NetEvolve.Schemas.Xml.Input.Stream;
+using NetEvolve.Schemas.Xml.Input.Sequence;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Sequence;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
+using PipelineReader = NetEvolve.Schemas.Xml.Reader.Pipeline.XmlPipelineReader;
 
 public class XmlPullReaderTests
 {
@@ -21,7 +22,7 @@ public class XmlPullReaderTests
     private static string Push(string xml, XmlReaderOptions? options = null)
     {
         var sink = new PushDumpSink();
-        using var reader = Reader.Pipeline.XmlPipelineReader.Create(xml.AsSpan(), options);
+        using var reader = PipelineReader.Create(xml.AsSpan(), options);
         _ = reader.Pump(ref sink);
         return sink.Finish();
     }
@@ -96,35 +97,84 @@ public class XmlPullReaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var reader = XmlPullReader.Create("<p:a xmlns:p=\"urn:p\" k=\"v\">hi<!--c--></p:a>");
+        var trace = AccessorTrace("<p:a xmlns:p=\"urn:p\" k=\"v\">hi<!--c--></p:a>");
 
-        await Assert.That(reader.Read()).IsTrue(); // StartDocument
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartDocument);
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartElement);
-        await Assert.That(reader.LocalName).IsEqualTo("a");
-        await Assert.That(reader.LocalNameSpan.SequenceEqual("a".AsSpan())).IsTrue();
-        await Assert.That(reader.Prefix).IsEqualTo("p");
-        await Assert.That(reader.NamespaceUri).IsEqualTo("urn:p");
-        await Assert.That(reader.Name.Local.IsEmpty).IsFalse();
-        await Assert.That(reader.ElementPosition.Line).IsEqualTo(1);
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.NamespaceDeclaration);
-        await Assert.That(reader.Prefix).IsEqualTo("p");
-        await Assert.That(reader.NamespaceUri).IsEqualTo("urn:p");
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.Attribute);
-        await Assert.That(reader.Value).IsEqualTo("v");
-        await Assert.That(reader.ValueSpan.SequenceEqual("v".AsSpan())).IsTrue();
-        await Assert.That(reader.Read()).IsTrue(); // EndAttributes
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.Text);
-        await Assert.That(reader.TextKind).IsEqualTo(XmlTextKind.Text);
-        await Assert.That(reader.Value).IsEqualTo("hi");
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.Value).IsEqualTo("c");
-        await Assert.That(reader.Position.CharOffset).IsGreaterThan(0L);
-        await Assert.That(reader.TokenStart.CharOffset).IsGreaterThan(0L);
+        await Assert
+            .That(trace)
+            .IsEqualTo(
+                "StartDocument|\n"
+                    + "StartElement|a/a|p|urn:p|line1\n"
+                    + "NamespaceDeclaration||p|urn:p\n"
+                    + "Attribute|k|||v/v\n"
+                    + "EndAttributes\n"
+                    + "Text||||hi|Text\n"
+                    + "Comment||||c\n"
+                    + "EndElement|a|p|urn:p\n"
+                    + "EndDocument\n"
+                    + "end:Completed"
+            );
+    }
+
+    private static string AccessorTrace(string xml)
+    {
+        using var reader = XmlPullReader.Create(xml);
+        var trace = new StringBuilder();
+        while (reader.Read())
+        {
+            _ = trace.Append(reader.EventKind);
+            switch (reader.EventKind)
+            {
+                case XmlEventKind.StartElement:
+                    _ = trace
+                        .Append('|')
+                        .Append(reader.LocalName)
+                        .Append('/')
+                        .Append(reader.LocalNameSpan)
+                        .Append('|')
+                        .Append(reader.Prefix)
+                        .Append('|')
+                        .Append(reader.NamespaceUri)
+                        .Append("|line")
+                        .Append(reader.ElementPosition.Line);
+                    break;
+                case XmlEventKind.NamespaceDeclaration:
+                    _ = trace.Append("||").Append(reader.Prefix).Append('|').Append(reader.NamespaceUri);
+                    break;
+                case XmlEventKind.Attribute:
+                    _ = trace
+                        .Append('|')
+                        .Append(reader.LocalName)
+                        .Append("|||")
+                        .Append(reader.Value)
+                        .Append('/')
+                        .Append(reader.ValueSpan);
+                    break;
+                case XmlEventKind.Text:
+                    _ = trace.Append("||||").Append(reader.Value).Append('|').Append(reader.TextKind);
+                    break;
+                case XmlEventKind.Comment:
+                    _ = trace.Append("||||").Append(reader.Value);
+                    break;
+                case XmlEventKind.EndElement:
+                    _ = trace
+                        .Append('|')
+                        .Append(reader.LocalName)
+                        .Append('|')
+                        .Append(reader.Prefix)
+                        .Append('|')
+                        .Append(reader.NamespaceUri);
+                    break;
+                case XmlEventKind.StartDocument:
+                    _ = trace.Append('|').Append(reader.Value);
+                    break;
+                default:
+                    break;
+            }
+
+            _ = trace.Append('\n');
+        }
+
+        return trace.Append("end:").Append(reader.Status).ToString();
     }
 
     [Test]
@@ -158,7 +208,7 @@ public class XmlPullReaderTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var sink = new PushDumpSink();
-        using (var push = Reader.Pipeline.XmlPipelineReader.Create(xml.AsSpan()))
+        using (var push = PipelineReader.Create(xml.AsSpan()))
         {
             _ = push.Pump(ref sink);
             using var reader = XmlPullReader.Create(xml);
@@ -167,7 +217,7 @@ public class XmlPullReaderTests
             await Assert.That(reader.Status).IsEqualTo(XmlReadStatus.Error);
             await Assert.That(reader.Diagnostic).IsNotNull();
             await Assert.That(reader.Diagnostic!.Code).IsEqualTo(push.Diagnostic!.Code);
-            await Assert.That(reader.Read()).IsFalse();
+            await Assert.That(ReadOnce(reader)).IsFalse();
         }
     }
 
@@ -186,20 +236,18 @@ public class XmlPullReaderTests
     }
 
     [Test]
-    public async Task Read_TruncatedSequence_EndsWithoutAnEventWhenTheCoreStaysHungry(
-        CancellationToken cancellationToken
-    )
+    public async Task Read_CoreStaysHungry_EndsWithoutAnEvent(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var reader = XmlPullReader.Create(new HungryReader());
+        using var inner = new HungryReader();
+        using var reader = XmlPullReader.Create(inner);
 
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartDocument);
-        await Assert.That(reader.Read()).IsTrue();
-        await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.Comment);
-        await Assert.That(reader.Read()).IsFalse();
+        var dump = PullDump.Sync(reader);
+
+        await Assert.That(dump).IsEqualTo("SD ||-\nC x\n");
         await Assert.That(reader.Status).IsEqualTo(XmlReadStatus.NeedMoreData);
+        await Assert.That(inner.Pumps).IsEqualTo(2);
     }
 
     [Test]
@@ -207,15 +255,17 @@ public class XmlPullReaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var inner = new HungryReader();
+        using var inner = new HungryReader();
         var reader = XmlPullReader.Create(inner);
         reader.Dispose();
         reader.Dispose();
 
         await Assert.That(inner.Disposed).IsTrue();
-        _ = Assert.Throws<ObjectDisposedException>(() => reader.Read());
+        await Assert.That(() => ReadOnce(reader)).Throws<ObjectDisposedException>();
         await Assert.That(async () => await reader.ReadAsync(cancellationToken)).Throws<ObjectDisposedException>();
     }
+
+    private static bool ReadOnce(XmlPullReader reader) => reader.Read();
 
     [Test]
     public async Task Dispose_LeaveOpenFalse_DisposesTheStream(CancellationToken cancellationToken)
@@ -224,12 +274,17 @@ public class XmlPullReaderTests
 
         var stream = new MemoryStream(Encoding.UTF8.GetBytes("<a/>"));
         var reader = XmlPullReader.Create(stream, leaveOpen: false);
-        _ = reader.Read();
+        _ = await reader.ReadAsync(cancellationToken);
         reader.Dispose();
 
         await Assert.That(stream.CanRead).IsFalse();
 
-        var kept = new MemoryStream(Encoding.UTF8.GetBytes("<a/>"));
+        var syncStream = new MemoryStream(Encoding.UTF8.GetBytes("<a/>"));
+        var syncReader = XmlPullReader.Create(syncStream, leaveOpen: false);
+        syncReader.Dispose();
+        await Assert.That(syncStream.CanRead).IsFalse();
+
+        using var kept = new MemoryStream(Encoding.UTF8.GetBytes("<a/>"));
         XmlPullReader.Create(kept, leaveOpen: true).Dispose();
         await Assert.That(kept.CanRead).IsTrue();
     }
@@ -254,8 +309,35 @@ public class XmlPullReaderTests
         using var reader = XmlPullReader.Create("<a/>");
 
         await Assert.That(await reader.ReadAsync(cancellationToken)).IsTrue();
-        await Assert.That(reader.Read()).IsTrue();
+        await Assert.That(ReadOnce(reader)).IsTrue();
         await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartElement);
+    }
+
+    [Test]
+    public async Task ReadAsync_SequenceAndAfterTheEnd_FollowTheSyncPath(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var sequence = SequenceBuilder.Chunks(Rich.ToCharArray(), 4);
+        using var reader = XmlPullReader.Create(XmlSequenceReader.Create(sequence));
+
+        await Assert.That(await PullDump.AsyncDump(reader, cancellationToken)).IsEqualTo(Push(Rich));
+        await Assert.That(await reader.ReadAsync(cancellationToken)).IsFalse();
+        await Assert.That(reader.EventKind).IsNull();
+        await Assert.That(reader.Position.CharOffset).IsEqualTo(Rich.Length);
+    }
+
+    [Test]
+    public async Task Read_SharedNameTable_ResolvesTheNamesOfTheReader(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var table = new NetEvolve.Schemas.Xml.Text.NameTable.SpanInterningNameTable(1000);
+        using var inner = PipelineReader.Create("<a/>".AsSpan());
+        using var reader = XmlPullReader.Create(inner, table);
+
+        await Assert.That(ReferenceEquals(reader.Names, table)).IsTrue();
+        await Assert.That(PullDump.Sync(reader)).Contains("SE :a{}");
     }
 
     [Test]
@@ -263,10 +345,9 @@ public class XmlPullReaderTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        _ = Assert.Throws<ArgumentNullException>(() => XmlPullReader.Create((string)null!));
-        _ = Assert.Throws<ArgumentNullException>(() => XmlPullReader.Create((IXmlReader)null!));
-        _ = Assert.Throws<ArgumentNullException>(() => XmlPullReader.Create((Stream)null!));
-        await Task.CompletedTask;
+        await Assert.That(() => XmlPullReader.Create((string)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => XmlPullReader.Create((IXmlReader)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => XmlPullReader.Create((Stream)null!)).Throws<ArgumentNullException>();
     }
 
     [Test]
@@ -294,7 +375,7 @@ public class XmlPullReaderTests
 
     private sealed class HungryReader : IXmlReader, IDisposable
     {
-        private int _pumps;
+        public int Pumps { get; private set; }
 
         public bool Disposed { get; private set; }
 
@@ -306,12 +387,12 @@ public class XmlPullReaderTests
 
         public XmlReadStatus Pump<TSink>(ref TSink sink)
             where TSink : IXmlSink
-#if NET9_0_OR_GREATER
+#if NET10_0_OR_GREATER
                 ,
                 allows ref struct
 #endif
         {
-            if (_pumps++ == 0)
+            if (Pumps++ == 0)
             {
                 sink.StartDocument(default);
                 sink.Comment("x");

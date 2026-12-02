@@ -4,7 +4,7 @@ namespace NetEvolve.Schemas.Xml.Contracts;
 /// A resumable push reader. <see cref="Pump{TSink}"/> drives a sink until the document ends, the input needs more data, or an
 /// error is found. The core never throws for input problems and has no async pump; span entry points are static helpers of XML-53.
 /// </summary>
-/// <remarks>Limitation: a pull facade over this contract is the on-hold work item #400.</remarks>
+/// <remarks>For pull-style reading wrap a reader in <c>XmlPullReader</c>, which queues the events internally.</remarks>
 public interface IXmlReader
 {
     /// <summary>Gets the position after the last event that was pumped.</summary>

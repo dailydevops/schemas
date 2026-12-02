@@ -18,7 +18,7 @@ internal sealed class PushDumpSink : IXmlSink
     public void StartDocument(in XmlDeclaration declaration)
     {
         Flush();
-        Lines.Append("SD ").Append(declaration.Version.ToString()).Append('|').Append(declaration.Encoding.ToString());
+        Lines.Append("SD ").Append(declaration.Version).Append('|').Append(declaration.Encoding);
         Lines.Append('|').Append(declaration.Standalone?.ToString() ?? "-").Append('\n');
     }
 
@@ -43,7 +43,7 @@ internal sealed class PushDumpSink : IXmlSink
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
         Flush();
-        Lines.Append("AT ").Append(Format(name)).Append('=').Append(value.ToString()).Append('\n');
+        Lines.Append("AT ").Append(Format(name)).Append('=').Append(value).Append('\n');
     }
 
     public void EndAttributes()
@@ -61,25 +61,25 @@ internal sealed class PushDumpSink : IXmlSink
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind)
     {
         _inText = true;
-        _ = _text.Append(text.ToString());
+        _ = _text.Append(text);
     }
 
     public void Comment(ReadOnlySpan<char> text)
     {
         Flush();
-        Lines.Append("C ").Append(text.ToString()).Append('\n');
+        Lines.Append("C ").Append(text).Append('\n');
     }
 
     public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data)
     {
         Flush();
-        Lines.Append("PI ").Append(Names.GetString(target)).Append('=').Append(data.ToString()).Append('\n');
+        Lines.Append("PI ").Append(Names.GetString(target)).Append('=').Append(data).Append('\n');
     }
 
     public void Doctype(in XmlDoctypeInfo doctype)
     {
         Flush();
-        Lines.Append("DT ").Append(doctype.Name.ToString()).Append('\n');
+        Lines.Append("DT ").Append(doctype.Name).Append('\n');
     }
 
     internal string Finish()
@@ -95,7 +95,7 @@ internal sealed class PushDumpSink : IXmlSink
     {
         if (_inText)
         {
-            Lines.Append("T ").Append(_text.ToString()).Append('\n');
+            Lines.Append("T ").Append(_text).Append('\n');
             _ = _text.Clear();
             _inText = false;
         }

@@ -21,6 +21,8 @@ internal static class PullDump
 
     internal static async Task<string> AsyncDump(XmlPullReader reader, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var lines = new StringBuilder();
         while (await reader.ReadAsync(cancellationToken))
         {
@@ -44,7 +46,12 @@ internal static class PullDump
                 .Append(r.Standalone?.ToString() ?? "-")
                 .Append('\n'),
             XmlEventKind.EndDocument => lines.Append("ED\n"),
-            XmlEventKind.StartElement => lines.Append("SE ").Append(name).Append(" @").Append(r.ElementPosition).Append('\n'),
+            XmlEventKind.StartElement => lines
+                .Append("SE ")
+                .Append(name)
+                .Append(" @")
+                .Append(r.ElementPosition)
+                .Append('\n'),
             XmlEventKind.NamespaceDeclaration => lines
                 .Append("NS ")
                 .Append(r.Prefix)
@@ -54,7 +61,7 @@ internal static class PullDump
             XmlEventKind.Attribute => lines.Append("AT ").Append(name).Append('=').Append(r.Value).Append('\n'),
             XmlEventKind.EndAttributes => lines.Append("EA\n"),
             XmlEventKind.EndElement => lines.Append("EE ").Append(name).Append('\n'),
-            XmlEventKind.Text => lines.Append("T ").Append(r.ValueSpan.ToString()).Append('\n'),
+            XmlEventKind.Text => lines.Append("T ").Append(r.ValueSpan).Append('\n'),
             XmlEventKind.Comment => lines.Append("C ").Append(r.Value).Append('\n'),
             XmlEventKind.ProcessingInstruction => lines
                 .Append("PI ")
