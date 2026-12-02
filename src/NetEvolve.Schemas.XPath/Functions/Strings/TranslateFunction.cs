@@ -143,7 +143,10 @@ internal sealed class TranslateFunction : TextFunction
             var mapped = CodePoints.Next(map, ref mapIndex);
             var target =
                 translationIndex < translation.Length ? CodePoints.Next(translation, ref translationIndex) : -1;
-            _ = lookup.TryAdd(mapped, target);
+            if (!lookup.ContainsKey(mapped))
+            {
+                lookup[mapped] = target;
+            }
         }
 
         return lookup;
