@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -368,11 +370,12 @@ internal ref struct JsonParser
         }
 
         var literal = _text.Substring(start, _position - start);
-        if (!double.TryParse(literal, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-        {
-            // The literal is valid JSON, so a failure is an overflow on the runtimes that report it.
-            value = literal[0] == '-' ? double.NegativeInfinity : double.PositiveInfinity;
-        }
+        var parsed = XsdFloatingPoint.ParseDouble(literal.AsSpan(), XsdVersion.V10);
+        // The literal is valid JSON, so a failure is an overflow.
+        var value =
+            parsed.Success ? parsed.Value
+            : literal[0] == '-' ? double.NegativeInfinity
+            : double.PositiveInfinity;
 
         return Leaf(
             "number",
