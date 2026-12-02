@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
+using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Results.Mapping;
@@ -218,6 +219,7 @@ internal static class ValidationRun
                 binder,
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                 messages,
+                program.Binding is XPath10QueryBinding or CompilingBinding { IsXPath10Compatible: true },
                 cancellationToken
             );
         }
