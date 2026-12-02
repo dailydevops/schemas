@@ -9,12 +9,17 @@ using System;
 /// <remarks>
 /// The results are identical to <see cref="BinaryFloat.Round"/>: the exact quotient is formed with restoring division and the
 /// remainder decides ties to even. Hopeless exponents return infinity or zero before any buffer is filled, which bounds every
-/// operand to <see cref="Limbs"/> 32-bit limbs.
+/// operand: to <see cref="Limbs"/> 32-bit limbs for a 64-bit mantissa, and to the limbs of the digit count and the exponent (at most
+/// about 3,900 bits for 801 digits) for a decimal digit run.
 /// </remarks>
 internal static class BoundedBinaryFloat
 {
     // 10^343 needs 1140 bits and the shifted dividend 55 more; 40 limbs hold 1280 bits.
     private const int Limbs = 40;
+
+    // The stack buffers rely on the zeroed stackalloc of this project (no SkipLocalsInit).
+    // Slack above the operand size for the shifted dividend, the quotient bits, and the doubled remainder.
+    private const int ExtraLimbs = 6;
 
     private const uint TenPow9 = 1_000_000_000;
 
@@ -25,10 +30,6 @@ internal static class BoundedBinaryFloat
     /// <returns>The rounded magnitude; infinity on overflow, zero on underflow.</returns>
     internal static double Round(ulong mantissa, int exponent, bool single)
     {
-        var precision = single ? 24 : 53;
-        var minExponent = single ? -149 : -1074;
-        var maxExponent = single ? 104 : 971;
-
         // Same early exits as BinaryFloat.Round; they bound the power of ten to what the buffers hold.
         var approx = (long)((BitLength(mantissa) - 1) * 0.30102999566398);
         if (approx + exponent > (single ? 38 : 308))
@@ -56,6 +57,70 @@ internal static class BoundedBinaryFloat
         {
             MultiplyByPowerOfTen(denominator, -exponent);
         }
+
+        return RoundQuotient(numerator, denominator, dividend, divisor, single);
+    }
+
+    /// <summary>Rounds <c>digits x 10^exponent</c> to the nearest binary value, ties to even, for up to <see cref="FloatDigitScanner.MaxCollected"/> decimal digits.</summary>
+    /// <param name="digits">The digit values 0 to 9, most significant first; the first one is not zero.</param>
+    /// <param name="exponent">The power of ten of the last digit.</param>
+    /// <param name="single">Round to 24 bits instead of 53; the result is still returned as the exactly equal double.</param>
+    /// <returns>The rounded magnitude; infinity on overflow, zero on underflow.</returns>
+    internal static double Round(ReadOnlySpan<byte> digits, int exponent, bool single)
+    {
+        // The value lies in [10^(count - 1), 10^count) x 10^exponent.
+        var count = digits.Length;
+        if (count - 1L + exponent > (single ? 38 : 308))
+        {
+            return double.PositiveInfinity;
+        }
+
+        if (count + (long)exponent < (single ? -46 : -324))
+        {
+            return 0.0;
+        }
+
+        // The early exits bound the power of ten, so the operands need at most max(digits + 10^exponent, 10^-exponent) bits plus the shifts.
+        var digitBits = BitsOfPowerOfTen(count);
+        var maxBits = Math.Max(
+            exponent >= 0 ? digitBits + BitsOfPowerOfTen(exponent) : digitBits,
+            BitsOfPowerOfTen(-exponent)
+        );
+        var limbs = (maxBits >> 5) + ExtraLimbs;
+        Span<uint> storage = stackalloc uint[limbs * 4];
+        var numerator = storage.Slice(0, limbs);
+        var denominator = storage.Slice(limbs, limbs);
+        var dividend = storage.Slice(limbs * 2, limbs);
+        var divisor = storage.Slice(limbs * 3, limbs);
+
+        SetValue(numerator, digits);
+        SetValue(denominator, 1);
+        if (exponent >= 0)
+        {
+            MultiplyByPowerOfTen(numerator, exponent);
+        }
+        else
+        {
+            MultiplyByPowerOfTen(denominator, -exponent);
+        }
+
+        return RoundQuotient(numerator, denominator, dividend, divisor, single);
+    }
+
+    // An upper bound of the bits of 10^power: log2(10) < 217706 / 65536, plus one bit of slack.
+    private static int BitsOfPowerOfTen(int power) => power <= 0 ? 1 : (int)((power * 217706L) >> 16) + 2;
+
+    private static double RoundQuotient(
+        ReadOnlySpan<uint> numerator,
+        ReadOnlySpan<uint> denominator,
+        Span<uint> dividend,
+        Span<uint> divisor,
+        bool single
+    )
+    {
+        var precision = single ? 24 : 53;
+        var minExponent = single ? -149 : -1074;
+        var maxExponent = single ? 104 : 971;
 
         var e = Math.Max(BitLength(numerator) - BitLength(denominator) - precision, minExponent);
         var q = Divide(numerator, denominator, e, precision, dividend, divisor, out var comparison);
@@ -174,9 +239,28 @@ internal static class BoundedBinaryFloat
         }
     }
 
-    private static void MultiplyBySmall(Span<uint> value, uint factor)
+    // The decimal digits in chunks of nine: value = value x 10^chunk + chunkValue. The span starts zeroed.
+    private static void SetValue(Span<uint> value, ReadOnlySpan<byte> digits)
     {
-        ulong carry = 0;
+        for (var i = 0; i < digits.Length; )
+        {
+            var length = Math.Min(9, digits.Length - i);
+            uint factor = 1;
+            uint chunk = 0;
+            for (var j = 0; j < length; j++)
+            {
+                factor *= 10;
+                chunk = (chunk * 10) + digits[i + j];
+            }
+
+            MultiplyBySmall(value, factor, chunk);
+            i += length;
+        }
+    }
+
+    private static void MultiplyBySmall(Span<uint> value, uint factor, uint addend = 0)
+    {
+        ulong carry = addend;
         for (var i = 0; i < value.Length; i++)
         {
             var product = (value[i] * (ulong)factor) + carry;
