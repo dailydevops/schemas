@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -17,7 +18,8 @@ internal sealed class BuildSettings
         IReadOnlyList<HostFunctionRegistration>? hostFunctions = null,
         IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null,
         bool xsltAssertions = false,
-        SchematronCompileOptions? compileOptions = null
+        SchematronCompileOptions? compileOptions = null,
+        CancellationToken cancellationToken = default
     )
     {
         ArgumentNullException.ThrowIfNull(phase);
@@ -35,6 +37,7 @@ internal sealed class BuildSettings
         Extensions = extensions ?? new Dictionary<XPathQName, SchematronExtensionInstruction>();
         XsltAssertions = xsltAssertions;
         CompileOptions = compileOptions ?? SchematronCompileOptions.Default;
+        CancellationToken = cancellationToken;
     }
 
     internal string Phase { get; }
@@ -62,4 +65,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the options of the compile entry point (#22).</summary>
     internal SchematronCompileOptions CompileOptions { get; }
+
+    /// <summary>Gets the token of the build, which the evaluations at build time (static values, <c>use-when</c>, shadow attributes) observe.</summary>
+    internal CancellationToken CancellationToken { get; }
 }
