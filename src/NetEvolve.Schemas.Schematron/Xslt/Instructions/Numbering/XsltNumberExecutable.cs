@@ -286,6 +286,11 @@ internal sealed class XsltNumberExecutable : XsltExecutable, IXsltSlotReader
         for (var sibling = first; !sibling.IsEmpty && sibling != node; sibling = Next(sibling))
         {
             frame.CancellationToken.ThrowIfCancellationRequested();
+            if (frame.TryCharge(1, _location) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
             if (Matches(frame, _count, sibling, target, out var counted) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
@@ -352,6 +357,11 @@ internal sealed class XsltNumberExecutable : XsltExecutable, IXsltSlotReader
 
     private QueryStatus Visit(XsltFrame frame, XmlNode node, XmlNode target, ref int count, ref bool restarted)
     {
+        if (frame.TryCharge(1, _location) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
         if (_from is not null)
         {
             if (Matches(frame, _from, node, target, out var isFrom) == QueryStatus.Problem)
