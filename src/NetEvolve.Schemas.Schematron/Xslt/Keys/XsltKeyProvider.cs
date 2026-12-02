@@ -52,6 +52,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     /// <param name="binder">The binder of the schema-level slots that a declaration reads.</param>
     /// <param name="names">The name table of the run, for the sequences that a key value builds.</param>
     /// <param name="cancellationToken">The token checked for every node of an index build.</param>
+    /// <param name="messages">The diagnostic channel that the <c>xsl:message</c> instructions of the key bodies send to, or <see langword="null"/> to drop the messages.</param>
     /// <exception cref="System.ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
     internal XsltKeyProvider(
         XsltKeyTable table,
@@ -59,6 +60,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         IQueryRun run,
         ISlotBinder binder,
         XmlNameTable names,
+        IXsltMessageSink? messages = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -74,7 +76,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         _binder = binder;
         _names = names;
         _cancellationToken = cancellationToken;
-        _frame = new XsltFrame(run, cancellationToken);
+        _frame = new XsltFrame(run, cancellationToken) { Messages = messages };
         _slots = run as IXsltFunctionRun;
     }
 

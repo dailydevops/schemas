@@ -115,7 +115,14 @@ internal sealed class KeyFixture
 
         var table = XsltKeyTable.Create(CompileAll(declarations));
         var run = (KeyBinding.KeyRun)Binding.BeginRun(null!, cancellationToken);
-        var provider = new XsltKeyProvider(table, new PatternMatcher(Binding), run, Binder, Names, cancellationToken);
+        var provider = new XsltKeyProvider(
+            table,
+            new PatternMatcher(Binding),
+            run,
+            Binder,
+            Names,
+            cancellationToken: cancellationToken
+        );
         return (run, provider);
     }
 

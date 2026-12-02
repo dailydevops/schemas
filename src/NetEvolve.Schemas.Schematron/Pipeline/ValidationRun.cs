@@ -146,6 +146,7 @@ internal static class ValidationRun
 
         using var run = program.Binding.BeginRun(program.Resources, cancellationToken);
         var problems = new EvaluationProblems(collector, events, systemId);
+        var messages = new EvaluationMessages(collector);
         var embedded = new EmbeddedContent(context.Names)
         {
             GlobalContents = program.XsltTables?.GlobalContents,
@@ -161,6 +162,7 @@ internal static class ValidationRun
                 binder,
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                 cancellationToken,
+                messages: messages,
                 depth: callDepth
             );
             var host = new XsltFunctionHost(tables.Functions, caller, functionRun);
@@ -215,6 +217,7 @@ internal static class ValidationRun
                 run,
                 binder,
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
+                messages,
                 cancellationToken
             );
         }
