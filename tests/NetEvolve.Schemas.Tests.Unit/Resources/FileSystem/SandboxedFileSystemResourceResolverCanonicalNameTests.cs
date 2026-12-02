@@ -95,4 +95,39 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
 
         await Assert.That(stored).IsEqualTo("types.xsd");
     }
+
+    [Test]
+    [Arguments("a\"b", true, true)]
+    [Arguments("a<b", true, true)]
+    [Arguments("a>b", true, true)]
+    [Arguments("a|b", true, true)]
+    [Arguments("a*b", true, true)]
+    [Arguments("a?b", true, true)]
+    [Arguments("a<b", false, false)]
+    [Arguments("a.xsd", true, false)]
+    public async Task HasInvalidPathChar_SegmentAndPlatform_ReportsInvalidCharsOnWindowsOnly(
+        string segment,
+        bool isWindows,
+        bool expected
+    ) =>
+        await Assert
+            .That(SandboxedFileSystemResourceResolver.HasInvalidPathChar(segment, isWindows))
+            .IsEqualTo(expected);
+
+    [Test]
+    [Arguments("a%3Cb.xsd")]
+    [Arguments("dir/a%7Cb.xsd")]
+    [Arguments("a%2Ab.xsd")]
+    public async Task Resolve_SegmentWithInvalidPathChar_ReturnsNotFound(
+        string reference,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var request = new ResourceRequest(ResourceKind.SchemaDocument, reference, null, null);
+
+        using var result = new SandboxedFileSystemResourceResolver(_root).Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.NotFound);
+    }
 }
