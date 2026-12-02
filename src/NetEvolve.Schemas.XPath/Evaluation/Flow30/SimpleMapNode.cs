@@ -53,6 +53,7 @@ internal sealed class SimpleMapNode : ExecutableNode
         {
             for (var i = 0; i < count; i++)
             {
+                context.Charge(1);
                 _ = context.EnterFocus(items[i], i + 1, count);
                 results.AddRange(_right.Evaluate(context));
             }
