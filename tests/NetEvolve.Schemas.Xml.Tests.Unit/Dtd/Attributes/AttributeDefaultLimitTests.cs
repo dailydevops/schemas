@@ -91,7 +91,7 @@ public class AttributeDefaultLimitTests
     [Test]
     public async Task DefaultValue_ChargesTheBudgetForEveryElementItIsAppliedTo()
     {
-        var limits = XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(4);
+        var limits = XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(10);
         const string declarations = "<!ENTITY e \"ab\"><!ATTLIST b d CDATA \"&e;\">";
 
         var two = AttributeHarness.Read(Doc(declarations, "<a><b/><b/></a>"), limits);

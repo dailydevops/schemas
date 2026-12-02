@@ -115,6 +115,12 @@ internal sealed class XmlEntityInputStack : IXmlEntityInputStack
     }
 
     /// <inheritdoc />
+    public XmlErrorCode? TryCharge(int characters) =>
+        _expansion.TryCharge(characters) && (_external is null || _external.TryChargeExpansion(characters))
+            ? null
+            : _expansion.Code;
+
+    /// <inheritdoc />
     public void Leave()
     {
         _count--;
