@@ -311,6 +311,8 @@ internal sealed class ValidationModel
             }
         }
 
+        private int _expanded;
+
         private void Compile(ComplexTypeDefinition type)
         {
             var content = type.ContentParticle;
@@ -328,6 +330,7 @@ internal sealed class ValidationModel
             var poolIndex = NextPoolIndex++;
             _content = content;
             _siblings = null;
+            _expanded = 0;
             if (
                 content.MaxOccurs > 0
                 && Unwrap(content.Term) is ModelGroup { Compositor: ModelGroupCompositor.All } all
@@ -341,6 +344,17 @@ internal sealed class ValidationModel
             }
 
             var root = Convert(content, terms) ?? AutomatonParticle.Sequence(1, 1);
+            if (_expanded > CountingAutomatonCompiler.MaxPositions)
+            {
+                _reporter.Report(
+                    XsdRuleCodes.EngineRules[0],
+                    content.Location,
+                    $"The content model has more than {CountingAutomatonCompiler.MaxPositions} nodes after the group references are expanded."
+                );
+                Programs.Add(type, new ContentProgram(null, null, terms, poolIndex));
+                return;
+            }
+
             var automaton = CountingAutomatonCompiler.Compile(root, _reporter, content.Location);
             Programs.Add(type, new ContentProgram(automaton, null, terms, poolIndex));
         }
@@ -353,7 +367,7 @@ internal sealed class ValidationModel
                 _reporter.Report(
                     XsdRuleCodes.EngineRules[0],
                     content.Location,
-                    $"The all group nests deeper than {AllGroup11Compiler.MaxNesting} levels."
+                    $"The all group nests deeper than {AllGroup11Compiler.MaxNesting} levels or expands to more than {CountingAutomatonCompiler.MaxPositions} particles."
                 );
             }
 
@@ -397,6 +411,12 @@ internal sealed class ValidationModel
         // the positions of the automaton compiler; terms.Count at a leaf is therefore its position.
         private AutomatonParticle? Convert(Particle particle, List<IXsdComponent> terms)
         {
+            // Every expanded node counts, empty groups included; past the ceiling nothing is expanded any more.
+            if (++_expanded > CountingAutomatonCompiler.MaxPositions)
+            {
+                return null;
+            }
+
             if (particle.MaxOccurs == 0 || particle.MinOccurs > particle.MaxOccurs)
             {
                 return null;
