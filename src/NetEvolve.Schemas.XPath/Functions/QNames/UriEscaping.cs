@@ -2,6 +2,9 @@ namespace NetEvolve.Schemas.XPath.Functions.QNames;
 
 using System;
 using System.Buffers;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
 /// The percent-encoding of <c>fn:encode-for-uri</c>, <c>fn:iri-to-uri</c>, and <c>fn:escape-html-uri</c> (Functions and Operators 1.0, 8.4 to 8.6): the UTF-8
@@ -27,21 +30,27 @@ internal static class UriEscaping
 
     /// <summary>Escapes every character but the unreserved ones of RFC 3986 (letters, digits, <c>-</c>, <c>_</c>, <c>.</c>, <c>~</c>).</summary>
     /// <param name="text">The text.</param>
+    /// <param name="limits">The evaluation limits.</param>
     /// <returns>The escaped text; <paramref name="text"/> itself when nothing needs escaping.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    internal static string EncodeForUri(string text) => Escape(text, Mode.Unreserved);
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XPathException">The escaped text is longer than <see cref="XPathLimits.MaxStringLength"/> (<see cref="XPathLimitErrors.StringLengthExceeded"/>).</exception>
+    internal static string EncodeForUri(string text, XPathLimits limits) => Escape(text, Mode.Unreserved, limits);
 
     /// <summary>Escapes the characters that no URI may contain: control characters, space, <c>&lt;&gt;"{}|\^`</c>, and every character beyond ASCII.</summary>
     /// <param name="text">The text.</param>
+    /// <param name="limits">The evaluation limits.</param>
     /// <returns>The escaped text; <paramref name="text"/> itself when nothing needs escaping.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    internal static string IriToUri(string text) => Escape(text, Mode.Uri);
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XPathException">The escaped text is longer than <see cref="XPathLimits.MaxStringLength"/> (<see cref="XPathLimitErrors.StringLengthExceeded"/>).</exception>
+    internal static string IriToUri(string text, XPathLimits limits) => Escape(text, Mode.Uri, limits);
 
     /// <summary>Escapes every character beyond the printable ASCII range (U+0020 to U+007E), as <c>fn:escape-html-uri</c> does.</summary>
     /// <param name="text">The text.</param>
+    /// <param name="limits">The evaluation limits.</param>
     /// <returns>The escaped text; <paramref name="text"/> itself when nothing needs escaping.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-    internal static string EscapeHtmlUri(string text) => Escape(text, Mode.Html);
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XPathException">The escaped text is longer than <see cref="XPathLimits.MaxStringLength"/> (<see cref="XPathLimitErrors.StringLengthExceeded"/>).</exception>
+    internal static string EscapeHtmlUri(string text, XPathLimits limits) => Escape(text, Mode.Html, limits);
 
     /// <summary>Determines whether a character may not appear in a URI reference.</summary>
     /// <param name="c">The character.</param>
@@ -49,15 +58,20 @@ internal static class UriEscaping
     internal static bool IsForbiddenInUri(char c) =>
         c <= 0x20 || c >= 0x7F || c is '<' or '>' or '"' or '{' or '}' or '|' or '\\' or '^' or '`';
 
-    private static string Escape(string text, Mode mode)
+    private static string Escape(string text, Mode mode, XPathLimits limits)
     {
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(limits);
 
-        var length = Measure(text, mode);
-        if (length == text.Length)
+        var measured = Measure(text, mode);
+        if (measured == text.Length)
         {
             return text;
         }
+
+        // Checked before anything is written, so a long result neither overflows an int nor fills a buffer (#1868).
+        limits.ThrowIfStringTooLong(measured, new SourceSpan(-1, 0));
+        var length = (int)measured;
 
         if (length <= StackLength)
         {
@@ -92,9 +106,9 @@ internal static class UriEscaping
         };
 
     // The length of the result: a kept character is one, an escaped code point is three characters per UTF-8 octet.
-    private static int Measure(string text, Mode mode)
+    private static long Measure(string text, Mode mode)
     {
-        var length = 0;
+        long length = 0;
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
