@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -399,27 +400,11 @@ internal sealed class XPointerExpression
         return true;
     }
 
-    private static bool IsNameStart(char c) => char.IsLetter(c) || c == '_';
+    private static bool IsNameStart(char c) => XmlNames.IsNCNameStart(c);
 
-    private static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.';
+    private static bool IsNameChar(char c) => XmlNames.IsNCNameChar(c);
 
-    private static bool IsNcName(string s)
-    {
-        if (s.Length == 0 || !IsNameStart(s[0]))
-        {
-            return false;
-        }
-
-        foreach (var c in s)
-        {
-            if (!IsNameChar(c))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    private static bool IsNcName(string s) => XmlNames.IsNCName(s.AsSpan());
 
     /// <summary>One part: an ID and a child sequence (<see cref="Path"/> is <see langword="null"/> for a shorthand pointer).</summary>
     private readonly struct Part

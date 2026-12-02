@@ -413,9 +413,9 @@ public class XIncludeXPointerTests
     [Arguments("\u00AAx", false)]
     [Arguments("x\u00AA", false)]
     [Arguments("1x", false)]
-    public async Task Shorthand_IsAnNCNameOfXml_NotOfTheUnicodeDataOfTheRuntime(string pointer, bool valid)
+    public async Task Shorthand_IsAnNCNameOfXml_NotOfTheUnicodeDataOfTheRuntime(string expression, bool valid)
     {
-        var parsed = XPointerExpression.TryParse(pointer, out _, out _);
+        var parsed = XPointerExpression.TryParse(expression, out _, out _);
 
         await Assert.That(parsed).IsEqualTo(valid);
     }
