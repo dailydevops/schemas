@@ -165,6 +165,24 @@ internal sealed partial class CoreParseRun
                         )
                     );
                     break;
+                case CoreElement.Extends:
+                    var extends = ParseTopLevelExtends(
+                        child,
+                        parent,
+                        parts.Patterns.Count,
+                        parts.Lets.Count,
+                        parts.Parameters.Count,
+                        parts.Foreign.Count,
+                        parts.Paragraphs.Count,
+                        parts.Namespaces.Count,
+                        parts.Phases.Count
+                    );
+                    if (extends is not null)
+                    {
+                        parts.Includes.Add(extends);
+                    }
+
+                    break;
                 default:
                     ReadEditionElement(child, kind, parts, parent);
                     break;
