@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>
 /// Every accepted value of the recursion depth is safe on a small stack (#1855): input at the ceiling ends in a result or a coded
@@ -43,27 +44,77 @@ public class CeilingStackSafetyTests
         return failure is null ? result : throw new InvalidOperationException("The work failed.", failure);
     }
 
+    private static string Repeat(string unit, int count) => string.Concat(System.Linq.Enumerable.Repeat(unit, count));
+
+    // One nesting level per repetition; the shapes cover the nodes that recurse most on the way to the result: nested parentheses (parser),
+    // operators, function calls, flow expressions, quantifiers, predicates and conditionals.
+    private static string Shape(string name, int levels) =>
+        name switch
+        {
+            "parens" => new string('(', levels) + "1" + new string(')', levels),
+            "chain" => "1" + Repeat("+1", levels),
+            "functions" => Repeat("abs(", levels) + "1" + new string(')', levels),
+            "flwor" => Repeat("for $x in 1 return ", levels) + "1",
+            "quantified" => Repeat("some $x in 1 satisfies ", levels) + "true()",
+            "predicates" => Repeat("(1)[.=", levels) + "1" + new string(']', levels),
+            "conditionals" => Repeat("if (1) then ", levels) + "1" + Repeat(" else 2", levels),
+            _ => new string('-', levels) + "1",
+        };
+
+    // Whatever the ceiling admits compiles and evaluates on a 1 MB stack: the ceiling is reachable, not just survivable (#1855).
     [Test]
-    [Arguments(9_000)]
-    [Arguments(XPathLimits.MaxRecursionDepthCeiling - 1)]
-    public async Task Compile_NestedParenthesesNearTheCeiling_EndsInADiagnostic_NotAStackOverflow(int depth)
+    [Arguments("parens")]
+    [Arguments("chain")]
+    [Arguments("functions")]
+    [Arguments("flwor")]
+    [Arguments("quantified")]
+    [Arguments("predicates")]
+    [Arguments("conditionals")]
+    [Arguments("unary")]
+    public async Task Evaluate_NestingBelowTheCeiling_SucceedsOnASmallStack(string shape)
     {
-        var xpath = new string('(', depth) + "1" + new string(')', depth);
+        ArgumentNullException.ThrowIfNull(shape);
+        var xpath = Shape(shape, XPathLimits.MaxRecursionDepthCeiling / 2 - 4);
         var statics = AtTheCeiling();
 
-        var result = OnSmallStack(() => XPathExpression.TryCompile(xpath, statics));
+        var status = OnSmallStack(() =>
+        {
+            var compiled = XPathExpression.TryCompile(xpath, statics);
+            if (!compiled.Success)
+            {
+                return "compile:" + compiled.Diagnostic.Code;
+            }
 
-        await Assert.That(result.Success || result.Diagnostic.Code.Length > 0).IsTrue();
+            using var context = new XPathEvaluationContext
+            {
+                Limits = XPathLimits.Default.WithMaxRecursionDepth(XPathLimits.MaxRecursionDepthCeiling),
+            };
+            var result = compiled.Expression!.TryEvaluate(context);
+            return result.Status == XPathEvaluationStatus.Ok ? "ok" : "evaluate:" + result.Diagnostic.Code;
+        });
+
+        await Assert.That(status).IsEqualTo("ok");
     }
 
+    // Defense in depth: a bound the stack cannot carry (the builder no longer accepts one) still ends in a diagnostic.
     [Test]
-    public async Task Compile_ALongChainAtTheCeiling_EndsInADiagnostic_NotAStackOverflow()
+    [Arguments(9_000)]
+    [Arguments(ValidationLimits.MaxDepthCeiling - 1)]
+    public async Task Parse_NestedParenthesesUnderAnOversizedBound_EndsInADiagnostic_NotAStackOverflow(int depth)
     {
-        var xpath = "1" + string.Concat(System.Linq.Enumerable.Repeat("+1", XPathLimits.MaxRecursionDepthCeiling - 1));
-        var statics = AtTheCeiling();
+        var xpath = new string('(', depth) + "1" + new string(')', depth);
 
-        var result = OnSmallStack(() => XPathExpression.TryCompile(xpath, statics));
+        var parsed = OnSmallStack(() =>
+            XPathParser.TryParse(
+                xpath.AsSpan(),
+                XPathVersion.V20,
+                ValidationLimits.MaxDepthCeiling,
+                out _,
+                out var diagnostic
+            )
+            || diagnostic.Code.Length > 0
+        );
 
-        await Assert.That(result.Success || result.Diagnostic.Code.Length > 0).IsTrue();
+        await Assert.That(parsed).IsTrue();
     }
 }
