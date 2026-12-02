@@ -4,11 +4,20 @@ permissions:
   contents: read
 
 on:
-  # Called by pack-verify.yml on push to main, so the suites run once per merge and the README figures are checked there.
-  workflow_call:
+  # After a merge to main only when a baseline or a suite manifest changed: only such a merge can change a generated README figure.
+  push:
+    branches: [ main ]
+    paths:
+      - tests/conformance/baselines/**
+      - tests/conformance/suites/*.json
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+# A newer run on the same ref replaces an older one, so the figures on main always come from the newest baseline.
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   conformance:
@@ -44,10 +53,6 @@ jobs:
           for suite in Stage4GlobalsTests En16931GoldenTests En16931ExtendedGoldenTests; do
             dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --framework ${{ matrix.tfm }} --configuration Release --treenode-filter "/*/*/$suite/*"
           done
-      # Feature and fix PRs carry no figures, so the generated README blocks are checked only after a merge (push to main) or on demand, never on a pull request.
-      - name: Check README figures
-        if: ${{ github.event_name != 'pull_request' }}
-        run: dotnet run --project tests/NetEvolve.Schemas.Conformance.Report --configuration Release -- --report "$SCHEMAS_CONFORMANCE_REPORT" --check --framework ${{ matrix.tfm }}
       # The runners write every case of the run, one JSON line per case, to SCHEMAS_CONFORMANCE_REPORT through ConformanceReportFile.
       - name: Upload report
         if: ${{ !cancelled() }}
@@ -56,3 +61,40 @@ jobs:
           name: conformance-report-${{ matrix.tfm }}
           path: ${{ env.SCHEMAS_CONFORMANCE_REPORT }}
           if-no-files-found: warn
+
+  # Feature and fix PRs carry no figures, so the generated README blocks are refreshed only on main, never on a pull request.
+  # The job commits the blocks to main with a deploy key, because the ruleset of main admits deploy keys as bypass actors but not the workflow token.
+  # The key is a secret of the environment conformance-figures, which only runs on main can use. [skip ci] keeps the push from starting workflow runs.
+  figures:
+    name: Refresh README figures
+    needs: conformance
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: conformance-figures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The tip of main, not the commit of the run, because the commit below goes on top of the current branch.
+          ref: main
+          ssh-key: ${{ secrets.CONFORMANCE_FIGURES_DEPLOY_KEY }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: ${{ vars.NE_DOTNET_TARGETFRAMEWORKS }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: conformance-report-net10.0
+          path: ${{ runner.temp }}/conformance-report
+      - name: Refresh and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tests/NetEvolve.Schemas.Conformance.Report --configuration Release -- --report "$RUNNER_TEMP/conformance-report" --framework net10.0
+          if git diff --quiet -- '*.md'; then
+            echo "The figures are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "chore(conformance): refresh the conformance figures [skip ci]" -- '*.md'
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
