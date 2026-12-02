@@ -59,12 +59,15 @@ public sealed partial class RegexProgram
         private readonly Dictionary<string, DfaState> _states = [];
         private volatile DfaState? _start;
         private volatile bool _full;
+        private long _counterTotal;
 
         public bool IsFull => _full;
 
         public DfaState? Start => _start;
 
         public object Gate => _gate;
+
+        public long CounterTotal => Volatile.Read(ref _counterTotal);
 
         public DfaState? Intern(int[] counters, bool accepting, bool acceptsAtEnd, bool start)
         {
@@ -81,6 +84,7 @@ public sealed partial class RegexProgram
                 return null;
             }
 
+            _counterTotal += counters.Length;
             var created = new DfaState(counters, accepting, acceptsAtEnd);
             _states.Add(key, created);
             return created;
@@ -90,6 +94,9 @@ public sealed partial class RegexProgram
     }
 
     private readonly Dfa? _dfa;
+
+    // The counters held by the cached automaton states, for the tests of the memory bound.
+    internal long DfaCounterTotal => _dfa?.CounterTotal ?? 0;
 
     // Whether the boolean match can run on the automaton.
     internal bool IsDeterministic => _dfa is not null;
