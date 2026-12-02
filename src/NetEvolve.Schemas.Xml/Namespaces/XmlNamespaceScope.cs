@@ -29,6 +29,7 @@ internal sealed class XmlNamespaceScope
 
     private readonly XmlNameTable _names;
     private readonly XmlSymbol _xmlPrefix;
+    private readonly NameEdition _nameEdition;
     private XmlNamespaceBinding[] _bindings = new XmlNamespaceBinding[8];
     private int _count;
     private int[] _starts = new int[8];
@@ -38,12 +39,14 @@ internal sealed class XmlNamespaceScope
 
     /// <summary>Initializes a new instance of the <see cref="XmlNamespaceScope"/> class with the implicit <c>xml</c> binding.</summary>
     /// <param name="names">The table that interns every prefix, local name, and namespace URI.</param>
+    /// <param name="nameEdition">The XML 1.0 edition whose name rules apply to prefixes and local names.</param>
     /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The table is frozen without, or too full for, the <c>xml</c> names.</exception>
-    internal XmlNamespaceScope(XmlNameTable names)
+    internal XmlNamespaceScope(XmlNameTable names, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
     {
         ArgumentNullException.ThrowIfNull(names);
         _names = names;
+        _nameEdition = nameEdition;
         _xmlPrefix = names.Intern(XmlPrefix.AsSpan());
         _bindings[_count++] = new XmlNamespaceBinding(_xmlPrefix, names.Intern(XmlNamespace.AsSpan()));
     }
@@ -305,14 +308,18 @@ internal sealed class XmlNamespaceScope
         };
 
     // NCName: a Name without a colon (Namespaces in XML 1.0, production 4).
-    private static bool IsNCName(ReadOnlySpan<char> text) =>
-        !text.IsEmpty && text.IndexOf(':') < 0 && XmlCharClass.NameLength(text) == text.Length;
+    private bool IsNCName(ReadOnlySpan<char> text) =>
+        !text.IsEmpty && text.IndexOf(':') < 0 && XmlNameClass.NameLength(_nameEdition, text) == text.Length;
 
     // The part after the first colon of a text that already matches production Name: only the colon-free rule and the
     // name start rule of its first character are left. A high surrogate starts a supplementary code point, which the
-    // Name check accepted as a name character and which is also a name start character.
-    private static bool IsTrustedLocalName(ReadOnlySpan<char> local) =>
+    // Name check accepted as a name character and which is also a name start character. Under the Second Edition the
+    // classes are closed ranges of the BMP, so only the start rule of the first character applies.
+    private bool IsTrustedLocalName(ReadOnlySpan<char> local) =>
         !local.IsEmpty
         && local.IndexOf(':') < 0
-        && (XmlCharClass.IsNameStartChar(local[0]) || char.IsHighSurrogate(local[0]));
+        && (
+            XmlNameClass.IsNameStartChar(_nameEdition, local[0])
+            || (_nameEdition == NameEdition.Xml10FifthEdition && char.IsHighSurrogate(local[0]))
+        );
 }
