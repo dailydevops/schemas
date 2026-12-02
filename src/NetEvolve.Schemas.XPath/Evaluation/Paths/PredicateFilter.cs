@@ -27,6 +27,7 @@ internal static class PredicateFilter
                 var kept = 0;
                 for (var i = 0; i < size; i++)
                 {
+                    context.Charge(1);
                     var item = span[i];
                     _ = context.EnterFocus(item, i + 1, size);
                     if (PredicateTruth.Test(predicates[p].Evaluate(context), i + 1))
