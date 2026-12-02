@@ -130,4 +130,30 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
 
         await Assert.That(result.Status).IsEqualTo(ResourceStatus.NotFound);
     }
+
+    [Test]
+    public async Task TrySkipInvalidSegment_InvalidSegmentOnWindows_ReplacesItWithPlaceholder()
+    {
+        var path = Path.Combine("r", "ok");
+        var exists = true;
+
+        var skipped = SandboxedFileSystemResourceResolver.TrySkipInvalidSegment("a<b", true, ref path, ref exists);
+
+        await Assert.That(skipped).IsTrue();
+        await Assert.That(exists).IsFalse();
+        await Assert.That(path).IsEqualTo(Path.Combine("r", "ok", "_"));
+    }
+
+    [Test]
+    public async Task TrySkipInvalidSegment_InvalidSegmentOffWindows_LeavesPathUnchanged()
+    {
+        var path = Path.Combine("r", "ok");
+        var exists = true;
+
+        var skipped = SandboxedFileSystemResourceResolver.TrySkipInvalidSegment("a<b", false, ref path, ref exists);
+
+        await Assert.That(skipped).IsFalse();
+        await Assert.That(exists).IsTrue();
+        await Assert.That(path).IsEqualTo(Path.Combine("r", "ok"));
+    }
 }
