@@ -96,6 +96,7 @@ internal sealed class CompatibilityGeneralComparisonNode : ExecutableNode
         var rightCount = right.Count;
         for (var i = 0; i < leftCount; i++)
         {
+            context.Charge(Math.Max(1, rightCount));
             for (var j = 0; j < rightCount; j++)
             {
                 if (Holds(left[i], right[j], context))

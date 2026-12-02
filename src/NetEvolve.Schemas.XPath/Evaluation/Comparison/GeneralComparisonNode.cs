@@ -117,6 +117,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
         for (var i = 0; i < leftCount; i++)
         {
+            context.Charge(Math.Max(1, rightCount));
             var leftItem = left[i];
             var leftIsText = TryGetUntypedText(leftItem, out var leftText);
             for (var j = 0; j < rightCount; j++)
@@ -146,6 +147,7 @@ internal sealed class GeneralComparisonNode : ExecutableNode
 
         for (var i = 0; i < leftCount; i++)
         {
+            context.Charge(Math.Max(1, rightCount));
             for (var j = 0; j < rightCount; j++)
             {
                 if (Holds(left[i], right[j], context))

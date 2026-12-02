@@ -50,6 +50,7 @@ internal static class FunctionInvoker
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, location.Offset, location.Length);
         }
 
+        context.Charge(1);
         var depth = ++context.CallDepth;
         try
         {
