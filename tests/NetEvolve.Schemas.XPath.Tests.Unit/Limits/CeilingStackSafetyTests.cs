@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 
 /// <summary>
@@ -17,7 +18,9 @@ public class CeilingStackSafetyTests
     private static XPathStaticContext AtTheCeiling() =>
         XPathStaticContext.Default.ToBuilder().WithMaxRecursionDepth(XPathLimits.MaxRecursionDepthCeiling).Build();
 
-    private static T OnSmallStack<T>(Func<T> work)
+    private static T OnSmallStack<T>(Func<T> work) => OnStack(OneMegabyte, work);
+
+    private static T OnStack<T>(int size, Func<T> work)
     {
         T result = default!;
         Exception? failure = null;
@@ -33,7 +36,7 @@ public class CeilingStackSafetyTests
                     failure = ex;
                 }
             },
-            OneMegabyte
+            size
         );
         thread.Start();
         thread.Join();

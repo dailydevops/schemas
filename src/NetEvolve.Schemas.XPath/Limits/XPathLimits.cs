@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Limits;
 
 using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -168,6 +169,16 @@ internal sealed class XPathLimits
     public void ThrowIfTooDeep(int depth, in SourceSpan location)
     {
         if (depth > MaxRecursionDepth)
+        {
+            throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
+        }
+
+        // A configured depth up to the ceiling can be deeper than the stack allows (#1855); running out of stack is the same breach.
+        try
+        {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+        }
+        catch (InsufficientExecutionStackException)
         {
             throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
         }
