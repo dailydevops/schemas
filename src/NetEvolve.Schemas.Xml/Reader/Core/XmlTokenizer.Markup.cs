@@ -209,6 +209,12 @@ internal partial struct XmlTokenizer
 
             if (regionEnd + 2 >= input.Length)
             {
+                // The buffered content is already past the limit, so the carry must not grow further.
+                if (regionEnd - contentStart > _limits.MaxTokenLength)
+                {
+                    return Fail(input, pos, XmlErrorCodes.XML1106);
+                }
+
                 _hint = regionEnd - pos;
                 return Pending(input, isFinal);
             }
@@ -319,6 +325,12 @@ internal partial struct XmlTokenizer
         if (dataStart < input.Length)
         {
             return null;
+        }
+
+        // The target, the white space, and the two terminator characters bound the pending carry.
+        if (input.Length - pos > _limits.MaxNameLength + _limits.MaxTokenLength + 4)
+        {
+            return Fail(input, pos, XmlErrorCodes.XML1106);
         }
 
         _hint = input.Length - pos;
