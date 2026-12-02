@@ -293,7 +293,7 @@ Here `code` is `XML2002`. A public way to allow external access is tracked in [#
 | `MaxAttributeValueLength` | 1,048,576 | XML1112 | Length of a normalized attribute value. |
 | `MaxStartTagCharacters` | 4,194,304 | XML1113 | Characters of a buffered start tag. |
 | `MaxXmlDeclarationLength` | 1,024 | XML1114 | Length of the XML declaration. |
-| `MaxDoctypeLength` | 1,048,576 | XML1115 | Length of the document type declaration. |
+| `MaxDoctypeLength` | 1,048,576 | XML1115 | Length of the document type declaration and of one unit of an external subset; an external entity that is included inside a declaration is bounded by MaxEntityExpansionCharacters instead. |
 
 ```csharp
 var limits = XmlReaderLimits.Default.WithMaxElementDepth(2);
