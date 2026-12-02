@@ -174,6 +174,9 @@ internal sealed class DispatchIndex : IDisposable
         internal NameCache(int size)
         {
             Candidates = ArrayPool<bool[]?>.Shared.Rent(size);
+
+            // A rented array may carry entries of a foreign renter that did not clear it; a slot that is not null is a cache hit.
+            Array.Clear(Candidates, 0, Candidates.Length);
             Namespaces = ArrayPool<int>.Shared.Rent(size);
         }
 
