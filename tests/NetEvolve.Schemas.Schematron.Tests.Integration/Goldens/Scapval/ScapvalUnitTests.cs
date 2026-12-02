@@ -15,7 +15,7 @@ using NetEvolve.Schemas.Schematron.Svrl;
 /// asserts and successful reports of a run name the requirement ids that failed. The rule sets read the data feeds
 /// of the archive through the <c>datafiles_directory</c> parameter. A result other than <c>PASS</c> (<c>FAIL</c>, <c>WARNING</c>)
 /// expects the requirement to be reported, <c>PASS</c> expects it absent. <c>INFORMATIONAL</c> is not judged: the templates expect it for
-/// a content that holds the requirement and for one that violates it alike (<c>A-21-1</c>). A test is skipped with a reason when it names a Java handler class other than the standard one or uses an operation that is
+/// a content that holds the requirement and for one that violates it alike (<c>A-21-1</c>). <c>assert-remaining</c> (always quantifier <c>ALL</c>) expects every requirement the test does not name to have its result. A test is skipped with a reason when it names a Java handler class other than the standard one or uses an operation that is
 /// not interpreted yet.
 /// </remarks>
 internal static partial class ScapvalUnitTests
@@ -108,10 +108,10 @@ internal static partial class ScapvalUnitTests
             return Skip(id, $"The template operation '{unsupported}' is not interpreted yet.");
         }
 
-        var expectations = test.Descendants(Decima + "assert-derived-requirement")
+        var named = test.Descendants(Decima + "assert-derived-requirement")
             .Select(e => (Id: (string)e.Attribute("requirement-id")!, Result: (string)e.Attribute("result")!))
-            .Where(e => e.Result is "PASS" or "FAIL" or "WARNING")
             .ToList();
+        var expectations = named.Where(e => e.Result is "PASS" or "FAIL" or "WARNING").ToList();
         if (expectations.Count == 0)
         {
             return Skip(
@@ -138,6 +138,16 @@ internal static partial class ScapvalUnitTests
         ScapvalTemplate.Apply(document, template);
 
         var failed = Failed(validator, document, new Uri(baseFile).AbsoluteUri, cancellationToken);
+        // assert-remaining: every requirement the test does not name must have the given result (the templates use only quantifier ALL).
+        var remaining = test.Descendants(Decima + "assert-remaining")
+            .Select(e => (string?)e.Attribute("result"))
+            .SingleOrDefault();
+        if (remaining is "PASS" or "FAIL")
+        {
+            var namedIds = named.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+            expectations.AddRange(mapped.Where(m => !namedIds.Contains(m)).Select(m => (m, remaining)));
+        }
+
         var wrong = expectations
             .Where(e => failed.Contains(e.Id) == string.Equals(e.Result, "PASS", StringComparison.Ordinal))
             .Select(e => $"{e.Id} expected {e.Result}")

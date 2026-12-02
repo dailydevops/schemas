@@ -13,7 +13,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <summary>
 /// <c>xsl:apply-templates</c> (XSLT 2.0 section 6.4, #13, #14): an optional <see langword="select"/> that defaults to
 /// <c>child::node()</c>, the <c>xsl:sort</c> elements, and the <c>xsl:with-param</c> elements. The <see langword="mode"/> attribute is
-/// the unsupported construct error until #16.
+/// a mode name, <c>#default</c>, or <c>#current</c> (#16).
 /// </summary>
 /// <remarks>
 /// Limitation: the <c>xsl:sort</c> elements must come before the <c>xsl:with-param</c> elements, and <see langword="use-when"/> on
@@ -38,11 +38,7 @@ internal sealed class XsltApplyTemplatesInstruction : IXsltInstruction
         problem = default;
         var element = context.Element;
         var ok = true;
-        if (XsltElementReader.TryGetAttribute(element, "mode", out _))
-        {
-            Report(context, "The mode attribute of xsl:apply-templates is not supported; only the default mode is.");
-            ok = false;
-        }
+        ok &= XsltModes.TryReadApplyMode(context, out var mode);
 
         var text = XsltElementReader.TryGetAttribute(element, "select", out var written) ? written : DefaultSelect;
         ok &= FlowCompile.TryCompileExpression(context, text, QueryExpressionKind.Value, out var select);
@@ -62,7 +58,8 @@ internal sealed class XsltApplyTemplatesInstruction : IXsltInstruction
             sorts,
             arguments.ToArray(),
             XsltSortKey.MaxSlotEnd(sorts, names.Count),
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            mode
         );
         return true;
     }
