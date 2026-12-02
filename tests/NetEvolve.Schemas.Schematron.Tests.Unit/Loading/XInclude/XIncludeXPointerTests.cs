@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude.XIncludeFixture;
@@ -404,5 +405,18 @@ public class XIncludeXPointerTests
             await Assert.That(outcome.Problems[0].Location.Line).IsEqualTo(line);
             await Assert.That(outcome.Problems[0].Location.Column).IsEqualTo(column);
         }
+    }
+
+    [Test]
+    [Arguments("\u1C90\u1C91", true)]
+    [Arguments("a\u1C91", true)]
+    [Arguments("\u00AAx", false)]
+    [Arguments("x\u00AA", false)]
+    [Arguments("1x", false)]
+    public async Task Shorthand_IsAnNCNameOfXml_NotOfTheUnicodeDataOfTheRuntime(string pointer, bool valid)
+    {
+        var parsed = XPointerExpression.TryParse(pointer, out _, out _);
+
+        await Assert.That(parsed).IsEqualTo(valid);
     }
 }
