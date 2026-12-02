@@ -27,7 +27,8 @@ internal sealed class XsltTemplateComponent
         DocumentLocation location,
         XsltTemplateContextItem? contextItem = null,
         CompiledPattern? match = null,
-        decimal? priority = null
+        decimal? priority = null,
+        string[]? modes = null
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -48,6 +49,7 @@ internal sealed class XsltTemplateComponent
         ContextItem = contextItem;
         Match = match;
         Priority = priority;
+        Modes = modes;
     }
 
     /// <summary>Gets the expanded name, or <see langword="null"/> for a template that has only a <see langword="match"/> attribute.</summary>
@@ -58,6 +60,33 @@ internal sealed class XsltTemplateComponent
 
     /// <summary>Gets the explicit <see langword="priority"/>, or <see langword="null"/> when the default priority of the matching alternative applies.</summary>
     internal decimal? Priority { get; }
+
+    /// <summary>Gets the mode keys of the <see langword="mode"/> attribute, or <see langword="null"/> for a template of the unnamed mode only.</summary>
+    internal string[]? Modes { get; }
+
+    /// <summary>Tells whether the template belongs to a mode.</summary>
+    /// <param name="mode">The key of the mode.</param>
+    /// <returns><see langword="true"/> when the template lists the mode or <c>#all</c>.</returns>
+    internal bool AppliesTo(string mode)
+    {
+        if (Modes is null)
+        {
+            return string.Equals(mode, XsltModes.Default, StringComparison.Ordinal);
+        }
+
+        foreach (var key in Modes)
+        {
+            if (
+                string.Equals(key, XsltModes.All, StringComparison.Ordinal)
+                || string.Equals(key, mode, StringComparison.Ordinal)
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Gets the name as written, for messages.</summary>
     internal string DisplayName { get; }

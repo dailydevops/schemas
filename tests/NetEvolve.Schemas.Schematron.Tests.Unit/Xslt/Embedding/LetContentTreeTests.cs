@@ -13,8 +13,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// A <see langword="let"/> with element content is a temporary tree: a document node whose children are copies of the content, kept as written
-/// and never run as XSLT instructions, bound to the slot of the variable.
+/// A <see langword="let"/> with element content binds the sequence of its child nodes (#877): copies of the content, kept as written
+/// and never run as XSLT instructions. The helper hands out the first node, whose absolute paths reach the whole built tree.
 /// </summary>
 public class LetContentTreeTests
 {
@@ -38,7 +38,7 @@ public class LetContentTreeTests
         using var run = new MiniRun();
         var status = new EmbeddedContent().TryBindLetContent(run, 4, null, content, out var problem);
         XdmItem document = default;
-        if (run.TryGetValue(4, out var value) && value.Count == 1)
+        if (run.TryGetValue(4, out var value) && value.Count >= 1)
         {
             document = value[0];
         }
@@ -60,7 +60,7 @@ public class LetContentTreeTests
     }
 
     [Test]
-    public async Task Content_IsADocumentNode_WhoseChildrenAreAddressableByPath()
+    public async Task Content_IsTheChildNodes_WhoseDescendantsAreAddressableByPath()
     {
         var (status, document, _) = Bind(
             Element(
@@ -75,10 +75,34 @@ public class LetContentTreeTests
         _ = document.TryGetNode(out var node);
 
         await Assert.That(status).IsEqualTo(QueryStatus.Ok);
-        await Assert.That(node.Kind).IsEqualTo(XdmNodeKind.Document);
+        await Assert.That(node.Kind).IsEqualTo(XdmNodeKind.Element);
         await Assert.That(Path(in document, "/root/item")).IsEqualTo("Element:item=one|Element:item=two");
         await Assert.That(Path(in document, "/root/item/@n")).IsEqualTo("Attribute:n=1|Attribute:n=2");
         await Assert.That(Path(in document, "//item")).IsEqualTo("Element:item=one|Element:item=two");
+    }
+
+    [Test]
+    public async Task Content_OfTwoElementsAndText_BindsThreeItemsNotADocumentNode()
+    {
+        using var run = new MiniRun();
+
+        _ = new EmbeddedContent().TryBindLetContent(
+            run,
+            4,
+            null,
+            [Element(string.Empty, "a"), Text("between"), Element(string.Empty, "b")],
+            out _
+        );
+
+        _ = run.TryGetValue(4, out var value);
+        _ = value[0].TryGetNode(out var first);
+        _ = value[1].TryGetNode(out var second);
+        _ = value[2].TryGetNode(out var third);
+
+        await Assert.That(value.Count).IsEqualTo(3);
+        await Assert.That(first.Kind).IsEqualTo(XdmNodeKind.Element);
+        await Assert.That(second.Kind).IsEqualTo(XdmNodeKind.Text);
+        await Assert.That(third.Kind).IsEqualTo(XdmNodeKind.Element);
     }
 
     [Test]

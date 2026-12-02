@@ -20,8 +20,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// reported through the context and the compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitations: the <see langword="mode"/> attribute is the unsupported construct error (modes, #16); the <see langword="as"/>
-/// attribute of the template is not supported either, and neither is <see langword="visibility"/> (packages, #25).
+/// Limitations: the <see langword="as"/>
+/// attribute of the template is not supported, and neither is <see langword="visibility"/> (packages, #25).
 /// </remarks>
 internal sealed class XsltTemplateInstruction : IXsltInstruction
 {
@@ -79,6 +79,7 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
 
         ok &= TryCompileMatch(context, out var match, out var matchText);
         ok &= TryReadPriority(context, matchText is not null, out var priority);
+        ok &= XsltModes.TryReadTemplateModes(context, out var modes);
         written ??= matchText ?? string.Empty;
 
         if (XsltElementReader.TryGetAttribute(element, "as", out _))
@@ -114,7 +115,8 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             XsltElementResolver.LocationOf(element, null),
             contextItem,
             match,
-            priority
+            priority,
+            modes
         );
         executable = new XsltTemplateDeclaration(component);
         return true;
@@ -148,17 +150,6 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
                 "The mode and priority attributes of xsl:template need a match attribute.",
                 element,
                 "XTSE0500"
-            );
-            return false;
-        }
-
-        if (hasMode)
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The mode attribute of xsl:template is not supported; only the default mode is.",
-                element
             );
             return false;
         }
