@@ -10,6 +10,14 @@ internal sealed class LazyFocusSize
 
     internal LazyFocusSize(Func<int> provider) => _provider = provider;
 
+    /// <summary>Asks <paramref name="provider"/> again, so one instance serves the successive focuses of a context.</summary>
+    /// <param name="provider">Supplies the size.</param>
+    internal void Rearm(Func<int> provider)
+    {
+        _provider = provider;
+        _size = 0;
+    }
+
     /// <summary>Gets the size, at least <paramref name="position"/>.</summary>
     /// <param name="position">The position of the focus.</param>
     /// <returns>The size.</returns>

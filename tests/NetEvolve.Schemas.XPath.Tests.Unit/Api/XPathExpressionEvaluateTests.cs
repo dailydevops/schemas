@@ -75,6 +75,36 @@ public class XPathExpressionEvaluateTests
     }
 
     [Test]
+    public async Task Evaluate_LazySizeOnSuccessiveFocuses_AsksEachProviderOnce()
+    {
+        var firstCalls = 0;
+        var secondCalls = 0;
+        using var context = new XPathEvaluationContext();
+        var expression = ApiFixture.Compile("last()");
+
+        context.SetContextItem(XdmItem.FromInteger(1), 1, () =>
+        {
+            firstCalls++;
+            return 4;
+        });
+        var first = ApiFixture.Render(expression.Evaluate(context));
+        var firstAgain = ApiFixture.Render(expression.Evaluate(context));
+
+        context.SetContextItem(XdmItem.FromInteger(1), 1, () =>
+        {
+            secondCalls++;
+            return 7;
+        });
+        var second = ApiFixture.Render(expression.Evaluate(context));
+
+        await Assert.That(first).IsEqualTo("4");
+        await Assert.That(firstAgain).IsEqualTo("4");
+        await Assert.That(second).IsEqualTo("7");
+        await Assert.That(firstCalls).IsEqualTo(1);
+        await Assert.That(secondCalls).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Evaluate_LazySizeBelowPosition_IsRaisedToThePosition()
     {
         using var context = new XPathEvaluationContext();

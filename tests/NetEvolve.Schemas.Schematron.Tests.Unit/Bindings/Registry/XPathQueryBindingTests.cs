@@ -129,6 +129,8 @@ public class XPathQueryBindingTests
 
     private sealed class CountingSizeSource(int size) : IFocusSizeSource
     {
+        public Func<int> SizeProvider => GetSize;
+
         public int Calls { get; private set; }
 
         public int GetSize()
@@ -175,6 +177,8 @@ public class XPathQueryBindingTests
 
     private sealed class ThrowingSizeSource : IFocusSizeSource
     {
+        public Func<int> SizeProvider => GetSize;
+
         public int GetSize() => throw new InvalidOperationException("size");
     }
 

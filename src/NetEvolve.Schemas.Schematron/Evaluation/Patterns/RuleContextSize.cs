@@ -18,6 +18,10 @@ internal sealed class RuleContextSize(IPatternMatcher matcher, IQueryRun run) : 
     private bool _countedAttributes;
     private bool _hasCount;
     private int _count;
+    private Func<int>? _sizeProvider;
+
+    /// <inheritdoc />
+    public Func<int> SizeProvider => _sizeProvider ??= GetSize;
 
     /// <summary>Binds the source to the node a rule fires for.</summary>
     /// <param name="context">The compiled context of the rule.</param>
