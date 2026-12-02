@@ -16,7 +16,9 @@ internal sealed class GatedReadStream : System.IO.Stream
     internal GatedReadStream(byte[] data) => _data = data;
 
     /// <summary>Gets a task that completes when the first read has started and waits at the gate.</summary>
+#pragma warning disable VSTHRD003 // the gate is a TaskCompletionSource that the test owns
     internal Task FirstReadStarted => _started.Task;
+#pragma warning restore VSTHRD003
 
     internal bool IsDisposed { get; private set; }
 
@@ -62,7 +64,9 @@ internal sealed class GatedReadStream : System.IO.Stream
     private async ValueTask<int> ReadCoreAsync(Memory<byte> buffer)
     {
         _ = _started.TrySetResult(true);
+#pragma warning disable VSTHRD003 // the gate is a TaskCompletionSource that the test owns
         _ = await _gate.Task.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
         var take = Math.Min(buffer.Length, _data.Length - _position);
         _data.AsSpan(_position, take).CopyTo(buffer.Span);
         _position += take;
