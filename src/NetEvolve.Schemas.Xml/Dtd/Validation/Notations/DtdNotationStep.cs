@@ -6,6 +6,7 @@ using NetEvolve.Schemas;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
+using NetEvolve.Schemas.Xml.Dtd.Validation.Attributes;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>
@@ -46,7 +47,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
     private DtdValidationContext? _context;
     private SpanInterningNameTable _unparsedEntities = new(int.MaxValue);
     private SpanInterningNameTable _elementsWithNotations = new(int.MaxValue);
-    private DtdAttributeDefinition[]?[] _notationAttributes = [];
+    private NotationAttribute[]?[] _notationAttributes = [];
 
     /// <inheritdoc />
     public void BeginDocument(DtdValidationContext context)
@@ -181,6 +182,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
             context.Declarations.Elements.TryGetValue(element, out var declaration)
             && declaration.ContentKind == DtdContentKind.Empty;
         List<DtdAttributeDefinition>? notationAttributes = null;
+        List<NotationAttribute>? lookups = null;
         foreach (var definition in definitions)
         {
             if (definition.Type != DtdAttributeType.Notation)
@@ -191,6 +193,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
             notationAttributes ??= [];
             ReportNotationAttribute(context, element, definition, notationAttributes, isEmpty);
             notationAttributes.Add(definition);
+            (lookups ??= []).Add(new NotationAttribute(definition.Name, DtdTokenSet.Create(definition.Values)));
         }
 
         if (notationAttributes is not null)
@@ -201,7 +204,7 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 Array.Resize(ref _notationAttributes, symbol.Value + 1);
             }
 
-            _notationAttributes[symbol.Value] = notationAttributes.ToArray();
+            _notationAttributes[symbol.Value] = lookups!.ToArray();
         }
     }
 
@@ -306,14 +309,9 @@ internal sealed class DtdNotationStep : IDtdValidationStep
                 continue;
             }
 
-            // An index loop: foreach over the list interface would box an enumerator for every element.
-            var notations = definition.Values;
-            for (var i = 0; i < notations.Count; i++)
+            if (definition.Notations.Contains(value))
             {
-                if (notations[i].AsSpan().SequenceEqual(value))
-                {
-                    return;
-                }
+                return;
             }
 
             _context!.Report(
