@@ -1,12 +1,14 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Limits;
 
 using System;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
 /// Every accepted value of the recursion depth is safe on a small stack (#1855): input at the ceiling ends in a result or a coded
@@ -116,5 +118,32 @@ public class CeilingStackSafetyTests
         );
 
         await Assert.That(parsed).IsTrue();
+    }
+
+    // The depth is within the bound but the stack is spent: the check ends in the depth diagnostic, not a stack overflow.
+    [Test]
+    public async Task ThrowIfTooDeep_WithinTheBoundButOutOfStack_ThrowsTheDepthDiagnostic()
+    {
+        var code = OnSmallStack(() => ThrowWhenStackIsSpent(XPathLimits.Default));
+
+        await Assert.That(code).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded);
+    }
+
+    private static XPathErrorCode? ThrowWhenStackIsSpent(XPathLimits limits)
+    {
+        if (RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            return ThrowWhenStackIsSpent(limits);
+        }
+
+        try
+        {
+            limits.ThrowIfTooDeep(1, default);
+            return null;
+        }
+        catch (XPathException ex)
+        {
+            return ex.Diagnostic.QName;
+        }
     }
 }
