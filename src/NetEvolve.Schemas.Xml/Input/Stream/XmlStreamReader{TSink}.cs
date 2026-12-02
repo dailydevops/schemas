@@ -125,6 +125,9 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     /// <summary>Gets the position after the last event that was pumped.</summary>
     public XmlPosition Position => _parser.Position;
 
+    // The base URI of the entity whose text is being read; used by the tree loader.
+    internal string? EntityBaseUri => _parser.EntityBaseUri;
+
     /// <summary>Gets the error, <see langword="null"/> unless <see cref="ReadAsync"/> returned <see cref="XmlReadStatus.Error"/>.</summary>
     public XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;
 

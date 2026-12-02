@@ -54,6 +54,11 @@ public static class XmlDocumentLoader
         if (options.DtdProcessing || options.XmlId)
         {
             var sink = builder;
+            if (options.DtdProcessing)
+            {
+                Track(builder, reader);
+            }
+
             status = reader.PumpBorrowed(input, ref sink);
         }
         else
@@ -188,6 +193,11 @@ public static class XmlDocumentLoader
         if (options.DtdProcessing || options.XmlId)
         {
             using var classReader = new XmlStreamReader<XmlTreeBuilder>(stream, builder, options, leaveOpen: true);
+            if (options.DtdProcessing)
+            {
+                builder.EntityBaseUri = () => classReader.EntityBaseUri;
+            }
+
             var classStatus = await classReader.ReadAsync(cancellationToken).ConfigureAwait(false);
 
             return Complete(builder, options, classStatus, classReader.Diagnostic);
@@ -204,6 +214,10 @@ public static class XmlDocumentLoader
         return Complete(builder, options, status, reader.Diagnostic);
     }
 
+    // A method of its own: a lambda over the reader in the caller would allocate its closure for every load.
+    private static void Track(XmlTreeBuilder builder, XmlPipelineReader reader) =>
+        builder.EntityBaseUri = () => reader.BaseUri;
+
     private static XmlDocumentTree Build<TReader>(TReader reader, XmlReaderOptions options, Uri? baseUri)
         where TReader : IXmlReader
     {
@@ -213,6 +227,11 @@ public static class XmlDocumentLoader
         {
             // Only a sink of a reference type is offered the attribute facts of the declared attributes.
             var sink = builder;
+            if (options.DtdProcessing && reader is XmlPipelineReader pipeline)
+            {
+                builder.EntityBaseUri = () => pipeline.BaseUri;
+            }
+
             status = reader.Pump(ref sink);
         }
         else
