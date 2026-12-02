@@ -66,6 +66,7 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
         }
     }
 
+#if NET10_0_OR_GREATER // the test legs below net10.0 run the netstandard2.0 build, which cannot pass EnumerationOptions
     [Test]
     public async Task StoredNameIn_HiddenDirectoryInOtherLetterCase_ReturnsStoredName()
     {
@@ -80,4 +81,5 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
 
         await Assert.That(stored).IsEqualTo(name);
     }
+#endif
 }
