@@ -114,6 +114,14 @@ internal static class XDocumentImporter
         {
             emitter.NamespaceDeclaration(string.Empty, uri);
         }
+        else if (uri.Length == 0 && element.Parent is { } parent && !DeclaresDefault(element))
+        {
+            // An element in no namespace below a default namespace needs xmlns="" to leave the inherited scope.
+            if (EffectiveDefault(parent).Length != 0)
+            {
+                emitter.NamespaceDeclaration(string.Empty, string.Empty);
+            }
+        }
 
         // The sink contract wants every namespace declaration before the first attribute.
         for (var a = element.FirstAttribute; a is not null; a = a.NextAttribute)
@@ -161,6 +169,42 @@ internal static class XDocumentImporter
         }
 
         emitter.EndAttributes();
+    }
+
+    private static bool DeclaresDefault(XElement element)
+    {
+        for (var a = element.FirstAttribute; a is not null; a = a.NextAttribute)
+        {
+            if (a.IsNamespaceDeclaration && a.Name.NamespaceName.Length == 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The default namespace in scope on the element: an explicit xmlns attribute, or the default generated for its own name.
+    private static string EffectiveDefault(XElement element)
+    {
+        for (var e = element; e is not null; e = e.Parent)
+        {
+            for (var a = e.FirstAttribute; a is not null; a = a.NextAttribute)
+            {
+                if (a.IsNamespaceDeclaration && a.Name.NamespaceName.Length == 0)
+                {
+                    return a.Value;
+                }
+            }
+
+            var uri = e.Name.NamespaceName;
+            if (uri.Length != 0 && PrefixOf(e, uri, false) is null)
+            {
+                return uri;
+            }
+        }
+
+        return string.Empty;
     }
 
     private static bool Generated(List<(string Uri, string Prefix)> generated, string uri, out string? prefix)
