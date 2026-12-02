@@ -65,4 +65,21 @@ internal sealed class SandboxedFileSystemResourceResolverCanonicalNameTests : ID
             await Assert.That(result.SystemId!).EndsWith("/Mixed%20Dir/File.xml");
         }
     }
+
+#if NET10_0_OR_GREATER // the test legs below net10.0 run the netstandard2.0 build, which cannot pass EnumerationOptions
+    [Test]
+    public async Task StoredNameIn_HiddenDirectoryInOtherLetterCase_ReturnsStoredName()
+    {
+        var name = OperatingSystem.IsWindows() ? "Hidden" : ".Hidden";
+        var dir = Directory.CreateDirectory(Path.Combine(_root, name));
+        if (OperatingSystem.IsWindows())
+        {
+            dir.Attributes |= FileAttributes.Hidden;
+        }
+
+        var stored = SandboxedFileSystemResourceResolver.StoredNameIn(_root, name.ToUpperInvariant());
+
+        await Assert.That(stored).IsEqualTo(name);
+    }
+#endif
 }
