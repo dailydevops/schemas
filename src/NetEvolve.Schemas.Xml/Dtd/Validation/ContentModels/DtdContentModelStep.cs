@@ -21,7 +21,8 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <see cref="DtdContentModelCompiler"/>), and a non-deterministic model is reported there as <see cref="DtdValidityCodes.XML5911"/>
 /// by the mode of <see cref="DtdValidationOptions.NonDeterministicContentModels"/>; the language is the same in every mode.
 /// A model that exceeds <see cref="DtdValidationLimits.MaxContentModelStates"/> or the size bound of the compiler stops the
-/// run with <see cref="DtdLimitCodes.XML1118"/>. Matching a document allocates nothing beyond the first growth of the
+/// run with <see cref="DtdLimitCodes.XML1118"/>, and so does a document whose matching work exceeds 16,384 transitions
+/// per allowed position (#1874). Matching a document allocates nothing beyond the first growth of the
 /// stacks. Each element reports at most one issue for its own content, at the first offending item, so one mistake does not
 /// cascade.
 /// </para>
@@ -34,6 +35,11 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// </remarks>
 internal sealed class DtdContentModelStep : IDtdValidationStep
 {
+    // The matching work of a document, in follow transitions walked, is bounded by this many per allowed automaton
+    // position (about 10^9 for the default of 65,536 positions): a model that is not deterministic keeps all of its
+    // positions alive, so the cost of a child grows with the model and nothing else bounded it (#1874).
+    private const long WorkPerState = 16_384;
+
     private DtdValidationContext? _context;
     private SpanInterningNameTable _names = new(int.MaxValue);
     private DtdContentElement?[] _elements = [];
@@ -43,6 +49,8 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
     private int _poolTop;
     private int[] _scratch = [];
     private byte[] _mark = [];
+    private long _work;
+    private long _workLimit;
 
     /// <inheritdoc />
     public void BeginDocument(DtdValidationContext context)
@@ -52,6 +60,8 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
         _context = context;
         _depth = 0;
         _poolTop = 0;
+        _work = 0;
+        _workLimit = context.Options.DtdLimits.MaxContentModelStates * WorkPerState;
         _names = new SpanInterningNameTable(int.MaxValue);
         _elements = [];
 
@@ -226,7 +236,16 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
         else if (declaration.Kind == DtdContentKind.Children)
         {
             var state = _pool.AsSpan(parent.Start, parent.Count);
-            var count = declaration.Model!.Step(state, symbol, _scratch, _mark);
+            var count = declaration.Model!.Step(state, symbol, _scratch, _mark, out var work);
+            _work += work;
+            if (_work > _workLimit)
+            {
+                // The same limit as the size of the model: the work is bounded by MaxContentModelStates as well.
+                _context!.Stop(DtdLimitCodes.XML1118, _context.Locate(child.Position));
+
+                return;
+            }
+
             allowed = count > 0;
             if (allowed)
             {
