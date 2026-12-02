@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Patterns;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -47,10 +48,19 @@ internal sealed class PathAlternative : PatternAlternative
             return QueryStatus.Ok;
         }
 
-        return MatchFrom(run, _steps.Length - 1, in node, out matched);
+        HashSet<(int Index, XPathNode Node)>? failed = null;
+        return MatchFrom(run, _steps.Length - 1, in node, ref failed, out matched);
     }
 
-    private QueryStatus MatchFrom(IQueryRun run, int index, in XPathNode node, out bool matched)
+    // The result of a step at an ancestor depends on the pair alone, so a pair that failed is not tried again by another way of
+    // reaching it through the "//" steps: the memo bounds the work per candidate by steps times ancestors, not by their combinations.
+    private QueryStatus MatchFrom(
+        IQueryRun run,
+        int index,
+        in XPathNode node,
+        ref HashSet<(int Index, XPathNode Node)>? failed,
+        out bool matched
+    )
     {
         var step = _steps[index];
         var status = step.Matches(run, in node, out matched);
@@ -80,16 +90,26 @@ internal sealed class PathAlternative : PatternAlternative
         var ancestor = node.Parent();
         if (!step.DescendantBefore)
         {
-            return ancestor.IsEmpty() ? QueryStatus.Ok : MatchFrom(run, index - 1, in ancestor, out matched);
+            return ancestor.IsEmpty()
+                ? QueryStatus.Ok
+                : MatchFrom(run, index - 1, in ancestor, ref failed, out matched);
         }
 
         for (; !ancestor.IsEmpty(); ancestor = ancestor.Parent())
         {
-            status = MatchFrom(run, index - 1, in ancestor, out matched);
+            if (failed is not null && failed.Contains((index - 1, ancestor)))
+            {
+                continue;
+            }
+
+            status = MatchFrom(run, index - 1, in ancestor, ref failed, out matched);
             if (status != QueryStatus.Ok || matched)
             {
                 return status;
             }
+
+            failed ??= [];
+            _ = failed.Add((index - 1, ancestor));
         }
 
         return QueryStatus.Ok;
