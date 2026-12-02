@@ -238,6 +238,8 @@ public class JsonFunctionTests
     [Arguments("fn:parse-json('-0')", long.MinValue)]
     [Arguments("fn:parse-json('0')", 0L)]
     [Arguments("fn:parse-json('-0e5')", long.MinValue)]
+    [Arguments("fn:parse-json('1e999')", 0x7FF0000000000000L)]
+    [Arguments("fn:parse-json('-1e999')", unchecked((long)0xFFF0000000000000UL))]
     [Arguments("fn:parse-json('0.6822871999174')", 0x3FE5D54BF743FD1BL)]
     public async Task ParseJson_Number_HasTheBitPatternOfTheExactValue(
         string expression,
