@@ -70,7 +70,7 @@ public sealed class RegexOperations
 
     /// <summary>Enumerates the matches of the pattern in an input.</summary>
     /// <param name="input">The input; it must stay unchanged while the enumerator is in use.</param>
-    /// <param name="limits">The step ceilings, <see cref="RegexStepLimits.Default"/> for <see langword="null"/>; every search of the enumeration has its own budget.</param>
+    /// <param name="limits">The step ceilings, <see cref="RegexStepLimits.Default"/> for <see langword="null"/>; the ceiling applies to the whole enumeration, the steps of every search are deducted from one budget.</param>
     /// <returns>The enumerator; dispose it, or use it in a <see langword="foreach"/> loop.</returns>
     public RegexMatchEnumerator EnumerateMatches(ReadOnlySpan<char> input, RegexStepLimits? limits = null) =>
         new(this, input, limits);
