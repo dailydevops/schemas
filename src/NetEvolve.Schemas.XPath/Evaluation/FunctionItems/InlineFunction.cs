@@ -22,6 +22,7 @@ internal sealed class InlineFunction : XdmFunction
     private readonly ExecutableNode _body;
     private readonly XPathQName[] _closureNames;
     private readonly XdmSequence[] _closureValues;
+    private readonly int _bodyDepth;
 
     /// <summary>Initializes a new instance of the <see cref="InlineFunction"/> class.</summary>
     /// <param name="signature">The signature; its arity is the number of parameters.</param>
@@ -29,13 +30,15 @@ internal sealed class InlineFunction : XdmFunction
     /// <param name="body">The body.</param>
     /// <param name="closureNames">The names of the captured variables.</param>
     /// <param name="closureValues">The values of the captured variables, in the order of the names.</param>
+    /// <param name="bodyDepth">The depth of the body tree, the evaluation recursing once per level.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     public InlineFunction(
         FunctionSignature signature,
         XPathQName[] parameters,
         ExecutableNode body,
         XPathQName[] closureNames,
-        XdmSequence[] closureValues
+        XdmSequence[] closureValues,
+        int bodyDepth
     )
         : base(null, signature)
     {
@@ -48,7 +51,11 @@ internal sealed class InlineFunction : XdmFunction
         _body = body;
         _closureNames = closureNames;
         _closureValues = closureValues;
+        _bodyDepth = bodyDepth;
     }
+
+    /// <inheritdoc />
+    internal override int BodyDepth => _bodyDepth;
 
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)

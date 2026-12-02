@@ -174,7 +174,7 @@ internal static class FunctionItemLowerings
                 }
             }
 
-            var body = context.Lower(node.Body);
+            var body = context.LowerMeasured(node.Body, out var bodyDepth);
             var free = new XPathQName[frame.FreeNames.Count];
             var freeSlots = new int[free.Length];
             var next = 0;
@@ -184,7 +184,7 @@ internal static class FunctionItemLowerings
                 freeSlots[next++] = entry.Value;
             }
 
-            return new FunctionItemNode(new FunctionSignature(types, result), names, body, free, freeSlots);
+            return new FunctionItemNode(new FunctionSignature(types, result), names, body, free, freeSlots, bodyDepth);
         }
         finally
         {

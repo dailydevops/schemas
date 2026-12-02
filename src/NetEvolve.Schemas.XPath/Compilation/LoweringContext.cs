@@ -37,6 +37,7 @@ internal sealed class LoweringContext
     private readonly XPathOptimizations _optimizations;
     private List<CaptureFrame>? _captures;
     private int _depth;
+    private int _peak;
 
     internal LoweringContext(
         XPathStaticContext staticContext,
@@ -75,6 +76,11 @@ internal sealed class LoweringContext
             MaxDepth = _depth;
         }
 
+        if (_depth > _peak)
+        {
+            _peak = _depth;
+        }
+
         if (!_registry.TryGet(node.GetType(), out var lowering))
         {
             throw new XPathException(
@@ -90,6 +96,22 @@ internal sealed class LoweringContext
 
         var lowered = ExpressionOptimizer.Rewrite(lowering!(node, this), _optimizations);
         _depth--;
+        return lowered;
+    }
+
+    /// <summary>Lowers a node and measures the depth of the tree below it.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="height">The levels of the lowered tree, the node itself being one.</param>
+    /// <returns>The executable node.</returns>
+    /// <exception cref="XPathException">As <see cref="Lower(SyntaxNode)"/>.</exception>
+    public ExecutableNode LowerMeasured(SyntaxNode node, out int height)
+    {
+        var outer = _peak;
+        var start = _depth;
+        _peak = start;
+        var lowered = Lower(node);
+        height = _peak - start;
+        _peak = Math.Max(outer, _peak);
         return lowered;
     }
 
