@@ -77,7 +77,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
             )
             {
                 namespaces.Add(
-                    aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+                    uri.Length > 0 && aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
                         ? new NamespaceBinding(aliasPrefix, aliasUri)
                         : new NamespaceBinding(names.GetString(ns.Name.Local), uri)
                 );
@@ -150,7 +150,7 @@ internal sealed class XsltLiteralElementInstruction : IXsltInstruction
         }
 
         attributes.Add(
-            aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
+            uri.Length > 0 && aliases.TryGetResult(uri, out var aliasPrefix, out var aliasUri)
                 ? new LiteralAttribute(aliasPrefix, local, aliasUri, template)
                 : new LiteralAttribute(prefix, local, uri, template)
         );

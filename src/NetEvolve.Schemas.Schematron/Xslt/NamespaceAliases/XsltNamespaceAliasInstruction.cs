@@ -86,15 +86,13 @@ internal sealed class XsltNamespaceAliasInstruction : IXsltInstruction
         prefix = isDefault ? string.Empty : value;
         if (
             (!isDefault && !(XsltElementReader.TryParseQName(value, out var parsed, out _) && parsed is null))
-            || !XsltElementReader.TryResolvePrefix(element, prefix, out uri)
-            || uri.Length == 0
+            || (!XsltElementReader.TryResolvePrefix(element, prefix, out uri) && !isDefault)
+            || (uri.Length == 0 && !isDefault)
         )
         {
             failure = new Failure(
                 SchematronDiagnosticCodes.AttributeInvalid,
-                isDefault
-                    ? $"The value #default of {attribute} needs a default namespace."
-                    : $"The prefix '{value}' of {attribute} is not bound to a namespace.",
+                $"The prefix '{value}' of {attribute} is not bound to a namespace.",
                 UnboundConstraint
             );
             return false;

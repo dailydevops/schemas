@@ -42,7 +42,7 @@ internal sealed class XsltNamespaceAliasTable : IXsltNamespaceAliases
     {
         ArgumentNullException.ThrowIfNull(uri);
 
-        if (uri.Length > 0 && _byUri.TryGetValue(uri, out var found))
+        if (_byUri.TryGetValue(uri, out var found))
         {
             alias = found;
             return true;
