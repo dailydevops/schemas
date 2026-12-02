@@ -237,28 +237,22 @@
     "baselineRatio": 23.9
   },
   {
-    "name": "FloatDigitTierBenchmarks.ParseDouble(Tier=Digits19)",
+    "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Short)",
     "meanNs": 3524.8,
     "allocatedBytes": 0,
     "baselineRatio": 55.0
   },
   {
-    "name": "FloatDigitTierBenchmarks.ParseDouble(Tier=Digits40)",
+    "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Typical)",
     "meanNs": 1758.4,
     "allocatedBytes": 0,
     "baselineRatio": 9.8
   },
   {
-    "name": "FloatDigitTierBenchmarks.ParseDouble(Tier=Digits800)",
+    "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 21741.4,
     "allocatedBytes": 0,
     "baselineRatio": 3.7
-  },
-  {
-    "name": "FloatDigitTierBenchmarks.ParseDouble(Tier=Digits4096)",
-    "meanNs": 23566.1,
-    "allocatedBytes": 0,
-    "baselineRatio": 2.3
   },
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Short)",

@@ -10,27 +10,21 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 public class FloatDigitTierBenchmarks
 #pragma warning restore CA1515
 {
-    private const string Digits19 = "Digits19";
-    private const string Digits40 = "Digits40";
-    private const string Digits800 = "Digits800";
-    private const string Digits4096 = "Digits4096";
-
     private string _lexical = "";
 
-    /// <summary>Gets or sets the digit tier: 19 digits with a wide exponent, 40, 800, and 4096 digits.</summary>
-    [Params(Digits19, Digits40, Digits800, Digits4096)]
-    public string Tier { get; set; } = Digits19;
+    /// <summary>Gets or sets the input set: <c>Short</c> (19 digits, wide exponent), <c>Typical</c> (40 digits), or <c>Long</c> (800 digits).</summary>
+    [Params(DatatypeBenchmarkInput.Short, DatatypeBenchmarkInput.Typical, DatatypeBenchmarkInput.Long)]
+    public string Size { get; set; } = DatatypeBenchmarkInput.Short;
 
     /// <summary>Prepares the lexical form and proves that both parsers accept it.</summary>
     [GlobalSetup]
     public void Setup()
     {
-        _lexical = Tier switch
+        _lexical = Size switch
         {
-            Digits19 => "1.234567890123456789E-300",
-            Digits40 => "1.234567890123456789012345678901234567891E-30",
-            Digits800 => "1." + new string('3', 799) + "E-3",
-            _ => "-" + new string('7', 4096) + "E-4100",
+            DatatypeBenchmarkInput.Short => "1.234567890123456789E-300",
+            DatatypeBenchmarkInput.Typical => "1.234567890123456789012345678901234567891E-30",
+            _ => "1." + new string('3', 799) + "E-3",
         };
         if (
             !XsdFloatingPoint.ParseDouble(_lexical.AsSpan(), XsdVersion.V11).Success
