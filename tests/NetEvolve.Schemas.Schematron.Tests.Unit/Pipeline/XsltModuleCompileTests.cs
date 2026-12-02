@@ -151,7 +151,7 @@ public class XsltModuleCompileTests
     [Test]
     public async Task Compile_UnregisteredDeclaration_IsUnsupportedAtItsModule()
     {
-        var (ok, _, problems) = Compile(Principal("<xsl:evaluate/>"));
+        var (ok, _, problems) = Compile(Principal("<xsl:import-schema/>"));
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problems.Problems.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
