@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.OpenContent;
 
@@ -232,13 +233,46 @@ internal static class RestrictionValidity
             default:
                 // Mixed content restricts mixed content only, element-only content may restrict either. Whether the particle
                 // is a valid restriction (5.4.2) is decided by the particle check the compilation run composes.
-                return kind != ComplexContentKind.ElementOnly && baseKind != ComplexContentKind.Mixed
-                    ? Violation(
+                if (kind != ComplexContentKind.ElementOnly && baseKind != ComplexContentKind.Mixed)
+                {
+                    return Violation(
                         "5.4.1",
                         "Mixed content can only restrict mixed content, element-only content is the alternative."
-                    )
+                    );
+                }
+
+                // A base without a particle (empty or simple content) leaves nothing for a particle to restrict.
+                return
+                    baseKind is ComplexContentKind.Empty or ComplexContentKind.Simple
+                    && type.ContentParticle is { } restriction
+                    && !AdmitsOnlyEmpty(restriction)
+                    ? Violation("5.4", "The content of a restriction of a type without a content model must be empty.")
                     : CheckOpenContent(type.OpenContent, baseType.OpenContent);
         }
+    }
+
+    // True when the particle can match the empty sequence only: it may not occur, or every particle of its group is like that.
+    private static bool AdmitsOnlyEmpty(Particle particle)
+    {
+        if (particle.MaxOccurs == 0)
+        {
+            return true;
+        }
+
+        if (particle.Term is not ModelGroup group)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < group.Particles.Count; i++)
+        {
+            if (!AdmitsOnlyEmpty(group.Particles[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // XSD 1.1: open content of a restriction must not allow more than that of its base (the clause is not numbered here).

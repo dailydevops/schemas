@@ -405,6 +405,36 @@ public class DerivationValidRestrictionTests
         };
 
     [Test]
+    public async Task Restriction_ToElementOnlyContent_OfAnEmptyBase_IsAnError()
+    {
+        var parent = _f.Root("a");
+
+        _ = Restricted(parent, Seq(El("x")));
+
+        await AssertSingle("5.4");
+    }
+
+    [Test]
+    public async Task Restriction_ToElementOnlyContent_OfASimpleContentBase_IsAnError()
+    {
+        var parent = _f.SimpleContent("a", Ext, TypeFixture.Xs("string"));
+
+        _ = Restricted(parent, Seq(El("x", 0, 1)));
+
+        await AssertSingle("5.4");
+    }
+
+    [Test]
+    public async Task Restriction_ToNestedEmptyParticles_OfAnEmptyBase_IsValid()
+    {
+        var parent = _f.Root("a");
+
+        _ = Restricted(parent, Seq(Seq(), Seq(El("x", 0, 0))));
+
+        await AssertNone();
+    }
+
+    [Test]
     public async Task Restriction_FromMixedToElementOnly_IsValid()
     {
         var parent = _f.Root("a", Seq(El("x")), mixed: true);
@@ -448,13 +478,11 @@ public class DerivationValidRestrictionTests
     [Test]
     public async Task Restriction_OfElementContent_IsNotJudgedAsAParticleRestrictionHere()
     {
-        // Particle Valid (Restriction) is a separate check of the compilation run; this check leaves the particle of the content alone, also against
-        // a base that has none.
+        // Particle Valid (Restriction) is a separate check of the compilation run; this check leaves the particle of the content alone
+        // as long as the base has a particle.
         var parent = _f.Root("a", Seq(El("x")));
-        var simple = _f.SimpleContent("s", Ext, TypeFixture.Xs("string"));
 
         _ = Restricted(parent, Seq(El("unrelated", 3, 4)));
-        _ = Restricted(simple, Seq(El("unrelated", 3, 4)));
 
         await AssertNone();
     }
