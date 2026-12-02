@@ -55,17 +55,20 @@ internal sealed class DtdContentModel
     /// <param name="name">The name symbol of the child.</param>
     /// <param name="next">Receives the reached positions; at least <see cref="PositionCount"/> plus one long.</param>
     /// <param name="mark">Scratch memory, all zero on entry and on return; at least <see cref="PositionCount"/> plus one long.</param>
+    /// <param name="work">Receives the work of the step, the number of follow transitions that it walked and one per current position.</param>
     /// <returns>The number of reached positions; zero when the child does not match.</returns>
-    internal int Step(ReadOnlySpan<int> current, int name, Span<int> next, byte[] mark)
+    internal int Step(ReadOnlySpan<int> current, int name, Span<int> next, byte[] mark, out long work)
     {
         ArgumentNullException.ThrowIfNull(mark);
         ArgumentOutOfRangeException.ThrowIfLessThan(next.Length, _names.Length);
         ArgumentOutOfRangeException.ThrowIfLessThan(mark.Length, _names.Length);
 
         var count = 0;
+        work = current.Length;
         foreach (var position in current)
         {
             var end = _offsets[position + 1];
+            work += end - _offsets[position];
             for (var i = _offsets[position]; i < end; i++)
             {
                 var target = _targets[i];
