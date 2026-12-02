@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -10,10 +11,11 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// by the code point at the same position of the translate string, or removed when that string is shorter. The first occurrence in the
 /// map string counts when a code point occurs twice. Positions count code points. A string that no map code point touches is returned as it is.
 /// </summary>
-/// <remarks>The work is the length of the argument times the length of the map string: a map string is short in practice, and the string length limit bounds both.</remarks>
+/// <remarks>A short map string is searched per code point; a longer one (above <see cref="LookupThreshold"/> code units) is read once into a dictionary, so the work is the length of the argument plus the length of the map string.</remarks>
 internal sealed class TranslateFunction : TextFunction
 {
     private const int InitialBuffer = 256;
+    private const int LookupThreshold = 16;
 
     /// <summary>Initializes a new instance of the <see cref="TranslateFunction"/> class.</summary>
     public TranslateFunction()
@@ -45,7 +47,8 @@ internal sealed class TranslateFunction : TextFunction
         {
             // Without a surrogate in the map and the translate string, every code unit is one code point and the position in the map
             // string is the position in the translate string; a surrogate in the argument is never in the map, so it is copied as it is.
-            if (!HasSurrogate(mapSpan) && !HasSurrogate(translationSpan))
+            var lookup = mapSpan.Length > LookupThreshold ? BuildLookup(mapSpan, translationSpan) : null;
+            if (lookup is null && !HasSurrogate(mapSpan) && !HasSurrogate(translationSpan))
             {
                 return TranslateUnits(source, mapSpan, translationSpan, text, limits, ref builder);
             }
@@ -55,7 +58,7 @@ internal sealed class TranslateFunction : TextFunction
             while (index < source.Length)
             {
                 var codePoint = CodePoints.Next(source, ref index);
-                if (TryFind(mapSpan, translationSpan, codePoint, out var replacement))
+                if (Find(lookup, mapSpan, translationSpan, codePoint, out var replacement))
                 {
                     changed = true;
                     if (replacement >= 0)
@@ -126,6 +129,45 @@ internal sealed class TranslateFunction : TextFunction
             }
         }
 
+        return false;
+    }
+
+    // The code point of the map string to its replacement, or -1 (remove); the first occurrence wins, like in the sequential search.
+    private static Dictionary<int, int> BuildLookup(ReadOnlySpan<char> map, ReadOnlySpan<char> translation)
+    {
+        var lookup = new Dictionary<int, int>(map.Length);
+        var mapIndex = 0;
+        var translationIndex = 0;
+        while (mapIndex < map.Length)
+        {
+            var mapped = CodePoints.Next(map, ref mapIndex);
+            var target =
+                translationIndex < translation.Length ? CodePoints.Next(translation, ref translationIndex) : -1;
+            _ = lookup.TryAdd(mapped, target);
+        }
+
+        return lookup;
+    }
+
+    private static bool Find(
+        Dictionary<int, int>? lookup,
+        ReadOnlySpan<char> map,
+        ReadOnlySpan<char> translation,
+        int codePoint,
+        out int replacement
+    )
+    {
+        if (lookup is null)
+        {
+            return TryFind(map, translation, codePoint, out replacement);
+        }
+
+        if (lookup.TryGetValue(codePoint, out replacement))
+        {
+            return true;
+        }
+
+        replacement = -1;
         return false;
     }
 
