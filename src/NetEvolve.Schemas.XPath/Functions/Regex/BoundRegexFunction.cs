@@ -21,6 +21,7 @@ internal abstract class BoundRegexFunction : RegexFunction
     /// <param name="maxArity">The maximum number of arguments.</param>
     /// <param name="parameters">The declared parameter types.</param>
     /// <param name="cache">The cache of the compiled patterns.</param>
+    /// <param name="versions">The language versions of this registration; a registration without XPath 2.0 accepts the flag <c>q</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="localName"/>, <paramref name="parameters"/>, or <paramref name="cache"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="localName"/> is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The arity range is invalid, or the number of parameter types lies outside it.</exception>
@@ -29,9 +30,10 @@ internal abstract class BoundRegexFunction : RegexFunction
         int minArity,
         int maxArity,
         IReadOnlyList<XPathParameterType> parameters,
-        PatternCache cache
+        PatternCache cache,
+        XPathVersionMask versions = XPathVersionMask.All
     )
-        : base(localName, minArity, maxArity, parameters, cache) { }
+        : base(localName, minArity, maxArity, parameters, cache, versions) { }
 
     /// <inheritdoc />
     public sealed override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation) =>

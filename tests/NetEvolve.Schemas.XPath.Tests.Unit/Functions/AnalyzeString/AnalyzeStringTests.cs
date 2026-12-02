@@ -95,6 +95,12 @@ public class AnalyzeStringTests
         ResultOpen + "<match><group nr=\"1\">a<group nr=\"2\">b</group></group></match>" + ResultClose
     )]
     [Arguments(
+        "a.b",
+        ".",
+        "q",
+        ResultOpen + "<non-match>a</non-match><match>.</match><non-match>b</non-match>" + ResultClose
+    )]
+    [Arguments(
         "aXb",
         "x",
         "i",
