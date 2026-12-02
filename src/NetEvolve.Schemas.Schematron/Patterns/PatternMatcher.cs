@@ -166,6 +166,13 @@ internal sealed class PatternMatcher : IPatternMatcher
             }
         }
 
+        // XSLT 2.0 section 5.2: an unprefixed element name of a pattern uses xpath-default-namespace; an attribute name never does,
+        // which the node test of the XPath package honors by axis.
+        if (scope.DefaultElementNamespace is not null)
+        {
+            _ = builder.WithDefaultElementNamespace(scope.DefaultElementNamespace);
+        }
+
         return builder.Build();
     }
 }
