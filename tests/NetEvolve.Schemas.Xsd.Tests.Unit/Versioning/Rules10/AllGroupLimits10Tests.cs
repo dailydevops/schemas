@@ -67,7 +67,6 @@ public class AllGroupLimits10Tests
 
     [Test]
     [Arguments(MemberOccursTwice)]
-    [Arguments(NestedInSequence)]
     [Arguments(WithWildcard)]
     public async Task AllGroupOutsideTheLimits_RaisesNoErrorInVersion11Mode(string body)
     {
@@ -100,6 +99,42 @@ public class AllGroupLimits10Tests
         await Assert.That(found).IsEqualTo(1);
         await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
         await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
+    }
+
+    // XSD 1.1 (3.8.6.2): an all group is the content of a complex type or of a group definition (#1906).
+    [Test]
+    public async Task AllGroupReferenceInsideASequence_IsASchemaErrorInVersion11Mode()
+    {
+        var fixture = Build(NestedInSequence);
+
+        await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-all-limited"));
+        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(4);
+    }
+
+    [Test]
+    [Arguments(
+        "<xs:group name=\"s\"><xs:sequence><xs:element name=\"x\"/></xs:sequence></xs:group>",
+        "<xs:group ref=\"t:s\"/>"
+    )]
+    [Arguments(
+        "<xs:group name=\"s\"><xs:all><xs:element name=\"x\"/></xs:all></xs:group>",
+        "<xs:group ref=\"t:s\" maxOccurs=\"2\"/>"
+    )]
+    [Arguments(
+        "<xs:group name=\"s\"><xs:all><xs:element name=\"x\"/></xs:all></xs:group>",
+        "<xs:group ref=\"t:s\" minOccurs=\"0\"/>"
+    )]
+    public async Task AllGroupMemberThatIsNoOnceOccurringAllGroup_IsASchemaErrorInVersion11Mode(
+        string definition,
+        string member
+    )
+    {
+        var fixture = Build($"{definition}<xs:group name=\"g\"><xs:all>\n{member}</xs:all></xs:group>");
+
+        await Assert.That(CheckDefinition(fixture, XsdVersion.V11)).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-all-limited"));
+        await Assert.That(fixture.Issues[0].Location.Line).IsEqualTo(2);
     }
 
     [Test]
@@ -144,7 +179,7 @@ public class AllGroupLimits10Tests
 
         AllGroupLimits10.CheckDefinition(definition, XsdVersion.V11, fixture.Reporter);
 
-        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues.Count).IsEqualTo(2);
     }
 
     [Test]
@@ -250,7 +285,7 @@ public class AllGroupLimits10Tests
 
         AllGroupLimits10.CheckContent(content, XsdVersion.V11, fixture.Reporter);
 
-        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues.Count).IsEqualTo(2);
     }
 
     [Test]
