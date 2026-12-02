@@ -4,6 +4,8 @@ using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Writer;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Writer.WriterHarness;
@@ -189,5 +191,74 @@ public class WriterBufferingTests
 
         using var other = new XmlWriter(new ArrayBufferWriter<char>(), table);
         await Assert.That(() => other.StartElement(N(table, "a", "", "urn:"), default)).Throws<XmlWriteException>();
+    }
+
+    [Test]
+    [Timeout(30_000)]
+    public async Task XmlWriter_WriteAfterDispose_ThrowsObjectDisposedException_InsteadOfLooping(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var table = NewTable();
+        var writer = new XmlWriter(new ArrayBufferWriter<byte>(), table);
+        writer.Dispose();
+
+        // The faulty adapter spins forever, so the call runs on its own thread and is awaited with a limit.
+        var call = Task.Run(() => Assert.Throws<ObjectDisposedException>(() => writer.Comment("x")), cancellationToken);
+        var completed = await Task.WhenAny(call, Task.Delay(TimeSpan.FromSeconds(10), cancellationToken));
+
+        await Assert.That(completed).IsSameReferenceAs(call);
+    }
+
+    [Test]
+    [Arguments("span")]
+    [Arguments("char")]
+    [Arguments("memory")]
+    [Arguments("span-buffer")]
+    [Arguments("flush")]
+    [Arguments("advance")]
+    public async Task CharToByteWriter_UseAfterDispose_ThrowsObjectDisposedException(string member)
+    {
+        var adapter = new CharToByteWriter(new ArrayBufferWriter<byte>(), utf16: false);
+        adapter.Dispose();
+
+        var failure = Assert.Throws<ObjectDisposedException>(() =>
+        {
+            switch (member)
+            {
+                case "span":
+                    adapter.Write("x".AsSpan());
+                    break;
+                case "char":
+                    adapter.Write('x');
+                    break;
+                case "memory":
+                    _ = adapter.GetMemory();
+                    break;
+                case "span-buffer":
+                    _ = adapter.GetSpan();
+                    break;
+                case "advance":
+                    adapter.Advance(1);
+                    break;
+                default:
+                    adapter.Flush();
+                    break;
+            }
+        });
+
+        await Assert.That(failure.ObjectName).IsEqualTo(typeof(CharToByteWriter).FullName);
+    }
+
+    [Test]
+    public async Task CharToByteWriter_DisposeTwice_IsHarmless()
+    {
+        var adapter = new CharToByteWriter(new ArrayBufferWriter<byte>(), utf16: false);
+
+        adapter.Dispose();
+        adapter.Dispose();
+
+        await Assert.That(adapter).IsNotNull();
     }
 }
