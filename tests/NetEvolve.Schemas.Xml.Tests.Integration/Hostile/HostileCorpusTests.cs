@@ -12,18 +12,6 @@ public class HostileCorpusTests
 {
     private static readonly HostileInputKind[] Kinds = Enum.GetValues<HostileInputKind>();
 
-    // Limitation (#829): a sequence in several segments ignores the external access options, so a file with external
-    // access is run through the sequence in one segment only. Remove this exclusion when #829 is fixed.
-    private static HostileInputKind[] KindsOf(HostileCase hostile) =>
-        hostile.Access == HostileAccess.Internal
-            ? Kinds
-            :
-            [
-                .. Kinds.Where(kind =>
-                    kind is not (HostileInputKind.CharSequenceSegmented or HostileInputKind.ByteSequenceSegmented)
-                ),
-            ];
-
     private static bool UsesDoctype(HostileCase hostile) =>
         hostile.Category
             is HostileCategory.GeneralEntityBomb
@@ -58,7 +46,7 @@ public class HostileCorpusTests
 
         var xml = hostile.Document();
         var mismatches = new List<string>();
-        foreach (var kind in KindsOf(hostile))
+        foreach (var kind in Kinds)
         {
             var resolver = new HostileResolver(hostile.Resources);
             var outcome = await HostileInputs.LoadAsync(
@@ -99,7 +87,7 @@ public class HostileCorpusTests
 
         var xml = hostile.Document();
         var requests = new List<string>();
-        foreach (var kind in KindsOf(hostile))
+        foreach (var kind in Kinds)
         {
             var resolver = new HostileResolver(hostile.Resources);
             _ = await HostileInputs.LoadAsync(
@@ -173,14 +161,13 @@ public class HostileCorpusTests
     [Test]
     [Arguments(false)]
     [Arguments(true)]
-    public async Task Defect829_SegmentedSequence_WithAnExternalSubsetAndAllFlagsOff_StillEndsWithoutADiagnostic(
+    public async Task SegmentedSequence_WithAnExternalSubsetAndAllFlagsOff_ReportsXml2002(
         bool bytes,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Pins the defect: when #829 is fixed this reports XML2002 like every other kind, and the exclusion above goes.
         var hostile = HostileCorpus.Get("external-subset-local-file");
         var outcome = await HostileInputs.LoadAsync(
             bytes ? HostileInputKind.ByteSequenceSegmented : HostileInputKind.CharSequenceSegmented,
@@ -190,6 +177,6 @@ public class HostileCorpusTests
             cancellationToken
         );
 
-        await Assert.That(outcome.Code).IsNull();
+        await Assert.That(outcome.Code).IsSameReferenceAs(XmlErrorCodes.XML2002);
     }
 }

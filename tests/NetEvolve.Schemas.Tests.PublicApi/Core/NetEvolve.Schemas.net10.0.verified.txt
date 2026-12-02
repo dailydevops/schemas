@@ -199,6 +199,7 @@ namespace NetEvolve.Schemas.Formats
         public System.Threading.Tasks.ValueTask<NetEvolve.Schemas.ValidationResult> ValidateAsync(System.ReadOnlyMemory<byte> content, string? systemId = null, System.Threading.CancellationToken cancellationToken = default) { }
         public System.Threading.Tasks.ValueTask<NetEvolve.Schemas.ValidationResult> ValidateAsync(System.ReadOnlyMemory<char> content, string? systemId = null, System.Threading.CancellationToken cancellationToken = default) { }
         protected abstract NetEvolve.Schemas.ValidationResult ValidateCore(in NetEvolve.Schemas.Formats.DocumentSource source, System.Threading.CancellationToken cancellationToken);
+        protected virtual System.Threading.Tasks.ValueTask<NetEvolve.Schemas.ValidationResult> ValidateStreamAsync(System.IO.Stream stream, string? systemId, System.Threading.CancellationToken cancellationToken) { }
     }
     public abstract class SchemaValidatorBuilder<TBuilder, TValidator>
         where TBuilder : NetEvolve.Schemas.Formats.SchemaValidatorBuilder<TBuilder, TValidator>

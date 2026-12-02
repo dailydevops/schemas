@@ -8,7 +8,6 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
-using NetEvolve.Schemas.Xml.Reader.Pipeline;
 
 /// <summary>
 /// The decorating sink of the validating reader mode (design #122, D1 and D2): it forwards every event unchanged to the
@@ -37,14 +36,18 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 /// clause for declared entities) are not reported. The sink events carry no position for
 /// text, comments, processing instructions, and end tags; the steps receive the position of the reader after the token,
 /// not the start of it. The location of the document type declaration is the position after it; a document without one
-/// is located at its start. The reader is a reader over complete in-memory input.
+/// is located at its start. The sink works with every reader of the package: it takes the position from an
+/// <see cref="IXmlPositionSource"/> and the declaration model from <see cref="IXmlDoctypeDeclarationsSink"/>.
 /// </para>
 /// </remarks>
 /// <typeparam name="TInner">The type of the inner sink.</typeparam>
-internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSkippedEntitySink
+internal sealed class DtdValidatingSink<TInner>
+    : IXmlAttributeInfoSink,
+        IXmlSkippedEntitySink,
+        IXmlDoctypeDeclarationsSink
     where TInner : IXmlSink
 {
-    private readonly XmlPipelineReader _reader;
+    private readonly IXmlPositionSource _position;
     private readonly IReadOnlyList<IDtdValidationStep> _steps;
     private readonly DtdValidationOptions _options;
     private readonly ValidationIssueCollector _issues;
@@ -64,14 +67,14 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
     private ValidationAttributeInfo[] _infos = new ValidationAttributeInfo[8];
 
     /// <summary>Initializes a new instance of the <see cref="DtdValidatingSink{TInner}"/> class.</summary>
-    /// <param name="reader">The reader that pumps into this sink; it supplies the declaration model and the position.</param>
+    /// <param name="position">The reader that pumps into this sink, as the source of the positions of the events that carry none.</param>
     /// <param name="inner">The inner sink that receives every event unchanged.</param>
     /// <param name="steps">The steps in registration order.</param>
     /// <param name="options">The options.</param>
     /// <param name="issues">The collector that receives the issues of the steps.</param>
     /// <param name="documentUri">The URI of the document, <see langword="null"/> when unknown.</param>
     internal DtdValidatingSink(
-        XmlPipelineReader reader,
+        IXmlPositionSource position,
         TInner inner,
         IReadOnlyList<IDtdValidationStep> steps,
         DtdValidationOptions options,
@@ -79,13 +82,13 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
         string? documentUri
     )
     {
-        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(position);
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(steps);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(issues);
 
-        _reader = reader;
+        _position = position;
         _box = new Box(inner);
         _steps = steps;
         _options = options;
@@ -108,11 +111,10 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
     }
 
     /// <inheritdoc />
-    public void Doctype(in XmlDoctypeInfo doctype)
-    {
-        _box.Value.Doctype(in doctype);
-        Begin(_reader.Declarations!, Here());
-    }
+    public void Doctype(in XmlDoctypeInfo doctype) => _box.Value.Doctype(in doctype);
+
+    /// <inheritdoc />
+    public void DoctypeDeclarations(IDtdDeclarations declarations) => Begin(declarations, Here());
 
     /// <inheritdoc />
     public void StartElement(XmlName name, XmlPosition position)
@@ -216,7 +218,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
             return;
         }
 
-        var element = new ValidationElement(NameOf(name).AsMemory(), _reader.TokenStart);
+        var element = new ValidationElement(NameOf(name).AsMemory(), _position.Current);
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].EndElement(in element);
@@ -232,7 +234,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
             return;
         }
 
-        var position = _reader.TokenStart;
+        var position = _position.Current;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].Text(text, kind, in position);
@@ -248,7 +250,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
             return;
         }
 
-        var position = _reader.TokenStart;
+        var position = _position.Current;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].Comment(in position);
@@ -264,7 +266,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
             return;
         }
 
-        var position = _reader.TokenStart;
+        var position = _position.Current;
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].ProcessingInstruction(in position);
@@ -288,7 +290,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
 
     private DocumentLocation Here()
     {
-        var position = _reader.TokenStart;
+        var position = _position.Current;
 
         return new DocumentLocation(_documentUri, position.Line, position.Column);
     }
