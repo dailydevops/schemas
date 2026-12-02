@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Numeric;
 
 /// <summary>
 /// An atomic datatype: a primitive built from an <see cref="ILexicalMapping{TValue}"/>, or a restriction of another atomic
@@ -10,7 +12,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 /// </summary>
 /// <typeparam name="TValue">The value type, always a non-ref struct.</typeparam>
 /// <remarks>Limitation: a restriction may set any whitespace mode; the rule that it can only strengthen the base mode is not checked.</remarks>
-public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>
+public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFixedFacetSource
 {
     private const int ScratchLength = 128;
 
@@ -111,6 +113,9 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>
 
     /// <inheritdoc />
     public IReadOnlyList<IFacet> Facets { get; }
+
+    /// <inheritdoc />
+    public FacetKindSet FixedFacets => FixedFacetRules.ForAtomic(this, typeof(TValue) == typeof(XsdInteger));
 
     /// <summary>Gets the whitespace mode applied before the lexical check.</summary>
     public WhitespaceMode Whitespace { get; }

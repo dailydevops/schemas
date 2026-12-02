@@ -3,10 +3,11 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 
 /// <summary>A union datatype: the first member type, in declaration order, that accepts the lexical form wins (XSD 1.1 Part 2, section 2.5.1.3).</summary>
 /// <remarks>Limitations: union facets are DT-13; <see cref="BaseType"/> is <see langword="null"/>; the union is ordered only when every member is.</remarks>
-public sealed class UnionDescriptor : IDatatypeDescriptor
+public sealed class UnionDescriptor : IDatatypeDescriptor, IFixedFacetSource
 {
     /// <summary>Initializes a new instance of the <see cref="UnionDescriptor"/> class.</summary>
     /// <param name="name">The name of the type.</param>
@@ -43,6 +44,9 @@ public sealed class UnionDescriptor : IDatatypeDescriptor
 
     /// <inheritdoc />
     public IReadOnlyList<IFacet> Facets { get; } = [];
+
+    /// <inheritdoc />
+    public FacetKindSet FixedFacets => default;
 
     /// <summary>Gets the member types in declaration order.</summary>
     public IReadOnlyList<IDatatypeDescriptor> Members { get; }

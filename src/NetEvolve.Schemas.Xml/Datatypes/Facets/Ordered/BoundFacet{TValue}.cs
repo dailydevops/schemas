@@ -47,6 +47,9 @@ public sealed class BoundFacet<TValue> : IValueFacet<TValue>
     /// <summary>Gets the bound.</summary>
     public TValue Bound => _bound;
 
+    /// <summary>Gets the facet value, the same as <see cref="Bound"/>.</summary>
+    public TValue Value => _bound;
+
     /// <inheritdoc />
     public bool IsSatisfiedBy(in TValue value)
     {

@@ -3,13 +3,14 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 
 /// <summary>A list datatype: a whitespace-separated sequence of values of one item type (XSD 1.1 Part 2, section 2.5.1.2).</summary>
 /// <remarks>
 /// Limitations: list facets (length, minLength, maxLength, enumeration, pattern) are DT-13; <see cref="BaseType"/> is
 /// <see langword="null"/> because the list is not derived from a registered base; list values do not support identity or order.
 /// </remarks>
-public sealed class ListDescriptor : IDatatypeDescriptor
+public sealed class ListDescriptor : IDatatypeDescriptor, IFixedFacetSource
 {
     /// <summary>Initializes a new instance of the <see cref="ListDescriptor"/> class.</summary>
     /// <param name="name">The name of the type.</param>
@@ -39,6 +40,9 @@ public sealed class ListDescriptor : IDatatypeDescriptor
 
     /// <inheritdoc />
     public IReadOnlyList<IFacet> Facets { get; } = [];
+
+    /// <inheritdoc />
+    public FacetKindSet FixedFacets => FixedFacetRules.ForList();
 
     /// <summary>Gets the type of the items.</summary>
     public IDatatypeDescriptor ItemType { get; }
