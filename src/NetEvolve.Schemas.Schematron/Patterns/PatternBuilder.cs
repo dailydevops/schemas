@@ -650,13 +650,13 @@ internal sealed class PatternBuilder(
         switch (last?.Test)
         {
             case NameTest { Kind: NameTestKind.QualifiedName } name:
-                names.Add(Expand(name.Prefix, name.LocalName!));
+                names.Add(Expand(name.Prefix, name.LocalName!, last.Axis != Axis.Attribute));
                 return true;
             case ElementTest { Name: { } element }:
-                names.Add(Expand(element.Prefix, element.LocalName));
+                names.Add(Expand(element.Prefix, element.LocalName, true));
                 return true;
             case AttributeTest { Name: { } attribute }:
-                names.Add(Expand(attribute.Prefix, attribute.LocalName));
+                names.Add(Expand(attribute.Prefix, attribute.LocalName, false));
                 return true;
             case ProcessingInstructionTest { Target: { } target }:
                 names.Add(new XPathQName(string.Empty, target));
@@ -666,13 +666,21 @@ internal sealed class PatternBuilder(
         }
     }
 
-    // The prefixes were resolved while the node tests were built, and an unprefixed name has no namespace.
-    private XPathQName Expand(string? prefix, string local)
+    // The prefixes were resolved while the node tests were built. An unprefixed attribute name has no namespace; an unprefixed
+    // element name is in xpath-default-namespace (XSLT 2.0 section 5.2), when the scope has one.
+    private XPathQName Expand(string? prefix, string local, bool element)
     {
         var namespaceUri = string.Empty;
-        if (prefix is not null && context.TryResolveNamespace(prefix, out var resolved))
+        if (prefix is not null)
         {
-            namespaceUri = resolved ?? string.Empty;
+            if (context.TryResolveNamespace(prefix, out var resolved))
+            {
+                namespaceUri = resolved ?? string.Empty;
+            }
+        }
+        else if (element)
+        {
+            namespaceUri = context.DefaultElementNamespace ?? string.Empty;
         }
 
         return new XPathQName(namespaceUri, local);
