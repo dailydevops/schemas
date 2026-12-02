@@ -3,7 +3,6 @@ namespace NetEvolve.Schemas.Schematron.Seams;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.XPath.Limits;
 
 /// <summary>
@@ -125,9 +124,9 @@ internal sealed class XsltStaticValues
 
         ReleaseRun();
         var fresh = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), _cancellationToken);
-        if (fresh is XPathQueryRun xpath)
+        if (fresh is IWorkBudgetRun budgeted)
         {
-            xpath.WorkBudget = Budget;
+            budgeted.WorkBudget = Budget;
         }
 
         if (!TryBind(fresh, out problem))
