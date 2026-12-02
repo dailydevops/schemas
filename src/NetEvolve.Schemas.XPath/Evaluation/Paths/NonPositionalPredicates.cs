@@ -33,11 +33,13 @@ internal static class NonPositionalPredicates
     /// <param name="predicates">The predicates of a step.</param>
     /// <param name="defaultFunctionNamespace">The default function namespace of the static context.</param>
     /// <param name="builtInNamespace">The namespace of the built-in functions.</param>
+    /// <param name="maxDepth">The recursion depth limit; a predicate nested deeper is not provably non-positional, and the lowering then reports the depth.</param>
     /// <returns><see langword="true"/> when every predicate is provably non-positional.</returns>
     public static bool All(
         IReadOnlyList<Expression> predicates,
         string defaultFunctionNamespace,
-        string builtInNamespace
+        string builtInNamespace,
+        int maxDepth
     )
     {
         if (!string.Equals(defaultFunctionNamespace, builtInNamespace, StringComparison.Ordinal))
@@ -47,7 +49,7 @@ internal static class NonPositionalPredicates
 
         for (var i = 0; i < predicates.Count; i++)
         {
-            if (!IsNeverNumeric(predicates[i]))
+            if (!IsNeverNumeric(predicates[i], 1, maxDepth))
             {
                 return false;
             }
@@ -57,42 +59,52 @@ internal static class NonPositionalPredicates
     }
 
     // The value of the predicate is a boolean, a string, or nodes, and no position or size is read at the focus of the predicate.
-    private static bool IsNeverNumeric(Expression expression) =>
-        expression switch
+    private static bool IsNeverNumeric(Expression expression, int depth, int maxDepth) =>
+        depth <= maxDepth
+        && expression switch
         {
-            ComparisonExpression comparison => FocusFree(comparison.Left) && FocusFree(comparison.Right),
-            LogicalExpression logical => FocusFree(logical.Left) && FocusFree(logical.Right),
+            ComparisonExpression comparison => FocusFree(comparison.Left, depth + 1, maxDepth)
+                && FocusFree(comparison.Right, depth + 1, maxDepth),
+            LogicalExpression logical => FocusFree(logical.Left, depth + 1, maxDepth)
+                && FocusFree(logical.Right, depth + 1, maxDepth),
             FunctionCall { Name.Prefix: null } call when BooleanFunctions.Contains(call.Name.LocalName) => AllFocusFree(
-                call.Arguments
+                call.Arguments,
+                depth + 1,
+                maxDepth
             ),
             PathExpression path => AllAxisSteps(path),
             AxisStep => true,
-            ParenthesizedExpression { Inner: { } inner } => IsNeverNumeric(inner),
+            ParenthesizedExpression { Inner: { } inner } => IsNeverNumeric(inner, depth + 1, maxDepth),
             _ => false,
         };
 
     // The expression reads neither position() nor last(); the predicates of a nested step have a focus of their own.
-    private static bool FocusFree(Expression expression) =>
-        expression switch
+    private static bool FocusFree(Expression expression, int depth, int maxDepth) =>
+        depth <= maxDepth
+        && expression switch
         {
             StringLiteral or IntegerLiteral or DecimalLiteral or DoubleLiteral or ContextItemExpression => true,
             VariableReference or AxisStep => true,
-            ComparisonExpression comparison => FocusFree(comparison.Left) && FocusFree(comparison.Right),
-            LogicalExpression logical => FocusFree(logical.Left) && FocusFree(logical.Right),
-            ArithmeticExpression arithmetic => FocusFree(arithmetic.Left) && FocusFree(arithmetic.Right),
-            UnaryExpression unary => FocusFree(unary.Operand),
+            ComparisonExpression comparison => FocusFree(comparison.Left, depth + 1, maxDepth)
+                && FocusFree(comparison.Right, depth + 1, maxDepth),
+            LogicalExpression logical => FocusFree(logical.Left, depth + 1, maxDepth)
+                && FocusFree(logical.Right, depth + 1, maxDepth),
+            ArithmeticExpression arithmetic => FocusFree(arithmetic.Left, depth + 1, maxDepth)
+                && FocusFree(arithmetic.Right, depth + 1, maxDepth),
+            UnaryExpression unary => FocusFree(unary.Operand, depth + 1, maxDepth),
             ParenthesizedExpression { Inner: null } => true,
-            ParenthesizedExpression { Inner: { } inner } => FocusFree(inner),
-            FunctionCall call => call.Name.LocalName is not ("position" or "last") && AllFocusFree(call.Arguments),
-            PathExpression path => AllFocusFreeSteps(path),
+            ParenthesizedExpression { Inner: { } inner } => FocusFree(inner, depth + 1, maxDepth),
+            FunctionCall call => call.Name.LocalName is not ("position" or "last")
+                && AllFocusFree(call.Arguments, depth + 1, maxDepth),
+            PathExpression path => AllFocusFreeSteps(path, depth + 1, maxDepth),
             _ => false,
         };
 
-    private static bool AllFocusFree(IReadOnlyList<Expression> expressions)
+    private static bool AllFocusFree(IReadOnlyList<Expression> expressions, int depth, int maxDepth)
     {
         for (var i = 0; i < expressions.Count; i++)
         {
-            if (!FocusFree(expressions[i]))
+            if (!FocusFree(expressions[i], depth + 1, maxDepth))
             {
                 return false;
             }
@@ -101,11 +113,11 @@ internal static class NonPositionalPredicates
         return true;
     }
 
-    private static bool AllFocusFreeSteps(PathExpression path)
+    private static bool AllFocusFreeSteps(PathExpression path, int depth, int maxDepth)
     {
         for (var i = 0; i < path.Steps.Count; i++)
         {
-            if (!FocusFree(path.Steps[i]))
+            if (!FocusFree(path.Steps[i], depth + 1, maxDepth))
             {
                 return false;
             }
