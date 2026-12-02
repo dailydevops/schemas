@@ -213,11 +213,12 @@ public static class XmlTreePump
 
         if (parent != XmlTree.NoNode)
         {
-            // A prefix in scope on the parent but not here was undeclared by an empty URI.
+            // A default namespace in scope on the parent but not here was undeclared by an empty URI. XML 1.0 cannot
+            // undeclare a prefix, so a prefixed binding simply stays in scope in the output.
             for (var ns = tree.GetFirstNamespace(parent); ns != XmlTree.NoNode; ns = tree.GetNextNamespace(ns))
             {
                 var prefix = tree.GetName(ns).Local;
-                if (!IsPrefixBound(tree, index, prefix))
+                if (prefix.IsEmpty && !IsPrefixBound(tree, index, prefix))
                 {
                     sink.NamespaceDeclaration(Map(tree, prefix, target), default);
                 }
