@@ -213,6 +213,15 @@ public class IdentityConstraintDefinitionTests
     }
 
     [Test]
+    public async Task Create_KeyrefWithoutRefer_IsLeftToTheAttributeCheckAndReportsNothing()
+    {
+        var definition = Create("<xs:keyref name=\"r\"><xs:selector xpath=\"a\"/><xs:field xpath=\"@x\"/></xs:keyref>");
+
+        await Assert.That(definition).IsNull();
+        await Assert.That(_collector.Count).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task Create_SelectorWithPredicate_IsSchemaError()
     {
         var definition = Create("<xs:key name=\"k\"><xs:selector xpath=\"a[1]\"/><xs:field xpath=\"@x\"/></xs:key>");

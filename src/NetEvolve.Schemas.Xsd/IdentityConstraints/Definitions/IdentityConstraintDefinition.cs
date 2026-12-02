@@ -119,10 +119,14 @@ internal sealed class IdentityConstraintDefinition : IXsdComponent
         }
 
         var refer = default(XPathQName);
-        if (
-            kind == IdentityConstraintKind.Keyref
-            && !scope.TryResolve(element, element.FindAttribute("refer") ?? string.Empty, out refer)
-        )
+        var referText = kind == IdentityConstraintKind.Keyref ? element.FindAttribute("refer") : null;
+        if (kind == IdentityConstraintKind.Keyref && referText is null)
+        {
+            // The missing attribute is reported once by the check of the schema document; the keyref cannot be built without it.
+            return null;
+        }
+
+        if (referText is not null && !scope.TryResolve(element, referText, out refer))
         {
             Report(reporter, XsdRuleCodes.SrcResolve, element.Location, "The prefix of refer is not declared.");
             return null;
