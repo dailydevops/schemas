@@ -301,4 +301,32 @@ public class AccumulatorRunTests
 
         await Assert.That(result.IsValid).IsFalse();
     }
+
+    [Test]
+    public async Task NestedAccumulatorBuild_KeepsTheContextItemOfTheOuterRuleBody()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"b\" initial-value=\"0\">"
+            + "<xsl:accumulator-rule match=\"*\"><xsl:sequence select=\"$value + 1\"/></xsl:accumulator-rule></xsl:accumulator>"
+            + "<xsl:accumulator name=\"a\" initial-value=\"''\">"
+            + "<xsl:accumulator-rule match=\"first\">"
+            + "<xsl:if test=\"accumulator-before('b') = -1\">x</xsl:if>"
+            + "<xsl:sequence select=\"local-name()\"/></xsl:accumulator-rule></xsl:accumulator>";
+        var validator = Inline("doc", "accumulator-after('a') = 'first'", declarations);
+
+        await Assert.That(Validate(validator, "<doc><first/><last/></doc>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task NestedKeyBuild_KeepsTheContextItemOfTheOuterKeyBody()
+    {
+        const string declarations =
+            "<xsl:key name=\"k2\" match=\"*\"><xsl:sequence select=\"'1'\"/></xsl:key>"
+            + "<xsl:key name=\"k1\" match=\"first\">"
+            + "<xsl:if test=\"count(key('k2', '1')) = -1\">x</xsl:if>"
+            + "<xsl:sequence select=\"local-name()\"/></xsl:key>";
+        var validator = Inline("doc", "count(key('k1', 'first')) = 1", declarations);
+
+        await Assert.That(Validate(validator, "<doc><first/><last/></doc>").IsValid).IsTrue();
+    }
 }
