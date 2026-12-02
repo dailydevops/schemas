@@ -500,4 +500,31 @@ public class XmlInteropTests
         await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
         await Task.CompletedTask;
     }
+
+    [Test]
+    public async Task FromXmlReader_EntityReference_IsExpandedIntoTheContent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var reader = new XmlTextReader(new StringReader("<!DOCTYPE a [<!ENTITY e \"X\">]><a>1&e;2</a>"))
+        {
+            DtdProcessing = DtdProcessing.Parse,
+        };
+
+        var tree = XmlInterop.FromXmlReader(reader, AllowDoctype);
+
+        await Assert.That(XmlInterop.ToXDocument(tree.Document).Root!.Value).IsEqualTo("1X2");
+    }
+
+    [Test]
+    public async Task FromXmlReader_EntityReferenceThatCannotBeResolved_Throws(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var inner = XmlReader.Create(new StringReader("<a>text</a>"));
+        using var reader = new UnresolvableEntityXmlReader(inner);
+
+        _ = Assert.Throws<XmlParseException>(() => XmlInterop.FromXmlReader(reader));
+        await Task.CompletedTask;
+    }
 }
