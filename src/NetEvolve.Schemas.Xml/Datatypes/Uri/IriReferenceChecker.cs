@@ -43,7 +43,7 @@ internal static class IriReferenceChecker
             }
         }
 
-        var hasAuthority = s[pos..].StartsWith("//".AsSpan(), StringComparison.Ordinal);
+        var hasAuthority = s.Slice(pos).StartsWith("//".AsSpan(), StringComparison.Ordinal);
         if (hasAuthority)
         {
             var authorityEnd = IndexOfAny(s, pos + 2, "/?#");
@@ -61,7 +61,7 @@ internal static class IriReferenceChecker
         {
             // ipath-noscheme: the first segment must not contain a colon.
             var segmentEnd = IndexOfAny(s, pos, "/?#");
-            var colon = s[pos..segmentEnd].IndexOf(':');
+            var colon = s.Slice(pos, segmentEnd - pos).IndexOf(':');
             if (colon >= 0)
             {
                 return pos + colon;
@@ -92,7 +92,7 @@ internal static class IriReferenceChecker
 
     private static int Authority(ReadOnlySpan<char> s, int start, int end)
     {
-        var at = s[start..end].IndexOf('@');
+        var at = s.Slice(start, end - start).IndexOf('@');
         var hostStart = start;
         if (at >= 0)
         {
@@ -107,7 +107,7 @@ internal static class IriReferenceChecker
 
         if (hostStart < end && s[hostStart] == '[')
         {
-            var close = s[hostStart..end].IndexOf(']');
+            var close = s.Slice(hostStart, end - hostStart).IndexOf(']');
             if (close < 0)
             {
                 return hostStart;
@@ -125,7 +125,7 @@ internal static class IriReferenceChecker
                 : next;
         }
 
-        var colon = s[hostStart..end].IndexOf(':');
+        var colon = s.Slice(hostStart, end - hostStart).IndexOf(':');
         if (colon < 0)
         {
             return Scan(s, hostStart, end, Set.None);
@@ -362,7 +362,7 @@ internal static class IriReferenceChecker
 
     private static int IndexOfAny(ReadOnlySpan<char> s, int start, string delimiters)
     {
-        var i = s[start..].IndexOfAny(delimiters.AsSpan());
+        var i = s.Slice(start).IndexOfAny(delimiters.AsSpan());
         return i < 0 ? s.Length : start + i;
     }
 
