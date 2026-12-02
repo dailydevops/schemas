@@ -121,6 +121,36 @@ public class NamespaceAliasTests
     }
 
     [Test]
+    public async Task DefaultNamespace_AsResultPrefix_WithoutADefaultNamespace_IsTheNullNamespace()
+    {
+        var validator = FromModule(
+            Sheet(
+                "xmlns:axsl=\"urn:alias\"",
+                "<xsl:namespace-alias stylesheet-prefix=\"axsl\" result-prefix=\"#default\"/>"
+                    + "<xsl:function name=\"f:make\"><axsl:e/></xsl:function>"
+            ),
+            "namespace-uri(f:make()) = '' and name(f:make()) = 'e'"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task DefaultNamespace_AsStylesheetPrefix_WithoutADefaultNamespace_AliasesTheNullNamespace()
+    {
+        var validator = FromModule(
+            Sheet(
+                "xmlns:axsl=\"urn:alias\"",
+                "<xsl:namespace-alias stylesheet-prefix=\"#default\" result-prefix=\"axsl\"/>"
+                    + "<xsl:function name=\"f:make\"><e attr=\"1\"/></xsl:function>"
+            ),
+            "namespace-uri(f:make()) = 'urn:alias' and namespace-uri(f:make()/@attr) = ''"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task Alias_OfAnImportedModule_AppliesToTheSchema()
     {
         var validator = FromModule(
