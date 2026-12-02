@@ -225,17 +225,6 @@ public class CoreParserInclusionTests
     }
 
     [Test]
-    public async Task Extends_TopLevelHref_InLibrary_IsReadLikeAnInclude()
-    {
-        var (schema, _, result) = Parse(
-            E("schema", 1, 1, E("library", 2, 3, E("extends", 3, 5, A("href", "x.sch")), E("pattern", 4, 5)))
-        );
-
-        await Assert.That(result).IsTrue();
-        await Assert.That(schema!.Includes.Count).IsEqualTo(0);
-    }
-
-    [Test]
     public async Task Extends_TopLevelWithNeitherRuleNorHref_ReportsAttributeMissing() =>
         await AssertSingle(
             E("schema", 1, 1, E("extends", 2, 3), E("pattern", 3, 3)),

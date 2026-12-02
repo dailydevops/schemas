@@ -1092,7 +1092,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp1") + Pattern("lp2")));
 
-        var outcome = Resolve(Schema(Pattern("p1") + TopExtends("lib.sch") + Pattern("p2")), files);
+        var outcome = Resolve(Schema(Pattern("p1") + TopExtends("lib.sch") + Pattern("p2"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(outcome.Problems.Count).IsEqualTo(0);
@@ -1108,7 +1108,7 @@ public class ModelResolverTests
             .Add("file:///s/a.sch", Library(Pattern("a")))
             .Add("file:///s/b.sch", Library(Pattern("b")));
 
-        var outcome = Resolve(Schema(TopExtends("a.sch") + Pattern("own") + Include("b.sch")), files);
+        var outcome = Resolve(Schema(TopExtends("a.sch") + Pattern("own") + Include("b.sch"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["a", "own", "b"]);
@@ -1121,7 +1121,7 @@ public class ModelResolverTests
             .Add("file:///s/outer.sch", Library(Pattern("o1") + TopExtends("inner.sch") + Pattern("o2")))
             .Add("file:///s/inner.sch", Library(Pattern("i1")));
 
-        var outcome = Resolve(Schema(TopExtends("outer.sch")), files);
+        var outcome = Resolve(Schema(TopExtends("outer.sch"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsTrue();
         await Assert.That(Ids(outcome.Schema.Patterns)).IsEquivalentTo(["o1", "i1", "o2"]);
@@ -1150,7 +1150,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("same")));
 
-        var outcome = Resolve(Schema(Pattern("same") + "\n" + TopExtends("lib.sch")), files);
+        var outcome = Resolve(Schema(Pattern("same") + "\n" + TopExtends("lib.sch"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsFalse();
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
@@ -1195,7 +1195,7 @@ public class ModelResolverTests
         var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp", RuleWithId("rr"))));
         var own = Pattern("p", RuleWithId("rr"));
 
-        var outcome = Resolve(Schema(own + TopExtends("lib.sch")), files);
+        var outcome = Resolve(Schema(own + TopExtends("lib.sch"), Edition2025), files);
 
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IdDuplicate);
@@ -1208,7 +1208,7 @@ public class ModelResolverTests
         var body = El("phase", " id=\"ph\"", string.Empty) + Include("ph.sch") + TopExtends("lib.sch");
         files.Add("file:///s/lib.sch", Library(Pattern("lp")));
 
-        var outcome = Resolve(Schema(body + Pattern("p")), files);
+        var outcome = Resolve(Schema(body + Pattern("p"), Edition2025), files);
 
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IdDuplicate);
@@ -1219,7 +1219,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/lib.sch", Library(Pattern("lp")));
 
-        var outcome = Resolve(Schema(Pattern("p") + TopExtends("lib.sch")), files);
+        var outcome = Resolve(Schema(Pattern("p") + TopExtends("lib.sch"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsTrue();
     }
@@ -1242,7 +1242,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/p.sch", Rule("c", AssertEl("t")));
 
-        var outcome = Resolve(Schema(TopExtends("p.sch")), files);
+        var outcome = Resolve(Schema(TopExtends("p.sch"), Edition2025), files);
 
         await Assert.That(outcome.Problems.Count).IsEqualTo(1);
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
@@ -1253,7 +1253,7 @@ public class ModelResolverTests
     {
         var files = new FakeResources().Add("file:///s/lib.sch", Library(TopExtends("lib.sch")));
 
-        var outcome = Resolve(Schema(TopExtends("lib.sch")), files);
+        var outcome = Resolve(Schema(TopExtends("lib.sch"), Edition2025), files);
 
         await Assert.That(outcome.Ok).IsFalse();
         await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.IncludeCycle);

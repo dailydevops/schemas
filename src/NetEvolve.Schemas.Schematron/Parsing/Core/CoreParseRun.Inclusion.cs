@@ -10,8 +10,9 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <para>
 /// Limitations: <c>include</c> is read in <c>schema</c>, <c>library</c>, <c>pattern</c>, <see langword="group"/>, <c>rule</c>,
 /// <c>diagnostics</c>, and <c>phase</c>; in a <c>schema</c> or <c>library</c> the included document may also be a <c>ns</c>
-/// (schema only), <c>phase</c> (schema only), <see langword="let"/>, <c>param</c>, <c>p</c>, <c>title</c>, <c>diagnostics</c>, <c>properties</c>, or <c>rules</c>. <c>extends</c> is read in <c>rule</c> only (top-level
-/// <c>extends</c> is #389). An included document is parsed as a fragment of one of the roots listed at
+/// (schema only), <c>phase</c> (schema only), <see langword="let"/>, <c>param</c>, <c>p</c>, <c>title</c>, <c>diagnostics</c>, <c>properties</c>, or <c>rules</c>. <c>extends</c> is read in <c>rule</c>, and in <c>schema</c> and <c>library</c> with <c>href</c> only (#389): there
+/// it is read as an <c>include</c> that is merged at its position, and with <c>rule</c> it has no rule context and is rejected
+/// (<see cref="SchematronDiagnosticCodes.Unsupported"/>). An included document is parsed as a fragment of one of the roots listed at
 /// <see cref="FragmentTarget"/>; the other roots the grammar allows at the place report <see cref="FragmentStatus.Unsupported"/>.
 /// </para>
 /// </remarks>
@@ -139,19 +140,73 @@ internal sealed partial class CoreParseRun
         };
     }
 
+    // An extends with href at the top level of a schema or library is an include of a library: the resolver merges it at the
+    // position of the element, in document order (#389). With rule there is no rule context to extend.
+    private SchematronInclude? ParseTopLevelExtends(
+        XmlNode element,
+        string parent,
+        int index,
+        int letIndex,
+        int parameterIndex,
+        int foreignIndex,
+        int paragraphIndex,
+        int namespaceIndex,
+        int phaseIndex
+    )
+    {
+        var rule = Attribute(element, "rule");
+        var href = Attribute(element, "href");
+        var valid = CheckExtendsAttributes(element, rule, href);
+        RejectChildren(element, "extends");
+        if (valid && href is null)
+        {
+            Report(
+                SchematronDiagnosticCodes.Unsupported,
+                $"The element 'extends' with the attribute 'rule' has no rule context in '{parent}'; use 'href' to merge a library.",
+                Location(element)
+            );
+            return null;
+        }
+
+        return valid
+            ? new SchematronInclude(
+                Location(element),
+                href!,
+                index,
+                letIndex,
+                parameterIndex,
+                foreignIndex,
+                paragraphIndex,
+                namespaceIndex,
+                phaseIndex
+            )
+            {
+                Language = InheritedLanguage(element),
+                FromExtends = true,
+            }
+            : null;
+    }
+
+    private bool CheckExtendsAttributes(XmlNode element, string? rule, string? href)
+    {
+        if (rule is null != href is null)
+        {
+            return true;
+        }
+
+        Report(
+            rule is null ? SchematronDiagnosticCodes.AttributeMissing : SchematronDiagnosticCodes.AttributeInvalid,
+            "The element 'extends' requires exactly one of the attributes 'rule' and 'href'.",
+            Location(element)
+        );
+        return false;
+    }
+
     private SchematronExtends ParseExtends(XmlNode element)
     {
         var rule = Attribute(element, "rule");
         var href = Attribute(element, "href");
-        if (rule is null == href is null)
-        {
-            Report(
-                rule is null ? SchematronDiagnosticCodes.AttributeMissing : SchematronDiagnosticCodes.AttributeInvalid,
-                "The element 'extends' requires exactly one of the attributes 'rule' and 'href'.",
-                Location(element)
-            );
-        }
-
+        _ = CheckExtendsAttributes(element, rule, href);
         RejectChildren(element, "extends");
         return new SchematronExtends(Location(element), rule, href) { Language = InheritedLanguage(element) };
     }
