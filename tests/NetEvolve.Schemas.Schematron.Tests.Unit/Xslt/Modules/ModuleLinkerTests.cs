@@ -654,6 +654,57 @@ public class ModuleLinkerTests
     }
 
     [Test]
+    public async Task Link_AModuleImportedAgainForEveryReference_StopsAtThePlacementLimit(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // 1,001 imports of a, which imports c 1,000 times: more than a million placements of c over two loads.
+        var harness = new ModuleHarness();
+        _ = harness
+            .Files.Add("file:///m/a.xsl", Sheet(Repeat(Import("c.xsl"), 1_000)))
+            .Add("file:///m/c.xsl", Sheet(Decl("c")));
+
+        var ok = harness.Link(Sheet(Repeat(Import("a.xsl"), 1_001)));
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(harness.Problems.Problems.Count).IsEqualTo(1);
+        await Assert
+            .That(harness.Problems.Problems[0].Code)
+            .IsEqualTo(CoreDiagnosticCodes.ExternalResourceLimitExceeded);
+        await Assert.That(harness.Files.Requests.Count).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task Link_ACancelledToken_StopsTheWalkWithoutALoad(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var harness = new ModuleHarness();
+        using var source = new CancellationTokenSource();
+#if NET8_0_OR_GREATER
+        await source.CancelAsync();
+#else
+        source.Cancel();
+#endif
+
+        await Assert
+            .That(() =>
+            {
+                var loader = new ModuleLoader(harness.Files, ValidationLimits.Default);
+                return new XsltModuleLinker(loader, harness.Problems, source.Token).TryLink(
+                    TopLevel(Sheet(Decl("a"), Decl("b"))),
+                    Principal,
+                    out _
+                );
+            })
+            .Throws<OperationCanceledException>();
+    }
+
+    private static string Repeat(string text, int count) => string.Concat(System.Linq.Enumerable.Repeat(text, count));
+
+    [Test]
     public async Task Link_RejectsNullArguments(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
