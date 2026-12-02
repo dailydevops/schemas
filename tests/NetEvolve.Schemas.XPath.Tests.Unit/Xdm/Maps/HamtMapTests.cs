@@ -13,8 +13,9 @@ public class HamtMapTests
 
     private static XdmSequence Value(int number) => XdmSequence.Create(XdmItem.FromInteger(number));
 
-    // Doubles that differ by less than the precision of xs:float have the same hash and are different keys.
-    private static XdmItem Colliding(int number) => XdmItem.FromDouble(1d + (number * 1e-12));
+    // The hash of an integer folds the high and the low half of its magnitude with xor, so the integers whose halves xor to 7 share a
+    // hash and are different keys.
+    private static XdmItem Colliding(int number) => XdmItem.FromInteger(((long)number << 32) | (uint)(7 ^ number));
 
     private static HamtMap Build(int count, System.Func<int, XdmItem> key)
     {
