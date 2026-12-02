@@ -370,7 +370,7 @@ The package is measured against the official Schematron conformance suite, relea
 ### Schematron conformance suite
 
 <!-- conformance:schematron-suite:begin -->
-**145 of 166 applicable cases pass, a rate of 87.3%** on `net10.0`, the leg that runs the suites. The other cases are the 21 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (21 baseline entries in 10 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+**145 of 166 applicable cases pass, a rate of 87.3%** on `net10.0`, the leg that runs the suites. The other cases are the 21 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (21 baseline entries in 9 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
 <!-- conformance:schematron-suite:end -->
 
 The selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once.
