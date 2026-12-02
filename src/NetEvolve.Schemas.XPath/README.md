@@ -184,7 +184,7 @@ Every evaluation is bounded, so a hostile or faulty expression ends with an erro
 
 | Limit | Default | Source and error |
 | --- | --- | --- |
-| Recursion depth | 256 | `MaxDepth`: depth of an expression and of recursive evaluation. The parser nests at most 100 levels by default (parentheses, predicates, function arguments, conditionals, unary signs, `XPST0003`); `XPathStaticContext.Builder.WithMaxRecursionDepth` sets that bound and, once set, the depth of the lowering and the evaluation to the same value. |
+| Recursion depth | 200 | `MaxDepth` up to the ceiling of 200: depth of an expression and of recursive evaluation. The parser nests at most 100 levels by default (parentheses, predicates, function arguments, conditionals, unary signs, `XPST0003`); `XPathStaticContext.Builder.WithMaxRecursionDepth` sets that bound and, once set, the depth of the lowering and the evaluation to the same value. |
 | Sequence size | 10,000,000 | `MaxEntityExpansion`: items of a sequence. |
 | Range size | 10,000,000 | `MaxEntityExpansion`: the length of `a to b`. |
 | String length | 10,000,000 | `MaxEntityExpansion`: characters of a constructed string. |
@@ -193,7 +193,7 @@ Every evaluation is bounded, so a hostile or faulty expression ends with an erro
 | External resources | 16 | `MaxExternalResources`: resolver requests of one evaluation context. |
 | Resource size | 16 MiB | `MaxResourceSize`: bytes of one resource. |
 
-The recursion depth is configurable through `XPathStaticContext.Builder.WithMaxRecursionDepth` (from 1 up to the ceiling of `ValidationLimits.MaxDepth`, read back from `MaxRecursionDepth`); the other five of the first six limits are held by the engine and are not configurable through the public API on main; the last two are the defaults of `ValidationLimits` and are applied to the resources of a context. An exceeded limit is an `XPathException` or a result with the status `Error`, never a crash.
+The recursion depth is configurable through `XPathStaticContext.Builder.WithMaxRecursionDepth` (from 1 up to the ceiling of 200, read back from `MaxRecursionDepth`; a larger value is rejected with `ArgumentOutOfRangeException`); the other five of the first six limits are held by the engine and are not configurable through the public API on main; the last two are the defaults of `ValidationLimits` and are applied to the resources of a context. The ceiling is the depth that stays safe on a 1 MB stack, independent of `ValidationLimits.MaxDepthCeiling`; a `MaxDepth` above it is clamped to it. An exceeded limit is an `XPathException` or a result with the status `Error`, never a crash.
 
 ### Benchmarks
 

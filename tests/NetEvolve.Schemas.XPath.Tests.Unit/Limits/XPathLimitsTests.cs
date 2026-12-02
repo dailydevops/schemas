@@ -12,7 +12,7 @@ public class XPathLimitsTests
     {
         var limits = XPathLimits.Default;
 
-        await Assert.That(limits.MaxRecursionDepth).IsEqualTo(256);
+        await Assert.That(limits.MaxRecursionDepth).IsEqualTo(200);
         await Assert.That(limits.MaxSequenceSize).IsEqualTo(10_000_000);
         await Assert.That(limits.MaxRangeSize).IsEqualTo(10_000_000L);
         await Assert.That(limits.MaxStringLength).IsEqualTo(10_000_000L);
@@ -39,14 +39,22 @@ public class XPathLimitsTests
         var depth = XPathLimits.MaxRecursionDepthCeiling;
         var sequence = XPathLimits.MaxSequenceSizeCeiling;
 
-        await Assert.That(depth).IsEqualTo(ValidationLimits.MaxDepthCeiling);
+        await Assert.That(depth).IsEqualTo(200);
         await Assert.That(sequence).IsEqualTo(2_147_483_591);
+    }
+
+    [Test]
+    public async Task From_DepthAboveTheCeiling_IsClampedToIt()
+    {
+        var limits = XPathLimits.From(ValidationLimits.Default.WithMaxDepth(ValidationLimits.MaxDepthCeiling));
+
+        await Assert.That(limits.MaxRecursionDepth).IsEqualTo(XPathLimits.MaxRecursionDepthCeiling);
     }
 
     [Test]
     [Arguments(1, 1L)]
     [Arguments(7, 123L)]
-    [Arguments(10_000, 2_000_000_000L)]
+    [Arguments(200, 2_000_000_000L)]
     public async Task From_ValuesOfTheCoreLimits_ReachTheBudgetsUnchanged(int maxDepth, long maxEntityExpansion)
     {
         var core = ValidationLimits.Default.WithMaxDepth(maxDepth).WithMaxEntityExpansion(maxEntityExpansion);
@@ -134,7 +142,7 @@ public class XPathLimitsTests
         await Assert.That(bits.MaxDecimalScale).IsEqualTo(original.MaxDecimalScale);
         await Assert.That(scale.MaxDecimalScale).IsEqualTo(8);
         await Assert.That(scale.MaxIntegerBits).IsEqualTo(original.MaxIntegerBits);
-        await Assert.That(original.MaxRecursionDepth).IsEqualTo(256);
+        await Assert.That(original.MaxRecursionDepth).IsEqualTo(200);
         await Assert.That(original.MaxSequenceSize).IsEqualTo(10_000_000);
     }
 
@@ -145,7 +153,7 @@ public class XPathLimitsTests
             .Default.WithMaxRecursionDepth(XPathLimits.MaxRecursionDepthCeiling)
             .WithMaxSequenceSize(XPathLimits.MaxSequenceSizeCeiling);
 
-        await Assert.That(limits.MaxRecursionDepth).IsEqualTo(10_000);
+        await Assert.That(limits.MaxRecursionDepth).IsEqualTo(200);
         await Assert.That(limits.MaxSequenceSize).IsEqualTo(XPathLimits.MaxSequenceSizeCeiling);
     }
 

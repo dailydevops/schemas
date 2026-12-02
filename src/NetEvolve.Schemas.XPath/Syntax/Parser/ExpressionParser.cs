@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
@@ -436,12 +437,26 @@ internal ref partial struct ExpressionParser
 
     private readonly ReadOnlySpan<char> TextOf(XPathToken token) => _text.Slice(token.Span.Offset, token.Span.Length);
 
-    // Each nesting construct passes through here; the bound turns hostile input into a diagnostic.
+    // Each nesting construct passes through here; the bound turns hostile input into a diagnostic. A configured bound that is deeper than
+    // the stack allows (#1855) ends in the same diagnostic instead of a stack overflow.
     private void Enter()
     {
-        if (++_depth > _maxNestingDepth)
+        if (++_depth > _maxNestingDepth || !HasStack())
         {
             throw Unexpected();
+        }
+    }
+
+    private static bool HasStack()
+    {
+        try
+        {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+            return true;
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            return false;
         }
     }
 
