@@ -183,7 +183,7 @@ internal sealed partial class StreamingValidator : IXmlSink
         }
 
         var position = _positions.Current;
-        return new DocumentLocation(_documentUri, position.Line, position.Column);
+        return new DocumentLocation(_documentUri, position.Line, position.Column, position.CharOffset);
     }
 
     /// <inheritdoc />

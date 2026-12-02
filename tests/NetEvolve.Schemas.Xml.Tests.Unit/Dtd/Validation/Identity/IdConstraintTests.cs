@@ -30,7 +30,7 @@ public class IdConstraintTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("ID");
         await Assert.That(issue.Location).IsEqualTo(run.Expected[0]);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 2, 6, 16L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5009.Message);
         await Assert.That(issue.Message).Contains("'x'");
     }

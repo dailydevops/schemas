@@ -28,7 +28,7 @@ public class DocumentReportTests
         await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5024.Code);
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Entity Declared");
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 3, 6));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 3, 6, 0L));
         await Assert.That(issue.Message).Contains("'missing'");
         await Assert.That(session.Issues.IsStopped).IsFalse();
     }

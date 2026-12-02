@@ -76,7 +76,8 @@ public sealed class DtdValidationContext
     /// <summary>Converts a position of the reader to a location in the document.</summary>
     /// <param name="position">The position.</param>
     /// <returns>The location with the system identifier of the document.</returns>
-    public DocumentLocation Locate(in XmlPosition position) => new(SystemId, position.Line, position.Column);
+    public DocumentLocation Locate(in XmlPosition position) =>
+        new(SystemId, position.Line, position.Column, position.CharOffset);
 
     /// <summary>Reports one violation of a validity constraint or one other report.</summary>
     /// <param name="code">The code.</param>

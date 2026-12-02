@@ -26,7 +26,7 @@ public class DtdValidationStepContractTests
         var issue = issues.ToResult().Issues[0];
         await Assert.That(issue.Code).IsEqualTo(DtdValidityCodes.XML5004.Code);
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation("doc.xml", 3, 7));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation("doc.xml", 3, 7, 42L));
         await Assert.That(issue.Constraint).IsEqualTo("Element Valid");
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5004.Message);
         await Assert.That(issue.Message).Contains("character data in EMPTY");
@@ -152,7 +152,7 @@ public class DtdValidationStepContractTests
             await Assert.That(result.Issues[i].Location).IsEqualTo(doctype);
         }
 
-        await Assert.That(result.Issues[3].Location).IsEqualTo(new DocumentLocation("doc.xml", 3, 7));
+        await Assert.That(result.Issues[3].Location).IsEqualTo(new DocumentLocation("doc.xml", 3, 7, 42L));
         await Assert.That(result.Issues[4].Location).IsEqualTo(doctype);
     }
 
@@ -208,7 +208,7 @@ public class DtdValidationStepContractTests
         await Assert.That(context.Options).IsSameReferenceAs(options);
         await Assert.That(context.IsStandalone).IsTrue();
         await Assert.That(context.SystemId).IsEqualTo("file:///doc.xml");
-        await Assert.That(context.Locate(Position)).IsEqualTo(new DocumentLocation("file:///doc.xml", 3, 7));
+        await Assert.That(context.Locate(Position)).IsEqualTo(new DocumentLocation("file:///doc.xml", 3, 7, 42L));
     }
 
     [Test]

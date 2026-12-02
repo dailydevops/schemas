@@ -1055,7 +1055,7 @@ internal sealed partial class CoreParseRun
         }
 
         var position = _positions.GetPosition(node.Index);
-        return new DocumentLocation(_systemId, position.Line, position.Column);
+        return new DocumentLocation(_systemId, position.Line, position.Column, position.CharOffset);
     }
 
     private void Report(DiagnosticCode code, string message, DocumentLocation location)

@@ -290,7 +290,7 @@ internal sealed class DtdValidatingSink<TInner> : IXmlAttributeInfoSink, IXmlSki
     {
         var position = _reader.TokenStart;
 
-        return new DocumentLocation(_documentUri, position.Line, position.Column);
+        return new DocumentLocation(_documentUri, position.Line, position.Column, position.CharOffset);
     }
 
     private void Begin(IDtdDeclarations declarations, DocumentLocation location)

@@ -434,7 +434,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     private bool Forwarding() => !_failed && _skip == 0 && !IsSuppressed();
 
-    private DocumentLocation At(XmlPosition position) => new(_base, position.Line, position.Column);
+    private DocumentLocation At(XmlPosition position) =>
+        new(_base, position.Line, position.Column, position.CharOffset);
 
     private void Fail(DiagnosticCode code, string message, XmlPosition position) =>
         Fail(new SchematronProblem(code, message, At(position)));

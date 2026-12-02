@@ -327,7 +327,7 @@ internal sealed class ValidationCore : IValidationCore
 
             var code = diagnostic.Code;
             var position = diagnostic.Position;
-            var location = new DocumentLocation(_systemId, position.Line, position.Column);
+            var location = new DocumentLocation(_systemId, position.Line, position.Column, position.CharOffset);
             if (code.CoreCode.Number != 0)
             {
                 // A limit of the reader that a core limit names ends the run with the core code (design #103 AP-18).

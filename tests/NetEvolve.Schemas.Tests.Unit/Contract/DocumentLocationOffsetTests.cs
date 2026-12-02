@@ -21,22 +21,16 @@ public class DocumentLocationOffsetTests
     }
 
     [Test]
-    public async Task Constructor_OffsetBelowUnknown_ThrowsArgumentOutOfRangeException()
-    {
+    public async Task Constructor_OffsetBelowUnknown_ThrowsArgumentOutOfRangeException() =>
         await Assert.That(() => new DocumentLocation("a.xml", 1, 1, -2L)).Throws<ArgumentOutOfRangeException>();
-    }
 
     [Test]
-    public async Task Constructor_NegativeLine_ThrowsArgumentOutOfRangeException()
-    {
+    public async Task Constructor_NegativeLine_ThrowsArgumentOutOfRangeException() =>
         await Assert.That(() => new DocumentLocation("a.xml", -1, 1, 0L)).Throws<ArgumentOutOfRangeException>();
-    }
 
     [Test]
-    public async Task Constructor_NegativeColumn_ThrowsArgumentOutOfRangeException()
-    {
+    public async Task Constructor_NegativeColumn_ThrowsArgumentOutOfRangeException() =>
         await Assert.That(() => new DocumentLocation("a.xml", 1, -1, 0L)).Throws<ArgumentOutOfRangeException>();
-    }
 
     [Test]
     public async Task Equals_DifferentOffsets_AreNotEqual()
@@ -60,10 +54,8 @@ public class DocumentLocationOffsetTests
     }
 
     [Test]
-    public async Task Equals_ThreeArgumentAndUnknownOffset_AreEqual()
-    {
+    public async Task Equals_ThreeArgumentAndUnknownOffset_AreEqual() =>
         await Assert.That(new DocumentLocation("a.xml", 1, 1)).IsEqualTo(new DocumentLocation("a.xml", 1, 1, -1L));
-    }
 
     [Test]
     public async Task GetHashCode_DifferentOffsets_Differ()
@@ -75,10 +67,8 @@ public class DocumentLocationOffsetTests
     }
 
     [Test]
-    public async Task ToString_WithOffset_IsUnchanged()
-    {
+    public async Task ToString_WithOffset_IsUnchanged() =>
         await Assert.That(new DocumentLocation("a.xml", 2, 3, 99L).ToString()).IsEqualTo("a.xml(2,3)");
-    }
 
     [Test]
     public async Task Offset_AfterMultiByteCharactersAndLineBreaks_CountsUtf16CodeUnits()

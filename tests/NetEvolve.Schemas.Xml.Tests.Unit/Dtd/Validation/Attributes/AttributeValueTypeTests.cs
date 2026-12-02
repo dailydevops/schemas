@@ -26,7 +26,7 @@ public class AttributeValueTypeTests
         await Assert.That(issue.Severity).IsEqualTo(IssueSeverity.Error);
         await Assert.That(issue.Constraint).IsEqualTo("Attribute Value Type");
         await Assert.That(issue.Location).IsEqualTo(run.Expected);
-        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 10));
+        await Assert.That(issue.Location).IsEqualTo(new DocumentLocation(SystemId, 1, 10, 9L));
         await Assert.That(issue.Message).Contains(DtdValidityCodes.XML5005.Message);
         await Assert.That(issue.Message).Contains("'b'");
         await Assert.That(issue.Message).Contains("'r'");
