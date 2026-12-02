@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Formatting;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Text.Unicode;
-using NetEvolve.Schemas.XPath.Formatting;
+using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>The digit families of the format pictures follow the Unicode table of the repository, not the Unicode data of the runtime.</summary>
 public class FormatUnicodeTests

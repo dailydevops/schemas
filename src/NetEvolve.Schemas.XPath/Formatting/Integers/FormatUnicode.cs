@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Formatting;
+namespace NetEvolve.Schemas.XPath.Formatting.Integers;
 
 using NetEvolve.Schemas.Xml.Text.Unicode;
 
