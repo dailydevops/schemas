@@ -22,4 +22,11 @@ internal interface IXsltGroupRun : IQueryRun
 
     /// <summary>Gets or sets the current grouping key, or <see langword="null"/> when there is none.</summary>
     XdmSequence? CurrentGroupingKey { get; set; }
+
+    /// <summary>
+    /// Gets a value indicating whether a called or applied template starts without the current group and grouping key of its caller:
+    /// <see langword="true"/> for XSLT 3.0 (section 14.2.1), where <c>current-group()</c> in it is XTDE1061; <see langword="false"/> for
+    /// XSLT 2.0, where the template sees the group of the caller.
+    /// </summary>
+    bool ClearsGroupInTemplates { get; }
 }
