@@ -391,13 +391,42 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
     // A member that closes a union-only cycle is replaced by the members of the union it names, followed through the unions that are
     // still on the path of the build: the value space of a union that contains itself is the least fixed point, so the member that leads
     // back to a union already visited adds nothing.
+    // The walk runs on an explicit stack of enumerators, so a cycle of N unions does not need N frames of the call stack.
     private void ExpandCircularMember(XPathQName memberName, List<IXsdComponent> members, HashSet<XPathQName> visited)
     {
-        if (!visited.Add(memberName) || !_context.TryGetTypeDefinition(memberName, out var circular))
+        var stack = new Stack<IEnumerator<XPathQName>>();
+        PushExpansion(memberName, members, visited, stack);
+        while (stack.Count > 0)
         {
-            return;
+            var top = stack.Peek();
+            if (top.MoveNext())
+            {
+                PushExpansion(top.Current, members, visited, stack);
+            }
+            else
+            {
+                _ = stack.Pop();
+                top.Dispose();
+            }
         }
+    }
 
+    private void PushExpansion(
+        XPathQName memberName,
+        List<IXsdComponent> members,
+        HashSet<XPathQName> visited,
+        Stack<IEnumerator<XPathQName>> stack
+    )
+    {
+        if (visited.Add(memberName) && _context.TryGetTypeDefinition(memberName, out var circular))
+        {
+            stack.Push(ExpandMembers(circular, members).GetEnumerator());
+        }
+    }
+
+    // Adds the members of the unions of a type and yields the names of the unions on the path that have to be expanded in turn.
+    private IEnumerable<XPathQName> ExpandMembers(Definition circular, List<IXsdComponent> members)
+    {
         for (var i = 0; i < circular.Node.ChildCount; i++)
         {
             var union = circular.Node.GetChildNode(i);
@@ -414,7 +443,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                     && onPath.IsBuilding
                 )
                 {
-                    ExpandCircularMember(name, members, visited);
+                    yield return name;
                     continue;
                 }
 

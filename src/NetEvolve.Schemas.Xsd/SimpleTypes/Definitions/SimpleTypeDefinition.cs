@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 
 /// <summary>
@@ -48,6 +49,8 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         Facets = facets;
         Datatype = datatype;
         BuiltInFacets = builtInFacets;
+        ContainsList = ComputeContainsList(variety, memberTypes);
+        InvolvesQName = ComputeInvolvesQName(name, variety, baseType, itemType, memberTypes);
         Validator =
             baseType?.Validator is { } inherited && facets.Count == baseType.Facets.Count
                 ? inherited
@@ -95,6 +98,12 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
 
     /// <summary>Gets the facets: those inherited from the base type, then the own ones.</summary>
     public IReadOnlyList<IFacet> Facets { get; }
+
+    /// <summary>Gets a value indicating whether the type is a list or a union that has a list among its members, at any depth; computed once at construction.</summary>
+    internal bool ContainsList { get; }
+
+    /// <summary>Gets a value indicating whether the type is, or derives from, <c>QName</c> or <c>NOTATION</c>, or is a list or union with such an item or member; computed once at construction.</summary>
+    internal bool InvolvesQName { get; }
 
     /// <summary>Gets the compiled validator of the facets this type adds to its built-in root, <see langword="null"/> when there are none or they cannot be compiled.</summary>
     internal SimpleTypeValidator? Validator { get; }
@@ -213,7 +222,7 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             return null;
         }
 
-        if (item.ContainsList())
+        if (item.ContainsList)
         {
             Report(reporter, location, "The item type of a list must be atomic or a union of atomic types.");
             return null;
@@ -290,21 +299,51 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     private static void Report(XsdIssueReporter reporter, DocumentLocation location, string message) =>
         reporter.Report(XsdRuleLookup.Find(XsdRuleCodes.CosStRestricts), location, message);
 
-    private bool ContainsList()
+    private static bool ComputeContainsList(DatatypeVariety variety, IReadOnlyList<SimpleTypeDefinition> memberTypes)
     {
-        if (Variety == DatatypeVariety.List)
+        if (variety == DatatypeVariety.List)
         {
             return true;
         }
 
-        for (var i = 0; i < MemberTypes.Count; i++)
+        for (var i = 0; i < memberTypes.Count; i++)
         {
-            if (MemberTypes[i].ContainsList())
+            if (memberTypes[i].ContainsList)
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static bool ComputeInvolvesQName(
+        XPathQName name,
+        DatatypeVariety variety,
+        SimpleTypeDefinition? baseType,
+        SimpleTypeDefinition? itemType,
+        IReadOnlyList<SimpleTypeDefinition> memberTypes
+    )
+    {
+        switch (variety)
+        {
+            case DatatypeVariety.List:
+                return itemType is { InvolvesQName: true };
+            case DatatypeVariety.Union:
+                for (var i = 0; i < memberTypes.Count; i++)
+                {
+                    if (memberTypes[i].InvolvesQName)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            default:
+                return baseType is { } parent
+                    ? parent.InvolvesQName
+                    : string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+                        && name.LocalName is "QName" or "NOTATION";
+        }
     }
 }

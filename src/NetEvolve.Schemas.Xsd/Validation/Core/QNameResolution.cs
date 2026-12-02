@@ -78,32 +78,9 @@ internal static class QNameResolution
         }
     }
 
-    // The type is, or derives from, QName or NOTATION, or it is a list or union that has such an item or member.
-    private static bool Involves(IXsdComponent type)
-    {
-        if (type is not SimpleTypeDefinition definition)
-        {
-            return IsQNameType(type);
-        }
-
-        switch (definition.Variety)
-        {
-            case DatatypeVariety.List:
-                return definition.ItemType is { } item && Involves(item);
-            case DatatypeVariety.Union:
-                foreach (var member in definition.MemberTypes)
-                {
-                    if (Involves(member))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            default:
-                return definition.BaseType is { } baseType ? Involves(baseType) : IsQNameType(definition);
-        }
-    }
+    // The type is, or derives from, QName or NOTATION, or it is a list or union that has such an item or member; a definition knows it from its construction.
+    private static bool Involves(IXsdComponent type) =>
+        type is SimpleTypeDefinition definition ? definition.InvolvesQName : IsQNameType(type);
 
     private static bool IsQNameType(IXsdComponent type) =>
         string.Equals(type.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)

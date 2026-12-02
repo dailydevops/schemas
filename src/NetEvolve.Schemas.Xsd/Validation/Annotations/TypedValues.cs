@@ -145,13 +145,22 @@ internal static class TypedValues
 
                 break;
             default:
-                if (IsSchemaType(definition.Name))
+                // The chain of restrictions is walked with a loop, so its depth does not become the depth of the stack.
+                var current = definition;
+                while (!IsSchemaType(current.Name) && current.BaseType is { } baseType)
                 {
-                    AppendBuiltIn(definition.Name.LocalName, text, items);
+                    if (baseType.Variety is DatatypeVariety.List or DatatypeVariety.Union)
+                    {
+                        AppendDefinition(baseType, text, assessor, items);
+                        return;
+                    }
+
+                    current = baseType;
                 }
-                else if (definition.BaseType is { } baseType)
+
+                if (IsSchemaType(current.Name))
                 {
-                    Append(baseType, text, assessor, items);
+                    AppendBuiltIn(current.Name.LocalName, text, items);
                 }
                 else
                 {
