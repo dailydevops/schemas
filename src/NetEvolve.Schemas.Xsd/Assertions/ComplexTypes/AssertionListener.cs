@@ -75,6 +75,7 @@ internal sealed class AssertionListener : ValidationListener
     private XmlNameTable? _names;
     private XsdIssueReporter? _reporter;
     private long _limit;
+    private long _buffered;
     private XPathEvaluationContext? _context;
     private CancellationToken _token;
     private XPathWorkBudget? _budget;
@@ -122,6 +123,7 @@ internal sealed class AssertionListener : ValidationListener
         _names = context.Names;
         _reporter = context.Reporter;
         _limit = context.Limits.MaxInputSize;
+        _buffered = 0;
         _token = context.CancellationToken;
         _budget = context.WorkBudget;
     }
@@ -339,6 +341,7 @@ internal sealed class AssertionListener : ValidationListener
         }
 
         _count--;
+        _buffered -= last.Characters;
         if (last.Builder is { } builder)
         {
             Evaluate(last, builder.Complete(), info);
@@ -390,19 +393,25 @@ internal sealed class AssertionListener : ValidationListener
         && string.Equals(_names!.GetString(name.NamespaceUri), XsiNamespace, StringComparison.Ordinal)
         && _names.GetString(name.Local) is "type" or "nil" or "schemaLocation" or "noNamespaceSchemaLocation";
 
-    // The characters of the attribute values and the text are what MaxInputSize counts for char input; a subtree above it is dropped.
+    // The characters of the attribute values and the text are what MaxInputSize counts for char input. Every open subtree holds its own copy
+    // of what lies below it, so the copies of all open subtrees are summed: the buffers of a run stay within MaxInputSize, and the subtree
+    // that passes it is dropped. A subtree gives its characters back when it ends or is dropped.
     private bool Charge(Subtree subtree, int characters)
     {
         subtree.Characters += characters;
-        if (subtree.Characters <= _limit)
+        _buffered += characters;
+        if (_buffered <= _limit)
         {
             return true;
         }
 
+        _buffered -= subtree.Characters;
+        subtree.Characters = 0;
+
         _reporter!.Report(
             LimitRule,
             subtree.Location,
-            "The subtree of an element with assertions exceeds MaxInputSize of "
+            "The subtrees of the elements with assertions exceed MaxInputSize of "
                 + _limit.ToString(CultureInfo.InvariantCulture)
                 + " characters, so its assertions are not evaluated."
         );
@@ -490,6 +499,7 @@ internal sealed class AssertionListener : ValidationListener
         }
 
         _count = 0;
+        _buffered = 0;
         while (_spare.Count > 0)
         {
             _spare.Pop().Dispose();
