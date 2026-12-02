@@ -20,6 +20,8 @@ internal sealed class XPathSubsetChecker : IXPathSubsetProfile
     /// <summary>The namespace of the violation codes; the local name is the rule name.</summary>
     public const string RuleNamespace = "urn:netevolve:schemas:xpath:subset";
 
+    private const int MaxRecursiveSpine = 64;
+
     private readonly IXPathSubsetRule[] _rules;
 
     /// <summary>Initializes a new instance of the <see cref="XPathSubsetChecker"/> class.</summary>
@@ -78,23 +80,61 @@ internal sealed class XPathSubsetChecker : IXPathSubsetProfile
     /// <inheritdoc />
     public bool Accepts(Expression tree, out XPathDiagnostic violation)
     {
-        if (tree is SetExpression set)
+        // The parser builds a union chain left-deep, so the depth of the left spine is the operand count. A short spine
+        // recurses without allocating; a long one is walked in a loop so that its length cannot exhaust the stack.
+        var depth = 0;
+        for (var node = tree; node is SetExpression { Operator: SetOperator.Union } union; node = union.Left)
         {
-            if (set.Operator != SetOperator.Union)
+            if (++depth > MaxRecursiveSpine)
             {
-                return Apply(
-                    new XPathSubsetSite(XPathSubsetSiteKind.Operator, set, PathRoot.Relative, 0, 0, null),
-                    out violation
-                );
+                return AcceptsLongChain(tree, out violation);
             }
+        }
 
+        if (tree is SetExpression { Operator: SetOperator.Union } set)
+        {
             return Accepts(set.Left, out violation) && Accepts(set.Right, out violation);
         }
 
-        return tree is PathExpression path
-            ? AcceptsPath(path, path.Root, path.Steps, out violation)
-            : AcceptsPath(tree, PathRoot.Relative, null, out violation);
+        return AcceptsOperand(tree, out violation);
     }
+
+    private bool AcceptsLongChain(Expression tree, out XPathDiagnostic violation)
+    {
+        var spine = new List<SetExpression>();
+        while (tree is SetExpression { Operator: SetOperator.Union } union)
+        {
+            spine.Add(union);
+            tree = union.Left;
+        }
+
+        if (!AcceptsOperand(tree, out violation))
+        {
+            return false;
+        }
+
+        for (var i = spine.Count - 1; i >= 0; i--)
+        {
+            if (!Accepts(spine[i].Right, out violation))
+            {
+                return false;
+            }
+        }
+
+        violation = default;
+        return true;
+    }
+
+    private bool AcceptsOperand(Expression tree, out XPathDiagnostic violation) =>
+        tree switch
+        {
+            SetExpression set => Apply(
+                new XPathSubsetSite(XPathSubsetSiteKind.Operator, set, PathRoot.Relative, 0, 0, null),
+                out violation
+            ),
+            PathExpression path => AcceptsPath(path, path.Root, path.Steps, out violation),
+            _ => AcceptsPath(tree, PathRoot.Relative, null, out violation),
+        };
 
     // A non-path expression is judged as a path of one step, which the step-kind rule rejects when it is no step.
     private bool AcceptsPath(

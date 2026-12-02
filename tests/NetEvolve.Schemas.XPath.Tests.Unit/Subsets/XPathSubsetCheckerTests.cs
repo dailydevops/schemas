@@ -161,6 +161,25 @@ public class XPathSubsetCheckerTests
         });
     }
 
+    [Test]
+    public async Task Selector_Accepts_ALongUnionChain_WithoutOverflowingTheStack()
+    {
+        var text = string.Join("|", System.Linq.Enumerable.Repeat("a", 500_000));
+
+        await Assert.That(Check(XPathSubsetChecker.Selector, text, out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task Selector_Rejects_AViolationAtTheEndOfALongUnionChain()
+    {
+        var text = string.Join("|", System.Linq.Enumerable.Repeat("a", 500_000)) + "|/b";
+
+        var accepted = Check(XPathSubsetChecker.Selector, text, out var violation);
+
+        await Assert.That(accepted).IsFalse();
+        await AssertViolation(violation, "absolute-path", text.Length - 2, 1);
+    }
+
     private static bool Check(XPathSubsetChecker profile, string text, out XPathDiagnostic violation) =>
         profile.Accepts(Parse(text), out violation);
 
