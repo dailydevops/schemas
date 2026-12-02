@@ -11,7 +11,7 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 internal readonly struct ValidationRunContext
 {
     /// <summary>The number of work units the XPath evaluations of one run may spend together: one unit per node an axis step visits, per function call, and per iteration.</summary>
-    internal const long XPathWorkLimit = 20_000_000;
+    internal const long XPathWorkLimit = 5_000_000;
 
     internal ValidationRunContext(
         ValidationLimits limits,
