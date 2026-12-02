@@ -102,6 +102,64 @@ public class XPathFunctionRunTests
     }
 
     [Test]
+    [Arguments("1e400", double.PositiveInfinity)]
+    [Arguments("-1e400", double.NegativeInfinity)]
+    [Arguments("INF", double.PositiveInfinity)]
+    [Arguments("+INF", double.PositiveInfinity)]
+    [Arguments("-INF", double.NegativeInfinity)]
+    [Arguments(" 1.5\n", 1.5)]
+    [Arguments("0.6822871999174", 0.6822871999174)]
+    public async Task TryBindParameter_OfTypeDouble_ParsesTheExactValue(string text, double expected)
+    {
+        using var run = Begin(Xpath2());
+
+        var status = run.TryBindParameter(42, text, "xs:double", new DocumentLocation(BaseUri, 1, 1));
+        var bound = run.TryGetValue(42, out var value);
+        var parsed = value.Count == 1 && value[0].TryGetDouble(out var number) ? number : double.NaN;
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Ok);
+        await Assert.That(bound).IsTrue();
+        await Assert.That(BitConverter.DoubleToInt64Bits(parsed)).IsEqualTo(BitConverter.DoubleToInt64Bits(expected));
+    }
+
+    [Test]
+    public async Task TryBindParameter_OfTypeDouble_KeepsTheSignOfNegativeZeroAndNaN()
+    {
+        using var run = Begin(Xpath2());
+
+        run.TryBindParameter(43, "-0", "xs:double", new DocumentLocation(BaseUri, 1, 1));
+        run.TryBindParameter(44, "NaN", "xs:double", new DocumentLocation(BaseUri, 1, 1));
+        run.TryGetValue(43, out var zero);
+        run.TryGetValue(44, out var nan);
+        zero[0].TryGetDouble(out var zeroValue);
+        nan[0].TryGetDouble(out var nanValue);
+
+        await Assert.That(double.IsNegative(zeroValue)).IsTrue();
+        await Assert.That(double.IsNaN(nanValue)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("")]
+    [Arguments("Infinity")]
+    [Arguments("inf")]
+    [Arguments("nan")]
+    [Arguments("1e")]
+    [Arguments("0x10")]
+    [Arguments("\f1")]
+    [Arguments("1\v")]
+    [Arguments("1,5")]
+    public async Task TryBindParameter_OfTypeDouble_RejectsAFormOutsideTheLexicalSpace(string text)
+    {
+        using var run = Begin(Xpath2());
+
+        var status = run.TryBindParameter(45, text, "xs:double", new DocumentLocation(BaseUri, 1, 1));
+
+        await Assert.That(status).IsEqualTo(QueryStatus.Problem);
+        await Assert.That(run.GetProblem().Constraint).IsEqualTo("XTTE0590");
+        await Assert.That(run.TryGetValue(45, out _)).IsFalse();
+    }
+
+    [Test]
     public async Task FunctionScope_EnteredAndLeft_KeepsTheValues()
     {
         using var run = Begin(Xpath2());
