@@ -478,9 +478,16 @@ internal sealed partial class DtdSubsetParser
         var level = 1;
         _unitFrom = -1;
         var open = _text.IndexOf("<![", _pos, StringComparison.Ordinal);
+        var close = -1;
         while (level > 0)
         {
-            var close = _text.IndexOf("]]>", _pos, StringComparison.Ordinal);
+            // The closer is searched again only when the scan has passed it (or none was found in the window), so the
+            // openers that nest before it do not each scan to the same closer.
+            if (close < _pos)
+            {
+                close = _text.IndexOf("]]>", _pos, StringComparison.Ordinal);
+            }
+
             if (close < 0)
             {
                 // The openers that are left in the window nest deeper; the closers are still to come.
