@@ -1852,3 +1852,34 @@ namespace NetEvolve.Schemas.Xml.Writer
         public static NetEvolve.Schemas.Xml.Writer.XmlWriterOptions Default { get; }
     }
 }
+namespace NetEvolve.Schemas.Xml
+{
+    public sealed class XmlPullReader : System.IDisposable
+    {
+        public NetEvolve.Schemas.Xml.Contracts.XmlDiagnostic? Diagnostic { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition ElementPosition { get; }
+        public string Encoding { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlEventKind? EventKind { get; }
+        public string LocalName { get; }
+        public System.ReadOnlySpan<char> LocalNameSpan { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlName Name { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
+        public string NamespaceUri { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
+        public string Prefix { get; }
+        public bool? Standalone { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlReadStatus Status { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlTextKind TextKind { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition TokenStart { get; }
+        public string Value { get; }
+        public System.ReadOnlySpan<char> ValueSpan { get; }
+        public void Dispose() { }
+        public bool Read() { }
+        public System.Threading.Tasks.ValueTask<bool> ReadAsync(System.Threading.CancellationToken cancellationToken = default) { }
+        public static NetEvolve.Schemas.Xml.XmlPullReader Create(NetEvolve.Schemas.Xml.Contracts.IXmlReader reader, NetEvolve.Schemas.Xml.Contracts.XmlNameTable? names = null) { }
+        public static NetEvolve.Schemas.Xml.XmlPullReader Create(System.ReadOnlySpan<byte> xml, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null) { }
+        public static NetEvolve.Schemas.Xml.XmlPullReader Create(System.ReadOnlySpan<char> xml, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null) { }
+        public static NetEvolve.Schemas.Xml.XmlPullReader Create(string xml, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null) { }
+        public static NetEvolve.Schemas.Xml.XmlPullReader Create(System.IO.Stream stream, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, bool leaveOpen = true) { }
+    }
+}
