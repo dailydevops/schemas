@@ -18,6 +18,9 @@ internal sealed class ExpansionRun
     // The number of extends that copied each abstract rule so far: the expansion ordinal of the next copy (design #137 AP-13).
     private readonly Dictionary<string, int> _expansions = new(StringComparer.Ordinal);
 
+    // The longest extends chain that is followed: each link recurses, and the length comes from the schema.
+    private const int MaxChainDepth = 256;
+
     private readonly HashSet<string> _visiting = new(StringComparer.Ordinal);
     private readonly IProblemSink _problems;
 
@@ -140,7 +143,7 @@ internal sealed class ExpansionRun
     }
 
     // The lets and items of the rule with every extends by id replaced by the expanded body of its target.
-    // ponytail: recursion depth is the longest extends chain (bounded by the rules in the document); iterate if that proves too deep.
+    // The recursion depth is the length of the extends chain, which Target caps at MaxChainDepth.
     private RuleBody? Merge(SchematronRule rule, bool outermost)
     {
         if (!HasRuleExtends(rule))
@@ -245,6 +248,18 @@ internal sealed class ExpansionRun
                 $"The extends element closes a cycle through the abstract rule '{id}'.",
                 extends
             );
+            return null;
+        }
+
+        if (_visiting.Count > MaxChainDepth)
+        {
+            _ = _visiting.Remove(id);
+            Report(
+                SchematronDiagnosticCodes.AbstractTargetInvalid,
+                $"The extends chain through the abstract rule '{id}' is longer than {MaxChainDepth} rules.",
+                extends
+            );
+            _bodies[id] = null;
             return null;
         }
 
