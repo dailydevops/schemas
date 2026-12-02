@@ -31,10 +31,16 @@ internal sealed class OverrideSet
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
 
     private readonly List<SchemaSyntaxNode> _children;
+    private readonly Dictionary<(string, string), SchemaSyntaxNode> _index;
 
-    private OverrideSet(List<SchemaSyntaxNode> children, string key)
+    private OverrideSet(
+        List<SchemaSyntaxNode> children,
+        Dictionary<(string, string), SchemaSyntaxNode> index,
+        string key
+    )
     {
         _children = children;
+        _index = index;
         Key = key;
     }
 
@@ -56,23 +62,27 @@ internal sealed class OverrideSet
         ArgumentNullException.ThrowIfNull(identities);
 
         var children = new List<SchemaSyntaxNode>();
+        var index = new Dictionary<(string, string), SchemaSyntaxNode>();
         for (var i = 0; i < element.ChildCount; i++)
         {
             var child = element.GetChildNode(i);
-            if (!IsComponent(child) || Find(children, child) is not null)
+            if (!IsComponent(child) || index.ContainsKey(KeyOf(child)))
             {
                 continue;
             }
 
-            children.Add(outer?.Find(child) ?? child);
+            var chosen = outer?.Find(child) ?? child;
+            children.Add(chosen);
+            index.Add(KeyOf(child), chosen);
         }
 
         if (outer is not null)
         {
             foreach (var child in outer._children)
             {
-                if (Find(children, child) is null)
+                if (!index.TryGetValue(KeyOf(child), out _))
                 {
+                    index[KeyOf(child)] = child;
                     children.Add(child);
                 }
             }
@@ -90,7 +100,7 @@ internal sealed class OverrideSet
         }
 
         ids.Sort();
-        return new OverrideSet(children, string.Join(",", ids));
+        return new OverrideSet(children, index, string.Join(",", ids));
     }
 
     /// <summary>Gives a component the identity of its content, so equivalent components of one document are one node of a key.</summary>
@@ -240,19 +250,23 @@ internal sealed class OverrideSet
     /// <summary>Tells whether an <see langword="override"/> element of the target already holds every component of the set.</summary>
     private bool ContainsAll(SchemaSyntaxNode element)
     {
-        var own = new List<SchemaSyntaxNode>(element.ChildCount);
+        var own = new Dictionary<(string, string), SchemaSyntaxNode>();
         for (var i = 0; i < element.ChildCount; i++)
         {
             var child = element.GetChildNode(i);
             if (IsComponent(child))
             {
-                own.Add(child);
+                var key = KeyOf(child);
+                if (!own.TryGetValue(key, out _))
+                {
+                    own[key] = child;
+                }
             }
         }
 
         foreach (var child in _children)
         {
-            if (!ReferenceEquals(Find(own, child), child))
+            if (!own.TryGetValue(KeyOf(child), out var found) || !ReferenceEquals(found, child))
             {
                 return false;
             }
@@ -261,29 +275,10 @@ internal sealed class OverrideSet
         return true;
     }
 
-    private SchemaSyntaxNode? Find(SchemaSyntaxNode original) => Find(_children, original);
+    private SchemaSyntaxNode? Find(SchemaSyntaxNode original) =>
+        IsComponent(original) && _index.TryGetValue(KeyOf(original), out var node) ? node : null;
 
-    private static SchemaSyntaxNode? Find(List<SchemaSyntaxNode> nodes, SchemaSyntaxNode like)
-    {
-        if (!IsComponent(like))
-        {
-            return null;
-        }
-
-        var name = like.FindAttribute("name");
-        foreach (var node in nodes)
-        {
-            if (
-                string.Equals(node.Name.LocalName, like.Name.LocalName, StringComparison.Ordinal)
-                && string.Equals(node.FindAttribute("name"), name, StringComparison.Ordinal)
-            )
-            {
-                return node;
-            }
-        }
-
-        return null;
-    }
+    private static (string, string) KeyOf(SchemaSyntaxNode node) => (node.Name.LocalName, node.FindAttribute("name")!);
 
     private static bool IsComponent(SchemaSyntaxNode node) =>
         string.Equals(node.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
