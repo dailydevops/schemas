@@ -40,6 +40,7 @@ internal sealed class XPathQueryRun
         IXsltFunctionRun,
         IXsltFunctionItemRun,
         IXsltGroupRun,
+        IWorkBudgetRun,
         IXsltRegexRun,
         IXPathResourceResolver
 {
@@ -63,7 +64,7 @@ internal sealed class XPathQueryRun
     private RunLoading? _loading;
 
     /// <summary>Gets or sets the work budget that every evaluation of the run charges; <see langword="null"/> for none.</summary>
-    internal XPathWorkBudget? WorkBudget
+    public XPathWorkBudget? WorkBudget
     {
         get => _workBudget;
         set
