@@ -108,14 +108,21 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         _bytePool = bytePool ?? ArrayPool<byte>.Shared;
         _charPool = charPool ?? ArrayPool<char>.Shared;
         var doctype = options.DtdProcessing
-            ? new DtdDoctypeHandler(_limits, options.ExternalAccess, options.BaseUri, options.NameEdition)
+            ? new DtdDoctypeHandler(
+                _limits,
+                options.ExternalAccess,
+                options.BaseUri,
+                options.NameEdition,
+                options.RecordDeclarationFacts
+            )
             : null;
         _parser = new XmlParser(
             _limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(_limits, doctype),
-            xmlId: options.XmlId,
-            nameEdition: options.NameEdition
+            options.AllowXml11Declaration,
+            options.XmlId,
+            options.NameEdition
         );
     }
 
@@ -127,6 +134,9 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
 
     // The base URI of the entity whose text is being read; used by the tree loader.
     internal string? EntityBaseUri => _parser.EntityBaseUri;
+
+    /// <summary>Gets the position of the first character of the last pumped token, which the validating sink reports for the events that carry none.</summary>
+    internal XmlPosition TokenStart => _parser.EventPosition;
 
     /// <summary>Gets the error, <see langword="null"/> unless <see cref="ReadAsync"/> returned <see cref="XmlReadStatus.Error"/>.</summary>
     public XmlDiagnostic? Diagnostic => _parser.Diagnostic ?? _diagnostic;

@@ -46,10 +46,13 @@ public class InputContractShapeTests
         await Assert.That(Shape.Of(typeof(ISchemaValidator))).IsEquivalentTo(Shape.Sorted([.. TenSignatures()]));
 
     [Test]
-    public async Task SchemaValidatorBase_ImplementsTenMembersNonVirtuallyAndDeclaresValidateCore()
+    public async Task SchemaValidatorBase_ImplementsTenMembersNonVirtuallyAndDeclaresTheCoreAndTheStreamHook()
     {
         var expected = TenSignatures();
         expected.Add("protected abstract ValidationResult ValidateCore(in DocumentSource,CancellationToken)");
+        expected.Add(
+            "protected virtual ValueTask<ValidationResult> ValidateStreamAsync(Stream,String,CancellationToken)"
+        );
         expected.Add("protected .ctor(ValidationLimits,IResourceResolver)");
         expected.Add("protected ValidationLimits Limits { get }");
         expected.Add("protected IResourceResolver Resolver { get }");

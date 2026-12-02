@@ -1,7 +1,11 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -11,6 +15,8 @@ using NetEvolve.Schemas.Xml.Dtd.Validation.ContentModels;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Document;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Identity;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Notations;
+using NetEvolve.Schemas.Xml.Input.Sequence;
+using NetEvolve.Schemas.Xml.Input.Stream;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 
 /// <summary>
@@ -28,8 +34,9 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 /// empty model, so the document step reports <c>XML5910</c>.
 /// </para>
 /// <para>
-/// Limitations: the input is complete bytes or characters (chunked, stream, and sequence input are later work packages;
-/// the readers behind them do not expose the declaration model); only the skipped references to undeclared entities are reported to the
+/// Limitations: the input is complete bytes or characters, a <see cref="Stream"/> (read asynchronously by
+/// <see cref="XmlStreamReader{TSink}"/>), or a <see cref="ReadOnlySequence{T}"/> (read by <see cref="XmlSequenceReader"/>); every
+/// reader feeds the same sink, so the issues do not depend on the input kind. Only the skipped references to undeclared entities are reported to the
 /// steps (see <see cref="DtdValidatingSink{TInner}"/>); the public entry point is XML-69 (<c>SchemaValidator.ForDtd</c>),
 /// so the pipeline is internal. The members that take a sink pass its state back through the <see langword="ref"/>
 /// argument, so a struct sink keeps what it collected. Not thread-safe per run; a run shares nothing with another.
@@ -162,6 +169,83 @@ internal static class DtdValidatingPipeline
             .WithRecordDeclarationFacts(true);
     }
 
+    /// <summary>Validates a sequence of bytes and drops the events of the reader; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
+    /// <param name="input">The document; a sequence of several segments is read in chunks, not flattened.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="DtdValidationOptions.Default"/>.</param>
+    /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
+    /// <returns>The outcome.</returns>
+    internal static DtdPipelineResult Validate(
+        ReadOnlySequence<byte> input,
+        DtdValidationOptions? options = null,
+        XmlReaderOptions? readerOptions = null,
+        string? documentUri = null
+    )
+    {
+        options ??= DtdValidationOptions.Default;
+        var effective = ReaderOptions(options, readerOptions, documentUri);
+        using var reader = XmlSequenceReader.Create(input, effective);
+
+        return RunSequence(reader, options, effective, documentUri);
+    }
+
+    /// <summary>Validates a sequence of characters and drops the events of the reader.</summary>
+    /// <param name="input">The document; a sequence of several segments is read in chunks, not flattened.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="DtdValidationOptions.Default"/>.</param>
+    /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
+    /// <returns>The outcome.</returns>
+    internal static DtdPipelineResult Validate(
+        ReadOnlySequence<char> input,
+        DtdValidationOptions? options = null,
+        XmlReaderOptions? readerOptions = null,
+        string? documentUri = null
+    )
+    {
+        options ??= DtdValidationOptions.Default;
+        var effective = ReaderOptions(options, readerOptions, documentUri);
+        using var reader = XmlSequenceReader.Create(input, effective);
+
+        return RunSequence(reader, options, effective, documentUri);
+    }
+
+    /// <summary>Validates a stream of bytes and drops the events of the reader; the stream is read in chunks from its current position and left open.</summary>
+    /// <param name="stream">The stream.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="DtdValidationOptions.Default"/>.</param>
+    /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
+    /// <param name="cancellationToken">The token that cancels the read.</param>
+    /// <returns>The outcome.</returns>
+    internal static async ValueTask<DtdPipelineResult> ValidateAsync(
+        Stream stream,
+        DtdValidationOptions? options = null,
+        XmlReaderOptions? readerOptions = null,
+        string? documentUri = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        options ??= DtdValidationOptions.Default;
+        var effective = ReaderOptions(options, readerOptions, documentUri);
+        var issues = new ValidationIssueCollector(options.Limits);
+        var position = new PositionHandle();
+        var sink = new DtdValidatingSink<DtdDiscardSink>(
+            position,
+            new DtdDiscardSink(effective.Limits),
+            CreateSteps(effective.Limits),
+            options,
+            issues,
+            documentUri
+        );
+        using var reader = new XmlStreamReader<DtdValidatingSink<DtdDiscardSink>>(stream, sink, effective);
+        position.Bind(() => reader.TokenStart);
+        var status = await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+
+        return Complete(status, reader.Diagnostic, issues, documentUri);
+    }
+
     /// <summary>Pumps a reader into the validating sink and collects the issues.</summary>
     /// <typeparam name="TSink">The type of the inner sink.</typeparam>
     /// <param name="reader">The reader, created with the options of <see cref="ReaderOptions"/>.</param>
@@ -180,19 +264,56 @@ internal static class DtdValidatingPipeline
         where TSink : IXmlSink
     {
         ArgumentNullException.ThrowIfNull(reader);
+
+        return Run(reader, reader, ref inner, options, steps, documentUri);
+    }
+
+    private static DtdPipelineResult RunSequence(
+        XmlSequenceReader reader,
+        DtdValidationOptions options,
+        XmlReaderOptions effective,
+        string? documentUri
+    )
+    {
+        var inner = new DtdDiscardSink(effective.Limits);
+
+        return Run(reader, reader, ref inner, options, CreateSteps(effective.Limits), documentUri);
+    }
+
+    private static DtdPipelineResult Run<TReader, TSink>(
+        TReader reader,
+        IXmlPositionSource position,
+        ref TSink inner,
+        DtdValidationOptions options,
+        IReadOnlyList<IDtdValidationStep> steps,
+        string? documentUri
+    )
+        where TReader : IXmlReader
+        where TSink : IXmlSink
+    {
         ArgumentNullException.ThrowIfNull(options);
 
         var issues = new ValidationIssueCollector(options.Limits);
-        var sink = new DtdValidatingSink<TSink>(reader, inner, steps, options, issues, documentUri);
+        var sink = new DtdValidatingSink<TSink>(position, inner, steps, options, issues, documentUri);
         var status = reader.Pump(ref sink);
         inner = sink.Inner;
+
+        return Complete(status, reader.Diagnostic, issues, documentUri);
+    }
+
+    private static DtdPipelineResult Complete(
+        XmlReadStatus status,
+        XmlDiagnostic? diagnostic,
+        ValidationIssueCollector issues,
+        string? documentUri
+    )
+    {
         if (status != XmlReadStatus.Completed)
         {
             // A fatal status is the last issue; the collector ignores it when a step stopped the run before.
-            var diagnostic = reader.Diagnostic!;
             issues.Stop(
                 new ValidationIssue(
-                    diagnostic.Code.Code,
+                    diagnostic!.Code.Code,
                     IssueSeverity.Error,
                     diagnostic.Message,
                     new DocumentLocation(documentUri, diagnostic.Position.Line, diagnostic.Position.Column),
@@ -201,6 +322,16 @@ internal static class DtdValidatingPipeline
             );
         }
 
-        return new DtdPipelineResult(status, reader.Diagnostic, issues.ToResult());
+        return new DtdPipelineResult(status, diagnostic, issues.ToResult());
+    }
+
+    // The stream reader exists only after the sink that needs its position, so the source is bound afterwards.
+    private sealed class PositionHandle : IXmlPositionSource
+    {
+        private Func<XmlPosition>? _source;
+
+        public XmlPosition Current => _source!();
+
+        internal void Bind(Func<XmlPosition> source) => _source = source;
     }
 }

@@ -40,13 +40,22 @@ internal abstract class XmlSequenceFeeder : IDisposable
         EncodingResolver = options.EncodingResolver;
         Limits = options.Limits;
         Characters = new PooledBuffer<char>(MinimumChunk, charPool);
-        var doctype = options.DtdProcessing ? new DtdDoctypeHandler(Limits, nameEdition: options.NameEdition) : null;
+        var doctype = options.DtdProcessing
+            ? new DtdDoctypeHandler(
+                Limits,
+                options.ExternalAccess,
+                options.BaseUri,
+                options.NameEdition,
+                options.RecordDeclarationFacts
+            )
+            : null;
         _parser = new XmlParser(
             Limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(Limits, doctype),
-            xmlId: options.XmlId,
-            nameEdition: options.NameEdition
+            options.AllowXml11Declaration,
+            options.XmlId,
+            options.NameEdition
         );
     }
 
