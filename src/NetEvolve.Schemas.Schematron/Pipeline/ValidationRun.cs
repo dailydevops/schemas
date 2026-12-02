@@ -227,6 +227,11 @@ internal static class ValidationRun
             formatRun.DecimalFormats = formatTables.DecimalFormats;
         }
 
+        if (program.XsltAssertions && run is IXsltFunctionRun assertionRun)
+        {
+            assertionRun.XsltAssertions = true;
+        }
+
         foreach (var parameter in parameters)
         {
             _ = binder.SetParameter(parameter.Key, parameter.Value);

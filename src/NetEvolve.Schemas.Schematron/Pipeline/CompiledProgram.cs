@@ -30,7 +30,8 @@ internal sealed class CompiledProgram : CompiledSchema
         QueryResources resources,
         ScopePlan plan,
         IReadOnlyList<CompiledRuleSet> sets,
-        XsltModuleTables? xsltTables = null
+        XsltModuleTables? xsltTables = null,
+        bool xsltAssertions = false
     )
         : base(schema, effectivePhase)
     {
@@ -48,6 +49,7 @@ internal sealed class CompiledProgram : CompiledSchema
         Plan = plan;
         Sets = sets;
         XsltTables = xsltTables;
+        XsltAssertions = xsltAssertions;
         var recorder = (CompilingBinding)binding;
         SchemaNames = recorder.Names;
         Contexts = new ValidationContextPool(SchemaNames);
@@ -82,4 +84,7 @@ internal sealed class CompiledProgram : CompiledSchema
     /// <see langword="null"/> when it links none. Limitation: a run reads the globals through the plan and calls the functions, but not the keys.
     /// </summary>
     internal XsltModuleTables? XsltTables { get; }
+
+    /// <summary>Gets a value indicating whether a run evaluates <c>xsl:assert</c> (#27).</summary>
+    internal bool XsltAssertions { get; }
 }

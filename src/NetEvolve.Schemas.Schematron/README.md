@@ -232,6 +232,7 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 | `xsl:for-each` | instruction | 1 | |
 | `xsl:sort` | child of `xsl:for-each` and `xsl:for-each-group` | 1 | `data-type` is `text` or `number` (a QName value is not supported); the collation is limited to the codepoint collation (DEF-43, [#55](https://github.com/dailydevops/schemas/issues/55)). |
 | `xsl:message` | instruction | 1 | The output does not reach the validation result ([#683](https://github.com/dailydevops/schemas/issues/683)). |
+| `xsl:assert` | instruction | 1 | Off by default, as XSLT 3.0 allows: the instruction does nothing and its `test` is not evaluated. `WithXsltAssertions(true)` (`EnableXsltAssertions`) turns it on; a false `test` then fails the evaluation with its `error-code` (an attribute value template) or `XTMM9001`, and the message is built like the one of `xsl:message` ([#27](https://github.com/dailydevops/schemas/issues/27)). |
 | `xsl:perform-sort` | instruction | 5 | The keys are the `xsl:sort` children, as for `xsl:for-each`; the input is the `select` attribute or a sequence constructor. |
 | `xsl:where-populated` | instruction | 5 | Drops the items that are deemed empty (an element or document without children, another node with a zero-length string value), XSLT 3.0 section 8.4.1. An `xsl:attribute` or `xsl:namespace` in the body is not supported yet (#814). |
 | `xsl:on-empty` | instruction | 5 | Runs only when every other instruction of its sequence constructor yields vacuous items; `select` or content, last and only once (XTSE0010). An attribute or namespace node of the other instructions in such a sequence constructor is not supported ([#814](https://github.com/dailydevops/schemas/issues/814)). |
@@ -287,7 +288,6 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | `xsl:evaluate` | DEF-10 ([#22](https://github.com/dailydevops/schemas/issues/22)) |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
-| `xsl:assert` | DEF-15 ([#27](https://github.com/dailydevops/schemas/issues/27)) |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
@@ -318,6 +318,7 @@ The builder that `ForSchematron` returns takes the options of a build:
 | --- | --- |
 | `WithPhase` | Selects the phase: an `id`, `#ALL`, or `#DEFAULT` (the default). |
 | `WithParameter` | Sets the value of a `param` of the schema. |
+| `WithXsltAssertions` | Evaluates `xsl:assert` in the embedded XSLT (off by default, `EnableXsltAssertions` reads it), see the XSLT instruction table. |
 | `WithGlobalPatternLets` | Makes the `let` declarations of the active patterns schema-level variables (off by default), see [Global pattern-level variables](#global-pattern-level-variables). |
 | `WithDtdProcessing` | Lets a schema document start with a document type declaration whose internal subset declares entities (off by default: `NES1201`), see [Entities in a schema](#entities-in-a-schema). |
 | `WithSeverityFilter` | Keeps only the findings whose `severity` is in an allow-list (off by default), see [Severity filter](#severity-filter). |

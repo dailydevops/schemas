@@ -24,6 +24,7 @@ internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
 
     public NetEvolve.Schemas.XPath.Abstractions.IXPathKeyProvider? Keys { get; set; }
     public NetEvolve.Schemas.XPath.Abstractions.IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+    public bool XsltAssertions { get; set; }
 
     public System.Func<
         NetEvolve.Schemas.Xml.Model.XmlDocumentTree,

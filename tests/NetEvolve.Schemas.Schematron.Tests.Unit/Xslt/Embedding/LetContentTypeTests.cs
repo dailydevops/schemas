@@ -100,6 +100,7 @@ public class LetContentTypeTests
         public IXPathKeyProvider? Keys { get; set; }
 
         public IXPathDecimalFormatProvider? DecimalFormats { get; set; }
+        public bool XsltAssertions { get; set; }
 
         public System.Func<
             NetEvolve.Schemas.Xml.Model.XmlDocumentTree,

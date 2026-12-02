@@ -44,6 +44,9 @@ internal sealed class XsltFrame
     /// <summary>Gets or sets the diagnostic channel of <c>xsl:message</c>; <see langword="null"/> drops the messages.</summary>
     internal IXsltMessageSink? Messages { get; set; }
 
+    /// <summary>Gets a value indicating whether <c>xsl:assert</c> is evaluated: only a run that holds the switch can enable it.</summary>
+    internal bool AssertionsEnabled => Run is IXsltFunctionRun { XsltAssertions: true };
+
     /// <summary>Gets or sets the most items that one <c>xsl:for-each</c> holds; a larger sequence is the coded limit error.</summary>
     internal int MaxSequenceLength
     {

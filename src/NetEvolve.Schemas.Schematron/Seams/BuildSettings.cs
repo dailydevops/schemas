@@ -15,7 +15,8 @@ internal sealed class BuildSettings
         bool globalPatternLets = false,
         bool dtdProcessing = false,
         IReadOnlyList<HostFunctionRegistration>? hostFunctions = null,
-        IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null
+        IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null,
+        bool xsltAssertions = false
     )
     {
         ArgumentNullException.ThrowIfNull(phase);
@@ -31,6 +32,7 @@ internal sealed class BuildSettings
         DtdProcessing = dtdProcessing;
         HostFunctions = hostFunctions ?? [];
         Extensions = extensions ?? new Dictionary<XPathQName, SchematronExtensionInstruction>();
+        XsltAssertions = xsltAssertions;
     }
 
     internal string Phase { get; }
@@ -49,6 +51,9 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the host functions that the caller registered for this build (#1371).</summary>
     internal IReadOnlyList<HostFunctionRegistration> HostFunctions { get; }
+
+    /// <summary>Gets a value indicating whether a false <c>xsl:assert</c> raises its dynamic error; otherwise the instruction does nothing (#27).</summary>
+    internal bool XsltAssertions { get; }
 
     /// <summary>Gets the extension instructions that the caller registered for this build (#1712).</summary>
     internal IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction> Extensions { get; }
