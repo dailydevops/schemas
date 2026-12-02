@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Xsd.Compilation;
 
 using System.Collections.Generic;
-using System.Globalization;
 using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
@@ -98,7 +97,12 @@ internal static class FacetFactory
         if (enumeration.Count > 0 && facts is { Variety: DatatypeVariety.Atomic })
         {
             facets[enumerationSlot] = facts.Primitive is PrimitiveKind.StringType or PrimitiveKind.AnyUri
-                ? new LexicalEnumerationFacet(enumeration)
+                ? new LexicalEnumerationFacet(
+                    Normalized(
+                        enumeration,
+                        facts.CoreSet(default).WhiteSpace.GetValueOrDefault(WhitespaceMode.Preserve)
+                    )
+                )
                 : Enumeration(enumeration, facts.Descriptor)!;
         }
 
@@ -118,22 +122,65 @@ internal static class FacetFactory
         return facets;
     }
 
+    // The listed values are values of the base value space, which the instance text reaches after the white space handling of the base.
+    private static List<string> Normalized(List<string> values, WhitespaceMode mode)
+    {
+        if (mode == WhitespaceMode.Preserve)
+        {
+            return values;
+        }
+
+        var result = new List<string>(values.Count);
+        foreach (var value in values)
+        {
+            var normalized = WhitespaceNormalizer.Apply(value.AsSpan(), mode, out var rented);
+            try
+            {
+                result.Add(normalized.ToString());
+            }
+            finally
+            {
+                rented?.Dispose();
+            }
+        }
+
+        return result;
+    }
+
     // A union definition is described by the datatypes of its members; a member that is a list or a union definition is described by its item or
     // member types, without the facets that the definition adds.
     private static UnionDescriptor? UnionOf(FacetBase facts) =>
         facts.Members.Count == 0 ? null : new UnionDescriptor("union", Describe(facts.Members));
 
-    private static IDatatypeDescriptor[] Describe(IReadOnlyList<SimpleTypeDefinition> types)
+    private static IDatatypeDescriptor[] Describe(IReadOnlyList<SimpleTypeDefinition> types) =>
+        Describe(types, new Dictionary<SimpleTypeDefinition, IDatatypeDescriptor>());
+
+    // A definition that several unions share is described once: the memo keeps the work linear in the number of distinct types.
+    private static IDatatypeDescriptor[] Describe(
+        IReadOnlyList<SimpleTypeDefinition> types,
+        Dictionary<SimpleTypeDefinition, IDatatypeDescriptor> described
+    )
     {
         var descriptors = new IDatatypeDescriptor[types.Count];
         for (var i = 0; i < descriptors.Length; i++)
         {
-            descriptors[i] = types[i].ValueDescriptor
-                ?? (
-                    types[i] is { Variety: DatatypeVariety.List, ItemType: { } item }
-                        ? new ListDescriptor("list", Describe([item])[0])
-                        : new UnionDescriptor("union", Describe(types[i].MemberTypes))
-                );
+            var type = types[i];
+            if (type.ValueDescriptor is { } own)
+            {
+                descriptors[i] = own;
+            }
+            else if (!described.TryGetValue(type, out var known))
+            {
+                known = type is { Variety: DatatypeVariety.List, ItemType: { } item }
+                    ? new ListDescriptor("list", Describe([item], described)[0])
+                    : new UnionDescriptor("union", Describe(type.MemberTypes, described));
+                described.Add(type, known);
+                descriptors[i] = known;
+            }
+            else
+            {
+                descriptors[i] = known;
+            }
         }
 
         return descriptors;
@@ -263,24 +310,38 @@ internal static class FacetFactory
             _ => null,
         };
 
+    // The facet check has accepted the lexical form of a nonNegativeInteger: surrounding white space (collapsed), a leading plus, and a
+    // minus sign before zeros are part of it.
     private static bool TryInt(string value, out int number)
     {
-        if (int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out number))
+        number = 0;
+        var text = value.Trim(' ', '\t', '\r', '\n');
+        var start = text.Length > 0 && text[0] is '+' or '-' ? 1 : 0;
+        if (text.Length == start)
         {
-            return true;
+            return false;
         }
 
-        // A value beyond the range of an int still is a non-negative integer when it is all digits: it clamps.
-        number = int.MaxValue;
-        foreach (var c in value)
+        var negative = start == 1 && text[0] == '-';
+        var overflow = false;
+        for (var i = start; i < text.Length; i++)
         {
-            if (c is < '0' or > '9')
+            var c = text[i];
+            if (c is < '0' or > '9' || (negative && c != '0'))
             {
                 return false;
             }
+
+            // A value beyond the range of an int still is a non-negative integer when it is all digits: it clamps.
+            if (!overflow)
+            {
+                var next = (number * 10L) + (c - '0');
+                overflow = next > int.MaxValue;
+                number = overflow ? int.MaxValue : (int)next;
+            }
         }
 
-        return value.Length > 0;
+        return true;
     }
 
     private static IFacet? Length(FacetDeclaration declaration, FacetBase? facts)

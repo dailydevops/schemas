@@ -344,6 +344,53 @@ internal sealed class SandboxedFileSystemResourceResolverTests : IDisposable
         await AssertDenied(result);
     }
 
+    // The target of a file link passes through a directory link that leaves the root; the link target API does not resolve it (#1924).
+    [Test]
+    public async Task Resolve_FileLinkWhoseTargetPassesThroughADirectoryLinkOutsideRoot_IsDenied(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!TryCreateDirectoryLink(Path.Combine(_root, "hop"), _workspace))
+        {
+            Skip.Test("The operating system denies the creation of symbolic links.");
+        }
+
+        if (!TryCreateFileLink(Path.Combine(_root, "chain.xml"), Path.Combine("hop", "outside.xml")))
+        {
+            Skip.Test("The operating system denies the creation of symbolic links.");
+        }
+
+        using var result = Resolve("chain.xml");
+
+        await AssertDenied(result);
+    }
+
+    // A directory link below the root that is reached through another link inside the root stays reachable.
+    [Test]
+    public async Task Resolve_FileLinkWhoseTargetPassesThroughADirectoryLinkInsideRoot_IsServed(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+#if !NET6_0_OR_GREATER
+        Skip.Test("Without the link target API every link is refused by design.");
+#endif
+        if (!TryCreateDirectoryLink(Path.Combine(_root, "hop-in"), Path.Combine(_root, "sub")))
+        {
+            Skip.Test("The operating system denies the creation of symbolic links.");
+        }
+
+        if (!TryCreateFileLink(Path.Combine(_root, "chain-in.xml"), Path.Combine("hop-in", "b.xml")))
+        {
+            Skip.Test("The operating system denies the creation of symbolic links.");
+        }
+
+        using var result = Resolve("chain-in.xml");
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
+    }
+
     [Test]
     public async Task Resolve_DirectoryThatIsASymbolicLinkInsideRoot_IsServed(CancellationToken cancellationToken)
     {

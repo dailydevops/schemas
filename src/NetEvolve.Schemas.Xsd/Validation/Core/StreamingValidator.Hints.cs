@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.Validation.Entities;
@@ -144,8 +146,10 @@ internal sealed partial class StreamingValidator
         Distribute(all);
     }
 
+    private XPathWorkBudget WorkBudget => _workBudget ??= new XPathWorkBudget(ValidationRunContext.XPathWorkLimit);
+
     private void Begin(ValidationListener listener) =>
-        listener.BeginRun(new ValidationRunContext(_limits, Names, _reporter));
+        listener.BeginRun(new ValidationRunContext(_limits, Names, _reporter, WorkBudget, _cancellationToken));
 
     private void Distribute(List<ValidationListener> all)
     {

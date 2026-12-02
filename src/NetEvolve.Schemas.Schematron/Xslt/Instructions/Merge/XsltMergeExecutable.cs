@@ -14,9 +14,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Ties are ordered by source, then by input, then by position, so the merge is stable. Every group is a cancellation point.
 /// </summary>
 /// <remarks>
-/// Limitation: the next group is found by scanning the heads of all inputs, which is linear in the number of inputs per item; the
-/// number of inputs is small in practice, and a heap is the upgrade when a merge of very many inputs matters. The focus of the merge
-/// action is the focus of the instruction.
+/// Limitation: the next group is found by scanning the heads of all inputs, which is linear in the number of inputs per group; the
+/// scan is charged to the work budget of the run, the number of inputs and the items over all of them are bounded by the sequence
+/// limit, and a heap is the upgrade when a merge of very many inputs matters. The focus of the merge action is the focus of the
+/// instruction.
 /// </remarks>
 internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
@@ -76,9 +77,10 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         }
 
         var inputs = new List<MergeInput>();
+        var read = new ReadTotal();
         for (var s = 0; s < _sources.Length; s++)
         {
-            if (TryReadSource(frame, s, inputs) == QueryStatus.Problem)
+            if (TryReadSource(frame, s, inputs, read) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
             }
@@ -96,17 +98,17 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         }
     }
 
-    private QueryStatus TryReadSource(XsltFrame frame, int index, List<MergeInput> inputs)
+    private QueryStatus TryReadSource(XsltFrame frame, int index, List<MergeInput> inputs, ReadTotal read)
     {
         var source = _sources[index];
         if (source.ForEachSource is not null)
         {
-            return TryReadDocuments(frame, index, source, inputs);
+            return TryReadDocuments(frame, index, source, inputs, read);
         }
 
         if (source.ForEachItem is null)
         {
-            return TryReadInput(frame, index, frame.Focus, inputs);
+            return TryReadInput(frame, index, frame.Focus, inputs, read);
         }
 
         using var each = new ItemBuffer(frame.MaxSequenceLength);
@@ -124,7 +126,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         {
             var item = each.Get(i);
             var focus = QueryFocus.ForItem(in item, i + 1, -1, each);
-            if (TryReadInput(frame, index, focus, inputs) == QueryStatus.Problem)
+            if (TryReadInput(frame, index, focus, inputs, read) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
             }
@@ -135,7 +137,13 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
     // for-each-source: every URI is loaded through document(), so through the resolver and its limits, and its document node is the
     // focus of select.
-    private QueryStatus TryReadDocuments(XsltFrame frame, int index, MergeSource source, List<MergeInput> inputs)
+    private QueryStatus TryReadDocuments(
+        XsltFrame frame,
+        int index,
+        MergeSource source,
+        List<MergeInput> inputs,
+        ReadTotal read
+    )
     {
         using var uris = new ItemBuffer(frame.MaxSequenceLength);
         if (frame.Run.TryEvaluate(source.ForEachSource!, frame.Focus, uris) == QueryStatus.Problem)
@@ -164,7 +172,7 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
             {
                 var document = documents.Get(d);
                 if (
-                    TryReadInput(frame, index, QueryFocus.ForItem(in document, d + 1, -1, documents), inputs)
+                    TryReadInput(frame, index, QueryFocus.ForItem(in document, d + 1, -1, documents), inputs, read)
                     == QueryStatus.Problem
                 )
                 {
@@ -177,8 +185,21 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
     }
 
     // Evaluates select with a focus into one input, evaluates the keys of its items, and puts it in key order.
-    private QueryStatus TryReadInput(XsltFrame frame, int index, QueryFocus focus, List<MergeInput> inputs)
+    private QueryStatus TryReadInput(
+        XsltFrame frame,
+        int index,
+        QueryFocus focus,
+        List<MergeInput> inputs,
+        ReadTotal read
+    )
     {
+        // Every input stays buffered with its keys until the merge ends, so the number of inputs and the items over all of them are
+        // bounded by the sequence limit as well as the items of one input.
+        if (inputs.Count >= frame.MaxSequenceLength)
+        {
+            return Limit(frame, "number of inputs of an xsl:merge");
+        }
+
         var source = _sources[index];
         using var items = new ItemBuffer(frame.MaxSequenceLength);
         if (frame.Run.TryEvaluate(source.Select, in focus, items) == QueryStatus.Problem)
@@ -189,6 +210,12 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
         if (items.Overflow)
         {
             return Limit(frame, "select of an xsl:merge-source");
+        }
+
+        read.Items += items.Count;
+        if (read.Items > frame.MaxSequenceLength)
+        {
+            return Limit(frame, "items of all inputs of an xsl:merge");
         }
 
         var width = source.Keys.Length;
@@ -264,6 +291,12 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
 
         while (true)
         {
+            // The scan of the heads is linear in the inputs for every group, so it is charged to the budget of the run.
+            if (frame.TryCharge(inputs.Count, _location) == QueryStatus.Problem)
+            {
+                return QueryStatus.Problem;
+            }
+
             var best = -1;
             for (var n = 0; n < inputs.Count; n++)
             {
@@ -336,6 +369,12 @@ internal sealed class XsltMergeExecutable : XsltExecutable, IXsltSlotReader, IXs
                 return QueryStatus.Problem;
             }
         }
+    }
+
+    // The items that the inputs of one merge hold together; one instance per execution, since the executable is shared by runs.
+    private sealed class ReadTotal
+    {
+        internal long Items { get; set; }
     }
 
     private QueryStatus Limit(XsltFrame frame, string what) =>

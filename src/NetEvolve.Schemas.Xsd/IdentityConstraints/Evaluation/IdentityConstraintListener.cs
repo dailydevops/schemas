@@ -53,6 +53,8 @@ internal sealed class IdentityConstraintListener : ValidationListener
     private readonly ValueSpace _values;
     private readonly Func<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>?> _constraintsOf;
     private readonly ConcurrentDictionary<IdentityConstraintDefinition, Plan> _plans;
+    private readonly Func<IXsdComponent, bool>? _sharesPlans;
+    private readonly Dictionary<IdentityConstraintDefinition, Plan> _ownPlans = [];
     private readonly List<Scope> _scopes = [];
     private readonly List<Target> _targets = [];
     private ElementName[] _stack = new ElementName[16];
@@ -67,11 +69,13 @@ internal sealed class IdentityConstraintListener : ValidationListener
     /// <param name="version">The XSD version, which decides how values of the value space compare.</param>
     /// <param name="constraintsOf">Gives the identity constraints of an element declaration, <see langword="null"/> for none.</param>
     /// <param name="plans">The compiled paths that the runs of one schema share, <see langword="null"/> for a cache of this listener.</param>
+    /// <param name="sharesPlans">Tells whether the constraints of an element declaration belong to <paramref name="plans"/>; <see langword="null"/> for all. Other constraints, such as those of hinted schemas, keep their plans in the cache of this listener.</param>
     internal IdentityConstraintListener(
         ISimpleValueAssessor assessor,
         XsdVersion version,
         Func<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>?> constraintsOf,
-        ConcurrentDictionary<IdentityConstraintDefinition, Plan>? plans = null
+        ConcurrentDictionary<IdentityConstraintDefinition, Plan>? plans = null,
+        Func<IXsdComponent, bool>? sharesPlans = null
     )
     {
         ArgumentNullException.ThrowIfNull(constraintsOf);
@@ -79,6 +83,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
         _values = new ValueSpace(assessor, version);
         _constraintsOf = constraintsOf;
         _plans = plans ?? new();
+        _sharesPlans = sharesPlans;
     }
 
     /// <inheritdoc />
@@ -213,9 +218,19 @@ internal sealed class IdentityConstraintListener : ValidationListener
             return;
         }
 
+        var shared = _sharesPlans is null || _sharesPlans(declaration!);
         for (var i = 0; i < constraints.Count; i++)
         {
-            var plan = _plans.GetOrAdd(constraints[i], static definition => new Plan(definition));
+            Plan plan;
+            if (shared)
+            {
+                plan = _plans.GetOrAdd(constraints[i], static definition => new Plan(definition));
+            }
+            else if (!_ownPlans.TryGetValue(constraints[i], out plan!))
+            {
+                plan = new Plan(constraints[i]);
+                _ownPlans.Add(constraints[i], plan);
+            }
 
             _scopes.Add(new Scope(constraints[i], plan, _depth));
         }

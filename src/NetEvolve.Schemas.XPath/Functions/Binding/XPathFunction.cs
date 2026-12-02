@@ -97,7 +97,12 @@ internal abstract class XPathFunction : XPathHostFunction
         {
             for (var i = 0; i < count; i++)
             {
-                converted[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+                converted[i] = FunctionConversion.Convert(
+                    arguments[i],
+                    ParameterTypeAt(i),
+                    context.Annotations,
+                    context.Limits
+                );
             }
 
             return Run(context, new ReadOnlySpan<XdmSequence>(converted, 0, count));
@@ -121,7 +126,12 @@ internal abstract class XPathFunction : XPathHostFunction
 
         for (var i = 0; i < arguments.Length; i++)
         {
-            arguments[i] = FunctionConversion.Convert(arguments[i], ParameterTypeAt(i), context.Annotations);
+            arguments[i] = FunctionConversion.Convert(
+                arguments[i],
+                ParameterTypeAt(i),
+                context.Annotations,
+                context.Limits
+            );
         }
 
         return Run(context, arguments);
@@ -130,6 +140,14 @@ internal abstract class XPathFunction : XPathHostFunction
     private XdmSequence Run(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> converted)
     {
         var call = new XPathFunctionCall(context, converted) { Collations = Collations };
-        return Invoke(ref call) == XPathEvaluationStatus.Ok ? call.Result : throw new XPathException(call.Diagnostic);
+        if (Invoke(ref call) == XPathEvaluationStatus.Ok)
+        {
+            return call.Result;
+        }
+
+        // A host function may report the error without a diagnostic: the exception then still carries an identifiable code.
+        throw new XPathException(
+            call.Diagnostic.QName == default ? XPathDiagnostic.Create(XPathErrorCodes.FOER0000) : call.Diagnostic
+        );
     }
 }

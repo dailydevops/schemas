@@ -147,33 +147,39 @@ internal sealed class XsltDeclarations
 
         var step = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
         var ok = true;
-        XsltStaticValues? statics = null;
+
+        // One object for the build: the token, the work budget, and the run that the conditions and the static values share.
+        var statics = new XsltStaticValues(XsltStaticValues.DefaultWorkUnits, settings.CancellationToken);
         var selected = new List<XsltModuleDeclaration>(modules.Declarations.Count);
-        foreach (var declaration in modules.Declarations)
+        try
         {
-            var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
-            var scope = step.Scope(declaration.Element);
-            ok &= XsltShadowAttributes.TryApply(declaration.Element, binding, scope, sink, statics);
-            ok &= XsltUseWhen.TryIsExcluded(declaration.Element, binding, scope, sink, out var excluded, statics);
-            if (excluded)
+            foreach (var declaration in modules.Declarations)
             {
-                continue;
-            }
+                var sink = new XsltModuleProblemSink(problems, declaration.SystemId);
+                var scope = step.Scope(declaration.Element);
+                ok &= XsltShadowAttributes.TryApply(declaration.Element, binding, scope, sink, statics);
+                ok &= XsltUseWhen.TryIsExcluded(declaration.Element, binding, scope, sink, out var excluded, statics);
+                if (excluded)
+                {
+                    continue;
+                }
 
-            selected.Add(declaration);
-            if (XsltGlobalCompile.IsStaticGlobal(declaration.Element))
-            {
-                statics ??= new XsltStaticValues();
-                ok &= TryAddStatic(declaration.Element, binding, scope, settings, statics, sink);
-            }
+                selected.Add(declaration);
+                if (XsltGlobalCompile.IsStaticGlobal(declaration.Element))
+                {
+                    ok &= TryAddStatic(declaration.Element, binding, scope, settings, statics, sink);
+                }
 
-            ok &= XsltShadowAttributes.TryApplyDescendants(declaration.Element, binding, scope, sink, statics);
+                ok &= XsltShadowAttributes.TryApplyDescendants(declaration.Element, binding, scope, sink, statics);
+            }
+        }
+        finally
+        {
+            // The build of the bodies that follows begins a run of its own for the same values.
+            statics.ReleaseRun();
         }
 
-        kept =
-            selected.Count == modules.Declarations.Count && statics is null
-                ? modules
-                : new XsltModuleSet(selected, statics);
+        kept = new XsltModuleSet(selected, statics);
         return ok;
     }
 

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using static FunctionItemFixture;
@@ -80,6 +81,55 @@ public class FunctionCoercionTests
     }
 
     [Test]
+    public async Task NestedCalls_OfADeepBody_FailWithXP0003BeforeTheStackIsExhausted(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Each call level nests about 240 operator frames, so the call depth and the tree depth multiply well past the stack.
+        var body = "$g($g)" + string.Concat(Enumerable.Repeat(" + 1", 240));
+        var expression = "let $f := function($g) { " + body + " } return $f($f)";
+
+        await Assert.That(Code(expression)).IsEqualTo("XP0003");
+    }
+
+    [Test]
+    public async Task NestedCalls_OfAHeavyBodyShape_FailWithXP0003BeforeTheStackIsExhausted(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Nested function calls take more stack per level than a flat operator chain.
+        var body = string.Concat(Enumerable.Repeat("abs(", 60)) + "$g($g)" + new string(')', 60);
+        var expression = "let $f := function($g) { " + body + " } return $f($f)";
+
+        await Assert.That(Code(expression)).IsEqualTo("XP0003");
+    }
+
+    [Test]
+    public async Task RecursionWithASmallBody_IsBoundByTheCallDepth_AndADeepBodyByTheLevelBudget(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // A call costs one plus the depth of its body (documented tradeoff): a small body recurses to a useful depth ...
+        var small = "let $f := function($f, $n) { if ($n = 0) then 0 else $f($f, $n - 1) } return $f($f, 30)";
+        await Assert.That(Run(small)).IsEqualTo("integer:0");
+
+        // ... while the same recursion with a body of 60 levels is stopped by the level budget long before the call depth limit.
+        var deep =
+            "let $f := function($f, $n) { if ($n = 0) then 0 else "
+            + string.Concat(Enumerable.Repeat("abs(", 60))
+            + "$f($f, $n - 1)"
+            + new string(')', 60)
+            + " } return $f($f, 30)";
+        await Assert.That(Code(deep)).IsEqualTo("XP0003");
+    }
+
+    [Test]
     public async Task ADuplicateParameterName_IsXQST0039(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -93,6 +143,11 @@ public class FunctionCoercionTests
     [Arguments("1 instance of (xs:integer)", "boolean:True")]
     [Arguments("1 instance of (function(*))", "boolean:False")]
     [Arguments("(function($a as (xs:integer)) { $a })(1)", "integer:1")]
+    [Arguments("(function($a as (xs:double)) { $a })(1)", "double:1")]
+    [Arguments("function() as (xs:double) { 1 }()", "double:1")]
+    [Arguments("(function($a as (xs:string)) { $a })(xs:untypedAtomic('x'))", "string:x")]
+    [Arguments("(function($a as ((xs:double))) { $a })(1)", "double:1")]
+    [Arguments("(function($a as (xs:double)?) { $a })(())", "()")]
     public async Task AParenthesizedItemType_IsTheItemTypeInside(
         string expression,
         string expected,

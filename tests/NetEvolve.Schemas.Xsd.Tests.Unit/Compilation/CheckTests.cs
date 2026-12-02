@@ -421,6 +421,19 @@ public class CheckTests
     }
 
     [Test]
+    public async Task IdentityConstraint_KeyrefWithoutRefer_IsOneIssue()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:element name=\"e\"><xs:keyref name=\"r\"><xs:selector xpath=\"a\"/><xs:field xpath=\"@id\"/></xs:keyref></xs:element>"
+            )
+        );
+
+        await Assert.That(compilation.Result.Issues.Count).IsEqualTo(1);
+        await Assert.That(Describe(compilation)).Contains("'refer' is required");
+    }
+
+    [Test]
     [Arguments(":a")]
     [Arguments("b:")]
     [Arguments("a\\b")]

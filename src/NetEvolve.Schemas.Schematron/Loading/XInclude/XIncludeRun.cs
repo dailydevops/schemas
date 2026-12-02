@@ -25,6 +25,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     // ceiling. The path holds the root document too, hence the cap counts the includes below it.
     // The value is the default MaxDepth: the nesting of a document within the default limits is never refused by it.
     private const int MaxIncludeNesting = 256;
+    private const int MinElementLength = 4;
 
     private readonly XIncludeResolver _owner;
     private readonly IProblemSink _problems;
@@ -55,6 +56,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     private int _documentBase;
     private int _skip;
     private int _depth;
+    private long _splicedElements;
     private readonly List<(XmlSymbol Prefix, XmlSymbol Uri)> _heldDeclarations = [];
     private readonly List<(XmlName Name, string Value, DtdAttributeType? Type, bool IsSpecified)> _heldAttributes = [];
     private LastPut _lastPut;
@@ -448,6 +450,18 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     private void Forward(XmlName name, XmlPosition position)
     {
+        // An element that a splice copies counts against the budget of the run: a source document of MaxInputSize characters holds at
+        // most one element per four characters (<a/>), so the expansion may not exceed what such a document could carry.
+        if (_active.Count > 0 && ++_splicedElements > _owner.Limits.MaxInputSize / MinElementLength)
+        {
+            Fail(
+                CoreDiagnosticCodes.InputSizeLimitExceeded,
+                $"The elements copied by inclusion exceed the budget of {_owner.Limits.MaxInputSize / MinElementLength} elements.",
+                position
+            );
+            return;
+        }
+
         if (++_depth > _owner.Limits.MaxDepth)
         {
             Fail(
@@ -769,7 +783,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
             // The nested includes of the resource failed and reported the problem.
             _failed = true;
         }
-        else if (include.Pointer.TryEvaluate(acquired, out var selected))
+        else if (include.Pointer.TryEvaluate(acquired, _cancellationToken, out var selected))
         {
             SpliceAll(acquired, selected, systemId, include.Position);
         }
@@ -795,7 +809,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     private void IncludeSameDocument(IncludeState include, DocumentLocation at)
     {
-        if (!include.Pointer!.TryEvaluate(_source, out var selected))
+        if (!include.Pointer!.TryEvaluate(_source, _cancellationToken, out var selected))
         {
             include.Fail(
                 new SchematronProblem(
@@ -844,6 +858,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     private void Splice(XmlNode document, XmlNode selected, string? systemId, XmlPosition site)
     {
+        _cancellationToken.ThrowIfCancellationRequested();
         var outerSource = _source;
         var outerBase = _base;
         var outerSourceBase = _sourceBase;

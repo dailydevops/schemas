@@ -141,7 +141,11 @@ public sealed partial class RegexProgram : IRegexMatcher
         var emitter = new Emitter(nodes, xpath, options, backtracking, counterThreshold);
         emitter.Emit(root, 0);
         _ = emitter.Add(Opcode.Match, 0, 0);
-        if (emitter.Error == RegexError.None && emitter.MaxBackReference > emitter.MaxGroup)
+
+        // A group that is never emitted, such as one under a repeat of zero, still takes a slot pair, and a back reference to
+        // it matches the empty string.
+        var groups = backtracking ? CountGroups(nodes) : emitter.MaxGroup;
+        if (emitter.Error == RegexError.None && emitter.MaxBackReference > groups)
         {
             return RegexError.InvalidBackReference;
         }
@@ -151,7 +155,7 @@ public sealed partial class RegexProgram : IRegexMatcher
             return emitter.Error;
         }
 
-        var captureSlots = 2 * (emitter.MaxGroup + 1);
+        var captureSlots = 2 * (groups + 1);
         program = new RegexProgram(
             emitter.ToArray(),
             sets.ToArray(),

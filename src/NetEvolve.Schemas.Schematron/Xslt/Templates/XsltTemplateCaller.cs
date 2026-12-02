@@ -110,6 +110,9 @@ internal sealed class XsltTemplateCaller
         var saved = template.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(template.SlotCount);
         var inherited = _tunnel;
         var focus = frame.Focus;
+
+        // Under XSLT 3.0 the template starts without the group of its caller: the arguments were evaluated before, in the caller.
+        var groups = ClearGroup(out var outerGroup, out var outerKey);
         try
         {
             Save(template, saved);
@@ -143,11 +146,34 @@ internal sealed class XsltTemplateCaller
         }
         finally
         {
+            if (groups is not null)
+            {
+                groups.CurrentGroup = outerGroup;
+                groups.CurrentGroupingKey = outerKey;
+            }
+
             frame.Focus = focus;
             _tunnel = inherited;
             Restore(template, saved);
             _depth.Exit();
         }
+    }
+
+    // Clears the current group and grouping key of the run when the binding starts a template without them; null when it keeps them.
+    private IXsltGroupRun? ClearGroup(out XdmSequence? group, out XdmSequence? key)
+    {
+        group = null;
+        key = null;
+        if (_run is not IXsltGroupRun { ClearsGroupInTemplates: true } groups)
+        {
+            return null;
+        }
+
+        group = groups.CurrentGroup;
+        key = groups.CurrentGroupingKey;
+        groups.CurrentGroup = null;
+        groups.CurrentGroupingKey = null;
+        return groups;
     }
 
     /// <summary>Applies the templates to the nodes of a sequence; the focus of the frame is each node in turn and is restored afterwards.</summary>

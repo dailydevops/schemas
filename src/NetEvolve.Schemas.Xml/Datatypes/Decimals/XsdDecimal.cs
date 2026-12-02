@@ -566,8 +566,8 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
 #endif
 
         // value = mantissa x 10^-scale lies in [10^(digits-scale-1), 10^(digits-scale)); decide by that exponent first.
-        var exponent = MantissaDigits() - Scale;
-        var otherExponent = other.MantissaDigits() - other.Scale;
+        var exponent = MantissaDigits() - (long)Scale;
+        var otherExponent = other.MantissaDigits() - (long)other.Scale;
         if (exponent != otherExponent)
         {
             return exponent < otherExponent ? -1 : 1;

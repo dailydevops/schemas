@@ -61,6 +61,11 @@ internal interface IXsltFunctionRun : IQueryRun
     /// <param name="problem">The problem of the callee.</param>
     void FailWith(in SchematronProblem problem);
 
+    /// <summary>Charges work units to the evaluation budget that the XPath evaluations of this run share.</summary>
+    /// <param name="units">The number of units.</param>
+    /// <returns><see langword="false"/> when the budget is spent by the charge; <see langword="true"/> otherwise, also for a run without a budget.</returns>
+    bool TryChargeWork(long units);
+
     /// <summary>Binds an evaluated value to a slot.</summary>
     /// <param name="slot">The slot.</param>
     /// <param name="value">The value.</param>

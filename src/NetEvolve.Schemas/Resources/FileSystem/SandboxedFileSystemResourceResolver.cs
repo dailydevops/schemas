@@ -31,6 +31,10 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
         [typeof(bool)]
     );
 #endif
+
+    // The number of links that are followed while the directories of a link target are probed.
+    private const int MaxLinkHops = 16;
+
     private static readonly bool IsWindows = Path.DirectorySeparatorChar == '\\';
     private static readonly StringComparison Comparison = IsWindows
         ? StringComparison.OrdinalIgnoreCase
@@ -237,6 +241,11 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
                 return "a path segment is not a plain name";
             }
 
+            if (TrySkipInvalidSegment(segment, IsWindows, ref path, ref exists))
+            {
+                continue;
+            }
+
             path = Path.Combine(path, segment);
             var state = exists ? Probe(path) : PathState.Missing;
             if (state == PathState.Escapes)
@@ -282,9 +291,41 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
 #if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
         var entries = Directory.EnumerateFileSystemEntries(directory, segment, CaseInsensitive);
 #else
-        var entries = Directory.EnumerateFileSystemEntries(directory, segment);
+        var entries = Directory.EnumerateFileSystemEntries(directory);
 #endif
         return StoredName(entries, segment);
+    }
+
+    /// <summary>Returns whether <paramref name="segment"/> holds a character that makes the Windows path APIs of .NET Framework throw.</summary>
+    internal static bool HasInvalidPathChar(string segment, bool isWindows) => isWindows && ContainsAny(segment);
+
+    private static bool ContainsAny(string segment)
+    {
+        foreach (var c in segment)
+        {
+            if (c is '"' or '<' or '>' or '|' or '*' or '?')
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Replaces a segment with an invalid path character by a placeholder: such a name cannot exist, and .NET Framework throws
+    /// when it is combined into a path. Returns <see langword="true"/> when the segment was replaced.
+    /// </summary>
+    internal static bool TrySkipInvalidSegment(string segment, bool isWindows, ref string path, ref bool exists)
+    {
+        if (!HasInvalidPathChar(segment, isWindows))
+        {
+            return false;
+        }
+
+        exists = false;
+        path = Path.Combine(path, "_");
+        return true;
     }
 
     /// <summary>Returns the stored file name (last path segment of an entry) that differs from <paramref name="segment"/> only in letter case, or <see langword="null"/> when the exact name is stored or no name matches.</summary>
@@ -338,10 +379,46 @@ public sealed class SandboxedFileSystemResourceResolver : ICollectionResourceRes
             return PathState.Inside;
         }
 
-        var target = LinkTarget(info);
-        return target is not null && Path.GetFullPath(target).StartsWith(_rootPrefix, Comparison)
-            ? PathState.Inside
-            : PathState.Escapes;
+        return StaysInside(LinkTarget(info), MaxLinkHops) ? PathState.Inside : PathState.Escapes;
+    }
+
+    // The final target of a link is below the root as text, but on Unix the link target API resolves only the last component: a link among
+    // the directories between the root and the target is probed as well, each with its own final target.
+    private bool StaysInside(string? target, int hops)
+    {
+        if (target is null)
+        {
+            return false;
+        }
+
+        var full = Path.GetFullPath(target);
+        if (!full.StartsWith(_rootPrefix, Comparison))
+        {
+            return false;
+        }
+
+        var current = _root;
+        var names = full.Substring(_rootPrefix.Length)
+            .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        for (var i = 0; i < names.Length - 1; i++)
+        {
+            current = Path.Combine(current, names[i]);
+            var directory = new DirectoryInfo(current);
+            if (
+                !directory.Exists
+                || (directory.Attributes & FileAttributes.ReparsePoint) != FileAttributes.ReparsePoint
+            )
+            {
+                continue;
+            }
+
+            if (hops <= 0 || !StaysInside(LinkTarget(directory), hops - 1))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static string? LinkTarget(FileSystemInfo info)

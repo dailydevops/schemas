@@ -24,7 +24,9 @@ internal sealed class SequenceTypeInfo
     private readonly XdmTypeId _atomic;
     private readonly string? _node;
     private readonly bool _emptySequence;
-    private readonly SequenceTypeInfo? _mapValue;
+
+    // The value type of a map test or the member type of an array test; null for map(*) and array(*) and for any other type.
+    private readonly SequenceTypeInfo? _memberType;
 
     private SequenceTypeInfo(
         ItemKind kind,
@@ -34,10 +36,10 @@ internal sealed class SequenceTypeInfo
         Occurrence occurrence,
         bool emptySequence,
         XPathParameterType conversion,
-        SequenceTypeInfo? mapValue = null
+        SequenceTypeInfo? memberType = null
     )
     {
-        _mapValue = mapValue;
+        _memberType = memberType;
         _kind = kind;
         _atomic = atomic;
         _node = node;
@@ -124,6 +126,19 @@ internal sealed class SequenceTypeInfo
                     conversion,
                     Bind(map.ValueType, context)
                 );
+            case AnyArrayTest:
+                return new(ItemKind.Array, default, null, null, syntax.Occurrence, false, conversion);
+            case TypedArrayTest array:
+                return new(
+                    ItemKind.Array,
+                    default,
+                    null,
+                    null,
+                    syntax.Occurrence,
+                    false,
+                    conversion,
+                    Bind(array.MemberType, context)
+                );
             default:
                 return new(ItemKind.Any, default, null, null, syntax.Occurrence, false, conversion);
         }
@@ -208,12 +223,21 @@ internal sealed class SequenceTypeInfo
             case ItemKind.Map:
                 return other._kind switch
                 {
-                    ItemKind.Map => other._mapValue is null
+                    ItemKind.Map => other._memberType is null
                         || (
-                            _mapValue is not null
+                            _memberType is not null
                             && XdmTypes.IsDerivedFrom(_atomic, other._atomic)
-                            && _mapValue.IsSubtypeOf(other._mapValue)
+                            && _memberType.IsSubtypeOf(other._memberType)
                         ),
+                    ItemKind.Function => other.Function is null,
+                    _ => false,
+                };
+            case ItemKind.Array:
+                // array(X) is a subtype of array(Y) when X is a subtype of Y, and every array type is a subtype of function(*).
+                return other._kind switch
+                {
+                    ItemKind.Array => other._memberType is null
+                        || (_memberType ?? AnyItems).IsSubtypeOf(other._memberType),
                     ItemKind.Function => other.Function is null,
                     _ => false,
                 };
@@ -273,5 +297,6 @@ internal sealed class SequenceTypeInfo
         Node = 3,
         Function = 4,
         Map = 5,
+        Array = 6,
     }
 }

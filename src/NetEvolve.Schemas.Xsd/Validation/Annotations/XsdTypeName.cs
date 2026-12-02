@@ -4,6 +4,7 @@ namespace NetEvolve.Schemas.Xsd;
 
 using System;
 using System.Globalization;
+using System.Text;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
@@ -35,11 +36,41 @@ public readonly struct XsdTypeName : IEquatable<XsdTypeName>
         return ordinal == 0
             ? Anonymous
             : new XsdTypeName(
-                AnonymousNamespacePrefix + Uri.EscapeDataString(type!.Location.Source ?? string.Empty),
+                AnonymousNamespacePrefix + Escape(type!.Location.Source ?? string.Empty),
                 $"type-{ordinal.ToString(CultureInfo.InvariantCulture)}",
                 true
             );
     }
+
+    /// <summary>Percent-encodes the UTF-8 octets of every character but the unreserved ones of RFC 3986; a lone surrogate becomes U+FFFD. The result is the same on every target, which <see cref="Uri.EscapeDataString(string)"/> is not.</summary>
+    private static string Escape(string text)
+    {
+        var builder = new StringBuilder(text.Length);
+        var octets = new byte[4];
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-' or '_' or '.' or '~')
+            {
+                _ = builder.Append(c);
+                continue;
+            }
+
+            var length = char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]) ? 2 : 1;
+            var count = Utf8.GetBytes(text, i, length, octets, 0);
+            i += length - 1;
+            for (var j = 0; j < count; j++)
+            {
+                _ = builder.Append('%').Append(HexDigits[octets[j] >> 4]).Append(HexDigits[octets[j] & 0xF]);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private const string HexDigits = "0123456789ABCDEF";
+
+    private static readonly Encoding Utf8 = new UTF8Encoding(false, false);
 
     private const string AnonymousNamespacePrefix = "urn:netevolve:schemas:xsd:anonymous:";
 

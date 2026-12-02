@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -24,6 +25,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class ArrayBodies
 {
+    private static readonly SourceSpan NoLocation = new(-1, 0);
+
     /// <summary><c>array:size</c>: the number of members.</summary>
     public static XPathEvaluationStatus Size(ref XPathFunctionCall invocation) =>
         Return(ref invocation, XdmSequence.Create(XdmItem.FromInteger(ArrayAt(invocation.Arguments, 0).Size)));
@@ -42,12 +45,18 @@ internal static class ArrayBodies
     {
         var array = ArrayAt(invocation.Arguments, 0);
         var index = Index(invocation.Arguments[1], array.Size);
+        invocation.Context.Charge(array.Size);
         return ReturnArray(ref invocation, array.Put(index, invocation.Arguments[2].Materialize()));
     }
 
     /// <summary><c>array:append</c>: a copy with a member added at the end.</summary>
-    public static XPathEvaluationStatus Append(ref XPathFunctionCall invocation) =>
-        ReturnArray(ref invocation, ArrayAt(invocation.Arguments, 0).Append(invocation.Arguments[1].Materialize()));
+    public static XPathEvaluationStatus Append(ref XPathFunctionCall invocation)
+    {
+        var array = ArrayAt(invocation.Arguments, 0);
+        invocation.Context.Limits.ThrowIfSequenceTooLarge(array.Size + 1L, NoLocation);
+        invocation.Context.Charge(array.Size);
+        return ReturnArray(ref invocation, array.Append(invocation.Arguments[1].Materialize()));
+    }
 
     /// <summary><c>array:subarray</c>: the members from a start position, up to a length.</summary>
     /// <exception cref="XPathException">The length is negative (FOAY0002), or the range is outside the array (FOAY0001).</exception>
@@ -108,6 +117,8 @@ internal static class ArrayBodies
     {
         var array = ArrayAt(invocation.Arguments, 0);
         var index = Index(invocation.Arguments[1], array.Size + 1);
+        invocation.Context.Limits.ThrowIfSequenceTooLarge(array.Size + 1L, NoLocation);
+        invocation.Context.Charge(array.Size);
         var members = new XdmSequence[array.Size + 1];
         for (var i = 0; i < index; i++)
         {
@@ -164,11 +175,12 @@ internal static class ArrayBodies
     {
         var input = invocation.Arguments[0];
         var arrays = new XdmArray[input.Count];
-        var total = 0;
+        var total = 0L;
         for (var i = 0; i < arrays.Length; i++)
         {
             arrays[i] = ArrayOf(input[i]);
             total += arrays[i].Size;
+            invocation.Context.Limits.ThrowIfSequenceTooLarge(total, NoLocation);
         }
 
         if (arrays.Length == 1)
@@ -176,7 +188,7 @@ internal static class ArrayBodies
             return ReturnArray(ref invocation, arrays[0]);
         }
 
-        var members = new XdmSequence[total];
+        var members = new XdmSequence[(int)total];
         var next = 0;
         foreach (var array in arrays)
         {
@@ -320,7 +332,7 @@ internal static class ArrayBodies
     public static XPathEvaluationStatus Flatten(ref XPathFunctionCall invocation)
     {
         var items = new List<XdmItem>();
-        Flatten(invocation.Arguments[0], items);
+        Flatten(invocation.Arguments[0], items, invocation.Context.Limits, 1);
         return Return(ref invocation, XdmSequence.Create(items.ToArray()));
     }
 
@@ -356,8 +368,9 @@ internal static class ArrayBodies
         Array.Copy(scratch, start, values, start, end - start);
     }
 
-    private static void Flatten(in XdmSequence sequence, List<XdmItem> items)
+    private static void Flatten(in XdmSequence sequence, List<XdmItem> items, XPathLimits limits, int depth)
     {
+        limits.ThrowIfTooDeep(depth, NoLocation);
         for (var i = 0; i < sequence.Count; i++)
         {
             var item = sequence[i];
@@ -365,7 +378,7 @@ internal static class ArrayBodies
             {
                 for (var member = 0; member < array!.Size; member++)
                 {
-                    Flatten(array[member], items);
+                    Flatten(array[member], items, limits, depth + 1);
                 }
             }
             else

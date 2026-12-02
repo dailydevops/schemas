@@ -271,7 +271,8 @@ internal sealed class ValidationCore : IValidationCore
                 readerLimits: _core._options.Limits,
                 facetAssertions: _core._facetAssertions,
                 typeAlternatives: _core._hasTypeAlternatives,
-                hints: hints
+                hints: hints,
+                cancellationToken: _cancellationToken
             );
 
             return new SessionSink(validator, _cancellationToken);
@@ -303,7 +304,9 @@ internal sealed class ValidationCore : IValidationCore
                             && _core._constraints.TryGetValue(element, out var constraints)
                                 ? constraints
                                 : hints?.ConstraintsOf(declaration),
-                        _core._plans
+                        _core._plans,
+                        declaration =>
+                            declaration is ElementDeclaration element && _core._constraints.ContainsKey(element)
                     )
                 );
             }

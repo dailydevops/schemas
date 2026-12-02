@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Keys;
 
 using System;
 using System.Globalization;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -28,9 +30,24 @@ internal static class XsltKeyValue
     /// <param name="item">The item; a node is atomized.</param>
     /// <param name="key">The key text when the result is <see cref="XsltKeyValueStatus.Ok"/>.</param>
     /// <returns>The status.</returns>
-    internal static XsltKeyValueStatus TryGetKey(in XdmItem item, out string key)
+    internal static XsltKeyValueStatus TryGetKey(in XdmItem item, out string key) => TryGetKey(in item, false, out key);
+
+    /// <summary>Converts an item to its key text.</summary>
+    /// <param name="item">The item; a node is atomized.</param>
+    /// <param name="stringKeys">
+    /// <see langword="true"/> under a binding with XPath 1.0 compatibility: every value is keyed by its <c>string()</c> form, so the
+    /// number 2 and the string <c>2</c> are one key (XSLT 1.0 section 12.2).
+    /// </param>
+    /// <param name="key">The key text when the result is <see cref="XsltKeyValueStatus.Ok"/>.</param>
+    /// <returns>The status.</returns>
+    internal static XsltKeyValueStatus TryGetKey(in XdmItem item, bool stringKeys, out string key)
     {
         key = string.Empty;
+        if (stringKeys)
+        {
+            return TryGetStringKey(in item, out key);
+        }
+
         if (item.TryGetNode(out var node))
         {
             return TryGetKey(node.TypedValue(), out key);
@@ -78,13 +95,39 @@ internal static class XsltKeyValue
         return item.Kind switch
         {
             XdmItemKind.XsDecimal when item.TryGetDecimal(out var number) => Number(
-                double.Parse(number.ToString(), CultureInfo.InvariantCulture),
+                DecimalArithmetic.ToDouble(number),
                 out key
             ),
             XdmItemKind.XsDouble when item.TryGetDouble(out var number) => Number(number, out key),
             XdmItemKind.XsFloat when item.TryGetFloat(out var number) => Number(number, out key),
             _ => XsltKeyValueStatus.Unsupported,
         };
+    }
+
+    // The string value of a node, and the canonical string of an atomic value through the casting table.
+    private static XsltKeyValueStatus TryGetStringKey(in XdmItem item, out string key)
+    {
+        key = string.Empty;
+        if (item.TryGetNode(out var node))
+        {
+            key = $"S{node.StringValue()}";
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (item.TryGetString(out var text) || item.TryGetUntypedAtomic(out text))
+        {
+            key = $"S{text}";
+            return XsltKeyValueStatus.Ok;
+        }
+
+        if (CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var cast) != CastStatus.Ok)
+        {
+            return XsltKeyValueStatus.Unsupported;
+        }
+
+        _ = cast.TryGetString(out text);
+        key = $"S{text}";
+        return XsltKeyValueStatus.Ok;
     }
 
     private static XsltKeyValueStatus Number(double number, out string key)

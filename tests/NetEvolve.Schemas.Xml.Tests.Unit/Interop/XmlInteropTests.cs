@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
@@ -394,6 +395,136 @@ public class XmlInteropTests
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXmlReader(default));
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXDocument(default));
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXmlDocument(default));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceBelowAGeneratedDefault_UndeclaresTheDefault(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(new XElement(n + "a", new XElement("b")));
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><b xmlns=\"\"/></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        var b = FindElement(tree.Document, tree, "b");
+        await Assert.That(XmlInterop.ToXDocument(b).Root!.GetDefaultNamespace()).IsEqualTo(XNamespace.None);
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceBelowAnExplicitDefault_UndeclaresTheDefault(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var built = new XDocument(
+            new XElement(
+                XNamespace.Get("urn:n") + "a",
+                new XAttribute("xmlns", "urn:n"),
+                new XElement(XNamespace.Get("urn:n") + "m", new XElement("b", new XElement("c")))
+            )
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><m><b xmlns=\"\"><c/></b></m></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceWithoutAnyDefaultInScope_GetsNoUndeclaration(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace p = "urn:p";
+        var built = new XDocument(
+            new XElement(p + "a", new XAttribute(XNamespace.Xmlns + "p", "urn:p"), new XElement("b", new XElement("c")))
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<p:a xmlns:p=\"urn:p\"><b><c/></b></p:a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementWithItsOwnDefaultDeclaration_KeepsIt(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(
+            new XElement(n + "a", new XElement("b", new XAttribute("xmlns", ""), new XAttribute("x", "1")))
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><b xmlns=\"\" x=\"1\"/></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_UndeclarationBelowElementsWithOtherAttributes_LooksPastThem(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(
+            new XElement(
+                n + "a",
+                new XAttribute("xmlns", "urn:n"),
+                new XAttribute(XNamespace.Xmlns + "q", "urn:q"),
+                new XAttribute("id", "1"),
+                new XElement(n + "m", new XAttribute("id", "2"), new XElement("b", new XAttribute("x", "1")))
+            )
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(
+            LoadX("<a xmlns=\"urn:n\" xmlns:q=\"urn:q\" id=\"1\"><m id=\"2\"><b xmlns=\"\" x=\"1\"/></m></a>")
+        );
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXmlReader_EntityReference_IsExpandedIntoTheContent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var reader = new XmlTextReader(new StringReader("<!DOCTYPE a [<!ENTITY e \"X\">]><a>1&e;2</a>"))
+        {
+            DtdProcessing = DtdProcessing.Parse,
+        };
+
+        var tree = XmlInterop.FromXmlReader(reader, AllowDoctype);
+
+        await Assert.That(XmlInterop.ToXDocument(tree.Document).Root!.Value).IsEqualTo("1X2");
+    }
+
+    [Test]
+    public async Task FromXmlReader_EntityReferenceThatCannotBeResolved_Throws(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var inner = XmlReader.Create(new StringReader("<a>text</a>"));
+        using var reader = new UnresolvableEntityXmlReader(inner);
+
+        _ = Assert.Throws<XmlParseException>(() => XmlInterop.FromXmlReader(reader));
         await Task.CompletedTask;
     }
 }

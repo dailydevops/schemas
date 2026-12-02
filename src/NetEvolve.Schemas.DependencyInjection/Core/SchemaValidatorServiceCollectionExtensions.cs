@@ -3,7 +3,6 @@
 namespace Microsoft.Extensions.DependencyInjection;
 
 using System;
-using System.Linq;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetEvolve.Schemas;
 

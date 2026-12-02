@@ -98,4 +98,17 @@ public class CompilingBindingNamesTests
         public IQueryRun BeginRun(QueryResources resources, System.Threading.CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }
+
+    [Test]
+    public async Task Record_NamesFollowTheNameRulesOfXml()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        // U+00AA is a letter for the runtime but no name start of XML; U+1C90 and U+1C91 are name characters of XML.
+        binding.Record("\u00AAfoo \u1C90\u1C91 bar".AsSpan(), Scope());
+
+        await Assert
+            .That(binding.Names)
+            .IsEquivalentTo(["foo", "\u1C90\u1C91", "bar"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
 }

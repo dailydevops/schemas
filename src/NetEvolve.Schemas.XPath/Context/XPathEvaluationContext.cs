@@ -123,6 +123,9 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of function items that are being called; a call of a function item recurses, so the depth is bounded by <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>
     internal int CallDepth { get; set; }
 
+    /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
+    internal long FrameDepth { get; set; }
+
     internal XdmItem? ContextItem => Focus.Item;
 
     internal int Position => Focus.Position;
@@ -173,6 +176,8 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <param name="previous">The previous focus.</param>
     internal void RestoreFocus(in XPathFocus previous) => Focus = previous;
 
+    private LazyFocusSize? _lazySize;
+
     /// <summary>Sets the focus: the context item, its position, and the size of the sequence it came from.</summary>
     /// <param name="item">The context item.</param>
     /// <param name="position">The one-based position.</param>
@@ -201,7 +206,17 @@ public sealed class XPathEvaluationContext : IDisposable
         ArgumentNullException.ThrowIfNull(sizeProvider);
         ArgumentOutOfRangeException.ThrowIfLessThan(position, 1);
 
-        Focus = new XPathFocus(item, position, position, new LazyFocusSize(sizeProvider));
+        // One instance serves every lazy focus of the context: a focus is replaced as a whole and never outlives the next one.
+        if (_lazySize is null)
+        {
+            _lazySize = new LazyFocusSize(sizeProvider);
+        }
+        else
+        {
+            _lazySize.Rearm(sizeProvider);
+        }
+
+        Focus = new XPathFocus(item, position, position, _lazySize);
     }
 
     /// <summary>Clears the focus, the variables, and the host slots; the resource resolver and the limits stay.</summary>
@@ -212,6 +227,7 @@ public sealed class XPathEvaluationContext : IDisposable
 
         Focus = default;
         CallDepth = 0;
+        FrameDepth = 0;
         _currentDateTime = null;
         Variables.Clear();
         Host.Clear();

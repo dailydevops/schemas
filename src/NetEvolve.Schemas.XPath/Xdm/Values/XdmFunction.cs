@@ -43,4 +43,7 @@ internal abstract class XdmFunction
     /// <returns>The result.</returns>
     /// <exception cref="NetEvolve.Schemas.XPath.Errors.XPathException">An argument or the result does not match the declared type (XPTY0004), or the body raises an error.</exception>
     public abstract XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments);
+
+    /// <summary>Gets the depth of the tree that a call evaluates, the evaluation recursing once per level; zero for a function that evaluates no tree of its own.</summary>
+    internal virtual int BodyDepth => 0;
 }

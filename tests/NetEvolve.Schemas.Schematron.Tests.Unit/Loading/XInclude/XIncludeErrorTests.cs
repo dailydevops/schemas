@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.XInclude;
 
+using System.Globalization;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
@@ -350,5 +351,69 @@ public class XIncludeErrorTests
             .That(() => resolver.TryResolve(document, RootUri, problems, source.Token, out _))
             .Throws<OperationCanceledException>();
         await Assert.That(files.Requests.Count).IsEqualTo(0);
+    }
+
+    private static string DoubledChain(int levels)
+    {
+        var body = new System.Text.StringBuilder();
+        for (var i = 1; i < levels; i++)
+        {
+            body.Append(
+                CultureInfo.InvariantCulture,
+                $"<p xml:id=\"x{i}\"><xi:include xpointer=\"x{i + 1}\"/><xi:include xpointer=\"x{i + 1}\"/></p>"
+            );
+        }
+
+        body.Append(CultureInfo.InvariantCulture, $"<p xml:id=\"x{levels}\">t</p>");
+        return Doc(body.ToString());
+    }
+
+    [Test]
+    public async Task SameDocumentIncludes_ExpandingExponentially_StopAtTheNodeBudget(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var limits = ValidationLimits.Default.WithMaxInputSize(4_000);
+
+        var outcome = Run(DoubledChain(18), new FakeResources(), limits);
+
+        await AssertSingle(outcome, CoreDiagnosticCodes.InputSizeLimitExceeded);
+    }
+
+    [Test]
+    public async Task SameDocumentIncludes_WithinTheNodeBudget_Succeed(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var outcome = Run(DoubledChain(6), new FakeResources());
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
+    public async Task Document_WithoutIncludes_IsNotCountedAgainstTheNodeBudget(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var limits = ValidationLimits.Default.WithMaxInputSize(10);
+
+        var outcome = Run(Doc("<a/><b/><c/><d/>"), new FakeResources(), limits);
+
+        await Assert.That(outcome.Ok).IsTrue();
+    }
+
+    [Test]
+    public async Task SameDocumentInclude_CancelledToken_Throws(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+        var resolver = new XIncludeResolver(new FakeResources(), ValidationLimits.Default);
+        var document = Load(DoubledChain(3));
+        var problems = new FakeProblemSink();
+
+        await Assert
+            .That(() => resolver.TryResolve(document, RootUri, problems, source.Token, out _))
+            .Throws<OperationCanceledException>();
     }
 }

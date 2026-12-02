@@ -113,8 +113,22 @@ public class IdTests
     [Test]
     public async Task IdRef_ReturnsTheNodesInDocumentOrderWithoutDuplicates()
     {
-        await Assert.That(Run("idref('c b a b')")).IsEqualTo("a:to=a|a:to=b c a");
-        await Assert.That(Run("count(idref(('a', 'a b')))")).IsEqualTo("2");
+        await Assert.That(Run("idref(('c', 'b', 'a', 'b'))")).IsEqualTo("a:to=a|a:to=b c a");
+        await Assert.That(Run("count(idref(('a', 'a')))")).IsEqualTo("2");
+    }
+
+    [Test]
+    public async Task IdRef_EachStringIsOneCandidate_AndIsNotSplitAtWhiteSpace()
+    {
+        await Assert.That(Run("count(idref('c b a b'))")).IsEqualTo("0");
+        await Assert.That(Run("count(idref('a b'))")).IsEqualTo("0");
+    }
+
+    [Test]
+    public async Task IdRef_TrimsTheString_AndIgnoresAStringThatIsNoNCName()
+    {
+        await Assert.That(Run("count(idref('  a '))")).IsEqualTo("2");
+        await Assert.That(Run("count(idref(('1a', 'a:b', '', '   ')))")).IsEqualTo("0");
     }
 
     [Test]

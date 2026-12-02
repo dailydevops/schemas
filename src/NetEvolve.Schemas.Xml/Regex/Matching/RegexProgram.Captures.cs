@@ -95,25 +95,34 @@ public sealed partial class RegexProgram
         int startIndex,
         RegexStepLimits? limits,
         Span<int> groups
+    ) => FindGroups(input, startIndex, StepCeiling(limits), groups, out _);
+
+    // The same search with an explicit step ceiling; it reports the steps taken, never above the ceiling, so that a caller can
+    // carry one budget across the searches of an operation.
+    internal RegexMatchResult FindGroups(
+        ReadOnlySpan<char> input,
+        int startIndex,
+        long maxSteps,
+        Span<int> groups,
+        out long steps
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(startIndex, 0);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(startIndex, input.Length);
         ArgumentOutOfRangeException.ThrowIfLessThan(groups.Length, _captureSlots);
 
-        var effective = limits ?? RegexStepLimits.Default;
         groups.Fill(-1);
         if (_backtracking)
         {
-            return BacktrackGroups(input, startIndex, effective.MaxBacktrackSteps, groups);
+            return BacktrackGroups(input, startIndex, maxSteps, groups, out steps);
         }
 
         if (_recordsCaptures)
         {
-            return SimulateGroups(input, startIndex, effective.MaxNfaSteps, groups);
+            return SimulateGroups(input, startIndex, maxSteps, groups, out steps);
         }
 
-        var result = Search(input, startIndex, effective, out var index, out var length, out _);
+        var result = Search(input, startIndex, maxSteps, out var index, out var length, out steps);
         if (result == RegexMatchResult.Match)
         {
             groups[0] = index;
@@ -124,9 +133,15 @@ public sealed partial class RegexProgram
     }
 
     // The backtracking machine of Backtrack, keeping the slots of the match that was found.
-    private RegexMatchResult BacktrackGroups(ReadOnlySpan<char> input, int startIndex, long maxSteps, Span<int> groups)
+    private RegexMatchResult BacktrackGroups(
+        ReadOnlySpan<char> input,
+        int startIndex,
+        long maxSteps,
+        Span<int> groups,
+        out long steps
+    )
     {
-        long steps = 0;
+        steps = 0;
         var slots = ArrayPool<int>.Shared.Rent(_slotCount);
         var stack = ArrayPool<int>.Shared.Rent(3 * InitialStackEntries);
         try
@@ -204,14 +219,27 @@ public sealed partial class RegexProgram
     // Each state is expanded once per call, and it pushes at most two entries of three integers.
     private static int PendingSize(int size) => 3 * ((2 * size) + 2);
 
-    private RegexMatchResult SimulateGroups(ReadOnlySpan<char> input, int startIndex, long maxSteps, Span<int> groups)
+    private RegexMatchResult SimulateGroups(
+        ReadOnlySpan<char> input,
+        int startIndex,
+        long maxSteps,
+        Span<int> groups,
+        out long steps
+    )
     {
         var size = _program.Length;
         var width = groups.Length;
         var rented = ArrayPool<int>.Shared.Rent((6 * size) + (2 * size * width) + PendingSize(size) + width);
         try
         {
-            return SimulateGroups(input, startIndex, maxSteps, new CaptureThreads(rented, size, width), groups);
+            return SimulateGroups(
+                input,
+                startIndex,
+                maxSteps,
+                new CaptureThreads(rented, size, width),
+                groups,
+                out steps
+            );
         }
         finally
         {
@@ -225,9 +253,11 @@ public sealed partial class RegexProgram
         int startIndex,
         long maxSteps,
         CaptureThreads threads,
-        Span<int> groups
+        Span<int> groups,
+        out long steps
     )
     {
+        steps = 0;
         var matched = false;
         var position = startIndex;
         while (true)
@@ -238,6 +268,7 @@ public sealed partial class RegexProgram
                 threads.Work[0] = position;
                 if (!AddThreadCaptures(ref threads, false, 0, input, position, maxSteps))
                 {
+                    steps = threads.Steps;
                     return RegexMatchResult.Aborted;
                 }
             }
@@ -247,11 +278,13 @@ public sealed partial class RegexProgram
             threads.Next.Clear();
             if (!StepThreads(ref threads, input, position, following, codePoint, maxSteps, groups, ref matched))
             {
+                steps = threads.Steps;
                 return RegexMatchResult.Aborted;
             }
 
             if (position >= input.Length || (matched && threads.Next.Count == 0))
             {
+                steps = threads.Steps;
                 return matched ? RegexMatchResult.Match : RegexMatchResult.NoMatch;
             }
 

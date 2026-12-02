@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Writer;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -102,6 +103,18 @@ public static class XmlSubsetCanonicalizer
         internal string Value { get; } = value;
     }
 
+    [StructLayout(LayoutKind.Auto)]
+    private readonly struct Frame(XmlNode next, Dictionary<string, string> state, bool childrenIncluded, string? qName)
+    {
+        internal XmlNode Next { get; } = next;
+
+        internal Dictionary<string, string> State { get; } = state;
+
+        internal bool ChildrenIncluded { get; } = childrenIncluded;
+
+        internal string? QName { get; } = qName;
+    }
+
     private sealed class Run
     {
         private readonly Func<XmlNode, bool> _included;
@@ -187,15 +200,42 @@ public static class XmlSubsetCanonicalizer
             }
         }
 
-        private void WalkElement(XmlNode element, Dictionary<string, string> state, bool parentIncluded)
+        // Iterative, so the depth of the tree cannot overflow the stack: one frame per open element or skipped element.
+        private void WalkElement(XmlNode root, Dictionary<string, string> state, bool parentIncluded)
+        {
+            var stack = new Stack<Frame>();
+            Open(root, state, parentIncluded, stack);
+            while (stack.Count > 0)
+            {
+                var frame = stack.Pop();
+                var child = frame.Next;
+                if (child.IsEmpty)
+                {
+                    if (frame.QName is not null)
+                    {
+                        _ = Text.Append("</").Append(frame.QName).Append('>');
+                    }
+
+                    continue;
+                }
+
+                stack.Push(new Frame(child.NextSibling, frame.State, frame.ChildrenIncluded, frame.QName));
+                if (child.Kind == XmlNodeKind.Element)
+                {
+                    Open(child, frame.State, frame.ChildrenIncluded, stack);
+                }
+                else
+                {
+                    Walk(child, frame.State, frame.ChildrenIncluded);
+                }
+            }
+        }
+
+        private void Open(XmlNode element, Dictionary<string, string> state, bool parentIncluded, Stack<Frame> stack)
         {
             if (!_included(element))
             {
-                for (var child = element.FirstChild; !child.IsEmpty; child = child.NextSibling)
-                {
-                    Walk(child, state, false);
-                }
-
+                stack.Push(new Frame(element.FirstChild, state, false, null));
                 return;
             }
 
@@ -228,12 +268,7 @@ public static class XmlSubsetCanonicalizer
             }
 
             _ = Text.Append('>');
-            for (var child = element.FirstChild; !child.IsEmpty; child = child.NextSibling)
-            {
-                Walk(child, next, true);
-            }
-
-            _ = Text.Append("</").Append(qname).Append('>');
+            stack.Push(new Frame(element.FirstChild, next, true, qname));
         }
 
         private static string QName(string prefix, string local) => prefix.Length == 0 ? local : $"{prefix}:{local}";

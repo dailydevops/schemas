@@ -17,6 +17,7 @@ internal sealed class FunctionItemNode : ExecutableNode
     private readonly ExecutableNode _body;
     private readonly XPathQName[] _free;
     private readonly int[] _freeSlots;
+    private readonly int _bodyDepth;
 
     /// <summary>Initializes a new instance of the <see cref="FunctionItemNode"/> class.</summary>
     /// <param name="signature">The signature.</param>
@@ -24,12 +25,14 @@ internal sealed class FunctionItemNode : ExecutableNode
     /// <param name="body">The body.</param>
     /// <param name="free">The free variables of the body, which the function captures by value.</param>
     /// <param name="freeSlots">The host slot each free variable is read from, -1 for a variable that is bound by name; parallel to <paramref name="free"/>.</param>
+    /// <param name="bodyDepth">The depth of the body tree, the evaluation recursing once per level.</param>
     public FunctionItemNode(
         FunctionSignature signature,
         XPathQName[] parameters,
         ExecutableNode body,
         XPathQName[] free,
-        int[] freeSlots
+        int[] freeSlots,
+        int bodyDepth
     )
     {
         ArgumentNullException.ThrowIfNull(signature);
@@ -43,6 +46,7 @@ internal sealed class FunctionItemNode : ExecutableNode
         _body = body;
         _free = free;
         _freeSlots = freeSlots;
+        _bodyDepth = bodyDepth;
     }
 
     /// <inheritdoc />
@@ -75,7 +79,7 @@ internal sealed class FunctionItemNode : ExecutableNode
         }
 
         return XdmSequence.Create(
-            XdmItem.FromFunction(new InlineFunction(_signature, _parameters, _body, names, values))
+            XdmItem.FromFunction(new InlineFunction(_signature, _parameters, _body, names, values, _bodyDepth))
         );
     }
 }

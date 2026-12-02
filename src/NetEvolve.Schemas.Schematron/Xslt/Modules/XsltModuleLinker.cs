@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -50,6 +51,9 @@ internal sealed class XsltModuleLinker
     private const string NoNamespaceConstraint = "XTSE0130";
     private const string TextConstraint = "XTSE0120";
     private const string StructureConstraint = "XTSE0010";
+
+    // A module that is reached again is placed again for every reference, so the placements multiply per import level without a load.
+    private const int MaxPlacements = XsltFrame.DefaultMaxSequenceLength;
 
     private readonly IModuleLoader _loader;
     private readonly IProblemSink _problems;
@@ -112,6 +116,7 @@ internal sealed class XsltModuleLinker
         Push(stack, root, new Level(), true);
         while (stack.Count > 0)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             var frame = stack[stack.Count - 1];
             if (frame.Next == frame.Module.Items.Length)
             {
@@ -125,6 +130,11 @@ internal sealed class XsltModuleLinker
             if (isImport || XsltElementReader.IsXslt(element.Node, "include"))
             {
                 Enter(element, isImport, frame, stack);
+            }
+            else if (_placements.Count >= MaxPlacements)
+            {
+                ReportPlacementLimit(element, frame.Module.SystemId);
+                break;
             }
             else
             {
@@ -369,6 +379,18 @@ internal sealed class XsltModuleLinker
         }
 
         return items.ToArray();
+    }
+
+    // The walk stops at the first declaration over the limit: every further placement of the same tree would fail the same way.
+    private void ReportPlacementLimit(XPathNode element, string? systemId)
+    {
+        _failed = true;
+        var problem = new SchematronProblem(
+            CoreDiagnosticCodes.ExternalResourceLimitExceeded,
+            $"The modules of the build are placed more than {MaxPlacements} times in total: a module that is included or imported again counts once for every reference.",
+            XsltElementResolver.LocationOf(element, systemId)
+        );
+        _problems.Add(in problem);
     }
 
     private void Report(DiagnosticCode code, string message, XPathNode element, string? systemId, string constraint)

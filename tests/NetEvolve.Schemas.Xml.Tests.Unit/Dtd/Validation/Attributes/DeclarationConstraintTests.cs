@@ -182,7 +182,7 @@ public class DeclarationConstraintTests
     }
 
     [Test]
-    public async Task DefaultValue_WhoseExpansionExceedsTheWorkBudget_IsLeftToTheReader()
+    public async Task DefaultValue_WhoseExpansionExceedsTheWorkBudget_StopsWithXml1109()
     {
         // Every level holds ten references to the level below and the lowest entity is empty: the output stays empty while
         // the number of expanded references grows by a factor of ten per level, so only a budget on the references bounds it.
@@ -204,7 +204,8 @@ public class DeclarationConstraintTests
         var beyond = Begin(declarations, XmlReaderLimits.Default.WithMaxEntityExpansionCharacters(1_000));
 
         await Assert.That(within.Issues.Count).IsEqualTo(1);
-        await Assert.That(beyond.Issues).IsEmpty();
+        await Assert.That(beyond.Collector.IsStopped).IsTrue();
+        await Assert.That(beyond.Issues[^1].Code).IsEqualTo(XmlErrorCodes.XML1109.Code);
     }
 
     [Test]

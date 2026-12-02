@@ -246,6 +246,7 @@ internal static class XsltShadowAttributes
         );
         var builder = new StringBuilder();
         IQueryRun? run = null;
+        var owned = false;
         try
         {
             for (var i = 0; i < text.Length; i++)
@@ -293,10 +294,11 @@ internal static class XsltShadowAttributes
 
                     if (run is null)
                     {
-                        run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
-
-                        // The values bound when they were added, so binding them again cannot fail.
-                        _ = statics?.TryBind(run, out _);
+                        if (!XsltStaticValues.TryAcquire(statics, binding, out run, out owned, out var bound))
+                        {
+                            XsltProblems.Report(problems, bound.Code, bound.Message, element, bound.Constraint);
+                            return false;
+                        }
                     }
 
                     if (!TryAppend(run, expression, element, problems, builder))
@@ -310,7 +312,10 @@ internal static class XsltShadowAttributes
         }
         finally
         {
-            run?.Dispose();
+            if (owned)
+            {
+                run?.Dispose();
+            }
         }
 
         value = builder.ToString();

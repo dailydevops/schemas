@@ -41,6 +41,7 @@ internal sealed class XsltAccumulatorProvider
     private readonly HashSet<(XPathNode Root, XPathQName Name)> _building = [];
     private ItemSequenceSink? _spare;
     private SchematronProblem _problem;
+    private long _retained;
 
     /// <summary>Initializes a new instance of the <see cref="XsltAccumulatorProvider"/> class.</summary>
     /// <param name="table">The accumulators of the schema.</param>
@@ -158,12 +159,17 @@ internal sealed class XsltAccumulatorProvider
         }
 
         var saved = Save(accumulator);
+
+        // A build that starts inside a rule of another one counts its own values.
+        var outer = _retained;
+        _retained = 0;
         try
         {
             return Walk(accumulator, in root, state);
         }
         finally
         {
+            _retained = outer;
             Restore(accumulator, saved);
         }
     }
@@ -177,7 +183,7 @@ internal sealed class XsltAccumulatorProvider
     {
         var sink = _spare ?? new ItemSequenceSink(_names);
         _spare = null;
-        var status = TryInitial(accumulator, sink, out var value);
+        var status = TryInitial(accumulator, in root, sink, out var value);
         sink.Reset();
         _spare = sink;
         if (status == QueryStatus.Problem)
@@ -258,10 +264,17 @@ internal sealed class XsltAccumulatorProvider
     private QueryStatus TryLeave(XsltAccumulatorComponent accumulator, in XPathNode node, ref XdmSequence value) =>
         TryApply(accumulator, in node, atEnd: true, ref value);
 
-    private QueryStatus TryInitial(XsltAccumulatorComponent accumulator, ItemSequenceSink sink, out XdmSequence value)
+    // The initial value is evaluated with a singleton focus on the root node of the tree (XSLT 3.0 section 18.2.1).
+    private QueryStatus TryInitial(
+        XsltAccumulatorComponent accumulator,
+        in XPathNode root,
+        ItemSequenceSink sink,
+        out XdmSequence value
+    )
     {
         value = XdmSequence.Empty;
-        if (_run.TryEvaluate(accumulator.Initial, XsltFunctionFocus.None, sink) == QueryStatus.Problem)
+        var focus = new QueryFocus(root, 1, 1);
+        if (_run.TryEvaluate(accumulator.Initial, in focus, sink) == QueryStatus.Problem)
         {
             _problem = _frame.TakeProblem();
             return QueryStatus.Problem;
@@ -322,8 +335,17 @@ internal sealed class XsltAccumulatorProvider
         }
         else
         {
+            // A nested build that starts inside the body shares the frame, so the focus of the caller is restored.
+            var outer = _frame.Focus;
             _frame.Focus = focus;
-            status = rule.Body!.TryExecute(_frame, sink);
+            try
+            {
+                status = rule.Body!.TryExecute(_frame, sink);
+            }
+            finally
+            {
+                _frame.Focus = outer;
+            }
         }
 
         if (status == QueryStatus.Problem)
@@ -349,6 +371,27 @@ internal sealed class XsltAccumulatorProvider
                 diagnostic.Code,
                 $"A value of the accumulator '{accumulator.DisplayName}' does not match the declared type '{type.Text}' (XTTE3390): {diagnostic.Message}"
             );
+        }
+
+        // Every value is copied and kept for the node, so a value that grows per node costs the square of the nodes. A value of one
+        // item or none needs no sequence of its own and is not counted; a value that a rule does not change is shared, not copied.
+        var count = result.Count;
+        if (count > XsltFrame.DefaultMaxSequenceLength)
+        {
+            return Limit(
+                $"A value of the accumulator '{accumulator.DisplayName}' has more than the limit of {XsltFrame.DefaultMaxSequenceLength} items."
+            );
+        }
+
+        if (count > 1)
+        {
+            _retained += count;
+            if (_retained > XsltFrame.DefaultMaxSequenceLength)
+            {
+                return Limit(
+                    $"The values of the accumulator '{accumulator.DisplayName}' for one tree hold more than the limit of {XsltFrame.DefaultMaxSequenceLength} items together."
+                );
+            }
         }
 
         return QueryStatus.Ok;
@@ -386,6 +429,12 @@ internal sealed class XsltAccumulatorProvider
     private QueryStatus Fail(string? constraint, string message)
     {
         _problem = new SchematronProblem(SchematronDiagnosticCodes.EvaluationFailed, message, default, constraint);
+        return QueryStatus.Problem;
+    }
+
+    private QueryStatus Limit(string message)
+    {
+        _problem = new SchematronProblem(SchematronDiagnosticCodes.EvaluationLimitStop, message, default);
         return QueryStatus.Problem;
     }
 

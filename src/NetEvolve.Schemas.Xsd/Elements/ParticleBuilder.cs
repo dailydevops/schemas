@@ -231,6 +231,12 @@ internal sealed class ParticleBuilder
     // The grammar guarantees a non-negative integer or "unbounded"; a value above long.MaxValue is read as unbounded.
     private static long Parse(string? value, long fallback) =>
         value is null ? fallback
-        : long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number
+        : long.TryParse(
+            value.Length > 0 && value[0] == '+' ? value.Substring(1) : value,
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var number
+        )
+            ? number
         : Particle.Unbounded;
 }

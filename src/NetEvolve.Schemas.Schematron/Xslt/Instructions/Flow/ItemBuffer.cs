@@ -16,6 +16,7 @@ internal sealed class ItemBuffer : ISequenceSink, IFocusSizeSource, IDisposable
     private readonly int _max;
     private XdmItem[] _items;
     private int _count;
+    private Func<int>? _sizeProvider;
 
     /// <summary>Initializes a new instance of the <see cref="ItemBuffer"/> class.</summary>
     /// <param name="max">The most items the buffer holds.</param>
@@ -64,6 +65,9 @@ internal sealed class ItemBuffer : ISequenceSink, IFocusSizeSource, IDisposable
 
     /// <inheritdoc />
     public int GetSize() => _count;
+
+    /// <inheritdoc />
+    public Func<int> SizeProvider => _sizeProvider ??= GetSize;
 
     /// <inheritdoc />
     public void Item(in XdmItem item)

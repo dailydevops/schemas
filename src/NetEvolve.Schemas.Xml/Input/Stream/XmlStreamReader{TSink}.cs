@@ -55,6 +55,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     private readonly ArrayPool<byte> _bytePool;
     private readonly ArrayPool<char> _charPool;
     private readonly XmlParser _parser;
+    private readonly DtdDoctypeHandler? _doctype;
     private TSink _sink;
     private byte[]? _bytes;
     private PooledBuffer<char>? _chars;
@@ -67,6 +68,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     private long _fed;
     private State _state;
     private bool _released;
+    private bool _disposePending;
 
     /// <summary>Initializes a new instance of the <see cref="XmlStreamReader{TSink}"/> class.</summary>
     /// <param name="stream">The stream to read from its current position; it must be readable.</param>
@@ -118,13 +120,15 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
                 options.RecordDeclarationFacts
             )
             : null;
+        _doctype = doctype;
         _parser = new XmlParser(
             _limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(_limits, doctype),
             options.AllowXml11Declaration,
             options.XmlId,
-            options.NameEdition
+            options.NameEdition,
+            stripByteOrderMark: false
         );
     }
 
@@ -169,6 +173,9 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         }
 
         _state = State.Running;
+        // The external subset and the external entities are loaded inside this read and observe its token.
+        _doctype?.Token = cancellationToken;
+
         try
         {
             _status = await ReadCoreAsync(cancellationToken).ConfigureAwait(false);
@@ -183,13 +190,26 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
         finally
         {
             Release();
+            if (_disposePending)
+            {
+                // Dispose ran while this read was running: the buffers and the stream were still in use then.
+                _state = State.Disposed;
+                if (!_leaveOpen)
+                {
+#if NETSTANDARD2_0
+                    _stream.Dispose();
+#else
+                    await _stream.DisposeAsync().ConfigureAwait(false);
+#endif
+                }
+            }
         }
     }
 
     /// <summary>Returns the buffers and, unless the stream was left open, disposes the stream.</summary>
     public void Dispose()
     {
-        if (_state == State.Disposed)
+        if (_state == State.Disposed || DeferWhileRunning())
         {
             return;
         }
@@ -206,7 +226,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     /// <returns>A task that completes when the stream is disposed.</returns>
     public ValueTask DisposeAsync()
     {
-        if (_state == State.Disposed)
+        if (_state == State.Disposed || DeferWhileRunning())
         {
             return default;
         }
@@ -225,6 +245,19 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
 #else
         return _stream.DisposeAsync();
 #endif
+    }
+
+    // A running read still uses the buffers and the stream: the read releases them when it ends.
+    private bool DeferWhileRunning()
+    {
+        if (_state != State.Running)
+        {
+            return false;
+        }
+
+        _disposePending = true;
+
+        return true;
     }
 
     private static ObjectDisposedException Disposed() => new(nameof(XmlStreamReader<TSink>));

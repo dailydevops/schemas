@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
@@ -21,12 +22,19 @@ internal sealed partial class ResolveRun : IProblemSink
     private readonly bool _xsltBinding;
     private readonly List<InclusionModule> _modules = [];
     private readonly Dictionary<SchematronNode, InclusionModule> _children = [];
+    private readonly CancellationToken _cancellationToken;
     private bool _failed;
     private bool _limitReported;
     private bool _hasTopLevelExtends;
 
-    internal ResolveRun(SchematronSchema schema, IModuleLoader loader, IProblemSink problems)
+    internal ResolveRun(
+        SchematronSchema schema,
+        IModuleLoader loader,
+        IProblemSink problems,
+        CancellationToken cancellationToken = default
+    )
     {
+        _cancellationToken = cancellationToken;
         _schema = schema;
         _loader = loader;
         _problems = problems;
@@ -221,7 +229,7 @@ internal sealed partial class ResolveRun : IProblemSink
         }
 
         var reference = new ModuleReference(kind, href, _modules[parent].SystemId, at);
-        if (!_loader.TryLoad(in reference, default, out var loaded, out var problem))
+        if (!_loader.TryLoad(in reference, _cancellationToken, out var loaded, out var problem))
         {
             Add(in problem);
             return;

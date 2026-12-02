@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt;
 
 using System;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 /// <summary>
@@ -25,12 +26,29 @@ internal sealed class XsltCallDepth
     /// <summary>Gets the number of evaluations that are active now.</summary>
     internal int Current { get; private set; }
 
-    /// <summary>Gets a value indicating whether another nested evaluation would exceed the limit.</summary>
-    internal bool IsExhausted => Current >= Max;
+    /// <summary>
+    /// Gets a value indicating whether another nested evaluation would exceed the limit, or the execution stack has too little room left
+    /// for it: the instructions between two calls need stack too, and their nesting is not charged to the counter.
+    /// </summary>
+    internal bool IsExhausted => Current >= Max || !HasStack();
 
     /// <summary>Charges one nested evaluation.</summary>
     internal void Enter() => Current++;
 
     /// <summary>Releases one nested evaluation.</summary>
     internal void Exit() => Current--;
+
+    // RuntimeHelpers.TryEnsureSufficientExecutionStack is not part of netstandard2.0.
+    private static bool HasStack()
+    {
+        try
+        {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+            return true;
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            return false;
+        }
+    }
 }

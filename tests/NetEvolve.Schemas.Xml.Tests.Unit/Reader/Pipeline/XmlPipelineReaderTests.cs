@@ -99,6 +99,38 @@ public class XmlPipelineReaderTests
     }
 
     [Test]
+    public async Task Create_SecondByteOrderMarkOnByteInput_IsContentBeforeTheRootElement()
+    {
+        byte[] utf8 = [0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF, .. "<a/>"u8];
+        byte[] utf16 = [0xFF, 0xFE, 0xFF, 0xFE, .. new UnicodeEncoding(false, false).GetBytes("<a/>")];
+
+        using var fromUtf8 = XmlPipelineReader.Create(utf8.AsSpan());
+        using var fromUtf16 = XmlPipelineReader.Create(utf16.AsSpan());
+        using var fromMemory = XmlPipelineReader.CreateFromMemory(utf8.AsMemory());
+
+        foreach (var reader in new[] { fromUtf8, fromUtf16, fromMemory })
+        {
+            var (status, _) = Pump(reader);
+
+            await Assert.That(status).IsEqualTo(XmlReadStatus.Error);
+            await Assert.That(reader.Diagnostic!.Code).IsSameReferenceAs(XmlErrorCodes.XML0018);
+        }
+    }
+
+    [Test]
+    public async Task Create_ByteOrderMarkOnCharInput_IsStrippedOnce()
+    {
+        using var single = XmlPipelineReader.Create("\uFEFF<a/>".AsSpan());
+        using var doubled = XmlPipelineReader.Create("\uFEFF\uFEFF<a/>".AsSpan());
+
+        var (singleStatus, _) = Pump(single);
+        var (doubledStatus, _) = Pump(doubled);
+
+        await Assert.That(singleStatus).IsNotEqualTo(XmlReadStatus.Error);
+        await Assert.That(doubledStatus).IsEqualTo(XmlReadStatus.Error);
+    }
+
+    [Test]
     public async Task Create_Utf16WithByteOrderMark_GivesTheCharEventStream()
     {
         const string xml = "<a b=\"é\">é</a>";

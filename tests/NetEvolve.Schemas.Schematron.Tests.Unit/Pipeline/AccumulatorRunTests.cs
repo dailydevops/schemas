@@ -301,4 +301,94 @@ public class AccumulatorRunTests
 
         await Assert.That(result.IsValid).IsFalse();
     }
+
+    [Test]
+    public async Task ValueThatGrowsPerNode_IsStoppedByTheRetainedItemLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"()\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"($value, .)\"/></xsl:accumulator>";
+        var document = "<doc>" + string.Concat(Enumerable.Repeat("<e/>", 1_500)) + "</doc>";
+
+        // 1,500 values of 1 to 1,500 items are 1.1 million retained items.
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), document);
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task ValueOfOneRuleAboveTheSequenceLimit_IsStoppedByTheLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"()\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"1 to 1000001\"/></xsl:accumulator>";
+
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task ValueOfOneInitialValueAboveTheSequenceLimit_IsStoppedByTheLimit()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"g\" initial-value=\"1 to 1000001\">"
+            + "<xsl:accumulator-rule match=\"e\" select=\"$value\"/></xsl:accumulator>";
+
+        var result = Validate(Inline("doc", "count(accumulator-after('g')) gt 0", declarations), "<doc><e/></doc>");
+
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.Issues[0].Message).Contains("the limit of 1000000 items");
+    }
+
+    [Test]
+    public async Task SingleItemValuesOverManyNodes_AreNotCountedAsRetainedSequences()
+    {
+        var document = "<doc>" + string.Concat(Enumerable.Repeat("<item/>", 3_000)) + "</doc>";
+
+        var result = Validate(Inline("doc", "accumulator-after('c') = 3000"), document);
+
+        await Assert.That(result.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task NestedAccumulatorBuild_KeepsTheContextItemOfTheOuterRuleBody()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"b\" initial-value=\"0\">"
+            + "<xsl:accumulator-rule match=\"*\"><xsl:sequence select=\"$value + 1\"/></xsl:accumulator-rule></xsl:accumulator>"
+            + "<xsl:accumulator name=\"a\" initial-value=\"''\">"
+            + "<xsl:accumulator-rule match=\"first\">"
+            + "<xsl:if test=\"accumulator-before('b') = -1\">x</xsl:if>"
+            + "<xsl:sequence select=\"local-name()\"/></xsl:accumulator-rule></xsl:accumulator>";
+        var validator = Inline("doc", "accumulator-after('a') = 'first'", declarations);
+
+        await Assert.That(Validate(validator, "<doc><first/><last/></doc>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task NestedKeyBuild_KeepsTheContextItemOfTheOuterKeyBody()
+    {
+        const string declarations =
+            "<xsl:key name=\"k2\" match=\"*\"><xsl:sequence select=\"'1'\"/></xsl:key>"
+            + "<xsl:key name=\"k1\" match=\"first\">"
+            + "<xsl:if test=\"count(key('k2', '1')) = -1\">x</xsl:if>"
+            + "<xsl:sequence select=\"local-name()\"/></xsl:key>";
+        var validator = Inline("doc", "count(key('k1', 'first')) = 1", declarations);
+
+        await Assert.That(Validate(validator, "<doc><first/><last/></doc>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task InitialValue_IsEvaluatedWithTheRootNodeAsTheContextItem()
+    {
+        const string declarations =
+            "<xsl:accumulator name=\"n\" initial-value=\"count(/*/item)\">"
+            + "<xsl:accumulator-rule match=\"item\" select=\"$value - 1\"/></xsl:accumulator>";
+        var validator = Inline("doc", "accumulator-before('n') = 2 and accumulator-after('n') = 0", declarations);
+
+        await Assert.That(Validate(validator, "<doc><item/><item/></doc>").IsValid).IsTrue();
+    }
 }

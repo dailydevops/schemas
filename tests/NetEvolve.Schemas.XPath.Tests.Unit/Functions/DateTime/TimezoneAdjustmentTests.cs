@@ -167,4 +167,25 @@ public class TimezoneAdjustmentTests
                 )
             )
             .IsEqualTo("2002-03-07T02:00:00-08:00");
+
+    [Test]
+    [Arguments("-0001-12-31T23:00:00Z", "PT2H", "0001-01-01T01:00:00+02:00")]
+    [Arguments("-0001-02-28T23:00:00Z", "PT2H", "-0001-02-29T01:00:00+02:00")]
+    [Arguments("0001-01-01T01:00:00+02:00", "-PT2H", "-0001-12-31T21:00:00-02:00")]
+    public async Task Adjust_DateTimeAcrossTheYearZero_FollowsTheYearsWithoutAYearZero(
+        string value,
+        string timezone,
+        string expected
+    ) =>
+        await Assert
+            .That(
+                DateTimeHarness.Run("adjust-dateTime-to-timezone", "dateTime:" + value, "dayTimeDuration:" + timezone)
+            )
+            .IsEqualTo(expected);
+
+    [Test]
+    public async Task Adjust_DateAcrossTheYearZero_FollowsTheYearsWithoutAYearZero() =>
+        await Assert
+            .That(DateTimeHarness.Run("adjust-date-to-timezone", "date:0001-01-01+02:00", "dayTimeDuration:-PT2H"))
+            .IsEqualTo("-0001-12-31-02:00");
 }

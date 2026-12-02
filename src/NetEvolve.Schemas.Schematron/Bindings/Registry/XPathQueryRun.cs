@@ -8,6 +8,8 @@ using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -38,6 +40,7 @@ internal sealed class XPathQueryRun
         IXsltFunctionRun,
         IXsltFunctionItemRun,
         IXsltGroupRun,
+        IWorkBudgetRun,
         IXsltRegexRun,
         IXPathResourceResolver
 {
@@ -61,7 +64,7 @@ internal sealed class XPathQueryRun
     private RunLoading? _loading;
 
     /// <summary>Gets or sets the work budget that every evaluation of the run charges; <see langword="null"/> for none.</summary>
-    internal XPathWorkBudget? WorkBudget
+    public XPathWorkBudget? WorkBudget
     {
         get => _workBudget;
         set
@@ -87,6 +90,9 @@ internal sealed class XPathQueryRun
 
     /// <inheritdoc />
     public XdmSequence? CurrentGroupingKey { get; set; }
+
+    /// <inheritdoc />
+    public bool ClearsGroupInTemplates { get; internal set; }
 
     /// <inheritdoc />
     public XPathRegexGroups? RegexGroups { get; set; }
@@ -351,37 +357,13 @@ internal sealed class XPathQueryRun
         }
     }
 
+    // The lexical form is parsed by the exact converter, so the value is the one of net10.0 on every target: an overflow is INF,
+    // -0 keeps its sign, and a word such as "Infinity" or a stray white space character is not a double.
     private static bool TryParseDouble(string text, out XdmItem item)
     {
-        item = default;
-        double number;
-        switch (text)
-        {
-            case "INF" or "+INF":
-                number = double.PositiveInfinity;
-                break;
-            case "-INF":
-                number = double.NegativeInfinity;
-                break;
-            case "NaN":
-                number = double.NaN;
-                break;
-            default:
-                // The invariant parser also takes words such as "Infinity"; the lexical form has digits only.
-                if (
-                    text.Length == 0
-                    || text.AsSpan().IndexOfAny("INaityfn".AsSpan()) >= 0
-                    || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number)
-                )
-                {
-                    return false;
-                }
-
-                break;
-        }
-
-        item = XdmItem.FromDouble(number);
-        return true;
+        var parsed = XsdFloatingPoint.ParseDouble(text.AsSpan(), XsdVersion.V11);
+        item = parsed.Success ? XdmItem.FromDouble(parsed.Value) : default;
+        return parsed.Success;
     }
 
     public void SetValue(int slot, in XdmSequence value) => Store(slot, value);
@@ -419,6 +401,8 @@ internal sealed class XPathQueryRun
     }
 
     public void ExitFunction() => (CurrentGroup, CurrentGroupingKey, RegexGroups) = _saved.Pop();
+
+    public bool TryChargeWork(long units) => _workBudget is null || _workBudget.Charge(units);
 
     public void FailWith(in SchematronProblem problem)
     {
@@ -569,7 +553,12 @@ internal sealed class XPathQueryRun
             return existing;
         }
 
-        var context = new XPathEvaluationContext { ResourceResolver = this, WorkBudget = _workBudget };
+        var context = new XPathEvaluationContext
+        {
+            ResourceResolver = this,
+            WorkBudget = _workBudget,
+            CancellationToken = _cancellationToken,
+        };
         context.Variables.AttachSlots(_values, _bound);
         Prepare(context);
         _contexts.Add(context);
@@ -601,7 +590,7 @@ internal sealed class XPathQueryRun
         if (focus.SizeSource is { } sizeSource)
         {
             // The size source can count every item, so the size is asked only when last() is evaluated, and once.
-            context.SetContextItem(in item, position, sizeSource.GetSize);
+            context.SetContextItem(in item, position, sizeSource.SizeProvider);
         }
         else
         {

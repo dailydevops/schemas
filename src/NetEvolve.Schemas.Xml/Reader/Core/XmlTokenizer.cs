@@ -86,13 +86,15 @@ internal partial struct XmlTokenizer
     /// <param name="allowXml11Declaration">Whether the version <c>1.1</c> in the XML declaration is accepted.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     /// <param name="coarseTokens">Whether a construct that is complete in the input and far from every limit is returned as one token (<see cref="XmlTokenKind.Attribute"/>, <see cref="XmlTokenKind.StartTag"/>, <see cref="XmlTokenKind.EndTag"/>) instead of several fine grained tokens; the fine grained path stays the reference for everything else. Not for replacement text.</param>
+    /// <param name="stripByteOrderMark">Whether a U+FEFF at the start of the characters is dropped; <see langword="false"/> for characters that a decoder produced after it consumed the byte order mark, where a U+FEFF is content.</param>
     internal XmlTokenizer(
         XmlReaderLimits limits,
         bool allowDoctype,
         bool allowEntityReferences,
         bool allowXml11Declaration = false,
         bool coarseTokens = false,
-        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition,
+        bool stripByteOrderMark = true
     )
     {
         _coarse = coarseTokens;
@@ -104,7 +106,7 @@ internal partial struct XmlTokenizer
         _replacementText = false;
         _mode = Mode.Content;
         _sawSpace = false;
-        _bomPending = true;
+        _bomPending = stripByteOrderMark;
         _atStart = true;
         _quote = '\0';
         _hint = 0;

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.IdentityConstraints.Evaluation;
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
@@ -65,7 +66,9 @@ internal sealed class ConstraintSet
 
     public IdentityConstraintListener Listener(
         XsdVersion version = XsdVersion.V11,
-        ISimpleValueAssessor? assessor = null
+        ISimpleValueAssessor? assessor = null,
+        ConcurrentDictionary<IdentityConstraintDefinition, IdentityConstraintListener.Plan>? plans = null,
+        Func<IXsdComponent, bool>? sharesPlans = null
     )
     {
         var reporter = new XsdIssueReporter(_collector);
@@ -74,8 +77,12 @@ internal sealed class ConstraintSet
             definition.ResolveRefer(_registry, reporter);
         }
 
-        return new IdentityConstraintListener(assessor ?? new ScriptedAssessor(), version, declaration =>
-            _byElement.TryGetValue(declaration.Name.LocalName, out var list) ? list : null
+        return new IdentityConstraintListener(
+            assessor ?? new ScriptedAssessor(),
+            version,
+            declaration => _byElement.TryGetValue(declaration.Name.LocalName, out var list) ? list : null,
+            plans,
+            sharesPlans
         );
     }
 }
