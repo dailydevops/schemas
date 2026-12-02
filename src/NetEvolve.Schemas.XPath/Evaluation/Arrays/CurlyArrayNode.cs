@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Arrays;
 
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -25,6 +26,7 @@ internal sealed class CurlyArrayNode : ExecutableNode
         }
 
         var content = _content.Evaluate(context);
+        context.Limits.ThrowIfSequenceTooLarge(content.Count, new SourceSpan(-1, 0));
         var members = new XdmSequence[content.Count];
         for (var i = 0; i < members.Length; i++)
         {
