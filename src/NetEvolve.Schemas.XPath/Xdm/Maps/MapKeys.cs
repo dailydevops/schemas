@@ -24,6 +24,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class MapKeys
 {
+    private const int NaNHash = 0x7FF8;
+
     /// <summary>Determines whether two atomic values are the same key.</summary>
     /// <param name="left">The first key.</param>
     /// <param name="right">The second key.</param>
@@ -137,6 +139,29 @@ internal static class MapKeys
             return unchecked(((int)key.Kind * 31) + binary.GetHashCode());
         }
 
+        if (key.Kind is XdmItemKind.XsFloat or XdmItemKind.XsDouble)
+        {
+            return FloatingHash(in key);
+        }
+
+        if (key.TryGetDecimal(out _) || key.TryGetInteger(out _))
+        {
+            // The same exact value SameNumber compares, so keys that are the same key share the hash.
+            return Exact(in key).GetHashCode();
+        }
+
         return key.TryGetQName(out var name) ? name!.GetHashCode() : AtomicEquality.HashCode(in key);
+    }
+
+    private static int FloatingHash(in XdmItem key)
+    {
+        _ = NumericPromotion.TryToDouble(key, out var number);
+        if (double.IsNaN(number))
+        {
+            return NaNHash;
+        }
+
+        // The infinities equal no decimal or integer, so the double hash is enough; zero of either sign is one key.
+        return double.IsInfinity(number) ? number.GetHashCode() : Exact(in key).GetHashCode();
     }
 }
