@@ -55,6 +55,25 @@ public class ValueSpaceTests
     }
 
     [Test]
+    public async Task Hash_StringAndBinary_AreSeededPerProcess()
+    {
+        var space = Space(XsdVersion.V10);
+        var text = space.Hash(BuiltIn("string", XsdVersion.V10), "abc");
+        var octets = space.Hash(BuiltIn("hexBinary", XsdVersion.V10), "616263");
+
+        // The plain FNV-1a hash of "abc" (and of its octets) is public knowledge; a seeded hash must not equal it.
+        var plain = unchecked((int)2166136261);
+        foreach (var c in "abc")
+        {
+            plain = unchecked((plain * 16777619) ^ c);
+        }
+
+        await Assert.That(text).IsNotEqualTo(plain);
+        await Assert.That(octets).IsNotEqualTo(plain);
+        await Assert.That(space.Hash(BuiltIn("string", XsdVersion.V10), "abc")).IsEqualTo(text);
+    }
+
+    [Test]
     // decimal, integer, and the types derived from them share the decimal value space
     [Arguments("decimal", "1", "decimal", "1.0", true)]
     [Arguments("decimal", "1", "decimal", "2", false)]
