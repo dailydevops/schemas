@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Xsd.Versioning.Rules10;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -124,35 +126,33 @@ internal static class AllGroupLimits10
 
     private static void CheckMembers(ModelGroup group, bool strict, XsdIssueReporter reporter)
     {
+        // The first member of each name, so a later one finds it in constant time.
+        var firsts = new Dictionary<XPathQName, Particle>();
         for (var i = 0; i < group.Particles.Count; i++)
         {
             var member = group.Particles[i];
             if (member.Term is ElementDeclaration element)
             {
-                // An all group is no automaton, so two members of one name are checked here (cos-nonambig, both versions);
-                // groups are small, so no set.
-                for (var j = 0; j < i; j++)
+                // An all group is no automaton, so two members of one name are checked here (cos-nonambig, both versions).
+                if (!firsts.TryGetValue(element.Name, out var first))
                 {
-                    if (
-                        group.Particles[j] is { Term: ElementDeclaration earlier } first
-                        && earlier.Name == element.Name
-                    )
-                    {
-                        reporter.Report(
-                            XsdRuleCodes.CosNonambig,
-                            member.Location,
-                            "The content model is ambiguous: the element "
-                                + element.Name
-                                + " at "
-                                + first.Location
-                                + " and the element "
-                                + element.Name
-                                + " at "
-                                + member.Location
-                                + " can match the same element."
-                        );
-                        break;
-                    }
+                    firsts.Add(element.Name, member);
+                }
+                else
+                {
+                    reporter.Report(
+                        XsdRuleCodes.CosNonambig,
+                        member.Location,
+                        "The content model is ambiguous: the element "
+                            + element.Name
+                            + " at "
+                            + first.Location
+                            + " and the element "
+                            + element.Name
+                            + " at "
+                            + member.Location
+                            + " can match the same element."
+                    );
                 }
             }
 
