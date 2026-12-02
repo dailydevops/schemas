@@ -152,17 +152,35 @@ internal static class FacetFactory
     private static UnionDescriptor? UnionOf(FacetBase facts) =>
         facts.Members.Count == 0 ? null : new UnionDescriptor("union", Describe(facts.Members));
 
-    private static IDatatypeDescriptor[] Describe(IReadOnlyList<SimpleTypeDefinition> types)
+    private static IDatatypeDescriptor[] Describe(IReadOnlyList<SimpleTypeDefinition> types) =>
+        Describe(types, new Dictionary<SimpleTypeDefinition, IDatatypeDescriptor>());
+
+    // A definition that several unions share is described once: the memo keeps the work linear in the number of distinct types.
+    private static IDatatypeDescriptor[] Describe(
+        IReadOnlyList<SimpleTypeDefinition> types,
+        Dictionary<SimpleTypeDefinition, IDatatypeDescriptor> described
+    )
     {
         var descriptors = new IDatatypeDescriptor[types.Count];
         for (var i = 0; i < descriptors.Length; i++)
         {
-            descriptors[i] = types[i].ValueDescriptor
-                ?? (
-                    types[i] is { Variety: DatatypeVariety.List, ItemType: { } item }
-                        ? new ListDescriptor("list", Describe([item])[0])
-                        : new UnionDescriptor("union", Describe(types[i].MemberTypes))
-                );
+            var type = types[i];
+            if (type.ValueDescriptor is { } own)
+            {
+                descriptors[i] = own;
+            }
+            else if (!described.TryGetValue(type, out var known))
+            {
+                known = type is { Variety: DatatypeVariety.List, ItemType: { } item }
+                    ? new ListDescriptor("list", Describe([item], described)[0])
+                    : new UnionDescriptor("union", Describe(type.MemberTypes, described));
+                described.Add(type, known);
+                descriptors[i] = known;
+            }
+            else
+            {
+                descriptors[i] = known;
+            }
         }
 
         return descriptors;
