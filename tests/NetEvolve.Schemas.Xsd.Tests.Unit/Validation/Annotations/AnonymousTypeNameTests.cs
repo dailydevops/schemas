@@ -71,6 +71,29 @@ public sealed class AnonymousTypeNameTests
         await Assert.That(r.NamespaceName).StartsWith(Prefix);
     }
 
+    [Test]
+    public async Task TypeName_AnonymousType_WithAVeryLongSystemId_EscapesEveryCharacter(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var systemId = "data:application/xml," + new string('a', 70_000);
+        var (r, _, _, _) = await NamesAsync(Schema, systemId, cancellationToken);
+
+        await Assert.That(r.NamespaceName).IsEqualTo(Prefix + "data%3Aapplication%2Fxml%2C" + new string('a', 70_000));
+    }
+
+    [Test]
+    public async Task TypeName_AnonymousType_WithALoneSurrogateAndNonAscii_EscapesTheUtf8Octets(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var (r, _, _, _) = await NamesAsync(Schema, "urn:t:\u00e4-\ud800-\ud83d\ude00~_.", cancellationToken);
+
+        await Assert.That(r.NamespaceName).IsEqualTo(Prefix + "urn%3At%3A%C3%A4-%EF%BF%BD-%F0%9F%98%80~_.");
+    }
+
     private static async Task<(XsdTypeName R, XsdTypeName A, XsdTypeName N, XsdTypeName B)> NamesAsync(
         string schema,
         string? systemId,
