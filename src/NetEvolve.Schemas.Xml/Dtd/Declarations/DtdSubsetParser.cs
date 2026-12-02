@@ -27,11 +27,13 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// location of its reference, because that text has no position of its own; a parameter entity
 /// that is referenced while its own replacement text is open, directly or through others, is recursion (<c>XML0020</c>,
 /// WFC No Recursion, checked before the depth limit); an IGNORE section must end in the text that opened it; the external
-/// subset and an external parameter entity between declarations are read through a window of one unit (a declaration, a
-/// comment, a processing instruction, a conditional section opener, a reference) that is refilled chunk by chunk, so no external entity is buffered completely (design #122, D9 rule 5), and one unit is bounded
-/// by <c>MaxDoctypeLength</c> (<c>XML1115</c>); an external parameter entity that is included inside a declaration or an
-/// entity value is one unit with it and bounded the same way, and the end of a unit is found by a quote-aware scan of the
-/// raw text, so a unit whose quote or closing bracket a parameter entity supplies may be read past its end (#699); the number of declarations is bounded by <c>MaxDeclarations</c> (<c>XML1119</c>), counted over both
+/// subset and an external parameter entity are read through a window that is refilled chunk by chunk whenever a scanner
+/// reaches its end, so no external entity is buffered completely (design #122, D9 rule 5) and the end of a unit is found by
+/// parsing it, not by a scan of the raw text (#699); one unit of a subset or of an external parameter entity between
+/// declarations (a declaration, a comment, a processing instruction, a conditional section opener, a reference) is bounded
+/// by <c>MaxDoctypeLength</c> (<c>XML1115</c>), whereas an external parameter entity that is included inside a declaration
+/// or an entity value is bounded by the expansion budget (<c>MaxEntityExpansionCharacters</c>, <c>XML1109</c>) only; a
+/// literal cannot continue across the end of an included entity; the number of declarations is bounded by <c>MaxDeclarations</c> (<c>XML1119</c>), counted over both
 /// subsets and every parsed replacement text; the first declaration of an element, attribute, entity, or notation binds, so the declarations of
 /// the internal subset win over the external ones, and later ones are ignored without a report; an error is reported at the
 /// document type declaration, not at the offending offset; a public or system identifier that is present but empty reads
@@ -186,6 +188,8 @@ internal sealed partial class DtdSubsetParser
         _frameBase = _frames.Count;
         _sectionDepth = 0;
         _source = source;
+        _discarded = 0;
+        _unitFrom = -1;
         var ok = ParseDeclarations() && _error is null && (_sectionDepth == 0 || Fail(XmlErrorCodes.XML0011));
         CloseFrames();
         RestoreContext(saved);
@@ -197,8 +201,9 @@ internal sealed partial class DtdSubsetParser
     {
         while (true)
         {
+            _unitFrom = -1;
             _ = SkipPlainSpaces();
-            if ((Streaming && !EnsureUnit()) || _error is not null)
+            if (_error is not null)
             {
                 return false;
             }
@@ -211,6 +216,11 @@ internal sealed partial class DtdSubsetParser
                 }
 
                 return true;
+            }
+
+            if (_frames.Count == _frameBase)
+            {
+                _unitFrom = _discarded + _pos;
             }
 
             if (_record)
@@ -249,7 +259,7 @@ internal sealed partial class DtdSubsetParser
             return false;
         }
 
-        if (_pos >= _text.Length || _text[_pos] != ';')
+        if (!Current(';'))
         {
             return FailHere();
         }
@@ -325,18 +335,18 @@ internal sealed partial class DtdSubsetParser
     // Production 15; `<!--` is consumed.
     private bool SkipComment()
     {
-        var end = _text.IndexOf("--", _pos, StringComparison.Ordinal);
-        if (end < 0 || end + 2 >= _text.Length)
+        var end = Find("--", 0);
+        if (end < 0 || !Have(end + 3))
         {
             return Fail(XmlErrorCodes.XML0011);
         }
 
-        if (_text[end + 2] != '>')
+        if (_text[_pos + end + 2] != '>')
         {
             return Fail(XmlErrorCodes.XML0014);
         }
 
-        _pos = end + 3;
+        _pos += end + 3;
         return true;
     }
 
@@ -353,13 +363,13 @@ internal sealed partial class DtdSubsetParser
             return Fail(XmlErrorCodes.XML0015);
         }
 
-        var end = _text.IndexOf("?>", _pos, StringComparison.Ordinal);
-        if (end < 0 || (end > _pos && !IsSpace(_text[_pos])))
+        var end = Find("?>", 0);
+        if (end < 0 || (end > 0 && !IsSpace(_text[_pos])))
         {
             return Fail(XmlErrorCodes.XML0011);
         }
 
-        _pos = end + 2;
+        _pos += end + 2;
         return true;
     }
 
@@ -367,7 +377,7 @@ internal sealed partial class DtdSubsetParser
     private bool ExpectClose()
     {
         _ = SkipSpaces();
-        if (_pos < _text.Length && _text[_pos] == '>')
+        if (Current('>'))
         {
             CheckDeclarationClose();
             _pos++;

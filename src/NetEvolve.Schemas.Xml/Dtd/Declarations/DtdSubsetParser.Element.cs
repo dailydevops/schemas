@@ -143,7 +143,7 @@ internal sealed partial class DtdSubsetParser
                 break;
             }
 
-            var c = _pos < _text.Length ? _text[_pos] : '\0';
+            var c = Have(1) ? _text[_pos] : '\0';
             if (c is not (',' or '|') || (separator != '\0' && separator != c))
             {
                 return FailHere();

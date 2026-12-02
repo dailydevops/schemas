@@ -67,7 +67,7 @@ public sealed class XmlReaderLimits
     /// <summary>Gets the maximum length of the XML declaration; the default is 1,024 and the error is <see cref="XmlErrorCodes.XML1114"/>.</summary>
     public int MaxXmlDeclarationLength => _maxXmlDeclarationLength;
 
-    /// <summary>Gets the maximum length of the document type declaration, applied only with a doctype handler; the default is 1,048,576 and the error is <see cref="XmlErrorCodes.XML1115"/>.</summary>
+    /// <summary>Gets the maximum length of the document type declaration and of one unit of an external subset, applied only with a doctype handler; an external entity that is included inside a declaration or an entity value is bounded by <see cref="MaxEntityExpansionCharacters"/> instead; the default is 1,048,576 and the error is <see cref="XmlErrorCodes.XML1115"/>.</summary>
     public int MaxDoctypeLength => _maxDoctypeLength;
 
     /// <summary>Returns a copy with another <see cref="MaxDocumentCharacters"/>.</summary>

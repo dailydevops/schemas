@@ -25,7 +25,10 @@ internal sealed partial class DtdSubsetParser
         bool InExternal,
         string? BaseUri,
         ExternalSubsetText? ChildOwner,
-        DtdTextCursor Cursor
+        DtdTextCursor Cursor,
+        ExternalSubsetText? Source,
+        long Discarded,
+        long UnitFrom
     )> _frames = [];
 
     // The parameter entities whose replacement text is open, outermost first (WFC No Recursion).
@@ -36,14 +39,17 @@ internal sealed partial class DtdSubsetParser
     private int _sectionDepth;
     private bool _inExternal;
 
-    // The rest of the external entity whose text is parsed as a sequence: the window `_text` holds the unit that is parsed.
+    // The rest of the external entity whose text is `_text`, the sequence or the frame that is current: `_text` is a window
+    // that is refilled from it when a scanner reaches its end (#699). Null when the text is complete.
     private ExternalSubsetText? _source;
+
+    // The characters that refills dropped from the front of the window, and where the unit of the sequence that is parsed
+    // starts in the same count; negative when no unit is bounded (inside a frame, an IGNORE section, between units).
+    private long _discarded;
+    private long _unitFrom = -1;
 
     // The number of texts that are open around the current position: the sequences and the frames of this sequence.
     private int Nesting => _depth + _frames.Count - _frameBase;
-
-    // The window is refilled from the source only while no frame is open: a frame holds a complete text of its own.
-    private bool Streaming => _source is not null && _frames.Count == _frameBase;
 
     private (
         string Text,
@@ -54,8 +60,23 @@ internal sealed partial class DtdSubsetParser
         int FrameBase,
         int SectionDepth,
         ExternalSubsetText? Source,
-        DtdTextCursor Cursor
-    ) SaveContext() => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source, _cursor);
+        DtdTextCursor Cursor,
+        long Discarded,
+        long UnitFrom
+    ) SaveContext() =>
+        (
+            _text,
+            _pos,
+            _depth,
+            _inExternal,
+            _baseUri,
+            _frameBase,
+            _sectionDepth,
+            _source,
+            _cursor,
+            _discarded,
+            _unitFrom
+        );
 
     private void RestoreContext(
         (
@@ -67,9 +88,24 @@ internal sealed partial class DtdSubsetParser
             int FrameBase,
             int SectionDepth,
             ExternalSubsetText? Source,
-            DtdTextCursor Cursor
+            DtdTextCursor Cursor,
+            long Discarded,
+            long UnitFrom
         ) saved
-    ) => (_text, _pos, _depth, _inExternal, _baseUri, _frameBase, _sectionDepth, _source, _cursor) = saved;
+    ) =>
+        (
+            _text,
+            _pos,
+            _depth,
+            _inExternal,
+            _baseUri,
+            _frameBase,
+            _sectionDepth,
+            _source,
+            _cursor,
+            _discarded,
+            _unitFrom
+        ) = saved;
 
     private bool IsOpen(DtdEntityDeclaration entity)
     {
@@ -169,12 +205,15 @@ internal sealed partial class DtdSubsetParser
         var frame = _frames[_frames.Count - 1];
         _frames.RemoveAt(_frames.Count - 1);
         _open.RemoveAt(_open.Count - 1);
-        (_text, _pos, _inExternal, _baseUri, _cursor) = (
+        (_text, _pos, _inExternal, _baseUri, _cursor, _source, _discarded, _unitFrom) = (
             frame.Text,
             frame.Position,
             frame.InExternal,
             frame.BaseUri,
-            frame.Cursor
+            frame.Cursor,
+            frame.Source,
+            frame.Discarded,
+            frame.UnitFrom
         );
         frame.ChildOwner?.Dispose();
 
@@ -213,8 +252,13 @@ internal sealed partial class DtdSubsetParser
     }
 
     // A percent sign that is followed by a name start character begins a reference; any other one is for the caller.
-    private bool StartsReference() =>
-        _pos + 1 < _text.Length && XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos + 1)) > 0;
+    private bool StartsReference()
+    {
+        // The percent sign, and a name start character that may be a surrogate pair.
+        _ = Have(3);
+
+        return _pos + 1 < _text.Length && XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos + 1)) > 0;
+    }
 
     // Production 69 inside a declaration; the reference is at the position. The replacement text becomes the current text
     // until its end; an undeclared entity is skipped (VC Entity Declared), an external one is read through the loader.
@@ -270,12 +314,10 @@ internal sealed partial class DtdSubsetParser
                     return false;
                 }
 
-                if (!owner!.TryReadAll(_limits.MaxDoctypeLength, out text, out var readError))
-                {
-                    return Fail(readError!);
-                }
-
-                baseUri = owner.BaseUri;
+                // The entity is read through a window of its own while it is scanned; its characters are charged to the
+                // expansion budget by the frame, so no other bound applies (#699).
+                text = string.Empty;
+                baseUri = owner!.BaseUri;
                 cursor = new DtdTextCursor(baseUri, 1, 1);
             }
             else if (!Charge(text.Length))
@@ -283,10 +325,18 @@ internal sealed partial class DtdSubsetParser
                 return Fail(XmlErrorCodes.XML1109);
             }
 
-            _frames.Add((_text, _pos, _inExternal, _baseUri, owner, _cursor));
+            _frames.Add((_text, _pos, _inExternal, _baseUri, owner, _cursor, _source, _discarded, _unitFrom));
             _open.Add(entity);
+            (_text, _pos, _baseUri, _cursor, _source, _discarded, _unitFrom) = (
+                text!,
+                0,
+                baseUri,
+                cursor,
+                owner,
+                0,
+                -1
+            );
             owner = null;
-            (_text, _pos, _baseUri, _cursor) = (text!, 0, baseUri, cursor);
 
             return true;
         }
@@ -352,9 +402,7 @@ internal sealed partial class DtdSubsetParser
                 return false;
             }
 
-            return opened!.TryReadAll(_limits.MaxDoctypeLength, out var text, out var readError)
-                ? AppendEntityValue(builder, text!, inner)
-                : Fail(readError!);
+            return AppendStreamed(builder, opened!, inner);
         }
         finally
         {
@@ -428,6 +476,7 @@ internal sealed partial class DtdSubsetParser
     private bool SkipIgnoredContents()
     {
         var level = 1;
+        _unitFrom = -1;
         var open = _text.IndexOf("<![", _pos, StringComparison.Ordinal);
         while (level > 0)
         {
@@ -442,7 +491,7 @@ internal sealed partial class DtdSubsetParser
                     open = _text.IndexOf("<![", _pos, StringComparison.Ordinal);
                 }
 
-                if (!Streaming || _source!.IsEnd)
+                if (_source is not { IsEnd: false })
                 {
                     return Fail(XmlErrorCodes.XML0011);
                 }
@@ -477,35 +526,102 @@ internal sealed partial class DtdSubsetParser
         return true;
     }
 
-    // Makes the window hold the whole unit that starts at the position (a declaration, a comment, a processing instruction,
-    // the opener of a conditional section, a reference), or the end of the entity. The unit is bounded by MaxDoctypeLength
-    // (XML1115, design #108 AP12): a window that holds more than that without a complete unit is an error.
-    private bool EnsureUnit()
+    // Appends the replacement text of an external entity to an entity value chunk by chunk (section 4.4.5): the entity is not
+    // buffered completely. A reference that the end of a chunk cuts stays behind until more text arrives; while it is held,
+    // the text is looked at again only when it has doubled, so the work stays linear.
+    private bool AppendStreamed(StringBuilder builder, ExternalSubsetText entity, int level)
     {
-        while (true)
+        var pending = new StringBuilder();
+        var held = 0;
+        bool more;
+        do
         {
-            _ = SkipPlainSpaces();
-            if (_source!.IsEnd || IsUnitComplete(_text.AsSpan(_pos)))
+            more = entity.TryAppend(pending);
+            if (more && pending.Length < 2 * held)
             {
-                return _error is null;
+                continue;
             }
 
-            if (_text.Length - _pos >= _limits.MaxDoctypeLength)
+            var window = pending.ToString();
+            var end = more ? CompleteLength(window) : window.Length;
+            if (!AppendEntityValue(builder, end == window.Length ? window : window.Substring(0, end), level))
             {
-                return Fail(XmlErrorCodes.XML1115);
+                return false;
             }
 
+            held = window.Length - end;
+            _ = pending.Clear().Append(window, end, held);
+        } while (more);
+
+        return entity.Error is null || Fail(entity.Error);
+    }
+
+    // The length of the part of `window` that ends before a reference whose semicolon has not arrived yet.
+    private static int CompleteLength(string window)
+    {
+        for (var start = window.Length - 1; start >= 0; start--)
+        {
+            if (window[start] is '&' or '%')
+            {
+                return window.AsSpan(start).IndexOf(';') < 0 ? start : window.Length;
+            }
+        }
+
+        return window.Length;
+    }
+
+    // Makes `count` characters available from the position by refilling the window, unless the text ends first or an error
+    // is reported; false when fewer are available. The position and every index of the window change by a refill, so a
+    // caller keeps offsets from the position, never indices.
+    private bool Have(int count)
+    {
+        while (_text.Length - _pos < count && _source is { IsEnd: false } && _error is null)
+        {
             if (!Refill())
             {
                 return false;
             }
         }
+
+        return _text.Length - _pos >= count;
+    }
+
+    // The offset from the position of `marker` at or after the offset `from`, refilling the window until it shows up; -1 when
+    // the text ends first. A marker may be cut by the end of the window, so the search resumes before it.
+    private int Find(string marker, int from)
+    {
+        while (true)
+        {
+            var at = _text.IndexOf(marker, _pos + from, StringComparison.Ordinal);
+            if (at >= 0)
+            {
+                return at - _pos;
+            }
+
+            if (_source is not { IsEnd: false } || _error is not null)
+            {
+                return -1;
+            }
+
+            from = Math.Max(from, _text.Length - _pos - marker.Length + 1);
+            if (!Refill())
+            {
+                return -1;
+            }
+        }
     }
 
     // Replaces the window with its unread rest and the next chunks of the source, at least doubling the rest so that the
-    // work stays linear in the length of the unit.
+    // work stays linear in the length of the token. A unit of the sequence is bounded by MaxDoctypeLength (XML1115, design
+    // #108 AP12): the window reaches its end inside the unit, so a unit that has that length is an error. An entity that is
+    // included inside a declaration has no such bound: the frame charges its characters to the expansion budget (#699).
     private bool Refill()
     {
+        if (_unitFrom >= 0 && _discarded + _text.Length - _unitFrom >= _limits.MaxDoctypeLength)
+        {
+            return Fail(XmlErrorCodes.XML1115);
+        }
+
         var rest = _text.Length - _pos;
         _ = Here();
         var builder = new StringBuilder(_text, _pos, rest, rest + RefillCapacity);
@@ -517,6 +633,7 @@ internal sealed partial class DtdSubsetParser
             }
         } while (builder.Length < 2 * rest);
 
+        _discarded += _pos;
         _text = builder.ToString();
         _pos = 0;
         _cursor.Restart();
@@ -524,67 +641,5 @@ internal sealed partial class DtdSubsetParser
         return _source.Error is null || Fail(_source.Error);
     }
 
-    // The shortest text that tells the kinds of unit apart is `<!NOTATION`.
-    private const int UnitHead = 10;
     private const int RefillCapacity = 4096;
-
-    // Tells whether `rest`, which starts with a unit, holds the unit completely: a comment up to its `--`, a processing
-    // instruction up to `?>`, a conditional section opener up to its second `[`, a declaration up to its `>` outside the
-    // literals, a reference up to its `;`. Anything else is complete: the parser reports it.
-    private bool IsUnitComplete(ReadOnlySpan<char> rest)
-    {
-        if (rest.Length < UnitHead)
-        {
-            return false;
-        }
-
-        if (rest[0] == '%')
-        {
-            var length = XmlNameClass.NameLength(_nameEdition, rest.Slice(1));
-
-            return length == 0 || 1 + length < rest.Length;
-        }
-
-        if (rest.StartsWith("<!--".AsSpan()))
-        {
-            var end = rest.Slice(4).IndexOf("--".AsSpan());
-
-            return end >= 0 && 4 + end + 2 < rest.Length;
-        }
-
-        if (rest.StartsWith("<?".AsSpan()))
-        {
-            return rest.Slice(2).IndexOf("?>".AsSpan()) >= 0;
-        }
-
-        if (rest.StartsWith("<![".AsSpan()))
-        {
-            return rest.Slice(3).IndexOf('[') >= 0;
-        }
-
-        if (!rest.StartsWith("<!".AsSpan()))
-        {
-            return true;
-        }
-
-        var quote = '\0';
-        for (var i = 2; i < rest.Length; i++)
-        {
-            var c = rest[i];
-            if (quote != '\0')
-            {
-                quote = c == quote ? '\0' : quote;
-            }
-            else if (c is '"' or '\'')
-            {
-                quote = c;
-            }
-            else if (c == '>')
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }

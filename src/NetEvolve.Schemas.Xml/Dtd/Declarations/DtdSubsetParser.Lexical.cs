@@ -26,13 +26,20 @@ internal sealed partial class DtdSubsetParser
     // White space only.
     private bool SkipPlainSpaces()
     {
-        var start = _pos;
-        while (_pos < _text.Length && IsSpace(_text[_pos]))
+        var any = false;
+        while (true)
         {
-            _pos++;
-        }
+            while (_pos < _text.Length && IsSpace(_text[_pos]))
+            {
+                _pos++;
+                any = true;
+            }
 
-        return _pos > start;
+            if (_pos < _text.Length || !Have(1))
+            {
+                return any;
+            }
+        }
     }
 
     // White space inside a declaration; in external text a parameter-entity reference is included with the white space
@@ -48,6 +55,11 @@ internal sealed partial class DtdSubsetParser
 
     private bool Match(string keyword)
     {
+        if (_text.Length - _pos < keyword.Length)
+        {
+            _ = Have(keyword.Length);
+        }
+
         if (string.CompareOrdinal(_text, _pos, keyword, 0, keyword.Length) != 0)
         {
             return false;
@@ -57,13 +69,30 @@ internal sealed partial class DtdSubsetParser
         return true;
     }
 
-    private bool Current(char c) => _pos < _text.Length && _text[_pos] == c;
+    private bool Current(char c) => (_pos < _text.Length || Have(1)) && _text[_pos] == c;
 
     // Production 5.
     private bool ScanName(out string name)
     {
         name = string.Empty;
         var length = XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos));
+
+        // The name may go on in the next chunk; its last character may begin a surrogate pair.
+        while (
+            length + 1 >= _text.Length - _pos
+            && length <= _limits.MaxNameLength
+            && _source is { IsEnd: false }
+            && _error is null
+        )
+        {
+            if (!Refill())
+            {
+                return false;
+            }
+
+            length = XmlNameClass.NameLength(_nameEdition, _text.AsSpan(_pos));
+        }
+
         if (length == 0)
         {
             return FailHere();
@@ -87,22 +116,38 @@ internal sealed partial class DtdSubsetParser
     private bool ScanNmtoken(out string token)
     {
         token = string.Empty;
-        var start = _pos;
-        while (_pos < _text.Length)
+
+        // The length so far, from the position: a refill moves the window but keeps the position at its start.
+        var length = 0;
+        while (true)
         {
-            var c = _text[_pos];
-            if (char.IsHighSurrogate(c) && _pos + 1 < _text.Length && char.IsLowSurrogate(_text[_pos + 1]))
+            if (_pos + length + 1 >= _text.Length)
             {
-                if (!XmlNameClass.IsNameChar(_nameEdition, char.ConvertToUtf32(c, _text[_pos + 1])))
+                _ = Have(length + 2);
+            }
+
+            if (_pos + length >= _text.Length)
+            {
+                break;
+            }
+
+            var c = _text[_pos + length];
+            if (
+                char.IsHighSurrogate(c)
+                && _pos + length + 1 < _text.Length
+                && char.IsLowSurrogate(_text[_pos + length + 1])
+            )
+            {
+                if (!XmlNameClass.IsNameChar(_nameEdition, char.ConvertToUtf32(c, _text[_pos + length + 1])))
                 {
                     break;
                 }
 
-                _pos += 2;
+                length += 2;
             }
             else if (XmlNameClass.IsNameChar(_nameEdition, c))
             {
-                _pos++;
+                length++;
             }
             else
             {
@@ -110,17 +155,18 @@ internal sealed partial class DtdSubsetParser
             }
         }
 
-        if (_pos == start)
+        if (length == 0)
         {
             return FailHere();
         }
 
-        if (_pos - start > _limits.MaxNameLength)
+        if (length > _limits.MaxNameLength)
         {
             return Fail(XmlErrorCodes.XML1105);
         }
 
-        token = _text.Substring(start, _pos - start);
+        token = _text.Substring(_pos, length);
+        _pos += length;
         return true;
     }
 
@@ -128,15 +174,27 @@ internal sealed partial class DtdSubsetParser
     private bool ScanQuoted(out string value)
     {
         value = string.Empty;
-        if (_pos >= _text.Length || _text[_pos] is not ('"' or '\''))
+        if (!Have(1) || _text[_pos] is not ('"' or '\''))
         {
             return FailHere();
         }
 
-        var close = _text.AsSpan(_pos + 1).IndexOf(_text[_pos]);
-        if (close < 0)
+        // The offset of the closing quote from the first character of the literal; the window may be refilled while it is looked for.
+        var quote = _text[_pos];
+        var close = _text.AsSpan(_pos + 1).IndexOf(quote);
+        while (close < 0)
         {
-            return Fail(XmlErrorCodes.XML0011);
+            var scanned = _text.Length - _pos - 1;
+            if (_source is not { IsEnd: false } || _error is not null || !Refill())
+            {
+                return Fail(XmlErrorCodes.XML0011);
+            }
+
+            close = _text.AsSpan(_pos + 1 + scanned).IndexOf(quote);
+            if (close >= 0)
+            {
+                close += scanned;
+            }
         }
 
         value = _text.Substring(_pos + 1, close);
@@ -190,7 +248,7 @@ internal sealed partial class DtdSubsetParser
         }
 
         publicId = pub;
-        if (!SkipSpaces() || _pos >= _text.Length || _text[_pos] is not ('"' or '\''))
+        if (!SkipSpaces() || !Have(1) || _text[_pos] is not ('"' or '\''))
         {
             // A notation may carry only the public identifier (production 83); the declaration ends after optional white space.
             return publicOnly || FailHere();
@@ -322,6 +380,16 @@ internal sealed partial class DtdSubsetParser
         var i = 0;
         while (i < raw.Length)
         {
+            // The text up to the next reference is appended in one piece.
+            var run = raw.AsSpan(i).IndexOfAny('%', '&');
+            if (run != 0)
+            {
+                var count = run < 0 ? raw.Length - i : run;
+                _ = builder.Append(raw, i, count);
+                i += count;
+                continue;
+            }
+
             if (raw[i] == '%')
             {
                 if (!_inExternal)
@@ -335,12 +403,6 @@ internal sealed partial class DtdSubsetParser
                 }
 
                 i = included;
-                continue;
-            }
-
-            if (raw[i] != '&')
-            {
-                _ = builder.Append(raw[i++]);
                 continue;
             }
 
