@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 
 using System;
-using System.Globalization;
 using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
@@ -327,7 +326,9 @@ public static class DecimalArithmetic
             return value.Sign < 0 ? -rounded : rounded;
         }
 
-        return double.Parse(value.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        // The library's own rounding, so that every target framework gives the same result.
+        var wide = BinaryFloat.Round(BigInteger.Abs(value.Mantissa), -value.Scale, false);
+        return value.Sign < 0 ? -wide : wide;
     }
 
     /// <summary>Converts a <see cref="decimal"/> exactly.</summary>
