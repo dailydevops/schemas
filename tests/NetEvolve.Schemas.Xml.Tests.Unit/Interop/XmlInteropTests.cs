@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
@@ -394,6 +395,46 @@ public class XmlInteropTests
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXmlReader(default));
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXDocument(default));
         _ = Assert.Throws<ArgumentNullException>(() => XmlInterop.ToXmlDocument(default));
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceBelowAGeneratedDefault_UndeclaresTheDefault(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        XNamespace n = "urn:n";
+        var built = new XDocument(new XElement(n + "a", new XElement("b")));
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><b xmlns=\"\"/></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
+        var b = FindElement(tree.Document, tree, "b");
+        await Assert.That(XmlInterop.ToXDocument(b).Root!.GetDefaultNamespace()).IsEqualTo(XNamespace.None);
+    }
+
+    [Test]
+    public async Task FromXDocument_ElementInNoNamespaceBelowAnExplicitDefault_UndeclaresTheDefault(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var built = new XDocument(
+            new XElement(
+                XNamespace.Get("urn:n") + "a",
+                new XAttribute("xmlns", "urn:n"),
+                new XElement(XNamespace.Get("urn:n") + "m", new XElement("b", new XElement("c")))
+            )
+        );
+
+        var tree = XmlInterop.FromXDocument(built);
+
+        var parsed = XmlInterop.FromXDocument(LoadX("<a xmlns=\"urn:n\"><m><b xmlns=\"\"><c/></b></m></a>"));
+        await Assert.That(Dump(tree)).IsEqualTo(Dump(parsed));
         await Task.CompletedTask;
     }
 }
