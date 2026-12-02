@@ -1,8 +1,8 @@
 namespace NetEvolve.Schemas.Xsd.Derivation.Types;
 
 using System.Collections.Generic;
-using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
 
@@ -25,17 +25,15 @@ internal static class ParticleExpansion
         }
 
         var rule = XsdRuleCodes.EngineRules[0];
-        throw new SchemaCompilationException(
-            [
-                new ValidationIssue(
-                    rule.Code,
-                    rule.DefaultSeverity,
-                    $"The content model has more than {CountingAutomatonCompiler.MaxPositions} nodes after the group references are expanded.",
-                    particle.Location,
-                    rule.Id
-                ),
-            ]
-        );
+        throw new SchemaCompilationException([
+            new ValidationIssue(
+                rule.Code,
+                rule.DefaultSeverity,
+                $"The content model has more than {CountingAutomatonCompiler.MaxPositions} nodes after the group references are expanded.",
+                particle.Location,
+                rule.Id
+            ),
+        ]);
     }
 
     // Counts every node once per reference and stops adding at the ceiling; a group on the path (a circular definition, which the
