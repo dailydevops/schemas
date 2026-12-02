@@ -8,6 +8,8 @@ using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -351,37 +353,13 @@ internal sealed class XPathQueryRun
         }
     }
 
+    // The lexical form is parsed by the exact converter, so the value is the one of net10.0 on every target: an overflow is INF,
+    // -0 keeps its sign, and a word such as "Infinity" or a stray white space character is not a double.
     private static bool TryParseDouble(string text, out XdmItem item)
     {
-        item = default;
-        double number;
-        switch (text)
-        {
-            case "INF" or "+INF":
-                number = double.PositiveInfinity;
-                break;
-            case "-INF":
-                number = double.NegativeInfinity;
-                break;
-            case "NaN":
-                number = double.NaN;
-                break;
-            default:
-                // The invariant parser also takes words such as "Infinity"; the lexical form has digits only.
-                if (
-                    text.Length == 0
-                    || text.AsSpan().IndexOfAny("INaityfn".AsSpan()) >= 0
-                    || !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number)
-                )
-                {
-                    return false;
-                }
-
-                break;
-        }
-
-        item = XdmItem.FromDouble(number);
-        return true;
+        var parsed = XsdFloatingPoint.ParseDouble(text.AsSpan(), XsdVersion.V11);
+        item = parsed.Success ? XdmItem.FromDouble(parsed.Value) : default;
+        return parsed.Success;
     }
 
     public void SetValue(int slot, in XdmSequence value) => Store(slot, value);
