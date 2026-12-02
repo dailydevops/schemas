@@ -322,8 +322,17 @@ internal sealed class XsltAccumulatorProvider
         }
         else
         {
+            // A nested build that starts inside the body shares the frame, so the focus of the caller is restored.
+            var outer = _frame.Focus;
             _frame.Focus = focus;
-            status = rule.Body!.TryExecute(_frame, sink);
+            try
+            {
+                status = rule.Body!.TryExecute(_frame, sink);
+            }
+            finally
+            {
+                _frame.Focus = outer;
+            }
         }
 
         if (status == QueryStatus.Problem)
