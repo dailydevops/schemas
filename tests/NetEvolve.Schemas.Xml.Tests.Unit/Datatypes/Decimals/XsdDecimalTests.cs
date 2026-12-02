@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Decimals;
 using System;
 using System.Globalization;
 using System.Numerics;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 
@@ -295,5 +296,18 @@ public class XsdDecimalTests
         await Assert.That(over.ToString()).IsEqualTo("18446744073709551616");
         await Assert.That(max.Add(P("1"))).IsEqualTo(over);
         await Assert.That(max.CompareTo(over)).IsEqualTo(-1);
+    }
+
+    [Test]
+    public async Task CompareTo_AtTheMinimumScale_OrdersByTheTrueExponent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // 1 x 10^2147483648: the exponent does not fit an int, so a 32-bit subtraction wraps to a negative value.
+        var huge = new XsdDecimal(BigInteger.One, int.MinValue);
+        var one = new XsdDecimal(BigInteger.One, 0);
+
+        await Assert.That(huge.CompareTo(one)).IsEqualTo(1);
+        await Assert.That(one.CompareTo(huge)).IsEqualTo(-1);
     }
 }
