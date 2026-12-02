@@ -8,5 +8,5 @@ internal interface IFocusSizeSource
     int GetSize();
 
     /// <summary>Gets <see cref="GetSize"/> as a delegate; implementers cache it so a focus does not allocate one per evaluation.</summary>
-    Func<int> SizeProvider => GetSize;
+    Func<int> SizeProvider { get; }
 }
