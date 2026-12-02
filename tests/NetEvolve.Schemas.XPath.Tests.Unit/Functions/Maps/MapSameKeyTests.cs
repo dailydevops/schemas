@@ -15,6 +15,41 @@ public class MapSameKeyTests
     [Arguments("xs:integer(1)", "xs:byte(1)", "boolean:True")]
     [Arguments("0e0", "-0e0", "boolean:True")]
     [Arguments("1", "2", "boolean:False")]
+    [Arguments("0.1", "0.1e0", "boolean:False")]
+    [Arguments("16777217", "xs:float('16777216')", "boolean:False")]
+    [Arguments("16777216", "xs:float('16777216')", "boolean:True")]
+    [Arguments("0.5", "0.5e0", "boolean:True")]
+    [Arguments("0.50", "0.5", "boolean:True")]
+    [Arguments("xs:float('0.1')", "xs:double('0.1')", "boolean:False")]
+    [Arguments("xs:float('INF')", "xs:double('INF')", "boolean:True")]
+    [Arguments("xs:float('INF')", "1", "boolean:False")]
+    [Arguments(
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('2' || string-join((1 to 400) ! '0'))",
+        "boolean:False"
+    )]
+    [Arguments(
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:integer('2' || string-join((1 to 400) ! '0'))",
+        "boolean:False"
+    )]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
+    [Arguments("xs:decimal('1' || string-join((1 to 400) ! '0'))", "xs:double('INF')", "boolean:False")]
+    [Arguments("xs:integer('1' || string-join((1 to 400) ! '0'))", "xs:double('INF')", "boolean:False")]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
     [Arguments("1", "'1'", "boolean:False")]
     [Arguments("1", "xs:untypedAtomic('1')", "boolean:False")]
     [Arguments("1", "true()", "boolean:False")]

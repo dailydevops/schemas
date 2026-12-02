@@ -1,6 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Xdm.Maps;
 
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
+using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Sequences;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -11,7 +14,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Numbers are the same key when they are equal after type promotion, and NaN is the same key as NaN. <c>xs:string</c>,
+/// Numbers are the same key when they are mathematically equal (compared as exact decimals, without a lossy promotion to double),
+/// and NaN is the same key as NaN. <c>xs:string</c>,
 /// <c>xs:untypedAtomic</c>, and <c>xs:anyURI</c> are one group compared by codepoint. Two date and time values of the same type are the
 /// same key when they have the same instant and either both or neither have a timezone, so a value without a timezone is never the same
 /// key as a value with one (the implicit timezone plays no part). The three duration types are compared by their months and seconds,
@@ -46,7 +50,54 @@ internal static class MapKeys
             return right.TryGetQName(out var n) && m!.Equals(n);
         }
 
-        return AtomicEquality.AreEqual(in left, in right, nanEqual: true);
+        return IsNumeric(in left) && IsNumeric(in right)
+            ? SameNumber(in left, in right)
+            : AtomicEquality.AreEqual(in left, in right, nanEqual: true);
+    }
+
+    private static bool IsNumeric(in XdmItem item) =>
+        item.Kind is XdmItemKind.XsInteger or XdmItemKind.XsDecimal or XdmItemKind.XsFloat or XdmItemKind.XsDouble;
+
+    // Numbers are the same key only when they are mathematically equal: no promotion to double, which would merge 0.1 and 0.1e0.
+    private static bool SameNumber(in XdmItem left, in XdmItem right)
+    {
+        var leftFloat = left.Kind is XdmItemKind.XsFloat or XdmItemKind.XsDouble;
+        var rightFloat = right.Kind is XdmItemKind.XsFloat or XdmItemKind.XsDouble;
+        if (leftFloat && rightFloat)
+        {
+            // A float widens to double exactly, so the doubles decide; NaN is the same key as NaN.
+            _ = NumericPromotion.TryToDouble(left, out var a);
+            _ = NumericPromotion.TryToDouble(right, out var b);
+            return a == b || (double.IsNaN(a) && double.IsNaN(b));
+        }
+
+        if (leftFloat || rightFloat)
+        {
+            var number = leftFloat ? left : right;
+            _ = NumericPromotion.TryToDouble(number, out var d);
+            // NaN and the infinities equal no decimal or integer.
+            return !double.IsNaN(d) && !double.IsInfinity(d) && Exact(in left).CompareTo(Exact(in right)) == 0;
+        }
+
+        return left.TryGetInteger(out var i) && right.TryGetInteger(out var j)
+            ? i == j
+            : Exact(in left).CompareTo(Exact(in right)) == 0;
+    }
+
+    private static XsdDecimal Exact(in XdmItem item)
+    {
+        if (item.TryGetDecimal(out var number))
+        {
+            return number;
+        }
+
+        if (item.TryGetInteger(out var integer))
+        {
+            return new XsdDecimal(integer, 0);
+        }
+
+        _ = NumericPromotion.TryToDouble(item, out var promoted);
+        return DecimalArithmetic.FromDouble(promoted).Value;
     }
 
     private static bool SameMoment(in XsdDateTime a, in XsdDateTime b)
