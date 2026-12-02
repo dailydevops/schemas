@@ -452,7 +452,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     {
         // An element that a splice copies counts against the budget of the run: a source document of MaxInputSize characters holds at
         // most one element per four characters (<a/>), so the expansion may not exceed what such a document could carry.
-        if (_path.Count > 0 && ++_splicedElements > _owner.Limits.MaxInputSize / MinElementLength)
+        if (_active.Count > 0 && ++_splicedElements > _owner.Limits.MaxInputSize / MinElementLength)
         {
             Fail(
                 CoreDiagnosticCodes.InputSizeLimitExceeded,
