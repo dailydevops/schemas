@@ -23,13 +23,33 @@ public class MapSameKeyTests
     [Arguments("xs:float('0.1')", "xs:double('0.1')", "boolean:False")]
     [Arguments("xs:float('INF')", "xs:double('INF')", "boolean:True")]
     [Arguments("xs:float('INF')", "1", "boolean:False")]
-    [Arguments("xs:decimal('1' || string-join((1 to 400) ! '0'))", "xs:decimal('2' || string-join((1 to 400) ! '0'))", "boolean:False")]
-    [Arguments("xs:decimal('1' || string-join((1 to 400) ! '0'))", "xs:decimal('1' || string-join((1 to 400) ! '0'))", "boolean:True")]
-    [Arguments("xs:integer('1' || string-join((1 to 400) ! '0'))", "xs:integer('2' || string-join((1 to 400) ! '0'))", "boolean:False")]
-    [Arguments("xs:integer('1' || string-join((1 to 400) ! '0'))", "xs:integer('1' || string-join((1 to 400) ! '0'))", "boolean:True")]
+    [Arguments(
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('2' || string-join((1 to 400) ! '0'))",
+        "boolean:False"
+    )]
+    [Arguments(
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:integer('2' || string-join((1 to 400) ! '0'))",
+        "boolean:False"
+    )]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
     [Arguments("xs:decimal('1' || string-join((1 to 400) ! '0'))", "xs:double('INF')", "boolean:False")]
     [Arguments("xs:integer('1' || string-join((1 to 400) ! '0'))", "xs:double('INF')", "boolean:False")]
-    [Arguments("xs:integer('1' || string-join((1 to 400) ! '0'))", "xs:decimal('1' || string-join((1 to 400) ! '0'))", "boolean:True")]
+    [Arguments(
+        "xs:integer('1' || string-join((1 to 400) ! '0'))",
+        "xs:decimal('1' || string-join((1 to 400) ! '0'))",
+        "boolean:True"
+    )]
     [Arguments("1", "'1'", "boolean:False")]
     [Arguments("1", "xs:untypedAtomic('1')", "boolean:False")]
     [Arguments("1", "true()", "boolean:False")]
