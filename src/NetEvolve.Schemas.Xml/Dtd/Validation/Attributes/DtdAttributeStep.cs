@@ -89,6 +89,7 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             }
         }
 
+        var budget = new DtdExpansionBudget(_limits);
         foreach (var pair in lists)
         {
             if (!declarations.Elements.ContainsKey(pair.Key))
@@ -102,7 +103,11 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             }
 
             _ = _elementNames.TryIntern(pair.Key.AsSpan(), out var symbol);
-            _rules[symbol.Value] = Compile(context, pair.Key, pair.Value);
+            _rules[symbol.Value] = Compile(context, pair.Key, pair.Value, budget);
+            if (context.IsStopped)
+            {
+                break;
+            }
         }
     }
 
@@ -154,7 +159,8 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     private ElementRules Compile(
         DtdValidationContext context,
         string element,
-        IReadOnlyList<DtdAttributeDefinition> definitions
+        IReadOnlyList<DtdAttributeDefinition> definitions,
+        DtdExpansionBudget budget
     )
     {
         var fixedValues = new string?[definitions.Count];
@@ -175,10 +181,19 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
                     definition.Type,
                     context.Declarations,
                     _limits,
+                    budget,
                     out var normalized
                 )
             )
             {
+                if (budget.IsExhausted)
+                {
+                    // The defaults of the document together exceed the budget of the entity expansion.
+                    context.Stop(XmlErrorCodes.XML1109, default);
+
+                    break;
+                }
+
                 continue;
             }
 

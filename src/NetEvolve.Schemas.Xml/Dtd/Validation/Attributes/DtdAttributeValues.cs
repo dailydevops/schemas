@@ -140,13 +140,31 @@ internal static class DtdAttributeValues
         IDtdDeclarations declarations,
         XmlReaderLimits limits,
         out string value
+    ) => TryNormalizeDefault(literal, type, declarations, limits, new DtdExpansionBudget(limits), out value);
+
+    /// <summary>Expands the literal of a default value like the overload without a budget, charging the references to a budget that the defaults of a document share.</summary>
+    /// <param name="literal">The literal as the declaration wrote it.</param>
+    /// <param name="type">The declared type.</param>
+    /// <param name="declarations">The declarations whose general entities the literal may refer to.</param>
+    /// <param name="limits">The limits of the depth and the value length of the expansion.</param>
+    /// <param name="budget">The work budget of the document; <see cref="DtdExpansionBudget.IsExhausted"/> tells why a literal did not expand.</param>
+    /// <param name="value">The value an element receives; empty when the literal does not expand.</param>
+    /// <returns><see langword="true"/> when the literal expanded.</returns>
+    internal static bool TryNormalizeDefault(
+        string literal,
+        DtdAttributeType type,
+        IDtdDeclarations declarations,
+        XmlReaderLimits limits,
+        DtdExpansionBudget budget,
+        out string value
     )
     {
         ArgumentNullException.ThrowIfNull(literal);
         ArgumentNullException.ThrowIfNull(declarations);
         ArgumentNullException.ThrowIfNull(limits);
+        ArgumentNullException.ThrowIfNull(budget);
 
-        var expansion = new Expansion(declarations, limits);
+        var expansion = new Expansion(declarations, limits, budget);
         if (!expansion.Expand(literal.AsSpan(), isLiteral: true, 0))
         {
             value = string.Empty;
@@ -190,13 +208,13 @@ internal static class DtdAttributeValues
     {
         private readonly IDtdDeclarations _declarations;
         private readonly XmlReaderLimits _limits;
-        private long _budget;
+        private readonly DtdExpansionBudget _budget;
 
-        internal Expansion(IDtdDeclarations declarations, XmlReaderLimits limits)
+        internal Expansion(IDtdDeclarations declarations, XmlReaderLimits limits, DtdExpansionBudget budget)
         {
             _declarations = declarations;
             _limits = limits;
-            _budget = limits.MaxEntityExpansionCharacters;
+            _budget = budget;
         }
 
         internal StringBuilder Builder { get; } = new();
@@ -271,9 +289,10 @@ internal static class DtdAttributeValues
             }
 
             // The reference itself costs one, so an empty replacement text is not free.
-            _budget -= replacement.Length + 1;
-
-            return _budget >= 0 && Expand(replacement.AsSpan(), isLiteral: false, depth + 1) ? length : -1;
+            return
+                _budget.TryCharge(replacement.Length + 1) && Expand(replacement.AsSpan(), isLiteral: false, depth + 1)
+                ? length
+                : -1;
         }
     }
 }
