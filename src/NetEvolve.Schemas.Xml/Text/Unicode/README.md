@@ -36,6 +36,17 @@ no block, and folds to itself.
   Blocks 4.0.0 name `CyrillicSupplementary` (U+0500 to U+052F). The fixtures `Fixtures/Blocks-3.1.txt` and
   `Fixtures/Blocks-4.0.0.txt` in the unit-test project pin which names exist; a test resolves every one of them.
 
+## Unicode 3.1 tables for XSD 1.0
+
+`UnicodeTables31` holds the general category runs and the block names of Unicode 3.1.0, the version XSD 1.0 Part 2
+(Appendix F) cites. The XSD pattern facet selects it in XSD 1.0 mode (`XsdVersion.V10`) for `\p{..}`, `\P{..}`, `\p{IsXxx}`,
+`\d`, `\w`, and `\W`; XSD 1.1 mode and the XPath regex functions keep the 18.0.0 tables. Blocks added after 3.1 (for example
+`IsTagalog` or `IsGreekandCoptic`) are unknown names in XSD 1.0 mode. Case folding is not part of it: XSD patterns have no
+case flag. The generated file is about 29 KB of source (the 18.0.0 file is about 112 KB).
+
+The inputs are the committed fixtures `UnicodeData-3.1.0.txt` and `Blocks-3.1.txt` in
+`tests/NetEvolve.Schemas.Xml.Tests.Unit/Text/Unicode/Fixtures`, both pinned by SHA-256 in a test. Regenerate with the
+same variable and the filter `/*/*/UnicodeTables31Tests/CommittedTables_AreReproducibleFromThePinnedFixtures`.
 ## Regenerating the tables
 
 `UnicodeTables.generated.cs` is generated from the pinned files by `UnicodeTableGenerator` in

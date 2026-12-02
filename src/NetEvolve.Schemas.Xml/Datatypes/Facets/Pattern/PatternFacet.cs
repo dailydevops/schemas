@@ -44,7 +44,7 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
 
     /// <summary>Creates the facet by compiling every pattern.</summary>
     /// <param name="patterns">The patterns of one derivation step, at least one.</param>
-    /// <param name="version">The XSD version, which does not change the name characters behind <c>\i \I \c \C</c>: both modes use the Fifth Edition.</param>
+    /// <param name="version">The XSD version: <see cref="XsdVersion.V10"/> resolves category and block escapes with the Unicode 3.1 tables, <see cref="XsdVersion.V11"/> with the current ones. The name characters behind <c>\i \I \c \C</c> use the Fifth Edition in both modes.</param>
     /// <param name="limits">The step ceilings of a match, <see langword="null"/> for <see cref="RegexStepLimits.Default"/>.</param>
     /// <param name="facet">The facet, <see langword="null"/> when a pattern is invalid.</param>
     /// <param name="diagnostic">The diagnostic of the first invalid pattern, with the position in it; none when the facet is created.</param>
@@ -62,9 +62,8 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
         ArgumentNullException.ThrowIfNull(patterns);
         ArgumentOutOfRangeException.ThrowIfLessThan(patterns.Count, 1);
 
-        // The multi-character escapes use the Fifth Edition in both XSD modes; only the name datatypes split by version.
-        _ = version; // kept for the public signature; the escapes do not depend on it
-        var syntax = new RegexSyntax(RegexDialect.Xsd, NameEdition.Xml10FifthEdition);
+        // The name escapes use the Fifth Edition in both XSD modes; the Unicode tables behind \p, \d, and \w split by version.
+        var syntax = new RegexSyntax(RegexDialect.Xsd, NameEdition.Xml10FifthEdition, version == XsdVersion.V10);
         var programs = new RegexProgram[patterns.Count];
         var texts = new string[patterns.Count];
         for (var i = 0; i < programs.Length; i++)

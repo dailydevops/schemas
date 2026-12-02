@@ -25,7 +25,11 @@ public readonly record struct RegexSyntax
         Dialect = dialect;
         Names = names;
         Options = options;
+        LegacyUnicode = false;
     }
+
+    internal RegexSyntax(RegexDialect dialect, NameEdition names, bool legacyUnicode)
+        : this(dialect, names, RegexOptions.None) => LegacyUnicode = legacyUnicode;
 
     /// <summary>Gets the dialect.</summary>
     public RegexDialect Dialect { get; }
@@ -35,4 +39,8 @@ public readonly record struct RegexSyntax
 
     /// <summary>Gets the flags.</summary>
     public RegexOptions Options { get; }
+
+    // XSD 1.0 mode: category and block escapes follow Unicode 3.1 instead of the pinned current version. Not public API;
+    // only the XSD pattern facet sets it.
+    internal bool LegacyUnicode { get; }
 }
