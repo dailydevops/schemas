@@ -170,7 +170,7 @@ internal sealed class DatePicture
 
         if (!ReadWidth(minText, out min) || (maxText is not null && !ReadWidth(maxText, out max)))
         {
-            problem = "A width modifier of the picture string is not a positive integer.";
+            problem = "A width modifier of the picture string is not a positive integer of at most 1,000.";
         }
         else if (max > 0 && min > max)
         {
@@ -203,11 +203,17 @@ internal sealed class DatePicture
         return true;
     }
 
+    // A width is a pad width and an exponent: the cap keeps a picture from allocating or computing without bound.
+    private const int MaxWidth = 1_000;
+
     private static bool ReadWidth(string text, out int value)
     {
         value = 0;
         return text == "*"
-            || (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value > 0);
+            || (
+                int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value)
+                && value is > 0 and <= MaxWidth
+            );
     }
 
     // The presentation modifier is a first modifier (the format token) and an optional second one: c or o with an optional variation

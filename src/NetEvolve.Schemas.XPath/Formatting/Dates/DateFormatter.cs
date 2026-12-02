@@ -153,7 +153,8 @@ internal static class DateFormatter
             max = picture.DigitSigns;
         }
 
-        if (picture.Sequence == IntegerSequence.Decimal && max > 0)
+        // A year is a long, which has at most 19 digits: a larger maximum keeps every digit, so the power is never computed for it.
+        if (picture.Sequence == IntegerSequence.Decimal && max is > 0 and < 20)
         {
             var limit = BigInteger.Pow(10, max);
             magnitude %= limit;
