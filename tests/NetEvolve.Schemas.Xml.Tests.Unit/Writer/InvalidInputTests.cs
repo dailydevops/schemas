@@ -169,6 +169,38 @@ public class InvalidInputTests
     }
 
     [Test]
+    [Arguments("", "xmlns", "")]
+    [Arguments("", "xmlns", "urn:e")]
+    [Arguments("xmlns", "a", "urn:x")]
+    [Arguments("xmlns", "a", "")]
+    public async Task Attribute_NamedXmlnsOrWithPrefixXmlns_IsRejected(string prefix, string local, string ns)
+    {
+        var table = NewTable();
+        var output = new RewindableCharWriter();
+        using var writer = new XmlWriter(output, table);
+        writer.StartElement(N(table, "r"), default);
+        var before = output.Count;
+
+        var failure = Assert.Throws<XmlWriteException>(() => writer.Attribute(N(table, local, prefix, ns), "urn:evil"));
+
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML3002);
+        await Assert.That(output.Count).IsEqualTo(before);
+    }
+
+    [Test]
+    public async Task Element_WithPrefixXmlns_IsRejected()
+    {
+        var table = NewTable();
+        using var writer = new XmlWriter(new RewindableCharWriter(), table);
+
+        var failure = Assert.Throws<XmlWriteException>(() =>
+            writer.StartElement(N(table, "a", "xmlns", "urn:x"), default)
+        );
+
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML3002);
+    }
+
+    [Test]
     public async Task DuplicateAttribute_IsRejected_ByQualifiedAndExpandedName()
     {
         var table = NewTable();
