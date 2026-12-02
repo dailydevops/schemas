@@ -1,6 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Limits;
 
-using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Limits;
 
 /// <summary>A long operator chain inside a predicate is rejected by the depth limit before the path optimizer recurses over it.</summary>
@@ -21,21 +21,20 @@ public class PredicateOperatorChainDepthTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var chain = string.Join(op, Enumerable.Range(1, Terms).Select(i => termPrefix + i));
-        var expression = "//a[" + chain + suffix + "]";
 
-        var compiled = LimitsFixture.Compile(expression, XPathLimits.Default, out var diagnostic);
+        var result = XPathExpression.TryCompile("//a[" + chain + suffix + "]");
 
-        await Assert.That(compiled).IsNull();
-        await Assert.That(diagnostic.Code).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded);
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Diagnostic.Code).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded.ToString());
     }
 
     [Test]
-    public async Task ShortChainInAPredicate_StillCompiles(CancellationToken cancellationToken)
+    public async Task ShallowPredicate_StillCompiles(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var compiled = LimitsFixture.Compile("//a[@x=1 or @x=2 or @x=3]", XPathLimits.Default, out _);
+        var result = XPathExpression.TryCompile("//a[@x=1 or @x=2 or @x=3]");
 
-        await Assert.That(compiled).IsNotNull();
+        await Assert.That(result.Success).IsTrue();
     }
 }
