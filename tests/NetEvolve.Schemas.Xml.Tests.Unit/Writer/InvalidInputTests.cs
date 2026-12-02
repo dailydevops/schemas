@@ -210,6 +210,67 @@ public class InvalidInputTests
     }
 
     [Test]
+    [Arguments("doctype")]
+    [Arguments("document")]
+    [Arguments("element")]
+    [Arguments("comment")]
+    public async Task StartDocument_AfterAnyOtherEvent_IsRejectedBeforeTheOutputIsTouched(string first)
+    {
+        var table = NewTable();
+        var output = new RewindableCharWriter();
+        using var writer = new XmlWriter(output, table);
+        switch (first)
+        {
+            case "doctype":
+                writer.Doctype(new XmlDoctypeInfo("r", "", "r.dtd", ""));
+                break;
+            case "document":
+                writer.StartDocument(new XmlDeclaration("1.0", "", null));
+                break;
+            case "element":
+                writer.StartElement(N(table, "r"), default);
+                writer.EndAttributes();
+                break;
+            default:
+                writer.Comment("c");
+                break;
+        }
+
+        var before = output.Count;
+        var failure = Assert.Throws<XmlWriteException>(() => writer.StartDocument(new XmlDeclaration("1.0", "", null)));
+
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML0011);
+        await Assert.That(output.Count).IsEqualTo(before);
+    }
+
+    [Test]
+    public async Task Doctype_Twice_IsRejectedBeforeTheOutputIsTouched()
+    {
+        var table = NewTable();
+        var output = new RewindableCharWriter();
+        using var writer = new XmlWriter(output, table);
+        writer.Doctype(new XmlDoctypeInfo("r", "", "r.dtd", ""));
+        var before = output.Count;
+
+        var failure = Assert.Throws<XmlWriteException>(() => writer.Doctype(new XmlDoctypeInfo("r", "", "r.dtd", "")));
+
+        await Assert.That(failure.Code).IsSameReferenceAs(XmlErrorCodes.XML0011);
+        await Assert.That(output.Count).IsEqualTo(before);
+    }
+
+    [Test]
+    public async Task StartDocument_AfterAFailedStartDocument_IsStillAccepted()
+    {
+        var table = NewTable();
+        using var writer = new XmlWriter(new RewindableCharWriter(), table);
+        _ = Assert.Throws<XmlWriteException>(() => writer.StartDocument(new XmlDeclaration("1.1", "", null)));
+
+        writer.StartDocument(new XmlDeclaration("1.0", "", null));
+
+        await Assert.That(writer.Names).IsSameReferenceAs(table);
+    }
+
+    [Test]
     public async Task FrozenNameTable_RejectsAFreshPrefix_WithItsCode()
     {
         var table = NewTable();
