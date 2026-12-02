@@ -12,7 +12,8 @@ using NetEvolve.Schemas.Xml.Regex.Contracts;
 /// use. A copy shares the rented array, and the array carries the owner mark of the rental, so only the first
 /// <see cref="Dispose"/> of any copy returns it and every later one has no effect (a <see langword="foreach"/> loop over a
 /// <see langword="using"/> variable disposes two copies). After a match of the empty string the search continues one code
-/// point further, so the enumeration always ends. When a step ceiling is reached the enumeration ends and <see cref="IsAborted"/>
+/// point further, so the enumeration always ends. The step ceiling applies to the whole enumeration, not to each search: the steps of every search are
+/// deducted from one budget. When it is exhausted the enumeration ends and <see cref="IsAborted"/>
 /// is <see langword="true"/>. Limitation: a capture group keeps the text of the last iteration of its enclosing loop in which it
 /// took part.
 /// </remarks>
@@ -24,7 +25,7 @@ public ref struct RegexMatchEnumerator
 
     private readonly RegexOperations? _operations;
     private readonly ReadOnlySpan<char> _input;
-    private readonly RegexStepLimits? _limits;
+    private long _remaining;
     private readonly int _width;
     private readonly int _mark;
     private int[]? _groups;
@@ -38,7 +39,7 @@ public ref struct RegexMatchEnumerator
 
         _operations = operations;
         _input = input;
-        _limits = limits;
+        _remaining = operations.Program.StepCeiling(limits);
         _width = 2 * (operations.GroupCount + 1);
         _groups = ArrayPool<int>.Shared.Rent(_width + 1);
         _mark = NextMark();
@@ -74,7 +75,8 @@ public ref struct RegexMatchEnumerator
         }
 
         var groups = new Span<int>(_groups, 0, _width);
-        var result = _operations!.Program.FindGroups(_input, _next, _limits, groups);
+        var result = _operations!.Program.FindGroups(_input, _next, _remaining, groups, out var steps);
+        _remaining -= steps;
         if (result != RegexMatchResult.Match)
         {
             _aborted = result == RegexMatchResult.Aborted;

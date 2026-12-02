@@ -57,17 +57,32 @@ public sealed partial class RegexProgram
         out int index,
         out int length,
         out long steps
-    )
+    ) => Search(input, startIndex, StepCeiling(limits), out index, out length, out steps);
+
+    // The ceiling that applies to this program: the backtracking steps for a pattern with a back reference, else the NFA steps.
+    internal long StepCeiling(RegexStepLimits? limits)
     {
         var effective = limits ?? RegexStepLimits.Default;
+        return _backtracking ? effective.MaxBacktrackSteps : effective.MaxNfaSteps;
+    }
+
+    private RegexMatchResult Search(
+        ReadOnlySpan<char> input,
+        int startIndex,
+        long maxSteps,
+        out int index,
+        out int length,
+        out long steps
+    )
+    {
         if (_backtracking)
         {
-            return Backtrack(input, startIndex, effective.MaxBacktrackSteps, out index, out length, out steps);
+            return Backtrack(input, startIndex, maxSteps, out index, out length, out steps);
         }
 
         if (_counters.Length != 0)
         {
-            return SimulateCounted(input, startIndex, effective.MaxNfaSteps, out index, out length, out steps);
+            return SimulateCounted(input, startIndex, maxSteps, out index, out length, out steps);
         }
 
         var size = _program.Length;
@@ -75,13 +90,13 @@ public sealed partial class RegexProgram
         {
             // Sized to the program: the runtime zeroes the whole stack allocation on every call.
             Span<int> stack = stackalloc int[(8 * size) + 2];
-            return Simulate(input, startIndex, effective.MaxNfaSteps, stack, out index, out length, out steps);
+            return Simulate(input, startIndex, maxSteps, stack, out index, out length, out steps);
         }
 
         var rented = ArrayPool<int>.Shared.Rent((8 * size) + 2);
         try
         {
-            return Simulate(input, startIndex, effective.MaxNfaSteps, rented, out index, out length, out steps);
+            return Simulate(input, startIndex, maxSteps, rented, out index, out length, out steps);
         }
         finally
         {
