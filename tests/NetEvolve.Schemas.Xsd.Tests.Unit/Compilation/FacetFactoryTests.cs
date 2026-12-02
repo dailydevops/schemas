@@ -80,6 +80,29 @@ public class FacetFactoryTests
     }
 
     [Test]
+    [Arguments("xs:token", "Rome ", "Rome", true)]
+    [Arguments("xs:token", "New  York", "New York", true)]
+    [Arguments("xs:normalizedString", "a&#9;b", "a b", true)]
+    [Arguments("xs:normalizedString", "a  b", "a  b", true)]
+    [Arguments("xs:string", "a  b ", "a  b ", true)]
+    [Arguments("xs:string", "a  b ", "a b", false)]
+    [Arguments("xs:anyURI", " urn:x ", "urn:x", true)]
+    public async Task Enumeration_OfAStringFamily_IsNormalizedWithTheWhiteSpaceOfTheBase(
+        string baseType,
+        string listed,
+        string instance,
+        bool accepted
+    )
+    {
+        var facets = Facets(baseType, $"<xs:enumeration value=\"{listed}\"/>");
+
+        var facet = (ILexicalFacet)facets.Single();
+
+        await Assert.That(facet).IsTypeOf<LexicalEnumerationFacet>();
+        await Assert.That(facet.IsSatisfiedBy(instance.AsSpan())).IsEqualTo(accepted);
+    }
+
+    [Test]
     [Arguments("preserve")]
     [Arguments("replace")]
     [Arguments("collapse")]
