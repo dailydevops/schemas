@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Keys;
 
 using System;
 using System.Globalization;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -94,7 +95,7 @@ internal static class XsltKeyValue
         return item.Kind switch
         {
             XdmItemKind.XsDecimal when item.TryGetDecimal(out var number) => Number(
-                double.Parse(number.ToString(), CultureInfo.InvariantCulture),
+                DecimalArithmetic.ToDouble(number),
                 out key
             ),
             XdmItemKind.XsDouble when item.TryGetDouble(out var number) => Number(number, out key),
