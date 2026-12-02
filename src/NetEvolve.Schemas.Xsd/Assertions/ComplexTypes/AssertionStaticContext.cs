@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
-using NetEvolve.Schemas.XPath.Syntax;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>

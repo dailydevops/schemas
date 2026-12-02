@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
-using NetEvolve.Schemas.XPath.Syntax;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>
 /// The binding of a compiled schema as the build sees it: it forwards to the binding of the registry and records what the build

@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Syntax;
+namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using NetEvolve.Schemas.Xml.Text.CharClasses;

@@ -1,8 +1,8 @@
-namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax;
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.Parser;
 
 using System.Threading;
 using System.Threading.Tasks;
-using NetEvolve.Schemas.XPath.Syntax;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>The name rules of XML, not the Unicode data of the runtime, decide what an NCName is.</summary>
 public class XmlNamesTests

@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Evaluation.Annotations;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
-using NetEvolve.Schemas.XPath.Syntax;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>
 /// Compiles the <c>role</c>, <c>flag</c>, and <c>severity</c> attributes of one element (design #150 EP-6). An attribute whose whole
