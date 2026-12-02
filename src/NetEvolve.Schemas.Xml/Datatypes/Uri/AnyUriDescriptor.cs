@@ -15,8 +15,8 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// <remarks>
 /// Limitation: the default check is lax in both versions: every string of XML <c>Char</c> is accepted, so a malformed reference
 /// such as <c>http://[</c> validates. <see cref="AnyUriGrammar.Strict"/> checks the RFC 3987 <c>IRI-reference</c> grammar in XSD 1.1
-/// (#411); strict XSD 1.0 (RFC 2396) is not implemented (#412). The
-/// descriptor has no base type, because a primitive descriptor does not take one.
+/// and the RFC 2396 <c>URI-reference</c> grammar (with RFC 2732 IPv6 hosts and the XLink escaping of non-ASCII characters) in
+/// XSD 1.0. The descriptor has no base type, because a primitive descriptor does not take one.
 /// </remarks>
 public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFacetSource
 {
@@ -32,10 +32,9 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
     /// <param name="version">The XSD version whose rules apply.</param>
     /// <param name="grammar">
     /// <see cref="AnyUriGrammar.Lax"/> accepts every string of XML <c>Char</c>; <see cref="AnyUriGrammar.Strict"/> checks the
-    /// RFC 3987 <c>IRI-reference</c> grammar (XSD 1.1).
+    /// RFC 3987 <c>IRI-reference</c> grammar (XSD 1.1) or the RFC 2396 <c>URI-reference</c> grammar (XSD 1.0).
     /// </param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> or <paramref name="grammar"/> is not a defined value.</exception>
-    /// <exception cref="NotSupportedException"><paramref name="grammar"/> is <see cref="AnyUriGrammar.Strict"/> and <paramref name="version"/> is <see cref="XsdVersion.V10"/>; the RFC 2396 checker is not implemented yet (#412).</exception>
     public AnyUriDescriptor(XsdVersion version, AnyUriGrammar grammar)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)grammar, (int)AnyUriGrammar.Lax);
@@ -44,12 +43,7 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
-        if (grammar == AnyUriGrammar.Strict && version == XsdVersion.V10)
-        {
-            throw new NotSupportedException("The strict RFC 2396 check of anyURI is not implemented (#412).");
-        }
-
-        _inner = new("anyURI", version, new AnyUriMapping(grammar == AnyUriGrammar.Strict));
+        _inner = new("anyURI", version, new AnyUriMapping(grammar == AnyUriGrammar.Strict, version == XsdVersion.V10));
         Basis = version == XsdVersion.V10 ? AnyUriBasis.Rfc2396 : AnyUriBasis.Rfc3987;
         Grammar = grammar;
     }
@@ -93,7 +87,7 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
     /// <inheritdoc />
     public bool IsIdentical(in XsdString a, in XsdString b) => _inner.IsIdentical(in a, in b);
 
-    private sealed class AnyUriMapping(bool strict) : ILexicalMapping<XsdString>
+    private sealed class AnyUriMapping(bool strict, bool rfc2396) : ILexicalMapping<XsdString>
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 
@@ -107,7 +101,10 @@ public sealed class AnyUriDescriptor : IDatatypeDescriptor<XsdString>, IFixedFac
                 return DatatypeError.InvalidCharacter;
             }
 
-            errorOffset = strict ? IriReferenceChecker.IndexOfInvalid(normalized) : -1;
+            errorOffset =
+                !strict ? -1
+                : rfc2396 ? UriReferenceChecker.IndexOfInvalid(normalized)
+                : IriReferenceChecker.IndexOfInvalid(normalized);
             if (errorOffset >= 0)
             {
                 return DatatypeError.InvalidLexicalForm;
