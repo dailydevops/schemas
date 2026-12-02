@@ -341,7 +341,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     {
         try
         {
-            _scope = new XmlNamespaceScope(names);
+            _scope = new XmlNamespaceScope(names, _nameEdition);
         }
         catch (InvalidOperationException)
         {
