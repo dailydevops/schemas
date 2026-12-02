@@ -1813,17 +1813,25 @@ namespace NetEvolve.Schemas.Xml.Writer
         public XmlWriter(System.IO.Stream stream, NetEvolve.Schemas.Xml.Contracts.XmlNameTable names, NetEvolve.Schemas.Xml.Writer.XmlWriterOptions? options = null) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
         public void Attribute(NetEvolve.Schemas.Xml.Contracts.XmlName name, System.ReadOnlySpan<char> value) { }
+        public void Attribute(string localName, string value) { }
+        public void Attribute(string localName, string namespaceUri, string prefix, string value) { }
         public void Comment(System.ReadOnlySpan<char> text) { }
         public void Dispose() { }
         public void Doctype(in NetEvolve.Schemas.Xml.Contracts.XmlDoctypeInfo doctype) { }
         public void EndAttributes() { }
         public void EndDocument() { }
+        public void EndElement() { }
         public void EndElement(NetEvolve.Schemas.Xml.Contracts.XmlName name) { }
         public System.Threading.Tasks.Task FlushAsync(System.Threading.CancellationToken cancellationToken = default) { }
         public void NamespaceDeclaration(NetEvolve.Schemas.Xml.Contracts.XmlSymbol prefix, NetEvolve.Schemas.Xml.Contracts.XmlSymbol uri) { }
+        public void NamespaceDeclaration(string prefix, string uri) { }
         public void ProcessingInstruction(NetEvolve.Schemas.Xml.Contracts.XmlSymbol target, System.ReadOnlySpan<char> data) { }
+        public void ProcessingInstruction(string target, string data) { }
         public void StartDocument(in NetEvolve.Schemas.Xml.Contracts.XmlDeclaration declaration) { }
+        public void StartElement(string localName) { }
         public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
+        public void StartElement(string localName, string namespaceUri, string prefix = "") { }
+        public void Text(string text) { }
         public void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind) { }
     }
     public enum XmlWriterEncoding
