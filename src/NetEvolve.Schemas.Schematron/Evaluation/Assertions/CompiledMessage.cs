@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 
+using NetEvolve.Schemas.Schematron.Evaluation.Annotations;
+
 /// <summary>
 /// The rich text of an assertion, a diagnostic, or a property, compiled once in the scope of its rule. The inline elements
 /// <c>emph</c>, <c>dir</c>, and <c>span</c> stay in the structure; building the text contributes their content without markup.
@@ -11,7 +13,7 @@ internal sealed class CompiledMessage
         DocumentLocation location,
         MessagePart[] parts,
         string? language = null,
-        string? role = null,
+        CompiledAnnotation? role = null,
         string? scheme = null,
         string? fpi = null,
         string? icon = null,
@@ -25,7 +27,8 @@ internal sealed class CompiledMessage
         Location = location;
         Parts = parts;
         Language = language ?? string.Empty;
-        Role = role ?? string.Empty;
+        RoleAnnotation = role;
+        Role = role?.Text ?? string.Empty;
         Scheme = scheme ?? string.Empty;
         Fpi = fpi ?? string.Empty;
         Icon = icon ?? string.Empty;
@@ -46,8 +49,11 @@ internal sealed class CompiledMessage
     /// <summary>Gets the language in effect for the message, empty when none.</summary>
     internal string Language { get; }
 
-    /// <summary>Gets the <c>role</c> of the property, empty when it has none (and for a diagnostic or an assertion).</summary>
+    /// <summary>Gets the static <c>role</c> of the diagnostic or property, empty when it has none or when it is dynamic (and for an assertion).</summary>
     internal string Role { get; }
+
+    /// <summary>Gets the compiled <c>role</c>, which is dynamic for a whole-value <c>$name</c> (#808); <see langword="null"/> when absent.</summary>
+    internal CompiledAnnotation? RoleAnnotation { get; }
 
     /// <summary>Gets the <c>scheme</c> of the property, empty when it has none.</summary>
     internal string Scheme { get; }

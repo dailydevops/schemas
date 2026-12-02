@@ -451,7 +451,7 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         for (var i = 0; i < references.Count; i++)
         {
             _body.PutText(references.IdAt(i));
-            _body.PutText(references.RoleAt(i));
+            _body.PutText(references.Role(i));
             _body.PutText(references.SchemeAt(i));
             _body.PutText(references.FpiAt(i));
             _body.PutText(references.IconAt(i));

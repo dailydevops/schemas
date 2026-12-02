@@ -25,7 +25,7 @@ public class SvrlPropertyAttributeTests
                         "<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\" schematronEdition=\"2025\"><pattern><rule context=\"a\">"
                             + "<report test=\"true()\" properties=\"p1\" diagnostics=\"d1\"/></rule></pattern>"
                             + $"<properties><property id=\"p1\"{attributes}>x</property></properties>"
-                            + "<diagnostics><diagnostic id=\"d1\" role=\"drole\">y</diagnostic></diagnostics></schema>"
+                            + "<diagnostics><diagnostic id=\"d1\">y</diagnostic></diagnostics></schema>"
                     )
                     .WithReportSink(sink),
                 "<a/>"
@@ -57,13 +57,5 @@ public class SvrlPropertyAttributeTests
         var element = Reference(string.Empty);
 
         await Assert.That(element.Attribute("role") is null && element.Attribute("scheme") is null).IsTrue();
-    }
-
-    [Test]
-    public async Task DiagnosticReference_WritesNoRole()
-    {
-        var element = Reference(string.Empty, "diagnostic-reference");
-
-        await Assert.That(element.Attribute("role")).IsNull();
     }
 }

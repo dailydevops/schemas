@@ -33,6 +33,7 @@ internal sealed class AssertionEvaluator : IDisposable
     private string[] _diagnosticIds = [];
     private string[] _diagnosticTexts = [];
     private string[] _diagnosticLanguages = [];
+    private string[] _diagnosticRoles = [];
     private CompiledMessage[] _diagnosticSources = [];
     private string[] _propertyIds = [];
     private string[] _propertyTexts = [];
@@ -134,9 +135,10 @@ internal sealed class AssertionEvaluator : IDisposable
 
         _message.Clear();
         _ = _builder.Build(assertion.Message, in focus, _message);
-        var diagnostics = BuildDiagnostics(assertion.Diagnostics, in focus);
+        var diagnostics = BuildDiagnostics(assertion.Diagnostics, assertion.Constraint, in focus);
         var properties = BuildReferences(
             assertion.Properties,
+            assertion.Constraint,
             in focus,
             ref _propertyIds,
             ref _propertyTexts,
@@ -176,6 +178,7 @@ internal sealed class AssertionEvaluator : IDisposable
                 _diagnosticIds.AsSpan(0, diagnostics),
                 _diagnosticTexts.AsSpan(0, diagnostics),
                 languages: _diagnosticLanguages.AsSpan(0, diagnostics),
+                roles: _diagnosticRoles.AsSpan(0, diagnostics),
                 sources: _diagnosticSources.AsSpan(0, diagnostics)
             ),
             new SchematronReferenceList(
@@ -229,13 +232,14 @@ internal sealed class AssertionEvaluator : IDisposable
     }
 
     // Renders each diagnostic as text; one that fails is dropped from both lists, so ids and texts stay aligned.
-    private int BuildDiagnostics(CompiledMessage[] references, in QueryFocus focus)
+    private int BuildDiagnostics(CompiledMessage[] references, string constraint, in QueryFocus focus)
     {
         if (_diagnosticIds.Length < references.Length)
         {
             _diagnosticIds = new string[references.Length];
             _diagnosticTexts = new string[references.Length];
             _diagnosticLanguages = new string[references.Length];
+            _diagnosticRoles = new string[references.Length];
             _diagnosticSources = new CompiledMessage[references.Length];
         }
 
@@ -248,6 +252,11 @@ internal sealed class AssertionEvaluator : IDisposable
                 _diagnosticIds[count] = references[i].Id;
                 _diagnosticTexts[count] = _reference.ToString();
                 _diagnosticLanguages[count] = references[i].Language;
+                _diagnosticRoles[count] = _annotations.ResolveReferenceRole(
+                    references[i].RoleAnnotation,
+                    constraint,
+                    in focus
+                );
                 _diagnosticSources[count] = references[i];
                 count++;
             }
@@ -259,6 +268,7 @@ internal sealed class AssertionEvaluator : IDisposable
     // Renders each property, with its content when it holds xsl:copy-of; one that fails is dropped from all three lists.
     private int BuildReferences(
         CompiledMessage[] references,
+        string constraint,
         in QueryFocus focus,
         ref string[] ids,
         ref string[] texts,
@@ -290,7 +300,7 @@ internal sealed class AssertionEvaluator : IDisposable
                 texts[count] = _reference.ToString();
                 contents[count] = content;
                 languages[count] = references[i].Language;
-                roles[count] = references[i].Role;
+                roles[count] = _annotations.ResolveReferenceRole(references[i].RoleAnnotation, constraint, in focus);
                 schemes[count] = references[i].Scheme;
                 sources[count] = references[i];
                 count++;

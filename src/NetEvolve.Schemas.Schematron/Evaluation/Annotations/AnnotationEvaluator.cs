@@ -131,6 +131,14 @@ internal sealed class AnnotationEvaluator : IDisposable
         return new ResolvedAnnotations(role, flags, severity);
     }
 
+    /// <summary>Resolves the <c>role</c> of a referenced diagnostic or property for the fired assertion (#808).</summary>
+    /// <param name="role">The compiled role, or <see langword="null"/> when the reference has none.</param>
+    /// <param name="constraint">The identifier of the assertion, which names it in the problem of a failed value.</param>
+    /// <param name="focus">The context node of the fired rule.</param>
+    /// <returns>The static or resolved role, empty where none applies or the value failed.</returns>
+    internal string ResolveReferenceRole(CompiledAnnotation? role, string constraint, in QueryFocus focus) =>
+        Read(role, constraint, in focus) ?? string.Empty;
+
     /// <inheritdoc />
     public void Dispose() => _text.Dispose();
 

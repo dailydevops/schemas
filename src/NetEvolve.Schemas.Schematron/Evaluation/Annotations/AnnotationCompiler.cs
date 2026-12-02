@@ -15,7 +15,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// A value counts as a variable reference when, after the surrounding white space is removed, it is a dollar sign followed by letters,
 /// digits, and the characters <c>_ - . :</c>; anything else, such as <c>$a + $b</c> or a lone dollar sign, is static text, because
 /// Q3 rules out full attribute value templates. A <c>flag</c> is dynamic only when it is one token. The <c>role</c> of a
-/// <c>diagnostic</c> or <c>property</c> is not compiled here (design #150 EP-6: copied verbatim, a documented limitation).
+/// <c>diagnostic</c> or <c>property</c> is compiled by the same rules in the rule scope of the assertion that references it (#808).
 /// </remarks>
 internal static class AnnotationCompiler
 {
