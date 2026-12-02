@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Patterns;
 
 using System;
+using System.Buffers;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -11,6 +12,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 internal sealed class PatternStep
 {
+    // Predicates per step up to which the positional scratch space is allocated on the stack.
+    private const int StackLimit = 64;
+
     private readonly XPathNodeTest _test;
     private readonly bool _attributeAxis;
     private readonly bool _documentTest;
@@ -110,9 +114,45 @@ internal sealed class PatternStep
         matched = false;
         var parent = node.Parent();
         var count = _predicates.Length;
-        Span<int> sizes = stackalloc int[count];
-        Span<int> counters = stackalloc int[count];
-        sizes.Fill(-1);
+
+        // The count comes from the schema: only a small step keeps its scratch space on the stack.
+        int[]? rented = null;
+        var scratch = count <= StackLimit ? stackalloc int[count * 2] : Span<int>.Empty;
+        if (scratch.IsEmpty)
+        {
+            rented = ArrayPool<int>.Shared.Rent(count * 2);
+            scratch = rented.AsSpan(0, count * 2);
+        }
+
+        try
+        {
+            var sizes = scratch.Slice(0, count);
+            var counters = scratch.Slice(count, count);
+            sizes.Fill(-1);
+            counters.Clear();
+            return MatchesPositional(run, in matcher, in parent, in node, sizes, counters, out matched);
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<int>.Shared.Return(rented);
+            }
+        }
+    }
+
+    private QueryStatus MatchesPositional(
+        IQueryRun run,
+        in XPathNodeMatcher matcher,
+        in XPathNode parent,
+        in XPathNode node,
+        Span<int> sizes,
+        Span<int> counters,
+        out bool matched
+    )
+    {
+        matched = false;
+        var count = _predicates.Length;
 
         // The size at level k is the number of siblings that pass the node test and the predicates before k.
         for (var level = 0; level < count; level++)
