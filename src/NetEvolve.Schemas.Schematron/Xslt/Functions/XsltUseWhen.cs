@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using System;
-using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -69,22 +68,31 @@ internal static class XsltUseWhen
             return false;
         }
 
-        using var run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
-        if (statics is not null && !statics.TryBind(run, out var bound))
+        if (!XsltStaticValues.TryAcquire(statics, binding, out var run, out var owned, out var bound))
         {
             XsltProblems.Report(problems, bound.Code, bound.Message, element, bound.Constraint);
             return false;
         }
 
-        if (run.TryEvaluateBoolean(expression, default, out var value) != QueryStatus.Ok)
+        try
         {
-            var failed = run.GetProblem();
-            XsltProblems.Report(problems, failed.Code, failed.Message, element, failed.Constraint);
-            return false;
-        }
+            if (run.TryEvaluateBoolean(expression, default, out var value) != QueryStatus.Ok)
+            {
+                var failed = run.GetProblem();
+                XsltProblems.Report(problems, failed.Code, failed.Message, element, failed.Constraint);
+                return false;
+            }
 
-        excluded = !value;
-        return true;
+            excluded = !value;
+            return true;
+        }
+        finally
+        {
+            if (owned)
+            {
+                run.Dispose();
+            }
+        }
     }
 
     /// <summary>Evaluates the condition of a child of the element that a context compiles.</summary>
