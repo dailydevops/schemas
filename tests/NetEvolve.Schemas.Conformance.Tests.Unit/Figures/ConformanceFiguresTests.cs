@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Conformance.Tests.Unit.Figures;
 
+using System.Text.RegularExpressions;
 using NetEvolve.Schemas.Conformance.Figures;
 
 public class ConformanceFiguresTests
@@ -189,6 +190,7 @@ public class ConformanceFiguresTests
             ["NetEvolve.Schemas.Xml (DTD validation)"] = new(7, 1, 2),
             ["NetEvolve.Schemas.Schematron"] = new(6, 2, 1),
             ["NetEvolve.Schemas.Schematron (stage 4 goldens)"] = new(5, 1, 0),
+            ["NetEvolve.Schemas.Schematron (XLIFF 2.1 goldens)"] = new(7, 3, 0),
             ["NetEvolve.Schemas.Schematron (EN 16931 goldens)"] = new(8, 0, 0),
             ["NetEvolve.Schemas.Schematron (EN 16931 goldens), edifact"] = new(3, 0, 0),
             ["NetEvolve.Schemas.Schematron (EN 16931 goldens), ubl-testfiles"] = new(2, 0, 0),
@@ -240,6 +242,10 @@ public class ConformanceFiguresTests
             .That(ConformanceFigures.FindBlock(schematron, "schematron-stage4")!)
             .Contains("**5 of 6 cases pass, a rate of 83.3%**");
         await Assert
+            .That(ConformanceFigures.FindBlock(schematron, "schematron-xliff")!)
+            .Contains("**7 of 10 applicable cases pass, a rate of 70.0%** on `net10.0`")
+            .And.Contains("the 3 known failures below");
+        await Assert
             .That(ConformanceFigures.FindBlock(schematron, "schematron-en16931")!)
             .Contains("**8 of 8 cases pass, a rate of 100.0%**");
         await Assert
@@ -264,6 +270,26 @@ public class ConformanceFiguresTests
 
         await Assert.That(stale.Select(b => b.Id)).IsEquivalentTo(["xpath20"]);
         await Assert.That(texts.Keys).IsEquivalentTo(["src/NetEvolve.Schemas.XPath/README.md"]);
+    }
+
+    [Test]
+    public async Task Readmes_StateNoConformanceFigureOutsideAGeneratedBlock(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var root = Root();
+        var blocks = new Regex(
+            @"<!-- conformance:([a-z0-9-]+):begin -->.*?<!-- conformance:\1:end -->",
+            RegexOptions.Singleline
+        );
+        var figure = new Regex(@"\d+(\.\d+)?%|[\d,]+ of [\d,]+ (applicable )?cases|[\d,]+ known failures");
+
+        foreach (var readme in ConformanceFigures.Blocks.Select(b => b.Readme).Distinct())
+        {
+            var text = await File.ReadAllTextAsync(Path.Combine(root, readme), cancellationToken);
+            var outside = blocks.Replace(text, "");
+
+            await Assert.That(figure.Match(outside).Value).IsEmpty().Because(readme);
+        }
     }
 
     private static string Root()
