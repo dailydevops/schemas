@@ -1,8 +1,11 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.IdentityConstraints.Evaluation;
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.IdentityConstraints.Definitions;
+using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Core;
 
 public class ListenerEdgeTests
@@ -19,6 +22,24 @@ public class ListenerEdgeTests
         listener.EndRun();
 
         await Assert.That(listener.Interest).IsEqualTo(ListenerInterest.All | ListenerInterest.XsiAttribute);
+    }
+
+    [Test]
+    [Arguments(true, 1)]
+    [Arguments(false, 0)]
+    public async Task Plans_AreCachedInTheSharedDictionaryOnlyForSharedDeclarations(bool shared, int expected)
+    {
+        var plans = new ConcurrentDictionary<IdentityConstraintDefinition, IdentityConstraintListener.Plan>();
+        var set = new ConstraintSet().On("r", IdcFixture.Key("k", "e", "@a"));
+
+        for (var run = 0; run < 3; run++)
+        {
+            var listener = set.Listener(plans: plans, sharesPlans: _ => shared);
+            var issues = IdcFixture.Run(IdcFixture.Schema(), "<r><e a=\"1\"/></r>", listener);
+            await Assert.That(issues.Count).IsEqualTo(0);
+        }
+
+        await Assert.That(plans.Count).IsEqualTo(expected);
     }
 
     [Test]
