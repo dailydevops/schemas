@@ -48,13 +48,19 @@ internal static class ComparisonOperands
         }
         else if (leftUntyped)
         {
-            left = UntypedAtomicCast.Cast(leftText!, TargetOf(right));
+            left = CastLike(leftText!, in right);
         }
         else if (rightUntyped)
         {
-            right = UntypedAtomicCast.Cast(rightText!, TargetOf(left));
+            right = CastLike(rightText!, in left);
         }
     }
+
+    // The Gregorian and binary types have no XPathItemType: their primitive type id goes straight to the casting table.
+    private static XdmItem CastLike(string lexical, in XdmItem other) =>
+        other.Kind is >= XdmItemKind.GYearMonth and <= XdmItemKind.Base64Binary
+            ? UntypedAtomicCast.Cast(lexical, other.TypeId)
+            : UntypedAtomicCast.Cast(lexical, TargetOf(other));
 
     // The kind of an item is its primitive type, and the two duration types keep their own cast (XPath 2.0, 3.5.2).
     private static XPathItemType TargetOf(in XdmItem other) =>
