@@ -32,6 +32,7 @@ internal sealed class DocumentPool
 
     private readonly Dictionary<string, XmlDocumentTree?> _documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string? Text, XPathErrorCode Error)> _texts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ReadOnlyMemory<byte>?> _contents = new(StringComparer.Ordinal);
     private int _requests;
 
     internal DocumentPool() { }
@@ -131,11 +132,21 @@ internal sealed class DocumentPool
         ArgumentNullException.ThrowIfNull(reference);
         ArgumentNullException.ThrowIfNull(absolute);
 
-        var key = encoding is null ? absolute : $"{absolute}\0{encoding}";
+        // The names of the encodings match without regard to case, so the spelling is not part of the key (#1869).
+        var key = encoding is null ? absolute : $"{absolute}\0{encoding.ToUpperInvariant()}";
         if (!_texts.TryGetValue(key, out var entry))
         {
-            entry = TryReserveRequest()
-                ? LoadText(resolver, reference, baseUri, absolute, encoding)
+            // The bytes are pooled per absolute URI: one request however the encoding is spelled, and one resource for every decoding.
+            if (!_contents.TryGetValue(absolute, out var content))
+            {
+                content = TryReserveRequest() ? LoadContent(resolver, reference, baseUri, absolute) : null;
+                _contents[absolute] = content;
+            }
+
+            entry = content is { } bytes
+                ? TextDecoding.TryDecode(bytes, encoding, out var decoded, out var decodeError)
+                    ? (decoded, default)
+                    : (null, decodeError)
                 : (null, DocumentErrors.FOUT1170);
             _texts[key] = entry;
         }
@@ -145,12 +156,11 @@ internal sealed class DocumentPool
         return entry.Text is not null;
     }
 
-    private static (string? Text, XPathErrorCode Error) LoadText(
+    private static ReadOnlyMemory<byte>? LoadContent(
         IXPathResourceResolver resolver,
         string reference,
         string? baseUri,
-        string absolute,
-        string? encoding
+        string absolute
     )
     {
         var request = new ResourceRequest(ResourceKind.XPathText, reference, baseUri, absolute);
@@ -160,10 +170,11 @@ internal sealed class DocumentPool
             || !ResourceContent.TryRead(in result, ValidationLimits.Default.MaxResourceSize, out var content)
         )
         {
-            return (null, DocumentErrors.FOUT1170);
+            return null;
         }
 
-        return TextDecoding.TryDecode(content, encoding, out var text, out var error) ? (text, default) : (null, error);
+        // A copy, because the pooled bytes outlive the result.
+        return content.ToArray();
     }
 
     private static XmlDocumentTree? Load(
