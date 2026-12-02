@@ -76,6 +76,7 @@ public class SchematronReadmeConformanceTests
     [Arguments("schematron-suite")]
     [Arguments("schematron-sets")]
     [Arguments("schematron-stage4")]
+    [Arguments("schematron-xliff")]
     [Arguments("schematron-en16931")]
     [Arguments("schematron-en16931-extended")]
     public async Task Readme_HasTheGeneratedFigureBlock(string id)

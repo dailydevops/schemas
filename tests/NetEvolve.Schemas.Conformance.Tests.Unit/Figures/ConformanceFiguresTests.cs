@@ -124,6 +124,7 @@ public class ConformanceFiguresTests
                 "NetEvolve.Schemas.Xml (DTD validation)",
                 "NetEvolve.Schemas.Schematron",
                 "NetEvolve.Schemas.Schematron (stage 4 goldens)",
+                "NetEvolve.Schemas.Schematron (XLIFF 2.1 goldens)",
                 "NetEvolve.Schemas.Schematron (EN 16931 goldens)",
                 "NetEvolve.Schemas.Schematron (EN 16931 goldens), edifact",
                 "NetEvolve.Schemas.Schematron (EN 16931 goldens), ubl-testfiles",
