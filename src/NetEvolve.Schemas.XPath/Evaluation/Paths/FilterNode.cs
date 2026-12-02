@@ -50,7 +50,7 @@ internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
         ArgumentNullException.ThrowIfNull(context);
 
         var value = _primary.Evaluate(context);
-        if (value.IsEmpty)
+        if (!value.IsUnreadLazy && value.IsEmpty)
         {
             return value;
         }
@@ -58,14 +58,72 @@ internal sealed class FilterNode : ExecutableNode, IOrderedNodeSequence
         var items = default(XdmItemList);
         try
         {
-            items.AddRange(value);
-            _cutoff?.Apply(ref items);
+            if (value.IsUnreadLazy)
+            {
+                Stream(value, ref items);
+            }
+            else
+            {
+                items.AddRange(value);
+                _cutoff?.Apply(ref items);
+            }
+
             PredicateFilter.Apply(context, _predicates, ref items);
             return items.ToSequence();
         }
         finally
         {
             items.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Reads an unread lazy primary through a cursor, so a positional cutoff keeps only the items it selects and stops the source
+    /// after the last one (#1854); without a cutoff the items are kept, but not copied through an intermediate list.
+    /// </summary>
+    private void Stream(in XdmSequence value, ref XdmItemList items)
+    {
+        if (_cutoff is not { } cutoff)
+        {
+            using var all = value.Open();
+            while (all.MoveNext())
+            {
+                items.Add(all.Current);
+            }
+
+            return;
+        }
+
+        if (!cutoff.IsLast && cutoff.Last < cutoff.First)
+        {
+            return;
+        }
+
+        using var cursor = value.Open();
+        var position = 0;
+        var last = default(XdmItem);
+        var any = false;
+        while (cursor.MoveNext())
+        {
+            position++;
+            if (cutoff.IsLast)
+            {
+                last = cursor.Current;
+                any = true;
+            }
+            else if (position >= cutoff.First)
+            {
+                items.Add(cursor.Current);
+                if (position >= cutoff.Last)
+                {
+                    break;
+                }
+            }
+        }
+
+        if (any)
+        {
+            items.Add(last);
         }
     }
 }
