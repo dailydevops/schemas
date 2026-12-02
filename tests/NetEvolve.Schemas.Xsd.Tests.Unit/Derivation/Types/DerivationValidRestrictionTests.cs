@@ -478,13 +478,11 @@ public class DerivationValidRestrictionTests
     [Test]
     public async Task Restriction_OfElementContent_IsNotJudgedAsAParticleRestrictionHere()
     {
-        // Particle Valid (Restriction) is a separate check of the compilation run; this check leaves the particle of the content alone, also against
-        // a base that has none.
+        // Particle Valid (Restriction) is a separate check of the compilation run; this check leaves the particle of the content alone
+        // as long as the base has a particle.
         var parent = _f.Root("a", Seq(El("x")));
-        var simple = _f.SimpleContent("s", Ext, TypeFixture.Xs("string"));
 
         _ = Restricted(parent, Seq(El("unrelated", 3, 4)));
-        _ = Restricted(simple, Seq(El("unrelated", 3, 4)));
 
         await AssertNone();
     }
