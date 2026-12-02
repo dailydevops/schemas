@@ -22,5 +22,7 @@ internal static class Registration
             new XPath10QueryBinding("xpath", allowsXsltInstructions: false, extension),
             new XPath10QueryBinding("xslt", allowsXsltInstructions: true, extension),
             new XPath10QueryBinding("xslt1", allowsXsltInstructions: true, extension),
+            // EXSLT: the contract of xslt1; the functions of the modules are added by the composition (#68).
+            new XPath10QueryBinding("exslt", allowsXsltInstructions: true, extension),
         ];
 }

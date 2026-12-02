@@ -46,7 +46,16 @@ public class SchematronReadmeTests
         </sch:schema>
         """;
 
-    private static readonly string[] SupportedBindings = ["xpath", "xpath2", "xslt", "xslt1", "xslt2", "xslt3"];
+    private static readonly string[] SupportedBindings =
+    [
+        "xpath",
+        "xpath2",
+        "xslt",
+        "xslt1",
+        "xslt2",
+        "xslt3",
+        "exslt",
+    ];
 
     private static readonly string[] OtherBindings =
     [
@@ -59,7 +68,6 @@ public class SchematronReadmeTests
         "xquery4",
         "xslt1.1",
         "xslt4",
-        "exslt",
         "stx",
     ];
 

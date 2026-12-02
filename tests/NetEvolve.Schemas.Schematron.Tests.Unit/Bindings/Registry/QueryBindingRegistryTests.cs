@@ -49,6 +49,7 @@ public class QueryBindingRegistryTests
     [Arguments("xslt")]
     [Arguments("xslt1")]
     [Arguments("xslt3")]
+    [Arguments("exslt")]
     [Arguments("xpath")]
     public async Task Resolve_SubsetNamesOfDesignAp25_AreAccepted(string name)
     {
@@ -76,7 +77,6 @@ public class QueryBindingRegistryTests
     [Arguments("xquery4")]
     [Arguments("xpath4")]
     [Arguments("xslt4")]
-    [Arguments("exslt")]
     [Arguments("stx")]
     [Arguments("xslt1.1")]
     [Arguments("xpath3")]
@@ -99,7 +99,7 @@ public class QueryBindingRegistryTests
         await Assert
             .That(problem.Message)
             .IsEqualTo(
-                "The queryBinding 'nope' is not supported. Supported bindings: xpath, xpath2, xslt, xslt1, xslt2, xslt3."
+                "The queryBinding 'nope' is not supported. Supported bindings: exslt, xpath, xpath2, xslt, xslt1, xslt2, xslt3."
             );
     }
 
