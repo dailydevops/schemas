@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -16,8 +17,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: the current date and time has the 100 nanosecond precision of <see cref="DateTimeOffset"/>, and a component that
-/// does not fit the 64-bit <c>xs:integer</c> of the item model raises FOAR0002. A move of a value across the year -1 follows the
-/// proleptic calendar with a year 0 of <c>DateTimeTimeline</c> (the same limitation as there).
+/// does not fit the 64-bit <c>xs:integer</c> of the item model raises FOAR0002. A move of a value across the year -1 converts the year
+/// to the timeline with a year 0 of <c>DateTimeTimeline</c> and back, as the addition of a duration does.
 /// </remarks>
 internal static class DateTimeValues
 {
@@ -182,7 +183,7 @@ internal static class DateTimeValues
             case XsdDateTimeKind.Date:
                 var start = XsdDateTime.Create(
                     XsdDateTimeKind.DateTime,
-                    value.Year,
+                    TemporalRange.ToTimelineYear(value.Year),
                     value.Month,
                     value.Day,
                     0,
@@ -193,7 +194,7 @@ internal static class DateTimeValues
                 var day = DateTimeTimeline.Add(in shift, in start);
                 return XsdDateTime.Create(
                     XsdDateTimeKind.Date,
-                    day.Year,
+                    TemporalRange.FromTimelineYear(day.Year),
                     day.Month,
                     day.Day,
                     0,
@@ -215,7 +216,27 @@ internal static class DateTimeValues
                 var time = DateTimeTimeline.Add(in shift, in moment);
                 return XsdDateTime.Create(XsdDateTimeKind.Time, 0, 0, 0, time.Hour, time.Minute, time.Second, null);
             default:
-                return DateTimeTimeline.Add(in shift, in value);
+                var local = XsdDateTime.Create(
+                    value.Kind,
+                    TemporalRange.ToTimelineYear(value.Year),
+                    value.Month,
+                    value.Day,
+                    value.Hour,
+                    value.Minute,
+                    value.Second,
+                    null
+                );
+                var moved = DateTimeTimeline.Add(in shift, in local);
+                return XsdDateTime.Create(
+                    value.Kind,
+                    TemporalRange.FromTimelineYear(moved.Year),
+                    moved.Month,
+                    moved.Day,
+                    moved.Hour,
+                    moved.Minute,
+                    moved.Second,
+                    null
+                );
         }
     }
 
