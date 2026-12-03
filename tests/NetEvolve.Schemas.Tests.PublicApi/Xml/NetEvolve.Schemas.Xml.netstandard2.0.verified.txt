@@ -1847,6 +1847,18 @@ namespace NetEvolve.Schemas.Xml.Text.CharClasses
 }
 namespace NetEvolve.Schemas.Xml.Text.NameTable
 {
+    public sealed class ConcurrentNameTable : NetEvolve.Schemas.Xml.Contracts.XmlNameTable
+    {
+        public ConcurrentNameTable(int maxDistinctNames, int initialCapacity = 64) { }
+        public override int Count { get; }
+        public override bool IsFrozen { get; }
+        public override void Freeze() { }
+        public override string GetString(NetEvolve.Schemas.Xml.Contracts.XmlSymbol symbol) { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Snapshot() { }
+        public override bool TryGet(System.ReadOnlySpan<char> text, out NetEvolve.Schemas.Xml.Contracts.XmlSymbol symbol) { }
+        public override bool TryGetString(NetEvolve.Schemas.Xml.Contracts.XmlSymbol symbol, out string? text) { }
+        public override NetEvolve.Schemas.Xml.Contracts.XmlNameTableStatus TryIntern(System.ReadOnlySpan<char> text, out NetEvolve.Schemas.Xml.Contracts.XmlSymbol symbol) { }
+    }
     public sealed class SpanInterningNameTable : NetEvolve.Schemas.Xml.Contracts.XmlNameTable
     {
         public SpanInterningNameTable(int maxDistinctNames, int initialCapacity = 64) { }
