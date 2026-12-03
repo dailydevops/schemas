@@ -2,13 +2,13 @@
   {
     "name": "InternalSubsetValidationBenchmarks.ValidateInternalSubset",
     "meanNs": 762107.0,
-    "allocatedBytes": 46889,
+    "allocatedBytes": 47456,
     "baselineRatio": 2.9
   },
   {
     "name": "ExternalSubsetValidationBenchmarks.ValidateExternalSubset",
     "meanNs": 958893.0,
-    "allocatedBytes": 64285,
+    "allocatedBytes": 64848,
     "baselineRatio": 3.5
   }
 ]
