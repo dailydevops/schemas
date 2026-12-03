@@ -45,5 +45,6 @@ URI, so nothing is read from a file system or a network.
 - IDs are the attributes that the attribute declarations of the document type declaration type as ID, IDREF, or IDREFS. ID typing through
   `xml:id` is DEF-67 (#79); no element is an ID or IDREF through a schema type. A value is matched as written, so a DTD ID with a colon
   matches although the data model wants an `xs:NCName`. FODC0001 is never raised, because every tree is rooted in a document node.
-  `fn:element-with-id` is DEF-79 (#91).
+  `fn:element-with-id` (XPath 3.x) also reads the type annotation of the evaluation context: a child element annotated `xs:ID` makes its
+  parent the element with that ID. A list or union type of `xs:ID` is annotated `xs:anySimpleType` and is no ID (#91).
 - The XSLT `document()` function is SCH-63; the HTTP resolver is DEF-53 (#65); `fn:json-doc` is DEF-44 (#56).
