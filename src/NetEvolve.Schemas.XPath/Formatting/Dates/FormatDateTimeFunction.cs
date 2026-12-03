@@ -19,9 +19,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitations: the languages with a name table are listed by <see cref="DateNamesRegistry"/> (English, German, French, Spanish, Italian,
-/// and Dutch); every calendar is Gregorian. When the requested language has no table, the result starts
-/// with <c>[Language: en]</c>; when the requested calendar is not <c>AD</c>, <c>CE</c>, or <c>ISO</c>, it starts with
-/// <c>[Calendar: AD]</c>, which the specification prescribes for a fallback. The place is not used, because no time zone data is used.
+/// and Dutch); the calendars with an implementation are listed by <see cref="DateCalendars"/> (<c>AD</c>, <c>CE</c>, <c>ISO</c>, <c>OS</c>,
+/// <c>BE</c>, and <c>AH</c>). When the requested language has no table, the result starts with <c>[Language: en]</c>; when the
+/// requested calendar has no implementation, or the year of the value is beyond the range of the calendar, it is written in the
+/// Gregorian calendar and starts with <c>[Calendar: AD]</c>, which the specification prescribes for a fallback. The place is not used, because no time zone data is used.
 /// </remarks>
 internal sealed class FormatDateTimeFunction : XPathFunction
 {
@@ -129,8 +130,9 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             throw DateFormatErrors.InvalidPicture(_xslt20, problem!);
         }
 
+        _ = arguments[0][0].TryGetDateTime(out var value);
         var prefix = string.Empty;
-        var calendar = "AD";
+        DateCalendar selected = DateCalendarGregorian.Ad;
         var names = DateNamesRegistry.Default;
         if (_arity == 5)
         {
@@ -140,13 +142,18 @@ internal sealed class FormatDateTimeFunction : XPathFunction
                 prefix = "[Language: en]";
             }
 
-            var fallback = ResolveCalendar(Text(arguments[3]), out calendar);
+            var fallback = ResolveCalendar(Text(arguments[3]), out selected);
+            if (!fallback && value.Kind != XsdDateTimeKind.Time && !selected.Supports(value.Year))
+            {
+                fallback = true;
+                selected = DateCalendarGregorian.Ad;
+            }
+
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
         }
 
-        _ = arguments[0][0].TryGetDateTime(out var value);
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, calendar, names, _xslt20))
+            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20))
         );
         return XPathEvaluationStatus.Ok;
     }
@@ -156,9 +163,9 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
     // The calendar is an EQName. A name in no namespace must be one of the calendars of the specification; a name in a namespace is a
     // calendar this library does not know. Returns whether the fallback to the Gregorian calendar was taken.
-    private bool ResolveCalendar(string? requested, out string calendar)
+    private bool ResolveCalendar(string? requested, out DateCalendar calendar)
     {
-        calendar = "AD";
+        calendar = DateCalendarGregorian.Ad;
         if (string.IsNullOrEmpty(requested))
         {
             return false;
@@ -205,8 +212,13 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             throw InvalidCalendar(name);
         }
 
-        calendar = local == "ISO" ? "ISO" : "AD";
-        return local is not ("AD" or "CE" or "ISO");
+        if (!DateCalendars.TryResolve(local, out var resolved))
+        {
+            return true;
+        }
+
+        calendar = resolved!;
+        return false;
     }
 
     private XPathException InvalidCalendar(string name) =>
