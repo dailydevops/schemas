@@ -403,6 +403,50 @@ public class AttributeDeclarationTests
     }
 
     [Test]
+    public async Task Group_UnknownReference_IsAnUnresolvedReferenceIssueInXsd11()
+    {
+        var group = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "g"),
+            Where,
+            [],
+            [new AttributeGroupReference(new XPathQName(Tns, "missing"), new DocumentLocation("file:///a.xsd", 6, 1))],
+            null
+        );
+
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
+
+        await AssertSingleError(XsdRuleCodes.SrcResolve, 6);
+    }
+
+    [Test]
+    public async Task Group_NestedGroupResolvedBefore_ContributesItsUsesInXsd11()
+    {
+        var registry = new FakeComponentRegistry([]);
+        var inner = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "inner"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("b"))],
+            [],
+            null
+        );
+        var outer = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "outer"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("a"))],
+            [new AttributeGroupReference(new XPathQName(Tns, "inner"), Where)],
+            null
+        );
+        registry.Add(inner);
+        registry.Add(outer);
+
+        inner.Resolve(registry, Reporter, XsdVersion.V11);
+        outer.Resolve(registry, Reporter, XsdVersion.V11);
+
+        await Assert.That(_collector.Count).IsEqualTo(0);
+        await Assert.That(outer.Uses.Select(u => u.Name.LocalName)).IsEquivalentTo(["a", "b"]);
+    }
+
+    [Test]
     public async Task Group_SameDeclarationThroughTwoNestedGroups_IsNotADuplicate()
     {
         // Pinned limitation: ag-props-correct 2 read literally would flag this diamond; the same declaration is kept once.

@@ -28,8 +28,8 @@ public sealed class AttributeGroupCycleTests
 
     private const string Wildcards =
         "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">"
-        + "<xs:attributeGroup name=\"a\"><xs:attributeGroup ref=\"b\"/><xs:anyAttribute namespace=\"##any\"/></xs:attributeGroup>"
-        + "<xs:attributeGroup name=\"b\"><xs:attributeGroup ref=\"a\"/><xs:anyAttribute namespace=\"##local\"/></xs:attributeGroup>"
+        + "<xs:attributeGroup name=\"a\"><xs:attributeGroup ref=\"b\"/><xs:anyAttribute namespace=\"##any\" processContents=\"lax\"/></xs:attributeGroup>"
+        + "<xs:attributeGroup name=\"b\"><xs:attributeGroup ref=\"a\"/><xs:anyAttribute namespace=\"##local\" processContents=\"lax\"/></xs:attributeGroup>"
         + "<xs:element name=\"e\"><xs:complexType><xs:attributeGroup ref=\"a\"/></xs:complexType></xs:element>"
         + "</xs:schema>";
 
