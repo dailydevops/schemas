@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.ContentModels.Determinism;
+﻿namespace NetEvolve.Schemas.Xsd.ContentModels.Determinism;
 
 using System;
 using System.Collections.Generic;
@@ -204,7 +204,7 @@ internal sealed class RegionAnalysis
             changed = false;
             for (var s = live.Length - 1; s >= 0; s--)
             {
-                for (var t = model.SourceStart(s); t < model.SourceEnd(s); t++)
+                foreach (var t in model.TransitionsOf(s))
                 {
                     LiveBefore(model, model.GetTransition(t), live, scratch);
                     if (scratch.Count > MaxLiveCounters)
@@ -296,7 +296,7 @@ internal sealed class RegionAnalysis
         var liveSlots = LiveOf(source);
         _targets.Clear();
         _stateStamp++;
-        for (var t = _model.SourceStart(source); t < _model.SourceEnd(source); t++)
+        foreach (var t in _model.TransitionsOf(source))
         {
             var transition = _model.GetTransition(t);
             if (!IsEnabled(transition, liveSlots, classes))
