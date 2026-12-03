@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
+﻿namespace NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
 
 using System;
 using System.Collections.Generic;
@@ -254,7 +254,7 @@ internal sealed class SubsumptionSearch
 
         var automaton = side.Automaton!;
         var bySymbol = new Dictionary<int, List<int>>();
-        for (var t = automaton.SourceStart(source); t < automaton.SourceEnd(source); t++)
+        foreach (var t in automaton.TransitionsOf(source))
         {
             var target = automaton.GetTransition(t).Target;
             if (automaton.IsWildcard(target))

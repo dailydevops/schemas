@@ -188,8 +188,7 @@ internal sealed class CountingRun
         for (var i = 0; i < _count; i++)
         {
             var source = _positions[i] + 1;
-            var end = _automaton.SourceEnd(source);
-            for (var t = _automaton.SourceStart(source); t < end; t++)
+            foreach (var t in _automaton.TransitionsOf(source))
             {
                 var transition = _automaton.GetTransition(t);
                 if (!Passes(transition.ActionStart, transition.ActionCount, _counters, i * _slots))
@@ -231,8 +230,7 @@ internal sealed class CountingRun
         for (var i = 0; i < _count; i++)
         {
             var source = _positions[i] + 1;
-            var end = _automaton.SourceEnd(source);
-            for (var t = _automaton.SourceStart(source); t < end; t++)
+            foreach (var t in _automaton.TransitionsOf(source))
             {
                 var transition = _automaton.GetTransition(t);
                 if (!_automaton.Matches(transition.Target, schemaNameId, name))
