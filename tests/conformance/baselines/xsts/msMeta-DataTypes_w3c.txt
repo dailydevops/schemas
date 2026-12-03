@@ -30,8 +30,6 @@
 1.1/anyURI_length007_263/anyURI_length007_263
 1.1/base64Binary_length006_241/base64Binary_length006_241
 1.1/base64Binary_length007_242/base64Binary_length007_242
-1.1/dtZ107447_a_2245/dtZ107447_a_2245
-1.1/dtZ107447_a_2245/dtZ107447_a_2245.i
 1.1/hexBinary_length006_220/hexBinary_length006_220
 1.1/hexBinary_length007_221/hexBinary_length007_221
 1.1/language_length006_373/language_length006_373
