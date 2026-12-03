@@ -17,7 +17,7 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// Checks that the default or fixed value of an element or attribute is valid for its type (Structures sections 3.2.6 and 3.3.6):
 /// the value is assessed against the simple type, or, for an element of a complex type, against its simple content; a complex type
 /// with element-only or empty content, or with mixed content whose particle cannot be empty, cannot have a value constraint. A type that is ID or derived from ID cannot carry a value constraint
-/// (a-props-correct 3 and 4, e-props-correct 5), in both XSD versions.
+/// (a-props-correct 3 and 4, e-props-correct 5) in XSD 1.0 only; XSD 1.1 dropped the rule.
 /// </summary>
 /// <remarks>
 /// Limitations: the value is assessed through the assessor, which evaluates the own facets of a user-defined simple type; the lexical value is not converted to its
@@ -56,9 +56,9 @@ internal static class ValueConstraintCheck
                 // An unresolved type is reported by the resolver; a second error would only repeat it.
                 return true;
             case ComplexTypeDefinition complex:
-                return CheckComplexType(element, complex, constraint.Value, assessor, reporter);
+                return CheckComplexType(element, complex, constraint.Value, assessor, version, reporter);
             case { Kind: XsdComponentKind.SimpleType } simple:
-                return !IsIdWithConstraint(simple, element.Location, reporter)
+                return !IsIdWithConstraint(simple, element.Location, version, reporter)
                     && CheckValue(
                         simple,
                         constraint.Value,
@@ -93,7 +93,7 @@ internal static class ValueConstraintCheck
 
         if (
             attribute.ValueConstraint.Kind != AttributeValueConstraintKind.None
-            && IsIdWithConstraint(attribute.TypeDefinition, attribute.Location, reporter, true)
+            && IsIdWithConstraint(attribute.TypeDefinition, attribute.Location, version, reporter, true)
         )
         {
             return false;
@@ -174,6 +174,7 @@ internal static class ValueConstraintCheck
         ComplexTypeDefinition type,
         string value,
         ISimpleValueAssessor assessor,
+        XsdVersion version,
         XsdIssueReporter reporter
     )
     {
@@ -182,7 +183,7 @@ internal static class ValueConstraintCheck
             case ComplexContentKind.Simple:
                 return type.SimpleContentType is null
                     || (
-                        !IsIdWithConstraint(type.SimpleContentType, element.Location, reporter)
+                        !IsIdWithConstraint(type.SimpleContentType, element.Location, version, reporter)
                         && CheckValue(
                             type.SimpleContentType,
                             value,
@@ -209,10 +210,16 @@ internal static class ValueConstraintCheck
     private static bool IsIdWithConstraint(
         IXsdComponent type,
         DocumentLocation location,
+        XsdVersion version,
         XsdIssueReporter reporter,
         bool attribute = false
     )
     {
+        if (version == XsdVersion.V11)
+        {
+            return false;
+        }
+
         var isId = type switch
         {
             SimpleTypeDefinition simple => IdAttributeUses.IsIdType(simple),

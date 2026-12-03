@@ -582,7 +582,7 @@ public class ValueConstraintCheckTests
     [Arguments("string", false)]
     public async Task ElementOfAnIdType_CannotCarryAValueConstraint(string type, bool isId)
     {
-        var fixture = new FacetFixture();
+        var fixture = new FacetFixture(XsdVersion.V10);
         var simple = type switch
         {
             "derived" => (IXsdComponent)fixture.Derive(fixture.Wrapped("ID")),
@@ -612,10 +612,57 @@ public class ValueConstraintCheckTests
         }
     }
 
+    // XSD 1.1 dropped the rule: an ID-typed declaration may carry a default or fixed value.
+    [Test]
+    [Arguments("ID")]
+    [Arguments("derived")]
+    [Arguments("builtin")]
+    public async Task Xsd11_ElementOfAnIdType_CanCarryAValueConstraint(string type)
+    {
+        var fixture = new FacetFixture(XsdVersion.V11);
+        var simple = type switch
+        {
+            "derived" => (IXsdComponent)fixture.Derive(fixture.Wrapped("ID")),
+            "builtin" => fixture.BuiltIn("ID"),
+            _ => fixture.Wrapped(type),
+        };
+
+        await Assert
+            .That(
+                ValueConstraintCheck.Check(
+                    Element(simple, ElementValueConstraintKind.Fixed, "abc"),
+                    fixture.Assessor,
+                    fixture.Version,
+                    fixture.Reporter
+                )
+            )
+            .IsTrue();
+        await Assert.That(fixture.Issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Xsd11_AttributeOfAnIdType_CanCarryAValueConstraint()
+    {
+        var fixture = new FacetFixture(XsdVersion.V11);
+        var attribute = AttributeDeclaration.Global(
+            "a",
+            Tns,
+            FacetFixture.Where,
+            fixture.Wrapped("ID"),
+            new AttributeValueConstraint(AttributeValueConstraintKind.Default, "abc"),
+            fixture.Reporter
+        )!;
+
+        await Assert
+            .That(ValueConstraintCheck.Check(attribute, fixture.Assessor, fixture.Version, fixture.Reporter))
+            .IsTrue();
+        await Assert.That(fixture.Issues.Count).IsEqualTo(0);
+    }
+
     [Test]
     public async Task ElementOfAComplexTypeWithIdSimpleContent_CannotCarryAValueConstraint()
     {
-        var fixture = new FacetFixture();
+        var fixture = new FacetFixture(XsdVersion.V10);
         var complex = ComplexTypeDefinition.FromSimpleContent(
             Header(),
             XsdDerivationMethod.Extension,
@@ -642,7 +689,7 @@ public class ValueConstraintCheckTests
 
     [Test]
     [Arguments("ID", true, XsdVersion.V10)]
-    [Arguments("derived", true, XsdVersion.V11)]
+    [Arguments("derived", true, XsdVersion.V10)]
     [Arguments("NCName", false, XsdVersion.V10)]
     public async Task AttributeOfAnIdType_CannotCarryAValueConstraint(string type, bool isId, XsdVersion version)
     {

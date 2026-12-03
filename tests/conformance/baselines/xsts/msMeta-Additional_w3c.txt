@@ -3,14 +3,9 @@
 1.0/addC001/addC001.v
 1.0/isDefault078/isDefault078
 1.0/isDefault078/isDefault078.v
-1.1/addB078/addB078
-1.1/addB078A/addB078A
-1.1/addB078B/addB078B
 1.1/addB110/addB110
 1.1/addB111/addB111
 1.1/addC001/addC001
 1.1/addC001/addC001.v
-1.1/isDefault060_2/isDefault060_2
-1.1/isDefault069/isDefault069
 1.1/isDefault078/isDefault078
 1.1/isDefault078/isDefault078.v
