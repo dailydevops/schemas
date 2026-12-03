@@ -29,6 +29,52 @@ public class ExsltMathTests
     [Arguments("string(math:max(('4', 'x'))) = 'NaN'")]
     [Arguments("string(math:min((1, number('x')))) = 'NaN'")]
     [Arguments("string(math:max(true())) = 'NaN'")]
+    [Arguments("math:power(1, number('x')) = 1")]
+    [Arguments("math:power(-1, 1 div 0) = 1")]
+    [Arguments("math:power(-1, -1 div 0) = 1")]
+    [Arguments("math:power(number('x'), 0) = 1")]
+    [Arguments("math:power(2, -1) = 0.5")]
+    [Arguments("string(math:power(0, -1)) = 'INF'")]
+    [Arguments("math:exp(0) = 1")]
+    [Arguments("round((math:exp(1)) * 1000000) = 2718282")]
+    [Arguments("math:log(1) = 0")]
+    [Arguments("round((math:log(math:constant('E', 15))) * 1000000) = 1000000")]
+    [Arguments("string(math:log(-1)) = 'NaN'")]
+    [Arguments("string(math:log(0)) = '-INF'")]
+    [Arguments("math:sin(0) = 0")]
+    [Arguments("round((math:sin(math:constant('PI', 15) div 2)) * 1000000) = 1000000")]
+    [Arguments("math:cos(0) = 1")]
+    [Arguments("round((math:cos(math:constant('PI', 15))) * 1000000) = -1000000")]
+    [Arguments("math:tan(0) = 0")]
+    [Arguments("round((math:tan(math:constant('PI', 15) div 4)) * 1000000) = 1000000")]
+    [Arguments("math:asin(0) = 0")]
+    [Arguments("round((math:asin(1)) * 1000000) = 1570796")]
+    [Arguments("string(math:asin(2)) = 'NaN'")]
+    [Arguments("math:acos(1) = 0")]
+    [Arguments("round((math:acos(0)) * 1000000) = 1570796")]
+    [Arguments("string(math:acos(2)) = 'NaN'")]
+    [Arguments("math:atan(0) = 0")]
+    [Arguments("round((math:atan(1)) * 1000000) = 785398")]
+    [Arguments("round((math:atan2(1, 1)) * 1000000) = 785398")]
+    [Arguments("round((math:atan2(1, -1)) * 1000000) = 2356194")]
+    [Arguments("math:atan2(0, 1) = 0")]
+    [Arguments("string(math:sin(number('x'))) = 'NaN'")]
+    [Arguments("string(math:exp(number('x'))) = 'NaN'")]
+    [Arguments("string(math:exp(-1 div 0)) = '0'")]
+    [Arguments("count(math:highest(b)) = 1 and math:highest(b) = 3")]
+    [Arguments("count(math:lowest(b)) = 1 and math:lowest(b) = 1")]
+    [Arguments("count(math:highest(d)) = 2")]
+    [Arguments("count(math:lowest(d)) = 1")]
+    [Arguments("count(math:highest(d/@v)) = 2")]
+    [Arguments("count(math:highest(c)) = 0")]
+    [Arguments("count(math:lowest(c)) = 0")]
+    [Arguments("count(math:highest(b | c)) = 0")]
+    [Arguments("count(math:lowest(b | c)) = 0")]
+    [Arguments("count(math:highest(zzz)) = 0")]
+    [Arguments("count(math:lowest(zzz)) = 0")]
+    [Arguments("math:highest(b)/@id = 'three'")]
+    [Arguments("math:lowest(b)/@id = 'one'")]
+    [Arguments("count(math:highest(e)) = 0")]
     [Test]
     [Arguments("math:abs(-2.5) = 2.5")]
     [Arguments("math:sqrt(9) = 3")]
@@ -47,7 +93,10 @@ public class ExsltMathTests
         ArgumentNullException.ThrowIfNull(test);
         var validator = Build(Schema("exslt", test));
 
-        var result = Validate(validator, "<a><b>3</b><b>1</b><b>2</b><c>x</c></a>");
+        var result = Validate(
+            validator,
+            "<a><b id=\"three\">3</b><b id=\"one\">1</b><b>2</b><c>x</c><d v=\"5\">5</d><d v=\"5\">5</d><d>4</d><e>1</e><e/></a>"
+        );
 
         await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
     }
