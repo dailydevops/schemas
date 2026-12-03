@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Common;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Math;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Sets;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Strings;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -43,6 +44,7 @@ internal static class PipelineBindings
                 .StaticContext.ToBuilder()
                 .WithLibrary(ExsltCommon.Create())
                 .WithLibrary(ExsltMath.Create())
+                .WithLibrary(ExsltSets.Create())
                 .WithLibrary(ExsltStrings.Create())
                 .Build()
             : functions.StaticContext;
