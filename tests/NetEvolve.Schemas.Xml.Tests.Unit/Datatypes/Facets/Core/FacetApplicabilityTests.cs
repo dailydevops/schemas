@@ -22,6 +22,7 @@ public class FacetApplicabilityTests
     [Arguments(FacetKind.FractionDigits, PrimitiveKind.DoubleType, false)]
     [Arguments(FacetKind.Pattern, PrimitiveKind.Boolean, true)]
     [Arguments(FacetKind.Enumeration, PrimitiveKind.QName, true)]
+    [Arguments(FacetKind.Enumeration, PrimitiveKind.Boolean, false)]
     [Arguments(FacetKind.WhiteSpace, PrimitiveKind.StringType, true)]
     [Arguments(FacetKind.None, PrimitiveKind.StringType, false)]
     public async Task Atomic_FollowsTheSpecificationTable(FacetKind facet, PrimitiveKind primitive, bool expected) =>
