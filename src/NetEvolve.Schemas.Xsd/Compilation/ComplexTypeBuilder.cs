@@ -320,7 +320,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             simpleType,
             uses,
             wildcard,
-            _context.Reporter
+            _context.Reporter,
+            _context.Version
         );
     }
 
