@@ -98,6 +98,28 @@ internal static partial class ArchitectureRules
         return result.FailingTypeNames ?? [];
     }
 
+    /// <summary>Finds the types that depend on a namespace prefix and do not reside in the one namespace that may.</summary>
+    /// <param name="assembly">The assembly to scan.</param>
+    /// <param name="namespacePrefix">The restricted namespace prefix, for example <c>System.Net.Http</c>.</param>
+    /// <param name="allowedNamespace">The one namespace (and its children) whose types may depend on it.</param>
+    /// <returns>The full names of the violating types.</returns>
+    internal static IReadOnlyList<string> FindTypesDependingOnOutside(
+        System.Reflection.Assembly assembly,
+        string namespacePrefix,
+        string allowedNamespace
+    )
+    {
+        var result = Types
+            .InAssembly(assembly)
+            .That()
+            .DoNotResideInNamespaceMatching($"^{Regex.Escape(allowedNamespace)}(\\.|$)")
+            .ShouldNot()
+            .HaveDependencyOn(namespacePrefix)
+            .GetResult();
+
+        return result.FailingTypeNames ?? [];
+    }
+
     internal static IReadOnlyList<string> FindInteropMismatches(IEnumerable<(string Path, string Source)> files)
     {
         var violations = new List<string>();
