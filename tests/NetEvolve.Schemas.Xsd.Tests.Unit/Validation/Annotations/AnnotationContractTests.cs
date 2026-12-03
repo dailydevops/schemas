@@ -95,6 +95,20 @@ public class AnnotationContractTests
     }
 
     [Test]
+    public async Task Source_Reset_ReadsTheNewTreeAndNoLongerTheOldOne()
+    {
+        var first = AnnotationFixture.Run("<r><c><n>2</n></c></r>");
+        var second = AnnotationFixture.Run("<r><c><n>7</n></c></r>");
+        var source = new AnnotationSource(first.Table, first.Tree, new ScriptedAssessor());
+
+        source.Reset(second.Table, second.Tree);
+
+        await Assert.That(source.TryGetAnnotation(second.Element("n"), out var annotation)).IsTrue();
+        await Assert.That(annotation.TypedValueCount).IsEqualTo(1);
+        await Assert.That(source.TryGetAnnotation(first.Element("n"), out _)).IsFalse();
+    }
+
+    [Test]
     public async Task Annotation_Ordinal_IsIdenticalForStreamAndPump()
     {
         var schema = AnnotationFixture.Schema();

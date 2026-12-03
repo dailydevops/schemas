@@ -24,6 +24,42 @@ public class AnnotationTableTests
     }
 
     [Test]
+    public async Task Clear_ForgetsEveryRecord_AndTheTableTakesNewOnes()
+    {
+        var table = new AnnotationTable();
+        table.Element(Element(3));
+        table.Element(Element(20));
+        table.Attribute(Attribute(3, 0));
+
+        table.Clear();
+
+        await Assert.That(table.ElementOrdinalLimit).IsEqualTo(0);
+        await Assert.That(table.AttributeCount).IsEqualTo(0);
+        await Assert.That(table.TryGetElement(3, out _)).IsFalse();
+        await Assert.That(table.TryGetElement(20, out _)).IsFalse();
+        await Assert.That(table.TryGetAttribute(3, 0, out _)).IsFalse();
+
+        table.Element(Element(2, XsdValidity.Invalid));
+        table.Attribute(Attribute(2, 1));
+
+        await Assert.That(table.TryGetElement(2, out var element)).IsTrue();
+        await Assert.That(element.Validity).IsEqualTo(XsdValidity.Invalid);
+        await Assert.That(table.TryGetAttribute(2, 1, out _)).IsTrue();
+        await Assert.That(table.TryGetElement(3, out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task Clear_OfAnEmptyTable_KeepsItEmpty()
+    {
+        var table = new AnnotationTable();
+
+        table.Clear();
+
+        await Assert.That(table.ElementOrdinalLimit).IsEqualTo(0);
+        await Assert.That(table.AttributeCount).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task Element_IsFoundByOrdinal_AndGapsAreNotAnnotated()
     {
         var table = new AnnotationTable();

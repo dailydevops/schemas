@@ -44,7 +44,10 @@ internal sealed class AnnotationListener : ValidationListener
             : ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement;
 
     /// <inheritdoc />
-    public override void BeginRun(in ValidationRunContext context)
+    public override void BeginRun(in ValidationRunContext context) => Reset();
+
+    /// <summary>Returns to the state before the first element, so one listener serves several documents.</summary>
+    internal void Reset()
     {
         _owner = 0;
         _index = 0;
