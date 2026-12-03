@@ -123,6 +123,16 @@ public class XsdFloatingFastPathTests
     [Arguments("123456789E22")]
     [Arguments("3.14159")]
     [Arguments("1.7976931348623157E308")]
+    [Arguments("1.7976931348623158E308")]
+    [Arguments("1.797693134862315807E308")]
+    [Arguments("1.7976931348623158081E308")]
+    [Arguments("3.4028235E38")]
+    [Arguments("3.4028236E38")]
+    [Arguments("16777217E30")]
+    [Arguments("1180591620717411303423")]
+    [Arguments("1208925819614629174706175")]
+    [Arguments("9007199254740993E20")]
+    [Arguments("9007199254740995E25")]
     [Arguments("-0.0")]
     public async Task Parse_OfTiesAndWindowBoundaries_EqualsTheRuntimeParser(string lexical)
     {
