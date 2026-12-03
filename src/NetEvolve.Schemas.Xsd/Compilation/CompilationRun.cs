@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
@@ -84,7 +85,8 @@ internal sealed class CompilationRun
         IResourceResolver resolver,
         ValidationLimits limits,
         XsdSchemaSet? parent = null,
-        Func<string, bool>? isProvided = null
+        Func<string, bool>? isProvided = null,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -101,7 +103,7 @@ internal sealed class CompilationRun
         _registry = new ComponentRegistry(_reporter, parent);
         XsdBuiltInTypes.Register(_registry, version);
         ErrorType.Register(_registry, version);
-        _context = new BuildContext(version, _registry, _reporter);
+        _context = new BuildContext(version, _registry, _reporter, deviations);
         _componentResolver = new ComponentResolver(version);
         var values = new ValueSpace(new DescriptorValueAssessor(version), version);
         _derivation = new TypeDerivationCheck(version, values);

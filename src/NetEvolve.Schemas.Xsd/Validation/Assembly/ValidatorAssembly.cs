@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Compilation;
 
 /// <summary>
@@ -23,6 +24,7 @@ internal static class ValidatorAssembly
     /// <param name="resolver">The resolver for the documents that a schema document refers to.</param>
     /// <param name="inputs">The schema documents.</param>
     /// <param name="hintsEnabled">Whether the validator loads the schema documents that the hints of an instance name, through <paramref name="resolver"/>.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <param name="cancellationToken">The token that is observed between the documents and at every resolver call.</param>
     /// <returns>The validator.</returns>
     /// <exception cref="SchemaCompilationException">The schema has an error.</exception>
@@ -33,7 +35,8 @@ internal static class ValidatorAssembly
         IResourceResolver resolver,
         IReadOnlyList<SchemaInput> inputs,
         CancellationToken cancellationToken,
-        bool hintsEnabled = false
+        bool hintsEnabled = false,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -41,7 +44,7 @@ internal static class ValidatorAssembly
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var compilation = new SchemaCompiler(version, resolver, limits).Compile(inputs, cancellationToken);
+        var compilation = new SchemaCompiler(version, resolver, limits, deviations).Compile(inputs, cancellationToken);
         if (!compilation.IsValid)
         {
             throw new SchemaCompilationException(compilation.Result.Issues);
