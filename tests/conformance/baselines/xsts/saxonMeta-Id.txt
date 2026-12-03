@@ -1,15 +1,1 @@
-1.1/id001/id001.v01.xml
-1.1/id002/id002.v01.xml
-1.1/id003/id003.v01.xml
-1.1/id004/id004.v01.xml
-1.1/id010/id010.n01.xml
-1.1/id010/id010.n02.xml
-1.1/id011/id011.n02.xml
-1.1/id012/id012.n01.xml
-1.1/id012/id012.n02.xml
-1.1/id013/id013.n02.xml
-1.1/id014/id014.n01.xml
-1.1/id014/id014.n02.xml
-1.1/id015/id015.n01.xml
-1.1/id016/id016.v01.xml
 1.1/id022/id022.v01.xml
