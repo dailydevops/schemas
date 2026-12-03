@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Regex.Matching;
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
@@ -91,15 +92,17 @@ public sealed partial class RegexProgram
     }
 
     // Compiles at most MaxProgramSize instructions; the first error wins and stops all emission.
-    private sealed class Emitter
+    private sealed class Emitter : IDisposable
     {
         // The most tree nodes one compilation visits; a counted repeat over a body that emits little, such as empty groups,
         // visits the body once per iteration without growing the program.
         private const long MaxVisits = 4_000_000;
 
         // Per node index: the value plus one, zero while it is not computed.
-        private readonly long[] _minLengths;
-        private readonly long[] _expandedSizes;
+        // Rented for the compilation only: a program is small and the caches die with the emitter.
+        private long[]? _minLengths;
+        private long[]? _expandedSizes;
+        private readonly int _nodeCount;
         private long _visits;
         private readonly RegexNode[] _nodes;
         private readonly bool _xpath;
@@ -118,14 +121,47 @@ public sealed partial class RegexProgram
             bool backtracking,
             int counterThreshold = -1
         )
+            : this(nodes.ToArray(), nodes.Length, xpath, options, backtracking, counterThreshold) { }
+
+        // The first nodeCount entries of the array are the tree; the emitter reads the array and never writes it.
+        public Emitter(
+            RegexNode[] nodes,
+            int nodeCount,
+            bool xpath,
+            RegexOptions options,
+            bool backtracking,
+            int counterThreshold = -1
+        )
         {
             _counterThreshold = counterThreshold;
-            _nodes = nodes.ToArray();
-            _minLengths = new long[_nodes.Length];
-            _expandedSizes = new long[_nodes.Length];
+            _nodes = nodes;
+            _nodeCount = nodeCount;
             _xpath = xpath;
             _options = options;
             _backtracking = backtracking;
+        }
+
+        public void Dispose()
+        {
+            Return(ref _minLengths);
+            Return(ref _expandedSizes);
+        }
+
+        private static void Return(ref long[]? cache)
+        {
+            if (cache is not null)
+            {
+                ArrayPool<long>.Shared.Return(cache);
+                cache = null;
+            }
+        }
+
+        // A cache holds, per node index, the value plus one, and zero while it is not computed.
+        private long[] Rent()
+        {
+            var cache = ArrayPool<long>.Shared.Rent(_nodeCount);
+            Array.Clear(cache, 0, _nodeCount);
+            return cache;
         }
 
         public RegexError Error { get; private set; }
@@ -342,14 +378,15 @@ public sealed partial class RegexProgram
         // An upper bound of the instructions of a subtree when every counted repeat is expanded, saturated well above any limit.
         private long ExpandedSize(int index)
         {
-            var cached = _expandedSizes[index];
+            var cache = _expandedSizes ??= Rent();
+            var cached = cache[index];
             if (cached != 0)
             {
                 return cached - 1;
             }
 
             var size = ComputeExpandedSize(_nodes[index]);
-            _expandedSizes[index] = size + 1;
+            cache[index] = size + 1;
             return size;
         }
 
@@ -431,14 +468,15 @@ public sealed partial class RegexProgram
                 return 0;
             }
 
-            var cached = _minLengths[index];
+            var cache = _minLengths ??= Rent();
+            var cached = cache[index];
             if (cached != 0)
             {
                 return cached - 1;
             }
 
             var length = ComputeMinLength(_nodes[index]);
-            _minLengths[index] = length + 1;
+            cache[index] = length + 1;
             return length;
         }
 
