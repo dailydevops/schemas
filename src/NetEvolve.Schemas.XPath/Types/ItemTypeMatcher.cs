@@ -295,8 +295,9 @@ internal readonly struct ItemTypeMatcher
             return context.DefaultElementNamespace ?? string.Empty;
         }
 
+        // The builder stores no null namespace name for a prefix.
         return context.TryResolveNamespace(name.Prefix, out var resolved)
-            ? resolved ?? string.Empty
+            ? resolved!
             : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
     }
 
