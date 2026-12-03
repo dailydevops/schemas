@@ -178,12 +178,23 @@ public class OrderedFacetRestrictionTests
     [Test]
     public async Task AnEmptyValueSpaceInOneStep_IsAnError()
     {
-        // The exclusive side makes equal bounds empty.
+        // An exclusive bound next to an inclusive one makes equal bounds an error.
         await Assert.That(Decimal(default, new(minInclusive: D("5"), maxExclusive: D("5"))).IsValid).IsFalse();
         await Assert.That(Decimal(default, new(minExclusive: D("5"), maxInclusive: D("5"))).IsValid).IsFalse();
-        await Assert.That(Decimal(default, new(minExclusive: D("5"), maxExclusive: D("5"))).IsValid).IsFalse();
         await Assert.That(Decimal(default, new(minExclusive: D("5"), maxExclusive: D("6"))).IsValid).IsTrue();
         await Assert.That(Decimal(default, new(minInclusive: D("5"), maxExclusive: D("6"))).IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task MinExclusiveEqualToMaxExclusive_InOneStep_IsAnEmptyButValidValueSpace()
+    {
+        // XSD Datatypes 4.3.8.4: only minExclusive greater than maxExclusive is an error.
+        await Assert.That(Decimal(default, new(minExclusive: D("5"), maxExclusive: D("5"))).IsValid).IsTrue();
+
+        var crossed = Decimal(default, new(minExclusive: D("6"), maxExclusive: D("5")));
+
+        await Assert.That(crossed.Error).IsEqualTo(OrderedFacetRestrictionError.LowerBoundAboveUpperBound);
+        await Assert.That(crossed.Facet).IsEqualTo(FacetKind.MinExclusive);
     }
 
     [Test]

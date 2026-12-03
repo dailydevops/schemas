@@ -135,7 +135,7 @@ public static class OrderedFacetRestriction
                 if (
                     IsUpper(upperKind)
                     && Get(derived, upperKind) is { } upper
-                    && !Holds(type, lowerKind, lower, upperKind, upper)
+                    && !HoldsInOneStep(type, lowerKind, lower, upperKind, upper)
                 )
                 {
                     return new(OrderedFacetRestrictionError.LowerBoundAboveUpperBound, lowerKind);
@@ -270,6 +270,19 @@ public static class OrderedFacetRestriction
         var strictOpposite = !(IsInclusive(first) && IsInclusive(second));
         return firstUpper ? AtLeast(order, strictOpposite) : AtMost(order, strictOpposite);
     }
+
+    // The lower bound of one step against its upper bound. minExclusive may equal maxExclusive (an empty value space, XSD Datatypes
+    // 4.3.8.4); every other pair needs the relation of Holds.
+    private static bool HoldsInOneStep<TValue>(
+        IDatatypeDescriptor<TValue> type,
+        FacetKind lowerKind,
+        TValue lower,
+        FacetKind upperKind,
+        TValue upper
+    ) =>
+        lowerKind == FacetKind.MinExclusive && upperKind == FacetKind.MaxExclusive
+            ? type.Compare(in lower, in upper) is XsdOrder.Less or XsdOrder.Equal
+            : Holds(type, lowerKind, lower, upperKind, upper);
 
     private static bool AtMost(XsdOrder order, bool strict) =>
         order == XsdOrder.Less || (!strict && order == XsdOrder.Equal);
