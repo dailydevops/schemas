@@ -11,6 +11,10 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
     <Compile Include="../Shared/ModuleInitializer/ModuleInitializerAttribute.cs" Link="Polyfills/ModuleInitializerAttribute.cs" />
   </ItemGroup>
+  <!-- The DUCET table of the Unicode collation: compact, deflate-compressed, read on the first use (Collations/Uca/README.md, #55). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Collations/Uca/Ducet.bin" LogicalName="NetEvolve.Schemas.XPath.Collations.Uca.Ducet.bin" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../NetEvolve.Schemas.Xml/NetEvolve.Schemas.Xml.csproj" />
   </ItemGroup>

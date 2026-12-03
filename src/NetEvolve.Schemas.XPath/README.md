@@ -239,7 +239,7 @@ Each deferred feature is its own issue.
 | Schema-aware processing | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) | Schema import and validation are not supported. |
 | Static typing feature | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) | Types are checked at run time only. |
 | Namespace axis | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) | Supported in every mode. The implicit `xml` namespace node is not delivered, so the QT3 cases that count it stay excluded. |
-| Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the codepoint collation is available. |
+| Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the primary-strength comparison is available (`http://www.w3.org/2013/collation/UCA?strength=primary`), without substring matching; other strengths, languages, and normalization are FOCH0002. |
 | `fn:collection`, `fn:uri-collection` | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) | Implemented and deny by default. The QT3 collection test sets stay excluded until the catalog environments with collections are wired. |
 
 ### XPath 3.0 and 3.1

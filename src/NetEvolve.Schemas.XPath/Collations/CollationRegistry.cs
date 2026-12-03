@@ -3,10 +3,11 @@ namespace NetEvolve.Schemas.XPath.Collations;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Collations.Uca;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
-/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint and the HTML ASCII case-insensitive collation are the built-in collations, a
+/// Maps a collation URI to a collation (Functions and Operators 1.0, 7.3): the codepoint and the HTML ASCII case-insensitive collation are the built-in collations, a URI of the Unicode Collation Algorithm family resolves when the slice honors its parameters (<c>Collations/Uca</c>), a
 /// relative URI is resolved against the static base URI before the lookup, and every URI that is not registered is FOCH0002 instead of a
 /// silent fallback. Immutable and thread-safe: a host adds a collation through <see cref="With"/>, which returns a new registry.
 /// </summary>
@@ -62,7 +63,19 @@ internal sealed class CollationRegistry
             return false;
         }
 
-        return _collations.TryGetValue(absolute, out collation);
+        if (_collations.TryGetValue(absolute, out collation))
+        {
+            return true;
+        }
+
+        // The Unicode Collation Algorithm family is parametric, so it is matched by its URI pattern after the exact lookup (a registered collation of that URI wins).
+        if (UcaCollationFactory.TryCreate(absolute, out var unicode))
+        {
+            collation = unicode;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Looks a collation up and raises FOCH0002 when there is none.</summary>

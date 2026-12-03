@@ -1,0 +1,75 @@
+# Unicode collation (DEF-43, #55)
+
+The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
+followed by `?` and the parameters `name=value`, separated by semicolons. This folder is the first slice: the embedded table, its
+loader, and the comparison at primary strength.
+
+## The embedded table
+
+`Ducet.bin` is the Default Unicode Collation Element Table (UTS #10, `allkeys.txt`, Unicode 18.0.0) in a compact format, embedded as the
+resource `NetEvolve.Schemas.XPath.Collations.Uca.Ducet.bin`. The platform culture data is not used (`CompareInfo`, `string.Normalize`
+differ between ICU and NLS), so the result is the same on `netstandard2.0`, `net10.0`, and `net11.0`.
+
+| Part | Content |
+| --- | --- |
+| Header | `DUCT`, format version (1), Unicode version (3 bytes), entry count, contraction count, implicit-weight ranges of the data file (`@implicitweights`) |
+| Primary section | Per code point with an entry, sorted: delta of the code point (varint), element count (byte), per element `primary << 1 \| variable` (varint) |
+| Secondary section | One varint per element, in the order of the primary section |
+| Tertiary section | One byte per element, in the order of the primary section |
+| Contraction section | Per contraction: code points, then elements (primary, secondary, tertiary) |
+
+Every section is length-prefixed (raw length, packed length) and compressed with raw deflate (`DeflateStream`, the one that exists on
+all three target frameworks). A reader inflates the sections it needs and skips the others by their packed length.
+
+### Size budget
+
+| | Bytes (Unicode 18.0.0) | Budget |
+| --- | --- | --- |
+| Whole resource | 69,810 | 100,000 |
+| Primary section, packed | 62,002 | 70,000 |
+| Secondary + tertiary + contractions, packed | 7,678 | none (not read in this slice) |
+
+Both budgets are asserted by `DucetTableTests`; a table that outgrows them is a design decision, not a silent change. The data changes
+about once a year and grows slowly; a CLDR tailoring (a language) adds a section of its own, never entries to these.
+
+### Lazy load, no startup cost
+
+Nothing reads the resource at startup or when a codepoint or HTML collation is used. `DucetTable.Shared` is a `Lazy<DucetTable>`; the
+first resolution of a supported Unicode collation URI inflates the primary section (about 200 KB raw) and builds a direct index of the
+Basic Multilingual Plane (256 KB); the supplementary code points use a binary search. An unsupported URI is refused before the table is
+touched. The comparison is allocation-free (`UcaPrimaryReader` is a `ref struct`).
+
+### Regenerating
+
+`dotnet run scripts/generate-ducet.cs -- <allkeys.txt> src/NetEvolve.Schemas.XPath/Collations/Uca/Ducet.bin` with the pinned input
+`https://www.unicode.org/Public/UCA/18.0.0/allkeys.txt`. The program prints the SHA-256 of the uncompressed sections, which
+`DucetTableTests` pins.
+
+## URI handling
+
+`CollationRegistry` looks an exact URI up first (a collation registered under a UCA URI wins), then asks `UcaCollationFactory`. The
+factory resolves a URI only when this slice honors all parameters exactly; every other URI is FOCH0002, never a silent fallback.
+
+| Parameter | Slice 1 |
+| --- | --- |
+| `strength` | `primary` or `1`; required (the default of the specification, tertiary, is refused) |
+| `caseFirst`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect at primary strength |
+| `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
+| `lang`, `reorder`, `version`, other values of the parameters above | refused (need CLDR tailoring or later slices) |
+
+## Remaining slices
+
+1. Secondary and tertiary strength, `identical`, and `caseFirst`/`caseLevel` (the data is already in the table).
+2. Contractions and discontiguous contractions (the section is already in the table), and `normalization=yes` with an embedded
+   canonical decomposition table instead of `string.Normalize`.
+3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.
+4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
+5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then
+   FOCH0004.
+6. `lang` through embedded CLDR tailoring, `reorder`.
+7. `fn:collation-key` (#80, #2143) over the primary/secondary/tertiary key.
+
+## License of the data
+
+`allkeys.txt` is © Unicode, Inc., distributed under the Unicode License v3 (https://www.unicode.org/license.txt), which allows the use
+of the data in any product provided the notice is kept; `THIRD-PARTY-NOTICES.md` at the root carries it.
