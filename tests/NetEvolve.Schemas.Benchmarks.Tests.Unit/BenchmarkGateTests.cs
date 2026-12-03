@@ -107,6 +107,51 @@ public class BenchmarkGateTests
     }
 
     [Test]
+    public async Task Evaluate_BenchmarkWithoutMeasurement_ReportsMissingMeasurement()
+    {
+        var results = ResultReader.Read(
+            """{ "Benchmarks": [ { "Type": "Parse", "Method": "Alone", "Parameters": "", "Statistics": null, "Memory": { "BytesAllocatedPerOperation": null, "TotalOperations": 0 } } ] }""",
+            allowMissingMeasurement: true
+        );
+
+        var violations = BenchmarkGate.Evaluate(results, TargetReader.Read(Targets));
+
+        await Assert.That(violations.Count).IsEqualTo(1);
+        await Assert.That(violations[0].Kind).IsEqualTo(GateViolationKind.MissingMeasurement);
+        await Assert
+            .That(violations[0].Message)
+            .IsEqualTo("no measurement for Parse.Alone: the benchmark did not run or failed to build");
+    }
+
+    [Test]
+    public async Task Run_ReportWithoutStatistics_ReturnsErrorExitCode(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var dir = Directory
+            .CreateDirectory(Path.Combine(Path.GetTempPath(), $"gate-{Guid.NewGuid().ToString("N")}"))
+            .FullName;
+        var file = Path.Combine(dir, "results.json");
+        await File.WriteAllTextAsync(
+            file,
+            """{ "Benchmarks": [ { "Type": "Parse", "Method": "Alone", "Parameters": "", "Statistics": null, "Memory": { "BytesAllocatedPerOperation": null, "TotalOperations": 0 } } ] }""",
+            cancellationToken
+        );
+        await File.WriteAllTextAsync(Path.Combine(dir, "parse.json"), Targets, cancellationToken);
+        try
+        {
+            using var output = new StringWriter();
+
+            await Assert.That(BenchmarkGate.Run(file, dir, output)).IsEqualTo(1);
+            await Assert.That(output.ToString()).Contains("no measurement for Parse.Alone");
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Test]
     public async Task Run_EmptyTargetsDirectory_ReturnsErrorExitCode(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
