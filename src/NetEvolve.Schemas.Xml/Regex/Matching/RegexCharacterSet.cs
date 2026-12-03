@@ -20,20 +20,21 @@ public sealed class RegexCharacterSet
     public RegexCharacterSet(ReadOnlySpan<int> ranges)
     {
         _ranges = ranges.ToArray();
-        for (var codePoint = 0; codePoint < 128; codePoint++)
-        {
-            if (!Search(codePoint))
-            {
-                continue;
-            }
 
-            if (codePoint < 64)
+        // One pass over the ranges: the work follows the range count, not the 128 code points of a binary search each.
+        for (var i = 0; i + 1 < _ranges.Length; i += 2)
+        {
+            var end = Math.Min(_ranges[i + 1], 127);
+            for (var codePoint = Math.Max(_ranges[i], 0); codePoint <= end; codePoint++)
             {
-                _asciiLow |= 1UL << codePoint;
-            }
-            else
-            {
-                _asciiHigh |= 1UL << (codePoint - 64);
+                if (codePoint < 64)
+                {
+                    _asciiLow |= 1UL << codePoint;
+                }
+                else
+                {
+                    _asciiHigh |= 1UL << (codePoint - 64);
+                }
             }
         }
     }
