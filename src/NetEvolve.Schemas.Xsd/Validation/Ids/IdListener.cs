@@ -28,10 +28,15 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// pooled table and the waiting references in a pooled buffer, so a document without ID-typed values allocates nothing.
 /// </para>
 /// <para>
+/// Under XSD 1.1 an ID value binds to one element, so it may repeat on that element: the element that carries an ID attribute is the
+/// owner of the value, and the parent element is the owner of the value of an element of type ID; the value of the root element denotes no element, so it is not registered and no
+/// IDREF resolves to it. The listener keeps the owner of each
+/// ID in a pooled array. Under XSD 1.0 every repeat is a duplicate.
+/// </para>
+/// <para>
 /// Limitations: memory grows with the number of IDs and unresolved references, bounded only by the size of the input. The value of
 /// an ID, IDREF, or NOTATION is collapsed (leading and trailing white space is dropped) before it is used. An ID that comes from
-/// a default or fixed value is not registered: a default on an ID type is a schema error (#692), and one mistake must not repeat
-/// as a duplicate on every element. A NOTATION value is resolved without a namespace context (#604): an unprefixed name is looked
+/// a default or fixed value is registered like any other. A NOTATION value is resolved without a namespace context (#604): an unprefixed name is looked
 /// up in no namespace, which is where the compatibility rule of the datatypes specification places notations, and a value with a
 /// bound prefix is not assessed (an unbound one is reported as cvc-resolve-instance). The notation declarations of the schema are
 /// components (#751), so a name that no declaration has in no namespace is reported. An element or attribute that the validator
@@ -56,6 +61,10 @@ internal sealed class IdListener : ValidationListener
     private Pending[] _pending = new Pending[16];
     private int _pendingCount;
     private int _idAttributes;
+    private int[] _depthOrdinals = new int[16];
+    private int[] _owners = new int[16];
+    private int _startDepth;
+    private int _owner;
     private bool _inAttribute;
     private XsdIssueReporter? _reporter;
     private int _startOrdinal;
@@ -97,6 +106,8 @@ internal sealed class IdListener : ValidationListener
         _startOrdinal = 0;
         _startLocation = default;
         _idAttributes = 0;
+        _startDepth = 0;
+        _owner = 0;
     }
 
     /// <inheritdoc />
@@ -107,6 +118,13 @@ internal sealed class IdListener : ValidationListener
         _startOrdinal = info.Ordinal;
         _idAttributes = 0;
         _startLocation = info.Location;
+        _startDepth = info.Depth;
+        if (info.Depth >= _depthOrdinals.Length)
+        {
+            Array.Resize(ref _depthOrdinals, Math.Max(info.Depth + 1, _depthOrdinals.Length * 2));
+        }
+
+        _depthOrdinals[info.Depth] = info.Ordinal;
     }
 
     /// <inheritdoc />
@@ -115,6 +133,7 @@ internal sealed class IdListener : ValidationListener
         if (_reporter is not null && info.IsValid && info.Type is not null)
         {
             _inAttribute = true;
+            _owner = _startOrdinal;
             Visit(info.Type, info.Value, info.Location, info.IsDefaulted);
             _inAttribute = false;
         }
@@ -126,6 +145,8 @@ internal sealed class IdListener : ValidationListener
         if (_reporter is not null && info.IsValid && info.Type is not null)
         {
             var location = info.Ordinal == _startOrdinal ? _startLocation : default;
+            // The parent owns the ID of an element; the root has none, so its value denotes no element (-1).
+            _owner = _startDepth > 1 ? _depthOrdinals[_startDepth - 1] : (_startDepth == 1 ? -1 : 0);
             Visit(info.Type, info.Value, location, info.IsDefaulted);
         }
     }
@@ -267,7 +288,22 @@ internal sealed class IdListener : ValidationListener
             );
         }
 
-        if (!defaulted && _ids.TryAdd(token, int.MaxValue) == DtdIdAddResult.Duplicate)
+        if (_owner < 0 && !_oneIdAttribute)
+        {
+            return;
+        }
+
+        // A default value takes part: only a union or a list can carry one on an ID item, because a default on an ID type is a schema error.
+        if (_ids.TryAdd(token, int.MaxValue) == DtdIdAddResult.Added)
+        {
+            if (_ids.Count > _owners.Length)
+            {
+                Array.Resize(ref _owners, _owners.Length * 2);
+            }
+
+            _owners[_ids.Count - 1] = _owner;
+        }
+        else if (_oneIdAttribute || _owners[_ids.IndexOf(token)] != _owner)
         {
             _reporter!.Report(
                 IdRule,
