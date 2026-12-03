@@ -17,11 +17,6 @@ ibmMeta-idIDREF	1.1/s3_3_4v26/s3_3_4v26i	-	The schema of the group does not buil
 ibmMeta-idIDREF	1.1/s3_3_4v27/s3_3_4v27i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4v28/s3_3_4v28i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
 ibmMeta-idIDREF	1.1/s3_3_4v29/s3_3_4v29i	-	The schema of the group does not build, so the instance is not validated: NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value).
-ibmMeta-typeAlternatives	1.1/s3_12ii05/s3_12ii05i	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_002/typeAlternatives_002_2	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_003/typeAlternatives_003_2	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-ibmMeta-vc	1.1/vc_007/vc_007_2	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-ibmMeta-vc	1.1/vc_007/vc_007_3	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 msMeta-Additional_w3c	1.1/addB156/addB156.i	-	The validator reports NES4117 (The schema location hint for the namespace 'foo' comes after the first use of the namespace in the document) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addB158/addB158.i	-	The validator reports NES4117 (The schema location hint for the namespace 'bar' comes after the first use of the namespace in the document) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addB163/addB163.v	-	The validator reports NES4117 (The schema location hint for the namespace 'foo' comes after the first use of the namespace in the document) where the suite expects a valid instance.
@@ -58,18 +53,10 @@ msMeta-SimpleType_w3c	1.1/stZ075/stZ075.v	-	The validator reports NES4616 (The v
 msMeta-SimpleType_w3c	1.1/ste110/ste110.i	-	The schema of the group does not build, so the instance is not validated: NES4343 (The definition of 'Q{}st' is circular: it refers to itself directly or through other definitions).
 saxonMeta-Assert	1.1/assert013/assert013.v1.xml	-	The validator reports NES4631 (The element does not satisfy the assertion './@event instance of attribute(*, xs:dateTime)') where the suite expects a valid instance.
 saxonMeta-Assert	1.1/assert024/assert024.v1.xml	-	The validator reports NES4631 (The assertion '@name eq xsd:QName('xsd:element')' raised the dynamic error XPTY0004: The type of a value does not match the required type) where the suite expects a valid instance.
-saxonMeta-CTA	1.1/cta0010/cta0010.n01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0010/cta0010.n02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0010/cta0010.v01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0010/cta0010.v02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0011/cta0011.n01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0011/cta0011.n02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0011/cta0011.v01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0011/cta0011.v02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0012/cta0012.n01	-	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta0012/cta0012.v01	-	The validator reports NES4606 (Invalid content was found starting with element 'en'. One of {'de'} is expected) where the suite expects a valid instance.
-saxonMeta-CTA	1.1/cta0013/cta0013.n01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-CTA	1.1/cta0013/cta0013.n02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0013/cta0013.v01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0013/cta0013.v02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-Complex	1.1/complex003/complex003.n1.xml	-	The schema of the group does not build, so the instance is not validated: NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared).

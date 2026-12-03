@@ -51,10 +51,10 @@ public class DefaultBuilderXsd11Tests
     [Test]
     public async Task Table_HoldsOnlyThePermanentLimitationsOfXsd11()
     {
-        // precisionDecimal (NES4076) and xs:error (NES4077) wait for the decision of #1431; every other row is wired.
+        // precisionDecimal (NES4076) waits for #64; xs:error is registered with the built-in types (#1431); every other row is wired.
         var codes = Xsd11ConstructTable.Entries.Select(e => e.NotYetSupported.Code.Number).OrderBy(c => c);
 
-        await Assert.That(codes).IsEquivalentTo([4076, 4077]);
+        await Assert.That(codes).IsEquivalentTo([4076]);
     }
 
     [Test]
