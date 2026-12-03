@@ -234,6 +234,10 @@ namespace NetEvolve.Schemas.Resources
         public static NetEvolve.Schemas.Resources.DenyAllResourceResolver Instance { get; }
         public NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
     }
+    public interface IAsyncResourceResolver
+    {
+        System.Threading.Tasks.ValueTask<NetEvolve.Schemas.Resources.ResourceResult> ResolveAsync(NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken);
+    }
     public interface ICollectionResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver
     {
         System.Collections.Generic.IReadOnlyList<string>? ResolveCollection(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken);
@@ -263,6 +267,10 @@ namespace NetEvolve.Schemas.Resources
         public string? PublicId { get; }
         public string Reference { get; }
         public string? ResolvedUri { get; }
+    }
+    public static class ResourceResolverAsyncExtensions
+    {
+        public static NetEvolve.Schemas.Resources.IAsyncResourceResolver ToAsyncResolver(this NetEvolve.Schemas.Resources.IResourceResolver resolver) { }
     }
     public readonly struct ResourceResult : System.IDisposable
     {
