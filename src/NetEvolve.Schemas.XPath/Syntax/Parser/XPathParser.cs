@@ -79,4 +79,12 @@ internal static class XPathParser
             return false;
         }
     }
+
+    /// <summary>Parses a sequence type, for example <c>xs:double?</c>.</summary>
+    /// <param name="text">The sequence type.</param>
+    /// <param name="version">The language version that decides which grammar applies.</param>
+    /// <returns>The syntax of the type.</returns>
+    /// <exception cref="XPathException">The text is not a valid sequence type (XPST0003).</exception>
+    public static SequenceType ParseSequenceType(ReadOnlySpan<char> text, XPathVersion version) =>
+        new ExpressionParser(text, version).ParseSequenceTypeOnly();
 }

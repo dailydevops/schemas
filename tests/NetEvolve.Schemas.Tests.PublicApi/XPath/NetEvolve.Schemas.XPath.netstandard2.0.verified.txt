@@ -112,6 +112,7 @@ namespace NetEvolve.Schemas.XPath.Api
         public int MaxArity { get; }
         public int MinArity { get; }
         public NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
+        public virtual System.Collections.Generic.IReadOnlyList<string> ParameterTypes { get; }
         public virtual NetEvolve.Schemas.XPath.Api.XPathVersionMask Versions { get; }
         public abstract NetEvolve.Schemas.XPath.Api.XPathEvaluationStatus Invoke(ref NetEvolve.Schemas.XPath.Api.XPathFunctionCall invocation);
     }

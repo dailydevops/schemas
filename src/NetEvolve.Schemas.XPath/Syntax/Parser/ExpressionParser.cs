@@ -74,6 +74,15 @@ internal ref partial struct ExpressionParser
         return _current.Kind == XPathTokenKind.EndOfInput ? expression : throw Unexpected();
     }
 
+    /// <summary>Parses the whole input as one sequence type.</summary>
+    /// <returns>The sequence type.</returns>
+    /// <exception cref="XPathException">The input is not a valid sequence type (XPST0003).</exception>
+    public SequenceType ParseSequenceTypeOnly()
+    {
+        var type = ParseSequenceType();
+        return _current.Kind == XPathTokenKind.EndOfInput ? type : throw Unexpected();
+    }
+
     // [2] Expr
     private Expression ParseExpr()
     {
