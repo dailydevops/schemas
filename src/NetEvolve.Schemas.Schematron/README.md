@@ -370,7 +370,7 @@ The package is measured against the official Schematron conformance suite, relea
 ### Schematron conformance suite
 
 <!-- conformance:schematron-suite:begin -->
-**145 of 166 applicable cases pass, a rate of 87.3%** on `net10.0`, the leg that runs the suites. The other cases are the 21 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (21 baseline entries in 9 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+**155 of 166 applicable cases pass, a rate of 93.3%** on `net10.0`, the leg that runs the suites. The other cases are the 11 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (11 baseline entries in 5 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
 <!-- conformance:schematron-suite:end -->
 
 The selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once.
@@ -384,14 +384,14 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 <!-- conformance:schematron-sets:begin -->
 | Test set | Applicable | Passed | Rate |
 | --- | --- | --- | --- |
-| `xslt-1.iso-instance-document-selection` | 2 | 0 | 0.0% |
-| `xslt-1.iso-pattern-templating` | 12 | 11 | 91.6% |
-| `xslt-1.iso-reporting` | 45 | 41 | 91.1% |
+| `xslt-1.iso-instance-document-selection` | 2 | 2 | 100.0% |
+| `xslt-1.iso-pattern-templating` | 12 | 12 | 100.0% |
+| `xslt-1.iso-reporting` | 45 | 43 | 95.5% |
 | `xslt-1.iso-rule-based-validation` | 12 | 12 | 100.0% |
 | `xslt-1.iso-schema-composition` | 11 | 8 | 72.7% |
-| `xslt-2.iso-instance-document-selection` | 2 | 0 | 0.0% |
-| `xslt-2.iso-pattern-templating` | 12 | 11 | 91.6% |
-| `xslt-2.iso-reporting` | 45 | 41 | 91.1% |
+| `xslt-2.iso-instance-document-selection` | 2 | 2 | 100.0% |
+| `xslt-2.iso-pattern-templating` | 12 | 12 | 100.0% |
+| `xslt-2.iso-reporting` | 45 | 43 | 95.5% |
 | `xslt-2.iso-rule-based-validation` | 14 | 13 | 92.8% |
 | `xslt-2.iso-schema-composition` | 11 | 8 | 72.7% |
 <!-- conformance:schematron-sets:end -->
@@ -430,15 +430,10 @@ The suite file of the binding `xslt-3-2025` lists three cases that no selected b
 
 - `iso-rule-based-validation/let-value-element-content.xml`
 
-**[#913](https://github.com/dailydevops/schemas/issues/913)** (7 cases): The documents attribute is ignored: no subordinate document is validated and the SVRL does not name it.
+**[#913](https://github.com/dailydevops/schemas/issues/913)** (2 cases): The svrl:fired-rule/@document and svrl:active-pattern/@documents attributes do not name the primary document.
 
-- `iso-instance-document-selection/pattern-subordinate-document-variable.xml`
-- `iso-instance-document-selection/pattern-subordinate-document.xml`
-- `iso-pattern-templating/pattern-abstract-pattern-documents.xml`
 - `iso-reporting/svrl-active-pattern-documents-primary.xml`
-- `iso-reporting/svrl-active-pattern-documents.xml`
 - `iso-reporting/svrl-fired-rule-document-primary.xml`
-- `iso-reporting/svrl-fired-rule-document.xml`
 
 ### EN 16931 golden tests
 
@@ -499,7 +494,7 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 - **Pattern-level `let`.** A `let` of a pattern is lexical unless `WithGlobalPatternLets(true)` is set, see [Global pattern-level variables](#global-pattern-level-variables) ([#615](https://github.com/dailydevops/schemas/issues/615)). With the switch on, a pattern `let` with the name of a schema-level name is an error, so a schema that relies on shadowing needs the default.
 - **`as` on `let`.** The `as` attribute of a `let` takes any built-in XPath 2.0 sequence type (item types, kind tests, and occurrence indicators): the value is converted by the function conversion rules and matched at run time (`NES3201`, XPTY0004). A type that cannot be bound, such as an unknown name or a schema-aware type, fails at `Build` with `NES3007`. The `as` of `xsl:variable` with `select` and of `xsl:iterate` parameters is still limited to `xs:string`, `xs:boolean`, `xs:double`, and `xs:integer`.
 - **XSLT in a schema.** Declarations of XSLT build, and stylesheet functions and keys are callable from XPath, but one suite case, a `let` with element content, still fails under the `xslt2` binding ([#877](https://github.com/dailydevops/schemas/issues/877)); see [XSLT constructs](#xslt-constructs).
-- **Attributes that are accepted and ignored.** The `documents` attribute of a pattern ([#913](https://github.com/dailydevops/schemas/issues/913), feature [#388](https://github.com/dailydevops/schemas/issues/388)) neither fails the build nor takes effect.
+- **Subordinate documents (`documents`).** The `documents` attribute of a pattern or group ([#388](https://github.com/dailydevops/schemas/issues/388)) is an expression that is evaluated once per run and pattern with the instance document node as the context item, in the scope of the pattern, so the variables of the schema and the pattern are visible. Every item is a reference: a node contributes its string value and is resolved against its own base URI (the system identifier of the instance, `xml:base` included), a string against the base URI of the instance. Each distinct absolute URI is requested once per run through the resolver of the builder (with `doc()`, which shares its limits), read under the `ValidationLimits`, and the rules of the pattern run over its document node instead of over the instance; the instance itself is not walked by that pattern. `svrl:active-pattern/@documents` lists the resolved URIs separated by a space, and `svrl:fired-rule/@document` names the document the rule fired in (so `SchematronPatternEvent.Documents` and `SchematronRuleEvent.Document` carry those URIs). The default resolver denies every document, so a schema with `documents` fails at `Build` with `SCH-DOC-DENIED`; with another resolver a refused document is `SCH-DOC-DENIED`, a missing, oversized, or malformed document carries its own code, each as an error of the run, and the next document is still evaluated. `phase/@from` scopes the nodes of the instance only. The primary document is not yet named by `svrl:fired-rule/@document` and `svrl:active-pattern/@documents` ([#913](https://github.com/dailydevops/schemas/issues/913)). Design choice: the free sources do not fix these semantics.
 - **`visit-each`.** The expression of the `visit-each` attribute of a rule is evaluated with each node matched by the rule context as the context item, and the rule fires once per selected node: its `let` elements, asserts, and reports run with the visited node as the context item, and findings are located at the visited node. Only the context nodes count as matched, so later rules of the same pattern skip only those nodes. Design choice: the free sources do not fix these semantics ([#387](https://github.com/dailydevops/schemas/issues/387)).
 - **Phase attributes.** The `from` attribute of the selected phase ([#385](https://github.com/dailydevops/schemas/issues/385)) is a path expression evaluated once per document relative to the document root; the active patterns fire only on nodes that are descendant-or-self of a selected node, an empty selection is silent, and an expression that fails to compile or to evaluate is an error. When a phase carries both `from` and `when`, both have to hold. The `when` attribute of the selected phase ([#386](https://github.com/dailydevops/schemas/issues/386)) is an XPath condition evaluated once per document, with the document node as the context item and the schema, parameter, and phase variables in scope; a false result activates no pattern, so the document is valid and no rule fires, and an expression that fails to compile or to evaluate is an error. Design choice: the free sources do not fix these semantics.
 - **Include and extends.** An `href` with a fragment identifier selects the element with that `id` or `xml:id` in the target document; a fragment that matches no element is `ModuleInvalid`. The namespace bindings of the included document are not yet preserved for the selected fragment ([#575](https://github.com/dailydevops/schemas/issues/575)).

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
@@ -19,6 +20,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
@@ -264,7 +266,8 @@ internal static class ValidationRun
             events,
             problems,
             budget,
-            cancellationToken
+            cancellationToken,
+            SubordinateDocumentsOf(program, run, context, limits, cancellationToken)
         );
         if (program.Plan.PhaseFrom is { } from && !TrySelectScope(from, run, binder, document, problems, evaluator))
         {
@@ -278,6 +281,44 @@ internal static class ValidationRun
             : evaluator.Evaluate(program.Sets, document, program.Sets.Count > 1 ? program.Dispatch : null);
         events.Finish(in summary);
         return collector.ToResult();
+    }
+
+    // The loader of the documents attribute (#388), only when a pattern has one. It reads through the run when the run is a resolver, so
+    // the documents of this loader and of doc() count against the same limits, and it applies the whitespace declarations of the instance.
+    private static SubordinateDocuments? SubordinateDocumentsOf(
+        CompiledProgram program,
+        IQueryRun run,
+        ValidationContext context,
+        ValidationLimits limits,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var any = false;
+        for (var i = 0; i < program.Sets.Count && !any; i++)
+        {
+            any = program.Sets[i].DocumentsQuery is not null;
+        }
+
+        if (!any)
+        {
+            return null;
+        }
+
+        Func<XmlDocumentTree, XmlDocumentTree>? filter = null;
+        if (program.XsltTables is { Whitespace.HasStrip: true } stripping)
+        {
+            var whitespace = stripping.Whitespace;
+            filter = loaded => XsltWhitespaceStripper.Strip(loaded, whitespace);
+        }
+
+        return new SubordinateDocuments(
+            run as IResourceResolver ?? program.Resources.Resolver,
+            limits,
+            context.Names,
+            filter,
+            cancellationToken
+        );
     }
 
     // phase/@when (#386): true or a failed evaluation (which is reported, and fails the run) keeps the phase; only a false result drops it.

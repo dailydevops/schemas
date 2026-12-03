@@ -6,22 +6,19 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
-/// Reports the construct that lets a pattern look at documents outside the main document walk:
-/// <c>pattern/@documents</c> (also <c>group/@documents</c>). It is deferred by decision Q7 of #106 (#388), so
-/// evaluation never sees them.
+/// Checks <c>pattern/@documents</c> (also <c>group/@documents</c>) at build time (#388): under the deny-all resolver no document can be
+/// served, so the attribute is <c>SCH-DOC-DENIED</c> before any run; under any other resolver it is accepted and evaluated by the
+/// pattern evaluator, which reports a refused, missing, or malformed document per run.
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>documents</c> is <c>SCH-DOC-DENIED</c> when the resolver is
-/// <see cref="DenyAllResourceResolver.Instance"/> and <c>SCH-UNSUPPORTED</c> naming <c>documents</c> for any other resolver (design
-/// #137 AP-22). The resolver is never called: <c>documents</c> is a path expression that computes URIs, so there is no concrete
-/// reference to request. The check runs on the expanded patterns, so an instance that inherits <c>documents</c> is reported;
-/// abstract patterns are never evaluated and
-/// are skipped. An empty value counts as absent. Every problem is reported, in document order.
+/// The resolver is never called here. The check runs on the expanded patterns, so an instance that inherits <c>documents</c> is
+/// reported; abstract patterns are never evaluated and are skipped. An empty value counts as absent. Every problem is reported, in
+/// document order.
 /// </para>
 /// <para>
-/// Limitations: the model keeps the location of the element, not of the attribute, so the problem points at
-/// the pattern or group. Like the phase check, the problems are raised in the compile stage, not the load stage of the design.
+/// Limitations: the model keeps the location of the element, not of the attribute, so the problem points at the pattern or group.
+/// Like the phase check, the problem is raised in the compile stage, not the load stage of the design.
 /// </para>
 /// </remarks>
 internal static class SubordinateConstructs
@@ -41,7 +38,11 @@ internal static class SubordinateConstructs
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var denied = ReferenceEquals(resolver, DenyAllResourceResolver.Instance);
+        if (!ReferenceEquals(resolver, DenyAllResourceResolver.Instance))
+        {
+            return true;
+        }
+
         var ok = true;
         foreach (var pattern in patterns)
         {
@@ -52,11 +53,13 @@ internal static class SubordinateConstructs
 
             if (!string.IsNullOrEmpty(pattern.Documents))
             {
-                var code = denied ? SchematronDiagnosticCodes.DocumentDenied : SchematronDiagnosticCodes.Unsupported;
-                var message = denied
-                    ? $"The attribute 'documents' of '{pattern.Id}' is denied: the resolver refuses every document."
-                    : $"The attribute 'documents' of '{pattern.Id}' is not supported.";
-                problems.Add(new SchematronProblem(code, message, pattern.Location));
+                problems.Add(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.DocumentDenied,
+                        $"The attribute 'documents' of '{pattern.Id}' is denied: the resolver refuses every document.",
+                        pattern.Location
+                    )
+                );
                 ok = false;
             }
         }

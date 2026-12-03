@@ -25,7 +25,7 @@ public readonly ref struct SchematronPatternEvent
     /// <summary>Gets the id, empty when none.</summary>
     public ReadOnlySpan<char> Id { get; }
 
-    /// <summary>Gets the <c>documents</c> expression, empty when none.</summary>
+    /// <summary>Gets the URIs of the subordinate documents of the <c>documents</c> attribute, joined with one space, empty when the pattern has none.</summary>
     public ReadOnlySpan<char> Documents { get; }
 
     /// <summary>Gets the title text, empty when none.</summary>

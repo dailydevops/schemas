@@ -79,6 +79,30 @@ internal static class RuleSetCompiler
             out var annotations
         );
 
+        QueryExpression? documentsQuery = null;
+        if (!string.IsNullOrEmpty(pattern.Pattern.Documents))
+        {
+            // Evaluated once per pattern with the instance document node, in the scope of the pattern, so its variables are bound (#388).
+            if (
+                binding.TryCompile(
+                    pattern.Pattern.Documents.AsSpan(),
+                    QueryExpressionKind.Value,
+                    pattern.Scope,
+                    out var compiledDocuments,
+                    out var documentsProblem
+                )
+            )
+            {
+                documentsQuery = compiledDocuments.At(pattern.Pattern.Location);
+            }
+            else
+            {
+                documentsProblem = documentsProblem.At(pattern.Pattern.Location);
+                problems.Add(in documentsProblem);
+                ok = false;
+            }
+        }
+
         compiled = ok
             ? new CompiledRuleSet(
                 pattern,
@@ -87,7 +111,8 @@ internal static class RuleSetCompiler
                 TitleText(pattern.Pattern.Title),
                 pattern.Pattern.IsGroup,
                 rules,
-                annotations
+                annotations,
+                documentsQuery
             )
             : null!;
         return ok;
