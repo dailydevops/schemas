@@ -245,6 +245,19 @@ public class XIncludeErrorTests
     }
 
     [Test]
+    public async Task Size_ResourcesBeyondAQuarterOfTheLimitInTotal_ReportsNes0007_EvenWithAFallback()
+    {
+        var files = new FakeResources().Add("file:///a/p.xml", "<p>0123</p>").Add("file:///a/q.xml", "<q>0123</q>");
+        var body = Inc("p.xml") + Inc("q.xml", string.Empty, Fallback("<f/>"));
+
+        var refused = Run(Doc(body), files, ValidationLimits.Default.WithMaxResourceSize(64));
+        var allowed = Run(Doc(body), files, ValidationLimits.Default.WithMaxResourceSize(88));
+
+        await AssertSingle(refused, CoreDiagnosticCodes.ResourceSizeLimitExceeded);
+        await Assert.That(allowed.Ok).IsTrue();
+    }
+
+    [Test]
     public async Task FragmentIdentifier_ReportsUnsupportedWithoutLoading()
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p/>");
