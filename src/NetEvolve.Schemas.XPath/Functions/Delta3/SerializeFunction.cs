@@ -20,14 +20,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:serialize</c> (Functions and Operators 3.1, 14.8 and XSLT and XQuery Serialization 3.1): the sequence normalized (arrays
-/// flattened, a document node replaced by its children, adjacent atomic values separated by one space) and written with the xml, the text or
-/// the xhtml method. The parameters come from a map or from an <c>output:serialization-parameters</c> element.
+/// flattened, a document node replaced by its children, adjacent atomic values separated by one space) and written with the xml, the text, the xhtml or
+/// the html method. The parameters come from a map or from an <c>output:serialization-parameters</c> element.
 /// </summary>
 /// <remarks>
-/// Limitation: the methods json, adaptive, and html are SESU0013; of the parameters only <c>method</c> and
+/// Limitation: the methods json and adaptive are SESU0013; of the parameters only <c>method</c> and
 /// <c>omit-xml-declaration</c> take effect (the default of the latter is yes, as for the function), every other one is read and
 /// ignored, so the output is never indented and never escapes through a character map. The xhtml method writes the empty-element
-/// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element. Features beyond these methods are
+/// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes) and likewise adds neither. Features beyond these methods are
 /// tracked in their own issues; the QT3 exclusions for fn-serialize stay until they land.
 /// </remarks>
 internal sealed class SerializeFunction : Delta3Function
@@ -44,6 +44,7 @@ internal sealed class SerializeFunction : Delta3Function
         Xml,
         Text,
         Xhtml,
+        Html,
     }
 
     /// <summary>Initializes a new instance of the <see cref="SerializeFunction"/> class.</summary>
@@ -59,9 +60,11 @@ internal sealed class SerializeFunction : Delta3Function
             invocation.Arguments.Length > 1 ? ReadParameters(invocation.Arguments[1]) : (Method.Xml, true);
         var items = invocation.Arguments[0];
         var limits = invocation.Context.Limits;
-        if (method == Method.Xhtml)
+        if (method is Method.Xhtml or Method.Html)
         {
-            var sink = new XhtmlSerializationSink(new SpanInterningNameTable(MaxDistinctNames));
+            var names = new SpanInterningNameTable(MaxDistinctNames);
+            IXmlSink sink =
+                method == Method.Html ? new HtmlSerializationSink(names) : new XhtmlSerializationSink(names);
             var unused = false;
             var none = new StringBuilder();
             for (var i = 0; i < items.Count; i++)
@@ -69,8 +72,10 @@ internal sealed class SerializeFunction : Delta3Function
                 Write(items[i], false, sink, none, ref unused, limits, 1);
             }
 
-            var markup = sink.ToString();
-            invocation.Result = XdmSequence.Create(XdmItem.FromString(omitDeclaration ? markup : Declaration + markup));
+            var markup = sink.ToString()!;
+            invocation.Result = XdmSequence.Create(
+                XdmItem.FromString(omitDeclaration || method == Method.Html ? markup : Declaration + markup)
+            );
             return XPathEvaluationStatus.Ok;
         }
 
@@ -201,7 +206,7 @@ internal sealed class SerializeFunction : Delta3Function
         }
     }
 
-    // The method is xml, text or xhtml; the second value is omit-xml-declaration.
+    // The method is xml, text, xhtml or html; the second value is omit-xml-declaration.
     private static (Method Method, bool OmitDeclaration) ReadParameters(in XdmSequence argument)
     {
         var method = Method.Xml;
@@ -297,6 +302,7 @@ internal sealed class SerializeFunction : Delta3Function
                     "xml" => Method.Xml,
                     "text" => Method.Text,
                     "xhtml" => Method.Xhtml,
+                    "html" => Method.Html,
                     null => throw SerializeErrors.InvalidParameter(),
                     _ => throw SerializeErrors.UnsupportedMethod(),
                 };

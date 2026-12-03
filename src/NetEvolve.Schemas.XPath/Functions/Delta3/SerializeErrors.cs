@@ -21,7 +21,7 @@ internal static class SerializeErrors
     /// <summary>Builds the exception for <see cref="SESU0013"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException UnsupportedMethod() =>
-        Create(SESU0013, "Only the xml and text serialization methods are supported.");
+        Create(SESU0013, "Only the xml, text, xhtml, and html serialization methods are supported.");
 
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
     /// <returns>The exception to throw.</returns>
