@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Compilation;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 /// <summary>
 /// The ID and the entity listener are created only for a schema that names a type of their check, directly or through a derived
@@ -134,7 +135,10 @@ public class ListenerDemandTests
                 + "<xs:element name=\"r\"><xs:complexType><xs:sequence><xs:element name=\"x\" type=\"t:i\" maxOccurs=\"unbounded\"/></xs:sequence></xs:complexType></xs:element>"
         );
 
-        var result = AssemblyFixture.Run(schema, "<r xmlns=\"urn:t\"><x>a</x><x>a</x></r>");
+        var result = AssemblyFixture.Run(
+            AssemblyFixture.Build(schema, XsdVersion.V10),
+            "<r xmlns=\"urn:t\"><x>a</x><x>a</x></r>"
+        );
 
         await Assert.That(result.Issues.Any(i => i.Code == XsdRuleCodes.CvcId)).IsTrue();
     }

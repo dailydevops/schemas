@@ -31,6 +31,11 @@ internal sealed class DtdIdTable
     /// <returns><see langword="true"/> when the table holds the value.</returns>
     internal bool Contains(ReadOnlySpan<char> value) => Find(value, Hash(value)) >= 0;
 
+    /// <summary>Gets the position of a value in the order of insertion.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The zero-based position, or -1 when the table does not hold the value.</returns>
+    internal int IndexOf(ReadOnlySpan<char> value) => Find(value, Hash(value));
+
     /// <summary>Adds a value unless the table holds it or already holds <paramref name="limit"/> values.</summary>
     /// <param name="value">The value.</param>
     /// <param name="limit">The most values the table may hold; at least one.</param>

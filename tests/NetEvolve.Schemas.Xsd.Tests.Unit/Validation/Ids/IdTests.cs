@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Ids;
 
 using System.Collections.Generic;
 using System.Text;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Core;
 
@@ -27,11 +28,24 @@ public class IdTests
     }
 
     [Test]
-    public async Task Id_TwoElementsWithTheSameValue_ReportOneDuplicateAtTheSecondElement()
+    public async Task Id_TwoElementsWithTheSameValue_Version10_ReportOneDuplicateAtTheSecondElement()
+    {
+        var issues = ValidationHarness.Run(
+            IdFixture.Schema(),
+            "<r>\n<i>a</i>\n<i>b</i>\n<i>a</i>\n</r>",
+            null,
+            IdFixture.Listener(new ScriptedAssessor(), XsdVersion.V10)
+        );
+
+        await AssertIssue(issues, "cvc-id.2", 4);
+    }
+
+    [Test]
+    public async Task Id_TwoChildElementsOfOneParentWithTheSameValue_Version11_AreNotReported()
     {
         var issues = IdFixture.Run(IdFixture.Schema(), "<r>\n<i>a</i>\n<i>b</i>\n<i>a</i>\n</r>");
 
-        await AssertIssue(issues, "cvc-id.2", 4);
+        await Assert.That(issues.Count).IsEqualTo(0);
     }
 
     [Test]
@@ -111,15 +125,17 @@ public class IdTests
     }
 
     [Test]
-    public async Task Id_WithADefaultedValue_IsNotRegistered()
+    public async Task Id_WithADefaultedValue_IsRegistered_SoAnIdrefResolvesAndARepeatIsADuplicate()
     {
         var schema = IdFixture.Schema(
             idConstraint: new AttributeValueConstraint(AttributeValueConstraintKind.Default, "d")
         );
 
-        var issues = IdFixture.Run(schema, "<r><e/><e/><e id=\"d\"/></r>");
+        var resolved = IdFixture.Run(schema, "<r><e/><f>d</f></r>");
+        var repeated = IdFixture.Run(schema, "<r>\n<e/>\n<e id=\"d\"/>\n</r>");
 
-        await Assert.That(issues.Count).IsEqualTo(0);
+        await Assert.That(resolved.Count).IsEqualTo(0);
+        await AssertIssue(repeated, "cvc-id.2", 3);
     }
 
     [Test]

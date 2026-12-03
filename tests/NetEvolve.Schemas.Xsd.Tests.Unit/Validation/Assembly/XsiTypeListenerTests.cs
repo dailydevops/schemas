@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Assembly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 /// <summary>
 /// An instance whose <c>xsi:type</c> names a built-in ID, IDREF, IDREFS, ENTITY, or ENTITIES type that the schema never names still gets
@@ -25,7 +26,7 @@ public class XsiTypeListenerTests
     [Test]
     public async Task Validate_XsiTypeId_ChecksUniqueness()
     {
-        var result = AssemblyFixture.Run(Plain, Items("ID", "a", "b", "a"));
+        var result = AssemblyFixture.Run(AssemblyFixture.Build(Plain, XsdVersion.V10), Items("ID", "a", "b", "a"));
 
         await Assert.That(result.IsValid).IsFalse();
         await Assert.That(result.Issues.Count(i => i.Code == XsdRuleCodes.CvcId)).IsEqualTo(1);
@@ -34,7 +35,7 @@ public class XsiTypeListenerTests
     [Test]
     public async Task Validate_XsiTypeId_ReportsTheLocationOfTheSecondElement()
     {
-        var result = AssemblyFixture.Run(Plain, Items("ID", "a", "a"));
+        var result = AssemblyFixture.Run(AssemblyFixture.Build(Plain, XsdVersion.V10), Items("ID", "a", "a"));
 
         var issue = result.Issues.Single(i => i.Code == XsdRuleCodes.CvcId);
         await Assert.That(issue.Location.Line).IsGreaterThan(0);
@@ -117,7 +118,7 @@ public class XsiTypeListenerTests
         var instance =
             Open.Replace("<r ", "<r id=\"a\" ", StringComparison.Ordinal) + "<x xsi:type=\"xs:ID\">a</x></r>";
 
-        var result = AssemblyFixture.Run(schema, instance);
+        var result = AssemblyFixture.Run(AssemblyFixture.Build(schema, XsdVersion.V10), instance);
 
         await Assert.That(result.Issues.Count(i => i.Code == XsdRuleCodes.CvcId)).IsEqualTo(1);
     }

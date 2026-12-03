@@ -235,6 +235,87 @@ public class IdListenerEdgeTests
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(0);
     }
 
+    private static void Start(IdListener listener, int ordinal, int depth) =>
+        listener.StartElement(new ElementStartInfo(ordinal, default, Here, null, null, depth));
+
+    [Test]
+    public async Task Id_OnTheSameElement_Version11_AnAttributeAndAChildElementValueShareTheOwner()
+    {
+        var (listener, collector) = Begin(XsdVersion.V11);
+        var id = SchemaFixture.Simple("ID");
+
+        // The attribute of the parent (ordinal 1) and the ID children of that parent (depth 2) have one owner, even past the initial depth capacity.
+        Start(listener, 1, 1);
+        Attribute(listener, id, "a");
+        Start(listener, 2, 2);
+        Value(listener, id, "a");
+        Start(listener, 3, 2);
+        Value(listener, id, "a");
+        for (var depth = 2; depth < 40; depth++)
+        {
+            Start(listener, depth + 2, depth);
+        }
+
+        Start(listener, 100, 40);
+        Value(listener, id, "a");
+        listener.EndRun();
+
+        var issues = collector.ToResult().Issues;
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await Assert.That(issues[0].Constraint).IsEqualTo("cvc-id.2");
+    }
+
+    [Test]
+    public async Task Id_OnDifferentElements_Version11_IsADuplicate()
+    {
+        var (listener, collector) = Begin(XsdVersion.V11);
+        var id = SchemaFixture.Simple("ID");
+
+        Start(listener, 1, 1);
+        Start(listener, 2, 2);
+        Attribute(listener, id, "a");
+        Start(listener, 3, 2);
+        Attribute(listener, id, "a");
+        listener.EndRun();
+
+        await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Id_ManyDistinctValues_GrowTheOwnerTable()
+    {
+        var (listener, collector) = Begin(XsdVersion.V11);
+        var id = SchemaFixture.Simple("ID");
+
+        Start(listener, 1, 1);
+        for (var i = 0; i < 50; i++)
+        {
+            Attribute(listener, id, "v" + i);
+        }
+
+        Attribute(listener, id, "v49");
+        listener.EndRun();
+
+        await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    [Arguments(XsdVersion.V11, 1)]
+    [Arguments(XsdVersion.V10, 0)]
+    public async Task Id_AsTheContentOfTheRootElement_DenotesNoElementUnderVersion11(XsdVersion version, int expected)
+    {
+        var (listener, collector) = Begin(version);
+
+        // The value of an element of type ID is bound to the parent of the element; the root has none, so a reference does not resolve.
+        Start(listener, 1, 1);
+        Value(listener, SchemaFixture.Simple("ID"), "b1");
+        Attribute(listener, SchemaFixture.Simple("IDREF"), "b1");
+        listener.EndRun();
+
+        var issues = collector.ToResult().Issues;
+        await Assert.That(issues.Count).IsEqualTo(expected);
+    }
+
     private sealed class MembersRejectingAssessor : ISimpleValueAssessor
     {
         // The anonymous union is valid; every named member type rejects the value.
