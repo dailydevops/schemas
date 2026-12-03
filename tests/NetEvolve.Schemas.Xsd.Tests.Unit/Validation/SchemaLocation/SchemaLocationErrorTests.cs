@@ -1,17 +1,19 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.SchemaLocation;
 
+using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 public class SchemaLocationErrorTests
 {
     private const string Hint = "xsi:schemaLocation=\"urn:h h.xsd\"";
 
     [Test]
-    public async Task AHintForANamespaceThatIsAlreadyInUse_IsAnErrorAndNothingIsLoaded()
+    public async Task AHintForANamespaceThatIsAlreadyInUse_UnderVersion10_IsAnErrorAndNothingIsLoaded()
     {
         var resolver = HintFixture.Resolver();
-        var validator = HintFixture.Build(resolver);
+        var validator = HintFixture.Build(resolver, version: XsdVersion.V10);
         var instance = HintFixture.BaseRoot(string.Empty, "<h:root xsi:schemaLocation=\"urn:t t2.xsd\"/>");
 
         var result = HintFixture.Run(validator, instance);
@@ -33,10 +35,10 @@ public class SchemaLocationErrorTests
     }
 
     [Test]
-    public async Task AHintForANamespaceAfterAnElementOfThatNamespace_IsAnError()
+    public async Task AHintForANamespaceAfterAnElementOfThatNamespace_UnderVersion10_IsAnError()
     {
         var resolver = HintFixture.Resolver();
-        var validator = HintFixture.Build(resolver);
+        var validator = HintFixture.Build(resolver, version: XsdVersion.V10);
         var instance = HintFixture.BaseRoot(string.Empty, $"<h:other/><h:root {Hint}/>");
 
         var result = HintFixture.Run(validator, instance);
@@ -44,6 +46,47 @@ public class SchemaLocationErrorTests
         var issue = await Assert.That(HintFixture.Errors(result)).HasSingleItem();
         await Assert.That(issue!.Constraint).IsEqualTo("schema_reference");
         await Assert.That(resolver.Requests).IsEmpty();
+    }
+
+    // XSD 1.1 Part 1, "What's new": it is no longer an error for an xsi:schemaLocation to come after the first item of its namespace.
+    [Test]
+    public async Task AHintForANamespaceThatTheSchemaDefines_UnderVersion11_IsIgnoredWithoutAnError()
+    {
+        var resolver = HintFixture.Resolver();
+        var validator = HintFixture.Build(resolver);
+        var instance = HintFixture.BaseRoot(string.Empty, "<h:root xsi:schemaLocation=\"urn:t t2.xsd\"/>");
+
+        var result = HintFixture.Run(validator, instance);
+
+        await Assert.That(result.Issues.Any(i => i.Constraint == "schema_reference")).IsFalse();
+        await Assert.That(resolver.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task AHintForANamespaceAfterAnElementOfThatNamespace_UnderVersion11_IsLoadedForTheRest()
+    {
+        var resolver = HintFixture.Resolver();
+        var validator = HintFixture.Build(resolver);
+        var instance = HintFixture.BaseRoot(string.Empty, $"<h:other/><h:root {Hint}><h:a>1</h:a></h:root>");
+
+        var result = HintFixture.Run(validator, instance);
+
+        await Assert.That(result.Issues.Any(i => i.Constraint == "schema_reference")).IsFalse();
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+        await Assert.That(HintFixture.Errors(result)).IsEmpty();
+    }
+
+    [Test]
+    public async Task ALateHintThatRepeatsAnEarlierOne_UnderVersion11_IsIgnored()
+    {
+        var resolver = HintFixture.Resolver();
+        var validator = HintFixture.Build(resolver);
+        var instance = HintFixture.HintedRoot(Hint, $"<h:a>1</h:a><h:a {Hint}>2</h:a>");
+
+        var result = HintFixture.Run(validator, instance);
+
+        await Assert.That(result.Issues.Any(i => i.Constraint == "schema_reference")).IsFalse();
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
     }
 
     [Test]

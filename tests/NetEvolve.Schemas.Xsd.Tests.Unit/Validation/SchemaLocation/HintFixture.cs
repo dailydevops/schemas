@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.SchemaLocation;
 using System.Linq;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
+using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 /// <summary>Schemas, instances, and validators for the tests of the schema location hints.</summary>
 internal static class HintFixture
@@ -52,8 +53,9 @@ internal static class HintFixture
     public static IXsdValidator Build(
         IResourceResolver? resolver,
         bool hints = true,
-        ValidationLimits? limits = null
-    ) => Build(BaseSchema, resolver, hints, limits);
+        ValidationLimits? limits = null,
+        XsdVersion version = XsdVersion.V11
+    ) => Build(BaseSchema, resolver, hints, limits, version);
 
     /// <summary>A validator with the default options: the hints are not switched on.</summary>
     public static IXsdValidator BuildDefault(IResourceResolver? resolver)
@@ -71,10 +73,11 @@ internal static class HintFixture
         string schema,
         IResourceResolver? resolver,
         bool hints = true,
-        ValidationLimits? limits = null
+        ValidationLimits? limits = null,
+        XsdVersion version = XsdVersion.V11
     )
     {
-        var builder = SchemaValidator.ForXsd().WithSchemaLocationHints(hints);
+        var builder = SchemaValidator.ForXsd().WithVersion(version).WithSchemaLocationHints(hints);
         if (resolver is not null)
         {
             _ = builder.WithResolver(resolver);
