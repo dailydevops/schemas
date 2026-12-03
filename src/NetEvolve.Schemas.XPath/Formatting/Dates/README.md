@@ -30,14 +30,35 @@ so the output is identical on every target framework.
 A table holds each name in the form of the title presentation (`Nn`); `N` and `n` derive the upper and the lower case with a fixed Latin-1
 mapping. Any other tag, and a tag that is not well formed, falls back to English and starts the result with `[Language: en]`.
 
+## Calendars
+
+The fourth argument is an EQName. A name in no namespace must be a designator of Functions and Operators 3.1, section 9.8.4.3 (any other
+name is `FOFD1340`). The conversions are hand-written integer arithmetic (`DateCalendar*.cs`, selected by `DateCalendars`); no calendar class
+of the base class library, no culture, and no external data package is used, so the output is identical on every target framework. The
+day of the week is shared by all calendars; `[d]`, `[W]`, and `[w]` count in the year and the month of the selected calendar.
+
+| Designator   | Calendar                                  | Notes                                                                                           |
+| ------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `AD`, `CE`   | Gregorian                                 | The default; `[C]` writes `AD`.                                                                 |
+| `ISO`        | Gregorian (ISO 8601)                      | `[C]` writes `ISO`.                                                                             |
+| `OS`         | Old Style: the proleptic Julian calendar  | Leap year every fourth year; year 0 is 1 BC; month and era names come from the language table. |
+| `BE`         | Buddhist Era                              | Gregorian year plus 543, the year starts on 1 January; eras `BE` and `BBE` (year 0 and below).  |
+| `AH`         | Anno Hegirae: tabular civil Islamic       | 30-year cycle, epoch Friday 16 July 622 Julian; eras `AH` and `BH`; English transliterated month names (Muharram, Safar, Rabi' al-awwal, ..., Dhu al-Hijjah) in every language. |
+
+The Islamic calendar is arithmetic, not observational: a date can differ by a day from Umm al-Qura or from a national calendar. A calendar
+converts years of the Gregorian calendar between -1,000,000,000,000 and 1,000,000,000,000; a value beyond that range is written in the
+Gregorian calendar with `[Calendar: AD]`. Not yet implemented (each needs its own verified conversion, and falls back as described):
+`AME`, `EE` (Ethiopian), `SH` (Solar Hijri), `AM` (Hebrew), `AP`, `AS`, `CB`, `CL` (Chinese lunar), `CS`, `FE`, `JE` (Japanese eras), `KE`, `KY`, `ME`, `MS`,
+`NS`, `RS`, `SE`, `SS`, `TE`, `VE`, and `ZR`.
+
 ## Limitations
 
-- The Gregorian calendar only (DEF-72, #84): a requested calendar other than `AD`, `CE`, or `ISO` starts the result with `[Calendar: AD]`,
-  as the specification prescribes.
+- Six calendar designators have an implementation (DEF-72, #84, see Calendars); every other calendar of the specification starts the result
+  with `[Calendar: AD]` and is written in the Gregorian calendar, as the specification prescribes.
 - Six languages have name tables (DEF-71, #83); every other language falls back to English with `[Language: en]`. The numbers are written by
   the integer formatter, whose word (`[Dw]`) and ordinal (`[D1o]`) presentations are English in every language, and the calendar name
-  `[C]` is `AD` or `ISO`. Plural and grammatical forms of the names (genitive, locative) are not modeled.
-- The week of the year, the week of the month, and the day of the week follow the ISO 8601 rules (Monday is the first day) in every calendar.
+  `[C]` is the designator of the calendar. Plural and grammatical forms of the names (genitive, locative) are not modeled.
+- The week of the year, the week of the month, and the day of the week follow the ISO 8601 rules (Monday is the first day) in every calendar, applied to the years and the months of that calendar.
 - The place argument is accepted and not used: no time zone database is read, so a time zone name (`[ZN]`) is the offset as `GMT+hh:mm`.
 - The year is written without its sign; use `[E]` for the era (`AD`, `BC`).
 - A digit pattern with two or more digit signs and no width modifier limits the year and the fractional seconds to that many digits.
