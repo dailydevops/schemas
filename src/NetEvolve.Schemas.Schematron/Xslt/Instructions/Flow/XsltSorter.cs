@@ -176,7 +176,7 @@ internal static class XsltSorter
             : frame.Fail(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.EvaluationFailed,
-                    $"A sort key value of kind {item.Kind} has no text form yet (limitation).",
+                    $"A sort key value of kind {item.Kind} has no text form (no cast to xs:string).",
                     sort.Location
                 )
             );

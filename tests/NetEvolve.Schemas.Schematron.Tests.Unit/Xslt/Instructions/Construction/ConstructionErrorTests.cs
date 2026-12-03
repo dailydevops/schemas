@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -231,7 +232,7 @@ public class ConstructionErrorTests
     public async Task AttributeValueTemplate_OfAValueWithoutATextForm_IsAnEvaluationFailure()
     {
         var harness = new ConstructionHarness("<out a=\"{$d}\"/>", variables: ["d"]);
-        harness.Bind("d", XdmSequence.Create(XdmItem.FromDouble(1.5)));
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromFunction(XdmMap.Empty)));
 
         await Assert.That(harness.Tree()).IsEqualTo("problem:NES3301");
     }
@@ -240,7 +241,7 @@ public class ConstructionErrorTests
     public async Task ContentValue_WithoutATextForm_IsAnEvaluationFailure()
     {
         var harness = new ConstructionHarness("<out><xsl:sequence select=\"$d\"/></out>", variables: ["d"]);
-        harness.Bind("d", XdmSequence.Create(XdmItem.FromDouble(1.5)));
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromFunction(XdmMap.Empty)));
 
         await Assert.That(harness.Tree()).IsEqualTo("problem:NES3301");
     }
@@ -249,7 +250,7 @@ public class ConstructionErrorTests
     public async Task SimpleContent_WithAValueWithoutATextForm_IsAnEvaluationFailure()
     {
         var harness = new ConstructionHarness("<out><xsl:comment select=\"$d\"/></out>", variables: ["d"]);
-        harness.Bind("d", XdmSequence.Create(XdmItem.FromDouble(1.5)));
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromFunction(XdmMap.Empty)));
 
         await Assert.That(harness.Tree()).IsEqualTo("problem:NES3301");
     }

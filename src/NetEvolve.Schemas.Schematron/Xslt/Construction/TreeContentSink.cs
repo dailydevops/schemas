@@ -76,7 +76,7 @@ internal sealed class TreeContentSink : TemporaryTreeSink, IDisposable
 
         if (!AtomicText.TryGet(in item, out var text))
         {
-            Fail("The atomic value cannot be converted to text yet (limitation).", null);
+            Fail("The atomic value cannot be converted to text (no cast to xs:string).", null);
             return;
         }
 

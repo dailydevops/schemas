@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 public class AtomicTextTests
@@ -49,11 +50,34 @@ public class AtomicTextTests
     }
 
     [Test]
-    public async Task TryGet_FloatingPoint_IsNotSupported()
+    [Arguments(1.5, "1.5")]
+    [Arguments(double.NaN, "NaN")]
+    [Arguments(double.PositiveInfinity, "INF")]
+    [Arguments(double.NegativeInfinity, "-INF")]
+    [Arguments(1e21, "1.0E21")]
+    public async Task TryGet_Double_UsesTheCanonicalForm(double value, string expected)
     {
-        var d = XdmItem.FromDouble(1.5);
+        var item = XdmItem.FromDouble(value);
 
-        await Assert.That(AtomicText.TryGet(in d, out var text)).IsFalse();
+        await Assert.That(AtomicText.TryGet(in item, out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task TryGet_Float_UsesTheCanonicalForm()
+    {
+        var item = XdmItem.FromFloat(2.5f);
+
+        await Assert.That(AtomicText.TryGet(in item, out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo("2.5");
+    }
+
+    [Test]
+    public async Task TryGet_ItemWithoutACastToString_IsNotConverted()
+    {
+        var none = XdmItem.FromFunction(XdmMap.Empty);
+
+        await Assert.That(AtomicText.TryGet(in none, out var text)).IsFalse();
         await Assert.That(text).IsEmpty();
     }
 }
