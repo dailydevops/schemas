@@ -34,9 +34,33 @@ public class CountingAutomatonDifferentialTests
         await Assert.That(mismatches).IsEmpty();
     }
 
-    private static AutomatonParticle Generate(Lcg random, int depth, ref int nextName)
+    /// <summary>Wide occurrence ranges let several counter values reach one position, so merging drops and removes configurations (#1910).</summary>
+    [Test]
+    public async Task RandomModelsWithWideRanges_AgreeWithTheUnfoldedReference()
     {
-        var (min, max) = Range(random);
+        var random = new Lcg(1910);
+        var mismatches = new List<string>();
+        for (var model = 0; model < 400; model++)
+        {
+            var next = 1;
+            var particle = Generate(random, 3, ref next, wide: true);
+            var automaton = Compile(particle);
+            foreach (var input in Inputs())
+            {
+                var expected = Reference(particle, input, 0).Contains(input.Length);
+                if (Accepts(automaton, input) != expected)
+                {
+                    mismatches.Add($"model {model} (seed 1910), input [{string.Join(",", input)}]");
+                }
+            }
+        }
+
+        await Assert.That(mismatches).IsEmpty();
+    }
+
+    private static AutomatonParticle Generate(Lcg random, int depth, ref int nextName, bool wide = false)
+    {
+        var (min, max) = wide ? WideRange(random) : Range(random);
         if (depth == 0 || nextName > NameCount || random.Next(3) == 0)
         {
             return nextName > NameCount ? Seq(min, max) : El(nextName++, min, max);
@@ -46,11 +70,22 @@ public class CountingAutomatonDifferentialTests
         var children = new AutomatonParticle[count];
         for (var i = 0; i < count; i++)
         {
-            children[i] = Generate(random, depth - 1, ref nextName);
+            children[i] = Generate(random, depth - 1, ref nextName, wide);
         }
 
         return random.Next(2) == 0 ? Seq(min, max, children) : Cho(min, max, children);
     }
+
+    private static (long Min, long Max) WideRange(Lcg random) =>
+        random.Next(6) switch
+        {
+            0 => (1, 3),
+            1 => (0, 3),
+            2 => (2, 5),
+            3 => (1, 2),
+            4 => (3, Unbounded),
+            _ => (1, 1),
+        };
 
     private static (long Min, long Max) Range(Lcg random) =>
         random.Next(8) switch
