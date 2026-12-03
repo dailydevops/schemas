@@ -36,4 +36,29 @@ public class RegexCharacterSetTests
         await Assert.That(set.Contains(127)).IsTrue();
         await Assert.That(set.Contains(128)).IsFalse();
     }
+
+    [Test]
+    public async Task Contains_AnEmptySetAndTheWholeRange_AgreeAcrossTheAsciiBoundary()
+    {
+        var empty = new RegexCharacterSet([]);
+        var whole = new RegexCharacterSet([0, 0x10FFFF]);
+
+        for (var codePoint = 0; codePoint < 300; codePoint++)
+        {
+            await Assert.That(empty.Contains(codePoint)).IsFalse();
+            await Assert.That(whole.Contains(codePoint)).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task Contains_ARangeEndingAtAnAsciiWordBoundary_StopsThere()
+    {
+        var set = new RegexCharacterSet([64, 127, 200, 200]);
+
+        await Assert.That(set.Contains(63)).IsFalse();
+        await Assert.That(set.Contains(64)).IsTrue();
+        await Assert.That(set.Contains(127)).IsTrue();
+        await Assert.That(set.Contains(128)).IsFalse();
+        await Assert.That(set.Contains(200)).IsTrue();
+    }
 }
