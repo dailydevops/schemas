@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
 
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
@@ -65,24 +66,34 @@ public class AccumulatorRunTests
     }
 
     [Test]
-    public async Task Attribute_IsVisitedAfterItsElementAndBeforeTheChildren()
+    public async Task Attribute_IsNotMatched_AndTakesThePreDescentValueOfItsElement()
     {
         const string declarations =
             "<xsl:accumulator name=\"c\" initial-value=\"0\">"
-            + "<xsl:accumulator-rule match=\"@id\" select=\"$value + 1\"/></xsl:accumulator>";
+            + "<xsl:accumulator-rule match=\"@id\" select=\"$value + 1\"/>"
+            + "<xsl:accumulator-rule match=\"item\" select=\"$value + 10\"/>"
+            + "<xsl:accumulator-rule match=\"item\" phase=\"end\" select=\"$value + 100\"/></xsl:accumulator>";
         var element = Inline(
             "item[@id='y']",
-            "accumulator-before('c') = 1 and accumulator-after('c') = 2",
+            "accumulator-before('c') = 120 and accumulator-after('c') = 220",
             declarations
         );
         var attribute = Inline(
             "item[@id='y']/@id",
-            "accumulator-before('c') = 2 and accumulator-after('c') = 2",
+            "accumulator-before('c') = 120 and accumulator-after('c') = 120",
             declarations
         );
 
+        var ns = Inline(
+            "doc",
+            "count(namespace::*[accumulator-before('c') = 0]) > 0 and count(namespace::*[accumulator-after('c') = 0]) > 0",
+            declarations
+        );
+        var nsDoc = Document.Replace("<doc>", "<doc xmlns:q=\"urn:q\">", StringComparison.Ordinal);
+
         await Assert.That(Validate(element, Document).IsValid).IsTrue();
         await Assert.That(Validate(attribute, Document).IsValid).IsTrue();
+        await Assert.That(Validate(ns, nsDoc).IsValid).IsTrue();
     }
 
     [Test]

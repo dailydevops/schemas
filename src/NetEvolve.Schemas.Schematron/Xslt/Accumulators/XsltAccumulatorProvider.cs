@@ -16,10 +16,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// The accumulator values of one run (XSLT 3.0 section 18.2). The values of an accumulator are computed lazily, on the first
 /// <c>accumulator-before</c> or <c>accumulator-after</c> call for a tree, and once per tree and accumulator: one pass in document
-/// order applies the rules and records the pre-descent value (after the start rules of the node, before its attributes and children)
-/// and the post-descent value (after the end rules of the node, which come after its attributes and descendants) of every node. An
-/// attribute is visited after its element and before the children of the element, and has the same value before and after unless
-/// a rule of each phase matches it. Not thread-safe: one provider per run, as the run is.
+/// order applies the rules and records the pre-descent value (after the start rules of the node, before its children)
+/// and the post-descent value (after the end rules of the node, which come after its descendants) of every node. Attribute and
+/// namespace nodes are not visited and no rule matches them: they take the pre-descent value of their parent element, before and
+/// after (XSLT 3.0 section 18.2). Not thread-safe: one provider per run, as the run is.
 /// </summary>
 /// <remarks>
 /// The state of a tree holds two sequences per node, so its size is proportional to the number of nodes (ponytail: no sharing of
@@ -136,12 +136,10 @@ internal sealed class XsltAccumulatorProvider
             Builds++;
         }
 
-        if (!state.TryGetValue(node, out var values))
-        {
-            return Fail(null, $"The node has no value of the accumulator '{name}'; namespace nodes are not visited.");
-        }
-
-        value = after ? values.After : values.Before;
+        // An attribute or namespace node is not visited: it takes the pre-descent value of its parent element, before and after.
+        var attached = node.Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace;
+        var values = state[attached ? node.Parent() : node];
+        value = after && !attached ? values.After : values.Before;
         return QueryStatus.Ok;
     }
 
@@ -174,7 +172,7 @@ internal sealed class XsltAccumulatorProvider
         }
     }
 
-    // Document order: a node, its attributes, then its children. The walk climbs by the parent, so a deep document needs no stack.
+    // Document order: a node, then its children. The walk climbs by the parent, so a deep document needs no stack.
     private QueryStatus Walk(
         XsltAccumulatorComponent accumulator,
         in XPathNode root,
@@ -198,24 +196,6 @@ internal sealed class XsltAccumulatorProvider
             if (TryEnter(accumulator, in node, ref value, out var before) == QueryStatus.Problem)
             {
                 return QueryStatus.Problem;
-            }
-
-            if (node.Kind == XdmNodeKind.Element)
-            {
-                for (var attribute = node.FirstAttribute(); !attribute.IsEmpty(); attribute = attribute.NextAttribute())
-                {
-                    if (TryEnter(accumulator, in attribute, ref value, out var attributeBefore) == QueryStatus.Problem)
-                    {
-                        return QueryStatus.Problem;
-                    }
-
-                    if (TryLeave(accumulator, in attribute, ref value) == QueryStatus.Problem)
-                    {
-                        return QueryStatus.Problem;
-                    }
-
-                    state[attribute] = new Values(attributeBefore, value);
-                }
             }
 
             state[node] = new Values(before, default);
