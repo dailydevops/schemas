@@ -1,12 +1,12 @@
 # Xslt1
 
-The default query bindings of Schematron: a schema without `queryBinding` and the names `xslt`, `xslt1`, and `xpath` evaluate their
+The default query bindings of Schematron: a schema without `queryBinding` and the names `xslt`, `xslt1`, `xslt1.1` (#71), and `xpath` evaluate their
 expressions in XPath 1.0 compatibility mode (ISO/IEC 19757-3:2016, Annex C; XPath 2.0, Appendix I). The names `xpath2`, `xslt2`, and
 `xslt3` keep the XPath 2.0 contract (design #137 AP-25).
 
 | File                    | Role                                                                                                                          |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `Registration.cs`       | The registration file: creates the bindings `xpath`, `xslt`, and `xslt1`. `QueryBindingRegistry.Default` adds them to its list. |
+| `Registration.cs`       | The registration file: creates the bindings `xpath`, `xslt`, `xslt1`, `xslt1.1`, and `exslt`. `QueryBindingRegistry.Default` adds them to its list. |
 | `XPath10QueryBinding.cs`| The binding. `CreateStaticContext` builds the static context of an expression scope with `XPath10Compatibility` turned on.   |
 
 The mode is a flag of the static context of the XPath package (XP-20, #298). Its lowerings read the flag, so the first item of a node

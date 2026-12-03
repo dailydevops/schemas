@@ -47,7 +47,7 @@ internal sealed class QueryBindingRegistry
     /// </summary>
     internal static QueryBindingRegistry Default { get; } = Create(null);
 
-    /// <summary>Creates the registry of the eight names with the host functions that <paramref name="extension"/> adds to every static context.</summary>
+    /// <summary>Creates the registry of the names with the host functions that <paramref name="extension"/> adds to every static context.</summary>
     /// <param name="extension">Adds the host functions, or <see langword="null"/> for none.</param>
     /// <returns>The registry.</returns>
     internal static QueryBindingRegistry Create(XPathQueryBinding.StaticContextExtension? extension) =>
