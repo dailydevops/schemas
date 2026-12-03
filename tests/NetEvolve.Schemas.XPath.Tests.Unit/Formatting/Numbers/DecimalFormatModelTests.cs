@@ -293,6 +293,28 @@ public class DecimalFormatModelTests
     }
 
     [Test]
+    public async Task Picture_WithALoneHighSurrogateAtTheEnd_KeepsItInTheSuffix()
+    {
+        var formats = new FormatNumberHarness.Formats().Add("wide", new XPathDecimalFormat { Percent = "\U0001F4AF" });
+
+        await Assert.That(FormatNumberHarness.Xpath31("integer:5", "0\uD83D", "wide", formats)).IsEqualTo("5\uD83D");
+    }
+
+    [Test]
+    public async Task Picture_LongerThanTheStackLimit_IsReadByCodePoint()
+    {
+        var formats = new FormatNumberHarness.Formats().Add(
+            "bold",
+            new XPathDecimalFormat { ZeroDigit = "\U0001D7CE" }
+        );
+        var prefix = new string('x', 300);
+
+        await Assert
+            .That(FormatNumberHarness.Xpath31("integer:5", prefix + "\U0001D7CE", "bold", formats))
+            .IsEqualTo(prefix + "\U0001D7D3");
+    }
+
+    [Test]
     public async Task Picture_WithAHighSurrogateThatDoesNotMatchTheFormat_StaysPassive()
     {
         var formats = new FormatNumberHarness.Formats().Add("wide", new XPathDecimalFormat { Percent = "\U0001F4AF" });
