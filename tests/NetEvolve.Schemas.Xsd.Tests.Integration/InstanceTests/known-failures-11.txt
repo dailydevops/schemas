@@ -27,8 +27,6 @@ msMeta-Additional_w3c	1.1/addB158/addB158.i	-	The validator reports NES4117 (The
 msMeta-Additional_w3c	1.1/addB163/addB163.v	-	The validator reports NES4117 (The schema location hint for the namespace 'foo' comes after the first use of the namespace in the document) where the suite expects a valid instance.
 msMeta-Additional_w3c	1.1/addC001/addC001.v	-	The schema of the group does not build, so the instance is not validated: NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}base' is declared).
 msMeta-Additional_w3c	1.1/isDefault078/isDefault078.v	-	The schema of the group does not build, so the instance is not validated: NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}space' is declared).
-msMeta-AttributeGroup_w3c	1.1/attgC010/attgC010a	-	The schema of the group does not build, so the instance is not validated: NES4103 (The attribute group reference is circular).
-msMeta-AttributeGroup_w3c	1.1/attgC010/attgC010b	-	The schema of the group does not build, so the instance is not validated: NES4103 (The attribute group reference is circular).
 msMeta-AttributeGroup_w3c	1.1/attgD003/attgD003.v	-	The validator reports NES0003 (An element exceeds the maximum number of attributes) where the suite expects a valid instance.
 msMeta-Attribute_w3c	1.1/attZ015/attZ015.v	-	The validator reports NES4606 (The attribute 'a' is not allowed on element 'doc') where the suite expects a valid instance.
 msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336.v	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
