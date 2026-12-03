@@ -2,138 +2,138 @@
 # One line per case, sorted by test set and case id: test set, case id, issue (- when no issue is open), reason.
 # The test KnownFailuresTests keeps this list equal to the baseline: a case that starts to pass leaves both.
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
-ibmMeta-defaultAttributesApply	1.1/s3_4_2_4si03/s3_4_2_4si03s	-	The schema compiles without an error; the suite expects a schema error. The default attribute group and an explicit ref contribute the same attribute declarations, ct-props-correct.4 only forbids two distinct declarations with the same name and target namespace, and XSD 1.1 section 3.6.2.1 allows circular attribute group references; the 2010 test predates that rule and looks stale.
-ibmMeta-idIDREF	1.1/s3_3_4ii04/s3_3_4ii04s	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4ii05/s3_3_4ii05s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4ii23/s3_3_4ii23s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4ii24/s3_3_4ii24s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4ii25/s3_3_4ii25s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v03/s3_3_4v03s	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v06/s3_3_4v06s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v07/s3_3_4v07s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v26/s3_3_4v26s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v27/s3_3_4v27s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v28/s3_3_4v28s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-idIDREF	1.1/s3_3_4v29/s3_3_4v29s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-unitsLength	1.1/d2_4_1_3si01/d2_4_1_3si01s	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Additional_w3c	1.1/addB078/addB078	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/addB078A/addB078A	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/addB078B/addB078B	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/addB110/addB110	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Additional_w3c	1.1/addB111/addB111	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+ibmMeta-defaultAttributesApply	1.1/s3_4_2_4si03/s3_4_2_4si03s	#2149	The schema compiles without an error; the suite expects a schema error. The default attribute group and an explicit ref contribute the same attribute declarations, ct-props-correct.4 only forbids two distinct declarations with the same name and target namespace, and XSD 1.1 section 3.6.2.1 allows circular attribute group references; the 2010 test predates that rule and looks stale.
+ibmMeta-idIDREF	1.1/s3_3_4ii04/s3_3_4ii04s	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4ii05/s3_3_4ii05s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4ii23/s3_3_4ii23s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4ii24/s3_3_4ii24s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4ii25/s3_3_4ii25s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v03/s3_3_4v03s	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v06/s3_3_4v06s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v07/s3_3_4v07s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v26/s3_3_4v26s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v27/s3_3_4v27s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v28/s3_3_4v28s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-idIDREF	1.1/s3_3_4v29/s3_3_4v29s	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+ibmMeta-unitsLength	1.1/d2_4_1_3si01/d2_4_1_3si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Additional_w3c	1.1/addB078/addB078	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Additional_w3c	1.1/addB078A/addB078A	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Additional_w3c	1.1/addB078B/addB078B	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Additional_w3c	1.1/addB110/addB110	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Additional_w3c	1.1/addB111/addB111	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addC001/addC001	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}base' is declared) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/isDefault060_2/isDefault060_2	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Additional_w3c	1.1/isDefault069/isDefault069	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Additional_w3c	1.1/isDefault060_2/isDefault060_2	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Additional_w3c	1.1/isDefault069/isDefault069	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/isDefault078/isDefault078	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}space' is declared) where the suite expects a valid schema.
-msMeta-Annotations_w3c	1.1/annotA014/annotA014	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Annotations_w3c	1.1/annotB025/annotB025	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Annotations_w3c	1.1/annotF001/annotF001	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Annotations_w3c	1.1/annotF003/annotF003	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-AttributeGroup_w3c	1.1/attgZ003/attgZ003	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attKb009/attKb009	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attKc009/attKc009	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attP029/attP029	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attP031/attP031	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attZ013a/attZ013a	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Attribute_w3c	1.1/attZ013b/attZ013b	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-DataTypes_w3c	1.1/IDREFS_length007_396/IDREFS_length007_396	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/IDREF_length006_525/IDREF_length006_525	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/IDREF_length007_526/IDREF_length007_526	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/ID_length006_503/ID_length006_503	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/ID_length007_504/ID_length007_504	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NCName_length006_481/NCName_length006_481	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NCName_length007_482/NCName_length007_482	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NMTOKENS_length007_439/NMTOKENS_length007_439	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NMTOKEN_length006_416/NMTOKEN_length006_416	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NMTOKEN_length007_417/NMTOKEN_length007_417	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NOTATION_length006_305/NOTATION_length006_305	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/NOTATION_length007_306/NOTATION_length007_306	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/Name_length006_459/Name_length006_459	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/Name_length007_460/Name_length007_460	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/QName_length006_283/QName_length006_283	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/QName_length007_284/QName_length007_284	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a002_1337/anyURI_a002_1337	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a004_1339/anyURI_a004_1339	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a006_1341/anyURI_a006_1341	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a009_1344/anyURI_a009_1344	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_length006_262/anyURI_length006_262	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/anyURI_length007_263/anyURI_length007_263	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/base64Binary_length006_241/base64Binary_length006_241	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/base64Binary_length007_242/base64Binary_length007_242	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/dtZ107447_a_2245/dtZ107447_a_2245	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-DataTypes_w3c	1.1/hexBinary_length006_220/hexBinary_length006_220	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/hexBinary_length007_221/hexBinary_length007_221	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/language_length006_373/language_length006_373	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/language_length007_374/language_length007_374	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/normalizedString_length006_327/normalizedString_length006_327	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/normalizedString_length007_328/normalizedString_length007_328	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/string_length006_5/string_length006_5	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/string_length007_6/string_length007_6	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/token_length006_350/token_length006_350	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/token_length007_351/token_length007_351	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Element_w3c	1.1/elemZ032a/elemZ032a	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-Element_w3c	1.1/elemZ032b/elemZ032b	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Annotations_w3c	1.1/annotA014/annotA014	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Annotations_w3c	1.1/annotB025/annotB025	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Annotations_w3c	1.1/annotF001/annotF001	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Annotations_w3c	1.1/annotF003/annotF003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-AttributeGroup_w3c	1.1/attgZ003/attgZ003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Attribute_w3c	1.1/attKb009/attKb009	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Attribute_w3c	1.1/attKc009/attKc009	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Attribute_w3c	1.1/attP029/attP029	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Attribute_w3c	1.1/attP031/attP031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Attribute_w3c	1.1/attZ013a/attZ013a	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Attribute_w3c	1.1/attZ013b/attZ013b	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-DataTypes_w3c	1.1/IDREFS_length007_396/IDREFS_length007_396	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/IDREF_length006_525/IDREF_length006_525	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/IDREF_length007_526/IDREF_length007_526	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/ID_length006_503/ID_length006_503	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/ID_length007_504/ID_length007_504	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NCName_length006_481/NCName_length006_481	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NCName_length007_482/NCName_length007_482	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NMTOKENS_length007_439/NMTOKENS_length007_439	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NMTOKEN_length006_416/NMTOKEN_length006_416	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NMTOKEN_length007_417/NMTOKEN_length007_417	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NOTATION_length006_305/NOTATION_length006_305	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/NOTATION_length007_306/NOTATION_length007_306	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/Name_length006_459/Name_length006_459	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/Name_length007_460/Name_length007_460	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/QName_length006_283/QName_length006_283	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/QName_length007_284/QName_length007_284	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-DataTypes_w3c	1.1/anyURI_a002_1337/anyURI_a002_1337	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-DataTypes_w3c	1.1/anyURI_a004_1339/anyURI_a004_1339	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-DataTypes_w3c	1.1/anyURI_a006_1341/anyURI_a006_1341	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-DataTypes_w3c	1.1/anyURI_a009_1344/anyURI_a009_1344	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-DataTypes_w3c	1.1/anyURI_length006_262/anyURI_length006_262	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/anyURI_length007_263/anyURI_length007_263	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/base64Binary_length006_241/base64Binary_length006_241	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/base64Binary_length007_242/base64Binary_length007_242	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/dtZ107447_a_2245/dtZ107447_a_2245	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-DataTypes_w3c	1.1/hexBinary_length006_220/hexBinary_length006_220	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/hexBinary_length007_221/hexBinary_length007_221	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/language_length006_373/language_length006_373	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/language_length007_374/language_length007_374	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/normalizedString_length006_327/normalizedString_length006_327	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/normalizedString_length007_328/normalizedString_length007_328	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/string_length006_5/string_length006_5	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/string_length007_6/string_length007_6	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/token_length006_350/token_length006_350	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-DataTypes_w3c	1.1/token_length007_351/token_length007_351	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Element_w3c	1.1/elemZ032a/elemZ032a	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-Element_w3c	1.1/elemZ032b/elemZ032b	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesK006/particlesK006	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
-msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Particles_w3c	1.1/particlesZ033_g/particlesZ033_g	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Regex_w3c	1.1/reF20/reF20	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF21/reF21	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF22/reF22	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF23/reF23	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG26/reG26	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG27/reG27	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG28/reG28	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG29/reG29	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG30/reG30	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG31/reG31	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG32/reG32	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG33/reG33	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH19/reH19	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH20/reH20	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH21/reH21	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reK88/reK88	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 0)) where the suite expects a valid schema.
-msMeta-Schema_w3c	1.1/schB8/schB8	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schD7/schD7	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schD8/schD8	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schH9/schH9	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schL1/schL1	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schL10/schL10	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schL6/schL6	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schL8/schL8	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schN12/schN12	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schN4/schN4	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schN5/schN5	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schN6/schN6	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schN7/schN7	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schO2/schO2	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schR5/schR5	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schZ006/schZ006	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stE053/stE053	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ005/stZ005	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ006/stZ006	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ007/stZ007	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ010/stZ010	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ011/stZ011	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ041/stZ041	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ047/stZ047	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ055/stZ055	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Wildcards_w3c	1.1/wildZ013/wildZ013	-	The compilation reports NES4336 (The attribute wildcards of the type and its base type have no expressible union) where the suite expects a valid schema.
-saxonMeta-All	1.1/all241/all241.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all242/all242.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all243/all243.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all303/all303.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all305/all305.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all313/all313.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta0043/cta0043	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta9004err/cta9004err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta9005err/cta9005err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta9009err/cta9009err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta9010err/cta9010err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Complex	1.1/complex002/complex002.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Particles_w3c	1.1/particlesZ033_g/particlesZ033_g	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Regex_w3c	1.1/reF20/reF20	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reF21/reF21	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reF22/reF22	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reF23/reF23	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG26/reG26	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG27/reG27	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG28/reG28	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG29/reG29	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG30/reG30	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG31/reG31	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG32/reG32	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reG33/reG33	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reH19/reH19	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reH20/reH20	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reH21/reH21	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+msMeta-Regex_w3c	1.1/reK88/reK88	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 0)) where the suite expects a valid schema.
+msMeta-Schema_w3c	1.1/schB8/schB8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Schema_w3c	1.1/schD7/schD7	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Schema_w3c	1.1/schD8/schD8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Schema_w3c	1.1/schH9/schH9	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
+msMeta-Schema_w3c	1.1/schL1/schL1	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schL10/schL10	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schL6/schL6	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schL8/schL8	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schN12/schN12	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schN4/schN4	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schN5/schN5	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schN6/schN6	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schN7/schN7	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schO2/schO2	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schR5/schR5	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Schema_w3c	1.1/schZ006/schZ006	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stE053/stE053	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ005/stZ005	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ006/stZ006	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ007/stZ007	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ010/stZ010	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ011/stZ011	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ041/stZ041	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ047/stZ047	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-SimpleType_w3c	1.1/stZ055/stZ055	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+msMeta-Wildcards_w3c	1.1/wildZ013/wildZ013	#2153	The compilation reports NES4336 (The attribute wildcards of the type and its base type have no expressible union) where the suite expects a valid schema.
+saxonMeta-All	1.1/all241/all241.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-All	1.1/all242/all242.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-All	1.1/all243/all243.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-All	1.1/all303/all303.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-All	1.1/all305/all305.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-All	1.1/all313/all313.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-CTA	1.1/cta0043/cta0043	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-CTA	1.1/cta9004err/cta9004err	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-CTA	1.1/cta9005err/cta9005err	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-CTA	1.1/cta9009err/cta9009err	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-CTA	1.1/cta9010err/cta9010err	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Complex	1.1/complex002/complex002.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Complex	1.1/complex003/complex003.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex004/complex004.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex005/complex005.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared) where the suite expects a valid schema.
@@ -141,46 +141,46 @@ saxonMeta-Complex	1.1/complex006/complex006.xsd	#1676	The compilation reports NE
 saxonMeta-Complex	1.1/complex007/complex007.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}nil' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex009/complex009.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex010/complex010.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation' is declared) where the suite expects a valid schema.
-saxonMeta-Complex	1.1/complex018/complex018.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Id	1.1/id010/id010.xsd	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id011/id011.xsd	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id012/id012.xsd	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id013/id013.xsd	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id014/id014.xsd	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id015/id015.xsd	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Id	1.1/id016/id016.xsd	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-saxonMeta-Open	1.1/open018/open018.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Complex	1.1/complex018/complex018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Id	1.1/id010/id010.xsd	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id011/id011.xsd	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id012/id012.xsd	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id013/id013.xsd	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id014/id014.xsd	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id015/id015.xsd	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Id	1.1/id016/id016.xsd	#2150	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+saxonMeta-Open	1.1/open018/open018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Open	1.1/open020/open020.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open021/open021.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open022/open022.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
-saxonMeta-Open	1.1/open036/open036.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open038/open038.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open048/open048.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Override	1.1/over021/over021.bad.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Override	1.1/over027/over027.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple004/simple004.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple005/simple005.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple014/simple014.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple015/simple015.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple045/simple045.xsd	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-saxonMeta-Simple	1.1/simple051/simple050.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple052/simple052.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple053/simple053.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple090/simple090.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple091/simple091.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple092/simple092.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple093/simple093.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Subsgroup	1.1/subsgroup901/subsgroup901.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Subsgroup	1.1/subsgroup903/subsgroup903.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild038/wild038.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild078/wild078.bad.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild079/wild079.bad.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild081/wild081.bad.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-sunMeta-ElemDecl	1.1/valueconstraint01001m2/valueConstraint01001m2	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-sunMeta-ElemDecl	1.1/valueconstraint01001m3/valueConstraint01001m3	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-sunMeta-ElemDecl	1.1/valueconstraint01001m5/valueConstraint01001m5	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-sunMeta-ElemDecl	1.1/valueconstraint01001m6/valueConstraint01001m6	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-wgMeta-IRI	1.1/iri-001/iri-001	-	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4096)) where the suite expects a valid schema.
-wgMeta-substitution-groups	1.1/sg-abstract-edc/schemaTest	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-wgMeta-substitution-groups	1.1/sg-abstract-upa/schemaTest	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-wgMeta-substitution-groups	1.1/sg-abstract-upa2/schemaTest	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Open	1.1/open036/open036.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Open	1.1/open038/open038.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Open	1.1/open048/open048.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Override	1.1/over021/over021.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Override	1.1/over027/over027.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple005/simple005.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple014/simple014.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple015/simple015.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple045/simple045.xsd	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
+saxonMeta-Simple	1.1/simple051/simple050.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple052/simple052.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple053/simple053.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple090/simple090.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple091/simple091.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple092/simple092.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Simple	1.1/simple093/simple093.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Subsgroup	1.1/subsgroup901/subsgroup901.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Subsgroup	1.1/subsgroup903/subsgroup903.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Wild	1.1/wild038/wild038.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Wild	1.1/wild078/wild078.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Wild	1.1/wild079/wild079.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+saxonMeta-Wild	1.1/wild081/wild081.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+sunMeta-ElemDecl	1.1/valueconstraint01001m2/valueConstraint01001m2	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+sunMeta-ElemDecl	1.1/valueconstraint01001m3/valueConstraint01001m3	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+sunMeta-ElemDecl	1.1/valueconstraint01001m5/valueConstraint01001m5	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+sunMeta-ElemDecl	1.1/valueconstraint01001m6/valueConstraint01001m6	#2150	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
+wgMeta-IRI	1.1/iri-001/iri-001	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4096)) where the suite expects a valid schema.
+wgMeta-substitution-groups	1.1/sg-abstract-edc/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+wgMeta-substitution-groups	1.1/sg-abstract-upa/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
+wgMeta-substitution-groups	1.1/sg-abstract-upa2/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
