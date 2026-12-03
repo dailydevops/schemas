@@ -17,7 +17,7 @@ public class XdmLazyItemsTests
     }
 
     [Test]
-    public async Task Items_ReadFromTwoThreadsAtOnce_BothSeeAllItemsAndTheSameArray()
+    public async Task Items_ReadFromTwoThreadsAtOnce_BothSeeAllItemsAndTheSameArray(CancellationToken cancellationToken)
     {
         const int Rounds = 200;
         const int Count = 20_000;
@@ -29,7 +29,7 @@ public class XdmLazyItemsTests
 
             XdmItem[] Read()
             {
-                _ = barrier.SignalAndWait(TimeSpan.FromSeconds(30));
+                _ = barrier.SignalAndWait(TimeSpan.FromSeconds(30), cancellationToken);
                 return lazy.Items;
             }
 
@@ -53,7 +53,7 @@ public class XdmLazyItemsTests
     }
 
     [Test]
-    public async Task UnreadSource_AfterTheFirstRead_IsNull()
+    public async Task UnreadSource_AfterTheFirstRead_IsNull(CancellationToken cancellationToken)
     {
         var lazy = new XdmLazyItems(Source(3));
 
