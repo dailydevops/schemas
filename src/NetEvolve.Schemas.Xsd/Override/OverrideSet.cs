@@ -103,8 +103,8 @@ internal sealed class OverrideSet
         return new OverrideSet(children, index, string.Join(",", ids));
     }
 
-    /// <summary>Finds the components of an <c>override</c> element that repeat the kind and the name of an earlier one: a component is overridden once.</summary>
-    /// <param name="element">The <c>override</c> element.</param>
+    /// <summary>Finds the components of an <see langword="override"/> element that repeat the kind and the name of an earlier one: a component is overridden once.</summary>
+    /// <param name="element">The <see langword="override"/> element.</param>
     /// <returns>The repeating components in document order.</returns>
     internal static IEnumerable<SchemaSyntaxNode> FindRepeated(SchemaSyntaxNode element)
     {
