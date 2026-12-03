@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -358,5 +359,42 @@ public class UnparsedTextTests
         await Assert.That(result.Count).IsEqualTo(1);
         await Assert.That(result[0].TryGetString(out var text)).IsTrue();
         await Assert.That(text).IsEqualTo("x");
+    }
+
+    [Test]
+    [Arguments("doc", XPathVersion.V20, XPathHostRequirements.None, ResourceKind.XPathDocument)]
+    [Arguments("doc-available", XPathVersion.V20, XPathHostRequirements.None, ResourceKind.XPathDocument)]
+    [Arguments("unparsed-text", XPathVersion.V20, XPathHostRequirements.Xslt20Host, ResourceKind.XPathText)]
+    [Arguments("unparsed-text-available", XPathVersion.V20, XPathHostRequirements.Xslt20Host, ResourceKind.XPathText)]
+    [Arguments("unparsed-text", XPathVersion.V30, XPathHostRequirements.None, ResourceKind.XPathText)]
+    [Arguments("unparsed-text-available", XPathVersion.V30, XPathHostRequirements.None, ResourceKind.XPathText)]
+    [Arguments("unparsed-text-lines", XPathVersion.V30, XPathHostRequirements.None, ResourceKind.XPathText)]
+    public async Task Registry_BindsTheStaticBaseUriToTheDocumentAndTextFunctions(
+        string local,
+        XPathVersion version,
+        XPathHostRequirements host,
+        ResourceKind kind
+    )
+    {
+        var resolver = Serving("<r/>");
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(version)
+            .WithBaseUri(new Uri("http://example.com/dir/"))
+            .Build();
+        var found = FunctionCatalog.Default.Registry.TryResolve(
+            statics,
+            new XPathQName(DocumentsHarness.FunctionNamespace, local),
+            1,
+            host,
+            out var function
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+
+        _ = DocumentsHarness.Call(function!, context, "t.txt");
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(resolver.Requests[0].Kind).IsEqualTo(kind);
+        await Assert.That(resolver.Requests[0].BaseUri).IsEqualTo("http://example.com/dir/");
     }
 }

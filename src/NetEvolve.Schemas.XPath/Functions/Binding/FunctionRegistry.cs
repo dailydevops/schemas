@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 
 /// <summary>
@@ -101,6 +102,13 @@ internal sealed class FunctionRegistry
         {
             StaticBaseUriFunction => new StaticBaseUriFunction(context.BaseUri),
             ResolveUriFunction => new ResolveUriFunction(context.BaseUri),
+            DocFunction => new DocFunction(context.BaseUri),
+            DocAvailableFunction => new DocAvailableFunction(context.BaseUri),
+            Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.BaseUri),
+            Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.BaseUri),
+            UnparsedTextFunction => new UnparsedTextFunction(context.BaseUri),
+            UnparsedTextAvailableFunction => new UnparsedTextAvailableFunction(context.BaseUri),
+            UnparsedTextLinesFunction => new UnparsedTextLinesFunction(context.BaseUri),
             _ => candidate,
         };
 
