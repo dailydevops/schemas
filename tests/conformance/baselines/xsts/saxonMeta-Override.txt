@@ -1,2 +1,1 @@
-1.1/over021/over021.bad.xsd
-1.1/over027/over027.xsd
+1.1/over027/over027.n01.xml

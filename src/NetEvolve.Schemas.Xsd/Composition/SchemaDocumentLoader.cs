@@ -239,6 +239,15 @@ internal sealed class SchemaDocumentLoader
             return;
         }
 
+        foreach (var repeated in OverrideSet.FindRepeated(node))
+        {
+            _reporter.Report(
+                SrcOverride,
+                repeated.Location,
+                $"The {repeated.Name.LocalName} '{repeated.FindAttribute("name")}' is overridden more than once by one override."
+            );
+        }
+
         var overrides = OverrideSet.Create(node, unit.Overrides, _nodeIdentities);
         var target = Fetch(unit, node, location, unit.EffectiveNamespace, null, SrcOverride, overrides);
         if (target is not null)

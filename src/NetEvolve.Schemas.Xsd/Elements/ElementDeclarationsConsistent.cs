@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.TypeAlternatives;
 
 /// <summary>
 /// Element Declarations Consistent (Structures 1.0, section 3.8.6, <c>cos-element-consistent</c>): all element particles of one
@@ -12,8 +13,8 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 /// <remarks>
 /// The walk enters nested model groups and model group definitions, but not the content of an element. Two anonymous types
 /// are always different types. A particle whose type is not resolved is skipped, so an unresolved reference causes no second
-/// error. Limitations: the substitution group members of a particle (XSD-12 #239) and the XSD 1.1 clause about wildcards and
-/// type tables are not compared.
+/// error. In XSD 1.1 the type tables of the particles must be equivalent too. Limitations: the substitution group members of a
+/// particle (XSD-12 #239) and the XSD 1.1 clause about wildcards are not compared.
 /// </remarks>
 internal static class ElementDeclarationsConsistent
 {
@@ -29,7 +30,7 @@ internal static class ElementDeclarationsConsistent
         Walk(
             modelGroup,
             modelGroup,
-            new Dictionary<XPathQName, object>(modelGroup.Particles.Count),
+            new Dictionary<XPathQName, (object Type, TypeTable? Table)>(modelGroup.Particles.Count),
             ref visited,
             reporter,
             1
@@ -39,7 +40,7 @@ internal static class ElementDeclarationsConsistent
     private static void Walk(
         ModelGroup root,
         ModelGroup group,
-        Dictionary<XPathQName, object> types,
+        Dictionary<XPathQName, (object Type, TypeTable? Table)> types,
         ref HashSet<ModelGroup>? visited,
         XsdIssueReporter reporter,
         int depth
@@ -73,7 +74,7 @@ internal static class ElementDeclarationsConsistent
     private static void Compare(
         ElementDeclaration element,
         Particle particle,
-        Dictionary<XPathQName, object> types,
+        Dictionary<XPathQName, (object Type, TypeTable? Table)> types,
         XsdIssueReporter reporter
     )
     {
@@ -85,14 +86,14 @@ internal static class ElementDeclarationsConsistent
 
         if (!types.TryGetValue(element.Name, out var first))
         {
-            types.Add(element.Name, type);
+            types.Add(element.Name, (type, element.TypeTable));
         }
-        else if (!ReferenceEquals(first, type))
+        else if (!ReferenceEquals(first.Type, type) || !TypeTable.AreEquivalent(first.Table, element.TypeTable))
         {
             reporter.Report(
                 XsdRuleLookup.CosElementConsistent,
                 particle.Location,
-                $"The elements named '{element.Name}' in one content model have different types.",
+                $"The elements named '{element.Name}' in one content model have different types or type tables.",
                 "cos-element-consistent"
             );
         }
