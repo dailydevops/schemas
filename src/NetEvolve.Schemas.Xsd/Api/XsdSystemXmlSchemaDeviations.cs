@@ -30,14 +30,4 @@ public enum XsdSystemXmlSchemaDeviations
     /// Structures 1.0, 3.14.2 does not allow (a schema error by default).
     /// </summary>
     AllowExtensionInSimpleTypeFinal = 1,
-
-    /// <summary>
-    /// Deviation from the standard: reports a schema error when one restriction step states <c>length</c> together with
-    /// <c>minLength</c> or <c>maxLength</c>, as Datatypes 1.0, 4.3.1.4 allows when the values agree with the base type (and as
-    /// XSD 1.1 allows in any case). A step that states <c>length</c> alone stays valid.
-    /// </summary>
-    RejectLengthWithMinOrMaxLength = 2,
-
-    /// <summary>All switches that this version defines.</summary>
-    All = AllowExtensionInSimpleTypeFinal | RejectLengthWithMinOrMaxLength,
 }

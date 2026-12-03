@@ -3,7 +3,6 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Compatibility;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,26 +17,6 @@ public class SystemXmlSchemaCompatibilityTests
     private const string FinalExtension = """
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
           <xs:simpleType name="t" final="extension"><xs:restriction base="xs:string"/></xs:simpleType>
-        </xs:schema>
-        """;
-
-    private const string LengthWithMinLengthSameStep = """
-        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          <xs:simpleType name="b"><xs:restriction base="xs:string"><xs:minLength value="3"/></xs:restriction></xs:simpleType>
-          <xs:simpleType name="t"><xs:restriction base="b"><xs:length value="3"/><xs:minLength value="3"/></xs:restriction></xs:simpleType>
-        </xs:schema>
-        """;
-
-    private const string LengthWithMaxLengthSameStep = """
-        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          <xs:simpleType name="t"><xs:restriction base="xs:string"><xs:length value="3"/><xs:maxLength value="3"/></xs:restriction></xs:simpleType>
-        </xs:schema>
-        """;
-
-    private const string LengthAcrossSteps = """
-        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          <xs:simpleType name="b"><xs:restriction base="xs:string"><xs:minLength value="3"/></xs:restriction></xs:simpleType>
-          <xs:simpleType name="t"><xs:restriction base="b"><xs:length value="3"/></xs:restriction></xs:simpleType>
         </xs:schema>
         """;
 
@@ -105,15 +84,6 @@ public class SystemXmlSchemaCompatibilityTests
     }
 
     [Test]
-    public async Task All_CoversEveryNamedSwitch()
-    {
-        var union = Enum.GetValues<XsdSystemXmlSchemaDeviations>()
-            .Aggregate(XsdSystemXmlSchemaDeviations.None, (a, b) => a | b);
-
-        await Assert.That(union).IsEqualTo(XsdSystemXmlSchemaDeviations.All);
-    }
-
-    [Test]
     public async Task FinalExtensionOnSimpleType_StrictMode_IsASchemaError() =>
         await Assert.That(Builds(FinalExtension, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsFalse();
 
@@ -124,68 +94,8 @@ public class SystemXmlSchemaCompatibilityTests
             .IsTrue();
 
     [Test]
-    public async Task FinalExtensionOnSimpleType_OtherSwitch_StaysAnError() =>
-        await Assert
-            .That(Builds(FinalExtension, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength))
-            .IsFalse();
-
-    [Test]
     public async Task FinalExtensionOnSimpleType_Baseline_Accepts() =>
         await Assert.That(BaselineAccepts(FinalExtension)).IsTrue();
-
-    [Test]
-    [Arguments(LengthWithMinLengthSameStep)]
-    [Arguments(LengthWithMaxLengthSameStep)]
-    public async Task LengthWithMinOrMaxLength_WithSwitch_IsASchemaErrorLikeTheBaseline(string schema)
-    {
-        await Assert.That(BaselineAccepts(schema)).IsFalse();
-        await Assert
-            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength))
-            .IsFalse();
-        await Assert
-            .That(Builds(schema, XsdVersion.V11, XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength))
-            .IsFalse();
-    }
-
-    [Test]
-    public async Task LengthWithMinLength_SameValueAsBase_WithoutSwitch_FollowsTheSpecification()
-    {
-        await Assert
-            .That(Builds(LengthWithMinLengthSameStep, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None))
-            .IsTrue();
-        await Assert
-            .That(Builds(LengthWithMaxLengthSameStep, XsdVersion.V11, XsdSystemXmlSchemaDeviations.None))
-            .IsTrue();
-    }
-
-    [Test]
-    public async Task LengthAcrossSteps_WithSwitch_StaysAccepted()
-    {
-        await Assert.That(BaselineAccepts(LengthAcrossSteps)).IsTrue();
-        await Assert.That(Builds(LengthAcrossSteps, XsdVersion.V10, XsdSystemXmlSchemaDeviations.All)).IsTrue();
-    }
-
-    private const string ComplexContentLength = """
-        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
-          <xs:complexType name="b"><xs:simpleContent><xs:extension base="xs:string"/></xs:simpleContent></xs:complexType>
-          <xs:complexType name="t"><xs:simpleContent><xs:restriction base="b"><xs:length value="3"/><xs:maxLength value="3"/></xs:restriction></xs:simpleContent></xs:complexType>
-        </xs:schema>
-        """;
-
-    [Test]
-    public async Task ComplexTypeSimpleContent_LengthWithMaxLength_WithSwitch_IsASchemaError()
-    {
-        await Assert.That(Builds(ComplexContentLength, XsdVersion.V11, XsdSystemXmlSchemaDeviations.None)).IsTrue();
-        await Assert
-            .That(
-                Builds(
-                    ComplexContentLength,
-                    XsdVersion.V11,
-                    XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
-                )
-            )
-            .IsFalse();
-    }
 
     [Test]
     public async Task BuildAsync_WithSwitch_AppliesIt(CancellationToken cancellationToken)

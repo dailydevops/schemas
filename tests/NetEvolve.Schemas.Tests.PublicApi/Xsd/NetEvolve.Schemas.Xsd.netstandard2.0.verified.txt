@@ -283,8 +283,6 @@ namespace NetEvolve.Schemas.Xsd
     {
         None = 0,
         AllowExtensionInSimpleTypeFinal = 1,
-        RejectLengthWithMinOrMaxLength = 2,
-        All = 3,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

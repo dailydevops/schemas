@@ -204,8 +204,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             restriction.Location,
             _context.Assessor,
             _context.Version,
-            _context.Reporter,
-            (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength) != 0
+            _context.Reporter
         );
         var timezone = ExplicitTimezoneCheck.Check(
             baseType,

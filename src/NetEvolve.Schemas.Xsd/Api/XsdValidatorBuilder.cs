@@ -60,7 +60,10 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     public XsdValidatorBuilder WithSystemXmlSchemaCompatibility(XsdSystemXmlSchemaDeviations deviations)
     {
         ArgumentOutOfRangeException.ThrowIfNegative((int)deviations);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)deviations, (int)XsdSystemXmlSchemaDeviations.All);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            (int)deviations,
+            (int)XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal
+        );
 
         _deviations = deviations;
         return this;

@@ -49,7 +49,6 @@ internal static class SimpleTypeFacetCheck
     /// <param name="assessor">The assessor that checks enumeration values against the base type.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
-    /// <param name="rejectLengthWithMinOrMaxLength">Whether a step that states length with minLength or maxLength is an error (System.Xml.Schema compatibility).</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -58,8 +57,7 @@ internal static class SimpleTypeFacetCheck
         DocumentLocation location,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter,
-        bool rejectLengthWithMinOrMaxLength = false
+        XsdIssueReporter reporter
     )
     {
         ArgumentNullException.ThrowIfNull(baseType);
@@ -75,8 +73,7 @@ internal static class SimpleTypeFacetCheck
             location,
             assessor,
             version,
-            reporter,
-            rejectLengthWithMinOrMaxLength
+            reporter
         );
     }
 
@@ -89,7 +86,6 @@ internal static class SimpleTypeFacetCheck
     /// <param name="assessor">The assessor.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
-    /// <param name="rejectLengthWithMinOrMaxLength">Whether a step that states length with minLength or maxLength is an error (System.Xml.Schema compatibility).</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -99,8 +95,7 @@ internal static class SimpleTypeFacetCheck
         DocumentLocation location,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter,
-        bool rejectLengthWithMinOrMaxLength = false
+        XsdIssueReporter reporter
     )
     {
         if (facts is null)
@@ -108,16 +103,7 @@ internal static class SimpleTypeFacetCheck
             return new FacetCheckResult(true, StepFixed(baseFixed, step, null));
         }
 
-        return new Run(
-            baseType,
-            facts,
-            step,
-            location,
-            assessor,
-            version,
-            reporter,
-            rejectLengthWithMinOrMaxLength
-        ).Execute(baseFixed);
+        return new Run(baseType, facts, step, location, assessor, version, reporter).Execute(baseFixed);
     }
 
     // Records the fixed flags of the facets that the step states and that no check skipped.
@@ -192,7 +178,6 @@ internal static class SimpleTypeFacetCheck
         private WhitespaceMode? _whiteSpace;
         private int? _totalDigits;
         private int? _fractionDigits;
-        private readonly bool _rejectLengthWithMinOrMaxLength;
 
         internal Run(
             IXsdComponent baseType,
@@ -201,11 +186,9 @@ internal static class SimpleTypeFacetCheck
             DocumentLocation location,
             ISimpleValueAssessor assessor,
             XsdVersion version,
-            XsdIssueReporter reporter,
-            bool rejectLengthWithMinOrMaxLength
+            XsdIssueReporter reporter
         )
         {
-            _rejectLengthWithMinOrMaxLength = rejectLengthWithMinOrMaxLength;
             _baseType = baseType;
             _facts = facts;
             _step = step;
@@ -435,14 +418,11 @@ internal static class SimpleTypeFacetCheck
             // Datatypes 1.0, 4.3.1.4: length with minLength or maxLength is allowed only across derivation steps, so a step that states
             // both is an error unless the base type already states the other facet with the same value. XSD 1.1 drops the rule.
             var baseSet = _facts.CoreSet(fixedFacets);
-            // The compatibility switch of System.Xml.Schema (a deviation from the standard) rejects every such step, in any version.
-            if ((_version == XsdVersion.V10 || _rejectLengthWithMinOrMaxLength) && _length.HasValue)
+            if (_version == XsdVersion.V10 && _length.HasValue)
             {
                 var conflict =
-                    _minLength.HasValue && (_rejectLengthWithMinOrMaxLength || _minLength != baseSet.MinLength)
-                        ? FacetKind.MinLength
-                    : _maxLength.HasValue && (_rejectLengthWithMinOrMaxLength || _maxLength != baseSet.MaxLength)
-                        ? FacetKind.MaxLength
+                    _minLength.HasValue && _minLength != baseSet.MinLength ? FacetKind.MinLength
+                    : _maxLength.HasValue && _maxLength != baseSet.MaxLength ? FacetKind.MaxLength
                     : FacetKind.None;
                 if (conflict != FacetKind.None)
                 {
