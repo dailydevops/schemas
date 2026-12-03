@@ -46,11 +46,23 @@ internal static class Qt3EnvironmentReader
             );
         }
 
+        var resources = new List<Qt3Resource>();
+        foreach (var resource in environment.Elements(Ns + "resource"))
+        {
+            var file = (string?)resource.Attribute("file");
+            var uri = (string?)resource.Attribute("uri");
+            if (file is not null && uri is not null)
+            {
+                resources.Add(new Qt3Resource(Path.GetFullPath(Path.Combine(directory, file)), uri));
+            }
+        }
+
         var baseUri = (string?)environment.Element(Ns + "static-base-uri")?.Attribute("uri");
         return new Qt3Environment(
             sources,
             parameters,
             namespaces,
+            resources,
             string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
         );
     }

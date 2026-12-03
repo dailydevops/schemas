@@ -4,8 +4,9 @@ using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>
-/// Serves the source documents of a case environment to <c>fn:doc</c> and <c>fn:doc-available</c> by the <c>uri</c> of the source;
-/// every other URI is not found, so the call raises <c>FODC0002</c> as it does without a resolver.
+/// Serves the sources and the resources of a case environment to <c>fn:doc</c>, <c>fn:doc-available</c>, and the
+/// <c>fn:unparsed-text</c> family by their <c>uri</c>; a relative <c>uri</c> is resolved against the static base URI of the
+/// environment. Every other URI is not found, so the call raises <c>FODC0002</c> or <c>FOUT1170</c> as it does without a resolver.
 /// </summary>
 internal sealed class Qt3SourceResolver : IXPathResourceResolver
 {
@@ -13,14 +14,22 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver
 
     /// <summary>Initializes a new instance of the <see cref="Qt3SourceResolver"/> class.</summary>
     /// <param name="sources">The sources of the environment; those without a <c>uri</c> are not served.</param>
-    public Qt3SourceResolver(IEnumerable<Qt3Source> sources)
+    /// <param name="resources">The resources of the environment.</param>
+    /// <param name="staticBaseUri">The static base URI of the environment, or <see langword="null"/>.</param>
+    public Qt3SourceResolver(IEnumerable<Qt3Source> sources, IEnumerable<Qt3Resource> resources, string? staticBaseUri)
     {
+        var baseUri =
+            staticBaseUri is not null && Uri.TryCreate(staticBaseUri, UriKind.Absolute, out var parsed) ? parsed : null;
         foreach (var source in sources)
         {
             if (source.Uri is not null)
             {
-                _files[source.Uri] = source.File;
+                Add(source.Uri, source.File, baseUri);
             }
+        }
+        foreach (var resource in resources)
+        {
+            Add(resource.Uri, resource.File, baseUri);
         }
     }
 
@@ -29,8 +38,24 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver
     {
         cancellationToken.ThrowIfCancellationRequested();
         var key = request.ResolvedUri ?? request.Reference;
-        return _files.TryGetValue(key, out var file)
-            ? ResourceResult.Found(File.ReadAllBytes(file), key)
-            : ResourceResult.NotFound("not a source of the environment");
+        if (!_files.TryGetValue(key, out var file) && !_files.TryGetValue(request.Reference, out file))
+        {
+            return ResourceResult.NotFound("not a source or a resource of the environment");
+        }
+
+        return ResourceResult.Found(File.ReadAllBytes(file), key);
+    }
+
+    private void Add(string uri, string file, Uri? baseUri)
+    {
+        _files[uri] = file;
+        if (
+            baseUri is not null
+            && !Uri.TryCreate(uri, UriKind.Absolute, out _)
+            && Uri.TryCreate(baseUri, uri, out var resolved)
+        )
+        {
+            _files[resolved.AbsoluteUri] = file;
+        }
     }
 }

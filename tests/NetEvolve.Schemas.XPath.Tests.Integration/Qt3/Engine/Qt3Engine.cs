@@ -94,7 +94,11 @@ internal sealed class Qt3Engine : IQt3Engine
 
         using var context = new XPathEvaluationContext
         {
-            ResourceResolver = new Qt3SourceResolver(environment.Sources),
+            ResourceResolver = new Qt3SourceResolver(
+                environment.Sources,
+                environment.Resources,
+                environment.StaticBaseUri
+            ),
         };
         var variables = Bind(environment, context);
         if (testCase.ResultVariable is { } items)

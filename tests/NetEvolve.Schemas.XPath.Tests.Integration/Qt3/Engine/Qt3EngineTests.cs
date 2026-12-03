@@ -27,6 +27,7 @@ public class Qt3EngineTests
     {
         var root = WriteSuite(directory, ("set", setBody));
         File.WriteAllText(Path.Combine(directory.Path, "doc.xml"), Document);
+        File.WriteAllText(Path.Combine(directory.Path, "text.txt"), "hello");
         if (catalogEnvironments is not null)
         {
             File.WriteAllText(
@@ -228,6 +229,38 @@ public class Qt3EngineTests
 
         await Assert.That(Text(result.Items[0])).IsEqualTo("true");
         await Assert.That(Text(result.Items[1])).IsEqualTo("false");
+    }
+
+    [Test]
+    public async Task Evaluate_DocOfARelativeSourceUri_IsResolvedAgainstTheStaticBaseUri()
+    {
+        var environment =
+            "<environment name=\"b\"><static-base-uri uri=\"http://example.com/base/\"/><source role=\"$d\" file=\"doc.xml\" uri=\"sub/doc.xml\"/></environment>";
+
+        var result = Evaluate(
+            environment
+                + CaseXml(
+                    "count(doc('http://example.com/base/sub/doc.xml')//*)",
+                    environment: "<environment ref=\"b\"/>"
+                )
+        );
+
+        await Assert.That(Text(result.Items[0])).IsEqualTo("3");
+    }
+
+    [Test]
+    public async Task Read_Resource_KeepsFileAndUri()
+    {
+        var read = Qt3EnvironmentReader.Read(
+            XElement.Parse(
+                $"<environment xmlns=\"{Catalog}\"><resource file=\"a/t.txt\" uri=\"http://example.com/t.txt\" encoding=\"utf-8\"/></environment>"
+            ),
+            "/suite"
+        );
+
+        await Assert.That(read.Resources).HasSingleItem();
+        await Assert.That(read.Resources[0].Uri).IsEqualTo("http://example.com/t.txt");
+        await Assert.That(read.Resources[0].File).IsEqualTo(Path.GetFullPath("/suite/a/t.txt"));
     }
 
     [Test]
