@@ -37,6 +37,8 @@ public class LookupOperatorTests
     [Arguments("map{'a':1}?(())", "()")]
     [Arguments("[10,20,30]?(())", "()")]
     [Arguments("map{'a':1}?('a'[1])", "integer:1")]
+    [Arguments("[10,20]?(xs:untypedAtomic('2'))", "integer:20")]
+    [Arguments("[10,20]?(xs:int(1))", "integer:10")]
     public async Task AParenthesizedKey_IsAtomizedAndMayYieldSeveralKeys(
         string expression,
         string expected,
