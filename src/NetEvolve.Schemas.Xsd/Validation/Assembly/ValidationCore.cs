@@ -47,8 +47,9 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 /// <para>
 /// Limitations: DTD processing reads the internal subset only (design #146 DP-21); the assessment is strict and declaration driven
 /// (DP-23); the ID and the entity listener exist
-/// only when the schema names a type of their check (<see cref="ListenerDemand"/>), so an <c>xsi:type</c> that names such a built-in
-/// type for a schema that never names it is not checked. A tree run does not see the document type declaration, which the model does not
+/// from the start of a run only when the schema names a type of their check (<see cref="ListenerDemand"/>); an <c>xsi:type</c> that
+/// names such a built-in type for a schema that never names it adds the listener at that element (#898), so the listener misses only
+/// what came before. A tree run does not see the document type declaration, which the model does not
 /// keep (#731).
 /// </para>
 /// </remarks>
