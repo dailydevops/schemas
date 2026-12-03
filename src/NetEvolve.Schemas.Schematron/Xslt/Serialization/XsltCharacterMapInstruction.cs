@@ -21,6 +21,7 @@ internal sealed class XsltCharacterMapInstruction : IXsltInstruction
 {
     private const string Display = "xsl:character-map";
     private const string DuplicateConstraint = "XTSE1520";
+    private const string EmptyConstraint = "XTSE0260";
 
     /// <inheritdoc />
     public XPathQName Name { get; } = new(XsltInstructionRegistry.Namespace, "character-map");
@@ -123,6 +124,7 @@ internal sealed class XsltCharacterMapInstruction : IXsltInstruction
             }
         }
 
+        ok &= CheckEmpty(context, element);
         if (!ok || !XsltElementReader.TryGetAttribute(element, "character", out var character))
         {
             return false;
@@ -152,6 +154,30 @@ internal sealed class XsltCharacterMapInstruction : IXsltInstruction
                 DuplicateConstraint
             );
             return false;
+        }
+
+        return true;
+    }
+
+    // XTSE0260: xsl:output-character is an empty element.
+    private static bool CheckEmpty(XsltCompileContext context, XPathNode element)
+    {
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                child.Kind == XmlNodeKind.Element
+                || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            )
+            {
+                XsltProblems.Report(
+                    context.Problems,
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:output-character element must be empty.",
+                    element,
+                    EmptyConstraint
+                );
+                return false;
+            }
         }
 
         return true;
