@@ -84,6 +84,10 @@ internal sealed class ParticleRestriction
         ArgumentNullException.ThrowIfNull(restriction);
         ArgumentNullException.ThrowIfNull(baseParticle);
 
+        // The walkers visit every reference of a group definition, so an expansion past the ceiling is refused up front.
+        ParticleExpansion.EnsureWithinCeiling(restriction);
+        ParticleExpansion.EnsureWithinCeiling(baseParticle);
+
         // The recursion needs finite structures; the resolver reports a circular group definition.
         return ParticleStructure.IsCircular(restriction) || ParticleStructure.IsCircular(baseParticle)
             ? ParticleViolation.None

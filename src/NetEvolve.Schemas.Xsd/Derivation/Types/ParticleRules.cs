@@ -22,6 +22,8 @@ internal static class ParticleRules
         ArgumentNullException.ThrowIfNull(extension);
         ArgumentNullException.ThrowIfNull(baseParticle);
 
+        ParticleExpansion.EnsureWithinCeiling(extension);
+        ParticleExpansion.EnsureWithinCeiling(baseParticle);
         return ReferenceEquals(extension, baseParticle)
             || (
                 extension.MinOccurs == 1
@@ -65,7 +67,7 @@ internal static class ParticleRules
     {
         ArgumentNullException.ThrowIfNull(particle);
 
-        return IsEmptiable(particle, []);
+        return IsEmptiable(particle, [], []);
     }
 
     private static bool IsIdentical(Particle left, Particle right) =>
@@ -109,7 +111,13 @@ internal static class ParticleRules
         return true;
     }
 
-    private static bool IsEmptiable(Particle particle, HashSet<ModelGroupDefinition> path)
+    // A resolved definition is answered once: the path set alone is dropped on exit, so a definition that many groups share
+    // (a diamond of references) was walked once per path, which is exponential in the depth.
+    private static bool IsEmptiable(
+        Particle particle,
+        HashSet<ModelGroupDefinition> path,
+        Dictionary<ModelGroupDefinition, bool> known
+    )
     {
         if (particle.MinOccurs == 0)
         {
@@ -119,10 +127,13 @@ internal static class ParticleRules
         switch (particle.Term)
         {
             case ModelGroup group:
-                return IsEmptiable(group, path);
+                return IsEmptiable(group, path, known);
+            case ModelGroupDefinition definition when known.TryGetValue(definition, out var cached):
+                return cached;
             case ModelGroupDefinition definition when path.Add(definition):
-                var emptiable = IsEmptiable(definition.ModelGroup, path);
+                var emptiable = IsEmptiable(definition.ModelGroup, path, known);
                 _ = path.Remove(definition);
+                known[definition] = emptiable;
                 return emptiable;
             default:
                 // An element, a wildcard, an unresolved term, or a group definition that contains itself.
@@ -130,12 +141,16 @@ internal static class ParticleRules
         }
     }
 
-    private static bool IsEmptiable(ModelGroup group, HashSet<ModelGroupDefinition> path)
+    private static bool IsEmptiable(
+        ModelGroup group,
+        HashSet<ModelGroupDefinition> path,
+        Dictionary<ModelGroupDefinition, bool> known
+    )
     {
         var isChoice = group.Compositor == ModelGroupCompositor.Choice;
         for (var i = 0; i < group.Particles.Count; i++)
         {
-            var emptiable = IsEmptiable(group.Particles[i], path);
+            var emptiable = IsEmptiable(group.Particles[i], path, known);
 
             // A choice needs one emptiable alternative; a sequence or an all group needs every particle to be emptiable.
             if (emptiable == isChoice)
