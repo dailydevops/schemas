@@ -466,8 +466,12 @@ public class PatternFacetTests
     }
 
     [Test]
-    public async Task MaxPatternLengthCeiling_IsFourTimesTheDefault() =>
-        await Assert.That(PatternFacet.MaxPatternLengthCeiling).IsEqualTo(4 * RegexLimits.Default.MaxPatternLength);
+    public async Task MaxPatternLengthCeiling_IsFourTimesTheDefault()
+    {
+        var ceiling = PatternFacet.MaxPatternLengthCeiling;
+
+        await Assert.That(ceiling).IsEqualTo(4 * RegexLimits.Default.MaxPatternLength);
+    }
 
     private static PatternFacet Create(params string[] patterns) => Create(null, patterns);
 
