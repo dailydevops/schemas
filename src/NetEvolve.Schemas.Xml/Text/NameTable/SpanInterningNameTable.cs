@@ -176,7 +176,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
         }
     }
 
-    private static int Fnv1a(ReadOnlySpan<char> text)
+    internal static int Fnv1a(ReadOnlySpan<char> text)
     {
         var hash = 2166136261u;
         foreach (var c in text)
