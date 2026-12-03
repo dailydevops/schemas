@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Tests.Unit.Casting.Core;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Binding;
 using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static TypeFixture;
 
@@ -88,6 +89,7 @@ public class NumericUnionTypeTests
         await Assert.That(Matches("xs:numeric", XdmItem.FromUntypedAtomic("1"))).IsFalse();
         await Assert.That(Matches("xs:numeric", XdmItem.FromBoolean(true))).IsFalse();
         await Assert.That(Matches("xs:numeric", Node("e"))).IsFalse();
+        await Assert.That(Matches("xs:numeric", XdmItem.FromFunction(XdmMap.Empty))).IsFalse();
     }
 
     [Test]
