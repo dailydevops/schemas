@@ -11,8 +11,8 @@ using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings.StringsHarness
 /// </summary>
 public class TranslateLongMapTests
 {
-    // Seventeen distinct code points that never occur in the arguments below: a map string above the length of the lookup table.
-    private const string Filler = "0123456789ABCDEFG";
+    // Sixty-five distinct code points that never occur in the arguments below: a map string above the length of the lookup threshold.
+    private const string Filler = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!#$%&()*+,-./:;<=>?@[]^_`{|}~";
 
     [Test]
     public async Task Translate_ALongMapAndALongArgument_IsLinear(CancellationToken cancellationToken)
