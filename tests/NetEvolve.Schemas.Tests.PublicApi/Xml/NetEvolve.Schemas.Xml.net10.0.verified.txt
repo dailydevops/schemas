@@ -1402,6 +1402,20 @@ namespace NetEvolve.Schemas.Xml.Dtd.Model
         string? SystemId { get; }
     }
 }
+namespace NetEvolve.Schemas.Xml.Input.Pipe
+{
+    public sealed class XmlPipeReader<TSink> : System.IAsyncDisposable, System.IDisposable
+        where TSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
+    {
+        public XmlPipeReader(System.IO.Pipelines.PipeReader reader, TSink sink, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, bool leaveOpen = true) { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlDiagnostic? Diagnostic { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlPosition Position { get; }
+        public TSink& Sink { get; }
+        public void Dispose() { }
+        public System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public System.Threading.Tasks.ValueTask<NetEvolve.Schemas.Xml.Contracts.XmlReadStatus> ReadAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    }
+}
 namespace NetEvolve.Schemas.Xml.Input.Sequence
 {
     public readonly struct XmlSequenceReader : NetEvolve.Schemas.Xml.Contracts.IXmlPositionSource, NetEvolve.Schemas.Xml.Contracts.IXmlReader, System.IDisposable, System.IEquatable<NetEvolve.Schemas.Xml.Input.Sequence.XmlSequenceReader>
