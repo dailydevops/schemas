@@ -279,7 +279,9 @@ public class SerializeFunctionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var node = Root("<html><script>if (a &lt; b &amp;&amp; c) {}</script><STYLE>a &gt; b {}</STYLE><p>a &lt; &amp;</p></html>");
+        var node = Root(
+            "<html><script>if (a &lt; b &amp;&amp; c) {}</script><STYLE>a &gt; b {}</STYLE><p>a &lt; &amp;</p></html>"
+        );
 
         await Assert
             .That(Text(Delta3Harness.Call("serialize", node, Params(("method", "html")))))
@@ -326,7 +328,7 @@ public class SerializeFunctionTests
 
         await Assert
             .That(Text(Delta3Harness.Call("serialize", items, Params(("method", "html")))))
-            .IsEqualTo("a 1&lt;&amp;&#13;");
+            .IsEqualTo("a 1 &lt;&amp;&#13;");
     }
 
     [Test]
