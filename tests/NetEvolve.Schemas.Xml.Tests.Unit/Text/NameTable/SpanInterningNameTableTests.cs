@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Text.NameTable;
 
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -90,6 +91,65 @@ public class SpanInterningNameTableTests
         await Assert.That(aAgain).IsEqualTo(a);
         await Assert.That(table.GetString(b)).IsEqualTo("b");
         await Assert.That(table.TryGet("c", out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task HashSeed_DifferentSeeds_ChangeBucketDistribution()
+    {
+        // Names that share a bucket under seed 1 must not all share one under seed 2.
+        var colliding = new List<string>();
+        for (var i = 0; i < 4096; i++)
+        {
+            var name = "n" + i;
+            if ((HashSeed.Fnv1a(name, 1) & 63) == 0)
+            {
+                colliding.Add(name);
+            }
+        }
+
+        var otherBuckets = new HashSet<int>();
+        foreach (var name in colliding)
+        {
+            _ = otherBuckets.Add(HashSeed.Fnv1a(name, 2) & 63);
+        }
+
+        await Assert.That(colliding.Count).IsGreaterThan(8);
+        await Assert.That(otherBuckets.Count).IsGreaterThan(1);
+        await Assert.That(HashSeed.Fnv1a("abc", 7)).IsEqualTo(HashSeed.Fnv1a("abc", 7));
+    }
+
+    [Test]
+    public async Task HashSeed_Next_VariesBetweenInstances()
+    {
+        var seeds = new HashSet<uint>();
+        for (var i = 0; i < 16; i++)
+        {
+            _ = seeds.Add(HashSeed.Next());
+        }
+
+        await Assert.That(seeds.Count).IsGreaterThan(1);
+    }
+
+    [Test]
+    [Arguments(1u)]
+    [Arguments(0xDEADBEEFu)]
+    public async Task NameTable_AnySeed_SameResults(uint seed)
+    {
+        var table = new SpanInterningNameTable(10_000, 2, null, seed);
+        var symbols = new XmlSymbol[300];
+        for (var i = 0; i < symbols.Length; i++)
+        {
+            _ = table.TryIntern(("name" + i).AsSpan(), out symbols[i]);
+        }
+
+        for (var i = 0; i < symbols.Length; i++)
+        {
+            _ = table.TryGet(("name" + i).AsSpan(), out var again);
+            await Assert.That(again).IsEqualTo(symbols[i]);
+            await Assert.That(symbols[i].Value).IsEqualTo(i + 1);
+        }
+
+        await Assert.That(table.TryGet("absent", out _)).IsFalse();
     }
 
     [Test]
