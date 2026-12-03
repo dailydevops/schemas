@@ -9,8 +9,6 @@ msMeta-Additional_w3c	1.1/addB110/addB110	#2149	The schema compiles without an e
 msMeta-Additional_w3c	1.1/addB111/addB111	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addC001/addC001	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}base' is declared) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/isDefault078/isDefault078	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}space' is declared) where the suite expects a valid schema.
-msMeta-Annotations_w3c	1.1/annotA014/annotA014	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Annotations_w3c	1.1/annotB025/annotB025	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Annotations_w3c	1.1/annotF001/annotF001	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Annotations_w3c	1.1/annotF003/annotF003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-AttributeGroup_w3c	1.1/attgZ003/attgZ003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -18,19 +16,10 @@ msMeta-Attribute_w3c	1.1/attKb009/attKb009	#2149	The schema compiles without an 
 msMeta-Attribute_w3c	1.1/attKc009/attKc009	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Attribute_w3c	1.1/attP029/attP029	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Attribute_w3c	1.1/attP031/attP031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a002_1337/anyURI_a002_1337	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a004_1339/anyURI_a004_1339	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a006_1341/anyURI_a006_1341	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-DataTypes_w3c	1.1/anyURI_a009_1344/anyURI_a009_1344	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesK006/particlesK006	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
 msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesZ033_g/particlesZ033_g	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Schema_w3c	1.1/schB8/schB8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schD7/schD7	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schD8/schD8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
-msMeta-Schema_w3c	1.1/schH9/schH9	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Schema_w3c	1.1/schL1/schL1	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schL10/schL10	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schL6/schL6	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
