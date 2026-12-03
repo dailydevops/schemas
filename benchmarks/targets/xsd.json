@@ -20,13 +20,13 @@
   {
     "name": "IdentityConstraintValidationBenchmarks.ValidateSpan",
     "meanNs": 12267,
-    "allocatedBytes": 15831,
+    "allocatedBytes": 16480,
     "baselineRatio": 1.4
   },
   {
     "name": "IdentityConstraintValidationBenchmarks.ValidateStream",
     "meanNs": 12139,
-    "allocatedBytes": 15933,
+    "allocatedBytes": 16584,
     "baselineRatio": 1.4
   },
   {

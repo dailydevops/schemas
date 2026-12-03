@@ -1,0 +1,4 @@
+[
+  { "name": "SmallRefStructSinkBenchmarks.ClassSink", "meanNs": 1152.2, "allocatedBytes": 1848 },
+  { "name": "SmallRefStructSinkBenchmarks.RefStructSink", "meanNs": 1172.3, "allocatedBytes": 1720 }
+]

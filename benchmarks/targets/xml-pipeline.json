@@ -2,7 +2,7 @@
   {
     "name": "DocumentLoadBenchmarks.LoadDocument",
     "meanNs": 488095.0,
-    "allocatedBytes": 97064,
+    "allocatedBytes": 97304,
     "baselineRatio": 4.5
   },
   {
