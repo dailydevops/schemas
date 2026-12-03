@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Sequence;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
+using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
@@ -747,5 +748,56 @@ public class XmlSequenceReaderTests
 
         await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Error);
         await Assert.That(run.Code).IsSameReferenceAs(XmlErrorCodes.XML0018);
+    }
+
+    [Test]
+    public async Task Create_ExternalEntityInTwoSegments_LoadsItLikeOneSegment()
+    {
+        const string Xml = "<!DOCTYPE d [<!ENTITY ext SYSTEM \"ext.xml\">]><d>&ext;</d>";
+        var chars = Xml.ToCharArray();
+        var bytes = Encoding.UTF8.GetBytes(Xml);
+
+        RecordingResolver Resolver() =>
+            new RecordingResolver().Add("http://example.org/doc/ext.xml", "<x>1</x>"u8.ToArray());
+        XmlReaderOptions Options(RecordingResolver resolver) =>
+            XmlReaderOptions
+                .Default.WithDtdProcessing(true)
+                .WithBaseUri(LoaderHarness.DocumentUri)
+                .WithExternalAccess(LoaderHarness.Open(resolver));
+
+        var spanResolver = Resolver();
+        var span = SequenceRuns.SpanChars(Xml, Options(spanResolver));
+        var oneResolver = Resolver();
+        var one = SequenceRuns.Sequence(SequenceBuilder.Whole(chars), Options(oneResolver));
+        var twoResolver = Resolver();
+        var two = SequenceRuns.Sequence(SequenceBuilder.Split(chars, 30), Options(twoResolver));
+        var byteResolver = Resolver();
+        var twoBytes = SequenceRuns.Sequence(SequenceBuilder.Split(bytes, 30), Options(byteResolver));
+
+        await Assert.That(span.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(two.Events).IsEqualTo(span.Events);
+        await Assert.That(one.Events).IsEqualTo(span.Events);
+        await Assert.That(twoBytes.Events).IsEqualTo(span.Events);
+        await Assert.That(two.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(spanResolver.Requests).Count().IsEqualTo(1);
+        await Assert.That(oneResolver.Requests).Count().IsEqualTo(1);
+        await Assert.That(twoResolver.Requests).Count().IsEqualTo(1);
+        await Assert.That(byteResolver.Requests).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Create_Xml11DeclarationInTwoSegments_FollowsAllowXml11Declaration()
+    {
+        var chars = "<?xml version=\"1.1\"?><a/>".ToCharArray();
+        var allowed = XmlReaderOptions.Default.WithAllowXml11Declaration(true);
+
+        var span = SequenceRuns.SpanChars(new string(chars), allowed);
+        var two = SequenceRuns.Sequence(SequenceBuilder.Split(chars, 10), allowed);
+        var refused = SequenceRuns.Sequence(SequenceBuilder.Split(chars, 10));
+
+        await Assert.That(span.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(two.Events).IsEqualTo(span.Events);
+        await Assert.That(two.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(refused.Status).IsEqualTo(XmlReadStatus.Error);
     }
 }
