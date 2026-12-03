@@ -31,7 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// A rule with <c>visit-each</c> fires once per node its expression selects (maintainer decision of #387): the expression is evaluated
 /// with the matched context node as the item, the lets and assertions run with the visited node as the context item, and only the
 /// context node counts as matched for the rules after it.
-/// Limitations: <c>documents</c> is SCH-14. Every rule whose node kinds can match is asked, in rule order; bucketing
+/// The <c>documents</c> attribute (#388) replaces the walk over the instance by one walk per listed document. Every rule whose node kinds can match is asked, in rule order; bucketing
 /// the rules by node name is the <see cref="DispatchIndex"/>: with two or more patterns one traversal collects the candidate nodes of all
 /// of them (SCH-72), and every pattern then visits only its candidates in document order, so the fired rules and their order are those of a pass
 /// over the whole instance. A pattern whose rule contexts have no name test is a candidate of every node of its kinds. A variable that only a rule
@@ -62,6 +62,15 @@ internal sealed class PatternEvaluator
     private readonly ContextErrorCounter _contextErrors = new();
     private readonly RuleContextSize _ruleSize;
     private readonly VisitSink _visitSink = new();
+    private readonly ISubordinateDocuments? _documents;
+
+    // The state of the documents attribute (#388); created on the first pattern that has one, so the default path allocates nothing.
+    private DocumentReferenceSink? _references;
+    private HashSet<string>? _seen;
+    private List<string>? _subordinate;
+
+    // The system identifier of the subordinate document under evaluation, empty for the instance.
+    private string _document = string.Empty;
     private int _visited;
     private int _traversals;
 
@@ -74,6 +83,7 @@ internal sealed class PatternEvaluator
     /// <param name="problems">Receives the problems of the evaluation; the same sink as the other parts of the run use.</param>
     /// <param name="budget">The run-wide evaluation budget charged per visited node and per firing, or <see langword="null"/> for none.</param>
     /// <param name="cancellationToken">Ends the run with an <see cref="System.OperationCanceledException"/>.</param>
+    /// <param name="documents">Loads the subordinate documents of the <c>documents</c> attribute, or <see langword="null"/> to refuse them all (#388).</param>
     internal PatternEvaluator(
         IPatternMatcher matcher,
         IQueryRun run,
@@ -82,7 +92,8 @@ internal sealed class PatternEvaluator
         IEvaluationEvents events,
         EvaluationProblems problems,
         EvaluationBudget? budget,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        ISubordinateDocuments? documents = null
     )
     {
         ArgumentNullException.ThrowIfNull(matcher);
@@ -101,6 +112,7 @@ internal sealed class PatternEvaluator
         _problems = problems;
         _budget = budget;
         _cancellationToken = cancellationToken;
+        _documents = documents;
     }
 
     /// <summary>Gets the number of walks over the whole instance: one per pattern for a single pattern, otherwise one for all patterns.</summary>
@@ -160,9 +172,19 @@ internal sealed class PatternEvaluator
             _binder.BeginPattern(set.Scope);
             _assertions.Annotations.BeginPattern(set.Annotations);
             var role = _assertions.Annotations.ResolvePatternRole(set.Id.Length > 0 ? set.Id : set.Name);
+            var documents = set.Documents;
+            var failed = false;
+            SchematronProblem failure = default;
+            if (set.DocumentsQuery is { } query)
+            {
+                // The references are known before the event, which names them; their problems follow it.
+                failed = !TryResolveDocuments(query, root, set, out failure);
+                documents = string.Join(" ", _subordinate!);
+            }
+
             var pattern = new SchematronPatternEvent(
                 set.Id.AsSpan(),
-                set.Documents.AsSpan(),
+                documents.AsSpan(),
                 set.Name.AsSpan(),
                 role.AsSpan(),
                 set.IsGroup
@@ -170,7 +192,13 @@ internal sealed class PatternEvaluator
             _events.ActivePattern(in pattern);
             _contextErrors.Clear();
 
-            var stopped = IssueLimitReached || (index is null ? Pass(set, root) : Pass(set, i, index));
+            var stopped =
+                IssueLimitReached
+                || (
+                    set.DocumentsQuery is not null ? PassDocuments(set, failed, in failure)
+                    : index is null ? Pass(set, root)
+                    : Pass(set, i, index)
+                );
 
             suppressed += ReportSuppressedContextErrors(set);
             if (BudgetExhausted)
@@ -185,6 +213,96 @@ internal sealed class PatternEvaluator
         }
 
         return new SchematronRunSummary(false, default, suppressed);
+    }
+
+    // Evaluates the documents expression with the instance document node and collects the distinct absolute references, in order, into
+    // _subordinate. A reference resolves against the base URI of the node that yielded it, an atomic value against the instance.
+    private bool TryResolveDocuments(
+        QueryExpression query,
+        XmlNode root,
+        CompiledRuleSet set,
+        out SchematronProblem failure
+    )
+    {
+        var references = _references ??= new DocumentReferenceSink();
+        var uris = _subordinate ??= [];
+        var seen = _seen ??= new HashSet<string>(StringComparer.Ordinal);
+        references.References.Clear();
+        uris.Clear();
+        seen.Clear();
+        failure = default;
+
+        var focus = new QueryFocus(new XPathNode(root), 1, 1);
+        if (
+            _binder.EnsureBound(query.ReferencedSlots) != QueryStatus.Ok
+            || _run.TryEvaluate(query, in focus, references) != QueryStatus.Ok
+        )
+        {
+            failure = LocatedProblem(set.Scope.Pattern.Location);
+            return false;
+        }
+
+        var instanceBase = root.BaseUri?.OriginalString;
+        foreach (var (reference, baseUri) in references.References)
+        {
+            var uri = DocumentReferenceSink.Resolve(reference, baseUri ?? instanceBase);
+            if (seen.Add(uri))
+            {
+                uris.Add(uri);
+            }
+        }
+
+        return true;
+    }
+
+    // The pass of a pattern with a documents attribute: its rules run over every listed document and not over the instance.
+    // The scope of phase/@from selects nodes of the instance and does not reach into the documents. A document that cannot be loaded
+    // is reported and the next one runs.
+    private bool PassDocuments(CompiledRuleSet set, bool failed, in SchematronProblem failure)
+    {
+        if (failed)
+        {
+            _problems.Add(in failure);
+            return StopRequested;
+        }
+
+        Debug.Assert(_documents is not null, "A schema with a documents attribute is run with a document loader.");
+
+        var scope = Scope;
+        Scope = null;
+        try
+        {
+            var uris = _subordinate!;
+            for (var i = 0; i < uris.Count; i++)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                var uri = uris[i];
+                if (!_documents!.TryLoad(uri, out var documentRoot, out var problem))
+                {
+                    var located = problem.Location.Line == 0 ? problem.At(set.Scope.Pattern.Location) : problem;
+                    _problems.Add(in located);
+                    if (StopRequested)
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
+                _document = uri;
+                if (Pass(set, documentRoot))
+                {
+                    return true;
+                }
+            }
+
+            return StopRequested;
+        }
+        finally
+        {
+            _document = string.Empty;
+            Scope = scope;
+        }
     }
 
     // Reports the breach once as an error issue; the run ends with a truncated summary.
@@ -454,7 +572,7 @@ internal sealed class PatternEvaluator
             rule.ContextText.AsSpan(),
             role.AsSpan(),
             flags.AsSpan(),
-            default
+            _document.AsSpan()
         );
         _events.FiredRule(in ruleEvent);
 

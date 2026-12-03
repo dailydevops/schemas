@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Subordinate.SubordinateFixture;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion.InclusionFixture;
 
-/// <summary>Decision Q7 of #106 and design #137 AP-22: <c>documents</c> is denied or unsupported, and never reaches a resolver.</summary>
+/// <summary>Design #137 AP-22 and #388: <c>documents</c> is denied under the deny-all resolver at build time, accepted under any other, and never reaches a resolver at build time.</summary>
 public class DocumentsTests
 {
     private static string Documents(string attributes = " documents=\"other.xml\"") =>
@@ -29,16 +29,14 @@ public class DocumentsTests
     }
 
     [Test]
-    public async Task Pattern_Documents_AllowingResolver_IsUnsupported_AndNeverCallsTheResolver()
+    public async Task Pattern_Documents_AllowingResolver_IsAccepted_AndNeverCallsTheResolverAtBuildTime()
     {
         var resources = new FakeResources().Add("other.xml", "<a/>");
 
         var (ok, problems) = Check(Documents(), resources);
 
-        await Assert.That(ok).IsFalse();
-        await Assert.That(problems.Problems.Count).IsEqualTo(1);
-        await Assert.That(problems.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.Unsupported);
-        await Assert.That(problems.Problems[0].Message).Contains("documents");
+        await Assert.That(ok).IsTrue();
+        await Assert.That(problems.Problems.Count).IsEqualTo(0);
         await Assert.That(resources.Requests.Count).IsEqualTo(0);
     }
 
