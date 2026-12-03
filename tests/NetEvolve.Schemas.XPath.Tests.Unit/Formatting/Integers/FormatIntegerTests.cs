@@ -184,7 +184,9 @@ public class FormatIntegerTests
         await Assert.That(FormatIntegerHarness.Format(value, picture)).IsEqualTo(expected);
 
     [Test]
-    [Arguments("21", "w;o", "de", "twenty-first")]
+    [Arguments("21", "w;o", "ja", "twenty-first")]
+    [Arguments("21", "w;o", "xx-YY", "twenty-first")]
+    [Arguments("21", "w;o", "!!", "twenty-first")]
     [Arguments("5", "1", "en", "5")]
     [Arguments("5", "1", "", "5")]
     public async Task Language_FallsBackToEnglish(string value, string picture, string language, string expected) =>
