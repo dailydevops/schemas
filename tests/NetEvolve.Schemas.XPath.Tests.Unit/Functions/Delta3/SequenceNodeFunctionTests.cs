@@ -142,9 +142,9 @@ public class SequenceNodeFunctionTests
         var x = Delta3Harness.Attribute(a, 0);
         var input = Delta3Harness.Nodes(x, a);
 
-        // The element is an ancestor of its attribute, but the attribute is not a descendant of the element.
+        // The element is an ancestor of its attribute (14.2.1: $nodes except $nodes/ancestor::node()), so innermost drops the element.
         await Assert.That(Delta3Harness.IsNodes(Delta3Harness.Call("outermost", input), a)).IsTrue();
-        await Assert.That(Delta3Harness.IsNodes(Delta3Harness.Call("innermost", input), a, x)).IsTrue();
+        await Assert.That(Delta3Harness.IsNodes(Delta3Harness.Call("innermost", input), x)).IsTrue();
     }
 
     [Test]

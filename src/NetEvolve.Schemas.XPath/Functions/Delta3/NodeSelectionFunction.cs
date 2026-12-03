@@ -11,9 +11,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// descendant, or no ancestor, in the argument, in document order and without duplicates.
 /// </summary>
 /// <remarks>
-/// The specification defines both over the axes: an element is an ancestor of its attributes, but an attribute is not a descendant
-/// of its element. So <c>outermost</c> drops an attribute whose element is in the argument, and <c>innermost</c> keeps an element
-/// whose attribute is in the argument.
+/// The specification defines both over the axes: an element is an ancestor of its attributes and namespace nodes. So
+/// <c>outermost</c> drops an attribute whose element is in the argument, and <c>innermost</c> drops an element whose attribute is in
+/// the argument.
 /// </remarks>
 internal sealed class NodeSelectionFunction : Delta3Function
 {
@@ -93,11 +93,6 @@ internal sealed class NodeSelectionFunction : Delta3Function
         var hasDescendant = new HashSet<XPathNode>();
         for (var i = 0; i < count; i++)
         {
-            if (nodes[i].Kind is XdmNodeKind.Attribute or XdmNodeKind.Namespace)
-            {
-                continue;
-            }
-
             var parent = nodes[i].Parent();
             while (!parent.IsEmpty() && hasDescendant.Add(parent))
             {
