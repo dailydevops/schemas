@@ -133,7 +133,11 @@ using var context = new XPathEvaluationContext();
 var result = expression.TryEvaluate(context);
 ```
 
-Here `result.Value` holds the integer 42. A call with an argument that is no single integer fails with the code `{urn:example:app}APP0001`. The limits of host functions are listed under [Limitations](#limitations).
+Here `result.Value` holds the integer 42. A call with an argument that is no single integer fails with the code `{urn:example:app}APP0001`.
+
+A function can declare its parameters by overriding `DeclaredParameters` with a list of `XPathHostParameter` values, each with a name, an `XPathHostItemType`, and an `XPathHostOccurrence`. The engine then applies the function conversion rules to every argument (atomization, the cast of `xs:untypedAtomic`, numeric and URI promotion, `XPTY0004` for a mismatch) before `Invoke` runs. The last parameter applies to further arguments of a variadic function; the count lies within the arity range, otherwise `Compile` throws `InvalidOperationException`. For example, `[new XPathHostParameter("value", XPathHostItemType.Integer)]` declares one required integer.
+
+The limits of host functions are listed under [Limitations](#limitations).
 
 ### XPath 1.0 compatibility mode
 
@@ -258,7 +262,7 @@ The selection rules, the exclusion list of the later tiers, and the regeneration
 ## Limitations
 
 - **XPath 3.0 and 3.1 are not enabled.** `XPathStaticContext.WithVersion` accepts `V30` and `V31`, but `Compile` and `TryCompile` reject them with the engine error `XP0001`; only XPath 2.0 compiles. The syntax of 3.0 ([#328](https://github.com/dailydevops/schemas/issues/328)), `let`, the simple map operator, and string concatenation ([#355](https://github.com/dailydevops/schemas/issues/355)), and the syntax of 3.1 for maps, arrays, lookup, and arrow ([#356](https://github.com/dailydevops/schemas/issues/356)) are tracked as parts of that work. The math functions ([#329](https://github.com/dailydevops/schemas/issues/329)), `fn:analyze-string` ([#332](https://github.com/dailydevops/schemas/issues/332)), and `fn:format-integer` ([#330](https://github.com/dailydevops/schemas/issues/330)) exist in the function library and are gated to the later versions, so they are not callable through the public entry yet. Function items, inline functions, dynamic calls, and partial application are in progress ([#353](https://github.com/dailydevops/schemas/issues/353)).
-- **Host functions.** A host function declares no parameter types, so it receives its arguments as evaluated, without function conversion or atomization, until the contract can declare them ([#586](https://github.com/dailydevops/schemas/issues/586)). A function that needs a host slot (current item, current group, regex groups, decimal formats, keys) states it in `HostRequirements`, and the slots are set on `XPathEvaluationContext.Host`.
+- **Host functions.** A host function that overrides no `DeclaredParameters` receives its arguments as evaluated, without function conversion or atomization ([#586](https://github.com/dailydevops/schemas/issues/586)); the declared item types are the ones of `XPathHostItemType`, so a kind test other than `node()` or a further atomic type cannot be declared. A function that needs a host slot (current item, current group, regex groups, decimal formats, keys) states it in `HostRequirements`, and the slots are set on `XPathEvaluationContext.Host`.
 - **Documents and base URI.** The built-in document functions hold no static base URI, so a relative reference is unresolvable, and a document is loaded with the secure reader defaults. The [document functions readme](https://github.com/dailydevops/schemas/blob/main/src/NetEvolve.Schemas.XPath/Functions/Documents/README.md) lists the rest.
 - **Schema-aware processing, static typing, UCA collations, and `fn:collection`** are not supported, see [Exclusions](#exclusions).
 - **Evaluation limits** other than the recursion depth are not configurable through the public API on main, see [Evaluation limits](#evaluation-limits).
