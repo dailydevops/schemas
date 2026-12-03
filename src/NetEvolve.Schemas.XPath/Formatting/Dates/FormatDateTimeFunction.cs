@@ -18,7 +18,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// for XPath 2.0 under <see cref="XPathHostRequirements.Xslt20Host"/> with the error codes of XSLT 2.0.
 /// </summary>
 /// <remarks>
-/// Limitations: every language is English and every calendar is Gregorian. When the requested language is not English, the result starts
+/// Limitations: the languages with a name table are listed by <see cref="DateNamesRegistry"/> (English, German, French, Spanish, Italian,
+/// and Dutch); every calendar is Gregorian. When the requested language has no table, the result starts
 /// with <c>[Language: en]</c>; when the requested calendar is not <c>AD</c>, <c>CE</c>, or <c>ISO</c>, it starts with
 /// <c>[Calendar: AD]</c>, which the specification prescribes for a fallback. The place is not used, because no time zone data is used.
 /// </remarks>
@@ -130,9 +131,11 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
         var prefix = string.Empty;
         var calendar = "AD";
+        var names = DateNamesRegistry.Default;
         if (_arity == 5)
         {
-            if (!IsEnglish(Text(arguments[2])))
+            names = DateNamesRegistry.Resolve(Text(arguments[2]), out var languageFallback);
+            if (languageFallback)
             {
                 prefix = "[Language: en]";
             }
@@ -143,46 +146,13 @@ internal sealed class FormatDateTimeFunction : XPathFunction
 
         _ = arguments[0][0].TryGetDateTime(out var value);
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, calendar, _xslt20))
+            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, calendar, names, _xslt20))
         );
         return XPathEvaluationStatus.Ok;
     }
 
     private static string? Text(XdmSequence argument) =>
         !argument.IsEmpty && argument[0].TryGetString(out var text) ? text : null;
-
-    // English is the language of the tags en and en-*; an absent or empty language is the default language.
-    private static bool IsEnglish(string? language)
-    {
-        if (string.IsNullOrEmpty(language))
-        {
-            return true;
-        }
-
-        var parts = language!.Split('-');
-        for (var i = 0; i < parts.Length; i++)
-        {
-            if (parts[i].Length is 0 or > 8 || !IsLettersOrDigits(parts[i], i == 0))
-            {
-                return false;
-            }
-        }
-
-        return string.Equals(parts[0], "en", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static bool IsLettersOrDigits(string text, bool lettersOnly)
-    {
-        foreach (var c in text)
-        {
-            if (!(c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' || (!lettersOnly && c is >= '0' and <= '9')))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
 
     // The calendar is an EQName. A name in no namespace must be one of the calendars of the specification; a name in a namespace is a
     // calendar this library does not know. Returns whether the fallback to the Gregorian calendar was taken.
