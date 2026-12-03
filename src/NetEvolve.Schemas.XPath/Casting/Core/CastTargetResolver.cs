@@ -20,7 +20,7 @@ internal static class CastTargetResolver
     /// <param name="table">The casting table.</param>
     /// <returns>The type, a target of a row of the table.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    /// <exception cref="XPathException">A prefix is not bound (XPST0081), the name is not an atomic built-in type or has no row yet (XPST0051), or it is <c>xs:anyAtomicType</c> or <c>xs:NOTATION</c> (XPST0080).</exception>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081), the name is not an atomic built-in type or has no row yet (XPST0051), or it is <c>xs:anyAtomicType</c>, <c>xs:NOTATION</c>, or the union type <c>xs:numeric</c> (XPST0080).</exception>
     public static XdmTypeId Resolve(SingleType type, XPathStaticContext context, CastingTable table)
     {
         ArgumentNullException.ThrowIfNull(type);
@@ -30,9 +30,11 @@ internal static class CastTargetResolver
         var name = type.Name;
 
         // The binder of the item types reports an unbound prefix, a name that is not an atomic built-in type, and a version-gated type.
-        var id = ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context).Type;
+        var bound = ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context);
+        var id = bound.Type;
         if (
-            id == XdmTypes.Get("anyAtomicType")
+            bound.IsNumeric
+            || id == XdmTypes.Get("anyAtomicType")
             || (
                 XdmTypes.TryGet(XdmTypes.SchemaNamespace, "NOTATION", out var notation)
                 && XdmTypes.IsDerivedFrom(id, notation)
