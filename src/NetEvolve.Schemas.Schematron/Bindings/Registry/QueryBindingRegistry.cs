@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// Resolves the <c>queryBinding</c> of a schema to a registered <see cref="IQueryBinding"/>. Names compare without regard to
@@ -46,13 +47,25 @@ internal sealed class QueryBindingRegistry
     /// </summary>
     internal static QueryBindingRegistry Default { get; } = Create(null);
 
-    /// <summary>Creates the registry of the six names with the host functions that <paramref name="extension"/> adds to every static context.</summary>
+    /// <summary>Creates the registry of the eight names with the host functions that <paramref name="extension"/> adds to every static context.</summary>
     /// <param name="extension">Adds the host functions, or <see langword="null"/> for none.</param>
     /// <returns>The registry.</returns>
     internal static QueryBindingRegistry Create(XPathQueryBinding.StaticContextExtension? extension) =>
         new([
             .. Registration.Create(extension),
             new XPathQueryBinding("xpath2", allowsXsltInstructions: false, extension: extension),
+            new XPathQueryBinding(
+                "xpath3",
+                allowsXsltInstructions: false,
+                extension: extension,
+                version: XPathVersion.V30
+            ),
+            new XPathQueryBinding(
+                "xpath31",
+                allowsXsltInstructions: false,
+                extension: extension,
+                version: XPathVersion.V31
+            ),
             new XPathQueryBinding("xslt2", allowsXsltInstructions: true, extension: extension),
             new XPathQueryBinding("xslt3", allowsXsltInstructions: true, extension: extension),
         ]);
