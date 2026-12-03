@@ -30,9 +30,9 @@ internal static class Registration
         builder.Add(new MathFunction("log10", 1, true, static (x, _) => System.Math.Log10(x)));
         builder.Add(new MathFunction("pow", 2, true, static (x, y) => Pow(x, y)));
         builder.Add(new MathFunction("sqrt", 1, true, static (x, _) => System.Math.Sqrt(x)));
-        builder.Add(new MathFunction("sin", 1, true, static (x, _) => System.Math.Sin(x)));
-        builder.Add(new MathFunction("cos", 1, true, static (x, _) => System.Math.Cos(x)));
-        builder.Add(new MathFunction("tan", 1, true, static (x, _) => System.Math.Tan(x)));
+        builder.Add(new MathFunction("sin", 1, true, static (x, _) => FdLibm.Sin(x)));
+        builder.Add(new MathFunction("cos", 1, true, static (x, _) => FdLibm.Cos(x)));
+        builder.Add(new MathFunction("tan", 1, true, static (x, _) => FdLibm.Tan(x)));
         builder.Add(new MathFunction("asin", 1, true, static (x, _) => System.Math.Asin(x)));
         builder.Add(new MathFunction("acos", 1, true, static (x, _) => System.Math.Acos(x)));
         builder.Add(new MathFunction("atan", 1, true, static (x, _) => System.Math.Atan(x)));
