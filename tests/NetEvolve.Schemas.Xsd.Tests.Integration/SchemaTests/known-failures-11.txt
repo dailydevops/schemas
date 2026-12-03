@@ -57,22 +57,6 @@ msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	#2149	The schema compiles without an er
 msMeta-Particles_w3c	1.1/particlesK006/particlesK006	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
 msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesZ033_g/particlesZ033_g	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Regex_w3c	1.1/reF20/reF20	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF21/reF21	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF22/reF22	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reF23/reF23	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 5)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG26/reG26	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG27/reG27	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG28/reG28	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG29/reG29	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG30/reG30	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG31/reG31	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG32/reG32	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reG33/reG33	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH19/reH19	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH20/reH20	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reH21/reH21	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
-msMeta-Regex_w3c	1.1/reK88/reK88	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 0)) where the suite expects a valid schema.
 msMeta-Schema_w3c	1.1/schB8/schB8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Schema_w3c	1.1/schD7/schD7	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Schema_w3c	1.1/schD8/schD8	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
@@ -132,7 +116,6 @@ saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without a
 saxonMeta-Simple	1.1/simple005/simple005.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple014/simple014.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple015/simple015.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple045/simple045.xsd	#2151	The compilation reports NES4127 (The pattern is not a valid regular expression (position 4)) where the suite expects a valid schema.
 saxonMeta-Simple	1.1/simple051/simple050.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple052/simple052.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple053/simple053.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).

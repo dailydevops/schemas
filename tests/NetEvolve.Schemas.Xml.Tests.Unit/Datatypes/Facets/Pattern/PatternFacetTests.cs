@@ -355,6 +355,58 @@ public class PatternFacetTests
         await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
     }
 
+    // XSD 1.1 lets a hyphen stand between members of a class; XSD 1.0 allows it first or last only.
+    [Test]
+    [Arguments(XsdVersion.V10, "[a-d-b-c]", false)]
+    [Arguments(XsdVersion.V11, "[a-d-b-c]", true)]
+    [Arguments(XsdVersion.V10, "[a-z-+]", false)]
+    [Arguments(XsdVersion.V11, "[a-z-+]", true)]
+    [Arguments(XsdVersion.V10, "[^a-d-b-c]", false)]
+    [Arguments(XsdVersion.V11, "[^a-d-b-c]", true)]
+    [Arguments(XsdVersion.V11, "[a-a-x-x]+", true)]
+    [Arguments(XsdVersion.V11, "[a-c-1-4x-z-7-9]*", true)]
+    [Arguments(XsdVersion.V11, "[--z]*", false)]
+    public async Task MiddleHyphen_IsValidOnlyInXsd11(XsdVersion version, string pattern, bool expectedValid) =>
+        await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
+
+    [Test]
+    [Arguments("[a-d-b-c]", "-", true)]
+    [Arguments("[a-d-b-c]", "e", false)]
+    [Arguments("[a-z-+]", "+", true)]
+    [Arguments("[a-z-+]", "-", true)]
+    [Arguments("[a-z-+]", "0", false)]
+    [Arguments("[^a-d-b-c]", "-", false)]
+    [Arguments("[^a-d-b-c]", "e", true)]
+    [Arguments("[a-c-1-4x-z-7-9]*", "z-9", true)]
+    public async Task MiddleHyphen_IsALiteralMember(string pattern, string lexical, bool expected)
+    {
+        var facet = Create(pattern);
+
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    // XSD 1.1 treats a block name it does not know as the set of all characters; XSD 1.0 reports an invalid pattern.
+    [Test]
+    [Arguments(XsdVersion.V10, @"\p{IsaA0-a9}", false)]
+    [Arguments(XsdVersion.V11, @"\p{IsaA0-a9}", true)]
+    [Arguments(XsdVersion.V10, @"\P{IsFoo}", false)]
+    [Arguments(XsdVersion.V11, @"\P{IsFoo}", true)]
+    public async Task UnknownBlockName_IsValidOnlyInXsd11(XsdVersion version, string pattern, bool expectedValid) =>
+        await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
+
+    [Test]
+    [Arguments(@"\p{IsaA0-a9}", "a", true)]
+    [Arguments(@"\p{IsaA0-a9}", "&", true)]
+    [Arguments(@"\p{IsaA0-a9}", "́", true)]
+    [Arguments(@"\p{IsaA0-a9}", "𐀀", true)]
+    [Arguments(@"\P{IsFoo}", "a", false)]
+    public async Task UnknownBlockName_MatchesEveryCharacter(string pattern, string lexical, bool expected)
+    {
+        var facet = Create(pattern);
+
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
     private static PatternFacet Create(params string[] patterns) => Create(null, patterns);
 
     private static PatternFacet Create(RegexStepLimits? limits, params string[] patterns)
