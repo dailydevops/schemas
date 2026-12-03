@@ -27,7 +27,7 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// element) or waits for the end of the scope (<c>keyref</c>). Every scope has its own table, so nested scopes of the same
 /// constraint never meet. At the end of a scope its key tables are offered to the scopes above it that hold a <c>keyref</c> to
 /// that constraint without declaring the constraint themselves, so a keyref finds the key of a descendant element, with the
-/// tables of all such descendants merged, except for key-sequences that two descendants hold (Structures 3.11.5). The values of the key-sequences compare in the value space (<see cref="ValueSpace"/>).
+/// tables of all such descendants merged, except for key-sequences that two descendants hold (Structures 3.11.5). An element that declares the constraint itself resolves against its own table plus the merged tables of its descendants, and passes that merged table upward. The values of the key-sequences compare in the value space (<see cref="ValueSpace"/>).
 /// </para>
 /// <para>
 /// Decisions of #304: a field that selects a second node is reported once, at that node, and the selected element takes no
@@ -436,24 +436,24 @@ internal sealed class IdentityConstraintListener : ValidationListener
             return;
         }
 
-        // A key of the same element hides the tables of its descendants.
+        // A key of the same element contributes its own table; the tables of the descendants join it (Structures 3.11.5, clause 1).
         KeyTable? own = null;
-        var declared = false;
         for (var i = first; i < _scopes.Count; i++)
         {
             if (ReferenceEquals(_scopes[i].Definition, key))
             {
                 own = _scopes[i].Table;
-                declared = true;
             }
         }
 
         foreach (var pending in scope.Pending)
         {
-            var found = declared
-                ? own is not null && own.Contains(pending.Sequence, _values)
-                : IsBubbled(scope, pending);
-            if (!found)
+            if (own is not null && own.Contains(pending.Sequence, _values))
+            {
+                continue;
+            }
+
+            if (!IsBubbled(scope, pending))
             {
                 Report(
                     pending.Location,
@@ -470,45 +470,34 @@ internal sealed class IdentityConstraintListener : ValidationListener
         }
     }
 
-    private bool IsBubbled(Scope scope, PendingReference pending)
-    {
-        if (scope.Bubbled is null)
-        {
-            return false;
-        }
+    private bool IsBubbled(Scope scope, PendingReference pending) =>
+        scope.Bubbled is not null && TableNode.Holds(scope.Bubbled, pending.Sequence, _values);
 
-        // A key-sequence that two descendant tables hold has two nodes; such entries are not included (Structures 3.11.5).
-        var holders = 0;
-        foreach (var table in scope.Bubbled)
-        {
-            if (table.Contains(pending.Sequence, _values))
-            {
-                holders++;
-            }
-        }
-
-        return holders == 1;
-    }
-
-    // Offers the table to the scopes above that refer to its constraint, down to the nearest scope that declares it itself.
+    // Offers the table of the scope, merged with the tables that bubbled up to it, to the scopes above that refer to its
+    // constraint, down to the nearest scope that declares it itself; that scope takes it into its own merged table.
     private void Publish(Scope scope, int first)
     {
-        if (scope.Table is null)
+        if (
+            scope.Definition.ConstraintKind == IdentityConstraintKind.Keyref
+            || (scope.Table is null && scope.Bubbled is null)
+        )
         {
             return;
         }
 
+        var node = new TableNode(scope.Table, scope.Bubbled);
         var blocker = 0;
         for (var i = first - 1; i >= 0; i--)
         {
             if (ReferenceEquals(_scopes[i].Definition, scope.Definition))
             {
                 blocker = _scopes[i].Depth;
+                (_scopes[i].Bubbled ??= []).Add(node);
                 break;
             }
         }
 
-        for (var i = first - 1; i >= 0 && _scopes[i].Depth > blocker; i--)
+        for (var i = first - 1; i >= 0 && _scopes[i].Depth >= blocker; i--)
         {
             var above = _scopes[i];
             if (
@@ -516,7 +505,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
                 && ReferenceEquals(above.Definition.ReferencedConstraint, scope.Definition)
             )
             {
-                (above.Bubbled ??= []).Add(scope.Table);
+                (above.Bubbled ??= []).Add(node);
             }
         }
     }
@@ -582,10 +571,42 @@ internal sealed class IdentityConstraintListener : ValidationListener
         // For a unique or key.
         internal KeyTable? Table { get; set; }
 
-        // For a keyref: the references that wait for the end of the scope, and the key tables of the descendants.
+        // For a keyref: the references that wait for the end of the scope. For all: the merged key tables of the descendants.
         internal List<PendingReference>? Pending { get; set; }
 
-        internal List<KeyTable>? Bubbled { get; set; }
+        internal List<TableNode>? Bubbled { get; set; }
+    }
+
+    // The merged table of a scope: its own table and the nodes of its descendants. A key-sequence of the own table is included;
+    // one that only the descendants hold is included when exactly one of them holds it (Structures 3.11.5).
+    private sealed class TableNode
+    {
+        private readonly KeyTable? _own;
+        private readonly List<TableNode>? _children;
+
+        internal TableNode(KeyTable? own, List<TableNode>? children)
+        {
+            _own = own;
+            _children = children;
+        }
+
+        internal static bool Holds(List<TableNode> nodes, KeySequence sequence, ValueSpace values)
+        {
+            var holders = 0;
+            for (var i = 0; i < nodes.Count; i++)
+            {
+                if (nodes[i].Contains(sequence, values))
+                {
+                    holders++;
+                }
+            }
+
+            return holders == 1;
+        }
+
+        private bool Contains(KeySequence sequence, ValueSpace values) =>
+            (_own is not null && _own.Contains(sequence, values))
+            || (_children is not null && Holds(_children, sequence, values));
     }
 
     // A selected element with the values of its fields.
