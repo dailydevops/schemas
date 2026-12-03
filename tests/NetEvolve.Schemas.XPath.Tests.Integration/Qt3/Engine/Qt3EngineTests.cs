@@ -249,6 +249,19 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Evaluate_DocOfARelativeUri_WithoutStaticBaseUri_ResolvesAgainstTheCaseFolder()
+    {
+        var environment =
+            "<environment name=\"b\"><source role=\"$d\" file=\"doc.xml\" uri=\"doc.xml\"/></environment>";
+
+        var result = Evaluate(
+            environment + CaseXml("count(doc('doc.xml')//*)", environment: "<environment ref=\"b\"/>")
+        );
+
+        await Assert.That(Text(result.Items[0])).IsEqualTo("3");
+    }
+
+    [Test]
     public async Task Read_Resource_KeepsFileAndUri()
     {
         var read = Qt3EnvironmentReader.Read(
