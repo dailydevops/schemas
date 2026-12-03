@@ -12,9 +12,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// first argument may be empty gives the empty sequence for it.
 /// </summary>
 /// <remarks>
-/// Limitation: the results come from <see cref="System.Math"/>, which follows IEEE 754-2008 for the special values the specification
-/// lists; the last bit of a transcendental result is that of the platform math library, so it is identical on every target
-/// framework of one platform, and a platform that rounds differently shows its own last bit. <c>math:pow</c> converts its second
+/// Limitation: <c>math:sin</c>, <c>math:cos</c> and <c>math:tan</c> are computed by the managed fdlibm port <see cref="FdLibm"/>, so
+/// they give the same bits on every target framework and host (within 1 ulp of the exact value); the other transcendental results
+/// come from <see cref="System.Math"/>, which follows IEEE 754-2008 for the special values the specification lists, and their last
+/// bit is that of the platform math library. <c>math:pow</c> converts its second
 /// argument (<c>xs:numeric</c> in the specification) to <c>xs:double</c> by the function conversion rules, which is the value the
 /// specification computes with.
 /// </remarks>
