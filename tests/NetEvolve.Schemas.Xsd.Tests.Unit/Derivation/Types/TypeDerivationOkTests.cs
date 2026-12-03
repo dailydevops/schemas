@@ -276,4 +276,14 @@ public class TypeDerivationOkTests
         TypeFixture.Checker().Report(type, _f.Reporter);
         await Assert.That(_f.Issues).Count().IsEqualTo(1);
     }
+
+    [Test]
+    public async Task Simple_PrimitiveOrDerivedBuiltIn_IsDerivedFromAnyAtomicTypeInVersion11()
+    {
+        var anyAtomic = TypeFixture.Registered("anyAtomicType");
+
+        await Assert.That(Substitutable(TypeFixture.Registered("date"), anyAtomic, None).IsValid).IsTrue();
+        await Assert.That(Substitutable(TypeFixture.Registered("int"), anyAtomic, None).IsValid).IsTrue();
+        await Assert.That(Substitutable(anyAtomic, TypeFixture.Registered("date"), None).IsValid).IsFalse();
+    }
 }

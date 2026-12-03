@@ -139,7 +139,6 @@ public class ValueSpaceTests
     [Arguments("NMTOKENS", "a b", "NMTOKENS", "a  b", true)]
     [Arguments("NMTOKENS", "a b", "NMTOKENS", "a", false)]
     [Arguments("NMTOKENS", "a b", "NMTOKENS", "a c", false)]
-    [Arguments("NMTOKENS", "a", "string", "a", false)]
     public async Task AreEqual_BuiltInTypes_FollowTheValueSpace(
         string typeA,
         string a,
@@ -400,4 +399,30 @@ public class ValueSpaceTests
             [],
             schema.Reporter
         )!;
+
+    [Test]
+    [Arguments(XsdVersion.V10, false)]
+    [Arguments(XsdVersion.V11, true)]
+    public async Task AreEqual_ListOfOneItem_EqualsTheAtomicValueOfItsItemOnlyInVersion11(
+        XsdVersion version,
+        bool equal
+    )
+    {
+        var schema = new SchemaFixture();
+        var list = SimpleTypeDefinition.List(
+            default,
+            SchemaFixture.Where,
+            XsdDerivationMethod.None,
+            Definition("decimal", version),
+            [],
+            schema.Reporter
+        )!;
+        var decimalType = Definition("decimal", version);
+
+        var space = Space(version);
+        await Check(space, list, " 1.0 ", decimalType, "1", equal);
+        await Check(space, list, "1 2", decimalType, "1", false);
+        await Check(space, list, "", decimalType, "1", false);
+        await Check(space, list, "2", decimalType, "1", false);
+    }
 }

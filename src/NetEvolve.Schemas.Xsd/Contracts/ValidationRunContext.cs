@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Contracts;
 using System.Runtime.InteropServices;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 
@@ -18,6 +19,7 @@ internal readonly struct ValidationRunContext
         XmlNameTable names,
         XsdIssueReporter reporter,
         XPathWorkBudget? workBudget = null,
+        INamespaceContext? namespaces = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -26,6 +28,7 @@ internal readonly struct ValidationRunContext
         Reporter = reporter;
         CancellationToken = cancellationToken;
         WorkBudget = workBudget ?? new XPathWorkBudget(XPathWorkLimit);
+        Namespaces = namespaces;
     }
 
     /// <summary>Gets the limits of the run.</summary>
@@ -42,4 +45,7 @@ internal readonly struct ValidationRunContext
 
     /// <summary>Gets the work budget that all XPath evaluations of the run share.</summary>
     public XPathWorkBudget WorkBudget { get; }
+
+    /// <summary>Gets the namespace declarations in scope of the instance element that is being validated, <see langword="null"/> when the driver tracks none.</summary>
+    public INamespaceContext? Namespaces { get; }
 }

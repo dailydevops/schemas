@@ -34,6 +34,7 @@ internal sealed class TypeDerivationOk
 
     private readonly Dictionary<XPathQName, XsdBuiltInType> _builtIns = [];
     private readonly IXsdComponent? _simpleUrType;
+    private readonly IXsdComponent? _anyAtomicType;
 
     internal TypeDerivationOk(XsdVersion version)
     {
@@ -48,6 +49,8 @@ internal sealed class TypeDerivationOk
 
         _ = _builtIns.TryGetValue(new XPathQName(SchemaGrammar.Namespace, "anySimpleType"), out var simpleUrType);
         _simpleUrType = simpleUrType;
+        _ = _builtIns.TryGetValue(new XPathQName(SchemaGrammar.Namespace, "anyAtomicType"), out var anyAtomicType);
+        _anyAtomicType = anyAtomicType;
     }
 
     /// <summary>Checks that a type is validly derived from another.</summary>
@@ -178,7 +181,15 @@ internal sealed class TypeDerivationOk
             case ComplexTypeDefinition complex:
                 return complex.BaseType;
             case XsdBuiltInType builtIn:
-                return builtIn.BaseType;
+                // Datatypes 1.1, section 3.2.1: a primitive type derives from anyAtomicType, which the built-in chain keeps out of its
+                // base so that the value space still finds the primitive by its base.
+                return
+                    ReferenceEquals(builtIn.BaseType, _simpleUrType)
+                    && _anyAtomicType is not null
+                    && builtIn.Descriptor is { Variety: DatatypeVariety.Atomic }
+                    && !ReferenceEquals(builtIn, _anyAtomicType)
+                    ? _anyAtomicType
+                    : builtIn.BaseType;
             case SimpleTypeDefinition simple:
                 if (simple.BaseType is not null)
                 {

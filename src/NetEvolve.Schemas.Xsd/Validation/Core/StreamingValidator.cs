@@ -197,7 +197,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     public void StartDocument(in XmlDeclaration declaration)
     {
         _workBudget = new XPathWorkBudget(ValidationRunContext.XPathWorkLimit);
-        var context = new ValidationRunContext(_limits, Names, _reporter, _workBudget, _cancellationToken);
+        var context = new ValidationRunContext(_limits, Names, _reporter, _workBudget, _scope, _cancellationToken);
         for (var i = 0; i < _listeners.Length; i++)
         {
             _listeners[i].BeginRun(context);
