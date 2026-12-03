@@ -87,7 +87,7 @@ internal static class DocumentPreparation
             }
         }
 
-        if (node.FindAttribute("memberTypes") is { } members)
+        if (node.FindAttribute("memberTypes") is { } members && !IsCollapsed(members))
         {
             var items = SyntaxValues.Split(members);
             var collapsed = string.Join(" ", items);
@@ -96,6 +96,30 @@ internal static class DocumentPreparation
                 node.SetAttribute("memberTypes", collapsed);
             }
         }
+    }
+
+    // True when the list has no leading, trailing or repeated separators and uses only #x20 between items.
+    private static bool IsCollapsed(string value)
+    {
+        var previousSpace = true;
+        foreach (var c in value)
+        {
+            if (WhitespaceNormalizer.IsXmlSpace(c))
+            {
+                if (c != ' ' || previousSpace)
+                {
+                    return false;
+                }
+
+                previousSpace = true;
+            }
+            else
+            {
+                previousSpace = false;
+            }
+        }
+
+        return value.Length == 0 || !previousSpace;
     }
 
     // Whitespace collapse strips only #x20, #x9, #xA and #xD, not every Unicode whitespace character.

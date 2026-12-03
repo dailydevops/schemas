@@ -71,7 +71,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             _context.Version == XsdVersion.V10
             && (_context.Deviations & XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal) == 0
             && finalAttribute is not null
-            && Array.IndexOf(SyntaxValues.Split(finalAttribute), "extension") >= 0
+            && SyntaxValues.ContainsToken(finalAttribute, "extension")
         )
         {
             // Structures 1.0 lets the final attribute of a simple type name list, union, and restriction only.

@@ -52,13 +52,26 @@ internal readonly struct SchemaNamespaceScope
     /// <returns><see langword="false"/> when the prefix is not declared or the value is malformed (<c>src-resolve</c>).</returns>
     internal bool TryResolve(SchemaSyntaxNode context, string lexical, out XPathQName name)
     {
-        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(lexical);
 
+        return TryResolve(context, lexical.AsSpan(), lexical, out name);
+    }
+
+    /// <summary>Resolves a QName value held in a span, so that the prefix and a token of a list need no string of their own.</summary>
+    /// <param name="context">The element that carries the value.</param>
+    /// <param name="lexical">The lexical QName, <c>prefix:local</c> or <c>local</c>.</param>
+    /// <param name="name">The expanded name.</param>
+    /// <returns><see langword="false"/> when the prefix is not declared or the value is malformed (<c>src-resolve</c>).</returns>
+    internal bool TryResolve(SchemaSyntaxNode context, ReadOnlySpan<char> lexical, out XPathQName name) =>
+        TryResolve(context, lexical, null, out name);
+
+    private bool TryResolve(SchemaSyntaxNode context, ReadOnlySpan<char> lexical, string? whole, out XPathQName name)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
         name = default;
-        var colon = lexical.AsSpan().IndexOf(':');
-        var local = colon < 0 ? lexical : lexical.Substring(colon + 1);
-        if (local.Length == 0 || colon == 0)
+        var colon = lexical.IndexOf(':');
+        if (colon == 0 || colon == lexical.Length - 1 || lexical.IsEmpty)
         {
             return false;
         }
@@ -66,7 +79,7 @@ internal readonly struct SchemaNamespaceScope
         string ns;
         if (colon > 0)
         {
-            if (!context.TryResolvePrefix(lexical.Substring(0, colon), out ns))
+            if (!context.TryResolvePrefix(lexical.Slice(0, colon), out ns))
             {
                 return false;
             }
@@ -80,6 +93,7 @@ internal readonly struct SchemaNamespaceScope
             }
         }
 
+        var local = colon < 0 ? whole ?? lexical.ToString() : lexical.Slice(colon + 1).ToString();
         name = new XPathQName(ns, local);
         return true;
     }

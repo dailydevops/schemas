@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xsd.Compilation;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -87,10 +89,11 @@ internal static class Xsd11ConstructTable
 
     private static bool NamesXsType(SchemaSyntaxNode node, string value, string localName)
     {
-        foreach (var token in SyntaxValues.Split(value))
+        var cursor = new XsdListCursor(new TextRange(0, value.Length));
+        while (cursor.TryNext(value.AsSpan(), out var range))
         {
             if (
-                NoNamespace.TryResolve(node, token, out var name)
+                NoNamespace.TryResolve(node, range.Slice(value.AsSpan()), out var name)
                 && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
                 && string.Equals(name.LocalName, localName, StringComparison.Ordinal)
             )

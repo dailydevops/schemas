@@ -66,10 +66,12 @@ internal static class AssertionStaticContext
                 continue;
             }
 
-            var prefix = test.Substring(start, colon - start);
-            if (node.TryResolvePrefix(prefix, out var namespaceName) && namespaceName.Length > 0)
+            if (
+                node.TryResolvePrefix(test.AsSpan(start, colon - start), out var namespaceName)
+                && namespaceName.Length > 0
+            )
             {
-                _ = builder.WithNamespace(prefix, namespaceName);
+                _ = builder.WithNamespace(test.Substring(start, colon - start), namespaceName);
             }
         }
 
