@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Common;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Dates;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Math;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Sets;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Strings;
@@ -43,6 +44,7 @@ internal static class PipelineBindings
             ? functions
                 .StaticContext.ToBuilder()
                 .WithLibrary(ExsltCommon.Create())
+                .WithLibrary(ExsltDates.Create())
                 .WithLibrary(ExsltMath.Create())
                 .WithLibrary(ExsltSets.Create())
                 .WithLibrary(ExsltStrings.Create())
