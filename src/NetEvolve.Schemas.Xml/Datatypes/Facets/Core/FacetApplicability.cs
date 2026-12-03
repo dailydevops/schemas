@@ -32,7 +32,13 @@ public static class FacetApplicability
             return version == XsdVersion.V11;
         }
 
-        if (facet is FacetKind.Pattern or FacetKind.Enumeration)
+        if (facet == FacetKind.Enumeration)
+        {
+            // boolean has the facets pattern and whiteSpace only (Part 2, 3.2.2.2).
+            return variety != DatatypeVariety.Atomic || primitive != PrimitiveKind.Boolean;
+        }
+
+        if (facet == FacetKind.Pattern)
         {
             return true;
         }
