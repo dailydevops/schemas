@@ -25,6 +25,9 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// </remarks>
 public sealed class PatternFacet : IDiagnosticLexicalFacet
 {
+    /// <summary>The highest <see cref="RegexLimits.MaxPatternLength"/> that <see cref="TryCreate"/> accepts: four times the default of 4,096.</summary>
+    public const int MaxPatternLengthCeiling = 16_384;
+
     private readonly RegexProgram[] _programs;
     private readonly string[] _patterns;
     private readonly RegexStepLimits _limits;
@@ -48,19 +51,23 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
     /// <param name="limits">The step ceilings of a match, <see langword="null"/> for <see cref="RegexStepLimits.Default"/>.</param>
     /// <param name="facet">The facet, <see langword="null"/> when a pattern is invalid.</param>
     /// <param name="diagnostic">The diagnostic of the first invalid pattern, with the position in it; none when the facet is created.</param>
+    /// <param name="regexLimits">The limits of the pattern parser, <see langword="null"/> for <see cref="RegexLimits.Default"/> (4,096 characters, 64 nesting levels). Its <see cref="RegexLimits.MaxPatternLength"/> must not exceed <see cref="MaxPatternLengthCeiling"/>.</param>
     /// <returns><see langword="true"/> when every pattern compiled.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="patterns"/> or one of its elements is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="patterns"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="patterns"/> is empty, or the pattern length of <paramref name="regexLimits"/> is greater than <see cref="MaxPatternLengthCeiling"/>.</exception>
     public static bool TryCreate(
         IReadOnlyList<string> patterns,
         XsdVersion version,
         RegexStepLimits? limits,
         out PatternFacet? facet,
-        out PatternDiagnostic diagnostic
+        out PatternDiagnostic diagnostic,
+        RegexLimits? regexLimits = null
     )
     {
         ArgumentNullException.ThrowIfNull(patterns);
         ArgumentOutOfRangeException.ThrowIfLessThan(patterns.Count, 1);
+        regexLimits ??= RegexLimits.Default;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(regexLimits.MaxPatternLength, MaxPatternLengthCeiling);
 
         // The name escapes use the Fifth Edition in both XSD modes; the Unicode tables behind \p, \d, and \w split by version.
         var syntax = new RegexSyntax(RegexDialect.Xsd, NameEdition.Xml10FifthEdition, version == XsdVersion.V10);
@@ -71,7 +78,7 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
             var pattern = patterns[i];
             ArgumentNullException.ThrowIfNull(pattern);
             texts[i] = pattern;
-            var program = Compile(pattern, syntax, out var error, out var position);
+            var program = Compile(pattern, syntax, regexLimits, out var error, out var position);
             if (program is null)
             {
                 facet = null;
@@ -132,9 +139,15 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
         return false;
     }
 
-    private static RegexProgram? Compile(string pattern, RegexSyntax syntax, out RegexError error, out int position)
+    private static RegexProgram? Compile(
+        string pattern,
+        RegexSyntax syntax,
+        RegexLimits regexLimits,
+        out RegexError error,
+        out int position
+    )
     {
-        var parsed = RegexParser.Parse(pattern.AsSpan(), syntax);
+        var parsed = RegexParser.Parse(pattern.AsSpan(), syntax, regexLimits);
         if (!parsed.Succeeded)
         {
             error = parsed.Error;

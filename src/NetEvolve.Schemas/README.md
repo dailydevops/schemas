@@ -156,8 +156,9 @@ The limits of a validation are `ValidationLimits`, which is immutable. Every lim
 | `MaxEntityDepth` | 16 | 1,000 |
 | `MaxExternalResources` | 16 | none |
 | `MaxResourceSize` | 16 MiB | 2,000,000,000 |
+| `MaxPatternLength` | 4,096 | 16,384 |
 
-`MaxInputSize` counts bytes for byte and stream input and characters for character input. `MaxEntityExpansion` counts characters. `MaxResourceSize` counts bytes of one resolved resource, and `MaxExternalResources` counts the resources of one validation or compilation. The defaults are provisional until they are benchmarked.
+`MaxInputSize` counts bytes for byte and stream input and characters for character input. `MaxEntityExpansion` counts characters. `MaxPatternLength` counts UTF-16 code units of one `pattern` facet value (XSD); a longer pattern is a schema error, and a value above the ceiling of 16,384 (four times the default) is rejected by `WithMaxPatternLength`. `MaxResourceSize` counts bytes of one resolved resource, and `MaxExternalResources` counts the resources of one validation or compilation. The defaults are provisional until they are benchmarked.
 
 ## Limitations
 

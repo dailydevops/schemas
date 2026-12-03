@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 
 public class PatternFacetTests
 {
@@ -406,6 +407,67 @@ public class PatternFacetTests
 
         await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
     }
+
+    private static string LongPattern(int length) => string.Concat("a|", new string('b', length - 2));
+
+    [Test]
+    public async Task TryCreate_PatternAboveTheDefaultLimit_IsInvalidWithoutRegexLimits()
+    {
+        var created = PatternFacet.TryCreate(
+            [LongPattern(5_000)],
+            XsdVersion.V11,
+            null,
+            out var facet,
+            out var diagnostic
+        );
+
+        await Assert.That(created).IsFalse();
+        await Assert.That(facet).IsNull();
+        await Assert.That(diagnostic.Code).IsEqualTo(PatternDiagnosticCode.InvalidPattern);
+    }
+
+    [Test]
+    public async Task TryCreate_PatternAboveTheDefaultLimit_CompilesWithRaisedRegexLimits()
+    {
+        var limits = RegexLimits.Default.WithMaxPatternLength(PatternFacet.MaxPatternLengthCeiling);
+
+        var created = PatternFacet.TryCreate([LongPattern(5_000)], XsdVersion.V11, null, out var facet, out _, limits);
+
+        await Assert.That(created).IsTrue();
+        await Assert.That(facet!.IsSatisfiedBy("a".AsSpan())).IsTrue();
+        await Assert.That(facet.IsSatisfiedBy("c".AsSpan())).IsFalse();
+    }
+
+    [Test]
+    public async Task TryCreate_RegexLimitsAtTheCeiling_AreAccepted()
+    {
+        var limits = RegexLimits.Default.WithMaxPatternLength(PatternFacet.MaxPatternLengthCeiling);
+
+        var created = PatternFacet.TryCreate(
+            [LongPattern(PatternFacet.MaxPatternLengthCeiling)],
+            XsdVersion.V11,
+            null,
+            out _,
+            out _,
+            limits
+        );
+
+        await Assert.That(created).IsTrue();
+    }
+
+    [Test]
+    public async Task TryCreate_RegexLimitsAboveTheCeiling_Throw()
+    {
+        var limits = RegexLimits.Default.WithMaxPatternLength(PatternFacet.MaxPatternLengthCeiling + 1);
+
+        await Assert
+            .That(() => PatternFacet.TryCreate(["a"], XsdVersion.V11, null, out _, out _, limits))
+            .Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public async Task MaxPatternLengthCeiling_IsFourTimesTheDefault() =>
+        await Assert.That(PatternFacet.MaxPatternLengthCeiling).IsEqualTo(4 * RegexLimits.Default.MaxPatternLength);
 
     private static PatternFacet Create(params string[] patterns) => Create(null, patterns);
 

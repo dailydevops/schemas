@@ -66,6 +66,13 @@ public class LimitsContractTests
             16L * 1024 * 1024,
             ValidationLimits.MaxResourceSizeCeiling
         ),
+        ["MaxPatternLength"] = new(
+            "MaxPatternLength",
+            l => l.MaxPatternLength,
+            (l, v) => l.WithMaxPatternLength((int)v),
+            4_096,
+            ValidationLimits.MaxPatternLengthCeiling
+        ),
     };
 
     [Test]
@@ -77,6 +84,7 @@ public class LimitsContractTests
     [Arguments("MaxEntityDepth")]
     [Arguments("MaxExternalResources")]
     [Arguments("MaxResourceSize")]
+    [Arguments("MaxPatternLength")]
     public async Task Default_ReturnsApprovedModerateValue(string name)
     {
         var limitCase = Cases[name];
@@ -113,6 +121,8 @@ public class LimitsContractTests
     [Arguments("MaxResourceSize", 0L)]
     [Arguments("MaxResourceSize", -1L)]
     [Arguments("MaxResourceSize", long.MinValue)]
+    [Arguments("MaxPatternLength", 0L)]
+    [Arguments("MaxPatternLength", -1L)]
     public async Task With_ValueBelowOne_ThrowsArgumentOutOfRangeException(string name, long value)
     {
         var limitCase = Cases[name];
@@ -125,6 +135,7 @@ public class LimitsContractTests
     [Arguments("MaxEntityDepth")]
     [Arguments("MaxInputSize")]
     [Arguments("MaxResourceSize")]
+    [Arguments("MaxPatternLength")]
     public async Task With_ValueAboveCeiling_ThrowsArgumentOutOfRangeException(string name)
     {
         var limitCase = Cases[name];
@@ -143,6 +154,7 @@ public class LimitsContractTests
     [Arguments("MaxEntityDepth")]
     [Arguments("MaxExternalResources")]
     [Arguments("MaxResourceSize")]
+    [Arguments("MaxPatternLength")]
     public async Task With_BoundaryValues_AreAccepted(string name)
     {
         var limitCase = Cases[name];

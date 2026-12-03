@@ -204,7 +204,8 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             restriction.Location,
             _context.Assessor,
             _context.Version,
-            _context.Reporter
+            _context.Reporter,
+            _context.PatternLimits
         );
         var timezone = ExplicitTimezoneCheck.Check(
             baseType,
@@ -220,7 +221,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             node.Location,
             final,
             parent,
-            FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern),
+            FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
             _context.Reporter
         );
         if (type is not null)

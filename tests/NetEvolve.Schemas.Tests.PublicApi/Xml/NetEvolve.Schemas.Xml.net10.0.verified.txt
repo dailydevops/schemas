@@ -1098,12 +1098,13 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern
     }
     public sealed class PatternFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IDiagnosticLexicalFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
     {
+        public const int MaxPatternLengthCeiling = 16384;
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
         public System.Collections.Generic.IReadOnlyList<string> Patterns { get; }
         public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical) { }
         public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical, out NetEvolve.Schemas.Xml.Datatypes.Contracts.DatatypeError diagnostic) { }
         public bool Match(System.ReadOnlySpan<char> lexical, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternDiagnostic diagnostic) { }
-        public static bool TryCreate(System.Collections.Generic.IReadOnlyList<string> patterns, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version, NetEvolve.Schemas.Xml.Regex.Contracts.RegexStepLimits? limits, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternFacet? facet, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternDiagnostic diagnostic) { }
+        public static bool TryCreate(System.Collections.Generic.IReadOnlyList<string> patterns, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version, NetEvolve.Schemas.Xml.Regex.Contracts.RegexStepLimits? limits, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternFacet? facet, out NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern.PatternDiagnostic diagnostic, NetEvolve.Schemas.Xml.Regex.Parsing.RegexLimits? regexLimits = null) { }
     }
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Floating
