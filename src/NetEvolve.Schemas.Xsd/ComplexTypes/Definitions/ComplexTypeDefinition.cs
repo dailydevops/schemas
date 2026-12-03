@@ -268,7 +268,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
             attributeUses,
             attributeWildcard,
             reporter,
-            parent
+            parent,
+            version
         );
     }
 
@@ -286,6 +287,7 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
     /// <param name="attributeUses">The uses of the attributes and attribute groups in document order.</param>
     /// <param name="attributeWildcard">The complete attribute wildcard of the own children, <see langword="null"/> for none.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="version">The XSD version; in <see cref="XsdVersion.V11"/> the union of the attribute wildcards of an extension is always expressible.</param>
     /// <returns>The definition, <see langword="null"/> after an issue was reported.</returns>
     internal static ComplexTypeDefinition? FromSimpleContent(
         ComplexTypeHeader header,
@@ -294,7 +296,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         SimpleTypeDefinition? simpleType,
         IReadOnlyList<AttributeUse> attributeUses,
         IWildcard? attributeWildcard,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdVersion version = XsdVersion.V10
     )
     {
         GuardDerivation(method, baseType, attributeUses, reporter);
@@ -338,7 +341,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
             attributeUses,
             attributeWildcard,
             reporter,
-            parent
+            parent,
+            version
         );
     }
 
@@ -365,7 +369,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         IReadOnlyList<AttributeUse> ownUses,
         IWildcard? ownWildcard,
         XsdIssueReporter reporter,
-        ComplexTypeDefinition? inheritFrom = null
+        ComplexTypeDefinition? inheritFrom = null,
+        XsdVersion version = XsdVersion.V10
     )
     {
         var extension = method == XsdDerivationMethod.Extension;
@@ -378,7 +383,7 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
             baseType,
             content,
             CombineUses(inheritFrom, extension, ownUses, reporter),
-            CombineWildcards(inheritFrom, extension, ownWildcard, header.Location, reporter),
+            CombineWildcards(inheritFrom, extension, ownWildcard, header.Location, reporter, version),
             sites.Count == 0 ? NoSites : sites.ToArray()
         )
         {
@@ -594,7 +599,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         bool extension,
         IWildcard? own,
         DocumentLocation location,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdVersion version
     )
     {
         var inherited = extension ? parent?.AttributeWildcard : null;
@@ -609,6 +615,13 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         }
 
         var union = own.Union(inherited);
+
+        // XSD 1.1 defines the union of every pair of wildcards (Structures 3.10.6.3), so only XSD 1.0 can fail to express it.
+        if (union is null && version == XsdVersion.V11 && own is Wildcard plain)
+        {
+            union = plain.UnionComplete(inherited);
+        }
+
         if (union is null)
         {
             reporter.Report(

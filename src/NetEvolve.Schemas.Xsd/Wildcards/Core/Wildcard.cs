@@ -107,6 +107,14 @@ internal sealed class Wildcard : IWildcard
         return union is null ? null : new Wildcard(union, ProcessContents, Location);
     }
 
+    /// <summary>
+    /// Computes the union by the complete rules of XSD 1.1 (Structures 3.10.6.3): a negation of namespaces without the members of a set, and
+    /// the disallowed names that both operands disallow, so it is always expressible.
+    /// </summary>
+    /// <param name="other">The other wildcard.</param>
+    /// <returns>The union.</returns>
+    internal IWildcard UnionComplete(IWildcard other) => AsNegated().Union(other)!;
+
     /// <inheritdoc />
     public IWildcard? Intersect(IWildcard other)
     {
