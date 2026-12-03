@@ -66,6 +66,11 @@ internal static class DateTimeTimeline
     /// <summary>Maps a value to seconds on the timeline; <paramref name="extraMinutes"/> is added for the imputed timezone of a value without one.</summary>
     internal static XsdDecimal TimeOnTimeline(in XsdDateTime value, int extraMinutes)
     {
+        if (value.HasBigYear)
+        {
+            return TimeOnTimelineBigYear(in value, extraMinutes);
+        }
+
         Resolve(in value, extraMinutes, out var year, out var month, out var day, out var minutes);
         if (
             year is > -InlineYearLimit and < InlineYearLimit
@@ -85,8 +90,32 @@ internal static class DateTimeTimeline
     /// <summary>The arbitrary-precision mapping; the reference of <see cref="TimeOnTimeline"/>.</summary>
     internal static XsdDecimal TimeOnTimelineBig(in XsdDateTime value, int extraMinutes)
     {
+        if (value.HasBigYear)
+        {
+            return TimeOnTimelineBigYear(in value, extraMinutes);
+        }
+
         Resolve(in value, extraMinutes, out var year, out var month, out var day, out var minutes);
         return TimeOnTimelineBig(year, month, day, minutes, value.Second);
+    }
+
+    // A year with more than 17 digits: the calendar repeats every 400 years (146097 days), so the value is mapped with the year modulo
+    // 400 and the whole cycles are added as seconds.
+    private static XsdDecimal TimeOnTimelineBigYear(in XsdDateTime value, int extraMinutes)
+    {
+        var cycles = FloorDiv(value.ExactYear, 400, out var remainder);
+        var reduced = XsdDateTime.Create(
+            value.Kind,
+            (long)remainder,
+            value.Month,
+            value.Day,
+            value.Hour,
+            value.Minute,
+            value.Second,
+            value.TimezoneOffsetMinutes
+        );
+        return TimeOnTimelineBig(in reduced, extraMinutes)
+            .Add(new XsdDecimal(cycles * DaysPerCycle * SecondsPerDay, 0));
     }
 
     private static XsdDecimal TimeOnTimelineBig(long year, int month, int day, long minutes, XsdDecimal second)
