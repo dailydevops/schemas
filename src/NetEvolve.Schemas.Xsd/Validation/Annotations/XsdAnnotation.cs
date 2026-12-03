@@ -5,11 +5,13 @@ namespace NetEvolve.Schemas.Xsd;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 
 /// <summary>
@@ -98,6 +100,39 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
             return _record.IsAttribute ? XsdTypedValueKind.Atomic : KindOfElement(_record.Type);
         }
     }
+
+    /// <summary>
+    /// Gets the name of the member type that accepted the value when the type of the node is a union (XSD part 1, PSVI member type
+    /// definition); <see langword="default"/> for every other type, for an invalid or not known node, and for a value that no member accepts. It is
+    /// derived when it is read and allocates; nothing is stored for it during validation.
+    /// </summary>
+    public XsdTypeName MemberTypeName
+    {
+        get
+        {
+            if (_source is null || _record.Validity != XsdValidity.Valid || _record.Type is null)
+            {
+                return default;
+            }
+
+            if (
+                TypedValues.SimpleTypeOf(_record.Type)
+                is not SimpleTypeDefinition { Variety: DatatypeVariety.Union } union
+            )
+            {
+                return default;
+            }
+
+            _ = _source.Assessor.Assess(union, Text.AsSpan(), out var member);
+            return member < 0 ? default : NameOf(union.MemberTypes[member]);
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the node took its value from the default or fixed value of its declaration: an empty element, or an attribute that the document did not specify.</summary>
+    public bool IsDefaulted => _record.DefaultedValue is not null;
+
+    /// <summary>Gets the default or fixed value that the node took, <see langword="null"/> when <see cref="IsDefaulted"/> is <see langword="false"/>.</summary>
+    public string? DefaultedValue => _record.DefaultedValue;
 
     /// <summary>Gets the number of items of the typed value, zero for an empty typed value and for none; it reads the text of the node and allocates.</summary>
     public int TypedValueCount =>
