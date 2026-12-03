@@ -16,6 +16,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Evaluation.Flow30;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
+using NetEvolve.Schemas.XPath.Evaluation.Lookup;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -135,6 +136,7 @@ internal static class XPathEngine
         ComparisonLowerings.Register(registry, Comparison);
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
+        LookupLowerings.Register(registry);
         registry.Register<MapConstructor>(
             static (node, context) => Functions.Maps.MapConstructorNode.Lower(node, context)
         );
