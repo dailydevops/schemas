@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 
@@ -94,7 +95,11 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
     /// <param name="registry">The registry that holds the groups.</param>
     /// <param name="reporter">The reporter for unresolved references, cycles, duplicate uses, and wildcard intersections.</param>
     /// <param name="version">The XSD version; a cycle of attribute group references is an error in XSD 1.0 only.</param>
-    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter, XsdVersion version)
+    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter, XsdVersion version) =>
+        ResolveAt(registry, reporter, version, 1);
+
+    // The depth is the length of the chain of references that is on the call stack; past the ceiling the group keeps its direct uses.
+    private void ResolveAt(IComponentRegistry registry, XsdIssueReporter reporter, XsdVersion version, int depth)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(reporter);
@@ -104,11 +109,18 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
             return;
         }
 
+        if (depth > NestingLimit.MaxDepth)
+        {
+            NestingLimit.Report(reporter, Location);
+            _state = ResolveState.Resolved;
+            return;
+        }
+
         if (version >= XsdVersion.V11)
         {
             // Structures 1.1, 3.6.2.1: "Circular reference is not disallowed." A cycle maps to components that all reflect
             // every attribute and wildcard of the cycle, so the groups are resolved by strongly connected component.
-            Visit(this, registry, reporter, [], []);
+            Visit(this, registry, reporter, [], [], depth);
             return;
         }
 
@@ -146,7 +158,7 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
                 continue;
             }
 
-            nested.Resolve(registry, reporter, version);
+            nested.ResolveAt(registry, reporter, version, depth + 1);
             AddUses(nested._uses, all, declarations, reporter, direct: false);
             Intersect(ref wildcard, ref failed, nested.AttributeWildcard, reporter);
         }
@@ -165,7 +177,8 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
         IComponentRegistry registry,
         XsdIssueReporter reporter,
         Dictionary<AttributeGroupDefinition, int[]> walk,
-        List<AttributeGroupDefinition> stack
+        List<AttributeGroupDefinition> stack,
+        int depth
     )
     {
         var entry = new[] { walk.Count, walk.Count, 1 };
@@ -184,7 +197,14 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
 
             if (!walk.TryGetValue(nested, out var other))
             {
-                Visit(nested, registry, reporter, walk, stack);
+                if (depth >= NestingLimit.MaxDepth)
+                {
+                    NestingLimit.Report(reporter, nested.Location);
+                    nested._state = ResolveState.Resolved;
+                    continue;
+                }
+
+                Visit(nested, registry, reporter, walk, stack, depth + 1);
                 entry[1] = Math.Min(entry[1], walk[nested][1]);
             }
             else if (other[2] == 1)

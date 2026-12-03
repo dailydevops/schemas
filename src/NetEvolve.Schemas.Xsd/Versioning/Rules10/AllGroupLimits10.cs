@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Versioning.Rules10;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -38,7 +39,7 @@ internal static class AllGroupLimits10
         ArgumentNullException.ThrowIfNull(reporter);
         GuardVersion(version);
 
-        VisitParticle(content, true, version == XsdVersion.V10, reporter);
+        VisitParticle(content, true, version == XsdVersion.V10, reporter, 1);
     }
 
     /// <summary>Checks the model group of a model group definition.</summary>
@@ -51,7 +52,7 @@ internal static class AllGroupLimits10
         ArgumentNullException.ThrowIfNull(reporter);
         GuardVersion(version);
 
-        VisitGroup(definition.ModelGroup, version == XsdVersion.V10, reporter);
+        VisitGroup(definition.ModelGroup, version == XsdVersion.V10, reporter, 1);
     }
 
     private static void GuardVersion(XsdVersion version)
@@ -61,19 +62,31 @@ internal static class AllGroupLimits10
     }
 
     // A particle that may hold an all group at its top: the content of a complex type, or any particle below a compositor.
-    private static void VisitParticle(Particle particle, bool isContent, bool strict, XsdIssueReporter reporter)
+    private static void VisitParticle(
+        Particle particle,
+        bool isContent,
+        bool strict,
+        XsdIssueReporter reporter,
+        int depth
+    )
     {
+        if (depth > NestingLimit.MaxDepth)
+        {
+            NestingLimit.Report(reporter, particle.Location);
+            return;
+        }
+
         switch (particle.Term)
         {
             case ModelGroup group:
                 if (group.Compositor == ModelGroupCompositor.All)
                 {
                     CheckPlacement(particle, isContent, strict, reporter);
-                    CheckMembers(group, strict, reporter);
+                    CheckMembers(group, strict, reporter, depth);
                 }
                 else
                 {
-                    VisitMembers(group, strict, reporter);
+                    VisitMembers(group, strict, reporter, depth);
                 }
 
                 break;
@@ -83,23 +96,23 @@ internal static class AllGroupLimits10
         }
     }
 
-    private static void VisitGroup(ModelGroup group, bool strict, XsdIssueReporter reporter)
+    private static void VisitGroup(ModelGroup group, bool strict, XsdIssueReporter reporter, int depth)
     {
         if (group.Compositor == ModelGroupCompositor.All)
         {
-            CheckMembers(group, strict, reporter);
+            CheckMembers(group, strict, reporter, depth);
         }
         else
         {
-            VisitMembers(group, strict, reporter);
+            VisitMembers(group, strict, reporter, depth);
         }
     }
 
-    private static void VisitMembers(ModelGroup group, bool strict, XsdIssueReporter reporter)
+    private static void VisitMembers(ModelGroup group, bool strict, XsdIssueReporter reporter, int depth)
     {
         for (var i = 0; i < group.Particles.Count; i++)
         {
-            VisitParticle(group.Particles[i], false, strict, reporter);
+            VisitParticle(group.Particles[i], false, strict, reporter, depth + 1);
         }
     }
 
@@ -119,8 +132,14 @@ internal static class AllGroupLimits10
         }
     }
 
-    private static void CheckMembers(ModelGroup group, bool strict, XsdIssueReporter reporter)
+    private static void CheckMembers(ModelGroup group, bool strict, XsdIssueReporter reporter, int depth)
     {
+        if (depth > NestingLimit.MaxDepth)
+        {
+            NestingLimit.Report(reporter, group.Location);
+            return;
+        }
+
         // The first member of each name, so a later one finds it in constant time.
         var firsts = new Dictionary<XPathQName, Particle>();
         for (var i = 0; i < group.Particles.Count; i++)
@@ -153,7 +172,7 @@ internal static class AllGroupLimits10
 
             if (!strict)
             {
-                CheckRelaxedMember(member, reporter);
+                CheckRelaxedMember(member, reporter, depth);
                 continue;
             }
 
@@ -176,7 +195,7 @@ internal static class AllGroupLimits10
 
     // XSD 1.1 (3.8.6.2): a member is an element, a wildcard, or an all group that occurs exactly once, inline or through a reference.
     // The members of a referenced definition are checked with the definition.
-    private static void CheckRelaxedMember(Particle member, XsdIssueReporter reporter)
+    private static void CheckRelaxedMember(Particle member, XsdIssueReporter reporter, int depth)
     {
         if (member.Term is not (ModelGroup or ModelGroupDefinition))
         {
@@ -194,7 +213,7 @@ internal static class AllGroupLimits10
         }
         else if (member.Term is ModelGroup)
         {
-            CheckMembers(inner, false, reporter);
+            CheckMembers(inner, false, reporter, depth + 1);
         }
     }
 
