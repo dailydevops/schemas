@@ -51,6 +51,7 @@ internal static class HostileRunner
     {
         var builder = SchemaValidator
             .ForXsd()
+            .WithVersion(hostileCase.Version)
             .WithSchemaLocationHints(hostileCase.SchemaLocationHints)
             .WithLimits(hostileCase.Limits)
             .WithResolver(resolver);

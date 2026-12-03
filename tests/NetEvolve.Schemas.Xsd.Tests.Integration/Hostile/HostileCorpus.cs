@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Integration.Hostile;
 
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Tests.Integration.Differential;
 
 /// <summary>
@@ -65,7 +66,8 @@ internal static class HostileCorpus
                 code,
                 options.TryGetValue("hints", out var hints) && hints == "true",
                 ValidationLimits.Default,
-                id.StartsWith("external-", StringComparison.Ordinal)
+                id.StartsWith("external-", StringComparison.Ordinal),
+                options.TryGetValue("version", out var version) && version == "1.0" ? XsdVersion.V10 : XsdVersion.V11
             );
         }
     }
