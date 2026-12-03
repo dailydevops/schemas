@@ -312,6 +312,7 @@ internal sealed class ValidationModel
         }
 
         private int _expanded;
+        private bool _tooDeep;
 
         private void Compile(ComplexTypeDefinition type)
         {
@@ -331,6 +332,7 @@ internal sealed class ValidationModel
             _content = content;
             _siblings = null;
             _expanded = 0;
+            _tooDeep = false;
             if (
                 content.MaxOccurs > 0
                 && Unwrap(content.Term) is ModelGroup { Compositor: ModelGroupCompositor.All } all
@@ -344,6 +346,13 @@ internal sealed class ValidationModel
             }
 
             var root = Convert(content, terms) ?? AutomatonParticle.Sequence(1, 1);
+            if (_tooDeep)
+            {
+                NestingLimit.Report(_reporter, content.Location);
+                Programs.Add(type, new ContentProgram(null, null, terms, poolIndex));
+                return;
+            }
+
             if (_expanded > CountingAutomatonCompiler.MaxPositions)
             {
                 _reporter.Report(
@@ -436,6 +445,9 @@ internal sealed class ValidationModel
                     var wildcard = Bind(unbound);
                     terms.Add(wildcard);
                     return AutomatonParticle.Wildcard(particle.MinOccurs, particle.MaxOccurs, wildcard);
+                case ModelGroup when _active.Count >= NestingLimit.MaxDepth:
+                    _tooDeep = true;
+                    return null;
                 case ModelGroup group when _active.Add(group):
                     var children = new List<AutomatonParticle>();
                     foreach (var child in group.Particles)

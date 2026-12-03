@@ -407,6 +407,8 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
             ? new Content(ComplexContentKind.Empty, null, null)
             : new Content(mixed ? ComplexContentKind.Mixed : ComplexContentKind.ElementOnly, effective, null);
 
+    private static int DepthOf(Particle particle) => particle.Term is ModelGroup group ? group.Depth : 0;
+
     private static bool TryExtend(
         DocumentLocation location,
         ComplexTypeDefinition parent,
@@ -446,6 +448,14 @@ internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedTyp
         }
 
         // Structures 1.1, 3.4.2 clause 4.2.3.2: two all groups merge into one; every other combination is a sequence.
+        // Every step nests the parent content one level deeper, so the chain length is the depth of the group tree.
+        if (Math.Max(DepthOf(parent.ContentParticle!), DepthOf(effective)) >= NestingLimit.MaxDepth)
+        {
+            content = default;
+            NestingLimit.Report(reporter, location);
+            return false;
+        }
+
         var merged = version == XsdVersion.V11 ? AllGroup11Compiler.Extend(parent.ContentParticle!, effective) : null;
         var sequence = ModelGroup.Create(ModelGroupCompositor.Sequence, location, [parent.ContentParticle!, effective]);
         content = new Content(

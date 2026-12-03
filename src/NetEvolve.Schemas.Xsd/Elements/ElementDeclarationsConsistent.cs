@@ -31,7 +31,8 @@ internal static class ElementDeclarationsConsistent
             modelGroup,
             new Dictionary<XPathQName, object>(modelGroup.Particles.Count),
             ref visited,
-            reporter
+            reporter,
+            1
         );
     }
 
@@ -40,9 +41,16 @@ internal static class ElementDeclarationsConsistent
         ModelGroup group,
         Dictionary<XPathQName, object> types,
         ref HashSet<ModelGroup>? visited,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        int depth
     )
     {
+        if (depth > NestingLimit.MaxDepth)
+        {
+            NestingLimit.Report(reporter, group.Location);
+            return;
+        }
+
         for (var i = 0; i < group.Particles.Count; i++)
         {
             var particle = group.Particles[i];
@@ -52,11 +60,11 @@ internal static class ElementDeclarationsConsistent
                     Compare(element, particle, types, reporter);
                     break;
                 case ModelGroup nested:
-                    Walk(root, nested, types, ref visited, reporter);
+                    Walk(root, nested, types, ref visited, reporter, depth + 1);
                     break;
                 case ModelGroupDefinition definition when (visited ??= [root]).Add(definition.ModelGroup):
                     // Each definition is walked once, which also ends a circular definition; the set exists only once a reference occurs.
-                    Walk(root, definition.ModelGroup, types, ref visited, reporter);
+                    Walk(root, definition.ModelGroup, types, ref visited, reporter, depth + 1);
                     break;
             }
         }

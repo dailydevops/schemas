@@ -17,9 +17,11 @@ internal sealed class ModelGroup : IReferencingComponent
         ModelGroupCompositor compositor,
         DocumentLocation location,
         Particle[] particles,
-        RefSite[] sites
+        RefSite[] sites,
+        int depth
     )
     {
+        Depth = depth;
         Compositor = compositor;
         Location = location;
         Particles = particles;
@@ -34,6 +36,9 @@ internal sealed class ModelGroup : IReferencingComponent
 
     /// <inheritdoc />
     public DocumentLocation Location { get; }
+
+    /// <summary>Gets the number of model groups on the longest path from this group down through inline model groups; a group without nested groups is 1. References are not followed.</summary>
+    internal int Depth { get; }
 
     /// <summary>Gets the compositor.</summary>
     public ModelGroupCompositor Compositor { get; }
@@ -70,13 +75,18 @@ internal sealed class ModelGroup : IReferencingComponent
 
         var copy = new Particle[particles.Count];
         var sites = new List<RefSite>();
+        var deepest = 0;
         for (var i = 0; i < copy.Length; i++)
         {
             copy[i] = particles[i];
             copy[i].CollectReferences(sites);
+            if (copy[i].Term is ModelGroup nested && nested.Depth > deepest)
+            {
+                deepest = nested.Depth;
+            }
         }
 
-        return new(compositor, location, copy, sites.ToArray());
+        return new(compositor, location, copy, sites.ToArray(), deepest + 1);
     }
 
     /// <summary>Appends every unresolved reference below this group.</summary>
