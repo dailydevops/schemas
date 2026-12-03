@@ -52,6 +52,9 @@ internal static class UcaCollationFactory
         return true;
     }
 
+    /// <summary>Empties the cache, so a test that depends on its content does not depend on the tests that ran before.</summary>
+    internal static void ClearCache() => Cache.Clear();
+
     private static bool IsSupported(string uri)
     {
         if (

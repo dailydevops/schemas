@@ -84,8 +84,10 @@ public class UcaCollationFactoryTests
     }
 
     [Test]
+    [NotInParallel(nameof(UcaCollationFactory))]
     public async Task TryCreate_SameUriTwice_IsTheSameInstance()
     {
+        UcaCollationFactory.ClearCache();
         _ = UcaCollationFactory.TryCreate(Base + "?strength=primary;caseFirst=upper", out var first);
         _ = UcaCollationFactory.TryCreate(Base + "?strength=primary;caseFirst=upper", out var second);
 
@@ -93,8 +95,10 @@ public class UcaCollationFactoryTests
     }
 
     [Test]
+    [NotInParallel(nameof(UcaCollationFactory))]
     public async Task TryCreate_MoreUrisThanTheCacheHolds_StillResolves()
     {
+        UcaCollationFactory.ClearCache();
         for (var i = 0; i < UcaCollationFactory.CacheLimit + 8; i++)
         {
             var uri = $"{Base}?strength=primary;unknownparameter={i}";
