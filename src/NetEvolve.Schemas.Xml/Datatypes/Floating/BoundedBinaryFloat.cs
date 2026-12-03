@@ -48,16 +48,15 @@ internal static class BoundedBinaryFloat
         Span<uint> divisor = stackalloc uint[Limbs];
 
         SetValue(numerator, mantissa);
-        SetValue(denominator, 1);
         if (exponent >= 0)
         {
+            // An integer: no division, the rounding is a shift.
             MultiplyByPowerOfTen(numerator, exponent);
-        }
-        else
-        {
-            MultiplyByPowerOfTen(denominator, -exponent);
+            return RoundInteger(numerator, single);
         }
 
+        SetValue(denominator, 1);
+        MultiplyByPowerOfTen(denominator, -exponent);
         return RoundQuotient(numerator, denominator, dividend, divisor, single);
     }
 
@@ -94,21 +93,80 @@ internal static class BoundedBinaryFloat
         var divisor = storage.Slice(limbs * 3, limbs);
 
         SetValue(numerator, digits);
-        SetValue(denominator, 1);
         if (exponent >= 0)
         {
+            // An integer: no division, the rounding is a shift.
             MultiplyByPowerOfTen(numerator, exponent);
-        }
-        else
-        {
-            MultiplyByPowerOfTen(denominator, -exponent);
+            return RoundInteger(numerator, single);
         }
 
+        SetValue(denominator, 1);
+        MultiplyByPowerOfTen(denominator, -exponent);
         return RoundQuotient(numerator, denominator, dividend, divisor, single);
     }
 
     // An upper bound of the bits of 10^power: log2(10) < 217706 / 65536, plus one bit of slack.
     private static int BitsOfPowerOfTen(int power) => power <= 0 ? 1 : (int)((power * 217706L) >> 16) + 2;
+
+    // The integer rounded to the precision of the type, ties to even: the same result as dividing it by one, without the division.
+    private static double RoundInteger(ReadOnlySpan<uint> value, bool single)
+    {
+        var precision = single ? 24 : 53;
+        var length = BitLength(value);
+        if (length <= precision)
+        {
+            return Build(Bits(value, 0, length), 0);
+        }
+
+        var e = length - precision;
+        var q = Bits(value, e, precision);
+        var guard = Bits(value, e - 1, 1) != 0;
+        if (guard && ((q & 1) != 0 || HasBitBelow(value, e - 1)))
+        {
+            q++;
+        }
+
+        if (q >> precision != 0)
+        {
+            q >>= 1;
+            e++;
+        }
+
+        return e > (single ? 104 : 971) ? double.PositiveInfinity : Build(q, e);
+    }
+
+    // The count bits of the value from the bit at start up; count is at most 64.
+    private static ulong Bits(ReadOnlySpan<uint> value, int start, int count)
+    {
+        ulong result = 0;
+        for (var i = count - 1; i >= 0; i--)
+        {
+            var bit = start + i;
+            result = (result << 1) | ((value[bit >> 5] >> (bit & 31)) & 1);
+        }
+
+        return result;
+    }
+
+    // Whether any bit below the given position is set.
+    private static bool HasBitBelow(ReadOnlySpan<uint> value, int position)
+    {
+        var limb = position >> 5;
+        if ((value[limb] & ((1U << (position & 31)) - 1)) != 0)
+        {
+            return true;
+        }
+
+        for (var i = limb - 1; i >= 0; i--)
+        {
+            if (value[i] != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static double RoundQuotient(
         ReadOnlySpan<uint> numerator,
@@ -221,9 +279,10 @@ internal static class BoundedBinaryFloat
 
     private static void MultiplyByPowerOfTen(Span<uint> value, int power)
     {
+        var used = Used(value);
         while (power >= 9)
         {
-            MultiplyBySmall(value, TenPow9);
+            MultiplyBySmall(value, ref used, TenPow9);
             power -= 9;
         }
 
@@ -235,13 +294,14 @@ internal static class BoundedBinaryFloat
 
         if (rest != 1)
         {
-            MultiplyBySmall(value, rest);
+            MultiplyBySmall(value, ref used, rest);
         }
     }
 
     // The decimal digits in chunks of nine: value = value x 10^chunk + chunkValue. The span starts zeroed.
     private static void SetValue(Span<uint> value, ReadOnlySpan<byte> digits)
     {
+        var used = 0;
         for (var i = 0; i < digits.Length; )
         {
             var length = Math.Min(9, digits.Length - i);
@@ -253,19 +313,37 @@ internal static class BoundedBinaryFloat
                 chunk = (chunk * 10) + digits[i + j];
             }
 
-            MultiplyBySmall(value, factor, chunk);
+            MultiplyBySmall(value, ref used, factor, chunk);
             i += length;
         }
     }
 
-    private static void MultiplyBySmall(Span<uint> value, uint factor, uint addend = 0)
+    // The number of limbs up to the highest one that is not zero.
+    private static int Used(ReadOnlySpan<uint> value)
+    {
+        var used = value.Length;
+        while (used > 0 && value[used - 1] == 0)
+        {
+            used--;
+        }
+
+        return used;
+    }
+
+    // Only the used limbs take part; the carry out of the last one becomes the next used limb.
+    private static void MultiplyBySmall(Span<uint> value, ref int used, uint factor, uint addend = 0)
     {
         ulong carry = addend;
-        for (var i = 0; i < value.Length; i++)
+        for (var i = 0; i < used; i++)
         {
             var product = (value[i] * (ulong)factor) + carry;
             value[i] = (uint)product;
             carry = product >> 32;
+        }
+
+        if (carry != 0)
+        {
+            value[used++] = (uint)carry;
         }
     }
 
