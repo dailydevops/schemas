@@ -195,8 +195,7 @@ internal readonly struct XmlToJsonWriter
         _ = _json.Append('"');
         if (escaped)
         {
-            CheckEscapes(text);
-            _ = _json.Append(text);
+            EscapedBody(text);
         }
         else
         {
@@ -210,37 +209,36 @@ internal readonly struct XmlToJsonWriter
     {
         foreach (var c in text)
         {
-            _ = c switch
-            {
-                '"' => _json.Append("\\\""),
-                '\\' => _json.Append("\\\\"),
-                '/' => _json.Append("\\/"),
-                '\b' => _json.Append("\\b"),
-                '\f' => _json.Append("\\f"),
-                '\n' => _json.Append("\\n"),
-                '\r' => _json.Append("\\r"),
-                '\t' => _json.Append("\\t"),
-                < ' ' or (>= '\u007F' and <= '\u009F') => _json
-                    .Append("\\u")
-                    .Append(((int)c).ToString("X4", CultureInfo.InvariantCulture)),
-                _ => _json.Append(c),
-            };
+            AppendEscaped(c, escapeBackslash: true);
         }
     }
 
-    // A string that is marked as escaped must be a JSON string body: every backslash starts a valid escape sequence, and no quote or control character stands bare.
-    private static void CheckEscapes(string text)
+    private void AppendEscaped(char c, bool escapeBackslash) =>
+        _ = c switch
+        {
+            '"' => _json.Append("\\\""),
+            '\\' when escapeBackslash => _json.Append("\\\\"),
+            '/' => _json.Append("\\/"),
+            '\b' => _json.Append("\\b"),
+            '\f' => _json.Append("\\f"),
+            '\n' => _json.Append("\\n"),
+            '\r' => _json.Append("\\r"),
+            '\t' => _json.Append("\\t"),
+            < ' ' or (>= '\u007F' and <= '\u009F') => _json
+                .Append("\\u")
+                .Append(((int)c).ToString("X4", CultureInfo.InvariantCulture)),
+            _ => _json.Append(c),
+        };
+
+    // A string that is marked as escaped (17.5.4): a valid escape sequence is copied unchanged, an invalid one is FOJS0007, and a bare quotation mark, solidus, or control character is escaped.
+    private void EscapedBody(string text)
     {
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
-            if (c == '"' || c < ' ')
-            {
-                throw Bad();
-            }
-
             if (c != '\\')
             {
+                AppendEscaped(c, escapeBackslash: false);
                 continue;
             }
 
@@ -249,6 +247,7 @@ internal readonly struct XmlToJsonWriter
                 throw Bad();
             }
 
+            var length = 2;
             if (text[i] == 'u')
             {
                 if (i + 4 >= text.Length || !IsHex(text, i + 1))
@@ -256,12 +255,15 @@ internal readonly struct XmlToJsonWriter
                     throw Bad();
                 }
 
-                i += 4;
+                length = 6;
             }
             else if (text[i] is not ('"' or '\\' or '/' or 'b' or 'f' or 'n' or 'r' or 't'))
             {
                 throw Bad();
             }
+
+            _ = _json.Append(text, i - 1, length);
+            i += length - 2;
         }
 
         static XPathException Bad() => XPathErrors.Exception(XPathErrorCodes.FOJS0007);

@@ -137,6 +137,45 @@ public class JsonXmlFunctionTests
     }
 
     [Test]
+    [Arguments("a\"b/c", "string:\"a\\\"b\\/c\"")]
+    [Arguments("a\\/b\"c", "string:\"a\\/b\\\"c\"")]
+    [Arguments("a&#9;b&#10;c&#13;d", "string:\"a\\tb\\nc\\rd\"")]
+    [Arguments("a&#x7F;b&#x85;c", "string:\"a\\u007Fb\\u0085c\"")]
+    public async Task XmlToJson_WithEscapedStrings_EscapesBareCharacters(
+        string content,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        ArgumentNullException.ThrowIfNull(content);
+        var xml = $"<string xmlns=\"{Ns}\" escaped=\"true\">{content}</string>";
+
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task XmlToJson_WithEscapedKeys_EscapesBareCharacters(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var xml = $"<map xmlns=\"{Ns}\"><null key=\"a&quot;b/c\\nd\" escaped-key=\"true\"/></map>";
+
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo("string:{\"a\\\"b\\/c\\nd\":null}");
+    }
+
+    [Test]
+    public async Task XmlToJson_WithEscapedStringEndingInBackslash_RaisesFOJS0007(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run($"fn:xml-to-json(fn:parse-xml('<string xmlns=\"{Ns}\" escaped=\"true\">a\\</string>'))"))
+            .IsEqualTo("error:FOJS0007");
+    }
+
+    [Test]
     public async Task XmlToJson_AcceptsDocumentsElementsAndHandWrittenXml(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
