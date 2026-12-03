@@ -3,19 +3,21 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.DateTime;
 using System;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Ordering;
 
 /// <summary>Years beyond 17 digits (#409): the opt-in parse, the exact year, the canonical form, equality, and the order on the timeline.</summary>
-public class XsdDateTimeBigYearTests
+public class XsdBigDateTimeTests
 {
     private const long SecondsPerCycle = 146097L * 86400L;
+    private const int SizeOfXsdDateTime = 72;
 
-    private static XsdDateTime Big(string lexical, XsdDateTimeKind kind = XsdDateTimeKind.Date)
+    private static XsdBigDateTime Big(string lexical, XsdDateTimeKind kind = XsdDateTimeKind.Date)
     {
-        var result = XsdDateTime.ParseUnbounded(lexical.AsSpan(), kind, XsdVersion.V11);
+        var result = XsdBigDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11);
         return result.Success ? result.Value : throw new InvalidOperationException($"{lexical}: {result.Error}");
     }
 
@@ -35,21 +37,16 @@ public class XsdDateTimeBigYearTests
     [Arguments("100000000000000000", XsdDateTimeKind.GYear, "100000000000000000")]
     [Arguments("-100000000000000000Z", XsdDateTimeKind.GYear, "-100000000000000000Z")]
     [Arguments("100000000000000000-12", XsdDateTimeKind.GYearMonth, "100000000000000000-12")]
-    public async Task ParseUnbounded_YearBeyond17Digits_KeepsTheExactYear(
-        string lexical,
-        XsdDateTimeKind kind,
-        string canonical
-    )
+    public async Task Parse_YearBeyond17Digits_KeepsTheExactYear(string lexical, XsdDateTimeKind kind, string canonical)
     {
         ArgumentNullException.ThrowIfNull(lexical);
         var value = Big(lexical, kind);
 
-        await Assert.That(value.HasBigYear).IsTrue();
         await Assert.That(value.ToString()).IsEqualTo(canonical);
         var digits = new string(lexical.TrimStart('-').TakeWhile(char.IsAsciiDigit).ToArray());
         var expected = BigInteger.Parse(digits, System.Globalization.CultureInfo.InvariantCulture);
-        await Assert.That(value.ExactYear).IsEqualTo((lexical[0] == '-') ? -expected : expected);
-        await Assert.That(value.Year).IsEqualTo((lexical[0] == '-') ? long.MinValue : long.MaxValue);
+        await Assert.That(value.Year).IsEqualTo((lexical[0] == '-') ? -expected : expected);
+        await Assert.That(value.Reduced.Year).IsBetween(400L, 799L);
     }
 
     [Test]
@@ -57,7 +54,7 @@ public class XsdDateTimeBigYearTests
     [Arguments("-99999999999999999-01-01", XsdDateTimeKind.Date, -99999999999999999L)]
     [Arguments("2003-09-07T01:02:03", XsdDateTimeKind.DateTime, 2003L)]
     [Arguments("0001", XsdDateTimeKind.GYear, 1L)]
-    public async Task ParseUnbounded_YearWithin17Digits_IsTheInlineYearAndEqualsTheDefaultParse(
+    public async Task Parse_YearWithin17Digits_IsTheInlineYearAndEqualsTheDefaultParse(
         string lexical,
         XsdDateTimeKind kind,
         long year
@@ -66,11 +63,9 @@ public class XsdDateTimeBigYearTests
         var value = Big(lexical, kind);
         var plain = XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value;
 
-        await Assert.That(value.HasBigYear).IsFalse();
-        await Assert.That(value.Year).IsEqualTo(year);
-        await Assert.That(value.ExactYear).IsEqualTo(new BigInteger(year));
-        await Assert.That(value).IsEqualTo(plain);
-        await Assert.That(value.GetHashCode()).IsEqualTo(plain.GetHashCode());
+        await Assert.That(value.Year).IsEqualTo(new BigInteger(year));
+        await Assert.That(value.Reduced).IsEqualTo(plain);
+        await Assert.That(value.Cycles).IsEqualTo(BigInteger.Zero);
         await Assert.That(value.ToString()).IsEqualTo(plain.ToString());
     }
 
@@ -93,9 +88,9 @@ public class XsdDateTimeBigYearTests
     [Arguments("100000000000000000-02-30", false)]
     [Arguments("99999999999999999999999999999999999999-02-29", false)]
     [Arguments("99999999999999999999999999999999999996-02-29", true)]
-    public async Task ParseUnbounded_LeapDay_FollowsTheYearModulo400(string lexical, bool valid) =>
+    public async Task Parse_LeapDay_FollowsTheYearModulo400(string lexical, bool valid) =>
         await Assert
-            .That(XsdDateTime.ParseUnbounded(lexical.AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11).Success)
+            .That(XsdBigDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11).Success)
             .IsEqualTo(valid);
 
     [Test]
@@ -107,30 +102,28 @@ public class XsdDateTimeBigYearTests
     [Arguments("100000000000000000-01-01X")]
     [Arguments("+100000000000000000-01-01")]
     [Arguments("1000000000000000a0-01-01")]
-    public async Task ParseUnbounded_InvalidForms_AreRejectedAsInvalid(string lexical)
+    public async Task Parse_InvalidForms_AreRejectedAsInvalid(string lexical)
     {
-        var result = XsdDateTime.ParseUnbounded(lexical.AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11);
+        var result = XsdBigDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11);
 
         await Assert.That(result.Success).IsFalse();
         await Assert.That(result.Error).IsEqualTo(DatatypeError.InvalidLexicalForm);
     }
 
     [Test]
-    public async Task ParseUnbounded_FractionBeyondTheDigitCap_StillReportsTheDigitCap()
+    public async Task Parse_FractionBeyondTheDigitCap_StillReportsTheDigitCap()
     {
         var lexical = "100000000000000000-01-01T00:00:00." + new string('1', 5000);
-        var result = XsdDateTime.ParseUnbounded(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+        var result = XsdBigDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
 
         await Assert.That(result.Error).IsEqualTo(DatatypeError.DigitCap);
     }
 
     [Test]
-    public async Task ParseUnbounded_Version10_RejectsNothingNewForTheBigYear() =>
+    public async Task Parse_Version10_RejectsNothingNewForTheBigYear() =>
         await Assert
             .That(
-                XsdDateTime
-                    .ParseUnbounded("100000000000000000-01-01".AsSpan(), XsdDateTimeKind.Date, XsdVersion.V10)
-                    .Success
+                XsdBigDateTime.Parse("100000000000000000-01-01".AsSpan(), XsdDateTimeKind.Date, XsdVersion.V10).Success
             )
             .IsTrue();
 
@@ -139,7 +132,7 @@ public class XsdDateTimeBigYearTests
     [Arguments("99999999999999999-12-31T24:00:00", "100000000000000000-01-01T00:00:00")]
     [Arguments("-100000000000000000-12-31T24:00:00", "-99999999999999999-01-01T00:00:00")]
     [Arguments("100000000000000000-05-05T24:00:00", "100000000000000000-05-06T00:00:00")]
-    public async Task ParseUnbounded_Hour24_RollsOverTheExactYear(string lexical, string expected)
+    public async Task Parse_Hour24_RollsOverTheExactYear(string lexical, string expected)
     {
         var value = Big(lexical, XsdDateTimeKind.DateTime);
         var next = Big(expected, XsdDateTimeKind.DateTime);
@@ -201,12 +194,30 @@ public class XsdDateTimeBigYearTests
         "100000000000000000-01-01T00:00:00.5Z",
         XsdOrder.Less
     )]
+    [Arguments(
+        XsdDateTimeKind.DateTime,
+        "100000000000000000-03-01T00:00:00",
+        "100000000000000000-01-01T00:00:00Z",
+        XsdOrder.Greater
+    )]
+    [Arguments(
+        XsdDateTimeKind.DateTime,
+        "100000000000000000-01-01T00:00:00Z",
+        "100000000000000000-03-01T00:00:00",
+        XsdOrder.Less
+    )]
+    [Arguments(
+        XsdDateTimeKind.DateTime,
+        "100000000000000000-03-01T00:00:00Z",
+        "100000000000000000-01-01T00:00:00",
+        XsdOrder.Greater
+    )]
     public async Task Compare_OrdersBigYearsOnTheTimeline(XsdDateTimeKind kind, string a, string b, XsdOrder expected)
     {
         var left = Big(a, kind);
         var right = Big(b, kind);
 
-        await Assert.That(DateTimeTimeline.Compare(in left, in right)).IsEqualTo(expected);
+        await Assert.That(BigDateTimeTimeline.Compare(in left, in right)).IsEqualTo(expected);
     }
 
     [Test]
@@ -227,7 +238,7 @@ public class XsdDateTimeBigYearTests
         var bigValue = Big(big, kind);
         var inlineValue = XsdDateTime.Parse(inline.AsSpan(), kind, XsdVersion.V11).Value;
 
-        var difference = DateTimeTimeline
+        var difference = BigDateTimeTimeline
             .TimeOnTimeline(in bigValue, 0)
             .Subtract(DateTimeTimeline.TimeOnTimeline(in inlineValue, 0));
 
@@ -244,12 +255,12 @@ public class XsdDateTimeBigYearTests
 
         var cycle = DateTimeTimeline
             .TimeOnTimeline(in inlineValue, 0)
-            .Subtract(DateTimeTimeline.TimeOnTimeline(in bigValue, 0));
+            .Subtract(BigDateTimeTimeline.TimeOnTimeline(in bigValue, 0));
 
         await Assert.That(cycle).IsEqualTo(new XsdDecimal(new BigInteger(SecondsPerCycle), 0));
     }
 
-    // The common value pays no allocation: neither the default parse nor the unbounded parse of a year within 17 digits allocates.
+    // The common value pays no allocation: neither the default parse of a year within 17 digits allocates, as before the opt-in type.
     [Test]
     [Arguments("2003-09-07T09:15:06.456Z", XsdDateTimeKind.DateTime)]
     [Arguments("-99999999999999999-12-31", XsdDateTimeKind.Date)]
@@ -261,14 +272,12 @@ public class XsdDateTimeBigYearTests
         for (var i = 0; i < 200; i++)
         {
             checksum += XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
-            checksum += XsdDateTime.ParseUnbounded(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
         }
 
         var before = GC.GetAllocatedBytesForCurrentThread();
         for (var i = 0; i < 1000; i++)
         {
             checksum += XsdDateTime.Parse(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
-            checksum += XsdDateTime.ParseUnbounded(lexical.AsSpan(), kind, XsdVersion.V11).Value.Month;
         }
 
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -278,12 +287,68 @@ public class XsdDateTimeBigYearTests
     }
 
     [Test]
-    public async Task TimeOnTimelineBig_OfABigYear_IsTheSameMapping()
+    public async Task Compare_ValuesOfDifferentKinds_AreIncomparable()
     {
-        var value = Big("100000000000000000-03-01T10:20:30.5Z", XsdDateTimeKind.DateTime);
+        var date = Big("100000000000000000-01-01");
+        var year = Big("100000000000000000", XsdDateTimeKind.GYear);
 
+        await Assert.That(BigDateTimeTimeline.Compare(in date, in year)).IsEqualTo(XsdOrder.Incomparable);
+    }
+
+    [Test]
+    [Arguments("10:20:30.5Z", XsdDateTimeKind.Time)]
+    [Arguments("--05", XsdDateTimeKind.GMonth)]
+    [Arguments("--05-06", XsdDateTimeKind.GMonthDay)]
+    [Arguments("---06", XsdDateTimeKind.GDay)]
+    public async Task Parse_TypeWithoutYear_HasYearZeroAndTheCanonicalFormOfXsdDateTime(
+        string lexical,
+        XsdDateTimeKind kind
+    )
+    {
+        var value = Big(lexical, kind);
+
+        await Assert.That(value.Year).IsEqualTo(BigInteger.Zero);
+        await Assert.That(value.ToString()).IsEqualTo(lexical);
+        await Assert.That(value.Kind).IsEqualTo(kind);
+    }
+
+    [Test]
+    public async Task Properties_OfABigYearValue_ComeFromTheForm()
+    {
+        var value = Big("100000000000000000-05-06T01:02:03.5+05:30", XsdDateTimeKind.DateTime);
+
+        await Assert.That(value.Month).IsEqualTo(5);
+        await Assert.That(value.Day).IsEqualTo(6);
+        await Assert.That(value.Hour).IsEqualTo(1);
+        await Assert.That(value.Minute).IsEqualTo(2);
+        await Assert.That(value.Second).IsEqualTo(new XsdDecimal(35, 1));
+        await Assert.That(value.TimezoneOffsetMinutes).IsEqualTo(330);
+    }
+
+    [Test]
+    public async Task Parse_NegativeYearBeyond17Digits_KeepsTheOffsetOfAnError()
+    {
+        var result = XsdBigDateTime.Parse("-100000000000000000-13-01".AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11);
+
+        await Assert.That(result.Error).IsEqualTo(DatatypeError.InvalidLexicalForm);
+    }
+
+    [Test]
+    public async Task Parse_FractionCapAfterABigYear_ReportsTheOffsetInTheOriginalForm()
+    {
+        var lexical = "-100000000000000000-01-01T00:00:00." + new string('1', 5000);
+        var result = XsdBigDateTime.Parse(lexical.AsSpan(), XsdDateTimeKind.DateTime, XsdVersion.V11);
+
+        await Assert.That(result.ErrorOffset).IsGreaterThan(30);
+    }
+
+    // The default type is untouched by the opt-in type: its layout and its cap stay as they were.
+    [Test]
+    public async Task XsdDateTime_KeepsItsSizeAndTheYearCap()
+    {
+        await Assert.That(Unsafe.SizeOf<XsdDateTime>()).IsEqualTo(SizeOfXsdDateTime);
         await Assert
-            .That(DateTimeTimeline.TimeOnTimelineBig(in value, 0))
-            .IsEqualTo(DateTimeTimeline.TimeOnTimeline(in value, 0));
+            .That(XsdDateTime.Parse("100000000000000000-01-01".AsSpan(), XsdDateTimeKind.Date, XsdVersion.V11).Error)
+            .IsEqualTo(DatatypeError.YearOrComponentCap);
     }
 }

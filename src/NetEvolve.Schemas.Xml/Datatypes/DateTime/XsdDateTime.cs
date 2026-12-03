@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Xml.Datatypes.DateTime;
 
 using System;
 using System.Globalization;
-using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
@@ -14,9 +13,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// and the missing timezone of the value space are all kept.
 /// </summary>
 /// <remarks>
-/// Limitations: <see cref="Parse"/> accepts a year of at most 17 digits (DT0011); <see cref="ParseUnbounded"/> keeps a longer year exactly
-/// (<see cref="HasBigYear"/>, <see cref="ExactYear"/>), and only the lexical form, the equality, and the timeline order of such a value are
-/// defined so far; a fraction is capped by the digit cap of <see cref="XsdDecimal"/> (DT0010);
+/// Limitations: a year has at most 17 digits (DT0011); a fraction is capped by the digit cap of <see cref="XsdDecimal"/> (DT0010);
 /// leap days are decided by the year number, so in version 1.0 the year <c>-0001</c> follows the same rule as in version 1.1.
 /// The timeline order, equality across timezones, and duration arithmetic live in the ordering namespace (DT-54).
 /// The value of <c>date</c> has a zero time of day and the value of <c>time</c> has zero year, month, and day.
@@ -26,11 +23,7 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
 {
     private const int MaxYearDigits = 17;
     private const int MaxOffsetMinutes = 14 * 60;
-    private const long MaxInlineYear = 99_999_999_999_999_999;
 
-    // The exact year as a boxed BigInteger when it has more than 17 digits; null for every other value, so the common value pays one
-    // reference field and no allocation.
-    private readonly object? _bigYear;
     private readonly int _offset;
     private readonly bool _hasOffset;
 
@@ -43,11 +36,9 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
         int minute,
         XsdDecimal second,
         bool hasOffset,
-        int offset,
-        object? bigYear = null
+        int offset
     )
     {
-        _bigYear = bigYear;
         Kind = kind;
         Year = year;
         Month = month;
@@ -74,17 +65,8 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     /// <summary>Gets the type the value belongs to.</summary>
     public XsdDateTimeKind Kind { get; }
 
-    /// <summary>
-    /// Gets the year; negative before the common era, and zero for a <c>time</c>. For a value with <see cref="HasBigYear"/> it is
-    /// <see cref="long.MaxValue"/> or <see cref="long.MinValue"/> by the sign, and <see cref="ExactYear"/> holds the year.
-    /// </summary>
+    /// <summary>Gets the year; negative before the common era, and zero for a <c>time</c>.</summary>
     public long Year { get; }
-
-    /// <summary>Gets a value indicating whether the year has more than 17 digits, which only <see cref="ParseUnbounded"/> produces.</summary>
-    public bool HasBigYear => _bigYear is not null;
-
-    /// <summary>Gets the exact year of the value; it equals <see cref="Year"/> unless <see cref="HasBigYear"/> is set.</summary>
-    public BigInteger ExactYear => _bigYear is null ? Year : (BigInteger)_bigYear;
 
     /// <summary>Gets the month, 1 to 12; zero for a <c>time</c>.</summary>
     public int Month { get; }
@@ -112,34 +94,7 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     /// <param name="kind">The type whose lexical space applies.</param>
     /// <param name="version">The XSD version; year 0 exists only in <see cref="XsdVersion.V11"/>.</param>
     /// <returns>The value, or the error with the offset.</returns>
-    public static ParseResult<XsdDateTime> Parse(
-        ReadOnlySpan<char> lexical,
-        XsdDateTimeKind kind,
-        XsdVersion version
-    ) => ParseCore(lexical, kind, version, allowBigYear: false);
-
-    /// <summary>
-    /// Parses like <see cref="Parse"/>, but keeps a year with more than 17 digits exactly instead of reporting
-    /// <see cref="DatatypeError.YearOrComponentCap"/>. A year of at most 17 digits gives the same value as <see cref="Parse"/>; a longer
-    /// one gives a value with <see cref="HasBigYear"/> whose <see cref="ExactYear"/> is the year. The leap-day rule uses the year
-    /// modulo 400. The fraction cap of <see cref="XsdDecimal"/> still applies.
-    /// </summary>
-    /// <param name="lexical">The lexical form, already whitespace-collapsed.</param>
-    /// <param name="kind">The type whose lexical space applies.</param>
-    /// <param name="version">The XSD version; year 0 exists only in <see cref="XsdVersion.V11"/>.</param>
-    /// <returns>The value, or the error with the offset.</returns>
-    public static ParseResult<XsdDateTime> ParseUnbounded(
-        ReadOnlySpan<char> lexical,
-        XsdDateTimeKind kind,
-        XsdVersion version
-    ) => ParseCore(lexical, kind, version, allowBigYear: true);
-
-    private static ParseResult<XsdDateTime> ParseCore(
-        ReadOnlySpan<char> lexical,
-        XsdDateTimeKind kind,
-        XsdVersion version,
-        bool allowBigYear
-    )
+    public static ParseResult<XsdDateTime> Parse(ReadOnlySpan<char> lexical, XsdDateTimeKind kind, XsdVersion version)
     {
         var pos = 0;
         var leading = ScanLeading(
@@ -186,99 +141,20 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
             return new(DatatypeError.InvalidLexicalForm, pos);
         }
 
-        BigInteger? bigYear = null;
         if (capAt >= 0 || fractionCapAt >= 0)
         {
-            if (!allowBigYear)
-            {
-                return capAt >= 0
-                    ? new(DatatypeError.YearOrComponentCap, capAt)
-                    : new(DatatypeError.DigitCap, fractionCapAt);
-            }
-
-            if (fractionCapAt >= 0)
-            {
-                return new(DatatypeError.DigitCap, fractionCapAt);
-            }
-
-            bigYear = ReadBigYear(lexical);
+            return capAt >= 0
+                ? new(DatatypeError.YearOrComponentCap, capAt)
+                : new(DatatypeError.DigitCap, fractionCapAt);
         }
 
         if (hour == 24)
         {
             hour = 0;
-            var wraps = kind == XsdDateTimeKind.DateTime && month == 12 && day == 31;
             NextDay(kind, version, ref year, ref month, ref day);
-            if (allowBigYear && wraps)
-            {
-                if (bigYear is { } exact)
-                {
-                    bigYear = exact + 1;
-                }
-                else if (year > MaxInlineYear)
-                {
-                    bigYear = new BigInteger(year);
-                }
-            }
         }
 
-        return new(BuildValue(kind, year, bigYear, month, day, hour, minute, second, hasOffset, offset));
-    }
-
-    // The year moves to the big representation when it has more than 17 digits, and back to the inline one when a rollover brings it
-    // within 17 digits, so equal years always have the same representation.
-    private static XsdDateTime BuildValue(
-        XsdDateTimeKind kind,
-        long year,
-        BigInteger? bigYear,
-        int month,
-        int day,
-        int hour,
-        int minute,
-        XsdDecimal second,
-        bool hasOffset,
-        int offset
-    )
-    {
-        if (bigYear is { } exact)
-        {
-            if (BigInteger.Abs(exact) <= MaxInlineYear)
-            {
-                year = (long)exact;
-            }
-            else
-            {
-                return new XsdDateTime(
-                    kind,
-                    exact.Sign < 0 ? long.MinValue : long.MaxValue,
-                    month,
-                    day,
-                    hour,
-                    minute,
-                    second,
-                    hasOffset,
-                    offset,
-                    exact
-                );
-            }
-        }
-
-        return new XsdDateTime(kind, year, month, day, hour, minute, second, hasOffset, offset);
-    }
-
-    // The year is the first number of a gYear, gYearMonth, date, or dateTime: an optional minus sign, then digits.
-    private static BigInteger ReadBigYear(ReadOnlySpan<char> lexical)
-    {
-        var negative = lexical[0] == '-';
-        var start = negative ? 1 : 0;
-        var end = start;
-        while (IsDigit(lexical, end))
-        {
-            end++;
-        }
-
-        var magnitude = BigInteger.Parse(lexical.Slice(start, end - start).ToString(), CultureInfo.InvariantCulture);
-        return negative ? -magnitude : magnitude;
+        return new(new XsdDateTime(kind, year, month, day, hour, minute, second, hasOffset, offset));
     }
 
     /// <summary>Gets the canonical lexical form: the year with at least four digits, the shortest fraction, and <c>Z</c> for a zero offset.</summary>
@@ -328,9 +204,7 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
                 _ = builder.Append('-');
             }
 
-            var year = _bigYear is null
-                ? Math.Abs(Year).ToString(CultureInfo.InvariantCulture)
-                : BigInteger.Abs((BigInteger)_bigYear).ToString(CultureInfo.InvariantCulture);
+            var year = Math.Abs(Year).ToString(CultureInfo.InvariantCulture);
             _ = builder.Append('0', Math.Max(0, 4 - year.Length)).Append(year);
             if (Kind != XsdDateTimeKind.GYear)
             {
@@ -371,7 +245,6 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     public bool Equals(XsdDateTime other) =>
         Kind == other.Kind
         && Year == other.Year
-        && Equals(_bigYear, other._bigYear)
         && Month == other.Month
         && Day == other.Day
         && Hour == other.Hour
@@ -386,7 +259,7 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     /// <inheritdoc />
     public override int GetHashCode()
     {
-        var hash = ((int)Kind * 397) ^ (_bigYear?.GetHashCode() ?? Year.GetHashCode());
+        var hash = ((int)Kind * 397) ^ Year.GetHashCode();
         hash = unchecked((hash * 397) ^ ((Month * 31) + Day));
         hash = unchecked((hash * 397) ^ ((Hour * 60) + Minute));
         hash = unchecked((hash * 397) ^ Second.GetHashCode());

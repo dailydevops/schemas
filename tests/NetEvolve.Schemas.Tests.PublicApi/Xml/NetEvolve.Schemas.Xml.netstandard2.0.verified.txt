@@ -671,11 +671,27 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.DateTime
 {
+    public readonly struct XsdBigDateTime : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime>
+    {
+        public int Day { get; }
+        public int Hour { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind Kind { get; }
+        public int Minute { get; }
+        public int Month { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal Second { get; }
+        public int? TimezoneOffsetMinutes { get; }
+        public System.Numerics.BigInteger Year { get; }
+        public bool Equals(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime> Parse(System.ReadOnlySpan<char> lexical, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind kind, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
+        public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime left, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime left, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime right) { }
+    }
     public readonly struct XsdDateTime : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime>
     {
         public int Day { get; }
-        public System.Numerics.BigInteger ExactYear { get; }
-        public bool HasBigYear { get; }
         public int Hour { get; }
         public NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind Kind { get; }
         public int Minute { get; }
@@ -688,7 +704,6 @@ namespace NetEvolve.Schemas.Xml.Datatypes.DateTime
         public override int GetHashCode() { }
         public override string ToString() { }
         public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime> Parse(System.ReadOnlySpan<char> lexical, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind kind, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
-        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime> ParseUnbounded(System.ReadOnlySpan<char> lexical, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind kind, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
         public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime left, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime right) { }
         public static bool operator ==(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime left, NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime right) { }
     }
