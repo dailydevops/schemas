@@ -3,12 +3,16 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Json;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:json-to-xml</c> and <c>fn:xml-to-json</c> (Functions and Operators 3.1, 17.1 and 17.2): the XML representation of JSON.</summary>
 public class JsonXmlFunctionTests
@@ -155,6 +159,36 @@ public class JsonXmlFunctionTests
         await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo(expected);
     }
 
+    // XML 1.0 cannot carry these characters, so the tree is built by hand.
+    [Test]
+    [Arguments(true)]
+    [Arguments(false)]
+    public async Task XmlToJson_WithControlCharacters_EscapesThem(bool escaped, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var builder = new XmlTreeBuilder();
+        builder.StartDocument(new XmlDeclaration("1.0", "utf-8", null));
+        builder.StartElement(builder.Names.Intern(string.Empty, "string", Ns), default);
+        builder.Attribute(
+            builder.Names.Intern(string.Empty, "escaped", string.Empty),
+            escaped ? "true".AsSpan() : "false".AsSpan()
+        );
+        builder.EndAttributes();
+        builder.Text("a\b\f\u0001b".AsSpan(), XmlTextKind.Text);
+        builder.EndElement(builder.Names.Intern(string.Empty, "string", Ns));
+        builder.EndDocument();
+        var tree = builder.Complete();
+
+        var compiled = MapFixture.TryCompile("fn:xml-to-json(.)", out _)!;
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(tree.Document)));
+
+        await Assert
+            .That(ArithmeticFixture.Describe(compiled.Evaluate(context)))
+            .IsEqualTo("string:\"a\\b\\f\\u0001b\"");
+    }
+
     [Test]
     public async Task XmlToJson_WithEscapedKeys_EscapesBareCharacters(CancellationToken cancellationToken)
     {
@@ -163,6 +197,38 @@ public class JsonXmlFunctionTests
         var xml = $"<map xmlns=\"{Ns}\"><null key=\"a&quot;b/c\\nd\" escaped-key=\"true\"/></map>";
 
         await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo("string:{\"a\\\"b\\/c\\nd\":null}");
+    }
+
+    [Test]
+    [Arguments("\\\"\\\\\\/\\b\\f\\n\\r\\t\\u00e9")]
+    public async Task XmlToJson_WithEscapedStrings_CopiesEveryValidEscape(
+        string content,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        ArgumentNullException.ThrowIfNull(content);
+        var xml = $"<string xmlns=\"{Ns}\" escaped=\"true\">{content}</string>";
+
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo($"string:\"{content}\"");
+    }
+
+    [Test]
+    [Arguments("a\\uZZZZb")]
+    [Arguments("a\\u00G0b")]
+    [Arguments("a\\x")]
+    public async Task XmlToJson_WithEscapedStrings_RejectsInvalidEscapes(
+        string content,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        ArgumentNullException.ThrowIfNull(content);
+        var xml = $"<string xmlns=\"{Ns}\" escaped=\"true\">{content}</string>";
+
+        await Assert.That(Run($"fn:xml-to-json(fn:parse-xml('{xml}'))")).IsEqualTo("error:FOJS0007");
     }
 
     [Test]

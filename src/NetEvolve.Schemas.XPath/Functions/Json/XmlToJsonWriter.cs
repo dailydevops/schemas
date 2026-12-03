@@ -209,15 +209,21 @@ internal readonly struct XmlToJsonWriter
     {
         foreach (var c in text)
         {
-            AppendEscaped(c, escapeBackslash: true);
+            if (c == '\\')
+            {
+                _ = _json.Append("\\\\");
+            }
+            else
+            {
+                AppendEscaped(c);
+            }
         }
     }
 
-    private void AppendEscaped(char c, bool escapeBackslash) =>
+    private void AppendEscaped(char c) =>
         _ = c switch
         {
             '"' => _json.Append("\\\""),
-            '\\' when escapeBackslash => _json.Append("\\\\"),
             '/' => _json.Append("\\/"),
             '\b' => _json.Append("\\b"),
             '\f' => _json.Append("\\f"),
@@ -238,7 +244,7 @@ internal readonly struct XmlToJsonWriter
             var c = text[i];
             if (c != '\\')
             {
-                AppendEscaped(c, escapeBackslash: false);
+                AppendEscaped(c);
                 continue;
             }
 
