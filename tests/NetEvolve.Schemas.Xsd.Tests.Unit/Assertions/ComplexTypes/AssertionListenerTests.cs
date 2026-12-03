@@ -118,6 +118,38 @@ public class AssertionListenerTests
         await Assert.That(listening - plain).IsGreaterThan(2000L * 16);
     }
 
+    [Test]
+    public async Task Listener_SequentialSubtrees_ShareTheAnnotationBuffersOfTheRun()
+    {
+        // Each c ends before the next starts, so one annotator, one annotation table, and one annotation source serve all of them;
+        // a subtree that built its own took about 1.7 KB more than the bound below.
+        var instance = AssertionFixture.Instance([], ["true()"]);
+        var assessor = new ScriptedAssessor();
+        var model = instance.Schema.Model();
+
+        string Document(int count)
+        {
+            var body = new StringBuilder("\n<r>");
+            for (var i = 0; i < count; i++)
+            {
+                _ = body.Append("<c><n>1</n></c>");
+            }
+
+            return body.Append("</r>").ToString();
+        }
+
+        var few = Document(10);
+        var many = Document(110);
+        var fewBytes = AllocationAssert.Measure(() =>
+            _ = Run(model, assessor, few, new AssertionListener(instance.Assertions, assessor))
+        );
+        var manyBytes = AllocationAssert.Measure(() =>
+            _ = Run(model, assessor, many, new AssertionListener(instance.Assertions, assessor))
+        );
+
+        await Assert.That((manyBytes - fewBytes) / 100).IsLessThan(1200);
+    }
+
     private static IReadOnlyList<ValidationIssue> Run(
         ValidationModel model,
         ScriptedAssessor assessor,

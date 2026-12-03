@@ -26,4 +26,21 @@ public class AnnotationGuardTests
         await Assert
             .That(() => new AnnotationSource(new AnnotationTable(), Tree, null!))
             .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Source_ResetWithNullTable_Throws() =>
+        await Assert
+            .That(() => new AnnotationSource(new AnnotationTable(), Tree, new ScriptedAssessor()).Reset(null!, Tree))
+            .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Source_ResetWithNullTree_Throws() =>
+        await Assert
+            .That(() =>
+                new AnnotationSource(new AnnotationTable(), Tree, new ScriptedAssessor()).Reset(
+                    new AnnotationTable(),
+                    null!
+                )
+            )
+            .Throws<ArgumentNullException>();
 }
