@@ -198,6 +198,8 @@ public class XPathReadmeTests
         await Assert.That(Cell(readme, "Sequence size")).IsEqualTo(Format(limits.MaxSequenceSize));
         await Assert.That(Cell(readme, "Range size")).IsEqualTo(Format(limits.MaxRangeSize));
         await Assert.That(Cell(readme, "String length")).IsEqualTo(Format(limits.MaxStringLength));
+        await Assert.That(Cell(readme, "Integer width")).IsEqualTo(Format(limits.MaxIntegerBits));
+        await Assert.That(Cell(readme, "Decimal scale")).IsEqualTo(Format(limits.MaxDecimalScale));
         await Assert.That(Cell(readme, "External resources")).IsEqualTo(Format(core.MaxExternalResources));
         await Assert
             .That(Cell(readme, "Resource size"))
@@ -223,6 +225,17 @@ public class XPathReadmeTests
         var commit = manifest.Substring(start, 40);
 
         await Assert.That(readme).Contains(commit);
+    }
+
+    [Test]
+    public async Task Exclusions_DoNotListTheFullyNormalizedFormThatTheFunctionSupports()
+    {
+        var readme = ReadmeSamples.ReadText(Readme);
+        using var context = new XPathEvaluationContext();
+        var result = XPathExpression.Compile("normalize-unicode('abc', 'FULLY-NORMALIZED')").TryEvaluate(context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        await Assert.That(readme).DoesNotContain("fully normalized form** are not supported");
     }
 
     [Test]
