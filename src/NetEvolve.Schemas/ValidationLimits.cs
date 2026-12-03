@@ -1,7 +1,7 @@
 namespace NetEvolve.Schemas;
 
-/// <summary>Immutable validation limits. Every limit is finite and bounded by a ceiling.</summary>
-/// <remarks>The defaults are the approved moderate values; they are provisional until benchmarked (see the validation limits design).</remarks>
+/// <summary>Immutable validation limits. Every limit is finite; only <see cref="MaxDepth"/>, <see cref="MaxEntityDepth"/>, <see cref="MaxInputSize"/>, and <see cref="MaxResourceSize"/> are bounded by a ceiling.</summary>
+/// <remarks>The other four limits (<see cref="MaxIssues"/>, <see cref="MaxAttributesPerElement"/>, <see cref="MaxEntityExpansion"/>, <see cref="MaxExternalResources"/>) accept any value from one up to the maximum of their type. The defaults are the approved moderate values; they are provisional until benchmarked (see the validation limits design).</remarks>
 public sealed class ValidationLimits
 {
     /// <summary>The highest allowed <see cref="MaxDepth"/>.</summary>
