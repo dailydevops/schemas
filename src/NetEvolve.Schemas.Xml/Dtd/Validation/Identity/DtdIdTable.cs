@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Dtd.Validation.Identity;
 
 using System;
+using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>
 /// The set of the ID values of one document. A lookup takes a character span and allocates nothing; the names live in one
@@ -17,11 +18,20 @@ internal sealed class DtdIdTable
     private const int MaxBuckets = 1 << 30;
 
     private readonly DtdNameStore _names = new();
+    private readonly uint _seed;
     private int[] _starts = new int[32];
     private int[] _lengths = new int[32];
     private int[] _hashes = new int[32];
     private int[] _buckets = new int[MinBuckets]; // entry + 1; zero is an empty slot
     private int _count;
+
+    /// <summary>Initializes a new instance of the <see cref="DtdIdTable"/> class with a random hash seed.</summary>
+    internal DtdIdTable()
+        : this(HashSeed.Next()) { }
+
+    /// <summary>Initializes a new instance of the <see cref="DtdIdTable"/> class with a fixed hash seed (tests).</summary>
+    /// <param name="seed">The hash seed.</param>
+    internal DtdIdTable(uint seed) => _seed = seed;
 
     /// <summary>Gets the number of stored values.</summary>
     internal int Count => _count;
@@ -128,16 +138,6 @@ internal sealed class DtdIdTable
         }
     }
 
-    // FNV-1a over the UTF-16 code units. The hash of SpanInterningNameTable is private to that type, which belongs to another
-    // work package; a name table also interns a string per name, which this table avoids.
-    private static int Hash(ReadOnlySpan<char> value)
-    {
-        var hash = 2166136261u;
-        foreach (var c in value)
-        {
-            hash = (hash ^ c) * 16777619u;
-        }
-
-        return (int)(hash ^ (hash >> 15));
-    }
+    // Seeded FNV-1a over the UTF-16 code units; the per-instance seed defeats precomputed collision sets.
+    private int Hash(ReadOnlySpan<char> value) => HashSeed.Fnv1a(value, _seed);
 }
