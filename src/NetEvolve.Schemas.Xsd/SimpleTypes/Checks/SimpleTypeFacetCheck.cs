@@ -415,10 +415,10 @@ internal static class SimpleTypeFacetCheck
                 return;
             }
 
-            // Datatypes 1.0, 4.3.1.4: length with minLength or maxLength is allowed only across derivation steps, so a step that states
-            // both is an error unless the base type already states the other facet with the same value. XSD 1.1 drops the rule.
+            // Datatypes 1.0 and 1.1, 4.3.1.4 (length and minLength or maxLength): length with minLength or maxLength is allowed only across
+            // derivation steps, so a step that states both is an error unless the base type already states the other facet with the same value.
             var baseSet = _facts.CoreSet(fixedFacets);
-            if (_version == XsdVersion.V10 && _length.HasValue)
+            if (_length.HasValue)
             {
                 var conflict =
                     _minLength.HasValue && _minLength != baseSet.MinLength ? FacetKind.MinLength

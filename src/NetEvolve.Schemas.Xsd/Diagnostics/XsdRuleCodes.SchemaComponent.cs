@@ -161,7 +161,7 @@ public static partial class XsdRuleCodes
     /// <summary>no circular unions (<c>cos-no-circular-unions</c>), Datatypes 1.0, 4.1.5.</summary>
     public static readonly DiagnosticCode CosNoCircularUnions = new(4351);
 
-    /// <summary>length and minLength or maxLength (<c>length-minLength-maxLength</c>), Datatypes 1.0, 4.3.1.4.</summary>
+    /// <summary>length and minLength or maxLength (<c>length-minLength-maxLength</c>), Datatypes 1.0 and 1.1, 4.3.1.4.</summary>
     public static readonly DiagnosticCode LengthMinLengthMaxLength = new(4352);
 
     /// <summary>length valid restriction (<c>length-valid-restriction</c>), Datatypes 1.0, 4.3.1.4.</summary>
