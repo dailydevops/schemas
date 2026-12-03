@@ -37,6 +37,9 @@ internal sealed class XPathLimits
     /// </summary>
     internal const int MaxRecursionDepthCeiling = 200;
 
+    /// <summary>The depth of a compiled tree up to which its evaluation does not probe the stack.</summary>
+    internal const int StackProbeDepth = 16;
+
     /// <summary>The factor of <see cref="MaxRecursionDepth"/> that bounds the evaluation levels of all calls in progress together, the depth of the bodies included.
     /// Each call costs one level plus the depth of its body, so a body deeper than about <c>FrameDepthFactor - 1</c> levels reaches the bound before the call depth does; the factor is kept small so that heavy node shapes fail with XP0003 before a 1 MB stack is exhausted.</summary>
     internal const int FrameDepthFactor = 4;
@@ -188,21 +191,53 @@ internal sealed class XPathLimits
     /// <exception cref="XPathException"><paramref name="depth"/> is above <see cref="MaxRecursionDepth"/> (<see cref="XPathLimitErrors.RecursionDepthExceeded"/>).</exception>
     public void ThrowIfTooDeep(int depth, in SourceSpan location)
     {
-        if (depth > MaxRecursionDepth)
-        {
-            throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
-        }
-
         // A configured depth up to the ceiling can be deeper than the stack allows (#1855); running out of stack is the same breach.
-        try
-        {
-            RuntimeHelpers.EnsureSufficientExecutionStack();
-        }
-        catch (InsufficientExecutionStackException)
+        if (depth > MaxRecursionDepth || !HasStack())
         {
             throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
         }
     }
+
+    /// <summary>
+    /// Checks the depth of a compiled tree at the entry of its evaluation: the depth bound always, the stack only for a tree deeper than
+    /// <see cref="StackProbeDepth"/> levels, because a shallow tree needs far less stack than the probe keeps in reserve, and the probe costs
+    /// more than the whole evaluation of a folded constant.
+    /// </summary>
+    /// <param name="depth">The depth of the tree, the root being one.</param>
+    /// <param name="location">The location of the expression.</param>
+    /// <exception cref="XPathException"><paramref name="depth"/> is above <see cref="MaxRecursionDepth"/> or the stack is spent (<see cref="XPathLimitErrors.RecursionDepthExceeded"/>).</exception>
+    internal void ThrowIfTreeTooDeep(int depth, in SourceSpan location)
+    {
+        if (depth > MaxRecursionDepth || (depth > StackProbeDepth && !HasStack()))
+        {
+            throw XPathLimitErrors.RecursionDepth(MaxRecursionDepth, location);
+        }
+    }
+
+    // Kept free of exception handling on the targets that have the non-throwing probe, so that the check stays inlined at the entry
+    // of every evaluation.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool HasStack() =>
+#if NETSTANDARD2_0
+        HasStackByProbe();
+#else
+        RuntimeHelpers.TryEnsureSufficientExecutionStack();
+#endif
+
+#if NETSTANDARD2_0
+    private static bool HasStackByProbe()
+    {
+        try
+        {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+            return true;
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            return false;
+        }
+    }
+#endif
 
     /// <summary>
     /// Checks the evaluation levels that nested calls of function items take: the call depth and the depth of the called bodies multiply,
