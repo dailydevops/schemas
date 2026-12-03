@@ -40,6 +40,14 @@ internal sealed class CodepointCollation : XPathCollation
     public override int GetHashCode(string value) => StringComparer.Ordinal.GetHashCode(value);
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public override bool TryGetCollationKey(string value, out byte[]? key)
+    {
+        key = CodepointKey.Create(value, foldAscii: false);
+        return true;
+    }
+
+    /// <inheritdoc />
     public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
         text.StartsWith(value, StringComparison.Ordinal) && IsBoundary(text, value.Length);
 

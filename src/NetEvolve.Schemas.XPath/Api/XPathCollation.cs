@@ -68,4 +68,14 @@ public abstract class XPathCollation
     /// <param name="value">The string.</param>
     /// <returns>The hash code. The default is a constant, which is correct for any equality but makes <c>fn:distinct-values</c> quadratic for strings; override it with a hash of the sort key to get the linear set.</returns>
     public virtual int GetHashCode(string value) => 0;
+
+    /// <summary>Gets the collation key of a string (Functions and Operators 3.1, 5.3.3): the octets that <c>fn:collation-key</c> returns as an <c>xs:base64Binary</c> value.</summary>
+    /// <param name="value">The string.</param>
+    /// <param name="key">The key, <see langword="null"/> when the collation gives none. Two strings that <see cref="AreEqual"/> finds equal have keys with the same octets, and two strings that it finds different have different keys; compared octet by octet, the keys follow <see cref="Compare"/> where the collation can.</param>
+    /// <returns><see langword="true"/> when the collation gives a key. The default is <see langword="false"/>, which makes <c>fn:collation-key</c> raise FOCH0004 (the collation does not support collation units), so a collation written before keys existed stays valid; override it to opt in. The caller owns the returned array.</returns>
+    public virtual bool TryGetCollationKey(string value, out byte[]? key)
+    {
+        key = null;
+        return false;
+    }
 }

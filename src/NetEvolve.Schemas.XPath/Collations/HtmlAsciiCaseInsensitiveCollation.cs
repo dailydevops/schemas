@@ -66,6 +66,14 @@ internal sealed class HtmlAsciiCaseInsensitiveCollation : XPathCollation
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    public override bool TryGetCollationKey(string value, out byte[]? key)
+    {
+        key = CodepointKey.Create(value, foldAscii: true);
+        return true;
+    }
+
+    /// <inheritdoc />
     public override bool StartsWith(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
         value.Length <= text.Length && Matches(text.Slice(0, value.Length), value) && IsBoundary(text, value.Length);
 

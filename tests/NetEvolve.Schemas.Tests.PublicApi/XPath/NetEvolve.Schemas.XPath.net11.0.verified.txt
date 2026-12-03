@@ -61,6 +61,7 @@ namespace NetEvolve.Schemas.XPath.Api
         public virtual int GetHashCode(string value) { }
         public abstract bool StartsWith(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> value);
         public abstract bool TryFind(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> value, out int index, out int length);
+        public virtual bool TryGetCollationKey(string value, out byte[]? key) { }
     }
     public readonly struct XPathCompileResult : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathCompileResult>
     {
