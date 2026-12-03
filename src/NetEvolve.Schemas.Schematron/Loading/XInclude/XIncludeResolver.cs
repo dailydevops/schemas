@@ -47,10 +47,17 @@ using NetEvolve.Schemas.Xml.Model;
 /// nesting of includes is recursive, bounded by <see cref="ValidationLimits.MaxDepth"/> and by a fixed cap of 256 nested
 /// includes (<see cref="CoreDiagnosticCodes.DepthLimitExceeded"/>).
 /// </para>
+/// <para>
+/// Total size: the bytes of all resources that one build loads through <c>xi:include</c> may not exceed a quarter of
+/// <see cref="ValidationLimits.MaxResourceSize"/> (a derived value, not an option). The resource that takes the sum above it is a
+/// fatal <see cref="CoreDiagnosticCodes.ResourceSizeLimitExceeded"/> at the <c>xi:include</c> element, also when a fallback is present.
+/// A resource that is included again counts again, because nothing is cached.
+/// </para>
 /// </remarks>
 internal sealed class XIncludeResolver
 {
     private readonly IncludeFetcher _fetcher;
+    private long _loadedBytes;
 
     internal XIncludeResolver(IResourceResolver resolver, ValidationLimits limits)
     {
@@ -137,7 +144,7 @@ internal sealed class XIncludeResolver
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(href);
 
-        return _fetcher.TryFetch(
+        var status = _fetcher.TryFetch(
             href,
             baseUri,
             at,
@@ -148,5 +155,25 @@ internal sealed class XIncludeResolver
             accept,
             acceptLanguage
         );
+        if (status != FetchStatus.Found)
+        {
+            return status;
+        }
+
+        // The total of all included resources is capped at a quarter of MaxResourceSize (derived, no option).
+        var budget = Limits.MaxResourceSize / 4;
+        _loadedBytes += content.Length;
+        if (_loadedBytes <= budget)
+        {
+            return status;
+        }
+
+        problem = new SchematronProblem(
+            CoreDiagnosticCodes.ResourceSizeLimitExceeded,
+            $"The resources included by xi:include exceed {budget} bytes in total (a quarter of MaxResourceSize).",
+            at
+        );
+        content = default;
+        return FetchStatus.Fatal;
     }
 }
