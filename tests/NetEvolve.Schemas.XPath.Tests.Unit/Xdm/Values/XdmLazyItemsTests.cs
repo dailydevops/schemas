@@ -19,6 +19,8 @@ public class XdmLazyItemsTests
     [Test]
     public async Task Items_ReadFromTwoThreadsAtOnce_BothSeeAllItemsAndTheSameArray(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         const int Rounds = 200;
         const int Count = 20_000;
 
@@ -55,6 +57,8 @@ public class XdmLazyItemsTests
     [Test]
     public async Task UnreadSource_AfterTheFirstRead_IsNull(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var lazy = new XdmLazyItems(Source(3));
 
         await Assert.That(lazy.UnreadSource).IsNotNull();
