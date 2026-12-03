@@ -146,7 +146,7 @@ public class SystemXmlBoundaryTests
             }
         }
 
-        await Assert.That(names).IsEquivalentTo([nameof(XmlInterop), nameof(XmlInteropOptions)]);
+        await Assert.That(names).IsEquivalentTo([nameof(XmlInterop), nameof(XmlInteropOptions), nameof(XmlWriterSink)]);
     }
 
     [Test]
