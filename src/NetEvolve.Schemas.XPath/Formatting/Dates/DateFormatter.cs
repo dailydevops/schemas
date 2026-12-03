@@ -9,45 +9,18 @@ using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>
 /// Writes a date, a time, or a date and time in the markers of a <see cref="DatePicture"/>: the components of the Gregorian calendar,
-/// with the English names of the months and the days, the AM/PM marker, the era, and the time zone as an offset. The integer
+/// with the names of the months and the days, the day period marker, and the era of a <see cref="DateNames"/> table (English by default), and the time zone as an offset. The integer
 /// presentation is written by <see cref="IntegerFormatter"/>. The output does not depend on the culture or the time zone data of the
 /// operating system.
 /// </summary>
 /// <remarks>
-/// Limitations: English and the Gregorian calendar only. The week of the year, the week of the month, and the day of the week follow
+/// Limitations: the Gregorian calendar only; the numbers are written by the integer formatter, whose words and ordinals are English. The week of the year, the week of the month, and the day of the week follow
 /// the ISO 8601 rules (Monday is the first day) in every calendar. The year is written without its sign, the era says whether it is
 /// before the common era. A time zone name is the offset in the form <c>GMT+hh:mm</c> (<c>GMT</c> for UTC), because no time zone data
 /// is used, which the specification permits.
 /// </remarks>
 internal static class DateFormatter
 {
-    private static readonly string[] Months =
-    [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ];
-
-    private static readonly string[] Days =
-    [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
-    ];
-
     // The components of a time and of a date; a date and time has all of them, the time zone belongs to every type.
     private const string TimeComponents = "HhPmsf";
     private const string DateComponents = "YMDdFWwCE";
@@ -56,10 +29,17 @@ internal static class DateFormatter
     /// <param name="value">The value.</param>
     /// <param name="picture">The parsed picture.</param>
     /// <param name="calendar"><c>ISO</c> or <c>AD</c>: the calendar that the component <c>C</c> writes.</param>
+    /// <param name="names">The name tables of the language.</param>
     /// <param name="xslt20">Whether the XSLT 2.0 error codes apply.</param>
     /// <returns>The text.</returns>
     /// <exception cref="Errors.XPathException">A component is not available for the type of the value (FOFD1350, XTDE1350).</exception>
-    public static string Format(in XsdDateTime value, DatePicture picture, string calendar, bool xslt20)
+    public static string Format(
+        in XsdDateTime value,
+        DatePicture picture,
+        string calendar,
+        DateNames names,
+        bool xslt20
+    )
     {
         var builder = new StringBuilder();
         foreach (var part in picture.Parts)
@@ -76,7 +56,7 @@ internal static class DateFormatter
                 throw DateFormatErrors.ComponentNotAvailable(xslt20, marker.Component, TypeName(value.Kind));
             }
 
-            _ = builder.Append(Write(in value, marker, calendar));
+            _ = builder.Append(Write(in value, marker, calendar, names));
         }
 
         return builder.ToString();
@@ -95,7 +75,7 @@ internal static class DateFormatter
             _ => "xs:dateTime",
         };
 
-    private static string Write(in XsdDateTime value, DatePicture.Marker marker, string calendar)
+    private static string Write(in XsdDateTime value, DatePicture.Marker marker, string calendar, DateNames names)
     {
         switch (marker.Component)
         {
@@ -103,7 +83,7 @@ internal static class DateFormatter
                 return Year(value.Year, marker);
             case 'M':
                 return marker.Name != DatePicture.NameStyle.None
-                    ? Name(Months[value.Month - 1], marker)
+                    ? Name(names.Months[value.Month - 1], names.MonthAbbreviations[value.Month - 1], marker)
                     : Number(value.Month, marker);
             case 'D':
                 return Number(value.Day, marker);
@@ -112,7 +92,7 @@ internal static class DateFormatter
             case 'F':
                 var weekday = DayOfWeek(value.Year, value.Month, value.Day);
                 return marker.Name != DatePicture.NameStyle.None
-                    ? Name(Days[weekday - 1], marker)
+                    ? Name(names.Days[weekday - 1], names.DayAbbreviations[weekday - 1], marker)
                     : Number(weekday, marker);
             case 'W':
                 return Number(WeekOfYear(value.Year, value.Month, value.Day), marker);
@@ -123,7 +103,7 @@ internal static class DateFormatter
             case 'h':
                 return Number(value.Hour % 12 == 0 ? 12 : value.Hour % 12, marker);
             case 'P':
-                return Name(value.Hour < 12 ? "Am" : "Pm", marker);
+                return Name(names.DayPeriods[value.Hour < 12 ? 0 : 1], null, marker);
             case 'm':
                 return Number(value.Minute, marker);
             case 's':
@@ -131,9 +111,9 @@ internal static class DateFormatter
             case 'f':
                 return Fraction(value, marker);
             case 'E':
-                return Name(value.Year < 0 ? "BC" : "AD", marker);
+                return Name(names.Eras[value.Year < 0 ? 0 : 1], null, marker);
             case 'C':
-                return Name(calendar, marker);
+                return Name(calendar, null, marker);
             default:
                 return Zone(value.TimezoneOffsetMinutes, marker);
         }
@@ -206,12 +186,13 @@ internal static class DateFormatter
         return long.Parse(dot < 0 ? text : text.Substring(0, dot), CultureInfo.InvariantCulture);
     }
 
-    // A name longer than the maximum width is abbreviated to three letters and cut to the width.
-    private static string Name(string name, DatePicture.Marker marker)
+    // A name longer than the maximum width is replaced by its abbreviation (the first three letters when the table has none) and cut
+    // to the width; the case modifier applies last.
+    private static string Name(string name, string? abbreviation, DatePicture.Marker marker)
     {
         if (marker.Max > 0 && name.Length > marker.Max)
         {
-            name = name.Substring(0, Math.Min(3, name.Length));
+            name = abbreviation ?? name.Substring(0, Math.Min(3, name.Length));
             if (name.Length > marker.Max)
             {
                 name = name.Substring(0, marker.Max);
@@ -220,25 +201,10 @@ internal static class DateFormatter
 
         return marker.Name switch
         {
-            DatePicture.NameStyle.Upper => name.ToUpperInvariant(),
-            DatePicture.NameStyle.Lower => Lower(name),
+            DatePicture.NameStyle.Upper => DateCasing.Upper(name),
+            DatePicture.NameStyle.Lower => DateCasing.Lower(name),
             _ => name,
         };
-    }
-
-    // The names are ASCII, so the culture never matters.
-    private static string Lower(string text)
-    {
-        var chars = text.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            if (chars[i] is >= 'A' and <= 'Z')
-            {
-                chars[i] = (char)(chars[i] + 32);
-            }
-        }
-
-        return new string(chars);
     }
 
     private static string Zone(int? offset, DatePicture.Marker marker)

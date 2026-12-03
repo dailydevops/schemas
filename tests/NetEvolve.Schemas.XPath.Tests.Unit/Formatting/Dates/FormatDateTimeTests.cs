@@ -289,14 +289,14 @@ public class FormatDateTimeTests
     [Arguments("en", "CE", "September")]
     [Arguments("en", "ISO", "September")]
     [Arguments("en", "Q{}AD", "September")]
-    [Arguments("de", null, "[Language: en]September")]
+    [Arguments("ja", null, "[Language: en]September")]
     [Arguments("xib", null, "[Language: en]September")]
     [Arguments("not a language", null, "[Language: en]September")]
     [Arguments("en", "CB", "[Calendar: AD]September")]
     [Arguments("en", "Q{http://calendar.example.com/none}CB", "[Calendar: AD]September")]
     [Arguments("en", "cal:CB", "[Calendar: AD]September")]
     [Arguments("en", "cal:\u1C90\u1C91", "[Calendar: AD]September")]
-    [Arguments("fr", "JE", "[Language: en][Calendar: AD]September")]
+    [Arguments("ja", "JE", "[Language: en][Calendar: AD]September")]
     public async Task LanguageAndCalendar_FallBackToEnglishAndGregorian(
         string? language,
         string? calendar,
