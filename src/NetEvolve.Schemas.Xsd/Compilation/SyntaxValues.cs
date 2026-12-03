@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Xsd.Compilation;
 
 using System;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
@@ -74,6 +76,26 @@ internal static class SyntaxValues
         return value.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
     }
 
+    /// <summary>Tells whether a whitespace separated list value has a token as an item, without allocating.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="token">The token.</param>
+    /// <returns><see langword="true"/> when an item equals the token.</returns>
+    internal static bool ContainsToken(string value, string token)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        var cursor = new XsdListCursor(new TextRange(0, value.Length));
+        while (cursor.TryNext(value.AsSpan(), out var range))
+        {
+            if (range.Slice(value.AsSpan()).SequenceEqual(token.AsSpan()))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Reads a derivation set: <c>#all</c> or a list of method names; names outside the mask do not apply.</summary>
     /// <param name="value">The value, or <see langword="null"/> when the attribute is absent.</param>
     /// <param name="mask">The methods the attribute may name.</param>
@@ -86,9 +108,10 @@ internal static class SyntaxValues
         }
 
         var methods = XsdDerivationMethod.None;
-        foreach (var token in Split(value))
+        var cursor = new XsdListCursor(new TextRange(0, value.Length));
+        while (cursor.TryNext(value.AsSpan(), out var range))
         {
-            methods |= token switch
+            methods |= range.Slice(value.AsSpan()) switch
             {
                 "#all" => mask,
                 "extension" => XsdDerivationMethod.Extension,

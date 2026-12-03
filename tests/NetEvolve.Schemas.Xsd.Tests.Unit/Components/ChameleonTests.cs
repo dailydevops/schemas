@@ -34,6 +34,64 @@ public class ChameleonTests
     }
 
     [Test]
+    [Arguments("t", true, "", "t")]
+    [Arguments("xs:string", true, Xs, "string")]
+    [Arguments("", false, "", "")]
+    [Arguments(":t", false, "", "")]
+    [Arguments("xs:", false, "", "")]
+    [Arguments("nope:t", false, "", "")]
+    public async Task TryResolve_OfASpan_ReadsTheSameNameAsTheString(
+        string lexical,
+        bool resolved,
+        string namespaceName,
+        string localName
+    )
+    {
+        var scope = new SchemaNamespaceScope(string.Empty, isChameleon: false);
+        var element = Element(string.Empty);
+
+        await Assert.That(scope.TryResolve(element, lexical.AsSpan(), out var fromSpan)).IsEqualTo(resolved);
+        await Assert.That(scope.TryResolve(element, lexical, out var fromString)).IsEqualTo(resolved);
+        await Assert.That(fromSpan.NamespaceName).IsEqualTo(namespaceName);
+        await Assert.That(fromSpan.LocalName).IsEqualTo(localName);
+        await Assert.That(fromString).IsEqualTo(fromSpan);
+    }
+
+    [Test]
+    public async Task TryResolve_OfASpanSlice_ResolvesATokenOfAList()
+    {
+        var scope = new SchemaNamespaceScope(string.Empty, isChameleon: false);
+        const string list = "x xs:int y";
+
+        await Assert.That(scope.TryResolve(Element(string.Empty), list.AsSpan(2, 6), out var name)).IsTrue();
+        await Assert.That(name.NamespaceName).IsEqualTo(Xs);
+        await Assert.That(name.LocalName).IsEqualTo("int");
+    }
+
+    [Test]
+    public async Task TryResolve_GuardsItsArguments()
+    {
+        var scope = new SchemaNamespaceScope(string.Empty, isChameleon: false);
+        var element = Element(string.Empty);
+
+        await Assert.That(() => scope.TryResolve(element, (string)null!, out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => scope.TryResolve(null!, "t", out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => scope.TryResolve(null!, "t".AsSpan(), out _)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task TryResolvePrefix_OfASpan_ReadsTheDeclarations()
+    {
+        var element = Element("xmlns:p=\"urn:p\"");
+
+        await Assert.That(element.TryResolvePrefix("xxpxx".AsSpan(2, 1), out var found)).IsTrue();
+        await Assert.That(found).IsEqualTo("urn:p");
+        await Assert.That(element.TryResolvePrefix(ReadOnlySpan<char>.Empty, out var none)).IsFalse();
+        await Assert.That(none).IsEmpty();
+        await Assert.That(element.TryResolvePrefix("q".AsSpan(), out _)).IsFalse();
+    }
+
+    [Test]
     public async Task Chameleon_PrefixedName_KeepsItsNamespace()
     {
         var scope = new SchemaNamespaceScope("urn:inc", isChameleon: true);

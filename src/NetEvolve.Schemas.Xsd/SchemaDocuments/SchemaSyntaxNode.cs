@@ -91,14 +91,21 @@ internal sealed class SchemaSyntaxNode : ISchemaSyntaxElement
     /// <param name="prefix">The prefix, empty for the default namespace.</param>
     /// <param name="namespaceUri">Receives the namespace URI.</param>
     /// <returns><see langword="true"/> when the prefix is declared.</returns>
-    internal bool TryResolvePrefix(string prefix, out string namespaceUri)
+    internal bool TryResolvePrefix(string prefix, out string namespaceUri) =>
+        TryResolvePrefix(prefix.AsSpan(), out namespaceUri);
+
+    /// <summary>Resolves a prefix held in a span through the declarations of this element and its ancestors.</summary>
+    /// <param name="prefix">The prefix, empty for the default namespace.</param>
+    /// <param name="namespaceUri">Receives the namespace URI.</param>
+    /// <returns><see langword="true"/> when the prefix is declared.</returns>
+    internal bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string namespaceUri)
     {
         for (var node = this; node is not null; node = node.Parent)
         {
             var namespaces = node._namespaces ?? NoNamespaces;
             for (var i = namespaces.Count - 1; i >= 0; i--)
             {
-                if (string.Equals(namespaces[i].Key, prefix, StringComparison.Ordinal))
+                if (prefix.SequenceEqual(namespaces[i].Key.AsSpan()))
                 {
                     namespaceUri = namespaces[i].Value;
                     return true;
