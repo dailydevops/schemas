@@ -5,12 +5,36 @@ function into the default catalog; `IntegerPicture` reads the picture string (re
 `IntegerFormatter` writes the number. Values of any width are supported. The output does not depend on the culture of the operating system.
 
 Sequences: decimal digit patterns (mandatory digits of any Unicode digit family, optional `#`, grouping separators regular or irregular),
-`a` and `A`, `i` and `I`, `w`, `W`, and `Ww` (English). The modifier `o` gives the English ordinal for decimal digits and words.
+`a` and `A`, `i` and `I`, `w`, `W`, and `Ww` (words in six languages, see below). The modifier `o` gives the ordinal for decimal digits and words.
 An invalid picture is `FODF1310`; the empty sequence gives the zero-length string.
+
+## Languages
+
+The words and the ordinals come from hand-written tables of this library, one file per language (`IntegerWords<Language>.cs`, selected by
+`IntegerWordsRegistry`). The language argument is a BCP 47 tag matched by its primary subtag without regard to case (`de`, `DE`, and `de-AT`
+select German); an absent or empty argument and the two-argument form use English. No culture and no external data package is used, so the
+output is identical on every target framework.
+
+| Tag  | Language | `w`                              | `w;o`                | `1;o`  |
+| ---- | -------- | -------------------------------- | -------------------- | ------ |
+| `en` | English  | twenty-one                       | twenty-first         | 21st   |
+| `de` | German   | einundzwanzig                    | einundzwanzigste     | 21.    |
+| `fr` | French   | vingt et un                      | vingt et unième      | 21e    |
+| `es` | Spanish  | veintiuno                        | vigésimo primero     | 21.º   |
+| `it` | Italian  | ventuno                          | ventunesimo          | 21º    |
+| `nl` | Dutch    | eenentwintig                     | eenentwintigste      | 21e    |
+
+`W` writes upper case (German `ß` becomes `SS`), `Ww` capitalizes each word and each part after a hyphen. English counts up to the
+decillions; the other languages count from 0 to 999 999 999 999, a larger value is written in decimal digits, which avoids the short and the
+long scale of the big numbers. Any other language, and a tag that is not well formed, uses English; Functions and Operators 3.1 permits the
+fallback and prescribes no marker text for `fn:format-integer`, so none is written (unlike the date formatting).
 
 ## Limitations
 
-- Words and ordinals are English only: every requested language falls back to English, which the specification permits (DEF-70, #82).
+- Six languages have tables (DEF-70, #82); every other language falls back to English. The ordinal variation in parentheses (`o(-º)`, a
+  grammatical gender or case) is checked and ignored: the ordinals are the masculine default (Spanish `primero`, Italian `primo`, French
+  `premier`). French is the traditional orthography of France (`soixante-dix`, `quatre-vingts`, no hyphens around `et`). The date
+  formatting still writes its number words (`[Dw]`) in English in every language.
 - Alphabetic sequences for Greek, Cyrillic, Hiragana, and Katakana are selected by their first letter (`IntegerAlphabets`). Any other numbering sequence token falls back to `1`, which the specification permits; the traditional modifier has no effect (DEF-87, #99).
 - The variation in parentheses of the modifier is checked and ignored; `a` and `t` (alphabetic, traditional) have no effect.
 - A value a sequence cannot show is written as decimal digits: zero as a letter or roman numeral, a roman numeral above 3999, and words

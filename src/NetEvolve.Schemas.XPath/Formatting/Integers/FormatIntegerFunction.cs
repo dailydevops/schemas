@@ -15,8 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <see cref="IntegerFormatter"/>.
 /// </summary>
 /// <remarks>
-/// Limitations: the language is not used, every language is English, which the specification permits; the output does not depend on the
-/// culture of the operating system.
+/// Limitations: the words and the ordinals exist in English, German, French, Spanish, Italian, and Dutch (<see cref="IntegerWordsRegistry"/>);
+/// any other language is English, which the specification permits; the output does not depend on the culture of the operating system.
 /// </remarks>
 internal sealed class FormatIntegerFunction : XPathFunction
 {
@@ -55,7 +55,15 @@ internal sealed class FormatIntegerFunction : XPathFunction
 
         // The function conversion has made the argument one xs:integer.
         _ = arguments[0][0].TryGetBigInteger(out var value);
-        invocation.Result = XdmSequence.Create(XdmItem.FromString(IntegerFormatter.Format(value, picture!)));
+        string? language = null;
+        if (arguments.Length > 2 && !arguments[2].IsEmpty)
+        {
+            _ = arguments[2][0].TryGetString(out language);
+        }
+
+        invocation.Result = XdmSequence.Create(
+            XdmItem.FromString(IntegerFormatter.Format(value, picture!, IntegerWordsRegistry.Resolve(language)))
+        );
         return XPathEvaluationStatus.Ok;
     }
 }

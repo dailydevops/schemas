@@ -1,77 +1,24 @@
 namespace NetEvolve.Schemas.XPath.Formatting.Integers;
 
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
 
 /// <summary>
 /// Writes an integer of any width in the numbering sequence of an <see cref="IntegerPicture"/>: decimal digits with grouping,
-/// alphabetic, roman, and English words, with the English ordinal form. The output does not depend on the culture.
+/// alphabetic, roman, and words with the ordinal form, in the language of an <see cref="IntegerWords"/> table (English by default).
+/// The output does not depend on the culture.
 /// </summary>
 /// <remarks>
 /// Limitations: a value that its sequence cannot show is written as decimal digits, which the specification permits: zero as a letter or
-/// a roman numeral, a roman numeral above 3999, and words above the decillions. Alphabetic and roman sequences have no ordinal form in
-/// English, so the modifier has no effect there.
+/// a roman numeral, a roman numeral above 3999, and words above the range of the table (the decillions in English, 999 999 999 999 in
+/// the other languages). Alphabetic and roman sequences have no ordinal form, so the modifier has no effect there. The variation in
+/// parentheses of the modifier (a grammatical gender or case) is not modeled: the ordinals are the masculine default.
 /// </remarks>
 internal static class IntegerFormatter
 {
     private const string Latin = "abcdefghijklmnopqrstuvwxyz";
-
-    private static readonly string[] Ones =
-    [
-        "zero",
-        "one",
-        "two",
-        "three",
-        "four",
-        "five",
-        "six",
-        "seven",
-        "eight",
-        "nine",
-        "ten",
-        "eleven",
-        "twelve",
-        "thirteen",
-        "fourteen",
-        "fifteen",
-        "sixteen",
-        "seventeen",
-        "eighteen",
-        "nineteen",
-    ];
-
-    private static readonly string[] Tens =
-    [
-        "",
-        "",
-        "twenty",
-        "thirty",
-        "forty",
-        "fifty",
-        "sixty",
-        "seventy",
-        "eighty",
-        "ninety",
-    ];
-
-    private static readonly string[] Scales =
-    [
-        "",
-        "thousand",
-        "million",
-        "billion",
-        "trillion",
-        "quadrillion",
-        "quintillion",
-        "sextillion",
-        "septillion",
-        "octillion",
-        "nonillion",
-        "decillion",
-    ];
 
     private static readonly string[] RomanSymbols =
     [
@@ -95,20 +42,34 @@ internal static class IntegerFormatter
     /// <param name="value">The value.</param>
     /// <param name="picture">The parsed picture.</param>
     /// <returns>The text; a negative value is the text of its absolute value after a hyphen-minus.</returns>
-    public static string Format(BigInteger value, IntegerPicture picture)
+    public static string Format(BigInteger value, IntegerPicture picture) =>
+        Format(value, picture, IntegerWordsRegistry.Default);
+
+    /// <summary>Formats a value with the number words of a language.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="picture">The parsed picture.</param>
+    /// <param name="words">The number words, which a words sequence and an ordinal modifier use.</param>
+    /// <returns>The text; a negative value is the text of its absolute value after a hyphen-minus.</returns>
+    public static string Format(BigInteger value, IntegerPicture picture, IntegerWords words)
     {
         var magnitude = BigInteger.Abs(value);
-        var text = picture.Sequence == IntegerSequence.Decimal ? null : Sequence(magnitude, picture);
-        text ??= Decimal(magnitude, picture);
-        if (picture.Ordinal)
+        var text = picture.Sequence == IntegerSequence.Decimal ? null : Sequence(magnitude, picture, words);
+        if (text is null)
         {
-            text = Ordinal(text, magnitude, picture.Sequence);
+            text = Decimal(magnitude, picture);
+            if (picture.Ordinal && (picture.Sequence == IntegerSequence.Decimal || IsWords(picture.Sequence)))
+            {
+                text += words.DecimalOrdinal(magnitude);
+            }
         }
 
         return value.Sign < 0 ? $"-{text}" : text;
     }
 
-    private static string? Sequence(BigInteger value, IntegerPicture picture)
+    private static bool IsWords(IntegerSequence sequence) =>
+        sequence is IntegerSequence.WordsLower or IntegerSequence.WordsUpper or IntegerSequence.WordsTitle;
+
+    private static string? Sequence(BigInteger value, IntegerPicture picture, IntegerWords table)
     {
         var sequence = picture.Sequence;
         switch (sequence)
@@ -130,15 +91,15 @@ internal static class IntegerFormatter
                 var roman = Roman((int)value);
                 return sequence == IntegerSequence.RomanLower ? Lower(roman) : roman;
             default:
-                var words = Words(value);
-                if (words is null)
+                if (value >= table.Limit)
                 {
                     return null;
                 }
 
+                var words = picture.Ordinal ? table.Ordinal(value) : table.Cardinal(value);
                 return sequence switch
                 {
-                    IntegerSequence.WordsUpper => words.ToUpperInvariant(),
+                    IntegerSequence.WordsUpper => string.Join("SS", words.ToUpperInvariant().Split('ß')),
                     IntegerSequence.WordsTitle => Title(words),
                     _ => words,
                 };
@@ -212,63 +173,6 @@ internal static class IntegerFormatter
         return builder.ToString();
     }
 
-    private static string? Words(BigInteger value)
-    {
-        if (value.IsZero)
-        {
-            return Ones[0];
-        }
-
-        var groups = new List<int>();
-        while (!value.IsZero)
-        {
-            value = BigInteger.DivRem(value, 1000, out var group);
-            groups.Add((int)group);
-        }
-
-        if (groups.Count > Scales.Length)
-        {
-            return null;
-        }
-
-        var builder = new StringBuilder();
-        for (var i = groups.Count - 1; i >= 0; i--)
-        {
-            var group = groups[i];
-            if (group == 0)
-            {
-                continue;
-            }
-
-            if (builder.Length > 0)
-            {
-                _ = builder.Append(i == 0 && group < 100 ? " and " : " ");
-            }
-
-            var hundreds = group / 100;
-            var rest = group % 100;
-            if (hundreds > 0)
-            {
-                _ = builder.Append(Ones[hundreds]).Append(" hundred");
-            }
-
-            if (rest > 0)
-            {
-                _ = builder.Append(hundreds > 0 ? " and " : string.Empty);
-                _ = builder.Append(
-                    rest < 20 ? Ones[rest] : Tens[rest / 10] + (rest % 10 > 0 ? $"-{Ones[rest % 10]}" : string.Empty)
-                );
-            }
-
-            if (i > 0)
-            {
-                _ = builder.Append(' ').Append(Scales[i]);
-            }
-        }
-
-        return builder.ToString();
-    }
-
     // The text is ASCII, so the culture never matters.
     private static string Lower(string text)
     {
@@ -296,65 +200,5 @@ internal static class IntegerFormatter
         }
 
         return new string(chars);
-    }
-
-    private static string Ordinal(string text, BigInteger magnitude, IntegerSequence sequence) =>
-        sequence switch
-        {
-            IntegerSequence.Decimal => text + DecimalSuffix(magnitude),
-            IntegerSequence.WordsLower or IntegerSequence.WordsUpper or IntegerSequence.WordsTitle => OrdinalWords(
-                text
-            ),
-            _ => text,
-        };
-
-    private static string DecimalSuffix(BigInteger magnitude)
-    {
-        var lastTwo = (int)(magnitude % 100);
-        if (lastTwo is >= 11 and <= 13)
-        {
-            return "th";
-        }
-
-        return (lastTwo % 10) switch
-        {
-            1 => "st",
-            2 => "nd",
-            3 => "rd",
-            _ => "th",
-        };
-    }
-
-    // The last word takes the ordinal form; the case of the text is kept (a word that was written in capitals stays in capitals).
-    private static string OrdinalWords(string text)
-    {
-        var cut = text.LastIndexOfAny([' ', '-']) + 1;
-        var word = text.Substring(cut);
-        var lower = Lower(word);
-        var ordinal = lower switch
-        {
-            "one" => "first",
-            "two" => "second",
-            "three" => "third",
-            "five" => "fifth",
-            "eight" => "eighth",
-            "nine" => "ninth",
-            "twelve" => "twelfth",
-            _ => lower[lower.Length - 1] == 'y'
-                ? new StringBuilder(lower, 0, lower.Length - 1, lower.Length + 3).Append("ieth").ToString()
-                : $"{lower}th",
-        };
-        if (char.IsUpper(word[word.Length - 1]))
-        {
-            ordinal = ordinal.ToUpperInvariant();
-        }
-        else if (char.IsUpper(word[0]))
-        {
-            var chars = ordinal.ToCharArray();
-            chars[0] = char.ToUpperInvariant(chars[0]);
-            ordinal = new string(chars);
-        }
-
-        return new StringBuilder(text, 0, cut, cut + ordinal.Length).Append(ordinal).ToString();
     }
 }
