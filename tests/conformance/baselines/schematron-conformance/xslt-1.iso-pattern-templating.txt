@@ -1,1 +1,0 @@
-iso-pattern-templating/pattern-abstract-pattern-documents.xml

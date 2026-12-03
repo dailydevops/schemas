@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 
 using NetEvolve.Schemas.Schematron.Evaluation.Annotations;
 using NetEvolve.Schemas.Schematron.Scopes;
+using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>An active pattern or group with its compiled rules in document order. Immutable and shared by every run.</summary>
 internal sealed class CompiledRuleSet
@@ -13,7 +14,8 @@ internal sealed class CompiledRuleSet
         string name,
         bool isGroup,
         CompiledRule[] rules,
-        CompiledAnnotations? annotations = null
+        CompiledAnnotations? annotations = null,
+        QueryExpression? documentsQuery = null
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -29,6 +31,7 @@ internal sealed class CompiledRuleSet
         IsGroup = isGroup;
         Rules = rules;
         Annotations = annotations ?? CompiledAnnotations.None;
+        DocumentsQuery = documentsQuery;
     }
 
     /// <summary>Gets the pattern with its variables and the scope its rule contexts compile in.</summary>
@@ -39,6 +42,9 @@ internal sealed class CompiledRuleSet
 
     /// <summary>Gets the <c>documents</c> expression, empty when none.</summary>
     internal string Documents { get; }
+
+    /// <summary>Gets the compiled <c>documents</c> expression, <see langword="null"/> when the attribute is absent (#388).</summary>
+    internal QueryExpression? DocumentsQuery { get; }
 
     /// <summary>Gets the title text, empty when none.</summary>
     internal string Name { get; }
