@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
 /// The registration file of the bindings with XPath 1.0 compatibility mode: <c>xslt</c> (which is also the binding of a missing
-/// <c>queryBinding</c>), <c>xslt1</c>, and <c>xpath</c> (SCH-16, #310).
+/// <c>queryBinding</c>), <c>xslt1</c>, <c>xslt1.1</c> (#71), and <c>xpath</c> (SCH-16, #310).
 /// </summary>
 /// <remarks>
 /// <see cref="Registry.QueryBindingRegistry.Default"/> adds the result to its list. A module initializer that stages the bindings, as the
@@ -22,6 +22,9 @@ internal static class Registration
             new XPath10QueryBinding("xpath", allowsXsltInstructions: false, extension),
             new XPath10QueryBinding("xslt", allowsXsltInstructions: true, extension),
             new XPath10QueryBinding("xslt1", allowsXsltInstructions: true, extension),
+            // XSLT 1.1 (W3C Working Draft of 24 August 2001, #71): the contract of xslt1; the additions that a validator needs are
+            // already behaviors of the engine, the output and foreign code constructs of the draft are the unsupported construct error.
+            new XPath10QueryBinding("xslt1.1", allowsXsltInstructions: true, extension),
             // EXSLT: the contract of xslt1; the functions of the modules are added by the composition (#68).
             new XPath10QueryBinding("exslt", allowsXsltInstructions: true, extension),
         ];
