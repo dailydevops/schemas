@@ -28,15 +28,15 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// pooled table and the waiting references in a pooled buffer, so a document without ID-typed values allocates nothing.
 /// </para>
 /// <para>
-/// Under XSD 1.1 an ID value binds to one element, so it may repeat on that element: the element that carries an ID attribute is the
-/// owner of the value, and the parent element is the owner of the value of an element of type ID; the value of the root element denotes no element, so it is not registered and no
-/// IDREF resolves to it. The listener keeps the owner of each
-/// ID in a pooled array. Under XSD 1.0 every repeat is a duplicate.
+/// Under XSD 1.1 an ID value binds to one element, so it may repeat on that element. The element that carries an ID attribute
+/// owns the value, and the parent element owns the value of an element of type ID. The value of the root element denotes no
+/// element, so it is not registered and no IDREF resolves to it. The listener keeps the owner of each ID in a pooled array.
+/// Under XSD 1.0 every repeat is a duplicate.
 /// </para>
 /// <para>
 /// Limitations: memory grows with the number of IDs and unresolved references, bounded only by the size of the input. The value of
 /// an ID, IDREF, or NOTATION is collapsed (leading and trailing white space is dropped) before it is used. An ID that comes from
-/// a default or fixed value is registered like any other. A NOTATION value is resolved without a namespace context (#604): an unprefixed name is looked
+/// a default or fixed value is registered like any other (XSD 1.1 allows a value constraint on an ID type). A NOTATION value is resolved without a namespace context (#604): an unprefixed name is looked
 /// up in no namespace, which is where the compatibility rule of the datatypes specification places notations, and a value with a
 /// bound prefix is not assessed (an unbound one is reported as cvc-resolve-instance). The notation declarations of the schema are
 /// components (#751), so a name that no declaration has in no namespace is reported. An element or attribute that the validator
@@ -293,7 +293,7 @@ internal sealed class IdListener : ValidationListener
             return;
         }
 
-        // A default value takes part: only a union or a list can carry one on an ID item, because a default on an ID type is a schema error.
+        // A default or fixed value takes part: XSD 1.1 allows a value constraint on an ID type.
         if (_ids.TryAdd(token, int.MaxValue) == DtdIdAddResult.Added)
         {
             if (_ids.Count > _owners.Length)
