@@ -89,7 +89,7 @@ internal sealed partial class StreamingValidator
             var index = FindUse(complex.AttributeUses, name);
             if (index >= 0)
             {
-                return complex.AttributeUses[index].Declaration.IsInheritable;
+                return complex.AttributeUses[index].IsInheritable;
             }
 
             // An attribute that a wildcard assesses has the global declaration of its name.

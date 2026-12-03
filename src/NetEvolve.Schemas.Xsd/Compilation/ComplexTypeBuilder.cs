@@ -650,7 +650,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             AttributeUseKind.Optional,
             use.Declaration,
             use.ValueConstraint,
-            _context.Reporter
+            _context.Reporter,
+            use.IsInheritable
         ) ?? use;
 
     private void Intersect(ref IWildcard? wildcard, ref bool failed, IWildcard? next, SchemaSyntaxNode at)

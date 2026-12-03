@@ -138,8 +138,9 @@ internal sealed class TypeDerivationOk
                 return TypeViolation.None;
             }
 
+            // A union that a restriction narrowed by facets does not make the members of its base union substitutable (Structures 1.1, 3.14.6, clause 2.2.4).
             if (
-                baseType is SimpleTypeDefinition { Variety: DatatypeVariety.Union } union
+                baseType is SimpleTypeDefinition { Variety: DatatypeVariety.Union, Facets.Count: 0 } union
                 && IsDerivedFromAMember(current, union, subset)
             )
             {

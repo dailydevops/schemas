@@ -87,6 +87,28 @@ public class TypeAlternativeWiringTests
             <xs:anyAttribute namespace="##targetNamespace" processContents="skip"/>
           </xs:complexType>
         </xs:element>
+        <xs:attribute name="plainMode" type="xs:string"/>
+        <xs:element name="innerPlainMode" type="t:numBase">
+          <xs:alternative test="@t:plainMode = 'small'" type="t:small"/>
+        </xs:element>
+        <xs:element name="useOff">
+          <xs:complexType>
+            <xs:sequence><xs:element ref="t:innerMode"/></xs:sequence>
+            <xs:attribute ref="t:mode" inheritable="false"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="useOn">
+          <xs:complexType>
+            <xs:sequence><xs:element ref="t:innerPlainMode"/></xs:sequence>
+            <xs:attribute ref="t:plainMode" inheritable="true"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="useDefault">
+          <xs:complexType>
+            <xs:sequence><xs:element ref="t:innerPlainMode"/></xs:sequence>
+            <xs:attribute ref="t:plainMode"/>
+          </xs:complexType>
+        </xs:element>
         <xs:element name="plainInt" type="xs:int">
           <xs:alternative test="true()" type="xs:short"/>
         </xs:element>
@@ -258,6 +280,26 @@ public class TypeAlternativeWiringTests
         );
 
         await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.SrcResolve)).IsTrue();
+    }
+
+    // The inheritable property of an attribute use is the value on the use when it is present, else that of the declaration (Structures 3.5.1).
+    [Test]
+    [Arguments("useOff", "mode", "small", true)]
+    [Arguments("useOn", "plainMode", "small", false)]
+    [Arguments("useDefault", "plainMode", "small", true)]
+    public async Task Validate_TheInheritableAttributeOfAnAttributeUse_OverridesThatOfTheDeclaration(
+        string root,
+        string attribute,
+        string value,
+        bool expected
+    )
+    {
+        var inner = root == "useOff" ? "innerMode" : "innerPlainMode";
+        var result = Run(
+            $"<{root} xmlns=\"urn:t\" xmlns:t=\"urn:t\" t:{attribute}=\"{value}\"><{inner}>50</{inner}></{root}>"
+        );
+
+        await Assert.That(result.IsValid).IsEqualTo(expected);
     }
 
     [Test]
