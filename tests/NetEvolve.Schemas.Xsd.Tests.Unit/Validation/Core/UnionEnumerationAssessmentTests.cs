@@ -41,7 +41,9 @@ public class UnionEnumerationAssessmentTests
     [Arguments("+01", true)]
     [Arguments("2", true)]
     [Arguments("3", false)]
-    [Arguments("1.0", false)]
+    [Arguments("1.0", true)]
+    [Arguments("2.00", true)]
+    [Arguments("1.5", false)]
     [Arguments("x", false)]
     public async Task Union_AcceptsAValueOfTheSameMemberValueSpace(string lexical, bool valid)
     {
@@ -77,6 +79,7 @@ public class UnionEnumerationAssessmentTests
         await Assert.That(fixture.Assessor.Assess(type, "01", out _).IsValid).IsTrue();
         await Assert.That(fixture.Assessor.Assess(type, "9", out _).IsValid).IsTrue();
         await Assert.That(fixture.Assessor.Assess(type, "9.0", out _).IsValid).IsTrue();
+        await Assert.That(fixture.Assessor.Assess(type, "1.0", out _).IsValid).IsTrue();
         await Assert.That(fixture.Assessor.Assess(type, "2", out _).FailedFacet).IsEqualTo(FacetKind.Enumeration);
     }
 

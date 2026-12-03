@@ -24,7 +24,7 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// Limitations: the <c>enumeration</c> facet is carried for string-like bases (including anyURI) and for the ordered families (decimal, integer, float,
 /// double, duration, date and time, boolean, binary) and for <c>QName</c> and <c>NOTATION</c> (as a <see cref="QNameEnumerationFacet"/> over the names resolved at the facet element, which the validator evaluates after it resolved the prefixes of an instance value); a list carries it when its item type is one of the carried
 /// families and compares item by item, a list of any other item type is not evaluated; a union carries it and compares in the value space of the
-/// member that accepts the value, with the limits of <see cref="UnionEnumerationFacet"/> for members that are not ordered, and without the own facets of a member that is a list or a union or a restriction of anyURI when it chooses the member that accepts a value; the
+/// member that accepts the value and across members that share a value space (integer and decimal), with the limits of <see cref="UnionEnumerationFacet"/> for members that are not ordered, and without the own facets of a member that is a list or a union or a restriction of anyURI when it chooses the member that accepts a value; the
 /// <c>assertion</c> facets (XSD 1.1, XSD-78) are not carried here, they are collected separately; a length of a binary type is carried
 /// by the binary length facet only when the base is a built-in type of that family. A facet that does not parse is left out, which
 /// can only follow an issue that the check has reported.
