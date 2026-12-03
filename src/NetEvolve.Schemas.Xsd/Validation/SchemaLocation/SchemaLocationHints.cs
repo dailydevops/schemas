@@ -23,9 +23,10 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A hint is advisory: it is read where the attributes of its element are complete, and a hint for a namespace that an element or
-/// attribute of the document already used is an error and loads nothing. The element that carries the hint does not count as a use
-/// before its hints are read. A hint for a namespace that the schema already defines, or that an earlier hint of the run loaded, is ignored without a request. Every request counts
+/// A hint is advisory: it is read where the attributes of its element are complete. Under XSD 1.0 a hint for a namespace that an
+/// element or attribute of the document already used is an error and loads nothing (Structures 1.0, 4.3.2); under XSD 1.1 that rule
+/// is gone, so a late hint is processed like any other and affects only the items after its element. The element that carries the
+/// hint does not count as a use before its hints are read. A hint for a namespace that the schema already defines, or that an earlier hint of the run loaded, is ignored without a request. Every request counts
 /// against <see cref="ValidationLimits.MaxExternalResources"/>, those that the hinted schema makes for its own includes and imports
 /// too; the size of a document against <see cref="ValidationLimits.MaxResourceSize"/>.
 /// </para>
@@ -182,7 +183,10 @@ internal sealed class SchemaLocationHints
 
     private ValidationModel Apply(ValidationModel model, string namespaceName, string reference, DocumentLocation where)
     {
-        if (_used.Contains(namespaceName))
+        // XSD 1.0 Part 1, 4.3.2: such an attribute after the first item of its namespace is an error. XSD 1.1 Part 1 (changes from
+        // 1.0) lifts the rule: the hint is processed like any other, and the components it adds cannot change the outcome of the
+        // items that were assessed before the element that bears it, which holds because the model of the run only grows forward.
+        if (_version == XsdVersion.V10 && _used.Contains(namespaceName))
         {
             Report(
                 where,
