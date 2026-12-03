@@ -47,7 +47,7 @@
   {
     "name": "OpenContentInterleaveBenchmarks.ValidateStream",
     "meanNs": 900000,
-    "allocatedBytes": 7008
+    "allocatedBytes": 7536
   },
   {
     "name": "TypeAlternativesBenchmarks.ValidateStream",
