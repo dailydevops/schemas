@@ -72,12 +72,12 @@ public readonly ref struct DocumentSource
         new(DocumentSourceKind.Chars, systemId, default, content, default, default, false);
 
     // A single-segment sequence is unwrapped without a copy; First.Span is the portable spelling (FirstSpan is missing on netstandard2.0).
-    internal static DocumentSource Create(in ReadOnlySequence<byte> content, string? systemId) =>
+    internal static DocumentSource Create(scoped in ReadOnlySequence<byte> content, string? systemId) =>
         content.IsSingleSegment
             ? Create(content.First.Span, systemId)
             : new(DocumentSourceKind.Bytes, systemId, default, default, content, default, true);
 
-    internal static DocumentSource Create(in ReadOnlySequence<char> content, string? systemId) =>
+    internal static DocumentSource Create(scoped in ReadOnlySequence<char> content, string? systemId) =>
         content.IsSingleSegment
             ? Create(content.First.Span, systemId)
             : new(DocumentSourceKind.Chars, systemId, default, default, default, content, true);

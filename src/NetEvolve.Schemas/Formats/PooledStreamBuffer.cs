@@ -8,7 +8,7 @@ using System.IO;
 /// A pooled, growing buffer for the stream adapter. It never holds more than <c>MaxInputSize + 1</c> bytes, so one extra
 /// byte proves a breach without reading further. The array is cleared when it goes back to the pool.
 /// </summary>
-internal sealed class PooledStreamBuffer : IDisposable
+internal sealed class PooledStreamBuffer : StreamInputBuffer
 {
     private const int UnknownLengthCapacity = 4_096;
     private readonly int _ceiling;
@@ -24,20 +24,18 @@ internal sealed class PooledStreamBuffer : IDisposable
         _limit = Math.Min(_array.Length, _ceiling);
     }
 
-    internal byte[] Array => _array;
+    internal override byte[] Array => _array;
 
     /// <summary>Gets the offset where the next read writes.</summary>
-    internal int Offset => _used;
+    internal override int Offset => _used;
 
     /// <summary>Gets the number of bytes the next read may fill.</summary>
-    internal int Count => _limit - _used;
-
-    internal Memory<byte> Window => new(_array, _used, _limit - _used);
+    internal override int Count => _limit - _used;
 
     internal ReadOnlySpan<byte> Content => new(_array, 0, _used);
 
     /// <summary>Records a read; returns <see langword="false"/> when the content exceeds <c>MaxInputSize</c>.</summary>
-    internal bool Advance(int read)
+    internal override bool Advance(int read)
     {
         _used += read;
         if (_used == _ceiling)
@@ -53,7 +51,9 @@ internal sealed class PooledStreamBuffer : IDisposable
         return true;
     }
 
-    public void Dispose() => ArrayPool<byte>.Shared.Return(_array, clearArray: true);
+    internal override DocumentSource ToSource(string? systemId) => DocumentSource.Create(Content, systemId);
+
+    public override void Dispose() => ArrayPool<byte>.Shared.Return(_array, clearArray: true);
 
     private void Grow()
     {
