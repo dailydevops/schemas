@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -68,6 +69,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         var finalAttribute = node.FindAttribute("final");
         if (
             _context.Version == XsdVersion.V10
+            && (_context.Deviations & XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal) == 0
             && finalAttribute is not null
             && Array.IndexOf(SyntaxValues.Split(finalAttribute), "extension") >= 0
         )

@@ -28,6 +28,7 @@ namespace NetEvolve.Schemas
     }
     public sealed class XsdValidatorBuilder : NetEvolve.Schemas.Formats.SchemaValidatorBuilder<NetEvolve.Schemas.XsdValidatorBuilder, NetEvolve.Schemas.IXsdValidator>
     {
+        public NetEvolve.Schemas.Xsd.XsdSystemXmlSchemaDeviations SystemXmlSchemaDeviations { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion Version { get; }
         public NetEvolve.Schemas.XsdValidatorBuilder AddSchema(System.IO.Stream stream, string? systemId = null) { }
         public NetEvolve.Schemas.XsdValidatorBuilder AddSchema(System.ReadOnlyMemory<byte> content, string? systemId = null) { }
@@ -37,6 +38,7 @@ namespace NetEvolve.Schemas
         protected override System.Threading.Tasks.ValueTask<NetEvolve.Schemas.IXsdValidator> CreateValidatorAsync(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver, System.Threading.CancellationToken cancellationToken) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithDtdProcessing(bool enabled) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithSchemaLocationHints(bool enabled) { }
+        public NetEvolve.Schemas.XsdValidatorBuilder WithSystemXmlSchemaCompatibility(NetEvolve.Schemas.Xsd.XsdSystemXmlSchemaDeviations deviations) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithVersion(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
     }
 }
@@ -275,6 +277,12 @@ namespace NetEvolve.Schemas.Xsd
         SchemaRepresentation = 3,
         SchemaComponent = 4,
         Validation = 5,
+    }
+    [System.Flags]
+    public enum XsdSystemXmlSchemaDeviations
+    {
+        None = 0,
+        AllowExtensionInSimpleTypeFinal = 1,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

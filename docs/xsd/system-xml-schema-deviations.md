@@ -21,7 +21,13 @@ The differential run reads every schema and instance case of XSD 1.0 with this l
 
 A known failure without a bug issue is a documented limitation of this library: a design decision (DP-3 and DP-16 of design #146), a resource limit, or a left-out function. Its differences have entries; see the section of documented limitations.
 
-No builder option, switch, or code path in the library reproduces System.Xml.Schema behavior; a compatibility mode is tracked separately (DEF-77, #89).
+By default no code path in the library reproduces System.Xml.Schema behavior. The opt-in compatibility mode of the builder (`XsdValidatorBuilder.WithSystemXmlSchemaCompatibility`, DEF-77, #89) reproduces single entries of this list, one switch of `XsdSystemXmlSchemaDeviations` per entry. Every switch is a deliberate deviation from the standard and is off by default.
+
+| Switch | Entry | Effect |
+|---|---|---|
+| `AllowExtensionInSimpleTypeFinal` | A final attribute that names extension on a simple type | The schema is accepted (XSD 1.0 mode) |
+
+The entries without a switch are follow-up slices of #89.
 
 ## Summary
 
