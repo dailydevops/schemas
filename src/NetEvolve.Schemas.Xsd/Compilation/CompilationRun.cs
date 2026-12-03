@@ -292,7 +292,7 @@ internal sealed class CompilationRun
                 continue;
             }
 
-            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided, Filter).Load(
+            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided, Filter, _version).Load(
                 document,
                 cancellationToken
             );

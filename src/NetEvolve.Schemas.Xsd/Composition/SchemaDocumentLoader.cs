@@ -6,10 +6,12 @@ using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Override;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
+using NetEvolve.Schemas.Xsd.Validation.SchemaLocation;
 
 /// <summary>
 /// Loads the schema documents reached by <c>include</c>, <c>import</c>, <c>redefine</c>, and <see langword="override"/> through the resolver and applies
@@ -23,7 +25,9 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// <see cref="ValidationLimits.MaxExternalResources"/>, also a refused one, and the size of a document against
 /// <see cref="ValidationLimits.MaxResourceSize"/>. A refusal, a miss, and a limit are reported with the core code at the
 /// directive, the namespace rules of the directives with <c>src-include</c>, <c>src-redefine</c>, <c>src-import</c>, and
-/// <c>src-override</c>.
+/// <c>src-override</c>. In XSD 1.1 the location of an include and of a redefine without content is only a hint, so a refusal or a miss
+/// there leaves the directive without effect and is not reported; an override, a redefine with content, a limit, and the refusal of the
+/// default <see cref="DenyAllResourceResolver"/> stay errors.
 /// </para>
 /// <para>
 /// Redefine is a rewrite equivalent to the transformation of Structures 1.1, 4.2.2 for both versions: the original
@@ -76,6 +80,7 @@ internal sealed class SchemaDocumentLoader
     private CancellationToken _cancellationToken;
     private readonly SchemaSinkFilter? _filter;
     private ResourceLoader _loader;
+    private readonly bool _hintsAreAdvisory;
     private bool _limitReported;
 
     internal SchemaDocumentLoader(
@@ -83,7 +88,8 @@ internal sealed class SchemaDocumentLoader
         ValidationLimits limits,
         ValidationIssueCollector collector,
         Func<string, bool>? isProvided = null,
-        SchemaSinkFilter? filter = null
+        SchemaSinkFilter? filter = null,
+        XsdVersion version = XsdVersion.V10
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -96,6 +102,8 @@ internal sealed class SchemaDocumentLoader
         _collector = collector;
         _isProvided = isProvided;
         _filter = filter;
+        // The default resolver refuses every request on purpose: its refusal is the explicit denial and stays an error.
+        _hintsAreAdvisory = version == XsdVersion.V11 && resolver is not DenyAllResourceResolver;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -576,8 +584,11 @@ internal sealed class SchemaDocumentLoader
                 ReportTooLarge(node, rule, _limits.MaxResourceSize);
                 return null;
             default:
-                // The location of an import is only a hint (Structures 4.2.3): an unresolvable one is not an error.
-                if (!ReferenceEquals(rule, SrcImport))
+                // The location of an import is only a hint (Structures 4.2.3): an unresolvable one is not an error. In XSD 1.1 the
+                // location of an include and of a redefine without content is one too (4.2.1, 4.2.2: src-redefine.1): a refused or
+                // missing document leaves the directive without effect. An override demands its target (F.2); a redefine that
+                // redefines components needs it; and a request that the budget of a hinted schema refused is the limit.
+                if (!IsIgnored(node, rule, in result))
                 {
                     Core(result.Code, node, rule, result.Message);
                 }
@@ -589,6 +600,35 @@ internal sealed class SchemaDocumentLoader
         return systemId is not null && _byKey.TryGetValue(Key(systemId, scope), out known)
             ? null
             : Parse(result.Content.Span, systemId, node);
+    }
+
+    private bool IsIgnored(SchemaSyntaxNode node, XsdRule rule, in ResourceLoadResult result)
+    {
+        if (ReferenceEquals(rule, SrcImport))
+        {
+            return true;
+        }
+
+        if (!_hintsAreAdvisory || ReferenceEquals(rule, SrcOverride))
+        {
+            return false;
+        }
+
+        return !string.Equals(result.Message, BudgetResolver.LimitMessage, StringComparison.Ordinal)
+            && !(ReferenceEquals(rule, SrcRedefine) && HasRedefinitions(node));
+    }
+
+    private static bool HasRedefinitions(SchemaSyntaxNode node)
+    {
+        for (var i = 0; i < node.ChildCount; i++)
+        {
+            if (!IsSchemaElement(node.GetChildNode(i), "annotation"))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>An import needs the exact namespace; an include or redefine accepts the namespace or none (chameleon).</summary>
