@@ -668,6 +668,62 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Core
         public int MemberIndex { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.TextRange Range { get; }
     }
+    public readonly struct XsdValue : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue>
+    {
+        public NetEvolve.Schemas.Xml.Datatypes.Core.XsdValueKind Kind { get; }
+        public bool Equals(NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public bool TryGetBinary(out NetEvolve.Schemas.Xml.Datatypes.Binary.XsdBinary value) { }
+        public bool TryGetBoolean(out bool value) { }
+        public bool TryGetDateTime(out NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime value) { }
+        public bool TryGetDecimal(out NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }
+        public bool TryGetDouble(out double value) { }
+        public bool TryGetDuration(out NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration value) { }
+        public bool TryGetInteger(out NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
+        public bool TryGetList(out NetEvolve.Schemas.Xml.Datatypes.Core.XsdList value) { }
+        public bool TryGetSingle(out float value) { }
+        public bool TryGetString(out NetEvolve.Schemas.Xml.Datatypes.Strings.XsdString value) { }
+        public bool TryGetText(out NetEvolve.Schemas.Xml.Datatypes.Contracts.TextRange value) { }
+        public bool TryGetUnion(out NetEvolve.Schemas.Xml.Datatypes.Core.XsdUnion value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Binary.XsdBinary value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Contracts.TextRange value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Core.XsdList value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Core.XsdUnion value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTime value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(NetEvolve.Schemas.Xml.Datatypes.Strings.XsdString value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(bool value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(double value) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue From(float value) { }
+        public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue left, NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue left, NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue right) { }
+    }
+    public enum XsdValueKind : byte
+    {
+        None = 0,
+        Boolean = 1,
+        Single = 2,
+        Double = 3,
+        Integer = 4,
+        Decimal = 5,
+        DateTime = 6,
+        Duration = 7,
+        Binary = 8,
+        String = 9,
+        Text = 10,
+        List = 11,
+        Union = 12,
+    }
+    public static class XsdValueMaterializer
+    {
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue> Materialize(NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor descriptor, System.ReadOnlySpan<char> lexical) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue> MaterializeItem(NetEvolve.Schemas.Xml.Datatypes.Core.ListDescriptor list, System.ReadOnlySpan<char> lexical, int itemIndex) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<int> MaterializeItems(NetEvolve.Schemas.Xml.Datatypes.Core.ListDescriptor list, System.ReadOnlySpan<char> lexical, System.Span<NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue> destination) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Core.XsdValue> MaterializeMember(NetEvolve.Schemas.Xml.Datatypes.Core.UnionDescriptor union, System.ReadOnlySpan<char> lexical, out int memberIndex) { }
+    }
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.DateTime
 {
