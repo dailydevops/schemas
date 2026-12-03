@@ -82,7 +82,6 @@ msMeta-SimpleType_w3c	1.1/stZ011/stZ011	#2149	The schema compiles without an err
 msMeta-SimpleType_w3c	1.1/stZ041/stZ041	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ047/stZ047	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ055/stZ055	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Wildcards_w3c	1.1/wildZ013/wildZ013	#2153	The compilation reports NES4336 (The attribute wildcards of the type and its base type have no expressible union) where the suite expects a valid schema.
 saxonMeta-All	1.1/all241/all241.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all242/all242.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all243/all243.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
