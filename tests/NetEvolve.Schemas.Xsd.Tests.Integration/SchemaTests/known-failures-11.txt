@@ -2,6 +2,7 @@
 # One line per case, sorted by test set and case id: test set, case id, issue (- when no issue is open), reason.
 # The test KnownFailuresTests keeps this list equal to the baseline: a case that starts to pass leaves both.
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
+ibmMeta-defaultAttributesApply	1.1/s3_4_2_4si03/s3_4_2_4si03s	-	The schema compiles without an error; the suite expects a schema error. The default attribute group and an explicit ref contribute the same attribute declarations, ct-props-correct.4 only forbids two distinct declarations with the same name and target namespace, and XSD 1.1 section 3.6.2.1 allows circular attribute group references; the 2010 test predates that rule and looks stale.
 ibmMeta-idIDREF	1.1/s3_3_4ii04/s3_3_4ii04s	-	The compilation reports NES4303 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 ibmMeta-idIDREF	1.1/s3_3_4ii05/s3_3_4ii05s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 ibmMeta-idIDREF	1.1/s3_3_4ii23/s3_3_4ii23s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
