@@ -275,6 +275,28 @@ public class StructureTests
     }
 
     [Test]
+    [Arguments("xs:int xs:string", "xs:int xs:string")]
+    [Arguments("xs:int", "xs:int")]
+    [Arguments("", "")]
+    [Arguments(" xs:int xs:string", "xs:int xs:string")]
+    [Arguments("xs:int xs:string ", "xs:int xs:string")]
+    [Arguments("xs:int  xs:string", "xs:int xs:string")]
+    [Arguments("xs:int\txs:string", "xs:int xs:string")]
+    [Arguments("xs:int\n\rxs:string", "xs:int xs:string")]
+    [Arguments(" ", "")]
+    public async Task Pipeline_MemberTypes_AreCollapsedToSingleSpaces(string written, string expected)
+    {
+        var root = Parse("<xs:simpleType name=\"u\"><xs:union memberTypes=\"xs:int\"/></xs:simpleType>");
+        // The parser collapses attribute values already; set the raw text to reach the preparation step with it.
+        root.GetChildNode(0).GetChildNode(0).SetAttribute("memberTypes", written);
+        var reporter = new XsdIssueReporter(new ValidationIssueCollector(ValidationLimits.Default));
+
+        DocumentPreparation.Prepare(root, XsdVersion.V10, reporter);
+
+        await Assert.That(root.GetChildNode(0).GetChildNode(0).FindAttribute("memberTypes")).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task Pipeline_TheXmlPrefix_IsDeclaredWithoutADeclaration()
     {
         var compilation = Compile(
@@ -328,7 +350,20 @@ public class StructureTests
     }
 
     [Test]
+    [Arguments("extension", true)]
+    [Arguments(" list\textension\n", true)]
+    [Arguments("list restriction", false)]
+    [Arguments("extensions", false)]
+    [Arguments("", false)]
+    public async Task ContainsToken_FindsAWholeItem(string value, bool expected)
+    {
+        await Assert.That(SyntaxValues.ContainsToken(value, "extension")).IsEqualTo(expected);
+        await Assert.That(() => SyntaxValues.ContainsToken(null!, "extension")).Throws<ArgumentNullException>();
+    }
+
+    [Test]
     [Arguments(null, 0)]
+    [Arguments(" restriction\t extension\n", 3)]
     [Arguments("#all", 3)]
     [Arguments("extension", 1)]
     [Arguments("restriction extension", 3)]
