@@ -124,6 +124,12 @@ internal sealed partial class StreamingValidator
             added.Add(new IdentityConstraintListener(_assessor, _model.Schema.Version, hints.ConstraintsOf));
         }
 
+        InsertListeners(added);
+    }
+
+    // The listeners join the run in the fixed order: before the annotation listener, which reads the validity that the others settle.
+    private void InsertListeners(List<ValidationListener> added)
+    {
         if (added.Count == 0)
         {
             return;
