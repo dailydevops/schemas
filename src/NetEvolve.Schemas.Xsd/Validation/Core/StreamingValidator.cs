@@ -258,16 +258,31 @@ internal sealed partial class StreamingValidator : IXmlSink
 
     private static ValidationListener[] Interested(List<ValidationListener> listeners, ListenerInterest hook)
     {
-        var interested = new List<ValidationListener>();
+        var count = 0;
         for (var i = 0; i < listeners.Count; i++)
         {
             if ((listeners[i].Interest & hook) != ListenerInterest.None)
             {
-                interested.Add(listeners[i]);
+                count++;
             }
         }
 
-        return interested.ToArray();
+        if (count == 0)
+        {
+            return [];
+        }
+
+        var interested = new ValidationListener[count];
+        count = 0;
+        for (var i = 0; i < listeners.Count; i++)
+        {
+            if ((listeners[i].Interest & hook) != ListenerInterest.None)
+            {
+                interested[count++] = listeners[i];
+            }
+        }
+
+        return interested;
     }
 
     [StructLayout(LayoutKind.Auto)]

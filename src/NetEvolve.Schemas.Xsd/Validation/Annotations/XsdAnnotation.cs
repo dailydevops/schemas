@@ -169,7 +169,8 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
                 values = XdmSequence.Create(XdmItem.FromUntypedAtomic(_node.StringValue));
                 break;
             case XsdTypedValueKind.Atomic:
-                values = XdmSequence.Create(AtomicValues().ToArray());
+                var items = AtomicValues();
+                values = items.Count == 1 ? XdmSequence.Create(items[0]) : XdmSequence.Create(items.ToArray());
                 break;
             default:
                 values = XdmSequence.Empty;
@@ -217,6 +218,9 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
     /// <returns><see langword="true"/> when different.</returns>
     public static bool operator !=(XsdAnnotation left, XsdAnnotation right) => !left.Equals(right);
 
+    [ThreadStatic]
+    private static List<XdmItem>? t_items;
+
     private static XsdTypeName Schema(string local) => new(SchemaGrammar.Namespace, local, false);
 
     private static XsdTypeName NameOf(IXsdComponent? type) =>
@@ -239,9 +243,11 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
     // An invalid node keeps the untyped value of its text.
     private string Text => _record.DefaultedValue ?? _node.StringValue;
 
+    // Every caller reads the list before the next call, so one list per thread serves all of them instead of one per read.
     private List<XdmItem> AtomicValues()
     {
-        var items = new List<XdmItem>(1);
+        var items = t_items ??= new List<XdmItem>(1);
+        items.Clear();
         TypedValues.Append(TypedValues.SimpleTypeOf(_record.Type!), Text, _source!.Assessor, items);
         return items;
     }

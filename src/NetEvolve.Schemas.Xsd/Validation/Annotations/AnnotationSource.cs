@@ -37,8 +37,8 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
 {
     private const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
-    private readonly AnnotationTable _table;
-    private readonly XmlTree _tree;
+    private AnnotationTable _table;
+    private XmlTree _tree;
     private readonly Dictionary<int, int> _ordinals = [];
     private readonly List<int> _elements = [];
 
@@ -55,6 +55,21 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
         _table = table;
         _tree = tree;
         Assessor = assessor;
+        NumberElements();
+    }
+
+    /// <summary>Points the source at another table and tree and keeps its buffers, so a consumer that reads many small trees allocates them once.</summary>
+    /// <param name="table">The table that the run filled.</param>
+    /// <param name="tree">The tree of the same document.</param>
+    internal void Reset(AnnotationTable table, XmlTree tree)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(tree);
+
+        _table = table;
+        _tree = tree;
+        _ordinals.Clear();
+        _elements.Clear();
         NumberElements();
     }
 

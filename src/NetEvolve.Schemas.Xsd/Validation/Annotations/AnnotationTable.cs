@@ -61,6 +61,15 @@ internal sealed class AnnotationTable : IAnnotationSink
         _attributes[_attributeCount++] = record;
     }
 
+    /// <summary>Forgets every record and keeps the arrays, so a consumer that runs many small documents allocates them once.</summary>
+    internal void Clear()
+    {
+        Array.Clear(_elements, 0, Math.Min(_limit + 1, _elements.Length));
+        Array.Clear(_attributes, 0, _attributeCount);
+        _attributeCount = 0;
+        _limit = 0;
+    }
+
     /// <summary>Gets the record of an element.</summary>
     /// <param name="ordinal">The ordinal of the element start event.</param>
     /// <param name="record">The record.</param>

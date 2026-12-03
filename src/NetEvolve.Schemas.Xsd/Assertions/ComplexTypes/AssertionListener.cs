@@ -77,6 +77,7 @@ internal sealed class AssertionListener : ValidationListener
     private long _limit;
     private long _buffered;
     private XPathEvaluationContext? _context;
+    private AnnotationSource? _source;
     private CancellationToken _token;
     private XPathWorkBudget? _budget;
 
@@ -427,7 +428,17 @@ internal sealed class AssertionListener : ValidationListener
         var context = _context ??= new XPathEvaluationContext();
         context.CancellationToken = _token;
         context.WorkBudget = _budget;
-        var source = new AnnotationSource(subtree.Annotator!.Table, tree, _assessor);
+        var table = subtree.Annotator!.Table;
+        if (_source is null)
+        {
+            _source = new AnnotationSource(table, tree, _assessor);
+        }
+        else
+        {
+            _source.Reset(table, tree);
+        }
+
+        var source = _source;
         var assertions = subtree.Assertions!;
         for (var i = 0; i < assertions.Count; i++)
         {
@@ -507,6 +518,7 @@ internal sealed class AssertionListener : ValidationListener
 
         _context?.Dispose();
         _context = null;
+        _source = null;
         _reporter = null;
         _fresh = null;
     }
@@ -547,7 +559,7 @@ internal sealed class AssertionListener : ValidationListener
             Type = info.Type;
             Assertions = assertions;
             Characters = 0;
-            Annotator = new SubtreeAnnotator(info.Ordinal);
+            (Annotator ??= new SubtreeAnnotator()).Begin(info.Ordinal);
             HasSimpleContent = info.Type is ComplexTypeDefinition { ContentKind: ComplexContentKind.Simple };
             ValueText = null;
         }
@@ -557,7 +569,7 @@ internal sealed class AssertionListener : ValidationListener
             Builder = null;
             Type = null;
             Assertions = null;
-            Annotator = null;
+            Annotator?.Table.Clear(); // the annotator itself serves the next subtree of the run
             ValueText = null;
         }
     }
@@ -566,13 +578,16 @@ internal sealed class AssertionListener : ValidationListener
     // subtree is the first element, as the numbering of the annotation source counts them.
     private sealed class SubtreeAnnotator : IAnnotationSink
     {
-        private readonly int _offset;
         private readonly AnnotationListener _listener;
+        private int _offset;
 
-        internal SubtreeAnnotator(int rootOrdinal)
+        internal SubtreeAnnotator() => _listener = new AnnotationListener(this);
+
+        internal void Begin(int rootOrdinal)
         {
             _offset = rootOrdinal - 1;
-            _listener = new AnnotationListener(this);
+            Table.Clear();
+            _listener.Reset();
         }
 
         internal AnnotationTable Table { get; } = new();

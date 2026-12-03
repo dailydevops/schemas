@@ -32,14 +32,18 @@ internal sealed class CountingRun
 
     private const int InitialConfigurations = 8;
 
+    // The chains of the next set live for one Expand call, so one set per thread serves every run and none holds its own.
+    [ThreadStatic]
+    private static MergeChains? t_chains;
+
+    // A next set below this size is merged by a scan of the whole set, which costs less than the chain buffers it would need.
+    private const int LinearMergeLimit = 8;
+
     private readonly CountingAutomaton _automaton;
     private readonly int _slots;
     private int[] _positions = new int[InitialConfigurations];
     private long[] _counters;
     private int[] _nextPositions = new int[InitialConfigurations];
-    private int[] _nextLinks = new int[InitialConfigurations];
-    private int[] _nextBackLinks = new int[InitialConfigurations];
-    private readonly Dictionary<int, int> _heads = [];
     private long[] _nextCounters;
     private int _count;
 
@@ -58,7 +62,7 @@ internal sealed class CountingRun
     internal bool ForceGeneralPath { get; set; }
 
     /// <summary>Gets the number of configurations of the next set that merging has looked at (a bounded work counter for tests).</summary>
-    internal long ScannedConfigurations { get; private set; }
+    internal static long ScannedConfigurations => t_chains?.Scanned ?? 0;
 
     /// <summary>Gets a value indicating whether a step was rejected because the configurations exceeded the ceiling.</summary>
     public bool CeilingExceeded { get; private set; }
@@ -222,7 +226,7 @@ internal sealed class CountingRun
     {
         next = 0;
         chosen = -1;
-        _heads.Clear();
+        t_chains?.Reset();
         var chosenIsWildcard = false;
         for (var i = 0; i < _count; i++)
         {
@@ -335,18 +339,18 @@ internal sealed class CountingRun
             }
         }
 
-        if (_nextLinks.Length < _nextPositions.Length)
+        var chains = t_chains;
+        if (count < LinearMergeLimit && chains?.Chained != true)
         {
-            // The position buffers swap with every step, so the chain arrays follow whichever one is the larger.
-            Array.Resize(ref _nextLinks, _nextPositions.Length);
-            Array.Resize(ref _nextBackLinks, _nextPositions.Length);
+            return MergeLinear(transition.Target, dst, ref count);
         }
 
+        chains = Chain(chains, count);
         var key = ClassOf(transition.Target, dst);
-        var first = _heads.TryGetValue(key, out var head) ? head : -1;
-        for (var j = first; j >= 0; j = _nextLinks[j])
+        var first = chains.Heads.TryGetValue(key, out var head) ? head : -1;
+        for (var j = first; j >= 0; j = chains.Links[j])
         {
-            ScannedConfigurations++;
+            chains.Scanned++;
             if (_nextPositions[j] == transition.Target && Dominates(j * _slots, dst))
             {
                 return false;
@@ -356,15 +360,15 @@ internal sealed class CountingRun
         var cursor = first;
         while (cursor >= 0)
         {
-            ScannedConfigurations++;
+            chains.Scanned++;
             var j = cursor;
-            cursor = _nextLinks[j];
+            cursor = chains.Links[j];
             if (_nextPositions[j] != transition.Target || !Dominates(dst, j * _slots))
             {
                 continue;
             }
 
-            Unlink(j);
+            Unlink(chains, j);
             count--;
             if (j != count)
             {
@@ -374,7 +378,7 @@ internal sealed class CountingRun
                     cursor = j;
                 }
 
-                MoveLast(count, j);
+                MoveLast(chains, count, j);
             }
         }
 
@@ -385,9 +389,69 @@ internal sealed class CountingRun
         }
 
         _nextPositions[count] = transition.Target;
-        Link(count, key);
+        Link(chains, count, key);
         count++;
         return true;
+    }
+
+    // Merges by scanning the whole next set; the set is small, so no chains exist yet.
+    private bool MergeLinear(int target, int dst, ref int count)
+    {
+        for (var j = 0; j < count; j++)
+        {
+            if (_nextPositions[j] == target && Dominates(j * _slots, dst))
+            {
+                return false;
+            }
+        }
+
+        for (var j = count - 1; j >= 0; j--)
+        {
+            if (_nextPositions[j] != target || !Dominates(dst, j * _slots))
+            {
+                continue;
+            }
+
+            count--;
+            if (j != count)
+            {
+                _nextPositions[j] = _nextPositions[count];
+                Array.Copy(_nextCounters, count * _slots, _nextCounters, j * _slots, _slots);
+            }
+        }
+
+        var slot = count * _slots;
+        if (slot != dst)
+        {
+            Array.Copy(_nextCounters, dst, _nextCounters, slot, _slots);
+        }
+
+        _nextPositions[count++] = target;
+        return true;
+    }
+
+    // Chains the configurations of the next set the first time it outgrows the linear scan, and sizes the chain buffers.
+    private MergeChains Chain(MergeChains? chains, int count)
+    {
+        chains ??= t_chains = new MergeChains();
+        if (chains.Links.Length < _nextPositions.Length)
+        {
+            // The position buffers swap with every step, so the chain arrays follow whichever one is the larger.
+            Array.Resize(ref chains.Links, _nextPositions.Length);
+            Array.Resize(ref chains.BackLinks, _nextPositions.Length);
+        }
+
+        if (!chains.Chained)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Link(chains, i, ClassOf(_nextPositions[i], i * _slots));
+            }
+
+            chains.Chained = true;
+        }
+
+        return chains;
     }
 
     // The class of a configuration: its position and the counters below their minimum (the others count as one value).
@@ -403,60 +467,60 @@ internal sealed class CountingRun
         return hash;
     }
 
-    private void Link(int index, int key)
+    private static void Link(MergeChains chains, int index, int key)
     {
-        var head = _heads.TryGetValue(key, out var first) ? first : -1;
-        _nextLinks[index] = head;
-        _nextBackLinks[index] = -1;
+        var head = chains.Heads.TryGetValue(key, out var first) ? first : -1;
+        chains.Links[index] = head;
+        chains.BackLinks[index] = -1;
         if (head >= 0)
         {
-            _nextBackLinks[head] = index;
+            chains.BackLinks[head] = index;
         }
 
-        _heads[key] = index;
+        chains.Heads[key] = index;
     }
 
-    private void Unlink(int index)
+    private void Unlink(MergeChains chains, int index)
     {
-        var next = _nextLinks[index];
-        var previous = _nextBackLinks[index];
+        var next = chains.Links[index];
+        var previous = chains.BackLinks[index];
         if (previous >= 0)
         {
-            _nextLinks[previous] = next;
+            chains.Links[previous] = next;
         }
         else
         {
-            _heads[ClassOf(_nextPositions[index], index * _slots)] = next;
+            chains.Heads[ClassOf(_nextPositions[index], index * _slots)] = next;
         }
 
         if (next >= 0)
         {
-            _nextBackLinks[next] = previous;
+            chains.BackLinks[next] = previous;
         }
     }
 
     // Moves the last configuration into the slot of a removed one and repairs the chain that pointed at it.
-    private void MoveLast(int last, int slot)
+    private void MoveLast(MergeChains chains, int last, int slot)
     {
-        var previous = _nextBackLinks[last];
-        var next = _nextLinks[last];
+        var previous = chains.BackLinks[last];
+        var next = chains.Links[last];
         var key = ClassOf(_nextPositions[last], last * _slots);
         _nextPositions[slot] = _nextPositions[last];
         Array.Copy(_nextCounters, last * _slots, _nextCounters, slot * _slots, _slots);
-        _nextLinks[slot] = next;
-        _nextBackLinks[slot] = previous;
+        chains.Links[slot] = next;
+        chains.BackLinks[slot] = previous;
         if (previous >= 0)
         {
-            _nextLinks[previous] = slot;
+            chains.Links[previous] = slot;
         }
         else
         {
-            _heads[key] = slot;
+            chains.Heads[key] = slot;
         }
 
         if (next >= 0)
         {
-            _nextBackLinks[next] = slot;
+            chains.BackLinks[next] = slot;
         }
     }
 
@@ -486,5 +550,23 @@ internal sealed class CountingRun
         Array.Resize(ref _nextPositions, capacity);
         Array.Resize(ref _nextCounters, capacity * _slots);
         return true;
+    }
+
+    private sealed class MergeChains
+    {
+        internal int[] Links = [];
+        internal int[] BackLinks = [];
+        internal readonly Dictionary<int, int> Heads = [];
+        internal bool Chained;
+        internal long Scanned;
+
+        internal void Reset()
+        {
+            if (Chained)
+            {
+                Heads.Clear();
+                Chained = false;
+            }
+        }
     }
 }
