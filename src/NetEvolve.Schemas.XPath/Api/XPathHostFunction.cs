@@ -35,17 +35,15 @@ public abstract class XPathHostFunction
     /// <summary>Gets the host slots the function needs; none by default.</summary>
     public virtual XPathHostRequirements HostRequirements => XPathHostRequirements.None;
 
-    /// <summary>
-    /// Gets the declared parameter types, one sequence type per argument, for example <c>xs:double</c> or <c>xs:string?</c>; empty by default.
-    /// </summary>
+    /// <summary>Gets the declared parameters, one per argument; empty by default.</summary>
     /// <value>
     /// Empty declares no types: every parameter is <c>item()*</c> and the function receives its arguments as evaluated. Otherwise the list
-    /// holds one type per argument, or one per argument up to the last type, which then applies to every further argument of a variadic function;
-    /// the count lies within <see cref="MinArity"/> and <see cref="MaxArity"/>. The engine converts each argument by the function conversion
-    /// rules (XPath 2.0, 3.1.5) before <see cref="Invoke"/> runs. A prefix resolves against the static context that compiles the call.
+    /// holds one parameter per argument, or one per argument up to the last parameter, which then applies to every further argument of a
+    /// variadic function; the count lies within <see cref="MinArity"/> and <see cref="MaxArity"/>. The engine converts each argument by the
+    /// function conversion rules (XPath 2.0, 3.1.5) before <see cref="Invoke"/> runs.
     /// </value>
     /// <remarks>The list is read once per compiled call; an override must return the same list every time.</remarks>
-    public virtual IReadOnlyList<string> ParameterTypes => [];
+    public virtual IReadOnlyList<XPathHostParameter> DeclaredParameters => [];
 
     /// <summary>Invokes the function.</summary>
     /// <param name="invocation">The call: the arguments in, the result and a diagnostic out.</param>

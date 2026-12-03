@@ -55,7 +55,7 @@ internal sealed class FunctionRegistry
 
         if (context.TryResolveFunction(name, arity, out var host) && IsActive(host!, activeHost))
         {
-            function = host as XPathFunction ?? new HostFunctionAdapter(host!, context);
+            function = host as XPathFunction ?? new HostFunctionAdapter(host!);
             return true;
         }
 
