@@ -1,5 +1,1 @@
 1.1/idconstrdefs00301m/idConstrDefs00301m2_n
-1.1/valueconstraint01001m2/valueConstraint01001m2
-1.1/valueconstraint01001m3/valueConstraint01001m3
-1.1/valueconstraint01001m5/valueConstraint01001m5
-1.1/valueconstraint01001m6/valueConstraint01001m6
