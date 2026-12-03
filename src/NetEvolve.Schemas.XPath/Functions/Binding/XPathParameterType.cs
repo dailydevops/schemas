@@ -92,7 +92,13 @@ internal readonly struct XPathParameterType
             case KindItemType { Test: AnyKindTest }:
                 return new(XPathItemType.Node, occurrence, default, null);
             case AtomicType:
-                var atomic = ItemTypeMatcher.Bind(item, context).Type;
+                var bound = ItemTypeMatcher.Bind(item, context);
+                if (bound.IsNumeric)
+                {
+                    return new(XPathItemType.Numeric, occurrence, default, null);
+                }
+
+                var atomic = bound.Type;
                 return new(
                     Named.TryGetValue(atomic, out var named) ? named : XPathItemType.Other,
                     occurrence,

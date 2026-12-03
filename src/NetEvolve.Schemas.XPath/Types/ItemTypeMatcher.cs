@@ -52,6 +52,9 @@ internal readonly struct ItemTypeMatcher
     /// <summary>Gets a value indicating whether every item matches.</summary>
     public bool IsAnyItem => _kind == ItemTypeKind.AnyItem;
 
+    /// <summary>Gets a value indicating whether the item type is <c>xs:numeric</c>, the union of <c>xs:decimal</c>, <c>xs:float</c>, and <c>xs:double</c> (XPath 3.1, 2.5.1).</summary>
+    public bool IsNumeric => _kind == ItemTypeKind.Numeric;
+
     /// <summary>Gets the type of an atomic type, or the type annotation that an element or attribute test names; <see langword="default"/> when there is none.</summary>
     public XdmTypeId Type => _type;
 
@@ -72,6 +75,8 @@ internal readonly struct ItemTypeMatcher
         {
             case AnyItemType:
                 return new(ItemTypeKind.AnyItem, default, default);
+            case AtomicType atomic when IsNumericName(atomic.Name, context):
+                return new(ItemTypeKind.Numeric, default, default);
             case AtomicType atomic:
                 return new(ItemTypeKind.Atomic, default, ResolveAtomic(atomic.Name, context));
             case KindItemType kind:
@@ -130,6 +135,14 @@ internal readonly struct ItemTypeMatcher
                 return true;
             case ItemTypeKind.Atomic:
                 return !item.IsNode && item.Kind != XdmItemKind.Function && XdmTypes.IsDerivedFrom(item.TypeId, _type);
+            case ItemTypeKind.Numeric:
+                return !item.IsNode
+                    && item.Kind != XdmItemKind.Function
+                    && (
+                        XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDecimal)
+                        || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsFloat)
+                        || XdmTypes.IsDerivedFrom(item.TypeId, XdmTypeId.XsDouble)
+                    );
             case ItemTypeKind.Array:
                 return XdmArray.TryGet(item, out var array) && MembersMatch(array!, annotations);
             case ItemTypeKind.Function:
@@ -265,19 +278,7 @@ internal readonly struct ItemTypeMatcher
     // Any built-in type: the type name of an element or attribute test may also be xs:anyType, xs:anySimpleType, or xs:untyped.
     private static XdmTypeId ResolveAny(QualifiedName name, XPathStaticContext context)
     {
-        string namespaceUri;
-        if (name.Prefix is null)
-        {
-            namespaceUri = context.DefaultElementNamespace ?? string.Empty;
-        }
-        else if (!context.TryResolveNamespace(name.Prefix, out var resolved))
-        {
-            throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
-        }
-        else
-        {
-            namespaceUri = resolved ?? string.Empty;
-        }
+        var namespaceUri = ExpandTypeNamespace(name, context);
 
         // xs:dateTimeStamp belongs to XSD 1.1, which XPath 3.1 adds; before that it is not an in-scope type.
         return
@@ -286,6 +287,25 @@ internal readonly struct ItemTypeMatcher
             ? id
             : throw UnknownType(name);
     }
+
+    private static string ExpandTypeNamespace(QualifiedName name, XPathStaticContext context)
+    {
+        if (name.Prefix is null)
+        {
+            return context.DefaultElementNamespace ?? string.Empty;
+        }
+
+        // The builder stores no null namespace name for a prefix.
+        return context.TryResolveNamespace(name.Prefix, out var resolved)
+            ? resolved!
+            : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+    }
+
+    // xs:numeric is a predefined union type of XPath 3.1 (2.5.1); before that it is not an in-scope type.
+    private static bool IsNumericName(QualifiedName name, XPathStaticContext context) =>
+        context.Version == XPathVersion.V31
+        && string.Equals(name.LocalName, "numeric", StringComparison.Ordinal)
+        && string.Equals(ExpandTypeNamespace(name, context), XdmTypes.SchemaNamespace, StringComparison.Ordinal);
 
     private static bool IsDateTimeStamp(string localName) =>
         string.Equals(localName, "dateTimeStamp", StringComparison.Ordinal);
@@ -348,5 +368,6 @@ internal readonly struct ItemTypeMatcher
         Function = 5,
         Array = 6,
         Map = 7,
+        Numeric = 8,
     }
 }
