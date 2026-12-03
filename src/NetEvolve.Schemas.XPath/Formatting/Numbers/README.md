@@ -30,14 +30,16 @@ In plain XPath 2.0 without the flag the call is not bound, which the compiler re
 `DecimalFormatModel` is the immutable, validated snapshot of an `XPathDecimalFormat`: decimal separator, grouping separator, exponent
 separator, minus sign, percent, per-mille, zero digit, digit, pattern separator, infinity, and NaN. The characters that a picture reads have
 to differ (and, under the 3.1 rules, differ from every digit of the family); the zero digit has to be a character of category Nd with the
-digit value zero, checked against the Unicode version pinned by the Xml package.
+digit value zero, checked against the Unicode version pinned by the Xml package. The nine character properties of `XPathDecimalFormat` are
+strings of exactly one Unicode code point (a surrogate pair for a character outside the Basic Multilingual Plane, such as U+1D7CE as the zero
+digit); an empty string, more than one code point, and a lone surrogate make the format invalid. The picture is read by code point.
 
 The decimal formats come from the host slot `XPathEvaluationContext.Host.DecimalFormats` (#123, AP11):
 
 - the two-argument form and an empty name (XPath 3) use the unnamed format: the provider is asked for `default(XPathQName)`, and the default
   format applies when the slot is empty or has none;
 - a named format needs the slot (`XPDY0002` when it is empty) and has to be known to it (`FODF1280`, `XTDE1280`);
-- an invalid format (clashing characters, a zero digit that is no zero) is reported as `FODF1310` or `XTDE1310` when a call uses it.
+- an invalid format (a character property that is not exactly one code point, clashing characters, a zero digit that is no zero) is reported as `FODF1310` or `XTDE1310` when a call uses it.
 
 ## Values
 
@@ -50,8 +52,6 @@ allocates the digit string of the value and the analysis of the picture.
 
 ## Limitations
 
-- The characters of a decimal format are UTF-16 code units, as in `XPathDecimalFormat`; a zero digit outside the Basic Multilingual Plane
-  cannot be named.
 - A prefixed decimal format name needs the statically known namespaces, which a call does not reach (#752). The function resolves a prefix
   with the namespace context it was built with (`ForXPath3(namespaces)`), and the one in the default catalog has none, so a prefixed name is
   `FODF1280` there. An unprefixed name and `Q{uri}local` (XPath 3) work.

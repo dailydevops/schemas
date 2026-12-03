@@ -14,8 +14,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <see langword="false"/> with a default problem, which means that the problems are already reported.
 /// </summary>
 /// <remarks>
-/// Limitations: the decimal format of the XPath package holds UTF-16 code units, so a character attribute that is one character beyond
-/// the Basic Multilingual Plane is reported as not supported; the XSLT 3.0 attribute <c>exponent-separator</c> is accepted under the
+/// Limitations: the XSLT 3.0 attribute <c>exponent-separator</c> is accepted under the
 /// <c>xslt3</c> binding only, which evaluates <c>format-number</c> with the 3.1 picture rules that read it; every other binding reports it as
 /// not supported.
 /// </remarks>
@@ -134,22 +133,11 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
             attribute
                 is >= XsltDecimalFormatDeclaration.FirstStringAttribute
                     and < XsltDecimalFormatDeclaration.ExponentSeparatorAttribute
-            || value.Length == 1
+            || IsOneCharacter(value)
         )
         {
             values[attribute] = value;
             return true;
-        }
-
-        if (value.Length == 2 && char.IsHighSurrogate(value[0]) && char.IsLowSurrogate(value[1]))
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                $"The character '{value}' of the attribute '{name}' of xsl:decimal-format lies beyond the Basic Multilingual Plane and is not supported; a decimal format holds UTF-16 code units.",
-                context.Element
-            );
-            return false;
         }
 
         XsltProblems.Report(
@@ -161,4 +149,9 @@ internal sealed class XsltDecimalFormatInstruction : IXsltInstruction
         );
         return false;
     }
+
+    // One character is one code point: a single code unit, or a surrogate pair of a character beyond the Basic Multilingual Plane.
+    private static bool IsOneCharacter(string value) =>
+        (value.Length == 1 && !char.IsSurrogate(value[0]))
+        || (value.Length == 2 && char.IsHighSurrogate(value[0]) && char.IsLowSurrogate(value[1]));
 }

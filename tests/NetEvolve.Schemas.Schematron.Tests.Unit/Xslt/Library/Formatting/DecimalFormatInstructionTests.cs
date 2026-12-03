@@ -167,17 +167,28 @@ public class DecimalFormatInstructionTests
         await Assert.That(fixture.Problems.Problems).IsEmpty();
     }
 
-    // Limitation: the decimal format of the XPath package holds UTF-16 code units, so one character beyond the BMP is refused.
     [Test]
-    public async Task Compile_CharacterBeyondTheBasicMultilingualPlane_IsTheUnsupportedError()
+    public async Task Compile_CharacterBeyondTheBasicMultilingualPlane_IsOneCharacter()
     {
         var fixture = new FormatFixture();
 
         var declaration = fixture.CompileOne(Format(null, 10, "zero-digit", "\U0001D7CE"));
 
+        await Assert.That(declaration).IsNotNull();
+        await Assert.That(fixture.Problems.Problems).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("\U0001D7CE\U0001D7CF")]
+    [Arguments("\uD835")]
+    public async Task Compile_LoneSurrogateOrTwoCharacters_IsNotExactlyOneCharacter(string value)
+    {
+        var fixture = new FormatFixture();
+
+        var declaration = fixture.CompileOne(Format(null, 10, "zero-digit", value));
+
         await Assert.That(declaration).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported.ToString());
-        await Assert.That(fixture.Problems.Problems[0].Message).Contains("zero-digit");
+        await Assert.That(fixture.Problems.Problems[0].Message).Contains("not exactly one character");
     }
 
     // exponent-separator is an XSLT 3.0 attribute: the xslt2 binding, and a compile without a binding, report it as not supported.
