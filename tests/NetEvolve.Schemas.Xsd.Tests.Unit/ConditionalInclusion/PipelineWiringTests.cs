@@ -29,11 +29,11 @@ public class PipelineWiringTests
     [Test]
     public async Task Build_ConstructInsideIncludedBlock_StillYieldsTheNotYetSupportedError()
     {
-        var schema = Schema("<xs:element name=\"e\" type=\"xs:error\" vc:minVersion=\"1.0\"/>");
+        var schema = Schema("<xs:element name=\"e\" type=\"xs:precisionDecimal\" vc:minVersion=\"1.0\"/>");
 
         var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
 
-        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.NotYetSupportedError)).IsTrue();
+        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.NotYetSupportedPrecisionDecimal)).IsTrue();
     }
 
     [Test]

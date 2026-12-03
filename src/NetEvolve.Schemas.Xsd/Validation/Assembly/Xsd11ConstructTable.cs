@@ -19,8 +19,8 @@ using NetEvolve.Schemas.Xsd.Versioning.Constructs;
 /// </summary>
 /// <remarks>
 /// The rows of the strict 1.0 table (<see cref="Strict10ConstructTable"/>) are the first rows; their not-yet-supported code is the
-/// strict code plus 40, the offset that the rule codes share (NES4020 and NES4060). Two constructs have no strict 1.0 row because
-/// they are rules of a value, not of a name: the datatypes <c>xs:precisionDecimal</c> and <c>xs:error</c>, which are names that exist in 1.1 but not in the registry of the datatypes yet (DEF-52, #64).
+/// strict code plus 40, the offset that the rule codes share (NES4020 and NES4060). One construct has no strict 1.0 row because
+/// it is a rule of a value, not of a name: the datatype <c>xs:precisionDecimal</c>, a name that exists in 1.1 but not in the registry of the datatypes yet (DEF-52, #64). The type <c>xs:error</c> is registered with the built-in types of XSD 1.1 and has no row (#1431).
 /// Conditional inclusion (<c>vc:</c> attributes) is applied before the gate sees a document, so a construct inside an excluded block is not reported.
 /// </remarks>
 internal static class Xsd11ConstructTable
@@ -35,7 +35,7 @@ internal static class Xsd11ConstructTable
 
     private static List<Xsd11Construct> Create()
     {
-        var entries = new List<Xsd11Construct>(Strict10ConstructTable.Entries.Count + 2);
+        var entries = new List<Xsd11Construct>(Strict10ConstructTable.Entries.Count + 1);
         foreach (var strict in Strict10ConstructTable.Entries)
         {
             if (
@@ -79,14 +79,6 @@ internal static class Xsd11ConstructTable
                 TypeAttributes,
                 XsdRuleLookup.Find(XsdRuleCodes.NotYetSupportedPrecisionDecimal),
                 valueMatches: static (node, value) => NamesXsType(node, value, "precisionDecimal")
-            )
-        );
-        entries.Add(
-            new Xsd11Construct(
-                true,
-                TypeAttributes,
-                XsdRuleLookup.Find(XsdRuleCodes.NotYetSupportedError),
-                valueMatches: static (node, value) => NamesXsType(node, value, "error")
             )
         );
 
