@@ -51,7 +51,7 @@ internal readonly struct NumberDigits
         var roundUp = RoundsUp(kept);
         if (!roundUp)
         {
-            return new NumberDigits(TrimEnd(Digits.Substring(0, kept)), Point);
+            return new NumberDigits(TrimEnd(Digits.AsSpan(0, kept)), Point);
         }
 
         // Increment the kept digits: a run of nines carries into the next place.
@@ -69,7 +69,7 @@ internal readonly struct NumberDigits
         }
 
         digits[index]++;
-        return new NumberDigits(TrimEnd(new string(digits)), Point);
+        return new NumberDigits(TrimEnd(digits), Point);
     }
 
     // The digit after the kept ones decides: above five up, below five down, five with more digits behind it up, and a tie goes to the even kept digit.
@@ -90,14 +90,5 @@ internal readonly struct NumberDigits
         return kept > 0 && (Digits[kept - 1] - '0') % 2 == 1;
     }
 
-    private static string TrimEnd(string digits)
-    {
-        var length = digits.Length;
-        while (length > 0 && digits[length - 1] == '0')
-        {
-            length--;
-        }
-
-        return length == digits.Length ? digits : digits.Substring(0, length);
-    }
+    private static string TrimEnd(ReadOnlySpan<char> digits) => digits.TrimEnd('0').ToString();
 }
