@@ -344,6 +344,68 @@ public class CountingAutomatonTests
         await Assert.That(issues[0].Code).IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
     }
 
+    // (s1 | ... | s1000)* with s = (a){2,3}: every position carries its own list, one million of the 1,048,576 transitions.
+    private static AutomatonParticle NearlyFullCounted(int firstId)
+    {
+        var alternatives = new AutomatonParticle[1_000];
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            alternatives[i] = Seq(2, 3, El(firstId + i));
+        }
+
+        return Cho(0, Unbounded, alternatives);
+    }
+
+    private static AutomatonParticle[] Elements(int firstId, int count)
+    {
+        var leaves = new AutomatonParticle[count];
+        for (var i = 0; i < count; i++)
+        {
+            leaves[i] = El(firstId + i);
+        }
+
+        return leaves;
+    }
+
+    [Test]
+    public async Task Compile_PrivateSequenceListsAboveTheCeiling_ReportTheEngineCode()
+    {
+        var root = Seq(NearlyFullCounted(1), Cho(Elements(2_000, 100)));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Compile_SharedIterationAboveTheCeiling_ReportsTheEngineCode()
+    {
+        var root = Seq(NearlyFullCounted(1), Cho(0, Unbounded, Elements(2_000, 60_000)));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Compile_SharedSequenceChainAboveTheCeiling_ReportsTheEngineCode()
+    {
+        var root = Seq(El(1_999), Cho(Elements(2_000, 60_000)), NearlyFullCounted(1));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
     [Test]
     public async Task FlatChoiceWithManyAlternatives_UnderUnboundedMaxOccurs_IsLinear()
     {
