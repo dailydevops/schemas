@@ -251,11 +251,7 @@ internal sealed class FacetBase
             );
         }
 
-        var root = definition;
-        while (root.BaseType is { } parent)
-        {
-            root = parent;
-        }
+        var root = definition.Root;
 
         return
             string.Equals(root.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
@@ -273,11 +269,7 @@ internal sealed class FacetBase
             return Atomic(FromDefinition(item, version));
         }
 
-        var root = list;
-        while (root.BaseType is { } parent)
-        {
-            root = parent;
-        }
+        var root = list.Root;
 
         return string.Equals(root.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
             ? NameItem(root.Name.LocalName, version)

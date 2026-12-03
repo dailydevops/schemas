@@ -62,6 +62,88 @@ public class SimpleTypeDefinitionTests
     }
 
     [Test]
+    public async Task Restrict_WithoutOwnFacets_SharesTheFacetsAndTheValidatorOfTheBase()
+    {
+        var baseType = Builtin("string", DatatypeVariety.Atomic, new FakeFacet(FacetKind.Length));
+        var parent = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            baseType,
+            [new FakeFacet(FacetKind.Pattern)],
+            Reporter
+        )!;
+
+        var child = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, parent, NoFacets, Reporter)!;
+
+        await Assert.That(child.Facets).IsSameReferenceAs(parent.Facets);
+        await Assert.That(child.Validator).IsSameReferenceAs(parent.Validator);
+    }
+
+    [Test]
+    public async Task Restrict_RepeatingAFacetThatHoldsOneValue_ReplacesTheInheritedOneAfterTheBuiltInFacets()
+    {
+        IFacet builtIn = new FakeFacet(FacetKind.MaxInclusive);
+        var baseType = Builtin("int", DatatypeVariety.Atomic, builtIn);
+        IFacet first = new FakeFacet(FacetKind.MaxInclusive);
+        IFacet other = new FakeFacet(FacetKind.MinInclusive);
+        IFacet second = new FakeFacet(FacetKind.MaxInclusive);
+        var parent = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            baseType,
+            [first, other],
+            Reporter
+        )!;
+
+        var child = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, parent, [second], Reporter)!;
+
+        // The facet of the built-in datatype keeps its place, so the count of leading built-in facets stays valid.
+        await Assert.That(child.Facets).IsEquivalentTo([builtIn, other, second]);
+        await Assert.That(child.Facets[0]).IsSameReferenceAs(builtIn);
+        await Assert.That(child.Facets[2]).IsSameReferenceAs(second);
+    }
+
+    [Test]
+    public async Task Restrict_RepeatingAFacetThatHoldsManyValues_KeepsEveryOne()
+    {
+        var baseType = Builtin("string", DatatypeVariety.Atomic);
+        IFacet first = new FakeFacet(FacetKind.Pattern);
+        IFacet second = new FakeFacet(FacetKind.Pattern);
+        var parent = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            baseType,
+            [first],
+            Reporter
+        )!;
+
+        var child = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, parent, [second], Reporter)!;
+
+        await Assert.That(child.Facets).IsEquivalentTo([first, second]);
+    }
+
+    [Test]
+    public async Task Root_IsTheTypeAtTheTopOfTheRestrictionChain()
+    {
+        var baseType = Builtin("string", DatatypeVariety.Atomic);
+        var parent = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            baseType,
+            NoFacets,
+            Reporter
+        )!;
+        var child = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, parent, NoFacets, Reporter)!;
+
+        await Assert.That(baseType.Root).IsSameReferenceAs(baseType);
+        await Assert.That(child.Root).IsSameReferenceAs(baseType);
+    }
+
+    [Test]
     public async Task Restrict_Anonymous_HasNoName()
     {
         var type = SimpleTypeDefinition.Restrict(
@@ -387,8 +469,8 @@ public class SimpleTypeDefinitionTests
     [Test]
     public async Task Restrict_FacetsInheritAcrossSeveralSteps()
     {
-        var first = new FakeFacet(FacetKind.MinLength);
-        var second = new FakeFacet(FacetKind.MaxLength);
+        IFacet first = new FakeFacet(FacetKind.MinLength);
+        IFacet second = new FakeFacet(FacetKind.MaxLength);
         var root = Builtin("string", DatatypeVariety.Atomic, first);
         var middle = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, root, [second], Reporter)!;
 
