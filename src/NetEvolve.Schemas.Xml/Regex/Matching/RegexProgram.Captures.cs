@@ -35,7 +35,7 @@ public sealed partial class RegexProgram
             return TryCompile(tree, out program);
         }
 
-        var emitter = new Emitter(nodes, true, tree.Options, true);
+        using var emitter = new Emitter(tree.NodeArray, nodes.Length, true, tree.Options, true);
         emitter.Emit(tree.Root, 0);
         _ = emitter.Add(Opcode.Match, 0, 0);
         if (emitter.Error != RegexError.None)

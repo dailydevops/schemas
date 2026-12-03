@@ -41,6 +41,9 @@ public sealed class RegexTree
     /// <summary>Gets the nodes; children and siblings are indexes into this span.</summary>
     public ReadOnlySpan<RegexNode> Nodes => new(_nodes, 0, _nodeCount);
 
+    // The backing array, longer than the node count when the tree has spare capacity; the compiler reads it without a copy.
+    internal RegexNode[] NodeArray => _nodes;
+
     /// <summary>Gets the number of sets.</summary>
     public int SetCount => _sets.Length;
 
