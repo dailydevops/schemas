@@ -5,7 +5,7 @@ using System.Text.Json;
 /// <summary>
 /// Reads a BenchmarkDotNet full JSON report. With <c>allowMissingMeasurement</c> a benchmark without measurement
 /// (<c>Statistics</c> or <c>Mean</c> is null, e.g. a failed run) becomes a NaN mean and <c>-1</c> allocated bytes
-/// instead of an exception; only the summary does that, the gate still fails on such a report.
+/// instead of an exception; the summary renders it and the gate reports it as <c>MissingMeasurement</c>.
 /// </summary>
 internal static class ResultReader
 {
@@ -15,12 +15,7 @@ internal static class ResultReader
         var list = new List<BenchmarkResult>();
         foreach (var b in doc.RootElement.GetProperty("Benchmarks").EnumerateArray())
         {
-            var missing =
-                allowMissingMeasurement
-                && (
-                    b.GetProperty("Statistics").ValueKind == JsonValueKind.Null
-                    || b.GetProperty("Statistics").GetProperty("Mean").ValueKind == JsonValueKind.Null
-                );
+            var missing = allowMissingMeasurement && !HasMeasurement(b);
             list.Add(
                 new BenchmarkResult(
                     b.GetProperty("Type").GetString() ?? "",
@@ -33,4 +28,14 @@ internal static class ResultReader
         }
         return list;
     }
+
+    private static bool HasMeasurement(JsonElement b) =>
+        b.TryGetProperty("Statistics", out var stats)
+        && stats.ValueKind == JsonValueKind.Object
+        && stats.TryGetProperty("Mean", out var mean)
+        && mean.ValueKind == JsonValueKind.Number
+        && b.TryGetProperty("Memory", out var memory)
+        && memory.ValueKind == JsonValueKind.Object
+        && memory.TryGetProperty("BytesAllocatedPerOperation", out var bytes)
+        && bytes.ValueKind == JsonValueKind.Number;
 }

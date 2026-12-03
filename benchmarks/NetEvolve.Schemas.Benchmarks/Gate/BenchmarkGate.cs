@@ -35,6 +35,18 @@ internal static class BenchmarkGate
         var violations = new List<GateViolation>();
         foreach (var r in results)
         {
+            if (double.IsNaN(r.MeanNs))
+            {
+                violations.Add(
+                    new(
+                        r.Name,
+                        GateViolationKind.MissingMeasurement,
+                        $"no measurement for {r.Name}: the benchmark did not run or failed to build"
+                    )
+                );
+                continue;
+            }
+
             if (r.IsBaseline)
             {
                 continue; // The baseline is the reference, not a gated benchmark.
@@ -116,7 +128,7 @@ internal static class BenchmarkGate
             }
         }
 
-        var violations = Evaluate(ResultReader.Read(File.ReadAllText(results)), targets);
+        var violations = Evaluate(ResultReader.Read(File.ReadAllText(results), allowMissingMeasurement: true), targets);
         foreach (var v in violations)
         {
             output.WriteLine($"{v.Kind}: {v.Name}: {v.Message}");

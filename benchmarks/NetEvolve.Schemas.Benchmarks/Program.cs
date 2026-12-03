@@ -34,6 +34,12 @@ if (Environment.Version.Major > 10)
     job = job.WithToolchain(InProcessNoEmitToolchain.Instance);
 }
 
-var config = DefaultConfig.Instance.AddJob(job).AddDiagnoser(MemoryDiagnoser.Default).AddExporter(JsonExporter.Full);
+// The default 120 s build timeout is too short for the generated project on shared CI runners (it failed the run with zero benchmarks).
+var config = ManualConfig
+    .Create(DefaultConfig.Instance)
+    .WithBuildTimeout(TimeSpan.FromMinutes(10))
+    .AddJob(job)
+    .AddDiagnoser(MemoryDiagnoser.Default)
+    .AddExporter(JsonExporter.Full);
 BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
 return 0;
