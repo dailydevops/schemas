@@ -212,4 +212,136 @@ public class HamtMapTests
         await Assert.That(map.TryGet(Colliding(1), out _)).IsFalse();
         await Assert.That(map.TryGet(Key(6), out _)).IsTrue();
     }
+
+    private static string Order(HamtMap map) =>
+        string.Join(",", map.Entries().Select(static e => e.Key.TryGetInteger(out var n) ? n : -1));
+
+    private static HamtMap BuildWithSeed(int seed, int[] numbers, System.Func<int, XdmItem> key)
+    {
+        var map = HamtMap.EmptyWithSeed(seed);
+        foreach (var number in numbers)
+        {
+            map = map.Put(key(number), Value(number));
+        }
+
+        return map;
+    }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(-1234567)]
+    [Arguments(int.MaxValue)]
+    public async Task Entries_FollowTheInsertionOrder_WhateverTheHashSeed(int seed, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        int[] numbers = [42, 7, 1000, 3, 99, 12, 5, 8, 64, 1];
+        var map = BuildWithSeed(seed, numbers, Key);
+
+        await Assert.That(Order(map)).IsEqualTo(string.Join(",", numbers));
+    }
+
+    [Test]
+    public async Task Entries_OfKeysWithTheSameHash_FollowTheInsertionOrder(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = HamtMap.EmptyWithSeed(5);
+        foreach (var i in new[] { 3, 1, 4, 0, 2 })
+        {
+            map = map.Put(Colliding(i), Value(i));
+        }
+
+        var order = string.Join(",", map.Entries().Select(static e => (e.Key.TryGetInteger(out var n) ? n : 0) >> 32));
+
+        await Assert.That(order).IsEqualTo("3,1,4,0,2");
+    }
+
+    [Test]
+    public async Task Put_OnAPresentKey_KeepsItsPosition(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = BuildWithSeed(9, [5, 6, 7, 8], Key).Put(Key(6), Value(600)).Put(Key(8), Value(800));
+        var collisions = BuildWithSeed(9, [1, 2, 3], Colliding).Put(Colliding(1), Value(100));
+
+        await Assert.That(Order(map)).IsEqualTo("5,6,7,8");
+        await Assert.That(map.TryGet(Key(6), out var value) && value[0].TryGetInteger(out var n) && n == 600).IsTrue();
+        await Assert.That(collisions.Entries().Length).IsEqualTo(3);
+        await Assert.That(collisions.Entries()[0].Value[0].TryGetInteger(out var c) && c == 100).IsTrue();
+    }
+
+    [Test]
+    public async Task Remove_ThenPut_MovesTheKeyToTheEnd(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = BuildWithSeed(3, [5, 6, 7, 8], Key).Remove(Key(5));
+
+        await Assert.That(Order(map)).IsEqualTo("6,7,8");
+
+        map = map.Put(Key(5), Value(5));
+        await Assert.That(Order(map)).IsEqualTo("6,7,8,5");
+
+        map = map.Remove(Key(8)).Put(Key(9), Value(9));
+        await Assert.That(Order(map)).IsEqualTo("6,7,5,9");
+    }
+
+    [Test]
+    public async Task Remove_OfTheLastEntry_KeepsTheSeedAndRestartsTheOrder(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var seeded = HamtMap.EmptyWithSeed(77).Put(Key(1), Value(1));
+        var emptied = seeded.Remove(Key(1));
+
+        await Assert.That(emptied.Count).IsEqualTo(0);
+        await Assert.That(emptied.NextSequence).IsEqualTo(0);
+        await Assert.That(emptied.Put(Key(2), Value(2)).TryGet(Key(2), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task Entries_AfterManyRemovals_StayInInsertionOrder(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = Build(500, Key);
+        for (var i = 0; i < 500; i += 3)
+        {
+            map = map.Remove(Key(i));
+        }
+
+        var expected = Enumerable.Range(0, 500).Where(static i => i % 3 != 0).ToArray();
+
+        await Assert.That(Order(map)).IsEqualTo(string.Join(",", expected));
+    }
+
+    [Test]
+    public async Task SourceMap_KeepsItsOrder_WhenAChangedMapIsDerived(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var source = BuildWithSeed(4, [3, 1, 2], Key);
+        _ = source.Put(Key(0), Value(0)).Remove(Key(1));
+
+        await Assert.That(Order(source)).IsEqualTo("3,1,2");
+    }
+
+    [Test]
+    public async Task Put_AtTheEndOfTheSequenceNumbers_RenumbersAndKeepsTheOrder(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = BuildWithSeed(2, [4, 2, 9, 7], Key).Remove(Key(2));
+        var nearEnd = map.WithNextSequence(int.MaxValue);
+
+        var grown = nearEnd.Put(Key(1), Value(1));
+        var renumbered = map.Renumbered();
+
+        await Assert.That(Order(grown)).IsEqualTo("4,9,7,1");
+        await Assert.That(grown.NextSequence).IsEqualTo(4);
+        await Assert.That(Order(renumbered)).IsEqualTo("4,9,7");
+        await Assert.That(renumbered.NextSequence).IsEqualTo(3);
+    }
 }
