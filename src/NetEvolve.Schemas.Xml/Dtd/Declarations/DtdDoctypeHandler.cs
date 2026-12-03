@@ -84,6 +84,9 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin,
     /// <inheritdoc />
     public XmlPosition SubsetStart { private get; set; }
 
+    /// <summary>Sets whether the XML declaration of the document says <c>standalone="yes"</c>; read by the next <see cref="Handle"/>.</summary>
+    internal bool Standalone { private get; set; }
+
     /// <inheritdoc />
     public XmlErrorCode? Handle(in XmlDoctypeInfo doctype)
     {
@@ -95,7 +98,8 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin,
             _nameEdition,
             out var declarations,
             _recordFacts,
-            SubsetStart
+            SubsetStart,
+            Standalone
         );
         Declarations = declarations;
 

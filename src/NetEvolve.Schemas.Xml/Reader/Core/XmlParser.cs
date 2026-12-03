@@ -599,6 +599,11 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             origin.SubsetStart = Advance(position, span.Slice(0, parts.Subset.Start));
         }
 
+        if (_doctypeHandler is DtdDoctypeHandler dtdHandler)
+        {
+            dtdHandler.Standalone = _standalone;
+        }
+
         var error = _doctypeHandler!.Handle(in info);
         if (error is not null)
         {
