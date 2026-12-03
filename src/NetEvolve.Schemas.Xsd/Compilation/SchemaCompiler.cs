@@ -31,6 +31,13 @@ internal sealed class SchemaCompiler
     private readonly ValidationLimits _limits;
     private readonly XsdSystemXmlSchemaDeviations _deviations;
 
+    /// <summary>Initializes a new instance of the <see cref="SchemaCompiler"/> class without compatibility switches (the conformance bridge binds this constructor by reflection).</summary>
+    /// <param name="version">The XSD version; <see cref="XsdVersion.V10"/> is strict.</param>
+    /// <param name="resolver">The resolver for the documents that a schema document refers to.</param>
+    /// <param name="limits">The limits of the compilation.</param>
+    internal SchemaCompiler(XsdVersion version, IResourceResolver resolver, ValidationLimits limits)
+        : this(version, resolver, limits, XsdSystemXmlSchemaDeviations.None) { }
+
     /// <summary>Initializes a new instance of the <see cref="SchemaCompiler"/> class.</summary>
     /// <param name="version">The XSD version; <see cref="XsdVersion.V10"/> is strict.</param>
     /// <param name="resolver">The resolver for the documents that a schema document refers to.</param>
@@ -40,7 +47,7 @@ internal sealed class SchemaCompiler
         XsdVersion version,
         IResourceResolver resolver,
         ValidationLimits limits,
-        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+        XsdSystemXmlSchemaDeviations deviations
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
