@@ -11,6 +11,15 @@ internal static class SerializeErrors
     /// <summary>The method is not supported.</summary>
     internal static readonly XPathErrorCode SESU0013 = new("SESU0013");
 
+    /// <summary>A number cannot be written in the JSON grammar: NaN or an infinity.</summary>
+    internal static readonly XPathErrorCode SERE0020 = new("SERE0020");
+
+    /// <summary>A JSON object has two keys with the same string value.</summary>
+    internal static readonly XPathErrorCode SERE0022 = new("SERE0022");
+
+    /// <summary>A sequence of several items cannot be written as one JSON value.</summary>
+    internal static readonly XPathErrorCode SERE0023 = new("SERE0023");
+
     /// <summary>A serialization parameter is invalid.</summary>
     internal static readonly XPathErrorCode SEPM0016 = new("SEPM0016");
 
@@ -21,7 +30,22 @@ internal static class SerializeErrors
     /// <summary>Builds the exception for <see cref="SESU0013"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException UnsupportedMethod() =>
-        Create(SESU0013, "Only the xml, text, xhtml, and html serialization methods are supported.");
+        Create(SESU0013, "Only the xml, text, xhtml, html, json, and adaptive serialization methods are supported.");
+
+    /// <summary>Builds the exception for <see cref="SERE0020"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException NotAJsonNumber() =>
+        Create(SERE0020, "NaN and the infinities cannot be written as a JSON number.");
+
+    /// <summary>Builds the exception for <see cref="SERE0022"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException DuplicateName() =>
+        Create(SERE0022, "A map has two keys with the same string value.");
+
+    /// <summary>Builds the exception for <see cref="SERE0023"/>.</summary>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException SequenceTooLong() =>
+        Create(SERE0023, "A sequence of several items cannot be written as one JSON value.");
 
     /// <summary>Builds the exception for <see cref="SEPM0016"/>.</summary>
     /// <returns>The exception to throw.</returns>

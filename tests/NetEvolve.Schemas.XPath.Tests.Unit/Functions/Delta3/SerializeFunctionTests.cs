@@ -345,9 +345,8 @@ public class SerializeFunctionTests
     }
 
     [Test]
-    [Arguments("json")]
-    [Arguments("adaptive")]
     [Arguments("nonsense")]
+    [Arguments("jsonx")]
     public async Task Serialize_UnsupportedMethod_RaisesSesu0013(string method, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -464,7 +463,7 @@ public class SerializeFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var parameters = XdmMap
-            .Empty.Put(XdmItem.FromString("indent"), Delta3Harness.Str("yes"))
+            .Empty.Put(XdmItem.FromString("frobnicate"), Delta3Harness.Str("yes"))
             .Put(XdmItem.FromString("method"), Delta3Harness.Str("text", "xml"))
             .ToSequence();
 
