@@ -48,8 +48,8 @@ public class XsdDateTimeBigYearTests
         await Assert.That(value.ToString()).IsEqualTo(canonical);
         var digits = new string(lexical.TrimStart('-').TakeWhile(char.IsAsciiDigit).ToArray());
         var expected = BigInteger.Parse(digits, System.Globalization.CultureInfo.InvariantCulture);
-        await Assert.That(value.ExactYear).IsEqualTo(lexical.StartsWith('-') ? -expected : expected);
-        await Assert.That(value.Year).IsEqualTo(lexical.StartsWith('-') ? long.MinValue : long.MaxValue);
+        await Assert.That(value.ExactYear).IsEqualTo((lexical[0] == '-') ? -expected : expected);
+        await Assert.That(value.Year).IsEqualTo((lexical[0] == '-') ? long.MinValue : long.MaxValue);
     }
 
     [Test]
