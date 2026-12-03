@@ -109,12 +109,48 @@ namespace NetEvolve.Schemas.XPath.Api
     public abstract class XPathHostFunction
     {
         protected XPathHostFunction(NetEvolve.Schemas.XPath.Api.XPathQName name, int minArity, int maxArity) { }
+        public virtual System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.XPath.Api.XPathHostParameter> DeclaredParameters { get; }
         public virtual NetEvolve.Schemas.XPath.Api.XPathHostRequirements HostRequirements { get; }
         public int MaxArity { get; }
         public int MinArity { get; }
         public NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
         public virtual NetEvolve.Schemas.XPath.Api.XPathVersionMask Versions { get; }
         public abstract NetEvolve.Schemas.XPath.Api.XPathEvaluationStatus Invoke(ref NetEvolve.Schemas.XPath.Api.XPathFunctionCall invocation);
+    }
+    public enum XPathHostItemType
+    {
+        Item = 0,
+        Node = 1,
+        AnyAtomic = 2,
+        Numeric = 3,
+        UntypedAtomic = 4,
+        String = 5,
+        Boolean = 6,
+        Integer = 7,
+        Decimal = 8,
+        Float = 9,
+        Double = 10,
+        AnyUri = 11,
+        DateTime = 12,
+        Date = 13,
+        Time = 14,
+        Duration = 15,
+        YearMonthDuration = 16,
+        DayTimeDuration = 17,
+    }
+    public enum XPathHostOccurrence
+    {
+        ExactlyOne = 0,
+        ZeroOrOne = 1,
+        ZeroOrMore = 2,
+        OneOrMore = 3,
+    }
+    public readonly struct XPathHostParameter : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathHostParameter>
+    {
+        public XPathHostParameter(string name, NetEvolve.Schemas.XPath.Api.XPathHostItemType itemType, NetEvolve.Schemas.XPath.Api.XPathHostOccurrence occurrence = 0) { }
+        public NetEvolve.Schemas.XPath.Api.XPathHostItemType ItemType { get; }
+        public string Name { get; }
+        public NetEvolve.Schemas.XPath.Api.XPathHostOccurrence Occurrence { get; }
     }
     [System.Flags]
     public enum XPathHostRequirements

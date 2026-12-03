@@ -1,21 +1,24 @@
 namespace NetEvolve.Schemas.XPath.Functions.Binding;
 
+using System;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
-/// Puts a function of the public contract on the one call path. The contract declares no parameter types, so every parameter is
-/// <c>item()*</c> and the function receives its arguments as evaluated.
+/// Puts a function of the public contract on the one call path. A function that declares no parameters
+/// (<see cref="XPathHostFunction.DeclaredParameters"/>) gets <c>item()*</c> for every parameter and receives its arguments as evaluated; a
+/// declared list makes the function conversion rules apply (#586).
 /// </summary>
-/// <remarks>Limitation: no conversion applies to such a function until the contract can declare parameter types (#586).</remarks>
 internal sealed class HostFunctionAdapter : XPathFunction
 {
     private readonly XPathHostFunction _host;
 
     /// <summary>Initializes a new instance of the <see cref="HostFunctionAdapter"/> class.</summary>
     /// <param name="host">The function of the public contract.</param>
-    /// <exception cref="System.ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The declared parameters are more than the maximum arity or fewer than the minimum arity.</exception>
     public HostFunctionAdapter(XPathHostFunction host)
-        : base(Check(host).Name, host.MinArity, host.MaxArity, []) => _host = host;
+        : base(Check(host).Name, host.MinArity, host.MaxArity, Bind(host)) => _host = host;
 
     /// <inheritdoc />
     public override XPathVersionMask Versions => _host.Versions;
@@ -25,6 +28,26 @@ internal sealed class HostFunctionAdapter : XPathFunction
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation) => _host.Invoke(ref invocation);
+
+    private static XPathParameterType[] Bind(XPathHostFunction host)
+    {
+        var declared = host.DeclaredParameters ?? [];
+        if (declared.Count > 0 && (declared.Count < host.MinArity || declared.Count > host.MaxArity))
+        {
+            throw new InvalidOperationException(
+                $"The host function '{host.Name.LocalName}' declares {declared.Count} parameters for the arity range {host.MinArity} to {host.MaxArity}."
+            );
+        }
+
+        var bound = new XPathParameterType[declared.Count];
+        for (var i = 0; i < bound.Length; i++)
+        {
+            // The public enumerations share their values with the internal ones; a test pins that.
+            bound[i] = new XPathParameterType((XPathItemType)declared[i].ItemType, (Occurrence)declared[i].Occurrence);
+        }
+
+        return bound;
+    }
 
     private static XPathHostFunction Check(XPathHostFunction host)
     {
