@@ -21,6 +21,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
 
     private readonly int _maxDistinctNames;
     private readonly NameHash? _hash;
+    private readonly uint _seed;
     private string[] _strings;
     private int[] _hashes;
     private int[] _buckets; // symbol + 1; zero is an empty slot
@@ -34,13 +35,14 @@ public sealed class SpanInterningNameTable : XmlNameTable
     public SpanInterningNameTable(int maxDistinctNames, int initialCapacity = 64)
         : this(maxDistinctNames, initialCapacity, null) { }
 
-    internal SpanInterningNameTable(int maxDistinctNames, int initialCapacity, NameHash? hash)
+    internal SpanInterningNameTable(int maxDistinctNames, int initialCapacity, NameHash? hash, uint? seed = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxDistinctNames, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(initialCapacity, 1);
 
         _maxDistinctNames = maxDistinctNames;
         _hash = hash;
+        _seed = seed ?? HashSeed.Next();
 
         var capacity = Math.Min(initialCapacity, maxDistinctNames);
         var buckets = MinBuckets;
@@ -131,7 +133,7 @@ public sealed class SpanInterningNameTable : XmlNameTable
     /// <inheritdoc />
     public override void Freeze() => _frozen = true;
 
-    private int ComputeHash(ReadOnlySpan<char> text) => _hash is null ? Fnv1a(text) : _hash(text);
+    private int ComputeHash(ReadOnlySpan<char> text) => _hash is null ? HashSeed.Fnv1a(text, _seed) : _hash(text);
 
     private bool Find(ReadOnlySpan<char> text, int hash, out XmlSymbol symbol)
     {
@@ -176,14 +178,6 @@ public sealed class SpanInterningNameTable : XmlNameTable
         }
     }
 
-    internal static int Fnv1a(ReadOnlySpan<char> text)
-    {
-        var hash = 2166136261u;
-        foreach (var c in text)
-        {
-            hash = (hash ^ c) * 16777619u;
-        }
-
-        return (int)(hash ^ (hash >> 15));
-    }
+    // Unseeded hash kept for the concurrent table and its snapshots, which do not take a per-instance seed.
+    internal static int Fnv1a(ReadOnlySpan<char> text) => HashSeed.Fnv1a(text, 0);
 }
