@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Tests.Unit.Compilation;
+﻿namespace NetEvolve.Schemas.Xsd.Tests.Unit.Compilation;
 
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xsd.Compilation;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
@@ -227,13 +228,60 @@ public class FacetFactoryTests
     }
 
     [Test]
+    [Arguments("xs:QName")]
+    [Arguments("xs:NOTATION")]
+    public async Task Enumeration_OfQNameAndNotation_IsCarriedAsATypedFacetResolvedAtTheFacetElement(string baseType)
+    {
+        var facets = Facets(
+            baseType,
+            "<xs:enumeration xmlns:q=\"urn:other\" value=\" q:a \"/><xs:enumeration value=\"t:b\"/>"
+                + "<xs:enumeration value=\"c\"/><xs:enumeration value=\"x:unbound\"/><xs:enumeration value=\"!\"/>"
+        );
+        var facet = (QNameEnumerationFacet)facets.Single();
+
+        await Assert.That(facet.Kind).IsEqualTo(FacetKind.Enumeration);
+        await Assert.That(facet.IsSatisfiedBy(Name("p:a", ("p", "urn:other")))).IsTrue();
+        await Assert.That(facet.IsSatisfiedBy(Name("u:b", ("u", "urn:t")))).IsTrue();
+        await Assert.That(facet.IsSatisfiedBy(Name("c"))).IsTrue();
+        await Assert.That(facet.IsSatisfiedBy(Name("p:a", ("p", "urn:t")))).IsFalse();
+        await Assert.That(facet.IsSatisfiedBy(Name("unbound"))).IsFalse();
+    }
+
+    [Test]
+    public async Task Enumeration_OfQNameWithNoResolvableValue_IsLeftOut()
+    {
+        var none = Facets("xs:QName", "<xs:enumeration value=\"x:unbound\"/><xs:enumeration value=\"a:\"/>");
+
+        await Assert.That(none).IsEmpty();
+    }
+
+    private static XsdQName Name(string lexical, params (string Prefix, string Uri)[] bindings) =>
+        XsdQName.Parse(lexical.AsSpan(), new Bindings(bindings)).Value;
+
+    private sealed class Bindings((string Prefix, string Uri)[] entries) : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            foreach (var (p, uri) in entries)
+            {
+                if (prefix.SequenceEqual(p.AsSpan()))
+                {
+                    namespaceName = uri;
+                    return true;
+                }
+            }
+
+            namespaceName = null;
+            return false;
+        }
+    }
+
+    [Test]
     public async Task Facets_OfAFamilyThatDoesNotCarryThem_AreLeftOut()
     {
-        var enumerated = Facets("xs:QName", "<xs:enumeration value=\"a\"/>");
         var digits = Facets("xs:string", "<xs:totalDigits value=\"2\"/>");
         var bound = Facets("xs:boolean", "<xs:minInclusive value=\"true\"/>");
 
-        await Assert.That(enumerated).IsEmpty();
         await Assert.That(digits).IsEmpty();
         await Assert.That(bound).IsEmpty();
     }

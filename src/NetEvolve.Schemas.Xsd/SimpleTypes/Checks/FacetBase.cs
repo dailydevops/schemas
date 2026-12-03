@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
@@ -81,6 +82,22 @@ internal sealed class FacetBase
 
             return false;
         }
+    }
+
+    /// <summary>Determines whether a name satisfies every <c>QName</c> or <c>NOTATION</c> enumeration that the base type carries.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <returns><see langword="true"/> when the base type has no such enumeration, or every one lists the name.</returns>
+    internal bool AdmitsName(XsdQName name)
+    {
+        for (var i = 0; i < _facets.Count; i++)
+        {
+            if (_facets[i] is QNameEnumerationFacet facet && !facet.IsSatisfiedBy(name))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Describes a base type.</summary>

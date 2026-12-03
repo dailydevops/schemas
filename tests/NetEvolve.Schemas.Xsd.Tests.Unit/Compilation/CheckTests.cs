@@ -285,6 +285,49 @@ public class CheckTests
         await Assert.That(Codes(compilation)).IsEquivalentTo([XsdRuleCodes.EnumerationValidRestriction]);
     }
 
+    private static string Enumerated(string baseType, string name, string facets) =>
+        $"<xs:simpleType name=\"{name}\"><xs:restriction base=\"{baseType}\">{facets}</xs:restriction></xs:simpleType>";
+
+    private const string Notations =
+        "<xs:notation name=\"png\" public=\"p\"/><xs:notation name=\"jpeg\" public=\"j\"/><xs:notation name=\"gif\" public=\"g\"/>";
+
+    private const string QNameBase = "<xs:enumeration value=\"t:a\"/><xs:enumeration value=\"t:b\"/>";
+
+    private const string NotationBase = "<xs:enumeration value=\"t:png\"/><xs:enumeration value=\"t:jpeg\"/>";
+
+    [Test]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration value=\"t:a\"/>", true)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration value=\"t:a\"/><xs:enumeration value=\"t:b\"/>", true)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration value=\"t:c\"/>", false)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration xmlns:z=\"urn:t\" value=\"z:a\"/>", true)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration xmlns:t=\"urn:other\" value=\"t:a\"/>", false)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration value=\"a\"/>", false)]
+    [Arguments("xs:QName", "", QNameBase, "<xs:enumeration value=\"t:a\"/><xs:enumeration value=\"t:c\"/>", false)]
+    [Arguments("xs:NOTATION", Notations, NotationBase, "<xs:enumeration value=\"t:png\"/>", true)]
+    [Arguments(
+        "xs:NOTATION",
+        Notations,
+        NotationBase,
+        "<xs:enumeration value=\"t:jpeg\"/><xs:enumeration value=\"t:png\"/>",
+        true
+    )]
+    [Arguments("xs:NOTATION", Notations, NotationBase, "<xs:enumeration value=\"t:gif\"/>", false)]
+    public async Task QNameAndNotation_RestrictionOfARestriction_IsCheckedAgainstTheEnumerationOfTheBase(
+        string family,
+        string declarations,
+        string baseFacets,
+        string derivedFacets,
+        bool valid
+    )
+    {
+        var compilation = Compile(
+            Schema(declarations + Enumerated(family, "b", baseFacets) + Enumerated("t:b", "d", derivedFacets))
+        );
+
+        await Assert.That(Codes(compilation).Count).IsEqualTo(valid ? 0 : 1);
+        await Assert.That(Codes(compilation).Contains(XsdRuleCodes.EnumerationValidRestriction)).IsEqualTo(!valid);
+    }
+
     [Test]
     [Arguments(
         "<xs:simpleType name=\"b\"><xs:restriction base=\"xs:NOTATION\"><xs:enumeration value=\"t:png\"/></xs:restriction></xs:simpleType><xs:notation name=\"png\" public=\"p\"/>"

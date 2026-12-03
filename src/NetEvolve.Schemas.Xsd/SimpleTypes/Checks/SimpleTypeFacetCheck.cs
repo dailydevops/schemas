@@ -322,6 +322,11 @@ internal static class SimpleTypeFacetCheck
                 if (
                     !_assessor.Assess(_baseType, _step[i].Value.AsSpan(), out _).IsValid
                     || (
+                        _facts.Primitive is PrimitiveKind.QName or PrimitiveKind.Notation
+                        && QNameLiteral.TryResolve(_step[i], out var name)
+                        && !_facts.AdmitsName(name)
+                    )
+                    || (
                         _version == XsdVersion.V10
                         && _facts.Primitive == PrimitiveKind.AnyUri
                         && !AnyUriReference.IsValid(_step[i].Value.AsSpan())
