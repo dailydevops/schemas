@@ -100,7 +100,17 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         out RegexProgram? program
-    ) => Compile(nodes, root, sets, dialect, RegexOptions.None, MaxProgramSize, out program);
+    ) =>
+        Compile(
+            nodes.ToArray(),
+            nodes.Length,
+            root,
+            sets.ToArray(),
+            dialect,
+            RegexOptions.None,
+            MaxProgramSize,
+            out program
+        );
 
     /// <summary>Compiles the tree of a parsed pattern for the dialect and with the options it was parsed with.</summary>
     /// <param name="tree">The tree.</param>
@@ -122,13 +132,23 @@ public sealed partial class RegexProgram : IRegexMatcher
             sets[i] = tree.GetSet(i);
         }
 
-        return Compile(tree.Nodes, tree.Root, sets, tree.Dialect, tree.Options, counterThreshold, out program);
+        return Compile(
+            tree.NodeArray,
+            tree.Nodes.Length,
+            tree.Root,
+            sets,
+            tree.Dialect,
+            tree.Options,
+            counterThreshold,
+            out program
+        );
     }
 
     private static RegexError Compile(
-        ReadOnlySpan<RegexNode> nodes,
+        RegexNode[] nodeArray,
+        int nodeCount,
         int root,
-        ReadOnlySpan<RegexCharacterSet> sets,
+        RegexCharacterSet[] sets,
         RegexDialect dialect,
         RegexOptions options,
         int counterThreshold,
@@ -136,9 +156,10 @@ public sealed partial class RegexProgram : IRegexMatcher
     )
     {
         program = null;
+        var nodes = new ReadOnlySpan<RegexNode>(nodeArray, 0, nodeCount);
         var xpath = dialect == RegexDialect.XPath;
         var backtracking = xpath && HasBackReference(nodes);
-        var emitter = new Emitter(nodes, xpath, options, backtracking, counterThreshold);
+        using var emitter = new Emitter(nodeArray, nodeCount, xpath, options, backtracking, counterThreshold);
         emitter.Emit(root, 0);
         _ = emitter.Add(Opcode.Match, 0, 0);
 
@@ -158,7 +179,7 @@ public sealed partial class RegexProgram : IRegexMatcher
         var captureSlots = 2 * (groups + 1);
         program = new RegexProgram(
             emitter.ToArray(),
-            sets.ToArray(),
+            sets,
             dialect,
             backtracking,
             captureSlots,
