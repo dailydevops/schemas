@@ -26,10 +26,15 @@ public readonly record struct RegexSyntax
         Names = names;
         Options = options;
         LegacyUnicode = false;
+        Xsd11Classes = false;
     }
 
     internal RegexSyntax(RegexDialect dialect, NameEdition names, bool legacyUnicode)
-        : this(dialect, names, RegexOptions.None) => LegacyUnicode = legacyUnicode;
+        : this(dialect, names, RegexOptions.None)
+    {
+        LegacyUnicode = legacyUnicode;
+        Xsd11Classes = dialect == RegexDialect.Xsd && !legacyUnicode;
+    }
 
     /// <summary>Gets the dialect.</summary>
     public RegexDialect Dialect { get; }
@@ -43,4 +48,8 @@ public readonly record struct RegexSyntax
     // XSD 1.0 mode: category and block escapes follow Unicode 3.1 instead of the pinned current version. Not public API;
     // only the XSD pattern facet sets it.
     internal bool LegacyUnicode { get; }
+
+    // XSD 1.1 mode of the XSD pattern facet: a hyphen may stand between the members of a character class, and a block name that
+    // is not known stands for all characters (Datatypes 1.1, appendix G). Not public API.
+    internal bool Xsd11Classes { get; }
 }

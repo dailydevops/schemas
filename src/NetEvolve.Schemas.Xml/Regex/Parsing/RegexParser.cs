@@ -163,6 +163,7 @@ public static class RegexParser
         private readonly ReadOnlySpan<char> _p;
         private readonly NameEdition _names;
         private readonly bool _legacyUnicode;
+        private readonly bool _xsd11Classes;
         private readonly RegexDialect _dialect;
         private readonly RegexOptions _options;
         private readonly int[]? _map;
@@ -195,6 +196,7 @@ public static class RegexParser
             _p = pattern;
             _names = syntax.Names;
             _legacyUnicode = syntax.LegacyUnicode;
+            _xsd11Classes = syntax.Xsd11Classes;
             _dialect = syntax.Dialect;
             _options = syntax.Options;
             _map = map;
@@ -909,7 +911,8 @@ public static class RegexParser
                         continue;
                     }
 
-                    if (!builder.IsEmpty && next != ']')
+                    // XSD 1.1: a hyphen between members is a literal member, but a hyphen after a hyphen is not ([--z]).
+                    if (!builder.IsEmpty && next != ']' && (!_xsd11Classes || _p[_pos - 1] == '-'))
                     {
                         SetError(RegexError.InvalidCharacterClass, _pos);
                         return false;
@@ -1124,8 +1127,14 @@ public static class RegexParser
 
             var name = _p.Slice(_pos + 1, close - 1);
             _pos += close + 1;
-            set =
-                name.Length > 2 && name[0] == 'I' && name[1] == 's' ? BlockRanges(name.Slice(2)) : CategoryRanges(name);
+            var isBlock = name.Length > 2 && name[0] == 'I' && name[1] == 's';
+            set = isBlock ? BlockRanges(name.Slice(2)) : CategoryRanges(name);
+            if (set is null && isBlock && _xsd11Classes)
+            {
+                // XSD 1.1: a block name that is not known stands for all characters.
+                set = [0, RegexSetMath.MaxCodePoint];
+            }
+
             if (set is null)
             {
                 SetError(RegexError.UnknownCategoryOrBlock, start);

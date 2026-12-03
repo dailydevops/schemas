@@ -17,22 +17,6 @@ msMeta-DataTypes_w3c	1.1/anyURI_a001_1336/anyURI_a001_1336.v	#2152	A schema loca
 msMeta-DataTypes_w3c	1.1/anyURI_a002_1337/anyURI_a002_1337.v	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Element_w3c	1.1/elemZ016/elemZ016.i	#2155	The validator reports NES4604 (The value 'Address' is already the ID of another element or attribute) where the suite expects a valid instance.
 msMeta-IdentityConstraint_w3c	1.1/idZ011/idZ011.i	#2150	The schema of the group builds (an ID-typed declaration may have a value constraint in XSD 1.1); the instance outcome still differs from the suite, in the handling of ID and IDREF values that come from a value constraint.
-msMeta-Regex_w3c	1.1/reF20/reF20.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
-msMeta-Regex_w3c	1.1/reF21/reF21.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
-msMeta-Regex_w3c	1.1/reF22/reF22.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
-msMeta-Regex_w3c	1.1/reF23/reF23.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 5)).
-msMeta-Regex_w3c	1.1/reG26/reG26.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG27/reG27.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG28/reG28.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG29/reG29.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG30/reG30.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG31/reG31.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG32/reG32.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reG33/reG33.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reH19/reH19.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reH20/reH20.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reH21/reH21.i	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-msMeta-Regex_w3c	1.1/reK88/reK88.v	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 0)).
 msMeta-Schema_w3c	1.1/schD7/schD7.v	#2152	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Schema_w3c	1.1/schU4/schU4.i	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schU5/schU5.i	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
@@ -92,8 +76,6 @@ saxonMeta-Open	1.1/open021/open021.v1.xml	#762	The schema of the group does not 
 saxonMeta-Open	1.1/open022/open022.v1.xml	#762	The schema of the group does not build, so the instance is not validated: NES4309 (The open content of a restriction must not allow more than the open content of its base type).
 saxonMeta-Override	1.1/over015/over015.n02.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple016/simple016.n01.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple045/simple045.n01.xml	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
-saxonMeta-Simple	1.1/simple045/simple045.v01.xml	#2151	The schema of the group does not build, so the instance is not validated: NES4127 (The pattern is not a valid regular expression (position 4)).
 saxonMeta-Simple	1.1/simple050/simple050.v02.xml	#2156	The validator reports NES4602 (The type '{http://www.w3.org/2001/XMLSchema}date' of attribute xsi:type of element 'e' is not validly derived from the type '{http://www.w3.org/200...) where the suite expects a valid instance.
 saxonMeta-Simple	1.1/simple085/simple085.v01.xml	#2156	The validator reports NES4620 (The value '  Hello           world' of element 'elem' is not valid: None) where the suite expects a valid instance.
 saxonMeta-Wild	1.1/wild061/wild061.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
