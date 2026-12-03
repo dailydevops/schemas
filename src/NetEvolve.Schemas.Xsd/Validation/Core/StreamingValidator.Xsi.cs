@@ -33,6 +33,7 @@ internal sealed partial class StreamingValidator
             if (result.Status == XsiTypeStatus.Resolved)
             {
                 type = result.Type;
+                DemandListeners(result.Name);
             }
             else
             {

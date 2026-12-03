@@ -13,8 +13,9 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// <remarks>
 /// A type that derives from one of them names it as its base, a list names it as its item type, and a union as a member type, so
 /// the names in the <c>type</c>, <see langword="base"/>, <c>itemType</c>, and <c>memberTypes</c> attributes cover every use. Limitation: the
-/// scan is conservative and counts a definition that no declaration uses; an instance whose <c>xsi:type</c> names one of these
-/// built-in types while the schema never names it is not checked, because the built-in type is not part of the schema.
+/// scan is conservative and counts a definition that no declaration uses. An instance whose <c>xsi:type</c> names one of these
+/// built-in types while the schema never names it is not covered by the scan, because the built-in type is not part of the schema; the
+/// validator adds the listener to the run at the element that carries the <c>xsi:type</c> (#898).
 /// </remarks>
 internal static class ListenerDemand
 {

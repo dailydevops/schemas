@@ -252,11 +252,8 @@ internal sealed partial class StreamingValidator : IXmlSink
             _onDoctype[i].Doctype(declarations);
         }
 
-        // A listener that a hint adds later has not seen the declarations.
-        if (_hints is not null)
-        {
-            _declarations = declarations;
-        }
+        // A listener that a hint or an xsi:type adds later has not seen the declarations; keeping the reference allocates nothing.
+        _declarations = declarations;
     }
 
     private static ValidationListener[] Interested(List<ValidationListener> listeners, ListenerInterest hook)
