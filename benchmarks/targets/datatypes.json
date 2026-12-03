@@ -490,7 +490,5 @@
     "meanNs": 64.0,
     "allocatedBytes": 0,
     "baselineRatio": 1.3
-  },
-  { "name": "WhitespaceBenchmarks.ValidateBase64(Layout=Unwrapped)", "meanNs": 200.4, "allocatedBytes": 0 },
-  { "name": "WhitespaceBenchmarks.ValidateBase64(Layout=Wrapped)", "meanNs": 1708.0, "allocatedBytes": 40 }
+  }
 ]
