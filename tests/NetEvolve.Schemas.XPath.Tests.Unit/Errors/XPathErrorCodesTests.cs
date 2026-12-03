@@ -84,6 +84,7 @@ public class XPathErrorCodesTests
         "FOJS0005",
         "FOJS0006",
         "FOJS0007",
+        "FOAP0001",
         "FOAY0001",
         "FOAY0002",
     ];

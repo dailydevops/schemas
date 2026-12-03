@@ -336,8 +336,8 @@ internal static class ArrayBodies
         return Return(ref invocation, XdmSequence.Create(items.ToArray()));
     }
 
-    // A stable merge sort of the positions: equal keys keep their order, which array:sort requires and Array.Sort does not give.
-    private static void MergeSort(int[] values, int[] scratch, int start, int end, IComparer<int> comparer)
+    // A stable merge sort of the positions: equal keys keep their order, which array:sort and fn:sort require and Array.Sort does not give.
+    internal static void MergeSort(int[] values, int[] scratch, int start, int end, IComparer<int> comparer)
     {
         if (end - start < 2)
         {
@@ -418,7 +418,7 @@ internal static class ArrayBodies
     }
 
     // Orders two keys, which are sequences of atomic values: item by item, and a shorter key before a longer one that starts with it.
-    private sealed class KeyComparer(XdmSequence[] keys, XPathEvaluationContext context, XPathCollation collation)
+    internal sealed class KeyComparer(XdmSequence[] keys, XPathEvaluationContext context, XPathCollation collation)
         : IComparer<int>
     {
         public int Compare(int x, int y)
