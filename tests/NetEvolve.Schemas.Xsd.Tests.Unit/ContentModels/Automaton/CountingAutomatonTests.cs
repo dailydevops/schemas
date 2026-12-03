@@ -330,11 +330,11 @@ public class CountingAutomatonTests
     [Test]
     public async Task Compile_AboveTheTransitionCeiling_ReportsTheEngineCode()
     {
-        // (a1 | ... | a2000)*: every position follows every position, 4 million pairs.
+        // (s1 | ... | s2000)* with s = (a){2,3}: a position that leaves a counted member carries its own list, 4 million pairs.
         var leaves = new AutomatonParticle[2000];
         for (var i = 0; i < leaves.Length; i++)
         {
-            leaves[i] = El(i + 1);
+            leaves[i] = Seq(2, 3, El(i + 1));
         }
 
         var result = Compile(Cho(0, Unbounded, leaves), out var collector);
@@ -342,6 +342,157 @@ public class CountingAutomatonTests
 
         await Assert.That(result).IsNull();
         await Assert.That(issues[0].Code).IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    // (s1 | ... | s1000)* with s = (a){2,3}: every position carries its own list, one million of the 1,048,576 transitions.
+    private static AutomatonParticle NearlyFullCounted(int firstId)
+    {
+        var alternatives = new AutomatonParticle[1_000];
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            alternatives[i] = Seq(2, 3, El(firstId + i));
+        }
+
+        return Cho(0, Unbounded, alternatives);
+    }
+
+    private static AutomatonParticle[] Elements(int firstId, int count)
+    {
+        var leaves = new AutomatonParticle[count];
+        for (var i = 0; i < count; i++)
+        {
+            leaves[i] = El(firstId + i);
+        }
+
+        return leaves;
+    }
+
+    [Test]
+    public async Task Compile_PrivateSequenceListsAboveTheCeiling_ReportTheEngineCode()
+    {
+        var root = Seq(NearlyFullCounted(1), Cho(Elements(2_000, 100)));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Compile_SharedIterationAboveTheCeiling_ReportsTheEngineCode()
+    {
+        var root = Seq(NearlyFullCounted(1), Cho(0, Unbounded, Elements(2_000, 60_000)));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Compile_SharedSequenceChainAboveTheCeiling_ReportsTheEngineCode()
+    {
+        var root = Seq(El(1_999), Cho(Elements(2_000, 60_000)), NearlyFullCounted(1));
+
+        var result = Compile(root, out var collector);
+
+        await Assert.That(result).IsNull();
+        await Assert
+            .That(collector.ToResult().Issues[0].Code)
+            .IsEqualTo(XsdRuleCodes.ContentModelTransitionCeilingExceeded);
+    }
+
+    [Test]
+    public async Task FlatChoiceWithManyAlternatives_UnderUnboundedMaxOccurs_IsLinear()
+    {
+        var leaves = new AutomatonParticle[1_024];
+        for (var i = 0; i < leaves.Length; i++)
+        {
+            leaves[i] = El(i + 1);
+        }
+
+        var m = Compile(Cho(1, Unbounded, leaves));
+
+        // One stored transition per alternative for the start state and one list shared by all positions.
+        await Assert.That(m.TransitionCount).IsEqualTo(2 * leaves.Length);
+        await Assert.That(Accepts(m)).IsFalse();
+        await Assert.That(Accepts(m, 1)).IsTrue();
+        await Assert.That(Accepts(m, 1_024, 1, 512, 1_024)).IsTrue();
+        await Assert.That(Accepts(m, 1, 1_025)).IsFalse();
+        await Assert.That(Accepts(m, 7, 1_024, 7)).IsTrue();
+    }
+
+    [Test]
+    public async Task LongRunOfOptionalElements_IsLinear()
+    {
+        var members = new AutomatonParticle[1_450];
+        for (var i = 0; i < members.Length; i++)
+        {
+            members[i] = El(i + 1, 0, 1);
+        }
+
+        var m = Compile(Seq(members));
+
+        // The start state lists every member and the list of a member is the tail of the list of the member before it.
+        await Assert.That(m.TransitionCount).IsEqualTo((2 * members.Length) - 1);
+        await Assert.That(Accepts(m)).IsTrue();
+        await Assert.That(Accepts(m, 1, 2, 1_450)).IsTrue();
+        await Assert.That(Accepts(m, 700, 1_449)).IsTrue();
+        await Assert.That(Accepts(m, 1_450)).IsTrue();
+        await Assert.That(Accepts(m, 2, 1)).IsFalse();
+        await Assert.That(Accepts(m, 5, 5)).IsFalse();
+        await Assert.That(Accepts(m, 1_451)).IsFalse();
+    }
+
+    [Test]
+    public async Task FlatChoiceWithManyAlternatives_MatchesWildcardsAfterTheElements()
+    {
+        var any = new FakeWildcard([], XsdProcessContents.Lax, "urn:x");
+        var leaves = new AutomatonParticle[1_024];
+        for (var i = 0; i < leaves.Length - 1; i++)
+        {
+            leaves[i] = El(i + 1);
+        }
+
+        leaves[^1] = AutomatonParticle.Wildcard(1, 1, any);
+        var run = Compile(Cho(1, Unbounded, leaves)).CreateRun();
+
+        var element = run.TryStep(3, new XPathQName("", "e3"), out var matchedElement);
+        var wildcard = run.TryStep(-1, new XPathQName("urn:x", "other"), out var matchedWildcard);
+        var refused = run.TryStep(-1, new XPathQName("urn:y", "other"), out _);
+
+        await Assert.That(element).IsTrue();
+        await Assert.That(matchedElement.IsWildcard).IsFalse();
+        await Assert.That(wildcard).IsTrue();
+        await Assert.That(matchedWildcard.IsWildcard).IsTrue();
+        await Assert.That(refused).IsFalse();
+    }
+
+    [Test]
+    public async Task OptionalRun_WithACountedMemberInside_KeepsTheExitsOfThatMember()
+    {
+        // (a?, (b){2,3}, c?, d): the exit of the counted member is on every move that leaves it.
+        var m = Compile(Seq(El(A, 0, 1), Seq(2, 3, El(B)), El(C, 0, 1), El(D)));
+
+        await Assert.That(Accepts(m, B, B, D)).IsTrue();
+        await Assert.That(Accepts(m, A, B, B, B, C, D)).IsTrue();
+        await Assert.That(Accepts(m, A, B, D)).IsFalse();
+        await Assert.That(Accepts(m, B, B, B, B, D)).IsFalse();
+    }
+
+    [Test]
+    public async Task RepeatedChoice_WithACountedAlternative_KeepsTheExitsOfThatAlternative()
+    {
+        // ((a){2,3} | b)*: leaving a run of a needs two of them, and the loop of b needs none.
+        var m = Compile(Cho(0, Unbounded, Seq(2, 3, El(A)), El(B)));
+
+        await Assert.That(Accepts(m, A, A, B, B, A, A, A)).IsTrue();
+        await Assert.That(Accepts(m, A, B)).IsFalse();
+        await Assert.That(Accepts(m, B, B, B)).IsTrue();
     }
 
     [Test]

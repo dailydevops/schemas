@@ -360,6 +360,36 @@ public class DeterminismCheckTests
     }
 
     [Test]
+    public async Task FlatChoiceWithManyAlternatives_UnderUnboundedMaxOccurs_IsDeterministic()
+    {
+        var alternatives = new AutomatonParticle[1_024];
+        for (var i = 0; i < alternatives.Length; i++)
+        {
+            alternatives[i] = El(i + 1);
+        }
+
+        var outcome = Check(Cho(1, Unbounded, alternatives));
+
+        await Assert.That(outcome.Deterministic).IsTrue();
+        await Assert.That(outcome.Issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task LongRunOfOptionalElements_IsDeterministic()
+    {
+        var members = new AutomatonParticle[1_450];
+        for (var i = 0; i < members.Length; i++)
+        {
+            members[i] = El(i + 1, 0, 1);
+        }
+
+        var outcome = Check(Seq(members));
+
+        await Assert.That(outcome.Deterministic).IsTrue();
+        await Assert.That(outcome.Issues).IsEmpty();
+    }
+
+    [Test]
     public async Task Check_RejectsANullTerm()
     {
         var root = Seq(El(A), El(B));

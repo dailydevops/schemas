@@ -111,7 +111,7 @@ public class ContentSubsumptionLimitTests
     }
 
     [Test]
-    public async Task ContentModel_WithMoreTransitionsThanTheAutomatonAccepts_IsUndecided()
+    public async Task ContentModel_WithAFlatRunOfOptionalMembers_IsComparedWithoutTheTransitionCeiling()
     {
         var members = new Particle[1500];
         for (var i = 0; i < members.Length; i++)
@@ -119,7 +119,7 @@ public class ContentSubsumptionLimitTests
             members[i] = El($"e{i}", 0, 1);
         }
 
-        await AssertVerdict(Seq(members), El("a"), SubsumptionVerdict.Undecided);
+        await AssertVerdict(Seq(members), El("a"), SubsumptionVerdict.NotSubsumed);
     }
 
     private static Particle Doubled(Particle leaf)

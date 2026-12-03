@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
+﻿namespace NetEvolve.Schemas.Xsd.Derivation.Subsumption11;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas;
@@ -185,29 +185,36 @@ internal sealed class SubsumptionSide
             actions[count + j] = new(AutomatonActionKind.Exit, j, member.MinOccurs, 0);
         }
 
-        var sourceStart = new int[count + 2];
-        var transitions = new AutomatonTransition[(count + 1) * count];
+        // Every source moves to every member with the same list, which the sources share.
+        var headStart = new int[count + 2];
+        var heads = new int[count + 1];
+        var transitions = new AutomatonTransition[count];
+        for (var j = 0; j < count; j++)
+        {
+            transitions[j] = new(j, j, 1);
+        }
+
         var finalStart = new int[count + 1];
         var finalCount = new int[count + 1];
         for (var source = 0; source <= count; source++)
         {
-            sourceStart[source] = source * count;
+            headStart[source] = source;
             finalStart[source] = count;
             finalCount[source] = count;
-            for (var j = 0; j < count; j++)
-            {
-                transitions[(source * count) + j] = new(j, j, 1);
-            }
         }
 
-        sourceStart[count + 1] = (count + 1) * count;
+        headStart[count + 1] = count + 1;
 
         // The empty content of an optional group ends at the start state, whatever the minimums of the members.
         finalCount[0] = Root.MinOccurs == 0 ? 0 : count;
         Automaton = new CountingAutomaton(
             names,
             wildcards,
-            sourceStart,
+            headStart,
+            heads,
+            [0],
+            [count],
+            [-1],
             transitions,
             actions,
             finalStart,
