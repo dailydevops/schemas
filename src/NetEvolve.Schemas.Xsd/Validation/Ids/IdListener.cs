@@ -36,8 +36,9 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <para>
 /// Limitations: memory grows with the number of IDs and unresolved references, bounded only by the size of the input. The value of
 /// an ID, IDREF, or NOTATION is collapsed (leading and trailing white space is dropped) before it is used. An ID that comes from
-/// a default or fixed value is registered like any other (XSD 1.1 allows a value constraint on an ID type). A NOTATION value is resolved without a namespace context (#604): an unprefixed name is looked
-/// up in no namespace, which is where the compatibility rule of the datatypes specification places notations, and a value with a
+/// a default or fixed value is registered like any other (XSD 1.1 allows a value constraint on an ID type). A NOTATION value is
+/// resolved without a namespace context (#604): an unprefixed name is looked up in no namespace, which is where the compatibility
+/// rule of the datatypes specification places notations, and a value with a
 /// bound prefix is not assessed (an unbound one is reported as cvc-resolve-instance). The notation declarations of the schema are
 /// components (#751), so a name that no declaration has in no namespace is reported. An element or attribute that the validator
 /// does not hand to the listeners (a skipped or rejected subtree) takes no part. Under XSD 1.0, every ID attribute after the
