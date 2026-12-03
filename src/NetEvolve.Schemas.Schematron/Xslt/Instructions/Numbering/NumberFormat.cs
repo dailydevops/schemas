@@ -98,7 +98,8 @@ internal sealed class NumberFormat
 
         if (tokens.Count == 0)
         {
-            // No token: the whole string is the prefix and the token is 1.
+            // No token: the single non-alphanumeric string is both prefix and suffix, and the token is 1 (XSLT 2.0 section 12.3).
+            suffix = prefix;
             if (!TryParseToken("1", groupingSeparator, groupingSize, ordinal, out var one, out problem))
             {
                 return false;
