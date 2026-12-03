@@ -15,11 +15,7 @@ ibmMeta-idIDREF	1.1/s3_3_4v26/s3_3_4v26s	-	The compilation reports NES4300 (A de
 ibmMeta-idIDREF	1.1/s3_3_4v27/s3_3_4v27s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 ibmMeta-idIDREF	1.1/s3_3_4v28/s3_3_4v28s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 ibmMeta-idIDREF	1.1/s3_3_4v29/s3_3_4v29s	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
-ibmMeta-typeAlternatives	1.1/s3_12ii05/s3_12ii05s	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
-ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_002/typeAlternatives_002_1	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
-ibmMeta-typeAlternativesMixed	1.1/typeAlternatives_003/typeAlternatives_003_1	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
 ibmMeta-unitsLength	1.1/d2_4_1_3si01/d2_4_1_3si01s	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-ibmMeta-vc	1.1/vc_007/vc_007_1	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
 ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addB078/addB078	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/addB078A/addB078A	-	The compilation reports NES4300 (A declaration whose type is ID or derived from ID cannot have a default or fixed value) where the suite expects a valid schema.
@@ -132,9 +128,6 @@ saxonMeta-All	1.1/all243/all243.xsd	-	The schema compiles without an error; the 
 saxonMeta-All	1.1/all303/all303.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all305/all305.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all313/all313.xsd	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-CTA	1.1/cta0010/cta0010	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
-saxonMeta-CTA	1.1/cta0011/cta0011	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
-saxonMeta-CTA	1.1/cta0013/cta0013	#1431	The compilation reports NES4077 (The XSD 1.1 attribute 'type' is not supported yet) where the suite expects a valid schema.
 saxonMeta-CTA	1.1/cta0043/cta0043	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta9004err/cta9004err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta9005err/cta9005err	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).

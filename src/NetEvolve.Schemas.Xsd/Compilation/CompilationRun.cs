@@ -28,6 +28,7 @@ using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.References;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
+using NetEvolve.Schemas.Xsd.SimpleTypes.V11;
 using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 using NetEvolve.Schemas.Xsd.Validation.Core;
@@ -99,6 +100,7 @@ internal sealed class CompilationRun
         _isProvided = isProvided;
         _registry = new ComponentRegistry(_reporter, parent);
         XsdBuiltInTypes.Register(_registry, version);
+        ErrorType.Register(_registry, version);
         _context = new BuildContext(version, _registry, _reporter);
         _componentResolver = new ComponentResolver(version);
         var values = new ValueSpace(new DescriptorValueAssessor(version), version);
