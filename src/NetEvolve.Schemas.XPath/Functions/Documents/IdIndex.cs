@@ -111,7 +111,7 @@ internal sealed class IdIndex
     }
 
     // The next node in document order below the root: the first child, else the next sibling of the node or of its nearest ancestor.
-    private static XmlNode Next(XmlNode node, XmlNode root)
+    internal static XmlNode Next(XmlNode node, XmlNode root)
     {
         var child = node.FirstChild;
         if (!child.IsEmpty)
