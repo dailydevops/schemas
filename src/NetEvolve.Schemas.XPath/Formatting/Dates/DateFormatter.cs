@@ -8,14 +8,14 @@ using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>
-/// Writes a date, a time, or a date and time in the markers of a <see cref="DatePicture"/>: the components of the Gregorian calendar,
-/// with the names of the months and the days, the day period marker, and the era of a <see cref="DateNames"/> table (English by default), and the time zone as an offset. The integer
+/// Writes a date, a time, or a date and time in the markers of a <see cref="DatePicture"/>: the components of a <see cref="DateCalendar"/>
+/// (Gregorian, Old Style, Buddhist Era, or Anno Hegirae), with the names of the months and the days, the day period marker, and the era of a <see cref="DateNames"/> table (English by default), and the time zone as an offset. The integer
 /// presentation is written by <see cref="IntegerFormatter"/>. The output does not depend on the culture or the time zone data of the
 /// operating system.
 /// </summary>
 /// <remarks>
-/// Limitations: the Gregorian calendar only; the numbers are written by the integer formatter, whose words and ordinals are English. The week of the year, the week of the month, and the day of the week follow
-/// the ISO 8601 rules (Monday is the first day) in every calendar. The year is written without its sign, the era says whether it is
+/// Limitations: the numbers are written by the integer formatter, whose words and ordinals are English. The week of the year, the week of the month, and the day of the week follow
+/// the ISO 8601 rules (Monday is the first day) in every calendar, applied to the year and the month of the calendar. The year is written without its sign, the era says whether it is
 /// before the common era. A time zone name is the offset in the form <c>GMT+hh:mm</c> (<c>GMT</c> for UTC), because no time zone data
 /// is used, which the specification permits.
 /// </remarks>
@@ -28,7 +28,7 @@ internal static class DateFormatter
     /// <summary>Formats a value.</summary>
     /// <param name="value">The value.</param>
     /// <param name="picture">The parsed picture.</param>
-    /// <param name="calendar"><c>ISO</c> or <c>AD</c>: the calendar that the component <c>C</c> writes.</param>
+    /// <param name="calendar">The calendar of the components of the date.</param>
     /// <param name="names">The name tables of the language.</param>
     /// <param name="xslt20">Whether the XSLT 2.0 error codes apply.</param>
     /// <returns>The text.</returns>
@@ -36,11 +36,28 @@ internal static class DateFormatter
     public static string Format(
         in XsdDateTime value,
         DatePicture picture,
-        string calendar,
+        DateCalendar calendar,
         DateNames names,
         bool xslt20
     )
     {
+        long days = 0,
+            year = 0;
+        int month = 0,
+            day = 0;
+        if (value.Kind != XsdDateTimeKind.Time)
+        {
+            days = DateCalendarGregorian.DaysFromCivil(value.Year, value.Month, value.Day);
+            if (calendar.IsGregorian)
+            {
+                (year, month, day) = (value.Year, value.Month, value.Day);
+            }
+            else
+            {
+                calendar.FromDays(days, out year, out month, out day);
+            }
+        }
+
         var builder = new StringBuilder();
         foreach (var part in picture.Parts)
         {
@@ -56,7 +73,7 @@ internal static class DateFormatter
                 throw DateFormatErrors.ComponentNotAvailable(xslt20, marker.Component, TypeName(value.Kind));
             }
 
-            _ = builder.Append(Write(in value, marker, calendar, names));
+            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day));
         }
 
         return builder.ToString();
@@ -75,29 +92,38 @@ internal static class DateFormatter
             _ => "xs:dateTime",
         };
 
-    private static string Write(in XsdDateTime value, DatePicture.Marker marker, string calendar, DateNames names)
+    private static string Write(
+        in XsdDateTime value,
+        DatePicture.Marker marker,
+        DateCalendar calendar,
+        DateNames names,
+        long days,
+        long year,
+        int month,
+        int day
+    )
     {
         switch (marker.Component)
         {
             case 'Y':
-                return Year(value.Year, marker);
+                return Year(year, marker);
             case 'M':
                 return marker.Name != DatePicture.NameStyle.None
-                    ? Name(names.Months[value.Month - 1], names.MonthAbbreviations[value.Month - 1], marker)
-                    : Number(value.Month, marker);
+                    ? Name(calendar.Months(names)[month - 1], calendar.MonthAbbreviations(names)?[month - 1], marker)
+                    : Number(month, marker);
             case 'D':
-                return Number(value.Day, marker);
+                return Number(day, marker);
             case 'd':
-                return Number(DayOfYear(value.Year, value.Month, value.Day), marker);
+                return Number(days - calendar.ToDays(year, 1, 1) + 1, marker);
             case 'F':
-                var weekday = DayOfWeek(value.Year, value.Month, value.Day);
+                var weekday = DayOfWeek(days);
                 return marker.Name != DatePicture.NameStyle.None
                     ? Name(names.Days[weekday - 1], names.DayAbbreviations[weekday - 1], marker)
                     : Number(weekday, marker);
             case 'W':
-                return Number(WeekOfYear(value.Year, value.Month, value.Day), marker);
+                return Number(WeekOfYear(calendar, days, year), marker);
             case 'w':
-                return Number(WeekOfMonth(value.Year, value.Month, value.Day), marker);
+                return Number(WeekOfMonth(calendar, days, day), marker);
             case 'H':
                 return Number(value.Hour, marker);
             case 'h':
@@ -111,9 +137,9 @@ internal static class DateFormatter
             case 'f':
                 return Fraction(value, marker);
             case 'E':
-                return Name(names.Eras[value.Year < 0 ? 0 : 1], null, marker);
+                return Name(calendar.Era(year, names), null, marker);
             case 'C':
-                return Name(calendar, null, marker);
+                return Name(calendar.Designator, null, marker);
             default:
                 return Zone(value.TimezoneOffsetMinutes, marker);
         }
@@ -268,71 +294,42 @@ internal static class DateFormatter
         }
     }
 
-    private static int DaysInMonth(long year, int month) =>
-        month switch
-        {
-            2 => IsLeap(year) ? 29 : 28,
-            4 or 6 or 9 or 11 => 30,
-            _ => 31,
-        };
-
-    private static bool IsLeap(long year) => year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-
-    private static int DayOfYear(long year, int month, int day)
-    {
-        var total = day;
-        for (var m = 1; m < month; m++)
-        {
-            total += DaysInMonth(year, m);
-        }
-
-        return total;
-    }
-
-    // The days since 1970-01-01 of a proleptic Gregorian date.
-    private static long DaysFromCivil(long year, int month, int day)
-    {
-        year -= month <= 2 ? 1 : 0;
-        var era = (year >= 0 ? year : year - 399) / 400;
-        var yearOfEra = year - (era * 400);
-        var dayOfYear = ((153 * (month + (month > 2 ? -3 : 9))) + 2) / 5 + day - 1;
-        var dayOfEra = (yearOfEra * 365) + (yearOfEra / 4) - (yearOfEra / 100) + dayOfYear;
-        return (era * 146097) + dayOfEra - 719468;
-    }
-
     // Monday is 1 and Sunday is 7; 1970-01-01 was a Thursday.
-    private static int DayOfWeek(long year, int month, int day)
+    private static int DayOfWeek(long days) => (int)((((days % 7) + 7 + 3) % 7) + 1);
+
+    // Week 1 of a year is the first week, starting on Monday, with at least four days in the year (the ISO 8601 rule); the days before it
+    // belong to the last week of the previous year, and the days from the first Monday of the next year's week 1 on belong to week 1.
+    private static long FirstWeekStart(DateCalendar calendar, long year)
     {
-        var days = DaysFromCivil(year, month, day);
-        return (int)((((days % 7) + 7 + 3) % 7) + 1);
+        var start = calendar.ToDays(year, 1, 1);
+        var weekday = DayOfWeek(start);
+        return start - (weekday - 1) + (weekday <= 4 ? 0 : 7);
     }
 
-    private static int WeeksInYear(long year) => (DayOfYear(year, 12, 28) - DayOfWeek(year, 12, 28) + 10) / 7;
-
-    private static int WeekOfYear(long year, int month, int day)
+    private static long WeekOfYear(DateCalendar calendar, long days, long year)
     {
-        var week = (DayOfYear(year, month, day) - DayOfWeek(year, month, day) + 10) / 7;
-        if (week < 1)
+        var start = FirstWeekStart(calendar, year);
+        if (days < start)
         {
-            return WeeksInYear(year - 1);
+            return (start - FirstWeekStart(calendar, year - 1)) / 7;
         }
 
-        return week > WeeksInYear(year) ? 1 : week;
+        return days >= FirstWeekStart(calendar, year + 1) ? 1 : ((days - start) / 7) + 1;
     }
 
     // Week 1 of a month is the first week, starting on Monday, with at least four days in the month; the days before it belong to the
-    // last week of the previous month, and the last days of a month that start a week of the next month stay in this month's last week.
-    private static int WeekOfMonth(long year, int month, int day)
+    // last week of the previous month.
+    private static long WeekOfMonth(DateCalendar calendar, long days, int day)
     {
-        var first = DayOfWeek(year, month, 1);
+        var first = DayOfWeek(days - day + 1);
         var start = 8 - first >= 4 ? 2 - first : 9 - first;
         if (day >= start)
         {
             return ((day - start) / 7) + 1;
         }
 
-        var previousMonth = month == 1 ? 12 : month - 1;
-        var previousYear = month == 1 ? year - 1 : year;
-        return WeekOfMonth(previousYear, previousMonth, DaysInMonth(previousYear, previousMonth));
+        var lastOfPrevious = days - day;
+        calendar.FromDays(lastOfPrevious, out _, out _, out var previousDay);
+        return WeekOfMonth(calendar, lastOfPrevious, previousDay);
     }
 }

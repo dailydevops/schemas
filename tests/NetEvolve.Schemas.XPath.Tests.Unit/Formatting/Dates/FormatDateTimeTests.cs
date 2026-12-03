@@ -297,6 +297,7 @@ public class FormatDateTimeTests
     [Arguments("en", "cal:CB", "[Calendar: AD]September")]
     [Arguments("en", "cal:\u1C90\u1C91", "[Calendar: AD]September")]
     [Arguments("ja", "JE", "[Language: en][Calendar: AD]September")]
+    [Arguments("en", "SH", "[Calendar: AD]September")]
     public async Task LanguageAndCalendar_FallBackToEnglishAndGregorian(
         string? language,
         string? calendar,
