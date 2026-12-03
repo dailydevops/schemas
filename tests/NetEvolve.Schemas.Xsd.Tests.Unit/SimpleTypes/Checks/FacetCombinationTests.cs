@@ -22,24 +22,26 @@ public class FacetCombinationTests
 
     // length-minLength-maxLength (Datatypes 4.3.1.4)
     [Test]
-    public async Task LengthWithMinLengthAndMaxLength_Valid()
+    public async Task LengthWithMinLengthAndMaxLengthInOneStep_IsAnErrorOnTheMinLength()
     {
         var fixture = new FacetFixture();
 
         var result = fixture.Check(
             fixture.Base("string"),
-            FacetFixture.Decl(FacetKind.Length, "5"),
-            FacetFixture.Decl(FacetKind.MinLength, "3"),
-            FacetFixture.Decl(FacetKind.MaxLength, "8")
+            FacetFixture.Decl(FacetKind.Length, "5", line: 51),
+            FacetFixture.Decl(FacetKind.MinLength, "3", line: 52),
+            FacetFixture.Decl(FacetKind.MaxLength, "8", line: 53)
         );
 
-        await AssertValid(fixture, result);
+        await AssertInvalid(fixture, result, "length-minLength-maxLength", 52);
     }
 
     [Test]
-    public async Task LengthWithMinLengthInOneStep_Xsd10_IsAnErrorOnTheMinLength()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthWithMinLengthInOneStep_IsAnErrorOnTheMinLength(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
 
         var result = fixture.Check(
             fixture.Base("string"),
@@ -51,9 +53,11 @@ public class FacetCombinationTests
     }
 
     [Test]
-    public async Task LengthWithMaxLengthInOneStep_Xsd10_IsAnErrorOnTheMaxLength()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthWithMaxLengthInOneStep_IsAnErrorOnTheMaxLength(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
 
         var result = fixture.Check(
             fixture.Base("string"),
@@ -65,9 +69,11 @@ public class FacetCombinationTests
     }
 
     [Test]
-    public async Task LengthWithMinLengthOfTheBase_Xsd10_Valid()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthWithMinLengthOfTheBase_Valid(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
         var baseType = fixture.Base("string", fixture.Facet("string", FacetKind.MinLength, "1"));
 
         var result = fixture.Check(
@@ -80,9 +86,11 @@ public class FacetCombinationTests
     }
 
     [Test]
-    public async Task LengthWithMinLengthOfTheBaseAndAnotherMaxLength_Xsd10_IsAnErrorOnTheMaxLength()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthWithMinLengthOfTheBaseAndAnotherMaxLength_IsAnErrorOnTheMaxLength(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
         var baseType = fixture.Base("string", fixture.Facet("string", FacetKind.MinLength, "1"));
 
         var result = fixture.Check(
@@ -96,9 +104,11 @@ public class FacetCombinationTests
     }
 
     [Test]
-    public async Task LengthWithAnotherMinLengthThanTheBase_Xsd10_IsAnErrorOnTheMinLength()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthWithAnotherMinLengthThanTheBase_IsAnErrorOnTheMinLength(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
         var baseType = fixture.Base("string", fixture.Facet("string", FacetKind.MinLength, "1"));
 
         var result = fixture.Check(
@@ -111,9 +121,11 @@ public class FacetCombinationTests
     }
 
     [Test]
-    public async Task LengthAlone_Xsd10_Valid()
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task LengthAlone_Valid(XsdVersion version)
     {
-        var fixture = new FacetFixture(XsdVersion.V10);
+        var fixture = new FacetFixture(version);
 
         var result = fixture.Check(fixture.Base("string"), FacetFixture.Decl(FacetKind.Length, "5"));
 
