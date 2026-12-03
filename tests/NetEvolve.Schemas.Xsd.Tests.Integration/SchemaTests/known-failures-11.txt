@@ -33,10 +33,6 @@ msMeta-Annotations_w3c	1.1/annotA014/annotA014	-	A schema location that the reso
 msMeta-Annotations_w3c	1.1/annotB025/annotB025	-	A schema location that the resolver refuses or cannot find is an error at the directive (design 146, DP-3); the suite ignores it.
 msMeta-Annotations_w3c	1.1/annotF001/annotF001	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Annotations_w3c	1.1/annotF003/annotF003	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-AttributeGroup_w3c	1.1/attgC010/attgC010	-	The compilation reports NES4103 (The attribute group reference is circular) where the suite expects a valid schema.
-msMeta-AttributeGroup_w3c	1.1/attgC020/attgC020	-	The compilation reports NES4103 (The attribute group reference is circular) where the suite expects a valid schema.
-msMeta-AttributeGroup_w3c	1.1/attgC031/attgC031	-	The compilation reports NES4103 (The attribute group reference is circular) where the suite expects a valid schema.
-msMeta-AttributeGroup_w3c	1.1/attgD015/attgD015	-	The compilation reports NES4103 (The attribute group reference is circular) where the suite expects a valid schema.
 msMeta-AttributeGroup_w3c	1.1/attgZ003/attgZ003	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Attribute_w3c	1.1/attKb009/attKb009	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Attribute_w3c	1.1/attKc009/attKc009	-	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
