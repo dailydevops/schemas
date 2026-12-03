@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Xsd.Attributes.Declarations;
 
+using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -91,13 +93,22 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
     /// <summary>Resolves the nested references of this group, and of the groups it reaches, exactly once.</summary>
     /// <param name="registry">The registry that holds the groups.</param>
     /// <param name="reporter">The reporter for unresolved references, cycles, duplicate uses, and wildcard intersections.</param>
-    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter)
+    /// <param name="version">The XSD version; a cycle of attribute group references is an error in XSD 1.0 only.</param>
+    internal void Resolve(IComponentRegistry registry, XsdIssueReporter reporter, XsdVersion version)
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(reporter);
 
         if (_state != ResolveState.Unresolved)
         {
+            return;
+        }
+
+        if (version >= XsdVersion.V11)
+        {
+            // Structures 1.1, 3.6.2.1: "Circular reference is not disallowed." A cycle maps to components that all reflect
+            // every attribute and wildcard of the cycle, so the groups are resolved by strongly connected component.
+            Visit(this, registry, reporter, [], []);
             return;
         }
 
@@ -135,7 +146,7 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
                 continue;
             }
 
-            nested.Resolve(registry, reporter);
+            nested.Resolve(registry, reporter, version);
             AddUses(nested._uses, all, declarations, reporter, direct: false);
             Intersect(ref wildcard, ref failed, nested.AttributeWildcard, reporter);
         }
@@ -145,6 +156,111 @@ internal sealed class AttributeGroupDefinition : IXsdComponent
         _uses = all.ToArray();
         AttributeWildcard = wildcard;
         _state = ResolveState.Resolved;
+    }
+
+    // Tarjan over the reference graph: walk[group] holds the index, the low link, and whether the group is on the stack. A group that
+    // is resolved already is a leaf of the walk.
+    private static void Visit(
+        AttributeGroupDefinition group,
+        IComponentRegistry registry,
+        XsdIssueReporter reporter,
+        Dictionary<AttributeGroupDefinition, int[]> walk,
+        List<AttributeGroupDefinition> stack
+    )
+    {
+        var entry = new[] { walk.Count, walk.Count, 1 };
+        walk[group] = entry;
+        stack.Add(group);
+        for (var i = 0; i < group._references.Length; i++)
+        {
+            if (
+                !registry.TryGet(XsdComponentKind.AttributeGroup, group._references[i].Name, out var component)
+                || component is not AttributeGroupDefinition nested
+                || nested._state == ResolveState.Resolved
+            )
+            {
+                continue;
+            }
+
+            if (!walk.TryGetValue(nested, out var other))
+            {
+                Visit(nested, registry, reporter, walk, stack);
+                entry[1] = Math.Min(entry[1], walk[nested][1]);
+            }
+            else if (other[2] == 1)
+            {
+                entry[1] = Math.Min(entry[1], other[0]);
+            }
+        }
+
+        if (entry[1] != entry[0])
+        {
+            return;
+        }
+
+        var start = stack.IndexOf(group);
+        var members = stack.GetRange(start, stack.Count - start);
+        stack.RemoveRange(start, stack.Count - start);
+        for (var i = 0; i < members.Count; i++)
+        {
+            walk[members[i]][2] = 0;
+        }
+
+        Complete(members, registry, reporter);
+    }
+
+    // The uses and the wildcard of a component: those of its members, and of the groups outside it that the members reach.
+    private static void Complete(
+        List<AttributeGroupDefinition> members,
+        IComponentRegistry registry,
+        XsdIssueReporter reporter
+    )
+    {
+        var all = new List<AttributeUse>();
+        var declarations = new Dictionary<XPathQName, AttributeDeclaration>();
+        IWildcard? wildcard = null;
+        var failed = false;
+        for (var m = 0; m < members.Count; m++)
+        {
+            var member = members[m];
+            var own = new List<AttributeUse>(member._uses.Length);
+            AddUses(member._uses, own, [], reporter, direct: true);
+            AddUses(own.ToArray(), all, declarations, reporter, direct: false);
+            for (var i = 0; i < member._references.Length; i++)
+            {
+                var reference = member._references[i];
+                if (
+                    !registry.TryGet(XsdComponentKind.AttributeGroup, reference.Name, out var component)
+                    || component is not AttributeGroupDefinition nested
+                )
+                {
+                    reporter.Report(
+                        XsdRuleCodes.SrcResolve,
+                        reference.Location,
+                        "The referenced attribute group is not declared."
+                    );
+                    continue;
+                }
+
+                if (members.Contains(nested))
+                {
+                    continue;
+                }
+
+                AddUses(nested._uses, all, declarations, reporter, direct: false);
+                member.Intersect(ref wildcard, ref failed, nested.AttributeWildcard, reporter);
+            }
+
+            member.Intersect(ref wildcard, ref failed, member._ownWildcard, reporter);
+        }
+
+        var uses = all.ToArray();
+        for (var m = 0; m < members.Count; m++)
+        {
+            members[m]._uses = uses;
+            members[m].AttributeWildcard = wildcard;
+            members[m]._state = ResolveState.Resolved;
+        }
     }
 
     private static void AddUses(

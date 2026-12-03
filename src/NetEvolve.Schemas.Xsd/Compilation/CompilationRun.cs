@@ -392,7 +392,7 @@ internal sealed class CompilationRun
         BuildDefinitions("attributeGroup", cancellationToken);
         foreach (var group in _context.BuiltAttributeGroups)
         {
-            group.Resolve(_registry, _reporter);
+            group.Resolve(_registry, _reporter, _version);
         }
 
         BuildDefinitions("complexType", cancellationToken);

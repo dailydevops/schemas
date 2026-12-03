@@ -177,7 +177,7 @@ public class DefaultAttributeRulesTests
     {
         var own = new[] { Use("a") };
         var group = Group("g", [Use("d")], Core("##any"));
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(
             group,
@@ -199,7 +199,7 @@ public class DefaultAttributeRulesTests
     public async Task TryApply_AddsTheUsesOfTheGroupAfterTheOwnUses()
     {
         var group = Group("g", [Use("d1"), Use("d2")]);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(
             group,
@@ -222,7 +222,7 @@ public class DefaultAttributeRulesTests
     {
         var wildcard = Core("##other");
         var group = Group("g", NoUses, wildcard);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(group, true, NoUses, null, TypeWhere, Reporter, out _, out var result);
 
@@ -235,7 +235,7 @@ public class DefaultAttributeRulesTests
     {
         var wildcard = Core("##other");
         var group = Group("g", [Use("d")]);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(
             group,
@@ -256,7 +256,7 @@ public class DefaultAttributeRulesTests
     public async Task TryApply_BothWildcards_AreIntersected()
     {
         var group = Group("g", NoUses, Core("urn:a urn:b"));
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(
             group,
@@ -284,7 +284,7 @@ public class DefaultAttributeRulesTests
             NoUses,
             NegatedWildcard.Create(NameConstraintTests.Spec("not b;q c#x"), XsdProcessContents.Lax, Where)
         );
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(
             group,
@@ -306,7 +306,7 @@ public class DefaultAttributeRulesTests
     {
         var own = Core("##other", "urn:t");
         var group = Group("g", NoUses, Core("##other", "urn:o"));
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         var ok = DefaultAttributeRules.TryApply(group, true, NoUses, own, TypeWhere, Reporter, out _, out var result);
 
@@ -319,7 +319,7 @@ public class DefaultAttributeRulesTests
     public async Task ComplexType_WithoutAnyContent_GetsTheDefaultAttributeGroup()
     {
         var group = Group("g", [Use("d")]);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
         _ = DefaultAttributeRules.TryApply(
             group,
             true,
@@ -340,7 +340,7 @@ public class DefaultAttributeRulesTests
     public async Task ComplexType_WithDefaultAttributesApplyFalse_HasOnlyItsOwnAttributes()
     {
         var group = Group("g", [Use("d")]);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
         _ = DefaultAttributeRules.TryApply(
             group,
             DefaultAttributeRules.Applies("false"),
@@ -361,7 +361,7 @@ public class DefaultAttributeRulesTests
     public async Task ComplexType_Derivations_AllGetTheDefaultAttributeGroup()
     {
         var group = Group("g", [Use("d")], Core("##other"));
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
         _ = DefaultAttributeRules.TryApply(
             group,
             true,
@@ -415,7 +415,7 @@ public class DefaultAttributeRulesTests
     {
         var shared = Declare("a");
         var group = Group("g", [Use("a", shared), Use("d")]);
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
 
         _ = DefaultAttributeRules.TryApply(
             group,

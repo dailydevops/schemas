@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Attributes.Declarations;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
@@ -219,7 +220,7 @@ public class AttributeDeclarationTests
             null
         );
 
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.AgPropsCorrect, 4);
         await Assert.That(group.Uses).Count().IsEqualTo(1);
@@ -281,7 +282,7 @@ public class AttributeDeclarationTests
             null
         );
 
-        outer.Resolve(registry, Reporter);
+        outer.Resolve(registry, Reporter, XsdVersion.V10);
 
         await Assert.That(outer.Kind).IsEqualTo(XsdComponentKind.AttributeGroup);
         await Assert.That(outer.Uses).Count().IsEqualTo(2);
@@ -303,7 +304,7 @@ public class AttributeDeclarationTests
         );
         registry.Add(self);
 
-        self.Resolve(registry, Reporter);
+        self.Resolve(registry, Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.SrcAttributeGroup, 9);
     }
@@ -329,12 +330,60 @@ public class AttributeDeclarationTests
         registry.Add(a);
         registry.Add(b);
 
-        a.Resolve(registry, Reporter);
-        b.Resolve(registry, Reporter);
+        a.Resolve(registry, Reporter, XsdVersion.V10);
+        b.Resolve(registry, Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.SrcAttributeGroup, 8);
         await Assert.That(a.Uses).Count().IsEqualTo(1);
         await Assert.That(b.Uses).Count().IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Group_IndirectCycle_IsNotAnErrorInXsd11AndEveryGroupOfTheCycleCarriesAllUses()
+    {
+        var registry = new FakeComponentRegistry([]);
+        var a = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "a"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("x"))],
+            [new AttributeGroupReference(new XPathQName(Tns, "b"), new DocumentLocation("file:///a.xsd", 7, 1))],
+            null
+        );
+        var b = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "b"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("y"))],
+            [new AttributeGroupReference(new XPathQName(Tns, "a"), new DocumentLocation("file:///a.xsd", 8, 1))],
+            null
+        );
+        registry.Add(a);
+        registry.Add(b);
+
+        b.Resolve(registry, Reporter, XsdVersion.V11);
+        a.Resolve(registry, Reporter, XsdVersion.V11);
+
+        await Assert.That(_collector.Count).IsEqualTo(0);
+        await Assert.That(a.Uses.Select(u => u.Name.LocalName)).IsEquivalentTo(["x", "y"]);
+        await Assert.That(b.Uses.Select(u => u.Name.LocalName)).IsEquivalentTo(["x", "y"]);
+    }
+
+    [Test]
+    public async Task Group_SelfReference_IsNotAnErrorInXsd11()
+    {
+        var registry = new FakeComponentRegistry([]);
+        var self = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "g"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("x"))],
+            [new AttributeGroupReference(new XPathQName(Tns, "g"), Where)],
+            null
+        );
+        registry.Add(self);
+
+        self.Resolve(registry, Reporter, XsdVersion.V11);
+
+        await Assert.That(_collector.Count).IsEqualTo(0);
+        await Assert.That(self.Uses).Count().IsEqualTo(1);
     }
 
     [Test]
@@ -348,9 +397,53 @@ public class AttributeDeclarationTests
             null
         );
 
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.SrcResolve, 6);
+    }
+
+    [Test]
+    public async Task Group_UnknownReference_IsAnUnresolvedReferenceIssueInXsd11()
+    {
+        var group = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "g"),
+            Where,
+            [],
+            [new AttributeGroupReference(new XPathQName(Tns, "missing"), new DocumentLocation("file:///a.xsd", 6, 1))],
+            null
+        );
+
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V11);
+
+        await AssertSingleError(XsdRuleCodes.SrcResolve, 6);
+    }
+
+    [Test]
+    public async Task Group_NestedGroupResolvedBefore_ContributesItsUsesInXsd11()
+    {
+        var registry = new FakeComponentRegistry([]);
+        var inner = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "inner"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("b"))],
+            [],
+            null
+        );
+        var outer = AttributeGroupDefinition.Create(
+            new XPathQName(Tns, "outer"),
+            Where,
+            [Use(AttributeUseKind.Optional, Global("a"))],
+            [new AttributeGroupReference(new XPathQName(Tns, "inner"), Where)],
+            null
+        );
+        registry.Add(inner);
+        registry.Add(outer);
+
+        inner.Resolve(registry, Reporter, XsdVersion.V11);
+        outer.Resolve(registry, Reporter, XsdVersion.V11);
+
+        await Assert.That(_collector.Count).IsEqualTo(0);
+        await Assert.That(outer.Uses.Select(u => u.Name.LocalName)).IsEquivalentTo(["a", "b"]);
     }
 
     [Test]
@@ -384,7 +477,7 @@ public class AttributeDeclarationTests
         );
         registry.Add(top);
 
-        top.Resolve(registry, Reporter);
+        top.Resolve(registry, Reporter, XsdVersion.V10);
 
         await Assert.That(_collector.ToResult().Issues).IsEmpty();
         await Assert.That(top.Uses).Count().IsEqualTo(1);
@@ -401,7 +494,7 @@ public class AttributeDeclarationTests
             null
         );
 
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.AgPropsCorrect, 4);
         await Assert.That(group.Uses).Count().IsEqualTo(1);
@@ -436,7 +529,7 @@ public class AttributeDeclarationTests
             null
         );
 
-        group.Resolve(registry, Reporter);
+        group.Resolve(registry, Reporter, XsdVersion.V10);
 
         await Assert.That(_collector.Count).IsEqualTo(0);
         await Assert.That(group.Uses).Count().IsEqualTo(1);
@@ -461,7 +554,7 @@ public class AttributeDeclarationTests
             own
         );
 
-        group.Resolve(registry, Reporter);
+        group.Resolve(registry, Reporter, XsdVersion.V10);
 
         // The fake keeps the process contents of the left operand: g1 is the left operand of both intersections.
         await Assert.That(log).IsEquivalentTo(["Intersect", "Intersect"]);
@@ -479,7 +572,7 @@ public class AttributeDeclarationTests
         var own = new FakeWildcard(log, XsdProcessContents.Lax, "urn:a");
         var group = AttributeGroupDefinition.Create(new XPathQName(Tns, "g"), Where, [], [], own);
 
-        group.Resolve(new FakeComponentRegistry([]), Reporter);
+        group.Resolve(new FakeComponentRegistry([]), Reporter, XsdVersion.V10);
 
         await Assert.That(group.AttributeWildcard).IsSameReferenceAs(own);
         await Assert.That(log).Count().IsEqualTo(0);
@@ -499,7 +592,7 @@ public class AttributeDeclarationTests
             new FakeWildcard(log, XsdProcessContents.Lax, "urn:z")
         );
 
-        group.Resolve(registry, Reporter);
+        group.Resolve(registry, Reporter, XsdVersion.V10);
 
         await AssertSingleError(XsdRuleCodes.CosAwIntersect, 3);
         await Assert.That(group.AttributeWildcard).IsNull();
@@ -519,8 +612,8 @@ public class AttributeDeclarationTests
             new FakeWildcard(log, XsdProcessContents.Lax, "urn:a")
         );
 
-        group.Resolve(registry, Reporter);
-        group.Resolve(registry, Reporter);
+        group.Resolve(registry, Reporter, XsdVersion.V10);
+        group.Resolve(registry, Reporter, XsdVersion.V10);
 
         await Assert.That(log).Count().IsEqualTo(1);
     }
