@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Validation.Core;
 
 using System;
 using System.Threading;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
@@ -153,6 +154,18 @@ internal sealed partial class StreamingValidator
                         + (isAttribute ? "attribute " : "element ")
                         + Display(name)
                         + " has a prefix that is not bound to a namespace.",
+                    null
+                );
+                memberIndex = -1;
+                return false;
+            }
+
+            if (resolve && !QNameResolution.InEnumeration(type, value, _scope, _assessor))
+            {
+                Report(
+                    ValidationRules.ForFacet(FacetKind.Enumeration),
+                    location,
+                    $"The value '{Shorten(value)}' of {(isAttribute ? "attribute " : "element ")}{Display(name)} is not valid: it is not in the enumeration of its type.",
                     null
                 );
                 memberIndex = -1;

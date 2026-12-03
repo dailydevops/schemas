@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
@@ -21,7 +22,7 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// </summary>
 /// <remarks>
 /// Limitations: the <c>enumeration</c> facet is carried for string-like bases (including anyURI) and for the ordered families (decimal, integer, float,
-/// double, duration, date and time, boolean, binary), not for the others (<c>QName</c> and <c>NOTATION</c>); a list carries it when its item type is one of the carried
+/// double, duration, date and time, boolean, binary) and for <c>QName</c> and <c>NOTATION</c> (as a <see cref="QNameEnumerationFacet"/> over the names resolved at the facet element, which the validator evaluates after it resolved the prefixes of an instance value); a list carries it when its item type is one of the carried
 /// families and compares item by item, a list of any other item type is not evaluated; a union carries it and compares in the value space of the
 /// member that accepts the value, with the limits of <see cref="UnionEnumerationFacet"/> for members that are not ordered, and without the own facets of a member that is a list or a union or a restriction of anyURI when it chooses the member that accepts a value; the
 /// <c>assertion</c> facets (XSD 1.1, XSD-78) are not carried here, they are collected separately; a length of a binary type is carried
@@ -64,6 +65,7 @@ internal static class FacetFactory
         var facets = new List<IFacet>(step.Count);
         var patterns = new List<string>();
         var enumeration = new List<string>();
+        var enumerated = new List<FacetDeclaration>();
         var patternSlot = -1;
         var enumerationSlot = -1;
         for (var i = 0; i < step.Count; i++)
@@ -78,6 +80,7 @@ internal static class FacetFactory
                 case FacetKind.Enumeration:
                     enumerationSlot = Slot(enumerationSlot, enumeration.Count, facets);
                     enumeration.Add(declaration.Value);
+                    enumerated.Add(declaration);
                     break;
                 default:
                     AddFacet(facets, declaration, facts);
@@ -96,13 +99,15 @@ internal static class FacetFactory
 
         if (enumeration.Count > 0 && facts is { Variety: DatatypeVariety.Atomic })
         {
-            facets[enumerationSlot] = facts.Primitive is PrimitiveKind.StringType or PrimitiveKind.AnyUri
-                ? new LexicalEnumerationFacet(
-                    Normalized(
-                        enumeration,
-                        facts.CoreSet(default).WhiteSpace.GetValueOrDefault(WhitespaceMode.Preserve)
+            facets[enumerationSlot] =
+                facts.Primitive is PrimitiveKind.StringType or PrimitiveKind.AnyUri
+                    ? new LexicalEnumerationFacet(
+                        Normalized(
+                            enumeration,
+                            facts.CoreSet(default).WhiteSpace.GetValueOrDefault(WhitespaceMode.Preserve)
+                        )
                     )
-                )
+                : facts.Primitive is PrimitiveKind.QName or PrimitiveKind.Notation ? QNameEnumeration(enumerated)!
                 : Enumeration(enumeration, facts.Descriptor)!;
         }
 
@@ -260,6 +265,21 @@ internal static class FacetFactory
         }
 
         return sequences.Count == 0 ? null : new ListEnumerationFacet<TValue>(type, sequences);
+    }
+
+    // The listed names are resolved with the namespace declarations in scope at their facet elements; a name that does not resolve is left out, the check has reported it where it can.
+    private static QNameEnumerationFacet? QNameEnumeration(List<FacetDeclaration> declarations)
+    {
+        var names = new List<XsdQName>(declarations.Count);
+        foreach (var declaration in declarations)
+        {
+            if (QNameLiteral.TryResolve(declaration, out var name))
+            {
+                names.Add(name);
+            }
+        }
+
+        return names.Count == 0 ? null : new QNameEnumerationFacet(names);
     }
 
     private static IFacet? Enumeration(List<string> values, IDatatypeDescriptor? type) =>

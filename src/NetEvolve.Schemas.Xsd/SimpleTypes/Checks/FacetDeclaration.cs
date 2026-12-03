@@ -2,12 +2,19 @@ namespace NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>One constraining facet of a restriction step as the schema document states it: the facet, its lexical value, and the fixed flag.</summary>
 [StructLayout(LayoutKind.Auto)]
 internal readonly struct FacetDeclaration
 {
-    internal FacetDeclaration(FacetKind kind, string value, DocumentLocation location, bool isFixed = false)
+    internal FacetDeclaration(
+        FacetKind kind,
+        string value,
+        DocumentLocation location,
+        bool isFixed = false,
+        SchemaSyntaxNode? node = null
+    )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)FacetKind.Length);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)FacetKind.ExplicitTimezone);
@@ -17,6 +24,7 @@ internal readonly struct FacetDeclaration
         Value = value;
         Location = location;
         IsFixed = isFixed;
+        Node = node;
     }
 
     /// <summary>Gets the facet.</summary>
@@ -30,4 +38,7 @@ internal readonly struct FacetDeclaration
 
     /// <summary>Gets a value indicating whether the <see langword="fixed"/> attribute is true, so further restrictions may not change the facet.</summary>
     public bool IsFixed { get; }
+
+    /// <summary>Gets the facet element, <see langword="null"/> for a declaration that was not read from a schema document; its namespace declarations resolve the QName values of an <c>enumeration</c>.</summary>
+    public SchemaSyntaxNode? Node { get; }
 }

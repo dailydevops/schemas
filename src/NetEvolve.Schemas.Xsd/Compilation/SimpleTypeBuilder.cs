@@ -538,7 +538,13 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             }
 
             step.Add(
-                new FacetDeclaration(kind, value, child.Location, SyntaxValues.IsTrue(child.FindAttribute("fixed")))
+                new FacetDeclaration(
+                    kind,
+                    value,
+                    child.Location,
+                    SyntaxValues.IsTrue(child.FindAttribute("fixed")),
+                    child
+                )
             );
         }
 
