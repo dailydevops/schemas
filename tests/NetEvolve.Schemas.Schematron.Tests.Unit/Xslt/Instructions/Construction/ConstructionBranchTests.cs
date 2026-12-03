@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -87,7 +88,7 @@ public class ConstructionBranchTests
             "<xsl:document><xsl:sequence select=\"$d\"/></xsl:document>",
             variables: ["d"]
         );
-        harness.Bind("d", XdmSequence.Create(XdmItem.FromDouble(1.5)));
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromFunction(XdmMap.Empty)));
 
         await Assert.That(harness.Tree()).IsEqualTo("problem:NES3301");
     }

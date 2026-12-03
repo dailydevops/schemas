@@ -14,9 +14,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// because a text push resets the adjacency of atomic values. Adjacent text that arrives from a sequence constructor is one item.
 /// </summary>
 /// <remarks>
-/// Limitation: only the atomic kinds that <see cref="AtomicText"/> converts have a text form (the XPath casting rules for double,
-/// float, and the remaining kinds are not available to this package yet, #624); another kind is recorded in <see cref="Failure"/>
-/// and the item is dropped.
+/// An atomic kind without a cast to <c>xs:string</c> (see <see cref="AtomicText"/>) is recorded in <see cref="Failure"/> and the
+/// item is dropped.
 /// </remarks>
 internal sealed class JoinSink : IFragmentSink, IDisposable
 {
@@ -69,7 +68,7 @@ internal sealed class JoinSink : IFragmentSink, IDisposable
 
         if (!AtomicText.TryGet(in item, out var text))
         {
-            Failure ??= $"A value of kind {item.Kind} has no text form yet (limitation).";
+            Failure ??= $"A value of kind {item.Kind} has no text form (no cast to xs:string).";
             return;
         }
 

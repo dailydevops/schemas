@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Instructions.Flow.Fl;
 
@@ -168,7 +169,7 @@ public class ValueOfTests
     public async Task ValueOf_ItemWithoutATextForm_IsADynamicErrorOfTheInstruction()
     {
         var harness = new FlowHarness(ValueOf("$d", null, 10), "d");
-        harness.Bind("d", XdmSequence.Create(XdmItem.FromDouble(1.5)));
+        harness.Bind("d", XdmSequence.Create(XdmItem.FromFunction(XdmMap.Empty)));
 
         var status = harness.Execute();
 

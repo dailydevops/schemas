@@ -251,7 +251,7 @@ internal sealed class ContentWriter : ISequenceSink
 
         if (!AtomicText.TryGet(in item, out var text))
         {
-            _ = Fail("The atomic value cannot be converted to text yet (limitation).", null);
+            _ = Fail("The atomic value cannot be converted to text (no cast to xs:string).", null);
             return;
         }
 

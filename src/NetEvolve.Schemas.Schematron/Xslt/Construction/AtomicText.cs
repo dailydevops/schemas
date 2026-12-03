@@ -2,13 +2,15 @@
 
 using System.Globalization;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>The string value of an atomic item, for adjacent atomic values in tree content (XSLT 2.0 section 5.7.2).</summary>
 /// <remarks>
-/// Limitation: only string, untyped atomic, boolean, integer, decimal, date and time, and duration items convert. Double,
-/// float, and the remaining kinds need the XPath casting rules, which the XPath package does not offer yet; they report a
-/// problem instead of a guessed lexical form.
+/// String, untyped atomic, boolean, integer, decimal, date and time, and duration items convert directly. Every other atomic kind
+/// (double, float, the Gregorian kinds, URI, QName, and the binary kinds) converts through the casting table of the XPath package to
+/// <c>xs:string</c>, the same route the text sink of the assertion messages takes; an item without a cast to <c>xs:string</c> has no
+/// text form and reports a problem instead of a guessed lexical form.
 /// </remarks>
 internal static class AtomicText
 {
@@ -53,8 +55,20 @@ internal static class AtomicText
                 );
                 return true;
             default:
-                text = string.Empty;
-                return false;
+                return TryCast(in item, out text);
         }
+    }
+
+    private static bool TryCast(in XdmItem item, out string text)
+    {
+        text = string.Empty;
+        if (CastingCatalog.Default.Table.TryCast(in item, XdmTypeId.XsString, out var result) != CastStatus.Ok)
+        {
+            return false;
+        }
+
+        _ = result.TryGetString(out var converted);
+        text = converted!;
+        return true;
     }
 }
