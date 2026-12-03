@@ -21,6 +21,9 @@ public abstract class SchemaValidatorBase : ISchemaValidator
     private readonly ValidationLimits _limits;
     private readonly IResourceResolver _resolver;
 
+    /// <summary>The default content size, in bytes, above which the stream adapter holds the content in segments.</summary>
+    internal const long DefaultChunkedStreamThreshold = 128L * 1024 * 1024;
+
     /// <summary>Initializes a new instance of the <see cref="SchemaValidatorBase"/> class.</summary>
     /// <param name="limits">The limits.</param>
     /// <param name="resolver">The resolver.</param>
@@ -32,6 +35,9 @@ public abstract class SchemaValidatorBase : ISchemaValidator
         _limits = limits;
         _resolver = resolver;
     }
+
+    /// <summary>Gets or sets the content size above which the stream adapter reads into pooled segments instead of one array; the tests lower it.</summary>
+    internal long ChunkedStreamThreshold { get; set; } = DefaultChunkedStreamThreshold;
 
     /// <summary>Gets the limits.</summary>
     protected ValidationLimits Limits => _limits;
@@ -132,7 +138,7 @@ public abstract class SchemaValidatorBase : ISchemaValidator
         ArgumentNullException.ThrowIfNull(stream);
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var buffer = new PooledStreamBuffer(stream, _limits.MaxInputSize);
+        using var buffer = StreamInputBuffer.Create(stream, _limits.MaxInputSize, ChunkedStreamThreshold);
         int read;
         do
         {
@@ -222,7 +228,7 @@ public abstract class SchemaValidatorBase : ISchemaValidator
             return InputSizeExceeded(systemId);
         }
 
-        using var buffer = new PooledStreamBuffer(stream, _limits.MaxInputSize);
+        using var buffer = StreamInputBuffer.Create(stream, _limits.MaxInputSize, ChunkedStreamThreshold);
         int read;
         do
         {
@@ -256,14 +262,11 @@ public abstract class SchemaValidatorBase : ISchemaValidator
 
     // The span-holding source is created here, outside the async method, because a ref struct cannot live in one.
     private ValidationResult Buffered(
-        PooledStreamBuffer buffer,
+        StreamInputBuffer buffer,
         bool exceeded,
         string? systemId,
         CancellationToken cancellationToken
-    ) =>
-        exceeded
-            ? InputSizeExceeded(systemId)
-            : ValidateCore(DocumentSource.Create(buffer.Content, systemId), cancellationToken);
+    ) => exceeded ? InputSizeExceeded(systemId) : ValidateCore(buffer.ToSource(systemId), cancellationToken);
 
     private ValidationResult Run(in DocumentSource source, CancellationToken cancellationToken)
     {
