@@ -135,6 +135,38 @@ public class SerializeJsonAdaptiveTests
     }
 
     [Test]
+    [Arguments(float.NaN)]
+    [Arguments(float.PositiveInfinity)]
+    [Arguments(float.NegativeInfinity)]
+    public async Task Json_NonFiniteFloat_RaisesSere0020(float value, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", One(XdmItem.FromFloat(value)), Json))
+            .IsEqualTo("SERE0020");
+        await Assert.That(Serialize(One(XdmItem.FromFloat(1.5f)), Json)).IsEqualTo("1.5");
+    }
+
+    [Test]
+    public async Task EmptyParameterValues_KeepTheDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var empty = XdmSequence.Empty;
+        var parameters = Options(
+            ("method", Str("json")),
+            ("indent", empty),
+            ("allow-duplicate-names", empty),
+            ("item-separator", empty),
+            ("json-node-output-method", empty),
+            ("use-character-maps", empty)
+        );
+
+        await Assert.That(Serialize(Array(Ints(1)), parameters)).IsEqualTo("[1]");
+    }
+
+    [Test]
     public async Task Json_OtherAtomicValues_AreStrings(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

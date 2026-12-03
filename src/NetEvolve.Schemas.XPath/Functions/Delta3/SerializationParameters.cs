@@ -120,6 +120,20 @@ internal sealed class SerializationParameters
     // A parameter of a map: the value is a sequence that must have the type of the parameter, else XPTY0004.
     private void ApplyEntry(string key, in XdmSequence value)
     {
+        // These parameters are declared with "?" (Functions and Operators 3.1, 14.8): the empty sequence stands for the default.
+        if (
+            value.Count == 0
+            && key
+                is "indent"
+                    or "allow-duplicate-names"
+                    or "item-separator"
+                    or "json-node-output-method"
+                    or "use-character-maps"
+        )
+        {
+            return;
+        }
+
         switch (key)
         {
             case "method" when value.Count == 1:
