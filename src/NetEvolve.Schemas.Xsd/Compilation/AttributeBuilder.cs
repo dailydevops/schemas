@@ -112,7 +112,17 @@ internal sealed class AttributeBuilder : IComponentBuilder
             return null;
         }
 
-        var use = AttributeUse.Create(node.Location, ReadUse(node), declaration, constraint, _context.Reporter);
+        // The inheritable attribute of an attribute reference overrides that of the referenced declaration.
+        var use = AttributeUse.Create(
+            node.Location,
+            ReadUse(node),
+            declaration,
+            constraint,
+            _context.Reporter,
+            reference is not null && node.FindAttribute("inheritable") is not null
+                ? AttributeInheritance.IsInheritable(node)
+                : null
+        );
         if (use is not null)
         {
             _context.BuiltUses.Add(use);

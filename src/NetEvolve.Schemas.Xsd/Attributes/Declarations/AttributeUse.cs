@@ -19,13 +19,15 @@ internal sealed class AttributeUse : IXsdComponent
         DocumentLocation location,
         AttributeUseKind use,
         AttributeDeclaration declaration,
-        AttributeValueConstraint valueConstraint
+        AttributeValueConstraint valueConstraint,
+        bool isInheritable
     )
     {
         Location = location;
         Use = use;
         Declaration = declaration;
         ValueConstraint = valueConstraint;
+        IsInheritable = isInheritable;
     }
 
     /// <inheritdoc />
@@ -52,19 +54,24 @@ internal sealed class AttributeUse : IXsdComponent
     /// <summary>Gets the effective value constraint: the own one, else that of the declaration.</summary>
     public AttributeValueConstraint ValueConstraint { get; }
 
+    /// <summary>Gets a value indicating whether the attribute is inheritable by type alternatives of descendants: the <c>inheritable</c> value of the use when it has one, else that of the declaration (Structures 3.5.1).</summary>
+    public bool IsInheritable { get; }
+
     /// <summary>Creates an attribute use.</summary>
     /// <param name="location">The location of the use.</param>
     /// <param name="use">The use.</param>
     /// <param name="declaration">The resolved declaration.</param>
     /// <param name="valueConstraint">The own value constraint, <see langword="default"/> for none.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="inheritable">The <c>inheritable</c> value of the use, <see langword="null"/> to take that of the declaration.</param>
     /// <returns>The use, <see langword="null"/> after an issue was reported.</returns>
     internal static AttributeUse? Create(
         DocumentLocation location,
         AttributeUseKind use,
         AttributeDeclaration declaration,
         AttributeValueConstraint valueConstraint,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        bool? inheritable = null
     )
     {
         ArgumentNullException.ThrowIfNull(declaration);
@@ -109,6 +116,6 @@ internal sealed class AttributeUse : IXsdComponent
         }
 
         var effective = valueConstraint.Kind == AttributeValueConstraintKind.None ? inherited : valueConstraint;
-        return new(location, use, declaration, effective);
+        return new(location, use, declaration, effective, inheritable ?? declaration.IsInheritable);
     }
 }

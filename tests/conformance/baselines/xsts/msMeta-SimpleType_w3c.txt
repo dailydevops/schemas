@@ -8,6 +8,5 @@
 1.1/stZ041/stZ041
 1.1/stZ047/stZ047
 1.1/stZ055/stZ055
-1.1/stZ073ba/stZ073b.i
 1.1/stZ075/stZ075.v
 1.1/ste110/ste110.i
