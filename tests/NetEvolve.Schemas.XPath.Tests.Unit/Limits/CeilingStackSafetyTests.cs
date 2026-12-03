@@ -129,6 +129,35 @@ public class CeilingStackSafetyTests
         await Assert.That(code).IsEqualTo(XPathLimitErrors.RecursionDepthExceeded);
     }
 
+    // The probe is for trees that can spend the stack: a tree of StackProbeDepth levels or fewer evaluates on a spent stack, a deeper one ends
+    // in the depth diagnostic.
+    [Test]
+    [Arguments(1, "ok")]
+    [Arguments(XPathLimits.StackProbeDepth - 3, "ok")]
+    [Arguments(XPathLimits.StackProbeDepth + 2, "depth")]
+    public async Task Evaluate_OnASpentStack_ProbesOnlyTreesAboveTheProbeDepth(int levels, string expected)
+    {
+        var xpath = Shape("chain", levels);
+
+        var status = OnSmallStack(() => EvaluateWhenStackIsSpent(XPathExpression.Compile(xpath)));
+
+        await Assert.That(status).IsEqualTo(expected);
+    }
+
+    private static string EvaluateWhenStackIsSpent(XPathExpression expression)
+    {
+        if (RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            return EvaluateWhenStackIsSpent(expression);
+        }
+
+        using var context = new XPathEvaluationContext();
+        var result = expression.TryEvaluate(context);
+        return result.Status == XPathEvaluationStatus.Ok ? "ok"
+            : result.Diagnostic.QName == XPathLimitErrors.RecursionDepthExceeded ? "depth"
+            : result.Diagnostic.Code;
+    }
+
     private static XPathErrorCode? ThrowWhenStackIsSpent(XPathLimits limits)
     {
         if (RuntimeHelpers.TryEnsureSufficientExecutionStack())

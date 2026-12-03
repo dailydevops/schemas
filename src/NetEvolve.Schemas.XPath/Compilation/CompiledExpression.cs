@@ -53,7 +53,7 @@ internal sealed class CompiledExpression
         ArgumentNullException.ThrowIfNull(context);
 
         // One comparison per evaluation: the tree is as deep as the recursion of the operators below it.
-        context.Limits.ThrowIfTooDeep(Depth, _location);
+        context.Limits.ThrowIfTreeTooDeep(Depth, _location);
         return Root.Evaluate(context);
     }
 
@@ -65,7 +65,7 @@ internal sealed class CompiledExpression
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        context.Limits.ThrowIfTooDeep(Depth, _location);
+        context.Limits.ThrowIfTreeTooDeep(Depth, _location);
         return Root.EvaluateBoolean(context);
     }
 }
