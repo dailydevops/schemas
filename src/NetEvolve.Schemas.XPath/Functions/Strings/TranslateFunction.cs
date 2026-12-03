@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 internal sealed class TranslateFunction : TextFunction
 {
     private const int InitialBuffer = 256;
-    private const int LookupThreshold = 16;
+    private const int LookupThreshold = 64;
 
     /// <summary>Initializes a new instance of the <see cref="TranslateFunction"/> class.</summary>
     public TranslateFunction()
