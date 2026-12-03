@@ -219,7 +219,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**15,228 of 15,286 decided cases pass, a rate of 99.6%** on `net10.0`, the leg that runs the suites by default. The other 58 are known failures, and 0 skipped cases do not count. The 58 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,232 of 15,286 decided cases pass, a rate of 99.6%** on `net10.0`, the leg that runs the suites by default. The other 54 are known failures, and 0 skipped cases do not count. The 54 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
