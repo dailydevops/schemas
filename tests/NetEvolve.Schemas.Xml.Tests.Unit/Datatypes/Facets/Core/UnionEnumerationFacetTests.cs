@@ -4,10 +4,17 @@ using System;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 
 public class UnionEnumerationFacetTests
 {
     private static IDatatypeDescriptor Type(string name) => BuiltInDatatypes.For(XsdVersion.V11).Get(name);
+
+    private static AtomicDescriptor<float> Restricted(string baseName, string pattern)
+    {
+        _ = PatternFacet.TryCreate([pattern], XsdVersion.V11, null, out var facet, out _);
+        return new AtomicDescriptor<float>("restricted", (AtomicDescriptor<float>)Type(baseName), null, [facet!]);
+    }
 
     private static UnionDescriptor Union(params string[] members) => new("union", [.. members.Select(Type)]);
 
@@ -16,15 +23,71 @@ public class UnionEnumerationFacetTests
     [Arguments("+01", true)]
     [Arguments("2", true)]
     [Arguments("3", false)]
-    [Arguments("1.0", false)]
-    [Arguments("2.0", false)]
+    [Arguments("1.0", true)]
+    [Arguments("2.0", true)]
+    [Arguments("2.5", false)]
     [Arguments("x", false)]
     [Arguments("", false)]
-    public async Task Integer_ThenDecimal_ComparesInTheValueSpaceOfTheAcceptingMember(string lexical, bool expected)
+    public async Task Integer_ThenDecimal_ComparesAcrossMembersInTheDecimalValueSpace(string lexical, bool expected)
     {
         var facet = new UnionEnumerationFacet(Union("integer", "decimal"), ["1", "2"]);
 
         await Assert.That(facet.Kind).IsEqualTo(FacetKind.Enumeration);
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("1", true)]
+    [Arguments("+01", true)]
+    [Arguments("1.00", true)]
+    [Arguments("2", true)]
+    [Arguments("1.5", false)]
+    [Arguments("3", false)]
+    public async Task Integer_ThenDecimal_ADecimalListedValueMatchesAnIntegerInstance(string lexical, bool expected)
+    {
+        var facet = new UnionEnumerationFacet(Union("integer", "decimal"), ["1.0", "2"]);
+
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("1", false)]
+    [Arguments("true", false)]
+    [Arguments("1.00", true)]
+    [Arguments("2", false)]
+    public async Task Boolean_ThenDecimal_ADifferentPrimitiveTypeNeverMatches(string lexical, bool expected)
+    {
+        // The boolean member accepts 1, but the boolean true is not the decimal 1.
+        var facet = new UnionEnumerationFacet(Union("boolean", "decimal"), ["1.0"]);
+
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("1", true)]
+    [Arguments("1.0", true)]
+    [Arguments("2.5", true)]
+    [Arguments("2.50", true)]
+    [Arguments("3.0", false)]
+    public async Task TwoFloatMembers_CompareAcrossTheMembers(string lexical, bool expected)
+    {
+        var whole = Restricted("float", "[0-9]+");
+        var fraction = Restricted("float", "[0-9.]+");
+        var facet = new UnionEnumerationFacet(new UnionDescriptor("union", [whole, fraction]), ["1", "2.5"]);
+
+        // 1.0 is not a whole-number lexical form, so the second member accepts it; it equals the float 1 that the first member holds.
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("1", false)]
+    [Arguments("1.5", false)]
+    [Arguments("INF", true)]
+    [Arguments("-INF", false)]
+    public async Task Decimal_ThenFloat_NeverMatchesAcrossPrimitiveTypes(string lexical, bool expected)
+    {
+        var facet = new UnionEnumerationFacet(Union("decimal", "float"), ["INF"]);
+
         await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
     }
 
