@@ -259,6 +259,20 @@ public class FacetCombinationTests
     }
 
     [Test]
+    public async Task MinExclusiveEqualToMaxExclusive_IsValidWithAnEmptyValueSpace()
+    {
+        var fixture = new FacetFixture();
+
+        var result = fixture.Check(
+            fixture.Base("decimal"),
+            FacetFixture.Decl(FacetKind.MinExclusive, "5"),
+            FacetFixture.Decl(FacetKind.MaxExclusive, "5")
+        );
+
+        await AssertValid(fixture, result);
+    }
+
+    [Test]
     public async Task MinExclusiveAboveMaxExclusive_IsAnError()
     {
         var fixture = new FacetFixture();
