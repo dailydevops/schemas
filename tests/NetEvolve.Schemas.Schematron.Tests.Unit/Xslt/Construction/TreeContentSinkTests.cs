@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Schematron.Diagnostics;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 public class TreeContentSinkTests
@@ -186,10 +187,21 @@ public class TreeContentSinkTests
     }
 
     [Test]
-    public async Task Tree_UnsupportedAtomicKind_ReportsProblem()
+    public async Task Tree_DoubleValue_ConvertsThroughTheCastingTable()
     {
         using var sink = new TreeContentSink(SinkTestSupport.NewTable());
         var d = XdmItem.FromDouble(1.5);
+
+        sink.Item(in d);
+
+        await Assert.That(sink.Problem).IsNull();
+    }
+
+    [Test]
+    public async Task Tree_UnsupportedAtomicKind_ReportsProblem()
+    {
+        using var sink = new TreeContentSink(SinkTestSupport.NewTable());
+        var d = XdmItem.FromFunction(XdmMap.Empty);
 
         sink.Item(in d);
 
@@ -218,7 +230,7 @@ public class TreeContentSinkTests
     public async Task Tree_OnlyFirstProblemIsKept()
     {
         using var sink = new TreeContentSink(SinkTestSupport.NewTable());
-        var d = XdmItem.FromDouble(1.5);
+        var d = XdmItem.FromFunction(XdmMap.Empty);
         var attribute = SinkTestSupport.Attribute("id", "1");
 
         sink.Item(in d);

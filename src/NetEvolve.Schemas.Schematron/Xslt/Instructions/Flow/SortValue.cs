@@ -36,7 +36,7 @@ internal readonly struct SortValue
     /// <param name="asText">Whether <c>data-type="text"</c> converts every value to a string.</param>
     /// <param name="asNumber">Whether <c>data-type="number"</c> converts every value to <c>xs:double</c> by the rules of <c>fn:number</c>.</param>
     /// <param name="value">The value when the result is <see langword="true"/>.</param>
-    /// <returns><see langword="false"/> when the item has no string form under <paramref name="asText"/> (limitation of <see cref="AtomicText"/>).</returns>
+    /// <returns><see langword="false"/> when the item has no string form under <paramref name="asText"/> (no cast to <c>xs:string</c>, see <see cref="AtomicText"/>).</returns>
     internal static bool TryCreate(in XdmItem item, bool asText, bool asNumber, out SortValue value)
     {
         if (asNumber)
