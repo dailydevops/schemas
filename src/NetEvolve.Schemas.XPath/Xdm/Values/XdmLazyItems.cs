@@ -13,7 +13,7 @@ using System.Threading;
 /// </remarks>
 internal sealed class XdmLazyItems
 {
-    private IEnumerable<XdmItem>? _source;
+    private readonly IEnumerable<XdmItem>? _source;
     private XdmItem[]? _items;
 
     internal XdmLazyItems(IEnumerable<XdmItem> source) => _source = source;
