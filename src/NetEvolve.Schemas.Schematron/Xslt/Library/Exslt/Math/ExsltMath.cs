@@ -15,5 +15,6 @@ internal static class ExsltMath
 
     /// <summary>Creates the library of the module.</summary>
     /// <returns>The library.</returns>
-    internal static XPathFunctionLibrary Create() => new("exslt-math", ExsltMathFunction.Create());
+    internal static XPathFunctionLibrary Create() =>
+        new("exslt-math", [.. ExsltMathFunction.Create(), .. ExsltMathNodeFunction.Create()]);
 }
