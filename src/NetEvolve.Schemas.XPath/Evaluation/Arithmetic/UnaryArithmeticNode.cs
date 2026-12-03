@@ -39,6 +39,12 @@ internal sealed class UnaryArithmeticNode : ExecutableNode
     /// <summary>Gets the operand.</summary>
     public ExecutableNode Operand => _operand;
 
+    /// <summary>Gets the operator.</summary>
+    public UnaryOperator Operator => _operator;
+
+    /// <summary>Gets the operator table, which the static typing check consults.</summary>
+    public ArithmeticOperatorTable Table => _table;
+
     /// <inheritdoc />
     /// <exception cref="XPathException">The operand is not a single number (XPTY0004), or an <c>xs:untypedAtomic</c> operand is not a double (FORG0001).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)

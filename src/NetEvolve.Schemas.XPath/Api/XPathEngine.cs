@@ -69,6 +69,7 @@ internal static class XPathEngine
     /// <param name="activeHost">The host slots and flags that the host provides.</param>
     /// <param name="optimizations">The rewrites of the optimization stage; every rewrite by default, a test switches some off.</param>
     /// <param name="allowXPath3">Whether a static context of XPath 3.0 or 3.1 is compiled; only a host inside the assembly group asks for it.</param>
+    /// <param name="staticTyping">Whether the optional static typing check runs (DEF-41, #53); off by default, and no public member switches it on.</param>
     /// <returns>The compiled expression, or the diagnostic.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     internal static XPathCompileResult TryCompile(
@@ -77,7 +78,8 @@ internal static class XPathEngine
         XPathStaticContext? context,
         XPathHostRequirements activeHost,
         XPathOptimizations optimizations = XPathOptimizations.All,
-        bool allowXPath3 = false
+        bool allowXPath3 = false,
+        bool staticTyping = false
     )
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -114,7 +116,8 @@ internal static class XPathEngine
             out var compiled,
             out diagnostic,
             context.HasRecursionDepth ? XPathLimits.Default.WithMaxRecursionDepth(context.MaxRecursionDepth) : null,
-            optimizations
+            optimizations,
+            staticTyping
         )
             ? new XPathCompileResult(new XPathExpression(compiled!), default)
             : new XPathCompileResult(null, diagnostic);

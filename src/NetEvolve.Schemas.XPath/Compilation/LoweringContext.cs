@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
@@ -35,6 +36,7 @@ internal sealed class LoweringContext
     private Dictionary<XPathQName, int>? _innermost;
     private List<int>? _shadowed;
     private readonly XPathOptimizations _optimizations;
+    private readonly bool _staticTyping;
     private List<CaptureFrame>? _captures;
     private int _depth;
     private int _peak;
@@ -43,10 +45,12 @@ internal sealed class LoweringContext
         XPathStaticContext staticContext,
         LoweringRegistry registry,
         XPathLimits? limits = null,
-        XPathOptimizations optimizations = XPathOptimizations.None
+        XPathOptimizations optimizations = XPathOptimizations.None,
+        bool staticTyping = false
     )
     {
         _optimizations = optimizations;
+        _staticTyping = staticTyping;
         StaticContext = staticContext;
         _registry = registry;
         _limits = limits ?? XPathLimits.Default;
@@ -95,6 +99,11 @@ internal sealed class LoweringContext
         }
 
         var lowered = ExpressionOptimizer.Rewrite(lowering!(node, this), _optimizations);
+        if (_staticTyping)
+        {
+            StaticTypeChecker.Check(lowered, node.Location);
+        }
+
         _depth--;
         return lowered;
     }

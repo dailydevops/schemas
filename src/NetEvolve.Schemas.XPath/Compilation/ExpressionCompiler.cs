@@ -21,6 +21,7 @@ internal static class ExpressionCompiler
     /// <param name="diagnostic">The diagnostic, <see langword="default"/> on success.</param>
     /// <param name="limits">The limits the lowering recurses under; <see langword="null"/> for <see cref="XPathLimits.Default"/>.</param>
     /// <param name="optimizations">The rewrites applied to each lowered node; none by default.</param>
+    /// <param name="staticTyping">Whether the optional static typing check runs (<c>Compilation/StaticTyping</c>); off by default, and only a caller inside the assembly group can switch it on.</param>
     /// <returns><see langword="true"/> when the tree compiled; a tree deeper than <see cref="XPathLimits.MaxRecursionDepth"/> does not.</returns>
     public static bool TryCompile(
         Expression syntax,
@@ -30,7 +31,8 @@ internal static class ExpressionCompiler
         out CompiledExpression? compiled,
         out XPathDiagnostic diagnostic,
         XPathLimits? limits = null,
-        XPathOptimizations optimizations = XPathOptimizations.None
+        XPathOptimizations optimizations = XPathOptimizations.None,
+        bool staticTyping = false
     )
     {
         ArgumentNullException.ThrowIfNull(syntax);
@@ -40,7 +42,7 @@ internal static class ExpressionCompiler
 
         try
         {
-            var lowering = new LoweringContext(context, registry, limits, optimizations);
+            var lowering = new LoweringContext(context, registry, limits, optimizations, staticTyping);
             var root = lowering.Lower(syntax);
             compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, syntax.Location);
             diagnostic = default;
