@@ -192,6 +192,11 @@ internal static class XPathErrorCodes
         "A string that is marked as escaped has an invalid escape sequence."
     );
 
+    internal static readonly XPathErrorCode FOAP0001 = Define(
+        "FOAP0001",
+        "The number of arguments does not match the arity of the function."
+    );
+
     internal static readonly XPathErrorCode FOAY0001 = Define("FOAY0001", "Array index out of bounds.");
     internal static readonly XPathErrorCode FOAY0002 = Define("FOAY0002", "Negative array length.");
 
