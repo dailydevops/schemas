@@ -1,9 +1,5 @@
-fn-doc/fn-doc-24
 fn-doc/fn-doc-25
 fn-doc/fn-doc-26
 fn-doc/fn-doc-27
 fn-doc/fn-doc-28
 fn-doc/fn-doc-29
-fn-doc/fn-doc-32
-fn-doc/fn-doc-34
-fn-doc/fn-doc-36

@@ -19,15 +19,11 @@ fn-collection/fn-collection-5d	#61	fn:collection beyond the error case is not su
 fn-collection/fn-collection-7	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-collection/fn-collection-8	#901	The runner skips the compound assertions any-of, all-of and not.
 fn-doc-available/fn-doc-available-5	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
-fn-doc/fn-doc-24	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-25	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-26	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-27	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-28	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-29	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-32	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-34	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
-fn-doc/fn-doc-36	#946	The QT3 engine serves no environment sources or resources through a resolver for fn:doc.
+fn-doc/fn-doc-25	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
+fn-doc/fn-doc-26	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
+fn-doc/fn-doc-27	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
+fn-doc/fn-doc-28	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
+fn-doc/fn-doc-29	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-document-uri/fn-document-uri-20	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
 fn-document-uri/fn-document-uri-21	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
 fn-element-with-id/fn-element-with-id-1	#91	fn:element-with-id is not implemented (XPST0017).
