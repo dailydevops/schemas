@@ -56,14 +56,14 @@ public class NumericUnionTypeTests
 
     private static string CastCode(string expression, XPathVersion version)
     {
-        _ = XPathParser.TryParse(expression.AsSpan(), out var syntax, out var diagnostic);
+        _ = XPathParser.TryParse(expression.AsSpan(), out var syntax, out _);
         _ = ExpressionCompiler.TryCompile(
             syntax!,
             expression,
             For(version),
             CastFixture.Registry(),
             out _,
-            out diagnostic
+            out var diagnostic
         );
         return diagnostic.Code;
     }
