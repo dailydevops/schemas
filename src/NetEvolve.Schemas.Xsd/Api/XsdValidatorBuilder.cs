@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Compilation;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 
@@ -27,11 +28,15 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     private XsdVersion _version = XsdVersion.V11;
     private bool _dtdProcessing;
     private bool _schemaLocationHints;
+    private XsdSystemXmlSchemaDeviations _deviations;
 
     internal XsdValidatorBuilder() { }
 
     /// <summary>Gets the XSD version, <see cref="XsdVersion.V11"/> unless set.</summary>
     public XsdVersion Version => _version;
+
+    /// <summary>Gets the switches of the System.Xml.Schema compatibility mode, <see cref="XsdSystemXmlSchemaDeviations.None"/> unless set.</summary>
+    public XsdSystemXmlSchemaDeviations SystemXmlSchemaDeviations => _deviations;
 
     /// <summary>Selects the XSD version. <see cref="XsdVersion.V10"/> is strict: every 1.1 construct is a schema error.</summary>
     /// <param name="version">The version.</param>
@@ -42,6 +47,22 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
         _version = version;
+        return this;
+    }
+
+    /// <summary>
+    /// Selects the switches of the System.Xml.Schema compatibility mode. Every switch that is set is a deliberate deviation from the
+    /// standard that reproduces one documented behavior of <c>System.Xml.Schema</c>; the default is no switch, which follows the
+    /// specification. The call replaces the earlier selection.
+    /// </summary>
+    /// <param name="deviations">The switches to turn on.</param>
+    /// <returns>This builder.</returns>
+    public XsdValidatorBuilder WithSystemXmlSchemaCompatibility(XsdSystemXmlSchemaDeviations deviations)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative((int)deviations);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)deviations, (int)XsdSystemXmlSchemaDeviations.All);
+
+        _deviations = deviations;
         return this;
     }
 
@@ -136,7 +157,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             resolver,
             ReadInputs(limits, CancellationToken.None),
             CancellationToken.None,
-            _schemaLocationHints
+            _schemaLocationHints,
+            _deviations
         );
 
     /// <inheritdoc />
@@ -159,7 +181,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             resolver,
             ReadInputs(limits, cancellationToken),
             cancellationToken,
-            _schemaLocationHints
+            _schemaLocationHints,
+            _deviations
         );
     }
 

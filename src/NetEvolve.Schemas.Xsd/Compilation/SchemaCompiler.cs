@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>
@@ -28,12 +29,19 @@ internal sealed class SchemaCompiler
     private readonly XsdVersion _version;
     private readonly IResourceResolver _resolver;
     private readonly ValidationLimits _limits;
+    private readonly XsdSystemXmlSchemaDeviations _deviations;
 
     /// <summary>Initializes a new instance of the <see cref="SchemaCompiler"/> class.</summary>
     /// <param name="version">The XSD version; <see cref="XsdVersion.V10"/> is strict.</param>
     /// <param name="resolver">The resolver for the documents that a schema document refers to.</param>
     /// <param name="limits">The limits of the compilation.</param>
-    internal SchemaCompiler(XsdVersion version, IResourceResolver resolver, ValidationLimits limits)
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
+    internal SchemaCompiler(
+        XsdVersion version,
+        IResourceResolver resolver,
+        ValidationLimits limits,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+    )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
@@ -43,10 +51,12 @@ internal sealed class SchemaCompiler
         _version = version;
         _resolver = resolver;
         _limits = limits;
+        _deviations = deviations;
     }
 
     /// <summary>Gets the steps one compilation composes: the real implementations behind the seams of the contract.</summary>
-    internal IReadOnlyList<object> Steps => new CompilationRun(_version, _resolver, _limits).Steps;
+    internal IReadOnlyList<object> Steps =>
+        new CompilationRun(_version, _resolver, _limits, deviations: _deviations).Steps;
 
     /// <summary>Compiles a schema document given as characters.</summary>
     /// <param name="schema">The document.</param>
@@ -61,7 +71,7 @@ internal sealed class SchemaCompiler
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = new CompilationRun(_version, _resolver, _limits);
+        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
         return run.Execute([run.Read(schema, baseUri)], cancellationToken);
     }
 
@@ -78,7 +88,7 @@ internal sealed class SchemaCompiler
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = new CompilationRun(_version, _resolver, _limits);
+        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
         return run.Execute([run.Read(schema, baseUri)], cancellationToken);
     }
 
@@ -91,7 +101,7 @@ internal sealed class SchemaCompiler
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(inputs);
 
-        var run = new CompilationRun(_version, _resolver, _limits);
+        var run = new CompilationRun(_version, _resolver, _limits, deviations: _deviations);
         var documents = new List<SchemaDocument>(inputs.Count);
         for (var i = 0; i < inputs.Count; i++)
         {

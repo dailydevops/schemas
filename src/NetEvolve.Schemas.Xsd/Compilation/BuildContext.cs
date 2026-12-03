@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
@@ -52,7 +53,15 @@ internal sealed class BuildContext
     /// <summary>Gets or sets the imports that decide which namespaces a document may refer to; a name outside them is not an absent type but an unresolved one.</summary>
     internal ImportScope? Imports { get; set; }
 
-    internal BuildContext(XsdVersion version, ComponentRegistry registry, XsdIssueReporter reporter)
+    /// <summary>Gets the switches of the System.Xml.Schema compatibility mode (deviations from the standard).</summary>
+    internal XsdSystemXmlSchemaDeviations Deviations { get; }
+
+    internal BuildContext(
+        XsdVersion version,
+        ComponentRegistry registry,
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+    )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
@@ -60,6 +69,7 @@ internal sealed class BuildContext
         ArgumentNullException.ThrowIfNull(reporter);
 
         Version = version;
+        Deviations = deviations;
         Registry = registry;
         Reporter = reporter;
         Assessor = new DescriptorValueAssessor(version);

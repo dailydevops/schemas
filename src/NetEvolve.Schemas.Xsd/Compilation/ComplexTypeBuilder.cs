@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Attributes.DefaultAttributes;
@@ -363,7 +364,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             restriction.Location,
             _context.Assessor,
             _context.Version,
-            _context.Reporter
+            _context.Reporter,
+            (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength) != 0
         );
         var type = SimpleTypeDefinition.Restrict(
             default,
