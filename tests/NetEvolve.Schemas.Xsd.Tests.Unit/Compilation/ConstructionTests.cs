@@ -30,7 +30,9 @@ public class ConstructionTests
         await Assert.That(Describe(compilation)).IsEmpty();
         await Assert.That(b.BaseType).IsSameReferenceAs(a);
         await Assert.That(a.BaseType!.Name).IsEqualTo(new XPathQName(Xs, "string"));
-        await Assert.That(b.Facets.Count).IsEqualTo(2);
+
+        // The maxLength of b replaces the one of a: a facet that holds one value is kept once per type (#1959).
+        await Assert.That(b.Facets.Count).IsEqualTo(1);
     }
 
     [Test]

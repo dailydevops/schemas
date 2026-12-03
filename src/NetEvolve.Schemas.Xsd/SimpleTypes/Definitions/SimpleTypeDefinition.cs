@@ -51,9 +51,12 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         BuiltInFacets = builtInFacets;
         ContainsList = ComputeContainsList(variety, memberTypes);
         InvolvesQName = ComputeInvolvesQName(name, variety, baseType, itemType, memberTypes);
+        Root = baseType?.Root ?? this;
+
+        // A restriction without own facets shares the facet list of its base type, and so its validator.
         Validator =
-            baseType?.Validator is { } inherited && facets.Count == baseType.Facets.Count
-                ? inherited
+            baseType is not null && ReferenceEquals(facets, baseType.Facets)
+                ? baseType.Validator
                 : SimpleTypeValidator.Create(
                     name == default ? "anonymous" : name.LocalName,
                     variety,
@@ -96,8 +99,15 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets the member types of a union variety in declaration order, empty otherwise.</summary>
     public IReadOnlyList<SimpleTypeDefinition> MemberTypes { get; }
 
-    /// <summary>Gets the facets: those inherited from the base type, then the own ones.</summary>
+    /// <summary>
+    /// Gets the effective facets: the built-in ones of the root datatype, then the inherited and the own ones. A facet that holds
+    /// one value (a length, a bound, the digits, the white space, the time zone) replaces the one of the same kind that an earlier
+    /// step added, so the list grows with the number of patterns, enumerations, and assertions, not with the length of the chain.
+    /// </summary>
     public IReadOnlyList<IFacet> Facets { get; }
+
+    /// <summary>Gets the type at the root of the restriction chain, the type itself for a built-in, list, or union; computed once at construction.</summary>
+    internal SimpleTypeDefinition Root { get; }
 
     /// <summary>Gets a value indicating whether the type is a list or a union that has a list among its members, at any depth; computed once at construction.</summary>
     internal bool ContainsList { get; }
@@ -189,7 +199,7 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             parent,
             parent.ItemType,
             parent.MemberTypes,
-            Combine(parent.Facets, facets),
+            Inherit(parent, facets),
             parent.Datatype,
             parent.BuiltInFacets
         );
@@ -278,6 +288,54 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
 
         return new(name, location, final, DatatypeVariety.Union, null, null, members, Combine(null, facets));
     }
+
+    // The base type's list when the step adds nothing. Otherwise the list of the base type with every single-valued facet that
+    // the step repeats replaced; the facets that belong to the built-in datatype stay in front, so the leading count holds.
+    private static IReadOnlyList<IFacet> Inherit(SimpleTypeDefinition parent, IReadOnlyList<IFacet> own)
+    {
+        if (own.Count == 0)
+        {
+            return parent.Facets;
+        }
+
+        var inherited = parent.Facets;
+        var all = new IFacet[inherited.Count + own.Count];
+        var count = 0;
+        for (var i = 0; i < inherited.Count; i++)
+        {
+            all[count++] = inherited[i];
+        }
+
+        for (var i = 0; i < own.Count; i++)
+        {
+            var kind = own[i].Kind;
+            if (HoldsOneValue(kind))
+            {
+                var kept = parent.BuiltInFacets;
+                for (var j = kept; j < count; j++)
+                {
+                    if (all[j].Kind != kind)
+                    {
+                        all[kept++] = all[j];
+                    }
+                }
+
+                count = kept;
+            }
+
+            all[count++] = own[i];
+        }
+
+        if (count < all.Length)
+        {
+            Array.Resize(ref all, count);
+        }
+
+        return all;
+    }
+
+    private static bool HoldsOneValue(FacetKind kind) =>
+        kind is not (FacetKind.Pattern or FacetKind.Enumeration or FacetKind.Assertions or FacetKind.None);
 
     private static IFacet[] Combine(IReadOnlyList<IFacet>? inherited, IReadOnlyList<IFacet> own)
     {
