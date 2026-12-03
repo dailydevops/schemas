@@ -52,16 +52,27 @@ public class SeveralIdAttributesTests
     }
 
     [Test]
-    public async Task Run_TheSecondAttributeRepeatingTheFirst_IsADuplicate()
+    public async Task Run_TheSecondAttributeRepeatingTheFirst_OnTheSameElement_IsNotADuplicate()
     {
         var (schema, _) = TwoIds();
 
+        // An ID value binds to one element, so the same value may repeat on that element (XSD 1.1).
         var issues = Run(schema, "<r>\n<e a=\"p\" b=\"p\"/>\n</r>");
+
+        await Assert.That(issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Run_TheValueOfAnAttribute_RepeatedOnAnotherElement_IsADuplicate()
+    {
+        var (schema, _) = TwoIds();
+
+        var issues = Run(schema, "<r>\n<e a=\"p\" b=\"p\"/>\n<e a=\"p\"/>\n</r>");
 
         await Assert.That(issues.Count).IsEqualTo(1);
         await Assert.That(issues[0].Code).IsEqualTo(ValidationHarness.Code("cvc-id"));
         await Assert.That(issues[0].Constraint).IsEqualTo("cvc-id.2");
-        await Assert.That(issues[0].Location.Line).IsEqualTo(2);
+        await Assert.That(issues[0].Location.Line).IsEqualTo(3);
     }
 
     [Test]
