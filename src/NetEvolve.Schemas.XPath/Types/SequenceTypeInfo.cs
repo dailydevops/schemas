@@ -97,8 +97,10 @@ internal sealed class SequenceTypeInfo
         switch (item)
         {
             case AtomicType atomic:
-                var type = ItemTypeMatcher.Bind(atomic, context).Type;
-                return new(ItemKind.Atomic, type, null, null, syntax.Occurrence, false, conversion);
+                var bound = ItemTypeMatcher.Bind(atomic, context);
+                return bound.IsNumeric
+                    ? new(ItemKind.Numeric, default, null, null, syntax.Occurrence, false, conversion)
+                    : new(ItemKind.Atomic, bound.Type, null, null, syntax.Occurrence, false, conversion);
             case KindItemType kind:
                 return new(ItemKind.Node, default, NodeKey(kind.Test), null, syntax.Occurrence, false, conversion);
             case AnyFunctionTest:
