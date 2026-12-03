@@ -156,9 +156,9 @@ public class KeyrefTests
     }
 
     [Test]
-    public async Task Keyref_ADescendantScopeThatDeclaresTheKeyItself_HidesTheTablesBelowIt()
+    public async Task Keyref_ElementThatDeclaresTheKeyItself_SeesTheKeysOfNestedScopes()
     {
-        // The keyref and the key sit on s. The inner s has its own key table, so the keyref of the outer s cannot see it.
+        // The keyref and the key sit on s. The key of the inner s bubbles up and joins the own table of the outer s (3.11.5, clause 1).
         var set = new ConstraintSet().On(
             "s",
             IdcFixture.Key("k", "e", "@a"),
@@ -171,8 +171,99 @@ public class KeyrefTests
             set.Listener()
         );
 
+        await Assert.That(issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Keyref_ElementThatDeclaresTheKeyItself_StillReportsAValueNoTableHolds()
+    {
+        var set = new ConstraintSet().On(
+            "s",
+            IdcFixture.Key("k", "e", "@a"),
+            IdcFixture.Keyref("kr", "t:k", "e", "@b")
+        );
+
+        var issues = IdcFixture.Run(
+            IdcFixture.Schema(),
+            "<r>\n<s>\n<s><e a=\"1\"/></s>\n<e a=\"2\" b=\"3\"/>\n</s>\n</r>",
+            set.Listener()
+        );
+
         await Assert.That(issues.Count).IsEqualTo(1);
         await IdcAssert.Issue(issues[0], "cvc-identity-constraint.4.3", 4);
+    }
+
+    [Test]
+    public async Task Keyref_ElementThatDeclaresTheKeyItself_LeavesOutAValueThatItsOwnTableAndANestedOneHold()
+    {
+        // The own table holds 1, and so does the nested one: the merged table has the own entry once, so the reference resolves.
+        var set = new ConstraintSet().On(
+            "s",
+            IdcFixture.Key("k", "e", "@a"),
+            IdcFixture.Keyref("kr", "t:k", "e", "@b")
+        );
+
+        var issues = IdcFixture.Run(
+            IdcFixture.Schema(),
+            "<r>\n<s>\n<s><e a=\"1\"/></s>\n<e a=\"1\" b=\"1\"/>\n</s>\n</r>",
+            set.Listener()
+        );
+
+        await Assert.That(issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task Keyref_ElementThatDeclaresTheKeyItself_LeavesOutAValueThatTwoNestedScopesHold()
+    {
+        var set = new ConstraintSet().On(
+            "s",
+            IdcFixture.Key("k", "e", "@a"),
+            IdcFixture.Keyref("kr", "t:k", "e", "@b")
+        );
+
+        var issues = IdcFixture.Run(
+            IdcFixture.Schema(),
+            "<r>\n<s>\n<s><e a=\"1\"/></s>\n<s><e a=\"1\"/></s>\n<e a=\"2\" b=\"1\"/>\n</s>\n</r>",
+            set.Listener()
+        );
+
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await IdcAssert.Issue(issues[0], "cvc-identity-constraint.4.3", 5);
+    }
+
+    [Test]
+    public async Task Keyref_AboveAnElementThatDeclaresTheKey_SeesTheMergedTable()
+    {
+        // The key of the inner s is merged into the table of the middle s, which goes up to the keyref on r.
+        var set = new ConstraintSet()
+            .On("s", IdcFixture.Key("k", "e", "@a"))
+            .On("r", IdcFixture.Keyref("kr", "t:k", "e", "@b"));
+
+        var issues = IdcFixture.Run(
+            IdcFixture.Schema(),
+            "<r>\n<s>\n<s><e a=\"1\"/></s>\n<e a=\"2\"/>\n</s>\n<e b=\"1\"/>\n<e b=\"2\"/>\n<e b=\"3\"/>\n</r>",
+            set.Listener()
+        );
+
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await IdcAssert.Issue(issues[0], "cvc-identity-constraint.4.3", 8);
+    }
+
+    [Test]
+    public async Task Keyref_AboveAnElementThatDeclaresTheKey_SeesTheTableOfAScopeWithoutOwnEntries()
+    {
+        // The middle s has no entry of its own; its merged table consists of the inner one only.
+        var set = new ConstraintSet()
+            .On("s", IdcFixture.Key("k", "e", "@a"))
+            .On("r", IdcFixture.Keyref("kr", "t:k", "e", "@b"));
+
+        var issues = IdcFixture.Run(
+            IdcFixture.Schema(),
+            "<r>\n<s>\n<s><e a=\"1\"/></s>\n</s>\n<e b=\"1\"/>\n</r>",
+            set.Listener()
+        );
+
+        await Assert.That(issues.Count).IsEqualTo(0);
     }
 
     [Test]
