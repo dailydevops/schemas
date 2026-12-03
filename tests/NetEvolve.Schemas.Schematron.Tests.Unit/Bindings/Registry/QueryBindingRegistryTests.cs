@@ -36,6 +36,8 @@ public class QueryBindingRegistryTests
     [Test]
     [Arguments("xpath2")]
     [Arguments("xslt2")]
+    [Arguments("xpath3")]
+    [Arguments("xpath31")]
     public async Task Resolve_Xpath2AndXslt2_ReturnXPathBinding(string name)
     {
         var ok = QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
@@ -43,6 +45,31 @@ public class QueryBindingRegistryTests
         await Assert.That(ok).IsTrue();
         await Assert.That(binding).IsTypeOf<XPathQueryBinding>();
         await Assert.That(binding.Name).IsEqualTo(name);
+    }
+
+    [Test]
+    [Arguments("xpath2", "function($a) { $a + 1 }(1)", false)]
+    [Arguments("xpath3", "function($a) { $a + 1 }(1)", true)]
+    [Arguments("xpath31", "function($a) { $a + 1 }(1)", true)]
+    [Arguments("xpath3", "map { 'a': 1 }", false)]
+    [Arguments("xpath31", "map { 'a': 1 }", true)]
+    public async Task Compile_LanguageVersionOfTheName_DecidesTheStaticError(string name, string text, bool compiles)
+    {
+        QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
+
+        var ok = binding.TryCompile(
+            text.AsSpan(),
+            QueryExpressionKind.Value,
+            new QueryStaticScope([], [], "file:///schema.sch", SchematronEdition.Iso2016, null),
+            out _,
+            out var problem
+        );
+
+        await Assert.That(ok).IsEqualTo(compiles);
+        if (!compiles)
+        {
+            await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+        }
     }
 
     [Test]
@@ -79,8 +106,6 @@ public class QueryBindingRegistryTests
     [Arguments("xslt4")]
     [Arguments("stx")]
     [Arguments("xslt1.1")]
-    [Arguments("xpath3")]
-    [Arguments("xpath31")]
     [Arguments("nope")]
     public async Task Resolve_UnsupportedName_RaisesBindingUnsupported(string name)
     {
@@ -99,7 +124,7 @@ public class QueryBindingRegistryTests
         await Assert
             .That(problem.Message)
             .IsEqualTo(
-                "The queryBinding 'nope' is not supported. Supported bindings: exslt, xpath, xpath2, xslt, xslt1, xslt2, xslt3."
+                "The queryBinding 'nope' is not supported. Supported bindings: exslt, xpath, xpath2, xpath3, xpath31, xslt, xslt1, xslt2, xslt3."
             );
     }
 

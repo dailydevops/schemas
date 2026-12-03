@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
-/// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c>, <c>xslt2</c>, and <c>xslt3</c> (design #137 AP-25). The
+/// The binding for the XPath 2.0 contract, shared by the names <c>xpath2</c>, <c>xslt2</c>, and <c>xslt3</c>, and, with the language version of XPath 3.0 or 3.1, <c>xpath3</c> and <c>xpath31</c> (design #137 AP-25). The
 /// names <c>xslt</c>, <c>xslt1</c>, and <c>xpath</c> use the same implementation with XPath 1.0 compatibility mode on (SCH-16, #310).
 /// The one difference of <c>xslt3</c> is the picture rules of <c>format-number</c>: its host sets <c>XPathHostRequirements.Xslt30Host</c>, so the
 /// function follows Functions and Operators 3.1 and reads the exponent separator (AP-25 amendment, #836).
@@ -36,6 +36,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     private static readonly XPathErrorCode UndeclaredVariable = new("XPST0008");
 
     private readonly bool _xpath10Compatibility;
+    private readonly XPathVersion? _version;
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
     private readonly ConditionalWeakTable<QueryStaticScope, XPathStaticContext> _byScope = new();
@@ -47,12 +48,14 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     /// <param name="xpath10Compatibility">Whether XPath 1.0 compatibility mode is on.</param>
     /// <param name="extension">Adds the host functions to every static context, or <see langword="null"/> for none.</param>
     /// <param name="functions">The host functions of one schema (the stylesheet functions), or <see langword="null"/> for none.</param>
+    /// <param name="version">The language version of every expression, or <see langword="null"/> for the XPath 2.0 contract.</param>
     internal XPathQueryBinding(
         string name,
         bool allowsXsltInstructions,
         bool xpath10Compatibility = false,
         StaticContextExtension? extension = null,
-        IReadOnlyList<XPathHostFunction>? functions = null
+        IReadOnlyList<XPathHostFunction>? functions = null,
+        XPathVersion? version = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -62,6 +65,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         _xpath10Compatibility = xpath10Compatibility;
         _extension = extension;
         _functions = functions;
+        _version = version;
     }
 
     /// <summary>
@@ -90,7 +94,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         // The functions add to those of this binding: a caller registration (#1371) and the stylesheet functions both reach the context.
         var all = new List<XPathHostFunction>(_functions ?? []);
         all.AddRange(functions);
-        return new XPathQueryBinding(Name, AllowsXsltInstructions, _xpath10Compatibility, _extension, all);
+        return new XPathQueryBinding(Name, AllowsXsltInstructions, _xpath10Compatibility, _extension, all, _version);
     }
 
     /// <summary>
@@ -306,7 +310,12 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         var source = text.ToString();
 
         var statics = StaticContextOf(scope, out var activeHost);
-        if (kind == QueryExpressionKind.FunctionItem && !_xpath10Compatibility)
+        if (_version is { } version)
+        {
+            // The names xpath3 and xpath31 read every expression in their language version (SCH-21, #378).
+            statics = statics.ToBuilder().WithVersion(version).Build();
+        }
+        else if (kind == QueryExpressionKind.FunctionItem && !_xpath10Compatibility)
         {
             // Inline functions and dynamic calls are XPath 3.0; only this kind reads them, so the other expressions stay XPath 2.0 (#1626).
             statics = statics.ToBuilder().WithVersion(XPathVersion.V31).Build();
