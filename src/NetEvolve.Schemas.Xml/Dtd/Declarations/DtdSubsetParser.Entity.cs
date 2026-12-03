@@ -37,7 +37,11 @@ internal sealed partial class DtdSubsetParser
             return false;
         }
 
-        _builder.AddEntity(declaration!);
+        if (!IgnoresDeclarations)
+        {
+            _builder.AddEntity(declaration!);
+        }
+
         return true;
     }
 

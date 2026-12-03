@@ -52,6 +52,11 @@ internal sealed partial class DtdSubsetParser
     private int _declarations;
     private XmlErrorCode? _error;
 
+    // XML 1.0 (Fifth Edition) 5.1: set once a parameter-entity reference is skipped because its external text is not read;
+    // entity and attribute-list declarations after it are checked but not recorded, unless the document is standalone.
+    private readonly bool _standalone;
+    private bool _unreadReference;
+
     // Locations and parse-time facts are recorded only when the validating pipeline asks for them (design #122, D4).
     private readonly bool _record;
     private DtdTextCursor _cursor = new(null, 1, 1);
@@ -67,9 +72,11 @@ internal sealed partial class DtdSubsetParser
         DtdDeclarationBuilder builder,
         XmlReaderLimits limits,
         ExternalSubsetReader? external,
-        NameEdition nameEdition
+        NameEdition nameEdition,
+        bool standalone
     )
     {
+        _standalone = standalone;
         _nameEdition = nameEdition;
         _builder = builder;
         _limits = limits;
@@ -113,6 +120,7 @@ internal sealed partial class DtdSubsetParser
     /// <param name="declarations">The model, <see langword="null"/> when a subset is not well formed.</param>
     /// <param name="recordFacts"><see langword="true"/> to record the location of each declaration and the parse-time facts of design #122, D4 (#608).</param>
     /// <param name="subsetStart">The position of the first character of the internal subset in the document; the default value reads as line 1, column 1.</param>
+    /// <param name="standalone"><see langword="true"/> when the XML declaration says <c>standalone="yes"</c>; declarations after an unread parameter-entity reference are then still processed (XML 1.0 5.1).</param>
     /// <returns><see langword="null"/> when the subsets are well formed, otherwise the error code.</returns>
     internal static XmlErrorCode? Parse(
         in XmlDoctypeInfo doctype,
@@ -122,7 +130,8 @@ internal sealed partial class DtdSubsetParser
         NameEdition nameEdition,
         out DtdDeclarations? declarations,
         bool recordFacts = false,
-        XmlPosition subsetStart = default
+        XmlPosition subsetStart = default,
+        bool standalone = false
     )
     {
         ArgumentNullException.ThrowIfNull(limits);
@@ -131,7 +140,7 @@ internal sealed partial class DtdSubsetParser
         var publicId = NullIfEmpty(doctype.PublicId);
         var systemId = NullIfEmpty(doctype.SystemId);
         var builder = new DtdDeclarationBuilder(name, publicId, systemId, recordFacts);
-        var parser = new DtdSubsetParser(builder, limits, external, nameEdition);
+        var parser = new DtdSubsetParser(builder, limits, external, nameEdition, standalone);
         if (
             !parser.ParseSequence(
                 doctype.InternalSubset.ToString(),
@@ -280,6 +289,7 @@ internal sealed partial class DtdSubsetParser
         // An external entity is skipped when no reader is given: the external text is not read.
         if (entity.Value is null && _external is null)
         {
+            _unreadReference = true;
             return true;
         }
 
@@ -299,6 +309,9 @@ internal sealed partial class DtdSubsetParser
 
         return ok;
     }
+
+    // Section 5.1: after an unread parameter-entity reference the entity and attribute-list declarations are not processed.
+    private bool IgnoresDeclarations => _unreadReference && !_standalone;
 
     private bool ParseEntityText(DtdEntityDeclaration entity, DocumentLocation at)
     {
