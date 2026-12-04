@@ -86,6 +86,7 @@ internal sealed class InstanceXstsValidator : IXstsValidator
                     string.Equals(version, XstsVersions.V11, StringComparison.Ordinal) ? XsdVersion.V11 : XsdVersion.V10
                 )
                 .WithDtdProcessing(true)
+                .WithLimits(ValidationLimits.Default.WithMaxPatternLength(ValidationLimits.MaxPatternLengthCeiling))
                 .WithSchemaLocationHints(true)
                 .WithResolver(new XstsImportResolver(new SandboxedFileSystemResourceResolver(_suiteRoot)));
             foreach (var relative in documents)

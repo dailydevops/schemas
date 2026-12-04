@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
@@ -52,12 +53,14 @@ internal static class FacetFactory
     /// <param name="facts">The description of the base type, as <see cref="FacetBase.Resolve"/> returned it.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="compiledPattern">The facet that the check compiled from the only pattern of the step, or <see langword="null"/>.</param>
+    /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
     /// <returns>The facets in document order, the patterns of the step combined into one facet at the first pattern.</returns>
     internal static IReadOnlyList<IFacet> Create(
         IReadOnlyList<FacetDeclaration> step,
         FacetBase? facts,
         XsdVersion version,
-        PatternFacet? compiledPattern
+        PatternFacet? compiledPattern,
+        RegexLimits? patternLimits = null
     )
     {
         ArgumentNullException.ThrowIfNull(step);
@@ -92,7 +95,10 @@ internal static class FacetFactory
         {
             facets[patternSlot] = compiledPattern;
         }
-        else if (patterns.Count > 0 && PatternFacet.TryCreate(patterns, version, null, out var pattern, out _))
+        else if (
+            patterns.Count > 0
+            && PatternFacet.TryCreate(patterns, version, null, out var pattern, out _, patternLimits)
+        )
         {
             facets[patternSlot] = pattern!;
         }

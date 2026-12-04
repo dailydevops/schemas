@@ -14,6 +14,11 @@ using NetEvolve.Schemas.Xsd.Tests.Integration.Xsts;
 /// </remarks>
 internal sealed class SchemaXstsValidator : IXstsValidator
 {
+    // The XSTS holds patterns longer than the default of 4,096 characters (wgMeta-IRI); the cap is the highest value allowed.
+    private static readonly ValidationLimits Limits = ValidationLimits.Default.WithMaxPatternLength(
+        ValidationLimits.MaxPatternLengthCeiling
+    );
+
     private readonly string _suiteRoot;
     private readonly SchemaCompilerBridge _bridge10;
     private readonly SchemaCompilerBridge _bridge11;
@@ -24,8 +29,8 @@ internal sealed class SchemaXstsValidator : IXstsValidator
 
         _suiteRoot = Path.GetFullPath(suiteRoot);
         var resolver = new XstsImportResolver(new SandboxedFileSystemResourceResolver(_suiteRoot));
-        _bridge10 = new SchemaCompilerBridge(XsdVersion.V10, resolver, ValidationLimits.Default);
-        _bridge11 = new SchemaCompilerBridge(XsdVersion.V11, resolver, ValidationLimits.Default);
+        _bridge10 = new SchemaCompilerBridge(XsdVersion.V10, resolver, Limits);
+        _bridge11 = new SchemaCompilerBridge(XsdVersion.V11, resolver, Limits);
     }
 
     public async Task<XstsOutcome> CompileSchemaAsync(XstsSelectedCase xstsCase, CancellationToken cancellationToken)

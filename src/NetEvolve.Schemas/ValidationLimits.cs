@@ -16,6 +16,9 @@ public sealed class ValidationLimits
     /// <summary>The highest allowed <see cref="MaxResourceSize"/>.</summary>
     public const long MaxResourceSizeCeiling = 2_000_000_000;
 
+    /// <summary>The highest allowed <see cref="MaxPatternLength"/>: four times the default.</summary>
+    public const int MaxPatternLengthCeiling = 16_384;
+
     private ValidationLimits(
         int maxIssues,
         long maxInputSize,
@@ -24,7 +27,8 @@ public sealed class ValidationLimits
         long maxEntityExpansion,
         int maxEntityDepth,
         int maxExternalResources,
-        long maxResourceSize
+        long maxResourceSize,
+        int maxPatternLength
     )
     {
         MaxIssues = maxIssues;
@@ -35,11 +39,12 @@ public sealed class ValidationLimits
         MaxEntityDepth = maxEntityDepth;
         MaxExternalResources = maxExternalResources;
         MaxResourceSize = maxResourceSize;
+        MaxPatternLength = maxPatternLength;
     }
 
     /// <summary>Gets the default limits.</summary>
     public static ValidationLimits Default { get; } =
-        new(1_000, 64L * 1024 * 1024, 256, 1_024, 10_000_000, 16, 16, 16L * 1024 * 1024);
+        new(1_000, 64L * 1024 * 1024, 256, 1_024, 10_000_000, 16, 16, 16L * 1024 * 1024, 4_096);
 
     /// <summary>Gets the maximum number of issues kept in a result.</summary>
     public int MaxIssues { get; }
@@ -65,6 +70,9 @@ public sealed class ValidationLimits
     /// <summary>Gets the maximum size in bytes of one resolved resource.</summary>
     public long MaxResourceSize { get; }
 
+    /// <summary>Gets the maximum length of one <c>pattern</c> facet value in UTF-16 code units; the default is 4,096.</summary>
+    public int MaxPatternLength { get; }
+
     /// <summary>Returns a copy with another <see cref="MaxIssues"/>.</summary>
     /// <param name="value">The new value.</param>
     /// <returns>The new limits.</returns>
@@ -80,7 +88,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -100,7 +109,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -120,7 +130,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -139,7 +150,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -158,7 +170,8 @@ public sealed class ValidationLimits
             value,
             MaxEntityDepth,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -178,7 +191,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             value,
             MaxExternalResources,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -197,7 +211,8 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             value,
-            MaxResourceSize
+            MaxResourceSize,
+            MaxPatternLength
         );
     }
 
@@ -217,6 +232,28 @@ public sealed class ValidationLimits
             MaxEntityExpansion,
             MaxEntityDepth,
             MaxExternalResources,
+            value,
+            MaxPatternLength
+        );
+    }
+
+    /// <summary>Returns a copy with another <see cref="MaxPatternLength"/>.</summary>
+    /// <param name="value">The new value, from one to <see cref="MaxPatternLengthCeiling"/>.</param>
+    /// <returns>The new limits.</returns>
+    public ValidationLimits WithMaxPatternLength(int value)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MaxPatternLengthCeiling);
+
+        return new(
+            MaxIssues,
+            MaxInputSize,
+            MaxDepth,
+            MaxAttributesPerElement,
+            MaxEntityExpansion,
+            MaxEntityDepth,
+            MaxExternalResources,
+            MaxResourceSize,
             value
         );
     }

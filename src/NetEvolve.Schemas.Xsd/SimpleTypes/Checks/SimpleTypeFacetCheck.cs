@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -49,6 +50,7 @@ internal static class SimpleTypeFacetCheck
     /// <param name="assessor">The assessor that checks enumeration values against the base type.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -57,7 +59,8 @@ internal static class SimpleTypeFacetCheck
         DocumentLocation location,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        RegexLimits? patternLimits = null
     )
     {
         ArgumentNullException.ThrowIfNull(baseType);
@@ -73,7 +76,8 @@ internal static class SimpleTypeFacetCheck
             location,
             assessor,
             version,
-            reporter
+            reporter,
+            patternLimits
         );
     }
 
@@ -86,6 +90,7 @@ internal static class SimpleTypeFacetCheck
     /// <param name="assessor">The assessor.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -95,7 +100,8 @@ internal static class SimpleTypeFacetCheck
         DocumentLocation location,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        RegexLimits? patternLimits = null
     )
     {
         if (facts is null)
@@ -103,7 +109,7 @@ internal static class SimpleTypeFacetCheck
             return new FacetCheckResult(true, StepFixed(baseFixed, step, null));
         }
 
-        return new Run(baseType, facts, step, location, assessor, version, reporter).Execute(baseFixed);
+        return new Run(baseType, facts, step, location, assessor, version, reporter, patternLimits).Execute(baseFixed);
     }
 
     // Records the fixed flags of the facets that the step states and that no check skipped.
@@ -178,6 +184,7 @@ internal static class SimpleTypeFacetCheck
         private WhitespaceMode? _whiteSpace;
         private int? _totalDigits;
         private int? _fractionDigits;
+        private readonly RegexLimits? _patternLimits;
 
         internal Run(
             IXsdComponent baseType,
@@ -186,9 +193,11 @@ internal static class SimpleTypeFacetCheck
             DocumentLocation location,
             ISimpleValueAssessor assessor,
             XsdVersion version,
-            XsdIssueReporter reporter
+            XsdIssueReporter reporter,
+            RegexLimits? patternLimits
         )
         {
+            _patternLimits = patternLimits;
             _baseType = baseType;
             _facts = facts;
             _step = step;
@@ -290,7 +299,16 @@ internal static class SimpleTypeFacetCheck
                     continue;
                 }
 
-                if (!PatternFacet.TryCreate([_step[i].Value], _version, null, out var facet, out var diagnostic))
+                if (
+                    !PatternFacet.TryCreate(
+                        [_step[i].Value],
+                        _version,
+                        null,
+                        out var facet,
+                        out var diagnostic,
+                        _patternLimits
+                    )
+                )
                 {
                     Report(
                         XsdRuleCodes.SrcPatternValue,

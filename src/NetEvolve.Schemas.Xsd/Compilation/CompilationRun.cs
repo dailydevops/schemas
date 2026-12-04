@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
@@ -103,7 +104,10 @@ internal sealed class CompilationRun
         _registry = new ComponentRegistry(_reporter, parent);
         XsdBuiltInTypes.Register(_registry, version);
         ErrorType.Register(_registry, version);
-        _context = new BuildContext(version, _registry, _reporter, deviations);
+        _context = new BuildContext(version, _registry, _reporter, deviations)
+        {
+            PatternLimits = RegexLimits.Default.WithMaxPatternLength(limits.MaxPatternLength),
+        };
         _componentResolver = new ComponentResolver(version);
         var values = new ValueSpace(new DescriptorValueAssessor(version), version);
         _derivation = new TypeDerivationCheck(version, values);

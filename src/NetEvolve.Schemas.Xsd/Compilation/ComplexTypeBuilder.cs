@@ -363,14 +363,15 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             restriction.Location,
             _context.Assessor,
             _context.Version,
-            _context.Reporter
+            _context.Reporter,
+            _context.PatternLimits
         );
         var type = SimpleTypeDefinition.Restrict(
             default,
             restriction.Location,
             XsdDerivationMethod.None,
             restricted,
-            FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern),
+            FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
             _context.Reporter
         );
         if (type is not null)
