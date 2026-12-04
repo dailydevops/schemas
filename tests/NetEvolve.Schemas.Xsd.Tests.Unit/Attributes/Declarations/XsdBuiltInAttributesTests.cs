@@ -41,6 +41,8 @@ public sealed class XsdBuiltInAttributesTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var validator = await SchemaValidator
             .ForXsd()
             .WithVersion(version)
@@ -79,6 +81,8 @@ public sealed class XsdBuiltInAttributesTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         const string schema =
             "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
             + "<xs:element name=\"r\"><xs:complexType><xs:attribute ref=\"xsi:noNamespaceSchemaLocation\" use=\"required\"/></xs:complexType></xs:element>"

@@ -35,7 +35,7 @@ internal static class XsdBuiltInAttributes
     /// <param name="name">The expanded name.</param>
     /// <returns>The declaration, <see langword="null"/> when the name is not an implicit one.</returns>
     internal static AttributeDeclaration? Find(XsdVersion version, XPathQName name) =>
-        (version == XsdVersion.V10 ? V10.Value : V11.Value).GetValueOrDefault(name);
+        (version == XsdVersion.V10 ? V10.Value : V11.Value).TryGetValue(name, out var declaration) ? declaration : null;
 
     private static Dictionary<XPathQName, AttributeDeclaration> Create(XsdVersion version)
     {
