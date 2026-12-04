@@ -134,9 +134,17 @@ internal sealed class Qt3Engine : IQt3Engine
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
     }
 
-    // The internal overload compiles under XPath 3.0 and 3.1; the public one stays XPath 2.0.
-    private XPathCompileResult Compile(string query, XPathStaticContext statics) =>
-        XPathExpression.TryCompile(query, statics.ToBuilder().WithVersion(_version).Build(), XPathEngine.AllSlots);
+    // The internal overload compiles under XPath 3.0 and 3.1; the public one stays XPath 2.0. The prefix math is predeclared from XPath 3.0 on.
+    private XPathCompileResult Compile(string query, XPathStaticContext statics)
+    {
+        var builder = statics.ToBuilder().WithVersion(_version);
+        if (_version != XPathVersion.V20)
+        {
+            _ = builder.WithNamespace("math", "http://www.w3.org/2005/xpath-functions/math");
+        }
+
+        return XPathExpression.TryCompile(query, builder.Build(), XPathEngine.AllSlots);
+    }
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool hasResult)
     {

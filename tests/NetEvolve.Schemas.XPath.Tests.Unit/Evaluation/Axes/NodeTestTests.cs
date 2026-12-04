@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Axes;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using static AxisFixture;
 
@@ -39,6 +41,29 @@ public class NodeTestTests
         string context,
         string expected
     ) => await Assert.That(Eval(step, context)).IsEqualTo(expected);
+
+    // XPath 3.0/3.1: a Q{uri}local name test matches on the URI of the braces, not on a prefix or the default namespace.
+    [Test]
+    [Arguments("child::Q{urn:p}e", "a", "p:e")]
+    [Arguments("child::Q{ urn:p }e", "a", "p:e")]
+    [Arguments("child::Q{urn:other}e", "a", "")]
+    [Arguments("child::Q{}b", "a", "b b")]
+    [Arguments("attribute::Q{urn:p}lang", "a", "@p:lang")]
+    public async Task Walk_BracedNameTest_MatchesOnTheBracedUri(string step, string context, string expected)
+    {
+        _ = XPathParser.TryParse(step, XPathVersion.V30, out var expression, out _);
+        var parsed = (AxisStep)expression!;
+        _ = XPathNodeTest.TryFromSyntax(parsed.Test, parsed.Axis, Statics, out var test);
+        var contextNode = Node(context);
+        var iterator = new XPathAxisIterator(contextNode, parsed.Axis, test.Bind(contextNode.Tree!.Names));
+        var names = new List<string>();
+        while (iterator.MoveNext())
+        {
+            names.Add(Label(iterator.Current));
+        }
+
+        await Assert.That(string.Join(' ', names)).IsEqualTo(expected);
+    }
 
     [Test]
     public async Task Walk_DefaultElementNamespace_AppliesToElementNamesOnly()
