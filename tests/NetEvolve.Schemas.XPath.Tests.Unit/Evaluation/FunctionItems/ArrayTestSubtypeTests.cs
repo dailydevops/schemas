@@ -24,6 +24,18 @@ public class ArrayTestSubtypeTests
     [Arguments("function() as array(*) { [1] } instance of function() as function(*)", "boolean:True")]
     [Arguments("function() as array(*) { [1] } instance of function() as item()", "boolean:True")]
     [Arguments("function() as xs:integer { 1 } instance of function() as array(*)", "boolean:False")]
+    [Arguments(
+        "function() as array(xs:integer) { [1] } instance of function() as function(xs:integer) as xs:integer",
+        "boolean:True"
+    )]
+    [Arguments(
+        "function() as map(xs:integer, xs:integer) { map{1:2} } instance of function() as function(xs:anyAtomicType) as xs:integer?",
+        "boolean:True"
+    )]
+    [Arguments(
+        "function() as map(*) { map{} } instance of function() as map(xs:anyAtomicType, item()*)",
+        "boolean:True"
+    )]
     public async Task ArrayTests_InTheResultOfAFunctionTest_AreDecidedBySubtyping(
         string expression,
         string expected,
