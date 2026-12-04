@@ -333,7 +333,7 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         var anonymous = inline is null ? null : _context.SimpleTypes.BuildAnonymous(inline, unit);
         var step = _context.SimpleTypes.ReadFacets(restriction);
         var asserted = HasAssertionFacet(restriction);
-        if (anonymous is null && (baseType as ComplexTypeDefinition)?.SimpleContentType is { } content)
+        if (anonymous is null && baseType is ComplexTypeDefinition { SimpleContentType: { } content })
         {
             RejectAnySimpleTypeBase(restriction, content);
         }
