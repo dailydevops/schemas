@@ -289,12 +289,6 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
                 return null;
             }
 
-            if (IsAnyAtomicType(member))
-            {
-                Report(reporter, location, "A member type of a union must not be anyAtomicType.");
-                return null;
-            }
-
             if ((member.Final & XsdDerivationMethod.Union) != XsdDerivationMethod.None)
             {
                 Report(reporter, location, "A member type is final for union.");
