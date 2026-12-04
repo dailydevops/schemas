@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <summary>
 /// The registration file of this folder: the entries of the numeric, string, and boolean types in the comparison operator table,
 /// every relation for every pair of integer, decimal, float, and double, for every pair of string and URI, and for the pair of
-/// booleans, and <c>eq</c> and <c>ne</c> for the pairs of <c>xs:hexBinary</c>, <c>xs:base64Binary</c>, and <c>xs:QName</c>
+/// booleans, every relation for the pairs of <c>xs:hexBinary</c> and <c>xs:base64Binary</c>, and <c>eq</c> and <c>ne</c> for <c>xs:QName</c>
 /// (XPath 2.0, B.2).
 /// </summary>
 /// <remarks>
@@ -38,9 +38,10 @@ internal static class ComparisonOperators
 
     /// <summary>Registers the entries of the numeric, string, and boolean types.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="binaryOrdering">Whether <c>lt</c>, <c>le</c>, <c>gt</c>, and <c>ge</c> are registered for the binary types (XPath 3.1 only).</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ComparisonOperatorTable table)
+    public static void Register(ComparisonOperatorTable table, bool binaryOrdering = true)
     {
         ArgumentNullException.ThrowIfNull(table);
 
@@ -51,11 +52,18 @@ internal static class ComparisonOperators
             table.Register(relation, XdmTypeId.Boolean, XdmTypeId.Boolean, BooleanComparison.Compare);
         }
 
-        // The binary types and xs:QName have equality only (F&O, 10.4 and 11.2); the ordering operators stay without an entry.
-        foreach (var relation in new[] { ComparisonRelation.Equal, ComparisonRelation.NotEqual })
+        // The binary types are ordered as octet sequences only from XPath 3.1 (F&O 3.1, 10.4); XPath 2.0 and 3.0 have equality only
+        // and raise XPTY0004 for the ordering, so the table of those versions leaves the ordering relations out.
+        var last = binaryOrdering ? ComparisonRelation.GreaterThanOrEqual : ComparisonRelation.NotEqual;
+        for (var relation = ComparisonRelation.Equal; relation <= last; relation++)
         {
             table.Register(relation, HexBinary, HexBinary, EqualityComparison.CompareBinary);
             table.Register(relation, Base64Binary, Base64Binary, EqualityComparison.CompareBinary);
+        }
+
+        // xs:QName has equality only (F&O, 11.2); the ordering operators stay without an entry.
+        foreach (var relation in new[] { ComparisonRelation.Equal, ComparisonRelation.NotEqual })
+        {
             table.Register(relation, QName, QName, EqualityComparison.CompareQName);
         }
     }
