@@ -7,7 +7,7 @@ This document lists every difference that the differential run over the W3C XML 
 | Baseline | `System.Xml.Schema` of the .NET runtime 10.0, compared on the `net10.0` test leg only (`baseline-runtime: 10.0`) |
 | Corpus | XSTS cases of XSD 1.0 (schema tests and instance tests), pinned in `tests/conformance/suites/xsts.json` |
 | Data file | `tests/NetEvolve.Schemas.Xsd.Tests.Integration/DifferentialData/xsts-1.0-deviations.txt`, one entry per difference: case id, difference kind, observed difference, specification reference, reason |
-| Entries | 14749 entries for 14706 cases |
+| Entries | 14751 entries for 14707 cases |
 
 The list is valid for the recorded baseline runtime version only. A run on another runtime version fails until the list is compared again. System.Xml.Schema implements XSD 1.0 only, so cases of XSD 1.1 are not compared.
 
@@ -33,10 +33,10 @@ The entries without a switch are follow-up slices of #89.
 
 | Class | Entries | Cases |
 |---|---:|---:|
-| Verdict differences: this library follows the specification | 1755 | 1714 |
+| Verdict differences: this library follows the specification | 1757 | 1715 |
 | Verdict differences: documented limitations of this library | 18 | 16 |
 | Position differences: equivalent | 12976 | 12976 |
-| Differences on cases that a bug issue tracks (no entry) | 36 | |
+| Differences on cases that a bug issue tracks (no entry) | 35 | |
 
 ## Differences on cases that a bug issue tracks
 
@@ -745,12 +745,13 @@ msMeta-Regex_w3c/1.0/reN97/reN97.i
 
 The enumeration value of the NOTATION restriction is an unprefixed QName that resolves through the default namespace to a notation declared in the schema, so the constraint is met and the schema is valid. System.Xml.Schema reports that NOTATION cannot be used directly.
 
-- Difference: SchemaVerdict `schema verdict: ours=Valid, baseline=Invalid` (3)
+- Difference: SchemaVerdict `schema verdict: ours=Valid, baseline=Invalid` (4)
 - Specification: XSD 1.0 Part 2, 3.2.19 (enumeration facet value required for NOTATION)
-- Cases: 3
+- Cases: 4
 
 ```text
 msMeta-SimpleType_w3c/1.0/stZ075/stZ075
+msMeta-SimpleType_w3c/1.0/stZ075/stZ075.v
 sunMeta-Notation/1.0/name00101m1/Positive
 sunMeta-Notation/1.0/name00101m1/name00101m1
 ```
@@ -1950,12 +1951,13 @@ msMeta-Element_w3c/1.0/elemZ028f3/elemZ028f3
 
 The schema is valid for this library, which validates the instance. System.Xml.Schema rejects the schema, so it does not run the instance; the reason for the schema is the entry of the schema case of the group.
 
-- Difference: InstanceVerdict `instance verdict: ours=Valid, baseline=NotRun` (2)
+- Difference: InstanceVerdict `instance verdict: ours=Valid, baseline=NotRun` (3)
 - Specification: XSD 1.0 Part 1, 5.1 and 5.3 (the schema is valid; see the schema case of the group)
-- Cases: 2
+- Cases: 3
 
 ```text
 msMeta-SimpleType_w3c/1.0/stZ072/stZ072.v
+msMeta-SimpleType_w3c/1.0/stZ075/stZ075.v
 sunMeta-Notation/1.0/name00101m1/Positive
 ```
 

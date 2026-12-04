@@ -1,6 +1,12 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Ids;
 
+using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xsd.Components;
+using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Core;
+using NetEvolve.Schemas.Xsd.Validation.Ids;
 
 public class NotationTests
 {
@@ -64,5 +70,23 @@ public class NotationTests
         var issues = IdFixture.Run(IdFixture.Schema(notation: derived), "<r><e note=\"png\"/></r>", "gif");
 
         await Assert.That(issues.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments("<r xmlns=\"urn:a\">gif</r>", 0)]
+    [Arguments("<r xmlns=\"urn:a\">png</r>", 1)]
+    public async Task Notation_WithoutPrefix_IsLookedUpInTheDefaultNamespaceInScope(string xml, int expected)
+    {
+        var schema = new SchemaFixture();
+        schema.Global("r", SchemaFixture.Simple("NOTATION"), namespaceName: "urn:a");
+        var registry = new ComponentRegistry(
+            new XsdIssueReporter(new ValidationIssueCollector(ValidationLimits.Default))
+        );
+        registry.Add(new NotationFake("gif", "urn:a"));
+        var listener = new IdListener(new ScriptedAssessor(), registry.Freeze(XsdVersion.V11));
+
+        var issues = ValidationHarness.Run(schema, xml, null, listener);
+
+        await Assert.That(issues.Count).IsEqualTo(expected);
     }
 }
