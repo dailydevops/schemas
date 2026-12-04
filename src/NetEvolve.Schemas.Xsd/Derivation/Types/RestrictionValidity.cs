@@ -275,13 +275,15 @@ internal static class RestrictionValidity
         return true;
     }
 
-    // XSD 1.1: open content of a restriction must not allow more than that of its base (the clause is not numbered here).
+    // XSD 1.1: open content of a restriction must not allow more than that of its base (the clause is not numbered here): the wildcard is a
+    // subset and assesses at least as strictly (strict before lax before skip).
     private static TypeViolation CheckOpenContent(OpenContentProperty? open, OpenContentProperty? baseOpen) =>
         open is null
         || (
             baseOpen is not null
             && !(open.Mode == OpenContentMode.Interleave && baseOpen.Mode == OpenContentMode.Suffix)
             && open.Wildcard.IsSubsetOf(baseOpen.Wildcard)
+            && open.Wildcard.ProcessContents <= baseOpen.Wildcard.ProcessContents
         )
             ? TypeViolation.None
             : Violation(
