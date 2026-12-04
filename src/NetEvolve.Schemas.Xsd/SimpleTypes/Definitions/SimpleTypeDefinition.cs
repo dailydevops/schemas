@@ -185,6 +185,12 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             return null;
         }
 
+        if (IsAnyAtomicType(parent))
+        {
+            Report(reporter, location, "The base type of a restriction must not be anyAtomicType.");
+            return null;
+        }
+
         if ((parent.Final & XsdDerivationMethod.Restriction) != XsdDerivationMethod.None)
         {
             Report(reporter, location, "The base type is final for restriction.");
@@ -229,6 +235,12 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         if (itemType is not SimpleTypeDefinition item)
         {
             Report(reporter, location, "The item type of a list must be a simple type.");
+            return null;
+        }
+
+        if (IsAnyAtomicType(item))
+        {
+            Report(reporter, location, "The item type of a list must not be anyAtomicType.");
             return null;
         }
 
@@ -353,6 +365,11 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
 
         return all;
     }
+
+    // Datatypes 1.1: anyAtomicType is the root of the atomic types; a schema derives from, lists, or unites its primitive types instead.
+    private static bool IsAnyAtomicType(SimpleTypeDefinition type) =>
+        string.Equals(type.Name.LocalName, "anyAtomicType", StringComparison.Ordinal)
+        && string.Equals(type.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal);
 
     private static void Report(XsdIssueReporter reporter, DocumentLocation location, string message) =>
         reporter.Report(XsdRuleLookup.Find(XsdRuleCodes.CosStRestricts), location, message);

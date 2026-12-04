@@ -71,7 +71,7 @@ internal readonly struct SchemaNamespaceScope
 
         name = default;
         var colon = lexical.IndexOf(':');
-        if (colon == 0 || colon == lexical.Length - 1 || lexical.IsEmpty)
+        if (colon == 0 || colon == lexical.Length - 1 || lexical.IsEmpty || lexical.Slice(colon + 1).IndexOf(':') >= 0)
         {
             return false;
         }
