@@ -37,6 +37,7 @@ internal sealed class ElementFrame
     internal bool Inherits;
     internal bool UndeclaredRoot;
     internal bool UndeclaredStrict;
+    internal ComplexTypeDefinition? WildcardParent;
     internal int NamespaceMark;
     internal int ErrorMark;
 
@@ -73,6 +74,7 @@ internal sealed class ElementFrame
         Inherits = false;
         UndeclaredRoot = false;
         UndeclaredStrict = false;
+        WildcardParent = null;
         NamespaceMark = namespaceMark;
         ErrorMark = errorMark;
     }

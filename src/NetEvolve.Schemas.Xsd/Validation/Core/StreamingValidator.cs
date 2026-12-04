@@ -7,9 +7,11 @@ using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
+using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.ContentModels.AllGroups;
 using NetEvolve.Schemas.Xsd.ContentModels.AllGroups11;
 using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
@@ -82,6 +84,7 @@ internal sealed partial class StreamingValidator : IXmlSink
     private ValidationModel _model;
     private NameBinding _binding;
     private XsiTypeResolver _xsi;
+    private Dictionary<ComplexTypeDefinition, Dictionary<XPathQName, IXsdComponent>?>? _localTypes;
     private Stack<CountingRun>?[] _countingPool;
     private Stack<AllGroupRun>?[]? _allPool; // allocated on the first XSD 1.0 all group, so an XSD 1.1 session pays nothing
     private Stack<AllGroup11Run>?[]? _all11Pool; // allocated on the first XSD 1.1 all group, so a session without one pays nothing

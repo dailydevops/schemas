@@ -92,7 +92,44 @@ internal sealed partial class StreamingValidator
             );
         }
 
+        if (frame.WildcardParent is { } wildcardParent)
+        {
+            CheckLocalDeclaration(frame, wildcardParent, type);
+        }
+
         OpenType(frame, type);
+    }
+
+    // Structures 1.1, 3.4.4.2 clause 5 (dynamic EDC): the governing type of an element that a wildcard matched must be the locally
+    // declared type of its name or validly substitutable for it. Skipped unless the parent type declares that name.
+    private void CheckLocalDeclaration(ElementFrame frame, ComplexTypeDefinition parent, IXsdComponent type)
+    {
+        if (_model.Schema.Version != XsdVersion.V11)
+        {
+            return;
+        }
+
+        _localTypes ??= [];
+        if (!_localTypes.TryGetValue(parent, out var declared))
+        {
+            declared = LocalElementTypes.Collect(parent);
+            _localTypes.Add(parent, declared);
+        }
+
+        if (
+            declared is not null
+            && declared.TryGetValue(frame.QName, out var local)
+            && !ReferenceEquals(local, ComplexTypeDefinition.AnyType)
+            && !_xsi.IsSubstitutable(type, local)
+        )
+        {
+            Invalid(
+                frame,
+                ValidationRules.ComplexType,
+                $"The type {Display(type.Name)} of element {Display(frame.QName)} is not the type {Display(local.Name)} that the content model of {Display(parent.Name)} declares for that name, and not validly derived from it.",
+                "cvc-complex-type.5"
+            );
+        }
     }
 
     private void ReportXsiType(

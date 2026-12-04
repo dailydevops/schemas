@@ -41,6 +41,20 @@ internal sealed class XsiTypeResolver
         _derivation = derivation;
     }
 
+    private IDerivationCheck Derivation =>
+        _derivation ??= new TypeDerivationCheck(
+            _schema.Version,
+            new ValueSpace(new DescriptorValueAssessor(_schema.Version), _schema.Version)
+        );
+
+    /// <summary>Gets a value indicating whether a type is the other type or validly substitutable for it without limitation.</summary>
+    /// <param name="type">The type of an element.</param>
+    /// <param name="local">The locally declared type.</param>
+    /// <returns><see langword="true"/> when the type may stand in for the local type.</returns>
+    internal bool IsSubstitutable(IXsdComponent type, IXsdComponent local) =>
+        ReferenceEquals(type, local)
+        || Derivation.Check(type, local, XsdDerivationMethod.Substitution, XsdDerivationMethod.None).IsValid;
+
     /// <summary>Resolves a value.</summary>
     /// <param name="lexical">The attribute value as it appears in the instance.</param>
     /// <param name="declaredType">The type the declaration stipulates, <see langword="null"/> when the element has no declaration.</param>
@@ -78,11 +92,7 @@ internal sealed class XsiTypeResolver
             block |= blocked.Block;
         }
 
-        _derivation ??= new TypeDerivationCheck(
-            _schema.Version,
-            new ValueSpace(new DescriptorValueAssessor(_schema.Version), _schema.Version)
-        );
-        var result = _derivation.Check(named, declaredType, XsdDerivationMethod.Substitution, block & TypeDerivations);
+        var result = Derivation.Check(named, declaredType, XsdDerivationMethod.Substitution, block & TypeDerivations);
         return result.IsValid
             ? new XsiTypeResult(XsiTypeStatus.Resolved, named, name, null)
             : new XsiTypeResult(XsiTypeStatus.NotDerived, null, name, result.ViolatedRule);
