@@ -19,7 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// sequence and so is the result; a NaN makes the result NaN; strings and URIs compare in the collation (by codepoint without one) and the result is the selected
 /// string with its own type (a derived string type survives), or an <c>xs:string</c> for a URI; booleans compare as booleans; dates,
 /// times, dateTimes, and the two duration subtypes compare through the entries of the comparison operator table (<see cref="TemporalAggregation"/>), with the implicit timezone of the dynamic context for a value
-/// without a timezone; and values that cannot be ordered together are FORG0006.
+/// without a timezone; binary values (XPath 3.1 only) compare as octet sequences, and values that cannot be ordered together are FORG0006.
 /// </summary>
 /// <remarks>
 /// Limitations: <c>xs:duration</c> and the Gregorian types have no order and are FORG0006, as are values of two types of the temporal
@@ -28,13 +28,24 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, ICollationAware
 {
     private readonly ComparisonRelation _better;
+    private readonly bool _binaryOrdering;
 
     /// <summary>Initializes a new instance of the <see cref="ExtremumFunction"/> class.</summary>
     /// <param name="localName">The local name.</param>
     /// <param name="better">The relation that a value has to a result that it replaces: less than for the least, greater than for the greatest.</param>
+    /// <param name="binaryOrdering">Whether the binary types are ordered, which is the XPath 3.1 variant.</param>
     /// <exception cref="System.ArgumentException"><paramref name="localName"/> is empty.</exception>
-    protected ExtremumFunction(string localName, ComparisonRelation better)
-        : base(localName, 1, 2, [Atomics, Collation]) => _better = better;
+    protected ExtremumFunction(string localName, ComparisonRelation better, bool binaryOrdering)
+        : base(localName, 1, 2, [Atomics, Collation])
+    {
+        _better = better;
+        _binaryOrdering = binaryOrdering;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The binary types are ordered as octet sequences from XPath 3.1 only (F&amp;O 3.1, 14.4); XPath 2.0 and 3.0 raise FORG0006 for them.</remarks>
+    public sealed override XPathVersionMask Versions =>
+        _binaryOrdering ? XPathVersionMask.V31 : XPathVersionMask.V20 | XPathVersionMask.V30;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The values cannot be ordered together (FORG0006), an <c>xs:untypedAtomic</c> value is not an <c>xs:double</c> (FORG0001), or the collation is not registered (FOCH0002).</exception>
@@ -67,6 +78,7 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
                 Family.Numeric => PickNumber(items, rank),
                 Family.Text => PickText(items, collation),
                 Family.Temporal => PickTemporal(items, context),
+                Family.Binary => PickBinary(items),
                 _ => PickBoolean(items),
             }
         );
@@ -76,16 +88,19 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
     private static XdmItem At(ReadOnlySpan<XdmItem> items, int index) => XPathAtomization.AtomizeUntyped(items[index]);
 
     // The family of every item must be the one of the first, and the rank is the widest number: integer, decimal, float, or double.
-    private static Family Classify(ReadOnlySpan<XdmItem> items, out Rank rank)
+    private Family Classify(ReadOnlySpan<XdmItem> items, out Rank rank)
     {
         rank = Rank.Integer;
-        var family = FamilyOf(At(items, 0));
+        var family = FamilyOf(At(items, 0), _binaryOrdering);
         var count = items.Length;
         for (var i = 0; i < count; i++)
         {
             var item = At(items, i);
-            // The temporal types compare with their own type only: a date with a dateTime, or a year-month with a day-time duration, has no operator.
-            if (FamilyOf(item) != family || (family == Family.Temporal && item.Kind != At(items, 0).Kind))
+            // The temporal and binary types compare with their own type only: a date with a dateTime, or a hexBinary with a base64Binary, has no operator.
+            if (
+                FamilyOf(item, _binaryOrdering) != family
+                || ((family == Family.Temporal || family == Family.Binary) && item.Kind != At(items, 0).Kind)
+            )
             {
                 throw XPathErrors.Exception(XPathErrorCodes.FORG0006);
             }
@@ -106,7 +121,7 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
         return family;
     }
 
-    private static Family FamilyOf(in XdmItem item) =>
+    private static Family FamilyOf(in XdmItem item, bool binaryOrdering) =>
         item.Kind switch
         {
             XdmItemKind.XsInteger
@@ -116,6 +131,7 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
             or XdmItemKind.UntypedAtomic => Family.Numeric,
             XdmItemKind.XsString or XdmItemKind.AnyUri => Family.Text,
             XdmItemKind.Boolean => Family.Boolean,
+            XdmItemKind.HexBinary or XdmItemKind.Base64Binary when binaryOrdering => Family.Binary,
             _ when TemporalAggregation.IsOrdered(in item) => Family.Temporal,
             _ => throw XPathErrors.Exception(XPathErrorCodes.FORG0006),
         };
@@ -209,6 +225,22 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
         return best;
     }
 
+    private XdmItem PickBinary(ReadOnlySpan<XdmItem> items)
+    {
+        var best = At(items, 0);
+        var count = items.Length;
+        for (var i = 1; i < count; i++)
+        {
+            var item = At(items, i);
+            if (EqualityComparison.CompareBinary(_better, item, best))
+            {
+                best = item;
+            }
+        }
+
+        return best;
+    }
+
     private XdmItem PickBoolean(ReadOnlySpan<XdmItem> items)
     {
         var best = At(items, 0);
@@ -247,5 +279,6 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
         Text,
         Temporal,
         Boolean,
+        Binary,
     }
 }

@@ -37,7 +37,9 @@ internal static class Registration
         builder.Add(new SumFunction());
         builder.Add(new AverageFunction());
         builder.Add(new MinFunction());
+        builder.Add(new MinFunction(binaryOrdering: true));
         builder.Add(new MaxFunction());
+        builder.Add(new MaxFunction(binaryOrdering: true));
         builder.Add(new DistinctValuesFunction());
         builder.Add(new IndexOfFunction());
         builder.Add(new DeepEqualFunction());
