@@ -187,18 +187,21 @@ internal abstract class ExtremumFunction : SequenceFunction, IItemSpanFunction, 
     private XdmItem PickText(ReadOnlySpan<XdmItem> items, XPathCollation collation)
     {
         var best = At(items, 0);
+        var allUris = best.Kind == XdmItemKind.AnyUri;
         var count = items.Length;
         for (var i = 1; i < count; i++)
         {
             var item = At(items, i);
+            allUris &= item.Kind == XdmItemKind.AnyUri;
             if (ComparisonRelations.Holds(_better, collation.Compare(TextOf(in item), TextOf(in best))))
             {
                 best = item;
             }
         }
 
-        // The selected item keeps its own type, a derived string type included; an xs:anyURI is promoted to xs:string.
-        return best.Kind == XdmItemKind.XsString ? best : XdmItem.FromString(TextOf(in best));
+        // The selected item keeps its own type, a derived string type included; an xs:anyURI is promoted to xs:string
+        // unless every value is an xs:anyURI, in which case the result stays an xs:anyURI (F&O 3.1, 14.4.3 and 14.4.4).
+        return best.Kind == XdmItemKind.XsString || allUris ? best : XdmItem.FromString(TextOf(in best));
     }
 
     private static string TextOf(in XdmItem item) => item.TryGetString(out var value) ? value! : AnyUriOf(in item);
