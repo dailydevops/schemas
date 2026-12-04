@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Evaluation.Comparison;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static ComparisonFixture;
 
-/// <summary>The value comparisons eq and ne of <c>xs:hexBinary</c>, <c>xs:base64Binary</c>, and <c>xs:QName</c> (F&amp;O, 10.4, 9.2.1, 11.2).</summary>
+/// <summary>The value comparisons eq and ne of <c>xs:hexBinary</c>, <c>xs:base64Binary</c>, and <c>xs:QName</c> (F&amp;O, 10.4, 9.2.1, 11.2) and the ordering of the binary types (F&amp;O 3.1, 10.4).</summary>
 public class BinaryQNameComparisonTests
 {
     private static XdmSequence Hex(string lexical) =>
@@ -66,16 +66,37 @@ public class BinaryQNameComparisonTests
     ) => await Assert.That(Run(op, QName(leftNs, leftLocal, "p"), QName(rightNs, rightLocal, "p"))).IsEqualTo(expected);
 
     [Test]
+    [Arguments("lt", "6e78", "7674", "true")]
+    [Arguments("lt", "7674", "6e78", "false")]
+    [Arguments("lt", "FF", "FF", "false")]
+    [Arguments("le", "FF", "FF", "true")]
+    [Arguments("gt", "FF", "FF", "false")]
+    [Arguments("ge", "FF", "FF", "true")]
+    [Arguments("lt", "FF", "FF00", "true")]
+    [Arguments("gt", "FF00", "FF", "true")]
+    [Arguments("lt", "", "00", "true")]
+    [Arguments("le", "", "", "true")]
+    [Arguments("gt", "00", "", "true")]
+    [Arguments("lt", "7F", "80", "true")]
+    public async Task HexBinary_OrdersAsOctetSequences(string op, string left, string right, string expected) =>
+        await Assert.That(Run(op, Hex(left), Hex(right))).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("lt", "bnh1YmJkdWNm", "dnR5cWxqZHZj", "true")]
+    [Arguments("gt", "bnh1YmJkdWNm", "dnR5cWxqZHZj", "false")]
+    [Arguments("le", "dnR5cWxqZHZj", "dnR5cWxqZHZj", "true")]
+    [Arguments("ge", "bnh1YmJkdWNm", "dnR5cWxqZHZj", "false")]
+    [Arguments("lt", "", "aaaa", "true")]
+    public async Task Base64Binary_OrdersAsOctetSequences(string op, string left, string right, string expected) =>
+        await Assert.That(Run(op, Base64(left), Base64(right))).IsEqualTo(expected);
+
+    [Test]
     [Arguments("lt")]
     [Arguments("le")]
     [Arguments("gt")]
     [Arguments("ge")]
-    public async Task OrderingOperators_RemainXpty0004(string op)
-    {
-        await Assert.That(Run(op, Hex("FF"), Hex("FF"))).IsEqualTo("XPTY0004");
-        await Assert.That(Run(op, Base64("aaaa"), Base64("aaaa"))).IsEqualTo("XPTY0004");
+    public async Task QNameOrdering_RemainsXpty0004(string op) =>
         await Assert.That(Run(op, QName("urn:a", "n", null), QName("urn:a", "n", null))).IsEqualTo("XPTY0004");
-    }
 
     [Test]
     public async Task MixedTypes_RemainXpty0004()
