@@ -35,28 +35,43 @@ internal sealed class Qt3Engine : IQt3Engine
 {
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    private static Qt3Engine? s_shared;
+    private static readonly Dictionary<XPathVersion, Qt3Engine> s_shared = [];
 
+    private readonly XPathVersion _version;
     private readonly Qt3EnvironmentCatalog _environments;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
-    public Qt3Engine(string suiteRoot) => _environments = new Qt3EnvironmentCatalog(suiteRoot);
+    /// <param name="version">The language version every query of this engine is compiled under.</param>
+    public Qt3Engine(string suiteRoot, XPathVersion version = XPathVersion.V20)
+    {
+        _environments = new Qt3EnvironmentCatalog(suiteRoot);
+        _version = version;
+    }
 
     /// <summary>
     /// Gets the engine for the pinned suite, shared by all tests so that a source document loads once; the archive is downloaded once and
     /// cached by checksum.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
+    /// <param name="version">The language version of the queries; one shared engine per version.</param>
     /// <returns>The engine.</returns>
-    public static async Task<Qt3Engine> GetSharedAsync(CancellationToken cancellationToken)
+    public static async Task<Qt3Engine> GetSharedAsync(
+        CancellationToken cancellationToken,
+        XPathVersion version = XPathVersion.V20
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            return s_shared ??= new Qt3Engine(await Qt3Suite.GetRootAsync(cancellationToken).ConfigureAwait(false));
+            if (!s_shared.TryGetValue(version, out var engine))
+            {
+                engine = new Qt3Engine(await Qt3Suite.GetRootAsync(cancellationToken).ConfigureAwait(false), version);
+                s_shared[version] = engine;
+            }
+            return engine;
         }
         finally
         {
@@ -86,7 +101,7 @@ internal sealed class Qt3Engine : IQt3Engine
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
 
         var statics = Statics(environment, hasResult: testCase.ResultVariable is not null);
-        var compiled = XPathExpression.TryCompile(query, statics);
+        var compiled = Compile(query, statics);
         if (!compiled.Success)
         {
             return Failure(compiled.Diagnostic);
@@ -118,6 +133,10 @@ internal sealed class Qt3Engine : IQt3Engine
         var result = compiled.Expression!.TryEvaluate(context);
         return result.Status == XPathEvaluationStatus.Ok ? Value(result.Value) : Failure(result.Diagnostic);
     }
+
+    // The internal overload compiles under XPath 3.0 and 3.1; the public one stays XPath 2.0.
+    private XPathCompileResult Compile(string query, XPathStaticContext statics) =>
+        XPathExpression.TryCompile(query, statics.ToBuilder().WithVersion(_version).Build(), XPathEngine.AllSlots);
 
     private static XPathStaticContext Statics(Qt3Environment environment, bool hasResult)
     {
@@ -173,8 +192,8 @@ internal sealed class Qt3Engine : IQt3Engine
         {
             if (parameter.Select is not null)
             {
-                var select = XPathExpression.Compile(parameter.Select, statics);
-                variables.Add((VariableName(parameter.Name, environment), Copy(select.Evaluate(context))));
+                var select = Compile(parameter.Select, statics);
+                variables.Add((VariableName(parameter.Name, environment), Copy(select.Expression!.Evaluate(context))));
             }
         }
         return variables;
