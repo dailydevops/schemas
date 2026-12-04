@@ -5,5 +5,3 @@ app-spec-examples/fo-test-fn-format-number-007
 app-spec-examples/fo-test-fn-format-number-008
 app-spec-examples/fo-test-fn-format-number-009
 app-spec-examples/fo-test-fn-format-number-010
-app-spec-examples/fo-test-fn-string-join-001
-app-spec-examples/fo-test-fn-string-join-005
