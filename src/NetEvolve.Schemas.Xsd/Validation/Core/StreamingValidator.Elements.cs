@@ -308,7 +308,7 @@ internal sealed partial class StreamingValidator
 
         if (byOpenContent)
         {
-            OpenWildcard(parent.Open.Wildcard, name, qname, location);
+            OpenWildcard(parent.Open.Wildcard, name, qname, location, parent);
             return;
         }
 
@@ -325,7 +325,7 @@ internal sealed partial class StreamingValidator
         }
         else
         {
-            OpenWildcard((IWildcard)term, name, qname, location);
+            OpenWildcard((IWildcard)term, name, qname, location, parent);
         }
     }
 
@@ -349,6 +349,22 @@ internal sealed partial class StreamingValidator
         }
 
         return frame.AllRun is { } all ? all.TryStep(id, out matched) : frame.AllRun11!.TryStep(id, qname, out matched);
+    }
+
+    private void OpenWildcard(
+        IWildcard wildcard,
+        XmlName name,
+        XPathQName qname,
+        DocumentLocation location,
+        ElementFrame parent
+    )
+    {
+        OpenWildcard(wildcard, name, qname, location);
+        // Structures 1.1, 3.4.4.2 clause 5: the type of the element is checked against a local declaration of its name (BeginContent).
+        if (_skip == 0)
+        {
+            _frames[_depth - 1].WildcardParent = parent.Complex;
+        }
     }
 
     private void OpenWildcard(IWildcard wildcard, XmlName name, XPathQName qname, DocumentLocation location)

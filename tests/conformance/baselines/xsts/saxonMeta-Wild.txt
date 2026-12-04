@@ -1,16 +1,6 @@
 1.1/wild038/wild038.xsd
-1.1/wild061/wild061.n1.xml
-1.1/wild062/wild062.n1.xml
-1.1/wild062/wild062.n2.xml
-1.1/wild062/wild062.n3.xml
-1.1/wild063/wild063.n2.xml
-1.1/wild064/wild064.n1.xml
-1.1/wild067/wild067.n1.xml
-1.1/wild068/wild068.n1.xml
 1.1/wild074/wild074.n1.xml
 1.1/wild074/wild074.n2.xml
-1.1/wild075/wild075.n1.xml
-1.1/wild076/wild076.n1.xml
 1.1/wild078/wild078.bad.xsd
 1.1/wild079/wild079.bad.xsd
 1.1/wild081/wild081.bad.xsd
