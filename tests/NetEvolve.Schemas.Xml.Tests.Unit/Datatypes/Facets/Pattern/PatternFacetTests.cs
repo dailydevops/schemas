@@ -369,6 +369,43 @@ public class PatternFacetTests
     public async Task MiddleHyphen_IsValidOnlyInXsd11(XsdVersion version, string pattern, bool expectedValid) =>
         await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
 
+    // An escaped hyphen is a member or a range end, never the hyphen of the class syntax: only an unescaped hyphen before an
+    // unescaped hyphen is invalid.
+    [Test]
+    [Arguments(XsdVersion.V10, @"[a\--b]", true)]
+    [Arguments(XsdVersion.V11, @"[a\--b]", true)]
+    [Arguments(XsdVersion.V10, @"[a\-\-b]", true)]
+    [Arguments(XsdVersion.V11, @"[a\-\-b]", true)]
+    [Arguments(XsdVersion.V10, "[--z]", false)]
+    [Arguments(XsdVersion.V11, "[--z]", false)]
+    [Arguments(XsdVersion.V10, "[a-]", true)]
+    [Arguments(XsdVersion.V11, "[a-]", true)]
+    [Arguments(XsdVersion.V10, "[-a]", true)]
+    [Arguments(XsdVersion.V11, "[-a]", true)]
+    [Arguments(XsdVersion.V10, "[a--b]", false)]
+    [Arguments(XsdVersion.V11, "[a--b]", false)]
+    [Arguments(XsdVersion.V10, @"[+-\--x]", false)]
+    [Arguments(XsdVersion.V11, @"[+-\--x]", true)]
+    [Arguments(XsdVersion.V11, @"[+-\---x]", false)]
+    public async Task EscapedHyphen_IsNotTheHyphenOfTheClassSyntax(
+        XsdVersion version,
+        string pattern,
+        bool expectedValid
+    ) => await Assert.That(PatternFacet.TryCreate([pattern], version, null, out _, out _)).IsEqualTo(expectedValid);
+
+    [Test]
+    [Arguments(@"[a\--b]", "-", true)]
+    [Arguments(@"[a\--b]", "c", false)]
+    [Arguments(@"[+-\--x]", "x", true)]
+    [Arguments(@"[+-\--x]", ",", true)]
+    [Arguments(@"[+-\--x]", ".", false)]
+    public async Task EscapedHyphen_MatchesItsMembers(string pattern, string lexical, bool expected)
+    {
+        var facet = Create(pattern);
+
+        await Assert.That(facet.IsSatisfiedBy(lexical.AsSpan())).IsEqualTo(expected);
+    }
+
     [Test]
     [Arguments("[a-d-b-c]", "-", true)]
     [Arguments("[a-d-b-c]", "e", false)]
