@@ -20,6 +20,14 @@ internal sealed class SequenceTypeInfo
 {
     private static readonly XdmTypeId AnyAtomic = XdmTypes.Get("anyAtomicType");
 
+    private static readonly SequenceTypeInfo ArrayPosition = FromParameter(
+        new XPathParameterType(XPathItemType.Integer, Occurrence.ExactlyOne)
+    );
+
+    private static readonly SequenceTypeInfo MapKey = FromParameter(
+        new XPathParameterType(XPathItemType.AnyAtomic, Occurrence.ExactlyOne)
+    );
+
     private readonly ItemKind _kind;
     private readonly XdmTypeId _atomic;
     private readonly string? _node;
@@ -223,30 +231,51 @@ internal sealed class SequenceTypeInfo
                 return other._kind == ItemKind.Function
                     && (other.Function is null || (Function is not null && Function.IsSubtypeOf(other.Function)));
             case ItemKind.Map:
+                // map(K, V) is a subtype of map(K2, V2) when K is derived from K2 and V is a subtype of V2; map(*) is map(xs:anyAtomicType, item()*).
+                // As a function it is function(xs:anyAtomicType) as V? (XPath 3.1, 2.5.6.2).
                 return other._kind switch
                 {
                     ItemKind.Map => other._memberType is null
-                        || (
-                            _memberType is not null
-                            && XdmTypes.IsDerivedFrom(_atomic, other._atomic)
-                            && _memberType.IsSubtypeOf(other._memberType)
-                        ),
-                    ItemKind.Function => other.Function is null,
+                        || XdmTypes.IsDerivedFrom(_memberType is null ? AnyAtomic : _atomic, other._atomic)
+                            && (_memberType ?? AnyItems).IsSubtypeOf(other._memberType),
+                    ItemKind.Function => other.Function is null || AsFunction().IsSubtypeOf(other.Function),
                     _ => false,
                 };
             case ItemKind.Array:
-                // array(X) is a subtype of array(Y) when X is a subtype of Y, and every array type is a subtype of function(*).
+                // array(X) is a subtype of array(Y) when X is a subtype of Y, and as a function it is function(xs:integer) as X.
                 return other._kind switch
                 {
                     ItemKind.Array => other._memberType is null
                         || (_memberType ?? AnyItems).IsSubtypeOf(other._memberType),
-                    ItemKind.Function => other.Function is null,
+                    ItemKind.Function => other.Function is null || AsFunction().IsSubtypeOf(other.Function),
                     _ => false,
                 };
             default:
                 return false;
         }
     }
+
+    // The signature of a map test or an array test taken as a function: function(xs:anyAtomicType) as V? or function(xs:integer) as X.
+    // Only reached when a map or an array test is compared with a typed function test, so the signature is not cached.
+    private FunctionSignature AsFunction()
+    {
+        if (_kind == ItemKind.Array)
+        {
+            return new FunctionSignature([ArrayPosition], _memberType ?? AnyItems);
+        }
+
+        var value = _memberType ?? AnyItems;
+        var result = value.Occurrence switch
+        {
+            Occurrence.ExactlyOne => value.WithOccurrence(Occurrence.ZeroOrOne),
+            Occurrence.OneOrMore => value.WithOccurrence(Occurrence.ZeroOrMore),
+            _ => value,
+        };
+        return new FunctionSignature([MapKey], result);
+    }
+
+    private SequenceTypeInfo WithOccurrence(Occurrence occurrence) =>
+        new(_kind, _atomic, _node, Function, occurrence, _emptySequence, Conversion, _memberType);
 
     private static bool IsNumeric(XdmTypeId type) =>
         XdmTypes.IsDerivedFrom(type, XdmTypeId.XsDecimal)
