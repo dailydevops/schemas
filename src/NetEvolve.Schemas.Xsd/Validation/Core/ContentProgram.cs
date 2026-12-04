@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xsd.ContentModels.AllGroups;
 using NetEvolve.Schemas.Xsd.ContentModels.AllGroups11;
 using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.OpenContent;
 
 /// <summary>
 /// The content model of one complex type as the validator runs it: the matcher program and, per position, the term that a
@@ -45,6 +46,9 @@ internal sealed class ContentProgram
 
     /// <summary>Gets the terms by position: element declarations and wildcards.</summary>
     public IReadOnlyList<IXsdComponent> Terms { get; }
+
+    /// <summary>Gets the open content of the type with its wildcard bound to the content model, <see langword="null"/> when the type's own is used.</summary>
+    internal OpenContentProperty? OpenContent { get; set; }
 
     /// <summary>Gets a value indicating whether the program can be run.</summary>
     public bool IsUsable => Automaton is not null || AllGroup is not null || AllGroup11 is not null;

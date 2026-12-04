@@ -485,7 +485,9 @@ internal sealed partial class StreamingValidator
             var run = pool is { Count: > 0 } ? pool.Pop() : automaton.CreateRun();
             run.Reset();
             frame.Counting = run;
-            frame.Open = complex.OpenContent is { } countingOpen ? new OpenContentRun(countingOpen, run) : default;
+            frame.Open = (program.OpenContent ?? complex.OpenContent) is { } countingOpen
+                ? new OpenContentRun(countingOpen, run)
+                : default;
         }
         else if (program.AllGroup is { } allGroup)
         {
@@ -493,7 +495,9 @@ internal sealed partial class StreamingValidator
             var run = pool is { Count: > 0 } ? pool.Pop() : allGroup.CreateRun();
             run.Reset();
             frame.AllRun = run;
-            frame.Open = complex.OpenContent is { } allOpen ? new OpenContentRun(allOpen, run) : default;
+            frame.Open = (program.OpenContent ?? complex.OpenContent) is { } allOpen
+                ? new OpenContentRun(allOpen, run)
+                : default;
         }
         else
         {
@@ -501,7 +505,9 @@ internal sealed partial class StreamingValidator
             var run = pool is { Count: > 0 } ? pool.Pop() : program.AllGroup11!.CreateRun();
             run.Reset();
             frame.AllRun11 = run;
-            frame.Open = complex.OpenContent is { } all11Open ? new OpenContentRun(all11Open, run) : default;
+            frame.Open = (program.OpenContent ?? complex.OpenContent) is { } all11Open
+                ? new OpenContentRun(all11Open, run)
+                : default;
         }
     }
 
