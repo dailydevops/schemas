@@ -1,7 +1,2 @@
 app-spec-examples/fo-test-fn-compare-002
 app-spec-examples/fo-test-fn-compare-004
-app-spec-examples/fo-test-fn-format-number-006
-app-spec-examples/fo-test-fn-format-number-007
-app-spec-examples/fo-test-fn-format-number-008
-app-spec-examples/fo-test-fn-format-number-009
-app-spec-examples/fo-test-fn-format-number-010

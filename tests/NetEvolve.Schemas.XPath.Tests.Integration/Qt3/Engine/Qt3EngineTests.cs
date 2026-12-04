@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 using System.Globalization;
 using System.Xml.Linq;
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -289,6 +290,40 @@ public class Qt3EngineTests
         await Assert.That(read.Resources).HasSingleItem();
         await Assert.That(read.Resources[0].Uri).IsEqualTo("http://example.com/t.txt");
         await Assert.That(read.Resources[0].File).IsEqualTo(Path.GetFullPath("/suite/a/t.txt"));
+    }
+
+    [Test]
+    public async Task Read_DecimalFormat_KeepsNameAndTheGivenProperties()
+    {
+        var read = Qt3EnvironmentReader.Read(
+            XElement.Parse(
+                $"<environment xmlns=\"{Catalog}\"><decimal-format name=\"ch\" decimal-separator=\"x\"/><decimal-format exponent-separator=\"E\"/></environment>"
+            ),
+            "."
+        );
+
+        await Assert.That(read.DecimalFormats.Count).IsEqualTo(2);
+        await Assert.That(read.DecimalFormats[0].Name).IsEqualTo("ch");
+        await Assert.That(read.DecimalFormats[0].Format.DecimalSeparator).IsEqualTo("x");
+        await Assert.That(read.DecimalFormats[0].Format.GroupingSeparator).IsEqualTo(",");
+        await Assert.That(read.DecimalFormats[1].Name).IsNull();
+        await Assert.That(read.DecimalFormats[1].Format.ExponentSeparator).IsEqualTo("E");
+    }
+
+    [Test]
+    public async Task Evaluate_NamedDecimalFormatOfTheEnvironment_IsUsedByFormatNumber()
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            "<environment name=\"e\"><decimal-format name=\"fortran\" exponent-separator=\"E\"/></environment>"
+                + CaseXml("format-number(0.234, '0.0E0', 'fortran')", environment: UseE)
+        );
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items[0]).IsEqualTo("2.3E-1");
     }
 
     [Test]

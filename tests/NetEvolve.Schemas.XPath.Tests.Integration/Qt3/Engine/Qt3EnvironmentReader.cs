@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 
 using System.Xml.Linq;
+using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>Reads an <c>environment</c> element of the catalog, a test set, or a test case.</summary>
 internal static class Qt3EnvironmentReader
@@ -57,6 +58,12 @@ internal static class Qt3EnvironmentReader
             }
         }
 
+        var decimalFormats = new List<Qt3DecimalFormat>();
+        foreach (var element in environment.Elements(Ns + "decimal-format"))
+        {
+            decimalFormats.Add(new Qt3DecimalFormat((string?)element.Attribute("name"), ReadFormat(element)));
+        }
+
         var baseElement = environment.Element(Ns + "static-base-uri");
         var baseUri = (string?)baseElement?.Attribute("uri");
         if (baseElement is null && (resources.Count > 0 || sources.Exists(s => s.Uri is not null)))
@@ -71,7 +78,28 @@ internal static class Qt3EnvironmentReader
             parameters,
             namespaces,
             resources,
+            decimalFormats,
             string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
         );
     }
+
+    private static XPathDecimalFormat ReadFormat(XElement element)
+    {
+        var format = new XPathDecimalFormat();
+        format.DecimalSeparator = Get(element, "decimal-separator", format.DecimalSeparator);
+        format.GroupingSeparator = Get(element, "grouping-separator", format.GroupingSeparator);
+        format.ExponentSeparator = Get(element, "exponent-separator", format.ExponentSeparator);
+        format.MinusSign = Get(element, "minus-sign", format.MinusSign);
+        format.Percent = Get(element, "percent", format.Percent);
+        format.PerMille = Get(element, "per-mille", format.PerMille);
+        format.ZeroDigit = Get(element, "zero-digit", format.ZeroDigit);
+        format.Digit = Get(element, "digit", format.Digit);
+        format.PatternSeparator = Get(element, "pattern-separator", format.PatternSeparator);
+        format.Infinity = Get(element, "infinity", format.Infinity);
+        format.NaN = Get(element, "NaN", format.NaN);
+        return format;
+    }
+
+    private static string Get(XElement element, string name, string fallback) =>
+        (string?)element.Attribute(name) ?? fallback;
 }
