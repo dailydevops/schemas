@@ -38,9 +38,10 @@ internal static class ComparisonOperators
 
     /// <summary>Registers the entries of the numeric, string, and boolean types.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="binaryOrdering">Whether <c>lt</c>, <c>le</c>, <c>gt</c>, and <c>ge</c> are registered for the binary types (XPath 3.1 only).</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">An entry is already registered.</exception>
-    public static void Register(ComparisonOperatorTable table)
+    public static void Register(ComparisonOperatorTable table, bool binaryOrdering = true)
     {
         ArgumentNullException.ThrowIfNull(table);
 
@@ -51,9 +52,10 @@ internal static class ComparisonOperators
             table.Register(relation, XdmTypeId.Boolean, XdmTypeId.Boolean, BooleanComparison.Compare);
         }
 
-        // The binary types are ordered as octet sequences (F&O 3.1, 10.4). Limitation: the table is shared by every language
-        // version, so XPath 2.0 and 3.0 also accept lt and gt on them, where their specifications raise XPTY0004.
-        for (var relation = ComparisonRelation.Equal; relation <= ComparisonRelation.GreaterThanOrEqual; relation++)
+        // The binary types are ordered as octet sequences only from XPath 3.1 (F&O 3.1, 10.4); XPath 2.0 and 3.0 have equality only
+        // and raise XPTY0004 for the ordering, so the table of those versions leaves the ordering relations out.
+        var last = binaryOrdering ? ComparisonRelation.GreaterThanOrEqual : ComparisonRelation.NotEqual;
+        for (var relation = ComparisonRelation.Equal; relation <= last; relation++)
         {
             table.Register(relation, HexBinary, HexBinary, EqualityComparison.CompareBinary);
             table.Register(relation, Base64Binary, Base64Binary, EqualityComparison.CompareBinary);

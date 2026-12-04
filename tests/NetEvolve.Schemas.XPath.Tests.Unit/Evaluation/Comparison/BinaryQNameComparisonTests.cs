@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Comparison;
 using System;
 using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Evaluation.Comparison;
+using NetEvolve.Schemas.XPath.Tests.Unit.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static ComparisonFixture;
 
@@ -89,6 +91,39 @@ public class BinaryQNameComparisonTests
     [Arguments("lt", "", "aaaa", "true")]
     public async Task Base64Binary_OrdersAsOctetSequences(string op, string left, string right, string expected) =>
         await Assert.That(Run(op, Base64(left), Base64(right))).IsEqualTo(expected);
+
+    [Test]
+    [Arguments(XPathVersion.V20, "xs:hexBinary('0A') lt xs:hexBinary('0B')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V20, "xs:base64Binary('aaaa') ge xs:base64Binary('aaaa')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V20, "xs:hexBinary('0A') < xs:hexBinary('0B')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V20, "xs:hexBinary('0A') eq xs:hexBinary('0a')", "true")]
+    [Arguments(XPathVersion.V30, "xs:hexBinary('0A') lt xs:hexBinary('0B')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V30, "xs:base64Binary('aaaa') gt xs:base64Binary('aaaa')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V30, "xs:hexBinary('0A') <= xs:hexBinary('0B')", "error:XPTY0004")]
+    [Arguments(XPathVersion.V30, "xs:hexBinary('0A') ne xs:hexBinary('0B')", "true")]
+    [Arguments(XPathVersion.V31, "xs:hexBinary('0A') lt xs:hexBinary('0B')", "true")]
+    [Arguments(XPathVersion.V31, "xs:base64Binary('aaaa') ge xs:base64Binary('aaaa')", "true")]
+    [Arguments(XPathVersion.V31, "xs:hexBinary('0A') < xs:hexBinary('0B')", "true")]
+    public async Task BinaryOrdering_IsGatedByTheLanguageVersion(
+        XPathVersion version,
+        string expression,
+        string expected
+    )
+    {
+        var statics = ApiFixture.Builder().WithVersion(version).Build();
+        var result = XPathExpression.TryCompile(expression, statics, XPathEngine.AllSlots);
+
+        using var context = new NetEvolve.Schemas.XPath.Context.XPathEvaluationContext();
+        var outcome = result.Expression!.TryEvaluate(context);
+
+        await Assert
+            .That(
+                outcome.Status == XPathEvaluationStatus.Ok
+                    ? ApiFixture.Render(outcome.Value)
+                    : $"error:{outcome.Diagnostic.Code}"
+            )
+            .IsEqualTo(expected);
+    }
 
     [Test]
     [Arguments("lt")]
