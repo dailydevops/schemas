@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Compilation;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
@@ -84,6 +85,9 @@ internal sealed class BuildContext
         Attributes = new AttributeBuilder(this);
         AttributeGroups = new AttributeGroupBuilder(this);
     }
+
+    /// <summary>Gets or sets the limits of the pattern parser, from <see cref="ValidationLimits.MaxPatternLength"/>.</summary>
+    internal RegexLimits PatternLimits { get; set; } = RegexLimits.Default;
 
     /// <summary>Gets the XSD version.</summary>
     public XsdVersion Version { get; }

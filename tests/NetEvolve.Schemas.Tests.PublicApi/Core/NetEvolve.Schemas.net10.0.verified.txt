@@ -105,6 +105,7 @@
         public const int MaxDepthCeiling = 10000;
         public const int MaxEntityDepthCeiling = 1000;
         public const long MaxInputSizeCeiling = 2000000000;
+        public const int MaxPatternLengthCeiling = 16384;
         public const long MaxResourceSizeCeiling = 2000000000;
         public int MaxAttributesPerElement { get; }
         public int MaxDepth { get; }
@@ -113,6 +114,7 @@
         public int MaxExternalResources { get; }
         public long MaxInputSize { get; }
         public int MaxIssues { get; }
+        public int MaxPatternLength { get; }
         public long MaxResourceSize { get; }
         public static NetEvolve.Schemas.ValidationLimits Default { get; }
         public NetEvolve.Schemas.ValidationLimits WithMaxAttributesPerElement(int value) { }
@@ -122,6 +124,7 @@
         public NetEvolve.Schemas.ValidationLimits WithMaxExternalResources(int value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxInputSize(long value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxIssues(int value) { }
+        public NetEvolve.Schemas.ValidationLimits WithMaxPatternLength(int value) { }
         public NetEvolve.Schemas.ValidationLimits WithMaxResourceSize(long value) { }
     }
     public sealed class ValidationResult
