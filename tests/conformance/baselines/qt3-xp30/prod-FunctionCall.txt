@@ -1,3 +1,0 @@
-prod-FunctionCall/FunctionCall-010
-prod-FunctionCall/FunctionCall-011
-prod-FunctionCall/FunctionCall-012
