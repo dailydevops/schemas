@@ -31,7 +31,6 @@ public class AttributeDeclarationBaselineTests
         "ibmMeta-anyAttribute\t1.0/s3_10_6ii02/s3_10_6v02s",
         "ibmMeta-anyAttribute\t1.0/s3_10_6ii04/s3_10_6v04i",
         "ibmMeta-anyAttribute\t1.0/s3_10_6ii04/s3_10_6v04s",
-        "msMeta-AttributeGroup_w3c\t1.0/attgD003/attgD003.v",
     ];
 
     private static readonly string TestsDirectory = Path.Combine(
