@@ -222,6 +222,13 @@ internal sealed partial class StreamingValidator
             var entry = _attributes[i];
             if (IsXsiControl(entry.Name, out var qname))
             {
+                // An xsi attribute is control information and is not assessed, but it satisfies a use of the implicit declaration.
+                var xsiUse = FindUse(uses, qname);
+                if (xsiUse >= 0)
+                {
+                    _seen[xsiUse] = true;
+                }
+
                 continue;
             }
 
@@ -253,8 +260,12 @@ internal sealed partial class StreamingValidator
                     "cvc-complex-type.4"
                 );
             }
-            else if (uses[u].ValueConstraint.Kind != AttributeValueConstraintKind.None)
+            else if (
+                uses[u].ValueConstraint.Kind != AttributeValueConstraintKind.None
+                && !string.Equals(uses[u].Name.NamespaceName, XsiNamespace, StringComparison.Ordinal)
+            )
             {
+                // The default of an xsi attribute is ignored: it would take part in the processing of the instance.
                 ApplyDefault(frame, uses[u]);
             }
         }

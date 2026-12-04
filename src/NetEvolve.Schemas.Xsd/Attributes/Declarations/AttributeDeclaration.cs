@@ -110,6 +110,13 @@ internal sealed class AttributeDeclaration : IXsdComponent
         );
     }
 
+    /// <summary>Declares an implicit global attribute of the XML or XML Schema instance namespace, which no schema document declares.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="typeDefinition">The type.</param>
+    /// <returns>The declaration.</returns>
+    internal static AttributeDeclaration BuiltIn(XPathQName name, SimpleTypeDefinition typeDefinition) =>
+        new(name, default, true, typeDefinition, default, false);
+
     private static AttributeDeclaration? Create(
         string localName,
         string namespaceName,
