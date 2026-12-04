@@ -11,7 +11,8 @@ using NetEvolve.Schemas.XPath.Limits;
 /// <c>fn:replace</c> (Functions and Operators 1.0, 7.6.3): every match of the pattern is replaced by the replacement string; an input
 /// without a match, and the empty input, are returned as they are. A pattern that matches the zero-length string is FORX0003 (also for
 /// the empty input), and a lone dollar sign or backslash in the replacement string is FORX0004, which is checked after FORX0003 and also
-/// when nothing matches.
+/// when nothing matches. With the flag <c>q</c> (XPath 3.0 and later) the replacement string is literal: <c>$</c> and <c>\</c> have no
+/// special meaning and FORX0004 cannot occur.
 /// </summary>
 /// <remarks>The result is built in a stack buffer that grows into a pooled array under the string length limit of the context, so only the result string is allocated.</remarks>
 internal sealed class ReplaceFunction : BoundRegexFunction
@@ -35,16 +36,23 @@ internal sealed class ReplaceFunction : BoundRegexFunction
             throw XPathErrors.Exception(XPathErrorCodes.FORX0003);
         }
 
-        if (!ReplacementSyntax.IsValid(replacement.AsSpan()))
+        var literal = Cache.IsLiteral(operations);
+        if (!literal && !ReplacementSyntax.IsValid(replacement.AsSpan()))
         {
             throw XPathErrors.Exception(XPathErrorCodes.FORX0004);
         }
 
-        Return(ref invocation, Replace(operations, input, replacement, invocation.Context.Limits));
+        Return(ref invocation, Replace(operations, input, replacement, literal, invocation.Context.Limits));
         return XPathEvaluationStatus.Ok;
     }
 
-    private static string Replace(RegexOperations operations, string input, string replacement, XPathLimits limits)
+    private static string Replace(
+        RegexOperations operations,
+        string input,
+        string replacement,
+        bool literal,
+        XPathLimits limits
+    )
     {
         Span<char> initial = stackalloc char[InitialBuffer];
         var builder = new TextBuilder(initial, limits);
@@ -58,7 +66,14 @@ internal sealed class ReplaceFunction : BoundRegexFunction
                 if (segment.Kind == MatchSegmentKind.Match)
                 {
                     replaced = true;
-                    ReplacementExpander.Append(ref builder, replacement.AsSpan(), in segment);
+                    if (literal)
+                    {
+                        builder.Append(replacement.AsSpan());
+                    }
+                    else
+                    {
+                        ReplacementExpander.Append(ref builder, replacement.AsSpan(), in segment);
+                    }
                 }
                 else
                 {

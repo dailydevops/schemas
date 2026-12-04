@@ -36,6 +36,7 @@ internal sealed class PatternCache
 
     private readonly ConditionalWeakTable<string, RegexOperations?[]> _entries = new();
     private readonly ConditionalWeakTable<RegexOperations, int[]> _parents = new();
+    private readonly ConditionalWeakTable<RegexOperations, object> _literals = new();
     private int _compilations;
 
     /// <summary>Gets the cache of the built-in functions, shared by <c>fn:matches</c>, <c>fn:replace</c>, and <c>fn:tokenize</c>.</summary>
@@ -87,6 +88,11 @@ internal sealed class PatternCache
         return parents!;
     }
 
+    /// <summary>Gets whether a pattern that this cache compiled has the flag <c>q</c>, which makes the replacement string of <c>fn:replace</c> literal as well.</summary>
+    /// <param name="operations">The operations, as <see cref="Get"/> returned them.</param>
+    /// <returns><see langword="true"/> when the flags of the pattern contain <c>q</c>.</returns>
+    internal bool IsLiteral(RegexOperations operations) => _literals.TryGetValue(operations, out _);
+
     private RegexOperations Compile(string pattern, RegexOptions options)
     {
         var parsed = RegexParser.Parse(
@@ -106,6 +112,11 @@ internal sealed class PatternCache
 
         var parents = Parents(parsed.Tree!, operations!.GroupCount);
         _ = _parents.GetValue(operations, _ => parents);
+        if ((options & RegexOptions.Literal) != RegexOptions.None)
+        {
+            _literals.Add(operations, operations);
+        }
+
         return operations;
     }
 

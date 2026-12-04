@@ -32,9 +32,14 @@ public class LiteralFlagTests
 
     [Test]
     [Arguments("a.b a.b axb", "a.", "-", "q", "-b -b axb")]
-    [Arguments("1+1=2", "1+1", "\\$", "q", "$=2")]
+    [Arguments("1+1=2", "1+1", "\\$", "q", "\\$=2")]
+    [Arguments("a.b", ".", "$1", "q", "a$1b")]
+    [Arguments("a.b", ".", "\\\\", "q", "a\\\\b")]
+    [Arguments("a.b", ".", "$", "q", "a$b")]
+    [Arguments("a.b", ".", "x\\", "qx", "ax\\b")]
+    [Arguments("a.b", ".", "$0", "", "a.b")]
     [Arguments("A.b", "a.", "-", "qi", "-b")]
-    [Arguments("a(b)c", "(b)", "<$0>", "q", "a<(b)>c")]
+    [Arguments("a(b)c", "(b)", "<$0>", "q", "a<$0>c")]
     public async Task Replace_WithQ_ReplacesTheTextOfThePattern(
         string input,
         string pattern,
