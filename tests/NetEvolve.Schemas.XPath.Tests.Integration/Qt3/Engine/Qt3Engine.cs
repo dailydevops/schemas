@@ -115,6 +115,7 @@ internal sealed class Qt3Engine : IQt3Engine
                 environment.StaticBaseUri
             ),
         };
+        context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
         var variables = Bind(environment, context);
         if (testCase.ResultVariable is { } items)
         {
@@ -226,7 +227,7 @@ internal sealed class Qt3Engine : IQt3Engine
 
     private static bool IsVariableRole(string role) => role.Length > 0 && role[0] == '$';
 
-    private static XPathQName VariableName(string name, Qt3Environment environment)
+    internal static XPathQName VariableName(string name, Qt3Environment environment)
     {
         if (name.StartsWith("Q{", StringComparison.Ordinal))
         {
