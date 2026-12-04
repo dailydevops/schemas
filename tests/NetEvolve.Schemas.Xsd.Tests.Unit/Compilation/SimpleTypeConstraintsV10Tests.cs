@@ -130,4 +130,25 @@ public class SimpleTypeConstraintsV10Tests
             .IsEqualTo(expected)
             .Because(Describe(compilation));
     }
+
+    [Test]
+    [Arguments("prohibited", "fixed=\"1\"", XsdVersion.V10, 0)]
+    [Arguments("prohibited", "fixed=\"1\"", XsdVersion.V11, 1)]
+    [Arguments("optional", "fixed=\"1\"", XsdVersion.V11, 0)]
+    public async Task ProhibitedAttributeUse_WithFixed_IsRejectedOnlyInXsd11(
+        string use,
+        string constraint,
+        XsdVersion version,
+        int expected
+    )
+    {
+        var compilation = Compile(
+            Schema(
+                $"<xs:complexType name=\"c\"><xs:attribute name=\"a\" use=\"{use}\" {constraint}/></xs:complexType>"
+            ),
+            version
+        );
+
+        await Assert.That(Codes(compilation).FindAll(c => c == XsdRuleCodes.SrcAttribute).Count).IsEqualTo(expected);
+    }
 }

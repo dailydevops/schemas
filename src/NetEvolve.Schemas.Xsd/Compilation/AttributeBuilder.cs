@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Compilation;
 
 using System;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
@@ -212,6 +213,20 @@ internal sealed class AttributeBuilder : IComponentBuilder
                 node.Location,
                 "An attribute declaration must not have both default and fixed.",
                 "src-attribute.1"
+            );
+        }
+
+        if (
+            _context.Version == XsdVersion.V11
+            && node.FindAttribute("fixed") is not null
+            && string.Equals(node.FindAttribute("use"), "prohibited", StringComparison.Ordinal)
+        )
+        {
+            // XSD 1.1 withdraws the combination that XSD 1.0 accepts (bug 14245); the XSTS expects a schema error.
+            _context.Report(
+                XsdRuleCodes.SrcAttribute,
+                node.Location,
+                "An attribute use that is prohibited must not have a fixed attribute in XSD 1.1."
             );
         }
     }

@@ -60,15 +60,21 @@ public class ProhibitedAttributeUseV10Tests
     }
 
     [Test]
-    [Arguments(XsdVersion.V10, 1)]
-    [Arguments(XsdVersion.V11, 0)]
-    public async Task ProhibitedFixedUseWithoutBaseUse_IsAnOptionalUseOnlyInXsd10(XsdVersion version, int expected)
+    public async Task ProhibitedFixedUseWithoutBaseUse_IsAnOptionalUseInXsd10()
     {
-        var compilation = Compile(Schema(FixedWithoutBase), version);
+        var compilation = Compile(Schema(FixedWithoutBase), XsdVersion.V10);
 
         var d = Get<ComplexTypeDefinition>(compilation, XsdComponentKind.ComplexType, "d");
 
-        await Assert.That(d.AttributeUses.Count(u => !u.Prohibited && !u.Required)).IsEqualTo(expected);
+        await Assert.That(d.AttributeUses.Count(u => !u.Prohibited && !u.Required)).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ProhibitedFixedUse_IsRejectedInXsd11()
+    {
+        var compilation = Compile(Schema(FixedWithoutBase), XsdVersion.V11);
+
+        await Assert.That(Describe(compilation)).Contains("must not have a fixed attribute in XSD 1.1");
     }
 
     [Test]

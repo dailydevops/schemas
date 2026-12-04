@@ -10,10 +10,6 @@ msMeta-Additional_w3c	1.1/isDefault078/isDefault078	#1676	The compilation report
 msMeta-Annotations_w3c	1.1/annotF001/annotF001	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Annotations_w3c	1.1/annotF003/annotF003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-AttributeGroup_w3c	1.1/attgZ003/attgZ003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attKb009/attKb009	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attKc009/attKc009	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attP029/attP029	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Attribute_w3c	1.1/attP031/attP031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-ModelGroups_w3c	1.1/mgO013/mgO013	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Particles_w3c	1.1/particlesK006/particlesK006	#1441	The restriction is accepted without an error; the restriction by content model subsumption of XSD 1.1 is not wired into the compile pipeline yet, and the suite expects a schema error.
 msMeta-Particles_w3c	1.1/particlesZ031/particlesZ031	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).

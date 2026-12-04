@@ -1,5 +1,1 @@
-1.1/attKb009/attKb009
-1.1/attKc009/attKc009
-1.1/attP029/attP029
-1.1/attP031/attP031
 1.1/attZ015/attZ015.v
