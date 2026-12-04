@@ -5433,6 +5433,7 @@ sunMeta-suntest/1.0/idc005.nogen/idc005.nogen.n00
 sunMeta-suntest/1.0/idc005.nogen/idc005.nogen.n01
 sunMeta-suntest/1.0/idc006.nogen/idc006.nogen.n00
 sunMeta-suntest/1.0/identitytestsuitetest001/test.2.n
+sunMeta-suntest/1.0/identitytestsuitetest002/test.3.n
 sunMeta-suntest/1.0/identitytestsuitetest003/test.3.n
 sunMeta-suntest/1.0/identitytestsuitetest004/test.2.n
 sunMeta-suntest/1.0/identitytestsuitetest004/test.3.n
