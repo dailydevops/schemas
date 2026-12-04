@@ -223,7 +223,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**15,232 of 15,286 decided cases pass, a rate of 99.6%** on `net10.0`, the leg that runs the suites by default. The other 54 are known failures, and 0 skipped cases do not count. The 54 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,238 of 15,286 decided cases pass, a rate of 99.6%** on `net10.0`, the leg that runs the suites by default. The other 48 are known failures, and 0 skipped cases do not count. The 48 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
@@ -253,8 +253,8 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,030 | 3,924 | 106 | 0 | 97.3% | 106 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,721 | 1,646 | 75 | 0 | 95.6% | 75 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.0 | 4,030 | 3,938 | 92 | 0 | 97.7% | 92 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.1 | 1,721 | 1,652 | 69 | 0 | 95.9% | 69 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md). The conformance statement for XPath 3.0 and 3.1 is planned as XP-76.
