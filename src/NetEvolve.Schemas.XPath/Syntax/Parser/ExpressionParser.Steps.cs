@@ -354,7 +354,7 @@ internal ref partial struct ExpressionParser
         return new CurlyArrayConstructor(Span(start), content);
     }
 
-    // XPath 3.0 [InlineFunctionExpr]: function($a as type, ...) as type { expr }
+    // XPath 3.0 [InlineFunctionExpr]: function($a as type, ...) as type { expr }; the body may be empty from 3.1 on.
     private InlineFunctionExpression ParseInlineFunction()
     {
         var start = Advance().Span.Offset;
@@ -374,8 +374,14 @@ internal ref partial struct ExpressionParser
 
         Expect(XPathTokenKind.RightParen);
         var returnType = Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+        var bodyStart = _current.Span.Offset;
         Expect(XPathTokenKind.LeftBrace);
-        var body = ParseExpr();
+
+        // XPath 3.1 (EnclosedExpr ::= "{" Expr? "}"): an empty body is the empty sequence, which XPath 3.0 does not allow.
+        var body =
+            _v31 && _current.Kind == XPathTokenKind.RightBrace
+                ? new ParenthesizedExpression(Span(bodyStart), null)
+                : ParseExpr();
         Expect(XPathTokenKind.RightBrace);
         return new InlineFunctionExpression(Span(start), parameters, returnType, body);
     }
