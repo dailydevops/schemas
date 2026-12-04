@@ -333,6 +333,11 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         var anonymous = inline is null ? null : _context.SimpleTypes.BuildAnonymous(inline, unit);
         var step = _context.SimpleTypes.ReadFacets(restriction);
         var asserted = HasAssertionFacet(restriction);
+        if (anonymous is null && (baseType as ComplexTypeDefinition)?.SimpleContentType is { } content)
+        {
+            RejectAnySimpleTypeBase(restriction, content);
+        }
+
         if (anonymous is null && step.Count == 0 && !asserted)
         {
             return null;
@@ -415,6 +420,24 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
                     "The facet does not apply to the simple content type anySimpleType of the base type."
                 );
             }
+        }
+    }
+
+    // Structures 1.1, 3.4.2.2: the simple type definition of a simpleContent restriction is a restriction of SB, and when SB is
+    // anySimpleType, clause 1.1 of Derivation Valid (Restriction, Simple) (3.16.6.2) rejects it. Structures 1.0 accepts the restriction.
+    private void RejectAnySimpleTypeBase(SchemaSyntaxNode restriction, IXsdComponent restricted)
+    {
+        if (
+            _context.Version == XsdVersion.V11
+            && _context.AsSimple(restricted) is { Name: { LocalName: "anySimpleType" } name }
+            && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.CosStRestricts,
+                restriction.Location,
+                "The simple content of a restriction must not be derived from anySimpleType in XSD 1.1."
+            );
         }
     }
 
