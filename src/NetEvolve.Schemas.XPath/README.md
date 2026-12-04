@@ -248,13 +248,13 @@ Each deferred feature is its own issue.
 
 ### XPath 3.0 and 3.1
 
-The QT3 runner compiles every query as XPath 2.0, because the compile entry does not enable the later versions (a runner mode for XPath 3.0 and 3.1 is missing). The numbers of the two later selections are therefore the results of cases that an XPath 2.0 engine can decide, and they are not a statement of conformance to XPath 3.0 or 3.1. A case counts once, in the first tier that selects it, so the figures cover the cases that the earlier tier does not select. The figures are generated from the conformance run on `net10.0` with the pinned suite, like the XPath 2.0 figures.
+The QT3 runner compiles each query of a tier under the version of that tier (XPath 3.0 or 3.1), so the figures are results of the later language versions. A case counts once, in the first tier that selects it, so the figures cover the cases that the earlier tier does not select. The figures are generated from the conformance run on `net10.0` with the pinned suite, like the XPath 2.0 figures.
 
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,030 | 1,142 | 2,888 | 0 | 28.3% | 2,888 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,721 | 245 | 1,476 | 0 | 14.2% | 1,476 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.0 | 4,030 | 3,781 | 249 | 0 | 93.8% | 249 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.1 | 1,721 | 1,531 | 190 | 0 | 88.9% | 190 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md). The conformance statement for XPath 3.0 and 3.1 is planned as XP-76.

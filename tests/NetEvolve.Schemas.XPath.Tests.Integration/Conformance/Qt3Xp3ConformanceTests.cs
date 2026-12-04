@@ -3,6 +3,7 @@
 using NetEvolve.Schemas.Conformance.Baseline;
 using NetEvolve.Schemas.Conformance.Reporting;
 using NetEvolve.Schemas.Conformance.Results;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
@@ -10,9 +11,8 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
 /// <summary>
 /// Runs the cases the XPath 3.0 and 3.1 selections add to the XPath 2.0 selection, one test per test set and tier, against the
 /// baselines of <c>tests/conformance/baselines/qt3-xp30</c> and <c>qt3-xp31</c>. The class lives in this namespace because the
-/// conformance workflow selects tests by it. Limitation: the engine compiles every query as XPath 2.0 (the later versions are not
-/// enabled), so a case that needs 3.x syntax or a 3.x function is a known failure until the package that adds it removes the case
-/// from the baseline. The test-set tests collect the counts of each tier under one suite label, which the figure generator turns into the README table.
+/// conformance workflow selects tests by it. Every query is compiled under the version of its tier (XPath 3.0 or 3.1); a case that fails
+/// is a known failure until the package that fixes it removes the case from the baseline. The test-set tests collect the counts of each tier under one suite label, which the figure generator turns into the README table.
 /// </summary>
 public class Qt3Xp3ConformanceTests
 {
@@ -46,7 +46,7 @@ public class Qt3Xp3ConformanceTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var newCases = await Qt3Xp3Selections.GetNewCasesAsync(level, cancellationToken);
-        var engine = await Qt3Engine.GetSharedAsync(cancellationToken);
+        var engine = await Qt3Engine.GetSharedAsync(cancellationToken, VersionOf(level));
         var results = Qt3Runner.Run(newCases.Selected, engine);
         var baselines = Qt3Xp3Selections.LoadBaselines(level);
         var listed = 0;
@@ -74,10 +74,17 @@ public class Qt3Xp3ConformanceTests
         cancellationToken.ThrowIfCancellationRequested();
         var newCases = await Qt3Xp3Selections.GetNewCasesAsync(level, cancellationToken);
 
-        Qt3Xp3Selections.RegenerateBaselines(level, newCases, await Qt3Engine.GetSharedAsync(cancellationToken));
+        Qt3Xp3Selections.RegenerateBaselines(
+            level,
+            newCases,
+            await Qt3Engine.GetSharedAsync(cancellationToken, VersionOf(level))
+        );
 
         await Assert.That(Qt3Xp3Selections.LoadBaselines(level).Count).IsEqualTo(newCases.SelectedTestSets.Count);
     }
+
+    private static XPathVersion VersionOf(Qt3SpecLevel level) =>
+        level == Qt3SpecLevel.XPath30 ? XPathVersion.V30 : XPathVersion.V31;
 
     private static IEnumerable<Func<string>> TestSets(Qt3SpecLevel level)
     {
@@ -95,7 +102,7 @@ public class Qt3Xp3ConformanceTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var newCases = await Qt3Xp3Selections.GetNewCasesAsync(level, cancellationToken);
-        var engine = await Qt3Engine.GetSharedAsync(cancellationToken);
+        var engine = await Qt3Engine.GetSharedAsync(cancellationToken, VersionOf(level));
         var results = Qt3Runner.Run(newCases.SelectedIn(testSet), engine);
         var baselines = new Dictionary<string, KnownFailureBaseline>(StringComparer.Ordinal)
         {
