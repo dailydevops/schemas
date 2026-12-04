@@ -2289,13 +2289,11 @@ saxonMeta-Missing/1.0/missing006/missing006.xsd
 
 Documented limitation (design 146, DP-3): the schema location of an include or redefine that the resolver refuses or cannot find is an error at the directive, whereas the suite ignores it. An import is not affected: its location is a hint and an unresolvable one is ignored.
 
-- Difference: InstanceVerdict `instance verdict: ours=NotRun, baseline=Valid` (2); SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (14)
+- Difference: InstanceVerdict `instance verdict: ours=NotRun, baseline=Valid` (2); SchemaVerdict `schema verdict: ours=Invalid, baseline=Valid` (12)
 - Specification: XSD 1.0 Part 1, 4.2.1 (src-include), 4.2.2 (src-redefine), and 4.2.3 (src-import: schemaLocation is a hint)
-- Cases: 14
+- Cases: 12
 
 ```text
-msMeta-Additional_w3c/1.0/addC001/addC001
-msMeta-Additional_w3c/1.0/isDefault078/isDefault078
 msMeta-Annotations_w3c/1.0/annotA014/annotA014
 msMeta-Annotations_w3c/1.0/annotB025/annotB025
 msMeta-DataTypes_w3c/1.0/anyURI_a002_1337/anyURI_a002_1337
@@ -5548,103 +5546,11 @@ sunMeta-suntest/1.0/xsd023.e/xsd023.e
 
 Both engines reject the document with the same number of issues, and the verdicts agree. They attribute the issues to different constructs of the document. Issue positions are not part of the specification, so the difference is equivalent.
 
-- Difference: IssuePositions `issue positions` (9296)
+- Difference: IssuePositions `issue positions` (9204)
 - Specification: XSD 1.0 Part 1, 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
-- Cases: 9296
+- Cases: 9204
 
 ```text
-common-introspection/1.0/introspection/introspect-testSet-AGroupDef-4
-common-introspection/1.0/introspection/introspect-testSet-All-34
-common-introspection/1.0/introspection/introspect-testSet-Assert-35
-common-introspection/1.0/introspection/introspect-testSet-Assert-52
-common-introspection/1.0/introspection/introspect-testSet-AttrDecl-5
-common-introspection/1.0/introspection/introspect-testSet-AttrUse-6
-common-introspection/1.0/introspection/introspect-testSet-BoeingXSDTestCases-33
-common-introspection/1.0/introspection/introspect-testSet-CTA-37
-common-introspection/1.0/introspection/introspect-testSet-CTA-82
-common-introspection/1.0/introspection/introspect-testSet-CType-7
-common-introspection/1.0/introspection/introspect-testSet-Complex-36
-common-introspection/1.0/introspection/introspect-testSet-ConditionalInclusion-54
-common-introspection/1.0/introspection/introspect-testSet-CyclicDependencies_Redefine_Include_Import_Override-56
-common-introspection/1.0/introspection/introspect-testSet-DefaultFixed-61
-common-introspection/1.0/introspection/introspect-testSet-EDCWildcard-63
-common-introspection/1.0/introspection/introspect-testSet-ElemDecl-8
-common-introspection/1.0/introspection/introspect-testSet-ID_IDREF-71
-common-introspection/1.0/introspection/introspect-testSet-Id-38
-common-introspection/1.0/introspection/introspect-testSet-IdConstrDefs-9
-common-introspection/1.0/introspection/introspect-testSet-IdentityConstraint-72
-common-introspection/1.0/introspection/introspect-testSet-MGroup-10
-common-introspection/1.0/introspection/introspect-testSet-MGroupDef-11
-common-introspection/1.0/introspection/introspect-testSet-MS-Additional2006-07-15-16
-common-introspection/1.0/introspection/introspect-testSet-MS-Annotations2006-07-15-17
-common-introspection/1.0/introspection/introspect-testSet-MS-Attribute2006-07-15-19
-common-introspection/1.0/introspection/introspect-testSet-MS-AttributeGroup2006-07-15-18
-common-introspection/1.0/introspection/introspect-testSet-MS-ComplexType2006-07-15-20
-common-introspection/1.0/introspection/introspect-testSet-MS-DataTypes2006-07-15-21
-common-introspection/1.0/introspection/introspect-testSet-MS-Element2006-07-15-22
-common-introspection/1.0/introspection/introspect-testSet-MS-Errata102006-07-15-23
-common-introspection/1.0/introspection/introspect-testSet-MS-Group2006-07-15-24
-common-introspection/1.0/introspection/introspect-testSet-MS-IdentityConstraint2006-07-15-25
-common-introspection/1.0/introspection/introspect-testSet-MS-ModelGroups2006-07-15-26
-common-introspection/1.0/introspection/introspect-testSet-MS-Notations2006-07-15-27
-common-introspection/1.0/introspection/introspect-testSet-MS-Particles2006-07-15-28
-common-introspection/1.0/introspection/introspect-testSet-MS-Regex2006-07-15-29
-common-introspection/1.0/introspection/introspect-testSet-MS-Schema2006-07-15-30
-common-introspection/1.0/introspection/introspect-testSet-MS-SimpleType2006-07-15-31
-common-introspection/1.0/introspection/introspect-testSet-MS-Wildcards2006-07-15-32
-common-introspection/1.0/introspection/introspect-testSet-NIST2004-01-14-2
-common-introspection/1.0/introspection/introspect-testSet-Notation-12
-common-introspection/1.0/introspection/introspect-testSet-Open-39
-common-introspection/1.0/introspection/introspect-testSet-Override-40
-common-introspection/1.0/introspection/introspect-testSet-PopenContent-74
-common-introspection/1.0/introspection/introspect-testSet-RegularExpression-75
-common-introspection/1.0/introspection/introspect-testSet-RestrictionOfComplexTypes-76
-common-introspection/1.0/introspection/introspect-testSet-SType-13
-common-introspection/1.0/introspection/introspect-testSet-Schema-14
-common-introspection/1.0/introspection/introspect-testSet-Simple-41
-common-introspection/1.0/introspection/introspect-testSet-Subsgroup-42
-common-introspection/1.0/introspection/introspect-testSet-TargetNS-43
-common-introspection/1.0/introspection/introspect-testSet-TargetNS-79
-common-introspection/1.0/introspection/introspect-testSet-TypeAlternativeTests-81
-common-introspection/1.0/introspection/introspect-testSet-UnitsLength-84
-common-introspection/1.0/introspection/introspect-testSet-VC-44
-common-introspection/1.0/introspection/introspect-testSet-VC-86
-common-introspection/1.0/introspection/introspect-testSet-Wild-45
-common-introspection/1.0/introspection/introspect-testSet-Wildcard-15
-common-introspection/1.0/introspection/introspect-testSet-XML11Support-88
-common-introspection/1.0/introspection/introspect-testSet-XPathDefaultNSonKeyKeyRefUnique-89
-common-introspection/1.0/introspection/introspect-testSet-XSImportReference-90
-common-introspection/1.0/introspection/introspect-testSet-XmlVersions-46
-common-introspection/1.0/introspection/introspect-testSet-Zone-47
-common-introspection/1.0/introspection/introspect-testSet-Zone-48
-common-introspection/1.0/introspection/introspect-testSet-allGroup-50
-common-introspection/1.0/introspection/introspect-testSet-anyAttribute-51
-common-introspection/1.0/introspection/introspect-testSet-assertion-53
-common-introspection/1.0/introspection/introspect-testSet-constraintsOnAttribute-55
-common-introspection/1.0/introspection/introspect-testSet-date-57
-common-introspection/1.0/introspection/introspect-testSet-dateTimeStamp-58
-common-introspection/1.0/introspection/introspect-testSet-dayTimeDuration-59
-common-introspection/1.0/introspection/introspect-testSet-defaultAttributesApply-60
-common-introspection/1.0/introspection/introspect-testSet-double-62
-common-introspection/1.0/introspection/introspect-testSet-explicitTimezone-64
-common-introspection/1.0/introspection/introspect-testSet-float-65
-common-introspection/1.0/introspection/introspect-testSet-gDay-69
-common-introspection/1.0/introspection/introspect-testSet-gMonth-70
-common-introspection/1.0/introspection/introspect-testSet-gMonthDay-68
-common-introspection/1.0/introspection/introspect-testSet-gYear-67
-common-introspection/1.0/introspection/introspect-testSet-gYearMonth-66
-common-introspection/1.0/introspection/introspect-testSet-introspection-1
-common-introspection/1.0/introspection/introspect-testSet-list-73
-common-introspection/1.0/introspection/introspect-testSet-rf-whiteSpace-77
-common-introspection/1.0/introspection/introspect-testSet-schema
-common-introspection/1.0/introspection/introspect-testSet-substitution-groups-49
-common-introspection/1.0/introspection/introspect-testSet-substitutionGroup-78
-common-introspection/1.0/introspection/introspect-testSet-suntest-3
-common-introspection/1.0/introspection/introspect-testSet-time-80
-common-introspection/1.0/introspection/introspect-testSet-union-83
-common-introspection/1.0/introspection/introspect-testSet-unsignedIntegers-85
-common-introspection/1.0/introspection/introspect-testSet-wildcard-87
-common-introspection/1.0/introspection/introspect-testSet-yearMonthDuration-91
 ibmMeta-identityConstraint/1.0/s2_2_4si06/s2_2_4si06s
 msMeta-Additional_w3c/1.0/addB002/addB002.i
 msMeta-Additional_w3c/1.0/addB021a/addB021a
@@ -15334,6 +15240,109 @@ sunMeta-suntest/1.0/xsd010.e/xsd010.e
 sunMeta-suntest/1.0/xsd011/xsd011.n02
 sunMeta-suntest/1.0/xsd012/xsd012.n00
 sunMeta-suntest/1.0/xsd020.e/xsd020.e
+```
+
+### This library reports fewer issues: implicit xsi attribute declarations
+
+Both engines reject the document and the verdicts agree. System.Xml.Schema additionally reports the reference to an xsi attribute at line 1945 of the schema, which this library declares implicitly, so it reports one issue fewer. The number and the positions of reported issues are not part of the specification, so the difference is equivalent.
+
+- Difference: IssuePositions `issue positions` (92)
+- Specification: XSD 1.0 Part 1, 3.2.2 (the attributes of an element include the xsi attributes) and 5.2 and C.1 (the assessment outcome is the validity property; positions and number of reports are not specified)
+- Cases: 92
+
+```text
+common-introspection/1.0/introspection/introspect-testSet-AGroupDef-4
+common-introspection/1.0/introspection/introspect-testSet-All-34
+common-introspection/1.0/introspection/introspect-testSet-Assert-35
+common-introspection/1.0/introspection/introspect-testSet-Assert-52
+common-introspection/1.0/introspection/introspect-testSet-AttrDecl-5
+common-introspection/1.0/introspection/introspect-testSet-AttrUse-6
+common-introspection/1.0/introspection/introspect-testSet-BoeingXSDTestCases-33
+common-introspection/1.0/introspection/introspect-testSet-CTA-37
+common-introspection/1.0/introspection/introspect-testSet-CTA-82
+common-introspection/1.0/introspection/introspect-testSet-CType-7
+common-introspection/1.0/introspection/introspect-testSet-Complex-36
+common-introspection/1.0/introspection/introspect-testSet-ConditionalInclusion-54
+common-introspection/1.0/introspection/introspect-testSet-CyclicDependencies_Redefine_Include_Import_Override-56
+common-introspection/1.0/introspection/introspect-testSet-DefaultFixed-61
+common-introspection/1.0/introspection/introspect-testSet-EDCWildcard-63
+common-introspection/1.0/introspection/introspect-testSet-ElemDecl-8
+common-introspection/1.0/introspection/introspect-testSet-ID_IDREF-71
+common-introspection/1.0/introspection/introspect-testSet-Id-38
+common-introspection/1.0/introspection/introspect-testSet-IdConstrDefs-9
+common-introspection/1.0/introspection/introspect-testSet-IdentityConstraint-72
+common-introspection/1.0/introspection/introspect-testSet-MGroup-10
+common-introspection/1.0/introspection/introspect-testSet-MGroupDef-11
+common-introspection/1.0/introspection/introspect-testSet-MS-Additional2006-07-15-16
+common-introspection/1.0/introspection/introspect-testSet-MS-Annotations2006-07-15-17
+common-introspection/1.0/introspection/introspect-testSet-MS-Attribute2006-07-15-19
+common-introspection/1.0/introspection/introspect-testSet-MS-AttributeGroup2006-07-15-18
+common-introspection/1.0/introspection/introspect-testSet-MS-ComplexType2006-07-15-20
+common-introspection/1.0/introspection/introspect-testSet-MS-DataTypes2006-07-15-21
+common-introspection/1.0/introspection/introspect-testSet-MS-Element2006-07-15-22
+common-introspection/1.0/introspection/introspect-testSet-MS-Errata102006-07-15-23
+common-introspection/1.0/introspection/introspect-testSet-MS-Group2006-07-15-24
+common-introspection/1.0/introspection/introspect-testSet-MS-IdentityConstraint2006-07-15-25
+common-introspection/1.0/introspection/introspect-testSet-MS-ModelGroups2006-07-15-26
+common-introspection/1.0/introspection/introspect-testSet-MS-Notations2006-07-15-27
+common-introspection/1.0/introspection/introspect-testSet-MS-Particles2006-07-15-28
+common-introspection/1.0/introspection/introspect-testSet-MS-Regex2006-07-15-29
+common-introspection/1.0/introspection/introspect-testSet-MS-Schema2006-07-15-30
+common-introspection/1.0/introspection/introspect-testSet-MS-SimpleType2006-07-15-31
+common-introspection/1.0/introspection/introspect-testSet-MS-Wildcards2006-07-15-32
+common-introspection/1.0/introspection/introspect-testSet-NIST2004-01-14-2
+common-introspection/1.0/introspection/introspect-testSet-Notation-12
+common-introspection/1.0/introspection/introspect-testSet-Open-39
+common-introspection/1.0/introspection/introspect-testSet-Override-40
+common-introspection/1.0/introspection/introspect-testSet-PopenContent-74
+common-introspection/1.0/introspection/introspect-testSet-RegularExpression-75
+common-introspection/1.0/introspection/introspect-testSet-RestrictionOfComplexTypes-76
+common-introspection/1.0/introspection/introspect-testSet-SType-13
+common-introspection/1.0/introspection/introspect-testSet-Schema-14
+common-introspection/1.0/introspection/introspect-testSet-Simple-41
+common-introspection/1.0/introspection/introspect-testSet-Subsgroup-42
+common-introspection/1.0/introspection/introspect-testSet-TargetNS-43
+common-introspection/1.0/introspection/introspect-testSet-TargetNS-79
+common-introspection/1.0/introspection/introspect-testSet-TypeAlternativeTests-81
+common-introspection/1.0/introspection/introspect-testSet-UnitsLength-84
+common-introspection/1.0/introspection/introspect-testSet-VC-44
+common-introspection/1.0/introspection/introspect-testSet-VC-86
+common-introspection/1.0/introspection/introspect-testSet-Wild-45
+common-introspection/1.0/introspection/introspect-testSet-Wildcard-15
+common-introspection/1.0/introspection/introspect-testSet-XML11Support-88
+common-introspection/1.0/introspection/introspect-testSet-XPathDefaultNSonKeyKeyRefUnique-89
+common-introspection/1.0/introspection/introspect-testSet-XSImportReference-90
+common-introspection/1.0/introspection/introspect-testSet-XmlVersions-46
+common-introspection/1.0/introspection/introspect-testSet-Zone-47
+common-introspection/1.0/introspection/introspect-testSet-Zone-48
+common-introspection/1.0/introspection/introspect-testSet-allGroup-50
+common-introspection/1.0/introspection/introspect-testSet-anyAttribute-51
+common-introspection/1.0/introspection/introspect-testSet-assertion-53
+common-introspection/1.0/introspection/introspect-testSet-constraintsOnAttribute-55
+common-introspection/1.0/introspection/introspect-testSet-date-57
+common-introspection/1.0/introspection/introspect-testSet-dateTimeStamp-58
+common-introspection/1.0/introspection/introspect-testSet-dayTimeDuration-59
+common-introspection/1.0/introspection/introspect-testSet-defaultAttributesApply-60
+common-introspection/1.0/introspection/introspect-testSet-double-62
+common-introspection/1.0/introspection/introspect-testSet-explicitTimezone-64
+common-introspection/1.0/introspection/introspect-testSet-float-65
+common-introspection/1.0/introspection/introspect-testSet-gDay-69
+common-introspection/1.0/introspection/introspect-testSet-gMonth-70
+common-introspection/1.0/introspection/introspect-testSet-gMonthDay-68
+common-introspection/1.0/introspection/introspect-testSet-gYear-67
+common-introspection/1.0/introspection/introspect-testSet-gYearMonth-66
+common-introspection/1.0/introspection/introspect-testSet-introspection-1
+common-introspection/1.0/introspection/introspect-testSet-list-73
+common-introspection/1.0/introspection/introspect-testSet-rf-whiteSpace-77
+common-introspection/1.0/introspection/introspect-testSet-schema
+common-introspection/1.0/introspection/introspect-testSet-substitution-groups-49
+common-introspection/1.0/introspection/introspect-testSet-substitutionGroup-78
+common-introspection/1.0/introspection/introspect-testSet-suntest-3
+common-introspection/1.0/introspection/introspect-testSet-time-80
+common-introspection/1.0/introspection/introspect-testSet-union-83
+common-introspection/1.0/introspection/introspect-testSet-unsignedIntegers-85
+common-introspection/1.0/introspection/introspect-testSet-wildcard-87
+common-introspection/1.0/introspection/introspect-testSet-yearMonthDuration-91
 ```
 
 ### The baseline throws while it loads the schema

@@ -415,6 +415,11 @@ internal sealed class BuildContext
             return (AttributeDeclaration)imported!;
         }
 
+        if (XsdBuiltInAttributes.Find(Version, name) is { } implicitDeclaration)
+        {
+            return implicitDeclaration;
+        }
+
         Report(XsdRuleCodes.SrcResolve, context.Location, $"No attribute named '{name}' is declared.");
         return null;
     }

@@ -300,7 +300,7 @@ public class StructureTests
     public async Task Pipeline_TheXmlPrefix_IsDeclaredWithoutADeclaration()
     {
         var compilation = Compile(
-            Schema("<xs:complexType name=\"c\"><xs:attribute ref=\"xml:lang\"/></xs:complexType>")
+            Schema("<xs:complexType name=\"c\"><xs:attribute ref=\"xml:other\"/></xs:complexType>")
         );
 
         // The prefix resolves, so the unresolved attribute names the XML namespace and no QName error is reported.
