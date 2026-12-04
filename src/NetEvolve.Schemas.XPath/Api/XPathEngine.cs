@@ -56,7 +56,10 @@ internal static class XPathEngine
         | XPathHostRequirements.Keys;
 
     private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic();
-    internal static readonly ComparisonOperatorTable Comparison = CreateComparison();
+    internal static readonly ComparisonOperatorTable Comparison = CreateComparison(binaryOrdering: true);
+
+    // XPath 2.0 and 3.0 raise XPTY0004 for the ordering of the binary types; only XPath 3.1 orders them.
+    private static readonly ComparisonOperatorTable ComparisonBefore31 = CreateComparison(binaryOrdering: false);
     private static readonly LoweringRegistry DefaultRegistry = CreateRegistry(AllSlots);
 
     // One registry per host flag combination instead of one per compilation: building it allocates a dictionary and a delegate per lowering.
@@ -133,7 +136,7 @@ internal static class XPathEngine
         SequenceTypeLowerings.Register(registry);
         CastingLowerings.Register(registry);
         ArithmeticLowerings.Register(registry, Arithmetic);
-        ComparisonLowerings.Register(registry, Comparison);
+        ComparisonLowerings.Register(registry, Comparison, ComparisonBefore31);
         FunctionItemLowerings.Register(registry, activeHost);
         ArrayLowerings.Register(registry);
         LookupLowerings.Register(registry);
@@ -152,10 +155,10 @@ internal static class XPathEngine
         return table;
     }
 
-    private static ComparisonOperatorTable CreateComparison()
+    private static ComparisonOperatorTable CreateComparison(bool binaryOrdering)
     {
         var table = new ComparisonOperatorTable();
-        ComparisonOperators.Register(table);
+        ComparisonOperators.Register(table, binaryOrdering);
         TemporalOperators.Register(table);
         return table;
     }

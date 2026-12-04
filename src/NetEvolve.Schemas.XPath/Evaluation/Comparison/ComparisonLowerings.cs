@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Compatibility;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -18,24 +19,35 @@ internal static class ComparisonLowerings
     /// <summary>Registers the lowering of this folder.</summary>
     /// <param name="registry">The registry.</param>
     /// <param name="table">The operator table that the value and general comparisons dispatch through.</param>
+    /// <param name="tableBefore31">The table for XPath 2.0 and 3.0, <see langword="null"/> for <paramref name="table"/>.</param>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="System.InvalidOperationException">The comparison expression already has a lowering.</exception>
-    public static void Register(LoweringRegistry registry, ComparisonOperatorTable table)
+    public static void Register(
+        LoweringRegistry registry,
+        ComparisonOperatorTable table,
+        ComparisonOperatorTable? tableBefore31 = null
+    )
     {
         ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(table);
 
-        registry.Register<ComparisonExpression>((node, context) => Lower(node, context, table));
+        registry.Register<ComparisonExpression>((node, context) => Lower(node, context, table, tableBefore31 ?? table));
     }
 
     private static ExecutableNode Lower(
         ComparisonExpression node,
         LoweringContext context,
-        ComparisonOperatorTable table
+        ComparisonOperatorTable table,
+        ComparisonOperatorTable tableBefore31
     )
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(context);
+
+        if (context.StaticContext.Version < XPathVersion.V31)
+        {
+            table = tableBefore31;
+        }
 
         var left = context.Lower(node.Left);
         var right = context.Lower(node.Right);
