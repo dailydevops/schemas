@@ -10,13 +10,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The base of <c>fn:parse-xml</c> and <c>fn:parse-xml-fragment</c> (Functions and Operators 3.1, 14.9): the string is parsed with the
-/// reader options of the function, which are the secure defaults of the XML package, so a document type declaration is refused. A
+/// reader options of the function, which are the secure defaults of the XML package with the document type declaration processed
+/// (the internal subset only, no external access, and the expansion limits of the package), so internal entities are expanded and
+/// attribute defaults apply, as 14.9 allows. A
 /// string that does not parse is FODC0006; the empty sequence gives the empty sequence.
 /// </summary>
 /// <remarks>
 /// Limitation: a call reaches the evaluation context only, which carries no static context, so the function holds the static base URI
-/// itself, like <see cref="Documents.DocFunction"/>; the one in the default catalog holds none, and the nodes it returns have no base
-/// URI. A host that wants one registers a function built over it (#752, #806).
+/// itself, like <see cref="Documents.DocFunction"/>; the registry binds the one of the static context when it resolves the call
+/// (#806), and the one in the default catalog holds none, so its nodes have no base URI.
 /// </remarks>
 internal abstract class XmlTextFunction : Delta3Function
 {
@@ -33,7 +35,7 @@ internal abstract class XmlTextFunction : Delta3Function
         : base(localName, 1, 1, [OptionalString])
     {
         _baseUri = staticBaseUri is { IsAbsoluteUri: true } ? staticBaseUri : null;
-        _options = options ?? XmlReaderOptions.Default;
+        _options = options ?? XmlReaderOptions.Default.WithDtdProcessing(true);
     }
 
     /// <summary>Gets the static base URI that the function holds, <see langword="null"/> for none.</summary>
