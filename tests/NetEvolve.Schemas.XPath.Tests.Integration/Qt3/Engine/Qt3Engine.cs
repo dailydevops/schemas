@@ -218,7 +218,7 @@ internal sealed class Qt3Engine : IQt3Engine
                     XmlDocumentLoader.LoadFromMemory(
                         File.ReadAllBytes(source.File),
                         XmlReaderOptions.Default.WithDtdProcessing(true),
-                        source.Uri is not null && Uri.TryCreate(source.Uri, UriKind.Absolute, out var uri) ? uri : null
+                        Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null
                     ),
                 LazyThreadSafetyMode.ExecutionAndPublication
             ))

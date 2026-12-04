@@ -13,7 +13,7 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver
     private readonly Dictionary<string, string> _files = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3SourceResolver"/> class.</summary>
-    /// <param name="sources">The sources of the environment; those without a <c>uri</c> are not served.</param>
+    /// <param name="sources">The sources of the environment; one without a <c>uri</c> is served under its file URI.</param>
     /// <param name="resources">The resources of the environment.</param>
     /// <param name="staticBaseUri">The static base URI of the environment, or <see langword="null"/>.</param>
     public Qt3SourceResolver(IEnumerable<Qt3Source> sources, IEnumerable<Qt3Resource> resources, string? staticBaseUri)
@@ -22,10 +22,7 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver
             staticBaseUri is not null && Uri.TryCreate(staticBaseUri, UriKind.Absolute, out var parsed) ? parsed : null;
         foreach (var source in sources)
         {
-            if (source.Uri is not null)
-            {
-                Add(source.Uri, source.File, baseUri);
-            }
+            Add(source.DocumentUri, source.File, baseUri);
         }
         foreach (var resource in resources)
         {
