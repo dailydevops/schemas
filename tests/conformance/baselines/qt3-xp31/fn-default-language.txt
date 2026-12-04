@@ -1,6 +1,1 @@
-fn-default-language/default-language-001
-fn-default-language/default-language-002
-fn-default-language/default-language-003
-fn-default-language/default-language-004
-fn-default-language/default-language-005
 fn-default-language/default-language-006

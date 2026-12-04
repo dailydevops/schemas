@@ -1,9 +1,3 @@
-xs-numeric/xs-numeric-001
-xs-numeric/xs-numeric-002
-xs-numeric/xs-numeric-003
-xs-numeric/xs-numeric-004
-xs-numeric/xs-numeric-005
-xs-numeric/xs-numeric-006
 xs-numeric/xs-numeric-007
 xs-numeric/xs-numeric-008
 xs-numeric/xs-numeric-009
@@ -16,4 +10,3 @@ xs-numeric/xs-numeric-015
 xs-numeric/xs-numeric-016
 xs-numeric/xs-numeric-017
 xs-numeric/xs-numeric-018
-xs-numeric/xs-numeric-019

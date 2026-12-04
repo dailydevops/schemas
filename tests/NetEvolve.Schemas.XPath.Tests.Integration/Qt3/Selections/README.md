@@ -34,8 +34,8 @@ Regenerate a tier with the explicit test `Qt3Xp3ConformanceTests.Baseline_Regene
 
 ## Limitations
 
-- The engine compiles every query as XPath 2.0, because the later versions are not enabled. A case that needs XPath 3.x syntax or a
-  3.x function is a known failure until the package that adds it removes the case from the baseline.
+- The engine compiles each query under the version of its tier (XPath 3.0 or 3.1). A case that fails stays a known failure until the
+  package that fixes it removes the case from the baseline.
 - Cases that apply to XQuery or XSLT only are not applicable to an XPath processor. They are excluded with that reason, and no DEF issue
   covers them.
 - The exclusion list is preliminary until XP-73 closes it. The rates of the two selections are reported there, not here.
