@@ -172,7 +172,13 @@ internal readonly struct XPathNodeTest
             ),
             _ => (
                 name.LocalName,
-                Resolve(name.Prefix, context, useDefaultElementNamespace: !isAttribute && !isNamespace, name.Location)
+                name.NamespaceUri
+                    ?? Resolve(
+                        name.Prefix,
+                        context,
+                        useDefaultElementNamespace: !isAttribute && !isNamespace,
+                        name.Location
+                    )
             ),
         };
         return isNamespace ? Namespace(local, namespaceUri)
@@ -189,7 +195,9 @@ internal readonly struct XPathNodeTest
     )
     {
         var local = name?.LocalName;
-        var namespaceUri = name is null ? null : Resolve(name.Prefix, context, !isAttribute, location);
+        var namespaceUri = name is null
+            ? null
+            : name.NamespaceUri ?? Resolve(name.Prefix, context, !isAttribute, location);
         return isAttribute ? Attribute(local, namespaceUri) : Element(local, namespaceUri);
     }
 
