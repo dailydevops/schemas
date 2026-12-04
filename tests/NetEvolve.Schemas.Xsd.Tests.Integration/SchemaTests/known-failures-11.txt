@@ -51,13 +51,9 @@ saxonMeta-Complex	1.1/complex007/complex007.xsd	#1676	The compilation reports NE
 saxonMeta-Complex	1.1/complex009/complex009.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}type' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex010/complex010.xsd	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation' is declared) where the suite expects a valid schema.
 saxonMeta-Complex	1.1/complex018/complex018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open018/open018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Open	1.1/open020/open020.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open021/open021.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Open	1.1/open022/open022.xsd	#762	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
-saxonMeta-Open	1.1/open036/open036.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open038/open038.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open048/open048.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Override	1.1/over021/over021.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Override	1.1/over027/over027.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -70,7 +66,6 @@ saxonMeta-Simple	1.1/simple092/simple092.xsd	#2149	The schema compiles without a
 saxonMeta-Simple	1.1/simple093/simple093.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Subsgroup	1.1/subsgroup901/subsgroup901.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Subsgroup	1.1/subsgroup903/subsgroup903.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild038/wild038.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Wild	1.1/wild078/wild078.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Wild	1.1/wild079/wild079.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Wild	1.1/wild081/wild081.bad.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
