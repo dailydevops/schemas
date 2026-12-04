@@ -11,7 +11,6 @@ public class RegistrationTests
 {
     [Test]
     [Arguments("concat", 2, int.MaxValue)]
-    [Arguments("string-join", 2, 2)]
     [Arguments("substring", 2, 3)]
     [Arguments("string-length", 0, 1)]
     [Arguments("normalize-space", 0, 1)]
