@@ -115,7 +115,7 @@ public class PictureGrammarTests
     [Test]
     public async Task Picture_NonDefaultDigitFamily_FormatsInTheDigitsOfTheFormat()
     {
-        var formats = new FormatNumberHarness.Formats().Add("ar", new XPathDecimalFormat { ZeroDigit = ArabicZero[0] });
+        var formats = new FormatNumberHarness.Formats().Add("ar", new XPathDecimalFormat { ZeroDigit = ArabicZero });
         var picture = ArabicZero + ArabicZero + ArabicZero;
 
         await Assert
@@ -130,7 +130,7 @@ public class PictureGrammarTests
     [Test]
     public async Task Picture_AnotherMemberOfTheNonDefaultFamily_IsMandatoryIn31AndPassiveInXslt20()
     {
-        var formats = new FormatNumberHarness.Formats().Add("ar", new XPathDecimalFormat { ZeroDigit = ArabicZero[0] });
+        var formats = new FormatNumberHarness.Formats().Add("ar", new XPathDecimalFormat { ZeroDigit = ArabicZero });
         var picture = ArabicOne + ArabicZero;
 
         await Assert
@@ -147,7 +147,7 @@ public class PictureGrammarTests
     {
         var formats = new FormatNumberHarness.Formats().Add(
             "ch",
-            new XPathDecimalFormat { GroupingSeparator = 'ʹ', DecimalSeparator = '·' }
+            new XPathDecimalFormat { GroupingSeparator = "ʹ", DecimalSeparator = "·" }
         );
         const string picture = "#ʹ##0·00";
 

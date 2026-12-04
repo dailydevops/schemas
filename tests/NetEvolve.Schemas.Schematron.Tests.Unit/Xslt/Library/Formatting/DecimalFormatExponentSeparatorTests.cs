@@ -68,7 +68,7 @@ public class DecimalFormatExponentSeparatorTests
         var (ok, table, _) = Build("xslt3", (1, Format("sci", 10, "exponent-separator", "x")));
 
         await Assert.That(ok).IsTrue();
-        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo('x');
+        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo("x");
     }
 
     [Test]
@@ -76,7 +76,7 @@ public class DecimalFormatExponentSeparatorTests
     {
         var (_, table, _) = Build("xslt3", (1, Format("sci", 10, "percent", "p")));
 
-        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo('e');
+        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo("e");
     }
 
     [Test]
@@ -103,7 +103,7 @@ public class DecimalFormatExponentSeparatorTests
         );
 
         await Assert.That(ok).IsTrue();
-        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo('x');
+        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo("x");
     }
 
     [Test]
@@ -116,7 +116,7 @@ public class DecimalFormatExponentSeparatorTests
         );
 
         await Assert.That(ok).IsTrue();
-        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo('y');
+        await Assert.That(Get(table, "sci").ExponentSeparator).IsEqualTo("y");
     }
 
     // The 3.0 distinctness rule: the exponent separator differs from the other property characters (XTSE1300).

@@ -118,7 +118,7 @@ public class XPathKeyRunTests
     {
         public bool TryGetDecimalFormat(XPathQName name, out XPathDecimalFormat? format)
         {
-            format = new XPathDecimalFormat { DecimalSeparator = ',', GroupingSeparator = '.' };
+            format = new XPathDecimalFormat { DecimalSeparator = ",", GroupingSeparator = "." };
             return true;
         }
     }

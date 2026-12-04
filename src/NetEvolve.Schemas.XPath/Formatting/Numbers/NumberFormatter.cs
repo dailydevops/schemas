@@ -166,13 +166,13 @@ internal static class NumberFormatter
         var padding = integerSize - integerDigits;
         for (var i = 0; i < integerSize; i++)
         {
-            output.Append((char)(format.ZeroDigit + (i < padding ? 0 : DigitAt(number.Digits, i - padding))));
+            output.AppendCodePoint(format.ZeroDigit + (i < padding ? 0 : DigitAt(number.Digits, i - padding)));
             var right = integerSize - 1 - i;
             if (right > 0)
             {
                 for (var n = sub.GroupingSeparatorsAfter(right); n > 0; n--)
                 {
-                    output.Append(format.GroupingSeparator);
+                    output.AppendCodePoint(format.GroupingSeparator);
                 }
             }
         }
@@ -189,7 +189,7 @@ internal static class NumberFormatter
         var fractionSize = Math.Max(Math.Max(number.Digits.Length - number.Point, 0), sub.MinimumFractionSize);
         if (fractionSize > 0)
         {
-            output.Append(format.DecimalSeparator);
+            output.AppendCodePoint(format.DecimalSeparator);
         }
 
         for (var j = 0; j < fractionSize; j++)
@@ -198,11 +198,11 @@ internal static class NumberFormatter
             {
                 for (var n = sub.GroupingSeparatorsBefore(j); n > 0; n--)
                 {
-                    output.Append(format.GroupingSeparator);
+                    output.AppendCodePoint(format.GroupingSeparator);
                 }
             }
 
-            output.Append((char)(format.ZeroDigit + DigitAt(number.Digits, number.Point + j)));
+            output.AppendCodePoint(format.ZeroDigit + DigitAt(number.Digits, number.Point + j));
         }
     }
 
@@ -212,30 +212,30 @@ internal static class NumberFormatter
 
     private static void WriteExponent(int exponent, int minimumSize, DecimalFormatModel format, ref TextBuilder output)
     {
-        output.Append(format.ExponentSeparator);
+        output.AppendCodePoint(format.ExponentSeparator);
         if (exponent < 0)
         {
-            output.Append(format.MinusSign);
+            output.AppendCodePoint(format.MinusSign);
         }
 
         // The magnitude as a long: the negation of the smallest int does not fit an int.
         var magnitude = Math.Abs((long)exponent);
-        Span<char> text = stackalloc char[20];
+        Span<int> text = stackalloc int[20];
         var length = 0;
         do
         {
-            text[length++] = (char)(format.ZeroDigit + (int)(magnitude % 10));
+            text[length++] = format.ZeroDigit + (int)(magnitude % 10);
             magnitude /= 10;
         } while (magnitude > 0);
 
         for (var padding = minimumSize - length; padding > 0; padding--)
         {
-            output.Append(format.ZeroDigit);
+            output.AppendCodePoint(format.ZeroDigit);
         }
 
         while (length > 0)
         {
-            output.Append(text[--length]);
+            output.AppendCodePoint(text[--length]);
         }
     }
 }

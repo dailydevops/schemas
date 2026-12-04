@@ -12,17 +12,17 @@
     public sealed class XPathDecimalFormat
     {
         public XPathDecimalFormat() { }
-        public char DecimalSeparator { get; set; }
-        public char Digit { get; set; }
-        public char ExponentSeparator { get; set; }
-        public char GroupingSeparator { get; set; }
+        public string DecimalSeparator { get; set; }
+        public string Digit { get; set; }
+        public string ExponentSeparator { get; set; }
+        public string GroupingSeparator { get; set; }
         public string Infinity { get; set; }
-        public char MinusSign { get; set; }
+        public string MinusSign { get; set; }
         public string NaN { get; set; }
-        public char PatternSeparator { get; set; }
-        public char PerMille { get; set; }
-        public char Percent { get; set; }
-        public char ZeroDigit { get; set; }
+        public string PatternSeparator { get; set; }
+        public string PerMille { get; set; }
+        public string Percent { get; set; }
+        public string ZeroDigit { get; set; }
     }
     public sealed class XPathHostSlots
     {

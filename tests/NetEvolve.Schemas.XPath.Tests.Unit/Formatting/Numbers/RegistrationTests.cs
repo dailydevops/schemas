@@ -96,7 +96,7 @@ public class RegistrationTests
     {
         var formats = new FormatNumberHarness.Formats().Add(
             "fortran",
-            new XPathDecimalFormat { ExponentSeparator = 'E' }
+            new XPathDecimalFormat { ExponentSeparator = "E" }
         );
         const XPathHostRequirements host = XPathHostRequirements.Xslt20Host | XPathHostRequirements.Xslt30Host;
 
