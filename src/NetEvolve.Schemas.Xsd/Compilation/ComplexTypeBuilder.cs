@@ -626,7 +626,16 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
                 var group = _context.ResolveAttributeGroup(child, unit);
                 if (group is not null)
                 {
-                    uses.AddRange(group.Uses);
+                    // Structures 1.1, 3.2.2.2 and the note in 3.4.2.4: a prohibited use outside the direct attribute children
+                    // of the restriction corresponds to nothing and is ignored.
+                    for (var u = 0; u < group.Uses.Count; u++)
+                    {
+                        if (!group.Uses[u].Prohibited)
+                        {
+                            uses.Add(group.Uses[u]);
+                        }
+                    }
+
                     Intersect(ref wildcard, ref failed, group.AttributeWildcard, child);
                 }
             }

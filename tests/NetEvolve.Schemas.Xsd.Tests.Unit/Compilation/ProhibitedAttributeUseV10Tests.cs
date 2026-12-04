@@ -36,8 +36,8 @@ public class ProhibitedAttributeUseV10Tests
 
     [Test]
     [Arguments(XsdVersion.V10, 1)]
-    [Arguments(XsdVersion.V11, 0)]
-    public async Task GroupProhibition_IsDroppedOnlyInXsd10(XsdVersion version, int expected)
+    [Arguments(XsdVersion.V11, 1)]
+    public async Task GroupProhibition_IsIgnoredAndKeepsTheInheritedUse(XsdVersion version, int expected)
     {
         var compilation = Compile(Schema(GroupRestriction), version);
 
@@ -45,6 +45,22 @@ public class ProhibitedAttributeUseV10Tests
 
         await Assert.That(Describe(compilation)).IsEmpty();
         await Assert.That(d.AttributeUses.Count).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task NestedGroupProhibition_IsIgnoredInXsd11()
+    {
+        const string types =
+            "<xs:complexType name=\"base\"><xs:attribute name=\"a\"/></xs:complexType>"
+            + "<xs:attributeGroup name=\"inner\"><xs:attribute name=\"a\" use=\"prohibited\"/></xs:attributeGroup>"
+            + "<xs:attributeGroup name=\"outer\"><xs:attributeGroup ref=\"t:inner\"/></xs:attributeGroup>"
+            + "<xs:complexType name=\"d\"><xs:complexContent><xs:restriction base=\"t:base\"><xs:attributeGroup ref=\"t:outer\"/></xs:restriction></xs:complexContent></xs:complexType>";
+        var compilation = Compile(Schema(types), XsdVersion.V11);
+
+        var d = Get<ComplexTypeDefinition>(compilation, XsdComponentKind.ComplexType, "d");
+
+        await Assert.That(Describe(compilation)).IsEmpty();
+        await Assert.That(d.AttributeUses.Count(u => !u.Prohibited)).IsEqualTo(1);
     }
 
     [Test]
