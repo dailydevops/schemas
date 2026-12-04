@@ -24,16 +24,21 @@ internal static class FunctionItemFixture
         public int Ticks { get; set; }
     }
 
-    public static CompiledExpression? TryCompile(string expression, Probe probe, out XPathDiagnostic diagnostic)
+    public static CompiledExpression? TryCompile(
+        string expression,
+        Probe probe,
+        out XPathDiagnostic diagnostic,
+        XPathVersion version = XPathVersion.V30
+    )
     {
-        if (!XPathParser.TryParse(expression.AsSpan(), XPathVersion.V30, out var syntax, out diagnostic))
+        if (!XPathParser.TryParse(expression.AsSpan(), version, out var syntax, out diagnostic))
         {
             throw new InvalidOperationException($"The test expression does not parse: {diagnostic.Code}");
         }
 
         var statics = XPathStaticContext
             .Default.ToBuilder()
-            .WithVersion(XPathVersion.V30)
+            .WithVersion(version)
             .WithNamespace("fn", FnNamespace)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
             .WithFunction(new TickFunction(new XPathQName(FnNamespace, "tick"), probe))
@@ -49,9 +54,14 @@ internal static class FunctionItemFixture
         return compiled;
     }
 
-    public static XdmSequence Evaluate(string expression, Probe? probe = null, bool withContextItem = false)
+    public static XdmSequence Evaluate(
+        string expression,
+        Probe? probe = null,
+        bool withContextItem = false,
+        XPathVersion version = XPathVersion.V30
+    )
     {
-        var compiled = TryCompile(expression, probe ?? new Probe(), out var diagnostic)
+        var compiled = TryCompile(expression, probe ?? new Probe(), out var diagnostic, version)
             ?? throw new InvalidOperationException($"'{expression}' does not compile: {diagnostic.Code}");
         using var context = new XPathEvaluationContext();
         if (withContextItem)
@@ -63,13 +73,17 @@ internal static class FunctionItemFixture
     }
 
     /// <summary>Evaluates an expression and describes the value: <c>()</c> for the empty sequence, otherwise the items.</summary>
-    public static string Run(string expression, Probe? probe = null, bool withContextItem = false) =>
-        ArithmeticFixture.Describe(Evaluate(expression, probe, withContextItem));
+    public static string Run(
+        string expression,
+        Probe? probe = null,
+        bool withContextItem = false,
+        XPathVersion version = XPathVersion.V30
+    ) => ArithmeticFixture.Describe(Evaluate(expression, probe, withContextItem, version));
 
     /// <summary>Compiles and evaluates an expression; the local name of the error code that either step raises, empty when none.</summary>
-    public static string Code(string expression, bool withContextItem = false)
+    public static string Code(string expression, bool withContextItem = false, XPathVersion version = XPathVersion.V30)
     {
-        var compiled = TryCompile(expression, new Probe(), out var diagnostic);
+        var compiled = TryCompile(expression, new Probe(), out var diagnostic, version);
         if (compiled is null)
         {
             return diagnostic.QName.LocalName;
