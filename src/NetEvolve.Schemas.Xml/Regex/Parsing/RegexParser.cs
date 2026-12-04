@@ -874,6 +874,9 @@ public static class RegexParser
         private bool ParseClassBody(int level, RegexSetMath.Builder builder, out int[]? subtrahend)
         {
             subtrahend = null;
+
+            // Whether the previous member was a hyphen of the class syntax; an escaped hyphen (\-) is an ordinary member.
+            var afterHyphen = false;
             while (true)
             {
                 if (_pos >= _p.Length)
@@ -908,11 +911,12 @@ public static class RegexParser
                     {
                         builder.Add('-', '-');
                         _pos++;
+                        afterHyphen = true;
                         continue;
                     }
 
                     // XSD 1.1: a hyphen between members is a literal member, but a hyphen after a hyphen is not ([--z]).
-                    if (!builder.IsEmpty && next != ']' && (!_xsd11Classes || _p[_pos - 1] == '-'))
+                    if (!builder.IsEmpty && next != ']' && (!_xsd11Classes || afterHyphen))
                     {
                         SetError(RegexError.InvalidCharacterClass, _pos);
                         return false;
@@ -921,6 +925,7 @@ public static class RegexParser
                     // A hyphen is a literal only first or last in the class.
                     builder.Add('-', '-');
                     _pos++;
+                    afterHyphen = true;
                 }
                 else if (c == '[' || !ParseClassMember(builder))
                 {
@@ -930,6 +935,10 @@ public static class RegexParser
                     }
 
                     return false;
+                }
+                else
+                {
+                    afterHyphen = false;
                 }
             }
         }
