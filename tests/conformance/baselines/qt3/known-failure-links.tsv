@@ -38,8 +38,6 @@ fn-id/K2-SeqIDFunc-13	#2258	xml:id attributes are not typed as ID, so fn:id does
 fn-id/K2-SeqIDFunc-14	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
 fn-id/K2-SeqIDFunc-15	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
 fn-lower-case/fn-lower-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-fn-max/fn-max-17	#2255	The result of fn:max and fn:min over xs:anyURI values is not typed xs:anyURI.
-fn-min/fn-min-17	#2255	The result of fn:max and fn:min over xs:anyURI values is not typed xs:anyURI.
 fn-subsequence/cbcl-subsequence-010	#2256	fn:subsequence over a very large range hits an engine limit.
 fn-subsequence/cbcl-subsequence-011	#2256	fn:subsequence over a very large range hits an engine limit.
 fn-subsequence/cbcl-subsequence-012	#2256	fn:subsequence over a very large range hits an engine limit.
