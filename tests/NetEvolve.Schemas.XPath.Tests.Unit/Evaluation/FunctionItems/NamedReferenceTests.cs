@@ -122,4 +122,82 @@ public class NamedReferenceTests
         var name = $"QName('{FnNamespace}', 'string')";
         await Assert.That(Run($"function-lookup({name}, 0)()", withContextItem: true)).IsEqualTo("string:5");
     }
+
+    [Test]
+    [Arguments("Q{http://www.w3.org/2001/XMLSchema}integer#1('1')", "integer:1")]
+    [Arguments("Q{http://www.w3.org/2001/XMLSchema}untypedAtomic#1('a') instance of xs:untypedAtomic", "boolean:True")]
+    [Arguments("exists(Q{http://www.w3.org/2001/XMLSchema}IDREFS#1)", "boolean:True")]
+    [Arguments("exists(Q{http://www.w3.org/2001/XMLSchema}NMTOKENS#1)", "boolean:True")]
+    [Arguments("exists(Q{http://www.w3.org/2001/XMLSchema}ENTITIES#1)", "boolean:True")]
+    [Arguments("exists(Q{http://www.w3.org/2001/XMLSchema}QName#1)", "boolean:True")]
+    [Arguments("function-arity(xs:IDREFS#1)", "integer:1")]
+    public async Task AConstructorFunction_IsANamedFunctionReference(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("xs:IDREFS#1('ID1 ID2 ID3')", "3")]
+    [Arguments("xs:NMTOKENS#1('A B C')", "3")]
+    [Arguments("xs:ENTITIES#1('E1 E2 E3 E4')", "4")]
+    public async Task TheListConstructorFunctions_GiveOneItemPerToken(
+        string expression,
+        string count,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"count({expression})")).IsEqualTo($"integer:{count}");
+    }
+
+    [Test]
+    public async Task FunctionLookup_FindsTheConstructorFunctionOfAnAtomicType(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(Run("function-lookup(QName('http://www.w3.org/2001/XMLSchema', 'integer'), 1)('7')"))
+            .IsEqualTo("integer:7");
+        await Assert
+            .That(Run("count(function-lookup(QName('http://www.w3.org/2001/XMLSchema', 'IDREFS'), 1)('A B C'))"))
+            .IsEqualTo("integer:3");
+        await Assert
+            .That(Run("function-lookup(QName('http://www.w3.org/2001/XMLSchema', 'integer'), 2)"))
+            .IsEqualTo("()");
+        await Assert
+            .That(Run("function-lookup(QName('http://www.w3.org/2001/XMLSchema', 'anyAtomicType'), 1)"))
+            .IsEqualTo("()");
+    }
+
+    [Test]
+    [Arguments("xs:NMTOKENS(1)", "XPTY0004")]
+    [Arguments("xs:NMTOKENS('  ')", "FORG0001")]
+    [Arguments("xs:IDREFS('a b:c')", "FORG0001")]
+    public async Task AListConstructorFunction_RaisesTheErrorOfTheCast(
+        string expression,
+        string code,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Code(expression)).IsEqualTo(code);
+    }
+
+    [Test]
+    public async Task AListConstructorFunction_GivesTheEmptySequenceForTheEmptySequence(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run("xs:ENTITIES(())")).IsEqualTo("()");
+    }
 }
