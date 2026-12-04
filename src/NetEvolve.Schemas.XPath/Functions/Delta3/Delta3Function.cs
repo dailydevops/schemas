@@ -45,6 +45,9 @@ internal abstract class Delta3Function : NodeFunction
     /// <summary>Gets <c>xs:string</c> exactly once.</summary>
     protected static XPathParameterType OneString => new(XPathItemType.String, Occurrence.ExactlyOne);
 
+    /// <summary>Gets <c>xs:anyAtomicType*</c>.</summary>
+    protected static XPathParameterType AtomicItems => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrMore);
+
     /// <summary>Gets <c>xs:string*</c>.</summary>
     protected static XPathParameterType StringItems => new(XPathItemType.String, Occurrence.ZeroOrMore);
 }

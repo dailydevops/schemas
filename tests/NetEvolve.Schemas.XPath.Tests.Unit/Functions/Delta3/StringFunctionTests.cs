@@ -85,11 +85,20 @@ public class StringFunctionTests
     }
 
     [Test]
-    public async Task StringJoin_OneArgument_OfAnotherType_RaisesXPTY0004(CancellationToken cancellationToken)
+    public async Task StringJoin_OneArgument_OfAnotherType_IsAnErrorInXPath30AndConvertedInXPath31(
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await Assert.That(Delta3Harness.ErrorOf("string-join", Delta3Harness.Ints(1))).IsEqualTo("XPTY0004");
+        await Assert.That(Delta3Harness.ErrorOf("string-join", Delta3Harness.Ints(1))).IsEqualTo("none");
+        await Assert
+            .That(Delta3Harness.Show(Delta3Harness.Call("string-join", Delta3Harness.Ints(1, 2))))
+            .IsEqualTo("12");
+        _ = Delta3Harness.TryResolve("string-join", 1, out var v30, XPathVersion.V30);
+        _ = Delta3Harness.TryResolve("string-join", 1, out var v31, XPathVersion.V31);
+        await Assert.That(v30!.Versions).IsEqualTo(XPathVersionMask.V30);
+        await Assert.That(v31!.Versions).IsEqualTo(XPathVersionMask.V31);
     }
 
     [Test]

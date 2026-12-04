@@ -32,6 +32,7 @@ internal static class Registration
 
         builder.Add(new ConcatFunction());
         builder.Add(new StringJoinFunction());
+        builder.Add(new StringJoinFunction(atomic: true));
         builder.Add(new SubstringFunction());
         builder.Add(new StringLengthFunction());
         builder.Add(new NormalizeSpaceFunction());
