@@ -15,8 +15,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Limitation: the signature is <c>function(xs:anyAtomicType) as item()*</c> for every map; a function test that names a narrower result
-/// type does not match a map, and the annotations of a map are not part of the model. The order of the entries depends on the hashes of the
-/// keys.
+/// type does not match a map, and the annotations of a map are not part of the model. The entries keep their insertion order: a replaced entry keeps
+/// its place, a removed key that is added again goes to the end.
 /// </remarks>
 internal sealed class XdmMap : XdmFunction
 {
@@ -83,7 +83,7 @@ internal sealed class XdmMap : XdmFunction
     }
 
     /// <summary>Gets the entries.</summary>
-    /// <returns>A new array of the entries, in no specified order.</returns>
+    /// <returns>A new array of the entries, in the insertion order.</returns>
     public HamtEntry[] Entries() => _entries.Entries();
 
     /// <summary>Determines whether every key and value match the types of a map test.</summary>
