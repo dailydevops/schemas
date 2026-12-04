@@ -5,8 +5,6 @@
 ibmMeta-defaultAttributesApply	1.1/s3_4_2_4si03/s3_4_2_4si03s	#2149	The schema compiles without an error; the suite expects a schema error. The default attribute group and an explicit ref contribute the same attribute declarations, ct-props-correct.4 only forbids two distinct declarations with the same name and target namespace, and XSD 1.1 section 3.6.2.1 allows circular attribute group references; the 2010 test predates that rule and looks stale.
 ibmMeta-unitsLength	1.1/d2_4_1_3si01/d2_4_1_3si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Additional_w3c	1.1/addB110/addB110	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-Additional_w3c	1.1/addB111/addB111	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Additional_w3c	1.1/addC001/addC001	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}base' is declared) where the suite expects a valid schema.
 msMeta-Additional_w3c	1.1/isDefault078/isDefault078	#1676	The compilation reports NES4112 (No attribute named 'Q{http://www.w3.org/XML/1998/namespace}space' is declared) where the suite expects a valid schema.
 msMeta-Annotations_w3c	1.1/annotF001/annotF001	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -32,15 +30,7 @@ msMeta-Schema_w3c	1.1/schN7/schN7	#2149	The schema compiles without an error; th
 msMeta-Schema_w3c	1.1/schO2/schO2	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schR5/schR5	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schZ006/schZ006	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stE053/stE053	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ005/stZ005	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ006/stZ006	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ007/stZ007	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ010/stZ010	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ011/stZ011	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ041/stZ041	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ047/stZ047	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-msMeta-SimpleType_w3c	1.1/stZ055/stZ055	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all241/all241.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all242/all242.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-All	1.1/all243/all243.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
@@ -74,7 +64,6 @@ saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without a
 saxonMeta-Simple	1.1/simple005/simple005.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple051/simple050.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple052/simple052.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Simple	1.1/simple053/simple053.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple090/simple090.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple091/simple091.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple092/simple092.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).

@@ -180,16 +180,14 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
 
         absent = AbsentOf(baseType);
 
-        if (
-            _context.Version == XsdVersion.V10
-            && ReferenceEquals(_context.AsSimple(baseType), _context.AnySimpleType())
-        )
+        if (ReferenceEquals(_context.AsSimple(baseType), _context.AnySimpleType()))
         {
-            // The base of a simple type restriction is atomic or a primitive type in Structures 1.0; anySimpleType is neither.
+            // Structures 1.0: the base of a simple type restriction is atomic or a primitive type, and anySimpleType is neither.
+            // Datatypes 1.1, 3.2.1.3: anySimpleType must not be the base type of a facet-based restriction.
             _context.Report(
                 XsdRuleCodes.CosStRestricts,
                 restriction.Location,
-                "The base type of a restriction must not be anySimpleType in XSD 1.0."
+                "The base type of a restriction must not be anySimpleType."
             );
             return null;
         }
@@ -352,6 +350,7 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 }
                 else
                 {
+                    RejectSpecialMember(union, member);
                     Keep(ref absent, AbsentOf(member));
                     members.Add(_context.AsSimple(member) ?? member);
                 }
@@ -389,6 +388,23 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         }
 
         return failed ? null : SimpleTypeDefinition.Union(name, node.Location, final, members, [], _context.Reporter);
+    }
+
+    // Datatypes 1.1, 2.4.1.3: no special datatype (anySimpleType, anyAtomicType) may be a member of a union; Structures 1.0 allows it.
+    private void RejectSpecialMember(SchemaSyntaxNode union, IXsdComponent member)
+    {
+        if (
+            _context.Version == XsdVersion.V11
+            && _context.AsSimple(member) is { Name: { LocalName: "anySimpleType" or "anyAtomicType" } name }
+            && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.CosStRestricts,
+                union.Location,
+                "A special datatype must not be a member type of a union in XSD 1.1."
+            );
+        }
     }
 
     // A member that closes a union-only cycle is replaced by the members of the union it names, followed through the unions that are
