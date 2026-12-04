@@ -2,18 +2,30 @@ namespace NetEvolve.Schemas.XPath.Functions.Strings;
 
 using System;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Functions.Nodes;
 
 /// <summary>
 /// <c>fn:string-join</c> (Functions and Operators 1.0, 7.2.2): the strings of the first argument joined with the separator of the second.
 /// </summary>
-/// <remarks>The one-argument form of XPath 3.0 is a function of its own in <c>Functions/Delta3</c>.</remarks>
+/// <remarks>
+/// The one-argument form of XPath 3.0 is a function of its own in <c>Functions/Delta3</c>. XPath 2.0 and 3.0 take <c>xs:string*</c>
+/// for the first argument; XPath 3.1 takes <c>xs:anyAtomicType*</c> (Functions and Operators 3.1, 5.4.2), so every atomized item
+/// is converted to its string value, and the 3.1 form is a function of its own.
+/// </remarks>
 internal sealed class StringJoinFunction : TextFunction
 {
     private const int InitialBuffer = 256;
 
+    private readonly bool _atomic;
+
     /// <summary>Initializes a new instance of the <see cref="StringJoinFunction"/> class.</summary>
-    public StringJoinFunction()
-        : base("string-join", 2, 2, [StringItems, OneString]) { }
+    /// <param name="atomic"><see langword="true"/> for the XPath 3.1 form, whose first argument is a sequence of atomic values.</param>
+    public StringJoinFunction(bool atomic = false)
+        : base("string-join", 2, 2, [atomic ? AtomicItems : StringItems, OneString]) => _atomic = atomic;
+
+    /// <inheritdoc />
+    public override XPathVersionMask Versions =>
+        _atomic ? XPathVersionMask.V31 : XPathVersionMask.V20 | XPathVersionMask.V30;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
@@ -22,7 +34,7 @@ internal sealed class StringJoinFunction : TextFunction
         if (strings.Count < 2)
         {
             // Nothing to separate: the empty sequence gives the zero-length string, one string stays as it is.
-            Return(ref invocation, Text(in strings));
+            Return(ref invocation, strings.Count == 0 ? string.Empty : StringFunction.OfAtomic(strings[0]));
             return XPathEvaluationStatus.Ok;
         }
 
@@ -38,8 +50,7 @@ internal sealed class StringJoinFunction : TextFunction
                     builder.Append(separator.AsSpan());
                 }
 
-                _ = strings[i].TryGetString(out var text);
-                builder.Append(text.AsSpan());
+                builder.Append(StringFunction.OfAtomic(strings[i]).AsSpan());
             }
 
             Return(ref invocation, builder.ToString());

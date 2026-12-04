@@ -44,6 +44,9 @@ internal abstract class TextFunction : XPathFunction
     /// <summary>Gets <c>xs:string*</c>.</summary>
     protected static XPathParameterType StringItems => new(XPathItemType.String, Occurrence.ZeroOrMore);
 
+    /// <summary>Gets <c>xs:anyAtomicType*</c>.</summary>
+    protected static XPathParameterType AtomicItems => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrMore);
+
     /// <summary>Gets <c>xs:anyAtomicType?</c>.</summary>
     protected static XPathParameterType OptionalAtomic => new(XPathItemType.AnyAtomic, Occurrence.ZeroOrOne);
 
