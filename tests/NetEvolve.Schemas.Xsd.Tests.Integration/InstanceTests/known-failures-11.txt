@@ -45,18 +45,8 @@ saxonMeta-Open	1.1/open021/open021.v1.xml	#762	The schema of the group does not 
 saxonMeta-Open	1.1/open022/open022.v1.xml	#762	The schema of the group does not build, so the instance is not validated: NES4309 (The open content of a restriction must not allow more than the open content of its base type).
 saxonMeta-Simple	1.1/simple050/simple050.v02.xml	#2156	The validator reports NES4602 (The type '{http://www.w3.org/2001/XMLSchema}date' of attribute xsi:type of element 'e' is not validly derived from the type '{http://www.w3.org/200...) where the suite expects a valid instance.
 saxonMeta-Simple	1.1/simple085/simple085.v01.xml	#2156	The validator reports NES4620 (The value '  Hello           world' of element 'elem' is not valid: None) where the suite expects a valid instance.
-saxonMeta-Wild	1.1/wild061/wild061.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild062/wild062.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild062/wild062.n2.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild062/wild062.n3.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild063/wild063.n2.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild064/wild064.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild067/wild067.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild068/wild068.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-Wild	1.1/wild074/wild074.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-Wild	1.1/wild074/wild074.n2.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild075/wild075.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
-saxonMeta-Wild	1.1/wild076/wild076.n1.xml	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 saxonMeta-XmlVersions	1.1/xv001/xv001.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv002/xv002.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv003/xv003.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
