@@ -1,4 +1,3 @@
-app-FunctxFn/functx-fn-doc-available-1	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#889	Dates and dateTimes beyond the supported year range are accepted.
@@ -18,14 +17,11 @@ fn-collection/fn-collection-5	#2254	fn:collection does not return the collection
 fn-collection/fn-collection-5d	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
 fn-collection/fn-collection-7	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
 fn-collection/fn-collection-8	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-doc-available/fn-doc-available-5	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-doc/fn-doc-25	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-26	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-27	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-28	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-29	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
-fn-document-uri/fn-document-uri-20	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
-fn-document-uri/fn-document-uri-21	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-element-with-id/fn-element-with-id-1	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-2	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-3	#91	fn:element-with-id is not implemented (XPST0017).

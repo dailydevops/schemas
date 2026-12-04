@@ -200,6 +200,21 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Evaluate_SourceWithoutUri_HasItsFileUriAsDocumentUriAndIsAvailable()
+    {
+        var result = Evaluate(
+            CaseXml(
+                "(doc-available(document-uri(/)), ends-with(document-uri(/), '/doc.xml'))",
+                environment: "<environment ref=\"e\"/>"
+            ),
+            Environment
+        );
+
+        await Assert.That(Text(result.Items[0])).IsEqualTo("true");
+        await Assert.That(Text(result.Items[1])).IsEqualTo("true");
+    }
+
+    [Test]
     public async Task Evaluate_DocOfASourceUri_ReturnsTheSourceDocument()
     {
         var environment =
