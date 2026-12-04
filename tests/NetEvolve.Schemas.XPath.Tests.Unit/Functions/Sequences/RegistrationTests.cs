@@ -43,7 +43,12 @@ public class RegistrationTests
                 await Assert.That(function!.Name).IsEqualTo(new XPathQName(SequencesHarness.FunctionNamespace, local));
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
-                await Assert.That(function.Versions).IsEqualTo(XPathVersionMask.All);
+                // fn:min and fn:max have a second registration for XPath 3.1 that orders the binary types.
+                await Assert
+                    .That(function.Versions)
+                    .IsEqualTo(
+                        local is "min" or "max" ? XPathVersionMask.V20 | XPathVersionMask.V30 : XPathVersionMask.All
+                    );
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
             }
         }
