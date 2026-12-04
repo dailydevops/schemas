@@ -20,7 +20,7 @@ public class PictureCacheTests
         public bool Parse(string text, out string? picture, out string? problem)
         {
             Parses++;
-            picture = text.StartsWith('!') ? null : "parsed:" + text;
+            picture = text is ['!', ..] ? null : "parsed:" + text;
             problem = picture is null ? "invalid" : null;
             return picture is not null;
         }
