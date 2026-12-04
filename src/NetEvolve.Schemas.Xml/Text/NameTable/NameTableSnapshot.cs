@@ -11,12 +11,16 @@ internal sealed class NameTableSnapshot : XmlNameTable
 {
     private readonly NameTableState _state;
     private readonly int _count;
+    private readonly uint _seed;
 
-    internal NameTableSnapshot(NameTableState state, int count)
+    internal NameTableSnapshot(NameTableState state, int count, uint seed)
     {
+        _seed = seed;
         _state = state;
         _count = count;
     }
+
+    internal uint Seed => _seed;
 
     /// <inheritdoc />
     public override int Count => _count;
@@ -30,7 +34,7 @@ internal sealed class NameTableSnapshot : XmlNameTable
 
     /// <inheritdoc />
     public override bool TryGet(ReadOnlySpan<char> text, out XmlSymbol symbol) =>
-        _state.Find(text, SpanInterningNameTable.Fnv1a(text), _count, out symbol);
+        _state.Find(text, HashSeed.Fnv1a(text, _seed), _count, out symbol);
 
     /// <inheritdoc />
     public override string GetString(XmlSymbol symbol)

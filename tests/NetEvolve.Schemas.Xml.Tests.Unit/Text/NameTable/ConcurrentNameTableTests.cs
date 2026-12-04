@@ -220,4 +220,70 @@ public class ConcurrentNameTableTests
             await Assert.That(root.FirstChild.NextSibling.Name.Local).IsEqualTo(shared);
         }
     }
+
+    [Test]
+    public async Task Seed_FixedSeed_IsKeptByTableAndSnapshot()
+    {
+        var table = new ConcurrentNameTable(100, 4, 42u);
+        _ = table.Intern("alpha");
+
+        var snapshot = (NameTableSnapshot)table.Snapshot();
+
+        await Assert.That(table.Seed).IsEqualTo(42u);
+        await Assert.That(snapshot.Seed).IsEqualTo(42u);
+    }
+
+    [Test]
+    public async Task Seed_Default_DiffersBetweenInstances()
+    {
+        var seeds = Enumerable.Range(0, 16).Select(_ => new ConcurrentNameTable(10).Seed).Distinct().Count();
+
+        await Assert.That(seeds).IsGreaterThan(1);
+    }
+
+    [Test]
+    public async Task Seed_CollidingNamesUnderSeedZero_SpreadUnderAnotherSeed()
+    {
+        var zero = new ConcurrentNameTable(10_000, 2, 0u);
+        var other = new ConcurrentNameTable(10_000, 2, 0xC0FFEEu);
+        var colliding = Enumerable
+            .Range(0, 4096)
+            .Select(i => "n" + i)
+            .Where(n => (HashSeed.Fnv1a(n, zero.Seed) & 63) == 0)
+            .ToArray();
+
+        var spread = colliding.Select(n => HashSeed.Fnv1a(n, other.Seed) & 63).Distinct().Count();
+
+        await Assert.That(colliding.Length).IsGreaterThan(8);
+        await Assert.That(spread).IsGreaterThan(1);
+    }
+
+    [Test]
+    [Arguments(0u)]
+    [Arguments(1u)]
+    [Arguments(0xDEADBEEFu)]
+    public async Task AnySeed_SameResultsForTableAndSnapshot(uint seed)
+    {
+        var table = new ConcurrentNameTable(10_000, 2, seed);
+        var symbols = new XmlSymbol[300];
+        for (var i = 0; i < symbols.Length; i++)
+        {
+            _ = table.TryIntern(("name" + i).AsSpan(), out symbols[i]);
+        }
+
+        var snapshot = table.Snapshot();
+        for (var i = 0; i < symbols.Length; i++)
+        {
+            await Assert.That(table.TryGet(("name" + i).AsSpan(), out var again)).IsTrue();
+            await Assert.That(again).IsEqualTo(symbols[i]);
+            await Assert.That(symbols[i].Value).IsEqualTo(i + 1);
+            await Assert.That(snapshot.TryGet(("name" + i).AsSpan(), out var fromSnapshot)).IsTrue();
+            await Assert.That(fromSnapshot).IsEqualTo(symbols[i]);
+        }
+
+        await Assert.That(table.TryGet(string.Empty.AsSpan(), out var empty)).IsTrue();
+        await Assert.That(empty.IsEmpty).IsTrue();
+        await Assert.That(table.TryGet("absent", out _)).IsFalse();
+        await Assert.That(snapshot.TryGet("absent", out _)).IsFalse();
+    }
 }
