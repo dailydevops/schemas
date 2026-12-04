@@ -305,8 +305,8 @@ The conformance run executes the W3C XML Schema Test Suite (XSTS), pinned by che
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 14364 | 14341 | 23 | 99.8% |
-| Instance tests | 25017 | 24986 | 31 | 99.8% |
-| Both | 39381 | 39327 | 54 | 99.8% |
+| Instance tests | 25017 | 24987 | 30 | 99.8% |
+| Both | 39381 | 39328 | 53 | 99.8% |
 <!-- conformance:xsd10:end -->
 
 The last row adds the two published rows; the job summary shows no row for the sum. The selection also leaves the excluded cases of XSD 1.0 out of these counts: cases whose status is not accepted, whose expected outcome is not definite, or that depend on a processor feature that the runner does not model. Every known failure is a case of the committed baseline in `tests/conformance/baselines/xsts/`, and it is listed with its reason and, where a bug issue exists, its issue in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures.txt`.
@@ -317,8 +317,8 @@ XSD 1.1, under the default version:
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
 | Schema tests | 15305 | 15267 | 38 | 99.7% |
-| Instance tests | 26235 | 26212 | 23 | 99.9% |
-| Both | 41540 | 41479 | 61 | 99.8% |
+| Instance tests | 26235 | 26213 | 22 | 99.9% |
+| Both | 41540 | 41480 | 60 | 99.8% |
 <!-- conformance:xsd11:end -->
 
 The selection also leaves the excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (the restriction of content models by subsumption, #1441, and further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
