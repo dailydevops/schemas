@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// placeholder: a function of the library with a fixed arity. The item keeps the focus that was in force when it was created, so a
 /// context-dependent function such as <c>fn:position</c> reads the same focus however late it is called.
 /// </summary>
-/// <remarks>Limitation: a built-in function declares no result type, so the signature of the item gives <c>item()*</c> as the result (see <see cref="FunctionSignature"/>).</remarks>
+/// <remarks>Limitation: a built-in function declares no result type, so the result of the signature comes from <see cref="BuiltInResultTypes"/> and is <c>item()*</c> for a function that it does not list (see <see cref="FunctionSignature"/>).</remarks>
 internal sealed class NamedFunction : XdmFunction
 {
     private readonly XPathFunction _function;
@@ -46,7 +46,7 @@ internal sealed class NamedFunction : XdmFunction
             parameters[i] = SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
         }
 
-        return new FunctionSignature(parameters, SequenceTypeInfo.AnyItems);
+        return new FunctionSignature(parameters, BuiltInResultTypes.Of(function));
     }
 
     /// <inheritdoc />

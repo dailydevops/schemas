@@ -258,7 +258,7 @@ public class FunctionTestTests
 
     [Test]
     [Arguments("concat#2 instance of function(xs:string, xs:string) as item()*", "boolean:True")]
-    [Arguments("count#1 instance of function(item()*) as xs:integer", "boolean:False")]
+    [Arguments("count#1 instance of function(item()*) as xs:integer", "boolean:True")]
     [Arguments("count#1 instance of function(item()*) as item()*", "boolean:True")]
     [Arguments("name#1 instance of function(node()?) as item()*", "boolean:True")]
     [Arguments("abs#1 instance of function(xs:anyAtomicType) as item()*", "boolean:False")]
