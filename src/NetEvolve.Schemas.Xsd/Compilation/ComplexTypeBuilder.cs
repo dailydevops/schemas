@@ -273,6 +273,21 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         var contentMixed = complexContent.FindAttribute("mixed") is { } value
             ? SyntaxValues.IsTrue(value)
             : (bool?)null;
+        if (
+            _context.Version == XsdVersion.V11
+            && contentMixed is { } stated
+            && typeNode.FindAttribute("mixed") is { } own
+            && SyntaxValues.IsTrue(own) != stated
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.SrcCt,
+                complexContent.Location,
+                "The mixed attributes of a complexType and its complexContent must have the same value.",
+                "src-ct.4"
+            );
+        }
+
         content = ReadContent(derivation, unit);
         var uses = ReadUses(derivation, unit, baseType, out var wildcard);
         uses = WithDefaults(typeNode, unit, uses, ref wildcard);

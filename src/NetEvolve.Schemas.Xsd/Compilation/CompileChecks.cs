@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Composition;
+using NetEvolve.Schemas.Xsd.ContentModels.AllGroups11;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Declarations11;
 using NetEvolve.Schemas.Xsd.Derivation.Particles10;
@@ -66,7 +67,7 @@ internal static class CompileChecks
         var groups = CheckSubstitutionGroups(context, derivation, version, reporter);
         particles?.Substitutions = groups;
         subsumption?.Substitutions = groups;
-        CheckContents(context, version, reporter);
+        CheckContents(context, version, groups, reporter);
         CheckRestrictions(context, particles, subsumption, reporter);
         CheckRedefinitions(context, derivation, particles, definitions, restrictions, reporter);
         for (var i = 0; i < definitions.Count; i++)
@@ -132,7 +133,7 @@ internal static class CompileChecks
     }
 
     // Datatypes 1.0, 3.2.19: a type derived from NOTATION that a declaration uses carries an enumeration; a restriction step in between needs none.
-    // The built-in NOTATION itself (no base type) is not checked.
+    // The built-in NOTATION itself is checked too, as are the item and member types of a list and a union.
     private static void CheckNotationType(
         BuildContext context,
         IXsdComponent? type,
@@ -141,17 +142,47 @@ internal static class CompileChecks
         XsdIssueReporter reporter
     )
     {
-        if (
-            type is SimpleTypeDefinition { BaseType: not null }
-            && !context.HasEnumeration(type)
-            && FacetBase.Resolve(type, version) is { Primitive: PrimitiveKind.Notation }
-        )
+        if (type is null)
         {
-            reporter.Report(
-                XsdRuleCodes.EnumerationRequiredNotation,
-                location,
-                "A type derived from NOTATION must specify an enumeration."
-            );
+            return;
+        }
+
+        // Datatypes, 3.3.19: NOTATION is not used directly, also not as the item type of a list or a member type of a union (XSD 1.1).
+        // The types are walked once each, so a union that shares members is not walked exponentially.
+        var visited = new HashSet<IXsdComponent>();
+        var pending = new Stack<IXsdComponent>();
+        pending.Push(type);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (version == XsdVersion.V11 && !visited.Add(current))
+            {
+                continue;
+            }
+
+            if (version == XsdVersion.V11 && current is SimpleTypeDefinition { ItemType: { } item })
+            {
+                pending.Push(item);
+            }
+            else if (version == XsdVersion.V11 && current is SimpleTypeDefinition { MemberTypes.Count: > 0 } union)
+            {
+                foreach (var member in union.MemberTypes)
+                {
+                    pending.Push(member);
+                }
+            }
+            else if (
+                (version == XsdVersion.V11 || current is SimpleTypeDefinition { BaseType: not null })
+                && !context.HasEnumeration(current)
+                && FacetBase.Resolve(current, version) is { Primitive: PrimitiveKind.Notation }
+            )
+            {
+                reporter.Report(
+                    XsdRuleCodes.EnumerationRequiredNotation,
+                    location,
+                    "NOTATION must not be used directly: a type derived from NOTATION must specify an enumeration."
+                );
+            }
         }
     }
 
@@ -182,7 +213,12 @@ internal static class CompileChecks
         return SubstitutionGroups11.Build(global, derivation, reporter).ToSubstitutionGroups();
     }
 
-    private static void CheckContents(BuildContext context, XsdVersion version, XsdIssueReporter reporter)
+    private static void CheckContents(
+        BuildContext context,
+        XsdVersion version,
+        SubstitutionGroups groups,
+        XsdIssueReporter reporter
+    )
     {
         for (var i = 0; i < context.BuiltComplexTypes.Count; i++)
         {
@@ -199,6 +235,11 @@ internal static class CompileChecks
             }
 
             AllGroupLimits10.CheckContent(content, version, reporter);
+            if (version == XsdVersion.V11)
+            {
+                AllGroupUpa11.Check(content, groups, reporter);
+            }
+
             var group = content.Term switch
             {
                 ModelGroup own => own,

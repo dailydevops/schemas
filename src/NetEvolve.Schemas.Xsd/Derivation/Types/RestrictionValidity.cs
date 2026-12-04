@@ -134,6 +134,15 @@ internal static class RestrictionValidity
             );
         }
 
+        // XSD 1.1, clause 2.1.4: the attribute keeps the inheritable property of the base (always false in XSD 1.0).
+        if (use.Declaration.IsInheritable != baseUse.Declaration.IsInheritable)
+        {
+            return Violation(
+                "2.1.4",
+                $"The attribute '{name}' must have the same inheritable value as in the base type."
+            );
+        }
+
         return
             baseUse.ValueConstraint.Kind == AttributeValueConstraintKind.Fixed
             && (

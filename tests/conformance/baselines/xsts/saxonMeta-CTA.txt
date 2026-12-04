@@ -1,7 +1,3 @@
 1.1/cta0013/cta0013.v01
 1.1/cta0013/cta0013.v02
 1.1/cta0043/cta0043
-1.1/cta9004err/cta9004err
-1.1/cta9005err/cta9005err
-1.1/cta9009err/cta9009err
-1.1/cta9010err/cta9010err

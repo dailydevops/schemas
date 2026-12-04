@@ -41,6 +41,44 @@ internal sealed class TypeTable
     /// <returns>The alternative.</returns>
     public TypeAlternative this[int index] => _alternatives[index];
 
+    /// <summary>Compares the type tables of two declarations (Structures 1.1, 3.8.6, Element Declarations Consistent): the same tests in the same order with the same types, and the same default type.</summary>
+    /// <param name="first">The table of the first declaration, <see langword="null"/> for none.</param>
+    /// <param name="second">The table of the second declaration, <see langword="null"/> for none.</param>
+    /// <returns><see langword="true"/> when the tables are equivalent; no table is equivalent to a table without alternatives.</returns>
+    internal static bool AreEquivalent(TypeTable? first, TypeTable? second)
+    {
+        if (ReferenceEquals(first, second))
+        {
+            return true;
+        }
+
+        if ((first?.Count ?? 0) != (second?.Count ?? 0) || (first?.Default is null) != (second?.Default is null))
+        {
+            return false;
+        }
+
+        for (var i = 0; i < (first?.Count ?? 0); i++)
+        {
+            var left = first![i];
+            var right = second![i];
+            if (
+                !string.Equals(left.Test?.Source, right.Test?.Source, StringComparison.Ordinal)
+                || !SameType(left, right)
+            )
+            {
+                return false;
+            }
+        }
+
+        return first?.Default is not { } leftDefault || SameType(leftDefault, second!.Default!);
+    }
+
+    private static bool SameType(TypeAlternative left, TypeAlternative right) =>
+        ReferenceEquals(
+            (object?)left.TypeDefinition ?? left.InlineTypeSyntax,
+            (object?)right.TypeDefinition ?? right.InlineTypeSyntax
+        );
+
     /// <summary>Creates the table of an element from its alternatives.</summary>
     /// <param name="alternatives">The alternatives in document order.</param>
     /// <param name="reporter">The reporter.</param>

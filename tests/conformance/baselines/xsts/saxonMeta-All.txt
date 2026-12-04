@@ -1,6 +1,1 @@
-1.1/all241/all241.xsd
-1.1/all242/all242.xsd
-1.1/all243/all243.xsd
-1.1/all303/all303.xsd
-1.1/all305/all305.xsd
 1.1/all313/all313.xsd
