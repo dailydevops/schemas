@@ -11,6 +11,14 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// 3.1, 17.1). Keys are compared by <see cref="MapKeys"/>.
 /// </summary>
 /// <remarks>
+/// <para>
+/// Iteration follows the insertion order, never the hash: each entry carries a sequence number, a new key takes the next number, a
+/// replaced entry keeps its number (so <c>map:put</c> on a present key keeps the position), and a removed key leaves a gap that a later
+/// insert of the same key does not fill (it goes to the end). The hash only places the entry in the trie, and it is mixed with a seed that
+/// differs per process, so that an input cannot steer collisions; the seed never reaches the order, which is therefore the same in every
+/// process and on every target. The cost is four bytes per entry that the padding of <see cref="HamtEntry"/> absorbs, and an
+/// iteration that sorts by sequence number (a linear placement while no entry was removed).
+/// </para>
 /// ponytail: no transient builder, so a map of N entries built entry by entry copies O(log N) small arrays per entry; add a mutable
 /// builder that is frozen once when a measured construction cost matters. After a remove a node is not folded back into its parent when
 /// it keeps a single entry, so the shape is not canonical; lookups stay correct and the depth stays bounded by the hash width.
@@ -20,16 +28,42 @@ internal sealed class HamtMap
     private const int Bits = 5;
     private const int HashWidth = 32;
 
-    private readonly Node? _root;
+    private static readonly Comparison<HamtEntry> BySequence = static (a, b) => a.Sequence.CompareTo(b.Sequence);
 
-    private HamtMap(Node? root, int count)
+    private readonly Node? _root;
+    private readonly int _seed;
+    private readonly int _next;
+
+    private HamtMap(Node? root, int count, int seed, int next)
     {
         _root = root;
         Count = count;
+        _seed = seed;
+        _next = next;
     }
 
-    /// <summary>Gets the map without entries.</summary>
-    public static HamtMap Empty { get; } = new(null, 0);
+    /// <summary>Gets the map without entries; its hash seed is chosen once per process.</summary>
+    public static HamtMap Empty { get; } = new(null, 0, Guid.NewGuid().GetHashCode(), 0);
+
+    /// <summary>Gets the map without entries and with a given hash seed; a seam for tests that show the order does not follow the hash.</summary>
+    /// <param name="seed">The seed that is mixed into every key hash.</param>
+    /// <returns>The empty map.</returns>
+    internal static HamtMap EmptyWithSeed(int seed) => new(null, 0, seed, 0);
+
+    /// <summary>Gets the number that the next new entry takes; a seam for tests of the overflow.</summary>
+    internal int NextSequence => _next;
+
+    /// <summary>Returns the map with the next sequence number set; a seam that tests use to reach the overflow of the counter.</summary>
+    /// <param name="next">The number, greater than every sequence number of the map.</param>
+    /// <returns>The new map.</returns>
+    internal HamtMap WithNextSequence(int next) => new(_root, Count, _seed, next);
+
+    // The mix is a bijection of the key hash for one seed, so keys with the same hash keep sharing it; it does not allocate.
+    private int Seeded(in XdmItem key)
+    {
+        var mixed = unchecked((uint)(MapKeys.Hash(in key) ^ _seed) * 0x9E3779B1u);
+        return unchecked((int)(mixed ^ (mixed >> 15)));
+    }
 
     /// <summary>Gets the number of entries.</summary>
     public int Count { get; }
@@ -47,7 +81,7 @@ internal sealed class HamtMap
             return false;
         }
 
-        var hash = MapKeys.Hash(in key);
+        var hash = Seeded(in key);
         var shift = 0;
         while (true)
         {
@@ -91,14 +125,19 @@ internal sealed class HamtMap
     /// <returns>The new map; this map is unchanged.</returns>
     public HamtMap Put(in XdmItem key, in XdmSequence value)
     {
-        var entry = new HamtEntry(key, value, MapKeys.Hash(in key));
+        if (_next == int.MaxValue)
+        {
+            return Renumbered().Put(in key, in value);
+        }
+
+        var entry = new HamtEntry(key, value, Seeded(in key), _next);
         if (_root is null)
         {
-            return new(Node.Single(entry), 1);
+            return new(Node.Single(entry), 1, _seed, _next + 1);
         }
 
         var root = PutAt(_root, entry, 0, out var added);
-        return new(root, added ? Count + 1 : Count);
+        return new(root, added ? Count + 1 : Count, _seed, added ? _next + 1 : _next);
     }
 
     /// <summary>Returns the map without the entry of a key.</summary>
@@ -111,29 +150,62 @@ internal sealed class HamtMap
             return this;
         }
 
-        var root = RemoveAt(_root, MapKeys.Hash(in key), in key, 0, out var removed);
-        return removed ? (root is null ? Empty : new(root, Count - 1)) : this;
+        var root = RemoveAt(_root, Seeded(in key), in key, 0, out var removed);
+        if (!removed)
+        {
+            return this;
+        }
+
+        return root is not null ? new(root, Count - 1, _seed, _next)
+            : _seed == Empty._seed ? Empty
+            : new(null, 0, _seed, 0);
     }
 
-    /// <summary>Gets the entries in the order of the trie, which depends on the hashes of the keys.</summary>
+    /// <summary>Gets the entries in the insertion order.</summary>
     /// <returns>A new array of <see cref="Count"/> entries.</returns>
     public HamtEntry[] Entries()
     {
-        var entries = new List<HamtEntry>(Count);
-        if (_root is not null)
+        var entries = new HamtEntry[Count];
+        if (_root is null)
         {
-            Collect(_root, entries);
+            return entries;
         }
 
-        return [.. entries];
+        // No entry was ever removed when the next number equals the count: the numbers are 0 to Count - 1 and each one names its place.
+        var dense = _next == Count;
+        var at = 0;
+        Collect(_root, entries, dense, ref at);
+        if (!dense)
+        {
+            Array.Sort(entries, BySequence);
+        }
+
+        return entries;
     }
 
-    private static void Collect(Node node, List<HamtEntry> entries)
+    /// <summary>Returns the map with the sequence numbers 0 to <see cref="Count"/> - 1, in the same order.</summary>
+    /// <returns>The new map.</returns>
+    internal HamtMap Renumbered()
     {
-        entries.AddRange(node.Entries);
+        var map = new HamtMap(null, 0, _seed, 0);
+        foreach (var entry in Entries())
+        {
+            map = map.Put(in entry.Key, in entry.Value);
+        }
+
+        return map;
+    }
+
+    private static void Collect(Node node, HamtEntry[] entries, bool dense, ref int at)
+    {
+        for (var i = 0; i < node.Entries.Length; i++)
+        {
+            entries[dense ? node.Entries[i].Sequence : at++] = node.Entries[i];
+        }
+
         for (var i = 0; i < node.Children.Length; i++)
         {
-            Collect(node.Children[i], entries);
+            Collect(node.Children[i], entries, dense, ref at);
         }
     }
 
@@ -143,7 +215,9 @@ internal sealed class HamtMap
         {
             var at = IndexOf(node.Entries, entry.Hash, in entry.Key);
             added = at < 0;
-            return Node.Collision(at < 0 ? Append(node.Entries, entry) : Replace(node.Entries, at, entry));
+            return Node.Collision(
+                at < 0 ? Append(node.Entries, entry) : Replace(node.Entries, at, Keeping(node.Entries[at], in entry))
+            );
         }
 
         var bit = Bit(entry.Hash, shift);
@@ -164,12 +238,16 @@ internal sealed class HamtMap
         if (existing.Hash == entry.Hash && MapKeys.SameKey(in existing.Key, in entry.Key))
         {
             added = false;
-            return node.WithEntry(index, entry);
+            return node.WithEntry(index, Keeping(existing, in entry));
         }
 
         added = true;
         return node.MoveToChild(bit, index, Merge(existing, entry, shift + Bits));
     }
+
+    // A replaced entry keeps the place of the entry that it replaces in the insertion order.
+    private static HamtEntry Keeping(in HamtEntry existing, in HamtEntry entry) =>
+        new(entry.Key, entry.Value, entry.Hash, existing.Sequence);
 
     // Two entries whose hashes agree on every bit above this level end in a collision node at the bottom.
     private static Node Merge(in HamtEntry first, in HamtEntry second, int shift)
