@@ -105,6 +105,26 @@ public class NegatedWildcardWiringTests
     }
 
     [Test]
+    public async Task OpenContent_NotQNameDefinedSibling_RejectsTheSiblingsAndTheirSubstitutionGroupMembers()
+    {
+        var schema = Schema(
+            "<xs:defaultOpenContent mode=\"interleave\"><xs:any processContents=\"skip\" notQName=\"##definedSibling\"/></xs:defaultOpenContent>"
+                + "<xs:element name=\"root\"><xs:complexType><xs:sequence>"
+                + "<xs:element ref=\"t:a\" minOccurs=\"0\"/>"
+                + "<xs:element name=\"b\" type=\"xs:string\" minOccurs=\"0\"/>"
+                + "</xs:sequence></xs:complexType></xs:element>"
+                + "<xs:element name=\"a\" type=\"xs:string\"/>"
+                + "<xs:element name=\"A\" substitutionGroup=\"t:a\"/>"
+        );
+
+        await AssertValid(schema, "<root xmlns=\"urn:t\"><A/><b/><d/></root>");
+        await AssertValid(schema, "<root xmlns=\"urn:t\"><A/><z/><b/><d/></root>");
+        await AssertInvalid(schema, "<root xmlns=\"urn:t\"><A/><b/><A/></root>");
+        await AssertInvalid(schema, "<root xmlns=\"urn:t\"><a/><b/><A/></root>");
+        await AssertInvalid(schema, "<root xmlns=\"urn:t\"><b/><d/><b/></root>");
+    }
+
+    [Test]
     public async Task Element_NegatedWildcardInAllGroup_IsMatched()
     {
         var schema = Schema(

@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
+using NetEvolve.Schemas.Xsd.OpenContent;
 using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.TypeAlternatives;
 using NetEvolve.Schemas.Xsd.Wildcards.Negation;
@@ -303,7 +304,13 @@ internal sealed class ValidationModel
                         PushAlternatives(element.TypeTable);
                         break;
                     case ComplexTypeDefinition type:
+                        var known = Programs.ContainsKey(type);
                         Compile(type);
+                        if (!known && Programs.TryGetValue(type, out var program))
+                        {
+                            BindOpenContent(type, program);
+                        }
+
                         break;
                     default:
                         break;
@@ -482,6 +489,20 @@ internal sealed class ValidationModel
 
             _siblings ??= DeclaredNames.SiblingsOf(_content, Substitutions);
             return negated.WithContext(new SchemaElementNames(Schema!), _siblings);
+        }
+
+        // The wildcard of open content takes ##defined and ##definedSibling from the same content model as a wildcard particle does.
+        // Compile has just set the content model of this type.
+        private void BindOpenContent(ComplexTypeDefinition type, ContentProgram program)
+        {
+            if (
+                type.OpenContent is { } open
+                && Bind(open.Wildcard) is var bound
+                && !ReferenceEquals(bound, open.Wildcard)
+            )
+            {
+                program.OpenContent = OpenContentProperty.Create(open.Mode, bound);
+            }
         }
 
         private static IXsdComponent? Unwrap(IXsdComponent? term) =>

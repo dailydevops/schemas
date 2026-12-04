@@ -1,6 +1,4 @@
 1.1/wild038/wild038.xsd
-1.1/wild074/wild074.n1.xml
-1.1/wild074/wild074.n2.xml
 1.1/wild078/wild078.bad.xsd
 1.1/wild079/wild079.bad.xsd
 1.1/wild081/wild081.bad.xsd
