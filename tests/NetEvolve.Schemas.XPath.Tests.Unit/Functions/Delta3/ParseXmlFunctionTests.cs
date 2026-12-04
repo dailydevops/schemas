@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -82,7 +83,7 @@ public class ParseXmlFunctionTests
     [Arguments("text")]
     [Arguments("")]
     [Arguments("<a>&undefined;</a>")]
-    [Arguments("<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;</a>")]
+    [Arguments("<!DOCTYPE a [<!ENTITY e SYSTEM \"http://example.invalid/e.xml\">]><a>&e;</a>")]
     public async Task ParseXml_ForInputThatIsNotAWellFormedDocument_RaisesFODC0006(
         string input,
         CancellationToken cancellationToken
@@ -177,5 +178,51 @@ public class ParseXmlFunctionTests
         await Assert.That(Delta3Harness.Child(wholeNode, 0).BaseUri()).IsEqualTo(baseUri);
         await Assert.That(fragmentNode.BaseUri()).IsEqualTo(baseUri);
         await Assert.That(relativeNode.BaseUri()).IsNull();
+    }
+
+    [Test]
+    public async Task ParseXml_OfADocumentTypeDeclaration_ExpandsTheInternalEntitiesAndAppliesTheDefaults(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var result = Delta3Harness.Call(
+            "parse-xml",
+            Delta3Harness.Str("<!DOCTYPE a [<!ENTITY e \"x\"><!ATTLIST a k CDATA \"d\">]><a>&e;</a>")
+        );
+
+        _ = result[0].TryGetNode(out var document);
+        var a = Delta3Harness.Child(document, 0);
+        await Assert.That(a.StringValue()).IsEqualTo("x");
+        await Assert.That(a.FirstAttribute().StringValue()).IsEqualTo("d");
+    }
+
+    [Test]
+    public async Task ParseXml_ResolvedThroughAStaticContextWithABaseUri_GivesTheDocumentThatBaseUri(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var baseUri = new Uri("http://example.com/base/doc.xml");
+        var statics = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V31).WithBaseUri(baseUri).Build();
+        using var context = new XPathEvaluationContext();
+
+        foreach (var local in new[] { "parse-xml", "parse-xml-fragment" })
+        {
+            var found = FunctionCatalog.Default.Registry.TryResolve(
+                statics,
+                new XPathQName("http://www.w3.org/2005/xpath-functions", local),
+                1,
+                XPathHostRequirements.None,
+                out var function
+            );
+            var result = function!.Call(context, [Delta3Harness.Str("<a/>")]);
+
+            _ = result[0].TryGetNode(out var node);
+            await Assert.That(found).IsTrue();
+            await Assert.That(node.BaseUri()).IsEqualTo(baseUri);
+        }
     }
 }
