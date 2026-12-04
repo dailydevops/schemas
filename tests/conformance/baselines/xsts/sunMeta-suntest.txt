@@ -1,4 +1,0 @@
-1.0/identitytestsuitetest002/test.2.v
-1.0/identitytestsuitetest002/test.3.n
-1.1/identitytestsuitetest002/test.2.v
-1.1/identitytestsuitetest002/test.3.n

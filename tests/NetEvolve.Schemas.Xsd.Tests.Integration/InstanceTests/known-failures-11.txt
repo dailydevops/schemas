@@ -54,5 +54,3 @@ saxonMeta-XmlVersions	1.1/xv007/xv007.v01.xml	#62	The validator reports NES1010 
 saxonMeta-XmlVersions	1.1/xv008/xv008.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv009/xv009.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv009/xv009.v02.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
-sunMeta-suntest	1.1/identitytestsuitetest002/test.2.v	#2156	The validator reports NES4612 (The key reference 'keyref' has the value [' q:abc '], which no key or unique value of 'key' has) where the suite expects a valid instance.
-sunMeta-suntest	1.1/identitytestsuitetest002/test.3.n	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).

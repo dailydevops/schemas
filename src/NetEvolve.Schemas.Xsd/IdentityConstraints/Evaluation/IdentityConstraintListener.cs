@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -62,6 +63,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
     private int _captureCount;
     private int _depth;
     private XmlNameTable? _names;
+    private INamespaceContext? _namespaces;
     private XsdIssueReporter? _reporter;
 
     /// <summary>Initializes a new instance of the <see cref="IdentityConstraintListener"/> class.</summary>
@@ -93,6 +95,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
     public override void BeginRun(in ValidationRunContext context)
     {
         _names = context.Names;
+        _namespaces = context.Namespaces;
         _reporter = context.Reporter;
         Reset();
     }
@@ -160,7 +163,9 @@ internal sealed class IdentityConstraintListener : ValidationListener
 
             if (info.IsValid && info.Type is not null)
             {
-                target.Fields[_captures[i].Field].Set(info.Value.ToString(), info.Type);
+                target
+                    .Fields[_captures[i].Field]
+                    .Set(_values.Expand(info.Type, info.Value.ToString(), _namespaces), info.Type);
                 _captures[i].Delivered = true;
             }
             else
@@ -291,7 +296,7 @@ internal sealed class IdentityConstraintListener : ValidationListener
         }
         else if (info.IsValid && info.Type is not null)
         {
-            target.Fields[field].Set(info.Value.ToString(), info.Type);
+            target.Fields[field].Set(_values.Expand(info.Type, info.Value.ToString(), _namespaces), info.Type);
         }
         else
         {
