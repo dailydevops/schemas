@@ -35,5 +35,3 @@ saxonMeta-XmlVersions	1.0/xv007/xv007.v01.xml	#62	The instance document declares
 saxonMeta-XmlVersions	1.0/xv008/xv008.v01.xml	#62	The instance document declares XML 1.1, which the reader does not accept; XML 1.1 is not supported (#62).
 saxonMeta-XmlVersions	1.0/xv009/xv009.v01.xml	#62	The instance document declares XML 1.1, which the reader does not accept; XML 1.1 is not supported (#62).
 saxonMeta-XmlVersions	1.0/xv009/xv009.v02.xml	#62	The instance document declares XML 1.1, which the reader does not accept; XML 1.1 is not supported (#62).
-sunMeta-suntest	1.0/identitytestsuitetest002/test.2.v	#604	QName values are resolved without the namespace context, so an unbound prefix is accepted and two prefixes of one namespace give different key values.
-sunMeta-suntest	1.0/identitytestsuitetest002/test.3.n	#604	QName values are resolved without the namespace context, so an unbound prefix is accepted and two prefixes of one namespace give different key values.

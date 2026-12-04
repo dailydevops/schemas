@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Binary;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
@@ -10,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Ordering;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -34,8 +36,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// The hash is exact for every datatype except <c>QName</c> and <c>NOTATION</c>: date and time values hash by their instant on the
 /// timeline (timezone offsets folded in), durations by months and seconds, and binary values by their octets.
 /// In 1.1 a list of one item equals the atomic value of its item.
-/// Limitations: <c>QName</c> and <c>NOTATION</c> values are compared by
-/// their collapsed text because no namespace context reaches the listener (#604).
+/// <c>QName</c> and <c>NOTATION</c> values compare by their collapsed text, so <see cref="Expand"/> turns them into the expanded
+/// name <c>{namespace}local</c> with the namespace declarations in scope of their element, before the scope is gone.
 /// </para>
 /// </remarks>
 internal sealed class ValueSpace
@@ -73,6 +75,48 @@ internal sealed class ValueSpace
         }
 
         _string = _builtIns["string"];
+    }
+
+    /// <summary>Replaces every <c>QName</c> and <c>NOTATION</c> in a value by its expanded name, <c>{namespace}local</c>, resolved with the namespace declarations in scope of the element that holds the value (Structures 3.11.4).</summary>
+    /// <param name="type">The simple type of the value.</param>
+    /// <param name="lexical">The lexical value.</param>
+    /// <param name="namespaces">The namespace declarations in scope, <see langword="null"/> when the driver tracks none.</param>
+    /// <returns>The value with expanded names; the lexical value itself when nothing needs resolving, or a prefix is not bound.</returns>
+    internal string Expand(IXsdComponent type, string lexical, INamespaceContext? namespaces)
+    {
+        if (
+            namespaces is null
+            || !(
+                type is SimpleTypeDefinition { InvolvesQName: true }
+                || type is XsdBuiltInType { Name.LocalName: "QName" or "NOTATION" }
+            )
+        )
+        {
+            return lexical;
+        }
+
+        var shape = Resolve(type, lexical);
+        if (shape.Primitive is not null)
+        {
+            if (shape.Primitive.Name is not ("QName" or "NOTATION"))
+            {
+                return lexical;
+            }
+
+            var name = XsdQName.Parse(lexical.AsSpan().Trim(" \t\r\n"), namespaces);
+            return name.Success ? name.Value.ToString() : lexical;
+        }
+
+        var builder = new StringBuilder(lexical.Length);
+        var cursor = new XsdListCursor(new TextRange(0, lexical.Length));
+        while (cursor.TryNext(lexical, out var item))
+        {
+            _ = builder
+                .Append(builder.Length == 0 ? "" : " ")
+                .Append(Expand(shape.Item ?? _string, lexical.Substring(item.Offset, item.Length), namespaces));
+        }
+
+        return builder.ToString();
     }
 
     /// <summary>Computes a hash that is the same for all values that are equal in the value space.</summary>
@@ -363,7 +407,11 @@ internal sealed class ValueSpace
     {
         for (var i = 0; i < union.MemberTypes.Count; i++)
         {
-            if (_assessor.Assess(union.MemberTypes[i], lexical, out _).IsValid)
+            // An expanded name ({namespace}local) is no lexical QName, but only Expand writes one.
+            if (
+                _assessor.Assess(union.MemberTypes[i], lexical, out _).IsValid
+                || (lexical.Length > 0 && lexical[0] == '{' && union.MemberTypes[i].InvolvesQName)
+            )
             {
                 return union.MemberTypes[i];
             }

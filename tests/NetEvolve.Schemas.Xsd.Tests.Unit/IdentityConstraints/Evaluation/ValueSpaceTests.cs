@@ -54,6 +54,55 @@ public class ValueSpaceTests
         }
     }
 
+    private sealed class Scope : NetEvolve.Schemas.Xml.Datatypes.QNames.INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            namespaceName = prefix.ToString() switch
+            {
+                "p" or "q" => "urn:x",
+                "" => "urn:d",
+                _ => null,
+            };
+            return namespaceName is not null;
+        }
+    }
+
+    [Test]
+    public async Task Expand_QNamesAndNotations_BecomeExpandedNames()
+    {
+        var version = XsdVersion.V11;
+        var space = Space(version);
+        var schema = new SchemaFixture();
+        var list = SimpleTypeDefinition.List(
+            default,
+            SchemaFixture.Where,
+            XsdDerivationMethod.None,
+            Definition("QName", version),
+            [],
+            schema.Reporter
+        )!;
+        var union = SimpleTypeDefinition.Union(
+            default,
+            SchemaFixture.Where,
+            XsdDerivationMethod.None,
+            [Definition("decimal", version), Definition("QName", version)],
+            [],
+            schema.Reporter
+        )!;
+        var scope = new Scope();
+
+        await Assert.That(space.Expand(BuiltIn("QName", version), " p:a ", scope)).IsEqualTo("{urn:x}a");
+        await Assert.That(space.Expand(Definition("NOTATION", version), "a", scope)).IsEqualTo("{urn:d}a");
+        await Assert.That(space.Expand(list, "p:a  q:b", scope)).IsEqualTo("{urn:x}a {urn:x}b");
+        await Assert.That(space.Expand(union, "p:a", scope)).IsEqualTo("{urn:x}a");
+        await Assert.That(space.Expand(union, "1.5", scope)).IsEqualTo("1.5");
+        await Assert.That(space.Expand(BuiltIn("QName", version), "z:a", scope)).IsEqualTo("z:a");
+        await Assert.That(space.Expand(BuiltIn("QName", version), "p:a", null)).IsEqualTo("p:a");
+        await Assert.That(space.Expand(BuiltIn("string", version), "p:a", scope)).IsEqualTo("p:a");
+        await Check(space, union, "{urn:x}a", BuiltIn("QName", version), "{urn:x}a", true);
+    }
+
     [Test]
     public async Task Hash_StringAndBinary_AreSeededPerProcess()
     {
