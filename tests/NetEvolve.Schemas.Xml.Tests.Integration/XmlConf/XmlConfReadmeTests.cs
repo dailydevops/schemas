@@ -65,11 +65,6 @@ public class XmlConfReadmeTests
             ]
         ),
         (
-            "Name above the default limit",
-            "The document has a name longer than the default `MaxNameLength` and is rejected with XML1105.",
-            ["ibm/ibm-valid-P85-ibm85v01.xml", "ibm/ibm-valid-P87-ibm87v01.xml"]
-        ),
-        (
             "Version other than 1.0",
             "The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010.",
             ["eduni-errata-4e/x-rmt-008b"]

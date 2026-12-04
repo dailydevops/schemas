@@ -2308,18 +2308,6 @@ msMeta-Schema_w3c/1.0/schD8/schD8
 msMeta-Schema_w3c/1.0/schH9/schH9
 ```
 
-### The default limit on attributes per element
-
-Documented limitation: the default validation limit MaxAttributesPerElement rejects an element with a very large number of attributes. The specification sets no limit; the limit is a resource guard that a caller can raise.
-
-- Difference: InstanceVerdict `instance verdict: ours=Invalid, baseline=Valid` (1)
-- Specification: XSD 1.0 Part 1, 3.4.4 (the specification sets no limit on the number of attributes)
-- Cases: 1
-
-```text
-msMeta-AttributeGroup_w3c/1.0/attgD003/attgD003.v
-```
-
 ### A pattern escape over code points that Unicode 3.1 leaves unassigned
 
 Documented limitation: the XSD 1.0 mode resolves the escapes `\p{..}`, `\P{..}`, `\d`, `\w`, and `\W` of the pattern facet with Unicode 3.1, the version that XSD 1.0 Part 2 Appendix F cites. A code point that was assigned after 3.1 belongs to the category Cn there, so `\w` does not match it. The suite case was written against a later Unicode version and expects the instance to be valid; the XSD 1.1 mode keeps the pinned current tables.

@@ -2,7 +2,7 @@
 # One line per case, sorted by test set and case id: test set, case id, issue (- when no issue is open), reason.
 # The test KnownFailuresTests keeps this list equal to the baseline: a case that starts to pass leaves both.
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
-msMeta-AttributeGroup_w3c	1.1/attgD003/attgD003.v	#2156	The validator reports NES0003 (An element exceeds the maximum number of attributes) where the suite expects a valid instance.
+msMeta-Attribute_w3c	1.1/attZ015/attZ015.v	#2156	The validator reports NES4606 (The attribute 'a' is not allowed on element 'doc') where the suite expects a valid instance.
 msMeta-Schema_w3c	1.1/schU4/schU4.i	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schU5/schU5.i	#2154	The validator reports no error; the suite expects an invalid instance that the 1.1 validation does not reject yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/ste110/ste110.i	#2156	The schema of the group does not build, so the instance is not validated: NES4343 (The definition of 'Q{}st' is circular: it refers to itself directly or through other definitions).
