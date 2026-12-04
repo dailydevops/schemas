@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>
@@ -172,9 +173,10 @@ internal static class DateFormatter
     // The digits of the fraction; the digit pattern or the width modifier sets how many are written.
     private static string Fraction(in XsdDateTime value, DatePicture.Marker marker)
     {
-        var text = value.Second.ToString();
-        var dot = text.AsSpan().IndexOf('.');
-        var digits = dot < 0 ? "0" : text.Substring(dot + 1);
+        Span<char> seconds = stackalloc char[64];
+        var text = DecimalText.Format(value.Second, seconds);
+        var dot = text.IndexOf('.');
+        var digits = dot < 0 ? "0".AsSpan() : text.Slice(dot + 1);
         var picture = marker.Integer!;
         var decimalPicture = picture.Sequence == IntegerSequence.Decimal;
         int min = marker.Min,
@@ -187,13 +189,21 @@ internal static class DateFormatter
 
         if (max > 0 && digits.Length > max)
         {
-            digits = digits.Substring(0, max);
+            digits = digits.Slice(0, max);
         }
 
-        digits = digits.PadRight(min, '0');
+        var padded = min <= 256 ? stackalloc char[256] : new char[min].AsSpan();
+        if (digits.Length < min)
+        {
+            padded = padded.Slice(0, min);
+            digits.CopyTo(padded);
+            padded.Slice(digits.Length).Fill('0');
+            digits = padded;
+        }
+
         if (!decimalPicture || picture.ZeroDigit == '0')
         {
-            return digits;
+            return digits.ToString();
         }
 
         var builder = new StringBuilder(digits.Length * 2);
@@ -207,9 +217,16 @@ internal static class DateFormatter
 
     private static long WholeSeconds(in XsdDateTime value)
     {
-        var text = value.Second.ToString();
-        var dot = text.AsSpan().IndexOf('.');
-        return long.Parse(dot < 0 ? text : text.Substring(0, dot), CultureInfo.InvariantCulture);
+        Span<char> seconds = stackalloc char[64];
+        var text = DecimalText.Format(value.Second, seconds);
+        var dot = text.IndexOf('.');
+        var whole = 0L;
+        foreach (var c in dot < 0 ? text : text.Slice(0, dot))
+        {
+            whole = (whole * 10) + (c - '0');
+        }
+
+        return whole;
     }
 
     // A name longer than the maximum width is replaced by its abbreviation (the first three letters when the table has none) and cut

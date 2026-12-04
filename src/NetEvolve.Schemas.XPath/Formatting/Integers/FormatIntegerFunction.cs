@@ -4,6 +4,7 @@ using System.Numerics;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Formatting;
 using NetEvolve.Schemas.XPath.Formatting.Numbers;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -20,6 +21,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class FormatIntegerFunction : XPathFunction
 {
+    private static readonly PictureCache<IntegerPicture> Pictures = new();
+
     /// <summary>Initializes a new instance of the <see cref="FormatIntegerFunction"/> class.</summary>
     public FormatIntegerFunction()
         : base(
@@ -48,7 +51,7 @@ internal sealed class FormatIntegerFunction : XPathFunction
         }
 
         _ = arguments[1][0].TryGetString(out var text);
-        if (!IntegerPicture.TryParse(text!, out var picture, out var problem))
+        if (!Pictures.TryGet(text!, IntegerPicture.TryParse, out var picture, out var problem))
         {
             throw FormatNumberErrors.InvalidPicture(false, problem);
         }

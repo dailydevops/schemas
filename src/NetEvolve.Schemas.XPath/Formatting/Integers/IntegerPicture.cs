@@ -53,16 +53,26 @@ internal sealed class IntegerPicture
     /// <returns><see langword="true"/> when the string is valid.</returns>
     public static bool TryParse(string picture, out IntegerPicture? result, out string? problem)
     {
+        var semicolon = picture.AsSpan().LastIndexOf(';');
+        return semicolon < 0
+            ? TryParse(picture, ReadOnlySpan<char>.Empty, out result, out problem)
+            : TryParse(picture.Substring(0, semicolon), picture.AsSpan(semicolon + 1), out result, out problem);
+    }
+
+    /// <summary>Parses a primary format token and a format modifier that are already split, as <see cref="TryParse(string, out IntegerPicture?, out string?)"/> does at the last semicolon.</summary>
+    /// <param name="token">The primary format token.</param>
+    /// <param name="modifier">The format modifier, empty when there is none.</param>
+    /// <param name="result">The picture, <see langword="null"/> when the token or the modifier is not valid.</param>
+    /// <param name="problem">The rule that is broken, <see langword="null"/> when both are valid.</param>
+    /// <returns><see langword="true"/> when the token and the modifier are valid.</returns>
+    public static bool TryParse(
+        string token,
+        ReadOnlySpan<char> modifier,
+        out IntegerPicture? result,
+        out string? problem
+    )
+    {
         result = null;
-        var semicolon = picture.Length - 1;
-        while (semicolon >= 0 && picture[semicolon] != ';')
-        {
-            semicolon--;
-        }
-
-        var token = semicolon < 0 ? picture : picture.Substring(0, semicolon);
-        var modifier = semicolon < 0 ? string.Empty : picture.Substring(semicolon + 1);
-
         if (token.Length == 0)
         {
             problem = "The primary format token of the picture string is empty.";
@@ -71,7 +81,7 @@ internal sealed class IntegerPicture
 
         if (!TryParseModifier(modifier, out var ordinal))
         {
-            problem = $"The format modifier '{modifier}' is not valid.";
+            problem = $"The format modifier '{modifier.ToString()}' is not valid.";
             return false;
         }
 
@@ -105,18 +115,18 @@ internal sealed class IntegerPicture
     }
 
     // The modifier matches ^([co](\(.+\))?)?[at]?$.
-    private static bool TryParseModifier(string modifier, out bool ordinal)
+    private static bool TryParseModifier(ReadOnlySpan<char> modifier, out bool ordinal)
     {
         var rest = modifier;
         ordinal = rest.Length > 0 && rest[0] == 'o';
         if (rest.Length > 0 && (rest[0] == 'c' || rest[0] == 'o'))
         {
-            rest = rest.Substring(1);
+            rest = rest.Slice(1);
             if (rest.Length > 0 && rest[0] == '(')
             {
                 if (rest[rest.Length - 1] is 'a' or 't')
                 {
-                    var trimmed = rest.Substring(0, rest.Length - 1);
+                    var trimmed = rest.Slice(0, rest.Length - 1);
                     if (trimmed[trimmed.Length - 1] == ')')
                     {
                         rest = trimmed;
@@ -127,7 +137,7 @@ internal sealed class IntegerPicture
             }
         }
 
-        return rest.Length == 0 || rest == "a" || rest == "t";
+        return rest.Length == 0 || rest.SequenceEqual("a".AsSpan()) || rest.SequenceEqual("t".AsSpan());
     }
 
     private static bool HasDecimalDigit(string token)
