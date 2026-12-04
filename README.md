@@ -189,7 +189,7 @@ The rates are generated from a conformance run on `net10.0`, see [Generated READ
 | W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 15,286 | 15,232 | 99.6% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 54 baselined cases in `tests/conformance/baselines/qt3`, 0 skipped |
 | W3C XML Schema Test Suite (XSTS) 1.0, schema tests | `NetEvolve.Schemas.Xsd` | 14,364 | 14,339 | 99.8% | `NetEvolve.Schemas.Xsd.Tests.Integration`, filter `/*/*Conformance*/*/*`; 25 baselined cases |
 | XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 25,017 | 24,982 | 99.8% | same run; 35 baselined cases |
-| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,387 | 99.6% | same run; 153 baselined cases |
+| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,411 | 99.6% | same run; 129 baselined cases |
 | Schematron conformance suite 2.0, bindings `xslt-1` and `xslt-2` | `NetEvolve.Schemas.Schematron` | 166 | 155 | 93.3% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*Conformance*/*/*`; 11 baselined cases in `tests/conformance/baselines/schematron-conformance`, excluded cases are listed in the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#excluded-cases) |
 | EN 16931 (CEN) validation artefacts 1.3.17, golden tests | `NetEvolve.Schemas.Schematron` | 1,174 | 1,174 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931GoldenTests/*`; no baselined cases |
 | EN 16931 (CEN) 1.3.17, EDIFACT binding, ISO 20625 XML examples | `NetEvolve.Schemas.Schematron` | 9 | 9 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931ExtendedGoldenTests/*`; no baselined cases |
