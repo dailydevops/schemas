@@ -42,7 +42,12 @@ internal static class LocalElementTypes
         var term = particle.Term is ModelGroupDefinition definition ? definition.ModelGroup : particle.Term;
         if (term is ElementDeclaration element)
         {
-            _ = (types ??= []).TryAdd(element.Name, element.TypeDefinition ?? ComplexTypeDefinition.AnyType);
+            types ??= [];
+            if (!types.ContainsKey(element.Name))
+            {
+                types[element.Name] = element.TypeDefinition ?? ComplexTypeDefinition.AnyType;
+            }
+
             return;
         }
 
