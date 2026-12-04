@@ -62,6 +62,11 @@ internal sealed class InstanceXstsValidator : IXstsValidator
         }
     }
 
+    // The XSTS holds patterns longer than the default and an element with 2,000 attributes (attgD003); the harness raises these limits, the defaults stay.
+    private static readonly ValidationLimits Limits = ValidationLimits
+        .Default.WithMaxPatternLength(ValidationLimits.MaxPatternLengthCeiling)
+        .WithMaxAttributesPerElement(4_096);
+
     // The build is shared by every case of the group; two cases that race for it build twice at worst and keep one result.
     internal Task<IXsdValidator?> ValidatorOf(XstsSelectedCase xstsCase) =>
         _validators.GetOrAdd(
@@ -86,7 +91,7 @@ internal sealed class InstanceXstsValidator : IXstsValidator
                     string.Equals(version, XstsVersions.V11, StringComparison.Ordinal) ? XsdVersion.V11 : XsdVersion.V10
                 )
                 .WithDtdProcessing(true)
-                .WithLimits(ValidationLimits.Default.WithMaxPatternLength(ValidationLimits.MaxPatternLengthCeiling))
+                .WithLimits(Limits)
                 .WithSchemaLocationHints(true)
                 .WithResolver(new XstsImportResolver(new SandboxedFileSystemResourceResolver(_suiteRoot)));
             foreach (var relative in documents)

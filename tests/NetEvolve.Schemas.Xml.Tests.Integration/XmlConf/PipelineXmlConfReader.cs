@@ -21,6 +21,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 internal sealed class PipelineXmlConfReader(string suiteRoot, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
     : IXmlConfReader
 {
+    // ibm85v01 and ibm87v01 hold names longer than the default MaxNameLength; the harness raises the limit, the default stays.
+    private static readonly XmlReaderLimits Limits = XmlReaderLimits.Default.WithMaxNameLength(65_536);
+
     private readonly DtdValidationOptions _externalAccess = DtdValidationOptions
         .Default.WithResolver(new SandboxedFileSystemResourceResolver(suiteRoot))
         .WithAllowExternalSubset(true)
@@ -47,6 +50,7 @@ internal sealed class PipelineXmlConfReader(string suiteRoot, NameEdition nameEd
             .Default.WithDtdProcessing(true)
             .WithExternalAccess(_externalAccess)
             .WithBaseUri(baseUri)
+            .WithLimits(Limits)
             .WithNameEdition(nameEdition);
         using var reader = XmlPipelineReader.Create(bytes.AsSpan(), options);
         var sink = new DiscardingXmlSink();

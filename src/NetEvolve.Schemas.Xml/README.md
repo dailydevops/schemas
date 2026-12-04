@@ -359,7 +359,6 @@ The failures are listed in the committed baseline `tests/conformance/baselines/x
 | --- | --- | --- |
 | Namespace processing off | 9 | The case needs namespace processing switched off; the reader has no such mode. |
 | Document missing from the archive | 9 | The case names a document that the pinned archive does not contain. |
-| Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
 
 ### XML 1.0 editions one to four

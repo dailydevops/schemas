@@ -1,2 +1,0 @@
-ibm/ibm-valid-P85-ibm85v01.xml
-ibm/ibm-valid-P87-ibm87v01.xml

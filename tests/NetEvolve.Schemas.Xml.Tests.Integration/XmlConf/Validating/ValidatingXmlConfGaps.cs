@@ -10,7 +10,7 @@ internal static class ValidatingXmlConfGaps
         "Needs namespace processing switched off; the reader has no such mode. Also in the reader baseline of the suite.";
 
     private const string NameLength =
-        "A name that exceeds the default MaxNameLength (XML1105); the reader cannot read the document. Also in the reader baseline of the suite.";
+        "A name that exceeds the default MaxNameLength (XML1105); the validation options cannot raise the reader limit. The reader run of the suite raises it and passes.";
 
     private const string Version =
         "A version other than 1.0 (XML0010), legal in the Fifth Edition; the reader supports 1.0 only. Also in the reader baseline of the suite.";

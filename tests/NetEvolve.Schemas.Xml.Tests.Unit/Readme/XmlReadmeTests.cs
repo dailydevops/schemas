@@ -420,7 +420,7 @@ public class XmlReadmeTests
         }
 
         await Assert.That(checkedLinks).IsGreaterThan(0);
-        await Assert.That(File.Exists(RepositoryPath("tests/conformance/baselines/xmlconf/ibm.txt"))).IsTrue();
+        await Assert.That(File.Exists(RepositoryPath("tests/conformance/baselines/xmlconf/oasis.txt"))).IsTrue();
         await Assert
             .That(
                 File.Exists(

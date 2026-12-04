@@ -44,7 +44,11 @@ public class DifferentialCorpusTests
 
         var report = await DifferentialRunner.RunAsync(
             cases,
-            new OursEngine(await XstsSuite.LoadRootAsync(cancellationToken)),
+            // attgD003 has 2,000 attributes on one element; the harness raises the limit, the default stays.
+            new OursEngine(
+                await XstsSuite.LoadRootAsync(cancellationToken),
+                ValidationLimits.Default.WithMaxAttributesPerElement(4_096)
+            ),
             new SystemXmlSchemaEngine(),
             DeviationList.Load(DeviationData.ListPath),
             DifferentialLeg.Current(typeof(DifferentialCorpusTests).Assembly),
