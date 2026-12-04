@@ -1,6 +1,0 @@
-prod-InstanceofExpr/instanceof122
-prod-InstanceofExpr/instanceof123
-prod-InstanceofExpr/instanceof124
-prod-InstanceofExpr/instanceof125
-prod-InstanceofExpr/instanceof126
-prod-InstanceofExpr/instanceof127
