@@ -93,6 +93,12 @@ internal readonly struct SchemaNamespaceScope
             }
         }
 
+        // The local part is an NCName, so it holds no further colon.
+        if (colon > 0 && lexical.Slice(colon + 1).IndexOf(':') >= 0)
+        {
+            return false;
+        }
+
         var local = colon < 0 ? whole ?? lexical.ToString() : lexical.Slice(colon + 1).ToString();
         name = new XPathQName(ns, local);
         return true;

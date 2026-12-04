@@ -511,6 +511,16 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         }
 
         var mode = ReadMode(node);
+        if (mode == OpenContentMode.None && SyntaxValues.FindChild(node, "any") is not null)
+        {
+            // Structures 1.1, 3.4.2.3.3: an openContent with mode none has no wildcard (bug 7069).
+            _context.Report(
+                XsdRuleCodes.SrcCt,
+                node.Location,
+                "An openContent with mode 'none' must not have an 'any' child."
+            );
+        }
+
         return OpenContentElement.Create(
             mode,
             mode == OpenContentMode.None ? null : ReadAny(node, unit),

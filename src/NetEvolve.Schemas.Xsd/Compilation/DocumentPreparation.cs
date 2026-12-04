@@ -69,6 +69,7 @@ internal static class DocumentPreparation
             CheckId(node, idType, ids, reporter);
             CheckStructure(node, version, reporter);
             CheckRefer(node, version, reporter);
+            CheckOpenContentWildcard(node, reporter);
         }
 
         for (var i = 0; i < node.ChildCount; i++)
@@ -157,7 +158,7 @@ internal static class DocumentPreparation
 
         var problem =
             !idType.Validate(id.AsSpan()).IsValid ? $"The id '{id}' is not a valid ID, which is a name without a colon."
-            : !ids.Add(id) ? $"The id '{id}' is used by another element of the document."
+            : !ids.Add(Trim(id)) ? $"The id '{id}' is used by another element of the document."
             : null;
         if (problem is not null)
         {
@@ -179,6 +180,31 @@ internal static class DocumentPreparation
                 XsdRuleLookup.Find(RuleOf(node)),
                 node.Location,
                 "The attribute 'refer' is required on 'keyref'."
+            );
+        }
+    }
+
+    // The any child of openContent and defaultOpenContent is a bare wildcard in the schema for schemas (Structures 1.1, 3.4.2.3.3):
+    // it has no minOccurs and no maxOccurs (bug 15618).
+    private static void CheckOpenContentWildcard(SchemaSyntaxNode node, XsdIssueReporter reporter)
+    {
+        if (
+            !string.Equals(node.Name.LocalName, "openContent", StringComparison.Ordinal)
+            && !string.Equals(node.Name.LocalName, "defaultOpenContent", StringComparison.Ordinal)
+        )
+        {
+            return;
+        }
+
+        if (
+            SyntaxValues.FindChild(node, "any") is { } any
+            && (any.FindAttribute("minOccurs") is not null || any.FindAttribute("maxOccurs") is not null)
+        )
+        {
+            reporter.Report(
+                XsdRuleLookup.Find(RuleOf(node)),
+                any.Location,
+                "The 'any' child of '" + node.Name.LocalName + "' must not have minOccurs or maxOccurs."
             );
         }
     }
