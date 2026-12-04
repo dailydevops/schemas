@@ -15,7 +15,7 @@ The flags are `s`, `m`, `i`, and `x`, each any number of times and in any order.
 
 | Error      | Raised when                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------ |
-| `FORX0001` | a flag letter is not `s`, `m`, `i`, or `x` (also `q`, see the limitations); checked first  |
+| `FORX0001` | a flag letter is not `s`, `m`, `i`, or `x` (`q` under XPath 2.0); checked first  |
 | `FORX0002` | the pattern is not a regular expression of the XPath dialect                               |
 | `FORX0003` | `fn:replace` or `fn:tokenize` with a pattern that matches the zero-length string           |
 | `FORX0004` | the replacement string has a lone `$` or a lone backslash                                  |
@@ -41,7 +41,7 @@ compiled again. Each set of flags has its own entry, so `i` and `ii` share one.
 
 ## Limitations
 
-- The flag `q` is accepted under XPath 3.0 and 3.1 and is an invalid flag (FORX0001) under XPath 2.0; `xsl:analyze-string` still rejects it (#404).
+- The flag `q` is accepted under XPath 3.0 and 3.1 and is an invalid flag (FORX0001) under XPath 2.0; it makes the pattern and, in `fn:replace`, the replacement literal; `xsl:analyze-string` still rejects it (#404).
 - The name escapes `\i` and `\c` use the name characters of XML 1.0 Second Edition, the edition of XSD 1.0 that Functions and
   Operators 1.0 cites. XPath 3.x, which cites the Fifth Edition, is not enabled yet.
 - The cache cannot tell a literal from a computed string, because a function call has no per-call-site state; a computed pattern
