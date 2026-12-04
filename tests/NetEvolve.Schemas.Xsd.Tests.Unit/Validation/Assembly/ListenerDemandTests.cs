@@ -118,13 +118,13 @@ public class ListenerDemandTests
     }
 
     [Test]
-    public async Task Validate_ANotationValueWithoutADeclaration_IsStillReportedWithoutAnyIdType()
+    public async Task Validate_ANotationValueWithoutPrefix_IsResolvedInTheDefaultNamespaceWithoutAnyIdType()
     {
         var schema = AssemblyFixture.WrapSchema(Schemas["notation"].Body);
 
         var result = AssemblyFixture.Run(schema, "<e xmlns=\"urn:t\">n</e>");
 
-        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.IsValid).IsTrue();
     }
 
     [Test]

@@ -4,6 +4,7 @@ using System;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Identity;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
@@ -37,8 +38,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// Limitations: memory grows with the number of IDs and unresolved references, bounded only by the size of the input. The value of
 /// an ID, IDREF, or NOTATION is collapsed (leading and trailing white space is dropped) before it is used. An ID that comes from
 /// a default or fixed value is registered like any other (XSD 1.1 allows a value constraint on an ID type). A NOTATION value is
-/// resolved without a namespace context (#604): an unprefixed name is looked up in no namespace, which is where the compatibility
-/// rule of the datatypes specification places notations, and a value with a
+/// resolved without a namespace context (#604): an unprefixed name is looked up in the default namespace in scope of the instance
+/// (none when the driver tracks no scope), and a value with a
 /// bound prefix is not assessed (an unbound one is reported as cvc-resolve-instance). The notation declarations of the schema are
 /// components (#751), so a name that no declaration has in no namespace is reported. An element or attribute that the validator
 /// does not hand to the listeners (a skipped or rejected subtree) takes no part. Under XSD 1.0, every ID attribute after the
@@ -68,6 +69,7 @@ internal sealed class IdListener : ValidationListener
     private int _owner;
     private bool _inAttribute;
     private XsdIssueReporter? _reporter;
+    private INamespaceContext? _namespaces;
     private int _startOrdinal;
     private DocumentLocation _startLocation;
 
@@ -101,6 +103,7 @@ internal sealed class IdListener : ValidationListener
     public override void BeginRun(in ValidationRunContext context)
     {
         _reporter = context.Reporter;
+        _namespaces = context.Namespaces;
         _ids.Clear();
         _pendingNames.Clear();
         _pendingCount = 0;
@@ -338,7 +341,14 @@ internal sealed class IdListener : ValidationListener
             return;
         }
 
-        if (!_schema.TryGet(XsdComponentKind.Notation, new XPathQName(string.Empty, token.ToString()), out _))
+        // An unprefixed name belongs to the default namespace in scope (Datatypes 1.1, 4.1.3, QName and NOTATION value mapping).
+        var space = string.Empty;
+        if (_namespaces is not null && _namespaces.TryResolvePrefix([], out var declared) && declared is not null)
+        {
+            space = declared;
+        }
+
+        if (!_schema.TryGet(XsdComponentKind.Notation, new XPathQName(space, token.ToString()), out _))
         {
             _reporter!.Report(
                 DatatypeRule,

@@ -33,6 +33,7 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <para>
 /// The hash is exact for every datatype except <c>QName</c> and <c>NOTATION</c>: date and time values hash by their instant on the
 /// timeline (timezone offsets folded in), durations by months and seconds, and binary values by their octets.
+/// In 1.1 a list of one item equals the atomic value of its item.
 /// Limitations: <c>QName</c> and <c>NOTATION</c> values are compared by
 /// their collapsed text because no namespace context reaches the listener (#604).
 /// </para>
@@ -49,6 +50,7 @@ internal sealed class ValueSpace
     private readonly ISimpleValueAssessor _assessor;
     private readonly Dictionary<string, XsdBuiltInType> _builtIns = new(StringComparer.Ordinal);
     private readonly XsdBuiltInType _string;
+    private readonly XsdVersion _version;
 
     /// <summary>Initializes a new instance of the <see cref="ValueSpace"/> class.</summary>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
@@ -60,6 +62,7 @@ internal sealed class ValueSpace
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XsdVersion.V11);
 
         _assessor = assessor;
+        _version = version;
         var types = XsdBuiltInTypes.For(version);
         for (var i = 0; i < types.Count; i++)
         {
@@ -84,6 +87,12 @@ internal sealed class ValueSpace
         if (shape.Primitive is not null)
         {
             return HashAtomic(shape, lexical);
+        }
+
+        // Structures 1.1: a list of one item is equal to the atomic value of its item, so it hashes like the item.
+        if (_version == XsdVersion.V11 && IsSingleItem(lexical, out var single))
+        {
+            return Hash(shape.Item ?? _string, lexical.Slice(single.Offset, single.Length));
         }
 
         var hash = FnvOffset;
@@ -111,7 +120,22 @@ internal sealed class ValueSpace
         var second = Resolve(typeB, b);
         if (first.Primitive is null || second.Primitive is null)
         {
-            return first.Primitive is null && second.Primitive is null && SameItems(first.Item, a, second.Item, b);
+            if (first.Primitive is null && second.Primitive is null)
+            {
+                return SameItems(first.Item, a, second.Item, b);
+            }
+
+            // Structures 1.1: a list of one item is equal to the atomic value that its item is equal to.
+            if (_version != XsdVersion.V11)
+            {
+                return false;
+            }
+
+            return first.Primitive is null
+                ? IsSingleItem(a, out var itemA)
+                    && AreEqual(first.Item ?? _string, a.Slice(itemA.Offset, itemA.Length), typeB, b)
+                : IsSingleItem(b, out var itemB)
+                    && AreEqual(typeA, a, second.Item ?? _string, b.Slice(itemB.Offset, itemB.Length));
         }
 
         return string.Equals(first.Primitive.Name, second.Primitive.Name, StringComparison.Ordinal)
@@ -234,6 +258,12 @@ internal sealed class ValueSpace
             default:
                 return SameTokens(a, b);
         }
+    }
+
+    private static bool IsSingleItem(ReadOnlySpan<char> lexical, out TextRange item)
+    {
+        var cursor = new XsdListCursor(new TextRange(0, lexical.Length));
+        return cursor.TryNext(lexical, out item) && !cursor.TryNext(lexical, out _);
     }
 
     // The same white space separated tokens, which is the text after collapsing.

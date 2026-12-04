@@ -155,7 +155,7 @@ internal sealed partial class StreamingValidator
     private XPathWorkBudget WorkBudget => _workBudget ??= new XPathWorkBudget(ValidationRunContext.XPathWorkLimit);
 
     private void Begin(ValidationListener listener) =>
-        listener.BeginRun(new ValidationRunContext(_limits, Names, _reporter, WorkBudget, _cancellationToken));
+        listener.BeginRun(new ValidationRunContext(_limits, Names, _reporter, WorkBudget, _scope, _cancellationToken));
 
     private void Distribute(List<ValidationListener> all)
     {
