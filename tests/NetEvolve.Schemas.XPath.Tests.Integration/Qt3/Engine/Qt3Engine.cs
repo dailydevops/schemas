@@ -25,7 +25,7 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// that does not load, and an unexpected exception all give a not-bound result with its own reason, which fails every active case.
 /// </para>
 /// <para>
-/// Limitations: the prefixes <c>xs</c>, <c>xsi</c> and <c>fn</c> are declared in every static context, the implicit timezone and the
+/// Limitations: the prefixes <c>xs</c>, <c>xsi</c>, <c>fn</c>, <c>math</c>, <c>map</c> and <c>array</c> are declared in every static context, the implicit timezone and the
 /// clock are the defaults of the library, and the static base URI is absent unless the environment gives one, so that a result never
 /// depends on the checkout path. Source documents are loaded with their internal document type declaration processed and are not
 /// validated.
@@ -153,7 +153,10 @@ internal sealed class Qt3Engine : IQt3Engine
             .Default.ToBuilder()
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
             .WithNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
-            .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions");
+            .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions")
+            .WithNamespace("math", "http://www.w3.org/2005/xpath-functions/math")
+            .WithNamespace("map", "http://www.w3.org/2005/xpath-functions/map")
+            .WithNamespace("array", "http://www.w3.org/2005/xpath-functions/array");
         foreach (var binding in environment.Namespaces)
         {
             _ =
