@@ -2332,6 +2332,21 @@ Documented limitation: the XSD 1.0 mode resolves the escapes `\p{..}`, `\P{..}`,
 msMeta-Regex_w3c/1.0/reZ003v/reZ003v.v
 ```
 
+## Known failures of the suite that are documented deviations
+
+The two cases below are known failures of the instance tests of XSD 1.0 and not differences to System.Xml.Schema: both engines accept the instance, so they have no entry in the data file and no case list here ([#1511](https://github.com/dailydevops/schemas/issues/1511)).
+
+### Circular redefinitions that the suite expects to be invalid
+
+The schema documents of `schU4` and `schU5` of `msMeta-Schema_w3c` redefine the same component in a circle. This library builds the schema with the redefinition of the outermost document and supersedes the others, and the instance is valid. The suite expects `invalid`.
+
+The deviation is accepted: the suite itself says that implementations may reasonably differ, because the specification does not say what several redefinitions of one component in a circle mean (XSD 1.0 Part 1, 4.2.2, src-redefine), and the working group marked the schema tests of these groups indeterminate (bugzilla 4136). The instances are valid under every redefinition in the circle, so the verdict of this library is correct under every reading. The cases are not bugs.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library and System.Xml.Schema report `valid`
+- Specification: XSD 1.0 Part 1, 4.2.2 (src-redefine) and 5.2
+- Cases: 2 (`msMeta-Schema_w3c/1.0/schU4/schU4.i` and `msMeta-Schema_w3c/1.0/schU5/schU5.i`, known-failures list of the instance tests, issue #1511)
+- Related: `schU3.i` is a verdict difference to the baseline, see [Circular redefinitions that the suite judges against the outermost redefinition](#circular-redefinitions-that-the-suite-judges-against-the-outermost-redefinition)
+
 ## Position differences: equivalent
 
 ### Same issues on the same lines, different columns
