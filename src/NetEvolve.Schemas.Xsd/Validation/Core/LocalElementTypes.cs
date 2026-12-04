@@ -43,11 +43,16 @@ internal static class LocalElementTypes
         if (term is ElementDeclaration element)
         {
             types ??= [];
+            var elementType = element.TypeDefinition ?? ComplexTypeDefinition.AnyType;
+#if NETSTANDARD2_0
+            // Dictionary.TryAdd does not exist on netstandard2.0: two lookups instead of one.
             if (!types.ContainsKey(element.Name))
             {
-                types[element.Name] = element.TypeDefinition ?? ComplexTypeDefinition.AnyType;
+                types[element.Name] = elementType;
             }
-
+#else
+            _ = types.TryAdd(element.Name, elementType);
+#endif
             return;
         }
 
