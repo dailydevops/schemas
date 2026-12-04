@@ -36,6 +36,8 @@ internal sealed class DatePicture
         result = null;
         var parts = new List<object>();
         var literal = new StringBuilder();
+        // A stripped marker is never longer than the picture.
+        var scratch = picture.Length <= 256 ? stackalloc char[256] : new char[picture.Length].AsSpan();
         var i = 0;
         while (i < picture.Length)
         {
@@ -64,7 +66,7 @@ internal sealed class DatePicture
                     return false;
                 }
 
-                if (!TryParseMarker(Strip(picture.Substring(i + 1, end - i - 1)), out var marker, out problem))
+                if (!TryParseMarker(Strip(picture.AsSpan(i + 1, end - i - 1), scratch), out var marker, out problem))
                 {
                     return false;
                 }
@@ -95,21 +97,22 @@ internal sealed class DatePicture
         return true;
     }
 
-    private static string Strip(string text)
+    // The white space inside a marker is ignored; the stripped text goes to the buffer, which the picture length always fits.
+    private static ReadOnlySpan<char> Strip(ReadOnlySpan<char> text, Span<char> buffer)
     {
-        var builder = new StringBuilder(text.Length);
+        var length = 0;
         foreach (var c in text)
         {
             if (!char.IsWhiteSpace(c))
             {
-                _ = builder.Append(c);
+                buffer[length++] = c;
             }
         }
 
-        return builder.ToString();
+        return buffer.Slice(0, length);
     }
 
-    private static bool TryParseMarker(string text, out Marker? marker, out string? problem)
+    private static bool TryParseMarker(ReadOnlySpan<char> text, out Marker? marker, out string? problem)
     {
         marker = null;
         if (text.Length == 0 || Components.AsSpan().IndexOf(text[0]) < 0)
@@ -119,12 +122,12 @@ internal sealed class DatePicture
         }
 
         var component = text[0];
-        var rest = text.Substring(1);
+        var rest = text.Slice(1);
         int min = 0,
             max = 0;
         var hasWidth = false;
-        var comma = rest.AsSpan().LastIndexOf(',');
-        if (comma >= 0 && TryParseWidth(rest.Substring(comma + 1), out min, out max, out var widthProblem))
+        var comma = rest.LastIndexOf(',');
+        if (comma >= 0 && TryParseWidth(rest.Slice(comma + 1), out min, out max, out var widthProblem))
         {
             if (widthProblem is not null)
             {
@@ -133,7 +136,7 @@ internal sealed class DatePicture
             }
 
             hasWidth = true;
-            rest = rest.Substring(0, comma);
+            rest = rest.Slice(0, comma);
         }
 
         SplitModifiers(rest, out var first, out var second);
@@ -143,7 +146,7 @@ internal sealed class DatePicture
             Min = min,
             Max = max,
             HasWidth = hasWidth,
-            Traditional = second.AsSpan().IndexOf('t') >= 0,
+            Traditional = second.IndexOf('t') >= 0,
         };
         if (!TryParsePresentation(created, first, second, out problem))
         {
@@ -155,20 +158,21 @@ internal sealed class DatePicture
     }
 
     // The width modifier is the text after the last comma when it reads min or min-max, each a positive integer or an asterisk.
-    private static bool TryParseWidth(string text, out int min, out int max, out string? problem)
+    private static bool TryParseWidth(ReadOnlySpan<char> text, out int min, out int max, out string? problem)
     {
         min = 0;
         max = 0;
         problem = null;
-        var dash = text.AsSpan().IndexOf('-');
-        var minText = dash < 0 ? text : text.Substring(0, dash);
-        var maxText = dash < 0 ? null : text.Substring(dash + 1);
-        if (!IsWidthPart(minText) || (maxText is not null && !IsWidthPart(maxText)))
+        var dash = text.IndexOf('-');
+        var minText = dash < 0 ? text : text.Slice(0, dash);
+        var hasMax = dash >= 0;
+        var maxText = hasMax ? text.Slice(dash + 1) : ReadOnlySpan<char>.Empty;
+        if (!IsWidthPart(minText) || (hasMax && !IsWidthPart(maxText)))
         {
             return false;
         }
 
-        if (!ReadWidth(minText, out min) || (maxText is not null && !ReadWidth(maxText, out max)))
+        if (!ReadWidth(minText, out min) || (hasMax && !ReadWidth(maxText, out max)))
         {
             problem = "A width modifier of the picture string is not a positive integer of at most 1,000.";
         }
@@ -180,9 +184,9 @@ internal sealed class DatePicture
         return true;
     }
 
-    private static bool IsWidthPart(string text)
+    private static bool IsWidthPart(ReadOnlySpan<char> text)
     {
-        if (text == "*")
+        if (text.Length == 1 && text[0] == '*')
         {
             return true;
         }
@@ -206,45 +210,56 @@ internal sealed class DatePicture
     // A width is a pad width and an exponent: the cap keeps a picture from allocating or computing without bound.
     private const int MaxWidth = 1_000;
 
-    private static bool ReadWidth(string text, out int value)
+    private static bool ReadWidth(ReadOnlySpan<char> text, out int value)
     {
         value = 0;
-        return text == "*"
-            || (
-                int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value)
-                && value is > 0 and <= MaxWidth
-            );
+        if (text.Length == 1 && text[0] == '*')
+        {
+            return true;
+        }
+
+        // The text is all ASCII digits (IsWidthPart); a width beyond the cap is rejected before the sum can overflow.
+        foreach (var c in text)
+        {
+            value = (value * 10) + (c - '0');
+            if (value > MaxWidth)
+            {
+                return false;
+            }
+        }
+
+        return value > 0;
     }
 
     // The presentation modifier is a first modifier (the format token) and an optional second one: c or o with an optional variation
-    // in parentheses, and a or t. A lone a or t is a format token.
-    private static void SplitModifiers(string text, out string first, out string second)
+    // in parentheses, and a or t. A lone a or t is a format token. The second modifier is always the end of the text.
+    private static void SplitModifiers(
+        ReadOnlySpan<char> text,
+        out ReadOnlySpan<char> first,
+        out ReadOnlySpan<char> second
+    )
     {
-        var tail = string.Empty;
+        var whole = text;
         if (text.Length > 1 && text[text.Length - 1] is 'a' or 't')
         {
-            tail = text.Substring(text.Length - 1);
-            text = text.Substring(0, text.Length - 1);
+            text = text.Slice(0, text.Length - 1);
         }
 
-        var ordinal = string.Empty;
         if (text.Length > 0 && text[text.Length - 1] == ')')
         {
-            var open = text.AsSpan().LastIndexOf('(');
+            var open = text.LastIndexOf('(');
             if (open > 0 && text[open - 1] is 'c' or 'o')
             {
-                ordinal = text.Substring(open - 1);
-                text = text.Substring(0, open - 1);
+                text = text.Slice(0, open - 1);
             }
         }
         else if (text.Length > 0 && text[text.Length - 1] is 'c' or 'o')
         {
-            ordinal = text.Substring(text.Length - 1);
-            text = text.Substring(0, text.Length - 1);
+            text = text.Slice(0, text.Length - 1);
         }
 
         first = text;
-        second = ordinal + tail;
+        second = whole.Slice(text.Length);
     }
 
     private static string DefaultToken(char component) =>
@@ -257,11 +272,16 @@ internal sealed class DatePicture
             _ => "1",
         };
 
-    private static bool TryParsePresentation(Marker marker, string first, string second, out string? problem)
+    private static bool TryParsePresentation(
+        Marker marker,
+        ReadOnlySpan<char> first,
+        ReadOnlySpan<char> second,
+        out string? problem
+    )
     {
         problem = null;
         var component = marker.Component;
-        var token = first.Length == 0 ? DefaultToken(component) : first;
+        var token = first.Length == 0 ? DefaultToken(component).AsSpan() : first;
         var name = token switch
         {
             "N" => NameStyle.Upper,
@@ -284,17 +304,17 @@ internal sealed class DatePicture
 
         if (name != NameStyle.None)
         {
-            token = DefaultToken(component);
+            token = DefaultToken(component).AsSpan();
         }
 
         if (component is 'Z' or 'z')
         {
-            marker.Military = component == 'Z' && token == "Z";
-            marker.Zone = ZonePattern.Parse(token);
+            marker.Military = component == 'Z' && token.SequenceEqual("Z".AsSpan());
+            marker.Zone = ZonePattern.Parse(token.ToString());
             return true;
         }
 
-        if (!IntegerPicture.TryParse($"{token};{second}", out var picture, out problem))
+        if (!IntegerPicture.TryParse(token.ToString(), second, out var picture, out problem))
         {
             return false;
         }

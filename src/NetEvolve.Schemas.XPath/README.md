@@ -201,7 +201,7 @@ The recursion depth is configurable through `XPathStaticContext.Builder.WithMaxR
 
 ### Benchmarks
 
-The benchmark classes live in `benchmarks/NetEvolve.Schemas.Benchmarks/XPath`, and the recorded targets are in [`benchmarks/targets/xpath.json`](https://github.com/dailydevops/schemas/blob/main/benchmarks/targets/xpath.json). The gate that compares a run with the targets is described in the [benchmark targets readme](https://github.com/dailydevops/schemas/blob/main/benchmarks/targets/README.md). The figures are the targets of main at the time of writing: the recorded mean and the allocation per operation of one benchmark invocation. The ratio is the recorded mean divided by the mean of the `System.Xml` baseline of the same class, where a baseline exists.
+The benchmark classes live in `benchmarks/NetEvolve.Schemas.Benchmarks/XPath`, and the recorded targets are in [`benchmarks/targets/xpath.json`](https://github.com/dailydevops/schemas/blob/main/benchmarks/targets/xpath.json) and, for the formatting functions and the JSON number parsing, in [`benchmarks/targets/xpath-formatting.json`](https://github.com/dailydevops/schemas/blob/main/benchmarks/targets/xpath-formatting.json). The gate that compares a run with the targets is described in the [benchmark targets readme](https://github.com/dailydevops/schemas/blob/main/benchmarks/targets/README.md). The figures are the targets of main at the time of writing: the recorded mean and the allocation per operation of one benchmark invocation. The ratio is the recorded mean divided by the mean of the `System.Xml` baseline of the same class, where a baseline exists.
 
 | Benchmark | Mean | Allocated | Ratio to `System.Xml` |
 | --- | ---: | ---: | ---: |

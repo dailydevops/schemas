@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 
+using System;
 using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -52,8 +54,11 @@ internal static class NumericPromotion
     /// <summary>Rounds the exact value of a decimal once to <c>xs:float</c>, through its lexical form and not through a double: the one step that the promotion and the cast of a decimal to a float share.</summary>
     /// <param name="number">The decimal.</param>
     /// <returns>The float; the result is a failure when the lexical form is beyond the digit cap of the datatype layer, and its value is then zero.</returns>
-    internal static ParseResult<float> DecimalToSingle(XsdDecimal number) =>
-        XsdFloatingPoint.ParseSingle(number.ToString(), XsdVersion.V10);
+    internal static ParseResult<float> DecimalToSingle(XsdDecimal number)
+    {
+        Span<char> buffer = stackalloc char[64];
+        return XsdFloatingPoint.ParseSingle(DecimalText.Format(number, buffer), XsdVersion.V10);
+    }
 
     /// <summary>Promotes a decimal to the nearest <c>xs:float</c>: promotion is not a cast and has no failure status.</summary>
     /// <param name="number">The decimal.</param>

@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Formatting;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -57,6 +58,8 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         "VE",
         "ZR",
     };
+
+    private static readonly PictureCache<DatePicture> Pictures = new();
 
     private readonly bool _xslt20;
     private readonly int _arity;
@@ -125,7 +128,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         }
 
         _ = arguments[1][0].TryGetString(out var text);
-        if (!DatePicture.TryParse(text!, out var picture, out var problem))
+        if (!Pictures.TryGet(text!, DatePicture.TryParse, out var picture, out var problem))
         {
             throw DateFormatErrors.InvalidPicture(_xslt20, problem!);
         }
@@ -172,7 +175,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         }
 
         var name = requested!;
-        string local;
+        ReadOnlySpan<char> local;
         bool namespaced;
         if (name.StartsWith("Q{", StringComparison.Ordinal))
         {
@@ -183,18 +186,18 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             }
 
             namespaced = close > 2;
-            local = name.Substring(close + 1);
+            local = name.AsSpan(close + 1);
         }
         else
         {
             var colon = name.AsSpan().IndexOf(':');
             namespaced = colon >= 0;
-            if (colon >= 0 && !IsNcName(name.Substring(0, colon)))
+            if (colon >= 0 && !IsNcName(name.AsSpan(0, colon)))
             {
                 throw InvalidCalendar(name);
             }
 
-            local = name.Substring(colon + 1);
+            local = name.AsSpan(colon + 1);
         }
 
         if (!IsNcName(local))
@@ -207,12 +210,13 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             return true;
         }
 
-        if (!KnownCalendars.Contains(local))
+        var localName = local.ToString();
+        if (!KnownCalendars.Contains(localName))
         {
             throw InvalidCalendar(name);
         }
 
-        if (!DateCalendars.TryResolve(local, out var resolved))
+        if (!DateCalendars.TryResolve(localName, out var resolved))
         {
             return true;
         }
@@ -227,5 +231,5 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             $"The calendar '{name}' is not a valid name or names no known calendar."
         );
 
-    private static bool IsNcName(string text) => XmlNames.IsNCName(text.AsSpan());
+    private static bool IsNcName(ReadOnlySpan<char> text) => XmlNames.IsNCName(text);
 }

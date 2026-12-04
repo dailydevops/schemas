@@ -369,9 +369,9 @@ internal ref struct JsonParser
             RequireDigits();
         }
 
-        var literal = _text.Substring(start, _position - start);
+        var literal = _text.AsSpan(start, _position - start);
         // The literal is valid JSON, so it parses; an overflow gives the infinity of its sign.
-        var value = XsdFloatingPoint.ParseDouble(literal.AsSpan(), XsdVersion.V10).Value;
+        var value = XsdFloatingPoint.ParseDouble(literal, XsdVersion.V10).Value;
 
         return Leaf(
             "number",
