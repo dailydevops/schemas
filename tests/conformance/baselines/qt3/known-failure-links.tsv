@@ -1,53 +1,53 @@
-app-FunctxFn/functx-fn-doc-available-1	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
+app-FunctxFn/functx-fn-doc-available-1	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#889	Dates and dateTimes beyond the supported year range are accepted.
-fn-collection/collection-001	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-002	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-003	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-004	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-005	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-006	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-007	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-008	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/collection-010	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/fn-collection-4	#61	fn:collection beyond the error case is not supported (FODC0002).
-fn-collection/fn-collection-4d	#61	fn:collection beyond the error case is not supported (FODC0002).
-fn-collection/fn-collection-5	#61	fn:collection beyond the error case is not supported (FODC0002).
-fn-collection/fn-collection-5d	#61	fn:collection beyond the error case is not supported (FODC0002).
-fn-collection/fn-collection-7	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-collection/fn-collection-8	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-doc-available/fn-doc-available-5	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
+fn-collection/collection-001	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-002	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-003	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-004	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-005	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-006	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-007	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-008	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-010	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-4	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-4d	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-5	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-5d	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-7	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/fn-collection-8	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-doc-available/fn-doc-available-5	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-doc/fn-doc-25	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-26	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-27	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-28	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-29	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
-fn-document-uri/fn-document-uri-20	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
-fn-document-uri/fn-document-uri-21	#886	fn:node-name, fn:nilled and fn:document-uri are not available with an argument (XPST0017).
+fn-document-uri/fn-document-uri-20	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
+fn-document-uri/fn-document-uri-21	#2253	fn:document-uri(/) and fn:doc-available(document-uri(/)) do not see the document URI of an environment source.
 fn-element-with-id/fn-element-with-id-1	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-2	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-3	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-4	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-5	#91	fn:element-with-id is not implemented (XPST0017).
-fn-id/K2-SeqIDFunc-10	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
-fn-id/K2-SeqIDFunc-11	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
-fn-id/K2-SeqIDFunc-12	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
-fn-id/K2-SeqIDFunc-13	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
-fn-id/K2-SeqIDFunc-14	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
-fn-id/K2-SeqIDFunc-15	#79	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-10	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-11	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-12	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-13	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-14	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
+fn-id/K2-SeqIDFunc-15	#2258	xml:id attributes are not typed as ID, so fn:id does not find them.
 fn-lower-case/fn-lower-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-fn-max/fn-max-17	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-min/fn-min-17	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-subsequence/cbcl-subsequence-010	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-subsequence/cbcl-subsequence-011	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-subsequence/cbcl-subsequence-012	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-subsequence/cbcl-subsequence-013	#901	The runner skips the compound assertions any-of, all-of and not.
-fn-subsequence/cbcl-subsequence-014	#901	The runner skips the compound assertions any-of, all-of and not.
+fn-max/fn-max-17	#2255	The result of fn:max and fn:min over xs:anyURI values is not typed xs:anyURI.
+fn-min/fn-min-17	#2255	The result of fn:max and fn:min over xs:anyURI values is not typed xs:anyURI.
+fn-subsequence/cbcl-subsequence-010	#2256	fn:subsequence over a very large range hits an engine limit.
+fn-subsequence/cbcl-subsequence-011	#2256	fn:subsequence over a very large range hits an engine limit.
+fn-subsequence/cbcl-subsequence-012	#2256	fn:subsequence over a very large range hits an engine limit.
+fn-subsequence/cbcl-subsequence-013	#2256	fn:subsequence over a very large range hits an engine limit.
+fn-subsequence/cbcl-subsequence-014	#2256	fn:subsequence over a very large range hits an engine limit.
 fn-upper-case/fn-upper-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-op-to/RangeExpr-409c	#639	The evaluation limits reject integers beyond the supported width in a range expression.
-op-to/RangeExpr-409d	#639	The evaluation limits reject integers beyond the supported width in a range expression.
+op-to/RangeExpr-409c	#2257	The evaluation limits reject integers beyond the supported width in a range expression.
+op-to/RangeExpr-409d	#2257	The evaluation limits reject integers beyond the supported width in a range expression.
 prod-CastableExpr/cbcl-castable-date-001	#889	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-date-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#889	Dates and dateTimes beyond the supported year range are accepted.
