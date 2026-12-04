@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -511,7 +512,7 @@ internal ref partial struct ExpressionParser
                 NameTestKind.QualifiedName,
                 null,
                 text.Slice(close + 1).ToString(),
-                text.Slice(2, close - 2).ToString()
+                NormalizeBracedUri(text.Slice(2, close - 2))
             );
         }
 
@@ -527,6 +528,61 @@ internal ref partial struct ExpressionParser
             );
     }
 
+    // XPath 3.0/3.1 section 2: the URI of a URIQualifiedName is whitespace normalized like xs:anyURI
+    // (whiteSpace=collapse): leading and trailing whitespace is removed, inner runs collapse to one space.
+    private static string NormalizeBracedUri(ReadOnlySpan<char> uri)
+    {
+        var trimmed = uri;
+        while (trimmed.Length > 0 && IsUriWhitespace(trimmed[0]))
+        {
+            trimmed = trimmed.Slice(1);
+        }
+
+        while (trimmed.Length > 0 && IsUriWhitespace(trimmed[trimmed.Length - 1]))
+        {
+            trimmed = trimmed.Slice(0, trimmed.Length - 1);
+        }
+
+        var needsRewrite = false;
+        for (var i = 0; i < trimmed.Length; i++)
+        {
+            if (IsUriWhitespace(trimmed[i]) && (trimmed[i] != ' ' || IsUriWhitespace(trimmed[i - 1])))
+            {
+                needsRewrite = true;
+                break;
+            }
+        }
+
+        if (!needsRewrite)
+        {
+            return trimmed.ToString();
+        }
+
+        var builder = new StringBuilder(trimmed.Length);
+        var inRun = false;
+        for (var i = 0; i < trimmed.Length; i++)
+        {
+            if (IsUriWhitespace(trimmed[i]))
+            {
+                if (!inRun)
+                {
+                    _ = builder.Append(' ');
+                }
+
+                inRun = true;
+            }
+            else
+            {
+                _ = builder.Append(trimmed[i]);
+                inRun = false;
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsUriWhitespace(char c) => c is ' ' or '\t' or '\n' or '\r';
+
     private readonly QualifiedName CreateName(XPathToken token)
     {
         var text = TextOf(token);
@@ -538,7 +594,7 @@ internal ref partial struct ExpressionParser
                 token.Span,
                 null,
                 text.Slice(close + 1).ToString(),
-                text.Slice(2, close - 2).ToString()
+                NormalizeBracedUri(text.Slice(2, close - 2))
             );
         }
 
