@@ -115,9 +115,9 @@ internal sealed class SubPicture
     }
 
     /// <summary>Creates the sub-picture of negative values that a picture with one sub-picture implies: the minus sign goes before the prefix.</summary>
-    /// <param name="minusSign">The minus sign of the decimal format.</param>
+    /// <param name="minusSign">The minus sign of the decimal format, the string of one code point.</param>
     /// <returns>A copy with the changed prefix.</returns>
-    public SubPicture WithMinusSign(char minusSign) =>
+    public SubPicture WithMinusSign(string minusSign) =>
         new(
             minusSign + Prefix,
             Suffix,

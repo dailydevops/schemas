@@ -54,7 +54,7 @@ public class HostSlotContractTests
     [Test]
     public async Task HostSlots_DecimalFormatsAndKeys_RoundTripThroughProviders()
     {
-        var format = new XPathDecimalFormat { DecimalSeparator = ',', GroupingSeparator = '.' };
+        var format = new XPathDecimalFormat { DecimalSeparator = ",", GroupingSeparator = "." };
         var slots = new XPathHostSlots { DecimalFormats = new FakeDecimalFormats(format), Keys = new FakeKeys() };
         var name = new XPathQName("", "k");
 
@@ -65,7 +65,7 @@ public class HostSlotContractTests
             .That(slots.Keys!.TryLookup(name, XdmSequence.Create(XdmItem.FromString("v")), node, false, out var nodes))
             .IsTrue();
         await Assert.That(nodes.IsEmpty).IsTrue();
-        await Assert.That(new XPathDecimalFormat().DecimalSeparator).IsEqualTo('.');
+        await Assert.That(new XPathDecimalFormat().DecimalSeparator).IsEqualTo(".");
     }
 
     [Test]

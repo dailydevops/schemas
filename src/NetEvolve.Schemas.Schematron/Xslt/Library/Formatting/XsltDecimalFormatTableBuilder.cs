@@ -128,28 +128,28 @@ internal sealed class XsltDecimalFormatTableBuilder
         switch (attribute)
         {
             case 0:
-                format.DecimalSeparator = value[0];
+                format.DecimalSeparator = value;
                 break;
             case 1:
-                format.GroupingSeparator = value[0];
+                format.GroupingSeparator = value;
                 break;
             case 2:
-                format.Percent = value[0];
+                format.Percent = value;
                 break;
             case 3:
-                format.PerMille = value[0];
+                format.PerMille = value;
                 break;
             case 4:
-                format.ZeroDigit = value[0];
+                format.ZeroDigit = value;
                 break;
             case 5:
-                format.Digit = value[0];
+                format.Digit = value;
                 break;
             case 6:
-                format.PatternSeparator = value[0];
+                format.PatternSeparator = value;
                 break;
             case 7:
-                format.MinusSign = value[0];
+                format.MinusSign = value;
                 break;
             case 8:
                 format.Infinity = value;
@@ -158,7 +158,7 @@ internal sealed class XsltDecimalFormatTableBuilder
                 format.NaN = value;
                 break;
             default:
-                format.ExponentSeparator = value[0];
+                format.ExponentSeparator = value;
                 break;
         }
     }

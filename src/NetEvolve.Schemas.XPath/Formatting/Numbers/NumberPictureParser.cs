@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Formatting.Numbers;
 
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 /// <summary>
 /// The analysis phase of <c>format-number</c>: it checks a picture string against the rules of one rule set and derives the variables of
@@ -50,7 +51,8 @@ internal static class NumberPictureParser
         ArgumentNullException.ThrowIfNull(format);
 
         result = null;
-        var separator = picture.AsSpan().IndexOf(format.PatternSeparator);
+        var separatorText = format.PatternSeparatorText.AsSpan();
+        var separator = picture.AsSpan().IndexOf(separatorText);
         if (separator < 0)
         {
             if (!TryParseSub(picture.AsSpan(), format, rules, out var only, out problem))
@@ -58,11 +60,11 @@ internal static class NumberPictureParser
                 return false;
             }
 
-            result = new NumberPicture(only!, only!.WithMinusSign(format.MinusSign));
+            result = new NumberPicture(only!, only!.WithMinusSign(format.MinusSignText));
             return true;
         }
 
-        if (picture.AsSpan(separator + 1).IndexOf(format.PatternSeparator) >= 0)
+        if (picture.AsSpan(separator + separatorText.Length).IndexOf(separatorText) >= 0)
         {
             problem = "A picture string must not contain more than one pattern separator.";
             return false;
@@ -70,7 +72,13 @@ internal static class NumberPictureParser
 
         if (
             !TryParseSub(picture.AsSpan(0, separator), format, rules, out var positive, out problem)
-            || !TryParseSub(picture.AsSpan(separator + 1), format, rules, out var negative, out problem)
+            || !TryParseSub(
+                picture.AsSpan(separator + separatorText.Length),
+                format,
+                rules,
+                out var negative,
+                out problem
+            )
         )
         {
             return false;
@@ -90,9 +98,14 @@ internal static class NumberPictureParser
     {
         sub = null;
         var xpath31 = rules == NumberPictureRules.Xpath31;
+
+        // The picture is read by code point: a surrogate pair is one character, a lone surrogate stands for itself.
+        scoped Span<int> points;
+        points = text.Length <= StackLimit ? stackalloc int[text.Length] : new int[text.Length];
+        points = points.Slice(0, DecodeCodePoints(text, points));
         scoped Span<byte> kinds;
-        kinds = text.Length <= StackLimit ? stackalloc byte[text.Length] : new byte[text.Length];
-        Classify(text, kinds, format, xpath31);
+        kinds = points.Length <= StackLimit ? stackalloc byte[points.Length] : new byte[points.Length];
+        Classify(points, kinds, format, xpath31);
         var exponentCount = xpath31 ? ResolveExponentSeparators(kinds) : 0;
         if (!TryFindActiveRange(kinds, exponentCount, out var first, out var last, out problem))
         {
@@ -100,8 +113,8 @@ internal static class NumberPictureParser
         }
 
         // Everything outside the active range is the prefix and the suffix.
-        var prefix = text.Slice(0, first).ToString();
-        var suffix = text.Slice(last + 1).ToString();
+        var prefix = Encode(points.Slice(0, first));
+        var suffix = Encode(points.Slice(last + 1));
         if (!TryReadScale(prefix, suffix, format, out var multiplier, out problem))
         {
             return false;
@@ -215,7 +228,37 @@ internal static class NumberPictureParser
         return true;
     }
 
-    private static void Classify(ReadOnlySpan<char> text, Span<byte> kinds, DecimalFormatModel format, bool xpath31)
+    private static int DecodeCodePoints(ReadOnlySpan<char> text, Span<int> points)
+    {
+        var count = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                points[count++] = char.ConvertToUtf32(text[i], text[i + 1]);
+                i++;
+            }
+            else
+            {
+                points[count++] = text[i];
+            }
+        }
+
+        return count;
+    }
+
+    private static string Encode(ReadOnlySpan<int> points)
+    {
+        var builder = new StringBuilder(points.Length);
+        foreach (var point in points)
+        {
+            _ = point < 0x10000 ? builder.Append((char)point) : builder.Append(char.ConvertFromUtf32(point));
+        }
+
+        return builder.ToString();
+    }
+
+    private static void Classify(ReadOnlySpan<int> text, Span<byte> kinds, DecimalFormatModel format, bool xpath31)
     {
         for (var i = 0; i < text.Length; i++)
         {
@@ -294,12 +337,20 @@ internal static class NumberPictureParser
         return true;
     }
 
-    private static int Count(string text, char c)
+    // The number of times a code point occurs in a text of code units; a lone surrogate counts as itself.
+    private static int Count(string text, int codePoint)
     {
         var count = 0;
         for (var i = 0; i < text.Length; i++)
         {
-            count += text[i] == c ? 1 : 0;
+            int point = text[i];
+            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                point = char.ConvertToUtf32(text[i], text[i + 1]);
+                i++;
+            }
+
+            count += point == codePoint ? 1 : 0;
         }
 
         return count;

@@ -48,8 +48,19 @@ public class DecimalFormatTableTests
 
         await Assert.That(ok).IsTrue();
         await Assert.That(table.Count).IsEqualTo(2);
-        await Assert.That(Get(table, default).Percent).IsEqualTo('p');
-        await Assert.That(Get(table, Name("ch")).Percent).IsEqualTo('q');
+        await Assert.That(Get(table, default).Percent).IsEqualTo("p");
+        await Assert.That(Get(table, Name("ch")).Percent).IsEqualTo("q");
+    }
+
+    [Test]
+    public async Task Build_ZeroDigitBeyondTheBasicMultilingualPlane_ReachesTheDecimalFormatAsASurrogatePair()
+    {
+        var fixture = new FormatFixture();
+
+        var (ok, table) = Build(fixture, (1, F(null, 10, "zero-digit", "\U0001D7CE")));
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(Get(table, default).ZeroDigit).IsEqualTo("\U0001D7CE");
     }
 
     [Test]
@@ -123,14 +134,14 @@ public class DecimalFormatTableTests
 
         var format = Get(table, Name("all"));
         await Assert.That(ok).IsTrue();
-        await Assert.That(format.DecimalSeparator).IsEqualTo(',');
-        await Assert.That(format.GroupingSeparator).IsEqualTo('.');
-        await Assert.That(format.Percent).IsEqualTo('p');
-        await Assert.That(format.PerMille).IsEqualTo('m');
-        await Assert.That(format.ZeroDigit).IsEqualTo('٠');
-        await Assert.That(format.Digit).IsEqualTo('_');
-        await Assert.That(format.PatternSeparator).IsEqualTo('|');
-        await Assert.That(format.MinusSign).IsEqualTo('~');
+        await Assert.That(format.DecimalSeparator).IsEqualTo(",");
+        await Assert.That(format.GroupingSeparator).IsEqualTo(".");
+        await Assert.That(format.Percent).IsEqualTo("p");
+        await Assert.That(format.PerMille).IsEqualTo("m");
+        await Assert.That(format.ZeroDigit).IsEqualTo("٠");
+        await Assert.That(format.Digit).IsEqualTo("_");
+        await Assert.That(format.PatternSeparator).IsEqualTo("|");
+        await Assert.That(format.MinusSign).IsEqualTo("~");
         await Assert.That(format.Infinity).IsEqualTo("inf");
         await Assert.That(format.NaN).IsEqualTo("none");
     }
@@ -150,8 +161,8 @@ public class DecimalFormatTableTests
         var format = Get(table, Name("ch"));
         await Assert.That(ok).IsTrue();
         await Assert.That(table.Count).IsEqualTo(1);
-        await Assert.That(format.DecimalSeparator).IsEqualTo(',');
-        await Assert.That(format.GroupingSeparator).IsEqualTo('.');
+        await Assert.That(format.DecimalSeparator).IsEqualTo(",");
+        await Assert.That(format.GroupingSeparator).IsEqualTo(".");
     }
 
     [Test]
@@ -167,7 +178,7 @@ public class DecimalFormatTableTests
 
         await Assert.That(ok).IsTrue();
         await Assert.That(fixture.Problems.Problems).IsEmpty();
-        await Assert.That(Get(table, Name("ch")).DecimalSeparator).IsEqualTo(',');
+        await Assert.That(Get(table, Name("ch")).DecimalSeparator).IsEqualTo(",");
     }
 
     [Test]
@@ -268,8 +279,8 @@ public class DecimalFormatTableTests
         await Assert.That(okLowFirst).IsTrue();
         await Assert.That(okHighFirst).IsTrue();
         await Assert.That(fixture.Problems.Problems).IsEmpty();
-        await Assert.That(Get(lowFirst, Name("ch")).DecimalSeparator).IsEqualTo('!');
-        await Assert.That(Get(highFirst, Name("ch")).DecimalSeparator).IsEqualTo('!');
+        await Assert.That(Get(lowFirst, Name("ch")).DecimalSeparator).IsEqualTo("!");
+        await Assert.That(Get(highFirst, Name("ch")).DecimalSeparator).IsEqualTo("!");
     }
 
     // A lower precedence still gives the attributes that the higher one does not set.
@@ -286,8 +297,8 @@ public class DecimalFormatTableTests
 
         var format = Get(table, Name("ch"));
         await Assert.That(ok).IsTrue();
-        await Assert.That(format.DecimalSeparator).IsEqualTo('!');
-        await Assert.That(format.GroupingSeparator).IsEqualTo('.');
+        await Assert.That(format.DecimalSeparator).IsEqualTo("!");
+        await Assert.That(format.GroupingSeparator).IsEqualTo(".");
     }
 
     // "Unless there is another definition of the same attribute with higher import precedence": the conflict below is overruled.
@@ -305,7 +316,7 @@ public class DecimalFormatTableTests
 
         await Assert.That(ok).IsTrue();
         await Assert.That(fixture.Problems.Problems).IsEmpty();
-        await Assert.That(Get(table, Name("ch")).DecimalSeparator).IsEqualTo('?');
+        await Assert.That(Get(table, Name("ch")).DecimalSeparator).IsEqualTo("?");
     }
 
     // The conflict of the top precedence stays a conflict, also when a lower precedence has a third value.

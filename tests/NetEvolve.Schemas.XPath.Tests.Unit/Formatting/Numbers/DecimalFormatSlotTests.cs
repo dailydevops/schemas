@@ -14,7 +14,7 @@ public class DecimalFormatSlotTests
     private static FormatNumberHarness.Formats Swiss() =>
         new FormatNumberHarness.Formats().Add(
             "ch",
-            new XPathDecimalFormat { GroupingSeparator = 'ʹ', DecimalSeparator = '·' }
+            new XPathDecimalFormat { GroupingSeparator = "ʹ", DecimalSeparator = "·" }
         );
 
     // A named decimal format placed in the slot is the one used (Functions and Operators 3.1, 4.7.2: the format of the name).
@@ -76,7 +76,7 @@ public class DecimalFormatSlotTests
     {
         var formats = new FormatNumberHarness.Formats().Add(
             string.Empty,
-            new XPathDecimalFormat { GroupingSeparator = '.', DecimalSeparator = ',' }
+            new XPathDecimalFormat { GroupingSeparator = ".", DecimalSeparator = "," }
         );
 
         await Assert
@@ -93,7 +93,7 @@ public class DecimalFormatSlotTests
     {
         var formats = new FormatNumberHarness.Formats().Add(
             string.Empty,
-            new XPathDecimalFormat { GroupingSeparator = '.', DecimalSeparator = ',' }
+            new XPathDecimalFormat { GroupingSeparator = ".", DecimalSeparator = "," }
         );
 
         await Assert
@@ -106,10 +106,10 @@ public class DecimalFormatSlotTests
     public async Task Name_InXPath3_IsTrimmedAndMayBeAUriQualifiedName()
     {
         var formats = new FormatNumberHarness.Formats()
-            .Add("ch", new XPathDecimalFormat { GroupingSeparator = 'ʹ', DecimalSeparator = '·' })
+            .Add("ch", new XPathDecimalFormat { GroupingSeparator = "ʹ", DecimalSeparator = "·" })
             .Add(
                 new XPathQName("urn:x", "fmt"),
-                new XPathDecimalFormat { GroupingSeparator = '.', DecimalSeparator = ',' }
+                new XPathDecimalFormat { GroupingSeparator = ".", DecimalSeparator = "," }
             );
 
         await Assert
@@ -167,8 +167,8 @@ public class DecimalFormatSlotTests
     public async Task InvalidFormat_FromTheSlot_IsTheCodedPictureError()
     {
         var formats = new FormatNumberHarness.Formats()
-            .Add("clash", new XPathDecimalFormat { Percent = '.' })
-            .Add("zero", new XPathDecimalFormat { ZeroDigit = 'a' });
+            .Add("clash", new XPathDecimalFormat { Percent = "." })
+            .Add("zero", new XPathDecimalFormat { ZeroDigit = "a" });
 
         await Assert.That(FormatNumberHarness.Xpath31("integer:5", "0", "clash", formats)).IsEqualTo("error:FODF1310");
         await Assert.That(FormatNumberHarness.Xslt20("integer:5", "0", "clash", formats)).IsEqualTo("error:XTDE1310");
@@ -181,8 +181,8 @@ public class DecimalFormatSlotTests
     public async Task ZeroDigit_MustBeTheZeroOfADigitFamily()
     {
         var formats = new FormatNumberHarness.Formats()
-            .Add("ar", new XPathDecimalFormat { ZeroDigit = '٠' })
-            .Add("one", new XPathDecimalFormat { ZeroDigit = '١' });
+            .Add("ar", new XPathDecimalFormat { ZeroDigit = "٠" })
+            .Add("one", new XPathDecimalFormat { ZeroDigit = "١" });
 
         await Assert.That(FormatNumberHarness.Xpath31("integer:5", "٠", "ar", formats)).IsEqualTo("٥");
         await Assert.That(FormatNumberHarness.Xpath31("integer:5", "١", "one", formats)).IsEqualTo("error:FODF1310");
@@ -190,15 +190,17 @@ public class DecimalFormatSlotTests
 
     // The check reads the pinned Unicode tables: the first character of a run of ten Nd characters is a zero, the others and a character outside any run are not.
     [Test]
-    [Arguments('0', true)]
-    [Arguments('٠', true)]
-    [Arguments('۰', true)]
-    [Arguments('０', true)]
-    [Arguments('٩', false)]
-    [Arguments('۱', false)]
-    [Arguments('９', false)]
-    [Arguments('a', false)]
-    public async Task ZeroDigit_IsTheFirstCharacterOfARunOfTenDigits(char candidate, bool valid)
+    [Arguments("0", true)]
+    [Arguments("٠", true)]
+    [Arguments("۰", true)]
+    [Arguments("０", true)]
+    [Arguments("٩", false)]
+    [Arguments("۱", false)]
+    [Arguments("９", false)]
+    [Arguments("a", false)]
+    [Arguments("\U0001D7CE", true)]
+    [Arguments("\U0001D7CF", false)]
+    public async Task ZeroDigit_IsTheFirstCharacterOfARunOfTenDigits(string candidate, bool valid)
     {
         var formats = new FormatNumberHarness.Formats().Add("f", new XPathDecimalFormat { ZeroDigit = candidate });
         var picture = $"{candidate}.{candidate}";

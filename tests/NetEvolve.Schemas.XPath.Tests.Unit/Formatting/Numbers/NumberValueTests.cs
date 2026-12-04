@@ -134,7 +134,7 @@ public class NumberValueTests
             {
                 Infinity = "∞",
                 NaN = "n/a",
-                MinusSign = '−',
+                MinusSign = "−",
             }
         );
 
