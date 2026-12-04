@@ -177,7 +177,4 @@ public sealed class SpanInterningNameTable : XmlNameTable
             Insert(_hashes[i], i);
         }
     }
-
-    // Unseeded hash kept for the concurrent table and its snapshots, which do not take a per-instance seed.
-    internal static int Fnv1a(ReadOnlySpan<char> text) => HashSeed.Fnv1a(text, 0);
 }

@@ -22,6 +22,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 public sealed class ConcurrentNameTable : XmlNameTable
 {
     private readonly int _maxDistinctNames;
+    private readonly uint _seed;
     private readonly object _gate = new();
     private NameTableState _state;
     private int _count;
@@ -32,20 +33,30 @@ public sealed class ConcurrentNameTable : XmlNameTable
     /// <param name="initialCapacity">The number of names the table holds before it first grows; at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxDistinctNames"/> or <paramref name="initialCapacity"/> is less than one.</exception>
     public ConcurrentNameTable(int maxDistinctNames, int initialCapacity = 64)
+        : this(maxDistinctNames, initialCapacity, null) { }
+
+    /// <summary>Initializes a new instance of the <see cref="ConcurrentNameTable"/> class; the seed is the test seam for a fixed hash.</summary>
+    /// <param name="maxDistinctNames">The maximum <see cref="Count"/>, the empty string included; at least one.</param>
+    /// <param name="initialCapacity">The number of names the table holds before it first grows; at least one.</param>
+    /// <param name="seed">The hash seed, or <see langword="null"/> for a fresh random seed.</param>
+    internal ConcurrentNameTable(int maxDistinctNames, int initialCapacity, uint? seed)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxDistinctNames, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(initialCapacity, 1);
 
         _maxDistinctNames = maxDistinctNames;
+        _seed = seed ?? HashSeed.Next();
         var capacity = Math.Min(initialCapacity, maxDistinctNames);
         var strings = new string[capacity];
         var hashes = new int[capacity];
         strings[0] = string.Empty;
-        hashes[0] = SpanInterningNameTable.Fnv1a(ReadOnlySpan<char>.Empty);
+        hashes[0] = HashSeed.Fnv1a(ReadOnlySpan<char>.Empty, _seed);
         _state = new NameTableState(strings, hashes, new int[NameTableState.BucketsFor(capacity)]);
         _state.Insert(hashes[0], 0);
         _count = 1;
     }
+
+    internal uint Seed => _seed;
 
     /// <inheritdoc />
     public override int Count => Volatile.Read(ref _count);
@@ -56,7 +67,7 @@ public sealed class ConcurrentNameTable : XmlNameTable
     /// <inheritdoc />
     public override XmlNameTableStatus TryIntern(ReadOnlySpan<char> text, out XmlSymbol symbol)
     {
-        var hash = SpanInterningNameTable.Fnv1a(text);
+        var hash = HashSeed.Fnv1a(text, _seed);
         if (Volatile.Read(ref _state).Find(text, hash, Volatile.Read(ref _count), out symbol))
         {
             return XmlNameTableStatus.Ok;
@@ -94,7 +105,7 @@ public sealed class ConcurrentNameTable : XmlNameTable
 
     /// <inheritdoc />
     public override bool TryGet(ReadOnlySpan<char> text, out XmlSymbol symbol) =>
-        Volatile.Read(ref _state).Find(text, SpanInterningNameTable.Fnv1a(text), Volatile.Read(ref _count), out symbol);
+        Volatile.Read(ref _state).Find(text, HashSeed.Fnv1a(text, _seed), Volatile.Read(ref _count), out symbol);
 
     /// <inheritdoc />
     public override string GetString(XmlSymbol symbol)
@@ -131,7 +142,7 @@ public sealed class ConcurrentNameTable : XmlNameTable
     {
         lock (_gate)
         {
-            return new NameTableSnapshot(_state, _count);
+            return new NameTableSnapshot(_state, _count, _seed);
         }
     }
 
