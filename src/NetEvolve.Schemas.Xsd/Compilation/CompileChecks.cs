@@ -220,6 +220,19 @@ internal static class CompileChecks
         XsdIssueReporter reporter
     )
     {
+        Dictionary<XPathQName, ElementDeclaration>? globals = null;
+        if (version == XsdVersion.V11)
+        {
+            globals = [];
+            for (var i = 0; i < context.FoundElements.Count; i++)
+            {
+                if (context.FoundElements[i].IsGlobal)
+                {
+                    globals[context.FoundElements[i].Name] = context.FoundElements[i];
+                }
+            }
+        }
+
         for (var i = 0; i < context.BuiltComplexTypes.Count; i++)
         {
             var type = context.BuiltComplexTypes[i];
@@ -248,7 +261,7 @@ internal static class CompileChecks
             };
             if (group is not null)
             {
-                ElementDeclarationsConsistent.Check(group, reporter);
+                ElementDeclarationsConsistent.Check(group, reporter, globals);
             }
         }
     }

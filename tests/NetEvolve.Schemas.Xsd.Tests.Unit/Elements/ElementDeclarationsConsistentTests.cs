@@ -1,5 +1,8 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Elements;
 
+using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Elements;
 
 public class ElementDeclarationsConsistentTests
@@ -133,5 +136,65 @@ public class ElementDeclarationsConsistentTests
 
         await Assert.That(fixture.Issues.Count).IsEqualTo(1);
         await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("mg-props-correct"));
+    }
+
+    private static ElementFixture CheckWithGlobal(string processContents, string localBody, string globalBody)
+    {
+        var fixture = ElementFixture
+            .Build(
+                "<xs:group name=\"g\"><xs:sequence>"
+                    + localBody
+                    + "<xs:any namespace=\"##targetNamespace\" processContents=\""
+                    + processContents
+                    + "\"/></xs:sequence></xs:group>"
+                    + globalBody
+            )
+            .Resolve();
+        var global = fixture.Element("a");
+        ElementDeclarationsConsistent.Check(
+            fixture.Group("g").ModelGroup,
+            fixture.Reporter,
+            new Dictionary<XPathQName, ElementDeclaration> { [global.Name] = global }
+        );
+        return fixture;
+    }
+
+    [Test]
+    [Arguments("strict")]
+    [Arguments("lax")]
+    public async Task WildcardThatMatchesAGlobalElementWithADifferentTypeTable_Violates(string processContents)
+    {
+        var fixture = CheckWithGlobal(
+            processContents,
+            "<xs:element name=\"a\" form=\"qualified\"/>",
+            "<xs:element name=\"a\"><xs:alternative type=\"xs:integer\"/></xs:element>"
+        );
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(1);
+        await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-element-consistent"));
+    }
+
+    [Test]
+    public async Task SkipWildcardThatMatchesAGlobalElementWithADifferentTypeTable_IsConsistent()
+    {
+        var fixture = CheckWithGlobal(
+            "skip",
+            "<xs:element name=\"a\" form=\"qualified\"/>",
+            "<xs:element name=\"a\"><xs:alternative type=\"xs:integer\"/></xs:element>"
+        );
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task WildcardThatMatchesAGlobalElementWithTheSameTypeTable_IsConsistent()
+    {
+        var fixture = CheckWithGlobal(
+            "strict",
+            "<xs:element name=\"a\" form=\"qualified\" type=\"xs:int\"/>",
+            "<xs:element name=\"a\" type=\"xs:int\"/>"
+        );
+
+        await Assert.That(fixture.Issues.Count).IsEqualTo(0);
     }
 }
