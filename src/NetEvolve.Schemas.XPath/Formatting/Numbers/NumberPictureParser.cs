@@ -97,7 +97,8 @@ internal static class NumberPictureParser
     )
     {
         sub = null;
-        var xpath31 = rules == NumberPictureRules.Xpath31;
+        var xpath31 = rules != NumberPictureRules.Xslt20;
+        var exponent = rules == NumberPictureRules.Xpath31;
 
         // The picture is read by code point: a surrogate pair is one character, a lone surrogate stands for itself.
         scoped Span<int> points;
@@ -105,8 +106,8 @@ internal static class NumberPictureParser
         points = points.Slice(0, DecodeCodePoints(text, points));
         scoped Span<byte> kinds;
         kinds = points.Length <= StackLimit ? stackalloc byte[points.Length] : new byte[points.Length];
-        Classify(points, kinds, format, xpath31);
-        var exponentCount = xpath31 ? ResolveExponentSeparators(kinds) : 0;
+        Classify(points, kinds, format, xpath31, exponent);
+        var exponentCount = exponent ? ResolveExponentSeparators(kinds) : 0;
         if (!TryFindActiveRange(kinds, exponentCount, out var first, out var last, out problem))
         {
             return false;
@@ -258,7 +259,13 @@ internal static class NumberPictureParser
         return builder.ToString();
     }
 
-    private static void Classify(ReadOnlySpan<int> text, Span<byte> kinds, DecimalFormatModel format, bool xpath31)
+    private static void Classify(
+        ReadOnlySpan<int> text,
+        Span<byte> kinds,
+        DecimalFormatModel format,
+        bool xpath31,
+        bool exponent
+    )
     {
         for (var i = 0; i < text.Length; i++)
         {
@@ -279,7 +286,7 @@ internal static class NumberPictureParser
             {
                 kinds[i] = MandatoryDigit;
             }
-            else if (xpath31 && c == format.ExponentSeparator)
+            else if (exponent && c == format.ExponentSeparator)
             {
                 kinds[i] = ExponentCandidate;
             }

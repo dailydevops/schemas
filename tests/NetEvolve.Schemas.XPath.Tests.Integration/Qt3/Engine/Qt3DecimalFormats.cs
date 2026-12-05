@@ -4,8 +4,8 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
-/// Resolves the named decimal formats of an environment; an unprefixed name is in no namespace. Limitation: the unnamed format of an
-/// environment is not offered, so the default format applies to a call without a name.
+/// Resolves the decimal formats of an environment; an unprefixed name is in no namespace, and the unnamed format is asked for with the
+/// default name.
 /// </summary>
 /// <param name="environment">The environment.</param>
 internal sealed class Qt3DecimalFormats(Qt3Environment environment) : IXPathDecimalFormatProvider
@@ -14,7 +14,8 @@ internal sealed class Qt3DecimalFormats(Qt3Environment environment) : IXPathDeci
     {
         foreach (var candidate in environment.DecimalFormats)
         {
-            if (candidate.Name is not null && Qt3Engine.VariableName(candidate.Name, environment) == name)
+            var candidateName = candidate.Name is null ? default : Qt3Engine.VariableName(candidate.Name, environment);
+            if (candidateName == name)
             {
                 format = candidate.Format;
                 return true;

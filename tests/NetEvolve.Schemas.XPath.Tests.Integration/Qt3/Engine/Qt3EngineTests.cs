@@ -327,6 +327,54 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Evaluate_UnnamedDecimalFormatOfTheEnvironment_IsUsedByFormatNumber()
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            "<environment name=\"e\"><decimal-format NaN=\"non-numeric\"/></environment>"
+                + CaseXml("format-number(number('foo'), '#')", environment: UseE)
+        );
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Items[0]).IsEqualTo("non-numeric");
+    }
+
+    [Test]
+    public async Task Read_DecimalFormatName_IsBoundByTheNamespacesInScopeAtTheElement()
+    {
+        var read = Qt3EnvironmentReader.Read(
+            XElement.Parse(
+                $"<environment xmlns=\"{Catalog}\"><decimal-format xmlns:a=\"urn:a\" name=\"a:one\"/><decimal-format name=\"two\"/></environment>"
+            ),
+            "."
+        );
+
+        await Assert.That(read.DecimalFormats[0].Name).IsEqualTo("Q{urn:a}one");
+        await Assert.That(read.DecimalFormats[1].Name).IsEqualTo("two");
+    }
+
+    [Test]
+    public async Task Evaluate_CaseWithTheCompatibilityFeature_RunsInCompatibilityMode()
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            "<environment name=\"e\"/>"
+                + CaseXml(
+                    "format-number('foo', '#')",
+                    environment: UseE + "<dependency type=\"feature\" value=\"xpath-1.0-compatibility\"/>"
+                )
+        );
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V30).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items[0]).IsEqualTo("NaN");
+    }
+
+    [Test]
     public async Task Read_StaticBaseUri_IsKeptExceptForUndefined()
     {
         var given = Qt3EnvironmentReader.Read(
