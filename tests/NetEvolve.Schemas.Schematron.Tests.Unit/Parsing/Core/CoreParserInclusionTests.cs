@@ -314,7 +314,7 @@ public class CoreParserInclusionTests
     [Arguments("Rule", "assert", SchematronEdition.Iso2016)]
     [Arguments("Rule", "report", SchematronEdition.Iso2016)]
     [Arguments("Rule", "p", SchematronEdition.Iso2016)]
-    [Arguments("Library", "library", SchematronEdition.Iso2025)]
+    [Arguments("LibraryOrRule", "library", SchematronEdition.Iso2025)]
     [Arguments("Diagnostics", "diagnostic", SchematronEdition.Iso2016)]
     [Arguments("Phase", "p", SchematronEdition.Iso2016)]
     public async Task Fragment_RootAllowedAtThePlace_IsParsed(string targetName, string root, SchematronEdition edition)
@@ -354,8 +354,8 @@ public class CoreParserInclusionTests
     [Arguments("Rule", "let", "Unsupported")]
     [Arguments("Rule", "extends", "Unsupported")]
     [Arguments("Rule", "rule", "WrongRoot")]
-    [Arguments("Library", "phase", "WrongRoot")]
-    [Arguments("Library", "pattern", "WrongRoot")]
+    [Arguments("LibraryOrRule", "phase", "WrongRoot")]
+    [Arguments("LibraryOrRule", "pattern", "WrongRoot")]
     public async Task Fragment_RootNotAllowedAtThePlace_ReportsNothingAndNamesTheStatus(
         string targetName,
         string root,

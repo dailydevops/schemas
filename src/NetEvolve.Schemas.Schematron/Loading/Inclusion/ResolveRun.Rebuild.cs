@@ -425,8 +425,10 @@ internal sealed partial class ResolveRun
         var module = _children[extends];
         if (module.Resolved is SchematronRule selected)
         {
-            // A fragment identifier selected one rule; it must be abstract to be extended.
-            if (!selected.IsAbstract)
+            // A fragment identifier selected one rule, which must be abstract to be extended (#575); a whole document with a
+            // rule root is accepted abstract or not, and its own extends are already merged (the module is rebuilt first).
+            var fragment = extends.Href!.AsSpan().IndexOf('#') >= 0;
+            if (fragment && !selected.IsAbstract)
             {
                 Report(
                     SchematronDiagnosticCodes.ModuleInvalid,
@@ -435,7 +437,7 @@ internal sealed partial class ResolveRun
                 );
             }
 
-            return selected.IsAbstract ? selected : null;
+            return !fragment || selected.IsAbstract ? selected : null;
         }
 
         var library = (SchematronLibrary)module.Resolved!;

@@ -199,7 +199,7 @@ internal sealed partial class ResolveRun : IProblemSink
             }
             else if (item is SchematronExtends { Href: { } href } extends)
             {
-                Load(index, extends, href, ModuleKind.SchematronExtends, FragmentTarget.Library);
+                Load(index, extends, href, ModuleKind.SchematronExtends, FragmentTarget.LibraryOrRule);
             }
         }
     }
@@ -222,10 +222,6 @@ internal sealed partial class ResolveRun : IProblemSink
         if (hash > 0)
         {
             href = href.Substring(0, hash);
-            if (target == FragmentTarget.Library)
-            {
-                target = FragmentTarget.LibraryOrRule;
-            }
         }
 
         var reference = new ModuleReference(kind, href, _modules[parent].SystemId, at);
