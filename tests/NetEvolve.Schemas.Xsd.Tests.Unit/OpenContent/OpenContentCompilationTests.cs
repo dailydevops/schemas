@@ -169,4 +169,54 @@ public class OpenContentCompilationTests
             .IsEqualTo("");
         await Assert.That(Run("")).IsEqualTo("");
     }
+
+    [Test]
+    [Arguments("suffix", "false", "<xs:sequence><xs:element name=\"a\" minOccurs=\"0\"/></xs:sequence>", "")]
+    [Arguments("suffix", "true", "<xs:sequence><xs:element name=\"a\" minOccurs=\"0\"/></xs:sequence>", "")]
+    [Arguments(
+        null,
+        "false",
+        "<xs:sequence><xs:any namespace=\"urn:foreign\" processContents=\"lax\" minOccurs=\"0\" maxOccurs=\"unbounded\"/></xs:sequence>",
+        ""
+    )]
+    [Arguments(
+        null,
+        "false",
+        "<xs:sequence><xs:any namespace=\"urn:foreign\" processContents=\"lax\" minOccurs=\"0\"/></xs:sequence>",
+        "derivation-ok-restriction.open-content"
+    )]
+    [Arguments(
+        null,
+        "false",
+        "<xs:sequence><xs:element name=\"a\" minOccurs=\"0\"/></xs:sequence>",
+        "derivation-ok-restriction.open-content"
+    )]
+    public async Task Restriction_InterleavedOpenContentOverEmptyContent_IsValidWhenTheLanguageIsKept(
+        string? baseMode,
+        string mixed,
+        string baseContent,
+        string expected
+    )
+    {
+        var open = baseMode is null
+            ? ""
+            : $"<xs:openContent mode=\"{baseMode}\"><xs:any namespace=\"urn:foreign\" processContents=\"lax\"/></xs:openContent>";
+        var body =
+            $"<xs:complexType name=\"b\" mixed=\"{mixed}\">{open}{baseContent}</xs:complexType>"
+            + $"<xs:complexType name=\"c\"><xs:complexContent mixed=\"{mixed}\"><xs:restriction base=\"t:b\">"
+            + "<xs:openContent mode=\"interleave\"><xs:any namespace=\"urn:foreign\" processContents=\"lax\"/></xs:openContent>"
+            + "<xs:sequence/></xs:restriction></xs:complexContent></xs:complexType>";
+
+        var issues = string.Join(
+            "|",
+            CompilationFixture
+                .Compile(
+                    $"<xs:schema xmlns:xs=\"{CompilationFixture.Xs}\" xmlns:t=\"urn:t\" targetNamespace=\"urn:t\">{body}</xs:schema>",
+                    XsdVersion.V11
+                )
+                .Result.Issues.Select(i => i.Constraint)
+        );
+
+        await Assert.That(issues).IsEqualTo(expected);
+    }
 }

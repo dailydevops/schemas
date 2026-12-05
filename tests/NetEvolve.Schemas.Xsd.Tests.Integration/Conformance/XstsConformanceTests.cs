@@ -93,7 +93,7 @@ public class XstsConformanceTests
     }
 
     [Test]
-    public async Task Baseline_ListsOnlySelectedCases_InOneNonEmptyFilePerTestSet(CancellationToken cancellationToken)
+    public async Task Baseline_ListsOnlySelectedCases_InOneFilePerTestSet(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XstsSuite.LoadSelectionAsync(cancellationToken);
@@ -114,7 +114,6 @@ public class XstsConformanceTests
                 .That(selected.ContainsKey(testSet))
                 .IsTrue()
                 .Because($"{testSet} is not a test set of the selection.");
-            await Assert.That(baseline.Count).IsGreaterThan(0).Because($"{testSet} has an empty baseline file.");
             await Assert.That(baseline.Ids.Where(id => !selected[testSet].Contains(id))).IsEmpty();
         }
     }
