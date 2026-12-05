@@ -112,4 +112,49 @@ public class AssertionWiringTests
 
         await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.Strict10Assert)).IsTrue();
     }
+
+    [Test]
+    public async Task Validate_AssertionOnTypedAttribute_SeesTheAttributeAnnotation()
+    {
+        var schema = AssemblyFixture.Build(
+            AssemblyFixture.WrapSchema(
+                """
+                <xs:element name="e">
+                  <xs:complexType>
+                    <xs:attribute name="at" type="xs:dateTime" use="required"/>
+                    <xs:assert test="./@at instance of attribute(*, xs:dateTime)"/>
+                  </xs:complexType>
+                </xs:element>
+                """
+            )
+        );
+
+        var result = AssemblyFixture.Run(schema, "<e xmlns=\"urn:t\" at=\"2008-07-01T12:00:00\"/>");
+
+        await Assert.That(result.Issues).IsEmpty();
+    }
+
+    [Test]
+    public async Task Validate_AssertionComparingAQNameAttribute_UsesTheTypedValue()
+    {
+        var schema = AssemblyFixture.Build(
+            AssemblyFixture.WrapSchema(
+                """
+                <xs:element name="e">
+                  <xs:complexType>
+                    <xs:attribute name="n" type="xs:QName" use="required"/>
+                    <xs:assert test="@n eq xs:QName('xs:element')"/>
+                  </xs:complexType>
+                </xs:element>
+                """
+            )
+        );
+
+        var result = AssemblyFixture.Run(
+            schema,
+            "<e xmlns=\"urn:t\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" n=\"xs:element\"/>"
+        );
+
+        await Assert.That(result.Issues).IsEmpty();
+    }
 }
