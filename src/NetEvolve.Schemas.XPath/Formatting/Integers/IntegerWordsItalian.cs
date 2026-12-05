@@ -144,6 +144,19 @@ internal sealed class IntegerWordsItalian : IntegerWords
     }
 
     /// <inheritdoc />
+    protected override string Vary(string ordinal, string variation) =>
+        ReplaceLast(
+            ordinal,
+            variation switch
+            {
+                "%spellout-ordinal-masculine" => "-o",
+                "%spellout-ordinal-feminine" => "-a",
+                _ => variation,
+            },
+            'o'
+        );
+
+    /// <inheritdoc />
     internal override string DecimalOrdinal(BigInteger value) => "º";
 
     private static void Scale(StringBuilder builder, int count, string singular, string plural)

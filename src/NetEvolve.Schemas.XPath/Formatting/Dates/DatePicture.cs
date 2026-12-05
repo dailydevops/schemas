@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.Xml.Text.Unicode;
 using NetEvolve.Schemas.XPath.Formatting.Integers;
 
 /// <summary>
@@ -314,6 +315,21 @@ internal sealed class DatePicture
             return true;
         }
 
+        if (component == 'f')
+        {
+            if (FractionPattern.TryParse(token.ToString(), out var fraction, out var fractionProblem))
+            {
+                // The digit pattern is the fraction's own; the integer picture only validates the second modifier.
+                marker.Fraction = fraction;
+                token = "1".AsSpan();
+            }
+            else if (fractionProblem is not null)
+            {
+                problem = fractionProblem;
+                return false;
+            }
+        }
+
         if (!IntegerPicture.TryParse(token.ToString(), second, out var picture, out problem))
         {
             return false;
@@ -368,11 +384,147 @@ internal sealed class DatePicture
         /// <summary>Gets a value indicating whether the time zone is written as a military letter.</summary>
         public bool Military { get; internal set; }
 
+        /// <summary>Gets the digit pattern of the fractional seconds, <see langword="null"/> when the marker has none.</summary>
+        public FractionPattern? Fraction { get; internal set; }
+
         /// <summary>Gets the numbering of a numeric component.</summary>
         public IntegerPicture? Integer { get; internal set; }
 
         /// <summary>Gets the pattern of a time zone component.</summary>
         public ZonePattern? Zone { get; internal set; }
+    }
+
+    /// <summary>
+    /// The digit pattern of the fractional seconds: mandatory digit signs, then optional <c>#</c> signs, with grouping separators counted
+    /// from the left.
+    /// </summary>
+    internal sealed class FractionPattern
+    {
+        private FractionPattern(int zero, int mandatory, int total, List<KeyValuePair<int, string>> separators)
+        {
+            Zero = zero;
+            Mandatory = mandatory;
+            Total = total;
+            Separators = separators;
+            if (separators.Count > 0)
+            {
+                var interval = separators[0].Key;
+                var regular = true;
+                for (var i = 0; i < separators.Count; i++)
+                {
+                    regular &= separators[i].Key == (i + 1) * interval && separators[i].Value == separators[0].Value;
+                }
+
+                Interval = regular ? interval : 0;
+            }
+        }
+
+        /// <summary>Gets the code point of the zero digit.</summary>
+        public int Zero { get; }
+
+        /// <summary>Gets the number of mandatory digit signs: the minimum width.</summary>
+        public int Mandatory { get; }
+
+        /// <summary>Gets the number of digit signs, mandatory and optional ones: the maximum width.</summary>
+        public int Total { get; }
+
+        /// <summary>Gets the separators as pairs of the number of digits before the separator and the separator.</summary>
+        public IReadOnlyList<KeyValuePair<int, string>> Separators { get; }
+
+        /// <summary>Gets the interval of a regular grouping, or 0 when the separators are irregular or absent.</summary>
+        public int Interval { get; }
+
+        /// <summary>Gets the separator written before the digit at an index.</summary>
+        /// <param name="index">The index of the digit, at least 1.</param>
+        /// <returns>The separator, <see langword="null"/> when there is none.</returns>
+        public string? SeparatorBefore(int index)
+        {
+            if (Interval > 0)
+            {
+                return index % Interval == 0 ? Separators[0].Value : null;
+            }
+
+            foreach (var pair in Separators)
+            {
+                if (pair.Key == index)
+                {
+                    return pair.Value;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Reads a format token that has a decimal digit.</summary>
+        /// <param name="token">The format token.</param>
+        /// <param name="result">The pattern, <see langword="null"/> when the token has no decimal digit or is not valid.</param>
+        /// <param name="problem">The rule that is broken, <see langword="null"/> when the token is valid or has no decimal digit.</param>
+        /// <returns><see langword="true"/> when the token is a valid digit pattern.</returns>
+        public static bool TryParse(string token, out FractionPattern? result, out string? problem)
+        {
+            result = null;
+            problem = null;
+            var zero = -1;
+            int mandatory = 0,
+                optional = 0;
+            var separators = new List<KeyValuePair<int, string>>();
+            var previousSeparator = true;
+            var any = false;
+            for (var i = 0; i < token.Length; i += char.IsHighSurrogate(token, i) ? 2 : 1)
+            {
+                var length = char.IsHighSurrogate(token, i) ? 2 : 1;
+                var category = FormatUnicode.CategoryAt(token, i);
+                if (category == UnicodeGeneralCategory.Nd)
+                {
+                    _ = FormatUnicode.TryGetDecimalDigitZero(FormatUnicode.CodePointAt(token, i), out var familyZero);
+                    if (optional > 0 || (zero >= 0 && familyZero != zero))
+                    {
+                        problem = "The digit pattern of the fractional seconds is not valid.";
+                        return false;
+                    }
+
+                    zero = familyZero;
+                    mandatory++;
+                    any = true;
+                    previousSeparator = false;
+                }
+                else if (token[i] == '#')
+                {
+                    optional++;
+                    previousSeparator = false;
+                }
+                else if (FormatUnicode.IsAlphanumeric(category))
+                {
+                    problem = any ? "The picture string mixes digits with letters or other numbers." : null;
+                    return false;
+                }
+                else
+                {
+                    if (previousSeparator)
+                    {
+                        problem = any ? "A grouping separator starts the picture string or follows another one." : null;
+                        return false;
+                    }
+
+                    separators.Add(new KeyValuePair<int, string>(mandatory + optional, token.Substring(i, length)));
+                    previousSeparator = true;
+                }
+            }
+
+            if (!any)
+            {
+                return false;
+            }
+
+            if (previousSeparator)
+            {
+                problem = "A grouping separator ends the picture string.";
+                return false;
+            }
+
+            result = new FractionPattern(zero, mandatory, mandatory + optional, separators);
+            return true;
+        }
     }
 
     /// <summary>The digit pattern of a time zone offset.</summary>

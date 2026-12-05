@@ -135,6 +135,9 @@ internal sealed class IntegerWordsGerman : IntegerWords
     }
 
     /// <inheritdoc />
+    protected override string Vary(string ordinal, string variation) => ReplaceLast(ordinal, variation, 'e');
+
+    /// <inheritdoc />
     internal override string DecimalOrdinal(BigInteger value) => ".";
 
     private static void Scale(StringBuilder builder, int count, string singular, string plural)

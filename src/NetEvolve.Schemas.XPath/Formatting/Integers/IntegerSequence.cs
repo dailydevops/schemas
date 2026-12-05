@@ -29,4 +29,7 @@ internal enum IntegerSequence
 
     /// <summary>A further alphabetic sequence of <see cref="IntegerAlphabets"/>.</summary>
     Alphabet,
+
+    /// <summary>The Japanese numerals, selected by the token <c>一</c>.</summary>
+    Kanji,
 }

@@ -147,7 +147,18 @@ internal static class DateFormatter
     }
 
     private static string Number(long value, DatePicture.Marker marker) =>
-        IntegerFormatter.Format(value, marker.Integer!);
+        Pad(IntegerFormatter.Format(value, marker.Integer!), marker);
+
+    // A letter or roman numeral is padded with spaces on the right to the minimum width.
+    private static string Pad(string text, DatePicture.Marker marker) =>
+        marker.Integer!.Sequence
+            is IntegerSequence.AlphaLower
+                or IntegerSequence.AlphaUpper
+                or IntegerSequence.RomanLower
+                or IntegerSequence.RomanUpper
+                or IntegerSequence.Alphabet
+            ? text.PadRight(marker.Min)
+            : text;
 
     // The year is written without its sign; a digit pattern with two or more digit signs and no width modifier keeps the rightmost digits.
     private static string Year(long year, DatePicture.Marker marker)
@@ -161,55 +172,64 @@ internal static class DateFormatter
         }
 
         // A year is a long, which has at most 19 digits: a larger maximum keeps every digit, so the power is never computed for it.
-        if (picture.Sequence == IntegerSequence.Decimal && max is > 0 and < 20)
+        if (
+            picture.Sequence
+                is not (IntegerSequence.WordsLower or IntegerSequence.WordsUpper or IntegerSequence.WordsTitle)
+            && max is > 0 and < 20
+        )
         {
             var limit = BigInteger.Pow(10, max);
             magnitude %= limit;
         }
 
-        return IntegerFormatter.Format(magnitude, picture);
+        return Pad(IntegerFormatter.Format(magnitude, picture), marker);
     }
 
-    // The digits of the fraction; the digit pattern or the width modifier sets how many are written.
+    // The digits of the fraction. The digit pattern gives the minimum (its mandatory digit signs) and the maximum (all its digit signs,
+    // when there are at least two); a width modifier widens both. Digits past the maximum are cut, and zeros past the minimum are dropped.
     private static string Fraction(in XsdDateTime value, DatePicture.Marker marker)
     {
         Span<char> seconds = stackalloc char[64];
         var text = DecimalText.Format(value.Second, seconds);
         var dot = text.IndexOf('.');
-        var digits = dot < 0 ? "0".AsSpan() : text.Slice(dot + 1);
-        var picture = marker.Integer!;
-        var decimalPicture = picture.Sequence == IntegerSequence.Decimal;
-        int min = marker.Min,
-            max = marker.Max;
-        if (decimalPicture && !marker.HasWidth && picture.DigitSigns >= 2)
+        var digits = dot < 0 ? "0" : text.Slice(dot + 1).ToString();
+        var pattern = marker.Fraction;
+        var mandatory = pattern?.Mandatory ?? 1;
+        int min = mandatory,
+            max = pattern is { Total: >= 2 } ? pattern.Total : 0;
+        if (marker.HasWidth)
         {
-            min = picture.MinimumDigits;
-            max = picture.DigitSigns;
+            min = Math.Max(mandatory, marker.Min);
+            max = marker.Max > 0 ? Math.Max(marker.Max, mandatory) : 0;
         }
 
         if (max > 0 && digits.Length > max)
         {
-            digits = digits.Slice(0, max);
+            digits = digits.Substring(0, max);
         }
 
-        var padded = min <= 256 ? stackalloc char[256] : new char[min].AsSpan();
-        if (digits.Length < min)
+        var end = digits.Length;
+        while (end > min && digits[end - 1] == '0')
         {
-            padded = padded.Slice(0, min);
-            digits.CopyTo(padded);
-            padded.Slice(digits.Length).Fill('0');
-            digits = padded;
+            end--;
         }
 
-        if (!decimalPicture || picture.ZeroDigit == '0')
+        digits = digits.Substring(0, end).PadRight(min, '0');
+        var zero = pattern?.Zero ?? marker.Integer!.ZeroDigit;
+        if (pattern is null && marker.Integer!.Sequence != IntegerSequence.Decimal)
         {
-            return digits.ToString();
+            zero = '0';
         }
 
         var builder = new StringBuilder(digits.Length * 2);
-        foreach (var c in digits)
+        for (var i = 0; i < digits.Length; i++)
         {
-            _ = builder.Append(char.ConvertFromUtf32(picture.ZeroDigit + c - '0'));
+            if (i > 0 && pattern?.SeparatorBefore(i) is { } separator)
+            {
+                _ = builder.Append(separator);
+            }
+
+            _ = builder.Append(char.ConvertFromUtf32(zero + digits[i] - '0'));
         }
 
         return builder.ToString();

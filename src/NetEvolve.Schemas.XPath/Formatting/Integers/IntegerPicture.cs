@@ -10,16 +10,20 @@ using NetEvolve.Schemas.Xml.Text.Unicode;
 /// </summary>
 /// <remarks>
 /// Limitations: a token that names no supported sequence is read as <c>1</c>, which the specification permits; the variation in
-/// parentheses of the modifier is checked and not applied, and the alphabetic and traditional markers have no effect.
+/// parentheses of the modifier is checked and kept for the ordinal words, and the alphabetic and traditional markers have no effect.
 /// </remarks>
 internal sealed class IntegerPicture
 {
-    private IntegerPicture(IntegerSequence sequence, bool ordinal, string? alphabet = null)
+    private IntegerPicture(IntegerSequence sequence, bool ordinal, string? alphabet = null, string? variation = null)
     {
         Sequence = sequence;
         Ordinal = ordinal;
         Alphabet = alphabet;
+        Variation = variation;
     }
+
+    /// <summary>Gets the variation in parentheses of the ordinal modifier, <see langword="null"/> when there is none.</summary>
+    public string? Variation { get; }
 
     /// <summary>Gets the letters of a further alphabetic sequence, <see langword="null"/> for any other sequence.</summary>
     public string? Alphabet { get; }
@@ -79,7 +83,7 @@ internal sealed class IntegerPicture
             return false;
         }
 
-        if (!TryParseModifier(modifier, out var ordinal))
+        if (!TryParseModifier(modifier, out var ordinal, out var variation))
         {
             problem = $"The format modifier '{modifier.ToString()}' is not valid.";
             return false;
@@ -93,7 +97,7 @@ internal sealed class IntegerPicture
         problem = null;
         if (IntegerAlphabets.Find(token) is { } alphabet)
         {
-            result = new IntegerPicture(IntegerSequence.Alphabet, ordinal, alphabet);
+            result = new IntegerPicture(IntegerSequence.Alphabet, ordinal, alphabet, variation);
             return true;
         }
 
@@ -107,16 +111,19 @@ internal sealed class IntegerPicture
                 "w" => IntegerSequence.WordsLower,
                 "W" => IntegerSequence.WordsUpper,
                 "Ww" => IntegerSequence.WordsTitle,
+                "一" => IntegerSequence.Kanji,
                 _ => IntegerSequence.Decimal,
             },
-            ordinal
+            ordinal,
+            variation: variation
         );
         return true;
     }
 
     // The modifier matches ^([co](\(.+\))?)?[at]?$.
-    private static bool TryParseModifier(ReadOnlySpan<char> modifier, out bool ordinal)
+    private static bool TryParseModifier(ReadOnlySpan<char> modifier, out bool ordinal, out string? variation)
     {
+        variation = null;
         var rest = modifier;
         ordinal = rest.Length > 0 && rest[0] == 'o';
         if (rest.Length > 0 && (rest[0] == 'c' || rest[0] == 'o'))
@@ -133,7 +140,13 @@ internal sealed class IntegerPicture
                     }
                 }
 
-                return rest.Length >= 3 && rest[rest.Length - 1] == ')';
+                if (rest.Length < 3 || rest[rest.Length - 1] != ')')
+                {
+                    return false;
+                }
+
+                variation = rest.Slice(1, rest.Length - 2).ToString();
+                return true;
             }
         }
 

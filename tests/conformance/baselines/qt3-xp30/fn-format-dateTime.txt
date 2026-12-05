@@ -1,5 +1,3 @@
-fn-format-dateTime/format-dateTime-006
-fn-format-dateTime/format-dateTime-006a
 fn-format-dateTime/format-dateTime-019a
 fn-format-dateTime/format-dateTime-019b
 fn-format-dateTime/format-dateTime-019c
