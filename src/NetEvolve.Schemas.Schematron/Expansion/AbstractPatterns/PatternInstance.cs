@@ -86,6 +86,7 @@ internal static class PatternInstance
             )
             {
                 BaseUri = definition.BaseUri,
+                ScopeNamespaces = definition.ScopeNamespaces,
             }
             : new SchematronPattern(
                 definition.Location,
@@ -103,6 +104,7 @@ internal static class PatternInstance
             )
             {
                 BaseUri = definition.BaseUri,
+                ScopeNamespaces = definition.ScopeNamespaces,
             };
     }
 
