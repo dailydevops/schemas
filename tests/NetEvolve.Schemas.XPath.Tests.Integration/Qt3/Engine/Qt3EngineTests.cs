@@ -368,6 +368,38 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Evaluate_DirectoryAsCollectionUri_ServesTheFilesInOrder(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            $"<test-case name=\"c1\">{Dependency("feature", "directory-as-collection-uri")}<test>string-join(collection('col/')/*/string(), ',')</test><result><assert-eq>'1,2,3'</assert-eq></result></test-case>"
+        );
+        _ = Directory.CreateDirectory(Path.Combine(directory.Path, "col"));
+        await File.WriteAllTextAsync(Path.Combine(directory.Path, "col", "b.xml"), "<n>2</n>", cancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(directory.Path, "col", "c.xml"), "<n>3</n>", cancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(directory.Path, "col", "a.xml"), "<n>1</n>", cancellationToken);
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("1,2,3");
+    }
+
+    [Test]
+    public async Task Evaluate_DirectoryUriWithoutTheFeature_RaisesFODC0002()
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(directory, CaseXml("collection('col/')"));
+        _ = Directory.CreateDirectory(Path.Combine(directory.Path, "col"));
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+    }
+
+    [Test]
     [Arguments("collection('urn:unknown')")]
     [Arguments("collection()")]
     public async Task Evaluate_CollectionNotDeclared_RaisesFODC0002(string query)

@@ -46,6 +46,15 @@ internal sealed class Qt3EnvironmentCatalog(string suiteRoot)
         return set.Named.TryGetValue(reference, out var environment) ? environment : catalog.Named[reference];
     }
 
+    /// <summary>Gets the directory of the test-set file of a case.</summary>
+    /// <param name="testCase">The case.</param>
+    /// <returns>The absolute directory path.</returns>
+    public string TestSetDirectory(Qt3Case testCase)
+    {
+        ArgumentNullException.ThrowIfNull(testCase);
+        return Path.GetDirectoryName(_catalog.Value.TestSetFiles[testCase.TestSet])!;
+    }
+
     private static Catalog ReadCatalog(string root)
     {
         var element = XDocument.Load(Path.Combine(root, "catalog.xml")).Root!;
