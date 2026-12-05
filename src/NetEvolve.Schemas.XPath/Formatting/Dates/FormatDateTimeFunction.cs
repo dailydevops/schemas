@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// and Dutch); the calendars with an implementation are listed by <see cref="DateCalendars"/> (<c>AD</c>, <c>CE</c>, <c>ISO</c>, <c>OS</c>,
 /// <c>BE</c>, and <c>AH</c>). When the requested language has no table, the result starts with <c>[Language: en]</c>; when the
 /// requested calendar has no implementation, or the year of the value is beyond the range of the calendar, it is written in the
-/// Gregorian calendar and starts with <c>[Calendar: AD]</c>, which the specification prescribes for a fallback. The place is not used, because no time zone data is used.
+/// Gregorian calendar and starts with <c>[Calendar: AD]</c>, which the specification prescribes for a fallback. The place is resolved by <see cref="TimeZoneInfo"/> (see <see cref="DatePlace"/>); an unknown place leaves the value unchanged.
 /// </remarks>
 internal sealed class FormatDateTimeFunction : XPathFunction
 {
@@ -137,6 +137,7 @@ internal sealed class FormatDateTimeFunction : XPathFunction
         var prefix = string.Empty;
         DateCalendar selected = DateCalendarGregorian.Ad;
         var names = DateNamesRegistry.Default;
+        string? zoneName = null;
         if (_arity == 5)
         {
             names = DateNamesRegistry.Resolve(Text(arguments[2]), out var languageFallback);
@@ -153,10 +154,11 @@ internal sealed class FormatDateTimeFunction : XPathFunction
             }
 
             prefix += fallback ? "[Calendar: AD]" : string.Empty;
+            value = DatePlace.Apply(in value, Text(arguments[4]), out zoneName);
         }
 
         invocation.Result = XdmSequence.Create(
-            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20))
+            XdmItem.FromString(prefix + DateFormatter.Format(in value, picture!, selected, names, _xslt20, zoneName))
         );
         return XPathEvaluationStatus.Ok;
     }

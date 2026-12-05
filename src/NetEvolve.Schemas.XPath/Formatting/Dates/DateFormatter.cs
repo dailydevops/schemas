@@ -11,14 +11,13 @@ using NetEvolve.Schemas.XPath.Formatting.Integers;
 /// <summary>
 /// Writes a date, a time, or a date and time in the markers of a <see cref="DatePicture"/>: the components of a <see cref="DateCalendar"/>
 /// (Gregorian, Old Style, Buddhist Era, or Anno Hegirae), with the names of the months and the days, the day period marker, and the era of a <see cref="DateNames"/> table (English by default), and the time zone as an offset. The integer
-/// presentation is written by <see cref="IntegerFormatter"/>. The output does not depend on the culture or the time zone data of the
-/// operating system.
+/// presentation is written by <see cref="IntegerFormatter"/>. The output does not depend on the culture; the time zone data of the platform is used only for the place.
 /// </summary>
 /// <remarks>
 /// Limitations: the numbers are written by the integer formatter, whose words and ordinals are English. The week of the year, the week of the month, and the day of the week follow
 /// the ISO 8601 rules (Monday is the first day) in every calendar, applied to the year and the month of the calendar. The year is written without its sign, the era says whether it is
-/// before the common era. A time zone name is the offset in the form <c>GMT+hh:mm</c> (<c>GMT</c> for UTC), because no time zone data
-/// is used, which the specification permits.
+/// before the common era. A time zone name is the abbreviation of the zone of the place (<see cref="DatePlace"/>), otherwise the offset in the form
+/// <c>GMT+hh:mm</c> (<c>GMT</c> for UTC), which the specification permits.
 /// </remarks>
 internal static class DateFormatter
 {
@@ -32,6 +31,7 @@ internal static class DateFormatter
     /// <param name="calendar">The calendar of the components of the date.</param>
     /// <param name="names">The name tables of the language.</param>
     /// <param name="xslt20">Whether the XSLT 2.0 error codes apply.</param>
+    /// <param name="zoneName">The abbreviated name of the time zone of the place, written by the name presentation instead of the offset.</param>
     /// <returns>The text.</returns>
     /// <exception cref="Errors.XPathException">A component is not available for the type of the value (FOFD1350, XTDE1350).</exception>
     public static string Format(
@@ -39,7 +39,8 @@ internal static class DateFormatter
         DatePicture picture,
         DateCalendar calendar,
         DateNames names,
-        bool xslt20
+        bool xslt20,
+        string? zoneName = null
     )
     {
         long days = 0,
@@ -74,7 +75,7 @@ internal static class DateFormatter
                 throw DateFormatErrors.ComponentNotAvailable(xslt20, marker.Component, TypeName(value.Kind));
             }
 
-            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day));
+            _ = builder.Append(Write(in value, marker, calendar, names, days, year, month, day, zoneName));
         }
 
         return builder.ToString();
@@ -101,7 +102,8 @@ internal static class DateFormatter
         long days,
         long year,
         int month,
-        int day
+        int day,
+        string? zoneName
     )
     {
         switch (marker.Component)
@@ -142,7 +144,7 @@ internal static class DateFormatter
             case 'C':
                 return Name(calendar.Designator, null, marker);
             default:
-                return Zone(value.TimezoneOffsetMinutes, marker);
+                return Zone(value.TimezoneOffsetMinutes, marker, zoneName);
         }
     }
 
@@ -270,7 +272,7 @@ internal static class DateFormatter
         };
     }
 
-    private static string Zone(int? offset, DatePicture.Marker marker)
+    private static string Zone(int? offset, DatePicture.Marker marker, string? zoneName)
     {
         if (offset is not { } minutes)
         {
@@ -278,6 +280,11 @@ internal static class DateFormatter
         }
 
         var prefix = marker.Component == 'z' || marker.Name != DatePicture.NameStyle.None ? "GMT" : string.Empty;
+        if (marker.Name != DatePicture.NameStyle.None && zoneName is not null)
+        {
+            return marker.Name == DatePicture.NameStyle.Lower ? DateCasing.Lower(zoneName) : zoneName;
+        }
+
         if (marker.Name != DatePicture.NameStyle.None && minutes == 0)
         {
             return "GMT";
