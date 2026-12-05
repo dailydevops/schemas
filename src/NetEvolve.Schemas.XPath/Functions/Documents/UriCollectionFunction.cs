@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
+using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -13,8 +14,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class UriCollectionFunction : DocumentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="UriCollectionFunction"/> class.</summary>
-    public UriCollectionFunction()
-        : base("uri-collection", 0, 1, [OptionalString], null, null) { }
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    public UriCollectionFunction(Uri? staticBaseUri = null)
+        : base("uri-collection", 0, 1, [OptionalString], staticBaseUri, null) { }
 
     /// <inheritdoc />
     public override XPathVersionMask Versions => XPathVersionMask.V30 | XPathVersionMask.V31;

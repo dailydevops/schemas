@@ -321,6 +321,46 @@ public class DocTests
     }
 
     [Test]
+    public async Task Collection_RelativeReference_ResolvesAgainstTheStaticBaseUriOfTheFunction()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A];
+        var baseUri = new Uri("http://example.com/");
+        var argument = XdmSequence.Create(XdmItem.FromString("c"));
+
+        var documents = new CollectionFunction(baseUri).Call(context, [argument]);
+        var uris = new UriCollectionFunction(baseUri).Call(context, [argument]);
+
+        await Assert.That(documents.Count).IsEqualTo(1);
+        await Assert.That(uris.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Collection_RelativeReference_ResolvesAgainstTheStaticBaseUriOfTheStaticContext()
+    {
+        var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+        context.AvailableCollections[C] = [A];
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V30)
+            .WithBaseUri(new Uri("http://example.com/"))
+            .Build();
+
+        var compiled = XPathExpression.TryCompile(
+            "(count(collection('c')), count(uri-collection('c')))",
+            statics,
+            XPathHostRequirements.None
+        );
+
+        await Assert.That(compiled.Success).IsTrue();
+        var outcome = compiled.Expression!.TryEvaluate(context);
+        await Assert.That(outcome.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        await Assert.That(outcome.Value.Count).IsEqualTo(2);
+    }
+
+    [Test]
     public async Task Collection_WithoutArgument_UsesTheDefaultCollection()
     {
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
