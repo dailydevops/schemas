@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Model;
 
+using System.Collections.Generic;
+
 /// <summary>Base of every element of the Schematron model: immutable, with the location of its source element.</summary>
 public abstract class SchematronNode
 {
@@ -13,4 +15,11 @@ public abstract class SchematronNode
     /// module, or <see langword="null"/> when none does: expressions then use the system identifier of the schema.
     /// </summary>
     internal string? BaseUri { get; set; }
+
+    /// <summary>
+    /// Gets the namespace declarations of the document an included fragment came from, or <see langword="null"/> for a node of the
+    /// schema itself: expressions then use the declarations of the schema. The list is shared by reference between the nodes of a
+    /// fragment, so it costs nothing per validation (#2260).
+    /// </summary>
+    internal IReadOnlyList<SchematronNamespace>? ScopeNamespaces { get; set; }
 }

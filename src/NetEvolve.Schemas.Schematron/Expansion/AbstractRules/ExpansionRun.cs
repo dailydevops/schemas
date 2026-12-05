@@ -87,6 +87,7 @@ internal sealed class ExpansionRun
             )
             {
                 BaseUri = pattern.BaseUri,
+                ScopeNamespaces = pattern.ScopeNamespaces,
             }
             : new SchematronPattern(
                 pattern.Location,
@@ -104,6 +105,7 @@ internal sealed class ExpansionRun
             )
             {
                 BaseUri = pattern.BaseUri,
+                ScopeNamespaces = pattern.ScopeNamespaces,
             };
     }
 
@@ -139,6 +141,7 @@ internal sealed class ExpansionRun
             )
             {
                 BaseUri = rule.BaseUri,
+                ScopeNamespaces = rule.ScopeNamespaces,
             };
     }
 

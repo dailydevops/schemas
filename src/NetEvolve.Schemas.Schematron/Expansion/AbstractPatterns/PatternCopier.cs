@@ -45,7 +45,11 @@ internal sealed class PatternCopier
             var value = _table.Apply(let.Value);
             result[i] = ReferenceEquals(value, let.Value)
                 ? let
-                : new SchematronLet(let.Location, let.Name, let.DeclaredType, value) { BaseUri = let.BaseUri };
+                : new SchematronLet(let.Location, let.Name, let.DeclaredType, value)
+                {
+                    BaseUri = let.BaseUri,
+                    ScopeNamespaces = let.ScopeNamespaces,
+                };
         }
 
         return result;
@@ -91,6 +95,7 @@ internal sealed class PatternCopier
         )
         {
             BaseUri = rule.BaseUri,
+            ScopeNamespaces = rule.ScopeNamespaces,
         };
     }
 
@@ -111,6 +116,7 @@ internal sealed class PatternCopier
             )
             {
                 BaseUri = assert.BaseUri,
+                ScopeNamespaces = assert.ScopeNamespaces,
                 InstanceDiagnostics = Diagnostics(assert.DiagnosticIds),
                 InstanceProperties = Properties(assert.PropertyIds),
                 Expansion = _expansion,
@@ -129,6 +135,7 @@ internal sealed class PatternCopier
             )
             {
                 BaseUri = report.BaseUri,
+                ScopeNamespaces = report.ScopeNamespaces,
                 InstanceDiagnostics = Diagnostics(report.DiagnosticIds),
                 InstanceProperties = Properties(report.PropertyIds),
                 Expansion = _expansion,
@@ -175,6 +182,7 @@ internal sealed class PatternCopier
                 )
                 {
                     BaseUri = found.BaseUri,
+                    ScopeNamespaces = found.ScopeNamespaces,
                 }
             );
         }
@@ -221,6 +229,7 @@ internal sealed class PatternCopier
                 )
                 {
                     BaseUri = found.BaseUri,
+                    ScopeNamespaces = found.ScopeNamespaces,
                 }
             );
         }

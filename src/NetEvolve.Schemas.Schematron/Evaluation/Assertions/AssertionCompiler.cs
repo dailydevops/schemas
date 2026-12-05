@@ -45,7 +45,7 @@ internal static class AssertionCompiler
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(problems);
 
-        var scope = rule.Scope.WithBase(assertion.BaseUri);
+        var scope = rule.Scope.WithBase(assertion.BaseUri).WithNamespaces(assertion.ScopeNamespaces);
         var ok = Compile(
             binding,
             assertion.Test,

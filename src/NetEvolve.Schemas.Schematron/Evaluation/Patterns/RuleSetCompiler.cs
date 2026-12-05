@@ -135,7 +135,7 @@ internal static class RuleSetCompiler
         var ok = matcher.TryCompile(
             text.AsSpan(),
             PatternUse.RuleContext,
-            pattern.Scope,
+            pattern.Scope.WithNamespaces(scope.Rule.ScopeNamespaces),
             out var context,
             out var problem
         );
@@ -153,7 +153,7 @@ internal static class RuleSetCompiler
                 binding.TryCompile(
                     scope.Rule.VisitEach.AsSpan(),
                     QueryExpressionKind.Nodes,
-                    pattern.Scope,
+                    pattern.Scope.WithNamespaces(scope.Rule.ScopeNamespaces),
                     out var compiledVisit,
                     out var visitProblem
                 )

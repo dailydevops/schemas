@@ -23,6 +23,7 @@ public sealed class SchematronReport : SchematronAssertion
         new SchematronReport(Location, Test, Id, Flags, Role, Severity, Subject, DiagnosticIds, PropertyIds, Message)
         {
             BaseUri = BaseUri,
+            ScopeNamespaces = ScopeNamespaces,
             Expansion = expansion,
         };
 }

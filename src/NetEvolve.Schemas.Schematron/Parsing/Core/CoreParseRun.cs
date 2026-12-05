@@ -46,6 +46,7 @@ internal sealed partial class CoreParseRun
     private bool _failed;
     private string? _fragmentBase;
     private string? _fragmentLanguage;
+    private IReadOnlyList<SchematronNamespace>? _fragmentNamespaces;
 
     internal CoreParseRun(XmlTree tree, string? systemId, IProblemSink problems)
     {
@@ -589,6 +590,7 @@ internal sealed partial class CoreParseRun
         where T : SchematronNode
     {
         node.BaseUri = InheritedBase(element);
+        node.ScopeNamespaces = _fragmentNamespaces;
         return node;
     }
 
