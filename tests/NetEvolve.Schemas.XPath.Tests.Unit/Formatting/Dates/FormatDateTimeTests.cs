@@ -321,7 +321,7 @@ public class FormatDateTimeTests
             .IsEqualTo("error:FOFD1340");
 
     [Test]
-    public async Task Place_IsAcceptedAndNotUsed() =>
+    public async Task Place_Unknown_IsAcceptedAndNotUsed() =>
         await Assert
             .That(
                 FormatDateTimeHarness.Format(
@@ -330,7 +330,7 @@ public class FormatDateTimeTests
                     "[H01]:[m01] [Z]",
                     "en",
                     null,
-                    "America/New_York"
+                    "Mars/Olympus_Mons"
                 )
             )
             .IsEqualTo("09:15 +00:00");
