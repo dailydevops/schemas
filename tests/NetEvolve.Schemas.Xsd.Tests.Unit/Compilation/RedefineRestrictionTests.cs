@@ -165,4 +165,41 @@ public class RedefineRestrictionTests
 
         await Assert.That(Describe(compilation)).IsEqualTo(string.Empty);
     }
+
+    /// <summary>
+    /// The XSTS cases msMeta-Schema_w3c 1.1/schU4 and 1.1/schU5 expect an invalid instance, although their working group
+    /// marked the schema indeterminate: the specification does not say what several redefinitions of one component in a
+    /// circle mean (Structures 1.1, 4.2.2). The documented deviation (docs/xsd/system-xml-schema-deviations.md) rests on
+    /// the shape compiling without an issue under XSD 1.1.
+    /// </summary>
+    [Test]
+    public async Task CircularRedefinitionsOfOneAttributeGroup_InXsd11_CompileWithTheOutermostOne()
+    {
+        const string redefined =
+            "<xs:redefine schemaLocation=\"c.xsd\"><xs:attributeGroup name=\"g\"><xs:attributeGroup ref=\"t:g\"/>"
+            + "<xs:attribute name=\"{0}\"/></xs:attributeGroup></xs:redefine>";
+        var resolver = new MapResolver()
+            .Add(
+                "file:///d.xsd",
+                Schema(string.Format(System.Globalization.CultureInfo.InvariantCulture, redefined, "d"))
+            )
+            .Add(
+                "file:///c.xsd",
+                Schema(
+                    "<xs:include schemaLocation=\"d.xsd\"/><xs:attributeGroup name=\"g\"><xs:attribute name=\"c\"/></xs:attributeGroup>"
+                )
+            );
+
+        var compilation = Compile(
+            Schema(
+                "<xs:include schemaLocation=\"d.xsd\"/>"
+                    + string.Format(System.Globalization.CultureInfo.InvariantCulture, redefined, "r")
+            ),
+            XsdVersion.V11,
+            resolver
+        );
+
+        await Assert.That(Describe(compilation)).IsEqualTo(string.Empty);
+        await Assert.That(compilation.IsValid).IsTrue();
+    }
 }
