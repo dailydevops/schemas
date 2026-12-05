@@ -10,11 +10,6 @@ on:
       - 'benchmarks/**'
       - 'src/**'
       - '.github/workflows/benchmarks.yml'
-  pull_request:
-    paths:
-      - 'benchmarks/**'
-      - 'src/**'
-      - '.github/workflows/benchmarks.yml'
 
 permissions:
   contents: read
@@ -86,7 +81,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2 # HEAD^1 is the previous main commit (push) or the PR base tip (PR merge commit).
+          fetch-depth: 2 # HEAD^1 is the previous main commit (push).
       - name: Look for recorded targets
         id: targets
         run: |
@@ -125,6 +120,7 @@ jobs:
         run: |
           fail=0
           for f in "$RUNNER_TEMP"/bdn/results/*-report-full.json; do
+            [ -f "$RUNNER_TEMP/bdn-previous/results/$(basename "$f")" ] || echo "::warning::No previous report for $(basename "$f"); speed is not gated, allocations only."
             # Without a previous report (previous commit did not build) the gate checks allocations only and says so.
             dotnet run -c Release -f net10.0 --no-build --project "$BENCH_PROJECT" -- gate "$f" benchmarks/targets "$RUNNER_TEMP/bdn-previous/results/$(basename "$f")" || fail=1
           done

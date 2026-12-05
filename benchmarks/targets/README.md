@@ -37,7 +37,7 @@ writes the full JSON report (memory diagnoser enabled); `... -- gate <report.jso
 
 ## Gate in CI (same-job comparison)
 
-Runner CPUs differ by up to 1.4x between runs, so absolute `meanNs` and `baselineRatio` targets cannot gate speed in CI. The `Benchmark gate` job therefore measures the previous commit (`HEAD^1`: the previous main commit on push, the PR base tip on pull requests) and the current commit on the same runner and calls `gate <report.json> <targetsDirectory> <previousReport.json>`:
+Runner CPUs differ by up to 1.4x between runs, so absolute `meanNs` and `baselineRatio` targets cannot gate speed in CI. The `Benchmark gate` job therefore measures the previous commit (`HEAD^1`, the previous main commit) and the current commit on the same runner and calls `gate <report.json> <targetsDirectory> <previousReport.json>`:
 
 - Allocation per operation is still gated against `allocatedBytes` (hardware independent, no tolerance).
 - Speed fails when the mean is more than 5 % above the mean of the same benchmark on the previous commit (`BenchmarkGate.AllowedRegressionVsBase`). `meanNs` and `baselineRatio` are not evaluated then; they stay as informational values for `summary` and as the local gate without a previous report.
