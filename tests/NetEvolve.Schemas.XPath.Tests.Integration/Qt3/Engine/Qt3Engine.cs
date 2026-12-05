@@ -98,6 +98,22 @@ internal sealed class Qt3Engine : IQt3Engine
     private EngineResult EvaluateCore(Qt3Case testCase)
     {
         var environment = _environments.Resolve(testCase);
+
+        // A case that needs a directory as a collection URI gets the test-set directory as its base and as the root of the directories served.
+        var directoryRoot = testCase.Dependencies.Any(d =>
+            d is { Satisfied: true, Type: "feature", Value: "directory-as-collection-uri" }
+        )
+            ? _environments.TestSetDirectory(testCase)
+            : null;
+        if (directoryRoot is not null && environment.StaticBaseUri is null)
+        {
+            environment = environment with
+            {
+                StaticBaseUri = new Uri(
+                    Path.TrimEndingDirectorySeparator(directoryRoot) + Path.DirectorySeparatorChar
+                ).AbsoluteUri,
+            };
+        }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
 
         var statics = Statics(
@@ -118,7 +134,8 @@ internal sealed class Qt3Engine : IQt3Engine
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
-                environment.StaticBaseUri
+                environment.StaticBaseUri,
+                directoryRoot
             ),
         };
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
