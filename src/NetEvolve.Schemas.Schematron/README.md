@@ -370,7 +370,7 @@ The package is measured against the official Schematron conformance suite, relea
 ### Schematron conformance suite
 
 <!-- conformance:schematron-suite:begin -->
-**155 of 166 applicable cases pass, a rate of 93.3%** on `net10.0`, the leg that runs the suites. The other cases are the 11 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (11 baseline entries in 5 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+**159 of 166 applicable cases pass, a rate of 95.7%** on `net10.0`, the leg that runs the suites. The other cases are the 7 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (7 baseline entries in 5 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
 <!-- conformance:schematron-suite:end -->
 
 The selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once.
@@ -386,12 +386,12 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 | --- | --- | --- | --- |
 | `xslt-1.iso-instance-document-selection` | 2 | 2 | 100.0% |
 | `xslt-1.iso-pattern-templating` | 12 | 12 | 100.0% |
-| `xslt-1.iso-reporting` | 45 | 43 | 95.5% |
+| `xslt-1.iso-reporting` | 45 | 45 | 100.0% |
 | `xslt-1.iso-rule-based-validation` | 12 | 12 | 100.0% |
 | `xslt-1.iso-schema-composition` | 11 | 8 | 72.7% |
 | `xslt-2.iso-instance-document-selection` | 2 | 2 | 100.0% |
 | `xslt-2.iso-pattern-templating` | 12 | 12 | 100.0% |
-| `xslt-2.iso-reporting` | 45 | 43 | 95.5% |
+| `xslt-2.iso-reporting` | 45 | 45 | 100.0% |
 | `xslt-2.iso-rule-based-validation` | 14 | 13 | 92.8% |
 | `xslt-2.iso-schema-composition` | 11 | 8 | 72.7% |
 <!-- conformance:schematron-sets:end -->
