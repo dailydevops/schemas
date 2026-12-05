@@ -11,6 +11,10 @@ internal static class StaticAssertionChecker
         {
             return new(CaseOutcome.Skipped, $"assertion '{assertion.Kind}' is not checked by the static runner");
         }
+        if (result.IsLimitBreach && assertion.Kind == "error" && IsNamed(assertion.ErrorCode, result.ErrorCode))
+        {
+            return new(CaseOutcome.Pass);
+        }
         if (result.Kind == EngineResultKind.NotBound)
         {
             return new(CaseOutcome.Fail, result.Reason);
@@ -24,6 +28,11 @@ internal static class StaticAssertionChecker
             _ => CheckEmpty(result),
         };
     }
+
+    private static bool IsNamed(string? expected, QName code) =>
+        !string.IsNullOrEmpty(expected)
+        && !string.Equals(expected, "*", StringComparison.Ordinal)
+        && QName.ParseErrorCode(expected) == code;
 
     private static AssertionVerdict CheckError(string expected, EngineResult result)
     {

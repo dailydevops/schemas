@@ -8,7 +8,8 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <summary>
 /// The engine codes of the evaluation limits, one per budget (the engine range <c>XP0xxx</c> of the error model, #123). The
 /// specifications name no code for an implementation limit, so each breach has a code of the library: an expression that is valid but
-/// exceeds a budget fails with it. The message names the limit and its configured value, and the diagnostic carries the location.
+/// exceeds a budget fails with it. The one exception is the range size: its breach is the dynamic error <c>XPDY0130</c>, the
+/// implementation-defined error that the QT3 cases for a very large range accept. The message names the limit and its configured value, and the diagnostic carries the location.
 /// </summary>
 /// <remarks>Limitation: the limits are implementation limits that XPath 2.0 (2.3.1) allows; the codes and the defaults are documented here and in <see cref="XPathLimits"/>.</remarks>
 internal static class XPathLimitErrors
@@ -22,8 +23,8 @@ internal static class XPathLimitErrors
     /// <summary>A sequence has more items than <see cref="XPathLimits.MaxSequenceSize"/>.</summary>
     internal static readonly XPathErrorCode SequenceSizeExceeded = new(EngineNamespace, "XP0004");
 
-    /// <summary>A range has more items than <see cref="XPathLimits.MaxRangeSize"/>.</summary>
-    internal static readonly XPathErrorCode RangeSizeExceeded = new(EngineNamespace, "XP0005");
+    /// <summary>A range has more items than <see cref="XPathLimits.MaxRangeSize"/>: the dynamic error <c>XPDY0130</c> of the standard namespace, which the code table does not list.</summary>
+    internal static readonly XPathErrorCode RangeSizeExceeded = new("XPDY0130");
 
     /// <summary>A string is longer than <see cref="XPathLimits.MaxStringLength"/>.</summary>
     internal static readonly XPathErrorCode StringLengthExceeded = new(EngineNamespace, "XP0006");
@@ -56,7 +57,7 @@ internal static class XPathLimitErrors
     /// <param name="location">The location of the expression.</param>
     /// <returns>The exception to throw.</returns>
     internal static XPathException RangeSize(long limit, in SourceSpan location) =>
-        Breach(RangeSizeExceeded, nameof(XPathLimits.MaxRangeSize), limit, location);
+        Breach(RangeSizeExceeded, nameof(XPathLimits.MaxRangeSize), limit, location, XPathErrorKind.Dynamic);
 
     /// <summary>Builds the exception for a breach of <see cref="XPathLimits.MaxStringLength"/>.</summary>
     /// <param name="limit">The configured value.</param>
@@ -86,11 +87,17 @@ internal static class XPathLimitErrors
         Breach(WorkBudgetExceeded, nameof(XPathEvaluationContext.WorkBudget), limit, default);
 
     // Built on the failure path only; the checks themselves compare and call this.
-    private static XPathException Breach(XPathErrorCode code, string name, long limit, in SourceSpan location) =>
+    private static XPathException Breach(
+        XPathErrorCode code,
+        string name,
+        long limit,
+        in SourceSpan location,
+        XPathErrorKind kind = XPathErrorKind.Engine
+    ) =>
         new(
             new XPathDiagnostic(
                 code,
-                XPathErrorKind.Engine,
+                kind,
                 $"The evaluation limit {name} of {limit.ToString(CultureInfo.InvariantCulture)} was exceeded.",
                 location.Offset,
                 location.Length

@@ -25,13 +25,23 @@ internal sealed class EngineResult
     /// <summary>Gets the items of a value result; a <see cref="bool"/> item is an <c>xs:boolean</c>.</summary>
     public IReadOnlyList<object> Items { get; }
 
-    /// <summary>Gets the code of an error result.</summary>
+    /// <summary>Gets the code of an error result or of a limit breach.</summary>
     public QName ErrorCode { get; }
 
     /// <summary>Creates the result of an engine that is bound but produced no result.</summary>
     /// <param name="reason">Why there is no result.</param>
     /// <returns>The result.</returns>
     public static EngineResult NotBoundBecause(string reason) => new(EngineResultKind.NotBound, [], default, reason);
+
+    /// <summary>Creates the result of an evaluation that stopped at an engine limit and still raised a specification code.</summary>
+    /// <param name="reason">Why there is no result.</param>
+    /// <param name="code">The code of the breach; an <c>error</c> assertion that names it explicitly accepts the result, the <c>*</c> wildcard does not.</param>
+    /// <returns>The result.</returns>
+    public static EngineResult LimitBreach(string reason, QName code) =>
+        new(EngineResultKind.NotBound, [], code, reason);
+
+    /// <summary>Gets a value indicating whether the result is a limit breach that carries a code.</summary>
+    public bool IsLimitBreach => Kind == EngineResultKind.NotBound && ErrorCode != default;
 
     /// <summary>Creates a value result.</summary>
     /// <param name="items">The items of the sequence.</param>

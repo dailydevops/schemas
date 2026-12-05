@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using System.Numerics;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
@@ -7,6 +8,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -22,6 +24,12 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Which error a comparison raises, or whether it raises one, depends on the order of the pairs: the comparison ends at the first
 /// match, as XPath 2.0, 3.5.2 allows, so <c>(1, "a") = 1</c> is true while <c>("a", 1) = 1</c> is XPTY0004.
+/// </para>
+/// <para>
+/// A comparison of a single <c>xs:integer</c> with a range expression (<c>x = a to b</c>, or the range on the left) is decided from the bounds: the
+/// range has an item with the relation exactly when <c>x</c> relates to the first or the last integer of a non-empty range. No range is built, so the
+/// operands may be wider than 64 bits and the range size limit does not apply. Every other operand (an empty sequence, a node, an
+/// <c>xs:untypedAtomic</c> value, a decimal, a double, a string, several items) takes the path over the materialized range, with its errors.
 /// </para>
 /// <para>
 /// Limitation: XPath 1.0 compatibility mode is not applied here: the lowering selects <see cref="Compatibility.CompatibilityGeneralComparisonNode"/> for it. Both operands are atomized completely before the first pair is
@@ -95,8 +103,75 @@ internal sealed class GeneralComparisonNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var left = _left.Evaluate(context);
-        var right = _right.Evaluate(context);
+        XdmSequence left;
+        XdmSequence right;
+        if (_right is RangeNode rangeRight)
+        {
+            left = _left.Evaluate(context);
+            var hasItems = rangeRight.TryGetWideBounds(context, out var first, out var last);
+            if (TryGetSingleInteger(left, out var value))
+            {
+                return hasItems && HoldsForRange(_relation, value, first, last);
+            }
+
+            right = hasItems ? rangeRight.Materialize(context, first, last) : XdmSequence.Empty;
+        }
+        else if (_left is RangeNode rangeLeft)
+        {
+            var hasItems = rangeLeft.TryGetWideBounds(context, out var first, out var last);
+            right = _right.Evaluate(context);
+            if (TryGetSingleInteger(right, out var value))
+            {
+                return hasItems && HoldsForRange(Mirror(_relation), value, first, last);
+            }
+
+            left = hasItems ? rangeLeft.Materialize(context, first, last) : XdmSequence.Empty;
+        }
+        else
+        {
+            left = _left.Evaluate(context);
+            right = _right.Evaluate(context);
+        }
+
+        return Compare(left, right, context);
+    }
+
+    private static bool TryGetSingleInteger(in XdmSequence sequence, out BigInteger value)
+    {
+        value = default;
+        return sequence.Count == 1 && sequence[0].TryGetBigInteger(out value);
+    }
+
+    // The relation turned around: n op x holds exactly when x Mirror(op) n holds.
+    private static ComparisonRelation Mirror(ComparisonRelation relation) =>
+        relation switch
+        {
+            ComparisonRelation.LessThan => ComparisonRelation.GreaterThan,
+            ComparisonRelation.LessThanOrEqual => ComparisonRelation.GreaterThanOrEqual,
+            ComparisonRelation.GreaterThan => ComparisonRelation.LessThan,
+            ComparisonRelation.GreaterThanOrEqual => ComparisonRelation.LessThanOrEqual,
+            _ => relation,
+        };
+
+    // Whether some integer n of the non-empty range first to last has value op n.
+    private static bool HoldsForRange(
+        ComparisonRelation relation,
+        BigInteger value,
+        BigInteger first,
+        BigInteger last
+    ) =>
+        relation switch
+        {
+            ComparisonRelation.Equal => value >= first && value <= last,
+            ComparisonRelation.NotEqual => first != last || value != first,
+            ComparisonRelation.LessThan => value < last,
+            ComparisonRelation.LessThanOrEqual => value <= last,
+            ComparisonRelation.GreaterThan => value > first,
+            _ => value >= first,
+        };
+
+    private bool Compare(XdmSequence left, XdmSequence right, XPathEvaluationContext context)
+    {
         var leftCount = left.Count;
         var rightCount = right.Count;
 

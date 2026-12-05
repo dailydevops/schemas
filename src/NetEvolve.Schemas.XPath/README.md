@@ -190,7 +190,7 @@ Every evaluation is bounded, so a hostile or faulty expression ends with an erro
 | --- | --- | --- |
 | Recursion depth | 200 | `MaxDepth` up to the ceiling of 200: depth of an expression and of recursive evaluation. The parser nests at most 100 levels by default (parentheses, predicates, function arguments, conditionals, unary signs, `XPST0003`); `XPathStaticContext.Builder.WithMaxRecursionDepth` sets that bound and, once set, the depth of the lowering and the evaluation to the same value. |
 | Sequence size | 10,000,000 | `MaxEntityExpansion`: items of a sequence. |
-| Range size | 10,000,000 | `MaxEntityExpansion`: the length of `a to b`. |
+| Range size | 10,000,000 | `MaxEntityExpansion`: the length of `a to b` (`XPDY0130`, the dynamic error that the QT3 cases for a very large range accept). A general comparison of an integer with a range (`x = a to b`) is decided from the bounds and is not charged. |
 | String length | 10,000,000 | `MaxEntityExpansion`: characters of a constructed string. |
 | Integer width | 10,000,000 | `MaxEntityExpansion`: bits of an `xs:integer` result beyond 64 bits (`XP0008`). |
 | Decimal scale | 10,000,000 | `MaxEntityExpansion`: absolute scale of a decimal operand or product (`XP0009`). |

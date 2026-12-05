@@ -19,7 +19,7 @@ internal static class CompoundAssertionChecker
         var assertion = testCase.Assertion;
         var children = assertion.Children ?? [];
         var probe = engine.Evaluate(testCase);
-        if (probe.Kind == EngineResultKind.NotBound)
+        if (probe.Kind == EngineResultKind.NotBound && !probe.IsLimitBreach)
         {
             return new(CaseOutcome.Fail, probe.Reason);
         }

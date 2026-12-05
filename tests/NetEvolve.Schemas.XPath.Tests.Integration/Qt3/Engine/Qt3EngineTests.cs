@@ -529,4 +529,32 @@ public class Qt3EngineTests
 
         await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
     }
+
+    [Test]
+    public async Task Run_RangeSizeBreachWithAnyOfNamingXPDY0130_Passes()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(
+            directory,
+            CaseXml("count(1 to 10000000000000)", "<any-of><error code=\"XPDY0130\"/><assert-eq>1</assert-eq></any-of>")
+        );
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Pass);
+    }
+
+    [Test]
+    public async Task Run_RangeSizeBreachWithAnyOfNamingAnotherCode_Fails()
+    {
+        using var directory = new TempDirectory();
+        var read = Prepare(
+            directory,
+            CaseXml("count(1 to 10000000000000)", "<any-of><error code=\"FORG0001\"/><assert-eq>1</assert-eq></any-of>")
+        );
+
+        var result = Qt3Runner.Run(read, new Qt3Engine(directory.Path));
+
+        await Assert.That(result.Outcome).IsEqualTo(CaseOutcome.Fail);
+    }
 }

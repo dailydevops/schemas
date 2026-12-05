@@ -13,14 +13,7 @@ fn-element-with-id/fn-element-with-id-3	#91	fn:element-with-id is not implemente
 fn-element-with-id/fn-element-with-id-4	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-5	#91	fn:element-with-id is not implemented (XPST0017).
 fn-lower-case/fn-lower-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-fn-subsequence/cbcl-subsequence-010	#2256	fn:subsequence over a very large range hits an engine limit.
-fn-subsequence/cbcl-subsequence-011	#2256	fn:subsequence over a very large range hits an engine limit.
-fn-subsequence/cbcl-subsequence-012	#2256	fn:subsequence over a very large range hits an engine limit.
-fn-subsequence/cbcl-subsequence-013	#2256	fn:subsequence over a very large range hits an engine limit.
-fn-subsequence/cbcl-subsequence-014	#2256	fn:subsequence over a very large range hits an engine limit.
 fn-upper-case/fn-upper-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-op-to/RangeExpr-409c	#2257	The evaluation limits reject integers beyond the supported width in a range expression.
-op-to/RangeExpr-409d	#2257	The evaluation limits reject integers beyond the supported width in a range expression.
 prod-CastableExpr/cbcl-castable-date-001	#889	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-date-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-dateTime-001	#889	Dates and dateTimes beyond the supported year range are accepted.

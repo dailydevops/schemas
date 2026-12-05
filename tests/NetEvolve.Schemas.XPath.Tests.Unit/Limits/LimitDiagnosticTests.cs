@@ -19,18 +19,24 @@ public class LimitDiagnosticTests
     [
         XPathLimitErrors.RecursionDepthExceeded,
         XPathLimitErrors.SequenceSizeExceeded,
-        XPathLimitErrors.RangeSizeExceeded,
         XPathLimitErrors.StringLengthExceeded,
     ];
 
     [Test]
     public async Task EachBudget_HasItsOwnCode_InTheEngineRange()
     {
-        await Assert.That(Codes.Distinct().Count()).IsEqualTo(4);
+        await Assert.That(Codes.Distinct().Count()).IsEqualTo(3);
         await Assert.That(Codes[0].ToString()).IsEqualTo("{urn:netevolve:schemas:xpath}XP0003");
         await Assert.That(Codes[1].ToString()).IsEqualTo("{urn:netevolve:schemas:xpath}XP0004");
-        await Assert.That(Codes[2].ToString()).IsEqualTo("{urn:netevolve:schemas:xpath}XP0005");
-        await Assert.That(Codes[3].ToString()).IsEqualTo("{urn:netevolve:schemas:xpath}XP0006");
+        await Assert.That(Codes[2].ToString()).IsEqualTo("{urn:netevolve:schemas:xpath}XP0006");
+    }
+
+    [Test]
+    public async Task TheRangeBudget_RaisesTheStandardDynamicErrorXPDY0130_ThatTheTableDoesNotList()
+    {
+        await Assert.That(XPathLimitErrors.RangeSizeExceeded.ToString()).IsEqualTo("XPDY0130");
+        await Assert.That(XPathErrorCodes.All.Contains(XPathLimitErrors.RangeSizeExceeded)).IsFalse();
+        await Assert.That(XPathErrorCodes.KindOf(XPathLimitErrors.RangeSizeExceeded)).IsEqualTo(XPathErrorKind.Dynamic);
     }
 
     [Test]
@@ -109,7 +115,9 @@ public class LimitDiagnosticTests
         await Assert.That(exception).IsNotNull();
         var diagnostic = exception!.Diagnostic;
         await Assert.That(diagnostic.QName).IsEqualTo(code);
-        await Assert.That(diagnostic.Kind).IsEqualTo(XPathErrorKind.Engine);
+        await Assert
+            .That(diagnostic.Kind)
+            .IsEqualTo(code == XPathLimitErrors.RangeSizeExceeded ? XPathErrorKind.Dynamic : XPathErrorKind.Engine);
         await Assert.That(diagnostic.Message).Contains(name);
         await Assert.That(diagnostic.Message).Contains(value);
         await Assert.That(diagnostic.Offset).IsEqualTo(offset);
