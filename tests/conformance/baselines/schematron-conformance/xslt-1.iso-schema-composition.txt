@@ -1,1 +1,0 @@
-iso-schema-composition/extends-recursive.xml

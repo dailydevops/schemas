@@ -11,7 +11,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <para>
 /// Limitations: <c>include</c> is read in <c>schema</c>, <c>library</c>, <c>pattern</c>, <see langword="group"/>, <c>rule</c>,
 /// <c>diagnostics</c>, and <c>phase</c>; in a <c>schema</c> or <c>library</c> the included document may also be a <c>ns</c>
-/// (schema only), <c>phase</c> (schema only), <see langword="let"/>, <c>param</c>, <c>p</c>, <c>title</c>, <c>diagnostics</c>, <c>properties</c>, or <c>rules</c>. <c>extends</c> is read in <c>rule</c>, and in <c>schema</c> and <c>library</c> with <c>href</c> only (#389): there
+/// (schema only), <c>phase</c> (schema only), <see langword="let"/>, <c>param</c>, <c>p</c>, <c>title</c>, <c>diagnostics</c>, <c>properties</c>, or <c>rules</c>. <c>extends</c> is read in <c>rule</c>, and in <c>schema</c> and <c>library</c> with <c>href</c> only (#389; a rule-extends target is a library or a rule root, see <see cref="FragmentTarget.LibraryOrRule"/>): there
 /// it is read as an <c>include</c> that is merged at its position, and with <c>rule</c> it has no rule context and is rejected
 /// (<see cref="SchematronDiagnosticCodes.Unsupported"/>). An included document is parsed as a fragment of one of the roots listed at
 /// <see cref="FragmentTarget"/>; the other roots the grammar allows at the place report <see cref="FragmentStatus.Unsupported"/>.
@@ -50,6 +50,7 @@ internal sealed partial class CoreParseRun
             return IsSupportedLater(target, kind) ? FragmentStatus.Unsupported : FragmentStatus.WrongRoot;
         }
 
+        _contextOptional = target == FragmentTarget.LibraryOrRule && kind == CoreElement.Rule;
         fragment = kind switch
         {
             CoreElement.Library => ReadLibrary(root),
@@ -113,8 +114,7 @@ internal sealed partial class CoreParseRun
             FragmentTarget.Rule => kind is CoreElement.Assert or CoreElement.Report or CoreElement.Paragraph,
             FragmentTarget.Diagnostics => kind == CoreElement.Diagnostic,
             FragmentTarget.Phase => kind is CoreElement.Paragraph or CoreElement.Let or CoreElement.Active,
-            FragmentTarget.LibraryOrRule => kind is CoreElement.Library or CoreElement.Rule,
-            _ => kind == CoreElement.Library,
+            _ => kind is CoreElement.Library or CoreElement.Rule,
         };
 
     private static bool IsLibraryContent(CoreElement kind) =>
