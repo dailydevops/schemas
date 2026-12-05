@@ -10,6 +10,11 @@ on:
       - 'benchmarks/**'
       - 'src/**'
       - '.github/workflows/benchmarks.yml'
+  pull_request:
+    paths:
+      - 'benchmarks/**'
+      - 'src/**'
+      - '.github/workflows/benchmarks.yml'
 
 permissions:
   contents: read
@@ -80,6 +85,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # HEAD^1 is the previous main commit (push) or the PR base tip (PR merge commit).
       - name: Look for recorded targets
         id: targets
         run: |
@@ -88,6 +95,18 @@ jobs:
         if: steps.targets.outputs.found == 'true'
         with:
           dotnet-version: ${{ vars.NE_DOTNET_TARGETFRAMEWORKS }}
+      # Runner hardware varies up to 1.4x between runs, so speed is gated against the previous commit measured on this very runner.
+      # Only the classes that have targets (the guarded ones) are measured on the previous commit; allocations are CPU independent
+      # and stay gated against the recorded targets.
+      - name: Run benchmarks on the previous commit
+        id: previous
+        if: steps.targets.outputs.found == 'true'
+        continue-on-error: true
+        run: |
+          git worktree add "$RUNNER_TEMP/previous" HEAD^1
+          read -ra filters <<<"$(jq -rs '[.[][].name | split(".")[0]] | unique | map("*." + . + ".*") | join(" ")' benchmarks/targets/*.json)"
+          dotnet run -c Release -f net10.0 --project "$RUNNER_TEMP/previous/$BENCH_PROJECT" \
+            -- --filter "${filters[@]}" --artifacts "$RUNNER_TEMP/bdn-previous"
       - name: Run benchmarks
         if: steps.targets.outputs.found == 'true'
         run: >
@@ -106,7 +125,8 @@ jobs:
         run: |
           fail=0
           for f in "$RUNNER_TEMP"/bdn/results/*-report-full.json; do
-            dotnet run -c Release -f net10.0 --no-build --project "$BENCH_PROJECT" -- gate "$f" benchmarks/targets || fail=1
+            # Without a previous report (previous commit did not build) the gate checks allocations only and says so.
+            dotnet run -c Release -f net10.0 --no-build --project "$BENCH_PROJECT" -- gate "$f" benchmarks/targets "$RUNNER_TEMP/bdn-previous/results/$(basename "$f")" || fail=1
           done
           exit $fail
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

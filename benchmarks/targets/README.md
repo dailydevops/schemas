@@ -35,6 +35,14 @@ writes the full JSON report (memory diagnoser enabled); `... -- gate <report.jso
 - the ratio to the baseline is more than 15 % worse than `baselineRatio` (`BenchmarkGate.RatioTolerance` = 1.15, absorbs shared-runner noise; the message shows ratio, target and limit), or
 - without a `baselineRatio`, the mean is more than 5 % above `meanNs`.
 
+## Gate in CI (same-job comparison)
+
+Runner CPUs differ by up to 1.4x between runs, so absolute `meanNs` and `baselineRatio` targets cannot gate speed in CI. The `Benchmark gate` job therefore measures the previous commit (`HEAD^1`: the previous main commit on push, the PR base tip on pull requests) and the current commit on the same runner and calls `gate <report.json> <targetsDirectory> <previousReport.json>`:
+
+- Allocation per operation is still gated against `allocatedBytes` (hardware independent, no tolerance).
+- Speed fails when the mean is more than 5 % above the mean of the same benchmark on the previous commit (`BenchmarkGate.AllowedRegressionVsBase`). `meanNs` and `baselineRatio` are not evaluated then; they stay as informational values for `summary` and as the local gate without a previous report.
+- Only classes with an entry in `benchmarks/targets` are measured on the previous commit. A benchmark without a previous measurement (new benchmark, new class, previous commit did not build) is not speed-gated; its allocation and the missing-target rule still apply, so a new benchmark needs a target entry for its allocation budget.
+
 ## Summary
 
 `... -- summary <report.json|resultsDirectory> [targetsDirectory]` prints a markdown table with one row per benchmark of the report (a directory means all `*-report-full.json` files in it); the workflow writes it to the job summary. Columns: Benchmark, Mean (ns), Target mean, delta %, Allocated (B), Target allocated, delta %, Ratio to System.Xml, Target ratio, Status. Target columns show `-` when there is no target.
