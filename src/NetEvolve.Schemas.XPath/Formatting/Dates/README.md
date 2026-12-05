@@ -5,7 +5,7 @@ XPath 3.0 and 3.1 and, with the XSLT 2.0 host flag, for XPath 2.0 (error codes `
 functions into the default catalog; `DatePicture` reads the picture string (literal text, `[[` and `]]`, component specifiers,
 presentation modifiers, width modifiers), `DateFormatter` writes the components. Integer presentation (digit patterns of any Unicode
 digit family, roman, alphabetic, English words, ordinals) is the component of `fn:format-integer` (`IntegerPicture` and `IntegerFormatter`).
-The output does not depend on the culture or the time zone data of the operating system.
+The output does not depend on the culture; the time zone data of the platform is read only for the place argument.
 
 Components: `Y M D d F W w H h P m s f Z z C E`. A component that the type does not have is `FOFD1350`; a malformed picture or calendar is
 `FOFD1340`. Names of months and days, the day period markers, and the eras come from hand-written name tables of this library, one file per
@@ -59,7 +59,7 @@ Gregorian calendar with `[Calendar: AD]`. Not yet implemented (each needs its ow
   the integer formatter, whose word (`[Dw]`) and ordinal (`[D1o]`) presentations are English in every language, and the calendar name
   `[C]` is the designator of the calendar. Plural and grammatical forms of the names (genitive, locative) are not modeled.
 - The week of the year, the week of the month, and the day of the week follow the ISO 8601 rules (Monday is the first day) in every calendar, applied to the years and the months of that calendar.
-- The place argument is accepted and not used: no time zone database is read, so a time zone name (`[ZN]`) is the offset as `GMT+hh:mm`.
+- The place argument is resolved by `TimeZoneInfo.FindSystemTimeZoneById` (IANA names on .NET 6 and later, the host decides on .NET Standard 2.0): a `xs:dateTime` with a time zone is moved to the offset of the place at that instant, and `[ZN]` writes the abbreviation derived from the English display name (`EST`, `CEST`). An unknown place, a value without a time zone, `xs:date`, and `xs:time` keep the value, and a time zone name without an abbreviation is the offset as `GMT+hh:mm`.
 - The year is written without its sign; use `[E]` for the era (`AD`, `BC`).
 - A digit pattern with two or more digit signs and no width modifier limits the year and the fractional seconds to that many digits.
 - The minimum width does not pad names, and the maximum width does not shorten non-decimal numbers or time zones.
