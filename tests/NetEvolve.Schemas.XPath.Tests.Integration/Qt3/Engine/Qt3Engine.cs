@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -339,9 +340,15 @@ internal sealed class Qt3Engine : IQt3Engine
             _ => throw new ArgumentException($"Unsupported item {item.GetType()}", nameof(item)),
         };
 
-    // A diagnostic outside the specifications is no error result: error code="*" would pass it.
-    private static EngineResult Failure(XPathDiagnostic diagnostic) =>
-        diagnostic.Kind == XPathErrorKind.Engine
-            ? EngineResult.NotBoundBecause("the evaluation hit an engine limit")
-            : EngineResult.Error(new QName(diagnostic.QName.Namespace, diagnostic.QName.LocalName));
+    // A diagnostic outside the specifications is no error result: error code="*" would pass it. The range size limit carries the
+    // specification code XPDY0130, so a limit is told by its identity: an explicit expectation of that code is met, the wildcard is not.
+    private static EngineResult Failure(XPathDiagnostic diagnostic)
+    {
+        var code = new QName(diagnostic.QName.Namespace, diagnostic.QName.LocalName);
+        return diagnostic.QName == XPathLimitErrors.RangeSizeExceeded
+                ? EngineResult.LimitBreach("the evaluation hit an engine limit", code)
+            : diagnostic.Kind == XPathErrorKind.Engine
+                ? EngineResult.NotBoundBecause("the evaluation hit an engine limit")
+            : EngineResult.Error(code);
+    }
 }
