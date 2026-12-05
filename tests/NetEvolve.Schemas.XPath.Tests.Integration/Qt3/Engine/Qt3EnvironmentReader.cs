@@ -14,19 +14,15 @@ internal static class Qt3EnvironmentReader
     /// <returns>The environment.</returns>
     public static Qt3Environment Read(XElement environment, string directory)
     {
-        var sources = new List<Qt3Source>();
-        foreach (var source in environment.Elements(Ns + "source"))
+        var sources = ReadSources(environment, directory);
+
+        var collections = new List<Qt3Collection>();
+        foreach (var collection in environment.Elements(Ns + "collection"))
         {
-            var file = (string?)source.Attribute("file");
-            if (file is not null)
+            var members = ReadSources(collection, directory);
+            if (members.Count > 0)
             {
-                sources.Add(
-                    new Qt3Source(
-                        (string?)source.Attribute("role") ?? ".",
-                        Path.GetFullPath(Path.Combine(directory, file)),
-                        (string?)source.Attribute("uri")
-                    )
-                );
+                collections.Add(new Qt3Collection((string?)collection.Attribute("uri") ?? string.Empty, members));
             }
         }
 
@@ -78,6 +74,7 @@ internal static class Qt3EnvironmentReader
             parameters,
             namespaces,
             resources,
+            collections,
             decimalFormats,
             string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
         );
@@ -91,6 +88,26 @@ internal static class Qt3EnvironmentReader
         return colon > 0 && element.GetNamespaceOfPrefix(name![..colon]) is { } uri
             ? $"Q{{{uri.NamespaceName}}}{name[(colon + 1)..]}"
             : name;
+    }
+
+    private static List<Qt3Source> ReadSources(XElement parent, string directory)
+    {
+        var sources = new List<Qt3Source>();
+        foreach (var source in parent.Elements(Ns + "source"))
+        {
+            var file = (string?)source.Attribute("file");
+            if (file is not null)
+            {
+                sources.Add(
+                    new Qt3Source(
+                        (string?)source.Attribute("role") ?? ".",
+                        Path.GetFullPath(Path.Combine(directory, file)),
+                        (string?)source.Attribute("uri")
+                    )
+                );
+            }
+        }
+        return sources;
     }
 
     private static XPathDecimalFormat ReadFormat(XElement element)

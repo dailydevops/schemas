@@ -24,8 +24,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class CollectionFunction : DocumentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="CollectionFunction"/> class.</summary>
-    public CollectionFunction()
-        : base("collection", 0, 1, [OptionalString], null, null) { }
+    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
+    public CollectionFunction(Uri? staticBaseUri = null)
+        : base("collection", 0, 1, [OptionalString], staticBaseUri, null) { }
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The argument is no URI (FODC0004) or the collection cannot be retrieved (FODC0002).</exception>
