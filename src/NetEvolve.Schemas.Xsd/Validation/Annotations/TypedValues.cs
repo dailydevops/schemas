@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Types;
@@ -28,8 +29,8 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// </para>
 /// <para>
 /// Limitations: the white space facet of a user-defined type is not applied, only that of its built-in ancestor; a value of <c>xs:QName</c>
-/// or <c>xs:NOTATION</c> needs the namespace context of the node, so it stays <c>xs:untypedAtomic</c> instead of resolving an unprefixed name
-/// against no namespace (#604).
+/// or <c>xs:NOTATION</c> needs the namespace context of the node, so it stays <c>xs:untypedAtomic</c> when the caller passes none, instead of
+/// resolving an unprefixed name against no namespace (#604).
 /// </para>
 /// </remarks>
 internal static class TypedValues
@@ -94,7 +95,14 @@ internal static class TypedValues
     /// <param name="text">The text of the node.</param>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
     /// <param name="items">The list that receives the items.</param>
-    internal static void Append(IXsdComponent type, string text, ISimpleValueAssessor assessor, List<XdmItem> items)
+    /// <param name="namespaces">The namespaces in scope of the node, which resolve a value of <c>xs:QName</c> or <c>xs:NOTATION</c>; <see langword="null"/> keeps such a value untyped.</param>
+    internal static void Append(
+        IXsdComponent type,
+        string text,
+        ISimpleValueAssessor assessor,
+        List<XdmItem> items,
+        INamespaceContext? namespaces = null
+    )
     {
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(text);
@@ -104,13 +112,13 @@ internal static class TypedValues
         switch (type)
         {
             case SimpleTypeDefinition definition:
-                AppendDefinition(definition, text, assessor, items);
+                AppendDefinition(definition, text, assessor, items, namespaces);
                 break;
             case XsdBuiltInType { Descriptor.Variety: DatatypeVariety.List } list:
-                AppendBuiltInList(list.Name.LocalName, text, items);
+                AppendBuiltInList(list.Name.LocalName, text, items, namespaces);
                 break;
             default:
-                AppendBuiltIn(type.Name.LocalName, text, items);
+                AppendBuiltIn(type.Name.LocalName, text, items, namespaces);
                 break;
         }
     }
@@ -119,17 +127,18 @@ internal static class TypedValues
         SimpleTypeDefinition definition,
         string text,
         ISimpleValueAssessor assessor,
-        List<XdmItem> items
+        List<XdmItem> items,
+        INamespaceContext? namespaces
     )
     {
         switch (definition.Variety)
         {
             case DatatypeVariety.List when definition.ItemType is { } itemType:
-                AppendTokens(itemType, text, assessor, items);
+                AppendTokens(itemType, text, assessor, items, namespaces);
                 break;
             case DatatypeVariety.List:
                 // A definition that wraps a built-in list datatype has no item type component.
-                AppendBuiltInList(definition.Name.LocalName, text, items);
+                AppendBuiltInList(definition.Name.LocalName, text, items, namespaces);
                 break;
             case DatatypeVariety.Union:
                 // The accepting member decides, as the assessment of the value did.
@@ -140,7 +149,7 @@ internal static class TypedValues
                 }
                 else
                 {
-                    Append(definition.MemberTypes[member], text, assessor, items);
+                    Append(definition.MemberTypes[member], text, assessor, items, namespaces);
                 }
 
                 break;
@@ -151,7 +160,7 @@ internal static class TypedValues
                 {
                     if (baseType.Variety is DatatypeVariety.List or DatatypeVariety.Union)
                     {
-                        AppendDefinition(baseType, text, assessor, items);
+                        AppendDefinition(baseType, text, assessor, items, namespaces);
                         return;
                     }
 
@@ -160,7 +169,7 @@ internal static class TypedValues
 
                 if (IsSchemaType(current.Name))
                 {
-                    AppendBuiltIn(current.Name.LocalName, text, items);
+                    AppendBuiltIn(current.Name.LocalName, text, items, namespaces);
                 }
                 else
                 {
@@ -175,18 +184,19 @@ internal static class TypedValues
         IXsdComponent itemType,
         string text,
         ISimpleValueAssessor assessor,
-        List<XdmItem> items
+        List<XdmItem> items,
+        INamespaceContext? namespaces
     )
     {
         var cursor = new XsdListCursor(new TextRange(0, text.Length));
         while (cursor.TryNext(text.AsSpan(), out var token))
         {
-            Append(itemType, text.Substring(token.Offset, token.Length), assessor, items);
+            Append(itemType, text.Substring(token.Offset, token.Length), assessor, items, namespaces);
         }
     }
 
     // The three built-in list types of the schema namespace have one item type each.
-    private static void AppendBuiltInList(string name, string text, List<XdmItem> items)
+    private static void AppendBuiltInList(string name, string text, List<XdmItem> items, INamespaceContext? namespaces)
     {
         var itemName = name switch
         {
@@ -204,13 +214,13 @@ internal static class TypedValues
         var cursor = new XsdListCursor(new TextRange(0, text.Length));
         while (cursor.TryNext(text.AsSpan(), out var token))
         {
-            AppendBuiltIn(itemName, text.Substring(token.Offset, token.Length), items);
+            AppendBuiltIn(itemName, text.Substring(token.Offset, token.Length), items, namespaces);
         }
     }
 
     // Casts to the built-in type. Only a type that has no row in the casting table (the abstract xs:NOTATION) takes the
-    // row of its nearest ancestor; a cast that fails, and a type that needs the namespaces of the node (xs:QName), keep the untyped value.
-    private static void AppendBuiltIn(string localName, string text, List<XdmItem> items)
+    // row of its nearest ancestor; a cast that fails, and a type that needs the namespaces of the node (xs:QName) while the caller has none, keep the untyped value.
+    private static void AppendBuiltIn(string localName, string text, List<XdmItem> items, INamespaceContext? namespaces)
     {
         _ = XdmTypes.TryGet(SchemaGrammar.Namespace, localName, out var target);
         var untyped = XdmItem.FromUntypedAtomic(text);
@@ -222,8 +232,8 @@ internal static class TypedValues
 
         if (
             target.Value > 0
-            && !table.IsNamespaceSensitive(target)
-            && table.TryCast(untyped, target, out var item) == CastStatus.Ok
+            && (namespaces is not null || !table.IsNamespaceSensitive(target))
+            && table.TryCast(untyped, target, namespaces, out var item) == CastStatus.Ok
         )
         {
             items.Add(item);
