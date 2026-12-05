@@ -65,4 +65,54 @@ public class Qt3SourceResolverTests
 
         await Assert.That(result.Status).IsEqualTo(ResourceStatus.NotFound);
     }
+
+    [Test]
+    public async Task ResolveCollection_DirectoryUnderTheRoot_ListsTheXmlFilesInOrdinalOrder(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var directory = new TempDirectory();
+        var sub = Directory.CreateDirectory(Path.Combine(directory.Path, "col")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(sub, "b.xml"), "<b/>", cancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(sub, "a.xml"), "<a/>", cancellationToken);
+        await File.WriteAllTextAsync(Path.Combine(sub, "skip.txt"), "x", cancellationToken);
+        var resolver = new Qt3SourceResolver([], [], null, directory.Path);
+        var uri = new Uri(sub + Path.DirectorySeparatorChar).AbsoluteUri;
+
+        var members = resolver.ResolveCollection(
+            new ResourceRequest(ResourceKind.XPathDocument, uri, null, uri),
+            cancellationToken
+        );
+
+        await Assert.That(members).IsNotNull();
+        await Assert
+            .That(members!.Select(m => Path.GetFileName(new Uri(m).LocalPath)))
+            .IsEquivalentTo(["a.xml", "b.xml"]);
+        await Assert
+            .That(
+                resolver
+                    .Resolve(
+                        new ResourceRequest(ResourceKind.XPathDocument, members![0], null, members[0]),
+                        cancellationToken
+                    )
+                    .Status
+            )
+            .IsEqualTo(ResourceStatus.Found);
+    }
+
+    [Test]
+    public async Task ResolveCollection_DirectoryOutsideTheRootOrNoRoot_IsDenied(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var directory = new TempDirectory();
+        using var other = new TempDirectory();
+        var uri = new Uri(other.Path + Path.DirectorySeparatorChar).AbsoluteUri;
+        var request = new ResourceRequest(ResourceKind.XPathDocument, uri, null, uri);
+
+        await Assert
+            .That(new Qt3SourceResolver([], [], null, directory.Path).ResolveCollection(request, cancellationToken))
+            .IsNull();
+        await Assert.That(new Qt3SourceResolver([], [], null).ResolveCollection(request, cancellationToken)).IsNull();
+    }
 }
