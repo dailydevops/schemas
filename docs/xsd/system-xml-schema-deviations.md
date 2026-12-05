@@ -2322,7 +2322,7 @@ msMeta-Regex_w3c/1.0/reZ003v/reZ003v.v
 
 ## Known failures of the suite that are documented deviations
 
-The two cases below are known failures of the instance tests of XSD 1.0 and not differences to System.Xml.Schema: both engines accept the instance, so they have no entry in the data file and no case list here ([#1511](https://github.com/dailydevops/schemas/issues/1511)).
+The cases below are known failures of the XSTS tests and not differences to System.Xml.Schema: both engines accept the instance, so they have no entry in the data file and no case list here ([#1511](https://github.com/dailydevops/schemas/issues/1511)).
 
 ### Circular redefinitions that the suite expects to be invalid
 
@@ -2334,6 +2334,16 @@ The deviation is accepted: the suite itself says that implementations may reason
 - Specification: XSD 1.0 Part 1, 4.2.2 (src-redefine) and 5.2
 - Cases: 2 (`msMeta-Schema_w3c/1.0/schU4/schU4.i` and `msMeta-Schema_w3c/1.0/schU5/schU5.i`, known-failures list of the instance tests, issue #1511)
 - Related: `schU3.i` is a verdict difference to the baseline, see [Circular redefinitions that the suite judges against the outermost redefinition](#circular-redefinitions-that-the-suite-judges-against-the-outermost-redefinition)
+
+### A restriction that XSD 1.1 accepts by content model subsumption and XSD 1.0 rejects
+
+The case `particlesK006` of `msMeta-Particles_w3c` (version 1.1) derives a complex type by restriction from a base type whose content is `<all minOccurs="0">` with `a0` (optional), `a1` (required), and `a2` (optional). The restriction is `<sequence><element a1 minOccurs="0" maxOccurs="1"/></sequence>`. This library accepts the schema. The suite expects a schema error.
+
+The deviation is accepted: the language of the restriction is {epsilon, a1}, a subset of the language of the base type, so the restriction is valid by content model subsumption under XSD 1.1 (XSD 1.1 Part 1, 3.9.6 and 3.4.6, cos-content-act-restrict). The expectation `invalid` is inherited from the XSD 1.0 rule Particle Derivation OK (Elt:All - RecurseAsIfGroup) and the suite does not filter it by version. The unit test `ContentSubsumptionPipelineTests.Version11_SequenceOfOptionalElementRestrictingAllGroup_IsValid` pins the acceptance; strict `V10` keeps the particle restriction rules. The case is not a bug.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library accepts the schema
+- Specification: XSD 1.1 Part 1, 3.9.6 and 3.4.6 (cos-content-act-restrict, content model subsumption)
+- Cases: 1 (`msMeta-Particles_w3c/1.1/particlesK006/particlesK006`, known-failures list of the schema tests of XSD 1.1, no issue)
 
 ## Position differences: equivalent
 
