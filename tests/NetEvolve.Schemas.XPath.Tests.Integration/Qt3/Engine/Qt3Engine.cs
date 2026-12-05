@@ -241,15 +241,25 @@ internal sealed class Qt3Engine : IQt3Engine
     private XmlDocumentTree Load(Qt3Source source) =>
         _documents
             .GetOrAdd($"{source.File}\n{source.Uri}", _ => new Lazy<XmlDocumentTree>(
-                () =>
-                    XmlDocumentLoader.LoadFromMemory(
-                        File.ReadAllBytes(source.File),
-                        XmlReaderOptions.Default.WithDtdProcessing(true),
-                        Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null
-                    ),
+                () => LoadBytes(File.ReadAllBytes(source.File), source),
                 LazyThreadSafetyMode.ExecutionAndPublication
             ))
             .Value;
+
+    // xml:id typing is on; a source whose xml:id attribute is invalid or duplicated (fn-doc-30, fn-doc-available-3) still loads, without the typing.
+    private static XmlDocumentTree LoadBytes(byte[] bytes, Qt3Source source)
+    {
+        var baseUri = Uri.TryCreate(source.DocumentUri, UriKind.Absolute, out var uri) ? uri : null;
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        try
+        {
+            return XmlDocumentLoader.LoadFromMemory(bytes, options.WithXmlId(true), baseUri);
+        }
+        catch (XmlParseException)
+        {
+            return XmlDocumentLoader.LoadFromMemory(bytes, options, baseUri);
+        }
+    }
 
     private static bool IsVariableRole(string role) => role.Length > 0 && role[0] == '$';
 
