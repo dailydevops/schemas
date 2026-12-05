@@ -1,6 +1,0 @@
-1.1/open020/open020.v1.xml
-1.1/open020/open020.xsd
-1.1/open021/open021.v1.xml
-1.1/open021/open021.xsd
-1.1/open022/open022.v1.xml
-1.1/open022/open022.xsd

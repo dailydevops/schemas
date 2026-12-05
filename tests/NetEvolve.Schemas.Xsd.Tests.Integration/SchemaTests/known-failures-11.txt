@@ -28,9 +28,6 @@ msMeta-SimpleType_w3c	1.1/stZ041/stZ041	#2149	The schema compiles without an err
 saxonMeta-All	1.1/all313/all313.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta0043/cta0043	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Complex	1.1/complex018/complex018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Open	1.1/open020/open020.xsd	#2263	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
-saxonMeta-Open	1.1/open021/open021.xsd	#2263	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
-saxonMeta-Open	1.1/open022/open022.xsd	#2263	The compilation reports NES4309 (The open content of a restriction must not allow more than the open content of its base type) where the suite expects a valid schema.
 saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple005/simple005.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Subsgroup	1.1/subsgroup901/subsgroup901.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
