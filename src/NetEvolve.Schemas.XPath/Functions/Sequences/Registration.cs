@@ -50,5 +50,6 @@ internal static class Registration
         builder.Add(new UnorderedFunction());
         builder.Add(new ErrorFunction());
         builder.Add(new TraceFunction());
+        builder.Add(TraceFunction.CreateWithoutLabel());
     }
 }
