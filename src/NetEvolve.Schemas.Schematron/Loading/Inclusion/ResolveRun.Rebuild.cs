@@ -40,6 +40,7 @@ internal sealed partial class ResolveRun
                 )
                 {
                     BaseUri = schema.BaseUri,
+                    ScopeNamespaces = schema.ScopeNamespaces,
                 };
             case SchematronLibrary library:
                 var libraryParts = RebuildContainer(library);
@@ -329,6 +330,7 @@ internal sealed partial class ResolveRun
             )
             {
                 BaseUri = pattern.BaseUri,
+                ScopeNamespaces = pattern.ScopeNamespaces,
             }
             : new SchematronPattern(
                 pattern.Location,
@@ -346,6 +348,7 @@ internal sealed partial class ResolveRun
             )
             {
                 BaseUri = pattern.BaseUri,
+                ScopeNamespaces = pattern.ScopeNamespaces,
             };
     }
 
@@ -400,6 +403,7 @@ internal sealed partial class ResolveRun
         )
         {
             BaseUri = rule.BaseUri,
+            ScopeNamespaces = rule.ScopeNamespaces,
         };
     }
 

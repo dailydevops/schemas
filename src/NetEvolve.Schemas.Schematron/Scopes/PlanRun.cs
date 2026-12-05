@@ -167,7 +167,7 @@ internal sealed class PlanRun
             DeclareLets(pattern.Lets, patternStart, patternStart, ScopeLevel.Pattern, lets);
         }
 
-        var scope = Snapshot(patternStart + letCount, null, pattern.BaseUri);
+        var scope = Snapshot(patternStart + letCount, null, pattern.BaseUri, pattern.ScopeNamespaces);
 
         var rules = new List<RuleScope>(pattern.Rules.Count);
         foreach (var rule in pattern.Rules)
@@ -180,7 +180,13 @@ internal sealed class PlanRun
             Clear(ruleStart);
             var ruleLets = new List<VariableSlot>(rule.Lets.Count);
             DeclareLets(rule.Lets, ruleStart, ruleStart, ScopeLevel.Rule, ruleLets);
-            rules.Add(new RuleScope(rule, ruleLets, Snapshot(ruleStart + rule.Lets.Count, null, rule.BaseUri)));
+            rules.Add(
+                new RuleScope(
+                    rule,
+                    ruleLets,
+                    Snapshot(ruleStart + rule.Lets.Count, null, rule.BaseUri, rule.ScopeNamespaces)
+                )
+            );
         }
 
         return new PatternScope(pattern, lets, scope, rules);
@@ -292,7 +298,7 @@ internal sealed class PlanRun
             }
 
             var declared = DeclaredType(let, out _);
-            var value = Compile(let.Value, let.Location, slot, declared, let.BaseUri);
+            var value = Compile(let.Value, let.Location, slot, declared, let.BaseUri, let.ScopeNamespaces);
             var problem = ConstantProblem(let, declared);
             _names[slot] = let.Name;
             if (problem is { } found && level <= ScopeLevel.Phase)
@@ -342,10 +348,11 @@ internal sealed class PlanRun
         DocumentLocation location,
         int slot,
         string? declaredType,
-        string? baseUri = null
+        string? baseUri = null,
+        IReadOnlyList<SchematronNamespace>? namespaces = null
     )
     {
-        var scope = Snapshot(slot, declaredType, baseUri);
+        var scope = Snapshot(slot, declaredType, baseUri, namespaces);
         if (_binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out var expression, out var problem))
         {
             return expression.At(location);
@@ -455,12 +462,17 @@ internal sealed class PlanRun
         }
     }
 
-    private QueryStaticScope Snapshot(int length, string? declaredType, string? baseUri = null)
+    private QueryStaticScope Snapshot(
+        int length,
+        string? declaredType,
+        string? baseUri = null,
+        IReadOnlyList<SchematronNamespace>? namespaces = null
+    )
     {
         var names = new string[length];
         Array.Copy(_names, names, length);
         return new QueryStaticScope(
-            _schema.Namespaces,
+            namespaces ?? _schema.Namespaces,
             names,
             baseUri ?? _schema.Location.Source,
             _schema.Edition,

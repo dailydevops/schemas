@@ -46,6 +46,14 @@ internal sealed class QueryStaticScope
             ? this
             : new(Namespaces, VariableNames, baseUri, Edition, DeclaredType, DefaultElementNamespace, DefaultCollation);
 
+    /// <summary>Gets this scope with the namespace declarations of an included fragment, or this scope when there are none.</summary>
+    /// <param name="namespaces">The declarations, <see langword="null"/> to keep the current ones.</param>
+    /// <returns>The scope.</returns>
+    internal QueryStaticScope WithNamespaces(IReadOnlyList<SchematronNamespace>? namespaces) =>
+        namespaces is null || ReferenceEquals(namespaces, Namespaces)
+            ? this
+            : new(namespaces, VariableNames, BaseUri, Edition, DeclaredType, DefaultElementNamespace, DefaultCollation);
+
     /// <summary>
     /// Gets the namespace of an unprefixed element name or type name in an expression (the in-scope <c>xpath-default-namespace</c>,
     /// XSLT 2.0 section 5.2), or <see langword="null"/> for no namespace.

@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Parsing.Core;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Xml.Contracts;
 
@@ -41,6 +42,7 @@ internal sealed partial class CoreParseRun
             return FragmentStatus.Failed;
         }
 
+        _fragmentNamespaces = SourceNamespaces(root);
         var kind = Classify(root);
         rootName = LocalName(root);
         if (!IsAllowedRoot(target, kind))
@@ -69,6 +71,37 @@ internal sealed partial class CoreParseRun
             _ => ParseParagraph(root),
         };
         return _failed || fragment is null ? FragmentStatus.Failed : FragmentStatus.Parsed;
+    }
+
+    // The ns declarations of the schema that holds a fragment selected by id, so the fragment keeps the bindings of its source document
+    // (#2260); null when the fragment is the document element itself, which the schema-wide declarations then serve.
+    private List<SchematronNamespace>? SourceNamespaces(XmlNode fragment)
+    {
+        var top = fragment;
+        while (!top.Parent.IsEmpty && top.Parent.Kind != XmlNodeKind.Document)
+        {
+            top = top.Parent;
+        }
+
+        if (top == fragment || Classify(top) != CoreElement.Schema)
+        {
+            return null;
+        }
+
+        var namespaces = new List<SchematronNamespace>();
+        for (var child = SkipToElement(top.FirstChild); !child.IsEmpty; child = SkipToElement(child.NextSibling))
+        {
+            if (
+                Classify(child) == CoreElement.Ns
+                && Attribute(child, "prefix") is { } prefix
+                && Attribute(child, "uri") is { } uri
+            )
+            {
+                namespaces.Add(new SchematronNamespace(Location(child), prefix, uri));
+            }
+        }
+
+        return namespaces;
     }
 
     private static bool IsAllowedRoot(FragmentTarget target, CoreElement kind) =>
