@@ -370,7 +370,7 @@ The package is measured against the official Schematron conformance suite, relea
 ### Schematron conformance suite
 
 <!-- conformance:schematron-suite:begin -->
-**163 of 166 applicable cases pass, a rate of 98.1%** on `net10.0`, the leg that runs the suites. The other cases are the 3 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (3 baseline entries in 5 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
+**165 of 166 applicable cases pass, a rate of 99.3%** on `net10.0`, the leg that runs the suites. The other cases are the 1 known failures below, and the excluded cases listed below do not count. Every known failure is a case of the committed baseline in `tests/conformance/baselines/schematron-conformance/` (1 baseline entries in 5 files, one file per test set), linked to an issue; a regression and an unexpected pass fail the run.
 <!-- conformance:schematron-suite:end -->
 
 The selected cases run once per selected binding, so a case that fails under both bindings counts twice and the lists below name it once.
@@ -388,12 +388,12 @@ dotnet test --project tests/NetEvolve.Schemas.Schematron.Tests.Integration --con
 | `xslt-1.iso-pattern-templating` | 12 | 12 | 100.0% |
 | `xslt-1.iso-reporting` | 45 | 45 | 100.0% |
 | `xslt-1.iso-rule-based-validation` | 12 | 12 | 100.0% |
-| `xslt-1.iso-schema-composition` | 11 | 10 | 90.9% |
+| `xslt-1.iso-schema-composition` | 11 | 11 | 100.0% |
 | `xslt-2.iso-instance-document-selection` | 2 | 2 | 100.0% |
 | `xslt-2.iso-pattern-templating` | 12 | 12 | 100.0% |
 | `xslt-2.iso-reporting` | 45 | 45 | 100.0% |
 | `xslt-2.iso-rule-based-validation` | 14 | 13 | 92.8% |
-| `xslt-2.iso-schema-composition` | 11 | 10 | 90.9% |
+| `xslt-2.iso-schema-composition` | 11 | 11 | 100.0% |
 <!-- conformance:schematron-sets:end -->
 
 The acceptance of XSLT stage 4 (own test schemas and four cases of the suite, which also run once per binding, `xslt1` and `xslt2`) publishes its own row in the job summary, `NetEvolve.Schemas.Schematron (stage 4 goldens)`:
