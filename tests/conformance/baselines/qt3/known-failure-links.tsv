@@ -2,21 +2,7 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#889	Dates and dateT
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#889	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#889	Dates and dateTimes beyond the supported year range are accepted.
-fn-collection/collection-001	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-002	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-003	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-004	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-005	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-006	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-007	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-008	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/collection-010	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-4	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-4d	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-5	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-5d	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-7	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
-fn-collection/fn-collection-8	#2254	fn:collection does not return the collections of the environment (FODC0002 or no documents).
+fn-collection/collection-010	#2254	fn:collection does not resolve a directory URI as a collection (feature directory-as-collection-uri).
 fn-doc/fn-doc-25	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-26	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-27	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.

@@ -116,12 +116,20 @@ internal sealed class Qt3Engine : IQt3Engine
         using var context = new XPathEvaluationContext
         {
             ResourceResolver = new Qt3SourceResolver(
-                environment.Sources,
+                environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri
             ),
         };
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
+        foreach (var collection in environment.Collections)
+        {
+            context.AvailableCollections[collection.ContextUri] = [.. collection.Sources.Select(s => s.DocumentUri)];
+            if (collection.Uri.Length == 0)
+            {
+                context.DefaultCollection = collection.ContextUri;
+            }
+        }
         var variables = Bind(environment, context);
         if (testCase.ResultVariable is { } items)
         {

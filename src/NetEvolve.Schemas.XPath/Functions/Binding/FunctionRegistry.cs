@@ -107,6 +107,8 @@ internal sealed class FunctionRegistry
             ParseXmlFragmentFunction => new ParseXmlFragmentFunction(context.BaseUri),
             DocFunction => new DocFunction(context.BaseUri),
             DocAvailableFunction => new DocAvailableFunction(context.BaseUri),
+            CollectionFunction => new CollectionFunction(context.BaseUri),
+            UriCollectionFunction => new UriCollectionFunction(context.BaseUri),
             Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.BaseUri),
             Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.BaseUri),
             UnparsedTextFunction => new UnparsedTextFunction(context.BaseUri),

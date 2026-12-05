@@ -327,6 +327,65 @@ public class Qt3EngineTests
     }
 
     [Test]
+    public async Task Read_Collection_KeepsUriAndSources()
+    {
+        var read = Qt3EnvironmentReader.Read(
+            XElement.Parse(
+                $"<environment xmlns=\"{Catalog}\"><collection uri=\"\"><source file=\"a.xml\"/></collection><collection uri=\"urn:c\"><source file=\"b.xml\" uri=\"urn:b\"/><query>1 to 3</query></collection></environment>"
+            ),
+            "/suite"
+        );
+
+        await Assert.That(read.Collections.Count).IsEqualTo(2);
+        await Assert.That(read.Collections[0].Uri).IsEqualTo(string.Empty);
+        await Assert.That(read.Collections[0].Sources[0].File).IsEqualTo(Path.GetFullPath("/suite/a.xml"));
+        await Assert.That(read.Collections[1].Uri).IsEqualTo("urn:c");
+        await Assert.That(read.Collections[1].Sources[0].DocumentUri).IsEqualTo("urn:b");
+        await Assert.That(read.Sources).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("count(collection())", "2")]
+    [Arguments("count(collection(()))", "2")]
+    [Arguments("count(uri-collection())", "2")]
+    [Arguments("count(collection() | collection(()))", "2")]
+    [Arguments("count(collection('http://example.com/named'))", "1")]
+    [Arguments("count(uri-collection('http://example.com/named'))", "1")]
+    [Arguments("count(collection('named'))", "1")]
+    public async Task Evaluate_CollectionsOfTheEnvironment_AreServed(string query, string expected)
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            "<environment name=\"e\"><static-base-uri uri=\"http://example.com/\"/><collection uri=\"\"><source file=\"doc.xml\"/><source file=\"doc.xml\" uri=\"urn:other\"/></collection><collection uri=\"http://example.com/named\"><source file=\"doc.xml\"/></collection></environment>"
+                + CaseXml(query, environment: UseE)
+        );
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(Text(result.Items[0])).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("collection('urn:unknown')")]
+    [Arguments("collection()")]
+    public async Task Evaluate_CollectionNotDeclared_RaisesFODC0002(string query)
+    {
+        using var directory = new TempDirectory();
+        var testCase = Prepare(
+            directory,
+            "<environment name=\"e\"><collection uri=\"http://example.com/named\"><source file=\"doc.xml\"/></collection></environment>"
+                + CaseXml(query, environment: UseE)
+        );
+
+        var result = new Qt3Engine(directory.Path, XPathVersion.V31).Evaluate(testCase);
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Error);
+        await Assert.That(result.ErrorCode).IsEqualTo(new QName(QName.ErrorNamespace, "FODC0002"));
+    }
+
+    [Test]
     public async Task Evaluate_UnnamedDecimalFormatOfTheEnvironment_IsUsedByFormatNumber()
     {
         using var directory = new TempDirectory();
