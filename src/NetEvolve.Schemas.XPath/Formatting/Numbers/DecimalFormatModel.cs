@@ -117,7 +117,7 @@ internal sealed class DecimalFormatModel
             problem =
                 "The decimal-separator, grouping-separator, percent, per-mille, zero-digit, digit, and pattern-separator properties"
                 + (
-                    rules == NumberPictureRules.Xpath31
+                    rules != NumberPictureRules.Xslt20
                         ? " (and the exponent-separator and the digit family)"
                         : string.Empty
                 )
@@ -172,7 +172,7 @@ internal sealed class DecimalFormatModel
 
     private static bool AreDistinct(XPathDecimalFormat format, NumberPictureRules rules)
     {
-        var xpath31 = rules == NumberPictureRules.Xpath31;
+        var xpath31 = rules != NumberPictureRules.Xslt20;
         var zeroDigit = char.ConvertToUtf32(format.ZeroDigit, 0);
         var count = xpath31 ? 7 : 6;
         Span<int> characters = stackalloc int[7];

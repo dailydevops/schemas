@@ -27,9 +27,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// the slot, as every host slot does (XPDY0002 when it is empty), and the name has to be known to it (FODF1280, XTDE1280).
 /// </para>
 /// <para>
-/// Limitations: XPath 3.0 uses the rules of 3.1 (the exponent separator exists since 3.0; there is no third rule set). A prefixed name is
-/// resolved by the namespace context the function was built with, and by none in the default catalog, until a call reaches the static
-/// namespaces (#752). The characters of a decimal format are UTF-16 code units.
+/// A call that is compiled binds the function to its static context (<see cref="BindTo"/>): a prefixed name is resolved with the static
+/// namespaces (an unprefixed name stays in no namespace), an XPath 3.0 static context reads pictures without the exponent separator, and
+/// 1.0 compatibility mode takes the number as <c>xs:double?</c>.
+/// </para>
+/// <para>
+/// Limitations: a function that is not bound resolves a prefix with the namespace context it was built with, and with none in the default
+/// catalog. The characters of a decimal format are UTF-16 code units.
 /// </para>
 /// </remarks>
 internal sealed class FormatNumberFunction : XPathFunction
@@ -39,14 +43,25 @@ internal sealed class FormatNumberFunction : XPathFunction
     private readonly bool _xslt20;
     private readonly bool _xslt30;
     private readonly INamespaceContext _namespaces;
+    private readonly NumberPictureRules _rules;
 
-    private FormatNumberFunction(bool xslt20, bool xslt30, INamespaceContext? namespaces)
+    private FormatNumberFunction(
+        bool xslt20,
+        bool xslt30,
+        INamespaceContext? namespaces,
+        NumberPictureRules rules,
+        bool compatibility = false
+    )
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "format-number"),
             2,
             3,
             [
-                new XPathParameterType(XPathItemType.Numeric, Occurrence.ZeroOrOne),
+                // 1.0 compatibility mode converts an argument to xs:double? (XPath 3.0, 3.1.5), but not to xs:numeric?.
+                new XPathParameterType(
+                    compatibility ? XPathItemType.Double : XPathItemType.Numeric,
+                    Occurrence.ZeroOrOne
+                ),
                 new XPathParameterType(XPathItemType.String, Occurrence.ExactlyOne),
                 new XPathParameterType(XPathItemType.String, xslt20 ? Occurrence.ExactlyOne : Occurrence.ZeroOrOne),
             ]
@@ -55,6 +70,29 @@ internal sealed class FormatNumberFunction : XPathFunction
         _xslt20 = xslt20;
         _xslt30 = xslt30;
         _namespaces = namespaces ?? NoNamespaceContext.Instance;
+        _rules = rules;
+    }
+
+    /// <summary>Binds the function to the static context of one call.</summary>
+    /// <param name="statics">The static context of the call.</param>
+    /// <returns>
+    /// A copy that resolves a prefix of the decimal format name with the namespaces of the static context (an unprefixed name stays in no
+    /// namespace), reads a picture under the rules of Functions and Operators 3.0 in an XPath 3.0 static context, and takes the number as
+    /// <c>xs:double?</c> in XPath 1.0 compatibility mode.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="statics"/> is <see langword="null"/>.</exception>
+    public FormatNumberFunction BindTo(XPathStaticContext statics)
+    {
+        ArgumentNullException.ThrowIfNull(statics);
+
+        var rules = !_xslt20 && !_xslt30 && statics.Version == XPathVersion.V30 ? NumberPictureRules.Xpath30 : _rules;
+        return new FormatNumberFunction(
+            _xslt20,
+            _xslt30,
+            new PrefixedNamespaces(new StaticNamespaceContext(statics)),
+            rules,
+            statics.XPath10Compatibility
+        );
     }
 
     /// <summary>Gets the language versions in which the function is visible: XPath 2.0 for the XSLT 2.0 function, XPath 3.0 and 3.1 for the other.</summary>
@@ -73,7 +111,8 @@ internal sealed class FormatNumberFunction : XPathFunction
     /// <summary>Creates the function of XPath 3.0 and 3.1: the 3.1 rules and the FODF error codes.</summary>
     /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
     /// <returns>The function.</returns>
-    public static FormatNumberFunction ForXPath3(INamespaceContext? namespaces = null) => new(false, false, namespaces);
+    public static FormatNumberFunction ForXPath3(INamespaceContext? namespaces = null) =>
+        new(false, false, namespaces, NumberPictureRules.Xpath31);
 
     /// <summary>
     /// Creates the function of the XSLT 3.0 host in a 2.0 static context: the 3.1 rules and the FODF error codes, so the exponent separator
@@ -81,12 +120,14 @@ internal sealed class FormatNumberFunction : XPathFunction
     /// </summary>
     /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
     /// <returns>The function.</returns>
-    public static FormatNumberFunction ForXslt30(INamespaceContext? namespaces = null) => new(false, true, namespaces);
+    public static FormatNumberFunction ForXslt30(INamespaceContext? namespaces = null) =>
+        new(false, true, namespaces, NumberPictureRules.Xpath31);
 
     /// <summary>Creates the function of the XSLT 2.0 host: the XSLT 2.0 rules and the XTDE error codes.</summary>
     /// <param name="namespaces">The namespaces that resolve a prefix of the decimal format name, <see langword="null"/> for none.</param>
     /// <returns>The function.</returns>
-    public static FormatNumberFunction ForXslt20(INamespaceContext? namespaces = null) => new(true, false, namespaces);
+    public static FormatNumberFunction ForXslt20(INamespaceContext? namespaces = null) =>
+        new(true, false, namespaces, NumberPictureRules.Xslt20);
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
@@ -96,7 +137,7 @@ internal sealed class FormatNumberFunction : XPathFunction
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
         var arguments = invocation.Arguments;
-        var rules = _xslt20 ? NumberPictureRules.Xslt20 : NumberPictureRules.Xpath31;
+        var rules = _rules;
 
         var format = ResolveFormat(invocation.Context, arguments, rules);
         _ = arguments[1][0].TryGetString(out var text);
@@ -162,5 +203,20 @@ internal sealed class FormatNumberFunction : XPathFunction
         return DecimalFormatModel.TryCreate(declared, rules, out var model, out var problem)
             ? model!
             : throw FormatNumberErrors.InvalidPicture(_xslt20, problem);
+    }
+
+    // An unprefixed decimal format name is in no namespace: the default element namespace does not apply.
+    private sealed class PrefixedNamespaces(INamespaceContext inner) : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            if (prefix.IsEmpty)
+            {
+                namespaceName = null;
+                return false;
+            }
+
+            return inner.TryResolvePrefix(prefix, out namespaceName);
+        }
     }
 }

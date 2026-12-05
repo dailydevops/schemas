@@ -100,7 +100,13 @@ internal sealed class Qt3Engine : IQt3Engine
         var environment = _environments.Resolve(testCase);
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
 
-        var statics = Statics(environment, hasResult: testCase.ResultVariable is not null);
+        var statics = Statics(
+            environment,
+            hasResult: testCase.ResultVariable is not null,
+            compatibility: testCase.Dependencies.Any(d =>
+                d is { Satisfied: true, Type: "feature", Value: "xpath-1.0-compatibility" }
+            )
+        );
         var compiled = Compile(query, statics);
         if (!compiled.Success)
         {
@@ -147,10 +153,11 @@ internal sealed class Qt3Engine : IQt3Engine
         return XPathExpression.TryCompile(query, builder.Build(), XPathEngine.AllSlots);
     }
 
-    private static XPathStaticContext Statics(Qt3Environment environment, bool hasResult)
+    private static XPathStaticContext Statics(Qt3Environment environment, bool hasResult, bool compatibility = false)
     {
         var builder = XPathStaticContext
             .Default.ToBuilder()
+            .WithXPath10Compatibility(compatibility)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
             .WithNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
             .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions");

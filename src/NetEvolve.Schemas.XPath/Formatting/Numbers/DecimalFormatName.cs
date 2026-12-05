@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// 3.1 (4.7.2) an EQName after the leading and trailing whitespace is removed, that is a lexical QName or a <c>Q{uri}local</c> name. An
 /// unprefixed name is in no namespace; the default namespace does not apply.
 /// </summary>
-/// <remarks>Limitation: a call does not reach the statically known namespaces (the gap of #752), so a prefixed name is resolved by the namespace context the function was built with, and by none in the default catalog, where it is invalid.</remarks>
+/// <remarks>A prefixed name is resolved by the namespace context the function was bound with, the static namespaces of a compiled call; an unbound function has none, and a prefixed name is invalid there.</remarks>
 internal static class DecimalFormatName
 {
     /// <summary>Reads a name.</summary>

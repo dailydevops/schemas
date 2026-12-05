@@ -61,7 +61,7 @@ internal static class Qt3EnvironmentReader
         var decimalFormats = new List<Qt3DecimalFormat>();
         foreach (var element in environment.Elements(Ns + "decimal-format"))
         {
-            decimalFormats.Add(new Qt3DecimalFormat((string?)element.Attribute("name"), ReadFormat(element)));
+            decimalFormats.Add(new Qt3DecimalFormat(ExpandName(element), ReadFormat(element)));
         }
 
         var baseElement = environment.Element(Ns + "static-base-uri");
@@ -81,6 +81,16 @@ internal static class Qt3EnvironmentReader
             decimalFormats,
             string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
         );
+    }
+
+    // A prefix of the name is bound by the declarations in scope at the element, not by the namespaces of the environment.
+    private static string? ExpandName(XElement element)
+    {
+        var name = (string?)element.Attribute("name");
+        var colon = name?.IndexOf(':', StringComparison.Ordinal) ?? -1;
+        return colon > 0 && element.GetNamespaceOfPrefix(name![..colon]) is { } uri
+            ? $"Q{{{uri.NamespaceName}}}{name[(colon + 1)..]}"
+            : name;
     }
 
     private static XPathDecimalFormat ReadFormat(XElement element)

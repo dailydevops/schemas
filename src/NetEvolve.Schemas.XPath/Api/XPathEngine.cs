@@ -19,6 +19,7 @@ using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Evaluation.Lookup;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Evaluation.Temporal;
+using NetEvolve.Schemas.XPath.Formatting.Numbers;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Functions.Numerics;
@@ -203,6 +204,12 @@ internal static class XPathEngine
         if (function is ConstructorFunction constructor && arity == 1)
         {
             function = constructor.BindTo(node.Arguments[0], statics);
+        }
+
+        // format-number resolves a prefix of its decimal format name with the namespaces of the static context, and reads the picture under the rules of the version.
+        if (function is FormatNumberFunction formatNumber)
+        {
+            function = formatNumber.BindTo(statics);
         }
 
         // A literal pattern (and literal flags) of a built-in regex function is compiled once, here; an invalid one keeps the plain call,
