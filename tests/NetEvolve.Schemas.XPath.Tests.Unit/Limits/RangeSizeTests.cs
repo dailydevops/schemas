@@ -19,7 +19,8 @@ public class RangeSizeTests
         var diagnostic = Evaluate("1 to 10000000000", XPathLimits.Default, out var result);
 
         await Assert.That(diagnostic.QName).IsEqualTo(XPathLimitErrors.RangeSizeExceeded);
-        await Assert.That(diagnostic.Kind).IsEqualTo(XPathErrorKind.Engine);
+        await Assert.That(diagnostic.Code).IsEqualTo("XPDY0130");
+        await Assert.That(diagnostic.Kind).IsEqualTo(XPathErrorKind.Dynamic);
         await Assert.That(result.IsEmpty).IsTrue();
     }
 

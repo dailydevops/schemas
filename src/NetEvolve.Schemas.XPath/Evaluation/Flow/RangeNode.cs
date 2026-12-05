@@ -51,7 +51,7 @@ internal sealed class RangeNode : ExecutableNode
     }
 
     /// <inheritdoc />
-    /// <exception cref="XPathException">An operand is not an integer (XPTY0004, FORG0001), or the range is larger than the range size limit.</exception>
+    /// <exception cref="XPathException">An operand is not an integer (XPTY0004, FORG0001), or the range is larger than the range size limit (XPDY0130).</exception>
     public override XdmSequence Evaluate(XPathEvaluationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -72,7 +72,7 @@ internal sealed class RangeNode : ExecutableNode
     /// <param name="last">The last integer, not below <paramref name="first"/>, when the result is <see langword="true"/>.</param>
     /// <param name="value">The value of the range expression, when the result is <see langword="false"/>: empty, or the exact items of a range beyond 64 bits.</param>
     /// <returns><see langword="true"/> when the range has items and both bounds fit 64 bits.</returns>
-    /// <exception cref="XPathException">An operand is not an integer (XPTY0004, FORG0001), or the range is larger than the range size limit.</exception>
+    /// <exception cref="XPathException">An operand is not an integer (XPTY0004, FORG0001), or the range is larger than the range size limit (XPDY0130).</exception>
     public bool TryGetBounds(XPathEvaluationContext context, out long first, out long last, out XdmSequence value)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -90,7 +90,9 @@ internal sealed class RangeNode : ExecutableNode
 
         if (!from.TryGetInteger(out first) || !to.TryGetInteger(out last))
         {
-            value = Wide(context, from, to);
+            _ = from.TryGetBigInteger(out var wideFirst);
+            _ = to.TryGetBigInteger(out var wideLast);
+            value = wideFirst > wideLast ? XdmSequence.Empty : Wide(context, wideFirst, wideLast);
             return false;
         }
 
@@ -119,15 +121,57 @@ internal sealed class RangeNode : ExecutableNode
         return !converted.IsEmpty;
     }
 
-    private XdmSequence Wide(XPathEvaluationContext context, in XdmItem from, in XdmItem to)
+    /// <summary>
+    /// Evaluates the operands for a comparison that is decided from the bounds, at any width and without the range size limit
+    /// (<c>GeneralComparisonNode</c>).
+    /// </summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="first">The first integer, when the result is <see langword="true"/>.</param>
+    /// <param name="last">The last integer, not below <paramref name="first"/>, when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the range has items.</returns>
+    /// <exception cref="XPathException">An operand is not an integer (XPTY0004, FORG0001).</exception>
+    public bool TryGetWideBounds(XPathEvaluationContext context, out BigInteger first, out BigInteger last)
     {
-        _ = from.TryGetBigInteger(out var first);
-        _ = to.TryGetBigInteger(out var last);
-        if (first > last)
+        ArgumentNullException.ThrowIfNull(context);
+
+        // Both operands are evaluated, so a type error in the second one is raised even when the first one is empty.
+        var hasFirst = TryGetOperand(_from, context, out var from);
+        var hasLast = TryGetOperand(_to, context, out var to);
+        first = default;
+        last = default;
+        if (!hasFirst || !hasLast)
         {
-            return XdmSequence.Empty;
+            return false;
         }
 
+        _ = from.TryGetBigInteger(out first);
+        _ = to.TryGetBigInteger(out last);
+        return first <= last;
+    }
+
+    /// <summary>Builds the value of the range for the bounds of <see cref="TryGetWideBounds"/>, checked against the range size limit.</summary>
+    /// <param name="context">The evaluation context.</param>
+    /// <param name="first">The first integer.</param>
+    /// <param name="last">The last integer.</param>
+    /// <returns>The items of the range.</returns>
+    /// <exception cref="XPathException">The range is larger than the range size limit (XPDY0130).</exception>
+    public XdmSequence Materialize(XPathEvaluationContext context, BigInteger first, BigInteger last)
+    {
+        if (first < long.MinValue || last > long.MaxValue)
+        {
+            return Wide(context, first, last);
+        }
+
+        var low = (long)first;
+        var high = (long)last;
+        context.Limits.ThrowIfRangeTooLarge(low, high, _location);
+        return low == high
+            ? XdmSequence.Create(XdmItem.FromInteger(low))
+            : XdmSequence.FromLazy(new RangeItems(low, high));
+    }
+
+    private XdmSequence Wide(XPathEvaluationContext context, BigInteger first, BigInteger last)
+    {
         var limits = context.Limits;
         if (last - first + 1 > limits.MaxRangeSize)
         {
