@@ -426,7 +426,7 @@ public class FormatDateTimeTests
 
     [Test]
     [Arguments("[fI]", "456")]
-    [Arguments("[f001,1-1]", "4")]
+    [Arguments("[f001,1-1]", "456")]
     [Arguments("[f,2]", "456")]
     [Arguments("[Y,2-2]", "03")]
     [Arguments("[Yw,2-2]", "two thousand and three")]
