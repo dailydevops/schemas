@@ -535,7 +535,10 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         var name = head.ReadKind() == GroupKind ? _names.ActiveGroup : _names.ActivePattern;
         Open(name);
         WriteId(head.ReadText());
-        Attribute(_names.Documents, head.ReadText());
+        // An empty list is the primary document (ISO/IEC 19757-3), so the instance system identifier takes its place (#2259).
+        // Limitation: a documents query that selects nothing also lists the primary document.
+        var documents = head.ReadText();
+        Attribute(_names.Documents, documents.IsEmpty ? _document.AsSpan() : documents);
         Attribute(_names.Name, head.ReadText());
         Attribute(_names.Role, head.ReadText());
         _xml.EndAttributes();
@@ -575,7 +578,8 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
         _xml.Attribute(_names.Context, reader.ReadText());
         Attribute(_names.Role, reader.ReadText());
         Attribute(_names.Flag, reader.ReadText());
-        Attribute(_names.Document, reader.ReadText());
+        var document = reader.ReadText();
+        Attribute(_names.Document, document.IsEmpty ? _document.AsSpan() : document);
         _xml.EndAttributes();
         Close(_names.FiredRule);
     }

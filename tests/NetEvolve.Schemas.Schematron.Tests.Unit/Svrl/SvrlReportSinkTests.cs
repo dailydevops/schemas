@@ -20,8 +20,8 @@ public class SvrlReportSinkTests
     private const string Snapshot = """
         <?xml version="1.0" encoding="UTF-8"?><svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl" xmlns:inv="urn:inv" title="Order checks" phase="main" schemaVersion="1.0" schematronEdition="2025">
           <svrl:ns-prefix-in-attribute-values prefix="inv" uri="urn:inv"/>
-          <svrl:active-pattern id="p1" name="Order"/>
-          <svrl:fired-rule id="r1" context="inv:order"/>
+          <svrl:active-pattern id="p1" documents="file:///doc.xml" name="Order"/>
+          <svrl:fired-rule id="r1" context="inv:order" document="file:///doc.xml"/>
           <svrl:failed-assert id="a1" location="/inv:order[1]" test="@id" role="error" flag="f1 f2" severity="fatal">
             <svrl:diagnostic-reference diagnostic="d1">
               <svrl:text>Diag text</svrl:text>
@@ -34,10 +34,10 @@ public class SvrlReportSinkTests
           <svrl:successful-report location="/inv:order[1]" test="count(item) &gt; 1">
             <svrl:text>Many &lt;items&gt;</svrl:text>
           </svrl:successful-report>
-          <svrl:active-group id="g1">
+          <svrl:active-group id="g1" documents="file:///doc.xml">
             <svrl:error document="file:///doc.xml" location="/" code="NES3301">bad</svrl:error>
           </svrl:active-group>
-          <svrl:fired-rule context="inv:item" role="warn" flag="x"/>
+          <svrl:fired-rule context="inv:item" role="warn" flag="x" document="file:///doc.xml"/>
         </svrl:schematron-output>
         """;
 
