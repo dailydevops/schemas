@@ -4,6 +4,9 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -133,6 +136,49 @@ public class DescriptorValueAssessorTests
         await Assert.That(none.IsValid).IsFalse();
         await Assert.That(none.Error).IsEqualTo(DatatypeError.NoUnionMember);
         await Assert.That(noMember).IsEqualTo(-1);
+    }
+
+    [Test]
+    [Arguments("collapse", "  Hello \t  world\n", true)]
+    [Arguments("replace", "Hello\tworld", true)]
+    [Arguments("replace", "Hello  world", false)]
+    [Arguments("preserve", "  Hello world", false)]
+    [Arguments("preserve", "Hello world", true)]
+    public async Task RestrictionOfUnion_PatternRunsOverTheValueNormalizedByTheAcceptingMember(
+        string mode,
+        string lexical,
+        bool valid
+    )
+    {
+        var whiteSpace = mode switch
+        {
+            "collapse" => WhitespaceMode.Collapse,
+            "replace" => WhitespaceMode.Replace,
+            _ => WhitespaceMode.Preserve,
+        };
+        var member = SimpleTypeDefinition.Restrict(
+            default,
+            Where,
+            XsdDerivationMethod.None,
+            Wrapper("string"),
+            [new WhiteSpaceFacet(whiteSpace)],
+            Reporter
+        )!;
+        var union = SimpleTypeDefinition.Union(default, Where, XsdDerivationMethod.None, [member], [], Reporter)!;
+        _ = PatternFacet.TryCreate(["Hello world"], XsdVersion.V11, null, out var pattern, out _);
+        var restricted = SimpleTypeDefinition.Restrict(
+            default,
+            Where,
+            XsdDerivationMethod.None,
+            union,
+            [pattern!],
+            Reporter
+        )!;
+
+        var result = Assessor.Assess(restricted, lexical, out var memberIndex);
+
+        await Assert.That(result.IsValid).IsEqualTo(valid);
+        await Assert.That(memberIndex).IsEqualTo(valid ? 0 : -1);
     }
 
     [Test]
