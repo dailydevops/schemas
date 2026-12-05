@@ -45,6 +45,9 @@ internal sealed partial class CoreParseRun
     private bool _rejectXslt;
     private bool _failed;
     private string? _fragmentBase;
+
+    // A rule that is the root of an extends target needs no context: only its lets and items are merged.
+    private bool _contextOptional;
     private string? _fragmentLanguage;
     private IReadOnlyList<SchematronNamespace>? _fragmentNamespaces;
 
@@ -307,7 +310,7 @@ internal sealed partial class CoreParseRun
 
         var id = Attribute(element, "id");
         var isAbstract = Boolean(element, "abstract");
-        var context = isAbstract ? Attribute(element, "context") : Required(element, "context");
+        var context = isAbstract || _contextOptional ? Attribute(element, "context") : Required(element, "context");
         var visitEach = Attribute(element, "visit-each");
         var flags = Tokens(Attribute(element, "flag"));
         var role = Attribute(element, "role");

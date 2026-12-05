@@ -21,9 +21,10 @@ internal enum FragmentTarget
     /// <summary>An <c>include</c> in <c>phase</c>: a <c>p</c>, <see langword="let"/>, or <c>active</c> root.</summary>
     Phase,
 
-    /// <summary>An <c>extends</c> with <c>href</c>: a <c>library</c> root.</summary>
-    Library,
-
-    /// <summary>An <c>extends</c> with <c>href</c> and a fragment identifier: a <c>library</c> or a <c>rule</c> root.</summary>
+    /// <summary>
+    /// An <c>extends</c> with <c>href</c>: a <c>library</c> or a <c>rule</c> root. The asymmetry is deliberate: a whole document
+    /// may have any rule as its root (abstract or not; its own <c>extends</c> are followed), while a fragment identifier must
+    /// select an abstract rule (#575).
+    /// </summary>
     LibraryOrRule,
 }

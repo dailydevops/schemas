@@ -269,6 +269,44 @@ public class ModelResolverTests
     }
 
     [Test]
+    public async Task Extends_Href_WholeDocumentWithRuleRoot_IsMergedRecursivelyEvenWhenNotAbstract()
+    {
+        const string ns = "xmlns=\"http://purl.oclc.org/dsdl/schematron\"";
+        var files = new FakeResources()
+            .Add(
+                "file:///s/a.sch",
+                $"<rule {ns} context=\"/\"><let name=\"va\" value=\"1\"/><extends href=\"b.sch\"/></rule>"
+            )
+            .Add("file:///s/b.sch", $"<rule {ns}><report test=\"fromB\">r</report></rule>");
+        var root = Schema(Pattern("p", Rule("x", $"<extends href=\"a.sch\"/>{AssertEl("own")}")), Edition2025);
+
+        var outcome = Resolve(root, files);
+
+        var rule = outcome.Schema.Patterns[0].Rules[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(rule.Items.Count).IsEqualTo(2);
+        await Assert.That(rule.Items[0]).IsTypeOf<SchematronReport>();
+        await Assert.That(rule.Items[0].Location.Source).IsEqualTo("file:///s/b.sch");
+        await Assert.That(rule.Lets[0].Name).IsEqualTo("va");
+    }
+
+    [Test]
+    public async Task Extends_Href_WholeDocumentWithRuleRoot_Cycle_ReportsAbstractTargetInvalid()
+    {
+        const string ns = "xmlns=\"http://purl.oclc.org/dsdl/schematron\"";
+        var files = new FakeResources().Add(
+            "file:///s/a.sch",
+            $"<rule {ns} context=\"/\"><extends href=\"a.sch\"/></rule>"
+        );
+        var root = Schema(Pattern("p", Rule("x", "<extends href=\"a.sch\"/>")), Edition2025);
+
+        var outcome = Resolve(root, files);
+
+        await Assert.That(outcome.Ok).IsFalse();
+        await Assert.That(outcome.Problems[0].Code).IsEqualTo(SchematronDiagnosticCodes.AbstractTargetInvalid);
+    }
+
+    [Test]
     public async Task Extends_Href_TargetIsNotALibrary_ReportsModuleInvalidAtTheExtends()
     {
         var files = new FakeResources().Add("file:///s/p.sch", Pattern("p"));
