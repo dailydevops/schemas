@@ -1,3 +1,2 @@
-fn-sort/fn-sort-23
 fn-sort/fn-sort-collation-4
 fn-sort/fn-sort-collation-5

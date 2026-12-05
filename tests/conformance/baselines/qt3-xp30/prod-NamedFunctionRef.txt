@@ -1,9 +1,1 @@
 prod-NamedFunctionRef/function-literal-520
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-001
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-002
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-003
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-004
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-010
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-011
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-012
-prod-NamedFunctionRef/named-function-ref-reserved-function-names-013

@@ -489,7 +489,19 @@ internal ref partial struct ExpressionParser
     // XPath 3.0 adds function, namespace-node, switch, and if to the reserved function names; XPath 3.1 adds map and
     // array.
     private readonly bool IsReservedFunctionName(ReadOnlySpan<char> name) =>
-        name is "typeswitch" or "item" or "empty-sequence"
+        name
+            is "typeswitch"
+                or "item"
+                or "empty-sequence"
+                or "attribute"
+                or "comment"
+                or "document-node"
+                or "element"
+                or "node"
+                or "processing-instruction"
+                or "schema-attribute"
+                or "schema-element"
+                or "text"
         || (_v30 && name is "function" or "namespace-node" or "switch" or "if")
         || (_v31 && name is "map" or "array");
 
