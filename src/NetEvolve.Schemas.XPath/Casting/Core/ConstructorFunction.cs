@@ -15,7 +15,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </summary>
 /// <remarks>
 /// Stateless apart from the immutable table, so it is safe to share. The lowering of a call binds a copy to the namespaces of the static
-/// context for a target that resolves the prefix of a lexical form (<c>xs:QName</c>), see <see cref="BindTo"/>.
+/// context for a target that resolves the prefix of a lexical form (<c>xs:QName</c>), see <see cref="BindTo(Expression, XPathStaticContext)"/>.
 /// </remarks>
 internal sealed class ConstructorFunction : XPathFunction
 {
@@ -66,6 +66,22 @@ internal sealed class ConstructorFunction : XPathFunction
 
         return _table.IsNamespaceSensitive(_target)
             ? new ConstructorFunction(this, CastingLowerings.NamespacesFor(argument, statics, _table, _target))
+            : this;
+    }
+
+    /// <summary>Binds the function to the static context of a function item, a named reference or <c>fn:function-lookup</c>.</summary>
+    /// <param name="statics">The static context.</param>
+    /// <returns>
+    /// This function when its target does not depend on the namespaces; otherwise a copy that casts any string or untyped value against the
+    /// namespaces of the static context (function items exist in XPath 3.0 and 3.1 only, which allow that).
+    /// </returns>
+    /// <exception cref="System.ArgumentNullException"><paramref name="statics"/> is <see langword="null"/>.</exception>
+    public ConstructorFunction BindTo(XPathStaticContext statics)
+    {
+        ArgumentNullException.ThrowIfNull(statics);
+
+        return _table.IsNamespaceSensitive(_target)
+            ? new ConstructorFunction(this, new StaticNamespaceContext(statics))
             : this;
     }
 
