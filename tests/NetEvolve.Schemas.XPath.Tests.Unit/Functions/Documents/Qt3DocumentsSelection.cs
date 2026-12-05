@@ -19,7 +19,6 @@ internal static class Qt3DocumentsSelection
     private const string Resolver =
         "the QT3 engine binds no resolver to the sources and resources of the environment (#946)";
     private const string Structural = "the QT3 runner skips structural assertions (#315)";
-    private const string XmlId = "ID typing through xml:id is DEF-67 (#79)";
     private const string Collections = "working fn:collection is DEF-49 (#61)";
     private const string NodeName = "fn:node-name and fn:nilled are not in the library yet (#886)";
 
@@ -82,12 +81,6 @@ internal static class Qt3DocumentsSelection
         ("fn-doc-available/fn-doc-available-3", $"{Resolver}; {AnyOf}"),
         ("fn-doc-available/fn-doc-available-4", $"{Resolver}; {AnyOf}"),
         ("fn-doc-available/fn-doc-available-5", Resolver),
-        ("fn-id/K2-SeqIDFunc-10", XmlId),
-        ("fn-id/K2-SeqIDFunc-11", XmlId),
-        ("fn-id/K2-SeqIDFunc-12", XmlId),
-        ("fn-id/K2-SeqIDFunc-13", XmlId),
-        ("fn-id/K2-SeqIDFunc-14", XmlId),
-        ("fn-id/K2-SeqIDFunc-15", XmlId),
         ("fn-idref/fn-idref-dtd-12", NodeName),
         ("fn-collection/K2-SeqCollectionFunc-1", AnyOf),
         ("fn-collection/K2-SeqCollectionFunc-2", AnyOf),
