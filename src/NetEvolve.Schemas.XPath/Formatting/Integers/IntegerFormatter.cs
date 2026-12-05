@@ -14,7 +14,7 @@ using System.Text;
 /// Limitations: a value that its sequence cannot show is written as decimal digits, which the specification permits: zero as a letter or
 /// a roman numeral, a roman numeral above 3999, and words above the range of the table (the decillions in English, 999 999 999 999 in
 /// the other languages). Alphabetic and roman sequences have no ordinal form, so the modifier has no effect there. The variation in
-/// parentheses of the modifier (a grammatical gender or case) is not modeled: the ordinals are the masculine default.
+/// parentheses of the modifier (a grammatical gender or case) changes the ending in German and Italian only; elsewhere the ordinals are the masculine default.
 /// </remarks>
 internal static class IntegerFormatter
 {
@@ -75,7 +75,13 @@ internal static class IntegerFormatter
         switch (sequence)
         {
             case IntegerSequence.Alphabet:
-                return value.IsZero ? null : Alphabetic(value, picture.Alphabet!);
+                return
+                    value.IsZero
+                    || (IntegerAlphabets.IsEnumerated(picture.Alphabet!) && value > picture.Alphabet!.Length)
+                    ? null
+                    : Alphabetic(value, picture.Alphabet!);
+            case IntegerSequence.Kanji:
+                return value > 9999 ? null : Kanji((int)value);
             case IntegerSequence.AlphaLower:
             case IntegerSequence.AlphaUpper:
                 return value.IsZero
@@ -96,7 +102,7 @@ internal static class IntegerFormatter
                     return null;
                 }
 
-                var words = picture.Ordinal ? table.Ordinal(value) : table.Cardinal(value);
+                var words = picture.Ordinal ? table.Ordinal(value, picture.Variation) : table.Cardinal(value);
                 return sequence switch
                 {
                     IntegerSequence.WordsUpper => string.Join("SS", words.ToUpperInvariant().Split('ß')),
@@ -156,6 +162,29 @@ internal static class IntegerFormatter
         }
 
         return letters.ToString();
+    }
+
+    // Zero is a digit, a one before the ten, the hundred, and the thousand is not written (十, 百五十一, 千).
+    private static string Kanji(int value)
+    {
+        const string Digits = "〇一二三四五六七八九";
+        if (value < 10)
+        {
+            return Digits[value].ToString();
+        }
+
+        var builder = new StringBuilder();
+        var places = new[] { (1000, '千'), (100, '百'), (10, '十') };
+        foreach (var (size, mark) in places)
+        {
+            var digit = value / size % 10;
+            if (digit > 0)
+            {
+                _ = (digit > 1 ? builder.Append(Digits[digit]) : builder).Append(mark);
+            }
+        }
+
+        return value % 10 > 0 ? builder.Append(Digits[value % 10]).ToString() : builder.ToString();
     }
 
     private static string Roman(int value)

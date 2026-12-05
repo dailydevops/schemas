@@ -31,12 +31,13 @@ fallback and prescribes no marker text for `fn:format-integer`, so none is writt
 
 ## Limitations
 
-- Six languages have tables (DEF-70, #82); every other language falls back to English. The ordinal variation in parentheses (`o(-º)`, a
-  grammatical gender or case) is checked and ignored: the ordinals are the masculine default (Spanish `primero`, Italian `primo`, French
+- Six languages have tables (DEF-70, #82); every other language falls back to English. The ordinal variation in parentheses (`o(-er)`, a
+  grammatical gender or case) changes the ending in German (`-er`) and Italian (`-o`, `-a`, and the CLDR names `%spellout-ordinal-masculine` and
+  `%spellout-ordinal-feminine`); in the other languages it is checked and ignored, and the ordinals are the masculine default (Spanish `primero`, French
   `premier`). French is the traditional orthography of France (`soixante-dix`, `quatre-vingts`, no hyphens around `et`). The date
   formatting still writes its number words (`[Dw]`) in English in every language.
-- Alphabetic sequences for Greek, Cyrillic, Hiragana, and Katakana are selected by their first letter (`IntegerAlphabets`). Any other numbering sequence token falls back to `1`, which the specification permits; the traditional modifier has no effect (DEF-87, #99).
-- The variation in parentheses of the modifier is checked and ignored; `a` and `t` (alphabetic, traditional) have no effect.
+- Alphabetic sequences for Greek, Cyrillic, Hiragana, and Katakana are selected by their first letter (`IntegerAlphabets`); `①`, `⑴`, and `⒈` count from 1 to 20 and then fall back to decimal digits, and `一` writes Japanese numerals up to 9999. Any other numbering sequence token falls back to `1`, which the specification permits; the traditional modifier has no effect (DEF-87, #99).
+- `a` and `t` (alphabetic, traditional) have no effect.
 - A value a sequence cannot show is written as decimal digits: zero as a letter or roman numeral, a roman numeral above 3999, and words
   above the decillions.
 - Alphabetic and roman sequences have no ordinal form in English, so `o` has no effect on them.

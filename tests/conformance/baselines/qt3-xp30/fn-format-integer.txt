@@ -1,7 +1,0 @@
-fn-format-integer/format-integer-032
-fn-format-integer/format-integer-032-it
-fn-format-integer/format-integer-046
-fn-format-integer/format-integer-047
-fn-format-integer/format-integer-048
-fn-format-integer/format-integer-052
-fn-format-integer/format-integer-066
