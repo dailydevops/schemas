@@ -76,4 +76,28 @@ public class ContentSubsumptionPipelineTests
         await Assert.That(compilation.Result.Issues.Count).IsEqualTo(1);
         await Assert.That(compilation.Result.Issues[0].Code).IsNotEqualTo(XsdRuleCodes.CosContentActRestrict);
     }
+
+    /// <summary>
+    /// The XSTS case msMeta-Particles_w3c 1.1/particlesK006 expects an error from the XSD 1.0 rule Particle Derivation OK
+    /// (Elt:All - RecurseAsIfGroup). The language {epsilon, a1} of the restriction is a subset of the language of the base
+    /// all group, so XSD 1.1 accepts it; the documented deviation (docs/xsd/system-xml-schema-deviations.md) rests on this.
+    /// </summary>
+    [Test]
+    public async Task Version11_SequenceOfOptionalElementRestrictingAllGroup_IsValid()
+    {
+        var compilation = Compile(
+            Schema(
+                "<xs:complexType name=\"b\"><xs:all minOccurs=\"0\">"
+                    + "<xs:element name=\"a0\" minOccurs=\"0\"/><xs:element name=\"a1\"/><xs:element name=\"a2\" minOccurs=\"0\"/>"
+                    + "</xs:all></xs:complexType>"
+                    + "<xs:complexType name=\"r\"><xs:complexContent><xs:restriction base=\"t:b\">"
+                    + "<xs:sequence><xs:element name=\"a1\" minOccurs=\"0\" maxOccurs=\"1\"/></xs:sequence>"
+                    + "</xs:restriction></xs:complexContent></xs:complexType>"
+            ),
+            XsdVersion.V11
+        );
+
+        await Assert.That(Describe(compilation)).IsEqualTo(string.Empty);
+        await Assert.That(compilation.IsValid).IsTrue();
+    }
 }
