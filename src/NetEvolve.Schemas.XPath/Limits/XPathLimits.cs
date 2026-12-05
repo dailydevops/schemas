@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <summary>
 /// The budgets that stop an evaluation before it exhausts the stack or memory: the recursion depth, the size of a sequence, the size of
 /// a range (<c>a to b</c>), the length of a string, the bit width of an integer, and the scale of a decimal. Expressions can come from untrusted schemas, so every path that grows without
-/// bound is charged against one of them, and a breach ends in a coded diagnostic (<see cref="XPathLimitErrors"/>) with the limit name,
+/// bound is charged against one of them, and a breach ends in a coded diagnostic (<see cref="XPathLimitErrors"/>; the range size breach is <c>XPDY0130</c>) with the limit name,
 /// the configured value, and the expression location. Immutable and thread-safe.
 /// </summary>
 /// <remarks>
