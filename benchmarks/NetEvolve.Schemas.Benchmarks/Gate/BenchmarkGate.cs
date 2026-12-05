@@ -12,11 +12,33 @@ internal static class BenchmarkGate
     /// </summary>
     public const double RatioTolerance = 1.15;
 
+    /// <summary>
+    /// Allowed slowdown against the same benchmark measured on the previous commit in the same job. Both runs share
+    /// one runner, so the ratio is independent of the CPU the runner drew.
+    /// </summary>
+    public const double AllowedRegressionVsBase = 0.05;
+
+    /// <summary>
+    /// Gates <paramref name="results"/>. Allocations are always checked against the targets. Speed is checked against
+    /// <paramref name="previous"/> (the same benchmarks measured on the previous commit on the same runner) when it
+    /// is given; a benchmark without a previous measurement (new benchmark) is not speed-gated. Without
+    /// <paramref name="previous"/> the recorded absolute targets decide (local use).
+    /// </summary>
     public static IReadOnlyList<GateViolation> Evaluate(
         IReadOnlyList<BenchmarkResult> results,
-        IReadOnlyList<BenchmarkTarget> targets
+        IReadOnlyList<BenchmarkTarget> targets,
+        IReadOnlyList<BenchmarkResult>? previous = null
     )
     {
+        var prev = new Dictionary<string, BenchmarkResult>(StringComparer.Ordinal);
+        foreach (var r in previous ?? [])
+        {
+            if (!double.IsNaN(r.MeanNs))
+            {
+                prev[r.Name] = r;
+            }
+        }
+
         var byName = new Dictionary<string, BenchmarkTarget>(StringComparer.Ordinal);
         foreach (var t in targets)
         {
@@ -58,7 +80,7 @@ internal static class BenchmarkGate
                 continue;
             }
 
-            Check(r, t, baselines, violations);
+            Check(r, t, baselines, previous is null ? null : prev, violations);
         }
         return violations;
     }
@@ -67,6 +89,7 @@ internal static class BenchmarkGate
         BenchmarkResult r,
         BenchmarkTarget t,
         Dictionary<string, BenchmarkResult> baselines,
+        Dictionary<string, BenchmarkResult>? prev,
         List<GateViolation> violations
     )
     {
@@ -81,7 +104,22 @@ internal static class BenchmarkGate
             );
         }
 
-        if (t.BaselineRatio is { } targetRatio)
+        if (prev is not null)
+        {
+            if (prev.TryGetValue(r.Name, out var p) && r.MeanNs > p.MeanNs * (1 + AllowedRegressionVsBase))
+            {
+                violations.Add(
+                    new(
+                        r.Name,
+                        GateViolationKind.RegressionVsPrevious,
+                        FormattableString.Invariant(
+                            $"mean {r.MeanNs:F1} ns > previous commit {p.MeanNs:F1} ns + 5 % (ratio {r.MeanNs / p.MeanNs:F3})"
+                        )
+                    )
+                );
+            }
+        }
+        else if (t.BaselineRatio is { } targetRatio)
         {
             if (!baselines.TryGetValue(r.Group, out var baseline))
             {
@@ -116,7 +154,12 @@ internal static class BenchmarkGate
     }
 
     /// <summary>Gates one report against all <c>*.json</c> files of a targets directory. Returns 0 on success, 1 on violations.</summary>
-    public static int Run(string resultsPath, string targetsDirectory, TextWriter output)
+    public static int Run(
+        string resultsPath,
+        string targetsDirectory,
+        TextWriter output,
+        string? previousReportPath = null
+    )
     {
         var results = Path.GetFullPath(resultsPath);
         var targets = new List<BenchmarkTarget>();
@@ -128,7 +171,23 @@ internal static class BenchmarkGate
             }
         }
 
-        var violations = Evaluate(ResultReader.Read(File.ReadAllText(results), allowMissingMeasurement: true), targets);
+        // A missing previous report (the previous commit did not build or ran no such class) skips the speed check.
+        IReadOnlyList<BenchmarkResult>? previous = null;
+        if (previousReportPath is not null && File.Exists(previousReportPath))
+        {
+            previous = ResultReader.Read(File.ReadAllText(previousReportPath), allowMissingMeasurement: true);
+        }
+        else if (previousReportPath is not null)
+        {
+            output.WriteLine($"No previous-commit report at {previousReportPath}; speed is not gated for this report.");
+            previous = [];
+        }
+
+        var violations = Evaluate(
+            ResultReader.Read(File.ReadAllText(results), allowMissingMeasurement: true),
+            targets,
+            previous
+        );
         foreach (var v in violations)
         {
             output.WriteLine($"{v.Kind}: {v.Name}: {v.Message}");

@@ -8,4 +8,5 @@ internal enum GateViolationKind
     AllocationGrowth,
     WorseBaselineRatio,
     Regression,
+    RegressionVsPrevious,
 }

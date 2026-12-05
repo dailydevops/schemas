@@ -82,6 +82,58 @@ public class BenchmarkGateTests
         await Assert.That(Evaluate(Results(100, 0, 200, 210, 24))).IsEmpty();
 
     [Test]
+    public async Task Evaluate_WithPrevious_SameSpeedOnSlowerHardware_Passes()
+    {
+        // The whole runner is 1.4x slower than the recorded one, the previous commit too: no violation.
+        var current = ResultReader.Read(Results(140, 0, 280, 280, 24));
+        var previous = ResultReader.Read(Results(140, 0, 280, 280, 24));
+
+        await Assert.That(BenchmarkGate.Evaluate(current, TargetReader.Read(Targets), previous)).IsEmpty();
+    }
+
+    [Test]
+    public async Task Evaluate_WithPrevious_MoreThanFivePercentSlower_Fails()
+    {
+        var current = ResultReader.Read(Results(106, 0, 200, 200, 24));
+        var previous = ResultReader.Read(Results(100, 0, 200, 200, 24));
+
+        var violations = BenchmarkGate.Evaluate(current, TargetReader.Read(Targets), previous);
+
+        await Assert.That(violations.Count).IsEqualTo(1);
+        await Assert.That(violations[0].Kind).IsEqualTo(GateViolationKind.RegressionVsPrevious);
+        await Assert.That(violations[0].Name).IsEqualTo("Parse.Fast");
+    }
+
+    [Test]
+    public async Task Evaluate_WithPrevious_ExactlyFivePercentSlower_Passes()
+    {
+        var current = ResultReader.Read(Results(105, 0, 200, 200, 24));
+        var previous = ResultReader.Read(Results(100, 0, 200, 200, 24));
+
+        await Assert.That(BenchmarkGate.Evaluate(current, TargetReader.Read(Targets), previous)).IsEmpty();
+    }
+
+    [Test]
+    public async Task Evaluate_WithPrevious_AllocationGrowth_StillFails()
+    {
+        var current = ResultReader.Read(Results(100, 8, 200, 200, 24));
+        var previous = ResultReader.Read(Results(100, 0, 200, 200, 24));
+
+        var violations = BenchmarkGate.Evaluate(current, TargetReader.Read(Targets), previous);
+
+        await Assert.That(violations.Count).IsEqualTo(1);
+        await Assert.That(violations[0].Kind).IsEqualTo(GateViolationKind.AllocationGrowth);
+    }
+
+    [Test]
+    public async Task Evaluate_WithPrevious_BenchmarkNotInPrevious_IsNotSpeedGated()
+    {
+        var current = ResultReader.Read(Results(500, 0, 200, 900, 24));
+
+        await Assert.That(BenchmarkGate.Evaluate(current, TargetReader.Read(Targets), [])).IsEmpty();
+    }
+
+    [Test]
     public async Task Evaluate_BenchmarkWithoutTarget_IsReportedAsError()
     {
         var results = ResultReader.Read(Results(100, 0, 200, 200, 24));

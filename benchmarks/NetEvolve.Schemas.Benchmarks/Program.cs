@@ -6,7 +6,7 @@ using BenchmarkDotNet.Running;
 using BenchmarkDotNet.Toolchains.InProcess.NoEmit;
 using NetEvolve.Schemas.Benchmarks.Gate;
 
-// Usage: `gate <report.json> [targetsDirectory]` gates a report; `summary <report.json|resultsDirectory> [targetsDirectory]`
+// Usage: `gate <report.json> [targetsDirectory] [previousReport.json]` gates a report; `summary <report.json|resultsDirectory> [targetsDirectory]`
 // prints a markdown table; anything else runs BenchmarkDotNet.
 if (args is ["summary", var results, ..])
 {
@@ -19,7 +19,12 @@ if (args is ["summary", var results, ..])
 
 if (args is ["gate", var report, ..])
 {
-    return BenchmarkGate.Run(report, args.Length > 2 ? args[2] : Path.Combine("benchmarks", "targets"), Console.Out);
+    return BenchmarkGate.Run(
+        report,
+        args.Length > 2 ? args[2] : Path.Combine("benchmarks", "targets"),
+        Console.Out,
+        args.Length > 3 ? args[3] : null
+    );
 }
 
 // The generated benchmark project inherits the repository's warnings-as-errors; its code is not ours to document.
