@@ -256,7 +256,7 @@ internal static class RestrictionValidity
                     && type.ContentParticle is { } restriction
                     && !AdmitsOnlyEmpty(restriction)
                     ? Violation("5.4", "The content of a restriction of a type without a content model must be empty.")
-                    : CheckOpenContent(type.OpenContent, baseType.OpenContent);
+                    : CheckOpenContent(type, baseType);
         }
     }
 
@@ -284,21 +284,42 @@ internal static class RestrictionValidity
         return true;
     }
 
-    // XSD 1.1: open content of a restriction must not allow more than that of its base (the clause is not numbered here): the wildcard is a
-    // subset and assesses at least as strictly (strict before lax before skip).
-    private static TypeViolation CheckOpenContent(OpenContentProperty? open, OpenContentProperty? baseOpen) =>
-        open is null
-        || (
-            baseOpen is not null
-            && !(open.Mode == OpenContentMode.Interleave && baseOpen.Mode == OpenContentMode.Suffix)
-            && open.Wildcard.IsSubsetOf(baseOpen.Wildcard)
-            && open.Wildcard.ProcessContents <= baseOpen.Wildcard.ProcessContents
-        )
+    // XSD 1.1: the language of the restriction must stay inside that of its base (3.4.6.4 clause 1). The open content wildcard must be a
+    // subset that assesses at least as strictly (strict before lax before skip). Over a content model that matches nothing but the
+    // empty sequence the position of the open elements does not matter, so interleave may restrict suffix, and a base without open
+    // content accepts them when its content model is an optional unbounded wildcard that covers them.
+    private static TypeViolation CheckOpenContent(ComplexTypeDefinition type, ComplexTypeDefinition baseType)
+    {
+        if (type.OpenContent is not { } open)
+        {
+            return TypeViolation.None;
+        }
+
+        var emptyOnly = type.ContentParticle is { } own && AdmitsOnlyEmpty(own);
+        var covered = baseType.OpenContent is { } baseOpen
+            ? (emptyOnly || open.Mode >= baseOpen.Mode) && Covers(baseOpen.Wildcard, open.Wildcard)
+            : emptyOnly && UnboundedWildcard(baseType.ContentParticle) is { } term && Covers(term, open.Wildcard);
+        return covered
             ? TypeViolation.None
             : Violation(
                 "open-content",
                 "The open content of a restriction must not allow more than the open content of its base type."
             );
+    }
+
+    private static bool Covers(IWildcard wide, IWildcard narrow) =>
+        narrow.IsSubsetOf(wide) && narrow.ProcessContents <= wide.ProcessContents;
+
+    // The wildcard of a content model that is one optional unbounded wildcard, possibly wrapped in single-particle groups.
+    private static IWildcard? UnboundedWildcard(Particle? particle)
+    {
+        while (particle is { MinOccurs: 1, MaxOccurs: 1, Term: ModelGroup { Particles.Count: 1 } group })
+        {
+            particle = group.Particles[0];
+        }
+
+        return particle is { MinOccurs: 0, MaxOccurs: Particle.Unbounded, Term: IWildcard wildcard } ? wildcard : null;
+    }
 
     private static TypeViolation CheckSimpleContent(
         ComplexTypeDefinition type,

@@ -9,9 +9,6 @@ saxonMeta-Assert	1.1/assert013/assert013.v1.xml	#2156	The validator reports NES4
 saxonMeta-Assert	1.1/assert024/assert024.v1.xml	#2156	The validator reports NES4631 (The assertion '@name eq xsd:QName('xsd:element')' raised the dynamic error XPTY0004: The type of a value does not match the required type) where the suite expects a valid instance.
 saxonMeta-CTA	1.1/cta0013/cta0013.v01	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
 saxonMeta-CTA	1.1/cta0013/cta0013.v02	#1431	The schema of the group does not build, so the instance is not validated: NES4077 (The XSD 1.1 attribute 'type' is not supported yet).
-saxonMeta-Open	1.1/open020/open020.v1.xml	#2263	The schema of the group does not build, so the instance is not validated: NES4309 (The open content of a restriction must not allow more than the open content of its base type).
-saxonMeta-Open	1.1/open021/open021.v1.xml	#2263	The schema of the group does not build, so the instance is not validated: NES4309 (The open content of a restriction must not allow more than the open content of its base type).
-saxonMeta-Open	1.1/open022/open022.v1.xml	#2263	The schema of the group does not build, so the instance is not validated: NES4309 (The open content of a restriction must not allow more than the open content of its base type).
 saxonMeta-Simple	1.1/simple085/simple085.v01.xml	#2156	The validator reports NES4620 (The value '  Hello           world' of element 'elem' is not valid: None) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv001/xv001.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
 saxonMeta-XmlVersions	1.1/xv002/xv002.v01.xml	#62	The validator reports NES1010 (The XML version is not supported; only 1.0 is) where the suite expects a valid instance.
