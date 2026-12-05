@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -43,7 +44,7 @@ internal sealed class FunctionLookupFunction : FunctionItemFunction
     /// <param name="function">The function.</param>
     /// <param name="statics">The static context.</param>
     /// <param name="activeHost">The host slots and flags that the host provides.</param>
-    /// <returns>A bound copy for <c>fn:function-lookup</c>; every other function as it is.</returns>
+    /// <returns>A bound copy for <c>fn:function-lookup</c> and for a constructor function of a namespace-sensitive type; every other function as it is.</returns>
     public static XPathFunction Bind(
         XPathFunction function,
         XPathStaticContext statics,
@@ -53,7 +54,12 @@ internal sealed class FunctionLookupFunction : FunctionItemFunction
         ArgumentNullException.ThrowIfNull(function);
         ArgumentNullException.ThrowIfNull(statics);
 
-        return function is FunctionLookupFunction ? new FunctionLookupFunction(statics, activeHost) : function;
+        return function switch
+        {
+            FunctionLookupFunction => new FunctionLookupFunction(statics, activeHost),
+            ConstructorFunction constructor => constructor.BindTo(statics),
+            _ => function,
+        };
     }
 
     /// <inheritdoc />

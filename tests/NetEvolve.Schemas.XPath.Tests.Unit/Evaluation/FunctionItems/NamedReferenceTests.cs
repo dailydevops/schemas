@@ -177,6 +177,21 @@ public class NamedReferenceTests
     }
 
     [Test]
+    [Arguments("xs:QName#1('fn:QName')")]
+    [Arguments("Q{http://www.w3.org/2001/XMLSchema}QName#1('fn:QName')")]
+    [Arguments("function-lookup(QName('http://www.w3.org/2001/XMLSchema', 'QName'), 1)('fn:QName')")]
+    public async Task TheQNameConstructorFunctionItem_ResolvesPrefixesAgainstTheStaticContext(
+        string expression,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run($"string(namespace-uri-from-QName({expression}))")).IsEqualTo($"string:{FnNamespace}");
+        await Assert.That(Run($"local-name-from-QName({expression})")).IsEqualTo("string:QName");
+    }
+
+    [Test]
     [Arguments("xs:NMTOKENS(1)", "XPTY0004")]
     [Arguments("xs:NMTOKENS('  ')", "FORG0001")]
     [Arguments("xs:IDREFS('a b:c')", "FORG0001")]
