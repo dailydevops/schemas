@@ -52,10 +52,12 @@ allocates the digit string of the value and the analysis of the picture.
 
 ## Limitations
 
-- A prefixed decimal format name needs the statically known namespaces, which a call does not reach (#752). The function resolves a prefix
-  with the namespace context it was built with (`ForXPath3(namespaces)`), and the one in the default catalog has none, so a prefixed name is
-  `FODF1280` there. An unprefixed name and `Q{uri}local` (XPath 3) work.
-- XPath 3.0 uses the 3.1 rules; there is no third rule set.
+- A prefixed decimal format name is resolved with the static namespaces of a compiled call (`FormatNumberFunction.BindTo`); an unprefixed
+  name is in no namespace, whatever the default element namespace is. A function that is not bound resolves a prefix with the namespace
+  context it was built with (`ForXPath3(namespaces)`), and the one in the default catalog has none, so a prefixed name is `FODF1280` there.
+  `Q{uri}local` (XPath 3) works either way.
+- XPath 3.0 uses the 3.1 rules without the exponent separator (`9.9999e999` is `FODF1310`); a call compiled under XPath 3.0 selects them.
+- In 1.0 compatibility mode the number is taken as `xs:double?`, so `format-number('foo', '#')` is `NaN`; without it the string is `XPTY0004`.
 - NaN is the NaN property of the decimal format. The text of 4.7.5 names the pattern separator property, an editorial slip, because the same
   step reads the NaN symbol in XSLT 2.0.
 - A mantissa that rounds up to the next power of ten is not scaled again (`9.96` with `0.0e0` gives `10.0e0`, `0.99999999` gives `10.0e-1`), which is what the QT3 cases `numberformat301` to `numberformat304` expect.
