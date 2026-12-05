@@ -42,7 +42,7 @@ internal static class DatePlace
         }
 
         var instant = new DateTimeOffset((int)utc.Year, utc.Month, utc.Day, utc.Hour, utc.Minute, 0, TimeSpan.Zero);
-        zoneName = Abbreviate(zone!.IsDaylightSavingTime(instant) ? daylight! : standard!);
+        zoneName = Abbreviate(standard!, daylight!, zone!.IsDaylightSavingTime(instant));
         return DateTimeValues.Adjust(in utc, (int)zone.GetUtcOffset(instant).TotalMinutes);
     }
 
@@ -73,8 +73,9 @@ internal static class DatePlace
     // (Windows), or the abbreviation itself (invariant mode); the abbreviation is the initials, EST, CEST, CET. A name that does not
     // reduce to two to five capital letters has no abbreviation. ponytail: heuristic over the display name, not a table; zones whose
     // English name has no such initials fall back to GMT+hh:mm.
-    private static string? Abbreviate(string name)
+    internal static string? Abbreviate(string standard, string daylight, bool isDaylightSaving)
     {
+        var name = isDaylightSaving ? daylight : standard;
         if (name.Length is >= 2 and <= 5 && name.AsSpan().IndexOf(' ') < 0)
         {
             return IsCapitals(name) ? name : null;

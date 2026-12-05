@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Formatting.Dates;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Formatting.Dates;
 
 /// <summary>
 /// The <c>$place</c> argument of the date formatting (#2219): an IANA time zone name resolved by the platform adjusts the value
@@ -78,4 +79,33 @@ public class FormatDateTimeZoneTests
                 )
             )
             .IsEqualTo("00:00 +00:00");
+
+    [Test]
+    [Arguments("Eastern Standard Time", "Eastern Daylight Time", false, "EST")]
+    [Arguments("Eastern Standard Time", "Eastern Daylight Time", true, "EDT")]
+    [Arguments("Central European Standard Time", "Central European Summer Time", false, "CET")]
+    [Arguments("Central European Standard Time", "Central European Summer Time", true, "CEST")]
+    [Arguments("Romance Standard Time", "Romance Daylight Time", false, "CET")]
+    [Arguments("Romance Standard Time", "Romance Daylight Time", true, "CEST")]
+    [Arguments("Greenwich Mean Time", "Greenwich Summer Time", false, "GMT")]
+    [Arguments("CET", "CEST", true, "CEST")]
+    [Arguments("Ab Cd", "Ab Cd", false, "AC")]
+    [Arguments("UTC+05:30", "UTC+05:30", false, null)]
+    [Arguments("India", "India", false, null)]
+    [Arguments("X", "X", false, null)]
+    [Arguments("Far Away Standard Time Zone Name", "Far Away Standard Time Zone Name", false, null)]
+    public async Task Abbreviate_ReducesTheEnglishNames(
+        string standard,
+        string daylight,
+        bool daylightSaving,
+        string? expected
+    ) => await Assert.That(DatePlace.Abbreviate(standard, daylight, daylightSaving)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Place_WithoutAbbreviation_FallsBackToTheOffset() =>
+        await Assert
+            .That(
+                FormatDateTimeHarness.Format("format-dateTime", "2015-08-15T12:00:00+05:30", Name, "en", null, "Mars/X")
+            )
+            .IsEqualTo("12:00 GMT+05:30");
 }
