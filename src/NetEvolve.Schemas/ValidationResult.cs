@@ -30,6 +30,14 @@ public sealed class ValidationResult
         IsValid = !hasDroppedErrors && !ContainsError(copy);
     }
 
+    private ValidationResult(ValidationIssue[] owned, bool isTruncated, bool hasDroppedErrors)
+    {
+        Issues = new ReadOnlyCollection<ValidationIssue>(owned);
+        IsTruncated = isTruncated;
+        HasDroppedErrors = hasDroppedErrors;
+        IsValid = !hasDroppedErrors && !ContainsError(owned);
+    }
+
     /// <summary>Gets the shared result without issues.</summary>
     public static ValidationResult Valid { get; } = new([]);
 
@@ -44,6 +52,10 @@ public sealed class ValidationResult
 
     /// <summary>Gets a value indicating whether at least one dropped issue had severity error.</summary>
     public bool HasDroppedErrors { get; }
+
+    /// <summary>Wraps an array the caller gives up; its items are non-null and <paramref name="hasDroppedErrors"/> implies <paramref name="isTruncated"/>.</summary>
+    internal static ValidationResult FromOwned(ValidationIssue[] owned, bool isTruncated, bool hasDroppedErrors) =>
+        new(owned, isTruncated, hasDroppedErrors);
 
     /// <summary>Copies the list into an immutable snapshot; shared with <see cref="SchemaCompilationException"/>.</summary>
     internal static ReadOnlyCollection<ValidationIssue> CopyOf(IReadOnlyList<ValidationIssue> issues)
@@ -62,6 +74,19 @@ public sealed class ValidationResult
     }
 
     private static bool ContainsError(ReadOnlyCollection<ValidationIssue> issues)
+    {
+        foreach (var issue in issues)
+        {
+            if (issue.Severity == IssueSeverity.Error)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ContainsError(ValidationIssue[] issues)
     {
         foreach (var issue in issues)
         {
