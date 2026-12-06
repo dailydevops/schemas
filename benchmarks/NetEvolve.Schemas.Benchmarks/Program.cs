@@ -17,6 +17,14 @@ if (args is ["summary", var results, ..])
     );
 }
 
+if (args is ["retained", ..])
+{
+    NetEvolve.Schemas.Benchmarks.Schematron.EInvoicing.UblFirstRunBenchmarks.PrintRetained(
+        args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 8
+    );
+    return 0;
+}
+
 if (args is ["gate", var report, ..])
 {
     return BenchmarkGate.Run(
