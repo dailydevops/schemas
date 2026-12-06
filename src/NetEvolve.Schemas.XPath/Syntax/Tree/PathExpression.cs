@@ -16,6 +16,17 @@ internal sealed class PathExpression : Expression
         Steps = NodeList.Copy(steps);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="PathExpression"/> class and takes over the array.</summary>
+    /// <param name="location">The source location.</param>
+    /// <param name="root">Gets the root.</param>
+    /// <param name="steps">Gets the steps.</param>
+    internal PathExpression(SourceSpan location, PathRoot root, OwnedList<Expression> steps)
+        : base(location)
+    {
+        Root = root;
+        Steps = NodeList.Own(steps);
+    }
+
     /// <summary>Gets the root.</summary>
     public PathRoot Root { get; }
 

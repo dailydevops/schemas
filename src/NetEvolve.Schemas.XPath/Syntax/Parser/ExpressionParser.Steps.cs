@@ -19,18 +19,18 @@ internal ref partial struct ExpressionParser
         {
             case XPathTokenKind.Slash:
                 _ = Advance();
-                List<Expression> rooted = [];
+                var rootedStart = Mark();
                 if (StartsStep(_current.Kind))
                 {
-                    ParseRelativeSteps(rooted);
+                    ParseRelativeSteps();
                 }
 
-                return new PathExpression(Span(start), PathRoot.Root, rooted);
+                return new PathExpression(Span(start), PathRoot.Root, Take(rootedStart));
             case XPathTokenKind.SlashSlash:
                 _ = Advance();
-                List<Expression> descendants = [];
-                ParseRelativeSteps(descendants);
-                return new PathExpression(Span(start), PathRoot.RootDescendants, descendants);
+                var descStart = Mark();
+                ParseRelativeSteps();
+                return new PathExpression(Span(start), PathRoot.RootDescendants, Take(descStart));
             default:
                 var first = ParseStep();
                 if (_current.Kind is not (XPathTokenKind.Slash or XPathTokenKind.SlashSlash))
@@ -38,31 +38,32 @@ internal ref partial struct ExpressionParser
                     return first;
                 }
 
-                List<Expression> steps = [first];
-                ParseStepsAfterFirst(steps);
-                return new PathExpression(Span(start), PathRoot.Relative, steps);
+                var stepsStart = Mark();
+                Push(first);
+                ParseStepsAfterFirst();
+                return new PathExpression(Span(start), PathRoot.Relative, Take(stepsStart));
         }
     }
 
     // [22] RelativePathExpr
-    private void ParseRelativeSteps(List<Expression> steps)
+    private void ParseRelativeSteps()
     {
-        steps.Add(ParseStep());
-        ParseStepsAfterFirst(steps);
+        Push(ParseStep());
+        ParseStepsAfterFirst();
     }
 
     // A "//" between steps is the step descendant-or-self::node() followed by the next step.
-    private void ParseStepsAfterFirst(List<Expression> steps)
+    private void ParseStepsAfterFirst()
     {
         while (_current.Kind is XPathTokenKind.Slash or XPathTokenKind.SlashSlash)
         {
             var separator = Advance();
             if (separator.Kind == XPathTokenKind.SlashSlash)
             {
-                steps.Add(new AxisStep(separator.Span, Axis.DescendantOrSelf, new AnyKindTest(separator.Span), []));
+                Push(new AxisStep(separator.Span, Axis.DescendantOrSelf, new AnyKindTest(separator.Span), []));
             }
 
-            steps.Add(ParseStep());
+            Push(ParseStep());
         }
     }
 
@@ -203,21 +204,21 @@ internal ref partial struct ExpressionParser
     }
 
     // [38] PredicateList, [39] Predicate
-    private IReadOnlyList<Expression> ParsePredicates()
+    private OwnedList<Expression> ParsePredicates()
     {
         if (_current.Kind != XPathTokenKind.LeftBracket)
         {
-            return Array.Empty<Expression>();
+            return new OwnedList<Expression>(Array.Empty<Expression>());
         }
 
-        List<Expression> predicates = [];
+        var start = Mark();
         while (Accept(XPathTokenKind.LeftBracket))
         {
-            predicates.Add(ParseExpr());
+            Push(ParseExpr());
             Expect(XPathTokenKind.RightBracket);
         }
 
-        return predicates;
+        return Take(start);
     }
 
     // [36] FilterExpr; in 3.0 [PostfixExpr]: predicates and argument lists (dynamic function calls) in any order.
@@ -228,11 +229,11 @@ internal ref partial struct ExpressionParser
         {
             if (_current.Kind == XPathTokenKind.LeftBracket)
             {
-                expression = new FilterExpression(Span(start), expression, ParsePredicates());
+                expression = new FilterExpression(Span(start), expression, ParsePredicates().Items);
             }
             else if (_v30 && _current.Kind == XPathTokenKind.LeftParen)
             {
-                expression = new DynamicFunctionCall(Span(start), expression, ParseArguments());
+                expression = new DynamicFunctionCall(Span(start), expression, ParseArguments().Items);
             }
             else if (_v31 && _current.Kind == XPathTokenKind.Question)
             {
@@ -397,23 +398,23 @@ internal ref partial struct ExpressionParser
     }
 
     // [48] ArgumentList; in 3.0 an argument may be the placeholder "?".
-    private IReadOnlyList<Expression> ParseArguments()
+    private OwnedList<Expression> ParseArguments()
     {
         Expect(XPathTokenKind.LeftParen);
         if (_current.Kind == XPathTokenKind.RightParen)
         {
             _ = Advance();
-            return Array.Empty<Expression>();
+            return new OwnedList<Expression>(Array.Empty<Expression>());
         }
 
-        List<Expression> arguments = [];
+        var start = Mark();
         do
         {
-            arguments.Add(ParseArgument());
+            Push(ParseArgument());
         } while (Accept(XPathTokenKind.Comma));
 
         Expect(XPathTokenKind.RightParen);
-        return arguments;
+        return Take(start);
     }
 
     private Expression ParseArgument()

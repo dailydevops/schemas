@@ -6,6 +6,12 @@ using System.Collections.Generic;
 /// <summary>Helpers that keep child lists of syntax nodes read-only.</summary>
 internal static class NodeList
 {
+    /// <summary>Takes the array over as the read-only list of a node without copying it.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="owned">The array and its ownership.</param>
+    /// <returns>The array as a read-only list.</returns>
+    public static IReadOnlyList<T> Own<T>(OwnedList<T> owned) => owned.Items;
+
     /// <summary>Copies the source into a new read-only list so later changes of the source do not leak into the tree.</summary>
     /// <typeparam name="T">The element type.</typeparam>
     /// <param name="source">The source list.</param>

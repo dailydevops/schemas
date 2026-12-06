@@ -41,7 +41,29 @@ internal ref partial struct ExpressionParser
     private bool _hasPeeked;
     private int _lastEnd;
     private int _depth;
+    private List<Expression>? _scratch;
     private readonly int _maxNestingDepth;
+
+    // Child lists are built on one shared scratch stack; parsing is strictly nested, so each list owns the range from
+    // its mark to the top and truncates back to the mark when it is taken.
+    private int Mark() => (_scratch ??= new List<Expression>(16)).Count;
+
+    private void Push(Expression expression) => (_scratch ??= new List<Expression>(16)).Add(expression);
+
+    private OwnedList<Expression> Take(int start)
+    {
+        var scratch = _scratch!;
+        var count = scratch.Count - start;
+        if (count == 0)
+        {
+            return new OwnedList<Expression>(Array.Empty<Expression>());
+        }
+
+        var items = new Expression[count];
+        scratch.CopyTo(start, items, 0, count);
+        scratch.RemoveRange(start, count);
+        return new OwnedList<Expression>(items);
+    }
 
     /// <summary>Initializes a new instance of the <see cref="ExpressionParser"/> struct.</summary>
     /// <param name="text">The expression; it must outlive the parser.</param>
@@ -248,7 +270,7 @@ internal ref partial struct ExpressionParser
             _ = Advance();
             var target = ParseArrowTarget();
             var arguments = ParseArguments();
-            expression = new ArrowExpression(Span(start), expression, target, arguments);
+            expression = new ArrowExpression(Span(start), expression, target, arguments.Items);
         }
 
         return expression;

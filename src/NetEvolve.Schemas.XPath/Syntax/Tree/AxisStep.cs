@@ -18,6 +18,19 @@ internal sealed class AxisStep : Expression
         Predicates = NodeList.Copy(predicates);
     }
 
+    /// <summary>Initializes a new instance of the <see cref="AxisStep"/> class and takes over the array.</summary>
+    /// <param name="location">The source location.</param>
+    /// <param name="axis">Gets the axis.</param>
+    /// <param name="test">Gets the test.</param>
+    /// <param name="predicates">Gets the predicates (productions PredicateList and Predicate).</param>
+    internal AxisStep(SourceSpan location, Axis axis, NodeTest test, OwnedList<Expression> predicates)
+        : base(location)
+    {
+        Axis = axis;
+        Test = test;
+        Predicates = NodeList.Own(predicates);
+    }
+
     /// <summary>Gets the axis.</summary>
     public Axis Axis { get; }
 
