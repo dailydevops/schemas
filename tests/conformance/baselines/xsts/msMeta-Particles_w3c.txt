@@ -1,5 +1,4 @@
 1.0/particlesZ001/particlesZ001
 1.0/particlesZ001/particlesZ001.i
 1.1/particlesK006/particlesK006
-1.1/particlesZ031/particlesZ031
 1.1/particlesZ033_g/particlesZ033_g
