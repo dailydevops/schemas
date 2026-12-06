@@ -24,5 +24,8 @@ internal static class Registration
 
         builder.Add(new RandomNumberGeneratorFunction(withSeed: false));
         builder.Add(new RandomNumberGeneratorFunction(withSeed: true));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("random-number-generator", "map(xs:string, item())");
     }
 }

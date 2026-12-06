@@ -37,6 +37,22 @@ internal static class Registration
         builder.Add(new MathFunction("acos", 1, true, static (x, _) => System.Math.Acos(x)));
         builder.Add(new MathFunction("atan", 1, true, static (x, _) => System.Math.Atan(x)));
         builder.Add(new MathFunction("atan2", 2, false, static (y, x) => System.Math.Atan2(y, x)));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("pi", "xs:double");
+        builder.Declare("acos", "xs:double?");
+        builder.Declare("asin", "xs:double?");
+        builder.Declare("atan", "xs:double?");
+        builder.Declare("cos", "xs:double?");
+        builder.Declare("exp", "xs:double?");
+        builder.Declare("exp10", "xs:double?");
+        builder.Declare("log", "xs:double?");
+        builder.Declare("log10", "xs:double?");
+        builder.Declare("sin", "xs:double?");
+        builder.Declare("sqrt", "xs:double?");
+        builder.Declare("tan", "xs:double?");
+        builder.Declare("pow", "xs:double?");
+        builder.Declare("atan2", "xs:double");
     }
 
     /// <summary>

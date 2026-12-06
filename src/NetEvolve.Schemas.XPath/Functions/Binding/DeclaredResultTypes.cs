@@ -40,7 +40,7 @@ internal static class DeclaredResultTypes
     private static SequenceTypeInfo Parse(string text)
     {
         if (
-            !XPathParser.TryParse($"() instance of {text}".AsSpan(), out var expression, out _)
+            !XPathParser.TryParse($"() instance of {text}".AsSpan(), XPathVersion.V31, out var expression, out _)
             || expression is not InstanceOfExpression instance
         )
         {

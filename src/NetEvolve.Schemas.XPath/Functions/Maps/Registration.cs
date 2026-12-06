@@ -32,5 +32,17 @@ internal static class Registration
         builder.Add(new MapRemoveFunction());
         builder.Add(new MapForEachFunction());
         builder.Add(new MapFindFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("contains", "xs:boolean");
+        builder.Declare("entry", "map(*)");
+        builder.Declare("find", "array(*)");
+        builder.Declare("for-each", "item()*");
+        builder.Declare("get", "item()*");
+        builder.Declare("keys", "xs:anyAtomicType*");
+        builder.Declare("merge", "map(*)");
+        builder.Declare("put", "map(*)");
+        builder.Declare("remove", "map(*)");
+        builder.Declare("size", "xs:integer");
     }
 }
