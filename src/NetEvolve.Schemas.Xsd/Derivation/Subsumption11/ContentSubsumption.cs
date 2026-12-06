@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
 using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.Substitution;
+using NetEvolve.Schemas.Xsd.TypeAlternatives;
 using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 
 /// <summary>
@@ -52,8 +53,8 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// element declarations of the registry and to the element declarations of its own content model. Of the global element
 /// names that neither model names, one per namespace joins the alphabet of the comparison. Limitations: a global element declaration that heads a
 /// substitution group is compared as the choice of its instance members when <see cref="Substitutions"/> is set (a position of an
-/// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) and type tables (clause 4.6,
-/// #319) are not compared yet because the element declaration carries neither; the fixed values of clause 4.2 are compared
+/// all group compares the head, not the member), and as itself when the group is too large to expand; identity constraints (clause 4.3, #818) are not compared yet because the element declaration carries none; the type tables of clause 4.6 are compared
+/// by equivalence (<see cref="TypeTable.AreEquivalent"/>); the fixed values of clause 4.2 are compared
 /// in the value space of the element types; both models are read with the priority of an element declaration over a wildcard, see <see cref="SubsumptionSearch"/>, and
 /// the counters of a loop that are not run in step are decided only up to <see cref="SubsumptionSearch.WidenScatteredAfter"/> values per
 /// pair of positions; occurrence bounds above <see cref="long.MaxValue"/> are
@@ -360,6 +361,12 @@ internal sealed class ContentSubsumption
                 at,
                 $"The disallowed substitutions of the element '{name}' must include those of the element of the base."
             );
+        }
+
+        // Clause 4.6: both type tables are absent, or both are present and equivalent.
+        if (!TypeTable.AreEquivalent(element.TypeTable, baseElement.TypeTable))
+        {
+            return Fail("4.6", at, $"The type table of the element '{name}' is not equivalent to the one of the base.");
         }
 
         // Clause 4.5: validly substitutable as a restriction, so a step by extension is blocked.
