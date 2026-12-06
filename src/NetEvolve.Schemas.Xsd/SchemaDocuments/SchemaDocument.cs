@@ -12,7 +12,7 @@ internal sealed class SchemaDocument
         SchemaSyntaxNode? root,
         XmlDiagnostic? readError,
         bool isComplete,
-        IReadOnlyList<DocumentLocation>? invalidLanguages = null
+        IReadOnlyList<(DocumentLocation Location, bool IsEmpty)>? invalidLanguages = null
     )
     {
         BaseUri = baseUri;
@@ -34,6 +34,6 @@ internal sealed class SchemaDocument
     /// <summary>Gets a value indicating whether the reader reached the end of the document.</summary>
     internal bool IsComplete { get; }
 
-    /// <summary>Gets the locations of the <c>xml:lang</c> attributes of <c>appinfo</c> and <c>documentation</c> that are not an <c>xs:language</c>; XSD 1.0 rejects them (#1179).</summary>
-    internal IReadOnlyList<DocumentLocation> InvalidLanguages { get; }
+    /// <summary>Gets the locations of the <c>xml:lang</c> attributes of <c>appinfo</c> and <c>documentation</c> that are not an <c>xs:language</c> and whether the value is the empty string; XSD 1.0 rejects all of them (#1179), XSD 1.1 only the non-empty ones.</summary>
+    internal IReadOnlyList<(DocumentLocation Location, bool IsEmpty)> InvalidLanguages { get; }
 }
