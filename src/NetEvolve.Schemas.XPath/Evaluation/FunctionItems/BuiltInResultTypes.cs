@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Types;
 /// arity or on the argument types, so that a named function reference matches a function test with a covariant result type
 /// (XPath 3.1, 2.5.5.7).
 /// </summary>
-/// <remarks>Limitation: a function that is not listed keeps <c>item()*</c> as its result type, so a function test that names a narrower result type does not match it.</remarks>
+/// <remarks>Limitation: this table is the fallback for a function whose registration declares no result type (see <see cref="XPathFunction.DeclaredResult"/>); a function that neither declares nor lists a result type keeps <c>item()*</c>, so a function test that names a narrower result type does not match it.</remarks>
 internal static class BuiltInResultTypes
 {
     private static readonly Dictionary<string, SequenceTypeInfo> Table = Create();

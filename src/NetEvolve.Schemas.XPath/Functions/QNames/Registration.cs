@@ -47,5 +47,20 @@ internal static class Registration
         builder.Add(new UriEscapingFunction("encode-for-uri", UriEscaping.EncodeForUri));
         builder.Add(new UriEscapingFunction("iri-to-uri", UriEscaping.IriToUri));
         builder.Add(new UriEscapingFunction("escape-html-uri", UriEscaping.EscapeHtmlUri));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("resolve-QName", "xs:QName?");
+        builder.Declare("QName", "xs:QName");
+        builder.Declare("prefix-from-QName", "xs:NCName?");
+        builder.Declare("local-name-from-QName", "xs:NCName?");
+        builder.Declare("namespace-uri-from-QName", "xs:anyURI?");
+        builder.Declare("namespace-uri-for-prefix", "xs:anyURI?");
+        builder.Declare("in-scope-prefixes", "xs:string*");
+        builder.Declare("resolve-uri", "xs:anyURI?");
+        builder.Declare("base-uri", "xs:anyURI?");
+        builder.Declare("static-base-uri", "xs:anyURI?");
+        builder.Declare("encode-for-uri", "xs:string");
+        builder.Declare("iri-to-uri", "xs:string");
+        builder.Declare("escape-html-uri", "xs:string");
     }
 }
