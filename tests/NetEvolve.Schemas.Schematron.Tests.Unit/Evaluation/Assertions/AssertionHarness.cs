@@ -23,7 +23,8 @@ internal sealed class AssertionHarness : IDisposable
         string? ruleSubject = null,
         string[]? variables = null,
         int maxTextLength = 1000,
-        int maxIssues = 100
+        int maxIssues = 100,
+        ISchematronReportSink? sink = null
     )
     {
         Binding = new AssertionTestBinding();
@@ -31,7 +32,7 @@ internal sealed class AssertionHarness : IDisposable
         Sink = new RecordingReportSink();
         Problems = new FakeProblemSink();
         Collector = new ValidationIssueCollector(ValidationLimits.Default.WithMaxIssues(maxIssues));
-        Mapper = new IssueMapper(Collector, Sink);
+        Mapper = new IssueMapper(Collector, sink ?? Sink);
         Schema = AssertionModel.Schema(diagnostics, properties);
         Rule = new RuleScope(
             AssertionModel.Rule(subject: ruleSubject),
