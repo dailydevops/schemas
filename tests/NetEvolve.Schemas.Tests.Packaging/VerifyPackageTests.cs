@@ -115,16 +115,6 @@ public sealed class VerifyPackageTests
         await Assert.That(await ExitCode(Package(readme: false), cancellationToken)).IsEqualTo(1);
 
     [Test]
-    public async Task Verify_MissingReadmeAllowed_ReportsKnownGap(CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var (exitCode, output) = await Run(Package(readme: false), "-AllowMissingReadme", cancellationToken);
-
-        await Assert.That(exitCode).IsEqualTo(0);
-        await Assert.That(output).Contains("KNOWN GAP");
-    }
-
-    [Test]
     public async Task Verify_NonMitLicense_Fails(CancellationToken cancellationToken) =>
         await Assert.That(await ExitCode(Package(license: "Apache-2.0"), cancellationToken)).IsEqualTo(1);
 

@@ -7,14 +7,10 @@
     Exits 1 when any package violates a check, 0 otherwise.
 .PARAMETER PackageDirectory
     Directory that contains the .nupkg files.
-.PARAMETER AllowMissingReadme
-    Limitation until package readmes exist (REL-03 requires zero gaps): a missing readme is
-    reported as a KNOWN GAP and does not fail the run.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$PackageDirectory,
-    [switch]$AllowMissingReadme
+    [Parameter(Mandatory)][string]$PackageDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +22,6 @@ $suiteSegments = @('conformance', 'suites', 'rulesets')
 $suiteExtensions = @('.sch', '.xsl', '.xslt')
 
 $failures = 0
-$gaps = [System.Collections.Generic.List[string]]::new()
 
 $packages = @(Get-ChildItem -Path $PackageDirectory -Filter '*.nupkg' -File | Where-Object { $_.Name -notlike '*.snupkg' })
 if ($packages.Count -eq 0) {
@@ -75,7 +70,7 @@ foreach ($package in $packages) {
         # Readme
         $readme = [string]$meta.readme
         if ([string]::IsNullOrEmpty($readme) -or $entries -notcontains $readme) {
-            if ($AllowMissingReadme) { $gaps.Add($id) } else { $errors.Add('readme missing') }
+            $errors.Add('readme missing')
         }
 
         # Suite data
@@ -94,5 +89,4 @@ foreach ($package in $packages) {
     $failures += $errors.Count
 }
 
-foreach ($gap in $gaps) { Write-Host "KNOWN GAP: $gap has no package readme (REL-03 requires zero gaps)" }
 exit ($failures -gt 0 ? 1 : 0)
