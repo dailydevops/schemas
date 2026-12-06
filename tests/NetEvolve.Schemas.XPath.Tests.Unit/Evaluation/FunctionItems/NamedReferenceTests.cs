@@ -43,6 +43,18 @@ public class NamedReferenceTests
         await Assert.That(Run(expression)).IsEqualTo(expected);
     }
 
+    // XPath 3.0, 2: the reserved xmlns namespace is a static error in a variable name and in a function name.
+    [Test]
+    [Arguments("let $Q{http://www.w3.org/2000/xmlns/}x := 1 return 2")]
+    [Arguments("for $Q{http://www.w3.org/2000/xmlns/}x in 1 return 2")]
+    [Arguments("Q{http://www.w3.org/2000/xmlns/}f#1")]
+    [Arguments("Q{http://www.w3.org/2000/xmlns/}f(1)")]
+    [Arguments("function($Q{http://www.w3.org/2000/xmlns/}a) { 1 }")]
+    public async Task TheReservedXmlnsNamespace_YieldsXQST0070(string expression)
+    {
+        await Assert.That(Code(expression)).IsEqualTo("XQST0070");
+    }
+
     [Test]
     [Arguments("nosuch#1")]
     [Arguments("abs#5")]

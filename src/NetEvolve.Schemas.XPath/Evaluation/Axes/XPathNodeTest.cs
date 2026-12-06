@@ -175,7 +175,7 @@ internal readonly struct XPathNodeTest
             ),
             _ => (
                 name.LocalName,
-                name.NamespaceUri
+                CheckBraced(name.NamespaceUri, name.Location)
                     ?? Resolve(
                         name.Prefix,
                         context,
@@ -203,6 +203,12 @@ internal readonly struct XPathNodeTest
             : name.NamespaceUri ?? Resolve(name.Prefix, context, !isAttribute, location);
         return isAttribute ? Attribute(local, namespaceUri) : Element(local, namespaceUri);
     }
+
+    // The reserved xmlns namespace is not allowed in a URIQualifiedName (XQST0070).
+    private static string? CheckBraced(string? namespaceUri, SourceSpan location) =>
+        string.Equals(namespaceUri, "http://www.w3.org/2000/xmlns/", StringComparison.Ordinal)
+            ? throw XPathErrors.Exception(XPathErrorCodes.XQST0070, location.Offset, location.Length)
+            : namespaceUri;
 
     private static string Resolve(
         string? prefix,

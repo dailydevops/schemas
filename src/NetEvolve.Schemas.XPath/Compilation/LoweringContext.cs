@@ -218,10 +218,17 @@ internal sealed class LoweringContext
         }
     }
 
+    private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+
     private XPathQName Expand(QualifiedName name, string unprefixedNamespace)
     {
         if (name.NamespaceUri is not null)
         {
+            if (string.Equals(name.NamespaceUri, XmlnsNamespace, StringComparison.Ordinal))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XQST0070, name.Location.Offset, name.Location.Length);
+            }
+
             return new XPathQName(name.NamespaceUri, name.LocalName);
         }
 
