@@ -40,6 +40,8 @@ internal static class ParticleRules
     {
         if (
             extension.MaxOccurs != 1
+            // The merged group keeps the minOccurs of the extension, so the base must have the same one (cos-ct-extends 1.4.3.2.2).
+            || extension.MinOccurs != baseParticle.MinOccurs
             || extension.Term is not ModelGroup { Compositor: ModelGroupCompositor.All } merged
             || (baseParticle.Term is ModelGroupDefinition definition ? definition.ModelGroup : baseParticle.Term)
                 is not ModelGroup { Compositor: ModelGroupCompositor.All } own
