@@ -1,4 +1,0 @@
-prod-MapTest/MapTest-059
-prod-MapTest/MapTest-063
-prod-MapTest/MapTest-064
-prod-MapTest/MapTest-065
