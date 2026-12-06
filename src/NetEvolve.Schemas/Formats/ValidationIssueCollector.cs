@@ -72,5 +72,8 @@ public sealed class ValidationIssueCollector
 
     /// <summary>Creates a snapshot of the collected issues.</summary>
     /// <returns>The result.</returns>
-    public ValidationResult ToResult() => new(_issues, _isTruncated, _hasDroppedErrors);
+    public ValidationResult ToResult() =>
+        _issues.Count == 0 && !_isTruncated
+            ? ValidationResult.Valid
+            : ValidationResult.FromOwned(_issues.ToArray(), _isTruncated, _hasDroppedErrors);
 }
