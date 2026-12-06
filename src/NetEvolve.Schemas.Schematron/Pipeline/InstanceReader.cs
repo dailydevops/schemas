@@ -2,6 +2,7 @@
 
 using System;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
@@ -36,7 +37,7 @@ internal static class InstanceReader
         ArgumentNullException.ThrowIfNull(names);
 
         var options = XmlIssues.Options(limits).WithNameTable(names);
-        var baseUri = Uri.TryCreate(source.SystemId, UriKind.Absolute, out var absolute) ? absolute : null;
+        var baseUri = UriReference.TryCreateAbsolute(source.SystemId);
         try
         {
             tree = Load(in source, options, baseUri);

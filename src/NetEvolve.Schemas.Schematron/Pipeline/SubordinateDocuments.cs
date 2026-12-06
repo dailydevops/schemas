@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -86,7 +87,7 @@ internal sealed class SubordinateDocuments : ISubordinateDocuments
             );
         }
 
-        var baseUri = Uri.TryCreate(loaded.SystemId ?? systemId, UriKind.Absolute, out var absolute) ? absolute : null;
+        var baseUri = UriReference.TryCreateAbsolute(loaded.SystemId ?? systemId);
         try
         {
             var tree = XmlDocumentLoader.Load(

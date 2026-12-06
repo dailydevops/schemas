@@ -171,4 +171,20 @@ internal sealed class UriReferenceTests
     [Test]
     public async Task Resolve_NullReference_Throws() =>
         await Assert.That(() => UriReference.Resolve(null!, "http://a/")).Throws<ArgumentNullException>();
+
+    [Test]
+    [Arguments("/data/doc.xml", false)]
+    [Arguments("data/doc.xml", false)]
+    [Arguments("", false)]
+    [Arguments(null, false)]
+    [Arguments("http://h/a", true)]
+    [Arguments("urn:x:y", true)]
+    [Arguments("C:\\data\\doc.xml", true)]
+    [Arguments("1a:b", false)]
+    public async Task IsAbsolute_ReferenceWithScheme_IsTrueOnEveryPlatform(string? reference, bool expected) =>
+        await Assert.That(UriReference.IsAbsolute(reference)).IsEqualTo(expected);
+
+    [Test]
+    public async Task TryCreateAbsolute_RootedPath_IsNull() =>
+        await Assert.That(UriReference.TryCreateAbsolute("/data/doc.xml")).IsNull();
 }

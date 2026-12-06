@@ -470,6 +470,20 @@ public class DocTests
         ) => inner.ResolveCollection(in request, cancellationToken);
     }
 
+    private sealed class NoSystemId : IResourceResolver
+    {
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
+            ResourceResult.Found(System.Text.Encoding.UTF8.GetBytes(Doc));
+    }
+
+    [Test]
+    public async Task Doc_ResolverWithoutFinalSystemId_UsesTheAbsoluteUriAsDocumentUri()
+    {
+        var resolver = XPathResourceResolverAdapter.Wrap(new NoSystemId());
+
+        await Assert.That(DocumentsHarness.Run($"document-uri(doc('{A}'))", resolver)).IsEqualTo(A);
+    }
+
     [Test]
     public async Task Collection_WithTwoArguments_IsAnUnknownFunction() =>
         await Assert.That(DocumentsHarness.Run("collection('a', 'b')")).IsEqualTo("error:XPST0017");

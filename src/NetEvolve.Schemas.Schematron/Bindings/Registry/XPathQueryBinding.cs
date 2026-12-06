@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
@@ -124,7 +125,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             }
         }
 
-        if (scope.BaseUri is not null && Uri.TryCreate(scope.BaseUri, UriKind.Absolute, out var baseUri))
+        if (UriReference.TryCreateAbsolute(scope.BaseUri) is { } baseUri)
         {
             _ = builder.WithBaseUri(baseUri);
         }

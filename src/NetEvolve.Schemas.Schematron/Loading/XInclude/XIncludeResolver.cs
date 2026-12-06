@@ -91,7 +91,7 @@ internal sealed class XIncludeResolver
         Uri? documentUri = null;
         if (systemId is not null)
         {
-            _ = Uri.TryCreate(systemId, UriKind.Absolute, out documentUri);
+            documentUri = UriReference.TryCreateAbsolute(systemId);
         }
 
         using var run = new XIncludeRun(this, problems, systemId, documentUri, cancellationToken);
