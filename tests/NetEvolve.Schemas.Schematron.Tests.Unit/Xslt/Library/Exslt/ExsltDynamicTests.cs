@@ -43,6 +43,19 @@ public class ExsltDynamicTests
     [Arguments("string(dyn:min((), '.')) = 'NaN'")]
     [Arguments("string(dyn:max((), '.')) = 'NaN'")]
     [Arguments("string(dyn:max(b, 'if (. = 1) then &quot;x&quot; else .')) = 'NaN'")]
+    [Arguments("dyn:sum(b, '. = 1') = 1")]
+    [Arguments("dyn:sum(b, 'count(*)') = 0")]
+    [Arguments("dyn:sum(b, '. * 1e0') = 6")]
+    [Arguments("dyn:sum(b, '1.5') = 4.5")]
+    [Arguments("dyn:sum(b, '&quot;4&quot;') = 12")]
+    [Arguments("string(dyn:sum(b, '()')) = 'NaN'")]
+    [Arguments("string(dyn:min(b, '()')) = 'NaN'")]
+    [Arguments("string(dyn:sum(b, '&quot;x&quot;')) = 'NaN'")]
+    [Arguments("string(dyn:min(b, 'if (. = 1) then &quot;x&quot; else .')) = 'NaN'")]
+    [Arguments("dyn:min(b, '-.') = -3")]
+    [Arguments("dyn:max(b, '-.') = -1")]
+    [Arguments("count(dyn:closure((), 'b')) = 0")]
+    [Arguments("count(dyn:closure(., 'b')) = 3")]
     public async Task Dynamic_Function_ReturnsTheExsltResult(string test)
     {
         ArgumentNullException.ThrowIfNull(test);
@@ -98,6 +111,61 @@ public class ExsltDynamicTests
         var result = Run("dyn:evaluate('count(') = 3", Instance, Enabled);
 
         await Assert.That(Describe(result)).Contains("NES3301");
+    }
+
+    [Test]
+    [Arguments("count(dyn:closure(b, '1'))")]
+    [Arguments("count(dyn:closure(b, '(b, 1)'))")]
+    public async Task Closure_OfNonNodes_RaisesAnError(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 0", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains("nodes only");
+    }
+
+    [Test]
+    [Arguments("count(dyn:map(b, '&quot;a&quot; + 1'))")]
+    [Arguments("dyn:sum(b, '&quot;a&quot; + 1')")]
+    [Arguments("dyn:min(b, '&quot;a&quot; + 1')")]
+    [Arguments("dyn:max(b, '&quot;a&quot; + 1')")]
+    [Arguments("count(dyn:closure(b, '&quot;a&quot; + 1'))")]
+    [Arguments("dyn:evaluate('&quot;a&quot; + 1')")]
+    public async Task Dynamic_Function_WithARuntimeErrorInTheText_PropagatesTheProblem(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 0", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES");
+    }
+
+    [Test]
+    [Arguments("count(dyn:map(b, 'count('))")]
+    [Arguments("dyn:sum(b, 'count(')")]
+    [Arguments("dyn:min(b, 'count(')")]
+    [Arguments("count(dyn:closure(b, 'count('))")]
+    public async Task Dynamic_Function_WithAnInvalidExpressionPerNode_RaisesAnError(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 0", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES3301");
+    }
+
+    [Test]
+    [Arguments("count(dyn:map(b, 'count(b)'))")]
+    [Arguments("dyn:sum(b, 'count(b)')")]
+    [Arguments("count(dyn:closure(b, 'b | b'))")]
+    public async Task Dynamic_Function_BeyondTheLengthLimit_RaisesAnErrorForEveryFunction(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 0", Instance, new(true, maxDynamicExpressionLength: 3));
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains("limit");
     }
 
     [Test]

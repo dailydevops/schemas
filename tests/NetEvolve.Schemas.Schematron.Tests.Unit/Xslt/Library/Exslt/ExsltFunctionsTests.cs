@@ -51,6 +51,19 @@ public class ExsltFunctionsTests
     }
 
     [Test]
+    public async Task FuncFunction_WithTextAndNestedXslt_IsRewrittenThroughout()
+    {
+        const string declarations =
+            "<func:function name=\"my:inc\"> <xsl:param name=\"x\"/> <xsl:variable name=\"y\" select=\"$x + 1\"/>"
+            + "<xsl:if test=\"$y gt 0\"><func:result select=\"$y\"/></xsl:if><func:result select=\"0\"/></func:function>";
+        var validator = Build(Schema("exslt", declarations, "my:inc(1) = 2"));
+
+        var result = Validate(validator, "<a/>");
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
     public async Task FuncFunction_FalseTest_ReportsTheAssertion()
     {
         var validator = Build(Schema("exslt", Double, "my:double(3) = 7"));
