@@ -49,7 +49,7 @@ public class CompilingBindingNamesTests
 
         await Assert
             .That(binding.Names)
-            .IsEquivalentTo(["ID", "and", "line"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+            .IsEquivalentTo(["ID", UblNamespace, "and", "line"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
     [Test]
