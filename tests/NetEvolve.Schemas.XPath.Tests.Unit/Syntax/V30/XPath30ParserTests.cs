@@ -142,7 +142,6 @@ public class XPath30ParserTests
     [Arguments("Q{urn:x}")]
     [Arguments("Q{a{b}c")]
     [Arguments("f#x")]
-    [Arguments("f#99999999999")]
     [Arguments("if#1")]
     [Arguments("item#1")]
     [Arguments("function#1")]
@@ -157,6 +156,18 @@ public class XPath30ParserTests
         var diagnostic = Diagnose(text, XPathVersion.V30);
 
         await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    // XPath 3.0, 3.1.6: an arity beyond the supported range (int.MaxValue) is FOAR0002, not a syntax error.
+    [Test]
+    [Arguments("f#99999999999")]
+    [Arguments("concat#2147483648")]
+    [Arguments("fn:concat#340282366920938463463374607431768211456")]
+    public async Task Parse_ANamedReferenceArityBeyondTheSupportedRange_FailsWithFOAR0002(string text)
+    {
+        var diagnostic = Diagnose(text, XPathVersion.V30);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.FOAR0002);
     }
 
     [Test]
