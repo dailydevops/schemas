@@ -99,7 +99,6 @@ public class ParseXmlFunctionTests
     [Arguments("text", "Text")]
     [Arguments("a<b/>c", "Text|Element|Text")]
     [Arguments("<!--c--><?pi d?>", "Comment|ProcessingInstruction")]
-    [Arguments("<?xml version=\"1.0\"?><a/>", "Element")]
     [Arguments("<?xml version=\"1.0\" encoding=\"utf-8\"?>t", "Text")]
     [Arguments("", "")]
     public async Task ParseXmlFragment_ReturnsADocumentNodeWithTheTopLevelNodes(
@@ -131,6 +130,8 @@ public class ParseXmlFunctionTests
     [Arguments("</w>")]
     [Arguments("<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;</a>")]
     [Arguments("<a>&undefined;</a>")]
+    [Arguments("<?xml version='1.0'?><a/>")]
+    [Arguments("<?xml version='1.0' encoding='utf-8' standalone='yes'?><a/>")]
     public async Task ParseXmlFragment_ForInputThatIsNotWellFormed_RaisesFODC0006(
         string input,
         CancellationToken cancellationToken
