@@ -50,10 +50,8 @@ public class NamedReferenceTests
     [Arguments("Q{http://www.w3.org/2000/xmlns/}f#1")]
     [Arguments("Q{http://www.w3.org/2000/xmlns/}f(1)")]
     [Arguments("function($Q{http://www.w3.org/2000/xmlns/}a) { 1 }")]
-    public async Task TheReservedXmlnsNamespace_YieldsXQST0070(string expression)
-    {
+    public async Task TheReservedXmlnsNamespace_YieldsXQST0070(string expression) =>
         await Assert.That(Code(expression)).IsEqualTo("XQST0070");
-    }
 
     [Test]
     [Arguments("nosuch#1")]
