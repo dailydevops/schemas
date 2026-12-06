@@ -1,2 +1,0 @@
-fn-normalize-unicode/cbcl-fn-normalize-unicode-001a
-fn-normalize-unicode/cbcl-fn-normalize-unicode-006a

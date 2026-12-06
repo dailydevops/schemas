@@ -1,0 +1,80 @@
+fn-function-lookup/fn-function-lookup-759	mentions \bload-xquery-module\b: a case of another test set that uses fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-function-lookup/fn-function-lookup-760	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-function-lookup/fn-function-lookup-761	mentions \bload-xquery-module\b: a case of another test set that uses fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-function-lookup/fn-function-lookup-762	mentions \bload-xquery-module\b: a case of another test set that uses fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-function-lookup/fn-function-lookup-764	mentions \bload-xquery-module\b: a case of another test set that uses fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-001	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-002	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-003	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-004	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-005	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-006	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-007	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-008	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-009	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-010	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-011	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-012	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-013	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-014	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-015	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-016	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-017	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-018	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-019	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-020	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-021	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-022	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-023	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-024	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-025	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-026	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-027	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-028	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-029	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-030	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-031	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-032	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-033	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-034	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-035	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-036	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-037	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-038	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-040	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-041	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-042	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-043	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-044	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); spec XQ31+: applies to XQuery or XSLT only	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-045	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-046	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-060	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-061	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-062	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-063	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-064	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-065	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-066	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-067	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-068	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-069	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-070	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-071	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-072	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-073	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-074	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-901	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-902	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-903	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-904	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-905	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-906	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-907	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-908	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-909	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-910	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-911	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-912	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-913	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-914	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-915	feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48

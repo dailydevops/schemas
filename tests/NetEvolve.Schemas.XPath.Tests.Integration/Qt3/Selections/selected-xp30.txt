@@ -92,7 +92,7 @@ fn-namespace-uri-from-QName	24
 fn-nilled	13
 fn-node-name	13
 fn-normalize-space	35
-fn-normalize-unicode	45
+fn-normalize-unicode	43
 fn-not	80
 fn-number	66
 fn-one-or-more	53

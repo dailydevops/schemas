@@ -56,7 +56,7 @@ public class Qt3BaselineLinkTests
     public async Task ParseLinks_LineWithoutIssueNumber_Throws() =>
         await Assert.That(() => ParseLinks("set/a\tseven\treason\n")).Throws<InvalidDataException>();
 
-    private static List<(string CaseId, int Issue)> ParseLinks(string text)
+    internal static List<(string CaseId, int Issue)> ParseLinks(string text)
     {
         var links = new List<(string, int)>();
         foreach (var line in DataLines(text))
@@ -80,13 +80,13 @@ public class Qt3BaselineLinkTests
         return links;
     }
 
-    private static HashSet<int> ParseIssues(string text) =>
+    internal static HashSet<int> ParseIssues(string text) =>
         [.. DataLines(text).Select(line => int.Parse(line, NumberStyles.None, CultureInfo.InvariantCulture))];
 
     private static IEnumerable<string> DataLines(string text) =>
         text.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.Length > 0 && line[0] != '#');
 
-    private static List<string> Verify(
+    internal static List<string> Verify(
         IReadOnlyCollection<string> baselineIds,
         List<(string CaseId, int Issue)> links,
         HashSet<int> openIssues

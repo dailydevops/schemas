@@ -18,6 +18,8 @@ internal static class Qt3Xp3Selector
 
     private static readonly List<Qt3ExclusionEntry> DependencyEntries = Of(Qt3ExclusionKind.Dependency);
 
+    private static readonly Dictionary<string, Qt3ExclusionEntry> CaseEntries = ToDictionary(Of(Qt3ExclusionKind.Case));
+
     private static readonly Dictionary<string, Qt3ExclusionEntry> TestSetEntries = ToDictionary(
         Of(Qt3ExclusionKind.TestSet)
     );
@@ -44,6 +46,11 @@ internal static class Qt3Xp3Selector
             {
                 reasons.RemoveRange(setReasons, reasons.Count - setReasons);
                 CollectUnmet(testCase.Dependencies, accepted, reasons);
+                if (CaseEntries.TryGetValue(testCase.Id, out var caseEntry))
+                {
+                    reasons.Add($"case {testCase.Id}: {caseEntry.Describe()}");
+                }
+
                 if (reasons.Count == 0)
                 {
                     CollectMentioned(testCase, reasons);

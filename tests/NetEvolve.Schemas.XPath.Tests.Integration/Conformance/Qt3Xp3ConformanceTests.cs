@@ -83,6 +83,10 @@ public class Qt3Xp3ConformanceTests
         await Assert.That(Qt3Xp3Selections.LoadBaselines(level).Count).IsEqualTo(newCases.SelectedTestSets.Count);
     }
 
+    /// <summary>The label of the job summary item of one tier; one item per version and target framework.</summary>
+    internal static string SuiteLabel(Qt3SpecLevel level) =>
+        $"NetEvolve.Schemas.XPath {(level == Qt3SpecLevel.XPath30 ? "XPath 3.0" : "XPath 3.1")} tier";
+
     private static XPathVersion VersionOf(Qt3SpecLevel level) =>
         level == Qt3SpecLevel.XPath30 ? XPathVersion.V30 : XPathVersion.V31;
 
@@ -112,7 +116,7 @@ public class Qt3Xp3ConformanceTests
         var report = ConformanceReport.Compare(results, baselines);
 
         ConformanceRateReporter.Collect(
-            $"NetEvolve.Schemas.XPath {(level == Qt3SpecLevel.XPath30 ? "XPath 3.0" : "XPath 3.1")} tier",
+            SuiteLabel(level),
             TargetFrameworkName.Of(typeof(Qt3Xp3ConformanceTests).Assembly),
             report
         );

@@ -1,0 +1,243 @@
+fn-collation-key/collation-key-009u	test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
+fn-collation-key/collation-key-204	test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
+fn-compare/compare-017	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-018	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-019	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-020	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-021	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-022	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-023	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-024	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-025	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-026	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-027	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-028	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-029	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-030	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-031	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-032	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-033	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-034	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-035	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-036	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-037	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-038	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-039	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-040	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-041	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-042	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-043	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-compare/compare-044	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-compare/compare-045	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-17	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-18	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-19	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-20	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-21	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-22	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-23	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-24	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-25	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-26	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-27	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-28	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-29	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-30	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-31	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-32	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-33	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-34	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-35	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-36	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-37	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-contains/fn-contains-38	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-deep-equal/fn-deep-equal-arrays-13	feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-deep-equal/fn-deep-equal-maps-13	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-deep-equal/fn-deep-equal-maps-14	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-17	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-18	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-19	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-20	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-21	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-22	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-23	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-24	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-25	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-26	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-27	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-28	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-29	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-30	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-31	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-32	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-ends-with/fn-ends-with-33	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-function-lookup/fn-function-lookup-800	case fn-function-lookup/fn-function-lookup-800: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+fn-sort/fn-sort-collation-4	case fn-sort/fn-sort-collation-4: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+fn-sort/fn-sort-collation-5	case fn-sort/fn-sort-collation-5: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-17	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-18	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-19	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-20	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-21	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-22	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-23	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-24	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-25	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-26	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-27	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-28	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-29	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-30	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-31	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-32	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-starts-with/fn-starts-with-33	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-27	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-28	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-29	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-30	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-31	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-32	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-33	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-34	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-35	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-36	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-37	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-38	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-39	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-40	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-41	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-42	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-after/fn-substring-after-43	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-27	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-28	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-29	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-30	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-31	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-32	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-33	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-34	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-35	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-36	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-37	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-38	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-39	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-40	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-41	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-42	feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-substring-before/fn-substring-before-43	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+array-sort/array-sort-collation-4	case array-sort/array-sort-collation-4: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+array-sort/array-sort-collation-5	case array-sort/array-sort-collation-5: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-001	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-002	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-003	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-004	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-005	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-006	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-007	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-008	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-010	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-011	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-012	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-013	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-014	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-015	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-016	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-017	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-018	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-019	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-020	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-021	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-022	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-022a	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-023	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-collation-024	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-001	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-002	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-003	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55); feature simple-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-004	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-005	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-006	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-007	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-008	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-009	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-010	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-reorder-codes-011	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-001	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-002	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-003	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-004	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-005	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-006	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-007	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-008	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-009	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-010	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-011	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-012	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-013	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-014	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-015	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-016	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-017	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-018	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-019	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-020	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-021	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-022	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-023	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-024	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-025	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-026	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-027	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-028	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-029	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-030	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-031	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-032	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-033	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-params-034	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-001	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-002	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-003	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-004	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-005	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-006	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-007	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-008	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-009	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-010	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-011	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-012	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-013	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-014	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-015	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-maxVariable-016	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-misc-lang-001	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-misc-lang-002	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-misc-lang-003	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+misc-UCACollation/UCA-misc-lang-004	test set misc-UCACollation: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-compare-002	case app-spec-examples/fo-test-fn-compare-002: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-compare-003	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-compare-004	case app-spec-examples/fo-test-fn-compare-004: a non-codepoint collation that the engine does not register: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-contains-004	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-contains-005	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-contains-006	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-contains-007	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-starts-with-004	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-starts-with-005	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-starts-with-006	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-starts-with-007	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-starts-with-008	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-ends-with-004	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-ends-with-005	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-ends-with-006	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-ends-with-007	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-ends-with-008	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-before-004	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-before-005	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-before-006	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-before-007	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-after-004	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-after-005	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-after-006	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
+app-spec-examples/fo-test-fn-substring-after-007	mentions 2013/collation/UCA: a case of another test set that uses a Unicode Collation Algorithm collation: DEF-43 (#55)	DEF-43
