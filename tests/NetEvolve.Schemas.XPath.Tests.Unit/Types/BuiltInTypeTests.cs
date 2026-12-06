@@ -107,6 +107,9 @@ public class BuiltInTypeTests
         // anySimpleType is an atomic descriptor of the registry but not an atomic type of XDM; anyAtomicType is.
         actual.Remove("anySimpleType");
         actual.Remove("anyAtomicType");
+
+        // precisionDecimal is an optional XSD 1.1 type that XDM does not define.
+        actual.Remove("precisionDecimal");
         expected.Remove("anyAtomicType");
 
         await Assert.That(actual.SetEquals(expected)).IsTrue();

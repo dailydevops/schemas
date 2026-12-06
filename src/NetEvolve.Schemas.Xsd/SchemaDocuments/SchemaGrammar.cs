@@ -18,7 +18,7 @@ internal static class SchemaGrammar
     internal const string Namespace = "http://www.w3.org/2001/XMLSchema";
 
     private const string Facets =
-        "minExclusive minInclusive maxExclusive maxInclusive totalDigits fractionDigits length minLength maxLength enumeration whiteSpace pattern explicitTimezone assertion";
+        "minExclusive minInclusive maxExclusive maxInclusive totalDigits fractionDigits length minLength maxLength enumeration whiteSpace pattern explicitTimezone assertion maxScale minScale";
     private const string Particles = "element group choice sequence any";
     private const string Definitions = "simpleType complexType group attributeGroup";
     private const string Id = "id";
@@ -156,6 +156,8 @@ internal static class SchemaGrammar
                 "maxInclusive",
                 "totalDigits",
                 "fractionDigits",
+                "maxScale",
+                "minScale",
                 "length",
                 "minLength",
                 "maxLength",

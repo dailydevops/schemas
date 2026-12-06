@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Floating;
 using NetEvolve.Schemas.Xml.Datatypes.Gregorian;
 using NetEvolve.Schemas.Xml.Datatypes.Names;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xml.Datatypes.Uri;
@@ -23,6 +24,7 @@ public static partial class BuiltInDatatypes
             FloatingDatatypes.Registrations,
             DurationDatatypes.Registrations,
             NumericDatatypes.Registrations,
+            PrecisionDecimalDatatypes.Registrations,
             StringDatatypes.Registrations,
             GregorianDatatypes.Registrations,
             BinaryDatatypes.Registrations,

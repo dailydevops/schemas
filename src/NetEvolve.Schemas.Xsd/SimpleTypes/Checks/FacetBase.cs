@@ -189,6 +189,8 @@ internal sealed class FacetBase
         TValue? maxInclusive = null;
         TValue? maxExclusive = null;
         int? totalDigits = null;
+        int? maxScale = null;
+        int? minScale = null;
 
         // The integer family fixes fractionDigits at zero, which the datatype contract does not list.
         int? fractionDigits = _descriptor is IDatatypeDescriptor<XsdInteger> ? 0 : null;
@@ -214,6 +216,12 @@ internal sealed class FacetBase
                 case FractionDigitsFacet digits:
                     fractionDigits = digits.Value;
                     break;
+                case MaxScaleFacet scale:
+                    maxScale = scale.Value;
+                    break;
+                case MinScaleFacet scale:
+                    minScale = scale.Value;
+                    break;
             }
         }
 
@@ -225,7 +233,9 @@ internal sealed class FacetBase
             totalDigits,
             fractionDigits,
             null,
-            fixedFacets
+            fixedFacets,
+            maxScale,
+            minScale
         );
     }
 
@@ -336,6 +346,7 @@ internal sealed class FacetBase
             "anyURI" => PrimitiveKind.AnyUri,
             "QName" => PrimitiveKind.QName,
             "NOTATION" => PrimitiveKind.Notation,
+            "precisionDecimal" => PrimitiveKind.PrecisionDecimal,
             _ => PrimitiveKind.None,
         };
     }

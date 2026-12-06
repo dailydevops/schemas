@@ -39,6 +39,8 @@ public static class OrderedFacetRestriction
         FacetKind.TotalDigits,
         FacetKind.FractionDigits,
         FacetKind.ExplicitTimezone,
+        FacetKind.MaxScale,
+        FacetKind.MinScale,
     ];
 
     /// <summary>Determines whether a step is a valid restriction of its base type.</summary>
@@ -169,6 +171,21 @@ public static class OrderedFacetRestriction
             return new(OrderedFacetRestrictionError.FractionDigitsGreaterThanTotalDigits, FacetKind.FractionDigits);
         }
 
+        if (derived.MaxScale > baseSet.MaxScale)
+        {
+            return new(OrderedFacetRestrictionError.MaxScaleLoosened, FacetKind.MaxScale);
+        }
+
+        if (derived.MinScale < baseSet.MinScale)
+        {
+            return new(OrderedFacetRestrictionError.MinScaleLoosened, FacetKind.MinScale);
+        }
+
+        if ((derived.MaxScale ?? baseSet.MaxScale) < (derived.MinScale ?? baseSet.MinScale))
+        {
+            return new(OrderedFacetRestrictionError.MinScaleGreaterThanMaxScale, FacetKind.MinScale);
+        }
+
         // A base value of required or prohibited cannot be changed; optional can become either.
         return
             baseSet.ExplicitTimezone is { } baseMode
@@ -208,6 +225,16 @@ public static class OrderedFacetRestriction
         if (fixedFacets.Contains(FacetKind.FractionDigits) && Differs(baseSet.FractionDigits, derived.FractionDigits))
         {
             return FacetKind.FractionDigits;
+        }
+
+        if (fixedFacets.Contains(FacetKind.MaxScale) && Differs(baseSet.MaxScale, derived.MaxScale))
+        {
+            return FacetKind.MaxScale;
+        }
+
+        if (fixedFacets.Contains(FacetKind.MinScale) && Differs(baseSet.MinScale, derived.MinScale))
+        {
+            return FacetKind.MinScale;
         }
 
         return

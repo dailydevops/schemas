@@ -24,6 +24,8 @@ internal static class Strict10ConstructTable
         Element("defaultOpenContent", XsdRuleCodes.Strict10DefaultOpenContent),
         Element("override", XsdRuleCodes.Strict10Override),
         Element("explicitTimezone", XsdRuleCodes.Strict10ExplicitTimezone),
+        Element("maxScale", XsdRuleCodes.Strict10MaxScale),
+        Element("minScale", XsdRuleCodes.Strict10MinScale),
         Attribute("defaultAttributes", XsdRuleCodes.Strict10DefaultAttributes),
         Attribute("defaultAttributesApply", XsdRuleCodes.Strict10DefaultAttributesApply),
         Attribute("notNamespace", XsdRuleCodes.Strict10NotNamespace),

@@ -28,6 +28,8 @@ internal static class RecordedRuleCodes
         "4033 Strict10ExplicitTimezone strict10-explicit-timezone",
         "4034 Strict10IdentityConstraintRef strict10-identity-constraint-ref",
         "4035 Strict10SubstitutionGroupList strict10-substitution-group-list",
+        "4036 Strict10MaxScale strict10-max-scale",
+        "4037 Strict10MinScale strict10-min-scale",
         "4060 NotYetSupportedAssert not-yet-supported-assert",
         "4061 NotYetSupportedAssertionFacet not-yet-supported-assertion-facet",
         "4062 NotYetSupportedAlternative not-yet-supported-alternative",

@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 
 /// <summary>
@@ -160,6 +161,12 @@ internal sealed class SimpleTypeValidator
         {
             AtomicDescriptor<XsdString> d => new AtomicDescriptor<XsdString>(name, d, whitespace, own),
             AtomicDescriptor<XsdDecimal> d => new AtomicDescriptor<XsdDecimal>(name, d, whitespace, own),
+            AtomicDescriptor<XsdPrecisionDecimal> d => new AtomicDescriptor<XsdPrecisionDecimal>(
+                name,
+                d,
+                whitespace,
+                own
+            ),
             AtomicDescriptor<XsdInteger> d => new AtomicDescriptor<XsdInteger>(name, d, whitespace, own),
             AtomicDescriptor<XsdDateTime> d => new AtomicDescriptor<XsdDateTime>(name, d, whitespace, own),
             AtomicDescriptor<XsdDuration> d => new AtomicDescriptor<XsdDuration>(name, d, whitespace, own),

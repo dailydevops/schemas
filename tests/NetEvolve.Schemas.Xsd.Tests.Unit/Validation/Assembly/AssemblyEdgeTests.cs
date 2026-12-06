@@ -64,7 +64,7 @@ public class AssemblyEdgeTests
     }
 
     [Test]
-    public async Task Build_Version11_PrecisionDecimalInAUnionOfMemberTypes_IsReported()
+    public async Task Build_Version11_PrecisionDecimalInAUnionOfMemberTypes_Builds()
     {
         var schema = AssemblyFixture.WrapSchema(
             "<xs:simpleType name=\"u\"><xs:union memberTypes=\"xs:string xs:precisionDecimal\"/></xs:simpleType>"
@@ -72,7 +72,7 @@ public class AssemblyEdgeTests
 
         var failure = TryBuild(schema);
 
-        await Assert.That(failure.Any(i => i.Code == XsdRuleCodes.NotYetSupportedPrecisionDecimal)).IsTrue();
+        await Assert.That(failure).IsEmpty();
     }
 
     [Test]

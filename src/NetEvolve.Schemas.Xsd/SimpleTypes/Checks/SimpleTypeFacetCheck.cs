@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
 using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -155,6 +156,8 @@ internal static class SimpleTypeFacetCheck
             FacetKind.FractionDigits => "fractionDigits",
             FacetKind.Assertions => "assertions",
             FacetKind.ExplicitTimezone => "explicitTimezone",
+            FacetKind.MaxScale => "maxScale",
+            FacetKind.MinScale => "minScale",
             _ => "facet",
         };
 
@@ -162,7 +165,8 @@ internal static class SimpleTypeFacetCheck
         kind is FacetKind.MinInclusive or FacetKind.MinExclusive or FacetKind.MaxInclusive or FacetKind.MaxExclusive;
 
     private static bool IsOrdered(FacetKind kind) =>
-        IsBound(kind) || kind is FacetKind.TotalDigits or FacetKind.FractionDigits;
+        IsBound(kind)
+        || kind is FacetKind.TotalDigits or FacetKind.FractionDigits or FacetKind.MaxScale or FacetKind.MinScale;
 
     private static bool IsCore(FacetKind kind) =>
         kind is FacetKind.Length or FacetKind.MinLength or FacetKind.MaxLength or FacetKind.WhiteSpace;
@@ -184,6 +188,8 @@ internal static class SimpleTypeFacetCheck
         private WhitespaceMode? _whiteSpace;
         private int? _totalDigits;
         private int? _fractionDigits;
+        private int? _maxScale;
+        private int? _minScale;
         private readonly RegexLimits? _patternLimits;
 
         internal Run(
@@ -366,6 +372,7 @@ internal static class SimpleTypeFacetCheck
             var registry = BuiltInDatatypes.For(_version);
             var nonNegative = (IDatatypeDescriptor<XsdInteger>)registry.Get("nonNegativeInteger");
             var positive = (IDatatypeDescriptor<XsdInteger>)registry.Get("positiveInteger");
+            var integer = (IDatatypeDescriptor<XsdInteger>)registry.Get("integer");
             for (var i = 0; i < _step.Count; i++)
             {
                 if (_skipped[i])
@@ -381,6 +388,8 @@ internal static class SimpleTypeFacetCheck
                     FacetKind.MaxLength => TakeInteger(nonNegative, declaration, ref _maxLength),
                     FacetKind.FractionDigits => TakeInteger(nonNegative, declaration, ref _fractionDigits),
                     FacetKind.TotalDigits => TakeInteger(positive, declaration, ref _totalDigits),
+                    FacetKind.MaxScale => TakeInteger(integer, declaration, ref _maxScale),
+                    FacetKind.MinScale => TakeInteger(integer, declaration, ref _minScale),
                     FacetKind.WhiteSpace => TakeWhiteSpace(declaration),
                     _ => true,
                 };
@@ -409,7 +418,10 @@ internal static class SimpleTypeFacetCheck
             }
 
             // A value beyond the int range is as unbounded as the facets can tell.
-            target = parsed.Value.Value > int.MaxValue ? int.MaxValue : (int)parsed.Value.Value;
+            target =
+                parsed.Value.Value > int.MaxValue ? int.MaxValue
+                : parsed.Value.Value < int.MinValue ? int.MinValue
+                : (int)parsed.Value.Value;
             return true;
         }
 
@@ -479,6 +491,9 @@ internal static class SimpleTypeFacetCheck
                 case IDatatypeDescriptor<XsdDecimal> type:
                     CheckOrdered(type, fixedFacets);
                     break;
+                case IDatatypeDescriptor<XsdPrecisionDecimal> type:
+                    CheckOrdered(type, fixedFacets);
+                    break;
                 case IDatatypeDescriptor<XsdInteger> type:
                     CheckOrdered(type, fixedFacets);
                     break;
@@ -507,7 +522,9 @@ internal static class SimpleTypeFacetCheck
                 bounds.MaxInclusive,
                 bounds.MaxExclusive,
                 _totalDigits,
-                _fractionDigits
+                _fractionDigits,
+                maxScale: _maxScale,
+                minScale: _minScale
             );
             var result = OrderedFacetRestriction.Validate(
                 type,

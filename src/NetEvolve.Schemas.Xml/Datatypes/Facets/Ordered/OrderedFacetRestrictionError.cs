@@ -33,4 +33,13 @@ public enum OrderedFacetRestrictionError
 
     /// <summary>The base type requires or prohibits a timezone and the step specifies another value.</summary>
     ExplicitTimezoneChanged,
+
+    /// <summary>The <c>maxScale</c> of the step is greater than that of the base type.</summary>
+    MaxScaleLoosened,
+
+    /// <summary>The <c>minScale</c> of the step is less than that of the base type.</summary>
+    MinScaleLoosened,
+
+    /// <summary>The effective <c>minScale</c> is greater than the effective <c>maxScale</c>.</summary>
+    MinScaleGreaterThanMaxScale,
 }

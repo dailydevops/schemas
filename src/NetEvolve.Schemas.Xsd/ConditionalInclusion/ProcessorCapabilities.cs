@@ -34,6 +34,8 @@ internal static class ProcessorCapabilities
         "fractionDigits",
         "explicitTimezone",
         "assertion",
+        "maxScale",
+        "minScale",
     ];
 
     private static readonly Lazy<HashSet<string>> Types = new(static () => CollectTypes());

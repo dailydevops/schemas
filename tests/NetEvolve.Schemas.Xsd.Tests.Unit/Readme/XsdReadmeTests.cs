@@ -83,7 +83,7 @@ public class XsdReadmeTests
     }
 
     [Test]
-    public async Task VersionSelectionSample_RejectsTheOpenContentInBothVersionsWithTheirCodes(
+    public async Task VersionSelectionSample_BuildsPrecisionDecimalUnderV11AndRejectsItUnderV10(
         CancellationToken cancellationToken
     )
     {
@@ -114,8 +114,7 @@ public class XsdReadmeTests
         }
         // </sample>
 
-        await Assert.That(codes).IsEquivalentTo(["V11: NES4076", "V10: NES4112"]);
-        await Assert.That(codes[0]).IsEqualTo("V11: NES4076");
+        await Assert.That(codes).IsEquivalentTo(["V10: NES4112"]);
     }
 
     [Test]

@@ -26,6 +26,8 @@ public readonly record struct OrderedFacetSet<TValue>
     /// <param name="fractionDigits">The <c>fractionDigits</c> facet, <see langword="null"/> when not specified.</param>
     /// <param name="explicitTimezone">The <c>explicitTimezone</c> facet, <see langword="null"/> when not specified.</param>
     /// <param name="fixedFacets">The facets that further restrictions may not change.</param>
+    /// <param name="maxScale">The <c>maxScale</c> facet of <c>xs:precisionDecimal</c>, <see langword="null"/> when not specified.</param>
+    /// <param name="minScale">The <c>minScale</c> facet of <c>xs:precisionDecimal</c>, <see langword="null"/> when not specified.</param>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="totalDigits"/> is less than one, <paramref name="fractionDigits"/> is negative, or <paramref name="explicitTimezone"/> is not a defined value.</exception>
     public OrderedFacetSet(
         TValue? minInclusive = null,
@@ -35,7 +37,9 @@ public readonly record struct OrderedFacetSet<TValue>
         int? totalDigits = null,
         int? fractionDigits = null,
         ExplicitTimezoneMode? explicitTimezone = null,
-        FacetKindSet fixedFacets = default
+        FacetKindSet fixedFacets = default,
+        int? maxScale = null,
+        int? minScale = null
     )
     {
         if (totalDigits.HasValue)
@@ -68,6 +72,8 @@ public readonly record struct OrderedFacetSet<TValue>
         FractionDigits = fractionDigits;
         ExplicitTimezone = explicitTimezone;
         FixedFacets = fixedFacets;
+        MaxScale = maxScale;
+        MinScale = minScale;
     }
 
     /// <summary>Gets the <c>minInclusive</c> facet.</summary>
@@ -90,6 +96,12 @@ public readonly record struct OrderedFacetSet<TValue>
 
     /// <summary>Gets the <c>explicitTimezone</c> facet.</summary>
     public ExplicitTimezoneMode? ExplicitTimezone { get; }
+
+    /// <summary>Gets the <c>maxScale</c> facet.</summary>
+    public int? MaxScale { get; }
+
+    /// <summary>Gets the <c>minScale</c> facet.</summary>
+    public int? MinScale { get; }
 
     /// <summary>Gets the facets that further restrictions may not change.</summary>
     public FacetKindSet FixedFacets { get; }
@@ -128,6 +140,16 @@ public readonly record struct OrderedFacetSet<TValue>
             if (FractionDigits.HasValue)
             {
                 set = set.With(FacetKind.FractionDigits);
+            }
+
+            if (MaxScale.HasValue)
+            {
+                set = set.With(FacetKind.MaxScale);
+            }
+
+            if (MinScale.HasValue)
+            {
+                set = set.With(FacetKind.MinScale);
             }
 
             return ExplicitTimezone.HasValue ? set.With(FacetKind.ExplicitTimezone) : set;

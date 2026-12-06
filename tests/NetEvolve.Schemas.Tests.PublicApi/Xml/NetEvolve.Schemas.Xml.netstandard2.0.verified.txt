@@ -482,6 +482,8 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Contracts
         FractionDigits = 12,
         Assertions = 13,
         ExplicitTimezone = 14,
+        MaxScale = 15,
+        MinScale = 16,
     }
     public interface IDatatypeDescriptor
     {
@@ -970,6 +972,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Core
         AnyUri = 17,
         QName = 18,
         Notation = 19,
+        PrecisionDecimal = 20,
     }
     public sealed class QNameEnumerationFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.QNames.XsdQName>
     {
@@ -1032,6 +1035,20 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered
         public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }
         public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
     }
+    public sealed class MaxScaleFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal>
+    {
+        public MaxScaleFacet(int value) { }
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public int Value { get; }
+        public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal value) { }
+    }
+    public sealed class MinScaleFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal>
+    {
+        public MinScaleFacet(int value) { }
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public int Value { get; }
+        public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal value) { }
+    }
     public static class OrderedFacetRestriction
     {
         public static NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.OrderedFacetRestrictionResult Validate<TValue>(NetEvolve.Schemas.Xml.Datatypes.Contracts.IDatatypeDescriptor<TValue> type, NetEvolve.Schemas.Xml.Datatypes.Facets.Core.PrimitiveKind primitive, NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.OrderedFacetSet<TValue> baseSet, NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.OrderedFacetSet<TValue> derived)
@@ -1049,6 +1066,9 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered
         FractionDigitsLoosened = 7,
         FractionDigitsGreaterThanTotalDigits = 8,
         ExplicitTimezoneChanged = 9,
+        MaxScaleLoosened = 10,
+        MinScaleLoosened = 11,
+        MinScaleGreaterThanMaxScale = 12,
     }
     public readonly struct OrderedFacetRestrictionResult : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.OrderedFacetRestrictionResult>
     {
@@ -1060,24 +1080,27 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered
     public readonly struct OrderedFacetSet<TValue> : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.OrderedFacetSet<TValue>>
         where TValue :  struct
     {
-        public OrderedFacetSet(TValue? minInclusive = default, TValue? minExclusive = default, TValue? maxInclusive = default, TValue? maxExclusive = default, int? totalDigits = default, int? fractionDigits = default, NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.ExplicitTimezoneMode? explicitTimezone = default, NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet fixedFacets = default) { }
+        public OrderedFacetSet(TValue? minInclusive = default, TValue? minExclusive = default, TValue? maxInclusive = default, TValue? maxExclusive = default, int? totalDigits = default, int? fractionDigits = default, NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.ExplicitTimezoneMode? explicitTimezone = default, NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet fixedFacets = default, int? maxScale = default, int? minScale = default) { }
         public NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.ExplicitTimezoneMode? ExplicitTimezone { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet FixedFacets { get; }
         public int? FractionDigits { get; }
         public TValue? MaxExclusive { get; }
         public TValue? MaxInclusive { get; }
+        public int? MaxScale { get; }
         public TValue? MinExclusive { get; }
         public TValue? MinInclusive { get; }
+        public int? MinScale { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Facets.Core.FacetKindSet Specified { get; }
         public int? TotalDigits { get; }
     }
-    public sealed class TotalDigitsFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal>, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger>
+    public sealed class TotalDigitsFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal>, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger>, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal>
     {
         public TotalDigitsFacet(int value) { }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
         public int Value { get; }
         public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }
         public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
+        public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal value) { }
     }
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern
@@ -1164,6 +1187,38 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Numeric
     {
         public static string ToCanonicalString(NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal value) { }
         public static string ToCanonicalString(NetEvolve.Schemas.Xml.Datatypes.Numeric.XsdInteger value) { }
+    }
+}
+namespace NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal
+{
+    public readonly struct XsdPrecisionDecimal : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal>
+    {
+        public const int DefaultMaxDigits = 4096;
+        public System.Numerics.BigInteger Coefficient { get; }
+        public bool IsNegative { get; }
+        public bool IsZero { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimalKind Kind { get; }
+        public int Precision { get; }
+        public int Scale { get; }
+        public static NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal NaN { get; }
+        public static NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal NegativeInfinity { get; }
+        public static NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal PositiveInfinity { get; }
+        public bool Equals(NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdOrder Compare(in NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal a, in NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal b) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal Create(System.Numerics.BigInteger coefficient, int scale, bool negativeZero = false) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal> Parse(System.ReadOnlySpan<char> lexical, int maxDigits = 4096) { }
+        public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal left, NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal left, NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal.XsdPrecisionDecimal right) { }
+    }
+    public enum XsdPrecisionDecimalKind
+    {
+        Finite = 0,
+        PositiveInfinity = 1,
+        NegativeInfinity = 2,
+        NaN = 3,
     }
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.QNames

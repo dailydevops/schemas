@@ -144,6 +144,16 @@ public class Strict10ConstructTests
             + "  <xs:simpleType name=\"t\"><xs:restriction base=\"xs:dateTime\">^<xs:explicitTimezone value=\"required\"/></xs:restriction></xs:simpleType>",
         4033
     )]
+    [Arguments(
+        Open
+            + "  <xs:simpleType name=\"t\"><xs:restriction base=\"xs:precisionDecimal\">^<xs:maxScale value=\"2\"/></xs:restriction></xs:simpleType>",
+        4036
+    )]
+    [Arguments(
+        Open
+            + "  <xs:simpleType name=\"t\"><xs:restriction base=\"xs:precisionDecimal\">^<xs:minScale value=\"0\"/></xs:restriction></xs:simpleType>",
+        4037
+    )]
     public async Task Check_Strict10_ConstructIsLocatedSchemaError(string marked, int code)
     {
         ArgumentNullException.ThrowIfNull(marked);
@@ -182,6 +192,10 @@ public class Strict10ConstructTests
     [Arguments(
         Open
             + "  <xs:simpleType name=\"t\"><xs:restriction base=\"xs:dateTime\"><xs:explicitTimezone value=\"required\"/></xs:restriction></xs:simpleType>"
+    )]
+    [Arguments(
+        Open
+            + "  <xs:simpleType name=\"t\"><xs:restriction base=\"xs:precisionDecimal\"><xs:maxScale value=\"2\"/><xs:minScale value=\"0\"/></xs:restriction></xs:simpleType>"
     )]
     public async Task Check_Version11_ReportsNothing(string text)
     {

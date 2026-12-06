@@ -27,13 +27,13 @@ public class PipelineWiringTests
     }
 
     [Test]
-    public async Task Build_ConstructInsideIncludedBlock_StillYieldsTheNotYetSupportedError()
+    public async Task Build_PrecisionDecimalInsideIncludedBlock_IsKept()
     {
         var schema = Schema("<xs:element name=\"e\" type=\"xs:precisionDecimal\" vc:minVersion=\"1.0\"/>");
 
-        var exception = AssemblyFixture.Failure(() => AssemblyFixture.Build(schema));
+        var validator = AssemblyFixture.Build(schema);
 
-        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.NotYetSupportedPrecisionDecimal)).IsTrue();
+        await Assert.That(AssemblyFixture.Run(validator, "<e xmlns=\"urn:t\">1.50</e>").IsValid).IsTrue();
     }
 
     [Test]
@@ -54,10 +54,10 @@ public class PipelineWiringTests
     [Arguments("minVersion", "1.1", false)]
     [Arguments("maxVersion", "1.1", true)]
     [Arguments("maxVersion", "1.2", false)]
-    [Arguments("typeAvailable", "xs:precisionDecimal", true)]
+    [Arguments("typeAvailable", "xs:precisionDecimal", false)]
     [Arguments("typeAvailable", "xs:string", false)]
     [Arguments("typeUnavailable", "xs:string", true)]
-    [Arguments("typeUnavailable", "xs:precisionDecimal", false)]
+    [Arguments("typeUnavailable", "xs:precisionDecimal", true)]
     [Arguments("facetAvailable", "xs:noSuchFacet", true)]
     [Arguments("facetAvailable", "xs:length", false)]
     [Arguments("facetUnavailable", "xs:length", true)]

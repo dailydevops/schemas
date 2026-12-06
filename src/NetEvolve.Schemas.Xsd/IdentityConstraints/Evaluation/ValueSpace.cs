@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Duration;
 using NetEvolve.Schemas.Xml.Datatypes.Ordering;
+using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Datatypes.Strings;
 using NetEvolve.Schemas.Xsd.Components;
@@ -193,6 +194,9 @@ internal sealed class ValueSpace
             case IDatatypeDescriptor<XsdDecimal> decimals:
                 var number = decimals.Parse(lexical);
                 return number.Success ? number.Value.GetHashCode() : 0;
+            case IDatatypeDescriptor<XsdPrecisionDecimal> precise:
+                var exact = precise.Parse(lexical);
+                return exact.Success ? HashPrecisionDecimal(exact.Value) : 0;
             case IDatatypeDescriptor<double> doubles:
                 var wide = doubles.Parse(lexical);
                 return wide.Success ? HashDouble(wide.Value) : 0;
@@ -218,6 +222,12 @@ internal sealed class ValueSpace
                 return HashText(lexical, WhitespaceMode.Collapse);
         }
     }
+
+    // Values that are equal in the order (1.0 and 1.00, 0 and -0) hash alike: the hash uses the kind, the sign of a non-zero number, and its adjusted exponent.
+    private static int HashPrecisionDecimal(XsdPrecisionDecimal value) =>
+        value.Kind != XsdPrecisionDecimalKind.Finite ? (int)value.Kind
+        : value.IsZero ? 0
+        : unchecked(((value.IsNegative ? -1 : 1) * 397) ^ (value.Precision - value.Scale));
 
     // FNV over the octets: the multiplier 31 of the value type folds the low octets of a counter into a few hundred hash values.
     private static int HashOctets(ReadOnlySpan<byte> octets)
@@ -283,6 +293,8 @@ internal sealed class ValueSpace
         {
             case IDatatypeDescriptor<XsdDecimal> decimals:
                 return Same(decimals, a, b);
+            case IDatatypeDescriptor<XsdPrecisionDecimal> precise:
+                return Same(precise, a, b);
             case IDatatypeDescriptor<double> doubles:
                 return Same(doubles, a, b);
             case IDatatypeDescriptor<float> floats:
