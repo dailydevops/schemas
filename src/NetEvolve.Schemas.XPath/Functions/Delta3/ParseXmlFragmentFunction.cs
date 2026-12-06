@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xml.Model.Traversal;
 /// <summary>
 /// <c>fn:parse-xml-fragment</c> (Functions and Operators 3.1, 14.9.2): the string parsed as the content of an element, so it may hold
 /// several top-level elements, text, comments, and processing instructions, or nothing; the result is a document node that has these as
-/// children and the static base URI. A leading XML declaration is accepted and ignored.
+/// children and the static base URI. A leading text declaration (with an encoding, without standalone) is accepted and ignored; any other XML declaration is FODC0006.
 /// </summary>
 /// <remarks>
 /// The string is wrapped in a dummy element, parsed, and its content is copied below a new document node, so the XML package needs no
@@ -50,7 +50,12 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
             && end > 0
         )
         {
-            return text.Substring(end + 2);
+            // A text declaration needs an encoding and has no standalone (XML 1.0, 4.3.1); any other one stays and fails as a reserved processing instruction.
+            var declaration = text.Substring(0, end);
+            var isTextDeclaration =
+                declaration.Contains("encoding", StringComparison.Ordinal)
+                && !declaration.Contains("standalone", StringComparison.Ordinal);
+            return isTextDeclaration ? text.Substring(end + 2) : text;
         }
 
         return text;
