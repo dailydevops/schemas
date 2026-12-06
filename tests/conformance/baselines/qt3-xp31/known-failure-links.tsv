@@ -1,4 +1,3 @@
-fn-doc-available/K2-SeqDocAvailableFunc-1a	#2299	URI handling differs from QT3 for IRIs, malformed URIs, and remote resources.
 fn-function-lookup/fn-function-lookup-812	#2294	Function type tests do not hold for maps, arrays, and map function results.
 map-entry/map-entry-001-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
 map-merge/map-merge-003-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.

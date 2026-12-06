@@ -1,1 +1,0 @@
-fn-doc-available/K2-SeqDocAvailableFunc-1a

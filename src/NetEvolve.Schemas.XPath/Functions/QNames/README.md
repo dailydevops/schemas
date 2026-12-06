@@ -37,7 +37,7 @@ The QName functions (section 11 of the XPath 2.0 Functions and Operators), the U
   static context when it resolves the call (#806); without one, `fn:static-base-uri()` is the empty sequence and `fn:resolve-uri` with one
   relative reference is FONS0005. A host can still register functions built over its own `Uri`; a relative `Uri` counts as none.
 - `fn:resolve-uri` refuses (FORG0002) a character that no URI may contain, because the XML escaping of the resolution would change the
-  string the caller wrote; a character beyond ASCII is escaped as UTF-8 octets, as `fn:iri-to-uri` does. A base with a fragment or with
+  string the caller wrote; a character beyond ASCII is kept as written (IRI). A base with a fragment or with
   such a character is FORG0002 first, also for an absolute reference, which is then returned as it is; a base that is no absolute URI
   matters for a relative reference only.
 - The lexical QName of `fn:resolve-QName` and `fn:QName` is whitespace-collapsed as the cast to `xs:QName` does.

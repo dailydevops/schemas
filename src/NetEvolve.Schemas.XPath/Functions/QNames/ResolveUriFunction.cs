@@ -21,7 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Limitations (#270, decisions): a character that no URI may contain (control characters, space, <c>&lt;&gt;"{}|\^`</c>) is FORG0002,
 /// because the XML escaping of <c>UriReference</c> would turn it into <c>%20</c> and the like and change the string the caller wrote; a
-/// character beyond ASCII is escaped as UTF-8 octets, as <c>fn:iri-to-uri</c> does, because RFC 3986 knows no such character. The static
+/// character beyond ASCII is kept as written, because the reference and the base are IRIs and the result is not escaped (QT3 fn-resolve-uri-30). The static
 /// base URI is held by the function like the one of <see cref="StaticBaseUriFunction"/>; the one in the default catalog holds none, and the
 /// function registry binds a copy that holds the static base URI of the static context (#806).
 /// </para>
@@ -58,7 +58,7 @@ internal sealed class ResolveUriFunction : QNameFunction
             throw XPathErrors.Exception(XPathErrorCodes.FORG0002);
         }
 
-        var resolution = UriReference.Resolve(relative, baseUri);
+        var resolution = UriReference.Resolve(relative, baseUri, keepNonAscii: true);
         if (resolution.Uri is null)
         {
             throw XPathErrors.Exception(
