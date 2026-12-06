@@ -1,0 +1,2 @@
+fn-normalize-unicode/cbcl-fn-normalize-unicode-001a	unicode-normalization-form FULLY-NORMALIZED: a case for an implementation without the fully-normalized form of fn:normalize-unicode	
+fn-normalize-unicode/cbcl-fn-normalize-unicode-006a	unicode-normalization-form FULLY-NORMALIZED: a case for an implementation without the fully-normalized form of fn:normalize-unicode	

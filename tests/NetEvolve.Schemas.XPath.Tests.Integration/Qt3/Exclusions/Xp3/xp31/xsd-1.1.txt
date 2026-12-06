@@ -1,0 +1,78 @@
+fn-matches/K2-MatchesFunc-16	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+fn-matches.re/re00056a	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+fn-matches.re/re00086a	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+fn-matches.re/re00102	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-1	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-2	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-3	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-4	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-5	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-dateTimeStamp/xs-dateTimeStamp-6	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-double/xs-double-001	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-double/xs-double-002	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-double/xs-double-003	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-001	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-002	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-003	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-004	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-005	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-006	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-007	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-008	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-009	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-010	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-011	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-012	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-013	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-014	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-015	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-016	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-017	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-018	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-019	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-020	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-021	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-022	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-023	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-024	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-025	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-026	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-027	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-028	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-029	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-030	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-031	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-032	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-033	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-034	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-035	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-036	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-037	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-038	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-039	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-040	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-041	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-042	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-043	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-044	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-045	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-046	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-error/xs-error-047	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-048	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-049	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-050	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-051	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-052	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-053	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-error/xs-error-054	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0; spec XQ30+: applies to XQuery or XSLT only	
+xs-float/xs-float-001	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-float/xs-float-002	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+xs-float/xs-float-003	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastableExpr/cbcl-castable-gYear-002	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastableExpr/cbcl-castable-gYear-003	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastableExpr/cbcl-castable-gYearMonth-003	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastableExpr/cbcl-castable-gYearMonth-004	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastExpr/K2-SeqExprCast-231a	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastExpr/K2-SeqExprCast-232a	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastExpr.derived/cbcl-cast-gYear-003a	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	
+prod-CastExpr.derived/cbcl-cast-gYearMonth-004	xsd-version 1.1: an XSD 1.1 case; the library targets XSD 1.0	

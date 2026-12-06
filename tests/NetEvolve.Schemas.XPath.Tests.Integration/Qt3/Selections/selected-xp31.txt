@@ -2,7 +2,7 @@ app-FunctxFn	407
 app-UseCaseJSON	1
 app-UseCaseSEQ	1
 app-UseCaseSTRING	1
-app-spec-examples	510
+app-spec-examples	508
 array-append	8
 array-filter	12
 array-flatten	7
@@ -18,7 +18,7 @@ array-put	9
 array-remove	15
 array-reverse	4
 array-size	7
-array-sort	27
+array-sort	25
 array-subarray	16
 array-tail	5
 fn-QName	25
@@ -50,7 +50,7 @@ fn-day-from-dateTime	27
 fn-days-from-duration	31
 fn-deep-equal	189
 fn-default-collation	7
-fn-default-language	6
+fn-default-language	5
 fn-distinct-values	91
 fn-doc	39
 fn-doc-available	16
@@ -77,7 +77,7 @@ fn-format-integer	77
 fn-format-number	252
 fn-format-time	88
 fn-function-arity	19
-fn-function-lookup	621
+fn-function-lookup	620
 fn-function-name	22
 fn-generate-id	17
 fn-has-children	33
@@ -115,7 +115,7 @@ fn-namespace-uri-from-QName	24
 fn-nilled	13
 fn-node-name	13
 fn-normalize-space	35
-fn-normalize-unicode	45
+fn-normalize-unicode	43
 fn-not	80
 fn-number	66
 fn-one-or-more	53
@@ -136,7 +136,7 @@ fn-round-half-to-even	128
 fn-seconds-from-dateTime	27
 fn-seconds-from-duration	32
 fn-seconds-from-time	27
-fn-sort	37
+fn-sort	35
 fn-starts-with	39
 fn-static-base-uri	5
 fn-string	69

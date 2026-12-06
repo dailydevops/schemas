@@ -1,0 +1,319 @@
+fn-function-lookup/fn-function-lookup-397	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+fn-function-lookup/fn-function-lookup-398	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+fn-function-lookup/fn-function-lookup-399	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+fn-function-lookup/fn-function-lookup-400	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-001	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-002	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-003	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-003b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-004	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-004b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-005	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-005b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-006	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-006b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-007	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-007a	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-007b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-007c	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-008	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-008b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-009	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-009b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-010	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-011	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-012	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-013	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-014	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-014b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-015	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-015b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-016	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-016b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-017	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-017b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-018	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-018b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-019	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-019b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-020	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-020b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-021	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-021b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-022	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-022b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-023	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-023b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-024	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-024b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-025	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-025b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-026	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-026b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-027	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-027b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-028	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-028b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-029	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-029b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-030	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-030b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-031	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-031b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-032	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-032b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-033	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-033b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-034	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-034b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-035	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only; feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-035b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-036	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only; feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-036b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-101	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-102	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-103	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-104	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-105	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-106	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-106a	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-107	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-107a	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-108	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-109	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-110	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-119	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-120	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-120b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-123	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-124	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-125	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-126	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-127	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-127a	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-128	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-129	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-130	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-131	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-131a	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-132	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-133	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-134	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-134b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-135	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-136	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-46
+fn-serialize/serialize-xml-137	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-137b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-138	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-138b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-139	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-139b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-140	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-140b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-141	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-141b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-xml-142	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-xml-142b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-html-001	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-html-001b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-html-002	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-html-002b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-html-003	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-json-001	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-002	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-003	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-004	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-005	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-006	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-007	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-008	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-json-008b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-009	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+fn-serialize/serialize-json-009b	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-010	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-011	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-101	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-102	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-103	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-104	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-105	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-106	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-107	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-108	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-109	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-110	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-111	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-112	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-113	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-114	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-115	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-116	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-117	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-118	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-119	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-120	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-121	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-122	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-123	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-124	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-125	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-126	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-127	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-128	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-130	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-131	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-132	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-133	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-134	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-json-135	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-adaptive-001	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-adaptive-002	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-adaptive-003	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+fn-serialize/serialize-adaptive-004	test set fn-serialize: serialization with fn:serialize: DEF-46 (#58)	DEF-46
+prod-NamedFunctionRef/function-literal-397	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+prod-NamedFunctionRef/function-literal-398	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+prod-NamedFunctionRef/function-literal-399	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+prod-NamedFunctionRef/function-literal-400	mentions \bserialize\b: a case of another test set that uses fn:serialize: DEF-46 (#58)	DEF-46
+method-html/Serialization-html-1	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-2	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-3	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-4	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-18	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-19a	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-19b	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-19c	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-22	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-23	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-24	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-25	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-26	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-27	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-28	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-29	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-30	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-33	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-34	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-35	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-36	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-37	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-38	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-39	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-40	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-43	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-43a	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-44	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-44a	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-49	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-50	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-51	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-52	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-53	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-54	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-55	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-56	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-57	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-58	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-html/Serialization-html-59	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-1	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-2	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-3	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-4	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-5	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-6	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-7	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-8	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-9	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-10	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-11	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-12	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-13	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-14	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-15	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-16	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-17	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-18	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-19	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-20	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-21	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-22	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-23	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-24	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-25	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-26	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-27	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-28	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-29	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-30	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-31	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-32	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-33	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-34	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-35	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-36	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-37	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-38	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-39	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-40	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-41	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-42	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-43	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-44	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-45	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-46	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-47	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-48	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-49	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-50	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-51	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-52	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-53	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-54	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-55	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-56	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-57	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-58	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-59	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-60	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-61	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-62	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-63	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-64	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-65	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-66	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-67	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-68	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-69	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-70	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-71	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-72	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-73	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-json/Serialization-json-74	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-13	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-14	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-15	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-16	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-17	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-18	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-20	feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0; spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-21	feature serialization: serialization: DEF-46 (#58); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0; spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-22	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-23	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-24	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-25	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-26	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-27	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-28	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-29	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-30	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-31	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-32	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-33	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-34	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-35	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-36	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-37	feature serialization: serialization: DEF-46 (#58); spec XQ31+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-38	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-39	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-40	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-41	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
+method-xml/K2-Serialization-42	feature serialization: serialization: DEF-46 (#58); spec XQ30+: applies to XQuery or XSLT only	DEF-46
