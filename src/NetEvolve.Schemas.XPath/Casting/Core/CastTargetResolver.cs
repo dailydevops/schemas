@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// A built-in atomic type that the casting table has no row for is rejected with XPST0051 and a message that names it; every built-in atomic
 /// type has its rows. <c>xs:dateTimeStamp</c> is not a type of XPath 2.0 and 3.0, which the binder of the item types rejects with XPST0051. A user-defined
-/// type is XPST0051 until schema-aware processing exists (DEF-40, #52).
+/// type is XPST0051 unless the static context has a schema provider that defines it as an atomic type (DEF-40, #52).
 /// </remarks>
 internal static class CastTargetResolver
 {
@@ -18,16 +18,23 @@ internal static class CastTargetResolver
     /// <param name="type">The single type of the expression.</param>
     /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
     /// <param name="table">The casting table.</param>
-    /// <returns>The type, a target of a row of the table.</returns>
+    /// <param name="user">The cast of a user-defined type of the schema provider, <see langword="null"/> for a built-in type.</param>
+    /// <returns>The type, a target of a row of the table or a user-defined type.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">A prefix is not bound (XPST0081), the name is not an atomic built-in type or has no row yet (XPST0051), or it is <c>xs:anyAtomicType</c>, <c>xs:NOTATION</c>, or the union type <c>xs:numeric</c> (XPST0080).</exception>
-    public static XdmTypeId Resolve(SingleType type, XPathStaticContext context, CastingTable table)
+    public static XdmTypeId Resolve(
+        SingleType type,
+        XPathStaticContext context,
+        CastingTable table,
+        out UserAtomicCast? user
+    )
     {
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(table);
 
         var name = type.Name;
+        user = null;
 
         // The binder of the item types reports an unbound prefix, a name that is not an atomic built-in type, and a version-gated type.
         var bound = ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context);
@@ -42,6 +49,14 @@ internal static class CastTargetResolver
         )
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPST0080, name.Location.Offset, name.Location.Length);
+        }
+
+        // An atomic type of the schema provider casts through its nearest built-in ancestor, which must have rows.
+        if (id.Value >= XdmUserTypes.FirstHandle && table.IsTarget(XdmUserTypes.BuiltInAncestor(id)))
+        {
+            _ = ItemTypeMatcher.TryResolveUser(name, context, out _, out var view);
+            user = new UserAtomicCast(id, view!, table);
+            return id;
         }
 
         if (!table.IsTarget(id))

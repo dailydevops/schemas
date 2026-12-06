@@ -24,6 +24,7 @@ internal sealed class ConstructorFunction : XPathFunction
     private static readonly XdmTypeId DateTimeStampType = XdmTypes.Get("dateTimeStamp");
 
     private readonly XdmTypeId _target;
+    private readonly UserAtomicCast? _user;
     private readonly CastingTable _table;
     private readonly bool _bound;
     private readonly INamespaceContext? _namespaces;
@@ -32,9 +33,10 @@ internal sealed class ConstructorFunction : XPathFunction
     /// <param name="name">The expanded name of the function, the name of the type.</param>
     /// <param name="target">The type.</param>
     /// <param name="table">The casting table.</param>
+    /// <param name="user">The cast to a user-defined type of a schema provider, <see langword="null"/> for a built-in type.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="target"/> is <see langword="default"/>.</exception>
-    public ConstructorFunction(XPathQName name, XdmTypeId target, CastingTable table)
+    public ConstructorFunction(XPathQName name, XdmTypeId target, CastingTable table, UserAtomicCast? user = null)
         : base(name, 1, 1, Parameters)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(target.Value, 1);
@@ -42,10 +44,11 @@ internal sealed class ConstructorFunction : XPathFunction
 
         _target = target;
         _table = table;
+        _user = user;
     }
 
     private ConstructorFunction(ConstructorFunction source, INamespaceContext? namespaces)
-        : this(source.Name, source._target, source._table)
+        : this(source.Name, source._target, source._table, source._user)
     {
         _bound = true;
         _namespaces = namespaces;
@@ -64,8 +67,11 @@ internal sealed class ConstructorFunction : XPathFunction
         ArgumentNullException.ThrowIfNull(argument);
         ArgumentNullException.ThrowIfNull(statics);
 
-        return _table.IsNamespaceSensitive(_target)
-            ? new ConstructorFunction(this, CastingLowerings.NamespacesFor(argument, statics, _table, _target))
+        return _table.IsNamespaceSensitive(_user?.BuiltIn ?? _target)
+            ? new ConstructorFunction(
+                this,
+                CastingLowerings.NamespacesFor(argument, statics, _table, _user?.BuiltIn ?? _target)
+            )
             : this;
     }
 
@@ -80,7 +86,7 @@ internal sealed class ConstructorFunction : XPathFunction
     {
         ArgumentNullException.ThrowIfNull(statics);
 
-        return _table.IsNamespaceSensitive(_target)
+        return _table.IsNamespaceSensitive(_user?.BuiltIn ?? _target)
             ? new ConstructorFunction(this, new StaticNamespaceContext(statics))
             : this;
     }
@@ -114,7 +120,7 @@ internal sealed class ConstructorFunction : XPathFunction
     }
 
     private CastStatus Cast(in XdmItem source, out XdmItem result) =>
-        _bound
-            ? _table.TryCast(in source, _target, _namespaces, out result)
-            : _table.TryCast(in source, _target, out result);
+        _user is not null ? _user.TryCast(in source, _namespaces, out result)
+        : _bound ? _table.TryCast(in source, _target, _namespaces, out result)
+        : _table.TryCast(in source, _target, out result);
 }

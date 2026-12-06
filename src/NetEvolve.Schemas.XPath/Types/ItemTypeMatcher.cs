@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Types;
 using System;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -18,7 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// An immutable struct; matching an item does not allocate.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>schema-element()</c> and <c>schema-attribute()</c> and types that are not built in need schema import (DEF-40, #52);
+/// Limitations: <c>schema-element()</c> and <c>schema-attribute()</c> and list, union, and complex types of a schema provider are not in scope yet (DEF-40, #52); atomic types of the provider are;
 /// a nilled element matches <c>element(N, T?)</c> and does not match <c>element(N, T)</c>, as far as the annotation source reports it. A map test matches a map item by the types of its keys and values, an array test matches an array item by the types of its members (XPath 3.1, 2.5.5.6), and an array or a map also matches the function tests by its signature. A function test matches a function item by the signature of the item (see <see cref="FunctionSignature"/>).
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
@@ -281,11 +282,41 @@ internal readonly struct ItemTypeMatcher
         var namespaceUri = ExpandTypeNamespace(name, context);
 
         // xs:dateTimeStamp belongs to XSD 1.1, which XPath 3.1 adds; before that it is not an in-scope type.
-        return
+        if (
             XdmTypes.TryGet(namespaceUri, name.LocalName, out var id)
             && (context.Version == XPathVersion.V31 || !IsDateTimeStamp(name.LocalName))
-            ? id
-            : throw UnknownType(name);
+        )
+        {
+            return id;
+        }
+
+        // A type of the schema provider: an atomic one is in scope, everything else is not (yet).
+        return TryResolveUser(name, context, out var user, out _) ? user : throw UnknownType(name);
+    }
+
+    /// <summary>Resolves a type name against the schema provider of the static context.</summary>
+    /// <param name="name">The type name as written.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="id">The handle of the user-defined type.</param>
+    /// <param name="type">The view of the type that the provider gave.</param>
+    /// <returns><see langword="true"/> when the provider defines an atomic type of the expanded name.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081).</exception>
+    internal static bool TryResolveUser(
+        QualifiedName name,
+        XPathStaticContext context,
+        out XdmTypeId id,
+        out IXPathSchemaType? type
+    )
+    {
+        var namespaceUri = ExpandTypeNamespace(name, context);
+        if (context.SchemaProvider is { } provider)
+        {
+            return XdmUserTypes.TryResolve(provider, new XPathQName(namespaceUri, name.LocalName), out id, out type);
+        }
+
+        id = default;
+        type = null;
+        return false;
     }
 
     private static string ExpandTypeNamespace(QualifiedName name, XPathStaticContext context)

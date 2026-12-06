@@ -147,7 +147,7 @@ internal sealed class CastingTable
     private bool TryFindRow(in XdmItem source, XdmTypeId target, out CastRow? row, out XdmItem typed)
     {
         typed = source;
-        if (source.IsNode || !TryFindRow(source.TypeId, target, out row))
+        if (source.IsNode || !TryFindRow(XdmUserTypes.BuiltInAncestor(source.TypeId), target, out row))
         {
             row = null;
             return false;

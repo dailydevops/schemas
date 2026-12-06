@@ -240,7 +240,7 @@ Each deferred feature is its own issue.
 
 | Feature | Deferral | Behavior |
 | --- | --- | --- |
-| Schema-aware processing | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) | Schema import and validation are not supported. |
+| Schema-aware processing | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) | Partly supported: a host registers an `IXPathSchemaProvider` with `XPathStaticContext.Builder.WithSchemaProvider`, and the atomic types it defines work in `cast as`, `castable as`, `instance of`, and as constructor functions. Typed documents, `schema-element()`, `schema-attribute()`, list and union types, and `import schema` in the prolog are not supported. |
 | Static typing feature | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) | Types are checked at run time only. |
 | Namespace axis | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) | Supported in every mode. The implicit `xml` namespace node is not delivered, so the QT3 cases that count it stay excluded. |
 | Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the primary-strength comparison is available (`http://www.w3.org/2013/collation/UCA?strength=primary`), without substring matching; other strengths, languages, and normalization are FOCH0002. |

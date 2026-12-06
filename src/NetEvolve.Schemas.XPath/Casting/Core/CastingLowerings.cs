@@ -39,27 +39,29 @@ internal static class CastingLowerings
         registry.Register<CastExpression>(
             (node, context) =>
             {
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table);
+                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
                 return new CastNode(
                     context.Lower(node.Operand),
                     target,
                     node.Type.AllowsEmpty,
                     table,
                     node.Location,
-                    NamespacesFor(node.Operand, context.StaticContext, table, target)
+                    NamespacesFor(node.Operand, context.StaticContext, table, user?.BuiltIn ?? target),
+                    user
                 );
             }
         );
         registry.Register<CastableExpression>(
             (node, context) =>
             {
-                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table);
+                var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
                 return new CastableNode(
                     context.Lower(node.Operand),
                     target,
                     node.Type.AllowsEmpty,
                     table,
-                    NamespacesFor(node.Operand, context.StaticContext, table, target)
+                    NamespacesFor(node.Operand, context.StaticContext, table, user?.BuiltIn ?? target),
+                    user
                 );
             }
         );
