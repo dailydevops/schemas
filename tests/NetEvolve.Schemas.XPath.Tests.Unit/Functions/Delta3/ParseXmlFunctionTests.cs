@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
+using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -225,5 +226,92 @@ public class ParseXmlFunctionTests
             await Assert.That(found).IsTrue();
             await Assert.That(node.BaseUri()).IsEqualTo(baseUri);
         }
+    }
+
+    [Test]
+    [Arguments("base-uri(parse-xml('<a>foo</a>')) eq static-base-uri()")]
+    [Arguments("empty(document-uri(parse-xml('<a>foo</a>')))")]
+    public async Task ParseXml_UnderAStaticBaseUri_HasTheBaseUriAndNoDocumentUri(
+        string query,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext();
+
+        var result = Evaluate(query, context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetBoolean(out var value);
+        await Assert.That(value).IsTrue();
+    }
+
+    [Test]
+    public async Task ParseXml_OfAnExternalEntity_IsDeniedByDefault(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add(
+            "http://example.com/base/foo.entity",
+            System.Text.Encoding.UTF8.GetBytes("<bar>baz</bar>")
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver };
+
+        var result = Evaluate(ExternalEntityQuery, context);
+
+        await Assert.That(context.AllowExternalEntities).IsFalse();
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("FODC0006");
+    }
+
+    [Test]
+    public async Task ParseXml_OfAnExternalEntity_WithTheOptInAndAResolver_ResolvesItAgainstTheStaticBaseUri(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver().Add(
+            "http://example.com/base/foo.entity",
+            System.Text.Encoding.UTF8.GetBytes("<bar>baz</bar>")
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver, AllowExternalEntities = true };
+
+        var result = Evaluate("string(" + ExternalEntityQuery + ")", context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetString(out var value);
+        await Assert.That(value).IsEqualTo("baz");
+    }
+
+    [Test]
+    public async Task ParseXml_OfAnExternalEntity_WithTheOptInButWithoutAResolver_IsStillDenied(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var context = new XPathEvaluationContext { AllowExternalEntities = true };
+
+        var result = Evaluate(ExternalEntityQuery, context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Error);
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("FODC0006");
+    }
+
+    private const string ExternalEntityQuery =
+        "parse-xml(\"<!DOCTYPE a [<!ELEMENT a (#PCDATA)><!ENTITY foo SYSTEM 'foo.entity'>]><a>&foo;</a>\")";
+
+    private static XPathResult Evaluate(string query, XPathEvaluationContext context)
+    {
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V31)
+            .WithNamespace("fn", "http://www.w3.org/2005/xpath-functions")
+            .WithBaseUri(new Uri("http://example.com/base/"))
+            .Build();
+        var compiled = XPathExpression.TryCompile(query, statics, XPathEngine.AllSlots);
+        return compiled.Expression!.TryEvaluate(context);
     }
 }

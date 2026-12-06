@@ -24,12 +24,12 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
         : base("parse-xml-fragment", staticBaseUri, options) { }
 
     /// <inheritdoc />
-    protected override XmlDocumentTree Parse(string text)
+    protected override XmlDocumentTree Parse(string text, XmlReaderOptions options)
     {
         var wrapped = $"<w>{WithoutDeclaration(text)}</w>";
-        var parsed = XmlDocumentLoader.LoadFromMemory(wrapped.AsMemory(), Options, BaseUri);
+        var parsed = XmlDocumentLoader.LoadFromMemoryWithBaseUri(wrapped.AsMemory(), options, BaseUri);
 
-        using var builder = new XmlTreeBuilder(documentUri: BaseUri, trackPositions: false);
+        using var builder = new XmlTreeBuilder(trackPositions: false) { BaseUri = BaseUri };
         builder.StartDocument(default);
         for (var child = parsed.Document.FirstChild.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {

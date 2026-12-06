@@ -226,6 +226,7 @@ namespace NetEvolve.Schemas.XPath.Context
     public sealed class XPathEvaluationContext : System.IDisposable
     {
         public XPathEvaluationContext() { }
+        public bool AllowExternalEntities { get; set; }
         public System.Collections.Generic.IDictionary<string, System.Collections.Generic.IReadOnlyList<string>> AvailableCollections { get; }
         public System.Threading.CancellationToken CancellationToken { get; set; }
         public string? DefaultCollection { get; set; }
