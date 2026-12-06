@@ -39,6 +39,18 @@ internal static class CastingLowerings
         registry.Register<CastExpression>(
             (node, context) =>
             {
+                if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
+                {
+                    return new CastNode(
+                        context.Lower(node.Operand),
+                        XdmTypeId.XsDouble,
+                        node.Type.AllowsEmpty,
+                        table,
+                        node.Location,
+                        numeric: true
+                    );
+                }
+
                 var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
                 return new CastNode(
                     context.Lower(node.Operand),
@@ -54,6 +66,17 @@ internal static class CastingLowerings
         registry.Register<CastableExpression>(
             (node, context) =>
             {
+                if (CastTargetResolver.IsNumeric(node.Type, context.StaticContext))
+                {
+                    return new CastableNode(
+                        context.Lower(node.Operand),
+                        XdmTypeId.XsDouble,
+                        node.Type.AllowsEmpty,
+                        table,
+                        numeric: true
+                    );
+                }
+
                 var target = CastTargetResolver.Resolve(node.Type, context.StaticContext, table, out var user);
                 return new CastableNode(
                     context.Lower(node.Operand),
