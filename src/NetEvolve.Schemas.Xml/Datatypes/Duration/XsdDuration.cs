@@ -111,6 +111,17 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     /// <returns>The canonical form.</returns>
     public string ToString(DurationKind kind)
     {
+        if (
+            Seconds.TryGetInlineMagnitude(out var magnitude)
+            && Seconds.Scale is >= 0 and <= 19
+            && Months != long.MinValue
+        )
+        {
+            Span<char> buffer = stackalloc char[128];
+            var written = WriteInline(buffer, kind, magnitude);
+            return buffer.Slice(0, written).ToString();
+        }
+
         var builder = new StringBuilder();
         if (Months < 0 || Seconds.Sign < 0)
         {
@@ -185,6 +196,91 @@ public readonly struct XsdDuration : IEquatable<XsdDuration>
     /// <param name="right">The second value.</param>
     /// <returns><see langword="true"/> when not equal.</returns>
     public static bool operator !=(XsdDuration left, XsdDuration right) => !left.Equals(right);
+
+    // The inline path: the seconds are a 64-bit magnitude with a scale of 0 to 19, so whole and fraction come from
+    // ulong division. The longest form is below 100 characters.
+    private int WriteInline(Span<char> buffer, DurationKind kind, ulong magnitude)
+    {
+        var position = 0;
+        if (Months < 0 || Seconds.Sign < 0)
+        {
+            buffer[position++] = '-';
+        }
+
+        buffer[position++] = 'P';
+        var months = (ulong)Math.Abs(Months);
+        position = WriteComponent(buffer, position, months / 12, 'Y');
+        position = WriteComponent(buffer, position, months % 12, 'M');
+
+        var scale = Seconds.Scale;
+        var factor = XsdDecimal.Pow10[scale];
+        var whole = magnitude / factor;
+        var fraction = magnitude % factor;
+        position = WriteComponent(buffer, position, whole / SecondsPerDay, 'D');
+        var daySeconds = (int)(whole % SecondsPerDay);
+        if (daySeconds > 0 || scale > 0)
+        {
+            buffer[position++] = 'T';
+            position = WriteComponent(buffer, position, (ulong)(daySeconds / SecondsPerHour), 'H');
+            position = WriteComponent(buffer, position, (ulong)(daySeconds % SecondsPerHour / SecondsPerMinute), 'M');
+            var seconds = daySeconds % SecondsPerMinute;
+            if (seconds > 0 || scale > 0)
+            {
+                position = WriteNumber(buffer, position, (ulong)seconds, 1);
+                if (scale > 0)
+                {
+                    buffer[position++] = '.';
+                    position = WriteNumber(buffer, position, fraction, scale);
+                }
+
+                buffer[position++] = 'S';
+            }
+        }
+
+        if (buffer[position - 1] == 'P')
+        {
+            var zero = kind == DurationKind.YearMonth ? "0M" : "T0S";
+            zero.AsSpan().CopyTo(buffer.Slice(position));
+            position += zero.Length;
+        }
+
+        return position;
+    }
+
+    private static int WriteComponent(Span<char> buffer, int position, ulong value, char designator)
+    {
+        if (value == 0)
+        {
+            return position;
+        }
+
+        position = WriteNumber(buffer, position, value, 1);
+        buffer[position] = designator;
+        return position + 1;
+    }
+
+    // The decimal digits of the value, padded with leading zeros to at least minDigits.
+    private static int WriteNumber(Span<char> buffer, int position, ulong value, int minDigits)
+    {
+        var count = 1;
+        for (var rest = value / 10; rest != 0; rest /= 10)
+        {
+            count++;
+        }
+
+        for (var pad = minDigits - count; pad > 0; pad--)
+        {
+            buffer[position++] = '0';
+        }
+
+        for (var i = position + count - 1; i >= position; i--)
+        {
+            buffer[i] = (char)('0' + (int)(value % 10));
+            value /= 10;
+        }
+
+        return position + count;
+    }
 
     private static void Append(StringBuilder builder, BigInteger value, char designator)
     {

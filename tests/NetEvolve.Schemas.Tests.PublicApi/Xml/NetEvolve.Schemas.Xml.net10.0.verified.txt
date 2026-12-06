@@ -827,6 +827,7 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Decimals
         public NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal Negate() { }
         public NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal Subtract(NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal other) { }
         public override string ToString() { }
+        public bool TryFormat(System.Span<char> destination, out int charsWritten) { }
         public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal> Parse(System.ReadOnlySpan<char> lexical, int maxDigits = 4096) { }
         public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal left, NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal right) { }
         public static bool operator <(NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal left, NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal right) { }
