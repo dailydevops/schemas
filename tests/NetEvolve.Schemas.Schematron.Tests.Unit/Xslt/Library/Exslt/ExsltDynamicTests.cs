@@ -42,7 +42,7 @@ public class ExsltDynamicTests
     [Arguments("dyn:max(b, '.') = 3")]
     [Arguments("string(dyn:min((), '.')) = 'NaN'")]
     [Arguments("string(dyn:max((), '.')) = 'NaN'")]
-    [Arguments("string(dyn:max(b, 'if (. = 1) then \"x\" else .')) = 'NaN'")]
+    [Arguments("string(dyn:max(b, 'if (. = 1) then &quot;x&quot; else .')) = 'NaN'")]
     public async Task Dynamic_Function_ReturnsTheExsltResult(string test)
     {
         ArgumentNullException.ThrowIfNull(test);
@@ -63,7 +63,7 @@ public class ExsltDynamicTests
     [Test]
     public async Task Closure_OfACycle_ReturnsEachNodeOnce()
     {
-        var result = Run("count(dyn:closure(b, '(., ..)')) = 2", "<a><b/></a>", Enabled);
+        var result = Run("count(dyn:closure(b, '(., ..)')) = 3", "<a><b/></a>", Enabled);
 
         await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
     }
