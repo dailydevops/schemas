@@ -117,6 +117,15 @@ internal static class RestrictionValidity
     )
     {
         var name = use.Name.LocalName;
+        // XSD 1.1 keeps the prohibited uses of the base, and a restriction cannot make such an attribute allowed again.
+        if (baseUse.Prohibited && !use.Prohibited)
+        {
+            return Violation(
+                "2.1.0",
+                $"The attribute '{name}' is prohibited in the base type and must stay prohibited."
+            );
+        }
+
         if (baseUse.Required && !use.Required)
         {
             return Violation("2.1.1", $"The attribute '{name}' is required in the base type and must stay required.");
