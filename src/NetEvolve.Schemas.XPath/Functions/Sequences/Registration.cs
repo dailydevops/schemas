@@ -48,7 +48,8 @@ internal static class Registration
         builder.Add(new RemoveFunction());
         builder.Add(new ReverseFunction());
         builder.Add(new UnorderedFunction());
-        builder.Add(new ErrorFunction());
+        builder.Add(new ErrorFunction(emptyCodeAllowed: false));
+        builder.Add(new ErrorFunction(emptyCodeAllowed: true));
         builder.Add(new TraceFunction());
         builder.Add(TraceFunction.CreateWithoutLabel());
     }

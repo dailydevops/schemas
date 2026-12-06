@@ -2,7 +2,10 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Sequences;
 
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary><c>fn:error</c> (Functions and Operators 1.0, 3.1.1): raises the error of its code, with FOER0000 as the default.</summary>
@@ -35,6 +38,23 @@ public class ErrorTests
     [Test]
     public async Task Error_WithEmptyCodeAsTheOnlyArgument_RaisesXpty0004() =>
         await Assert.That(Raise(XdmSequence.Empty).Diagnostic.Code).IsEqualTo("XPTY0004");
+
+    [Test]
+    public async Task Error_WithEmptyCodeAsTheOnlyArgumentUnderXPath31_RaisesFoer0000()
+    {
+        _ = FunctionCatalog.Default.Registry.TryResolve(
+            XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V31).Build(),
+            new XPathQName(SequencesHarness.FunctionNamespace, "error"),
+            1,
+            XPathHostRequirements.None,
+            out var function
+        );
+        using var context = new XPathEvaluationContext();
+
+        var failure = Assert.Throws<XPathException>(() => function!.Call(context, [XdmSequence.Empty]));
+
+        await Assert.That(failure.Diagnostic.Code).IsEqualTo("FOER0000");
+    }
 
     [Test]
     public async Task Error_WithEmptyCodeAndDescription_RaisesFoer0000() =>

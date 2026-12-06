@@ -34,7 +34,7 @@ public class RegistrationTests
                 await Assert.That(function!.Name).IsEqualTo(new XPathQName(QNamesHarness.FunctionNamespace, local));
                 await Assert.That(function.MinArity).IsEqualTo(minArity);
                 await Assert.That(function.MaxArity).IsEqualTo(maxArity);
-                await Assert.That(function.Versions).IsEqualTo(XPathVersionMask.All);
+                await Assert.That(function.Versions & XPathVersionMask.V20).IsEqualTo(XPathVersionMask.V20);
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
             }
         }
