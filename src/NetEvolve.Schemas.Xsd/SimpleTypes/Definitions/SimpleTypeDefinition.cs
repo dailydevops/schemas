@@ -24,7 +24,10 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 internal sealed partial class SimpleTypeDefinition : IXsdComponent
 {
     private const XsdDerivationMethod SimpleMethods =
-        XsdDerivationMethod.Restriction | XsdDerivationMethod.List | XsdDerivationMethod.Union;
+        XsdDerivationMethod.Restriction
+        | XsdDerivationMethod.List
+        | XsdDerivationMethod.Union
+        | XsdDerivationMethod.Extension;
 
     private static readonly IReadOnlyList<SimpleTypeDefinition> NoMembers = [];
 

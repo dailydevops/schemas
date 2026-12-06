@@ -505,7 +505,7 @@ public class SimpleTypeDefinitionTests
         var type = SimpleTypeDefinition.Restrict(
             Named,
             Where,
-            XsdDerivationMethod.Restriction | XsdDerivationMethod.Extension,
+            XsdDerivationMethod.Restriction | XsdDerivationMethod.Substitution,
             Builtin("string", DatatypeVariety.Atomic),
             NoFacets,
             Reporter
