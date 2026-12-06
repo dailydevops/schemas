@@ -5,17 +5,5 @@
 1.0/schH9/schH9
 1.0/schU4/schU4.i
 1.0/schU5/schU5.i
-1.1/schL1/schL1
-1.1/schL10/schL10
-1.1/schL6/schL6
-1.1/schL8/schL8
-1.1/schN12/schN12
-1.1/schN4/schN4
-1.1/schN5/schN5
-1.1/schN6/schN6
-1.1/schN7/schN7
-1.1/schO2/schO2
-1.1/schR5/schR5
 1.1/schU4/schU4.i
 1.1/schU5/schU5.i
-1.1/schZ006/schZ006

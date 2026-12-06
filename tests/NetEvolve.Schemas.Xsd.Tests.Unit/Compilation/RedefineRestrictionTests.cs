@@ -69,7 +69,7 @@ public class RedefineRestrictionTests
     }
 
     [Test]
-    public async Task RedefinedGroup_InXsd11_IsNotComparedWithTheOriginal()
+    public async Task RedefinedGroup_InXsd11_IsComparedWithTheOriginalBySubsumption()
     {
         var compilation = Redefine(
             Group(Sequence),
@@ -77,7 +77,7 @@ public class RedefineRestrictionTests
             XsdVersion.V11
         );
 
-        await Assert.That(compilation.Result.Issues.Count).IsEqualTo(0);
+        await Assert.That(compilation.Result.Issues.Count).IsGreaterThan(0);
     }
 
     [Test]
