@@ -26,7 +26,7 @@ internal sealed class MapMergeFunction : XPathFunction
             2,
             [
                 new(XPathItemType.Item, Syntax.Tree.Occurrence.ZeroOrMore),
-                new(XPathItemType.Item, Syntax.Tree.Occurrence.ZeroOrMore),
+                new(XPathItemType.Item, Syntax.Tree.Occurrence.ExactlyOne),
             ]
         ) { }
 

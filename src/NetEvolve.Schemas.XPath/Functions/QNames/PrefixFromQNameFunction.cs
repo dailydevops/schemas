@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.XPath.Functions.QNames;
 
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -9,8 +10,9 @@ internal sealed class PrefixFromQNameFunction : QNamePartFunction
     private static readonly XdmTypeId NCName = XdmTypes.Get("NCName");
 
     /// <summary>Initializes a new instance of the <see cref="PrefixFromQNameFunction"/> class.</summary>
-    public PrefixFromQNameFunction()
-        : base("prefix-from-QName") { }
+    /// <param name="versions">The language versions the instance serves.</param>
+    public PrefixFromQNameFunction(XPathVersionMask versions)
+        : base("prefix-from-QName", versions) { }
 
     /// <summary>Creates an <c>xs:NCName</c> item.</summary>
     /// <param name="text">The name.</param>

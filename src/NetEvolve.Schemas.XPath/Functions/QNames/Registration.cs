@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.QNames;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -30,9 +31,12 @@ internal static class Registration
 
         builder.Add(new ResolveQNameFunction());
         builder.Add(new ExpandedQNameFunction());
-        builder.Add(new PrefixFromQNameFunction());
-        builder.Add(new LocalNameFromQNameFunction());
-        builder.Add(new NamespaceUriFromQNameFunction());
+        foreach (var versions in (XPathVersionMask[])[XPathVersionMask.V20, XPathVersionMask.V30 | XPathVersionMask.V31])
+        {
+            builder.Add(new PrefixFromQNameFunction(versions));
+            builder.Add(new LocalNameFromQNameFunction(versions));
+            builder.Add(new NamespaceUriFromQNameFunction(versions));
+        }
         builder.Add(new NamespaceUriForPrefixFunction());
         builder.Add(new InScopePrefixesFunction());
         builder.Add(new ResolveUriFunction());

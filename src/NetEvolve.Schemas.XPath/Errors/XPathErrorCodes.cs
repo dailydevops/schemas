@@ -59,6 +59,10 @@ internal static class XPathErrorCodes
         "XPTY0020",
         "The context item of an axis step is not a node."
     );
+    internal static readonly XPathErrorCode XPTY0117 = Define(
+        "XPTY0117",
+        "An untyped value was supplied where a namespace-sensitive type (xs:QName or xs:NOTATION) is required."
+    );
     internal static readonly XPathErrorCode XPDY0021 = Define("XPDY0021", "Not currently used by XPath 2.0.");
     internal static readonly XPathErrorCode XPDY0050 = Define(
         "XPDY0050",
