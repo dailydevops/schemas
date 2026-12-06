@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 using NetEvolve.Schemas.Testing.Fakes;
@@ -399,9 +400,10 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
-    public async Task Run_WithACanceledToken_ThrowsOperationCanceledException()
+    public async Task Run_WithACanceledToken_ThrowsOperationCanceledException(CancellationToken cancellationToken)
     {
-        using var cancellation = new System.Threading.CancellationTokenSource();
+        cancellationToken.ThrowIfCancellationRequested();
+        using var cancellation = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         await cancellation.CancelAsync();
         using var context = new XPathEvaluationContext { CancellationToken = cancellation.Token };
 
