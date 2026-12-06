@@ -156,85 +156,26 @@ internal static class ValidationRun
             CancellationToken = cancellationToken,
         };
         var binder = new SlotBinder(program.Plan, run, new QueryFocus(document, 1, 1), problems, embedded);
-        if (program.XsltTables is { } tables && run is IXsltFunctionRun functionRun)
-        {
-            // The slots of the functions lie above every slot of the plan, so the run grows its slot table on the first bind.
-            var callDepth = new XsltCallDepth();
-            var caller = new XsltFunctionCaller(
-                functionRun,
-                binder,
-                new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
-                cancellationToken,
-                messages: messages,
-                depth: callDepth
-            );
-            var host = new XsltFunctionHost(tables.Functions, caller, functionRun);
-            if (tables.Accumulators.Count > 0)
-            {
-                // One provider per run: its values belong to the documents of this run.
-                host.Accumulators = new XsltAccumulatorProvider(
-                    tables.Accumulators,
-                    program.Matcher,
-                    functionRun,
-                    binder,
-                    new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
-                    cancellationToken
-                );
-            }
-
-            // Always present, so that xsl:apply-templates runs the built-in rules also in a schema without a template. A recoverable
-            // error of the templates (XTRE0540) is a warning issue and does not fail the run.
-            host.Templates = new XsltTemplateCaller(tables.Templates, functionRun, binder, depth: callDepth)
-            {
-                Warn = warning =>
-                    collector.Add(
-                        new ValidationIssue(
-                            warning.Code,
-                            IssueSeverity.Warning,
-                            warning.Message,
-                            warning.Location,
-                            warning.Constraint
-                        )
-                    ),
-            };
-
-            functionRun.FunctionCalls = host;
-        }
-
-        if (
-            program.XsltTables is { Whitespace.HasStrip: true } documentStripping
-            && run is IXsltFunctionRun documentRun
-        )
-        {
-            // Documents of document() and doc() get the same declarations as the instance, once per URI (#1531).
-            var whitespace = documentStripping.Whitespace;
-            documentRun.DocumentFilter = loaded => XsltWhitespaceStripper.Strip(loaded, whitespace);
-        }
-
-        if (program.XsltTables is { Keys.Count: > 0 } keyTables && run is IXsltFunctionRun keyRun)
-        {
-            // One provider per run: its indexes belong to the documents of this run.
-            keyRun.Keys = new XsltKeyProvider(
-                keyTables.Keys,
-                program.Matcher,
-                run,
-                binder,
-                new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
-                messages,
-                program.Binding is XPath10QueryBinding or CompilingBinding { IsXPath10Compatible: true },
-                cancellationToken
-            );
-        }
-
-        if (program.XsltTables is { DecimalFormats.Count: > 0 } formatTables && run is IXsltFunctionRun formatRun)
-        {
-            formatRun.DecimalFormats = formatTables.DecimalFormats;
-        }
-
-        if (program.XsltAssertions && run is IXsltFunctionRun assertionRun)
-        {
-            assertionRun.XsltAssertions = true;
-        }
+        XsltRunWiring.Attach(
+            program.XsltTables,
+            run,
+            binder,
+            program.Matcher,
+            program.Binding,
+            program.XsltAssertions,
+            messages,
+            warning =>
+                collector.Add(
+                    new ValidationIssue(
+                        warning.Code,
+                        IssueSeverity.Warning,
+                        warning.Message,
+                        warning.Location,
+                        warning.Constraint
+                    )
+                ),
+            cancellationToken
+        );
 
         foreach (var parameter in parameters)
         {
