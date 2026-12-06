@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 
 /// <summary>The primitive datatype that a derived atomic type ultimately restricts; the key of the applicability table (XSD 1.1 Part 2, section 4.1.5).</summary>
-/// <remarks>Limitation: <c>precisionDecimal</c> is not listed; it is a deferred feature.</remarks>
 public enum PrimitiveKind
 {
     /// <summary>No primitive: lists and unions, which have no primitive ancestor.</summary>
@@ -63,4 +62,7 @@ public enum PrimitiveKind
 
     /// <summary><c>NOTATION</c>.</summary>
     Notation,
+
+    /// <summary><c>precisionDecimal</c>, XSD 1.1 only.</summary>
+    PrecisionDecimal,
 }

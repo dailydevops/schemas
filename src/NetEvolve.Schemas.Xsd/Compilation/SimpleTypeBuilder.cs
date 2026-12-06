@@ -586,6 +586,8 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 "totalDigits" => FacetKind.TotalDigits,
                 "fractionDigits" => FacetKind.FractionDigits,
                 "explicitTimezone" => FacetKind.ExplicitTimezone,
+                "maxScale" => FacetKind.MaxScale,
+                "minScale" => FacetKind.MinScale,
                 _ => FacetKind.None,
             };
 }

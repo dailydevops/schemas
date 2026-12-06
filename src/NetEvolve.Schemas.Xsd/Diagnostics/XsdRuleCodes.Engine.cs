@@ -66,6 +66,12 @@ public static partial class XsdRuleCodes
     /// <summary>XSD 1.1 construct several substitution group heads is not allowed in strict 1.0 mode.</summary>
     public static readonly DiagnosticCode Strict10SubstitutionGroupList = new(4035);
 
+    /// <summary>XSD 1.1 construct the maxScale facet is not allowed in strict 1.0 mode.</summary>
+    public static readonly DiagnosticCode Strict10MaxScale = new(4036);
+
+    /// <summary>XSD 1.1 construct the minScale facet is not allowed in strict 1.0 mode.</summary>
+    public static readonly DiagnosticCode Strict10MinScale = new(4037);
+
     /// <summary>XSD 1.1 construct xs:assert is not supported yet.</summary>
     public static readonly DiagnosticCode NotYetSupportedAssert = new(4060);
 
@@ -281,6 +287,22 @@ public static partial class XsdRuleCodes
             XsdRuleKind.Strict10Rejection,
             XsdVersionMask.V10,
             "Structures 1.1, 3.3.2"
+        ),
+        new(
+            Strict10MaxScale,
+            "strict10-max-scale",
+            "XSD 1.1 construct the maxScale facet is not allowed in strict 1.0 mode",
+            XsdRuleKind.Strict10Rejection,
+            XsdVersionMask.V10,
+            "W3C note on xs:precisionDecimal, maxScale"
+        ),
+        new(
+            Strict10MinScale,
+            "strict10-min-scale",
+            "XSD 1.1 construct the minScale facet is not allowed in strict 1.0 mode",
+            XsdRuleKind.Strict10Rejection,
+            XsdVersionMask.V10,
+            "W3C note on xs:precisionDecimal, minScale"
         ),
         new(
             NotYetSupportedAssert,

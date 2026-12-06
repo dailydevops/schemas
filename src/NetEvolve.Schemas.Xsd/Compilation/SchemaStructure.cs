@@ -23,7 +23,7 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 internal static class SchemaStructure
 {
     private const string Facets =
-        "(minExclusive|minInclusive|maxExclusive|maxInclusive|totalDigits|fractionDigits|length|minLength|maxLength|enumeration|whiteSpace|pattern|assertion|explicitTimezone)";
+        "(minExclusive|minInclusive|maxExclusive|maxInclusive|totalDigits|fractionDigits|length|minLength|maxLength|enumeration|whiteSpace|pattern|assertion|explicitTimezone|maxScale|minScale)";
     private const string Attributes = "(attribute|attributeGroup)* anyAttribute? assert*";
     private const string Particles = "(group|all|choice|sequence)?";
 
@@ -46,6 +46,8 @@ internal static class SchemaStructure
         "maxInclusive",
         "totalDigits",
         "fractionDigits",
+        "maxScale",
+        "minScale",
         "length",
         "minLength",
         "maxLength",

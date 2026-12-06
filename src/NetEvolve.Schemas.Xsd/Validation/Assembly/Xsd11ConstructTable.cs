@@ -1,43 +1,35 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 
-using System;
 using System.Collections.Generic;
-using NetEvolve.Schemas.Xml.Datatypes.Contracts;
-using NetEvolve.Schemas.Xml.Datatypes.Core;
-using NetEvolve.Schemas.Xsd.Compilation;
-using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Diagnostics;
-using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.Versioning.Constructs;
 
 /// <summary>
 /// The one table of the XSD 1.1 constructs that the assembled validator does not support yet (design #146 DP-16). Under the
-/// default version every occurrence is a located schema error, so no schema is silently read with 1.0 semantics; XSD-78 (#360)
-/// removes a row together with its tests when it implements the construct. The <c>assert</c> element of a complex type, the
+/// default version every occurrence would be a located schema error, so no schema is silently read with 1.0 semantics; XSD-78 (#360)
+/// removes a row together with its tests when it implements the construct. Every construct is wired now, so the table is empty
+/// and stays as the gate for a construct that a later XSD version adds. The <c>assert</c> element of a complex type, the
 /// <c>assertion</c> facet of a simple type, the <c>explicitTimezone</c> facet, the <see langword="override"/> element, the type
 /// <c>alternative</c>, and the <c>openContent</c> and <c>defaultOpenContent</c> elements (#1424) are wired (they have no row), and so are the <c>inheritable</c> and <c>xpathDefaultNamespace</c> attributes, the
 /// <c>targetNamespace</c> attribute of a local declaration, the <see langword="ref"/> attribute of an identity constraint, the
 /// <c>notNamespace</c> and <c>notQName</c> attributes of a wildcard, the <c>defaultAttributes</c> and <c>defaultAttributesApply</c> attributes, and a list of substitution group heads (XSD-78, #360).
 /// </summary>
 /// <remarks>
-/// The rows of the strict 1.0 table (<see cref="Strict10ConstructTable"/>) are the first rows; their not-yet-supported code is the
-/// strict code plus 40, the offset that the rule codes share (NES4020 and NES4060). One construct has no strict 1.0 row because
-/// it is a rule of a value, not of a name: the datatype <c>xs:precisionDecimal</c>, a name that exists in 1.1 but not in the registry of the datatypes yet (DEF-52, #64). The type <c>xs:error</c> is registered with the built-in types of XSD 1.1 and has no row (#1431).
+/// The rows of the strict 1.0 table (<see cref="Strict10ConstructTable"/>) would be the first rows; their not-yet-supported code is the
+/// strict code plus 40, the offset that the rule codes share (NES4020 and NES4060). The datatype <c>xs:precisionDecimal</c> (NES4076, #64)
+/// and the datatype <c>xs:error</c> (NES4077, #1431) are registered with the built-in types of XSD 1.1 and have no row; the two codes stay
+/// in the rule catalog, retired, because the catalog is part of the public contract.
 /// Conditional inclusion (<c>vc:</c> attributes) is applied before the gate sees a document, so a construct inside an excluded block is not reported.
 /// </remarks>
 internal static class Xsd11ConstructTable
 {
     private const int NotYetSupportedOffset = 40;
 
-    private static readonly SchemaNamespaceScope NoNamespace = new(string.Empty, false);
-
-    private static readonly string[] TypeAttributes = ["type", "base", "itemType", "memberTypes"];
-
     internal static IReadOnlyList<Xsd11Construct> Entries { get; } = Create();
 
     private static List<Xsd11Construct> Create()
     {
-        var entries = new List<Xsd11Construct>(Strict10ConstructTable.Entries.Count + 1);
+        var entries = new List<Xsd11Construct>(Strict10ConstructTable.Entries.Count);
         foreach (var strict in Strict10ConstructTable.Entries)
         {
             if (
@@ -55,6 +47,8 @@ internal static class Xsd11ConstructTable
                         is "assert"
                             or "assertion"
                             or "explicitTimezone"
+                            or "maxScale"
+                            or "minScale"
                             or "override"
                             or "alternative"
                             or "openContent"
@@ -75,33 +69,6 @@ internal static class Xsd11ConstructTable
             );
         }
 
-        entries.Add(
-            new Xsd11Construct(
-                true,
-                TypeAttributes,
-                XsdRuleLookup.Find(XsdRuleCodes.NotYetSupportedPrecisionDecimal),
-                valueMatches: static (node, value) => NamesXsType(node, value, "precisionDecimal")
-            )
-        );
-
         return entries;
-    }
-
-    private static bool NamesXsType(SchemaSyntaxNode node, string value, string localName)
-    {
-        var cursor = new XsdListCursor(new TextRange(0, value.Length));
-        while (cursor.TryNext(value.AsSpan(), out var range))
-        {
-            if (
-                NoNamespace.TryResolve(node, range.Slice(value.AsSpan()), out var name)
-                && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
-                && string.Equals(name.LocalName, localName, StringComparison.Ordinal)
-            )
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

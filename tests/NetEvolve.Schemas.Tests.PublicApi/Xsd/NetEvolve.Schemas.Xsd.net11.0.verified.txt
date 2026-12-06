@@ -255,6 +255,8 @@ namespace NetEvolve.Schemas.Xsd
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10IdentityConstraintRef;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10Inheritable;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10LocalTargetNamespace;
+        public static readonly NetEvolve.Schemas.DiagnosticCode Strict10MaxScale;
+        public static readonly NetEvolve.Schemas.DiagnosticCode Strict10MinScale;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10NotNamespace;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10NotQName;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10OpenContent;

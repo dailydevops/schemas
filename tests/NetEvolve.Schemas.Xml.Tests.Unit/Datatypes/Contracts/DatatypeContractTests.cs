@@ -170,7 +170,7 @@ public class DatatypeContractTests
     }
 
     [Test]
-    public async Task FacetKind_ListsTheTwelveFacetsOfXsd10AndTheTwoOfXsd11()
+    public async Task FacetKind_ListsTheTwelveFacetsOfXsd10AndTheFourOfXsd11()
     {
         string[] expected =
         [
@@ -188,6 +188,8 @@ public class DatatypeContractTests
             "FractionDigits",
             "Assertions",
             "ExplicitTimezone",
+            "MaxScale",
+            "MinScale",
         ];
         var names = new List<string>(Enum.GetNames<FacetKind>());
         names.Remove("None");
