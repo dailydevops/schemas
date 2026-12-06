@@ -95,6 +95,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var settings = new BuildSettings(
             string.Empty,
             new Dictionary<string, string>(),
@@ -188,6 +189,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         principal = [];
         systemId = null;
         XPathNode root;
