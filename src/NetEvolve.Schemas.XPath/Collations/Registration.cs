@@ -30,5 +30,10 @@ internal static class Registration
         builder.Add(new CompareFunction());
         builder.Add(new CodepointEqualFunction());
         builder.Add(new DefaultCollationFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("compare", "xs:integer?");
+        builder.Declare("codepoint-equal", "xs:boolean?");
+        builder.Declare("default-collation", "xs:string");
     }
 }

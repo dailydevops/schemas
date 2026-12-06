@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Casting.Core;
 
+using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -28,6 +30,14 @@ internal static class CastingRegistration
         XdmTypeId.XsInteger,
         XdmTypeId.Boolean,
     ];
+
+    // The item type of each list type that has a constructor function.
+    private static readonly Dictionary<string, string> ListItemTypes = new(StringComparer.Ordinal)
+    {
+        ["ENTITIES"] = "ENTITY",
+        ["IDREFS"] = "IDREF",
+        ["NMTOKENS"] = "NMTOKEN",
+    };
 
     // The conversion into each target type.
     private static readonly CastConversion[] Conversions =
@@ -83,16 +93,20 @@ internal static class CastingRegistration
         CastingCatalog.Default.Stage(RegisterRows);
         FunctionCatalog.Default.Stage(static builder =>
         {
+            // The constructor xs:T($arg as xs:anyAtomicType?) returns xs:T?; a list type returns a sequence of its item type.
             foreach (var function in ConstructorFunctions.Create(CastingCatalog.Default.Table))
             {
                 builder.Add(function);
+                builder.Declare(function.Name.LocalName, $"xs:{function.Name.LocalName}?");
             }
 
             builder.Add(ConstructorFunction.Numeric(CastingCatalog.Default.Table));
+            builder.Declare("numeric", "xs:numeric?");
 
             foreach (var function in ListConstructorFunction.Create(CastingCatalog.Default.Table))
             {
                 builder.Add(function);
+                builder.Declare(function.Name.LocalName, $"xs:{ListItemTypes[function.Name.LocalName]}*");
             }
         });
     }

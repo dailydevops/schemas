@@ -30,5 +30,11 @@ internal static class Registration
         builder.Add(new JsonToXmlFunction(withOptions: true));
         builder.Add(new XmlToJsonFunction(withOptions: false));
         builder.Add(new XmlToJsonFunction(withOptions: true));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("json-doc", "item()?");
+        builder.Declare("parse-json", "item()?");
+        builder.Declare("json-to-xml", "document-node()?");
+        builder.Declare("xml-to-json", "xs:string?");
     }
 }

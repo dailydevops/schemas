@@ -43,5 +43,19 @@ internal static class Registration
         builder.Add(new ElementWithIdFunction());
         builder.Add(new UnparsedEntityFunction(false));
         builder.Add(new UnparsedEntityFunction(true));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("doc", "document-node()?");
+        builder.Declare("doc-available", "xs:boolean");
+        builder.Declare("collection", "item()*");
+        builder.Declare("uri-collection", "xs:anyURI*");
+        builder.Declare("unparsed-text", "xs:string?");
+        builder.Declare("unparsed-text-available", "xs:boolean");
+        builder.Declare("unparsed-text-lines", "xs:string*");
+        builder.Declare("id", "element()*");
+        builder.Declare("idref", "node()*");
+        builder.Declare("element-with-id", "element()*");
+        builder.Declare("unparsed-entity-uri", "xs:anyURI");
+        builder.Declare("unparsed-entity-public-id", "xs:string?");
     }
 }

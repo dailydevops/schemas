@@ -74,5 +74,8 @@ internal static class Registration
         builder.Declare("reverse", "item()*");
         builder.Declare("unordered", "item()*");
         builder.Declare("trace", "item()*");
+
+        // fn:error returns none in the specification; the notation has no such type, so item()* is declared explicitly.
+        builder.Declare("error", "item()*");
     }
 }

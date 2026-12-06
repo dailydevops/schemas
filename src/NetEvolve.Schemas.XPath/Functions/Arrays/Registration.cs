@@ -47,5 +47,25 @@ internal static class Registration
         builder.Add(new ArrayFunction("for-each-pair", 3, [One, One, One], ArrayBodies.ForEachPair));
         builder.Add(new ArrayFunction("sort", 1, [One, Collation, One], ArrayBodies.Sort));
         builder.Add(new ArrayFunction("flatten", 1, [Items], ArrayBodies.Flatten));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("append", "array(*)");
+        builder.Declare("filter", "array(*)");
+        builder.Declare("flatten", "item()*");
+        builder.Declare("fold-left", "item()*");
+        builder.Declare("fold-right", "item()*");
+        builder.Declare("for-each", "array(*)");
+        builder.Declare("for-each-pair", "array(*)");
+        builder.Declare("get", "item()*");
+        builder.Declare("head", "item()*");
+        builder.Declare("insert-before", "array(*)");
+        builder.Declare("join", "array(*)");
+        builder.Declare("put", "array(*)");
+        builder.Declare("remove", "array(*)");
+        builder.Declare("reverse", "array(*)");
+        builder.Declare("size", "xs:integer");
+        builder.Declare("sort", "array(*)");
+        builder.Declare("subarray", "array(*)");
+        builder.Declare("tail", "array(*)");
     }
 }

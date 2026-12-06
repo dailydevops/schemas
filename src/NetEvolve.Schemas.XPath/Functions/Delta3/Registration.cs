@@ -43,5 +43,21 @@ internal static class Registration
         builder.Add(new EnvironmentFunction(all: false));
         builder.Add(new EnvironmentFunction(all: true));
         builder.Add(new TransformFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("head", "item()?");
+        builder.Declare("tail", "item()*");
+        builder.Declare("innermost", "node()*");
+        builder.Declare("outermost", "node()*");
+        builder.Declare("path", "xs:string?");
+        builder.Declare("has-children", "xs:boolean");
+        builder.Declare("contains-token", "xs:boolean");
+        builder.Declare("collation-key", "xs:base64Binary");
+        builder.Declare("parse-xml", "document-node(element())?");
+        builder.Declare("parse-xml-fragment", "document-node()?");
+        builder.Declare("serialize", "xs:string");
+        builder.Declare("environment-variable", "xs:string?");
+        builder.Declare("available-environment-variables", "xs:string*");
+        builder.Declare("transform", "map(xs:string, item()*)");
     }
 }

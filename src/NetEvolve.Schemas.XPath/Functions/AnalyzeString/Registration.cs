@@ -25,5 +25,8 @@ internal static class Registration
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Add(new AnalyzeStringFunction(PatternCache.Shared));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("analyze-string", "element(Q{http://www.w3.org/2005/xpath-functions}analyze-string-result)");
     }
 }

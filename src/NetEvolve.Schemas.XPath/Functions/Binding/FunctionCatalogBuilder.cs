@@ -6,8 +6,6 @@ using System.Collections.Generic;
 /// <summary>What a registration file receives: it adds the functions of its group, and nothing else.</summary>
 internal sealed class FunctionCatalogBuilder
 {
-    private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
-
     private readonly List<XPathFunction> _functions = [];
 
     // The index of the first function of the group that is registering, so that a declaration never reaches the function of another group.
@@ -28,7 +26,7 @@ internal sealed class FunctionCatalogBuilder
     }
 
     /// <summary>Declares the result type of the functions that the running group has added so far, for the arities they share with the range.</summary>
-    /// <param name="localName">The local name of the function in the function namespace.</param>
+    /// <param name="localName">The local name of the function; a group does not mix two functions of one local name in different namespaces.</param>
     /// <param name="result">The result type in the notation of the Functions and Operators, for example <c>xs:string?</c>.</param>
     /// <param name="minArity">The smallest number of arguments the declaration covers.</param>
     /// <param name="maxArity">The largest number of arguments the declaration covers; <see cref="int.MaxValue"/> covers every further arity.</param>
@@ -46,11 +44,7 @@ internal sealed class FunctionCatalogBuilder
             var function = _functions[i];
             var from = Math.Max(minArity, function.MinArity);
             var to = Math.Min(maxArity, function.MaxArity);
-            if (
-                from <= to
-                && string.Equals(function.Name.LocalName, localName, StringComparison.Ordinal)
-                && string.Equals(function.Name.NamespaceName, FunctionNamespace, StringComparison.Ordinal)
-            )
+            if (from <= to && string.Equals(function.Name.LocalName, localName, StringComparison.Ordinal))
             {
                 function.DeclareResult(from, to, type);
                 matched = true;
@@ -59,7 +53,7 @@ internal sealed class FunctionCatalogBuilder
 
         if (!matched)
         {
-            throw new InvalidOperationException($"The group has no function fn:{localName} for the arity range.");
+            throw new InvalidOperationException($"The group has no function {localName} for the arity range.");
         }
     }
 
