@@ -172,4 +172,102 @@ public class StaticTypeEnvironmentTests
 
         await Assert.That(env.Convert(Type("attribute(a)")).ToString()).DoesNotContain(Ns);
     }
+
+    [Test]
+    public async Task Bind_HidesADeclaredVariableUntilReleased()
+    {
+        var env = Env();
+        var count = env.BoundCount;
+
+        env.Bind(Qualified("arr"), Env().Convert(Type("xs:string")));
+        await Assert.That(env.VariableType(Qualified("arr")).ToString()).IsEqualTo("xs:string");
+
+        env.Release(count);
+        await Assert.That(env.VariableType(Qualified("arr")).ToString()).IsEqualTo("array(xs:integer)");
+    }
+
+    [Test]
+    public async Task Bind_InnerBindingWinsOverTheOuterOne()
+    {
+        var env = Env();
+        env.Bind(Qualified("x"), env.Convert(Type("xs:string")));
+        env.Bind(Qualified("x"), env.Convert(Type("xs:integer")));
+
+        await Assert.That(env.VariableType(Qualified("x")).ToString()).IsEqualTo("xs:integer");
+    }
+
+    [Test]
+    public async Task Bind_NameWithAnUnknownPrefix_IsIgnored()
+    {
+        var env = Env();
+
+        env.Bind(Qualified("zz", "x"), env.Convert(Type("xs:string")));
+
+        await Assert.That(env.BoundCount).IsEqualTo(0);
+    }
+
+    [Test]
+    public void Bind_NullArguments_Throw()
+    {
+        var env = Env();
+
+        Assert.Throws<ArgumentNullException>(() => env.Bind(null!, Any()));
+        Assert.Throws<ArgumentNullException>(() => env.Bind(Qualified("x"), null!));
+    }
+
+    [Test]
+    public void Release_CountOutsideTheOpenBindings_Throws()
+    {
+        var env = Env();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => env.Release(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => env.Release(1));
+    }
+
+    [Test]
+    public void NodeTestItem_NullTest_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => Env().NodeTestItem(Axis.Child, null!));
+
+    [Test]
+    [Arguments("t:e", "child", "element(Q{urn:test}e)")]
+    [Arguments("t:e", "attribute", "attribute(Q{urn:test}e)")]
+    [Arguments("zz:e", "child", "element(*)")]
+    [Arguments("zz:e", "attribute", "attribute(*)")]
+    [Arguments("t:*", "child", "element(*)")]
+    [Arguments("*:e", "child", "element(*)")]
+    [Arguments("*", "namespace", "namespace-node()")]
+    [Arguments("e", "namespace", "namespace-node()")]
+    public async Task NodeTestItem_NameTest_GivesThePrincipalNodeKindOfTheAxis(
+        string test,
+        string axisName,
+        string expected
+    )
+    {
+        var axis = Enum.Parse<Axis>(axisName, ignoreCase: true);
+        var step = (AxisStep)Parse(axisName + "::" + test);
+
+        await Assert.That(Env().NodeTestItem(axis, step.Test).ToString()).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("node()", "child", "node()")]
+    [Arguments("node()", "attribute", "attribute(*)")]
+    [Arguments("node()", "namespace", "namespace-node()")]
+    [Arguments("text()", "child", "text()")]
+    [Arguments("element(t:e)", "child", "element(Q{urn:test}e)")]
+    [Arguments("element(zz:e)", "child", "element(*)")]
+    public async Task NodeTestItem_KindTest_GivesTheKindOfTheTest(string test, string axisName, string expected)
+    {
+        var axis = Enum.Parse<Axis>(axisName, ignoreCase: true);
+        var step = (AxisStep)Parse(axisName + "::" + test);
+
+        await Assert.That(Env().NodeTestItem(axis, step.Test).ToString()).IsEqualTo(expected);
+    }
+
+    private static NetEvolve.Schemas.XPath.Types.StaticTypes.StaticType Any() =>
+        NetEvolve.Schemas.XPath.Types.StaticTypes.StaticType.AnyItems;
+
+    private static QualifiedName Qualified(string local) => QName(local);
+
+    private static QualifiedName Qualified(string prefix, string local) => QName(prefix + ":" + local);
 }
