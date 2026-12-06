@@ -288,6 +288,21 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             );
         }
 
+        // Structures 1.1, 3.4.2.3.3 (bug 15629): complexContent cannot extend a type that has simple content; XSD 1.0 let it through.
+        if (
+            _context.Version == XsdVersion.V11
+            && method == XsdDerivationMethod.Extension
+            && baseType is ComplexTypeDefinition { ContentKind: ComplexContentKind.Simple }
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.CosCtExtends,
+                complexContent.Location,
+                "A complexContent extension cannot have a base type with simple content.",
+                "cos-ct-extends.1.4"
+            );
+        }
+
         content = ReadContent(derivation, unit);
         var uses = ReadUses(derivation, unit, baseType, out var wildcard);
         uses = WithDefaults(typeNode, unit, uses, ref wildcard);
