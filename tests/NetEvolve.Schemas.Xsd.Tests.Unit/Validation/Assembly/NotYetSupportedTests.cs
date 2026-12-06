@@ -1,7 +1,6 @@
 ﻿namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Assembly;
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
@@ -10,56 +9,11 @@ using NetEvolve.Schemas.Xsd.Versioning.Constructs;
 using XsdVersion = NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion;
 
 /// <summary>
-/// Under the default builder every XSD 1.1 construct of the table of #242 and the value construct that no row of that
-/// table names yields its coded not-yet-supported schema error and never a silent pass (design #146 DP-16).
+/// Every XSD 1.1 construct of the table of #242 and the datatypes <c>xs:precisionDecimal</c> and <c>xs:error</c> are wired, so the
+/// table of not-yet-supported constructs is empty (#1431); these tests pin that and the look-alike names that must not be reported.
 /// </summary>
 public class NotYetSupportedTests
 {
-    private static readonly Dictionary<string, (string Body, string Attributes, int Code)> Constructs = new(
-        StringComparer.Ordinal
-    )
-    {
-        ["precisionDecimal"] = (
-            "<xs:simpleType name=\"s\"><xs:restriction base=\"xs:precisionDecimal\"/></xs:simpleType>",
-            "",
-            4076
-        ),
-    };
-
-    public static IEnumerable<Func<string>> Names() => Constructs.Keys.Select(k => (Func<string>)(() => k));
-
-    [Test]
-    [MethodDataSource(nameof(Names))]
-    public async Task Build_Version11_YieldsTheCodedNotYetSupportedError(string name)
-    {
-        var (body, attributes, code) = Constructs[name];
-
-        var exception = BuildFailure(body, attributes, XsdVersion.V11);
-
-        var matches = exception.Issues.Where(i => i.Code.Number == code).ToArray();
-        await Assert.That(matches.Length).IsGreaterThanOrEqualTo(1);
-        await Assert.That(matches[0].Severity).IsEqualTo(IssueSeverity.Error);
-        await Assert.That(matches[0].Location.Line).IsGreaterThan(0);
-        await Assert.That(matches[0].Location.Source).IsEqualTo(AssemblyFixture.SchemaId);
-        await Assert.That(matches[0].Message).Contains("not supported yet");
-    }
-
-    [Test]
-    [MethodDataSource(nameof(Names))]
-    public async Task Build_Version11_RaisesNoCascadeOfUnrelatedErrors(string name)
-    {
-        var (body, attributes, code) = Constructs[name];
-
-        var exception = BuildFailure(body, attributes, XsdVersion.V11);
-
-        // The gate stops the pipeline before any component is built (DP-16), so only the gate (and the structure of the document) report.
-        await Assert.That(exception.Issues.Any(i => i.Code.Number == code)).IsTrue();
-        await Assert
-            .That(exception.Issues.Any(i => i.Code == XsdRuleCodes.SrcResolve))
-            .IsFalse()
-            .Because("a gate error ends the run before the references are resolved");
-    }
-
     [Test]
     public async Task Table_EveryRowOfTheStrict10TableHasANotYetSupportedCounterpart()
     {
@@ -86,6 +40,8 @@ public class NotYetSupportedTests
                             "assert"
                             or "assertion"
                             or "explicitTimezone"
+                            or "maxScale"
+                            or "minScale"
                             or "override"
                             or "alternative"
                             or "openContent"
@@ -98,9 +54,7 @@ public class NotYetSupportedTests
         }
 
         await Assert.That(counterparts.Distinct().Count()).IsEqualTo(counterparts.Length);
-        await Assert
-            .That(Constructs.Values.Select(c => c.Code).OrderBy(code => code))
-            .IsEquivalentTo(counterparts.OrderBy(code => code));
+        await Assert.That(counterparts).IsEmpty();
     }
 
     [Test]
@@ -124,7 +78,7 @@ public class NotYetSupportedTests
     }
 
     [Test]
-    public async Task Build_Version11_AnIncludedDocumentWithAConstructIsReported()
+    public async Task Build_Version11_AnIncludedDocumentWithPrecisionDecimal_Builds()
     {
         var included = AssemblyFixture.WrapSchema(
             "<xs:simpleType name=\"s\"><xs:restriction base=\"xs:precisionDecimal\"/></xs:simpleType>"
@@ -132,11 +86,13 @@ public class NotYetSupportedTests
         var root = AssemblyFixture.WrapSchema("<xs:include schemaLocation=\"inc.xsd\"/>");
         var resolver = new MapResolver().Add("file:///inc.xsd", included);
 
-        var exception = AssemblyFixture.Failure(() =>
-            SchemaValidator.ForXsd().WithResolver(resolver).AddSchema(root.AsMemory(), AssemblyFixture.SchemaId).Build()
-        );
+        var validator = await SchemaValidator
+            .ForXsd()
+            .WithResolver(resolver)
+            .AddSchema(root.AsMemory(), AssemblyFixture.SchemaId)
+            .BuildAsync(System.Threading.CancellationToken.None);
 
-        await Assert.That(exception.Issues.Any(i => i.Code == XsdRuleCodes.NotYetSupportedPrecisionDecimal)).IsTrue();
+        await Assert.That(validator).IsNotNull();
     }
 
     [Test]

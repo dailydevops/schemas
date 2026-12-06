@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Pattern;
 using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+using NetEvolve.Schemas.Xml.Datatypes.PrecisionDecimal;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Regex.Parsing;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -216,6 +217,7 @@ internal static class FacetFactory
             FacetKind.WhiteSpace => WhiteSpace(declaration.Value),
             FacetKind.Length or FacetKind.MinLength or FacetKind.MaxLength => Length(declaration, facts),
             FacetKind.TotalDigits or FacetKind.FractionDigits => Digits(declaration, facts),
+            FacetKind.MaxScale or FacetKind.MinScale => Scale(declaration, facts),
             FacetKind.MaxInclusive or FacetKind.MaxExclusive or FacetKind.MinExclusive or FacetKind.MinInclusive =>
                 Bound(declaration, facts),
             FacetKind.ExplicitTimezone => ExplicitTimezone(declaration.Value),
@@ -234,6 +236,7 @@ internal static class FacetFactory
             : item.Descriptor switch
             {
                 IDatatypeDescriptor<XsdDecimal> t => ListEnumeration(values, t),
+                IDatatypeDescriptor<XsdPrecisionDecimal> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<XsdInteger> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<float> t => ListEnumeration(values, t),
                 IDatatypeDescriptor<double> t => ListEnumeration(values, t),
@@ -292,6 +295,7 @@ internal static class FacetFactory
         type switch
         {
             IDatatypeDescriptor<XsdDecimal> t => Enumeration(values, t),
+            IDatatypeDescriptor<XsdPrecisionDecimal> t => Enumeration(values, t),
             IDatatypeDescriptor<XsdInteger> t => Enumeration(values, t),
             IDatatypeDescriptor<float> t => Enumeration(values, t),
             IDatatypeDescriptor<double> t => Enumeration(values, t),
@@ -397,10 +401,34 @@ internal static class FacetFactory
         };
     }
 
+    private static IFacet? Scale(FacetDeclaration declaration, FacetBase? facts)
+    {
+        if (facts?.Descriptor is not IDatatypeDescriptor<XsdPrecisionDecimal>)
+        {
+            return null;
+        }
+
+        // The check has accepted an xs:integer: the sign, if any, comes first, and a value beyond the int range clamps.
+        var text = declaration.Value.Trim(' ', '\t', '\r', '\n');
+        var negative = text.Length > 0 && text[0] == '-';
+        if (!TryInt(negative ? text.Substring(1) : text, out var magnitude))
+        {
+            return null;
+        }
+
+        var value = negative ? -magnitude : magnitude;
+        return declaration.Kind == FacetKind.MaxScale ? new MaxScaleFacet(value) : new MinScaleFacet(value);
+    }
+
     private static IFacet? Digits(FacetDeclaration declaration, FacetBase? facts)
     {
         if (
-            facts?.Descriptor is not (IDatatypeDescriptor<XsdDecimal> or IDatatypeDescriptor<XsdInteger>)
+            facts?.Descriptor
+                is not (
+                    IDatatypeDescriptor<XsdDecimal>
+                    or IDatatypeDescriptor<XsdInteger>
+                    or IDatatypeDescriptor<XsdPrecisionDecimal>
+                )
             || !TryInt(declaration.Value, out var value)
         )
         {
@@ -412,13 +440,14 @@ internal static class FacetFactory
             return value > 0 ? new TotalDigitsFacet(value) : null;
         }
 
-        return new FractionDigitsFacet(value);
+        return facts.Descriptor is IDatatypeDescriptor<XsdPrecisionDecimal> ? null : new FractionDigitsFacet(value);
     }
 
     private static IFacet? Bound(FacetDeclaration declaration, FacetBase? facts) =>
         facts?.Descriptor switch
         {
             IDatatypeDescriptor<XsdDecimal> type => Bound(declaration, type),
+            IDatatypeDescriptor<XsdPrecisionDecimal> type => Bound(declaration, type),
             IDatatypeDescriptor<XsdInteger> type => Bound(declaration, type),
             IDatatypeDescriptor<float> type => Bound(declaration, type),
             IDatatypeDescriptor<double> type => Bound(declaration, type),

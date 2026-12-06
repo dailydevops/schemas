@@ -17,7 +17,7 @@ internal readonly struct FacetDeclaration
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)kind, (int)FacetKind.Length);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)FacetKind.ExplicitTimezone);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)kind, (int)FacetKind.MinScale);
         ArgumentNullException.ThrowIfNull(value);
 
         Kind = kind;
