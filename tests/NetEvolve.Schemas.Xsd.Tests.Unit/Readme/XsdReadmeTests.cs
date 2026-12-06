@@ -11,6 +11,7 @@ using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Context;
 
 // The regions between the sample markers are the code blocks of src/NetEvolve.Schemas.Xsd/README.md, character for character.
 public class XsdReadmeTests
@@ -174,6 +175,48 @@ public class XsdReadmeTests
         await Assert.That(annotation.TypeName.IsAnonymous).IsTrue();
         await Assert.That(order.FirstAttribute.IsSpecified).IsFalse();
         await Assert.That(order.FirstAttribute.StringValue).IsEqualTo("3");
+    }
+
+    [Test]
+    public async Task SchemaAwareXPathSample_CountsTheSharesThatAreSmallPercents(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:types"
+                       targetNamespace="urn:example:types" elementFormDefault="qualified">
+              <xs:simpleType name="SmallPercent">
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="0"/>
+                  <xs:maxInclusive value="10"/>
+                </xs:restriction>
+              </xs:simpleType>
+              <xs:element name="root">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="share" type="xs:integer" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:schema>
+            """;
+        var validator = await SchemaValidator.ForXsd().AddSchema(schema.AsMemory()).BuildAsync(cancellationToken);
+        var tree = XmlDocumentLoader.Load(
+            "<root xmlns='urn:example:types'><share>5</share><share>50</share></root>".AsSpan()
+        );
+
+        // <sample>
+        var context = XPathStaticContext.Default.ToBuilder().WithNamespace("t", "urn:example:types").Build();
+
+        var outcome = validator.ValidateAndQuery(
+            tree,
+            "count(/t:root/t:share[. castable as t:SmallPercent])",
+            context,
+            cancellationToken
+        );
+        // </sample>
+
+        await Assert.That(outcome.IsEvaluated).IsTrue();
+        await Assert.That(outcome.Value[0].TryGetInteger(out var count) ? count : -1).IsEqualTo(1L);
     }
 
     [Test]

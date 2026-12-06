@@ -68,6 +68,12 @@ namespace NetEvolve.Schemas.Xsd
         public static bool operator !=(NetEvolve.Schemas.Xsd.XsdAnnotation left, NetEvolve.Schemas.Xsd.XsdAnnotation right) { }
         public static bool operator ==(NetEvolve.Schemas.Xsd.XsdAnnotation left, NetEvolve.Schemas.Xsd.XsdAnnotation right) { }
     }
+    public sealed class XsdQueryResult
+    {
+        public bool IsEvaluated { get; }
+        public NetEvolve.Schemas.Xsd.XsdAnnotatedResult Validation { get; }
+        public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Value { get; }
+    }
     public sealed class XsdRule
     {
         public NetEvolve.Schemas.DiagnosticCode Code { get; }
@@ -315,5 +321,10 @@ namespace NetEvolve.Schemas.Xsd
         V10 = 1,
         V11 = 2,
         All = 3,
+    }
+    public static class XsdXPathExtensions
+    {
+        public static NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider ToXPathSchemaProvider(this NetEvolve.Schemas.IXsdValidator validator) { }
+        public static NetEvolve.Schemas.Xsd.XsdQueryResult ValidateAndQuery(this NetEvolve.Schemas.IXsdValidator validator, NetEvolve.Schemas.Xml.Contracts.XmlTree document, string expression, NetEvolve.Schemas.XPath.Context.XPathStaticContext? context = null, System.Threading.CancellationToken cancellationToken = default) { }
     }
 }

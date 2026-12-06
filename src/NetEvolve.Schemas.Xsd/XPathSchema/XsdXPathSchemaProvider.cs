@@ -1,0 +1,49 @@
+namespace NetEvolve.Schemas.Xsd.XPathSchema;
+
+using System;
+using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.Xsd.Components;
+using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
+using NetEvolve.Schemas.Xsd.Validation.Core;
+
+/// <summary>The simple types of a compiled schema set as an <see cref="IXPathSchemaProvider"/>.</summary>
+/// <remarks>
+/// The set is immutable and read from many threads, so the provider is thread-safe and answers the same for the same name for as long as
+/// it lives. It holds the set and the assessor only, so one provider per validator is shared and collects with it. Limitations: only named
+/// simple types are in scope; the built-in types of the XML Schema namespace are resolved by the XPath engine and are not found here.
+/// </remarks>
+internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider
+{
+    private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+
+    private readonly XsdSchemaSet _set;
+    private readonly ISimpleValueAssessor _assessor;
+
+    internal XsdXPathSchemaProvider(XsdSchemaSet set, ISimpleValueAssessor assessor)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        ArgumentNullException.ThrowIfNull(assessor);
+
+        _set = set;
+        _assessor = assessor;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetSimpleType(in XPathQName name, out IXPathSchemaType? type)
+    {
+        type = null;
+        if (
+            string.Equals(name.NamespaceName, SchemaNamespace, StringComparison.Ordinal)
+            || !_set.TryGet(XsdComponentKind.SimpleType, name, out var component)
+            || component is not SimpleTypeDefinition definition
+        )
+        {
+            return false;
+        }
+
+        type = new XsdXPathSimpleType(definition, _assessor);
+        return true;
+    }
+}
