@@ -316,9 +316,9 @@ XSD 1.1, under the default version:
 <!-- conformance:xsd11:begin -->
 | Part | Applicable | Passed | Known failures | Rate |
 | --- | --- | --- | --- | --- |
-| Schema tests | 15305 | 15270 | 35 | 99.7% |
-| Instance tests | 26235 | 26216 | 19 | 99.9% |
-| Both | 41540 | 41486 | 54 | 99.8% |
+| Schema tests | 15305 | 15273 | 32 | 99.7% |
+| Instance tests | 26235 | 26217 | 18 | 99.9% |
+| Both | 41540 | 41490 | 50 | 99.8% |
 <!-- conformance:xsd11:end -->
 
 The selection also leaves the excluded cases of XSD 1.1 out of these counts, for the same reasons as in XSD 1.0 and because the cases of the `xs:precisionDecimal` datatype wait for #64. The known failures of XSD 1.1 are listed with their reasons in `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTests/known-failures-11.txt` and `tests/NetEvolve.Schemas.Xsd.Tests.Integration/InstanceTests/known-failures-11.txt`; most of them are schema documents that the compilation accepts although the suite expects a schema error (further rules that the lists mark as not identified yet), the type `xs:error` (#1431), and the open content of a restriction that is checked against its base type (#762). The schema case `particlesK006` of `msMeta-Particles_w3c` stays in the schema list as a documented deviation: the restriction is valid by content model subsumption (XSD 1.1 Part 1, 3.9.6 and 3.4.6), and the suite expectation is inherited from XSD 1.0 (see `docs/xsd/system-xml-schema-deviations.md`). Because the 1.1 lists are not empty, the cases of XSD 1.1 do not all pass yet. A regression and an unexpected pass fail the run. To reproduce the numbers, run the conformance tests of the integration project on one leg, with a file in `GITHUB_STEP_SUMMARY` to receive the rows:
