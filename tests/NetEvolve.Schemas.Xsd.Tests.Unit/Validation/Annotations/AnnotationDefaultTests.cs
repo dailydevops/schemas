@@ -106,17 +106,18 @@ public class AnnotationDefaultTests
     [Test]
     [Arguments("<r>name</r>")]
     [Arguments("<r xmlns:p=\"urn:p\">p:name</r>")]
-    public async Task Annotation_QNameElement_KeepsTheValueAsUntypedAtomic(string xml)
+    public async Task Annotation_QNameElement_ResolvesTheValueWithTheNamespacesInScope(string xml)
     {
         var run = Run("QName", default, xml);
 
         var annotation = run.Annotation("r");
         var items = run.TypedValue(annotation);
 
-        // The lexical form needs the namespaces in scope of the node (#604), so the item stays untyped.
+        // The prefix is resolved against the namespaces in scope of the node (#604).
         await Assert.That(annotation.Validity).IsEqualTo(XsdValidity.Valid);
         await Assert.That(annotation.TypeName.LocalName).IsEqualTo("QName");
         await Assert.That(items.Length).IsEqualTo(1);
-        await Assert.That(items[0].TypeId).IsEqualTo(XdmTypeId.UntypedAtomic);
+        await Assert.That(items[0].TypeId).IsNotEqualTo(XdmTypeId.UntypedAtomic);
+        await Assert.That(items[0].TypeId).IsEqualTo(annotation.DataModelType);
     }
 }

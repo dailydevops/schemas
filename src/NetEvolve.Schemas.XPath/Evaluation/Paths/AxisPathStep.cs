@@ -194,12 +194,7 @@ internal class AxisPathStep : PathStep
             var current = XdmItem.FromNode(iterator.Current);
             if (
                 _typed is null
-                || _typed.Value.Matches(
-                    current,
-                    UntypedAnnotationSource.Instance,
-                    ref state.TypedTree,
-                    ref state.TypedMatcher
-                )
+                || _typed.Value.Matches(current, context.Annotations, ref state.TypedTree, ref state.TypedMatcher)
             )
             {
                 target.Add(current);
