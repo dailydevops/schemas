@@ -26,6 +26,23 @@ public class NamedReferenceTests
         await Assert.That(Run(expression)).IsEqualTo(expected);
     }
 
+    // XPath 3.0, 2: the URI of a Q{uri}local variable or parameter name is part of the name; it is not the null namespace.
+    [Test]
+    [Arguments("let $f := function($Q{''}a, $Q{http:}a) { $Q{''}a + $Q{http:}a } return $f(15, 27)", "integer:42")]
+    [Arguments("let $Q{t:e:s:t}f := function($a) { $a } return $Q{t:e:s:t}f(7)", "integer:7")]
+    [Arguments("let $Q{foo%20bar}a := 12, $Q{foo bar}a := 13 return $Q{foo%20bar}a + $Q{ foo bar }a", "integer:25")]
+    [Arguments("let $Q{$Q}a := 12, $Q{//}a := 13, $Q{*}a := 14 return $Q{$Q}a + $Q{//}a + $Q{*}a", "integer:39")]
+    public async Task ABracedVariableName_KeepsItsNamespaceUri(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+    }
+
     [Test]
     [Arguments("nosuch#1")]
     [Arguments("abs#5")]

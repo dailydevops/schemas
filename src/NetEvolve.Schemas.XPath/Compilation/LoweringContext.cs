@@ -220,6 +220,11 @@ internal sealed class LoweringContext
 
     private XPathQName Expand(QualifiedName name, string unprefixedNamespace)
     {
+        if (name.NamespaceUri is not null)
+        {
+            return new XPathQName(name.NamespaceUri, name.LocalName);
+        }
+
         if (name.Prefix is null)
         {
             return new XPathQName(unprefixedNamespace, name.LocalName);
