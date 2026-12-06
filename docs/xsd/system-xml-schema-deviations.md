@@ -52,7 +52,6 @@ The known-failures lists `tests/NetEvolve.Schemas.Xsd.Tests.Integration/SchemaTe
 | #1478 | 2 | bug(xsd): a substitution group member of a hinted schema that imports the head is not accepted |
 | #410 | 1 | feat(xml): support caller-selectable xml 1.1 name productions |
 | #1676 | 5 | feat(xsd): finish schemas with absent components (attributes, groups, XML namespace attributes, idB005) |
-| #1479 | 1 | bug(xsd): a schema location hint that comes after the first use of its namespace makes the instance invalid |
 
 ## Verdict differences: this library follows the specification
 
@@ -2033,7 +2032,7 @@ msMeta-Schema_w3c/1.0/schA8/schA8.i
 
 ### A schema location hint that comes after the first use of its namespace
 
-The hint comes after the first use of its namespace in the instance. This library reports that as an error, so the instance is invalid. System.Xml.Schema accepts the instance.
+The hint comes after the first use of its namespace in the instance. This library reports that as an error, so the instance is invalid. System.Xml.Schema accepts the instance. A hint that repeats an earlier hint of the run (same namespace and location) is ignored under XSD 1.0 as well, so it is no error; XSD 1.1 reports none of these.
 
 - Difference: InstanceVerdict `instance verdict: ours=Invalid, baseline=Valid` (2)
 - Specification: XSD 1.0 Part 1, 4.3.2 (the xsi:schemaLocation attribute is a hint that names the schema documents of the instance) and 5.2
