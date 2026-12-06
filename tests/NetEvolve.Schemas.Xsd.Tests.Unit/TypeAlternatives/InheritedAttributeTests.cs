@@ -103,7 +103,7 @@ public class InheritedAttributeTests
         var stack = new InheritedAttributes();
 
         _ = f.Enter(evaluator, table, stack, Attr.Of("kind", "wide", inheritable: true));
-        var child = f.Enter(evaluator, table, stack, Attr.Of("kind", "wide"));
+        var child = f.Enter(evaluator, table, stack, Attr.Of("kind", "narrow"));
         var grandchild = f.Enter(evaluator, table, stack);
 
         await Assert.That(child.Type).IsSameReferenceAs(f.Declared);
