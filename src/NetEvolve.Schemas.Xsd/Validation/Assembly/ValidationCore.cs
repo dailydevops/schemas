@@ -15,6 +15,7 @@ using NetEvolve.Schemas.Xml.Reader.Pipeline;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Assertions.Facet;
 using NetEvolve.Schemas.Xsd.Compilation;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -108,6 +109,9 @@ internal sealed class ValidationCore : IValidationCore
 
     /// <inheritdoc />
     public ISimpleValueAssessor Assessor => _assessor;
+
+    /// <summary>Gets the components of the compiled schema.</summary>
+    internal XsdSchemaSet Schema => _model.Schema;
 
     /// <inheritdoc />
     public ValidationResult ValidateTree(

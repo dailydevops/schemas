@@ -11,8 +11,9 @@ using NetEvolve.Schemas.Tests.Architecture.Schematron;
 /// <remarks>
 /// Limitations: the other families (Versioning, Elements, Attributes, ComplexTypes, Wildcards, Derivation, ContentModels,
 /// and so on) are constrained only by the rule that keeps them off the runtime validator. SimpleTypes, Assertions, and
-/// IdentityConstraints are exempt from that rule because their checks and listeners attach to the validator today, and Compilation
-/// because the composition root of the pipeline compiles the content models through the validation model (XSD-75).
+/// IdentityConstraints are exempt from that rule because their checks and listeners attach to the validator today, Compilation
+/// because the composition root of the pipeline compiles the content models through the validation model (XSD-75), and XPathSchema
+/// because the XPath adapter reads the datatype assessor of the validator.
 /// </remarks>
 internal static class XsdLayering
 {
@@ -47,7 +48,8 @@ internal static class XsdLayering
             "IdentityConstraints",
             "Assertions",
             "SimpleTypes",
-            "Compilation"
+            "Compilation",
+            "XPathSchema"
         ),
     ];
 }
