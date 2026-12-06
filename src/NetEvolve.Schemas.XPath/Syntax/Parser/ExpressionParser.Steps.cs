@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -257,9 +258,14 @@ internal ref partial struct ExpressionParser
         var name = CreateName(nameToken);
         Expect(XPathTokenKind.Hash);
         var arity = _current;
+        if (arity.Kind != XPathTokenKind.IntegerLiteral)
+        {
+            throw Unexpected();
+        }
+
+        // An integer literal that does not fit the supported arity range (int.MaxValue) is FOAR0002, not a syntax error.
         if (
-            arity.Kind != XPathTokenKind.IntegerLiteral
-            || !int.TryParse(
+            !int.TryParse(
                 TextOf(arity).ToString(),
                 System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture,
@@ -267,7 +273,11 @@ internal ref partial struct ExpressionParser
             )
         )
         {
-            throw Unexpected();
+            throw NetEvolve.Schemas.XPath.Errors.XPathErrors.Exception(
+                NetEvolve.Schemas.XPath.Errors.XPathErrorCodes.FOAR0002,
+                arity.Span.Offset,
+                arity.Span.Length
+            );
         }
 
         _ = Advance();
