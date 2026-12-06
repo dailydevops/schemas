@@ -20,10 +20,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class XsltUserFunction : XPathFunction
 {
+    private readonly string _owner;
     private XsltResolvedFunction? _resolved;
 
-    internal XsltUserFunction(XPathQName name, int arity)
-        : base(name, arity, arity, []) { }
+    /// <summary>Creates the signature of a function.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <param name="owner">The owner that declared the function, which a call finds it by (DEF-13); empty for the principal module.</param>
+    internal XsltUserFunction(XPathQName name, int arity, string owner = "")
+        : base(name, arity, arity, []) => _owner = owner;
 
     // The runs of one validator share one table, so the last resolution serves them; a run of another table replaces it (a benign race).
     private bool TryResolve(XsltFunctionHost host, out XsltFunctionComponent function)
@@ -35,7 +40,7 @@ internal sealed class XsltUserFunction : XPathFunction
             return true;
         }
 
-        if (!host.Table.TryGet(Name, MinArity, out function))
+        if (!host.Table.TryGet(Name, MinArity, out function, _owner))
         {
             return false;
         }

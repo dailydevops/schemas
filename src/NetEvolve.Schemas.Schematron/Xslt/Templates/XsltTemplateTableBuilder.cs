@@ -11,7 +11,10 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 internal sealed class XsltTemplateTableBuilder
 {
-    private readonly Dictionary<XPathQName, (XsltTemplateComponent Template, int Precedence)> _byName = [];
+    private readonly Dictionary<
+        (string Owner, XPathQName Name),
+        (XsltTemplateComponent Template, int Precedence)
+    > _byName = [];
     private readonly List<XsltMatchRule> _rules = [];
     private readonly Dictionary<string, (XsltModeComponent Mode, int Precedence)> _modes = [];
 
@@ -89,7 +92,7 @@ internal sealed class XsltTemplateTableBuilder
         ArgumentNullException.ThrowIfNull(template);
 
         problem = default;
-        var key = template.Name!.Value;
+        var key = (template.Owner, template.Name!.Value);
         if (!_byName.TryGetValue(key, out var existing) || precedence > existing.Precedence)
         {
             _byName[key] = (template, precedence);
@@ -119,7 +122,7 @@ internal sealed class XsltTemplateTableBuilder
             return XsltTemplateTable.Empty;
         }
 
-        var byName = new Dictionary<XPathQName, XsltTemplateComponent>(_byName.Count);
+        var byName = new Dictionary<(string Owner, XPathQName Name), XsltTemplateComponent>(_byName.Count);
         foreach (var pair in _byName)
         {
             byName.Add(pair.Key, pair.Value.Template);

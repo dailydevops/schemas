@@ -23,15 +23,39 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     private const int MaxNames = 4096;
 
     private readonly IQueryBinding _inner;
-    private readonly List<string> _texts = [];
-    private readonly HashSet<string> _names = new(StringComparer.Ordinal);
-    private readonly List<string> _orderedNames = [];
+    private readonly List<string> _texts;
+    private readonly HashSet<string> _names;
+    private readonly List<string> _orderedNames;
 
     internal CompilingBinding(IQueryBinding inner)
     {
         ArgumentNullException.ThrowIfNull(inner);
 
         _inner = inner;
+        _texts = [];
+        _names = new HashSet<string>(StringComparer.Ordinal);
+        _orderedNames = [];
+    }
+
+    private CompilingBinding(IQueryBinding inner, CompilingBinding parent)
+    {
+        _inner = inner;
+        _texts = parent._texts;
+        _names = parent._names;
+        _orderedNames = parent._orderedNames;
+    }
+
+    /// <summary>
+    /// Wraps a binding derived from the one of the registry, for the functions a used package sees (DEF-13); the expressions it compiles
+    /// are recorded with those of this binding.
+    /// </summary>
+    /// <param name="inner">The derived binding.</param>
+    /// <returns>The binding that shares the records of this one.</returns>
+    internal CompilingBinding Derive(IQueryBinding inner)
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+
+        return new CompilingBinding(inner, this);
     }
 
     public string Name => _inner.Name;

@@ -1,4 +1,4 @@
-#pragma warning disable NE0002 // Approved namespace NetEvolve.Schemas for format builders (design #103 AP-30, #137 AP-7)
+﻿#pragma warning disable NE0002 // Approved namespace NetEvolve.Schemas for format builders (design #103 AP-30, #137 AP-7)
 
 namespace NetEvolve.Schemas;
 
@@ -37,6 +37,7 @@ public sealed class SchematronValidatorBuilder
     private bool _xsltAssertions;
     private readonly List<HostFunctionRegistration> _hostFunctions = [];
     private readonly SchematronExtensionRegistry _extensions = new();
+    private IXsltPackageResolver? _packageResolver;
     private SeverityFilter? _severityFilter;
     private readonly SchematronCompileOptions _compileOptions;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
@@ -187,6 +188,21 @@ public sealed class SchematronValidatorBuilder
         return this;
     }
 
+    /// <summary>
+    /// Registers the locator of the XSLT packages that <c>xsl:use-package</c> names (DEF-13). Without a registration no package is
+    /// resolved. The package documents are fetched through the resolver of <c>WithResolver</c>, which stays deny by default.
+    /// </summary>
+    /// <param name="resolver">The package resolver.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="resolver"/> is <see langword="null"/>.</exception>
+    public SchematronValidatorBuilder WithPackageResolver(IXsltPackageResolver resolver)
+    {
+        ArgumentNullException.ThrowIfNull(resolver);
+
+        _packageResolver = resolver;
+        return this;
+    }
+
     internal SchematronValidatorBuilder UsePipeline(ISchematronPipeline pipeline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
@@ -232,6 +248,7 @@ public sealed class SchematronValidatorBuilder
             _extensions.Snapshot(),
             _xsltAssertions,
             _compileOptions,
+            _packageResolver,
             cancellationToken
         );
 

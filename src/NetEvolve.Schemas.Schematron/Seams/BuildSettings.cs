@@ -19,6 +19,7 @@ internal sealed class BuildSettings
         IReadOnlyDictionary<XPathQName, SchematronExtensionInstruction>? extensions = null,
         bool xsltAssertions = false,
         SchematronCompileOptions? compileOptions = null,
+        IXsltPackageResolver? packageResolver = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -38,6 +39,7 @@ internal sealed class BuildSettings
         XsltAssertions = xsltAssertions;
         CompileOptions = compileOptions ?? SchematronCompileOptions.Default;
         CancellationToken = cancellationToken;
+        PackageResolver = packageResolver;
     }
 
     internal string Phase { get; }
@@ -68,4 +70,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the token of the build, which the evaluations at build time (static values, <c>use-when</c>, shadow attributes) observe.</summary>
     internal CancellationToken CancellationToken { get; }
+
+    /// <summary>Gets the locator of the XSLT packages, or <see langword="null"/> when the host registered none (DEF-13).</summary>
+    internal IXsltPackageResolver? PackageResolver { get; }
 }

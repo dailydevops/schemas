@@ -1,0 +1,804 @@
+namespace NetEvolve.Schemas.Schematron.Xslt.Modules;
+
+using System;
+using System.Collections.Generic;
+using NetEvolve.Schemas;
+using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
+using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+
+/// <summary>
+/// The package half of the linker (DEF-13, XSLT 3.0 section 3.5): <c>xsl:use-package</c> with <c>xsl:accept</c> and
+/// <c>xsl:expose</c>, for packages whose components are public, private, or final functions and named templates, without
+/// overriding. The package is found through the <see cref="IXsltPackageResolver"/> of the host (the highest version that matches the
+/// <c>package-version</c> pattern), fetched through the module loader (so the deny-by-default resolver and the limits apply), and
+/// its declarations are placed with the system identifier of the package as their owner. The linker also records what each owner
+/// sees of the packages it uses; the compile resolves a name through that view, so a private component is unreachable from outside
+/// its package and two packages may declare the same name.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The default visibility of a component is <see langword="private"/>. A used component is accepted with the visibility it is exported with
+/// (<see langword="public"/> or <c>final</c>) unless an <c>xsl:accept</c> narrows it (<see langword="private"/>, <c>hidden</c>, or <see langword="public"/> to <c>final</c>);
+/// accepting with a higher visibility is an error. A package exports its own components with the declared visibility and the
+/// components it accepted only when an <c>xsl:expose</c> says so; <c>xsl:expose</c> may also raise a private component of the package.
+/// </para>
+/// <para>
+/// Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:override</c>,
+/// <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
+/// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
+/// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
+/// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
+/// </para>
+/// </remarks>
+internal sealed partial class XsltModuleLinker
+{
+    private const int MaxPackageDepth = 32;
+
+    private readonly IXsltPackageResolver? _packageResolver;
+    private readonly IReadOnlyList<Model.SchematronNamespace> _namespaces;
+    private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _activePackages = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<XsltVisibleComponent>> _views = new(StringComparer.Ordinal);
+
+    private XsltPackageViews? Views => _views.Count == 0 ? null : new XsltPackageViews(_views);
+
+    // A used package: the components it declares and accepts, keyed for the lookup of an xsl:accept and an xsl:expose.
+    private sealed class Package
+    {
+        internal Dictionary<string, XsltPackageComponent> Components { get; } = new(StringComparer.Ordinal);
+    }
+
+    // Handles one xsl:use-package of the module of an owner; into holds the components of the package that is being read, or null for the principal module.
+    private void UsePackage(XPathNode element, string owner, string? systemId, Package? into, int depth)
+    {
+        if (!XsltElementReader.TryGetAttribute(element, "name", out var name))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeMissing,
+                "The xsl:use-package element has no name attribute.",
+                element,
+                systemId,
+                StructureConstraint
+            );
+            return;
+        }
+
+        var text = XsltElementReader.TryGetAttribute(element, "package-version", out var written) ? written : "*";
+        if (!XsltPackageVersionPattern.TryParse(text, out var pattern))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The package-version '{text}' of xsl:use-package is not supported: use an exact version such as '1.2', a prefix such as '1.*' (or '*'), or a floor such as '1.2+'.",
+                element,
+                systemId
+            );
+            return;
+        }
+
+        if (!TryReadUseChildren(element, systemId, out var accepts))
+        {
+            return;
+        }
+
+        if (!TryLoadPackage(element, name, text, pattern, systemId, depth, out var package))
+        {
+            return;
+        }
+
+        var accepted = Accept(package, accepts, systemId);
+        if (accepted is null)
+        {
+            return;
+        }
+
+        if (!_views.TryGetValue(owner, out var view))
+        {
+            view = [];
+            _views.Add(owner, view);
+        }
+
+        foreach (var component in accepted)
+        {
+            AddToView(view, component, element, systemId);
+            if (into is not null && !into.Components.ContainsKey(component.Key))
+            {
+                into.Components.Add(
+                    component.Key,
+                    new XsltPackageComponent(
+                        component.IsFunction,
+                        component.Name,
+                        component.Arity,
+                        component.Owner,
+                        XsltVisibility.Private,
+                        component.Visibility
+                    )
+                );
+            }
+        }
+    }
+
+    private void AddToView(
+        List<XsltVisibleComponent> view,
+        AcceptedComponent component,
+        XPathNode element,
+        string? systemId
+    )
+    {
+        foreach (var known in view)
+        {
+            if (
+                known.IsFunction == component.IsFunction
+                && known.Name == component.Name
+                && (!known.IsFunction || known.Arity == component.Arity)
+            )
+            {
+                if (!string.Equals(known.Owner, component.Owner, StringComparison.Ordinal))
+                {
+                    Report(
+                        SchematronDiagnosticCodes.LetDuplicate,
+                        $"The {(component.IsFunction ? "function" : "template")} '{component.Name.LocalName}' is accepted from two packages.",
+                        element,
+                        systemId
+                    );
+                }
+
+                return;
+            }
+        }
+
+        view.Add(new XsltVisibleComponent(component.IsFunction, component.Name, component.Arity, component.Owner));
+    }
+
+    private bool TryReadUseChildren(XPathNode element, string? systemId, out List<XPathNode> accepts)
+    {
+        accepts = [];
+        var ok = true;
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind != XmlNodeKind.Element)
+            {
+                continue;
+            }
+
+            if (XsltElementReader.IsXslt(child, "accept"))
+            {
+                accepts.Add(new XPathNode(child));
+            }
+            else
+            {
+                ok = false;
+                Report(
+                    XsltElementReader.IsXslt(child, "override")
+                        ? SchematronDiagnosticCodes.XsltUnsupported
+                        : SchematronDiagnosticCodes.ElementMisplaced,
+                    XsltElementReader.IsXslt(child, "override")
+                        ? "The XSLT element 'xsl:override' is not supported."
+                        : "The xsl:use-package element may only have xsl:accept and xsl:override children.",
+                    new XPathNode(child),
+                    systemId,
+                    StructureConstraint
+                );
+            }
+        }
+
+        return ok;
+    }
+
+    private bool TryLoadPackage(
+        XPathNode element,
+        string name,
+        string versionText,
+        XsltPackageVersionPattern pattern,
+        string? systemId,
+        int depth,
+        out Package package
+    )
+    {
+        package = null!;
+        var location = XsltElementResolver.LocationOf(element, systemId);
+        if (depth >= MaxPackageDepth)
+        {
+            Report(
+                SchematronDiagnosticCodes.IncludeCycle,
+                $"The packages are nested more than {MaxPackageDepth} levels deep at '{name}'.",
+                element,
+                systemId
+            );
+            return false;
+        }
+
+        if (!TrySelect(element, name, versionText, pattern, systemId, out var candidate))
+        {
+            return false;
+        }
+
+        var reference = new ModuleReference(ModuleKind.XsltPackage, candidate.Location, systemId, location);
+        var key = UriReference.Resolve(reference.Href, reference.BaseUri).Uri;
+        if (key is not null && _packages.TryGetValue(key, out var cached))
+        {
+            package = cached!;
+            return cached is not null;
+        }
+
+        if (!_loader.TryLoad(in reference, _cancellationToken, out var loaded, out var problem))
+        {
+            _failed = true;
+            _problems.Add(in problem);
+            return false;
+        }
+
+        if (_activePackages.Contains(loaded.SystemId))
+        {
+            Report(
+                SchematronDiagnosticCodes.IncludeCycle,
+                $"The package '{name}' uses itself, directly or through other packages.",
+                element,
+                systemId
+            );
+            return false;
+        }
+
+        if (!_packages.TryGetValue(loaded.SystemId, out var read))
+        {
+            _ = _activePackages.Add(loaded.SystemId);
+            read = TryReadPackage(in loaded, name, in reference, depth, out var result) ? result : null;
+            _ = _activePackages.Remove(loaded.SystemId);
+            _packages.Add(loaded.SystemId, read);
+        }
+
+        if (key is not null)
+        {
+            _packages[key] = read;
+        }
+
+        package = read!;
+        return read is not null;
+    }
+
+    // The candidates come from the host; the highest version that matches the pattern wins.
+    private bool TrySelect(
+        XPathNode element,
+        string name,
+        string versionText,
+        XsltPackageVersionPattern pattern,
+        string? systemId,
+        out XsltPackageCandidate best
+    )
+    {
+        best = null!;
+        var location = XsltElementResolver.LocationOf(element, systemId);
+        if (_packageResolver is null)
+        {
+            _failed = true;
+            var missing = new SchematronProblem(
+                CoreDiagnosticCodes.ResourceNotFound,
+                $"The package '{name}' is not resolved: no IXsltPackageResolver is registered for the validator.",
+                location
+            );
+            _problems.Add(in missing);
+            return false;
+        }
+
+        XsltPackageVersion bestVersion = default;
+        foreach (var candidate in _packageResolver.GetCandidates(name, _cancellationToken) ?? [])
+        {
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            if (!XsltPackageVersion.TryParse(candidate.Version, out var version))
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The version '{candidate.Version}' that the package resolver gives for '{name}' is not a numeric version such as '1.2.3'.",
+                    element,
+                    systemId
+                );
+                return false;
+            }
+
+            if (pattern.IsMatch(version) && (best is null || version.CompareTo(bestVersion) > 0))
+            {
+                best = candidate;
+                bestVersion = version;
+            }
+        }
+
+        if (best is not null)
+        {
+            return true;
+        }
+
+        _failed = true;
+        var problem = new SchematronProblem(
+            CoreDiagnosticCodes.ResourceNotFound,
+            $"No package '{name}' with a version that matches '{versionText}' is available from the package resolver.",
+            location
+        );
+        _problems.Add(in problem);
+        return false;
+    }
+
+    private bool TryReadPackage(
+        in LoadedModule loaded,
+        string name,
+        in ModuleReference reference,
+        int depth,
+        out Package package
+    )
+    {
+        package = new Package();
+        var root = loaded.Root.Node.FirstChild;
+        while (!root.IsEmpty && root.Kind != XmlNodeKind.Element)
+        {
+            root = root.NextSibling;
+        }
+
+        if (root.IsEmpty || !XsltElementReader.IsXslt(root, "package"))
+        {
+            _failed = true;
+            var problem = new SchematronProblem(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                $"The module '{loaded.SystemId}' is not a package: its root element is not xsl:package.",
+                reference.Location
+            );
+            _problems.Add(in problem);
+            return false;
+        }
+
+        var rootNode = new XPathNode(root);
+        if (
+            !XsltElementReader.TryGetAttribute(rootNode, "name", out var declared)
+            || !string.Equals(declared, name, StringComparison.Ordinal)
+        )
+        {
+            Report(
+                SchematronDiagnosticCodes.ModuleInvalid,
+                $"The module '{loaded.SystemId}' is the package '{(declared ?? string.Empty)}', not the package '{name}' that the package resolver gave.",
+                rootNode,
+                loaded.SystemId
+            );
+            return false;
+        }
+
+        var items = new List<XPathNode>();
+        for (var child = root.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element)
+            {
+                Collect(new XPathNode(child), loaded.SystemId, items);
+            }
+            else if (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            {
+                Report(
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The root element of a package must not have character data as a child.",
+                    rootNode,
+                    loaded.SystemId,
+                    TextConstraint
+                );
+            }
+        }
+
+        var level = new Level { First = _rank + 1 };
+        var exposes = new List<XPathNode>();
+        var ok = !_failed;
+        foreach (var item in items)
+        {
+            ok &= ReadDeclaration(item, loaded.SystemId, package, level, exposes, depth);
+        }
+
+        level.Rank = ++_rank;
+        foreach (var expose in exposes)
+        {
+            ok &= Expose(expose, package, loaded.SystemId);
+        }
+
+        return ok;
+    }
+
+    private bool ReadDeclaration(
+        XPathNode item,
+        string systemId,
+        Package package,
+        Level level,
+        List<XPathNode> exposes,
+        int depth
+    )
+    {
+        if (XsltElementReader.IsXslt(item.Node, "use-package"))
+        {
+            UsePackage(item, systemId, systemId, package, depth + 1);
+            return !_failed;
+        }
+
+        if (XsltElementReader.IsXslt(item.Node, "expose"))
+        {
+            exposes.Add(item);
+            return true;
+        }
+
+        var function = XsltElementReader.IsXslt(item.Node, "function");
+        if (!function && !XsltElementReader.IsXslt(item.Node, "template"))
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions and named templates."
+            );
+        }
+
+        if (!function && XsltElementReader.TryGetAttribute(item, "match", out _))
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                "An xsl:template with a match pattern in a used package is not supported: a package may only declare named templates."
+            );
+        }
+
+        var ok = TryReadVisibility(item, systemId, out var visibility);
+        if (TryReadComponent(item, function, out var component))
+        {
+            var key = XsltPackageComponent.KeyOf(function, component.Name, component.Arity);
+            if (!package.Components.ContainsKey(key))
+            {
+                package.Components.Add(
+                    key,
+                    new XsltPackageComponent(
+                        function,
+                        component.Name,
+                        component.Arity,
+                        systemId,
+                        visibility,
+                        visibility == XsltVisibility.Final ? XsltVisibility.Final : XsltVisibility.Public
+                    )
+                );
+            }
+        }
+
+        if (_placements.Count >= MaxPlacements)
+        {
+            ReportPlacementLimit(item, systemId);
+            return false;
+        }
+
+        _placements.Add(new Placement(item, systemId, level, systemId));
+        return ok;
+    }
+
+    private bool TryReadComponent(XPathNode item, bool function, out (XPathQName Name, int Arity) component)
+    {
+        component = default;
+        if (function)
+        {
+            if (!XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity))
+            {
+                return false;
+            }
+
+            component = (functionName, arity);
+            return true;
+        }
+
+        if (
+            !XsltElementReader.TryGetAttribute(item, "name", out var written)
+            || !XsltTemplateNames.TryExpand(item, written, _namespaces, out var name, out _, out _)
+        )
+        {
+            return false;
+        }
+
+        component = (name, 0);
+        return true;
+    }
+
+    private bool TryReadVisibility(XPathNode item, string systemId, out XsltVisibility visibility)
+    {
+        visibility = XsltVisibility.Private;
+        if (!XsltElementReader.TryGetAttribute(item, "visibility", out var text))
+        {
+            return true;
+        }
+
+        switch (text.Trim())
+        {
+            case "public":
+                visibility = XsltVisibility.Public;
+                return true;
+            case "private":
+                return true;
+            case "final":
+                visibility = XsltVisibility.Final;
+                return true;
+            case "abstract":
+                return ReportUnsupported(
+                    item,
+                    systemId,
+                    "A component with visibility 'abstract' is not supported: abstract components need xsl:override, which is not supported."
+                );
+            default:
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The visibility '{text}' of a component is not public, private, final, or abstract.",
+                    item,
+                    systemId
+                );
+                return false;
+        }
+    }
+
+    private bool ReportUnsupported(XPathNode element, string? systemId, string message)
+    {
+        Report(SchematronDiagnosticCodes.XsltUnsupported, message, element, systemId);
+        return false;
+    }
+
+    private static string Describe(XPathNode element)
+    {
+        ArgumentNullException.ThrowIfNull(element.Tree);
+
+        return $"xsl:{element.Tree.Names.GetString(element.Node.Name.Local)}";
+    }
+
+    private sealed class AcceptedComponent
+    {
+        internal AcceptedComponent(XsltPackageComponent component, XsltVisibility visibility)
+        {
+            IsFunction = component.IsFunction;
+            Name = component.Name;
+            Arity = component.Arity;
+            Owner = component.Owner;
+            Visibility = visibility;
+        }
+
+        internal bool IsFunction { get; }
+
+        internal XPathQName Name { get; }
+
+        internal int Arity { get; }
+
+        internal string Owner { get; }
+
+        internal XsltVisibility Visibility { get; set; }
+
+        internal string Key => XsltPackageComponent.KeyOf(IsFunction, Name, Arity);
+    }
+
+    // The components of the package that the using module can reach: the exported ones, narrowed by the xsl:accept elements in document order.
+    private List<AcceptedComponent>? Accept(Package package, List<XPathNode> accepts, string? systemId)
+    {
+        var effective = new Dictionary<string, AcceptedComponent>(StringComparer.Ordinal);
+        foreach (var component in package.Components.Values)
+        {
+            if (component.Exported is XsltVisibility.Public or XsltVisibility.Final)
+            {
+                effective.Add(component.Key, new AcceptedComponent(component, component.Exported));
+            }
+        }
+
+        var ok = true;
+        foreach (var accept in accepts)
+        {
+            ok &= ApplyAccept(accept, package, effective, systemId);
+        }
+
+        if (!ok)
+        {
+            return null;
+        }
+
+        var result = new List<AcceptedComponent>();
+        foreach (var component in effective.Values)
+        {
+            if (component.Visibility != XsltVisibility.Hidden)
+            {
+                result.Add(component);
+            }
+        }
+
+        return result;
+    }
+
+    private bool ApplyAccept(
+        XPathNode accept,
+        Package package,
+        Dictionary<string, AcceptedComponent> effective,
+        string? systemId
+    )
+    {
+        if (
+            !TryReadVisibilityChange(accept, systemId, allowHidden: true, out var target)
+            || !TryReadSelection(accept, systemId, out var kind, out var tests)
+        )
+        {
+            return false;
+        }
+
+        var matched = new bool[tests.Count];
+        foreach (var component in package.Components.Values)
+        {
+            if (
+                component.Exported is not (XsltVisibility.Public or XsltVisibility.Final)
+                || !Selects(kind, component)
+                || !tests.Matches(component, matched)
+            )
+            {
+                continue;
+            }
+
+            var current = effective[component.Key];
+            if (
+                !(
+                    target is XsltVisibility.Hidden or XsltVisibility.Private
+                    || target == current.Visibility
+                    || (current.Visibility == XsltVisibility.Public && target == XsltVisibility.Final)
+                )
+            )
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The xsl:accept raises the visibility of '{component.Name.LocalName}' from {current.Visibility.ToString()} to {target.ToString()}; an accepted component can only be made less visible.",
+                    accept,
+                    systemId
+                );
+                return false;
+            }
+
+            current.Visibility = target;
+        }
+
+        return CheckExplicit(accept, tests, matched, systemId);
+    }
+
+    private bool Expose(XPathNode expose, Package package, string systemId)
+    {
+        if (
+            !TryReadVisibilityChange(expose, systemId, allowHidden: false, out var target)
+            || !TryReadSelection(expose, systemId, out var kind, out var tests)
+        )
+        {
+            return false;
+        }
+
+        var matched = new bool[tests.Count];
+        foreach (var component in package.Components.Values)
+        {
+            if (!Selects(kind, component) || !tests.Matches(component, matched))
+            {
+                continue;
+            }
+
+            var ceiling = component.Ceiling;
+            if (
+                !(
+                    target == XsltVisibility.Private
+                    || ceiling == XsltVisibility.Public
+                    || (ceiling == XsltVisibility.Final && target == XsltVisibility.Final)
+                )
+            )
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The xsl:expose gives '{component.Name.LocalName}' the visibility {target.ToString()}, which is higher than the component allows.",
+                    expose,
+                    systemId
+                );
+                return false;
+            }
+
+            component.Exported = target;
+        }
+
+        return CheckExplicit(expose, tests, matched, systemId);
+    }
+
+    private bool CheckExplicit(XPathNode element, XsltNameTests tests, bool[] matched, string? systemId)
+    {
+        if (tests.FirstUnmatched(matched) is not { } token)
+        {
+            return true;
+        }
+
+        Report(
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The name '{token}' of the {Describe(element)} element matches no component.",
+            element,
+            systemId
+        );
+        return false;
+    }
+
+    private bool TryReadVisibilityChange(
+        XPathNode element,
+        string? systemId,
+        bool allowHidden,
+        out XsltVisibility visibility
+    )
+    {
+        visibility = XsltVisibility.Private;
+        if (!XsltElementReader.TryGetAttribute(element, "visibility", out var text))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeMissing,
+                $"The {Describe(element)} element has no visibility attribute.",
+                element,
+                systemId,
+                StructureConstraint
+            );
+            return false;
+        }
+
+        switch (text.Trim())
+        {
+            case "public":
+                visibility = XsltVisibility.Public;
+                return true;
+            case "private":
+                return true;
+            case "final":
+                visibility = XsltVisibility.Final;
+                return true;
+            case "hidden" when allowHidden:
+                visibility = XsltVisibility.Hidden;
+                return true;
+            case "abstract":
+                return ReportUnsupported(element, systemId, "The visibility 'abstract' is not supported.");
+            default:
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The visibility '{text}' of the {Describe(element)} element is not valid here.",
+                    element,
+                    systemId
+                );
+                return false;
+        }
+    }
+
+    private bool TryReadSelection(XPathNode element, string? systemId, out string kind, out XsltNameTests tests)
+    {
+        tests = null!;
+        kind = "*";
+        if (XsltElementReader.TryGetAttribute(element, "component", out var component))
+        {
+            kind = component.Trim();
+        }
+
+        if (kind is not ("*" or "function" or "template" or "variable" or "attribute-set" or "mode"))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The component '{kind}' of the {Describe(element)} element is not template, function, variable, attribute-set, mode, or *.",
+                element,
+                systemId
+            );
+            return false;
+        }
+
+        var names = XsltElementReader.TryGetAttribute(element, "names", out var written) ? written : "*";
+        if (XsltNameTests.TryParse(element, names, _namespaces, out tests, out var reason))
+        {
+            return true;
+        }
+
+        Report(
+            SchematronDiagnosticCodes.AttributeInvalid,
+            $"The names attribute of the {Describe(element)} element {reason}.",
+            element,
+            systemId
+        );
+        return false;
+    }
+
+    // A package of this slice has functions and named templates only; the other kinds select nothing.
+    private static bool Selects(string kind, XsltPackageComponent component) =>
+        kind == "*" || (kind == "function" && component.IsFunction) || (kind == "template" && !component.IsFunction);
+}

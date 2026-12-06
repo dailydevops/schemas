@@ -10,7 +10,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 internal sealed class XsltFunctionTableBuilder
 {
-    private readonly Dictionary<XPathQName, List<Entry>> _byName = [];
+    private readonly Dictionary<(string Owner, XPathQName Name), List<Entry>> _byName = [];
     private int _count;
 
     /// <summary>Adds a function.</summary>
@@ -23,10 +23,10 @@ internal sealed class XsltFunctionTableBuilder
         ArgumentNullException.ThrowIfNull(function);
 
         problem = default;
-        if (!_byName.TryGetValue(function.Name, out var overloads))
+        if (!_byName.TryGetValue((function.Owner, function.Name), out var overloads))
         {
             overloads = [];
-            _byName.Add(function.Name, overloads);
+            _byName.Add((function.Owner, function.Name), overloads);
         }
 
         for (var i = 0; i < overloads.Count; i++)
@@ -65,7 +65,7 @@ internal sealed class XsltFunctionTableBuilder
     /// <returns>The table.</returns>
     internal XsltFunctionTable Build()
     {
-        var byName = new Dictionary<XPathQName, XsltFunctionComponent[]>(_byName.Count);
+        var byName = new Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]>(_byName.Count);
         foreach (var pair in _byName)
         {
             var functions = new XsltFunctionComponent[pair.Value.Count];

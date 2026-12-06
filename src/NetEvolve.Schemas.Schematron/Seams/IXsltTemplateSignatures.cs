@@ -12,6 +12,7 @@ internal interface IXsltTemplateSignatures
     /// <summary>Finds the template that wins the import precedence for a name.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="parameters">The parameters of the template when the result is <see langword="true"/>.</param>
+    /// <param name="owner">The owner that declared the template when the result is <see langword="true"/>: empty for the principal module, the system identifier of the package otherwise (DEF-13).</param>
     /// <returns><see langword="true"/> when a named template with that name is declared.</returns>
-    bool TryGet(in XPathQName name, out IReadOnlyList<XsltTemplateParameterInfo> parameters);
+    bool TryGet(in XPathQName name, out IReadOnlyList<XsltTemplateParameterInfo> parameters, out string owner);
 }
