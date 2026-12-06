@@ -1,0 +1,517 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
+
+using System;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron.Xslt.Transform;
+using NetEvolve.Schemas.Testing.Fakes;
+using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>The stylesheet runner behind <c>fn:transform</c>: a stylesheet runs without a Schematron schema, and loads only through the resolver of the context.</summary>
+public class XsltStylesheetRunnerTests
+{
+    private const string Xsl = "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"";
+
+    private static XdmItem Node(string xml) =>
+        XdmItem.FromNode(new XPathNode(XmlDocumentLoader.Load(xml.AsSpan()).Document));
+
+    private static XdmItem Text(string value) => XdmItem.FromString(value);
+
+    private static XdmSequence Seq(XdmItem item) => XdmSequence.Create(item);
+
+    private static XdmSequence Options(params (string Key, XdmItem Value)[] entries)
+    {
+        var map = XdmMap.Empty;
+        foreach (var (key, value) in entries)
+        {
+            map = map.Put(Text(key), Seq(value));
+        }
+
+        return map.ToSequence();
+    }
+
+    private static string Stylesheet(string body, string attributes = "") =>
+        $"<xsl:stylesheet version=\"3.0\" {Xsl} {attributes}>{body}</xsl:stylesheet>";
+
+    private static string Output(XdmSequence result)
+    {
+        _ = XdmMap.TryRead(in result, out var map);
+        _ = map!.TryGet(Text("output"), out var output);
+        _ = output[0].TryGetNode(out var document);
+        return document.StringValue();
+    }
+
+    private static string Run(string stylesheet, string? source, params (string Key, XdmItem Value)[] more)
+    {
+        var entries = new System.Collections.Generic.List<(string, XdmItem)> { ("stylesheet-node", Node(stylesheet)) };
+        if (source is not null)
+        {
+            entries.Add(("source-node", Node(source)));
+        }
+
+        entries.AddRange(more);
+        using var context = new XPathEvaluationContext();
+        return Output(new XsltStylesheetRunner().Transform(Options([.. entries]), context));
+    }
+
+    private static string Code(Func<XdmSequence> action)
+    {
+        try
+        {
+            _ = action();
+            return "none";
+        }
+        catch (XPathException failure)
+        {
+            return failure.Diagnostic.Code.ToString();
+        }
+    }
+
+    [Test]
+    public async Task StylesheetNode_ApplyTemplatesToTheSourceNode_BuildsTheResultDocument() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template match=\"/a\"><r><xsl:value-of select=\"b\"/></r></xsl:template>"),
+                    "<a><b>x</b></a>"
+                )
+            )
+            .IsEqualTo("x");
+
+    [Test]
+    public async Task InitialMode_SelectsTheTemplateRulesOfThatMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\">default</xsl:template><xsl:template match=\"/\" mode=\"m\">moded</xsl:template>"
+                    ),
+                    "<a/>",
+                    ("initial-mode", Text("m"))
+                )
+            )
+            .IsEqualTo("moded");
+
+    [Test]
+    public async Task InitialTemplate_RunsTheNamedTemplateWithoutASourceNode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template name=\"go\">called</xsl:template>"),
+                    null,
+                    ("initial-template", Text("go"))
+                )
+            )
+            .IsEqualTo("called");
+
+    [Test]
+    public async Task StylesheetParams_ArePassedToTheGlobalParameters() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\" select=\"'none'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(Text("p"), Seq(Text("given"))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("given");
+
+    [Test]
+    public async Task StylesheetLocation_LoadsThroughTheResolverOfTheContext()
+    {
+        var resolver = new InMemoryResourceResolver().Add(
+            "urn:test:a.xsl",
+            Encoding.UTF8.GetBytes(Stylesheet("<xsl:template match=\"/\">loaded</xsl:template>"))
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var result = new XsltStylesheetRunner().Transform(
+            Options(("stylesheet-location", Text("urn:test:a.xsl")), ("source-node", Node("<a/>"))),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("loaded");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_WithoutAResolver_IsDeniedAndFails()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(("stylesheet-location", Text("urn:test:a.xsl")), ("source-node", Node("<a/>"))),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Options_NeitherStylesheetNorBoth_AreFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+        var runner = new XsltStylesheetRunner();
+
+        await Assert
+            .That(Code(() => runner.Transform(Options(("source-node", Node("<a/>"))), context)))
+            .IsEqualTo("FOXT0002");
+        await Assert
+            .That(
+                Code(() =>
+                    runner.Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(""))),
+                            ("stylesheet-location", Text("x")),
+                            ("source-node", Node("<a/>"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task Options_NoSourceAndNoInitialTemplate_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(Options(("stylesheet-node", Node(Stylesheet("")))), context)
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_IsNotSupportedYet()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(""))),
+                            ("source-node", Node("<a/>")),
+                            ("delivery-format", Text("serialized"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task Stylesheet_ThatIsNoStylesheet_FailsWithFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(("stylesheet-node", Node("<a/>")), ("source-node", Node("<a/>"))),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task InitialTemplate_ThatIsNotDeclared_FailsWithFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(("stylesheet-node", Node(Stylesheet(""))), ("initial-template", Text("missing"))),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Transform_ArgumentIsNoMap_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(Code(() => new XsltStylesheetRunner().Transform(Seq(Text("x")), context)))
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task InitialTemplate_AsAnEqName_RunsTheTemplateOfThatNamespace() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template name=\"p:go\" xmlns:p=\"urn:p\">ns</xsl:template>"),
+                    null,
+                    ("initial-template", Text("Q{urn:p}go"))
+                )
+            )
+            .IsEqualTo("ns");
+
+    [Test]
+    public async Task InitialTemplate_WithAPrefixedName_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(("stylesheet-node", Node(Stylesheet(""))), ("initial-template", Text("p:go"))),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task Options_OfTheWrongKind_AreFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+        var runner = new XsltStylesheetRunner();
+
+        await Assert
+            .That(Code(() => runner.Transform(Options(("stylesheet-location", XdmItem.FromInteger(1))), context)))
+            .IsEqualTo("FOXT0002");
+        await Assert
+            .That(Code(() => runner.Transform(Options(("stylesheet-node", Text("x"))), context)))
+            .IsEqualTo("FOXT0002");
+        await Assert
+            .That(
+                Code(() =>
+                    runner.Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(""))),
+                            ("source-node", Node("<a/>")),
+                            ("stylesheet-params", Text("x"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task StylesheetParams_WithANamespacedName_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+        var parameters = XdmMap.Empty.Put(Text("Q{urn:p}p"), Seq(Text("v"))).ToSequence()[0];
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(""))),
+                            ("source-node", Node("<a/>")),
+                            ("stylesheet-params", parameters)
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task Stylesheet_WithABrokenTemplate_FailsWithFoxt0003AndNamesTheProblem()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    (
+                        "stylesheet-node",
+                        Node(Stylesheet("<xsl:template match=\"/\"><xsl:value-of select=\"1 +\"/></xsl:template>"))
+                    ),
+                    ("source-node", Node("<a/>"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Stylesheet_WithARuntimeError_FailsWithFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    (
+                        "stylesheet-node",
+                        Node(Stylesheet("<xsl:template match=\"/\"><xsl:value-of select=\"error()\"/></xsl:template>"))
+                    ),
+                    ("source-node", Node("<a/>"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_ThatIsNoStylesheetDocument_FailsWithFoxt0003()
+    {
+        var resolver = new InMemoryResourceResolver().Add("urn:test:b.xsl", Encoding.UTF8.GetBytes("<a/>"));
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(("stylesheet-location", Text("urn:test:b.xsl")), ("source-node", Node("<a/>"))),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Run_WithACanceledToken_ThrowsOperationCanceledException(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var cancellation = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await cancellation.CancelAsync();
+        using var context = new XPathEvaluationContext { CancellationToken = cancellation.Token };
+
+        await Assert
+            .That(() =>
+                new XsltStylesheetRunner().Transform(Options(("stylesheet-node", Node(Stylesheet("")))), context)
+            )
+            .Throws<OperationCanceledException>();
+    }
+
+    [Test]
+    public async Task Transform_NullContext_ThrowsArgumentNullException() =>
+        await Assert.That(() => new XsltStylesheetRunner().Transform(Options(), null!)).Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task StylesheetParams_ThatTheStylesheetDoesNotDeclare_AreIgnored() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\" select=\"'dflt'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(Text("other"), Seq(Text("x"))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("dflt");
+
+    [Test]
+    public async Task XsltOrigin_FromANullSchema_StaysNull()
+    {
+        NetEvolve.Schemas.Schematron.Model.SchematronSchema? schema = null;
+
+        NetEvolve.Schemas.Schematron.Seams.XsltOrigin? origin = schema;
+
+        await Assert.That(origin).IsNull();
+    }
+
+    [Test]
+    public async Task GlobalContextItem_ThatTheSourceDoesNotMatch_FailsWithFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet("<xsl:global-context-item as=\"element(b)\"/>"))),
+                    ("source-node", Node("<a/>"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_IncludesAModuleThroughTheSameResolver()
+    {
+        var resolver = new InMemoryResourceResolver()
+            .Add("urn:test:main.xsl", Encoding.UTF8.GetBytes(Stylesheet("<xsl:include href=\"urn:test:inc.xsl\"/>")))
+            .Add(
+                "urn:test:inc.xsl",
+                Encoding.UTF8.GetBytes(Stylesheet("<xsl:template match=\"/\">included</xsl:template>"))
+            );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var result = new XsltStylesheetRunner().Transform(
+            Options(("stylesheet-location", Text("urn:test:main.xsl")), ("source-node", Node("<a/>"))),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("included");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_IncludeOfAMissingModule_FailsWithFoxt0003()
+    {
+        var resolver = new InMemoryResourceResolver().Add(
+            "urn:test:main.xsl",
+            Encoding.UTF8.GetBytes(Stylesheet("<xsl:include href=\"urn:test:none.xsl\"/>"))
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(("stylesheet-location", Text("urn:test:main.xsl")), ("source-node", Node("<a/>"))),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Template_WithAMessage_RunsAndDropsTheMessage() =>
+        await Assert
+            .That(Run(Stylesheet("<xsl:template match=\"/\"><xsl:message>hi</xsl:message>done</xsl:template>"), "<a/>"))
+            .IsEqualTo("done");
+
+    private static IXPathResourceResolver Wrap(NetEvolve.Schemas.Resources.IResourceResolver resolver) =>
+        resolver as IXPathResourceResolver ?? new Adapter(resolver);
+
+    private sealed class Adapter(NetEvolve.Schemas.Resources.IResourceResolver inner) : IXPathResourceResolver
+    {
+        public NetEvolve.Schemas.Resources.ResourceResult Resolve(
+            in NetEvolve.Schemas.Resources.ResourceRequest request,
+            System.Threading.CancellationToken cancellationToken
+        ) => inner.Resolve(in request, cancellationToken);
+    }
+}

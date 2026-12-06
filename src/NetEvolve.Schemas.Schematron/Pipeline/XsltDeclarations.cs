@@ -27,7 +27,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 internal sealed class XsltDeclarations
 {
-    private readonly SchematronSchema _schema;
+    private readonly XsltOrigin _schema;
     private readonly XsltModuleSet? _modules;
     private readonly Dictionary<string, XsltTemplateSignatures> _ownerTemplates = new(StringComparer.Ordinal);
     private IQueryBinding _binding;
@@ -40,7 +40,7 @@ internal sealed class XsltDeclarations
     private XsltTemplateSignatures _templates;
 
     private XsltDeclarations(
-        SchematronSchema schema,
+        XsltOrigin schema,
         IQueryBinding binding,
         IReadOnlyList<string> variableNames,
         XsltNamespaceAliasTable aliases,
@@ -77,7 +77,7 @@ internal sealed class XsltDeclarations
     /// <param name="schema">The effective schema, whose namespaces bind the prefix of a function name.</param>
     /// <param name="modules">The linked modules.</param>
     /// <returns>The derived binding, or <paramref name="binding"/> when it takes no host functions or the modules declare no function.</returns>
-    internal static IQueryBinding WithSignatures(IQueryBinding binding, SchematronSchema schema, XsltModuleSet modules)
+    internal static IQueryBinding WithSignatures(IQueryBinding binding, XsltOrigin schema, XsltModuleSet modules)
     {
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentNullException.ThrowIfNull(schema);
@@ -113,7 +113,7 @@ internal sealed class XsltDeclarations
     private static void AddFunctions(
         List<XPathHostFunction> functions,
         IQueryBinding binding,
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet modules,
         XsltDeclarations scopes,
         string owner
@@ -214,7 +214,7 @@ internal sealed class XsltDeclarations
     /// <param name="kept">The declarations that stay.</param>
     /// <returns><see langword="false"/> when a condition or a static value did not compile or failed.</returns>
     internal static bool TryFilter(
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet modules,
         IQueryBinding binding,
         BuildSettings settings,
@@ -344,7 +344,7 @@ internal sealed class XsltDeclarations
     /// <param name="tables">The tables of the declarations that compiled; the function table is empty.</param>
     /// <returns><see langword="true"/> when every declaration compiled and no table reported a conflict.</returns>
     internal static bool TryCompileGlobals(
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet modules,
         IQueryBinding binding,
         IProblemSink problems,
@@ -379,7 +379,7 @@ internal sealed class XsltDeclarations
     /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when every function compiled and no table reported a conflict.</returns>
     internal static bool TryCompileFunctions(
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet modules,
         IQueryBinding binding,
         ScopePlan plan,
@@ -441,7 +441,7 @@ internal sealed class XsltDeclarations
     /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when every body compiled.</returns>
     internal static bool TryCompileGlobalContents(
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet modules,
         IQueryBinding binding,
         ScopePlan plan,
@@ -545,7 +545,7 @@ internal sealed class XsltDeclarations
     /// <param name="registry">The registry that resolves the elements, or <see langword="null"/> for the default.</param>
     /// <returns><see langword="true"/> when the instruction compiled.</returns>
     internal static bool TryCompilePropertyInstruction(
-        SchematronSchema schema,
+        XsltOrigin schema,
         XsltModuleSet? modules,
         IQueryBinding binding,
         XPathNode element,
@@ -900,11 +900,7 @@ internal sealed class XsltDeclarations
     // The prefixes of the schema, overridden by the bindings in scope at the declaration, which a module declares for itself.
     private QueryStaticScope Scope(XPathNode element) => Scope(_schema, element, _variableNames);
 
-    internal static QueryStaticScope Scope(
-        SchematronSchema schema,
-        XPathNode element,
-        IReadOnlyList<string> variableNames
-    )
+    internal static QueryStaticScope Scope(XsltOrigin schema, XPathNode element, IReadOnlyList<string> variableNames)
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
 

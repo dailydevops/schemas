@@ -20,6 +20,10 @@
         NetEvolve.Schemas.XPath.Abstractions.XPathSchemaTypeVariety Variety { get; }
         bool TryValidate(string lexical, out string normalized);
     }
+    public interface IXPathTransformProvider
+    {
+        NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Transform(in NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence options, NetEvolve.Schemas.XPath.Context.XPathEvaluationContext context);
+    }
     public sealed class XPathDecimalFormat
     {
         public XPathDecimalFormat() { }
@@ -45,6 +49,7 @@
         public NetEvolve.Schemas.XPath.Abstractions.IXPathKeyProvider? Keys { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups? RegexGroups { get; set; }
         public System.Action<string, NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence>? Trace { get; set; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathTransformProvider? Transform { get; set; }
         public void Clear() { }
     }
     public readonly struct XPathRegexGroups : System.IEquatable<NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups>
