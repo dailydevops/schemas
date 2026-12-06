@@ -19,7 +19,7 @@ internal static class UriReference
     /// <returns><see langword="true"/> when the reference is absolute.</returns>
     internal static bool IsAbsolute(string? reference)
     {
-        var colon = reference?.IndexOf(':', StringComparison.Ordinal) ?? -1;
+        var colon = reference.AsSpan().IndexOf(':');
         return colon > 0 && IsScheme(reference.AsSpan(0, colon));
     }
 
