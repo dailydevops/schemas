@@ -23,5 +23,8 @@ internal static class Registration
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Add(new DefaultLanguageFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("default-language", "xs:language");
     }
 }

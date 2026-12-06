@@ -134,7 +134,7 @@ internal static class RemainingSpecSignatureTable
         "fn:path|1|node()?|xs:string?",
         "fn:serialize|1|item()*|xs:string",
         "fn:serialize|2|item()*;item()?|xs:string",
-        "fn:transform|1|map(*)|map(*)",
+        "fn:transform|1|map(*)|map(xs:string, item()*)",
         "fn:function-arity|1|function(*)|xs:integer",
         "fn:function-lookup|2|xs:QName;xs:integer|function(*)?",
         "fn:function-name|1|function(*)|xs:QName?",

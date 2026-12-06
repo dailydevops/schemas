@@ -42,5 +42,14 @@ internal static class Registration
             new HigherOrderFunction("sort", 1, [Items, Collation, One], XPathVersionMask.V31, HigherOrderBodies.Sort)
         );
         builder.Add(new HigherOrderFunction("apply", 2, [One, One], XPathVersionMask.V31, HigherOrderBodies.Apply));
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("apply", "item()*");
+        builder.Declare("filter", "item()*");
+        builder.Declare("fold-left", "item()*");
+        builder.Declare("fold-right", "item()*");
+        builder.Declare("for-each", "item()*");
+        builder.Declare("for-each-pair", "item()*");
+        builder.Declare("sort", "item()*");
     }
 }

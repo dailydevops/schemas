@@ -55,6 +55,12 @@ public class RemainingSignatureTests
             return true;
         }
 
+        // Numeric promotion converts an integer, a decimal, or a float to a declared xs:double, so xs:double accepts xs:numeric.
+        if (specText.StartsWith("xs:numeric", StringComparison.Ordinal))
+        {
+            return DeclaredResultTypes.Bind("xs:double" + specText["xs:numeric".Length..]).IsSubtypeOf(accepted);
+        }
+
         if (!specText.StartsWith("item()", StringComparison.Ordinal))
         {
             return false;
