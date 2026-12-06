@@ -41,6 +41,53 @@ public class CompilingBindingNamesTests
     }
 
     [Test]
+    public async Task Record_StringLiterals_ContributeNoNames()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        binding.Record("cbc:ID = ('AB CD EF' , \"GH it's\", 'it''s IJ') and line".AsSpan(), Scope());
+
+        await Assert
+            .That(binding.Names)
+            .IsEquivalentTo(["ID", "and", "line"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Record_LongLiteralBeforeRealNames_DoesNotFillTheCap()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+        var literal = string.Join(' ', System.Linq.Enumerable.Range(0, 5000).Select(i => $"c{i}"));
+
+        binding.Record($"not(x = '{literal}') and later".AsSpan(), Scope());
+
+        await Assert
+            .That(binding.Names)
+            .IsEquivalentTo(["not", "x", "and", "later"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    [Test]
+    public async Task Record_UnterminatedLiteral_SkipsToTheEnd()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        binding.Record("a = 'b c".AsSpan(), Scope());
+
+        await Assert.That(binding.Names).IsEquivalentTo(["a"]);
+    }
+
+    [Test]
+    public async Task Record_XPathComment_ContributesNoNames()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        binding.Record("a (: x (: nested :) y :) and b".AsSpan(), Scope());
+
+        await Assert
+            .That(binding.Names)
+            .IsEquivalentTo(["a", "and", "b"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task Record_NameSetBeyondTheCap_StopsCollecting()
     {
         var binding = new CompilingBinding(new NoBinding());
