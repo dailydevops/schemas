@@ -132,6 +132,7 @@ namespace NetEvolve.Schemas.XPath.Api
     {
         protected XPathHostFunction(NetEvolve.Schemas.XPath.Api.XPathQName name, int minArity, int maxArity) { }
         public virtual System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.XPath.Api.XPathHostParameter> DeclaredParameters { get; }
+        public virtual NetEvolve.Schemas.XPath.Api.XPathHostResultType? DeclaredResultType { get; }
         public virtual NetEvolve.Schemas.XPath.Api.XPathHostRequirements HostRequirements { get; }
         public int MaxArity { get; }
         public int MinArity { get; }
@@ -185,6 +186,12 @@ namespace NetEvolve.Schemas.XPath.Api
         Keys = 16,
         Xslt20Host = 32,
         Xslt30Host = 64,
+    }
+    public readonly struct XPathHostResultType : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathHostResultType>
+    {
+        public XPathHostResultType(NetEvolve.Schemas.XPath.Api.XPathHostItemType itemType, NetEvolve.Schemas.XPath.Api.XPathHostOccurrence occurrence = 0) { }
+        public NetEvolve.Schemas.XPath.Api.XPathHostItemType ItemType { get; }
+        public NetEvolve.Schemas.XPath.Api.XPathHostOccurrence Occurrence { get; }
     }
     public readonly struct XPathQName : System.IEquatable<NetEvolve.Schemas.XPath.Api.XPathQName>
     {
