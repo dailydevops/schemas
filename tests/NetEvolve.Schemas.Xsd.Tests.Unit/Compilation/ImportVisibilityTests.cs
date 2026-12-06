@@ -110,4 +110,26 @@ public class ImportVisibilityTests
 
         await Assert.That(compilation.IsValid).IsTrue();
     }
+
+    [Test]
+    public async Task Compile_RootDocumentsOfOneSchemaSet_Xsd11_NeedAnImportForTheNamespaceOfTheOther(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var first = Root("<xs:element name=\"x\" type=\"a:a\"/>", string.Empty);
+        var second = CompositionFixture.Schema("<xs:complexType name=\"a\"/>", "urn:a");
+
+        var compilation = Compiler(XsdVersion.V11)
+            .Compile(
+                [
+                    SchemaInput.FromChars(first.AsMemory(), "file:///r1.xsd"),
+                    SchemaInput.FromChars(second.AsMemory(), "file:///r2.xsd"),
+                ],
+                cancellationToken
+            );
+
+        await Assert.That(Codes(compilation)).IsEquivalentTo([XsdRuleCodes.SrcResolve]);
+    }
 }

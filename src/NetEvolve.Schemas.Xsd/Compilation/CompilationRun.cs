@@ -300,7 +300,8 @@ internal sealed class CompilationRun
                 document,
                 cancellationToken
             );
-            if (documents.Count > 1)
+            // XSD 1.1 (Structures 3.17.6.2, clause 4.2) knows no namespace besides the own, the imported, and the schema ones.
+            if (documents.Count > 1 && _version == XsdVersion.V10)
             {
                 imports.AllowEverywhere(set.Units[0].EffectiveNamespace);
             }
