@@ -112,23 +112,38 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
     {
         get
         {
-            if (_source is null || _record.Validity != XsdValidity.Valid || _record.Type is null)
-            {
-                return default;
-            }
-
-            if (
-                TypedValues.SimpleTypeOf(_record.Type)
-                is not SimpleTypeDefinition { Variety: DatatypeVariety.Union } union
-            )
-            {
-                return default;
-            }
-
-            _ = _source.Assessor.Assess(union, Text.AsSpan(), out var member);
-            return member < 0 ? default : NameOf(union.MemberTypes[member]);
+            var member = Member();
+            return member is null ? default : NameOf(member);
         }
     }
+
+    /// <summary>
+    /// Gets the declaration of the node: an <see cref="IXsdElementDeclaration"/> for an element and an <see cref="IXsdAttributeDeclaration"/> for
+    /// an attribute (XSD part 1, PSVI element and attribute declaration). It is <see langword="null"/> unless the validator ran at
+    /// <see cref="XsdPsviLevel.Full"/>, and for a node without a declaration, such as one that a wildcard accepted.
+    /// </summary>
+    public IXsdSchemaComponent? Declaration => _source?.DeclarationOf(in _record) as IXsdSchemaComponent;
+
+    /// <summary>
+    /// Gets the member type definition that accepted the value when the type of the node is a union (XSD part 1, PSVI member type definition);
+    /// <see langword="null"/> for every other type, for an invalid or not known node, for a value that no member accepts, and unless the
+    /// validator ran at <see cref="XsdPsviLevel.Full"/>. It is derived when it is read and allocates; nothing is stored for it during validation.
+    /// </summary>
+    public IXsdSimpleTypeDefinition? MemberType => _source is { HasDeclarations: true } ? Member() : null;
+
+    /// <summary>
+    /// Gets the schema default (XSD part 1, PSVI schema default): the lexical value of the default or fixed value constraint of the declaration of
+    /// the node, whether or not the node used it; <see langword="null"/> when the declaration has none, and unless the validator ran at
+    /// <see cref="XsdPsviLevel.Full"/>. <see cref="DefaultedValue"/> tells the value that the node actually took.
+    /// </summary>
+    /// <remarks>Limitations: the value is the lexical form of the schema document, not its canonical form; for an attribute it is the constraint of the declaration, not the one of an attribute use that overrides it.</remarks>
+    public string? SchemaDefault =>
+        Declaration switch
+        {
+            IXsdElementDeclaration element => element.ValueConstraint.Value,
+            IXsdAttributeDeclaration attribute => attribute.ValueConstraint.Value,
+            _ => null,
+        };
 
     /// <summary>Gets a value indicating whether the node took its value from the default or fixed value of its declaration: an empty element, or an attribute that the document did not specify.</summary>
     public bool IsDefaulted => _record.DefaultedValue is not null;
@@ -257,6 +272,23 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
 
     [ThreadStatic]
     private static List<XdmItem>? t_items;
+
+    // The member of a union type that accepts the text of the node, derived from the text; null for every other type and for no accepting member.
+    private SimpleTypeDefinition? Member()
+    {
+        if (_source is null || _record.Validity != XsdValidity.Valid || _record.Type is null)
+        {
+            return null;
+        }
+
+        if (TypedValues.SimpleTypeOf(_record.Type) is not SimpleTypeDefinition { Variety: DatatypeVariety.Union } union)
+        {
+            return null;
+        }
+
+        _ = _source.Assessor.Assess(union, Text.AsSpan(), out var member);
+        return member < 0 ? null : union.MemberTypes[member];
+    }
 
     private static XsdTypeName Schema(string local) => new(SchemaGrammar.Namespace, local, false);
 

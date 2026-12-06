@@ -44,9 +44,9 @@ public class ComponentViewTests
             <xs:key name="k"><xs:selector xpath="t:c1"/><xs:field xpath="."/></xs:key>
             <xs:keyref name="kr" refer="t:k"><xs:selector xpath="t:c2"/><xs:field xpath="."/></xs:keyref>
           </xs:element>
-          <xs:element name="alt" type="xs:string">
+          <xs:element name="alt" type="xs:integer">
             <xs:alternative test="@v" type="xs:int"/>
-            <xs:alternative type="xs:string"/>
+            <xs:alternative type="xs:integer"/>
           </xs:element>
           <xs:element name="head" type="xs:string" abstract="true"/>
           <xs:element name="member" substitutionGroup="t:head"/>
@@ -54,7 +54,7 @@ public class ComponentViewTests
         </xs:schema>
         """;
 
-    private static readonly Validation.Core.ValidationCore Core = TreeFixture.Core(Schema);
+    private static readonly NetEvolve.Schemas.Xsd.Validation.Assembly.ValidationCore Core = TreeFixture.Core(Schema);
 
     private static T Get<T>(XsdComponentKind kind, string local)
         where T : class
@@ -100,12 +100,16 @@ public class ComponentViewTests
     [Test]
     public async Task SimpleType_BuiltIn_IsAView()
     {
-        var type = Get<IXsdSimpleTypeDefinition>(XsdComponentKind.SimpleType, "code").BaseType as IXsdSimpleTypeDefinition;
+        var type = NetEvolve
+            .Schemas.Xsd.Components.XsdBuiltInTypes.For(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion.V11)
+            .OfType<IXsdSimpleTypeDefinition>()
+            .Single(t => t.Name.LocalName == "string");
 
-        await Assert.That(type).IsNotNull();
-        await Assert.That(type!.Name).IsEqualTo(new XPathQName("http://www.w3.org/2001/XMLSchema", "string"));
+        await Assert.That(type.Name).IsEqualTo(new XPathQName("http://www.w3.org/2001/XMLSchema", "string"));
         await Assert.That(type.Variety).IsEqualTo(XsdSimpleTypeVariety.Atomic);
+        await Assert.That(type.IsAnonymous).IsFalse();
         await Assert.That(type.BaseType!.Name.LocalName).IsEqualTo("anySimpleType");
+        await Assert.That(type.MemberTypes).IsEmpty();
     }
 
     [Test]
@@ -256,7 +260,7 @@ public class ComponentViewTests
         await Assert.That(table.Alternatives[0].Test).IsEqualTo("@v");
         await Assert.That(table.Alternatives[0].TypeDefinition.Name.LocalName).IsEqualTo("int");
         await Assert.That(table.DefaultTypeDefinition.Test).IsNull();
-        await Assert.That(table.DefaultTypeDefinition.TypeDefinition.Name.LocalName).IsEqualTo("string");
+        await Assert.That(table.DefaultTypeDefinition.TypeDefinition.Name.LocalName).IsEqualTo("integer");
     }
 
     [Test]

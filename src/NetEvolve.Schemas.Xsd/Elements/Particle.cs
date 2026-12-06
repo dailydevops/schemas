@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 /// <remarks>
 /// Limitation: an occurrence above <see cref="long.MaxValue"/> is read as <see cref="Unbounded"/> (design #146 DP-7).
 /// </remarks>
-internal sealed class Particle : IReferencingComponent
+internal sealed partial class Particle : IReferencingComponent
 {
     /// <summary>The <c>maxOccurs</c> value that stands for <c>unbounded</c>.</summary>
     public const long Unbounded = long.MaxValue;

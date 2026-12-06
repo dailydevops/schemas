@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Annotations;
 
 using System;
+using NetEvolve.Schemas.Xsd.Contracts;
 
 /// <summary>
 /// The sink that keeps the annotations of one run for reading by ordinal (design #146 DP-18, decision 2): the element records in an
@@ -13,7 +14,7 @@ using System;
 /// the highest annotated ordinal and with the number of attributes, bounded only by the size of the input; a consumer that does not need
 /// annotations registers no sink.
 /// </remarks>
-internal sealed class AnnotationTable : IAnnotationSink
+internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
 {
     private const int MinimumCapacity = 16;
 
@@ -21,6 +22,25 @@ internal sealed class AnnotationTable : IAnnotationSink
     private AnnotationRecord[] _attributes = [];
     private int _attributeCount;
     private int _limit;
+    private IXsdComponent?[]? _elementDeclarations;
+    private IXsdComponent?[]? _attributeDeclarations;
+
+    /// <summary>Initializes a new instance of the <see cref="AnnotationTable"/> class without a store for declarations: the default, which costs nothing more than the records.</summary>
+    public AnnotationTable() { }
+
+    /// <summary>Initializes a new instance of the <see cref="AnnotationTable"/> class.</summary>
+    /// <param name="declarations"><see langword="true"/> to keep the declaration of every annotated element and attribute (PSVI, #90); the stores are then allocated with the records.</param>
+    public AnnotationTable(bool declarations)
+    {
+        if (declarations)
+        {
+            _elementDeclarations = [];
+            _attributeDeclarations = [];
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the table keeps the declarations of the annotated nodes.</summary>
+    public bool HasDeclarations => _elementDeclarations is not null;
 
     /// <summary>Gets the highest ordinal that an element record was stored for, zero for none.</summary>
     public int ElementOrdinalLimit => _limit;
@@ -37,6 +57,11 @@ internal sealed class AnnotationTable : IAnnotationSink
         if (record.Ordinal >= _elements.Length)
         {
             Array.Resize(ref _elements, Math.Max(MinimumCapacity, Math.Max(_elements.Length * 2, record.Ordinal + 1)));
+        }
+
+        if (_elementDeclarations is not null && record.Ordinal >= _elementDeclarations.Length)
+        {
+            Array.Resize(ref _elementDeclarations, _elements.Length);
         }
 
         _elements[record.Ordinal] = record;
@@ -58,6 +83,11 @@ internal sealed class AnnotationTable : IAnnotationSink
             Array.Resize(ref _attributes, Math.Max(MinimumCapacity, _attributeCount * 2));
         }
 
+        if (_attributeDeclarations is not null && _attributeCount >= _attributeDeclarations.Length)
+        {
+            Array.Resize(ref _attributeDeclarations, _attributes.Length);
+        }
+
         _attributes[_attributeCount++] = record;
     }
 
@@ -66,8 +96,71 @@ internal sealed class AnnotationTable : IAnnotationSink
     {
         Array.Clear(_elements, 0, Math.Min(_limit + 1, _elements.Length));
         Array.Clear(_attributes, 0, _attributeCount);
+        if (_elementDeclarations is not null)
+        {
+            Array.Clear(_elementDeclarations, 0, _elementDeclarations.Length);
+            Array.Clear(_attributeDeclarations!, 0, _attributeDeclarations!.Length);
+        }
+
         _attributeCount = 0;
         _limit = 0;
+    }
+
+    /// <inheritdoc />
+    public void ElementDeclaration(int ordinal, IXsdComponent? declaration)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(ordinal, 1);
+
+        if (_elementDeclarations is null)
+        {
+            return;
+        }
+
+        if (ordinal >= _elementDeclarations.Length)
+        {
+            Array.Resize(
+                ref _elementDeclarations,
+                Math.Max(MinimumCapacity, Math.Max(_elementDeclarations.Length * 2, ordinal + 1))
+            );
+        }
+
+        _elementDeclarations[ordinal] = declaration;
+    }
+
+    /// <inheritdoc />
+    public void AttributeDeclaration(IXsdComponent? declaration)
+    {
+        // The declaration belongs to the attribute record that arrived last.
+        if (_attributeDeclarations is null || _attributeCount == 0)
+        {
+            return;
+        }
+
+        if (_attributeCount > _attributeDeclarations.Length)
+        {
+            Array.Resize(ref _attributeDeclarations, _attributes.Length);
+        }
+
+        _attributeDeclarations[_attributeCount - 1] = declaration;
+    }
+
+    /// <summary>Gets the declaration of an annotated node.</summary>
+    /// <param name="record">The record of the node.</param>
+    /// <returns>The declaration, <see langword="null"/> when the table keeps none and for a node without a declaration.</returns>
+    internal IXsdComponent? DeclarationOf(in AnnotationRecord record)
+    {
+        if (_elementDeclarations is null)
+        {
+            return null;
+        }
+
+        if (!record.IsAttribute)
+        {
+            return record.Ordinal < _elementDeclarations.Length ? _elementDeclarations[record.Ordinal] : null;
+        }
+
+        var position = IndexOfAttribute(record.Ordinal, record.AttributeIndex);
+        return position >= 0 && position < _attributeDeclarations!.Length ? _attributeDeclarations[position] : null;
     }
 
     /// <summary>Gets the record of an element.</summary>
@@ -94,6 +187,19 @@ internal sealed class AnnotationTable : IAnnotationSink
     /// <returns><see langword="true"/> when the attribute was annotated.</returns>
     public bool TryGetAttribute(int ordinal, int index, out AnnotationRecord record)
     {
+        var position = IndexOfAttribute(ordinal, index);
+        if (position < 0)
+        {
+            record = default;
+            return false;
+        }
+
+        record = _attributes[position];
+        return true;
+    }
+
+    private int IndexOfAttribute(int ordinal, int index)
+    {
         var low = 0;
         var high = _attributeCount - 1;
         while (low <= high)
@@ -106,8 +212,7 @@ internal sealed class AnnotationTable : IAnnotationSink
                     : candidate.AttributeIndex.CompareTo(index);
             if (order == 0)
             {
-                record = candidate;
-                return true;
+                return middle;
             }
 
             if (order < 0)
@@ -120,7 +225,6 @@ internal sealed class AnnotationTable : IAnnotationSink
             }
         }
 
-        record = default;
-        return false;
+        return -1;
     }
 }

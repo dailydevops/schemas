@@ -1,9 +1,9 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Psvi;
 
 using System;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Core;
-using NetEvolve.Schemas.Xsd.Contracts;
 
 /// <summary>The opt-in activation of the PSVI properties and their population by the streaming validator (#90 phase 2).</summary>
 public class PsviActivationTests
@@ -51,7 +51,8 @@ public class PsviActivationTests
         var table = new AnnotationTable();
         var listener = new AnnotationListener(table);
 
-        await Assert.That(listener.Interest)
+        await Assert
+            .That(listener.Interest)
             .IsEqualTo(ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement);
         await Assert.That(table.HasDeclarations).IsFalse();
     }
@@ -103,7 +104,9 @@ public class PsviActivationTests
         await Assert.That(declaration).IsNotNull();
         await Assert.That(declaration!.Name.LocalName).IsEqualTo("a");
         await Assert.That(declaration.TypeDefinition.Name.LocalName).IsEqualTo("int");
-        await Assert.That(declaration.ValueConstraint).IsEqualTo(new XsdValueConstraint(XsdValueConstraintKind.Default, "7"));
+        await Assert
+            .That(declaration.ValueConstraint)
+            .IsEqualTo(new XsdValueConstraint(XsdValueConstraintKind.Default, "7"));
     }
 
     [Test]
@@ -136,7 +139,10 @@ public class PsviActivationTests
     [Arguments("f", "5")]
     [Arguments("p", null)]
     [Arguments("u", null)]
-    public async Task Full_SchemaDefault_OfAnElement_IsTheValueConstraintOfItsDeclaration(string local, string? expected)
+    public async Task Full_SchemaDefault_OfAnElement_IsTheValueConstraintOfItsDeclaration(
+        string local,
+        string? expected
+    )
     {
         var result = PsviFixture.Run(XsdPsviLevel.Full);
 
@@ -147,7 +153,10 @@ public class PsviActivationTests
     [Arguments("a", "7")]
     [Arguments("b", "x")]
     [Arguments("c", null)]
-    public async Task Full_SchemaDefault_OfAnAttribute_IsTheValueConstraintOfItsDeclaration(string local, string? expected)
+    public async Task Full_SchemaDefault_OfAnAttribute_IsTheValueConstraintOfItsDeclaration(
+        string local,
+        string? expected
+    )
     {
         var result = PsviFixture.Run(XsdPsviLevel.Full, "<root a=\"1\" b=\"x\" c=\"z\"><u>1</u></root>");
 

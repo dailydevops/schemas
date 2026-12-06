@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Psvi;
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
 
 /// <summary>A small schema that has a union, defaults, fixed values, and an attribute, and runs it through the tree validator at a PSVI level.</summary>

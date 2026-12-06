@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 /// Limitations: the test is compiled with the full XPath 2.0 of the XPath
 /// package, not the subset that Structures 1.1 requires at least; the base URI of the expression is not set.
 /// </remarks>
-internal sealed class TypeAlternative : IReferencingComponent
+internal sealed partial class TypeAlternative : IReferencingComponent
 {
     private readonly XsdReference[] _references;
 

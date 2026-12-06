@@ -20,7 +20,7 @@ using NetEvolve.Schemas.Xsd.TypeAlternatives;
 /// (XSD 1.1); the type of a declaration without a type is the one of its first head. Checking the value constraint against the
 /// type (cos-valid-default) is XSD-54 (#307).
 /// </remarks>
-internal sealed class ElementDeclaration : IAbsentReferenceTolerant, IMultiHeadElement
+internal sealed partial class ElementDeclaration : IAbsentReferenceTolerant, IMultiHeadElement
 {
     private readonly List<IdentityConstraintDefinition> _constraints = [];
     private readonly XsdReference[] _references;

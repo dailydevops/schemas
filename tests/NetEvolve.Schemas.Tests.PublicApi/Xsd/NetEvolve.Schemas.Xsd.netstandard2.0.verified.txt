@@ -28,6 +28,7 @@ namespace NetEvolve.Schemas
     }
     public sealed class XsdValidatorBuilder : NetEvolve.Schemas.Formats.SchemaValidatorBuilder<NetEvolve.Schemas.XsdValidatorBuilder, NetEvolve.Schemas.IXsdValidator>
     {
+        public NetEvolve.Schemas.Xsd.XsdPsviLevel PsviLevel { get; }
         public NetEvolve.Schemas.Xsd.XsdSystemXmlSchemaDeviations SystemXmlSchemaDeviations { get; }
         public NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion Version { get; }
         public NetEvolve.Schemas.XsdValidatorBuilder AddSchema(System.IO.Stream stream, string? systemId = null) { }
@@ -37,6 +38,7 @@ namespace NetEvolve.Schemas
         protected override NetEvolve.Schemas.IXsdValidator CreateValidator(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver) { }
         protected override System.Threading.Tasks.ValueTask<NetEvolve.Schemas.IXsdValidator> CreateValidatorAsync(NetEvolve.Schemas.ValidationLimits limits, NetEvolve.Schemas.Resources.IResourceResolver resolver, System.Threading.CancellationToken cancellationToken) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithDtdProcessing(bool enabled) { }
+        public NetEvolve.Schemas.XsdValidatorBuilder WithPsviLevel(NetEvolve.Schemas.Xsd.XsdPsviLevel level) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithSchemaLocationHints(bool enabled) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithSystemXmlSchemaCompatibility(NetEvolve.Schemas.Xsd.XsdSystemXmlSchemaDeviations deviations) { }
         public NetEvolve.Schemas.XsdValidatorBuilder WithVersion(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
@@ -170,10 +172,13 @@ namespace NetEvolve.Schemas.Xsd
     }
     public readonly struct XsdAnnotation : System.IEquatable<NetEvolve.Schemas.Xsd.XsdAnnotation>
     {
+        public NetEvolve.Schemas.Xsd.IXsdSchemaComponent? Declaration { get; }
         public string? DefaultedValue { get; }
         public bool IsDefaulted { get; }
         public bool IsNilled { get; }
+        public NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition? MemberType { get; }
         public NetEvolve.Schemas.Xsd.XsdTypeName MemberTypeName { get; }
+        public string? SchemaDefault { get; }
         public NetEvolve.Schemas.Xsd.XsdTypeName TypeName { get; }
         public int TypedValueCount { get; }
         public NetEvolve.Schemas.Xsd.XsdTypedValueKind TypedValueKind { get; }
@@ -219,6 +224,11 @@ namespace NetEvolve.Schemas.Xsd
         Any = 0,
         Enumeration = 1,
         Not = 2,
+    }
+    public enum XsdPsviLevel
+    {
+        Basic = 0,
+        Full = 1,
     }
     public sealed class XsdQueryResult
     {

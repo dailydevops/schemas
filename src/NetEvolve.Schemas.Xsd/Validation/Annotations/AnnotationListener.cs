@@ -28,6 +28,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 internal sealed class AnnotationListener : ValidationListener
 {
     private readonly IAnnotationSink? _sink;
+    private readonly IPsviSink? _psvi;
     private int _owner;
     private int _index;
     private int _defaultedOrdinal;
@@ -35,13 +36,21 @@ internal sealed class AnnotationListener : ValidationListener
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationListener"/> class.</summary>
     /// <param name="sink">The sink, <see langword="null"/> for none: the listener then wants no hook.</param>
-    internal AnnotationListener(IAnnotationSink? sink) => _sink = sink;
+    /// <param name="psvi"><see langword="true"/> to hand the declaration of every element and attribute to the sink, which must be an <see cref="IPsviSink"/> to keep them.</param>
+    internal AnnotationListener(IAnnotationSink? sink, bool psvi = false)
+    {
+        _sink = sink;
+        _psvi = psvi ? sink as IPsviSink : null;
+    }
 
     /// <inheritdoc />
     public override ListenerInterest Interest =>
-        _sink is null
-            ? ListenerInterest.None
-            : ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement;
+        _sink is null ? ListenerInterest.None
+        : _psvi is null ? ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement
+        : ListenerInterest.StartElement
+            | ListenerInterest.Attribute
+            | ListenerInterest.SimpleValue
+            | ListenerInterest.EndElement;
 
     /// <inheritdoc />
     public override void BeginRun(in ValidationRunContext context) => Reset();
@@ -56,6 +65,9 @@ internal sealed class AnnotationListener : ValidationListener
     }
 
     /// <inheritdoc />
+    public override void StartElement(in ElementStartInfo info) =>
+        _psvi?.ElementDeclaration(info.Ordinal, info.Declaration);
+
     public override void SimpleValue(in SimpleValueInfo info)
     {
         // The validator substitutes the default or fixed value of an empty element in this hook only; the tree of the element has no
@@ -86,6 +98,7 @@ internal sealed class AnnotationListener : ValidationListener
                     info.IsDefaulted ? info.Name : default
                 )
             );
+            _psvi?.AttributeDeclaration(info.Declaration);
         }
     }
 

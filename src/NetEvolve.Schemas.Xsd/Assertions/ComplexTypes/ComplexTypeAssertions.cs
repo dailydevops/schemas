@@ -29,6 +29,10 @@ internal sealed class ComplexTypeAssertions
         ArgumentNullException.ThrowIfNull(own);
 
         _own = own;
+        foreach (var type in own.Keys)
+        {
+            type.BindAssertions(this);
+        }
     }
 
     /// <summary>Gets the number of complex types that declare assertions.</summary>

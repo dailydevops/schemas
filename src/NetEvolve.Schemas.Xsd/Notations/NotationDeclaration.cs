@@ -7,7 +7,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 /// A notation declaration (Structures section 3.12): a name in the target namespace with a public identifier, a system identifier,
 /// or both. Notation Declaration Correct (<c>n-props-correct</c>) has no clause of its own, so the component needs no check.
 /// </summary>
-internal sealed class NotationDeclaration : IXsdComponent
+internal sealed partial class NotationDeclaration : IXsdComponent
 {
     internal NotationDeclaration(XPathQName name, DocumentLocation location, string? publicId, string? systemId)
     {
