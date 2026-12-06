@@ -126,6 +126,69 @@ public class SimpleTypeDefinitionTests
     }
 
     [Test]
+    public async Task Restrict_AChainOfFourSteps_KeepsOwnFacetsPerStepAndResolvesTheListInTheSameOrder()
+    {
+        IFacet builtIn = new FakeFacet(FacetKind.MaxInclusive);
+        var root = Builtin("int", DatatypeVariety.Atomic, builtIn);
+        IFacet pattern1 = new FakeFacet(FacetKind.Pattern);
+        IFacet min1 = new FakeFacet(FacetKind.MinInclusive);
+        IFacet max2 = new FakeFacet(FacetKind.MaxInclusive);
+        IFacet pattern3 = new FakeFacet(FacetKind.Pattern);
+        IFacet min3 = new FakeFacet(FacetKind.MinInclusive);
+
+        var one = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            root,
+            [pattern1, min1],
+            Reporter
+        )!;
+        var two = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, one, [max2], Reporter)!;
+        var three = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, two, NoFacets, Reporter)!;
+        var four = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            three,
+            [pattern3, min3],
+            Reporter
+        )!;
+
+        await Assert.That(four.OwnFacets).IsEquivalentTo([pattern3, min3]);
+        await Assert.That(three.OwnFacets).Count().IsEqualTo(0);
+        await Assert.That(four.BaseType).IsSameReferenceAs(three);
+
+        // The replaced kinds move to the end; patterns accumulate; the built-in facet keeps its place in front.
+        await Assert.That(four.Facets).IsEquivalentTo([builtIn, pattern1, max2, pattern3, min3]);
+        await Assert.That(four.EffectiveFacet(FacetKind.MinInclusive)).IsSameReferenceAs(min3);
+        await Assert.That(four.EffectiveFacet(FacetKind.MaxInclusive)).IsSameReferenceAs(max2);
+        await Assert.That(three.EffectiveFacet(FacetKind.MinInclusive)).IsSameReferenceAs(min1);
+        await Assert.That(root.EffectiveFacet(FacetKind.MaxInclusive)).IsSameReferenceAs(builtIn);
+        await Assert.That(four.EffectiveFacet(FacetKind.Length)).IsNull();
+        await Assert.That(three.Facets).IsSameReferenceAs(two.Facets);
+        await Assert.That(four.HasEnumeration).IsFalse();
+    }
+
+    [Test]
+    public async Task Restrict_AnEnumerationInAnEarlierStep_IsVisibleToLaterSteps()
+    {
+        var root = Builtin("string", DatatypeVariety.Atomic);
+        var one = SimpleTypeDefinition.Restrict(
+            Named,
+            Where,
+            XsdDerivationMethod.None,
+            root,
+            [new FakeFacet(FacetKind.Enumeration)],
+            Reporter
+        )!;
+        var two = SimpleTypeDefinition.Restrict(Named, Where, XsdDerivationMethod.None, one, NoFacets, Reporter)!;
+
+        await Assert.That(two.HasEnumeration).IsTrue();
+        await Assert.That(root.HasEnumeration).IsFalse();
+    }
+
+    [Test]
     public async Task Root_IsTheTypeAtTheTopOfTheRestrictionChain()
     {
         var baseType = Builtin("string", DatatypeVariety.Atomic);

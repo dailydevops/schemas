@@ -2,7 +2,9 @@ namespace NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
@@ -26,6 +28,14 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
 
     private static readonly IReadOnlyList<SimpleTypeDefinition> NoMembers = [];
 
+    // One slot per facet kind: the cache of the effective single-valued facets (see EffectiveFacet).
+    private static readonly int KindSlots = ComputeKindSlots();
+
+    private readonly IFacet?[] _effective;
+    private IReadOnlyList<IFacet>? _facets;
+    private SimpleTypeValidator? _validator;
+    private int _validatorReady;
+
     private SimpleTypeDefinition(
         XPathQName name,
         DocumentLocation location,
@@ -34,9 +44,10 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         SimpleTypeDefinition? baseType,
         SimpleTypeDefinition? itemType,
         IReadOnlyList<SimpleTypeDefinition> memberTypes,
-        IReadOnlyList<IFacet> facets,
+        IReadOnlyList<IFacet> ownFacets,
         IDatatypeDescriptor? datatype = null,
-        int builtInFacets = 0
+        int builtInFacets = 0,
+        bool ownIsComplete = false
     )
     {
         Name = name;
@@ -46,24 +57,18 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
         BaseType = baseType;
         ItemType = itemType;
         MemberTypes = memberTypes;
-        Facets = facets;
+        OwnFacets = ownFacets;
         Datatype = datatype;
         BuiltInFacets = builtInFacets;
         ContainsList = ComputeContainsList(variety, memberTypes);
         InvolvesQName = ComputeInvolvesQName(name, variety, baseType, itemType, memberTypes);
         Root = baseType?.Root ?? this;
 
-        // A restriction without own facets shares the facet list of its base type, and so its validator.
-        Validator =
-            baseType is not null && ReferenceEquals(facets, baseType.Facets)
-                ? baseType.Validator
-                : SimpleTypeValidator.Create(
-                    name == default ? "anonymous" : name.LocalName,
-                    variety,
-                    datatype,
-                    facets,
-                    builtInFacets
-                );
+        // A root (built-in, list, union) already lists all its facets; a restriction resolves them on demand from its parent link.
+        _facets = ownIsComplete ? ownFacets : null;
+        _effective = ResolveEffective(baseType, ownFacets);
+        HasEnumeration = baseType?.HasEnumeration == true || Contains(ownFacets, FacetKind.Enumeration);
+        HasQNameEnumeration = baseType?.HasQNameEnumeration == true || ContainsQNameEnumeration(ownFacets);
     }
 
     /// <inheritdoc />
@@ -99,12 +104,31 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets the member types of a union variety in declaration order, empty otherwise.</summary>
     public IReadOnlyList<SimpleTypeDefinition> MemberTypes { get; }
 
+    /// <summary>Gets the facets this step adds itself; the facets of its base types are reached through <see cref="BaseType"/>.</summary>
+    internal IReadOnlyList<IFacet> OwnFacets { get; }
+
     /// <summary>
     /// Gets the effective facets: the built-in ones of the root datatype, then the inherited and the own ones. A facet that holds
     /// one value (a length, a bound, the digits, the white space, the time zone) replaces the one of the same kind that an earlier
     /// step added, so the list grows with the number of patterns, enumerations, and assertions, not with the length of the chain.
+    /// It is resolved from the chain on first use and kept; the compiler itself reads the cached single-valued facets and the
+    /// flags instead, so a chain costs no list per step.
     /// </summary>
-    public IReadOnlyList<IFacet> Facets { get; }
+    public IReadOnlyList<IFacet> Facets => Volatile.Read(ref _facets) ?? ResolveFacets();
+
+    /// <summary>Gets a value indicating whether the type or one of its base types carries an <c>enumeration</c> facet.</summary>
+    internal bool HasEnumeration { get; }
+
+    /// <summary>Gets a value indicating whether the type or one of its base types carries a <c>QName</c> or <c>NOTATION</c> enumeration.</summary>
+    internal bool HasQNameEnumeration { get; }
+
+    /// <summary>
+    /// Gets the effective facet of a kind that holds one value: the one of the nearest step in the base chain, the built-in one when
+    /// no step sets it. The lookup is resolved when the type is created, so it costs one array read per call.
+    /// </summary>
+    /// <param name="kind">The kind; it must hold one value.</param>
+    /// <returns>The facet, <see langword="null"/> when no step of the chain sets it.</returns>
+    internal IFacet? EffectiveFacet(FacetKind kind) => (int)kind < _effective.Length ? _effective[(int)kind] : null;
 
     /// <summary>Gets the type at the root of the restriction chain, the type itself for a built-in, list, or union; computed once at construction.</summary>
     internal SimpleTypeDefinition Root { get; }
@@ -115,8 +139,20 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets a value indicating whether the type is, or derives from, <c>QName</c> or <c>NOTATION</c>, or is a list or union with such an item or member; computed once at construction.</summary>
     internal bool InvolvesQName { get; }
 
-    /// <summary>Gets the compiled validator of the facets this type adds to its built-in root, <see langword="null"/> when there are none or they cannot be compiled.</summary>
-    internal SimpleTypeValidator? Validator { get; }
+    /// <summary>Gets the compiled validator of the facets this type adds to its built-in root, <see langword="null"/> when there are none or they cannot be compiled; compiled on first use.</summary>
+    internal SimpleTypeValidator? Validator
+    {
+        get
+        {
+            if (Volatile.Read(ref _validatorReady) == 0)
+            {
+                _validator = CreateValidator();
+                Volatile.Write(ref _validatorReady, 1);
+            }
+
+            return _validator;
+        }
+    }
 
     /// <summary>
     /// Gets the datatype that assesses an atomic type with its own facets, or the built-in datatype that a type derives from when no
@@ -154,7 +190,8 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             NoMembers,
             datatype.Facets,
             datatype,
-            datatype.Facets.Count
+            datatype.Facets.Count,
+            true
         );
     }
 
@@ -205,7 +242,7 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             parent,
             parent.ItemType,
             parent.MemberTypes,
-            Inherit(parent, facets),
+            facets,
             parent.Datatype,
             parent.BuiltInFacets
         );
@@ -256,7 +293,19 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             return null;
         }
 
-        return new(name, location, final, DatatypeVariety.List, null, item, NoMembers, Combine(null, facets));
+        return new(
+            name,
+            location,
+            final,
+            DatatypeVariety.List,
+            null,
+            item,
+            NoMembers,
+            Combine(null, facets),
+            null,
+            0,
+            true
+        );
     }
 
     /// <summary>Defines a union type.</summary>
@@ -298,33 +347,80 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
             members[i] = member;
         }
 
-        return new(name, location, final, DatatypeVariety.Union, null, null, members, Combine(null, facets));
+        return new(
+            name,
+            location,
+            final,
+            DatatypeVariety.Union,
+            null,
+            null,
+            members,
+            Combine(null, facets),
+            null,
+            0,
+            true
+        );
     }
 
-    // The base type's list when the step adds nothing. Otherwise the list of the base type with every single-valued facet that
-    // the step repeats replaced; the facets that belong to the built-in datatype stay in front, so the leading count holds.
-    private static IReadOnlyList<IFacet> Inherit(SimpleTypeDefinition parent, IReadOnlyList<IFacet> own)
+    // The nearest type of the chain, this one included, that adds facets or has no base: the one whose list is the effective list.
+    private SimpleTypeDefinition FacetOwner()
     {
-        if (own.Count == 0)
+        var owner = this;
+        while (owner.OwnFacets.Count == 0 && owner.BaseType is { } parent)
         {
-            return parent.Facets;
+            owner = parent;
         }
 
-        var inherited = parent.Facets;
-        var all = new IFacet[inherited.Count + own.Count];
-        var count = 0;
-        for (var i = 0; i < inherited.Count; i++)
+        return owner;
+    }
+
+    private IReadOnlyList<IFacet> ResolveFacets()
+    {
+        var owner = FacetOwner();
+        if (!ReferenceEquals(owner, this))
         {
-            all[count++] = inherited[i];
+            // A restriction without own facets shares the list of its base type.
+            return Publish(owner.Facets);
         }
 
+        // Walks up to the nearest type whose list is known, then adds the steps one after the other on one working list.
+        var steps = new List<SimpleTypeDefinition>();
+        var anchor = this;
+        while (anchor._facets is null && anchor.BaseType is { } parent)
+        {
+            if (anchor.OwnFacets.Count > 0)
+            {
+                steps.Add(anchor);
+            }
+
+            anchor = parent;
+        }
+
+        var known = Volatile.Read(ref anchor._facets) ?? anchor.ResolveFacets();
+        var all = new List<IFacet>(known.Count + OwnFacets.Count);
+        all.AddRange(known);
+        for (var i = steps.Count - 1; i >= 0; i--)
+        {
+            AddStep(all, steps[i].OwnFacets, BuiltInFacets);
+        }
+
+        return Publish(all.ToArray());
+    }
+
+    // A concurrent caller computes an equal list; the first one published wins.
+    private IReadOnlyList<IFacet> Publish(IReadOnlyList<IFacet> facets) =>
+        Interlocked.CompareExchange(ref _facets, facets, null) ?? facets;
+
+    // A facet that holds one value replaces the one of the same kind that an earlier step added; the built-in facets stay in front.
+    private static void AddStep(List<IFacet> all, IReadOnlyList<IFacet> own, int builtIn)
+    {
         for (var i = 0; i < own.Count; i++)
         {
             var kind = own[i].Kind;
             if (HoldsOneValue(kind))
             {
-                var kept = parent.BuiltInFacets;
-                for (var j = kept; j < count; j++)
+                var kept = builtIn;
+                for (var j = builtIn; j < all.Count; j++)
                 {
                     if (all[j].Kind != kind)
                     {
@@ -332,18 +428,89 @@ internal sealed class SimpleTypeDefinition : IXsdComponent
                     }
                 }
 
-                count = kept;
+                all.RemoveRange(kept, all.Count - kept);
             }
 
-            all[count++] = own[i];
+            all.Add(own[i]);
         }
+    }
 
-        if (count < all.Length)
+    private SimpleTypeValidator? CreateValidator()
+    {
+        // A restriction without own facets shares the validator of its base type.
+        var owner = FacetOwner();
+        return !ReferenceEquals(owner, this)
+            ? owner.Validator
+            : SimpleTypeValidator.Create(
+                Name == default ? "anonymous" : Name.LocalName,
+                Variety,
+                Datatype,
+                Facets,
+                BuiltInFacets
+            );
+    }
+
+    // The parent's cache, shared as long as the step sets no single-valued facet; copied once when it does.
+    private static IFacet?[] ResolveEffective(SimpleTypeDefinition? parent, IReadOnlyList<IFacet> own)
+    {
+        var effective = parent?._effective;
+        var copied = false;
+        for (var i = 0; i < own.Count; i++)
         {
-            Array.Resize(ref all, count);
+            var kind = own[i].Kind;
+            if (HoldsOneValue(kind) && (int)kind < KindSlots)
+            {
+                if (!copied || effective is null)
+                {
+                    effective = effective is null ? new IFacet?[KindSlots] : (IFacet?[])effective.Clone();
+                    copied = true;
+                }
+
+                effective[(int)kind] = own[i];
+            }
         }
 
-        return all;
+        return effective ?? new IFacet?[KindSlots];
+    }
+
+    private static int ComputeKindSlots()
+    {
+        var slots = 0;
+        // The generic overload does not exist on netstandard2.0.
+#pragma warning disable CA2263
+        foreach (var kind in (FacetKind[])Enum.GetValues(typeof(FacetKind)))
+#pragma warning restore CA2263
+        {
+            slots = Math.Max(slots, (int)kind + 1);
+        }
+
+        return slots;
+    }
+
+    private static bool Contains(IReadOnlyList<IFacet> facets, FacetKind kind)
+    {
+        for (var i = 0; i < facets.Count; i++)
+        {
+            if (facets[i].Kind == kind)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ContainsQNameEnumeration(IReadOnlyList<IFacet> facets)
+    {
+        for (var i = 0; i < facets.Count; i++)
+        {
+            if (facets[i] is QNameEnumerationFacet)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool HoldsOneValue(FacetKind kind) =>

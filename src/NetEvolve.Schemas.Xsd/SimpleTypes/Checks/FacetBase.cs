@@ -34,6 +34,7 @@ internal sealed class FacetBase
 {
     private readonly IDatatypeDescriptor? _descriptor;
     private readonly IReadOnlyList<IFacet> _facets;
+    private readonly SimpleTypeDefinition? _definition;
 
     private FacetBase(
         DatatypeVariety variety,
@@ -41,15 +42,17 @@ internal sealed class FacetBase
         PrimitiveKind primitive,
         IReadOnlyList<IFacet> facets,
         FacetBase? item = null,
-        IReadOnlyList<SimpleTypeDefinition>? members = null
+        IReadOnlyList<SimpleTypeDefinition>? members = null,
+        SimpleTypeDefinition? definition = null
     )
     {
+        _definition = definition;
         Item = item;
         Members = members ?? [];
         Variety = variety;
         _descriptor = descriptor;
         Primitive = primitive;
-        _facets = facets;
+        _facets = definition is null ? facets : [];
     }
 
     /// <summary>Gets the variety.</summary>
@@ -72,6 +75,11 @@ internal sealed class FacetBase
     {
         get
         {
+            if (_definition is not null)
+            {
+                return _definition.HasEnumeration;
+            }
+
             for (var i = 0; i < _facets.Count; i++)
             {
                 if (_facets[i].Kind == FacetKind.Enumeration)
@@ -89,9 +97,15 @@ internal sealed class FacetBase
     /// <returns><see langword="true"/> when the base type has no such enumeration, or every one lists the name.</returns>
     internal bool AdmitsName(XsdQName name)
     {
-        for (var i = 0; i < _facets.Count; i++)
+        if (_definition is { HasQNameEnumeration: false })
         {
-            if (_facets[i] is QNameEnumerationFacet facet && !facet.IsSatisfiedBy(name))
+            return true;
+        }
+
+        var facets = _definition?.Facets ?? _facets;
+        for (var i = 0; i < facets.Count; i++)
+        {
+            if (facets[i] is QNameEnumerationFacet facet && !facet.IsSatisfiedBy(name))
             {
                 return false;
             }
@@ -158,19 +172,22 @@ internal sealed class FacetBase
         int? minLength = null;
         int? maxLength = null;
         var whiteSpace = DefaultWhiteSpace();
-        for (var i = 0; i < _facets.Count; i++)
+        if (_definition is not null)
         {
-            switch (_facets[i])
+            // The definition resolved the effective value of every single-valued facet once; no list is walked.
+            foreach (var kind in CoreKinds)
             {
-                case LengthFacet facet:
-                    Take(facet.Kind, facet.Value, ref length, ref minLength, ref maxLength);
-                    break;
-                case BinaryLengthFacet facet:
-                    Take(facet.Kind, facet.Value, ref length, ref minLength, ref maxLength);
-                    break;
-                case WhiteSpaceFacet facet:
-                    whiteSpace = facet.Mode;
-                    break;
+                if (_definition.EffectiveFacet(kind) is { } effective)
+                {
+                    TakeCore(effective, ref length, ref minLength, ref maxLength, ref whiteSpace);
+                }
+            }
+        }
+        else
+        {
+            for (var i = 0; i < _facets.Count; i++)
+            {
+                TakeCore(_facets[i], ref length, ref minLength, ref maxLength, ref whiteSpace);
             }
         }
 
@@ -194,34 +211,41 @@ internal sealed class FacetBase
 
         // The integer family fixes fractionDigits at zero, which the datatype contract does not list.
         int? fractionDigits = _descriptor is IDatatypeDescriptor<XsdInteger> ? 0 : null;
-        for (var i = 0; i < _facets.Count; i++)
+        if (_definition is not null)
         {
-            switch (_facets[i])
+            foreach (var kind in OrderedKinds)
             {
-                case BoundFacet<TValue> { Kind: FacetKind.MinInclusive } bound:
-                    minInclusive = bound.Bound;
-                    break;
-                case BoundFacet<TValue> { Kind: FacetKind.MinExclusive } bound:
-                    minExclusive = bound.Bound;
-                    break;
-                case BoundFacet<TValue> { Kind: FacetKind.MaxInclusive } bound:
-                    maxInclusive = bound.Bound;
-                    break;
-                case BoundFacet<TValue> bound:
-                    maxExclusive = bound.Bound;
-                    break;
-                case TotalDigitsFacet digits:
-                    totalDigits = digits.Value;
-                    break;
-                case FractionDigitsFacet digits:
-                    fractionDigits = digits.Value;
-                    break;
-                case MaxScaleFacet scale:
-                    maxScale = scale.Value;
-                    break;
-                case MinScaleFacet scale:
-                    minScale = scale.Value;
-                    break;
+                if (_definition.EffectiveFacet(kind) is { } effective)
+                {
+                    TakeOrdered(
+                        effective,
+                        ref minInclusive,
+                        ref minExclusive,
+                        ref maxInclusive,
+                        ref maxExclusive,
+                        ref totalDigits,
+                        ref fractionDigits,
+                        ref maxScale,
+                        ref minScale
+                    );
+                }
+            }
+        }
+        else
+        {
+            for (var i = 0; i < _facets.Count; i++)
+            {
+                TakeOrdered(
+                    _facets[i],
+                    ref minInclusive,
+                    ref minExclusive,
+                    ref maxInclusive,
+                    ref maxExclusive,
+                    ref totalDigits,
+                    ref fractionDigits,
+                    ref maxScale,
+                    ref minScale
+                );
             }
         }
 
@@ -239,10 +263,95 @@ internal sealed class FacetBase
         );
     }
 
+    private static readonly FacetKind[] CoreKinds =
+    [
+        FacetKind.Length,
+        FacetKind.MinLength,
+        FacetKind.MaxLength,
+        FacetKind.WhiteSpace,
+    ];
+
+    private static readonly FacetKind[] OrderedKinds =
+    [
+        FacetKind.MinInclusive,
+        FacetKind.MinExclusive,
+        FacetKind.MaxInclusive,
+        FacetKind.MaxExclusive,
+        FacetKind.TotalDigits,
+        FacetKind.FractionDigits,
+        FacetKind.MaxScale,
+        FacetKind.MinScale,
+    ];
+
+    private static void TakeCore(
+        IFacet facet,
+        ref int? length,
+        ref int? minLength,
+        ref int? maxLength,
+        ref WhitespaceMode whiteSpace
+    )
+    {
+        switch (facet)
+        {
+            case LengthFacet length1:
+                Take(length1.Kind, length1.Value, ref length, ref minLength, ref maxLength);
+                break;
+            case BinaryLengthFacet length2:
+                Take(length2.Kind, length2.Value, ref length, ref minLength, ref maxLength);
+                break;
+            case WhiteSpaceFacet space:
+                whiteSpace = space.Mode;
+                break;
+        }
+    }
+
+    private static void TakeOrdered<TValue>(
+        IFacet facet,
+        ref TValue? minInclusive,
+        ref TValue? minExclusive,
+        ref TValue? maxInclusive,
+        ref TValue? maxExclusive,
+        ref int? totalDigits,
+        ref int? fractionDigits,
+        ref int? maxScale,
+        ref int? minScale
+    )
+        where TValue : struct
+    {
+        switch (facet)
+        {
+            case BoundFacet<TValue> { Kind: FacetKind.MinInclusive } bound:
+                minInclusive = bound.Bound;
+                break;
+            case BoundFacet<TValue> { Kind: FacetKind.MinExclusive } bound:
+                minExclusive = bound.Bound;
+                break;
+            case BoundFacet<TValue> { Kind: FacetKind.MaxInclusive } bound:
+                maxInclusive = bound.Bound;
+                break;
+            case BoundFacet<TValue> bound:
+                maxExclusive = bound.Bound;
+                break;
+            case TotalDigitsFacet digits:
+                totalDigits = digits.Value;
+                break;
+            case FractionDigitsFacet digits:
+                fractionDigits = digits.Value;
+                break;
+            case MaxScaleFacet scale:
+                maxScale = scale.Value;
+                break;
+            case MinScaleFacet scale:
+                minScale = scale.Value;
+                break;
+        }
+    }
+
     private static FacetBase? FromDescriptor(
         IDatatypeDescriptor descriptor,
         IReadOnlyList<IFacet> facets,
-        XsdVersion version
+        XsdVersion version,
+        SimpleTypeDefinition? definition = null
     )
     {
         if (descriptor.Variety != DatatypeVariety.Atomic)
@@ -261,7 +370,7 @@ internal sealed class FacetBase
         // anySimpleType and anyAtomicType have no primitive; restricting them is not a facet restriction of a family.
         return primitive == PrimitiveKind.None
             ? null
-            : new FacetBase(DatatypeVariety.Atomic, descriptor, primitive, facets);
+            : new FacetBase(DatatypeVariety.Atomic, descriptor, primitive, facets, null, null, definition);
     }
 
     private static FacetBase? FromDefinition(SimpleTypeDefinition definition, XsdVersion version)
@@ -272,9 +381,10 @@ internal sealed class FacetBase
                 definition.Variety,
                 null,
                 PrimitiveKind.None,
-                definition.Facets,
+                [],
                 definition.Variety == DatatypeVariety.List ? ItemOf(definition, version) : null,
-                definition.MemberTypes
+                definition.MemberTypes,
+                definition
             );
         }
 
@@ -284,7 +394,7 @@ internal sealed class FacetBase
             string.Equals(root.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
             && BuiltInDatatypes.For(version).TryGet(root.Name.LocalName, out var descriptor)
             && descriptor is not null
-            ? FromDescriptor(descriptor, definition.Facets, version)
+            ? FromDescriptor(descriptor, [], version, definition)
             : null;
     }
 
