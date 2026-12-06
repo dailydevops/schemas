@@ -305,3 +305,29 @@ namespace NetEvolve.Schemas.Resources.FileSystem
         public System.Collections.Generic.IReadOnlyList<string>? ResolveCollection(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
     }
 }
+namespace NetEvolve.Schemas.Resources.Http
+{
+    public sealed class HttpResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver, System.IDisposable
+    {
+        public HttpResourceResolver(NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions options) { }
+        public void Dispose() { }
+        public NetEvolve.Schemas.Resources.ResourceResult Resolve(in NetEvolve.Schemas.Resources.ResourceRequest request, System.Threading.CancellationToken cancellationToken) { }
+    }
+    public sealed class HttpResourceResolverOptions
+    {
+        public const int MaxRedirectsCeiling = 20;
+        public bool AllowPrivateAddresses { get; }
+        public System.Collections.Generic.IReadOnlyList<string> AllowedHosts { get; }
+        public System.Collections.Generic.IReadOnlyList<string> AllowedSchemes { get; }
+        public int MaxRedirects { get; }
+        public long MaxResponseBytes { get; }
+        public System.TimeSpan Timeout { get; }
+        public static NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions Default { get; }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithAllowPrivateAddresses(bool allow) { }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithAllowedHosts(params string[] hosts) { }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithAllowedSchemes(params string[] schemes) { }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithMaxRedirects(int maxRedirects) { }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithMaxResponseBytes(long maxResponseBytes) { }
+        public NetEvolve.Schemas.Resources.Http.HttpResourceResolverOptions WithTimeout(System.TimeSpan timeout) { }
+    }
+}
