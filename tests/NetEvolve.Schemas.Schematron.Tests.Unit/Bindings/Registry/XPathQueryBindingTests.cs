@@ -45,6 +45,18 @@ public class XPathQueryBindingTests
         await Assert.That(XPathQueryBinding.CreateStaticContext(Scope(), false).DefaultElementNamespace).IsNull();
     }
 
+    [Test]
+    [Arguments("/data/schema.sch", null)]
+    [Arguments("file:///data/schema.sch", "file:///data/schema.sch")]
+    public async Task CreateStaticContext_BaseUri_IsOnlyAnAbsoluteUri(string reference, string? expected)
+    {
+        var scope = new QueryStaticScope([Xs], [], reference, SchematronEdition.Iso2016);
+
+        await Assert
+            .That(XPathQueryBinding.CreateStaticContext(scope, false).BaseUri?.OriginalString)
+            .IsEqualTo(expected);
+    }
+
     private static XPathQueryBinding Xpath2() => new XPathQueryBinding("xpath2", allowsXsltInstructions: false);
 
     private static XPath10QueryBinding Xslt() => new XPath10QueryBinding("xslt", allowsXsltInstructions: true);
