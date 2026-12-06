@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Limitations: a kind test is compared by its kind and its names as written, so two element tests that name the same expanded name through
 /// different prefixes are not subtypes of each other; the numeric pseudo type of a built-in parameter is the union of the three primitive numeric types.
 /// </remarks>
-internal sealed class SequenceTypeInfo
+internal sealed partial class SequenceTypeInfo
 {
     private static readonly XdmTypeId AnyAtomic = XdmTypes.Get("anyAtomicType");
 

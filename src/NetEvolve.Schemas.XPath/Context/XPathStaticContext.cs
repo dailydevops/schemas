@@ -65,7 +65,11 @@ public sealed class XPathStaticContext
     /// <remarks>
     /// Static typing is optional and off by default: with the option off, expressions are typed dynamically and only the basic static
     /// checks run. The option is accepted for XPath 2.0 and 3.x contexts and rejected by <see cref="Builder.Build"/> together with
-    /// XPath 1.0 compatibility mode. Until the inference pass exists, compilation and evaluation behave as with the option off.
+    /// XPath 1.0 compatibility mode. With the option on, an argument that cannot match the static signature of a function, a map key
+    /// that is empty, and a lookup or dynamic call on an operand that cannot be a map, array, or function fail with XPTY0004 at compile
+    /// time; an expression whose type is not known precisely is accepted. The static type of the context item is <c>item()</c>: the
+    /// static context declares no focus type, so a host that guarantees a node as the context item can narrow it only once such a
+    /// declaration exists, which would be an additive change.
     /// </remarks>
     public bool StaticTyping { get; }
 

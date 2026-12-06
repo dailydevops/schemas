@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Types;
@@ -100,6 +101,32 @@ internal sealed class StaticTypeEnvironment
         {
             return StaticItemType.Atomic(XdmTypes.Get("anyAtomicType"));
         }
+    }
+
+    /// <summary>Resolves a function name and arity against the host functions of the static context and the built-in catalog.</summary>
+    /// <param name="name">The name; an unprefixed name is in the default function namespace.</param>
+    /// <param name="arity">The number of arguments.</param>
+    /// <returns>The function, <see langword="null"/> when the prefix is unknown or no function matches; the lowering reports XPST0081 or XPST0017 with its own position.</returns>
+    public XPathFunction? ResolveFunction(QualifiedName name, int arity)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var namespaceName = name.NamespaceUri ?? Context.DefaultFunctionNamespace;
+        if (name.Prefix is not null && !Context.TryResolveNamespace(name.Prefix, out namespaceName))
+        {
+            return null;
+        }
+
+        // Every host slot counts as provided: a function that the real host hides is reported by the lowering.
+        return FunctionCatalog.Default.Registry.TryResolve(
+            Context,
+            new XPathQName(namespaceName!, name.LocalName),
+            arity,
+            XPathEngine.AllSlots,
+            out var function
+        )
+            ? function
+            : null;
     }
 
     private StaticItemType ResolveAtomic(QualifiedName name) =>
