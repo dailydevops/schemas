@@ -333,4 +333,41 @@ public class SubstitutionGroups11Tests
         await Assert.That(() => groups.GetMembers(null!)).Throws<ArgumentNullException>();
         await Assert.That(() => groups.GetInstanceElements(null!)).Throws<ArgumentNullException>();
     }
+
+    private static MultiHeadElement[] LongChain(int length)
+    {
+        var chain = new MultiHeadElement[length];
+        chain[0] = new MultiHeadElement("e0", Base);
+        for (var i = 1; i < length; i++)
+        {
+            chain[i] = new MultiHeadElement("e" + i, Base, 1, chain[i - 1]);
+        }
+
+        return chain;
+    }
+
+    [Test]
+    public async Task Build_ChainWithMoreThanTheCeilingOfMembers_ThrowsTheEngineError()
+    {
+        var chain = LongChain(2_000);
+
+        var thrown = await Assert.ThrowsAsync<SchemaCompilationException>(() =>
+        {
+            _ = Build(chain);
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(thrown!.Issues[0].Code).IsEqualTo(XsdRuleCodes.SubstitutionGroupCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Build_LongChainBelowTheCeiling_Succeeds()
+    {
+        var chain = LongChain(1_000);
+
+        var (groups, issues) = Build(chain);
+
+        await Assert.That(issues.Count).IsEqualTo(0);
+        await Assert.That(groups.GetMembers(chain[0]).Count).IsEqualTo(1_000);
+    }
 }

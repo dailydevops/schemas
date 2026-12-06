@@ -56,6 +56,7 @@ internal sealed class SubstitutionGroups
         ArgumentNullException.ThrowIfNull(reporter);
 
         var members = new Dictionary<ISubstitutionElement, List<ISubstitutionElement>>();
+        var budget = new SubstitutionBudget();
         for (var i = 0; i < elements.Count; i++)
         {
             var element = elements[i];
@@ -65,14 +66,14 @@ internal sealed class SubstitutionGroups
                 continue;
             }
 
-            var chain = Walk(element, elements.Count);
+            var chain = Walk(element, elements.Count, budget);
             if (chain == Chain.OnCycle)
             {
                 Report(reporter, element, $"The substitution group affiliation of '{element.Name}' is circular.");
             }
             else if (chain == Chain.Open && IsAffiliationValid(element, head, derivation, reporter))
             {
-                AddToChain(members, element, head, derivation);
+                AddToChain(members, element, head, derivation, budget);
             }
         }
 
@@ -156,7 +157,7 @@ internal sealed class SubstitutionGroups
         return new SubstitutionGroups(members);
     }
 
-    private static Chain Walk(ISubstitutionElement element, int limit)
+    private static Chain Walk(ISubstitutionElement element, int limit, SubstitutionBudget budget)
     {
         var steps = 0;
         for (var current = element.SubstitutionGroup; current is not null; current = current.SubstitutionGroup)
@@ -166,6 +167,7 @@ internal sealed class SubstitutionGroups
                 return Chain.OnCycle;
             }
 
+            budget.Charge(element.Location);
             if (++steps > limit)
             {
                 return Chain.LeadsIntoCycle;
@@ -209,11 +211,13 @@ internal sealed class SubstitutionGroups
         Dictionary<ISubstitutionElement, List<ISubstitutionElement>> members,
         ISubstitutionElement element,
         ISubstitutionElement firstHead,
-        IDerivationCheck derivation
+        IDerivationCheck derivation,
+        SubstitutionBudget budget
     )
     {
         for (var head = firstHead; head is not null; head = head.SubstitutionGroup)
         {
+            budget.Charge(element.Location);
             var blocked = head.Block & TypeDerivations;
             if (head.Type is IBlockedType blockedType)
             {

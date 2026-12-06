@@ -263,6 +263,7 @@ namespace NetEvolve.Schemas.Xsd
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10Override;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10SubstitutionGroupList;
         public static readonly NetEvolve.Schemas.DiagnosticCode Strict10XPathDefaultNamespace;
+        public static readonly NetEvolve.Schemas.DiagnosticCode SubstitutionGroupCeilingExceeded;
         public static readonly NetEvolve.Schemas.DiagnosticCode TaPropsCorrect;
         public static readonly NetEvolve.Schemas.DiagnosticCode TimezoneValidRestriction;
         public static readonly NetEvolve.Schemas.DiagnosticCode TotalDigitsValidRestriction;
