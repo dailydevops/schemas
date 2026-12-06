@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
@@ -82,7 +83,10 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
                 return AssessOwn(definition, lexical, AssessList(definition.ItemType, lexical));
             case DatatypeVariety.Union:
                 var union = AssessUnion(definition, lexical, out memberIndex, ref rejected);
-                var own = AssessOwn(definition, lexical, union);
+                var own =
+                    union.IsValid && memberIndex >= 0
+                        ? AssessUnionOwn(definition, lexical, WhiteSpaceOf(definition.MemberTypes[memberIndex]))
+                        : AssessOwn(definition, lexical, union);
                 memberIndex = own.IsValid ? memberIndex : -1;
                 return own;
             default:
@@ -151,6 +155,48 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
         ReadOnlySpan<char> lexical,
         DatatypeResult assessed
     ) => assessed.IsValid && definition.Validator is { } validator ? validator.Validate(lexical) : assessed;
+
+    // The facets of a union run over the value that the whiteSpace of the accepting member produces (Datatypes 1.1 sections 4.1.2.3 and 4.3.4).
+    private static DatatypeResult AssessUnionOwn(
+        SimpleTypeDefinition definition,
+        ReadOnlySpan<char> lexical,
+        WhitespaceMode mode
+    )
+    {
+        if (definition.Validator is not { } validator || WhitespaceNormalizer.IsNormalized(lexical, mode))
+        {
+            return AssessOwn(definition, lexical, DatatypeResult.Valid);
+        }
+
+        var buffer = new char[lexical.Length];
+        return validator.Validate(buffer.AsSpan(0, WhitespaceNormalizer.Normalize(lexical, mode, buffer)));
+    }
+
+    // ponytail: a nested union member counts as preserve, so its own accepting member is not consulted.
+    private static WhitespaceMode WhiteSpaceOf(SimpleTypeDefinition member)
+    {
+        if (member.Variety == DatatypeVariety.Union)
+        {
+            return WhitespaceMode.Preserve;
+        }
+
+        var mode = member.Variety == DatatypeVariety.List ? WhitespaceMode.Collapse : (WhitespaceMode?)null;
+        for (var i = 0; i < member.Facets.Count; i++)
+        {
+            if (member.Facets[i] is WhiteSpaceFacet space)
+            {
+                mode = space.Mode;
+            }
+        }
+
+        return mode
+            ?? member.Root.Name.LocalName switch
+            {
+                "string" => WhitespaceMode.Preserve,
+                "normalizedString" => WhitespaceMode.Replace,
+                _ => WhitespaceMode.Collapse,
+            };
+    }
 
     private DatatypeResult AssessList(SimpleTypeDefinition? itemType, ReadOnlySpan<char> lexical)
     {
