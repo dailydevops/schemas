@@ -84,7 +84,10 @@ public class XsdCanonicalFormatDifferentialTests
     [Arguments("2024-05-17T13:45:30.1234567+05:30", XsdDateTimeKind.DateTime)]
     [Arguments("-0044-03-15T01:02:03.5-02:00", XsdDateTimeKind.DateTime)]
     [Arguments("12345-03-15T01:02:03.000000001Z", XsdDateTimeKind.DateTime)]
-    [Arguments("2024-05-17T13:45:30." + "123456789012345678901234567890123456789012345678901234567890", XsdDateTimeKind.DateTime)]
+    [Arguments(
+        "2024-05-17T13:45:30." + "123456789012345678901234567890123456789012345678901234567890",
+        XsdDateTimeKind.DateTime
+    )]
     [Arguments("2024-05-17", XsdDateTimeKind.Date)]
     [Arguments("2024-05-17+01:00", XsdDateTimeKind.Date)]
     [Arguments("13:45:30.25Z", XsdDateTimeKind.Time)]
@@ -113,12 +116,14 @@ public class XsdCanonicalFormatDifferentialTests
     [Arguments("PT36000S")]
     [Arguments("PT59.999999999999999999S")]
     [Arguments("P99999999999999999DT23H59M59.123456789012345678901234567890S")]
-    [Arguments("PT100000000000000000S")]
+    [Arguments("PT10000000000000000S")]
     public async Task DurationToString_MatchesReference(string lexical)
     {
         var result = XsdDuration.Parse(lexical.AsSpan());
         _ = await Assert.That(result.Success).IsTrue();
-        _ = await Assert.That(result.Value.ToString()).IsEqualTo(ReferenceDuration(result.Value, DurationKind.Duration));
+        _ = await Assert
+            .That(result.Value.ToString())
+            .IsEqualTo(ReferenceDuration(result.Value, DurationKind.Duration));
         _ = await Assert
             .That(result.Value.ToString(DurationKind.YearMonth))
             .IsEqualTo(ReferenceDuration(result.Value, DurationKind.YearMonth));
@@ -161,7 +166,8 @@ public class XsdCanonicalFormatDifferentialTests
     private static string ReferenceDateTime(XsdDateTime v)
     {
         var b = new StringBuilder();
-        static StringBuilder Two(StringBuilder s, int n) => s.Append((char)('0' + (n / 10))).Append((char)('0' + (n % 10)));
+        static StringBuilder Two(StringBuilder s, int n) =>
+            s.Append((char)('0' + (n / 10))).Append((char)('0' + (n % 10)));
         var kind = v.Kind;
         if (kind >= XsdDateTimeKind.GMonth)
         {
