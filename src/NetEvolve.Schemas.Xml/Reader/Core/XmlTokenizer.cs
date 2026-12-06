@@ -67,6 +67,7 @@ internal partial struct XmlTokenizer
     private int _line;
     private int _column;
     private readonly bool _allowXml11Declaration;
+    private bool _xml11;
     private readonly NameEdition _nameEdition;
     private readonly bool _coarse;
     private long _offset;
@@ -100,6 +101,7 @@ internal partial struct XmlTokenizer
         _coarse = coarseTokens;
         _nameEdition = nameEdition;
         _allowXml11Declaration = allowXml11Declaration;
+        _xml11 = false;
         _limits = limits;
         _allowDoctype = allowDoctype;
         _allowEntityReferences = allowEntityReferences;
@@ -162,6 +164,9 @@ internal partial struct XmlTokenizer
 
     /// <summary>Gets the number of characters examined by comment and processing instruction scans, the test oracle for linear rescan cost.</summary>
     internal readonly long ScannedCharacters => _scanned;
+
+    /// <summary>Gets a value indicating whether the XML declaration of the document declared version 1.1; chosen once, when the declaration token is produced. A document without a declaration is XML 1.0.</summary>
+    internal readonly bool IsXml11 => _xml11;
 
     // Between the opening bracket of a start tag and its closing one.
     private readonly bool InTag =>

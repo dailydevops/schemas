@@ -69,7 +69,7 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
             options.Limits,
             _doctype,
             _doctype is null ? null : new XmlEntityInputStack(options.Limits, _doctype),
-            options.AllowXml11Declaration,
+            options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
             stripByteOrderMark: byteEncoding is null

@@ -786,10 +786,10 @@ public class XmlSequenceReaderTests
     }
 
     [Test]
-    public async Task Create_Xml11DeclarationInTwoSegments_FollowsAllowXml11Declaration()
+    public async Task Create_Xml11DeclarationInTwoSegments_FollowsXml11Processing()
     {
         var chars = "<?xml version=\"1.1\"?><a/>".ToCharArray();
-        var allowed = XmlReaderOptions.Default.WithAllowXml11Declaration(true);
+        var allowed = XmlReaderOptions.Default.WithXml11Processing(true);
 
         var span = SequenceRuns.SpanChars(new string(chars), allowed);
         var two = SequenceRuns.Sequence(SequenceBuilder.Split(chars, 10), allowed);

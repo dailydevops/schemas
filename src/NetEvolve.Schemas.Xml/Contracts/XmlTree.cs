@@ -36,6 +36,10 @@ public abstract class XmlTree
     /// <summary>Gets the unparsed entity declarations of the document, empty without a doctype handler.</summary>
     public abstract IReadOnlyList<XmlUnparsedEntity> UnparsedEntities { get; }
 
+    /// <summary>Gets the XML version of the document: the version of its XML declaration, <c>1.0</c> without one.</summary>
+    /// <remarks>A tree that keeps the declared version overrides this property; an implementer that does not is unaffected and reports <c>1.0</c>. Only the reader with <see cref="XmlReaderOptions.Xml11Processing"/> can produce <c>1.1</c>.</remarks>
+    public virtual string Version => "1.0";
+
     /// <summary>Gets the names of the parsed general entities declared in the document type declaration, empty by default and without a doctype handler.</summary>
     /// <remarks>A parsed entity is any general entity without a notation. A tree that keeps these names lets a check tell a parsed from an undeclared entity; an implementer that does not override this property is unaffected.</remarks>
     public virtual IReadOnlyList<string> ParsedEntityNames => [];

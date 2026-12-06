@@ -444,11 +444,14 @@ internal partial struct XmlTokenizer
                 return Scan.NeedMore;
             }
 
-            var prefix = XmlDeclarationParser.Parse(rest, XmlDeclarationKind.Xml);
+            var prefix = XmlDeclarationParser.Parse(rest, XmlDeclarationKind.Xml, _allowXml11Declaration);
             if (
                 prefix.Error is { } malformed
                 && !ReferenceEquals(malformed, XmlErrorCodes.XML0001)
-                && prefix.ErrorOffset + LongestPseudoAttributeName < rest.Length
+                && (
+                    ReferenceEquals(malformed, XmlErrorCodes.XML0002)
+                    || prefix.ErrorOffset + LongestPseudoAttributeName < rest.Length
+                )
             )
             {
                 return Fail(input, pos + prefix.ErrorOffset, malformed);
@@ -457,7 +460,7 @@ internal partial struct XmlTokenizer
             return Fail(input, pos, XmlErrorCodes.XML1114);
         }
 
-        var result = XmlDeclarationParser.Parse(rest, XmlDeclarationKind.Xml);
+        var result = XmlDeclarationParser.Parse(rest, XmlDeclarationKind.Xml, _allowXml11Declaration);
         if (!result.IsPresent)
         {
             return null;
@@ -489,6 +492,7 @@ internal partial struct XmlTokenizer
             return Fail(input, versionStart, XmlErrorCodes.XML0010);
         }
 
+        _xml11 = result.Version.SequenceEqual("1.1".AsSpan());
         var encodingStart = result.EncodingPosition is { } encoding ? pos + (int)encoding.CharOffset : 0;
         token = new XmlToken(
             XmlTokenKind.Declaration,

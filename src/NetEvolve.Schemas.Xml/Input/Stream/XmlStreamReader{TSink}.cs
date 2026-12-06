@@ -125,7 +125,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
             _limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(_limits, doctype),
-            options.AllowXml11Declaration,
+            options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
             stripByteOrderMark: false

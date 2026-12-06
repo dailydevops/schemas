@@ -54,7 +54,7 @@ internal abstract class XmlSequenceFeeder : IDisposable
             Limits,
             doctype,
             doctype is null ? null : new XmlEntityInputStack(Limits, doctype),
-            options.AllowXml11Declaration,
+            options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
             stripByteOrderMark: false
