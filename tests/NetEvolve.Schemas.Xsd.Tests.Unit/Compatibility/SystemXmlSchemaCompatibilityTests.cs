@@ -20,6 +20,14 @@ public class SystemXmlSchemaCompatibilityTests
         </xs:schema>
         """;
 
+    private const string LengthWithMinLength = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="t">
+            <xs:restriction base="xs:IDREFS"><xs:length value="5"/><xs:minLength value="1"/></xs:restriction>
+          </xs:simpleType>
+        </xs:schema>
+        """;
+
     private static bool Builds(string schema, XsdVersion version, XsdSystemXmlSchemaDeviations deviations)
     {
         try
@@ -136,4 +144,20 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(strict.Compile(FinalExtension.AsSpan(), null, cancellationToken).IsValid).IsFalse();
         await Assert.That(compiler.Steps).IsNotEmpty();
     }
+
+    [Test]
+    public async Task LengthWithMinLengthInOneStep_StrictMode_IsAccepted() =>
+        await Assert.That(Builds(LengthWithMinLength, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+
+    [Test]
+    public async Task LengthWithMinLengthInOneStep_WithSwitch_IsASchemaError() =>
+        await Assert
+            .That(
+                Builds(LengthWithMinLength, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength)
+            )
+            .IsFalse();
+
+    [Test]
+    public async Task LengthWithMinLengthInOneStep_Baseline_Rejects() =>
+        await Assert.That(BaselineAccepts(LengthWithMinLength)).IsFalse();
 }
