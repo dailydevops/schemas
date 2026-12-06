@@ -3,7 +3,6 @@
 # The test KnownFailuresTests keeps this list equal to the baseline: a case that starts to pass leaves both.
 # Regenerate the baseline with SchemaBaselineTests.Baseline_Regenerate, then update this list.
 ibmMeta-defaultAttributesApply	1.1/s3_4_2_4si03/s3_4_2_4si03s	#2149	The schema compiles without an error; the suite expects a schema error. The default attribute group and an explicit ref contribute the same attribute declarations, ct-props-correct.4 only forbids two distinct declarations with the same name and target namespace, and XSD 1.1 section 3.6.2.1 allows circular attribute group references; the 2010 test predates that rule and looks stale.
-ibmMeta-unitsLength	1.1/d2_4_1_3si01/d2_4_1_3si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 ibmMeta-xsImportReference	1.1/s4_2_6si01/s4_2_6si01s	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Annotations_w3c	1.1/annotF001/annotF001	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Annotations_w3c	1.1/annotF003/annotF003	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
