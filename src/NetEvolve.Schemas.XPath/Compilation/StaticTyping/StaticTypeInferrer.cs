@@ -11,15 +11,16 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Infers the static type of an expression (XQuery 1.0 and XPath 2.0 Formal Semantics, section 4, <c>statEnv |- Expr : Type</c>) for the
-/// primary expressions and the operators, with the <c>fs:</c> function calls resolved. The type of every visited node goes into a side
+/// primary expressions, the operators, the paths, axes, filters, conditionals, and bindings, with the <c>fs:</c> function calls resolved. The type of every visited node goes into a side
 /// table; the syntax tree is not touched. Internal; it runs only when the static typing option is on.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Pessimistic: an expression form without a rule here (paths, loops, bindings, function calls, and so on) has the type
-/// <c>item()*</c> and is not entered, so a variable that such a form binds can never be confused with a declared one. XPTY0004 is raised
-/// only where no combination of the operand types can succeed; an operand type that is not known precisely (<c>item()</c>,
-/// <c>xs:anyAtomicType</c>) is accepted.
+/// Pessimistic: an expression form without a rule here (function calls, maps, arrays, and so on) has the type
+/// <c>item()*</c> and is not entered. XPTY0004 is raised only where no combination of the operand types can succeed; an operand type
+/// that is not known precisely (<c>item()</c>, <c>xs:anyAtomicType</c>) is accepted. XPTY0019 is raised for a step over an operand that
+/// cannot be a node, XPTY0020 for an axis step or a leading slash whose context item cannot be a node, and XPST0005 for a path, filter,
+/// conditional, or binding expression whose static type is the empty sequence (the expression <c>()</c> itself is allowed).
 /// </para>
 /// <para>Limitation: an occurrence above one is not checked, because a static type keeps only five occurrences; the dynamic check stays.</para>
 /// </remarks>
@@ -29,10 +30,12 @@ internal sealed class StaticTypeInferrer : SyntaxVisitor<StaticType>
 
     private static readonly StaticType Boolean = One(XdmTypeId.Boolean);
     private static readonly StaticType Integer = One(XdmTypeId.XsInteger);
+    private static readonly StaticType ContextItem = StaticType.Of(StaticItemType.Item, StaticOccurrence.ExactlyOne);
 
     private readonly StaticTypeEnvironment _environment;
     private readonly XPathLimits _limits;
     private readonly Dictionary<SyntaxNode, StaticType> _types = [];
+    private StaticType _context = ContextItem;
     private int _depth;
 
     /// <summary>Initializes a new instance of the <see cref="StaticTypeInferrer"/> class.</summary>
@@ -79,8 +82,7 @@ internal sealed class StaticTypeInferrer : SyntaxVisitor<StaticType>
     public override StaticType? VisitStringLiteral(StringLiteral node) => One(XdmTypeId.XsString);
 
     /// <inheritdoc />
-    public override StaticType? VisitContextItemExpression(ContextItemExpression node) =>
-        StaticType.Of(StaticItemType.Item, StaticOccurrence.ExactlyOne);
+    public override StaticType? VisitContextItemExpression(ContextItemExpression node) => _context;
 
     /// <inheritdoc />
     public override StaticType? VisitVariableReference(VariableReference node) => _environment.VariableType(node.Name);
@@ -294,11 +296,292 @@ internal sealed class StaticTypeInferrer : SyntaxVisitor<StaticType>
         }
     }
 
+    /// <inheritdoc />
+    public override StaticType? VisitPathExpression(PathExpression node)
+    {
+        var outer = _context;
+        StaticType? current = null;
+        if (node.Root != PathRoot.Relative)
+        {
+            if (!MayBeNode(outer))
+            {
+                throw Error(XPathErrorCodes.XPTY0020, node);
+            }
+
+            // "/" is fn:root(self::node()) treat as document-node(); "//" adds the step descendant-or-self::node().
+            current =
+                node.Root == PathRoot.Root
+                    ? StaticType.Of(StaticItemType.Document(), StaticOccurrence.ExactlyOne)
+                    : StaticType.Of(StaticItemType.AnyNode, StaticOccurrence.OneOrMore);
+        }
+
+        foreach (var step in node.Steps)
+        {
+            if (current is null)
+            {
+                _context = outer;
+            }
+            else
+            {
+                if (!MayBeNode(current))
+                {
+                    throw Error(XPathErrorCodes.XPTY0019, node);
+                }
+
+                _context = Nodes(current).Prime();
+            }
+
+            var type = Infer(step);
+            current = current is null
+                ? type
+                : type.Quantify(StaticOccurrences.Product(current.Quantifier, type.Quantifier));
+            _ = NonEmpty(node, current);
+        }
+
+        _context = outer;
+        return current;
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitAxisStep(AxisStep node)
+    {
+        if (!MayBeNode(_context))
+        {
+            throw Error(XPathErrorCodes.XPTY0020, node);
+        }
+
+        var item = _environment.NodeTestItem(node.Axis, node.Test);
+        StaticType type;
+        switch (node.Axis)
+        {
+            case Axis.Self:
+                var self = Nodes(_context).Prime();
+                type =
+                    item.Kind != StaticItemKind.AnyNode ? StaticType.Of(item, StaticOccurrence.ZeroOrOne)
+                    : self.Alternatives.Count == 0 ? StaticType.Of(item, StaticOccurrence.ExactlyOne)
+                    : self;
+                break;
+            case Axis.Parent:
+                type = Containers(item, StaticOccurrence.ZeroOrOne);
+                break;
+            case Axis.Ancestor:
+                type = Containers(item, StaticOccurrence.ZeroOrMore);
+                break;
+            case Axis.Attribute when item.Name is not null:
+                type = StaticType.Of(item, StaticOccurrence.ZeroOrOne);
+                break;
+            default:
+                type = StaticType.Of(item, StaticOccurrence.ZeroOrMore);
+                break;
+        }
+
+        return Filter(type, node.Predicates);
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitFilterExpression(FilterExpression node) =>
+        NonEmpty(node, Filter(Infer(node.Primary), node.Predicates));
+
+    /// <inheritdoc />
+    public override StaticType? VisitSimpleMapExpression(SimpleMapExpression node)
+    {
+        var left = Infer(node.Left);
+        var outer = _context;
+        _context = Focus(left);
+        var right = Infer(node.Right);
+        _context = outer;
+        return NonEmpty(node, right.Quantify(StaticOccurrences.Product(left.Quantifier, right.Quantifier)));
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitIfExpression(IfExpression node)
+    {
+        _ = Infer(node.Condition);
+        var then = Infer(node.Then);
+        return NonEmpty(node, then.Union(Infer(node.Else)));
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitForExpression(ForExpression node)
+    {
+        var bound = _environment.BoundCount;
+        var occurrence = StaticOccurrence.ExactlyOne;
+        foreach (var binding in node.Bindings)
+        {
+            var source = Infer(binding.Source);
+            occurrence = StaticOccurrences.Product(occurrence, source.Quantifier);
+            _environment.Bind(binding.Name, Focus(source));
+        }
+
+        var body = Infer(node.Return);
+        _environment.Release(bound);
+        return NonEmpty(node, body.Quantify(StaticOccurrences.Product(occurrence, body.Quantifier)));
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitLetExpression(LetExpression node)
+    {
+        var bound = _environment.BoundCount;
+        foreach (var binding in node.Bindings)
+        {
+            _environment.Bind(binding.Name, Infer(binding.Source));
+        }
+
+        var body = Infer(node.Return);
+        _environment.Release(bound);
+        return NonEmpty(node, body);
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitQuantifiedExpression(QuantifiedExpression node)
+    {
+        var bound = _environment.BoundCount;
+        foreach (var binding in node.Bindings)
+        {
+            _environment.Bind(binding.Name, Focus(Infer(binding.Source)));
+        }
+
+        _ = Infer(node.Satisfies);
+        _environment.Release(bound);
+        return Boolean;
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitInlineFunctionExpression(InlineFunctionExpression node)
+    {
+        var bound = _environment.BoundCount;
+        var outer = _context;
+        var parameters = new StaticType[node.Parameters.Count];
+        for (var i = 0; i < parameters.Length; i++)
+        {
+            var declared = node.Parameters[i].Type;
+            parameters[i] = declared is null ? StaticType.AnyItems : _environment.Convert(declared);
+            _environment.Bind(node.Parameters[i].Name, parameters[i]);
+        }
+
+        // The focus of the caller is not available in the body.
+        _context = ContextItem;
+        var body = Infer(node.Body);
+        _context = outer;
+        _environment.Release(bound);
+        var result = node.ReturnType is null ? body : _environment.Convert(node.ReturnType);
+        return StaticType.Of(StaticItemType.Function(parameters, result), StaticOccurrence.ExactlyOne);
+    }
+
+    /// <inheritdoc />
+    public override StaticType? VisitLookupExpression(LookupExpression node)
+    {
+        var operand = node.Operand is null ? _context : Infer(node.Operand);
+        if (node.Key is not null)
+        {
+            _ = Infer(node.Key);
+        }
+
+        // A name or an integer is one key; an expression or the wildcard gives any number of keys.
+        var single = node.KeyKind is LookupKeyKind.Name or LookupKeyKind.Integer;
+        StaticType? result = null;
+        foreach (var alternative in operand.Alternatives)
+        {
+            StaticType? type;
+            switch (alternative.Kind)
+            {
+                case StaticItemKind.Map or StaticItemKind.Array when alternative.Result is { } member:
+                    type = member.Quantify(
+                        single
+                            ? StaticOccurrences.Product(StaticOccurrence.ZeroOrOne, member.Quantifier)
+                            : StaticOccurrence.ZeroOrMore
+                    );
+                    break;
+                case StaticItemKind.Item or StaticItemKind.Map or StaticItemKind.Array or StaticItemKind.Function:
+                    type = StaticType.AnyItems;
+                    break;
+                default:
+                    type = null;
+                    break;
+            }
+
+            if (type is not null)
+            {
+                result = result is null ? type : result.Union(type);
+            }
+        }
+
+        // An operand without a map, array, or function item type cannot be looked up; an empty operand gives the empty sequence.
+        return result ?? (operand.Alternatives.Count == 0 ? StaticType.Empty : throw TypeError(node));
+    }
+
+    private static XPathException Error(XPathErrorCode code, SyntaxNode node) =>
+        XPathErrors.Exception(code, node.Location.Offset, node.Location.Length);
+
+    // XPST0005: the static type of an expression other than the expression () must not be the empty sequence.
+    private static StaticType NonEmpty(SyntaxNode node, StaticType type) =>
+        type.Alternatives.Count == 0 ? throw Error(XPathErrorCodes.XPST0005, node) : type;
+
+    // The type of the item that an iteration binds or a predicate tests: the prime type; an empty source widens to item().
+    private static StaticType Focus(StaticType source) => source.Alternatives.Count == 0 ? ContextItem : source.Prime();
+
+    private static StaticType Containers(StaticItemType item, StaticOccurrence occurrence) =>
+        item.Kind == StaticItemKind.AnyNode
+            ? StaticType
+                .Of(StaticItemType.Element(), occurrence)
+                .Union(StaticType.Of(StaticItemType.Document(), occurrence))
+            : StaticType.Of(item, occurrence);
+
+    // Predicates (Formal Semantics, 4.3.2): each one is typed with the context item of one item of the input. A predicate that gives a single
+    // number is a position and keeps at most one item; any other predicate keeps any number up to that of the input.
+    private StaticType Filter(StaticType input, IReadOnlyList<Expression> predicates)
+    {
+        if (predicates.Count == 0 || input.Alternatives.Count == 0)
+        {
+            return input;
+        }
+
+        var outer = _context;
+        _context = input.Prime();
+        var positional = false;
+        foreach (var predicate in predicates)
+        {
+            positional |= IsPosition(Infer(predicate));
+        }
+
+        _context = outer;
+        if (positional)
+        {
+            return input.Quantify(StaticOccurrence.ZeroOrOne);
+        }
+
+        return input.Quantify(AtMostOne(input) ? StaticOccurrence.ZeroOrOne : StaticOccurrence.ZeroOrMore);
+    }
+
+    private static bool IsPosition(StaticType type)
+    {
+        if (type.Alternatives.Count == 0 || !AtMostOne(type))
+        {
+            return false;
+        }
+
+        foreach (var alternative in type.Alternatives)
+        {
+            if (
+                alternative.Kind != StaticItemKind.Atomic
+                || !(
+                    XdmTypes.IsDerivedFrom(alternative.AtomicType, XdmTypeId.XsDecimal)
+                    || XdmTypes.IsDerivedFrom(alternative.AtomicType, XdmTypeId.XsFloat)
+                    || XdmTypes.IsDerivedFrom(alternative.AtomicType, XdmTypeId.XsDouble)
+                )
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static StaticType One(XdmTypeId type) =>
         StaticType.Of(StaticItemType.Atomic(type), StaticOccurrence.ExactlyOne);
 
-    private static XPathException TypeError(SyntaxNode node) =>
-        XPathErrors.Exception(XPathErrorCodes.XPTY0004, node.Location.Offset, node.Location.Length);
+    private static XPathException TypeError(SyntaxNode node) => Error(XPathErrorCodes.XPTY0004, node);
 
     private static StaticType Join(StaticType? current, XdmTypeId type) =>
         current is null ? One(type) : current.Union(One(type));

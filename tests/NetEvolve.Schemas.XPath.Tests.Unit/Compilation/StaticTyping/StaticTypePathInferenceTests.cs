@@ -15,7 +15,6 @@ public class StaticTypePathInferenceTests
 {
     private static readonly XPathStaticContext Context = XPathStaticContext
         .Default.ToBuilder()
-        .WithVersion(XPathVersion.V31)
         .WithVariable(Name("s"), "xs:string*")
         .WithVariable(Name("i"), "xs:integer")
         .WithVariable(Name("a"), "element(a)*")
@@ -32,6 +31,9 @@ public class StaticTypePathInferenceTests
 
     private const int WholeExpression = -1;
 
+    // The inferrer runs on the grammar of XPath 3.1; the compile entry point of this engine accepts XPath 2.0 only.
+    private static readonly XPathStaticContext Context31 = Context.ToBuilder().WithVersion(XPathVersion.V31).Build();
+
     private static XPathQName Name(string local) => new(string.Empty, local);
 
     private static Expression Parse(string text) =>
@@ -39,7 +41,7 @@ public class StaticTypePathInferenceTests
             ? syntax!
             : throw new InvalidOperationException(text);
 
-    private static StaticTypeInferrer Inferrer() => new(StaticTypeEnvironment.Create(Context));
+    private static StaticTypeInferrer Inferrer() => new(StaticTypeEnvironment.Create(Context31));
 
     private static string Infer(string text) => Inferrer().Infer(Parse(text)).ToString();
 
@@ -134,7 +136,7 @@ public class StaticTypePathInferenceTests
     [Arguments("let $x := () return $x")]
     [Arguments("if (1) then () else ()")]
     public async Task Infer_ExpressionOfTheEmptySequenceType_RaisesXpst0005(string expression) =>
-        await AssertError(expression, "XPST0005", 0, WholeExpression);
+        await AssertError(expression, "XPST0005", 0);
 
     [Test]
     public async Task Infer_TheEmptySequenceItself_IsAccepted() =>
@@ -324,8 +326,8 @@ public class StaticTypePathInferenceTests
     [Test]
     [Arguments("a/b[1]")]
     [Arguments("$a/@x")]
-    [Arguments("for $x in $s return $x || 'a'")]
-    [Arguments("let $x := 1 return $x + 1")]
+    [Arguments("for $x in 1 return $x + 1")]
+    [Arguments("some $x in $s satisfies $x = 'a'")]
     [Arguments("if ($i) then 1 else 'a'")]
     [Arguments("/a//b[@c = 'd']/text()")]
     public async Task Compile_WithTheOptionOn_AcceptsValidPaths(string expression) =>

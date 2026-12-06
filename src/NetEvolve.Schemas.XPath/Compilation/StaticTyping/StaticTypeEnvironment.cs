@@ -21,6 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class StaticTypeEnvironment
 {
+    private readonly List<(XPathQName Name, StaticType Type)> _bound = [];
     private Dictionary<XPathQName, StaticType>? _variables;
 
     private StaticTypeEnvironment(XPathStaticContext context) => Context = context;
@@ -38,7 +39,86 @@ internal sealed class StaticTypeEnvironment
         return new(context);
     }
 
-    /// <summary>Gets the static type of a variable reference: the declared type, else <c>item()*</c>.</summary>
+    /// <summary>Gets the number of variables that are bound in the scopes that are open; pass it to <see cref="Release"/> to close them.</summary>
+    public int BoundCount => _bound.Count;
+
+    /// <summary>Binds a variable of a <see langword="for"/>, <see langword="let"/>, quantified, or inline function expression; it hides a declared variable of the same name.</summary>
+    /// <param name="name">The name in the binding.</param>
+    /// <param name="type">The static type of the variable.</param>
+    public void Bind(QualifiedName name, StaticType type)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(type);
+
+        try
+        {
+            _bound.Add((Expand(name, string.Empty), type));
+        }
+        catch (XPathException)
+        {
+            // An unknown prefix: a reference with it widens to item()*, as the lowering reports the name.
+        }
+    }
+
+    /// <summary>Closes the scopes that were opened after <see cref="BoundCount"/> had the given value.</summary>
+    /// <param name="count">The value of <see cref="BoundCount"/> before the bindings.</param>
+    public void Release(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, _bound.Count);
+
+        _bound.RemoveRange(count, _bound.Count - count);
+    }
+
+    /// <summary>Gets the static type of the nodes that an axis step selects, for a node test.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <param name="test">The node test.</param>
+    /// <returns>
+    /// The item type: the principal node kind of the axis for a name test and for <c>node()</c> on the attribute and namespace axes, else the
+    /// kind of the test; a name that cannot be resolved widens to any name.
+    /// </returns>
+    public StaticItemType NodeTestItem(Axis axis, NodeTest test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+
+        var principal = axis switch
+        {
+            Axis.Attribute => StaticItemType.Attribute(),
+            Axis.Namespace => StaticItemType.NamespaceNode,
+            _ => StaticItemType.Element(),
+        };
+        try
+        {
+            switch (test)
+            {
+                case NameTest name when name.Kind == NameTestKind.QualifiedName && axis != Axis.Namespace:
+                    var expanded = Expand(
+                        name.Prefix,
+                        name.NamespaceUri,
+                        name.LocalName!,
+                        name.Location,
+                        axis == Axis.Attribute ? string.Empty : Context.DefaultElementNamespace ?? string.Empty
+                    );
+                    return axis == Axis.Attribute
+                        ? StaticItemType.Attribute(expanded)
+                        : StaticItemType.Element(expanded);
+                case NameTest:
+                    return principal;
+                case AnyKindTest:
+                    return axis is Axis.Attribute or Axis.Namespace ? principal : StaticItemType.AnyNode;
+                case KindTest kind:
+                    return ConvertKind(kind);
+            }
+        }
+        catch (XPathException)
+        {
+            // An unknown prefix: the principal node kind with any name; the lowering reports the error.
+        }
+
+        return principal;
+    }
+
+    /// <summary>Gets the static type of a variable reference: the bound type, else the declared type, else <c>item()*</c>.</summary>
     /// <param name="name">The name in the reference.</param>
     /// <returns>The static type.</returns>
     public StaticType VariableType(QualifiedName name)
@@ -48,6 +128,14 @@ internal sealed class StaticTypeEnvironment
         try
         {
             var qname = Expand(name, string.Empty);
+            for (var i = _bound.Count - 1; i >= 0; i--)
+            {
+                if (_bound[i].Name == qname)
+                {
+                    return _bound[i].Type;
+                }
+            }
+
             if (_variables is not null && _variables.TryGetValue(qname, out var known))
             {
                 return known;
@@ -185,20 +273,29 @@ internal sealed class StaticTypeEnvironment
             _ => StaticItemType.AnyNode,
         };
 
-    private XPathQName Expand(QualifiedName name, string unprefixedNamespace)
+    private XPathQName Expand(QualifiedName name, string unprefixedNamespace) =>
+        Expand(name.Prefix, name.NamespaceUri, name.LocalName, name.Location, unprefixedNamespace);
+
+    private XPathQName Expand(
+        string? prefix,
+        string? namespaceUri,
+        string localName,
+        SourceSpan location,
+        string unprefixedNamespace
+    )
     {
-        if (name.NamespaceUri is not null)
+        if (namespaceUri is not null)
         {
-            return new XPathQName(name.NamespaceUri, name.LocalName);
+            return new XPathQName(namespaceUri, localName);
         }
 
-        if (name.Prefix is null)
+        if (prefix is null)
         {
-            return new XPathQName(unprefixedNamespace, name.LocalName);
+            return new XPathQName(unprefixedNamespace, localName);
         }
 
-        return Context.TryResolveNamespace(name.Prefix, out var namespaceUri)
-            ? new XPathQName(namespaceUri!, name.LocalName)
-            : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, name.Location.Offset, name.Location.Length);
+        return Context.TryResolveNamespace(prefix, out var resolved)
+            ? new XPathQName(resolved!, localName)
+            : throw XPathErrors.Exception(XPathErrorCodes.XPST0081, location.Offset, location.Length);
     }
 }
