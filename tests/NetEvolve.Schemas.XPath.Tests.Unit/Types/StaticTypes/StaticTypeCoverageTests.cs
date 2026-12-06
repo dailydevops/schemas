@@ -95,6 +95,30 @@ internal sealed class StaticTypeCoverageTests
     }
 
     [Test]
+    public async Task Equality_OfFunctionsWithDifferentParameters_IsFalse()
+    {
+        var result = Atomic("string");
+        var integer = Atomic("integer");
+
+        await Assert
+            .That(StaticItemType.Function([integer], result))
+            .IsNotEqualTo(StaticItemType.Function([result], result));
+        await Assert
+            .That(StaticItemType.Function([integer, result], result))
+            .IsNotEqualTo(StaticItemType.Function([integer, integer], result));
+    }
+
+    [Test]
+    public async Task IsSubtypeOrPromotable_WithANonAtomicSide_IsFalse()
+    {
+        var integer = Atomic("integer").Alternatives[0];
+
+        await Assert.That(StaticItemType.Element(Ns).IsSubtypeOrPromotable(integer)).IsFalse();
+        await Assert.That(StaticItemType.Text.IsSubtypeOrPromotable(integer)).IsFalse();
+        await Assert.That(integer.IsSubtypeOrPromotable(StaticItemType.Element(Ns))).IsFalse();
+    }
+
+    [Test]
     public async Task Factories_RejectWhatIsNotValid()
     {
         await Assert.That(() => StaticItemType.Atomic(XdmTypes.Get("anyType"))).Throws<ArgumentOutOfRangeException>();
