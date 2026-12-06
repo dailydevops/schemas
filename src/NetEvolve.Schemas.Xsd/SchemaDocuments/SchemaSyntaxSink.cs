@@ -46,7 +46,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
     internal SchemaSyntaxNode? Root { get; private set; }
 
     /// <summary>Gets the locations of the <c>xml:lang</c> attributes of <c>appinfo</c> and <c>documentation</c> whose value is not an <c>xs:language</c>.</summary>
-    internal List<DocumentLocation> InvalidLanguages { get; } = [];
+    internal List<(DocumentLocation Location, bool IsEmpty)> InvalidLanguages { get; } = [];
 
     /// <summary>
     /// Locates attributes at their names by asking the reader that pumps this sink; without a source they stay at the start tag
@@ -182,7 +182,7 @@ internal sealed class SchemaSyntaxSink : IXmlSink
                 && !SchemaAttributeValues.IsLanguage(text)
             )
             {
-                InvalidLanguages.Add(AttributeLocation(_opaqueLocation));
+                InvalidLanguages.Add((AttributeLocation(_opaqueLocation), text.Length == 0));
             }
 
             return;
