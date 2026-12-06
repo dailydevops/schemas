@@ -97,14 +97,27 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     public IQueryRun BeginRun(QueryResources resources, CancellationToken cancellationToken) =>
         _inner.BeginRun(resources, cancellationToken);
 
-    // ponytail: a lexical scan, not the parse tree of the expression; it also picks up function and axis names, which only
-    // costs a few extra names in the table. Upgrade to the name tests of the compiled expression when the XPath package exposes them.
+    // ponytail: a lexical scan, not the parse tree of the expression; it skips string literals and comments, but it also picks
+    // up function and axis names, which only costs a few extra names in the table. Upgrade to the name tests of the compiled expression when the XPath package exposes them.
     private void Collect(ReadOnlySpan<char> text, QueryStaticScope scope)
     {
         var i = 0;
         while (i < text.Length)
         {
-            if (!IsStart(text[i]))
+            var current = text[i];
+            if (current is '\'' or '"')
+            {
+                i = SkipLiteral(text, i);
+                continue;
+            }
+
+            if (current == '(' && i + 1 < text.Length && text[i + 1] == ':')
+            {
+                i = SkipComment(text, i);
+                continue;
+            }
+
+            if (!IsStart(current))
             {
                 i++;
                 continue;
@@ -139,6 +152,60 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
 
             Add(first);
         }
+    }
+
+    // Returns the index after the literal that opens at start; a doubled quote inside the literal continues it, and an
+    // unterminated literal runs to the end of the text.
+    private static int SkipLiteral(ReadOnlySpan<char> text, int start)
+    {
+        var quote = text[start];
+        var i = start + 1;
+        while (i < text.Length)
+        {
+            if (text[i] == quote)
+            {
+                if (i + 1 < text.Length && text[i + 1] == quote)
+                {
+                    i += 2;
+                    continue;
+                }
+
+                return i + 1;
+            }
+
+            i++;
+        }
+
+        return text.Length;
+    }
+
+    // Returns the index after the (possibly nested) comment that opens at start; an unterminated comment runs to the end.
+    private static int SkipComment(ReadOnlySpan<char> text, int start)
+    {
+        var depth = 1;
+        var i = start + 2;
+        while (i + 1 < text.Length)
+        {
+            if (text[i] == ':' && text[i + 1] == ')')
+            {
+                i += 2;
+                if (--depth == 0)
+                {
+                    return i;
+                }
+            }
+            else if (text[i] == '(' && text[i + 1] == ':')
+            {
+                depth++;
+                i += 2;
+            }
+            else
+            {
+                i++;
+            }
+        }
+
+        return text.Length;
     }
 
     private void Add(ReadOnlySpan<char> name)
