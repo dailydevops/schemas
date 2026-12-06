@@ -58,6 +58,7 @@ internal sealed class SubstitutionGroups11
 
         var reach = new Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>>();
         var members = new Dictionary<IMultiHeadElement, List<IMultiHeadElement>>();
+        var budget = new SubstitutionBudget();
         for (var i = 0; i < elements.Count; i++)
         {
             var element = elements[i];
@@ -66,14 +67,14 @@ internal sealed class SubstitutionGroups11
                 continue;
             }
 
-            var heads = Reach(element, reach);
+            var heads = Reach(element, reach, budget);
             if (heads.Contains(element))
             {
                 Report(reporter, element, $"The substitution group affiliation of '{element.Name}' is circular.");
             }
-            else if (!LeadsIntoCircle(heads, reach))
+            else if (!LeadsIntoCircle(heads, reach, budget))
             {
-                Join(members, element, reach, derivation, reporter);
+                Join(members, element, reach, derivation, reporter, budget);
             }
         }
 
@@ -124,7 +125,8 @@ internal sealed class SubstitutionGroups11
     // Every declaration that a chain of affiliations from the element reaches, found once and kept.
     private static HashSet<IMultiHeadElement> Reach(
         IMultiHeadElement element,
-        Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>> cache
+        Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>> cache,
+        SubstitutionBudget budget
     )
     {
         if (cache.TryGetValue(element, out var known))
@@ -142,6 +144,7 @@ internal sealed class SubstitutionGroups11
             {
                 if (seen.Add(heads[i]))
                 {
+                    budget.Charge(element.Location);
                     pending.Push(heads[i]);
                 }
             }
@@ -153,12 +156,13 @@ internal sealed class SubstitutionGroups11
 
     private static bool LeadsIntoCircle(
         HashSet<IMultiHeadElement> heads,
-        Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>> cache
+        Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>> cache,
+        SubstitutionBudget budget
     )
     {
         foreach (var head in heads)
         {
-            if (Reach(head, cache).Contains(head))
+            if (Reach(head, cache, budget).Contains(head))
             {
                 return true;
             }
@@ -173,7 +177,8 @@ internal sealed class SubstitutionGroups11
         IMultiHeadElement element,
         Dictionary<IMultiHeadElement, HashSet<IMultiHeadElement>> cache,
         IDerivationCheck derivation,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        SubstitutionBudget budget
     )
     {
         var joined = new HashSet<IMultiHeadElement>();
@@ -186,10 +191,10 @@ internal sealed class SubstitutionGroups11
                 continue;
             }
 
-            Add(members, element, head, joined, derivation);
-            foreach (var above in Reach(head, cache))
+            Add(members, element, head, joined, derivation, budget);
+            foreach (var above in Reach(head, cache, budget))
             {
-                Add(members, element, above, joined, derivation);
+                Add(members, element, above, joined, derivation, budget);
             }
         }
     }
@@ -199,9 +204,11 @@ internal sealed class SubstitutionGroups11
         IMultiHeadElement element,
         IMultiHeadElement head,
         HashSet<IMultiHeadElement> joined,
-        IDerivationCheck derivation
+        IDerivationCheck derivation,
+        SubstitutionBudget budget
     )
     {
+        budget.Charge(element.Location);
         if (!joined.Add(head) || !IsSubstitutable(element, head, derivation))
         {
             return;

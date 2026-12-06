@@ -224,4 +224,41 @@ public class SubstitutionGroupTests
         await Assert.That(SubstitutionGroups.Merge(null, groups)).IsSameReferenceAs(groups);
         await Assert.That(SubstitutionGroups.Merge(null, null)).IsNull();
     }
+
+    private static FakeElement[] LongChain(int length)
+    {
+        var chain = new FakeElement[length];
+        chain[0] = new FakeElement("e0", Base);
+        for (var i = 1; i < length; i++)
+        {
+            chain[i] = new FakeElement("e" + i, Base, chain[i - 1]);
+        }
+
+        return chain;
+    }
+
+    [Test]
+    public async Task Build_ChainWithMoreThanTheCeilingOfMembers_ThrowsTheEngineError()
+    {
+        var chain = LongChain(2_000);
+
+        var thrown = await Assert.ThrowsAsync<SchemaCompilationException>(() =>
+        {
+            _ = Build(chain);
+            return Task.CompletedTask;
+        });
+
+        await Assert.That(thrown!.Issues[0].Code).IsEqualTo(XsdRuleCodes.SubstitutionGroupCeilingExceeded);
+    }
+
+    [Test]
+    public async Task Build_LongChainBelowTheCeiling_Succeeds()
+    {
+        var chain = LongChain(1_000);
+
+        var (groups, issues) = Build(chain);
+
+        await Assert.That(issues.Count).IsEqualTo(0);
+        await Assert.That(groups.GetMembers(chain[0]).Count).IsEqualTo(1_000);
+    }
 }

@@ -18,6 +18,9 @@ public static partial class XsdRuleCodes
     /// <summary>A content model run exceeds the internal ceiling of 1,024 configurations.</summary>
     public static readonly DiagnosticCode ContentModelRunCeilingExceeded = new(4003);
 
+    /// <summary>The substitution groups of a schema exceed the internal ceiling of 1,000,000 members.</summary>
+    public static readonly DiagnosticCode SubstitutionGroupCeilingExceeded = new(4004);
+
     /// <summary>XSD 1.1 construct xs:assert is not allowed in strict 1.0 mode.</summary>
     public static readonly DiagnosticCode Strict10Assert = new(4020);
 
@@ -150,6 +153,14 @@ public static partial class XsdRuleCodes
             ContentModelRunCeilingExceeded,
             "engine-content-model-run",
             "A content model run exceeds the internal ceiling of 1,024 configurations",
+            XsdRuleKind.Engine,
+            XsdVersionMask.All,
+            ""
+        ),
+        new(
+            SubstitutionGroupCeilingExceeded,
+            "engine-substitution-group-members",
+            "The substitution groups of a schema exceed the internal ceiling of 1,000,000 members",
             XsdRuleKind.Engine,
             XsdVersionMask.All,
             ""
