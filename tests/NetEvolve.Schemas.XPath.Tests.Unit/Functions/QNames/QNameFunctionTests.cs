@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.QNames;
 
 using System.Threading.Tasks;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// <c>fn:resolve-QName</c>, <c>fn:QName</c>, and the three accessors <c>fn:prefix-from-QName</c>, <c>fn:local-name-from-QName</c>, and
@@ -150,5 +151,25 @@ public class QNameFunctionTests
         await Assert.That(QNamesHarness.Run(function, "integer:1")).IsEqualTo("error:XPTY0004");
         await Assert.That(QNamesHarness.Run(function, "node:r")).IsEqualTo("error:XPTY0004");
         await Assert.That(QNamesHarness.Run(function, "qname:,,a|qname:,,b")).IsEqualTo("error:XPTY0004");
+    }
+
+    [Test]
+    [Arguments("prefix-from-QName", XPathVersion.V30)]
+    [Arguments("prefix-from-QName", XPathVersion.V31)]
+    [Arguments("local-name-from-QName", XPathVersion.V30)]
+    [Arguments("local-name-from-QName", XPathVersion.V31)]
+    [Arguments("namespace-uri-from-QName", XPathVersion.V30)]
+    [Arguments("namespace-uri-from-QName", XPathVersion.V31)]
+    public async Task TheAccessors_UnderXPath30AndLater_AnUntypedArgumentIsXPTY0117(
+        string function,
+        XPathVersion version
+    )
+    {
+        _ = QNamesHarness.TryResolve(function, 1, out var resolved, version);
+
+        await Assert.That(QNamesHarness.RunFunction(resolved!, null, "untypedAtomic:a")).IsEqualTo("error:XPTY0117");
+        await Assert.That(QNamesHarness.RunFunction(resolved!, null, "node:r")).IsEqualTo("error:XPTY0117");
+        await Assert.That(QNamesHarness.RunFunction(resolved!, null, "string:a")).IsEqualTo("error:XPTY0004");
+        await Assert.That(QNamesHarness.RunFunction(resolved!, null, "integer:1")).IsEqualTo("error:XPTY0004");
     }
 }

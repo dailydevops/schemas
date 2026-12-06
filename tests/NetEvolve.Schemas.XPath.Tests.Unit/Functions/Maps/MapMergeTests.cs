@@ -55,6 +55,7 @@ public class MapMergeTests
     [Arguments("map:merge(" + Pair + ", map { 'duplicates' : 1 })", "XPTY0004")]
     [Arguments("map:merge(" + Pair + ", map { 'duplicates' : ('use-first', 'use-last') })", "XPTY0004")]
     [Arguments("map:merge(" + Pair + ", map { 'duplicates' : () })", "XPTY0004")]
+    [Arguments("map:merge(" + Pair + ", ())", "XPTY0004")]
     [Arguments("map:merge(" + Pair + ", 1)", "XPTY0004")]
     [Arguments("map:merge(" + Pair + ", (map {}, map {}))", "XPTY0004")]
     [Arguments("map:merge((map {}, 1))", "XPTY0004")]
