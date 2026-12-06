@@ -22,6 +22,7 @@ public class Qt3Xp3SelectionTests
         "DEF-48",
         "DEF-49",
         "DEF-68",
+        "DEF-69",
         "DEF-73",
         "DEF-74",
         "DEF-76",
@@ -331,6 +332,7 @@ public class Qt3Xp3SelectionTests
             ["DEF-48"] = 60,
             ["DEF-49"] = 61,
             ["DEF-68"] = 80,
+            ["DEF-69"] = 81,
             ["DEF-73"] = 85,
             ["DEF-74"] = 86,
             ["DEF-76"] = 88,
@@ -352,7 +354,7 @@ public class Qt3Xp3SelectionTests
     }
 
     [Test]
-    public async Task Exclusions_EntriesWithoutADeferredFeature_AreTheThreeRulesOfTheXPath20Selection()
+    public async Task Exclusions_EntriesWithoutADeferredFeature_AreTheRulesOfTheXPath20Selection()
     {
         var without = new List<string>();
         foreach (var entry in Qt3Xp3Exclusions.All)
@@ -365,7 +367,12 @@ public class Qt3Xp3SelectionTests
 
         await Assert
             .That(without)
-            .IsEquivalentTo(["xml-version 1.1", "xsd-version 1.1", "feature non_unicode_codepoint_collation"]);
+            .IsEquivalentTo([
+                "xml-version 1.1",
+                "xsd-version 1.1",
+                "feature non_unicode_codepoint_collation",
+                "unicode-normalization-form FULLY-NORMALIZED",
+            ]);
     }
 
     [Test]
@@ -495,5 +502,46 @@ public class Qt3Xp3SelectionTests
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-json-to-xml");
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-xml-to-json");
         await Assert.That(selection.SelectedTestSets).DoesNotContain("fn-serialize");
+    }
+
+    [Test]
+    [Arguments("fn-default-language/default-language-006", "DEF-69 (#81)")]
+    [Arguments("fn-sort/fn-sort-collation-4", "DEF-43 (#55)")]
+    [Arguments("array-sort/array-sort-collation-5", "DEF-43 (#55)")]
+    [Arguments("fn-function-lookup/fn-function-lookup-800", "DEF-43 (#55)")]
+    [Arguments("app-spec-examples/fo-test-fn-compare-002", "DEF-43 (#55)")]
+    public async Task Selection_Xp31_CaseThatNeedsAnUnsupportedDefaultLanguageOrCollation_IsExcludedWithTheDeferredFeature(
+        string caseId,
+        string deferred,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt3Xp3Selections.GetSelectionAsync(Qt3SpecLevel.XPath31, cancellationToken);
+
+        var exclusion = selection.Excluded.Single(e => e.CaseId == caseId);
+
+        await Assert.That(exclusion.Reason).Contains(deferred);
+    }
+
+    [Test]
+    [Arguments(Qt3SpecLevel.XPath30)]
+    [Arguments(Qt3SpecLevel.XPath31)]
+    public async Task Selection_CaseForAnImplementationWithoutFullyNormalized_IsNotApplicable(
+        Qt3SpecLevel level,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt3Xp3Selections.GetSelectionAsync(level, cancellationToken);
+
+        var exclusion = selection.Excluded.Single(e =>
+            e.CaseId == "fn-normalize-unicode/cbcl-fn-normalize-unicode-001a"
+        );
+
+        await Assert.That(exclusion.Reason).Contains("unicode-normalization-form FULLY-NORMALIZED");
+        await Assert
+            .That(selection.Selected.Select(static c => c.Id))
+            .Contains("fn-normalize-unicode/cbcl-fn-normalize-unicode-001");
     }
 }

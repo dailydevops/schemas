@@ -1,2 +1,0 @@
-app-spec-examples/fo-test-fn-compare-002
-app-spec-examples/fo-test-fn-compare-004

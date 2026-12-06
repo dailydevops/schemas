@@ -19,6 +19,7 @@ internal static class Qt3Xp3Exclusions
     private const string Collection = "fn:collection and fn:uri-collection";
     private const string Transform = "fn:transform";
     private const string XQueryModule = "fn:load-xquery-module";
+    private const string Collation = "a non-codepoint collation that the engine does not register";
     private const string OtherSet = "a case of another test set that uses ";
 
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
@@ -47,6 +48,18 @@ internal static class Qt3Xp3Exclusions
             Qt3ExclusionKind.Dependency,
             $"{Feature}non_unicode_codepoint_collation",
             "a host collation of the test catalog other than the codepoint collation"
+        ),
+        new(
+            Qt3ExclusionKind.Dependency,
+            "unicode-normalization-form FULLY-NORMALIZED",
+            "a case for an implementation without the fully-normalized form of fn:normalize-unicode"
+        ),
+        new(
+            Qt3ExclusionKind.Dependency,
+            "default-language fr-CA",
+            "a default language other than the default of the engine",
+            "DEF-69",
+            81
         ),
         new(Qt3ExclusionKind.TestSet, "fn-parse-json", "the JSON function fn:parse-json", "DEF-44", 56),
         new(Qt3ExclusionKind.TestSet, "fn-json-doc", "the JSON function fn:json-doc", "DEF-44", 56),
@@ -102,6 +115,13 @@ internal static class Qt3Xp3Exclusions
             "DEF-76",
             88
         ),
+        new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-4", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-5", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "array-sort/array-sort-collation-4", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "array-sort/array-sort-collation-5", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "fn-function-lookup/fn-function-lookup-800", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "app-spec-examples/fo-test-fn-compare-002", Collation, "DEF-43", 55),
+        new(Qt3ExclusionKind.Case, "app-spec-examples/fo-test-fn-compare-004", Collation, "DEF-43", 55),
     ];
 
     /// <summary>Determines whether a dependency of the catalog is the one of a <see cref="Qt3ExclusionKind.Dependency"/> entry.</summary>
@@ -109,11 +129,11 @@ internal static class Qt3Xp3Exclusions
     /// <param name="dependency">The dependency of a test set or a case.</param>
     /// <returns>
     /// <see langword="true"/> when the case needs what the entry excludes: a satisfied dependency with the type and the value of the
-    /// key, where <c>xml-version</c> matches when every version is 1.1 and <c>xsd-version</c> when 1.0 is not one of them.
+    /// key (for <c>unicode-normalization-form</c> an unsatisfied one), where <c>xml-version</c> matches when every version is 1.1 and <c>xsd-version</c> when 1.0 is not one of them.
     /// </returns>
     public static bool Matches(Qt3ExclusionEntry entry, Qt3Dependency dependency)
     {
-        if (entry.Kind != Qt3ExclusionKind.Dependency || !dependency.Satisfied)
+        if (entry.Kind != Qt3ExclusionKind.Dependency)
         {
             return false;
         }
@@ -125,6 +145,17 @@ internal static class Qt3Xp3Exclusions
         }
 
         var value = entry.Key[(space + 1)..];
+        if (dependency.Type == "unicode-normalization-form")
+        {
+            // Every normalization form is supported, so only a case written for a processor without the form is not applicable.
+            return !dependency.Satisfied && string.Equals(dependency.Value, value, StringComparison.Ordinal);
+        }
+
+        if (!dependency.Satisfied)
+        {
+            return false;
+        }
+
         var tokens = dependency.Value.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
         return dependency.Type switch
         {

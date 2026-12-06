@@ -1,2 +1,0 @@
-array-sort/array-sort-collation-4
-array-sort/array-sort-collation-5

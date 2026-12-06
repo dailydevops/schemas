@@ -1,0 +1,58 @@
+fn-collection/fn-collection-1	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-2	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-3	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-4	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-4d	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-5	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-5d	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-6	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ10+: applies to XQuery or XSLT only; feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-7	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-8	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-9	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ10+: applies to XQuery or XSLT only; feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-10	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ10+: applies to XQuery or XSLT only; feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/fn-collection-10d	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ10+: applies to XQuery or XSLT only; feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/K2-SeqCollectionFunc-1	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/K2-SeqCollectionFunc-2	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-001	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-002	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-003	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-004	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-005	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-006	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-007	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-008	test set fn-collection: fn:collection: DEF-49 (#61); feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-009	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-010	test set fn-collection: fn:collection: DEF-49 (#61); feature directory-as-collection-uri: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-900	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-901	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-902	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/collection-903	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/cbcl-collection-001	test set fn-collection: fn:collection: DEF-49 (#61)	DEF-49
+fn-collection/cbcl-collection-002	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ31+: applies to XQuery or XSLT only	DEF-49
+fn-collection/cbcl-collection-003	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ31+: applies to XQuery or XSLT only	DEF-49
+fn-collection/cbcl-collection-004	test set fn-collection: fn:collection: DEF-49 (#61); spec XQ31+: applies to XQuery or XSLT only	DEF-49
+fn-function-lookup/fn-function-lookup-369	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-370	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-371	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-372	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-373	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-374	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-375	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-376	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-generate-id/generate-id-012	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-generate-id/generate-id-013	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/fn-uri-collection-1	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/fn-uri-collection-2	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/fn-uri-collection-3	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/K2-SeqUriCollectionFunc-1	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/K2-SeqUriCollectionFunc-2	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/uri-collection-901	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-uri-collection/uri-collection-903	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-369	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-370	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-371	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-372	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-373	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-374	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-375	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
+prod-NamedFunctionRef/function-literal-376	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49

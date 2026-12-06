@@ -1,0 +1,34 @@
+fn-data/K-DataFunc-1	spec XP20 XQ10: applies to another XPath version	
+fn-doc-available/cbcl-doc-available-002	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+fn-document-uri/K-DocumentURIFunc-2	spec XP20 XQ10: applies to another XPath version	
+fn-error/K-ErrorFunc-4	spec XQ10 XP20 XQ30 XP30: applies to another XPath version	
+fn-format-number/numberformat128	spec XQ30 XP30: applies to another XPath version	
+fn-local-name-from-QName/LocalNameFromQNameFunc015	spec XQ10 XP20: applies to another XPath version	
+fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015	spec XQ10 XP20: applies to another XPath version	
+fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+fn-nilled/K-NilledFunc-1	spec XP20 XQ10: applies to another XPath version	
+fn-node-name/K-NodeNameFunc-1	spec XP20 XQ10: applies to another XPath version	
+fn-round/K-RoundFunc-2	spec XP20 XQ10: applies to another XPath version	
+fn-string-join/fn-string-join-27	spec XP20 XQ10 XP30 XQ30: applies to another XPath version	
+fn-string-join/K-StringJoinFunc-1	spec XQ10 XP20: applies to another XPath version	
+fn-tokenize/K-TokenizeFunc-1	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+fn-trace/K-TraceFunc-2	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+prod-CastableExpr/CastableAs648	spec XP20 XQ10: applies to another XPath version	
+prod-CastExpr/K-SeqExprCast-71a	spec XP20 XQ10: applies to another XPath version	
+prod-CastExpr/K-SeqExprCast-422	spec XQ10 XP20: applies to another XPath version	
+prod-FunctionCall/FunctionCall-044	spec XP30 XQ30: applies to another XPath version	
+prod-FunctionCall/K-FunctionCallExpr-12	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/K-FunctionCallExpr-13	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/K-FunctionCallExpr-15	spec XQ10 XP20: applies to another XPath version	
+prod-FunctionCall/K-FunctionCallExpr-16	spec XQ10 XP20: applies to another XPath version	
+prod-FunctionCall/K-FunctionCallExpr-17	spec XQ10 XP20: applies to another XPath version	
+prod-FunctionCall/K2-FunctionCallExpr-6	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/K2-FunctionCallExpr-7	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/function-call-reserved-function-names-033	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/function-call-reserved-function-names-034	spec XP20: applies to another XPath version	
+prod-FunctionCall/function-call-reserved-function-names-035	spec XP20 XQ10: applies to another XPath version	
+prod-FunctionCall/function-call-reserved-function-names-041	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+prod-FunctionCall/function-call-reserved-function-names-045	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+prod-InlineFunctionExpr/inline-fn-006	spec XP30 XQ30: applies to another XPath version	
+prod-Predicate/K-FilterExpr-4	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	
+prod-Predicate/K-FilterExpr-5	spec XP20 XP30 XQ10 XQ30: applies to another XPath version	

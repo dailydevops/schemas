@@ -1,0 +1,32 @@
+fn-collation-key/collation-key-001	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-002	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-003	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-004	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-005	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-006	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-007	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-008	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-009l	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-010	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-011	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-012	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-013	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-014	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-015	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-101	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-102	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-103	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-104	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-105	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-201	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-202	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-203	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-205	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-206	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-901	test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-748	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-749	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-750	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-751	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-754	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
+fn-function-lookup/fn-function-lookup-755	mentions \bcollation-key\b: a case of another test set that uses fn:collation-key: DEF-68 (#80)	DEF-68
