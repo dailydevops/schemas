@@ -56,5 +56,37 @@ internal static class Registration
         builder.Add(new CurrentTimeFunction());
         builder.Add(new ImplicitTimezoneFunction());
         builder.Add(new ParseIetfDateFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("year-from-dateTime", "xs:integer?");
+        builder.Declare("month-from-dateTime", "xs:integer?");
+        builder.Declare("day-from-dateTime", "xs:integer?");
+        builder.Declare("hours-from-dateTime", "xs:integer?");
+        builder.Declare("minutes-from-dateTime", "xs:integer?");
+        builder.Declare("seconds-from-dateTime", "xs:decimal?");
+        builder.Declare("timezone-from-dateTime", "xs:dayTimeDuration?");
+        builder.Declare("year-from-date", "xs:integer?");
+        builder.Declare("month-from-date", "xs:integer?");
+        builder.Declare("day-from-date", "xs:integer?");
+        builder.Declare("timezone-from-date", "xs:dayTimeDuration?");
+        builder.Declare("hours-from-time", "xs:integer?");
+        builder.Declare("minutes-from-time", "xs:integer?");
+        builder.Declare("seconds-from-time", "xs:decimal?");
+        builder.Declare("timezone-from-time", "xs:dayTimeDuration?");
+        builder.Declare("years-from-duration", "xs:integer?");
+        builder.Declare("months-from-duration", "xs:integer?");
+        builder.Declare("days-from-duration", "xs:integer?");
+        builder.Declare("hours-from-duration", "xs:integer?");
+        builder.Declare("minutes-from-duration", "xs:integer?");
+        builder.Declare("seconds-from-duration", "xs:decimal?");
+        builder.Declare("adjust-dateTime-to-timezone", "xs:dateTime?");
+        builder.Declare("adjust-date-to-timezone", "xs:date?");
+        builder.Declare("adjust-time-to-timezone", "xs:time?");
+        builder.Declare("dateTime", "xs:dateTime?");
+        builder.Declare("current-dateTime", "xs:dateTime");
+        builder.Declare("current-date", "xs:date");
+        builder.Declare("current-time", "xs:time");
+        builder.Declare("implicit-timezone", "xs:dayTimeDuration");
+        builder.Declare("parse-ietf-date", "xs:dateTime?");
     }
 }
