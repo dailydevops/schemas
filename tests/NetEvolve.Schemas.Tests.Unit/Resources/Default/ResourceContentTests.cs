@@ -124,6 +124,18 @@ internal sealed class ResourceContentTests
     }
 
     [Test]
+    public async Task TryRead_ProbeReadExceedsLimit_Fails()
+    {
+        using var probe = new ProbeStream(Pattern(30_000), 10_000, 3000);
+        using var result = ResourceResult.Found(probe);
+
+        var ok = ResourceContent.TryRead(result, 11_000, out var content);
+
+        _ = await Assert.That(ok).IsFalse();
+        _ = await Assert.That(content.Length).IsEqualTo(0);
+    }
+
+    [Test]
     public async Task TryRead_ReportedLengthTooSmallAndOverLimit_Fails()
     {
         using var probe = new ProbeStream(Pattern(30_000), 10_000, 3000);
