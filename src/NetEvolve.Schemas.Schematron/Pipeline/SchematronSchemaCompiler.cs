@@ -104,6 +104,10 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );
+        if (linked && modules.Packages is not null)
+        {
+            modules.OwnerBindings = XsltDeclarations.OwnerBindings(resolved, effective, modules, binding.Derive);
+        }
 
         ScopePlan plan;
         var ok = conditions && (linked || CheckDeclarations(effective, binding, problems));

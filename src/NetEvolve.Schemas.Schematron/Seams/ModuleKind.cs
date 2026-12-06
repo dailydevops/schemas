@@ -7,4 +7,5 @@ internal enum ModuleKind : byte
     SchematronExtends = 1,
     XsltInclude = 2,
     XsltImport = 3,
+    XsltPackage = 4,
 }

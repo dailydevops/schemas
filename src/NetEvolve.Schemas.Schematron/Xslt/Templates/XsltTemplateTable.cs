@@ -13,12 +13,12 @@ internal sealed class XsltTemplateTable
     /// <summary>The table of a schema without a named template.</summary>
     internal static readonly XsltTemplateTable Empty = new([], []);
 
-    private readonly Dictionary<XPathQName, XsltTemplateComponent> _byName;
+    private readonly Dictionary<(string Owner, XPathQName Name), XsltTemplateComponent> _byName;
 
     private readonly Dictionary<string, XsltModeComponent>? _modes;
 
     internal XsltTemplateTable(
-        Dictionary<XPathQName, XsltTemplateComponent> byName,
+        Dictionary<(string Owner, XPathQName Name), XsltTemplateComponent> byName,
         XsltMatchRule[] rules,
         Dictionary<string, XsltModeComponent>? modes = null
     )
@@ -58,7 +58,8 @@ internal sealed class XsltTemplateTable
     /// <summary>Finds the template with a name.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="template">The template when the result is <see langword="true"/>.</param>
-    /// <returns><see langword="true"/> when a template has that name.</returns>
-    internal bool TryGet(in XPathQName name, out XsltTemplateComponent template) =>
-        _byName.TryGetValue(name, out template!);
+    /// <param name="owner">The owner that declared the template: empty for the principal module, the package otherwise (DEF-13).</param>
+    /// <returns><see langword="true"/> when a template of that owner has that name.</returns>
+    internal bool TryGet(in XPathQName name, out XsltTemplateComponent template, string owner = "") =>
+        _byName.TryGetValue((owner, name), out template!);
 }

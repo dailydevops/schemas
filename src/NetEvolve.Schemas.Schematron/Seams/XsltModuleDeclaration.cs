@@ -9,15 +9,23 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 internal sealed class XsltModuleDeclaration
 {
-    internal XsltModuleDeclaration(XPathNode element, string? systemId, int precedence, int firstImported = 0)
+    internal XsltModuleDeclaration(
+        XPathNode element,
+        string? systemId,
+        int precedence,
+        int firstImported = 0,
+        string owner = XsltPackageViews.Principal
+    )
     {
         ArgumentNullException.ThrowIfNull(element.Tree);
         ArgumentOutOfRangeException.ThrowIfLessThan(precedence, 1);
+        ArgumentNullException.ThrowIfNull(owner);
 
         Element = element;
         SystemId = systemId;
         Precedence = precedence;
         FirstImported = firstImported < 1 ? precedence : firstImported;
+        Owner = owner;
     }
 
     /// <summary>Gets the declaration element.</summary>
@@ -31,4 +39,10 @@ internal sealed class XsltModuleDeclaration
 
     /// <summary>Gets the lowest import precedence of the modules this one imports, directly or indirectly; it equals <see cref="Precedence"/> when there are none.</summary>
     internal int FirstImported { get; }
+
+    /// <summary>
+    /// Gets the owner of the declaration: the empty string for the principal module and the modules it includes or imports, and the
+    /// system identifier of the package document for a declaration of a used package (DEF-13).
+    /// </summary>
+    internal string Owner { get; }
 }
