@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Embedding;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Construction;
@@ -35,10 +36,7 @@ internal static class LetContentTree
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(content);
 
-        using var sink = new TreeContentSink(
-            names,
-            Uri.TryCreate(baseUri, UriKind.Absolute, out var documentUri) ? documentUri : null
-        );
+        using var sink = new TreeContentSink(names, UriReference.TryCreateAbsolute(baseUri));
         var pass = new Pass(sink);
         var writer = ContentWriter.ForDocument(sink, sink.Content);
         pass.Write(content, writer);

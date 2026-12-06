@@ -195,7 +195,7 @@ internal sealed class DocumentPool
             return null;
         }
 
-        var documentUri = Uri.TryCreate(result.SystemId ?? absolute, UriKind.Absolute, out var uri) ? uri : null;
+        var documentUri = UriReference.TryCreateAbsolute(result.SystemId ?? absolute);
         try
         {
             return XmlDocumentLoader.LoadFromMemory(content, options, documentUri);

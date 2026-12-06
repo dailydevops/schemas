@@ -45,6 +45,34 @@ public class SubordinateDocumentsTests
         await Assert.That(again).IsEqualTo(root);
     }
 
+    private sealed class NoSystemIdResolver : IResourceResolver
+    {
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
+            ResourceResult.Found(Encoding.UTF8.GetBytes("<a/>"));
+    }
+
+    [Test]
+    [Arguments("file:///data/a.xml")]
+    public async Task TryLoad_AResultWithoutSystemId_UsesTheRequestedIdAsBase(
+        string systemId,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var documents = new SubordinateDocuments(
+            new NoSystemIdResolver(),
+            ValidationLimits.Default,
+            new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
+            null,
+            cancellationToken
+        );
+
+        var loaded = documents.TryLoad(systemId, out var root, out _);
+
+        await Assert.That(loaded).IsTrue();
+        await Assert.That(root.BaseUri?.OriginalString).IsEqualTo(systemId);
+    }
+
     [Test]
     public async Task TryLoad_AMissingDocument_IsAProblemWithTheCodeOfTheLoader(CancellationToken cancellationToken)
     {

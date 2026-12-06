@@ -14,6 +14,21 @@ internal static class UriReference
     private const int StackLimit = 512;
     private const string HexDigits = "0123456789ABCDEF";
 
+    /// <summary>Tests whether a reference starts with a scheme (RFC 3986), so that <c>/path</c> is relative on every platform.</summary>
+    /// <param name="reference">The reference.</param>
+    /// <returns><see langword="true"/> when the reference is absolute.</returns>
+    internal static bool IsAbsolute(string? reference)
+    {
+        var colon = reference.AsSpan().IndexOf(':');
+        return colon > 0 && IsScheme(reference.AsSpan(0, colon));
+    }
+
+    /// <summary>Creates a <see cref="Uri"/> from an absolute reference; a reference without a scheme gives <see langword="null"/> on every platform.</summary>
+    /// <param name="reference">The reference.</param>
+    /// <returns>The URI, or <see langword="null"/>.</returns>
+    internal static Uri? TryCreateAbsolute(string? reference) =>
+        IsAbsolute(reference) && Uri.TryCreate(reference, UriKind.Absolute, out var uri) ? uri : null;
+
     /// <summary>Resolves <paramref name="reference"/> against <paramref name="baseUri"/>.</summary>
     /// <param name="reference">The reference as written.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>

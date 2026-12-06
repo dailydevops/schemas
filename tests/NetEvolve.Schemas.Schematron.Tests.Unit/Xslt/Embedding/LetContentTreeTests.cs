@@ -82,6 +82,21 @@ public class LetContentTreeTests
     }
 
     [Test]
+    [Arguments("/data/doc.xml", null)]
+    [Arguments("file:///data/doc.xml", "file:///data/doc.xml")]
+    public async Task Content_BaseUri_IsOnlyAnAbsoluteUri(string reference, string? expected)
+    {
+        using var run = new MiniRun();
+
+        _ = new EmbeddedContent().TryBindLetContent(run, 4, null, [Element(string.Empty, "a")], out _, reference);
+
+        _ = run.TryGetValue(4, out var value);
+        _ = value[0].TryGetNode(out var node);
+
+        await Assert.That(node.BaseUri()?.OriginalString).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task Content_OfTwoElementsAndText_BindsThreeItemsNotADocumentNode()
     {
         using var run = new MiniRun();
