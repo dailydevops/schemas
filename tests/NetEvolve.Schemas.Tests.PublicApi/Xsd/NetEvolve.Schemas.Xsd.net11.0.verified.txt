@@ -44,6 +44,123 @@ namespace NetEvolve.Schemas
 }
 namespace NetEvolve.Schemas.Xsd
 {
+    public interface IXsdAssertion : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        string Test { get; }
+    }
+    public interface IXsdAttributeDeclaration : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        bool IsGlobal { get; }
+        bool IsInheritable { get; }
+        NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition TypeDefinition { get; }
+        NetEvolve.Schemas.Xsd.XsdValueConstraint ValueConstraint { get; }
+    }
+    public interface IXsdAttributeGroupDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdAttributeUse> AttributeUses { get; }
+        NetEvolve.Schemas.Xsd.IXsdWildcard? AttributeWildcard { get; }
+    }
+    public interface IXsdAttributeUse : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.IXsdAttributeDeclaration AttributeDeclaration { get; }
+        bool IsInheritable { get; }
+        bool IsRequired { get; }
+        NetEvolve.Schemas.Xsd.XsdValueConstraint ValueConstraint { get; }
+    }
+    public interface IXsdComplexTypeDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent, NetEvolve.Schemas.Xsd.IXsdTypeDefinition
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdAssertion> Assertions { get; }
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdAttributeUse> AttributeUses { get; }
+        NetEvolve.Schemas.Xsd.IXsdWildcard? AttributeWildcard { get; }
+        NetEvolve.Schemas.Xsd.XsdDerivationKinds Block { get; }
+        NetEvolve.Schemas.Xsd.XsdContentKind ContentKind { get; }
+        NetEvolve.Schemas.Xsd.IXsdParticle? ContentParticle { get; }
+        NetEvolve.Schemas.Xsd.XsdDerivationKinds DerivationMethod { get; }
+        bool IsAbstract { get; }
+        NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition? SimpleContentType { get; }
+    }
+    public interface IXsdElementDeclaration : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.XsdDerivationKinds Block { get; }
+        NetEvolve.Schemas.Xsd.XsdDerivationKinds Final { get; }
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdIdentityConstraint> IdentityConstraints { get; }
+        bool IsAbstract { get; }
+        bool IsGlobal { get; }
+        bool IsNillable { get; }
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdElementDeclaration> SubstitutionGroupAffiliations { get; }
+        NetEvolve.Schemas.Xsd.IXsdTypeDefinition TypeDefinition { get; }
+        NetEvolve.Schemas.Xsd.IXsdTypeTable? TypeTable { get; }
+        NetEvolve.Schemas.Xsd.XsdValueConstraint ValueConstraint { get; }
+    }
+    public interface IXsdFacetConstraint
+    {
+        bool IsFixed { get; }
+        string Name { get; }
+        string Value { get; }
+    }
+    public interface IXsdIdentityConstraint : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.XsdIdentityConstraintCategory Category { get; }
+        System.Collections.Generic.IReadOnlyList<string> Fields { get; }
+        NetEvolve.Schemas.Xsd.IXsdIdentityConstraint? ReferencedKey { get; }
+        string Selector { get; }
+    }
+    public interface IXsdModelGroup : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.XsdCompositor Compositor { get; }
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdParticle> Particles { get; }
+    }
+    public interface IXsdModelGroupDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.IXsdModelGroup ModelGroup { get; }
+    }
+    public interface IXsdNotation : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        string? PublicIdentifier { get; }
+        string? SystemIdentifier { get; }
+    }
+    public interface IXsdParticle : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        int? MaxOccurs { get; }
+        int MinOccurs { get; }
+        NetEvolve.Schemas.Xsd.IXsdSchemaComponent Term { get; }
+    }
+    public interface IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.XsdSchemaComponentKind Kind { get; }
+        NetEvolve.Schemas.DocumentLocation Location { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
+    }
+    public interface IXsdSimpleTypeDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent, NetEvolve.Schemas.Xsd.IXsdTypeDefinition
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdFacetConstraint> Facets { get; }
+        NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition? ItemType { get; }
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition> MemberTypes { get; }
+        NetEvolve.Schemas.Xsd.XsdSimpleTypeVariety Variety { get; }
+    }
+    public interface IXsdTypeAlternative : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        string? Test { get; }
+        NetEvolve.Schemas.Xsd.IXsdTypeDefinition TypeDefinition { get; }
+    }
+    public interface IXsdTypeDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        NetEvolve.Schemas.Xsd.IXsdTypeDefinition? BaseType { get; }
+        NetEvolve.Schemas.Xsd.XsdDerivationKinds Final { get; }
+        bool IsAnonymous { get; }
+    }
+    public interface IXsdTypeTable : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdTypeAlternative> Alternatives { get; }
+        NetEvolve.Schemas.Xsd.IXsdTypeAlternative DefaultTypeDefinition { get; }
+    }
+    public interface IXsdWildcard : NetEvolve.Schemas.Xsd.IXsdSchemaComponent
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.XPath.Api.XPathQName> DisallowedNames { get; }
+        NetEvolve.Schemas.Xsd.XsdNamespaceConstraintVariety NamespaceConstraint { get; }
+        System.Collections.Generic.IReadOnlyList<string> Namespaces { get; }
+        NetEvolve.Schemas.Xsd.XsdWildcardProcessing ProcessContents { get; }
+    }
     public sealed class XsdAnnotatedResult
     {
         public NetEvolve.Schemas.Xml.Model.XmlDocumentTree Document { get; }
@@ -67,6 +184,41 @@ namespace NetEvolve.Schemas.Xsd
         public override int GetHashCode() { }
         public static bool operator !=(NetEvolve.Schemas.Xsd.XsdAnnotation left, NetEvolve.Schemas.Xsd.XsdAnnotation right) { }
         public static bool operator ==(NetEvolve.Schemas.Xsd.XsdAnnotation left, NetEvolve.Schemas.Xsd.XsdAnnotation right) { }
+    }
+    public enum XsdCompositor
+    {
+        Sequence = 0,
+        Choice = 1,
+        All = 2,
+    }
+    public enum XsdContentKind
+    {
+        Empty = 0,
+        Simple = 1,
+        ElementOnly = 2,
+        Mixed = 3,
+    }
+    [System.Flags]
+    public enum XsdDerivationKinds
+    {
+        None = 0,
+        Extension = 1,
+        Restriction = 2,
+        List = 4,
+        Union = 8,
+        Substitution = 16,
+    }
+    public enum XsdIdentityConstraintCategory
+    {
+        Unique = 0,
+        Key = 1,
+        KeyRef = 2,
+    }
+    public enum XsdNamespaceConstraintVariety
+    {
+        Any = 0,
+        Enumeration = 1,
+        Not = 2,
     }
     public sealed class XsdQueryResult
     {
@@ -287,6 +439,30 @@ namespace NetEvolve.Schemas.Xsd
         SchemaComponent = 4,
         Validation = 5,
     }
+    public enum XsdSchemaComponentKind
+    {
+        SimpleType = 0,
+        ComplexType = 1,
+        AttributeDeclaration = 2,
+        ElementDeclaration = 3,
+        AttributeUse = 4,
+        AttributeGroup = 5,
+        ModelGroupDefinition = 6,
+        ModelGroup = 7,
+        Particle = 8,
+        Wildcard = 9,
+        IdentityConstraint = 10,
+        Notation = 11,
+        Assertion = 12,
+        TypeAlternative = 13,
+        TypeTable = 14,
+    }
+    public enum XsdSimpleTypeVariety
+    {
+        Atomic = 0,
+        List = 1,
+        Union = 2,
+    }
     [System.Flags]
     public enum XsdSystemXmlSchemaDeviations
     {
@@ -317,6 +493,23 @@ namespace NetEvolve.Schemas.Xsd
         Invalid = 1,
         Valid = 2,
     }
+    public readonly struct XsdValueConstraint : System.IEquatable<NetEvolve.Schemas.Xsd.XsdValueConstraint>
+    {
+        public XsdValueConstraint(NetEvolve.Schemas.Xsd.XsdValueConstraintKind kind, string? value) { }
+        public NetEvolve.Schemas.Xsd.XsdValueConstraintKind Kind { get; }
+        public string? Value { get; }
+        public bool Equals(NetEvolve.Schemas.Xsd.XsdValueConstraint other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public static bool operator !=(NetEvolve.Schemas.Xsd.XsdValueConstraint left, NetEvolve.Schemas.Xsd.XsdValueConstraint right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xsd.XsdValueConstraint left, NetEvolve.Schemas.Xsd.XsdValueConstraint right) { }
+    }
+    public enum XsdValueConstraintKind
+    {
+        None = 0,
+        Default = 1,
+        Fixed = 2,
+    }
     [System.Flags]
     public enum XsdVersionMask
     {
@@ -324,6 +517,12 @@ namespace NetEvolve.Schemas.Xsd
         V10 = 1,
         V11 = 2,
         All = 3,
+    }
+    public enum XsdWildcardProcessing
+    {
+        Strict = 0,
+        Lax = 1,
+        Skip = 2,
     }
     public static class XsdXPathExtensions
     {
