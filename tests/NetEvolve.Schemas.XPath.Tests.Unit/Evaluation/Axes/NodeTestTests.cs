@@ -128,6 +128,23 @@ public class NodeTestTests
         await Assert.That(supported).IsFalse();
     }
 
+    // XPath 3.0, 2: a URIQualifiedName in the reserved xmlns namespace is a static error in a name test.
+    [Test]
+    [Arguments("child::Q{http://www.w3.org/2000/xmlns/}local")]
+    [Arguments("attribute::Q{http://www.w3.org/2000/xmlns/}local")]
+    [Arguments("child::Q{ http://www.w3.org/2000/xmlns/ }local")]
+    public async Task TryFromSyntax_ReservedXmlnsNamespace_YieldsXQST0070(string step)
+    {
+        _ = XPathParser.TryParse(step, XPathVersion.V30, out var expression, out _);
+        var parsed = (AxisStep)expression!;
+
+        var failure = Assert.Throws<XPathException>(() =>
+            XPathNodeTest.TryFromSyntax(parsed.Test, parsed.Axis, Statics, out _)
+        );
+
+        await Assert.That(failure.Diagnostic.QName).IsEqualTo(XPathErrorCodes.XQST0070);
+    }
+
     [Test]
     public async Task TryFromSyntax_UnboundPrefix_YieldsXPST0081()
     {

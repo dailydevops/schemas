@@ -7,4 +7,3 @@ prod-CastExpr.derived/cbcl-cast-date-001	#2297	Casting accepts dates and dateTim
 prod-CastExpr.derived/cbcl-cast-date-002	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-dateTime-002	#2297	Casting accepts dates and dateTimes beyond the year range.
-prod-EQName/eqname-910	#2295	URIQualifiedName in variable and parameter names differs from QT3.

@@ -56,6 +56,11 @@ internal static class FunctionItemLowerings
 
         var statics = context.StaticContext;
         // A Q{uri}local name carries its namespace and has no prefix (XPath 3.1, 3.1.5 and 3.1.6).
+        if (string.Equals(name.NamespaceUri, "http://www.w3.org/2000/xmlns/", StringComparison.Ordinal))
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XQST0070, name.Location.Offset, name.Location.Length);
+        }
+
         var namespaceName = name.NamespaceUri ?? statics.DefaultFunctionNamespace;
         if (name.Prefix is not null && !statics.TryResolveNamespace(name.Prefix, out namespaceName))
         {

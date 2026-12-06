@@ -169,6 +169,7 @@ internal static class XPathErrorCodes
         "FOTY0015",
         "An argument to fn:deep-equal contains a function item that is neither a map nor an array."
     );
+    internal static readonly XPathErrorCode XQST0070 = Define("XQST0070", "A name uses the reserved xmlns namespace.");
     internal static readonly XPathErrorCode XQST0039 = Define(
         "XQST0039",
         "Two parameters of an inline function expression have the same name."
