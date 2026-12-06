@@ -84,7 +84,10 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
 
         var final = SyntaxValues.ParseMethods(
             finalAttribute ?? definition.Unit.Root.FindAttribute("finalDefault"),
-            FinalMethods
+            // Datatypes 1.1: a simple type can be final for extension too, so a complex type cannot extend it.
+            _context.Version == XsdVersion.V10
+                ? FinalMethods
+                : FinalMethods | XsdDerivationMethod.Extension
         );
         var type = Construct(node, definition.Unit, definition.Name, final);
         _context.Registry.Add(type);
