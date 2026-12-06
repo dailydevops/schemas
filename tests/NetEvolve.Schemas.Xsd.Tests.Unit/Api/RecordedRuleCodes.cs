@@ -12,6 +12,7 @@ internal static class RecordedRuleCodes
         "4001 ContentModelTransitionCeilingExceeded engine-content-model-transitions",
         "4002 DeterminismAnalysisCeilingExceeded engine-determinism-states",
         "4003 ContentModelRunCeilingExceeded engine-content-model-run",
+        "4004 SubstitutionGroupCeilingExceeded engine-substitution-group-members",
         "4020 Strict10Assert strict10-assert",
         "4021 Strict10AssertionFacet strict10-assertion-facet",
         "4022 Strict10Alternative strict10-alternative",
