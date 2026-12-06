@@ -52,6 +52,7 @@ internal static class SimpleTypeFacetCheck
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
     /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -61,7 +62,8 @@ internal static class SimpleTypeFacetCheck
         ISimpleValueAssessor assessor,
         XsdVersion version,
         XsdIssueReporter reporter,
-        RegexLimits? patternLimits = null
+        RegexLimits? patternLimits = null,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         ArgumentNullException.ThrowIfNull(baseType);
@@ -78,7 +80,8 @@ internal static class SimpleTypeFacetCheck
             assessor,
             version,
             reporter,
-            patternLimits
+            patternLimits,
+            deviations
         );
     }
 
@@ -92,6 +95,7 @@ internal static class SimpleTypeFacetCheck
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
     /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <returns>The outcome.</returns>
     internal static FacetCheckResult Check(
         IXsdComponent baseType,
@@ -102,7 +106,8 @@ internal static class SimpleTypeFacetCheck
         ISimpleValueAssessor assessor,
         XsdVersion version,
         XsdIssueReporter reporter,
-        RegexLimits? patternLimits = null
+        RegexLimits? patternLimits = null,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         if (facts is null)
@@ -110,7 +115,9 @@ internal static class SimpleTypeFacetCheck
             return new FacetCheckResult(true, StepFixed(baseFixed, step, null));
         }
 
-        return new Run(baseType, facts, step, location, assessor, version, reporter, patternLimits).Execute(baseFixed);
+        return new Run(baseType, facts, step, location, assessor, version, reporter, patternLimits, deviations).Execute(
+            baseFixed
+        );
     }
 
     // Records the fixed flags of the facets that the step states and that no check skipped.
@@ -191,6 +198,7 @@ internal static class SimpleTypeFacetCheck
         private int? _maxScale;
         private int? _minScale;
         private readonly RegexLimits? _patternLimits;
+        private readonly XsdSystemXmlSchemaDeviations _deviations;
 
         internal Run(
             IXsdComponent baseType,
@@ -200,10 +208,12 @@ internal static class SimpleTypeFacetCheck
             ISimpleValueAssessor assessor,
             XsdVersion version,
             XsdIssueReporter reporter,
-            RegexLimits? patternLimits
+            RegexLimits? patternLimits,
+            XsdSystemXmlSchemaDeviations deviations
         )
         {
             _patternLimits = patternLimits;
+            _deviations = deviations;
             _baseType = baseType;
             _facts = facts;
             _step = step;
@@ -455,9 +465,11 @@ internal static class SimpleTypeFacetCheck
             var baseSet = _facts.CoreSet(fixedFacets);
             if (_length.HasValue)
             {
+                // Deviation from the standard (RejectLengthWithMinOrMaxLength): System.Xml.Schema ignores the base type here.
+                var strict = (_deviations & XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength) != 0;
                 var conflict =
-                    _minLength.HasValue && _minLength != baseSet.MinLength ? FacetKind.MinLength
-                    : _maxLength.HasValue && _maxLength != baseSet.MaxLength ? FacetKind.MaxLength
+                    _minLength.HasValue && (strict || _minLength != baseSet.MinLength) ? FacetKind.MinLength
+                    : _maxLength.HasValue && (strict || _maxLength != baseSet.MaxLength) ? FacetKind.MaxLength
                     : FacetKind.None;
                 if (conflict != FacetKind.None)
                 {

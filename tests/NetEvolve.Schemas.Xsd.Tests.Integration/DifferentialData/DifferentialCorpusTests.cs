@@ -60,6 +60,43 @@ public class DifferentialCorpusTests
     }
 
     [Test]
+    public async Task SwitchedCases_WithTheCompatibilitySwitches_HaveNoDifferenceToSystemXmlSchema(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        string[] ids =
+        [
+            "msMeta-SimpleType_w3c/1.0/stZ041/stZ041",
+            "msMeta-DataTypes_w3c/1.0/IDREFS_length006_395/IDREFS_length006_395",
+            "msMeta-DataTypes_w3c/1.0/NMTOKENS_length006_438/NMTOKENS_length006_438",
+        ];
+        var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
+            .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))
+            .ToList();
+
+        var report = await DifferentialRunner.RunAsync(
+            cases,
+            new OursEngine(
+                await XstsSuite.LoadRootAsync(cancellationToken),
+                deviations: XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal
+                    | XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
+            ),
+            new SystemXmlSchemaEngine(),
+            new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),
+            DifferentialLeg.Current(typeof(DifferentialCorpusTests).Assembly),
+            cancellationToken
+        );
+
+        await Assert.That(cases.Count).IsEqualTo(ids.Length);
+        await Assert.That(report.BaselineRun).IsTrue();
+        // The verdicts agree; the issue positions of an invalid schema are a separate, equivalent difference.
+        await Assert
+            .That(report.Failures.Where(f => !f.Contains("(IssuePositions)", StringComparison.Ordinal)))
+            .IsEmpty();
+    }
+
+    [Test]
     public async Task Corpus_HasTheCasesOfXsd10Only_WithUniqueIds(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

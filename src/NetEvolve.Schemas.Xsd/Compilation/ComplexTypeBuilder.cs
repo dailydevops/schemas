@@ -384,7 +384,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             _context.Assessor,
             _context.Version,
             _context.Reporter,
-            _context.PatternLimits
+            _context.PatternLimits,
+            _context.Deviations
         );
         var type = SimpleTypeDefinition.Restrict(
             default,
