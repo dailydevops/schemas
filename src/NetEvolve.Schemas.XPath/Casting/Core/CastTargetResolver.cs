@@ -14,6 +14,19 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal static class CastTargetResolver
 {
+    /// <summary>Tells whether the target type is the union type <c>xs:numeric</c>, which has no type id and is cast by <see cref="NumericCast"/>.</summary>
+    /// <param name="type">The single type of the expression.</param>
+    /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <returns><see langword="true"/> for <c>xs:numeric</c> in XPath 3.1; before it the name is not a type and <see cref="Resolve"/> rejects it.</returns>
+    /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static bool IsNumeric(SingleType type, XPathStaticContext context)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(context);
+
+        return ItemTypeMatcher.Bind(new AtomicType(type.Name.Location, type.Name), context).IsNumeric;
+    }
+
     /// <summary>Resolves the target type.</summary>
     /// <param name="type">The single type of the expression.</param>
     /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
@@ -21,7 +34,7 @@ internal static class CastTargetResolver
     /// <param name="user">The cast of a user-defined type of the schema provider, <see langword="null"/> for a built-in type.</param>
     /// <returns>The type, a target of a row of the table or a user-defined type.</returns>
     /// <exception cref="System.ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    /// <exception cref="XPathException">A prefix is not bound (XPST0081), the name is not an atomic built-in type or has no row yet (XPST0051), or it is <c>xs:anyAtomicType</c>, <c>xs:NOTATION</c>, or the union type <c>xs:numeric</c> (XPST0080).</exception>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081), the name is not an atomic built-in type or has no row yet (XPST0051), or it is <c>xs:anyAtomicType</c> or <c>xs:NOTATION</c> (XPST0080).</exception>
     public static XdmTypeId Resolve(
         SingleType type,
         XPathStaticContext context,
@@ -40,8 +53,7 @@ internal static class CastTargetResolver
         var bound = ItemTypeMatcher.Bind(new AtomicType(name.Location, name), context);
         var id = bound.Type;
         if (
-            bound.IsNumeric
-            || id == XdmTypes.Get("anyAtomicType")
+            id == XdmTypes.Get("anyAtomicType")
             || (
                 XdmTypes.TryGet(XdmTypes.SchemaNamespace, "NOTATION", out var notation)
                 && XdmTypes.IsDerivedFrom(id, notation)

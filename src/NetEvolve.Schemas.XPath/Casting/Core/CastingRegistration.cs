@@ -88,6 +88,8 @@ internal static class CastingRegistration
                 builder.Add(function);
             }
 
+            builder.Add(ConstructorFunction.Numeric(CastingCatalog.Default.Table));
+
             foreach (var function in ListConstructorFunction.Create(CastingCatalog.Default.Table))
             {
                 builder.Add(function);
