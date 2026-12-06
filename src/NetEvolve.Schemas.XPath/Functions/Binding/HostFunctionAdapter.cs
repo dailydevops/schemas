@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// Puts a function of the public contract on the one call path. A function that declares no parameters
@@ -18,7 +19,20 @@ internal sealed class HostFunctionAdapter : XPathFunction
     /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The declared parameters are more than the maximum arity or fewer than the minimum arity.</exception>
     public HostFunctionAdapter(XPathHostFunction host)
-        : base(Check(host).Name, host.MinArity, host.MaxArity, Bind(host)) => _host = host;
+        : base(Check(host).Name, host.MinArity, host.MaxArity, Bind(host))
+    {
+        _host = host;
+        if (host.DeclaredResultType is { } result)
+        {
+            DeclareResult(
+                host.MinArity,
+                host.MaxArity,
+                SequenceTypeInfo.FromParameter(
+                    new XPathParameterType((XPathItemType)result.ItemType, (Occurrence)result.Occurrence)
+                )
+            );
+        }
+    }
 
     /// <inheritdoc />
     public override XPathVersionMask Versions => _host.Versions;

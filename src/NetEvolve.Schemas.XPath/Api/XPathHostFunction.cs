@@ -45,6 +45,16 @@ public abstract class XPathHostFunction
     /// <remarks>The list is read once per compiled call; an override must return the same list every time.</remarks>
     public virtual IReadOnlyList<XPathHostParameter> DeclaredParameters => [];
 
+    /// <summary>Gets the declared static result type; <see langword="null"/> (no declaration) by default.</summary>
+    /// <value>
+    /// <see langword="null"/> keeps the pessimistic <c>item()*</c>. A declared type is the result type that the static signature of the
+    /// function reports (the signature of a named function reference, for example <c>fn:typed#1</c>), which static typing from work package 5
+    /// of the static typing design (#2334) onward relies on. It is a promise: the engine does not check the value that <see cref="Invoke"/>
+    /// returns against it, so a function that returns another type makes later typing wrong.
+    /// </value>
+    /// <remarks>The value is read once per registration; an override must return the same value every time.</remarks>
+    public virtual XPathHostResultType? DeclaredResultType => null;
+
     /// <summary>Invokes the function.</summary>
     /// <param name="invocation">The call: the arguments in, the result and a diagnostic out.</param>
     /// <returns>The status.</returns>

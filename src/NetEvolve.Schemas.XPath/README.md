@@ -103,6 +103,8 @@ Here `result.Status` is `Ok` and `result.Value` holds the integer 1. An unbound 
 
 A host function derives from `XPathHostFunction`: it names itself with an `XPathQName`, states its minimum and maximum arity, and reads its arguments from the `XPathFunctionCall`. It sets `Result` and returns `Ok`, or sets `Diagnostic` and returns `Error`. A function must be stateless or thread-safe, because compiled expressions are shared. `WithFunction` registers one function and `WithLibrary` registers an `XPathFunctionLibrary`; a later layer wins over an earlier one, and every host layer wins over the built-in library.
 
+A host function may override `DeclaredResultType` to declare its static result type as an `XPathHostResultType` (item type and occurrence). The static signature of the function, for example the one of a named function reference, then reports that type instead of the default `item()*`, which later static typing relies on. The declaration is a promise that the engine does not check against the value `Invoke` returns.
+
 ```csharp
 internal sealed class DoubleFunction() : XPathHostFunction(new XPathQName("urn:example:app", "double"), 1, 1)
 {
