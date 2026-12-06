@@ -34,8 +34,8 @@ public class SimpleTypeConstraintsV10Tests
 
     [Test]
     [Arguments(XsdVersion.V10, 1)]
-    [Arguments(XsdVersion.V11, 0)]
-    public async Task Union_WithAnEmptyMemberTypesList_IsRejectedOnlyInXsd10(XsdVersion version, int expected)
+    [Arguments(XsdVersion.V11, 1)]
+    public async Task Union_WithAnEmptyMemberTypesListAndNoSimpleTypeChild_IsRejected(XsdVersion version, int expected)
     {
         var compilation = Compile(
             Schema("<xs:simpleType name=\"u\"><xs:union memberTypes=\"\"/></xs:simpleType>"),
