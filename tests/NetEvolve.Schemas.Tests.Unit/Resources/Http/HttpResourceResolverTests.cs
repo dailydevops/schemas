@@ -491,6 +491,140 @@ internal sealed class HttpResourceResolverTests
     }
 
     [Test]
+    public async Task Resolve_ResolvedUriOfTheRequest_IsUsedAsIs(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler((_, _) => Task.FromResult(Ok("x")));
+        using var resolver = Create(Allowing, handler);
+        var request = new ResourceRequest(
+            ResourceKind.SchemaDocument,
+            "ignored.xsd",
+            null,
+            "https://schemas.example.org/resolved.xsd"
+        );
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
+        await Assert.That(handler.Requests[0].AbsoluteUri).IsEqualTo("https://schemas.example.org/resolved.xsd");
+    }
+
+    [Test]
+    public async Task Resolve_EmptyRequest_IsDenied(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler((_, _) => Task.FromResult(Ok("x")));
+        using var resolver = Create(Allowing, handler);
+        var request = default(ResourceRequest);
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Denied);
+        await Assert.That(handler.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task Resolve_HostNameRejectedByTheResolver_IsDenied(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler((_, _) => Task.FromResult(Ok("x")));
+        using var resolver = new HttpResourceResolver(Allowing, handler, _ => throw new ArgumentException("bad"));
+        var request = Request("https://schemas.example.org/a.xsd");
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Denied);
+        await Assert.That(handler.Requests).IsEmpty();
+    }
+
+    [Test]
+    public async Task Resolve_ContentNegotiationHints_AreForwardedWhenTheyParse(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        string? language = null;
+        string? accept = null;
+        var handler = new FakeHttpHandler(
+            (message, _) =>
+            {
+                language = message.Headers.AcceptLanguage.ToString();
+                accept = message.Headers.Accept.ToString();
+                return Task.FromResult(Ok("x"));
+            }
+        );
+        using var resolver = Create(Allowing, handler);
+        var request = new ResourceRequest(
+            ResourceKind.SchemaDocument,
+            "https://schemas.example.org/a.xsd",
+            null,
+            null,
+            accept: "not a media type;;;",
+            acceptLanguage: "de"
+        );
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
+        await Assert.That(language).IsEqualTo("de");
+        await Assert.That(accept).IsEmpty();
+    }
+
+    [Test]
+    public async Task Resolve_UnparsableAcceptLanguage_IsIgnored(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler((_, _) => Task.FromResult(Ok("x")));
+        using var resolver = Create(Allowing, handler);
+        var request = new ResourceRequest(
+            ResourceKind.SchemaDocument,
+            "https://schemas.example.org/a.xsd",
+            null,
+            null,
+            acceptLanguage: "@@@"
+        );
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
+    }
+
+    [Test]
+    public async Task Resolve_RedirectTargetWithFragment_IsRequestedWithoutIt(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler(
+            (message, _) =>
+                Task.FromResult(
+                    message.RequestUri!.Host == "schemas.example.org"
+                        ? Redirect(HttpStatusCode.Found, "https://cdn.example.org/final.xsd#part")
+                        : Ok("done")
+                )
+        );
+        using var resolver = Create(Allowing, handler);
+        var request = Request("https://schemas.example.org/a.xsd");
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Found);
+        await Assert.That(handler.Requests[1].Fragment).IsEmpty();
+    }
+
+    [Test]
+    public async Task Resolve_RedirectToUserInfoTarget_IsDenied(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler(
+            (_, _) => Task.FromResult(Redirect(HttpStatusCode.Found, "https://u:p@cdn.example.org/final.xsd"))
+        );
+        using var resolver = Create(Allowing, handler);
+        var request = Request("https://schemas.example.org/a.xsd");
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Denied);
+        await Assert.That(handler.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Constructor_NullArguments_Throw(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
