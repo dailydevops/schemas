@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Exslt;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Exslt;
 
 using System;
 using System.Linq;
@@ -166,6 +166,44 @@ public class ExsltDynamicTests
         var result = Run($"{call} = 0", Instance, new(true, maxDynamicExpressionLength: 3));
 
         await Assert.That(Describe(result)).Contains("NES3301").And.Contains("limit");
+    }
+
+    [Test]
+    [Arguments("dyn:evaluate('dyn:sum(b, &quot;.&quot;)') = 6")]
+    [Arguments("dyn:sum(b, 'dyn:evaluate(&quot;1&quot;)') = 3")]
+    [Arguments("count(dyn:map(b, 'dyn:closure(., &quot;..&quot;)')) = 6")]
+    public async Task Dynamic_Function_InsideDynamicText_RunsInTheNestedEvaluation(string test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+
+        var result = Run(test, Instance, Enabled);
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    [Arguments("count(dyn:map(b, '1 to 70000'))", "more than 65536 items")]
+    [Arguments("count(dyn:evaluate('1 to 70000'))", "more than 65536 items")]
+    [Arguments("count(dyn:closure(b, '1 to 70000'))", "more than 65536 nodes")]
+    public async Task Dynamic_Function_BeyondTheItemLimit_RaisesAnError(string call, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        ArgumentNullException.ThrowIfNull(expected);
+
+        var result = Run($"{call} = 0", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains(expected);
+    }
+
+    [Test]
+    public async Task Closure_OfMoreThanTheLimitAcrossNodes_RaisesAnError()
+    {
+        var half = string.Concat(Enumerable.Repeat("<b/>", 40_000));
+        var instance = $"<a><p>{half}</p><p>{half}</p></a>";
+
+        var result = Run("count(dyn:closure(*, '*')) = 0", instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains("more than 65536 nodes");
     }
 
     [Test]
