@@ -12,8 +12,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// The validator calls <see cref="Enter"/> once per element when all attributes are known and <see cref="Leave"/> at its end tag.
 /// A frame keeps what the element's children see: the attributes that the element inherited and does not shadow, then the
 /// inheritable attributes of the element. An attribute of the element shadows an inherited one of the same expanded name whether
-/// or not it is inheritable, so the nearest ancestor wins, and a non-inheritable attribute hides the farther one from the whole
-/// subtree. The validator opens the frame with <see cref="Enter"/> before the type of the element is known and adds the inheritable
+/// for its own test, so the nearest ancestor wins; only an inheritable attribute hides the farther one from the subtree.
+/// The validator opens the frame with <see cref="Enter"/> before the type of the element is known and adds the inheritable
 /// attributes with <see cref="AddInheritable"/> once the attribute declarations are known.
 /// </para>
 /// <para>
@@ -49,6 +49,7 @@ internal sealed class InheritedAttributes
     internal void Enter(ReadOnlySpan<TypeAlternativeAttribute> attributes, ReadOnlySpan<char> values)
     {
         var start = _count;
+        var inherited = 0;
         if (_depth > 0)
         {
             for (var i = _frameStarts[_depth - 1]; i < start; i++)
@@ -59,9 +60,20 @@ internal sealed class InheritedAttributes
                     Append(entry);
                 }
             }
+
+            // An attribute of the element hides the inherited one of its name from the element only, not from the subtree
+            // (XSTS cta0013): the hidden entries follow the visible span, which only the children copy; an inheritable
+            // attribute of the same name replaces its hidden entry in AddInheritable.
+            inherited = _count - start;
+            for (var i = _frameStarts[_depth - 1]; i < start; i++)
+            {
+                if (IsShadowed(_entries[i].Name, attributes))
+                {
+                    Append(_entries[i]);
+                }
+            }
         }
 
-        var inherited = _count - start;
         if (_depth == _frameStarts.Length)
         {
             Array.Resize(ref _frameStarts, _depth * 2);
@@ -100,7 +112,19 @@ internal sealed class InheritedAttributes
             ArgumentOutOfRangeException.ThrowIfLessThan(attribute.Length, 0);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(attribute.Start + attribute.Length, values.Length);
 
-            Append(new InheritedAttribute(attribute.Name, values.Slice(attribute.Start, attribute.Length).ToString()));
+            var entry = new InheritedAttribute(
+                attribute.Name,
+                values.Slice(attribute.Start, attribute.Length).ToString()
+            );
+            var hidden = IndexOfHidden(attribute.Name);
+            if (hidden >= 0)
+            {
+                _entries[hidden] = entry;
+            }
+            else
+            {
+                Append(entry);
+            }
         }
     }
 
@@ -117,6 +141,20 @@ internal sealed class InheritedAttributes
         var start = _frameStarts[_depth];
         Array.Clear(_entries, start, _count - start);
         _count = start;
+    }
+
+    private int IndexOfHidden(XPathQName name)
+    {
+        var frame = _depth - 1;
+        for (var i = _frameStarts[frame] + _frameInherited[frame]; i < _count; i++)
+        {
+            if (_entries[i].Name == name)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private void Append(in InheritedAttribute entry)
