@@ -51,19 +51,19 @@ public class StaticTypingOptionTests
     }
 
     [Test]
-    public async Task Build_StaticTypingWithCompatibility_ThrowsArgumentException()
+    public async Task Build_StaticTypingWithCompatibility_ThrowsInvalidOperationException()
     {
         var builder = XPathStaticContext.Default.ToBuilder().WithXPath10Compatibility(true).WithStaticTyping();
 
-        _ = await Assert.That(() => builder.Build()).Throws<ArgumentException>();
+        _ = await Assert.That(() => builder.Build()).Throws<InvalidOperationException>();
     }
 
     [Test]
-    public async Task Build_CompatibilitySetAfterStaticTyping_ThrowsArgumentException()
+    public async Task Build_CompatibilitySetAfterStaticTyping_ThrowsInvalidOperationException()
     {
         var builder = XPathStaticContext.Default.ToBuilder().WithStaticTyping().WithXPath10Compatibility(true);
 
-        _ = await Assert.That(() => builder.Build()).Throws<ArgumentException>();
+        _ = await Assert.That(() => builder.Build()).Throws<InvalidOperationException>();
     }
 
     [Test]
