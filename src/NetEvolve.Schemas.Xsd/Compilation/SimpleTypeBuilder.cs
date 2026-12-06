@@ -377,9 +377,9 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             return null;
         }
 
-        if (!failed && members.Count == 0 && _context.Version == XsdVersion.V10)
+        if (!failed && members.Count == 0)
         {
-            // Structures 1.0 requires a non-empty memberTypes list or a simpleType child; Structures 1.1 allows the empty union.
+            // Structures 1.0 (4.1.3) and 1.1 (src-simple-type, clause 4) require a non-empty memberTypes list or a simpleType child.
             _context.Report(
                 XsdRuleCodes.SrcUnionMemberTypesOrSimpleTypes,
                 union.Location,
