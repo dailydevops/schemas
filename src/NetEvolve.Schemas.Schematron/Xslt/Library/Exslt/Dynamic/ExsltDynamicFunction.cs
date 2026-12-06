@@ -88,7 +88,7 @@ internal sealed class ExsltDynamicFunction : XPathFunction
         }
 
         var arguments = invocation.Arguments;
-        _ = arguments[^1][0].TryGetString(out var text);
+        _ = arguments[arguments.Length - 1][0].TryGetString(out var text);
         if (text!.Length > settings.MaxExpressionLength)
         {
             return Fail(
