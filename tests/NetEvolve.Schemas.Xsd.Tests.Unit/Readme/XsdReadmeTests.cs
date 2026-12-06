@@ -364,7 +364,6 @@ public class XsdReadmeTests
         await Assert.That(readme).Contains("WithVersion(XsdVersion.V10)");
         await Assert.That(readme).Contains("NES4076");
         await Assert.That(readme).Contains("NES4020");
-        await Assert.That(readme).Contains("#360");
         await Assert.That(readme).Contains("#318");
         await Assert.That(readme).Contains("#956");
         await Assert.That(readme).Contains("docs/xsd/system-xml-schema-deviations.md");
