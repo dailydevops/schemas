@@ -1,3 +1,0 @@
-1.1/sg-abstract-edc/schemaTest
-1.1/sg-abstract-upa/schemaTest
-1.1/sg-abstract-upa2/schemaTest

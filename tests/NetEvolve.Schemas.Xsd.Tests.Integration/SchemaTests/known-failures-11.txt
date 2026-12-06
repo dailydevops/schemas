@@ -30,7 +30,3 @@ saxonMeta-CTA	1.1/cta0043/cta0043	#2149	The schema compiles without an error; th
 saxonMeta-Complex	1.1/complex018/complex018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple005/simple005.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-Subsgroup	1.1/subsgroup901/subsgroup901.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-wgMeta-substitution-groups	1.1/sg-abstract-edc/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-wgMeta-substitution-groups	1.1/sg-abstract-upa/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-wgMeta-substitution-groups	1.1/sg-abstract-upa2/schemaTest	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
