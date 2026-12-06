@@ -233,7 +233,7 @@
   {
     "name": "DoubleParseBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 1200.6,
-    "allocatedBytes": 1463,
+    "allocatedBytes": 0,
     "baselineRatio": 23.9
   },
   {
@@ -284,7 +284,7 @@
   {
     "name": "DurationParseBenchmarks.ParseDuration(Size=Long)",
     "meanNs": 267.9,
-    "allocatedBytes": 65,
+    "allocatedBytes": 0,
     "baselineRatio": 8.7
   },
   {
@@ -302,7 +302,7 @@
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Long)",
     "meanNs": 140.7,
-    "allocatedBytes": 33,
+    "allocatedBytes": 0,
     "baselineRatio": 21.7
   },
   {
@@ -348,7 +348,7 @@
   {
     "name": "DescriptorParseBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 2500.0,
-    "allocatedBytes": 1448
+    "allocatedBytes": 0
   },
   {
     "name": "BinaryScanBenchmarks.ScanBase64(Size=Short)",
