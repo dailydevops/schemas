@@ -108,7 +108,7 @@ public class SchemaLocationErrorTests
     {
         var resolver = HintFixture.Resolver();
         var validator = HintFixture.Build(resolver, version: XsdVersion.V10);
-        var instance = HintFixture.HintedRoot(Hint, "<h:a>1</h:a><h:a xsi:schemaLocation=\"urn:h other.xsd\">2</h:a>");
+        var instance = HintFixture.BaseRoot(Hint, "<h:root/><h:root xsi:schemaLocation=\"urn:h other.xsd\"/>");
 
         var result = HintFixture.Run(validator, instance);
 
