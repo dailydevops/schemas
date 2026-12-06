@@ -21,6 +21,7 @@ internal sealed class CastNode : ExecutableNode
     private readonly bool _allowsEmpty;
     private readonly CastingTable _table;
     private readonly INamespaceContext? _namespaces;
+    private readonly UserAtomicCast? _user;
     private readonly SourceSpan _location;
 
     /// <summary>Initializes a new instance of the <see cref="CastNode"/> class.</summary>
@@ -30,6 +31,7 @@ internal sealed class CastNode : ExecutableNode
     /// <param name="table">The casting table.</param>
     /// <param name="location">The location of the expression, reported with a dynamic error.</param>
     /// <param name="namespaces">The namespaces that resolve the prefix of a lexical form, <see langword="null"/> when the operand may not be cast from its lexical form.</param>
+    /// <param name="user">The cast to a user-defined type of a schema provider, <see langword="null"/> for a built-in target.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="operand"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="target"/> is <see langword="default"/>.</exception>
     public CastNode(
@@ -38,7 +40,8 @@ internal sealed class CastNode : ExecutableNode
         bool allowsEmpty,
         CastingTable table,
         SourceSpan location,
-        INamespaceContext? namespaces = null
+        INamespaceContext? namespaces = null,
+        UserAtomicCast? user = null
     )
     {
         ArgumentNullException.ThrowIfNull(operand);
@@ -51,6 +54,7 @@ internal sealed class CastNode : ExecutableNode
         _table = table;
         _location = location;
         _namespaces = namespaces;
+        _user = user;
     }
 
     /// <summary>Gets the operand.</summary>
@@ -73,7 +77,9 @@ internal sealed class CastNode : ExecutableNode
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004, _location.Offset, _location.Length);
         }
 
-        var status = _table.TryCast(value[0], _target, _namespaces, out var result);
+        var status = _user is null
+            ? _table.TryCast(value[0], _target, _namespaces, out var result)
+            : _user.TryCast(value[0], _namespaces, out result);
         return status == CastStatus.Ok
             ? XdmSequence.Create(result)
             : throw XPathErrors.Exception(status.ToErrorCode(), _location.Offset, _location.Length);

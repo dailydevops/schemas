@@ -19,8 +19,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Limitation: the registry of XSD 1.1 is used for every language version, so <c>xs:dateTimeStamp</c> exists in the table; the
-/// binder of the sequence types hides it before XPath 3.1. User-defined and schema-imported types have no handle until schema-aware
-/// processing exists (DEF-40, #52).
+/// binder of the sequence types hides it before XPath 3.1. A user-defined type of a schema provider has a handle in <see cref="XdmUserTypes"/>, which these members fall
+/// through to (DEF-40, #52).
 /// </para>
 /// </remarks>
 internal static class XdmTypes
@@ -154,12 +154,15 @@ internal static class XdmTypes
     /// <param name="id">The handle.</param>
     /// <returns>The base type; <see langword="default"/> for <c>xs:anyType</c> and for a handle outside the table.</returns>
     internal static XdmTypeId ParentOf(XdmTypeId id) =>
-        id.Value > 0 && id.Value < Parents.Length ? new XdmTypeId(Parents[id.Value]) : default;
+        id.Value > 0 && id.Value < Parents.Length
+            ? new XdmTypeId(Parents[id.Value])
+            : new XdmTypeId(XdmUserTypes.ParentOf(id.Value));
 
     /// <summary>Determines whether a handle names an atomic type: <c>xs:anyAtomicType</c>, <c>xs:untypedAtomic</c>, or an atomic XSD type.</summary>
     /// <param name="id">The handle.</param>
     /// <returns><see langword="true"/> for an atomic type.</returns>
-    internal static bool IsAtomic(XdmTypeId id) => id.Value > 0 && id.Value < Atomic.Length && Atomic[id.Value];
+    internal static bool IsAtomic(XdmTypeId id) =>
+        id.Value > 0 && (id.Value < Atomic.Length ? Atomic[id.Value] : XdmUserTypes.ParentOf(id.Value) != 0);
 
     /// <summary>Determines whether a type is the other type or derives from it.</summary>
     /// <param name="type">The type.</param>
@@ -175,16 +178,16 @@ internal static class XdmTypes
         }
 
         var current = type.Value;
-        while (current > 0 && current < Parents.Length)
+        while (current > 0)
         {
             if (current == target)
             {
                 return true;
             }
 
-            current = Parents[current];
+            current = current < Parents.Length ? Parents[current] : XdmUserTypes.ParentOf(current);
         }
 
-        return current == target;
+        return false;
     }
 }
