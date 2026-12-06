@@ -1,10 +1,2 @@
-fn-function-lookup/fn-function-lookup-812	#2294	Function type tests do not hold for maps, arrays, and map function results.
-map-entry/map-entry-001-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
-map-merge/map-merge-003-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
-map-put/map-put-003-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-ArrayTest/ArrayTest-063	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-ArrayTest/ArrayTest-083	#2294	Function type tests do not hold for maps, arrays, and map function results.
-prod-MapTest/MapTest-059	#2294	Function type tests do not hold for maps, arrays, and map function results.
-prod-MapTest/MapTest-063	#2294	Function type tests do not hold for maps, arrays, and map function results.
-prod-MapTest/MapTest-064	#2294	Function type tests do not hold for maps, arrays, and map function results.
-prod-MapTest/MapTest-065	#2294	Function type tests do not hold for maps, arrays, and map function results.
