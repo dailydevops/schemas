@@ -70,6 +70,7 @@ public class DifferentialCorpusTests
             "msMeta-SimpleType_w3c/1.0/stZ041/stZ041",
             "msMeta-DataTypes_w3c/1.0/IDREFS_length006_395/IDREFS_length006_395",
             "msMeta-DataTypes_w3c/1.0/NMTOKENS_length006_438/NMTOKENS_length006_438",
+            "msMeta-SimpleType_w3c/1.0/stZ072/stZ072",
         ];
         var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
             .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))
@@ -81,6 +82,7 @@ public class DifferentialCorpusTests
                 await XstsSuite.LoadRootAsync(cancellationToken),
                 deviations: XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal
                     | XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
+                    | XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
             ),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),

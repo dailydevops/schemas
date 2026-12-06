@@ -69,6 +69,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             (int)(
                 XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal
                 | XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
+                | XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
             )
         );
 
