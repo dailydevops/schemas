@@ -2336,6 +2336,16 @@ The deviation is accepted: the suite itself says that implementations may reason
 - Cases: 4 (`msMeta-Schema_w3c/1.0/schU4/schU4.i` and `msMeta-Schema_w3c/1.0/schU5/schU5.i`, known-failures list of the instance tests, issue #1511; the same two cases of version 1.1, `msMeta-Schema_w3c/1.1/schU4/schU4.i` and `msMeta-Schema_w3c/1.1/schU5/schU5.i`, known-failures list of the instance tests of XSD 1.1, no issue; XSD 1.1 Part 1, 4.2.2 keeps the rule unchanged)
 - Related: `schU3.i` is a verdict difference to the baseline, see [Circular redefinitions that the suite judges against the outermost redefinition](#circular-redefinitions-that-the-suite-judges-against-the-outermost-redefinition)
 
+### A circular union that XSD 1.1 rejects and the suite pairs with an invalid instance
+
+The schema of `ste110` of `msMeta-SimpleType_w3c` has two union types that name each other as member types. Under XSD 1.1 this library reports the schema error `NES4343` (XSD 1.1 Part 1, 3.14.6, st-props-correct.2: circular union definitions are disallowed), so no validator exists and the instance `ste110.i` is not validated. The suite expects the instance to be `invalid`; its root element has no declaration, so the instance is invalid under every reading, but the harness observes only a built schema.
+
+The deviation is accepted: the schema is in error under XSD 1.1, the working group status of the case is queried (bugzilla 4957), and an instance has no verdict against a schema that is not valid. The case is not a bug. Under XSD 1.0 the schema builds and the instance is rejected (see [Unions that name each other as members](#unions-that-name-each-other-as-members)).
+
+- Difference: none to the baseline; the schema does not build under XSD 1.1, so the instance has no verdict
+- Specification: XSD 1.1 Part 1, 3.14.6 (st-props-correct.2)
+- Cases: 1 (`msMeta-SimpleType_w3c/1.1/ste110/ste110.i`, known-failures list of the instance tests of XSD 1.1, issue #2156)
+
 ### A restriction that XSD 1.1 accepts by content model subsumption and XSD 1.0 rejects
 
 The case `particlesK006` of `msMeta-Particles_w3c` (version 1.1) derives a complex type by restriction from a base type whose content is `<all minOccurs="0">` with `a0` (optional), `a1` (required), and `a2` (optional). The restriction is `<sequence><element a1 minOccurs="0" maxOccurs="1"/></sequence>`. This library accepts the schema. The suite expects a schema error.
