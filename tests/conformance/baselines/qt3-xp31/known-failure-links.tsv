@@ -1,9 +1,7 @@
 fn-doc-available/K2-SeqDocAvailableFunc-1a	#2299	URI handling differs from QT3 for IRIs, malformed URIs, and remote resources.
-fn-error/K-ErrorFunc-4a	#2298	A value or another error code is returned where QT3 expects a specific error.
 fn-function-lookup/fn-function-lookup-812	#2294	Function type tests do not hold for maps, arrays, and map function results.
 map-entry/map-entry-001-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
 map-merge/map-merge-003-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
-map-merge/map-merge-026	#2298	A value or another error code is returned where QT3 expects a specific error.
 map-put/map-put-003-hof	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-ArrayTest/ArrayTest-063	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-ArrayTest/ArrayTest-083	#2294	Function type tests do not hold for maps, arrays, and map function results.
