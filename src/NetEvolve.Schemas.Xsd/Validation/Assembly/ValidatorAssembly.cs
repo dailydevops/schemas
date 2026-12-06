@@ -25,6 +25,7 @@ internal static class ValidatorAssembly
     /// <param name="inputs">The schema documents.</param>
     /// <param name="hintsEnabled">Whether the validator loads the schema documents that the hints of an instance name, through <paramref name="resolver"/>.</param>
     /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
+    /// <param name="psvi">Whether the validator records the declaration of every element and attribute for the full post-schema-validation infoset.</param>
     /// <param name="cancellationToken">The token that is observed between the documents and at every resolver call.</param>
     /// <returns>The validator.</returns>
     /// <exception cref="SchemaCompilationException">The schema has an error.</exception>
@@ -36,7 +37,8 @@ internal static class ValidatorAssembly
         IReadOnlyList<SchemaInput> inputs,
         CancellationToken cancellationToken,
         bool hintsEnabled = false,
-        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None,
+        bool psvi = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -51,7 +53,7 @@ internal static class ValidatorAssembly
         }
 
         return new XsdValidator(
-            new ValidationCore(compilation, version, dtdProcessing, limits, hintsEnabled ? resolver : null),
+            new ValidationCore(compilation, version, dtdProcessing, limits, hintsEnabled ? resolver : null, psvi),
             version,
             limits,
             resolver

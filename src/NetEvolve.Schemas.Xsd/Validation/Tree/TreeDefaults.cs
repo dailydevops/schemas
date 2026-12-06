@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 
 /// <summary>
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.Xsd.Validation.Annotations;
 /// element whose start tag ends and the default or fixed value of the element that ends, until the tree sink has put them into the copy.
 /// </summary>
 /// <remarks>Not thread-safe; one instance serves one run.</remarks>
-internal sealed class TreeDefaults : IAnnotationSink
+internal sealed class TreeDefaults : IAnnotationSink, IPsviSink
 {
     private readonly IAnnotationSink _next;
     private readonly List<AnnotationRecord> _attributes = [];
@@ -49,6 +50,14 @@ internal sealed class TreeDefaults : IAnnotationSink
             _attributes.Add(record);
         }
     }
+
+    /// <inheritdoc />
+    public void ElementDeclaration(int ordinal, IXsdComponent? declaration) =>
+        (_next as IPsviSink)?.ElementDeclaration(ordinal, declaration);
+
+    /// <inheritdoc />
+    public void AttributeDeclaration(IXsdComponent? declaration) =>
+        (_next as IPsviSink)?.AttributeDeclaration(declaration);
 
     /// <summary>Adds the defaulted attributes that the end of a start tag reported to the copy, after the specified ones, and forgets them.</summary>
     /// <param name="copy">The builder of the copy, with the start tag of the element open.</param>

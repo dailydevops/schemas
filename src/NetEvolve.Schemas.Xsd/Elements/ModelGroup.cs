@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 /// A model group (Structures section 3.8): a compositor over particles. It is never registered; the references of everything
 /// nested in it are reached through the component that owns it, which the resolver binds exactly once.
 /// </summary>
-internal sealed class ModelGroup : IReferencingComponent
+internal sealed partial class ModelGroup : IReferencingComponent
 {
     private readonly RefSite[] _sites;
 

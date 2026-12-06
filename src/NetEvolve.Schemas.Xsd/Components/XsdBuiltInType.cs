@@ -6,7 +6,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.SchemaDocuments;
 
 /// <summary>A built-in type of the schema namespace: a datatype of the Xml package.</summary>
-internal sealed class XsdBuiltInType : IXsdComponent
+internal sealed partial class XsdBuiltInType : IXsdComponent
 {
     internal XsdBuiltInType(
         XsdComponentKind kind,

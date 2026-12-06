@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 /// A value constraint is checked for validity against the type and, for an ID type, for absence (a-props-correct 3 and 4) by
 /// <c>ValueConstraintCheck</c> during compilation; the factories here do not check it.
 /// </remarks>
-internal sealed class AttributeDeclaration : IXsdComponent
+internal sealed partial class AttributeDeclaration : IXsdComponent
 {
     private const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 

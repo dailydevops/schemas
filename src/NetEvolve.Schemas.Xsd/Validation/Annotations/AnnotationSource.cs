@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>
@@ -72,6 +73,14 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
         _elements.Clear();
         NumberElements();
     }
+
+    /// <summary>Gets the declaration of an annotated node, <see langword="null"/> unless the run recorded declarations (the full PSVI level).</summary>
+    /// <param name="record">The record of the node.</param>
+    /// <returns>The declaration.</returns>
+    internal IXsdComponent? DeclarationOf(in AnnotationRecord record) => _table.DeclarationOf(in record);
+
+    /// <summary>Gets a value indicating whether the run recorded declarations, which is the full PSVI level.</summary>
+    internal bool HasDeclarations => _table.HasDeclarations;
 
     /// <summary>Gets the datatype contract.</summary>
     internal ISimpleValueAssessor Assessor { get; }

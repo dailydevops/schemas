@@ -20,7 +20,7 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// holds for an element is decided by <see cref="AssertionListener"/>. Limitation: the XPath engine does not type statically (design
 /// #123), so a type error shows when the test is evaluated and is a dynamic error then.
 /// </remarks>
-internal sealed class ComplexTypeAssertion
+internal sealed partial class ComplexTypeAssertion
 {
     internal ComplexTypeAssertion(string test, XPathExpression expression, DocumentLocation location)
     {

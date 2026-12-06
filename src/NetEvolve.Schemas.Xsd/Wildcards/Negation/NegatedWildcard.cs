@@ -30,7 +30,7 @@ using NetEvolve.Schemas.Xsd.Wildcards.Core;
 /// of the first operand that has them. The union and the intersection are always expressible (Structures 3.10.6.3, 3.10.6.4).
 /// </para>
 /// </remarks>
-internal sealed class NegatedWildcard : IWildcard
+internal sealed partial class NegatedWildcard : IWildcard
 {
     private NegatedWildcard(
         NameConstraint constraint,

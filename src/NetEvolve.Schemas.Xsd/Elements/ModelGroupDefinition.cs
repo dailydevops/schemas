@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Xsd.Contracts;
 /// A named model group definition (Structures section 3.7). Group references inside it are structural, so the resolver reports
 /// a circular definition (<c>mg-props-correct.2</c>); element references and type references are not.
 /// </summary>
-internal sealed class ModelGroupDefinition : IReferencingComponent
+internal sealed partial class ModelGroupDefinition : IReferencingComponent
 {
     private ModelGroupDefinition(XPathQName name, DocumentLocation location, ModelGroup modelGroup)
     {

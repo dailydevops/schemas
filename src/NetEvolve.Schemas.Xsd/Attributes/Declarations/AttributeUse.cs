@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 /// Limitation: the clause <c>au-props-correct</c> compares the fixed value of a use with the one of its declaration as strings,
 /// not in the value space of the type; the derivation check of attribute uses compares in the value space.
 /// </remarks>
-internal sealed class AttributeUse : IXsdComponent
+internal sealed partial class AttributeUse : IXsdComponent
 {
     private AttributeUse(
         DocumentLocation location,

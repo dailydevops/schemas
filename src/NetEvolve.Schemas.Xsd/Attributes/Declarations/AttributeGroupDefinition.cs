@@ -13,7 +13,7 @@ using NetEvolve.Schemas.Xsd.Diagnostics;
 /// <see cref="Resolve"/> runs once; it flattens the uses, reports cycles and duplicate uses, and intersects the wildcards of the
 /// nested groups in document order and then the own wildcard through <see cref="IWildcard.Intersect"/>.
 /// </summary>
-internal sealed class AttributeGroupDefinition : IXsdComponent
+internal sealed partial class AttributeGroupDefinition : IXsdComponent
 {
     private readonly AttributeGroupReference[] _references;
     private readonly IWildcard? _ownWildcard;
