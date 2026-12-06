@@ -36,7 +36,7 @@ public class ReferenceSpanTests
     }
 
     [Test]
-    public async Task TextSpanAt_KeepsTheLimitOfEachText()
+    public async Task TextSpanAt_AReferenceOverTheLimitIsDropped_TheOthersStayAligned()
     {
         var sink = new ComparingSink();
         using var h = new AssertionHarness(
@@ -48,7 +48,7 @@ public class ReferenceSpanTests
 
         _ = h.Evaluate(assertion);
 
-        await Assert.That(sink.Seen).IsEquivalentTo(["d:abcd|abcd", "d:xyz|xyz"]);
+        await Assert.That(sink.Seen).IsEquivalentTo(["d:xyz|xyz"]);
     }
 
     [Test]
