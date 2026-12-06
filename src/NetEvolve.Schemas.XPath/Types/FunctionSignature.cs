@@ -18,7 +18,12 @@ internal sealed class FunctionSignature
     /// <param name="parameters">The parameter types.</param>
     /// <param name="result">The result type.</param>
     /// <exception cref="ArgumentNullException"><paramref name="parameters"/> or <paramref name="result"/> is <see langword="null"/>.</exception>
-    public FunctionSignature(IReadOnlyList<SequenceTypeInfo> parameters, SequenceTypeInfo result)
+    /// <param name="resultMatcher">The matcher of the result type of a function test; it decides the values of a map or an array.</param>
+    public FunctionSignature(
+        IReadOnlyList<SequenceTypeInfo> parameters,
+        SequenceTypeInfo result,
+        SequenceTypeMatcher? resultMatcher = null
+    )
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(result);
@@ -32,7 +37,11 @@ internal sealed class FunctionSignature
         }
 
         Result = result;
+        ResultMatcher = resultMatcher;
     }
+
+    /// <summary>Gets the matcher of the result type of a function test; <see langword="null"/> for a signature that is not bound from a test.</summary>
+    public SequenceTypeMatcher? ResultMatcher { get; }
 
     /// <summary>Gets the number of parameters.</summary>
     public int Arity => _parameters.Length;

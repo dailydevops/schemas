@@ -148,7 +148,9 @@ internal readonly struct ItemTypeMatcher
                 return XdmArray.TryGet(item, out var array) && MembersMatch(array!, annotations);
             case ItemTypeKind.Function:
                 return item.TryGetFunction(out var function)
-                    && (_detail is not FunctionSignature signature || function!.Signature.IsSubtypeOf(signature));
+                    && (
+                        _detail is not FunctionSignature signature || FunctionMatches(function!, signature, annotations)
+                    );
             case ItemTypeKind.Map:
                 return item.TryGetFunction(out var candidate)
                     && candidate is XdmMap map
@@ -174,6 +176,47 @@ internal readonly struct ItemTypeMatcher
         }
 
         return bound.Matches(node) && MatchesType(node, annotations);
+    }
+
+    // A map is a function from its keys to its values, an array one from the positions to its members (XPath 3.1, 2.5.6.2): the declared result is item()*, so the values decide.
+    private static bool FunctionMatches(
+        XdmFunction function,
+        FunctionSignature test,
+        IXdmTypeAnnotationSource annotations
+    )
+    {
+        if (function.Signature.IsSubtypeOf(test))
+        {
+            return true;
+        }
+
+        if (
+            test.ResultMatcher is not { } result
+            || function is not (XdmMap or XdmArray)
+            || test.Arity != 1
+            || !test.Parameter(0).IsSubtypeOf(function.Signature.Parameter(0))
+        )
+        {
+            return false;
+        }
+
+        if (function is XdmMap map)
+        {
+            // A key that is not in the map gives the empty sequence, so the result type of the test has to admit it.
+            return result.Matches(default, annotations)
+                && map.AllMatch(XdmTypes.Get("anyAtomicType"), result, annotations);
+        }
+
+        var array = (XdmArray)function;
+        for (var i = 0; i < array.Size; i++)
+        {
+            if (!result.Matches(array[i], annotations))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private bool MembersMatch(XdmArray array, IXdmTypeAnnotationSource annotations)
@@ -202,7 +245,11 @@ internal readonly struct ItemTypeMatcher
             parameters[i] = SequenceTypeInfo.Bind(test.ParameterTypes[i], context);
         }
 
-        return new FunctionSignature(parameters, SequenceTypeInfo.Bind(test.ReturnType, context));
+        return new FunctionSignature(
+            parameters,
+            SequenceTypeInfo.Bind(test.ReturnType, context),
+            SequenceTypeMatcher.Create(test.ReturnType, context)
+        );
     }
 
     private static ItemTypeMatcher BindKindTest(KindTest test, XPathStaticContext context)
