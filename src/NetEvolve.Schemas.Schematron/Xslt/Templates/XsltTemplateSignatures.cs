@@ -16,22 +16,38 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
     /// <summary>The signatures of a stylesheet that declares no named template.</summary>
     internal static readonly XsltTemplateSignatures Empty = new([]);
 
-    private readonly Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>> _byName;
+    private readonly Dictionary<
+        XPathQName,
+        (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)
+    > _byName;
 
-    private XsltTemplateSignatures(Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>> byName) =>
-        _byName = byName;
+    private XsltTemplateSignatures(
+        Dictionary<XPathQName, (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)> byName
+    ) => _byName = byName;
 
-    /// <summary>Reads the signatures of the named templates among the declarations.</summary>
+    /// <summary>Reads the signatures of the named templates that a module of an owner can call.</summary>
     /// <param name="modules">The linked modules.</param>
     /// <param name="namespaces">The namespaces of the schema.</param>
+    /// <param name="viewer">
+    /// The owner whose view this is (DEF-13): the empty string for the principal module and its includes and imports, the system
+    /// identifier of the package for a package. The view holds the templates the owner declares and those it accepted from packages.
+    /// </param>
     /// <returns>The signatures.</returns>
-    internal static XsltTemplateSignatures Create(XsltModuleSet modules, IReadOnlyList<SchematronNamespace> namespaces)
+    internal static XsltTemplateSignatures Create(
+        XsltModuleSet modules,
+        IReadOnlyList<SchematronNamespace> namespaces,
+        string viewer = XsltPackageViews.Principal
+    )
     {
         ArgumentNullException.ThrowIfNull(modules);
         ArgumentNullException.ThrowIfNull(namespaces);
+        ArgumentNullException.ThrowIfNull(viewer);
 
-        var byName = new Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>>();
-        var precedence = new Dictionary<XPathQName, int>();
+        var declared =
+            new Dictionary<
+                (string Owner, XPathQName Name),
+                (IReadOnlyList<XsltTemplateParameterInfo> Parameters, int Precedence)
+            >();
         foreach (var declaration in modules.Declarations)
         {
             var element = declaration.Element;
@@ -44,10 +60,34 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
                 continue;
             }
 
-            if (!precedence.TryGetValue(name, out var known) || declaration.Precedence > known)
+            var key = (declaration.Owner, name);
+            if (!declared.TryGetValue(key, out var known) || declaration.Precedence > known.Precedence)
             {
-                precedence[name] = declaration.Precedence;
-                byName[name] = XsltTemplateNames.ReadParameters(element, namespaces);
+                declared[key] = (XsltTemplateNames.ReadParameters(element, namespaces), declaration.Precedence);
+            }
+        }
+
+        var byName = new Dictionary<XPathQName, (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)>();
+        foreach (var pair in declared)
+        {
+            if (string.Equals(pair.Key.Owner, viewer, StringComparison.Ordinal))
+            {
+                byName[pair.Key.Name] = (pair.Value.Parameters, viewer);
+            }
+        }
+
+        if (modules.Packages is { } packages)
+        {
+            foreach (var component in packages.ViewOf(viewer))
+            {
+                if (
+                    !component.IsFunction
+                    && !byName.ContainsKey(component.Name)
+                    && declared.TryGetValue((component.Owner, component.Name), out var accepted)
+                )
+                {
+                    byName[component.Name] = (accepted.Parameters, component.Owner);
+                }
             }
         }
 
@@ -55,6 +95,17 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
     }
 
     /// <inheritdoc />
-    public bool TryGet(in XPathQName name, out IReadOnlyList<XsltTemplateParameterInfo> parameters) =>
-        _byName.TryGetValue(name, out parameters!);
+    public bool TryGet(in XPathQName name, out IReadOnlyList<XsltTemplateParameterInfo> parameters, out string owner)
+    {
+        if (_byName.TryGetValue(name, out var found))
+        {
+            parameters = found.Parameters;
+            owner = found.Owner;
+            return true;
+        }
+
+        parameters = [];
+        owner = string.Empty;
+        return false;
+    }
 }

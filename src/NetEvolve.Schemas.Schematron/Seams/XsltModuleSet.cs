@@ -9,12 +9,17 @@ using System.Collections.Generic;
 /// </summary>
 internal sealed class XsltModuleSet
 {
-    internal XsltModuleSet(IReadOnlyList<XsltModuleDeclaration> declarations, XsltStaticValues? statics = null)
+    internal XsltModuleSet(
+        IReadOnlyList<XsltModuleDeclaration> declarations,
+        XsltStaticValues? statics = null,
+        XsltPackageViews? packages = null
+    )
     {
         ArgumentNullException.ThrowIfNull(declarations);
 
         Declarations = declarations;
         Statics = statics;
+        Packages = packages;
     }
 
     /// <summary>Gets the set without a declaration.</summary>
@@ -22,6 +27,15 @@ internal sealed class XsltModuleSet
 
     /// <summary>Gets the declarations in the order of the walk.</summary>
     internal IReadOnlyList<XsltModuleDeclaration> Declarations { get; }
+
+    /// <summary>Gets what each owner sees of the used packages (DEF-13), or <see langword="null"/> when no package is used.</summary>
+    internal XsltPackageViews? Packages { get; }
+
+    /// <summary>
+    /// Gets or sets the bindings of the owners of the packages, which the compile of a declaration of such an owner uses instead of the
+    /// binding of the schema; <see langword="null"/> when no package is used.
+    /// </summary>
+    internal IReadOnlyDictionary<string, IQueryBinding>? OwnerBindings { get; set; }
 
     /// <summary>Gets the static parameters and variables that the <c>use-when</c> conditions read (#1524), or <see langword="null"/> for none.</summary>
     internal XsltStaticValues? Statics { get; }

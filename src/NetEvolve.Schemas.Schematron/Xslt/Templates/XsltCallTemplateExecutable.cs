@@ -15,6 +15,7 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class XsltCallTemplateExecutable : XsltExecutable, IXsltSlotReader, IXsltLocalSlots
 {
     private readonly XPathQName _name;
+    private readonly string _owner;
     private readonly string _displayName;
     private readonly XsltCallArgument[] _arguments;
     private readonly DocumentLocation _location;
@@ -25,13 +26,15 @@ internal sealed class XsltCallTemplateExecutable : XsltExecutable, IXsltSlotRead
         string displayName,
         XsltCallArgument[] arguments,
         int slotEnd,
-        DocumentLocation location
+        DocumentLocation location,
+        string owner = ""
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
         ArgumentNullException.ThrowIfNull(arguments);
 
         _name = name;
+        _owner = owner;
         _displayName = displayName;
         _arguments = arguments;
         SlotEnd = slotEnd;
@@ -69,7 +72,7 @@ internal sealed class XsltCallTemplateExecutable : XsltExecutable, IXsltSlotRead
             );
         }
 
-        if (!caller.Table.TryGet(in _name, out var template))
+        if (!caller.Table.TryGet(in _name, out var template, _owner))
         {
             return frame.Fail(
                 new SchematronProblem(

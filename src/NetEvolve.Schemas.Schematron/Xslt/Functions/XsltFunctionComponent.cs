@@ -78,4 +78,10 @@ internal sealed class XsltFunctionComponent
 
     /// <summary>Gets the location of the <c>xsl:function</c> element.</summary>
     internal DocumentLocation Location { get; }
+
+    /// <summary>
+    /// Gets or sets the owner of the declaration: the empty string for the principal module and the modules it includes or imports, and
+    /// the system identifier of the package for a function of a used package (DEF-13). The merge of the modules sets it once.
+    /// </summary>
+    internal string Owner { get; set; } = string.Empty;
 }

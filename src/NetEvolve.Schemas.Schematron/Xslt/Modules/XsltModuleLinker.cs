@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -43,7 +44,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// Limitations: <c>xml:base</c> is not applied; the version attribute of the module root is not checked.
 /// </para>
 /// </remarks>
-internal sealed class XsltModuleLinker
+internal sealed partial class XsltModuleLinker
 {
     private const string IncludeCycleConstraint = "XTSE0180";
     private const string ImportCycleConstraint = "XTSE0210";
@@ -73,12 +74,16 @@ internal sealed class XsltModuleLinker
     /// Evaluates the <c>use-when</c> of an <c>xsl:include</c> or <c>xsl:import</c>; an excluded reference is dropped before it is
     /// loaded or counted as a declaration. <see langword="null"/> keeps every reference.
     /// </param>
+    /// <param name="packageResolver">The locator of the packages of <c>xsl:use-package</c>, or <see langword="null"/> when the host registered none.</param>
+    /// <param name="namespaces">The namespaces of the schema, which bind a prefix in a package name test that the element does not bind.</param>
     /// <exception cref="ArgumentNullException"><paramref name="loader"/> or <paramref name="problems"/> is <see langword="null"/>.</exception>
     internal XsltModuleLinker(
         IModuleLoader loader,
         IProblemSink problems,
         CancellationToken cancellationToken,
-        XsltReferenceCondition? condition = null
+        XsltReferenceCondition? condition = null,
+        IXsltPackageResolver? packageResolver = null,
+        IReadOnlyList<SchematronNamespace>? namespaces = null
     )
     {
         ArgumentNullException.ThrowIfNull(loader);
@@ -88,6 +93,8 @@ internal sealed class XsltModuleLinker
         _problems = problems;
         _cancellationToken = cancellationToken;
         _condition = condition;
+        _packageResolver = packageResolver;
+        _namespaces = namespaces ?? [];
     }
 
     /// <summary>Links the principal module with the modules it includes and imports.</summary>
@@ -131,6 +138,10 @@ internal sealed class XsltModuleLinker
             {
                 Enter(element, isImport, frame, stack);
             }
+            else if (XsltElementReader.IsXslt(element.Node, "use-package"))
+            {
+                UsePackage(element, XsltPackageViews.Principal, frame.Module.SystemId, null, 0);
+            }
             else if (_placements.Count >= MaxPlacements)
             {
                 ReportPlacementLimit(element, frame.Module.SystemId);
@@ -150,11 +161,12 @@ internal sealed class XsltModuleLinker
                 placement.Element,
                 placement.SystemId,
                 placement.Level.Rank,
-                placement.Level.First
+                placement.Level.First,
+                placement.Owner
             );
         }
 
-        set = new XsltModuleSet(declarations);
+        set = new XsltModuleSet(declarations, null, Views);
         return !_failed;
     }
 
@@ -393,7 +405,13 @@ internal sealed class XsltModuleLinker
         _problems.Add(in problem);
     }
 
-    private void Report(DiagnosticCode code, string message, XPathNode element, string? systemId, string constraint)
+    private void Report(
+        DiagnosticCode code,
+        string message,
+        XPathNode element,
+        string? systemId,
+        string? constraint = null
+    )
     {
         _failed = true;
         var problem = new SchematronProblem(
@@ -446,11 +464,12 @@ internal sealed class XsltModuleLinker
 
     private readonly struct Placement
     {
-        internal Placement(XPathNode element, string? systemId, Level level)
+        internal Placement(XPathNode element, string? systemId, Level level, string owner = XsltPackageViews.Principal)
         {
             Element = element;
             SystemId = systemId;
             Level = level;
+            Owner = owner;
         }
 
         internal XPathNode Element { get; }
@@ -458,5 +477,7 @@ internal sealed class XsltModuleLinker
         internal string? SystemId { get; }
 
         internal Level Level { get; }
+
+        internal string Owner { get; }
     }
 }

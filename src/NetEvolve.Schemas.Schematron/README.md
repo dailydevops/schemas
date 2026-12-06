@@ -280,6 +280,15 @@ Every entry of the instruction registry, with the stage that delivered it. The p
 
 The module linker (stage 3) is not an entry of the registry: it handles `xsl:include`, `xsl:import`, and the root elements `xsl:stylesheet` and `xsl:transform` of a module, with import precedence and cycle detection, and loads modules through the resolver of the builder. The build runs it in the resolve stage, with the loader of the Schematron `include`, so the resource limits are shared ([#832](https://github.com/dailydevops/schemas/issues/832)).
 
+### Packages: `xsl:use-package`, `xsl:accept`, and `xsl:expose`
+
+A schema with an XSLT `queryBinding` can use a package ([#25](https://github.com/dailydevops/schemas/issues/25)). The host registers a locator with `SchematronValidatorBuilder.WithPackageResolver(IXsltPackageResolver)`; without one, every `xsl:use-package` is a build error (`NES0102`). The locator only lists the available versions of a package name (`GetCandidates`, a version and a location each). The library selects the highest version that matches the `package-version` pattern of `xsl:use-package` (exact `1.2`, prefix `1.*` or `*`, floor `1.2+`; the default is `*`) and fetches the document through the resolver of `WithResolver`, so the deny-by-default policy and the resource limits apply to a package as to every other module.
+
+- A package is a document whose root is `xsl:package` with the `name` that the locator was asked for. It can declare `xsl:function` and named `xsl:template` components, `xsl:use-package`, and `xsl:expose`.
+- The visibility attribute of a component is `public`, `private` (the default), or `final`. A used package exports its public and final components. `xsl:accept` (a child of `xsl:use-package`) narrows what the using module accepts to `public`, `final`, `private`, or `hidden`, for components selected by `component` and `names` (`*`, `prefix:*`, `*:local`, a QName, `Q{uri}local`, and `name#arity` for functions); accepting with a higher visibility, or naming no component, is an error. `xsl:expose` (a child of `xsl:package`) sets the visibility of a package's own components, and of the components it accepted, in the interface of the package; a used component is not re-exported without it.
+- Every package sees its own components and what it accepted, and a private component is unreachable from outside: the registry resolves a name through the view of the module that calls it, and each component records the package that owns it, so two packages (or a package and the principal module) may declare the same name.
+- Not supported yet, each reported as `NES3204` at the element: `xsl:override`, `visibility="abstract"`, and package declarations other than functions and named templates ([#2344](https://github.com/dailydevops/schemas/issues/2344)). A package that uses itself, directly or through others, is `NES3100`. Version patterns with a name part, a range, or a list are `NES3006`.
+
 ### The unsupported XSLT construct error
 
 Every other element of the XSLT namespace is not registered. Compiling one raises `NES3204`, `The XSLT element 'xsl:name' is not supported.`, with the location of the element. The elements that are left out on purpose are deferred, each with its DEF ID:
@@ -287,7 +296,7 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | Element | Deferral |
 | --- | --- |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
-| `xsl:package`, `xsl:use-package`, `xsl:accept`, `xsl:expose`, `xsl:override` | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25)) |
+| `xsl:package` as a stylesheet root, `xsl:override`, `xsl:original`, abstract components, and package components other than functions and named templates | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25), follow-up [#2344](https://github.com/dailydevops/schemas/issues/2344)); `xsl:use-package`, `xsl:accept`, and `xsl:expose` are supported, see below |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 

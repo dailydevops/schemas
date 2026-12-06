@@ -60,6 +60,7 @@ namespace NetEvolve.Schemas
         public NetEvolve.Schemas.SchematronValidatorBuilder WithExtensions(System.Action<NetEvolve.Schemas.Schematron.ISchematronExtensionRegistry> configure) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithGlobalPatternLets(bool enabled) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithHostFunction(NetEvolve.Schemas.XPath.Api.XPathHostFunction function, string? prefix = null) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithPackageResolver(NetEvolve.Schemas.Schematron.IXsltPackageResolver resolver) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPhase(string phase) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSeverityFilter(System.Collections.Generic.IReadOnlyList<string> severities, System.StringComparison comparison = 5) { }
@@ -80,6 +81,10 @@ namespace NetEvolve.Schemas.Schematron
         void Finding(in NetEvolve.Schemas.Schematron.SchematronFinding finding);
         void Finish(in NetEvolve.Schemas.Schematron.SchematronRunSummary summary);
         void FiredRule(in NetEvolve.Schemas.Schematron.SchematronRuleEvent rule);
+    }
+    public interface IXsltPackageResolver
+    {
+        System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Schematron.XsltPackageCandidate> GetCandidates(string packageName, System.Threading.CancellationToken cancellationToken);
     }
     public sealed class SchematronCompileOptions
     {
@@ -191,6 +196,12 @@ namespace NetEvolve.Schemas.Schematron
         public bool IsTruncated { get; }
         public NetEvolve.Schemas.DiagnosticCode StopCode { get; }
         public int SuppressedEvaluationErrors { get; }
+    }
+    public sealed class XsltPackageCandidate
+    {
+        public XsltPackageCandidate(string version, string location) { }
+        public string Location { get; }
+        public string Version { get; }
     }
 }
 namespace NetEvolve.Schemas.Schematron.Model

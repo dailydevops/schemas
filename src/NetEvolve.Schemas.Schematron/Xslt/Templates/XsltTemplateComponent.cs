@@ -55,6 +55,12 @@ internal sealed class XsltTemplateComponent
     /// <summary>Gets the expanded name, or <see langword="null"/> for a template that has only a <see langword="match"/> attribute.</summary>
     internal XPathQName? Name { get; }
 
+    /// <summary>
+    /// Gets or sets the owner of the declaration: the empty string for the principal module and the modules it includes or imports, and
+    /// the system identifier of the package for a template of a used package (DEF-13). The merge of the modules sets it once.
+    /// </summary>
+    internal string Owner { get; set; } = string.Empty;
+
     /// <summary>Gets the match pattern, or <see langword="null"/> for a template that has only a <see langword="name"/> attribute.</summary>
     internal CompiledPattern? Match { get; }
 

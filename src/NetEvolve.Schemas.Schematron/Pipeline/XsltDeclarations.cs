@@ -28,14 +28,16 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal sealed class XsltDeclarations
 {
     private readonly SchematronSchema _schema;
-    private readonly IQueryBinding _binding;
+    private readonly XsltModuleSet? _modules;
+    private readonly Dictionary<string, XsltTemplateSignatures> _ownerTemplates = new(StringComparer.Ordinal);
+    private IQueryBinding _binding;
     private readonly IXsltInstructionRegistry _registry;
     private readonly IReadOnlyList<string> _variableNames;
     private readonly XsltAttributeSets? _attributeSets;
     private readonly XsltStaticValues? _statics;
 
     private readonly XsltNamespaceAliasTable _aliases;
-    private readonly XsltTemplateSignatures _templates;
+    private XsltTemplateSignatures _templates;
 
     private XsltDeclarations(
         SchematronSchema schema,
@@ -48,6 +50,7 @@ internal sealed class XsltDeclarations
     )
     {
         _statics = statics ?? modules?.Statics;
+        _modules = modules;
         _aliases = aliases;
         _schema = schema;
         _binding = binding;
@@ -86,14 +89,42 @@ internal sealed class XsltDeclarations
         }
 
         var scopes = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
-        var seen = new HashSet<(XPathQName Name, int Arity)>();
         var functions = new List<XPathHostFunction>();
         var accumulators = false;
         foreach (var declaration in modules.Declarations)
         {
             accumulators |= XsltElementReader.IsXslt(declaration.Element.Node, "accumulator");
+        }
+
+        AddFunctions(functions, binding, schema, modules, scopes, XsltPackageViews.Principal);
+
+        if (accumulators)
+        {
+            functions.Add(new XsltAccumulatorFunction(after: false, schema.Namespaces));
+            functions.Add(new XsltAccumulatorFunction(after: true, schema.Namespaces));
+        }
+
+        return functions.Count == 0 ? binding : host.WithFunctions(functions);
+    }
+
+    // The signature of every function an owner can call: the functions it declares, and those it accepted from the packages it uses.
+    // A call finds its function by the owner that declared it, so a private function of a package and a function of the same name
+    // elsewhere do not meet (DEF-13).
+    private static void AddFunctions(
+        List<XPathHostFunction> functions,
+        IQueryBinding binding,
+        SchematronSchema schema,
+        XsltModuleSet modules,
+        XsltDeclarations scopes,
+        string owner
+    )
+    {
+        var seen = new HashSet<(XPathQName Name, int Arity)>();
+        foreach (var declaration in modules.Declarations)
+        {
             if (
-                XsltElementReader.IsXslt(declaration.Element.Node, "function")
+                string.Equals(declaration.Owner, owner, StringComparison.Ordinal)
+                && XsltElementReader.IsXslt(declaration.Element.Node, "function")
                 && XsltFunctionInstruction.TryReadSignature(
                     declaration.Element,
                     schema.Namespaces,
@@ -106,17 +137,69 @@ internal sealed class XsltDeclarations
                 && seen.Add((name, arity))
             )
             {
-                functions.Add(new XsltUserFunction(name, arity));
+                functions.Add(new XsltUserFunction(name, arity, owner));
             }
         }
 
-        if (accumulators)
+        if (modules.Packages is not { } packages)
         {
-            functions.Add(new XsltAccumulatorFunction(after: false, schema.Namespaces));
-            functions.Add(new XsltAccumulatorFunction(after: true, schema.Namespaces));
+            return;
         }
 
-        return functions.Count == 0 ? binding : host.WithFunctions(functions);
+        foreach (var component in packages.ViewOf(owner))
+        {
+            if (component.IsFunction && seen.Add((component.Name, component.Arity)))
+            {
+                functions.Add(new XsltUserFunction(component.Name, component.Arity, component.Owner));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Derives the binding of every package that the modules use (DEF-13): it holds the functions the package declares and accepted,
+    /// and none of the functions of the principal module, so a package cannot call what it does not see.
+    /// </summary>
+    /// <param name="binding">The binding of the schema before the stylesheet functions are added.</param>
+    /// <param name="schema">The effective schema.</param>
+    /// <param name="modules">The linked modules.</param>
+    /// <param name="wrap">Wraps a derived binding the way the binding of the schema is wrapped.</param>
+    /// <returns>The bindings by owner, or <see langword="null"/> when no package is used or the binding takes no host functions.</returns>
+    internal static IReadOnlyDictionary<string, IQueryBinding>? OwnerBindings(
+        IQueryBinding binding,
+        SchematronSchema schema,
+        XsltModuleSet modules,
+        Func<IQueryBinding, IQueryBinding> wrap
+    )
+    {
+        ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(modules);
+        ArgumentNullException.ThrowIfNull(wrap);
+
+        if (binding is not IFunctionHostBinding host || modules.Packages is null)
+        {
+            return null;
+        }
+
+        var scopes = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
+        var owners = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var declaration in modules.Declarations)
+        {
+            if (declaration.Owner.Length > 0)
+            {
+                _ = owners.Add(declaration.Owner);
+            }
+        }
+
+        var result = new Dictionary<string, IQueryBinding>(StringComparer.Ordinal);
+        foreach (var owner in owners)
+        {
+            var functions = new List<XPathHostFunction>();
+            AddFunctions(functions, binding, schema, modules, scopes, owner);
+            result.Add(owner, wrap(functions.Count == 0 ? binding : host.WithFunctions(functions)));
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -179,7 +262,7 @@ internal sealed class XsltDeclarations
             statics.ReleaseRun();
         }
 
-        kept = new XsltModuleSet(selected, statics);
+        kept = new XsltModuleSet(selected, statics, modules.Packages);
         return ok;
     }
 
@@ -631,14 +714,58 @@ internal sealed class XsltDeclarations
             }
         }
 
-        return new XsltModuleSet(selected, modules.Statics);
+        return new XsltModuleSet(selected, modules.Statics, modules.Packages);
     }
 
+    // A declaration of a used package compiles with the binding and the template signatures of its package, which see what the
+    // package declares and accepted and nothing of the principal module (DEF-13).
     private XsltExecutable? Compile(
         XsltModuleDeclaration declaration,
         IXsltInstruction instruction,
         IProblemSink problems
-    ) => Compile(declaration.Element, instruction, Scope(declaration.Element), declaration.SystemId, problems);
+    )
+    {
+        if (declaration.Owner.Length == 0 || _modules is null)
+        {
+            return Compile(
+                declaration.Element,
+                instruction,
+                Scope(declaration.Element),
+                declaration.SystemId,
+                problems
+            );
+        }
+
+        var binding = _binding;
+        var templates = _templates;
+        if (_modules.OwnerBindings is { } owners && owners.TryGetValue(declaration.Owner, out var own))
+        {
+            _binding = own;
+        }
+
+        if (!_ownerTemplates.TryGetValue(declaration.Owner, out var signatures))
+        {
+            signatures = XsltTemplateSignatures.Create(_modules, _schema.Namespaces, declaration.Owner);
+            _ownerTemplates.Add(declaration.Owner, signatures);
+        }
+
+        _templates = signatures;
+        try
+        {
+            return Compile(
+                declaration.Element,
+                instruction,
+                Scope(declaration.Element),
+                declaration.SystemId,
+                problems
+            );
+        }
+        finally
+        {
+            _binding = binding;
+            _templates = templates;
+        }
+    }
 
     private XsltExecutable? Compile(
         XPathNode element,

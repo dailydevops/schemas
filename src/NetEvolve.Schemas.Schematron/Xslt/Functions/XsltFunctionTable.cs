@@ -10,9 +10,9 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 internal sealed class XsltFunctionTable
 {
-    private readonly Dictionary<XPathQName, XsltFunctionComponent[]> _byName;
+    private readonly Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]> _byName;
 
-    internal XsltFunctionTable(Dictionary<XPathQName, XsltFunctionComponent[]> byName, int count)
+    internal XsltFunctionTable(Dictionary<(string Owner, XPathQName Name), XsltFunctionComponent[]> byName, int count)
     {
         ArgumentNullException.ThrowIfNull(byName);
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 0);
@@ -38,12 +38,13 @@ internal sealed class XsltFunctionTable
     /// <param name="name">The expanded name.</param>
     /// <param name="arity">The number of arguments.</param>
     /// <param name="function">The function when the result is <see langword="true"/>.</param>
-    /// <returns><see langword="true"/> when a function has that name and arity.</returns>
-    internal bool TryGet(in XPathQName name, int arity, out XsltFunctionComponent function)
+    /// <param name="owner">The owner that declared the function: empty for the principal module, the package otherwise (DEF-13).</param>
+    /// <returns><see langword="true"/> when a function of that owner has that name and arity.</returns>
+    internal bool TryGet(in XPathQName name, int arity, out XsltFunctionComponent function, string owner = "")
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(arity, 0);
 
-        if (_byName.TryGetValue(name, out var overloads))
+        if (_byName.TryGetValue((owner, name), out var overloads))
         {
             for (var i = 0; i < overloads.Length; i++)
             {

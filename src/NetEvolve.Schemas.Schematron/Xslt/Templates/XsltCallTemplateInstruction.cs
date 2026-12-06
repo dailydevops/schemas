@@ -40,9 +40,10 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
         var arguments = new List<XsltCallArgument>();
         ok &= ReadArguments(context, names, arguments);
         IReadOnlyList<XsltTemplateParameterInfo> declared = [];
+        var owner = string.Empty;
         if (ok)
         {
-            var known = context.Templates is { } templates && templates.TryGet(in name, out declared);
+            var known = context.Templates is { } templates && templates.TryGet(in name, out declared, out owner);
             if (!known)
             {
                 XsltProblems.Report(
@@ -71,7 +72,8 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
             written,
             arguments.ToArray(),
             names.Count,
-            XsltElementResolver.LocationOf(element, null)
+            XsltElementResolver.LocationOf(element, null),
+            owner
         );
         return true;
     }

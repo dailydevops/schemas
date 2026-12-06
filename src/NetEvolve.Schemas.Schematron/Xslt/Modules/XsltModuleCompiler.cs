@@ -210,7 +210,8 @@ internal static class XsltModuleCompiler
         {
             case XsltFunctionDeclaration function:
                 var name = function.Component.Name;
-                key = $"f|{name.NamespaceName}|{name.LocalName}|{function.Component.Arity}";
+                function.Component.Owner = declaration.Owner;
+                key = $"{declaration.Owner}|f|{name.NamespaceName}|{name.LocalName}|{function.Component.Arity}";
                 if (functions.TryAdd(function.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
@@ -219,6 +220,7 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltTemplateDeclaration template:
+                template.Component.Owner = declaration.Owner;
                 if (template.Component.Match is not null)
                 {
                     templates.AddMatch(template.Component, declaration.Precedence, declaration.FirstImported);
@@ -229,7 +231,7 @@ internal static class XsltModuleCompiler
                     return true;
                 }
 
-                key = $"t|{templateName.NamespaceName}|{templateName.LocalName}";
+                key = $"{declaration.Owner}|t|{templateName.NamespaceName}|{templateName.LocalName}";
                 if (templates.TryAdd(template.Component, declaration.Precedence, out problem))
                 {
                     Track(winners, key, declaration);
