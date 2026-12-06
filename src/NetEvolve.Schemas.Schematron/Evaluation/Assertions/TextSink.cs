@@ -180,7 +180,16 @@ internal sealed class TextSink : ISequenceSink, IDisposable
                 break;
             case XdmItemKind.XsDecimal:
                 _ = item.TryGetDecimal(out var number);
-                Append(number.ToString().AsSpan());
+                Span<char> numberBuffer = stackalloc char[64];
+                if (number.TryFormat(numberBuffer, out var numberChars))
+                {
+                    Append(numberBuffer.Slice(0, numberChars));
+                }
+                else
+                {
+                    Append(number.ToString().AsSpan());
+                }
+
                 break;
             default:
                 Append(converted.AsSpan());
