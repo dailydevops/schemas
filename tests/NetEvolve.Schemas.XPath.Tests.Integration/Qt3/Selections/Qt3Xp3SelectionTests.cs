@@ -372,6 +372,7 @@ public class Qt3Xp3SelectionTests
                 "xsd-version 1.1",
                 "feature non_unicode_codepoint_collation",
                 "unicode-normalization-form FULLY-NORMALIZED",
+                "feature remote_http",
             ]);
     }
 

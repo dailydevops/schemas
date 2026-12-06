@@ -42,6 +42,11 @@ internal static class Qt3Xp3Exclusions
         new(Qt3ExclusionKind.Dependency, $"{Feature}non_empty_sequence_collection", Collection, "DEF-49", 61),
         new(Qt3ExclusionKind.Dependency, $"{Feature}directory-as-collection-uri", Collection, "DEF-49", 61),
         new(Qt3ExclusionKind.Dependency, $"{Feature}collection-stability", Collection, "DEF-49", 61),
+        new(
+            Qt3ExclusionKind.Dependency,
+            $"{Feature}remote_http",
+            "a case that needs a remote HTTP resource; the runner uses no network"
+        ),
         new(Qt3ExclusionKind.Dependency, "xml-version 1.1", "an XML 1.1 case; the documents of the runner are XML 1.0"),
         new(Qt3ExclusionKind.Dependency, "xsd-version 1.1", "an XSD 1.1 case; the library targets XSD 1.0"),
         new(

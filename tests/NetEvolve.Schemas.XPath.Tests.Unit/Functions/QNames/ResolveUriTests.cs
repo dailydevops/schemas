@@ -115,10 +115,10 @@ public class ResolveUriTests
             .IsEqualTo("error:FORG0002");
 
     [Test]
-    public async Task ResolveUri_ACharacterBeyondAscii_IsEscapedLikeIriToUri() =>
+    public async Task ResolveUri_ACharacterBeyondAscii_IsKeptAsWritten() =>
         await Assert
-            .That(QNamesHarness.Run("resolve-uri", "string:\u00E9", "string:http://www.example.com/"))
-            .IsEqualTo("anyURI:http://www.example.com/%C3%A9");
+            .That(QNamesHarness.Run("resolve-uri", "string:ç.html", "string:http://www.example.com/à.html"))
+            .IsEqualTo("anyURI:http://www.example.com/ç.html");
 
     [Test]
     [Arguments("string:a", "()")]

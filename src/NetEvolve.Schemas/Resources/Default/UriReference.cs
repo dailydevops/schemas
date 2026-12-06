@@ -17,8 +17,9 @@ internal static class UriReference
     /// <summary>Resolves <paramref name="reference"/> against <paramref name="baseUri"/>.</summary>
     /// <param name="reference">The reference as written.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>
+    /// <param name="keepNonAscii"><see langword="true"/> to keep a character beyond ASCII as written (an IRI) instead of escaping it as UTF-8 octets.</param>
     /// <returns>The resolution; the failure code is <see cref="CoreDiagnosticCodes.ResourceReferenceInvalid"/> or <see cref="CoreDiagnosticCodes.ResourceBaseUriMissing"/>.</returns>
-    internal static UriResolution Resolve(string reference, string? baseUri)
+    internal static UriResolution Resolve(string reference, string? baseUri, bool keepNonAscii = false)
     {
         ArgumentNullException.ThrowIfNull(reference);
 
@@ -26,7 +27,7 @@ internal static class UriReference
         char[]? rentedBase = null;
         try
         {
-            if (!TryEscape(reference, ref rentedReference, out var escapedReference))
+            if (!TryEscape(reference, keepNonAscii, ref rentedReference, out var escapedReference))
             {
                 return Fail(CoreDiagnosticCodes.ResourceReferenceInvalid);
             }
@@ -44,7 +45,10 @@ internal static class UriReference
                     return Fail(CoreDiagnosticCodes.ResourceBaseUriMissing);
                 }
 
-                if (!TryEscape(baseUri!, ref rentedBase, out var escapedBase) || !TryParse(escapedBase, out var b))
+                if (
+                    !TryEscape(baseUri!, keepNonAscii, ref rentedBase, out var escapedBase)
+                    || !TryParse(escapedBase, out var b)
+                )
                 {
                     return Fail(CoreDiagnosticCodes.ResourceReferenceInvalid);
                 }
@@ -239,9 +243,9 @@ internal static class UriReference
     }
 
     /// <summary>XML 1.0 section 4.2.2 escaping; <see langword="false"/> for a lone surrogate or a bad percent escape.</summary>
-    private static bool TryEscape(string value, ref char[]? rented, out ReadOnlySpan<char> escaped)
+    private static bool TryEscape(string value, bool keepNonAscii, ref char[]? rented, out ReadOnlySpan<char> escaped)
     {
-        var length = Escape(value, default, false);
+        var length = Escape(value, default, false, keepNonAscii);
         if (length < 0)
         {
             escaped = default;
@@ -255,12 +259,12 @@ internal static class UriReference
         }
 
         rented = ArrayPool<char>.Shared.Rent(length);
-        _ = Escape(value, rented, true);
+        _ = Escape(value, rented, true, keepNonAscii);
         escaped = rented.AsSpan(0, length);
         return true;
     }
 
-    private static int Escape(ReadOnlySpan<char> value, Span<char> destination, bool write)
+    private static int Escape(ReadOnlySpan<char> value, Span<char> destination, bool write, bool keepNonAscii)
     {
         var length = 0;
         for (var i = 0; i < value.Length; i++)
@@ -281,7 +285,7 @@ internal static class UriReference
                 length += 3;
                 i += 2;
             }
-            else if (c < 0x80 && !NeedsEscape(c))
+            else if (c < 0x80 ? !NeedsEscape(c) : keepNonAscii && !char.IsSurrogate(c))
             {
                 if (write)
                 {
@@ -457,7 +461,8 @@ internal static class UriReference
         {
             var c = value[i];
             if (
-                !IsUnreservedOrSubDelim(c)
+                c < 0x80
+                && !IsUnreservedOrSubDelim(c)
                 && c is not (':' or '@' or '/' or '%')
                 && !(allowBrackets && c is '[' or ']')
                 && !(allowQuestion && c == '?')

@@ -9,7 +9,7 @@ URI, so nothing is read from a file system or a network.
 | Function                      | Arity | Versions                              | Result type                | Notes                                                                                    |
 | ----------------------------- | ----- | ------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `fn:doc`                      | 1     | 2.0, 3.0, 3.1                         | `document-node()?`         | pooled per evaluation context; FODC0002, FODC0005                                        |
-| `fn:doc-available`            | 1     | 2.0, 3.0, 3.1                         | `xs:boolean`               | `false` for every condition of FODC0002; FODC0005 for a reference that is no URI         |
+| `fn:doc-available`            | 1     | 2.0, 3.0, 3.1                         | `xs:boolean`               | `false` for every condition of FODC0002 and for a reference that is no URI               |
 | `fn:collection`               | 0..1  | 2.0, 3.0, 3.1                         | `node()*`                  | declared or resolver-listed collections; FODC0002, FODC0004 (DEF-49, #61)                |
 | `fn:uri-collection`           | 0..1  | 3.0, 3.1                              | `xs:anyURI*`               | the member URIs, nothing loaded; FODC0002, FODC0004 (DEF-49, #61)                        |
 | `fn:unparsed-text`            | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:string?`               | FOUT1170, FOUT1190, FOUT1200                                                             |
@@ -36,7 +36,7 @@ URI, so nothing is read from a file system or a network.
   function built over `XmlReaderOptions.Default.WithDtdProcessing(true)`. Binding the functions to the schema base URI is SCH-63.
 - The pool lives beside the evaluation context (the context is outside the work package), as long as the context, and survives `Reset`. The
   size of a resource and the number of requests follow `ValidationLimits.Default`, because the evaluation limits carry neither.
-- A fragment identifier and a character that no URI may contain make a reference invalid (FODC0005, and FOUT1170 for the text functions); the
+- A fragment identifier and a character that no URI may contain make a reference invalid (FODC0005 for `fn:doc`, `false` for `fn:doc-available`, and FOUT1170 for the text functions); the
   fragment is not resolved against the document.
 - `fn:collection` and `fn:uri-collection` (DEF-49, #61) know the collections of `XPathEvaluationContext.AvailableCollections` first and an `ICollectionResourceResolver` second, and raise FODC0002 otherwise; the empty argument selects `DefaultCollection`. The members are pooled like `fn:doc` documents, duplicates are dropped. The QT3 collection test sets stay excluded until the catalog environments with collections are wired.
 - The text functions know the encodings `UTF-8`, `UTF-16`, `UTF-16LE`, `UTF-16BE`, `ISO-8859-1`, and `US-ASCII` (any case); every other

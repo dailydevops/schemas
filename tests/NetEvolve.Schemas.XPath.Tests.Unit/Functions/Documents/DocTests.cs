@@ -162,14 +162,14 @@ public class DocTests
     [Arguments("a b")]
     [Arguments(":/")]
     [Arguments("http://example.com/dir/a.xml#fragment")]
-    public async Task Doc_ReferenceThatIsNoUri_RaisesFODC0005_AlsoForDocAvailableAndWithoutAnyResolverCall(
+    public async Task Doc_ReferenceThatIsNoUri_RaisesFODC0005_AndDocAvailableIsFalseWithoutAnyResolverCall(
         string reference
     )
     {
         var resolver = new DocumentsHarness.FakeResolver().Add(A, Doc);
 
         await Assert.That(DocumentsHarness.Run($"doc('{reference}')", resolver)).IsEqualTo("error:FODC0005");
-        await Assert.That(DocumentsHarness.Run($"doc-available('{reference}')", resolver)).IsEqualTo("error:FODC0005");
+        await Assert.That(DocumentsHarness.Run($"doc-available('{reference}')", resolver)).IsEqualTo("false");
         await Assert.That(resolver.Calls).IsEqualTo(0);
     }
 
