@@ -257,7 +257,51 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 | XPath 3.1 | 1,713 | 1,713 | 0 | 0 | 100.0% | 0 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
-The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md). The conformance statement for XPath 3.0 and 3.1 is planned as XP-76.
+The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md).
+**Selecting the language level.** `XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V30)` (or `V31`) sets the level of a static context; the default is `V20`. The public entry does not compile 3.0 or 3.1 yet, see [Limitations](#limitations): the figures above come from the QT3 runner, which compiles each tier under its own version through an internal gate, so they say how far the engine is on the way to the later levels, not what a caller can compile today.
+
+**Target frameworks.** A QT3 result does not depend on the target framework, so the Conformance workflow runs the suites on `net10.0` only and the figures above are the figures of that leg. A run on `net9.0`, which runs the `netstandard2.0` build, passes the same baseline gates, so its failure sets equal those of `net10.0`.
+
+#### Excluded cases of XPath 3.0 and 3.1
+
+An excluded case is not part of the figures. The exclusion files in `tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Exclusions/Xp3` list every excluded case with its reason; a case that has several reasons is listed once. Counts per group on the pinned suite (XPath 3.0 / XPath 3.1):
+
+| Reason | Cases | Deferral |
+| --- | ---: | --- |
+| The case applies to XQuery or XSLT only | 9,096 / 9,002 | none |
+| The case applies to another XPath version | 2,790 / 34 | none |
+| Schema-aware processing | 87 / 120 | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) |
+| Static typing | 46 / 46 | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) |
+| Namespace axis (the implicit `xml` node) | 36 / 36 | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) |
+| Unicode Collation Algorithm collations | 28 / 243 | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |
+| Serialization | 319 / 319 | DEF-46 ([#58](https://github.com/dailydevops/schemas/issues/58)) |
+| `fn:collection`, `fn:uri-collection` | 58 / 58 | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) |
+| `fn:parse-json`, `fn:json-doc` | 0 / 248 | DEF-44 ([#56](https://github.com/dailydevops/schemas/issues/56)) |
+| `fn:json-to-xml`, `fn:xml-to-json` | 0 / 228 | DEF-45 ([#57](https://github.com/dailydevops/schemas/issues/57)) |
+| `fn:transform` | 0 / 126 | DEF-47 ([#59](https://github.com/dailydevops/schemas/issues/59)) |
+| `fn:load-xquery-module` | 0 / 80 | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) |
+| `fn:collation-key` | 0 / 32 | DEF-68 ([#80](https://github.com/dailydevops/schemas/issues/80)) |
+| A default language other than the engine default | 0 / 1 | DEF-69 ([#81](https://github.com/dailydevops/schemas/issues/81)) |
+| `fn:parse-ietf-date` | 0 / 112 | DEF-73 ([#85](https://github.com/dailydevops/schemas/issues/85)) |
+| `fn:random-number-generator` | 0 / 47 | DEF-74 ([#86](https://github.com/dailydevops/schemas/issues/86)) |
+| The HTML ASCII case-insensitive collation | 0 / 24 | DEF-76 ([#88](https://github.com/dailydevops/schemas/issues/88)) |
+| XSD 1.1 case | 78 / 78 | none |
+| XML 1.1 case | 8 / 11 | none |
+| Host collation, remote HTTP resource, fully-normalized `fn:normalize-unicode` | 9 / 9 | none |
+
+The selection is preliminary for the groups whose issue is closed: the engine implements those functions, and the exclusion entries wait for the cleanup of the selection.
+
+#### Functions not implemented
+
+Every 3.0 and 3.1 function of Functions and Operators that the engine does not provide is listed here with its deferred issue:
+
+| Function | Deferred issue | State |
+| --- | --- | --- |
+| `fn:transform` | DEF-47 ([#59](https://github.com/dailydevops/schemas/issues/59)) | Not registered in this package; a first slice of its options runs in the Schematron package, the rest is [#2348](https://github.com/dailydevops/schemas/issues/2348). A call here is the static error `XPST0017`. |
+| `fn:load-xquery-module` | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) | Not registered; a call is `XPST0017`. |
+| `fn:element-with-id` | DEF-79 ([#91](https://github.com/dailydevops/schemas/issues/91)) | Implemented for ID-typed element content that a type annotation provides; the issue stays open for the general case. |
+
+Collation-dependent behavior of other functions is covered by DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)), and schema-aware processing and static typing by [#52](https://github.com/dailydevops/schemas/issues/52) and [#53](https://github.com/dailydevops/schemas/issues/53), see [Exclusions](#exclusions).
 
 ## Limitations
 
