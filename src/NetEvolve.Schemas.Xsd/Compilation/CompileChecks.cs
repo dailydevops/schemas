@@ -69,7 +69,7 @@ internal static class CompileChecks
         subsumption?.Substitutions = groups;
         CheckContents(context, version, groups, reporter);
         CheckRestrictions(context, particles, subsumption, reporter);
-        CheckRedefinitions(context, derivation, particles, definitions, restrictions, reporter);
+        CheckRedefinitions(context, derivation, particles, subsumption, definitions, restrictions, reporter);
         for (var i = 0; i < definitions.Count; i++)
         {
             AllGroupLimits10.CheckDefinition(definitions[i], version, reporter);
@@ -267,11 +267,12 @@ internal static class CompileChecks
     }
 
     // A group or attribute group that a redefine replaces without a self-reference must restrict the original (src-redefine 6.2, 7.2).
-    // The group is compared by Particle Valid (Restriction), so only XSD 1.0 compares it, like the types.
+    // The group is compared by Particle Valid (Restriction) in XSD 1.0 and by content model subsumption in XSD 1.1, like the types.
     private static void CheckRedefinitions(
         BuildContext context,
         TypeDerivationCheck derivation,
         ParticleRestriction? particles,
+        ContentSubsumption? subsumption,
         IReadOnlyList<ModelGroupDefinition> definitions,
         IReadOnlyList<RedefinitionRestriction> restrictions,
         XsdIssueReporter reporter
@@ -300,16 +301,21 @@ internal static class CompileChecks
             if (restriction.IsGroup)
             {
                 if (
-                    particles is not null
+                    (particles is not null || subsumption is not null)
                     && groups.TryGetValue(restriction.Redefined, out var group)
                     && groups.TryGetValue(restriction.Original, out var original)
                 )
                 {
-                    particles.Report(
-                        Particle.Create(group.Location, 1, 1, group.ModelGroup),
-                        Particle.Create(original.Location, 1, 1, original.ModelGroup),
-                        reporter
-                    );
+                    var redefinedParticle = Particle.Create(group.Location, 1, 1, group.ModelGroup);
+                    var originalParticle = Particle.Create(original.Location, 1, 1, original.ModelGroup);
+                    if (particles is not null)
+                    {
+                        particles.Report(redefinedParticle, originalParticle, reporter);
+                    }
+                    else
+                    {
+                        subsumption!.Report(redefinedParticle, originalParticle, reporter);
+                    }
                 }
             }
             else if (
