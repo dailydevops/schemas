@@ -409,7 +409,7 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             restricted,
             FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
             _context.Reporter,
-            step.Any(static facet => facet.Kind == FacetKind.Enumeration)
+            SimpleTypeBuilder.StatesEnumeration(step)
         );
         if (type is not null)
         {
