@@ -111,7 +111,11 @@ public class XPathErrorCodesTests
     {
         var table = TableCodes("XP");
 
-        string[] xpCodes = [.. XPath20Codes, .. XPath30Codes.Where(static c => c.StartsWith("XP", StringComparison.Ordinal))];
+        string[] xpCodes =
+        [
+            .. XPath20Codes,
+            .. XPath30Codes.Where(static c => c.StartsWith("XP", StringComparison.Ordinal)),
+        ];
 
         await Assert.That(table.SetEquals(xpCodes)).IsTrue();
         await Assert.That(table.Count).IsEqualTo(xpCodes.Length);

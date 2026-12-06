@@ -47,7 +47,9 @@ public class RegistrationTests
                 await Assert
                     .That(function.Versions)
                     .IsEqualTo(
-                        local is "min" or "max" or "error" ? XPathVersionMask.V20 | XPathVersionMask.V30 : XPathVersionMask.All
+                        local is "min" or "max" or "error"
+                            ? XPathVersionMask.V20 | XPathVersionMask.V30
+                            : XPathVersionMask.All
                     );
                 await Assert.That(function.HostRequirements).IsEqualTo(XPathHostRequirements.None);
             }

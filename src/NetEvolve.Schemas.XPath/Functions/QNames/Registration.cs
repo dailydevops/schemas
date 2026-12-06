@@ -31,7 +31,9 @@ internal static class Registration
 
         builder.Add(new ResolveQNameFunction());
         builder.Add(new ExpandedQNameFunction());
-        foreach (var versions in (XPathVersionMask[])[XPathVersionMask.V20, XPathVersionMask.V30 | XPathVersionMask.V31])
+        foreach (
+            var versions in (XPathVersionMask[])[XPathVersionMask.V20, XPathVersionMask.V30 | XPathVersionMask.V31]
+        )
         {
             builder.Add(new PrefixFromQNameFunction(versions));
             builder.Add(new LocalNameFromQNameFunction(versions));

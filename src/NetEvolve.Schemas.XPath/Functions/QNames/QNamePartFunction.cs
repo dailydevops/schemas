@@ -38,7 +38,8 @@ internal abstract class QNamePartFunction : QNameFunction
         if (!argument[0].TryGetQName(out var qname))
         {
             throw XPathErrors.Exception(
-                argument[0].Kind == XdmItemKind.UntypedAtomic && (Versions & XPathVersionMask.V20) == XPathVersionMask.None
+                argument[0].Kind == XdmItemKind.UntypedAtomic
+                && (Versions & XPathVersionMask.V20) == XPathVersionMask.None
                     ? XPathErrorCodes.XPTY0117
                     : XPathErrorCodes.XPTY0004
             );
