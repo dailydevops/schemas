@@ -20,7 +20,7 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// the type from it.
 /// </para>
 /// </remarks>
-internal sealed class TypeTable
+internal sealed partial class TypeTable
 {
     private readonly TypeAlternative[] _alternatives;
 

@@ -17,7 +17,7 @@ using NetEvolve.Schemas.Xsd.Wildcards.Negation;
 /// caller; XSD 1.1 <c>notNamespace</c> and <c>notQName</c> are the <c>NegatedWildcard</c> of <c>Wildcards/Negation</c>
 /// (#306).
 /// </remarks>
-internal sealed class Wildcard : IWildcard
+internal sealed partial class Wildcard : IWildcard
 {
     private Wildcard(NamespaceConstraint constraint, XsdProcessContents processContents, DocumentLocation location)
     {

@@ -28,7 +28,7 @@ internal sealed class TreeValidator
         ArgumentNullException.ThrowIfNull(node.Tree, nameof(node));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)node.Kind, (int)XmlNodeKind.Element, nameof(node));
 
-        var table = new AnnotationTable();
+        var table = new AnnotationTable(_core is ValidationCore { Psvi: true });
         var issues = new TreeIssueLog();
         var result = _core.ValidateTree(node, table, issues, out var copy, cancellationToken);
 

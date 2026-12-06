@@ -19,7 +19,7 @@ using NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 /// <see langword="null"/> for them; <see cref="FromDatatype"/> cannot read item or member types from the datatype contract; own
 /// facets are supplied as datatype facets, and checking that they restrict the base validly is XSD-54.
 /// </remarks>
-internal sealed class SimpleTypeDefinition : IXsdComponent
+internal sealed partial class SimpleTypeDefinition : IXsdComponent
 {
     private const XsdDerivationMethod SimpleMethods =
         XsdDerivationMethod.Restriction | XsdDerivationMethod.List | XsdDerivationMethod.Union;

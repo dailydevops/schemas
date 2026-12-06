@@ -22,7 +22,7 @@ using NetEvolve.Schemas.Xsd.SchemaDocuments;
 /// are not handled, so an unprefixed name test selects no-namespace names and a definition without <c>name</c> is an error.
 /// Evaluation against instances is XSD-15.
 /// </remarks>
-internal sealed class IdentityConstraintDefinition : IXsdComponent
+internal sealed partial class IdentityConstraintDefinition : IXsdComponent
 {
     private const string Xml = "xml";
 

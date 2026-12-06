@@ -75,7 +75,8 @@ internal sealed class ValidationCore : IValidationCore
         XsdVersion version,
         bool dtdProcessing,
         ValidationLimits limits,
-        IResourceResolver? hintResolver = null
+        IResourceResolver? hintResolver = null,
+        bool psvi = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -96,6 +97,7 @@ internal sealed class ValidationCore : IValidationCore
         _needsEntities = compilation.NeedsEntityListener;
         _limits = limits;
         _hintResolver = hintResolver;
+        Psvi = psvi;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
             .WithLimits(
@@ -106,6 +108,9 @@ internal sealed class ValidationCore : IValidationCore
                     .WithMaxEntityDepth(limits.MaxEntityDepth)
             );
     }
+
+    /// <summary>Gets a value indicating whether the validator records the declarations for the full post-schema-validation infoset (#90); <see langword="false"/> keeps the default path as it was.</summary>
+    internal bool Psvi { get; }
 
     /// <inheritdoc />
     public ISimpleValueAssessor Assessor => _assessor;
@@ -323,7 +328,7 @@ internal sealed class ValidationCore : IValidationCore
 
             if (_annotations is not null)
             {
-                listeners.Add(new AnnotationListener(_annotations));
+                listeners.Add(new AnnotationListener(_annotations, _core.Psvi));
             }
 
             return listeners;

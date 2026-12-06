@@ -43,7 +43,7 @@ using NetEvolve.Schemas.Xsd.Wildcards.Core;
 /// (<c>derivation-ok-restriction.5</c>).
 /// </para>
 /// </remarks>
-internal sealed class ComplexTypeDefinition : IReferencingComponent, IBlockedType
+internal sealed partial class ComplexTypeDefinition : IReferencingComponent, IBlockedType
 {
     private const XsdDerivationMethod DerivationMethods =
         XsdDerivationMethod.Extension | XsdDerivationMethod.Restriction;

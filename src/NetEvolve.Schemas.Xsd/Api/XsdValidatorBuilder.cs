@@ -28,6 +28,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     private XsdVersion _version = XsdVersion.V11;
     private bool _dtdProcessing;
     private bool _schemaLocationHints;
+    private XsdPsviLevel _psviLevel;
     private XsdSystemXmlSchemaDeviations _deviations;
 
     internal XsdValidatorBuilder() { }
@@ -37,6 +38,9 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
 
     /// <summary>Gets the switches of the System.Xml.Schema compatibility mode, <see cref="XsdSystemXmlSchemaDeviations.None"/> unless set.</summary>
     public XsdSystemXmlSchemaDeviations SystemXmlSchemaDeviations => _deviations;
+
+    /// <summary>Gets the extent of the post-schema-validation infoset that tree validation records, <see cref="XsdPsviLevel.Basic"/> unless set.</summary>
+    public XsdPsviLevel PsviLevel => _psviLevel;
 
     /// <summary>Selects the XSD version. <see cref="XsdVersion.V10"/> is strict: every 1.1 construct is a schema error.</summary>
     /// <param name="version">The version.</param>
@@ -151,6 +155,22 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
         return this;
     }
 
+    /// <summary>
+    /// Selects the extent of the post-schema-validation infoset that <see cref="IXsdValidator.ValidateTree(NetEvolve.Schemas.Xml.Contracts.XmlTree, CancellationToken)"/>
+    /// records. <see cref="XsdPsviLevel.Basic"/> is the default and costs nothing more than before; <see cref="XsdPsviLevel.Full"/> makes the
+    /// declaration, the member type definition, and the schema default of <see cref="XsdAnnotation"/> available.
+    /// </summary>
+    /// <param name="level">The level.</param>
+    /// <returns>This builder.</returns>
+    public XsdValidatorBuilder WithPsviLevel(XsdPsviLevel level)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)level, (int)XsdPsviLevel.Basic);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)level, (int)XsdPsviLevel.Full);
+
+        _psviLevel = level;
+        return this;
+    }
+
     /// <inheritdoc />
     protected override IXsdValidator CreateValidator(ValidationLimits limits, IResourceResolver resolver) =>
         ValidatorAssembly.Create(
@@ -161,7 +181,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             ReadInputs(limits, CancellationToken.None),
             CancellationToken.None,
             _schemaLocationHints,
-            _deviations
+            _deviations,
+            _psviLevel == XsdPsviLevel.Full
         );
 
     /// <inheritdoc />
@@ -185,7 +206,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             ReadInputs(limits, cancellationToken),
             cancellationToken,
             _schemaLocationHints,
-            _deviations
+            _deviations,
+            _psviLevel == XsdPsviLevel.Full
         );
     }
 
