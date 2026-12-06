@@ -442,6 +442,68 @@ public class XsltStylesheetRunnerTests
         await Assert.That(origin).IsNull();
     }
 
+    [Test]
+    public async Task GlobalContextItem_ThatTheSourceDoesNotMatch_FailsWithFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet("<xsl:global-context-item as=\"element(b)\"/>"))),
+                    ("source-node", Node("<a/>"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_IncludesAModuleThroughTheSameResolver()
+    {
+        var resolver = new InMemoryResourceResolver()
+            .Add("urn:test:main.xsl", Encoding.UTF8.GetBytes(Stylesheet("<xsl:include href=\"urn:test:inc.xsl\"/>")))
+            .Add(
+                "urn:test:inc.xsl",
+                Encoding.UTF8.GetBytes(Stylesheet("<xsl:template match=\"/\">included</xsl:template>"))
+            );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var result = new XsltStylesheetRunner().Transform(
+            Options(("stylesheet-location", Text("urn:test:main.xsl")), ("source-node", Node("<a/>"))),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("included");
+    }
+
+    [Test]
+    public async Task StylesheetLocation_IncludeOfAMissingModule_FailsWithFoxt0003()
+    {
+        var resolver = new InMemoryResourceResolver().Add(
+            "urn:test:main.xsl",
+            Encoding.UTF8.GetBytes(Stylesheet("<xsl:include href=\"urn:test:none.xsl\"/>"))
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(("stylesheet-location", Text("urn:test:main.xsl")), ("source-node", Node("<a/>"))),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task Template_WithAMessage_RunsAndDropsTheMessage() =>
+        await Assert
+            .That(Run(Stylesheet("<xsl:template match=\"/\"><xsl:message>hi</xsl:message>done</xsl:template>"), "<a/>"))
+            .IsEqualTo("done");
+
     private static IXPathResourceResolver Wrap(NetEvolve.Schemas.Resources.IResourceResolver resolver) =>
         resolver as IXPathResourceResolver ?? new Adapter(resolver);
 
