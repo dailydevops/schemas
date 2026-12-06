@@ -5,8 +5,6 @@ fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test reso
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-007	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
 fn-parse-xml/parse-xml-010	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
-fn-resolve-uri/fn-resolve-uri-30	#2299	URI handling differs from QT3 for IRIs, malformed URIs, and remote resources.
-fn-unparsed-text/fn-unparsed-text-054a	#2299	URI handling differs from QT3 for IRIs, malformed URIs, and remote resources.
 prod-CastExpr.derived/cbcl-cast-date-001	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-date-002	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2297	Casting accepts dates and dateTimes beyond the year range.
