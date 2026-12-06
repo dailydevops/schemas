@@ -25,7 +25,6 @@ msMeta-Schema_w3c	1.1/schO2/schO2	#2149	The schema compiles without an error; th
 msMeta-Schema_w3c	1.1/schR5/schR5	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-Schema_w3c	1.1/schZ006/schZ006	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 msMeta-SimpleType_w3c	1.1/stZ041/stZ041	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
-saxonMeta-All	1.1/all313/all313.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-CTA	1.1/cta0043/cta0043	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Complex	1.1/complex018/complex018.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
 saxonMeta-Simple	1.1/simple004/simple004.xsd	#2149	The schema compiles without an error; the suite expects a schema error that the 1.1 compilation does not report yet (the rule is not identified).
