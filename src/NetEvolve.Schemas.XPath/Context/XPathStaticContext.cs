@@ -44,6 +44,7 @@ public sealed class XPathStaticContext
         _collations = builder.Collations;
         _defaultCollationSource = builder.DefaultCollationSource;
         SchemaProvider = builder.SchemaProvider;
+        StaticTyping = builder.StaticTyping;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
@@ -59,6 +60,14 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the provider of the schema definitions that are in scope; <see langword="null"/> when only the built-in types are.</summary>
     public IXPathSchemaProvider? SchemaProvider { get; }
+
+    /// <summary>Gets a value indicating whether the optional XPath 2.0 Static Typing Feature is on; the default is <see langword="false"/>.</summary>
+    /// <remarks>
+    /// Static typing is optional and off by default: with the option off, expressions are typed dynamically and only the basic static
+    /// checks run. The option is accepted for XPath 2.0 and 3.x contexts and rejected by <see cref="Builder.Build"/> together with
+    /// XPath 1.0 compatibility mode. Until the inference pass exists, compilation and evaluation behave as with the option off.
+    /// </remarks>
+    public bool StaticTyping { get; }
 
     /// <summary>Gets a value indicating whether XPath 1.0 compatibility mode is on.</summary>
     public bool XPath10Compatibility { get; }
@@ -196,6 +205,7 @@ public sealed class XPathStaticContext
             Collations = source._collations;
             DefaultCollationSource = source._defaultCollationSource;
             SchemaProvider = source.SchemaProvider;
+            StaticTyping = source.StaticTyping;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -221,6 +231,8 @@ public sealed class XPathStaticContext
         internal string? DefaultCollationSource { get; private set; }
 
         internal IXPathSchemaProvider? SchemaProvider { get; private set; }
+
+        internal bool StaticTyping { get; private set; }
 
         /// <summary>Sets the language version.</summary>
         /// <param name="version">The version.</param>
@@ -370,9 +382,30 @@ public sealed class XPathStaticContext
             return this;
         }
 
+        /// <summary>Turns the optional XPath 2.0 Static Typing Feature on or off.</summary>
+        /// <param name="enabled">Whether the feature is on; the default of a context is off.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>The option is part of the context and survives <see cref="XPathStaticContext.ToBuilder"/>. <see cref="Build"/> rejects it together with XPath 1.0 compatibility mode.</remarks>
+        public Builder WithStaticTyping(bool enabled = true)
+        {
+            StaticTyping = enabled;
+            return this;
+        }
+
         /// <summary>Builds an immutable static context; later changes to this builder do not affect it.</summary>
         /// <returns>The context.</returns>
         /// <exception cref="Errors.XPathException">The default collation is not registered (FOCH0002).</exception>
-        public XPathStaticContext Build() => new(this);
+        /// <exception cref="InvalidOperationException">Static typing and XPath 1.0 compatibility mode are both on; the feature does not exist in XPath 1.0.</exception>
+        public XPathStaticContext Build()
+        {
+            if (StaticTyping && Compatibility)
+            {
+                throw new InvalidOperationException(
+                    "Static typing cannot be combined with XPath 1.0 compatibility mode."
+                );
+            }
+
+            return new(this);
+        }
     }
 }
