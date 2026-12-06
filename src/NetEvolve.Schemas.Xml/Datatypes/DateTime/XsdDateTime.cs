@@ -161,6 +161,167 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     /// <returns>The canonical form.</returns>
     public override string ToString()
     {
+        Span<char> buffer = stackalloc char[64];
+        if (TryWrite(buffer, out var written))
+        {
+            return buffer.Slice(0, written).ToString();
+        }
+
+        // A long seconds fraction or year does not fit the stack buffer.
+        return ToStringBuilder();
+    }
+
+    private bool TryWrite(Span<char> destination, out int written)
+    {
+        written = 0;
+        var position = 0;
+        var kind = Kind;
+        if (kind >= XsdDateTimeKind.GMonth)
+        {
+            if (destination.Length < 7)
+            {
+                return false;
+            }
+
+            destination[position++] = '-';
+            destination[position++] = '-';
+            if (kind == XsdDateTimeKind.GDay)
+            {
+                destination[position++] = '-';
+            }
+            else
+            {
+                position = WriteTwo(destination, position, Month);
+            }
+
+            if (kind == XsdDateTimeKind.GMonthDay)
+            {
+                destination[position++] = '-';
+            }
+
+            if (kind != XsdDateTimeKind.GMonth)
+            {
+                position = WriteTwo(destination, position, Day);
+            }
+        }
+        else if (kind != XsdDateTimeKind.Time)
+        {
+            // The sign, up to 20 year digits, and the four fixed fields need at most 38 characters.
+            if (destination.Length < 40)
+            {
+                return false;
+            }
+
+            if (Year < 0)
+            {
+                destination[position++] = '-';
+            }
+
+            position = WriteYear(destination, position, Year);
+            if (kind != XsdDateTimeKind.GYear)
+            {
+                destination[position++] = '-';
+                position = WriteTwo(destination, position, Month);
+            }
+
+            if (kind is XsdDateTimeKind.DateTime or XsdDateTimeKind.Date)
+            {
+                destination[position++] = '-';
+                position = WriteTwo(destination, position, Day);
+            }
+
+            if (kind == XsdDateTimeKind.DateTime)
+            {
+                destination[position++] = 'T';
+            }
+        }
+
+        if (kind is XsdDateTimeKind.DateTime or XsdDateTimeKind.Time)
+        {
+            if (destination.Length - position < 7)
+            {
+                return false;
+            }
+
+            position = WriteTwo(destination, position, Hour);
+            destination[position++] = ':';
+            position = WriteTwo(destination, position, Minute);
+            destination[position++] = ':';
+
+            // The seconds are below 60: the whole part has one or two digits, and one digit gets a leading zero.
+            if (!Second.TryFormat(destination.Slice(position + 1), out var secondChars))
+            {
+                return false;
+            }
+
+            var wholeDigits = secondChars >= 2 && destination[position + 2] is >= '0' and <= '9' ? 2 : 1;
+            if (wholeDigits == 2)
+            {
+                destination.Slice(position + 1, secondChars).CopyTo(destination.Slice(position));
+                position += secondChars;
+            }
+            else
+            {
+                destination[position] = '0';
+                position += secondChars + 1;
+            }
+        }
+
+        if (_hasOffset)
+        {
+            if (destination.Length - position < 6)
+            {
+                return false;
+            }
+
+            if (_offset == 0)
+            {
+                destination[position++] = 'Z';
+            }
+            else
+            {
+                var magnitude = Math.Abs(_offset);
+                destination[position++] = _offset < 0 ? '-' : '+';
+                position = WriteTwo(destination, position, magnitude / 60);
+                destination[position++] = ':';
+                position = WriteTwo(destination, position, magnitude % 60);
+            }
+        }
+
+        written = position;
+        return true;
+    }
+
+    private static int WriteTwo(Span<char> destination, int position, int value)
+    {
+        destination[position] = (char)('0' + (value / 10));
+        destination[position + 1] = (char)('0' + (value % 10));
+        return position + 2;
+    }
+
+    // The magnitude of the year with at least four digits.
+    private static int WriteYear(Span<char> destination, int position, long year)
+    {
+        Span<char> digits = stackalloc char[20];
+        var start = digits.Length;
+        var rest = year < 0 ? unchecked((ulong)-(year + 1)) + 1UL : (ulong)year;
+        do
+        {
+            digits[--start] = (char)('0' + (int)(rest % 10));
+            rest /= 10;
+        } while (rest != 0);
+
+        for (var pad = 4 - (digits.Length - start); pad > 0; pad--)
+        {
+            destination[position++] = '0';
+        }
+
+        digits.Slice(start).CopyTo(destination.Slice(position));
+        return position + (digits.Length - start);
+    }
+
+    private string ToStringBuilder()
+    {
         var builder = new StringBuilder(32);
         AppendDate(builder);
         if (Kind is XsdDateTimeKind.DateTime or XsdDateTimeKind.Time)

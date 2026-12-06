@@ -490,5 +490,50 @@
     "meanNs": 64.0,
     "allocatedBytes": 0,
     "baselineRatio": 1.3
+  },
+  {
+    "name": "DecimalFormatBenchmarks.ToStringDecimal(Size=Short)",
+    "meanNs": 30.0,
+    "allocatedBytes": 32
+  },
+  {
+    "name": "DecimalFormatBenchmarks.ToStringDecimal(Size=Typical)",
+    "meanNs": 35.3,
+    "allocatedBytes": 48
+  },
+  {
+    "name": "DecimalFormatBenchmarks.ToStringDecimal(Size=Long)",
+    "meanNs": 127.7,
+    "allocatedBytes": 328
+  },
+  {
+    "name": "DateTimeFormatBenchmarks.ToStringDateTime(Size=Short)",
+    "meanNs": 36.4,
+    "allocatedBytes": 64
+  },
+  {
+    "name": "DateTimeFormatBenchmarks.ToStringDateTime(Size=Typical)",
+    "meanNs": 55.3,
+    "allocatedBytes": 64
+  },
+  {
+    "name": "DateTimeFormatBenchmarks.ToStringDateTime(Size=Long)",
+    "meanNs": 74.9,
+    "allocatedBytes": 88
+  },
+  {
+    "name": "DurationFormatBenchmarks.ToStringDuration(Size=Short)",
+    "meanNs": 109.4,
+    "allocatedBytes": 136
+  },
+  {
+    "name": "DurationFormatBenchmarks.ToStringDuration(Size=Typical)",
+    "meanNs": 44.5,
+    "allocatedBytes": 56
+  },
+  {
+    "name": "DurationFormatBenchmarks.ToStringDuration(Size=Long)",
+    "meanNs": 64.0,
+    "allocatedBytes": 80
   }
 ]

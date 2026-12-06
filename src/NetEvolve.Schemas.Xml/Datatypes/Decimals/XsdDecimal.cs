@@ -313,6 +313,14 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
             return "0";
         }
 
+        if (_big.IsZero && Scale is >= -40 and <= 40)
+        {
+            // At most 1 sign + 20 digits + 40 zeros, or 2 + 40 characters: one allocation, the result.
+            Span<char> buffer = stackalloc char[64];
+            _ = TryFormat(buffer, out var written);
+            return buffer.Slice(0, written).ToString();
+        }
+
         var digits = _big.IsZero
             ? _mag.ToString(CultureInfo.InvariantCulture)
             : _big.ToString(CultureInfo.InvariantCulture);
@@ -339,6 +347,89 @@ public readonly struct XsdDecimal : IEquatable<XsdDecimal>, IComparable<XsdDecim
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>Writes the canonical lexical form (see <see cref="ToString()"/>) into a span.</summary>
+    /// <param name="destination">The span that receives the characters.</param>
+    /// <param name="charsWritten">The number of characters written; zero when the result is <see langword="false"/>.</param>
+    /// <returns><see langword="true"/> when <paramref name="destination"/> is large enough; otherwise <see langword="false"/> and nothing is written.</returns>
+    public bool TryFormat(Span<char> destination, out int charsWritten)
+    {
+        charsWritten = 0;
+        if (_sign == 0)
+        {
+            if (destination.Length < 1)
+            {
+                return false;
+            }
+
+            destination[0] = '0';
+            charsWritten = 1;
+            return true;
+        }
+
+        Span<char> inlineDigits = stackalloc char[20];
+        ReadOnlySpan<char> digits = inlineDigits;
+        if (_big.IsZero)
+        {
+            var start = inlineDigits.Length;
+            var rest = _mag;
+            do
+            {
+                inlineDigits[--start] = (char)('0' + (int)(rest % 10));
+                rest /= 10;
+            } while (rest != 0);
+
+            digits = inlineDigits.Slice(start);
+        }
+        else
+        {
+            digits = _big.ToString(CultureInfo.InvariantCulture).AsSpan();
+        }
+
+        var scale = Scale;
+        var count = digits.Length;
+        var negative = _sign < 0 ? 1 : 0;
+        var length =
+            scale <= 0 ? negative + (long)count - scale
+            : scale < count ? negative + (long)count + 1
+            : negative + 2L + scale;
+        if (length > destination.Length)
+        {
+            return false;
+        }
+
+        var position = 0;
+        if (negative == 1)
+        {
+            destination[position++] = '-';
+        }
+
+        if (scale <= 0)
+        {
+            digits.CopyTo(destination.Slice(position));
+            position += count;
+            destination.Slice(position, -scale).Fill('0');
+        }
+        else if (scale < count)
+        {
+            var whole = count - scale;
+            digits.Slice(0, whole).CopyTo(destination.Slice(position));
+            position += whole;
+            destination[position++] = '.';
+            digits.Slice(whole).CopyTo(destination.Slice(position));
+        }
+        else
+        {
+            destination[position++] = '0';
+            destination[position++] = '.';
+            destination.Slice(position, scale - count).Fill('0');
+            position += scale - count;
+            digits.CopyTo(destination.Slice(position));
+        }
+
+        charsWritten = (int)length;
+        return true;
     }
 
     /// <summary>Determines whether two values are equal.</summary>
