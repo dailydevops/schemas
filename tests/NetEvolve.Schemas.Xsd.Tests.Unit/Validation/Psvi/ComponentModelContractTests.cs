@@ -80,6 +80,31 @@ public class ComponentModelContractTests
     }
 
     [Test]
+    public async Task ValueConstraint_NoneDropsTheValue()
+    {
+        var constraint = new XsdValueConstraint(XsdValueConstraintKind.None, "ignored");
+
+        await Assert.That(constraint.Value).IsNull();
+        await Assert.That(constraint == default).IsTrue();
+    }
+
+    [Test]
+    public async Task ValueConstraint_EqualityComparesKindAndValue()
+    {
+        var a = new XsdValueConstraint(XsdValueConstraintKind.Fixed, "7");
+        var same = new XsdValueConstraint(XsdValueConstraintKind.Fixed, "7");
+        var otherKind = new XsdValueConstraint(XsdValueConstraintKind.Default, "7");
+        var otherValue = new XsdValueConstraint(XsdValueConstraintKind.Fixed, "8");
+
+        await Assert.That(a == same).IsTrue();
+        await Assert.That(a != otherKind).IsTrue();
+        await Assert.That(a != otherValue).IsTrue();
+        await Assert.That(a.Equals((object)same)).IsTrue();
+        await Assert.That(a.Equals((object)"7")).IsFalse();
+        await Assert.That(a.GetHashCode()).IsEqualTo(same.GetHashCode());
+    }
+
+    [Test]
     public async Task ValueConstraint_WithoutKindNoneRejectsNullValue() =>
         await Assert
             .That(() => new XsdValueConstraint(XsdValueConstraintKind.Default, null!))
