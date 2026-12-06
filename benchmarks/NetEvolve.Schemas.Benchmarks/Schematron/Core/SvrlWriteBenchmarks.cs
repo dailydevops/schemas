@@ -20,6 +20,7 @@ public class SvrlWriteBenchmarks
     private readonly byte[] _document = SchematronBenchmarkInput.Document;
     private readonly ArrayBufferWriter<byte> _output = new(1 << 20);
     private ISchematronValidator _validator = null!;
+    private ISchematronValidator _diagnosticsValidator = null!;
     private SvrlReportSink _reused = null!;
 
     /// <summary>Builds the validator and proves that a report is written.</summary>
@@ -29,8 +30,17 @@ public class SvrlWriteBenchmarks
         _validator = SchemaValidator
             .ForSchematron(SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Medium, withReports: true))
             .Build();
+        _diagnosticsValidator = SchemaValidator
+            .ForSchematron(
+                SchematronBenchmarkInput.Schema(
+                    SchematronBenchmarkInput.Medium,
+                    withReports: true,
+                    withDiagnostics: true
+                )
+            )
+            .Build();
         _reused = new SvrlReportSink(_output);
-        if (WriteSvrl() == 0 || WriteSvrlReusedSink() == 0)
+        if (WriteSvrl() == 0 || WriteSvrlReusedSink() == 0 || WriteSvrlWithDiagnostics() == 0)
         {
             throw new InvalidOperationException("The sink wrote no SVRL.");
         }
@@ -56,6 +66,18 @@ public class SvrlWriteBenchmarks
         _output.Clear();
         _reused.Reset(_output);
         _ = _validator.WithReportSink(_reused).Validate(_document.AsSpan());
+
+        return _output.WrittenCount;
+    }
+
+    /// <summary>Validates and writes the SVRL report of findings that reference two diagnostics each.</summary>
+    /// <returns>The number of bytes written.</returns>
+    [Benchmark]
+    public int WriteSvrlWithDiagnostics()
+    {
+        _output.Clear();
+        _reused.Reset(_output);
+        _ = _diagnosticsValidator.WithReportSink(_reused).Validate(_document.AsSpan());
 
         return _output.WrittenCount;
     }

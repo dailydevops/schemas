@@ -11,6 +11,8 @@ public readonly ref struct SchematronReferenceList
 {
     private readonly ReadOnlySpan<string> _ids;
     private readonly ReadOnlySpan<string> _texts;
+    private readonly ReadOnlySpan<char> _chars;
+    private readonly ReadOnlySpan<int> _bounds;
     private readonly ReadOnlySpan<IFindingContent?> _contents;
     private readonly ReadOnlySpan<string> _languages;
     private readonly ReadOnlySpan<string> _roles;
@@ -24,7 +26,9 @@ public readonly ref struct SchematronReferenceList
         ReadOnlySpan<string> languages = default,
         ReadOnlySpan<string> roles = default,
         ReadOnlySpan<string> schemes = default,
-        ReadOnlySpan<CompiledMessage> sources = default
+        ReadOnlySpan<CompiledMessage> sources = default,
+        ReadOnlySpan<char> chars = default,
+        ReadOnlySpan<int> bounds = default
     )
     {
         _ids = ids;
@@ -34,6 +38,8 @@ public readonly ref struct SchematronReferenceList
         _roles = roles;
         _schemes = schemes;
         _sources = sources;
+        _chars = chars;
+        _bounds = bounds;
     }
 
     /// <summary>Gets the language in effect for a reference (the nearest <c>xml:lang</c>), or an empty string when it has none.</summary>
@@ -88,5 +94,11 @@ public readonly ref struct SchematronReferenceList
     /// <summary>Gets the rendered text of a reference.</summary>
     /// <param name="index">The zero-based index.</param>
     /// <returns>The text.</returns>
-    public string TextAt(int index) => _texts[index];
+    public string TextAt(int index) => _bounds.Length == 0 ? _texts[index] : TextSpanAt(index).ToString();
+
+    /// <summary>Gets the rendered text of a reference without allocating a string. Valid only during the callback.</summary>
+    /// <param name="index">The zero-based index.</param>
+    /// <returns>The text.</returns>
+    public ReadOnlySpan<char> TextSpanAt(int index) =>
+        _bounds.Length == 0 ? _texts[index].AsSpan() : _chars.Slice(_bounds[2 * index], _bounds[(2 * index) + 1]);
 }

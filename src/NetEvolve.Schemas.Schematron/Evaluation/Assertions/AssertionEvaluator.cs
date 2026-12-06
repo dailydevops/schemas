@@ -31,12 +31,16 @@ internal sealed class AssertionEvaluator : IDisposable
     private readonly AnnotationEvaluator _annotations;
     private readonly SeverityFilter? _severityFilter;
     private string[] _diagnosticIds = [];
-    private string[] _diagnosticTexts = [];
+    private char[] _diagnosticChars = [];
+    private int _diagnosticCharCount;
+    private int[] _diagnosticBounds = [];
     private string[] _diagnosticLanguages = [];
     private string[] _diagnosticRoles = [];
     private CompiledMessage[] _diagnosticSources = [];
     private string[] _propertyIds = [];
-    private string[] _propertyTexts = [];
+    private char[] _propertyChars = [];
+    private int _propertyCharCount;
+    private int[] _propertyBounds = [];
     private string[] _propertyLanguages = [];
     private string[] _propertyRoles = [];
     private string[] _propertySchemes = [];
@@ -141,7 +145,9 @@ internal sealed class AssertionEvaluator : IDisposable
             assertion.Constraint,
             in focus,
             ref _propertyIds,
-            ref _propertyTexts,
+            ref _propertyChars,
+            ref _propertyCharCount,
+            ref _propertyBounds,
             ref _propertyContents,
             ref _propertyLanguages,
             ref _propertyRoles,
@@ -176,19 +182,23 @@ internal sealed class AssertionEvaluator : IDisposable
             _message.Written,
             new SchematronReferenceList(
                 _diagnosticIds.AsSpan(0, diagnostics),
-                _diagnosticTexts.AsSpan(0, diagnostics),
+                default,
                 languages: _diagnosticLanguages.AsSpan(0, diagnostics),
                 roles: _diagnosticRoles.AsSpan(0, diagnostics),
-                sources: _diagnosticSources.AsSpan(0, diagnostics)
+                sources: _diagnosticSources.AsSpan(0, diagnostics),
+                chars: _diagnosticChars.AsSpan(0, _diagnosticCharCount),
+                bounds: _diagnosticBounds.AsSpan(0, 2 * diagnostics)
             ),
             new SchematronReferenceList(
                 _propertyIds.AsSpan(0, properties),
-                _propertyTexts.AsSpan(0, properties),
+                default,
                 _propertyContents.AsSpan(0, properties),
                 _propertyLanguages.AsSpan(0, properties),
                 _propertyRoles.AsSpan(0, properties),
                 _propertySchemes.AsSpan(0, properties),
-                _propertySources.AsSpan(0, properties)
+                _propertySources.AsSpan(0, properties),
+                _propertyChars.AsSpan(0, _propertyCharCount),
+                _propertyBounds.AsSpan(0, 2 * properties)
             ),
             issue,
             assertion.Message.Language.AsSpan()
@@ -237,20 +247,21 @@ internal sealed class AssertionEvaluator : IDisposable
         if (_diagnosticIds.Length < references.Length)
         {
             _diagnosticIds = new string[references.Length];
-            _diagnosticTexts = new string[references.Length];
+            _diagnosticBounds = new int[2 * references.Length];
             _diagnosticLanguages = new string[references.Length];
             _diagnosticRoles = new string[references.Length];
             _diagnosticSources = new CompiledMessage[references.Length];
         }
 
         var count = 0;
+        _diagnosticCharCount = 0;
         for (var i = 0; i < references.Length; i++)
         {
             _reference.Clear();
             if (_builder.Build(references[i], in focus, _reference) == QueryStatus.Ok)
             {
                 _diagnosticIds[count] = references[i].Id;
-                _diagnosticTexts[count] = _reference.ToString();
+                StoreText(ref _diagnosticChars, ref _diagnosticCharCount, _diagnosticBounds, count);
                 _diagnosticLanguages[count] = references[i].Language;
                 _diagnosticRoles[count] = _annotations.ResolveReferenceRole(
                     references[i].RoleAnnotation,
@@ -271,7 +282,9 @@ internal sealed class AssertionEvaluator : IDisposable
         string constraint,
         in QueryFocus focus,
         ref string[] ids,
-        ref string[] texts,
+        ref char[] chars,
+        ref int charCount,
+        ref int[] bounds,
         ref IFindingContent?[] contents,
         ref string[] languages,
         ref string[] roles,
@@ -282,7 +295,7 @@ internal sealed class AssertionEvaluator : IDisposable
         if (ids.Length < references.Length)
         {
             ids = new string[references.Length];
-            texts = new string[references.Length];
+            bounds = new int[2 * references.Length];
             contents = new IFindingContent?[references.Length];
             languages = new string[references.Length];
             roles = new string[references.Length];
@@ -291,13 +304,14 @@ internal sealed class AssertionEvaluator : IDisposable
         }
 
         var count = 0;
+        charCount = 0;
         for (var i = 0; i < references.Length; i++)
         {
             _reference.Clear();
             if (_builder.Build(references[i], in focus, _reference, out var content) == QueryStatus.Ok)
             {
                 ids[count] = references[i].Id;
-                texts[count] = _reference.ToString();
+                StoreText(ref chars, ref charCount, bounds, count);
                 contents[count] = content;
                 languages[count] = references[i].Language;
                 roles[count] = _annotations.ResolveReferenceRole(references[i].RoleAnnotation, constraint, in focus);
@@ -308,6 +322,21 @@ internal sealed class AssertionEvaluator : IDisposable
         }
 
         return count;
+    }
+
+    // Copies the text just rendered into the pooled character buffer of a reference list and records its offset and length.
+    private void StoreText(ref char[] chars, ref int charCount, int[] bounds, int index)
+    {
+        var text = _reference.Written;
+        if (chars.Length - charCount < text.Length)
+        {
+            Array.Resize(ref chars, Math.Max(chars.Length * 2, charCount + text.Length));
+        }
+
+        text.CopyTo(chars.AsSpan(charCount));
+        bounds[2 * index] = charCount;
+        bounds[(2 * index) + 1] = text.Length;
+        charCount += text.Length;
     }
 
     private void ReportRun()

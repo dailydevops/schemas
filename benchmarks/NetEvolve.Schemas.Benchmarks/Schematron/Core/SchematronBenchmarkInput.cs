@@ -41,8 +41,9 @@ internal static class SchematronBenchmarkInput
     /// <summary>Builds the schema of a rule set.</summary>
     /// <param name="ruleCount">The number of patterns, each with one rule.</param>
     /// <param name="withReports">Whether every rule also reports lines with a quantity above five, so that findings exist.</param>
+    /// <param name="withDiagnostics">Whether the reports also reference two diagnostics, so that every finding renders two reference texts.</param>
     /// <returns>The schema as UTF-8.</returns>
-    public static byte[] Schema(int ruleCount, bool withReports = false)
+    public static byte[] Schema(int ruleCount, bool withReports = false, bool withDiagnostics = false)
     {
         var sb = new StringBuilder("<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\"><ns prefix=\"i\" uri=\"")
             .Append(Namespace)
@@ -58,10 +59,20 @@ internal static class SchematronBenchmarkInput
                 .Append("\">The price is too low.</assert>");
             if (withReports)
             {
-                _ = sb.Append("<report test=\"i:qty &gt; 5\">Large quantity: <value-of select=\"i:qty\"/></report>");
+                _ = sb.Append("<report test=\"i:qty &gt; 5\"")
+                    .Append(withDiagnostics ? " diagnostics=\"d1 d2\"" : string.Empty)
+                    .Append(">Large quantity: <value-of select=\"i:qty\"/></report>");
             }
 
             _ = sb.Append("</rule></pattern>");
+        }
+
+        if (withDiagnostics)
+        {
+            _ = sb.Append(
+                "<diagnostics><diagnostic id=\"d1\" xml:lang=\"en\">The quantity is <value-of select=\"i:qty\"/>.</diagnostic>"
+                    + "<diagnostic id=\"d2\" xml:lang=\"de\">Die Menge betr&#228;gt <value-of select=\"i:qty\"/>.</diagnostic></diagnostics>"
+            );
         }
 
         return Encoding.UTF8.GetBytes(sb.Append("</schema>").ToString());

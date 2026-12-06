@@ -456,7 +456,7 @@ public sealed class SvrlReportSink : ISchematronReportSink, IAsyncDisposable, ID
             _body.PutText(references.FpiAt(i));
             _body.PutText(references.IconAt(i));
             _body.PutText(references.SeeAt(i));
-            _body.PutText(references.TextAt(i));
+            _body.PutText(references.TextSpanAt(i));
             _body.PutText(references.LanguageAt(i));
             _body.PutNumber(Keep(references.ContentAt(i)));
         }

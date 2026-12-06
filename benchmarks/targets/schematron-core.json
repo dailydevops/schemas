@@ -10,6 +10,7 @@
   { "name": "LargeRuleSetValidationBenchmarks.ValidateMemory", "meanNs": 9834742.1, "allocatedBytes": 379470, "baselineRatio": 4.4 },
   { "name": "SvrlWriteBenchmarks.WriteSvrl", "meanNs": 5613863.0, "allocatedBytes": 163620 },
   { "name": "SvrlWriteBenchmarks.WriteSvrlReusedSink", "meanNs": 4002657.2, "allocatedBytes": 139272 },
+  { "name": "SvrlWriteBenchmarks.WriteSvrlWithDiagnostics", "meanNs": 1664000.0, "allocatedBytes": 139800 },
   { "name": "LetRuleSetBenchmarks.ValidateMemory", "meanNs": 2500000.0, "allocatedBytes": 103960 },
   { "name": "ManyPatternsLargeDocBenchmarks.ValidateMemory", "meanNs": 12000000.0, "allocatedBytes": 944000 }
 ]
