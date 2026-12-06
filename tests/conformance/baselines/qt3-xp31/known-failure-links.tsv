@@ -9,15 +9,3 @@ prod-MapTest/MapTest-059	#2294	Function type tests do not hold for maps, arrays,
 prod-MapTest/MapTest-063	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-MapTest/MapTest-064	#2294	Function type tests do not hold for maps, arrays, and map function results.
 prod-MapTest/MapTest-065	#2294	Function type tests do not hold for maps, arrays, and map function results.
-xs-numeric/xs-numeric-007	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-008	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-009	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-010	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-011	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-012	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-013	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-014	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-015	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-016	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-017	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.
-xs-numeric/xs-numeric-018	#2293	xs:numeric is not accepted as a constructor, cast target, or castable target.

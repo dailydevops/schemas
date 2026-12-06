@@ -130,13 +130,6 @@ public class NumericUnionTypeTests
         await Assert.That(BindCode("map(xs:numeric, item())", XPathVersion.V31)).IsEqualTo("XPST0051");
 
     [Test]
-    [Arguments("'1' cast as xs:numeric")]
-    [Arguments("'1' castable as xs:numeric")]
-    [Arguments("'1' cast as xs:numeric?")]
-    public async Task CastTarget_Numeric_IsXpst0080(string expression) =>
-        await Assert.That(CastCode(expression, XPathVersion.V31)).IsEqualTo("XPST0080");
-
-    [Test]
     [Arguments(XPathVersion.V20)]
     [Arguments(XPathVersion.V30)]
     public async Task CastTarget_Numeric_BeforeXPath31_IsXpst0051(XPathVersion version) =>
