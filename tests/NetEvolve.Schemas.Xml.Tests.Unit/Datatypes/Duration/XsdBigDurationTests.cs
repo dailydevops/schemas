@@ -87,7 +87,7 @@ public class XsdBigDurationTests
     [Arguments("PT100000000000000000M", DatatypeError.YearOrComponentCap, 2)]
     [Arguments("PT100000000000000000S", DatatypeError.YearOrComponentCap, 2)]
     [Arguments("P1Y100000000000000000D", DatatypeError.YearOrComponentCap, 3)]
-    [Arguments("PT1H100000000000000000M", DatatypeError.YearOrComponentCap, 3)]
+    [Arguments("PT1H100000000000000000M", DatatypeError.YearOrComponentCap, 4)]
     [Arguments("P100000000000000000Y1M2Y", DatatypeError.InvalidLexicalForm, 23)]
     [Arguments("P100000000000000000", DatatypeError.InvalidLexicalForm, 19)]
     [Arguments("P100000000000000000Yx", DatatypeError.InvalidCharacter, 20)]
@@ -122,7 +122,7 @@ public class XsdBigDurationTests
     [Test]
     public async Task ToString_Zero_UsesTheKindForTheSpelling()
     {
-        await Assert.That(Big("P0M", DurationKind.YearMonth).ToString()).IsEqualTo("P0M");
+        await Assert.That(Big("P0M", DurationKind.YearMonth).ToString(DurationKind.YearMonth)).IsEqualTo("P0M");
         await Assert.That(Big("PT0S").ToString()).IsEqualTo("PT0S");
     }
 
