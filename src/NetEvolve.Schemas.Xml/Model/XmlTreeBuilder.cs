@@ -59,6 +59,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     private string? _documentBase;
     private string? _currentBase;
     private bool _baseSeen;
+    private string _version = "1.0";
     private int[] _open = new int[16];
     private int _depth;
     private XmlNameTable _nameTable;
@@ -153,6 +154,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             throw new InvalidOperationException("The document node must be the first node of a tree.");
         }
 
+        _version =
+            declaration.Version.IsEmpty ? "1.0"
+            : declaration.Version.SequenceEqual("1.1".AsSpan()) ? "1.1"
+            : declaration.Version.SequenceEqual("1.0".AsSpan()) ? "1.0"
+            : declaration.Version.ToString();
         Push(AddRow(XmlNodeKind.Document, XmlTree.NoNode, default, default));
     }
 
@@ -372,7 +378,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             [.. _notations],
             [.. _parsedEntityNames],
             _entityBases.Count == 0 ? null : [.. _entityBases],
-            BaseUri
+            BaseUri,
+            _version
         );
 
         if (_ownsNames)
@@ -708,6 +715,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _parsedEntityNames.Clear();
         _entityBases.Clear();
         _baseSeen = false;
+        _version = "1.0";
         _ids = null;
         _openText = XmlTree.NoNode;
         _inTag = false;

@@ -396,7 +396,7 @@ The cases that fail are all invalid documents for which the run reports no valid
 
 ## Limitations
 
-- **XML 1.1 is not supported.** A document that declares another version than 1.0 is rejected with `XML0010`. That includes versions such as 1.7 that the Fifth Edition of XML 1.0 allows.
+- **XML 1.1 is only partly supported (#62).** By default a document that declares another version than 1.0 is rejected with `XML0010`, including versions such as 1.7 that the Fifth Edition of XML 1.0 allows. `XmlReaderOptions.WithXml11Processing(true)` accepts `version="1.1"` (reported as `XmlTree.Version` and `XmlPullReader.Version`) and makes U+0085 and U+2028 in the XML declaration an `XML0002` error; the content of such a document is still read by the XML 1.0 rules, and Namespaces in XML 1.1 are not supported.
 - **DTD processing is off by default.** A document type declaration is rejected with `XML2001` unless `WithDtdProcessing(true)` is set. Even then the reader reads only the internal subset, and it never opens an external resource (see [No external access](#no-external-access)).
 - **The reader does not validate.** `XmlDocumentLoader` and the readers check well-formedness only. The validator of `SchemaValidator.ForDtd()` checks validity (see [DTD validation](#dtd-validation)).
 - **External access is off by default.** A validating processor should read the external subset and the external entities (XML 1.0, section 5.1). The DTD validator does so only when the caller sets a resolver and the flag of the kind of resource. A document that depends on an external subset ends with `XML2002` until access is enabled.

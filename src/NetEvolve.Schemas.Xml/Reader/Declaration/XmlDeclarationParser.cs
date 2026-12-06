@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// with the encoding declaration of productions 80 and 81).
 /// </summary>
 /// <remarks>
-/// Limitation: a version <c>1.x</c> is accepted and reported but processed with XML 1.0 rules. Line and column of the
+/// Limitation: a version <c>1.x</c> is accepted and reported; the caller decides which versions it supports. Line and column of the
 /// reported positions are zero by design; the reader (XML-08) composes them with XmlLineTracker.
 /// </remarks>
 internal static class XmlDeclarationParser
@@ -18,8 +18,13 @@ internal static class XmlDeclarationParser
     /// <summary>Parses a declaration at the very start of <paramref name="input"/>.</summary>
     /// <param name="input">The decoded characters.</param>
     /// <param name="kind">The grammar to apply.</param>
+    /// <param name="rejectNextLine">Whether U+0085 and U+2028 in the declaration are an illegal character (XML 1.1 processing).</param>
     /// <returns>The result: absent when the input does not start with <c>&lt;?xml</c> as a target, otherwise valid or invalid.</returns>
-    internal static XmlDeclarationParseResult Parse(ReadOnlySpan<char> input, XmlDeclarationKind kind)
+    internal static XmlDeclarationParseResult Parse(
+        ReadOnlySpan<char> input,
+        XmlDeclarationKind kind,
+        bool rejectNextLine = false
+    )
     {
         var start = SkipSpace(input, 0);
         if (!IsDeclarationStart(input, start))
@@ -30,6 +35,17 @@ internal static class XmlDeclarationParser
         if (start > 0)
         {
             return XmlDeclarationParseResult.Invalid(XmlErrorCodes.XML0007, start);
+        }
+
+        if (rejectNextLine)
+        {
+            // XML 1.1, section 2.11: NEL and LINE SEPARATOR are fatal in the declaration, whose encoding is not yet known.
+            var end = input.IndexOf("?>".AsSpan());
+            var nextLine = (end < 0 ? input : input.Slice(0, end)).IndexOfAny('\u0085', '\u2028');
+            if (nextLine >= 0)
+            {
+                return XmlDeclarationParseResult.Invalid(XmlErrorCodes.XML0002, nextLine);
+            }
         }
 
         var scanner = new Scanner(input, kind);

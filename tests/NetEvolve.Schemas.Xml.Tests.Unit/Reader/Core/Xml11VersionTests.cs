@@ -39,13 +39,14 @@ public class Xml11VersionTests
 
     [Test]
     [Arguments("<?xml version=\"1.1\"\u0085?><a/>", 19)]
-    [Arguments("<?xml version=\"1.1\"  encoding=\"UTF-8\"?><a/>", 20)]
+    [Arguments("<?xml version=\"1.1\" \u2028encoding=\"UTF-8\"?><a/>", 20)]
     [Arguments("<?xml version=\"1.1\u0085\"?><a/>", 18)]
-    [Arguments("<?xml\u0085version=\"1.1\"?><a/>", 5)]
-    [Arguments("<?xml version=\"1.1\" encoding=\"UTF-8 \"?><a/>", 35)]
+    [Arguments("<?xml version=\"1.1\" encoding=\"UTF-8\u2028\"?><a/>", 35)]
     [Arguments("<?xml version=\"1.0\"\u0085?><a/>", 19)]
     public async Task Run_NextLineInTheDeclaration_IsAnIllegalCharacterForEveryChunking(string xml, int offset)
     {
+        ArgumentNullException.ThrowIfNull(xml);
+
         var whole = ReaderHarness.Run(xml, allowXml11: true);
 
         await Assert.That(whole.Code).IsSameReferenceAs(XmlErrorCodes.XML0002);

@@ -61,7 +61,11 @@ public class Xml11DeclarationOptionTests
     [Arguments("<a/>", "1.0")]
     [Arguments("<?xml version=\"1.0\"?><a/>", "1.0")]
     [Arguments("<?xml version=\"1.1\"?><a/>", "1.1")]
-    public async Task Tree_Version_IsTheDeclaredVersion(string xml, string expected, CancellationToken cancellationToken)
+    public async Task Tree_Version_IsTheDeclaredVersion(
+        string xml,
+        string expected,
+        CancellationToken cancellationToken
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -83,7 +87,7 @@ public class Xml11DeclarationOptionTests
 
         using var reader = XmlPullReader.Create(xml, XmlReaderOptions.Default.WithXml11Processing(true));
 
-        await Assert.That(reader.Read()).IsTrue();
+        await Assert.That(await reader.ReadAsync(cancellationToken)).IsTrue();
         await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartDocument);
         await Assert.That(reader.Version).IsEqualTo(expected);
     }
