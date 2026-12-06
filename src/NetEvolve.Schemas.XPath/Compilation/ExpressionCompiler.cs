@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Compilation;
 
 using NetEvolve.Schemas.XPath.Compilation.Optimization;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Limits;
@@ -40,6 +41,12 @@ internal static class ExpressionCompiler
 
         try
         {
+            // The typing pass is opt-in (design #2334): with the option off nothing is allocated and no pass runs.
+            if (context.StaticTyping)
+            {
+                _ = new StaticTypeInferrer(StaticTypeEnvironment.Create(context), limits).Infer(syntax);
+            }
+
             var lowering = new LoweringContext(context, registry, limits, optimizations);
             var root = lowering.Lower(syntax);
             compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, syntax.Location);
