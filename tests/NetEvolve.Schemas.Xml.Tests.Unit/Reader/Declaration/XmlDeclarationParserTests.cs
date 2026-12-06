@@ -264,10 +264,8 @@ public class XmlDeclarationParserTests
     }
 
     [Test]
-    public async Task Parse_NextLineAfterTheDeclaration_IsNotJudged()
-    {
+    public async Task Parse_NextLineAfterTheDeclaration_IsNotJudged() =>
         await Assert.That(Reject("<?xml version=\"1.1\"?>\u0085").Error).IsNull();
-    }
 
     private static (XmlErrorCode? Error, int Offset) Reject(string input)
     {
