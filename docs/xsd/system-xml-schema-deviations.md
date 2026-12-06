@@ -2346,6 +2346,16 @@ The deviation is accepted: the schema is in error under XSD 1.1, the working gro
 - Specification: XSD 1.1 Part 1, 3.14.6 (st-props-correct.2)
 - Cases: 1 (`msMeta-SimpleType_w3c/1.1/ste110/ste110.i`, known-failures list of the instance tests of XSD 1.1, issue #2156)
 
+### A NOTATION attribute whose schema the suite now rejects and whose instance it still expects to be invalid
+
+The schema of `over027` of `saxonMeta-Override` declares an attribute of type `xs:NOTATION` without an enumeration facet. The suite revised the schema test on 2026-03-31 to expect a schema error, and this library reports `NES4348` (XSD 1.1 Part 1, 3.14.6, enumeration-required-notation), so the schema test passes. The instance test `over027.n01.xml` was not revised and expects `invalid`; because no validator exists for the schema, the instance is not validated.
+
+The deviation is accepted: an instance has no verdict against a schema that is not valid, and the schema error is what the revised suite asks for. The case is not a bug.
+
+- Difference: none to the baseline; the schema does not build, so the instance has no verdict
+- Specification: XSD 1.1 Part 1, 3.14.6 (enumeration-required-notation)
+- Cases: 1 (`saxonMeta-Override/1.1/over027/over027.n01.xml`, known-failures list of the instance tests of XSD 1.1, no issue)
+
 ### A restriction that XSD 1.1 accepts by content model subsumption and XSD 1.0 rejects
 
 The case `particlesK006` of `msMeta-Particles_w3c` (version 1.1) derives a complex type by restriction from a base type whose content is `<all minOccurs="0">` with `a0` (optional), `a1` (required), and `a2` (optional). The restriction is `<sequence><element a1 minOccurs="0" maxOccurs="1"/></sequence>`. This library accepts the schema. The suite expects a schema error.
