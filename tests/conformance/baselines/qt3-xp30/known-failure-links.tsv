@@ -4,8 +4,6 @@ fn-function-name/fn-function-name-018	#2300	A named function reference with a hu
 fn-local-name-from-QName/LocalNameFromQNameFunc015a	#2298	A value or another error code is returned where QT3 expects a specific error.
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015a	#2298	A value or another error code is returned where QT3 expects a specific error.
 fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test resource through the resolver.
-fn-parse-xml-fragment/parse-xml-fragment-016	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
-fn-parse-xml-fragment/parse-xml-fragment-017	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-007	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
 fn-parse-xml/parse-xml-010	#2296	fn:parse-xml and fn:parse-xml-fragment differ from QT3 for base URI, entities, and declarations.
