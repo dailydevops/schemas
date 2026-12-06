@@ -71,7 +71,15 @@ public class XPathErrorCodesTests
     ];
 
     // XML Path Language (XPath) 3.0, appendix G, and XQuery and XPath Functions and Operators 3.0, appendix D: the conditions that function items add.
-    private static readonly string[] XPath30Codes = ["XQST0039", "FOTY0013", "FOTY0014", "FOTY0015", "XPTY0117"];
+    private static readonly string[] XPath30Codes =
+    [
+        "XQST0039",
+        "XQST0070",
+        "FOTY0013",
+        "FOTY0014",
+        "FOTY0015",
+        "XPTY0117",
+    ];
 
     // XML Path Language (XPath) 3.1, appendix F, and XQuery and XPath Functions and Operators 3.1, appendix D: the conditions that maps and arrays add.
     private static readonly string[] XPath31Codes =
