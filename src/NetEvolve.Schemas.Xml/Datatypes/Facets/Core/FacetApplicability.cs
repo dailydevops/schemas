@@ -32,6 +32,11 @@ public static class FacetApplicability
             return version == XsdVersion.V11;
         }
 
+        if (facet is FacetKind.MaxScale or FacetKind.MinScale && version != XsdVersion.V11)
+        {
+            return false;
+        }
+
         if (facet == FacetKind.Enumeration)
         {
             // boolean has the facets pattern and whiteSpace only (Part 2, 3.2.2.2).
@@ -55,7 +60,9 @@ public static class FacetApplicability
             {
                 FacetKind.WhiteSpace => true,
                 FacetKind.Length or FacetKind.MinLength or FacetKind.MaxLength => HasLength(primitive),
-                FacetKind.TotalDigits or FacetKind.FractionDigits => primitive == PrimitiveKind.DecimalType,
+                FacetKind.TotalDigits => primitive is PrimitiveKind.DecimalType or PrimitiveKind.PrecisionDecimal,
+                FacetKind.FractionDigits => primitive == PrimitiveKind.DecimalType,
+                FacetKind.MaxScale or FacetKind.MinScale => primitive == PrimitiveKind.PrecisionDecimal,
                 FacetKind.ExplicitTimezone => version == XsdVersion.V11 && HasTimezone(primitive),
                 _ => IsBounded(primitive),
             },
@@ -88,6 +95,7 @@ public static class FacetApplicability
             is PrimitiveKind.DecimalType
                 or PrimitiveKind.FloatType
                 or PrimitiveKind.DoubleType
+                or PrimitiveKind.PrecisionDecimal
                 or PrimitiveKind.Duration
         || HasTimezone(primitive);
 }

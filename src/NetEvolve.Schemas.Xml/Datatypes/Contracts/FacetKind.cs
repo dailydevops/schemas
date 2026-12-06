@@ -47,4 +47,10 @@ public enum FacetKind
 
     /// <summary>The <c>explicitTimezone</c> facet, XSD 1.1 only.</summary>
     ExplicitTimezone,
+
+    /// <summary>The <c>maxScale</c> facet of <c>xs:precisionDecimal</c>, XSD 1.1 only.</summary>
+    MaxScale,
+
+    /// <summary>The <c>minScale</c> facet of <c>xs:precisionDecimal</c>, XSD 1.1 only.</summary>
+    MinScale,
 }
