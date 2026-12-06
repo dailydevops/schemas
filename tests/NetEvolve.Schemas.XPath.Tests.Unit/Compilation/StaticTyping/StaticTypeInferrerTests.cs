@@ -186,10 +186,10 @@ public class StaticTypeInferrerTests
     }
 
     [Test]
-    [Arguments("for $x in 1 return 'a' + 1")]
-    [Arguments("let $x := 1 return $x")]
-    [Arguments("if (1) then 1 else 'a'")]
-    public async Task Infer_ConstructsOutsideThisPackage_WidenAndAreAccepted(string expression) =>
+    [Arguments("string-length('a' + 1)")]
+    [Arguments("count((1, 2))")]
+    [Arguments("concat('a' + 1, 'b')")]
+    public async Task Infer_FunctionCalls_WidenAndAreAcceptedUntilTheyHaveARule(string expression) =>
         await Assert.That(Infer(expression)).IsEqualTo("item()*");
 
     [Test]
