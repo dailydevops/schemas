@@ -21,8 +21,7 @@ internal static class SequenceTypeLowerings
             static (node, context) =>
                 new InstanceOfNode(
                     context.Lower(node.Operand),
-                    SequenceTypeMatcher.Create(node.Type, context.StaticContext),
-                    UntypedAnnotationSource.Instance
+                    SequenceTypeMatcher.Create(node.Type, context.StaticContext)
                 )
         );
         registry.Register<TreatExpression>(
@@ -30,7 +29,6 @@ internal static class SequenceTypeLowerings
                 new TreatNode(
                     context.Lower(node.Operand),
                     SequenceTypeMatcher.Create(node.Type, context.StaticContext),
-                    UntypedAnnotationSource.Instance,
                     node.Location
                 )
         );

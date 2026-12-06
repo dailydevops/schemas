@@ -41,6 +41,8 @@ public class XPathSeamTests
         // The Schematron xsl:number formats its numbers with the integer picture engine of format-integer and adds the levels with the XPath arithmetic, instead of a second copy (#19).
         "NetEvolve.Schemas.XPath.Formatting.Integers",
         "NetEvolve.Schemas.XPath.Evaluation.Arithmetic",
+        // The Xsd annotation source resolves the prefix of a QName or NOTATION value with the in-scope namespaces of the XPath node, instead of a second copy (#2156).
+        "NetEvolve.Schemas.XPath.Functions.QNames",
     ];
 
     private static readonly string[] AllowedFriends =

@@ -6,6 +6,9 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.XPath.Functions.QNames;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Components;
@@ -21,8 +24,7 @@ using NetEvolve.Schemas.Xsd.Validation.Annotations;
 /// <see langword="default"/> is safe and reads as not known, with empty names and no typed value.
 /// </summary>
 /// <remarks>
-/// Limitations: the typed value of an item of <c>xs:QName</c> or <c>xs:NOTATION</c> is <c>xs:untypedAtomic</c>, because the lexical form needs the
-/// namespaces in scope of the node (#604). The white space facet of a user-defined type is not applied.
+/// Limitations: the white space facet of a user-defined type is not applied.
 /// </remarks>
 public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
 {
@@ -283,7 +285,25 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
     {
         var items = t_items ??= new List<XdmItem>(1);
         items.Clear();
-        TypedValues.Append(TypedValues.SimpleTypeOf(_record.Type!), Text, _source!.Assessor, items);
+        var owner = _record.IsAttribute ? _node.Parent : _node;
+        TypedValues.Append(
+            TypedValues.SimpleTypeOf(_record.Type!),
+            Text,
+            _source!.Assessor,
+            items,
+            new ElementNamespaces(new XPathNode(owner))
+        );
         return items;
+    }
+
+    // The namespaces in scope of the element, or of the owner of an attribute, resolve the prefix of a QName or NOTATION value.
+    private sealed class ElementNamespaces(XPathNode element) : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            var found = InScopeNamespaces.TryResolve(in element, prefix, out var resolved);
+            namespaceName = found ? resolved : null;
+            return found;
+        }
     }
 }
