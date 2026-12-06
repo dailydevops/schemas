@@ -7,7 +7,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 
 /// <summary>
 /// <c>fn:parse-xml</c> (Functions and Operators 3.1, 14.9.1): the string parsed as a well-formed document with one document element;
-/// the result is a document node that has the static base URI. Anything else, a fragment of several elements included, is FODC0006.
+/// the result is a document node that has the static base URI as its base URI and no document URI. Anything else, a fragment of several elements included, is FODC0006.
 /// </summary>
 internal sealed class ParseXmlFunction : XmlTextFunction
 {
@@ -18,6 +18,6 @@ internal sealed class ParseXmlFunction : XmlTextFunction
         : base("parse-xml", staticBaseUri, options) { }
 
     /// <inheritdoc />
-    protected override XmlDocumentTree Parse(string text) =>
-        XmlDocumentLoader.LoadFromMemory(text.AsMemory(), Options, BaseUri);
+    protected override XmlDocumentTree Parse(string text, XmlReaderOptions options) =>
+        XmlDocumentLoader.LoadFromMemoryWithBaseUri(text.AsMemory(), options, BaseUri);
 }

@@ -417,6 +417,21 @@ public class XmlTreeBuilderTests
     }
 
     [Test]
+    public async Task BaseUri_OfTheBuilderOnly_IsTheBaseUriWithoutADocumentUri()
+    {
+        using var b = new XmlTreeBuilder { BaseUri = DocumentUri };
+        b.StartDocument(default);
+        Element(b, "r", () => { });
+        b.EndDocument();
+
+        var tree = b.Complete();
+
+        await Assert.That(tree.Document.BaseUri).IsEqualTo(DocumentUri);
+        await Assert.That(tree.Document.FirstChild.BaseUri).IsEqualTo(DocumentUri);
+        await Assert.That(tree.Document.DocumentUri).IsNull();
+    }
+
+    [Test]
     public async Task BaseUri_DocumentUriXmlBaseAndInheritance_AreResolved()
     {
         // <r><s xml:base="sub/"><t xml:base="http://example.org/x/"><u/></t><v/></s><w/></r>

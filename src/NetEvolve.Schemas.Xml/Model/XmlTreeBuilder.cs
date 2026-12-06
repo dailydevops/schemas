@@ -85,6 +85,13 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;
 
+    /// <summary>Gets or sets the base URI of the trees that has no document URI, or <see langword="null"/> for none.</summary>
+    /// <remarks>
+    /// The nodes report it as their base URI while <c>document-uri</c> of the document node stays empty, as for a document
+    /// that was parsed from a string. A document URI given to the constructor takes precedence as the base URI.
+    /// </remarks>
+    public Uri? BaseUri { get; set; }
+
     // The most namespace rows one tree may hold, charged in FlushTag; the loaders set the MaxNodeCount of the options.
     internal int MaxNamespaceRows { get; set; } = int.MaxValue;
 
@@ -364,7 +371,8 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             [.. _unparsedEntities],
             [.. _notations],
             [.. _parsedEntityNames],
-            _entityBases.Count == 0 ? null : [.. _entityBases]
+            _entityBases.Count == 0 ? null : [.. _entityBases],
+            BaseUri
         );
 
         if (_ownsNames)

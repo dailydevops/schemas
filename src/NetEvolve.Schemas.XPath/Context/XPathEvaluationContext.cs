@@ -38,6 +38,14 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the resolver for external resources; <see langword="null"/> denies them (FODC0002).</summary>
     public IXPathResourceResolver? ResourceResolver { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether <c>fn:parse-xml</c> and <c>fn:parse-xml-fragment</c> may resolve external general entities.</summary>
+    /// <remarks>
+    /// <see langword="false"/> by default: an external entity is refused (FODC0006) and nothing is requested. When <see langword="true"/>,
+    /// the entity is requested through <see cref="ResourceResolver"/>, resolved against the static base URI, and refused as before
+    /// when there is no resolver or the resolver denies the URI. External subsets and parameter entities stay unread.
+    /// </remarks>
+    public bool AllowExternalEntities { get; set; }
+
     /// <summary>
     /// Gets the available collections of the dynamic context (XPath 2.0, 2.1.2): collection URI to the absolute URIs of the member
     /// documents, which are loaded through <see cref="ResourceResolver"/>. Empty by default; a collection that is not declared here is

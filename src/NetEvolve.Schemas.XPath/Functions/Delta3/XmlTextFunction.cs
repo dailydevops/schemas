@@ -2,8 +2,10 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -55,7 +57,7 @@ internal abstract class XmlTextFunction : Delta3Function
             XmlDocumentTree tree;
             try
             {
-                tree = Parse(text!);
+                tree = Parse(text!, ExternalEntityOptions(invocation.Context));
             }
             catch (XmlParseException)
             {
@@ -70,7 +72,20 @@ internal abstract class XmlTextFunction : Delta3Function
 
     /// <summary>Parses the string into a tree whose first node is a document node.</summary>
     /// <param name="text">The string.</param>
+    /// <param name="options">The reader options of this call.</param>
     /// <returns>The tree.</returns>
     /// <exception cref="XmlParseException">The string is not well formed or breaks a limit.</exception>
-    protected abstract XmlDocumentTree Parse(string text);
+    protected abstract XmlDocumentTree Parse(string text, XmlReaderOptions options);
+
+    // External general entities are read only when the context opts in and has a resolver; the resolver decides about each URI.
+    private XmlReaderOptions ExternalEntityOptions(XPathEvaluationContext context) =>
+        context is { AllowExternalEntities: true, ResourceResolver: { } resolver }
+            ? _options.WithExternalAccess(
+                DtdValidationOptions
+                    .Default.WithResolver(new GeneralEntityOnlyResolver(resolver))
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithAllowExternalGeneralEntities(true)
+            )
+            : _options;
 }

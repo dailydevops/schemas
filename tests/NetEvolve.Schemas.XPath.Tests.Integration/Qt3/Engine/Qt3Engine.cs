@@ -132,6 +132,8 @@ internal sealed class Qt3Engine : IQt3Engine
 
         using var context = new XPathEvaluationContext
         {
+            // The runner serves only the sources and resources of the environment, so an external entity is read only from those.
+            AllowExternalEntities = true,
             ResourceResolver = new Qt3SourceResolver(
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
