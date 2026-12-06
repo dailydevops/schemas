@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -23,8 +24,23 @@ public class StaticTypeInferrerTests
         .WithVariable(Name("a"), "element(a)*")
         .WithVariable(Name("b"), "element(b)*")
         .WithVariable(Name("bad"), "xs:nosuchtype")
+        .WithVariable(Name("t"), "xs:time")
+        .WithVariable(Name("dt"), "xs:dateTime")
+        .WithVariable(Name("ym"), "xs:yearMonthDuration")
+        .WithVariable(Name("dd"), "xs:duration")
+        .WithVariable(Name("f"), "xs:float")
+        .WithVariable(Name("url"), "xs:anyURI")
+        .WithVariable(Name("txt"), "text()")
+        .WithVariable(Name("com"), "comment()")
+        .WithVariable(Name("arr"), "array(xs:integer)")
+        .WithVariable(Name("fn"), "function(*)")
+        .WithVariable(Name("el"), "element()")
+        .WithVariable(Name("emp"), "empty-sequence()")
         .WithStaticTyping()
         .Build();
+
+    // The declared types of array and function variables need the XPath 3.1 grammar.
+    private static readonly XPathStaticContext Context31 = Context.ToBuilder().WithVersion(XPathVersion.V31).Build();
 
     private static XPathQName Name(string local) => new(string.Empty, local);
 
@@ -33,7 +49,7 @@ public class StaticTypeInferrerTests
             ? syntax!
             : throw new InvalidOperationException(text);
 
-    private static StaticTypeInferrer Inferrer() => new(StaticTypeEnvironment.Create(Context));
+    private static StaticTypeInferrer Inferrer() => new(StaticTypeEnvironment.Create(Context31));
 
     private static string Infer(string text) => Inferrer().Infer(Parse(text)).ToString();
 
@@ -175,6 +191,133 @@ public class StaticTypeInferrerTests
     [Arguments("if (1) then 1 else 'a'")]
     public async Task Infer_ConstructsOutsideThisPackage_WidenAndAreAccepted(string expression) =>
         await Assert.That(Infer(expression)).IsEqualTo("item()*");
+
+    [Test]
+    [Arguments("$dt + $dur", "xs:dateTime")]
+    [Arguments("$dur + $dt", "xs:dateTime")]
+    [Arguments("$d + $ym", "xs:date")]
+    [Arguments("$t + $dur", "xs:time")]
+    [Arguments("$dt - $dur", "xs:dateTime")]
+    [Arguments("$dt - $dt", "xs:dayTimeDuration")]
+    [Arguments("$ym + $ym", "xs:yearMonthDuration")]
+    [Arguments("$ym - $ym", "xs:yearMonthDuration")]
+    [Arguments("$ym * 2", "xs:yearMonthDuration")]
+    [Arguments("2 * $ym", "xs:yearMonthDuration")]
+    [Arguments("$ym div 2", "xs:yearMonthDuration")]
+    [Arguments("$ym div $ym", "xs:decimal")]
+    [Arguments("$dd + $dd", "xs:anyAtomicType")]
+    [Arguments("1 + $f", "xs:float")]
+    [Arguments("$f div 1", "xs:float")]
+    [Arguments("$emp + 1", "empty-sequence()")]
+    [Arguments("1 + $emp", "empty-sequence()")]
+    [Arguments("-$f", "xs:float")]
+    [Arguments("-$dd", "xs:anyAtomicType")]
+    [Arguments("-$u", "xs:anyAtomicType?")]
+    public async Task Infer_TemporalAndNumericOperands_FollowTheOperatorTable(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("$txt + 1", "xs:double")]
+    [Arguments("$el * 2", "xs:double")]
+    [Arguments("$arr + 1", "xs:anyAtomicType?")]
+    [Arguments("$fn + 1", "xs:anyAtomicType")]
+    [Arguments("$com || 'a'", "xs:string")]
+    public async Task Infer_AtomizedOperands_UseTheTypeOfTheAtomizedItems(string expression, string expected)
+    {
+        var type = Infer(expression);
+
+        await Assert.That(type).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("$com = 'a'", "xs:boolean")]
+    [Arguments("$txt eq 'a'", "xs:boolean")]
+    [Arguments("$url eq 'a'", "xs:boolean")]
+    [Arguments("$f = 1", "xs:boolean")]
+    [Arguments("$u = $d", "xs:boolean")]
+    [Arguments("$arr = 1", "xs:boolean")]
+    [Arguments("$ym eq $ym", "xs:boolean")]
+    public async Task Infer_ComparableOperands_AreAccepted(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("$com + 1")]
+    [Arguments("$d + $t")]
+    [Arguments("$t + $ym")]
+    [Arguments("$ym + $dur")]
+    [Arguments("$dur * $dur")]
+    [Arguments("$ym div $dur")]
+    [Arguments("$d * 2")]
+    [Arguments("$dt - $d")]
+    [Arguments("1 - $d")]
+    [Arguments("$url eq 1")]
+    [Arguments("$d = $dt")]
+    [Arguments("1 to $d")]
+    [Arguments("$d to 1")]
+    [Arguments("1 union $a")]
+    [Arguments("$a except 1")]
+    public async Task Infer_IncompatibleTypedOperands_RaiseXpty0004(string expression)
+    {
+        var inferrer = Inferrer();
+        var syntax = Parse(expression);
+
+        var exception = Assert.Throws<XPathException>(() => inferrer.Infer(syntax));
+
+        await Assert.That(exception!.Diagnostic.Code).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    [Arguments("$u to 3", "xs:integer*")]
+    [Arguments("$txt to 3", "xs:integer*")]
+    [Arguments("() to 3", "empty-sequence()")]
+    [Arguments("3 to ()", "empty-sequence()")]
+    public async Task Infer_Range_AcceptsUntypedAndEmptyOperands(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("$a is $b", "xs:boolean?")]
+    [Arguments("$n is .", "xs:boolean?")]
+    [Arguments("() is .", "empty-sequence()")]
+    [Arguments("() << $n", "empty-sequence()")]
+    [Arguments("$n >> $n", "xs:boolean?")]
+    public async Task Infer_NodeComparison_AcceptsNodeAndEmptyOperands(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("$a union ()", "element(a)*")]
+    [Arguments("$n union .", "node()+")]
+    [Arguments("$a intersect $a", "element(a)*")]
+    [Arguments("$el intersect $el", "element(*)?")]
+    [Arguments("$a except ()", "element(a)*")]
+    [Arguments("() except $a", "empty-sequence()")]
+    public async Task Infer_SetOperatorsWithEmptyOrItemOperands_ReadItemAsNode(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Infer_SequenceOfDeclaredTypes_ConcatenatesTheOccurrences() =>
+        await Assert.That(Infer("(1, $s, ())")).IsEqualTo("(xs:integer|xs:string)+");
+
+    [Test]
+    public async Task TypeOf_NodeThatWasNotVisited_IsNull() =>
+        await Assert.That(Inferrer().TypeOf(Parse("1"))).IsNull();
+
+    [Test]
+    public void Constructor_NullEnvironment_Throws() =>
+        Assert.Throws<ArgumentNullException>(() => _ = new StaticTypeInferrer(null!));
+
+    [Test]
+    public void Infer_NullExpression_Throws() => Assert.Throws<ArgumentNullException>(() => Inferrer().Infer(null!));
+
+    [Test]
+    public async Task Infer_NestingBeyondTheRecursionLimit_Throws()
+    {
+        var limits = XPathLimits.Default.WithMaxRecursionDepth(2);
+        var inferrer = new StaticTypeInferrer(StaticTypeEnvironment.Create(Context31), limits);
+
+        var exception = Assert.Throws<XPathException>(() => inferrer.Infer(Parse("((((1))))")));
+
+        await Assert.That(exception).IsNotNull();
+    }
 
     [Test]
     public async Task Compile_WithTheOptionOn_RaisesXpty0004AtCompileTime()
