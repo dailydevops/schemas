@@ -26,6 +26,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | Switch | Entry | Effect |
 |---|---|---|
 | `AllowExtensionInSimpleTypeFinal` | A final attribute that names extension on a simple type | The schema is accepted (XSD 1.0 mode) |
+| `RejectLengthWithMinOrMaxLength` | The length facet combined with minLength or maxLength | A restriction step that states length with minLength or maxLength is a schema error, as in the baseline |
 
 The entries without a switch are follow-up slices of #89.
 

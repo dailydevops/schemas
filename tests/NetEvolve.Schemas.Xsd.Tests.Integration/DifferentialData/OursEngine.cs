@@ -18,10 +18,16 @@ internal sealed class OursEngine : IDifferentialEngine
 {
     private readonly string _suiteRoot;
     private readonly ValidationLimits _limits;
+    private readonly XsdSystemXmlSchemaDeviations _deviations;
     private readonly ConcurrentDictionary<string, Task<Built>> _builds = new(StringComparer.Ordinal);
 
-    public OursEngine(string suiteRoot, ValidationLimits? limits = null)
+    public OursEngine(
+        string suiteRoot,
+        ValidationLimits? limits = null,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
+    )
     {
+        _deviations = deviations;
         ArgumentException.ThrowIfNullOrWhiteSpace(suiteRoot);
         _suiteRoot = Path.GetFullPath(suiteRoot);
         _limits = limits ?? ValidationLimits.Default;
@@ -91,6 +97,7 @@ internal sealed class OursEngine : IDifferentialEngine
                 .WithDtdProcessing(true)
                 .WithSchemaLocationHints(true)
                 .WithLimits(_limits)
+                .WithSystemXmlSchemaCompatibility(_deviations)
                 .WithResolver(new SandboxedFileSystemResourceResolver(_suiteRoot));
             foreach (var path in paths)
             {
