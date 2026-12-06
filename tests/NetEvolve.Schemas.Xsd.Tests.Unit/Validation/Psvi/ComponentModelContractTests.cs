@@ -80,12 +80,10 @@ public class ComponentModelContractTests
     }
 
     [Test]
-    public async Task ValueConstraint_WithoutKindNoneRejectsNullValue()
-    {
+    public async Task ValueConstraint_WithoutKindNoneRejectsNullValue() =>
         await Assert
             .That(() => new XsdValueConstraint(XsdValueConstraintKind.Default, null!))
             .Throws<ArgumentNullException>();
-    }
 
     [Test]
     public async Task DerivationKinds_AreFlagsAlignedWithTheInternalMethods()
