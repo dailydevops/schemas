@@ -76,6 +76,20 @@ public class CompilingBindingNamesTests
     }
 
     [Test]
+    public async Task Record_UnterminatedComment_SkipsToTheEnd()
+    {
+        var binding = new CompilingBinding(new NoBinding());
+
+        binding.Record("a (: b (: c :) d".AsSpan(), Scope());
+        binding.Record("e (: f :".AsSpan(), Scope());
+        binding.Record("g (".AsSpan(), Scope());
+
+        await Assert
+            .That(binding.Names)
+            .IsEquivalentTo(["a", "e", "g"], TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task Record_XPathComment_ContributesNoNames()
     {
         var binding = new CompilingBinding(new NoBinding());
