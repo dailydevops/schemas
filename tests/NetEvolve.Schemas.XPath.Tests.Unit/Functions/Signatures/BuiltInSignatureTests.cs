@@ -97,13 +97,16 @@ public class BuiltInSignatureTests
     }
 
     [Test]
-    public async Task Signature_OfAFunctionWithoutDeclaration_ReportsTheDefaultItemStar(
+    public async Task Signature_OfAHostFunctionWithoutDeclaredResult_ReportsTheDefaultItemStar(
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var signature = NamedFunction.SignatureOf(Resolve("error", 0), 0);
+        var host = new UntypedHost();
+        var statics = XPathStaticContext.Default.ToBuilder().WithFunction(host).Build();
+        _ = FunctionCatalog.Default.Registry.TryResolve(statics, host.Name, 0, AllHostSlots, out var function);
+        var signature = NamedFunction.SignatureOf(function!, 0);
 
         await Assert.That(ReferenceEquals(signature.Result, SequenceTypeInfo.AnyItems)).IsTrue();
     }
@@ -122,7 +125,7 @@ public class BuiltInSignatureTests
     }
 
     [Test]
-    public async Task ACoreFamily_HasOnlyFnErrorOnTheDefault(CancellationToken cancellationToken)
+    public async Task ACoreFamily_HasNothingOnTheDefault(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -132,6 +135,14 @@ public class BuiltInSignatureTests
             .Where(entry => core.Contains(entry.Split('|')[0], StringComparer.Ordinal))
             .ToArray();
 
-        await Assert.That(undeclared).IsEquivalentTo(["Sequences|fn:error#0-3"]);
+        await Assert.That(undeclared).IsEmpty();
+    }
+
+    private sealed class UntypedHost : XPathHostFunction
+    {
+        public UntypedHost()
+            : base(new XPathQName("urn:test", "untyped"), 0, 0) { }
+
+        public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation) => XPathEvaluationStatus.Ok;
     }
 }
