@@ -47,7 +47,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
         IReadOnlyList<IFacet> ownFacets,
         IDatatypeDescriptor? datatype = null,
         int builtInFacets = 0,
-        bool ownIsComplete = false
+        bool ownIsComplete = false,
+        bool declaresEnumeration = false
     )
     {
         Name = name;
@@ -67,7 +68,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
         // A root (built-in, list, union) already lists all its facets; a restriction resolves them on demand from its parent link.
         _facets = ownIsComplete ? ownFacets : null;
         _effective = ResolveEffective(baseType, ownFacets);
-        HasEnumeration = baseType?.HasEnumeration == true || Contains(ownFacets, FacetKind.Enumeration);
+        HasEnumeration =
+            baseType?.HasEnumeration == true || declaresEnumeration || Contains(ownFacets, FacetKind.Enumeration);
         HasQNameEnumeration = baseType?.HasQNameEnumeration == true || ContainsQNameEnumeration(ownFacets);
     }
 
@@ -202,6 +204,7 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// <param name="baseType">The resolved base type.</param>
     /// <param name="facets">The own facets, added after the inherited ones.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="declaresEnumeration">Whether the restriction states an <c>enumeration</c>, also when it builds no facet for it.</param>
     /// <returns>The definition, <see langword="null"/> after an issue was reported.</returns>
     internal static SimpleTypeDefinition? Restrict(
         XPathQName name,
@@ -209,7 +212,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
         XsdDerivationMethod final,
         IXsdComponent baseType,
         IReadOnlyList<IFacet> facets,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        bool declaresEnumeration = false
     )
     {
         ArgumentNullException.ThrowIfNull(baseType);
@@ -244,7 +248,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
             parent.MemberTypes,
             facets,
             parent.Datatype,
-            parent.BuiltInFacets
+            parent.BuiltInFacets,
+            declaresEnumeration: declaresEnumeration
         );
     }
 

@@ -272,7 +272,7 @@ internal static class ValueConstraintCheck
     }
 
     // Deviation from the standard (RejectListValueConstraintInEnumeration): System.Xml.Schema does not match a value with
-    // several items against the enumerated values of a list type.
+    // several items, or any value of a list of a union type, against the enumerated values of a list type.
     private static bool RejectedByCompatibility(
         IXsdComponent type,
         string value,
@@ -281,10 +281,15 @@ internal static class ValueConstraintCheck
     {
         if (
             (deviations & XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration) == 0
-            || type is not SimpleTypeDefinition { Variety: DatatypeVariety.List, HasEnumeration: true }
+            || type is not SimpleTypeDefinition { Variety: DatatypeVariety.List, HasEnumeration: true } list
         )
         {
             return false;
+        }
+
+        if (list.ItemType is { Variety: DatatypeVariety.Union })
+        {
+            return true;
         }
 
         var items = 0;

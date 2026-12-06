@@ -221,7 +221,8 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             final,
             parent,
             FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
-            _context.Reporter
+            _context.Reporter,
+            step.Any(static facet => facet.Kind == FacetKind.Enumeration)
         );
         if (type is not null)
         {
