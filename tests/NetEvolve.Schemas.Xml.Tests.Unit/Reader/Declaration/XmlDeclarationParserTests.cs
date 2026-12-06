@@ -249,4 +249,29 @@ public class XmlDeclarationParserTests
         await Assert
             .That(ErrorOf(" <?xml encoding='UTF-8'?>", XmlDeclarationKind.Text))
             .IsSameReferenceAs(XmlErrorCodes.XML0007);
+
+    [Test]
+    [Arguments("<?xml version=\"1.1\"\u0085")]
+    [Arguments("<?xml version=\"1.1\" \u2028")]
+    public async Task Parse_NextLineInAnUnterminatedDeclaration_IsAnIllegalCharacterWhenRejected(string input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var (error, offset) = Reject(input);
+
+        await Assert.That(error).IsSameReferenceAs(XmlErrorCodes.XML0002);
+        await Assert.That(offset).IsEqualTo(input.Length - 1);
+    }
+
+    [Test]
+    public async Task Parse_NextLineAfterTheDeclaration_IsNotJudged()
+    {
+        await Assert.That(Reject("<?xml version=\"1.1\"?>\u0085").Error).IsNull();
+    }
+
+    private static (XmlErrorCode? Error, int Offset) Reject(string input)
+    {
+        var r = XmlDeclarationParser.Parse(input, XmlDeclarationKind.Xml, rejectNextLine: true);
+        return (r.Error, r.ErrorOffset);
+    }
 }

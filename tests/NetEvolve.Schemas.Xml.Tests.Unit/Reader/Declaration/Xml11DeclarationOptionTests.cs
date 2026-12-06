@@ -6,7 +6,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Tests.Unit.Contracts.Fakes;
 
 public class Xml11DeclarationOptionTests
 {
@@ -90,6 +92,48 @@ public class Xml11DeclarationOptionTests
         await Assert.That(await reader.ReadAsync(cancellationToken)).IsTrue();
         await Assert.That(reader.EventKind).IsEqualTo(XmlEventKind.StartDocument);
         await Assert.That(reader.Version).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Tree_ImplementerWithoutAnOverride_ReportsVersion10(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(new FakeXmlTree().Version).IsEqualTo("1.0");
+    }
+
+    [Test]
+    [Arguments("", "1.0")]
+    [Arguments("1.0", "1.0")]
+    [Arguments("1.1", "1.1")]
+    [Arguments("1.7", "1.7")]
+    public async Task Builder_StartDocument_KeepsTheDeclaredVersion(
+        string version,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var builder = new XmlTreeBuilder();
+        builder.StartDocument(new XmlDeclaration(version.AsSpan(), default, null));
+        builder.EndDocument();
+
+        await Assert.That(builder.Complete().Version).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task PullReader_Version_IsEmptyOutsideTheStartDocumentEvent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var reader = XmlPullReader.Create(Document, XmlReaderOptions.Default.WithXml11Processing(true));
+
+        await Assert.That(reader.Version).IsEmpty();
+        await Assert.That(await reader.ReadAsync(cancellationToken)).IsTrue();
+        await Assert.That(await reader.ReadAsync(cancellationToken)).IsTrue();
+        await Assert.That(reader.EventKind).IsNotEqualTo(XmlEventKind.StartDocument);
+        await Assert.That(reader.Version).IsEmpty();
     }
 
     private static string? Code(XmlReaderOptions options, ReadOnlySpan<char> text = default)
