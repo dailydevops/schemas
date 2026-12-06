@@ -1,0 +1,546 @@
+namespace NetEvolve.Schemas.Schematron.Xslt.Transform;
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading;
+using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
+using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
+using NetEvolve.Schemas.Schematron.Loading.Inclusion;
+using NetEvolve.Schemas.Schematron.Patterns;
+using NetEvolve.Schemas.Schematron.Phases;
+using NetEvolve.Schemas.Schematron.Pipeline;
+using NetEvolve.Schemas.Schematron.Results.Mapping;
+using NetEvolve.Schemas.Schematron.Scopes;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Embedding;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Modules;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
+using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Text.NameTable;
+using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// Runs a stylesheet without a Schematron schema, for <c>fn:transform</c> (Functions and Operators 3.1, 16.6). It compiles the declarations
+/// of the stylesheet with the compile step of the Schematron package, which no longer needs a schema, and runs the initial template or the
+/// template rules of the initial mode over the source node into a result document.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A stylesheet is loaded only through <see cref="XPathEvaluationContext.ResourceResolver"/> (for <c>stylesheet-location</c>, and for the
+/// <c>xsl:include</c> and <c>xsl:import</c> of a stylesheet), which denies every resource until the host configures a resolver; a
+/// <c>stylesheet-node</c> needs no resolver. The runner uses the <c>xslt3</c> binding.
+/// </para>
+/// <para>
+/// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
+/// <c>stylesheet-params</c>, and <c>delivery-format</c> with the value <c>document</c> (the default). The result map has the key
+/// <c>output</c>. Limitations: the delivery formats <c>serialized</c> and <c>raw</c>, the secondary result documents, the
+/// <c>template-params</c>, <c>cache</c>, and <c>post-process</c> options, and the stylesheet parameters whose name has a namespace are not supported; an
+/// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>stylesheet-text</c>, <c>vendor-options</c>,
+/// and <c>xslt-version</c> are read as no-ops.
+/// </para>
+/// </remarks>
+internal sealed class XsltStylesheetRunner : IXPathTransformProvider
+{
+    private const string OutputKey = "output";
+    private const long EvaluationBudgetUnits = 1_000_000_000;
+
+    private readonly ValidationLimits _limits;
+
+    /// <summary>Initializes a new instance of the <see cref="XsltStylesheetRunner"/> class.</summary>
+    /// <param name="limits">The limits of the compile and the loads, or <see langword="null"/> for the defaults.</param>
+    internal XsltStylesheetRunner(ValidationLimits? limits = null) => _limits = limits ?? ValidationLimits.Default;
+
+    /// <inheritdoc />
+    public XdmSequence Transform(in XdmSequence options, XPathEvaluationContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        context.CancellationToken.ThrowIfCancellationRequested();
+        if (!XdmMap.TryRead(in options, out var map))
+        {
+            throw TransformErrors.InvalidOptions("The argument of fn:transform must be a map.");
+        }
+
+        var request = Request.Read(map!);
+        var resolver = (IResourceResolver?)context.ResourceResolver ?? DenyAllResourceResolver.Instance;
+        var problems = new Problems();
+        var compiled = Compile(request, resolver, problems, context.CancellationToken)
+            ?? throw TransformErrors.Failed(problems.Describe("The stylesheet did not compile"));
+        var output = Run(request, compiled, resolver, context, problems)
+            ?? throw TransformErrors.Failed(problems.Describe("The transformation failed"));
+
+        return XdmMap.Empty.Put(XdmItem.FromString(OutputKey), output).ToSequence();
+    }
+
+    private Compiled? Compile(
+        Request request,
+        IResourceResolver resolver,
+        Problems problems,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var settings = new BuildSettings(
+            string.Empty,
+            new Dictionary<string, string>(),
+            _limits,
+            resolver,
+            cancellationToken: cancellationToken
+        );
+        if (!PipelineBindings.Registry.TryGet("xslt3", out var resolved))
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.BindingUnsupported,
+                    "The xslt3 binding is not registered.",
+                    default
+                )
+            );
+            return null;
+        }
+
+        var loader = new ModuleLoader(resolver, _limits);
+        if (!TryLoadPrincipal(request, loader, problems, out var principal, out var systemId, cancellationToken))
+        {
+            return null;
+        }
+
+        var origin = new XsltStylesheetOrigin(systemId);
+        var linker = new XsltModuleLinker(loader, problems, cancellationToken);
+        if (!linker.TryLink(principal, systemId, out var modules))
+        {
+            return null;
+        }
+
+        if (!XsltDeclarations.TryFilter(origin, modules, resolved, settings, problems, out modules))
+        {
+            return null;
+        }
+
+        IXsltInstructionRegistry registry = new XsltEvaluateRegistry(
+            XsltRegistryCatalog.Shared.Default,
+            settings.CompileOptions
+        );
+        var compiling = new CompilingBinding(XsltDeclarations.WithSignatures(resolved, origin, modules));
+        var ok = XsltDeclarations.TryCompileGlobals(origin, modules, compiling, problems, out var globals, registry);
+        ok &= ScopePlanner.TryPlan(
+            origin,
+            new PhaseSelection("#ALL", [], []),
+            globals.Globals.Declarations,
+            compiling,
+            problems,
+            out var planned
+        );
+        if (!ok)
+        {
+            return null;
+        }
+
+        ok &= XsltDeclarations.TryCompileFunctions(
+            origin,
+            modules,
+            compiling,
+            planned,
+            globals,
+            problems,
+            out var withFunctions,
+            registry
+        );
+        ok &= XsltDeclarations.TryCompileGlobalContents(
+            origin,
+            modules,
+            compiling,
+            planned,
+            withFunctions,
+            problems,
+            out var withContents,
+            registry
+        );
+        if (!ok || problems.HasProblems)
+        {
+            return null;
+        }
+
+        return new Compiled(withContents, planned, compiling);
+    }
+
+    private static bool TryLoadPrincipal(
+        Request request,
+        ModuleLoader loader,
+        Problems problems,
+        out List<XPathNode> principal,
+        out string? systemId,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        principal = [];
+        systemId = null;
+        XPathNode root;
+        if (request.StylesheetNode is { } node)
+        {
+            root = node;
+            systemId = node.BaseUri()?.OriginalString;
+        }
+        else
+        {
+            var reference = new ModuleReference(ModuleKind.XsltInclude, request.StylesheetLocation!, null, default);
+            if (!loader.TryLoad(in reference, cancellationToken, out var loaded, out var problem))
+            {
+                problems.Add(in problem);
+                return false;
+            }
+
+            root = loaded.Root;
+            systemId = loaded.SystemId;
+        }
+
+        var element = root.Node.Kind == XmlNodeKind.Element ? root.Node : root.Node.FirstChild;
+        while (!element.IsEmpty && element.Kind != XmlNodeKind.Element)
+        {
+            element = element.NextSibling;
+        }
+
+        if (
+            element.IsEmpty
+            || !(XsltElementReader.IsXslt(element, "stylesheet") || XsltElementReader.IsXslt(element, "transform"))
+        )
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    "The stylesheet root element is neither xsl:stylesheet nor xsl:transform.",
+                    new DocumentLocation(systemId, 1, 1)
+                )
+            );
+            return false;
+        }
+
+        for (var child = element.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (child.Kind == XmlNodeKind.Element)
+            {
+                principal.Add(new XPathNode(child));
+            }
+        }
+
+        return true;
+    }
+
+    private XdmSequence? Run(
+        Request request,
+        Compiled compiled,
+        IResourceResolver resolver,
+        XPathEvaluationContext context,
+        Problems problems
+    )
+    {
+        var tables = compiled.Tables;
+        var plan = compiled.Plan;
+        var binding = compiled.Binding;
+        var cancellationToken = context.CancellationToken;
+        var collector = new ValidationIssueCollector(_limits);
+        var events = new IssueMapper(collector, null);
+        using var run = binding.BeginRun(new QueryResources(resolver, _limits), cancellationToken);
+        var source = request.SourceNode;
+        var focus = source is { } sourceNode ? new QueryFocus(sourceNode, 1, 1) : default;
+        var document = source is { } documentNode ? documentNode : default;
+        var names = new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
+        var embedded = new EmbeddedContent(names)
+        {
+            GlobalContents = tables.GlobalContents,
+            CancellationToken = cancellationToken,
+        };
+        var binder = new SlotBinder(plan, run, focus, problems, embedded);
+        foreach (var parameter in request.Parameters)
+        {
+            _ = binder.SetParameterValue(parameter.Key, parameter.Value);
+        }
+
+        if (run is XPathQueryRun xpathRun)
+        {
+            xpathRun.WorkBudget = context.WorkBudget ?? new EvaluationBudget(EvaluationBudgetUnits).Work;
+        }
+
+        XsltRunWiring.Attach(
+            tables,
+            run,
+            binder,
+            new PatternMatcher(binding),
+            binding,
+            assertions: false,
+            new EvaluationMessages(collector),
+            warn: null,
+            cancellationToken
+        );
+        _ = events;
+        _ = document;
+        if (run is not IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Templates: { } caller } })
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.XsltUnsupported,
+                    "The run cannot apply templates.",
+                    default
+                )
+            );
+            return null;
+        }
+
+        if (
+            tables.GlobalContextItem is { } contextItem
+            && source is { } item
+            && !contextItem.TryMatch(in item, out var mismatch)
+        )
+        {
+            problems.Add(
+                new SchematronProblem(mismatch.Code, mismatch.Message, mismatch.Location, mismatch.Constraint)
+            );
+            return null;
+        }
+
+        var frame = new XsltFrame(run, cancellationToken) { Focus = focus };
+        var items = new ItemSequenceSink(names);
+        var entry = new EntryExecutable(request, caller, tables.Templates);
+        var status = ElementConstruction.ConstructDocument(frame, items, default, entry);
+        if (status == QueryStatus.Problem)
+        {
+            problems.Add(frame.TakeProblem());
+            return null;
+        }
+
+        foreach (var issue in collector.ToResult().Issues)
+        {
+            problems.Add(new SchematronProblem(issue.Code, issue.Message, issue.Location, issue.Constraint));
+        }
+
+        return problems.HasProblems ? null : items.Result;
+    }
+
+    // The sequence constructor that stands for the stylesheet: the initial template, or the template rules of the initial mode over the source node.
+    private sealed class EntryExecutable : XsltExecutable
+    {
+        private readonly Request _request;
+        private readonly XsltTemplateCaller _caller;
+        private readonly XsltTemplateTable _table;
+
+        internal EntryExecutable(Request request, XsltTemplateCaller caller, XsltTemplateTable table)
+        {
+            _request = request;
+            _caller = caller;
+            _table = table;
+        }
+
+        internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
+        {
+            var location = default(DocumentLocation);
+            if (_request.InitialTemplate is { } name)
+            {
+                if (!_table.TryGet(in name, out var template))
+                {
+                    return frame.Fail(
+                        new SchematronProblem(
+                            SchematronDiagnosticCodes.EvaluationFailed,
+                            $"The stylesheet has no named template '{name.LocalName}' (XTDE0040).",
+                            location,
+                            "XTDE0040"
+                        )
+                    );
+                }
+
+                return _caller.TryCall(template, frame, sink, []);
+            }
+
+            var node = _request.SourceNode!.Value;
+            using var items = new ItemBuffer(1);
+            items.Item(XdmItem.FromNode(in node));
+            return _caller.TryApply(frame, sink, items, null, [], location, _request.InitialMode);
+        }
+    }
+
+    private sealed class Compiled
+    {
+        internal Compiled(XsltModuleTables tables, ScopePlan plan, IQueryBinding binding)
+        {
+            Tables = tables;
+            Plan = plan;
+            Binding = binding;
+        }
+
+        internal XsltModuleTables Tables { get; }
+
+        internal ScopePlan Plan { get; }
+
+        internal IQueryBinding Binding { get; }
+    }
+
+    private sealed class Request
+    {
+        private Request() { }
+
+        internal string? StylesheetLocation { get; private set; }
+
+        internal XPathNode? StylesheetNode { get; private set; }
+
+        internal XPathNode? SourceNode { get; private set; }
+
+        internal string InitialMode { get; private set; } = XsltModes.Default;
+
+        internal XPathQName? InitialTemplate { get; private set; }
+
+        internal List<KeyValuePair<string, XdmSequence>> Parameters { get; } = [];
+
+        internal static Request Read(XdmMap map)
+        {
+            var request = new Request();
+            foreach (var entry in map.Entries())
+            {
+                if (!entry.Key.TryGetString(out var key) || key is null)
+                {
+                    continue;
+                }
+
+                var value = entry.Value;
+                switch (key)
+                {
+                    case "stylesheet-location":
+                        request.StylesheetLocation = ReadString(key, in value);
+                        break;
+                    case "stylesheet-node":
+                        request.StylesheetNode = ReadNode(key, in value);
+                        break;
+                    case "source-node":
+                        request.SourceNode = ReadNode(key, in value);
+                        break;
+                    case "initial-mode":
+                        request.InitialMode = XsltModes.KeyOf(ReadName(key, in value));
+                        break;
+                    case "initial-template":
+                        request.InitialTemplate = ReadName(key, in value);
+                        break;
+                    case "delivery-format":
+                        if (!string.Equals(ReadString(key, in value), "document", StringComparison.Ordinal))
+                        {
+                            throw TransformErrors.InvalidOptions("Only the delivery format 'document' is supported.");
+                        }
+
+                        break;
+                    case "stylesheet-params":
+                        request.ReadParameters(in value);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            request.Check();
+            return request;
+        }
+
+        private void Check()
+        {
+            if (StylesheetLocation is null == StylesheetNode is null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "Exactly one of the options 'stylesheet-location' and 'stylesheet-node' is required."
+                );
+            }
+
+            if (InitialTemplate is null && SourceNode is null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "One of the options 'source-node' and 'initial-template' is required."
+                );
+            }
+        }
+
+        private void ReadParameters(in XdmSequence value)
+        {
+            if (!XdmMap.TryRead(in value, out var map))
+            {
+                throw TransformErrors.InvalidOptions("The option 'stylesheet-params' must be a map.");
+            }
+
+            foreach (var entry in map!.Entries())
+            {
+                var name = ReadName("stylesheet-params", XdmSequence.Create(entry.Key));
+                if (name.NamespaceName.Length > 0)
+                {
+                    throw TransformErrors.InvalidOptions("A stylesheet parameter with a namespace is not supported.");
+                }
+
+                Parameters.Add(new KeyValuePair<string, XdmSequence>(name.LocalName, entry.Value));
+            }
+        }
+
+        private static string ReadString(string key, in XdmSequence value) =>
+            value.Count == 1 && value[0].TryGetString(out var text) && text is not null
+                ? text
+                : throw TransformErrors.InvalidOptions($"The option '{key}' must be a string.");
+
+        private static XPathNode ReadNode(string key, in XdmSequence value) =>
+            value.Count == 1 && value[0].TryGetNode(out var node)
+                ? node
+                : throw TransformErrors.InvalidOptions($"The option '{key}' must be one node.");
+
+        private static XPathQName ReadName(string key, in XdmSequence value)
+        {
+            if (value.Count == 1 && value[0].TryGetQName(out var qname) && qname is not null)
+            {
+                return new XPathQName(qname.Name.NamespaceName ?? string.Empty, qname.Name.LocalName);
+            }
+
+            var text = ReadString(key, in value);
+            if (text.StartsWith("Q{", StringComparison.Ordinal))
+            {
+                var end = text.AsSpan().IndexOf('}');
+                if (end > 1 && end < text.Length - 1)
+                {
+                    return new XPathQName(text.Substring(2, end - 2), text.Substring(end + 1));
+                }
+            }
+
+            return text.AsSpan().IndexOf(':') >= 0
+                ? throw TransformErrors.InvalidOptions(
+                    $"The option '{key}' needs a name without a prefix or an EQName."
+                )
+                : new XPathQName(string.Empty, text);
+        }
+    }
+
+    private sealed class Problems : IProblemSink
+    {
+        private readonly List<SchematronProblem> _items = [];
+
+        internal bool HasProblems => _items.Count > 0;
+
+        public void Add(in SchematronProblem problem) => _items.Add(problem);
+
+        internal string Describe(string headline)
+        {
+            var text = new StringBuilder(headline);
+            for (var i = 0; i < _items.Count && i < 5; i++)
+            {
+                _ = text.Append("; ").Append(_items[i].Code).Append(": ").Append(_items[i].Message);
+            }
+
+            return text.Append('.').ToString();
+        }
+    }
+}

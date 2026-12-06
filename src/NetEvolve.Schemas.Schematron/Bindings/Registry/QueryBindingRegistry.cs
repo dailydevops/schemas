@@ -70,6 +70,17 @@ internal sealed class QueryBindingRegistry
             new XPathQueryBinding("xslt3", allowsXsltInstructions: true, extension: extension),
         ]);
 
+    /// <summary>Looks up a binding by its name, without regard to case.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="binding">The binding when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when the name is registered.</returns>
+    internal bool TryGet(string name, out IQueryBinding binding)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        return _bindings.TryGetValue(name, out binding!);
+    }
+
     /// <summary>Resolves the binding named by <paramref name="schema"/>; on failure <paramref name="problem"/> is set.</summary>
     /// <remarks>
     /// The problem location is the start of the <c>schema</c> element: the Xml package delivers positions on start tags only,

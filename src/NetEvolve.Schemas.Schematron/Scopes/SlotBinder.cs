@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// Binds the variables of one run lazily and demand-driven (design #150 EP-5): a slot is evaluated at its first read, once per run
@@ -37,6 +38,7 @@ internal sealed class SlotBinder : ISlotBinder
     private readonly IEmbeddedContent? _embedded;
     private readonly VariableSlot?[] _declarations;
     private readonly string?[] _external;
+    private XdmSequence?[]? _externalValues;
     private readonly int[] _stamps;
     private readonly byte[] _states;
     private readonly List<(int Slot, SchematronProblem Problem)> _deferred = [];
@@ -97,6 +99,28 @@ internal sealed class SlotBinder : ISlotBinder
             if (declaration.IsParameter && string.Equals(declaration.Name, name, StringComparison.Ordinal))
             {
                 _external[declaration.Slot] = value;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gives a global parameter a caller value that is a sequence (the <c>stylesheet-params</c> of <c>fn:transform</c>).</summary>
+    /// <param name="name">The name of the parameter as the stylesheet writes it.</param>
+    /// <param name="value">The value.</param>
+    /// <returns><see langword="true"/> when the plan has a global parameter of that name.</returns>
+    internal bool SetParameterValue(string name, in XdmSequence value)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        for (var i = 0; i < _plan.Globals.Count; i++)
+        {
+            var declaration = _plan.Globals[i];
+            if (declaration.IsParameter && string.Equals(declaration.Name, name, StringComparison.Ordinal))
+            {
+                _externalValues ??= new XdmSequence?[_plan.SlotCount];
+                _externalValues[declaration.Slot] = value.Materialize();
                 return true;
             }
         }
@@ -318,7 +342,12 @@ internal sealed class SlotBinder : ISlotBinder
             }
         }
 
-        if (_external[slot] is { } literal)
+        if (_externalValues?[slot] is { } supplied && _run is IXsltFunctionRun valueRun)
+        {
+            valueRun.SetValue(slot, in supplied);
+            Mark(slot, Bound);
+        }
+        else if (_external[slot] is { } literal)
         {
             if (declaration.DeclaredType is { } type && _run is IParameterRun typed)
             {

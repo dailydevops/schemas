@@ -4,7 +4,10 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 using System;
 using System.IO;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetEvolve.Schemas;
+using NetEvolve.Schemas.Schematron.Xslt.Transform;
+using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>Registers Schematron validators as lazily compiled singletons, plain or keyed.</summary>
 /// <remarks>
@@ -78,5 +81,23 @@ public static class SchematronValidatorServiceCollectionExtensions
             configure?.Invoke(provider, key, builder);
             return builder.Build();
         });
+    }
+
+    /// <summary>
+    /// Registers the XSLT stylesheet runner of the Schematron package as the <see cref="IXPathTransformProvider"/> that serves
+    /// <c>fn:transform</c>, as a singleton with <c>TryAdd</c> semantics: an existing registration is kept.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same <paramref name="services"/> instance.</returns>
+    /// <remarks>
+    /// The host assigns the resolved provider to <see cref="XPathHostSlots.Transform"/> of the evaluation context. The provider loads a
+    /// stylesheet only through the resource resolver of that context, which denies every resource until the host configures one.
+    /// </remarks>
+    public static IServiceCollection AddXPathTransformProvider(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        services.TryAddSingleton<IXPathTransformProvider>(static _ => new XsltStylesheetRunner());
+        return services;
     }
 }

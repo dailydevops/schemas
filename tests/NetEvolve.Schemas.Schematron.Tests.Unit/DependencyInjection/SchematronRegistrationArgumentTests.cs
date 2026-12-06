@@ -73,7 +73,7 @@ public class SchematronRegistrationArgumentTests
     }
 
     [Test]
-    public async Task Extensions_AreStaticInPlatformNamespace_WithExactlyThePlainAndKeyedMethods()
+    public async Task Extensions_AreStaticInPlatformNamespace_WithThePlainKeyedAndTransformProviderMethods()
     {
         var extensions = typeof(SchematronValidatorServiceCollectionExtensions);
         var methods = extensions.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
@@ -82,7 +82,7 @@ public class SchematronRegistrationArgumentTests
         await Assert.That(extensions.Namespace).IsEqualTo("Microsoft.Extensions.DependencyInjection");
         await Assert
             .That(methods.Select(m => m.Name).OrderBy(name => name, StringComparer.Ordinal))
-            .IsEquivalentTo(["AddKeyedSchematronValidator", "AddSchematronValidator"]);
+            .IsEquivalentTo(["AddKeyedSchematronValidator", "AddSchematronValidator", "AddXPathTransformProvider"]);
         foreach (var method in methods)
         {
             await Assert.That(method.ReturnType).IsEqualTo(typeof(IServiceCollection));

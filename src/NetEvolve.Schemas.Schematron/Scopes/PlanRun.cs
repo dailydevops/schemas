@@ -9,7 +9,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// <summary>The state of one planning pass: the names visible at the current position, indexed by slot.</summary>
 internal sealed class PlanRun
 {
-    private readonly SchematronSchema _schema;
+    private readonly XsltOrigin _schema;
     private readonly IQueryBinding _binding;
     private readonly IProblemSink _problems;
     private readonly IReadOnlyList<GlobalDeclaration> _globals;
@@ -18,7 +18,7 @@ internal sealed class PlanRun
     private bool _ok = true;
 
     internal PlanRun(
-        SchematronSchema schema,
+        XsltOrigin schema,
         IQueryBinding binding,
         IProblemSink problems,
         IReadOnlyList<GlobalDeclaration> globals,

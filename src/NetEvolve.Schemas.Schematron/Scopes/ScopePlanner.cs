@@ -44,7 +44,7 @@ internal static class ScopePlanner
     /// <param name="hoistPatternLets"><see langword="true"/> to plan the pattern-level lets as schema-level lets (#615).</param>
     /// <returns><see langword="true"/> when no problem was reported.</returns>
     internal static bool TryPlan(
-        SchematronSchema schema,
+        XsltOrigin schema,
         PhaseSelection selection,
         IQueryBinding binding,
         IProblemSink problems,
@@ -62,7 +62,7 @@ internal static class ScopePlanner
     /// <param name="hoistPatternLets"><see langword="true"/> to plan the pattern-level lets as schema-level lets (#615).</param>
     /// <returns><see langword="true"/> when no problem was reported.</returns>
     internal static bool TryPlan(
-        SchematronSchema schema,
+        XsltOrigin schema,
         PhaseSelection selection,
         IReadOnlyList<GlobalDeclaration> globals,
         IQueryBinding binding,

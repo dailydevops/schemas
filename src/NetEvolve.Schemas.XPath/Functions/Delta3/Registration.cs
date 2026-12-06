@@ -42,5 +42,6 @@ internal static class Registration
         builder.Add(new SerializeFunction(withParameters: true));
         builder.Add(new EnvironmentFunction(all: false));
         builder.Add(new EnvironmentFunction(all: true));
+        builder.Add(new TransformFunction());
     }
 }

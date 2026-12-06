@@ -103,6 +103,7 @@ public class BuiltInSignatureCoverageTests
         "Delta3|fn:serialize#1-1",
         "Delta3|fn:serialize#2-2",
         "Delta3|fn:tail#1-1",
+        "Delta3|fn:transform#1-1",
         "Documents|fn:collection#0-1",
         "Documents|fn:doc#1-1",
         "Documents|fn:doc-available#1-1",

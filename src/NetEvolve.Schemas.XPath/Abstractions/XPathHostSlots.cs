@@ -33,6 +33,9 @@ public sealed class XPathHostSlots
     /// <summary>Gets or sets the provider that resolves a key by name and value.</summary>
     public IXPathKeyProvider? Keys { get; set; }
 
+    /// <summary>Gets or sets the provider that runs the XSLT transformation of <c>fn:transform</c>.</summary>
+    public IXPathTransformProvider? Transform { get; set; }
+
     /// <summary>
     /// Gets or sets the state of the current run, which a host function reaches through <c>invocation.Context.Host.HostState</c>. A
     /// compiled expression is shared by concurrent runs, so a registered host function holds only immutable data and reads the state of
@@ -61,6 +64,7 @@ public sealed class XPathHostSlots
         RegexGroups = null;
         DecimalFormats = null;
         Keys = null;
+        Transform = null;
         HostState = null;
         Trace = null;
         Documents = null;
