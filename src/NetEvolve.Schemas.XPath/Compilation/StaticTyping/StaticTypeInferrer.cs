@@ -23,7 +23,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>Limitation: an occurrence above one is not checked, because a static type keeps only five occurrences; the dynamic check stays.</para>
 /// </remarks>
-internal sealed class StaticTypeInferrer : SyntaxVisitor<StaticType>
+internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
 {
     private static readonly XdmTypeId AnyAtomic = XdmTypes.Get("anyAtomicType");
 
