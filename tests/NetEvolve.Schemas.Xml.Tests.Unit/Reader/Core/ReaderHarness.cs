@@ -19,11 +19,12 @@ internal static class ReaderHarness
         int chunkSize = 0,
         IXmlDoctypeHandler? doctype = null,
         IXmlEntityInputStack? stack = null,
-        XmlNameTable? names = null
+        XmlNameTable? names = null,
+        bool allowXml11 = false
     )
     {
         limits ??= XmlReaderLimits.Default;
-        using var parser = new XmlParser(limits, doctype, stack);
+        using var parser = new XmlParser(limits, doctype, stack, allowXml11);
         var sink = new RecordingXmlSink(names ?? new SpanInterningNameTable(limits.MaxDistinctNames));
         var status = XmlReadStatus.NeedMoreData;
         foreach (var (chunk, isFinal) in Chunks(xml, split, chunkSize))

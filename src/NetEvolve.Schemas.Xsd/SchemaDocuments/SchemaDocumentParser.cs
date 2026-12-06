@@ -24,7 +24,7 @@ internal static class SchemaDocumentParser
     // A schema document may also declare XML 1.1; it is read by the XML 1.0 rules (#861).
     private static readonly XmlReaderOptions ReaderOptions = XmlReaderOptions
         .Default.WithDtdProcessing(true)
-        .WithAllowXml11Declaration(true);
+        .WithXml11Processing(true);
 
     /// <summary>Parses a schema document given as characters.</summary>
     /// <param name="schema">The document.</param>

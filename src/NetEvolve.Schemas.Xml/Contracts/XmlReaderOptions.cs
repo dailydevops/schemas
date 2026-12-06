@@ -13,7 +13,7 @@ public sealed class XmlReaderOptions
     private XmlReaderLimits _limits = XmlReaderLimits.Default;
     private DtdValidationOptions? _externalAccess;
     private string? _baseUri;
-    private bool _allowXml11Declaration;
+    private bool _xml11Processing;
     private bool _xmlId;
     private bool _recordDeclarationFacts;
     private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
@@ -93,12 +93,14 @@ public sealed class XmlReaderOptions
     public string? BaseUri => _baseUri;
 #pragma warning restore CA1056
 
-    /// <summary>Gets a value indicating whether the version <c>1.1</c> in the XML declaration is accepted; <see langword="false"/> by default, which rejects it with <see cref="XmlErrorCodes.XML0010"/>.</summary>
+    /// <summary>Gets a value indicating whether XML 1.1 is processed; <see langword="false"/> by default, which rejects the version <c>1.1</c> in the XML declaration with <see cref="XmlErrorCodes.XML0010"/>.</summary>
     /// <remarks>
-    /// Internal, for schema documents (#861): the document is read by the XML 1.0 rules, so a document that uses XML 1.1
-    /// only through its declaration reads. XML 1.1 itself (#62) is not supported. Honored by <see cref="Reader.Pipeline.XmlPipelineReader"/>.
+    /// With the option on, the declaration <c>version="1.1"</c> is accepted and the document reports <see cref="XmlTree.Version"/>
+    /// <c>1.1</c>; every other version except <c>1.0</c> is still <see cref="XmlErrorCodes.XML0010"/>. A U+0085 or U+2028 inside the
+    /// XML declaration is <see cref="XmlErrorCodes.XML0002"/> (XML 1.1, section 2.11). Limitation (#62): so far only the declaration
+    /// is handled; the content of a version 1.1 document is still read by the XML 1.0 rules, and Namespaces in XML 1.1 (#63) are not supported.
     /// </remarks>
-    internal bool AllowXml11Declaration => _allowXml11Declaration;
+    public bool Xml11Processing => _xml11Processing;
 
     /// <summary>Gets a value indicating whether the declaration parser records the location of each declaration and the parse-time facts of design #122, D4.</summary>
     /// <remarks>Internal; the validating pipeline asks for them (#608). Off by default, so a plain read does not pay for them. Takes effect only with <see cref="DtdProcessing"/>.</remarks>
@@ -115,13 +117,13 @@ public sealed class XmlReaderOptions
         return copy;
     }
 
-    /// <summary>Returns a copy with another <see cref="AllowXml11Declaration"/>.</summary>
+    /// <summary>Returns a copy with another <see cref="Xml11Processing"/>.</summary>
     /// <param name="value"><see langword="true"/> to accept the version <c>1.1</c>.</param>
     /// <returns>The new options.</returns>
-    internal XmlReaderOptions WithAllowXml11Declaration(bool value)
+    public XmlReaderOptions WithXml11Processing(bool value)
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
-        copy._allowXml11Declaration = value;
+        copy._xml11Processing = value;
 
         return copy;
     }

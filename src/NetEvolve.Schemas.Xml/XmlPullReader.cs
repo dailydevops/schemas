@@ -91,6 +91,14 @@ public sealed class XmlPullReader : IDisposable
     /// <summary>Gets <see cref="Value"/> as characters; valid until the next <see cref="Read"/>.</summary>
     public ReadOnlySpan<char> ValueSpan => Current is { } entry ? _queue.Slice(entry.Start, entry.Length) : default;
 
+    /// <summary>Gets the XML version of the <see cref="XmlEventKind.StartDocument"/> event: the declared version, <c>1.0</c> without a declaration; an empty string at any other event.</summary>
+    public string Version =>
+        Current is { Kind: XmlEventKind.StartDocument } entry
+            ? entry.Length == 0
+                ? "1.0"
+                : _queue.Slice(entry.Start, entry.Length).ToString()
+            : string.Empty;
+
     /// <summary>Gets the declared encoding of the <see cref="XmlEventKind.StartDocument"/> event, an empty string when none.</summary>
     public string Encoding =>
         Current is { Kind: XmlEventKind.StartDocument } entry

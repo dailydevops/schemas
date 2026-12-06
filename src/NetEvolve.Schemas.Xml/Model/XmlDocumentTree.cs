@@ -60,6 +60,7 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly IReadOnlyList<XmlUnparsedEntity> _unparsedEntities;
     private readonly IReadOnlyList<XmlNotation> _notations;
     private readonly IReadOnlyList<string> _parsedEntityNames;
+    private readonly string _version;
     private readonly (int Start, string? Uri)[]? _entityBases; // ascending start rows; a null URI is the document
     private readonly bool _hasXmlBase;
     private readonly XmlSymbol _xmlBaseLocal;
@@ -92,10 +93,12 @@ public sealed class XmlDocumentTree : XmlTree
         XmlNotation[] notations,
         string[] parsedEntityNames,
         (int Start, string? Uri)[]? entityBases = null,
-        Uri? baseUri = null
+        Uri? baseUri = null,
+        string version = "1.0"
     )
     {
         _baseUri = baseUri;
+        _version = version;
         _entityBases = entityBases;
         _nameTable = names;
         _kinds = kinds;
@@ -135,6 +138,9 @@ public sealed class XmlDocumentTree : XmlTree
 
     /// <inheritdoc />
     public override IReadOnlyList<string> ParsedEntityNames => _parsedEntityNames;
+
+    /// <inheritdoc />
+    public override string Version => _version;
 
     /// <summary>Gets the source position recorded for a node.</summary>
     /// <param name="index">The node index, see <see cref="XmlNode.Index"/>.</param>
