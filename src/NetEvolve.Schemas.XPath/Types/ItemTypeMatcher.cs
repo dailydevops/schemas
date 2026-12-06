@@ -202,7 +202,9 @@ internal readonly struct ItemTypeMatcher
 
         if (function is XdmMap map)
         {
-            return map.AllMatch(XdmTypes.Get("anyAtomicType"), result, annotations);
+            // A key that is not in the map gives the empty sequence, so the result type of the test has to admit it.
+            return result.Matches(default, annotations)
+                && map.AllMatch(XdmTypes.Get("anyAtomicType"), result, annotations);
         }
 
         var array = (XdmArray)function;
