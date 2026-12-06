@@ -1,0 +1,110 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Library.Exslt;
+
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron;
+using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
+
+/// <summary>The EXSLT Dynamic module (#68): the functions run through the opt-in switch of <c>xsl:evaluate</c>.</summary>
+public class ExsltDynamicTests
+{
+    private const string SystemId = "file:///schemas/rules.sch";
+    private const string Dyn = "<ns prefix=\"dyn\" uri=\"http://exslt.org/dynamic\"/>";
+    private const string Instance = "<a><b>3</b><b>1</b><b>2</b></a>";
+    private static readonly SchematronCompileOptions Enabled = new(allowDynamicEvaluation: true);
+
+    private static string Schema(string binding, string test) =>
+        Wrap(
+            $"{Dyn}<pattern><rule context=\"a\"><assert test=\"{test}\">failed</assert></rule></pattern>",
+            $" queryBinding=\"{binding}\""
+        );
+
+    private static ValidationResult Run(string test, string instance, SchematronCompileOptions? options)
+    {
+        var validator = SchemaValidator
+            .ForSchematron(Schema("exslt", test).AsSpan(), SystemId, options ?? new SchematronCompileOptions())
+            .Build();
+        return Validate(validator, instance);
+    }
+
+    [Test]
+    [Arguments("dyn:evaluate('count(b)') = 3")]
+    [Arguments("dyn:evaluate('b[2]') = '1'")]
+    [Arguments("dyn:evaluate('1 + 2') = 3")]
+    [Arguments("string-join(dyn:map(b, 'string(. * 2)'), ',') = '6,2,4'")]
+    [Arguments("count(dyn:map(b, '..')) = 3")]
+    [Arguments("count(dyn:map((), '.')) = 0")]
+    [Arguments("dyn:sum(b, '.') = 6")]
+    [Arguments("dyn:sum(b, '. * 2') = 12")]
+    [Arguments("dyn:sum((), '.') = 0")]
+    [Arguments("dyn:min(b, '.') = 1")]
+    [Arguments("dyn:max(b, '.') = 3")]
+    [Arguments("string(dyn:min((), '.')) = 'NaN'")]
+    [Arguments("string(dyn:max((), '.')) = 'NaN'")]
+    [Arguments("string(dyn:max(b, 'if (. = 1) then \"x\" else .')) = 'NaN'")]
+    public async Task Dynamic_Function_ReturnsTheExsltResult(string test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+
+        var result = Run(test, Instance, Enabled);
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Closure_FollowsTheExpressionToTheFixedPoint()
+    {
+        var result = Run("count(dyn:closure(b, 'b')) = 2", "<a><b><b><b/></b></b></a>", Enabled);
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task Closure_OfACycle_ReturnsEachNodeOnce()
+    {
+        var result = Run("count(dyn:closure(b, '(., ..)')) = 2", "<a><b/></a>", Enabled);
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    [Arguments("dyn:evaluate('1')")]
+    [Arguments("count(dyn:map(b, '.'))")]
+    [Arguments("dyn:sum(b, '.')")]
+    [Arguments("dyn:min(b, '.')")]
+    [Arguments("dyn:max(b, '.')")]
+    [Arguments("count(dyn:closure(b, '.'))")]
+    public async Task Dynamic_Function_WithTheSwitchOff_RaisesTheDisabledError(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 1", Instance, null);
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains("dynamic evaluation is disabled");
+    }
+
+    [Test]
+    public async Task Dynamic_Function_BeyondTheLengthLimit_RaisesAnError()
+    {
+        var result = Run("dyn:evaluate('count(b) + 0') = 3", Instance, new(true, maxDynamicExpressionLength: 5));
+
+        await Assert.That(Describe(result)).Contains("NES3301").And.Contains("limit");
+    }
+
+    [Test]
+    public async Task Dynamic_Function_WithAnInvalidExpression_RaisesAnError()
+    {
+        var result = Run("dyn:evaluate('count(') = 3", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES3301");
+    }
+
+    [Test]
+    public async Task Dynamic_Function_UnderOtherBinding_IsUnavailable()
+    {
+        var failure = BuildFailure(Schema("xslt", "dyn:evaluate('1') = 1"));
+
+        await Assert.That(failure.Message).Contains("dyn:evaluate");
+    }
+}
