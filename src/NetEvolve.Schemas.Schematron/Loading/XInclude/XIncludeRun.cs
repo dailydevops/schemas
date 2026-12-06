@@ -802,7 +802,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     // The xpointer addresses the acquired infoset: the resource after its own includes are processed (XInclude 1.0, 4.2).
     private bool Acquire(XmlNode document, string systemId, out XmlNode acquired)
     {
-        _ = Uri.TryCreate(systemId, UriKind.Absolute, out var documentUri);
+        var documentUri = UriReference.TryCreateAbsolute(systemId);
         using var run = new XIncludeRun(_owner, _problems, systemId, documentUri, _cancellationToken);
         return run.Run(document, out acquired, _path);
     }
@@ -888,7 +888,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         content = content.WithLang(sourceLang);
         _stack.Add(systemId is null ? content : content.WithBase(systemId));
         _includingLang = includingLang;
-        _includingBase = Uri.TryCreate(parentBase, UriKind.Absolute, out var including) ? including : null;
+        _includingBase = UriReference.TryCreateAbsolute(parentBase);
         _base = systemId;
         _documentBase = _stack.Count;
         if (!_positionFixed)
@@ -1004,7 +1004,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     // XInclude 4.5.5: the xml:base of included content is relative to the including document where possible.
     private string RelativeToIncluding(string absolute)
     {
-        if (_includingBase is null || !Uri.TryCreate(absolute, UriKind.Absolute, out var target))
+        if (_includingBase is null || UriReference.TryCreateAbsolute(absolute) is not { } target)
         {
             return absolute;
         }
