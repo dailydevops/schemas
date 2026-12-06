@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Types.StaticTypes;
 using static StaticTypeCatalog;
 
 /// <summary><c>prime</c>, <c>quantifier</c>, union, intersection, and concatenation of sequence types (Formal Semantics, 3.3), and the size cap of a union.</summary>
-public class StaticTypeOperationTests
+internal sealed class StaticTypeOperationTests
 {
     [Test]
     [Arguments("element(a)*", "element(a)")]

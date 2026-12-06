@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Types.StaticTypes;
 using static StaticTypeCatalog;
 
 /// <summary>The subtype relation between sequence types (Formal Semantics, 3.3; XPath 3.1, 2.5.6.2) for the item types other than atomic types.</summary>
-public class StaticItemSubtypeTests
+internal sealed class StaticItemSubtypeTests
 {
     [Test]
     [Arguments("item()", "item()", true)]

@@ -9,7 +9,7 @@ using NetEvolve.Schemas.XPath.Types.StaticTypes;
 /// operations). Each table is a 5 by 5 matrix; a row is the left operand, a column the right operand, in the order
 /// <c>Z</c> (empty), <c>?</c>, <c>1</c>, <c>*</c>, <c>+</c>.
 /// </summary>
-public class StaticOccurrenceTests
+internal sealed class StaticOccurrenceTests
 {
     private static readonly StaticOccurrence[] Order =
     [

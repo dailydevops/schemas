@@ -29,6 +29,12 @@ internal static class StaticTypeCatalog
 
     private static StaticType ParseOccurrence(string name)
     {
+        // A function type whose result is optional ends with the indicator as part of its own name.
+        if (Items.TryGetValue(name, out var whole))
+        {
+            return StaticType.Of(whole, StaticOccurrence.ExactlyOne);
+        }
+
         var last = name[^1];
         var occurrence = last switch
         {

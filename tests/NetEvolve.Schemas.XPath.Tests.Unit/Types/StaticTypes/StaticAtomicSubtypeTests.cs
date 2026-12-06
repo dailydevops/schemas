@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Types.StaticTypes;
 using static StaticTypeCatalog;
 
 /// <summary>The subtype relation for atomic types: the built-in hierarchy, numeric promotion, <c>xs:untypedAtomic</c>, and the types of a schema provider.</summary>
-public class StaticAtomicSubtypeTests
+internal sealed class StaticAtomicSubtypeTests
 {
     private const string Xs = "http://www.w3.org/2001/XMLSchema";
 
