@@ -37,4 +37,9 @@ public class DurationParseBenchmarks
     /// <returns>The parse outcome.</returns>
     [Benchmark]
     public bool ParseDuration() => XsdDuration.Parse(_lexical.AsSpan()).Success;
+
+    /// <summary>Parses the lexical form with the opt-in type, whose common case is the default parse.</summary>
+    /// <returns>The parse outcome.</returns>
+    [Benchmark]
+    public bool ParseBigDuration() => XsdBigDuration.Parse(_lexical.AsSpan()).Success;
 }

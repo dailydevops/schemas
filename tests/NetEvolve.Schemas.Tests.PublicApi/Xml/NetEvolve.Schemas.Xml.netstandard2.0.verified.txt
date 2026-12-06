@@ -855,6 +855,19 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Duration
         public NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind Shape { get; }
         public bool IsSatisfiedBy(System.ReadOnlySpan<char> lexical) { }
     }
+    public readonly struct XsdBigDuration : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration>
+    {
+        public System.Numerics.BigInteger Months { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Decimals.XsdDecimal Seconds { get; }
+        public bool Equals(NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public string ToString(NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind kind) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Contracts.ParseResult<NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration> Parse(System.ReadOnlySpan<char> lexical, NetEvolve.Schemas.Xml.Datatypes.Duration.DurationKind kind = 0) { }
+        public static bool operator !=(NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration left, NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration right) { }
+        public static bool operator ==(NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration left, NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration right) { }
+    }
     public readonly struct XsdDuration : System.IEquatable<NetEvolve.Schemas.Xml.Datatypes.Duration.XsdDuration>
     {
         public long Months { get; }
