@@ -303,6 +303,18 @@ public class XsltUsePackageTests
         );
 
     [Test]
+    public async Task PackageFunction_CannotCallAFunctionOfTheUsingModule()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib) + Fn("mine", "public", "1"),
+            (Lib, "1", Fn("peek", "public", "f:mine($x)"))
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
     public async Task PackageCycle_IsAnError()
     {
         var failure = Fail(
@@ -431,4 +443,163 @@ public class XsltUsePackageTests
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
     }
+
+    [Test]
+    [Arguments("Q{urn:f}one#1")]
+    [Arguments("f:one one#1 f:two#1")]
+    public async Task AcceptWithExpandedNameOrSeveralTokens_MatchesTheNames(string names)
+    {
+        var accept = $"<xsl:accept component=\"function\" names=\"{names}\" visibility=\"hidden\"/>";
+        var failure = Fail(
+            "f:one(1) = 1",
+            Use(Lib, "*", accept),
+            (Lib, "1", Fn("one", "public", "1") + Fn("two", "public", "2"))
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task AcceptOfATemplateByName_HidesIt()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", "<xsl:accept component=\"template\" names=\"f:tpl\" visibility=\"hidden\"/>")
+                + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
+            (Lib, "1", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    [Arguments("<xsl:accept component=\"function\" names=\"f:one#x\" visibility=\"hidden\"/>")]
+    [Arguments("<xsl:accept component=\"function\" names=\"zz:*\" visibility=\"hidden\"/>")]
+    [Arguments("<xsl:accept component=\"function\" names=\"\" visibility=\"hidden\"/>")]
+    [Arguments("<xsl:accept component=\"bogus\" names=\"*\" visibility=\"hidden\"/>")]
+    [Arguments("<xsl:accept component=\"*\" names=\"*\" visibility=\"bogus\"/>")]
+    [Arguments("<xsl:accept component=\"*\" names=\"*\"/>")]
+    [Arguments("<xsl:accept component=\"*\" names=\"*\" visibility=\"hidden\"/><xsl:variable name=\"v\"/>")]
+    public async Task InvalidAccept_IsAnError(string accept)
+    {
+        var failure = Fail("true()", Use(Lib, "*", accept), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task AcceptAbstract_IsUnsupported()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", "<xsl:accept component=\"*\" names=\"*\" visibility=\"abstract\"/>"),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
+    public async Task UsePackageWithoutAName_IsAnError()
+    {
+        var failure = Capture(() =>
+            _ = Builder("true()", "<xsl:use-package/>", out var packages, out var files, PublicAndPrivate)
+                .WithResolver(files)
+                .WithPackageResolver(packages)
+                .BuildNow()
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeMissing);
+    }
+
+    [Test]
+    public async Task ExposeThatRaisesAFinalComponent_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib),
+            (
+                Lib,
+                "1",
+                Fn("one", "final", "1") + "<xsl:expose component=\"function\" names=\"f:one#1\" visibility=\"public\"/>"
+            )
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("<xsl:expose component=\"function\" names=\"f:nothing#1\" visibility=\"public\"/>")]
+    [Arguments("<xsl:expose component=\"function\" names=\"*\" visibility=\"hidden\"/>")]
+    [Arguments("<xsl:expose component=\"function\" names=\"*\"/>")]
+    public async Task InvalidExpose_IsAnError(string expose)
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1", Fn("one", "public", "1") + expose));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task MatchTemplateInAPackage_IsUnsupported()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template match=\"a\"/>"));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    public async Task InvalidVisibilityOfAComponent_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1", Fn("one", "hidden", "1")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task UnknownChildOfUsePackage_IsMisplaced()
+    {
+        var failure = Fail("true()", Use(Lib, "*", "<xsl:variable name=\"v\"/>"), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.ElementMisplaced);
+    }
+
+    [Test]
+    public async Task PackageWhoseNameDiffersFromTheRequestedOne_IsInvalid()
+    {
+        var files = new InMemoryResourceResolver().Add(
+            "file:///pkg0.xsl",
+            Encoding.UTF8.GetBytes(Package("urn:pkg:other", "1", Fn("one", "public", "1")))
+        );
+        var packages = new Packages();
+        packages.Add(Lib, "1", "pkg0.xsl");
+        var builder = PipelineFixture.Builder(
+            Principal(Use(Lib)).Replace("$TEST$", "true()", StringComparison.Ordinal)
+        );
+
+        var failure = Capture(() => _ = builder.WithResolver(files).WithPackageResolver(packages).BuildNow());
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.ModuleInvalid);
+    }
+
+    [Test]
+    public async Task CandidateWithANonNumericVersion_IsAnError()
+    {
+        var files = new InMemoryResourceResolver().Add(
+            "file:///pkg0.xsl",
+            Encoding.UTF8.GetBytes(Package(Lib, "1", Fn("one", "public", "1")))
+        );
+        var packages = new Packages();
+        packages.Add(Lib, "1.x", "pkg0.xsl");
+        var builder = PipelineFixture.Builder(
+            Principal(Use(Lib)).Replace("$TEST$", "true()", StringComparison.Ordinal)
+        );
+
+        var failure = Capture(() => _ = builder.WithResolver(files).WithPackageResolver(packages).BuildNow());
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task SamePackageUsedTwice_IsLoadedOnce() =>
+        await AssertPasses(Build("f:pub(2) = 21", Use(Lib) + Use(Lib, "1.*"), PublicAndPrivate));
 }
