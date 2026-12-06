@@ -173,7 +173,7 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
     }
 
     // ponytail: a nested union member counts as preserve, so its own accepting member is not consulted.
-    private static WhitespaceMode WhiteSpaceOf(SimpleTypeDefinition member)
+    internal static WhitespaceMode WhiteSpaceOf(SimpleTypeDefinition member)
     {
         if (member.Variety == DatatypeVariety.Union)
         {

@@ -173,6 +173,25 @@ var found = annotated.TryGetAnnotation(order, out var annotation);
 
 Here `found` is `true`, `annotation.Validity` is `XsdValidity.Valid`, and the defaulted attribute `priority` is the first attribute of `order`, with the value `3` and `IsSpecified` `false`. `ValidateTree(tree, element)` validates the subtree that starts at one element. The tree path reads schema location hints like the streaming path, and it sees no document type declaration, because the document model keeps none (#731).
 
+### Schema-aware XPath
+
+`ToXPathSchemaProvider()` exposes the named simple types of the compiled schema as an `IXPathSchemaProvider`, so the user-defined atomic types of the XSD work in `cast as`, `castable as`, `instance of`, and as constructor functions. The provider holds the schema set and the datatype assessor only, so it stays collectable with the validator, and every call for the same validator returns the same instance. Register it with `XPathStaticContext.Builder.WithSchemaProvider`.
+
+`ValidateAndQuery` validates a loaded tree and, when the instance is valid, evaluates an XPath 2.0 expression against the annotated tree with the provider registered. An invalid instance is not queried: `IsEvaluated` is `false` and `Value` is empty. The static context argument carries the namespace prefixes of the expression.
+
+```csharp
+var context = XPathStaticContext.Default.ToBuilder().WithNamespace("t", "urn:example:types").Build();
+
+var outcome = validator.ValidateAndQuery(
+    tree,
+    "count(/t:root/t:share[. castable as t:SmallPercent])",
+    context,
+    cancellationToken
+);
+```
+
+Limitations: only named simple types are in scope (the built-in types are resolved by the XPath engine), and the query sees an untyped tree because the evaluator does not read the annotations yet (#791).
+
 ### Compilers older than C# 14
 
 `SchemaValidator.ForXsd()` is a C# 14 extension member. A compiler without extension member syntax calls the public static extension class directly, named `XsdSchemaValidatorExtensions` and declared in the namespace `NetEvolve.Schemas`. It returns the same builder:

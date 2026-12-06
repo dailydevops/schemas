@@ -6,7 +6,9 @@ using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
+using NetEvolve.Schemas.Xsd.XPathSchema;
 using ValidationResult = NetEvolve.Schemas.ValidationResult;
 
 /// <summary>The immutable, thread-safe XSD validator: every input kind of the base class ends in the one core.</summary>
@@ -18,6 +20,7 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
 {
     private readonly IValidationCore _core;
     private readonly TreeValidator _tree;
+    private IXPathSchemaProvider? _xpathProvider;
 
     internal XsdValidator(IValidationCore core, XsdVersion version, ValidationLimits limits, IResourceResolver resolver)
         : base(limits, resolver)
@@ -31,6 +34,16 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
 
     /// <inheritdoc />
     public XsdVersion Version { get; }
+
+    /// <summary>Gets the simple types of the schema as an XPath schema provider; one instance is shared by every caller.</summary>
+    internal IXPathSchemaProvider XPathSchemaProvider =>
+        _xpathProvider
+        ?? Interlocked.CompareExchange(
+            ref _xpathProvider,
+            new XsdXPathSchemaProvider(((ValidationCore)_core).Schema, _core.Assessor),
+            null
+        )
+        ?? _xpathProvider;
 
     /// <inheritdoc />
     public XsdAnnotatedResult ValidateTree(XmlTree document, CancellationToken cancellationToken = default)
