@@ -71,8 +71,8 @@ public class InheritedAttributeTests
         var grandchild = f.Enter(evaluator, table, stack);
 
         await Assert.That(child.Type).IsSameReferenceAs(f.Declared);
-        await Assert.That(grandchild.Type).IsSameReferenceAs(f.Declared);
-        await Assert.That(stack.Inherited.Length).IsEqualTo(0);
+        await Assert.That(grandchild.Type).IsSameReferenceAs(f.Type("a"));
+        await Assert.That(stack.Inherited.Length).IsEqualTo(1);
     }
 
     [Test]
@@ -95,7 +95,7 @@ public class InheritedAttributeTests
     }
 
     [Test]
-    public async Task ANonInheritableAttributeOfTheSameName_HidesTheFartherOneFromTheSubtree()
+    public async Task ANonInheritableAttributeOfTheSameName_DoesNotHideTheFartherOneFromTheSubtree()
     {
         var f = new AlternativeFixture();
         var table = f.Table(Kind)!;
@@ -103,10 +103,11 @@ public class InheritedAttributeTests
         var stack = new InheritedAttributes();
 
         _ = f.Enter(evaluator, table, stack, Attr.Of("kind", "wide", inheritable: true));
-        _ = f.Enter(evaluator, table, stack, Attr.Of("kind", "wide"));
+        var child = f.Enter(evaluator, table, stack, Attr.Of("kind", "wide"));
         var grandchild = f.Enter(evaluator, table, stack);
 
-        await Assert.That(grandchild.Type).IsSameReferenceAs(f.Declared);
+        await Assert.That(child.Type).IsSameReferenceAs(f.Declared);
+        await Assert.That(grandchild.Type).IsSameReferenceAs(f.Type("a"));
     }
 
     [Test]
