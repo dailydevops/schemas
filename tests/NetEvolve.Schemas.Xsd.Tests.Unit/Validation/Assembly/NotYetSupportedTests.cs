@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
@@ -78,8 +79,10 @@ public class NotYetSupportedTests
     }
 
     [Test]
-    public async Task Build_Version11_AnIncludedDocumentWithPrecisionDecimal_Builds()
+    public async Task Build_Version11_AnIncludedDocumentWithPrecisionDecimal_Builds(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var included = AssemblyFixture.WrapSchema(
             "<xs:simpleType name=\"s\"><xs:restriction base=\"xs:precisionDecimal\"/></xs:simpleType>"
         );
@@ -90,7 +93,7 @@ public class NotYetSupportedTests
             .ForXsd()
             .WithResolver(resolver)
             .AddSchema(root.AsMemory(), AssemblyFixture.SchemaId)
-            .BuildAsync(System.Threading.CancellationToken.None);
+            .BuildAsync(cancellationToken);
 
         await Assert.That(validator).IsNotNull();
     }
