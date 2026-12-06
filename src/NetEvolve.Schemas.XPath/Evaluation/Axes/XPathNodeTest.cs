@@ -101,6 +101,9 @@ internal readonly struct XPathNodeTest
             case CommentTest:
                 result = Comment;
                 return true;
+            case NamespaceNodeTest:
+                result = Namespace(null, null);
+                return true;
             case ProcessingInstructionTest pi:
                 result = ProcessingInstruction(pi.Target);
                 return true;

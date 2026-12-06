@@ -1,5 +1,8 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.Paths;
 
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using static PathFixture;
 
@@ -162,6 +165,22 @@ public class PathEvaluationTests
         string context,
         string expected
     ) => await Assert.That(Run(expression, context)).IsEqualTo(expected);
+
+    // XPath 3.0: the principal node kind of the attribute axis is attribute, so namespace-node() cannot match there.
+    [Test]
+    [Arguments("/*/attribute::namespace-node()")]
+    [Arguments("/*/@namespace-node()")]
+    public async Task NamespaceNodeTest_OnTheAttributeAxis_SelectsNothing(string expression)
+    {
+        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V30, out var syntax, out _);
+        var statics = Statics.ToBuilder().WithVersion(XPathVersion.V30).Build();
+        _ = ExpressionCompiler.TryCompile(syntax!, expression, statics, Registry(), out var compiled, out _);
+        using var context = NewContext();
+        context.SetContextItem(XdmItem.FromNode(Node("doc")));
+
+        await Assert.That(compiled).IsNotNull();
+        await Assert.That(Render(compiled!.Evaluate(context))).IsEqualTo("()");
+    }
 
     // The name tests of the same step bind to the name table of each tree separately.
     [Test]
