@@ -93,9 +93,10 @@ public class DifferentialCorpusTests
         await Assert.That(cases.Count).IsEqualTo(ids.Length);
         await Assert.That(report.BaselineRun).IsTrue();
         // The verdicts agree; the issue positions of an invalid schema are a separate, equivalent difference.
-        await Assert
-            .That(report.Failures.Where(f => !f.Contains("(IssuePositions)", StringComparison.Ordinal)))
-            .IsEmpty();
+        var verdictFailures = report
+            .Failures.Where(f => !f.Contains("(IssuePositions)", StringComparison.Ordinal))
+            .ToList();
+        await Assert.That(verdictFailures).IsEmpty().Because(string.Join(" | ", verdictFailures));
     }
 
     [Test]
