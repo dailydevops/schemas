@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Diagnostics;
+using NetEvolve.Schemas.Xsd.Substitution;
 using NetEvolve.Schemas.Xsd.TypeAlternatives;
 
 /// <summary>
@@ -24,10 +25,14 @@ internal static class ElementDeclarationsConsistent
     /// <param name="modelGroup">The model group of the content model, after the references are resolved.</param>
     /// <param name="reporter">The reporter.</param>
     /// <param name="globals">The top-level element declarations by name for the wildcard clause (XSD 1.1), <see langword="null"/> for none.</param>
+    /// <param name="groups">The substitution groups: a particle of a head also stands for the members of its group; <see langword="null"/> for none.</param>
+    /// <param name="abstractMembers">Whether the abstract members of a group count too (XSD 1.1).</param>
     internal static void Check(
         ModelGroup modelGroup,
         XsdIssueReporter reporter,
-        IReadOnlyDictionary<XPathQName, ElementDeclaration>? globals = null
+        IReadOnlyDictionary<XPathQName, ElementDeclaration>? globals = null,
+        SubstitutionGroups? groups = null,
+        bool abstractMembers = false
     )
     {
         ArgumentNullException.ThrowIfNull(modelGroup);
@@ -38,7 +43,8 @@ internal static class ElementDeclarationsConsistent
             modelGroup.Particles.Count
         );
         var wildcards = globals is { Count: > 0 } ? new List<IWildcard>() : null;
-        Walk(modelGroup, modelGroup, types, wildcards, ref visited, reporter, 1);
+        var walk = new SubstitutionContext(groups, abstractMembers);
+        Walk(modelGroup, modelGroup, types, wildcards, ref visited, reporter, 1, walk);
         if (wildcards is { Count: > 0 })
         {
             CheckWildcards(types, wildcards, globals!, reporter);
@@ -78,7 +84,8 @@ internal static class ElementDeclarationsConsistent
         List<IWildcard>? wildcards,
         ref HashSet<ModelGroup>? visited,
         XsdIssueReporter reporter,
-        int depth
+        int depth,
+        SubstitutionContext substitution
     )
     {
         if (depth > NestingLimit.MaxDepth)
@@ -94,18 +101,59 @@ internal static class ElementDeclarationsConsistent
             {
                 case ElementDeclaration element:
                     Compare(element, particle, types, reporter);
+                    CompareMembers(element, particle, types, reporter, substitution);
                     break;
                 case IWildcard wildcard
                     when wildcards is not null && wildcard.ProcessContents != XsdProcessContents.Skip:
                     wildcards.Add(wildcard);
                     break;
                 case ModelGroup nested:
-                    Walk(root, nested, types, wildcards, ref visited, reporter, depth + 1);
+                    Walk(root, nested, types, wildcards, ref visited, reporter, depth + 1, substitution);
                     break;
                 case ModelGroupDefinition definition when (visited ??= [root]).Add(definition.ModelGroup):
                     // Each definition is walked once, which also ends a circular definition; the set exists only once a reference occurs.
-                    Walk(root, definition.ModelGroup, types, wildcards, ref visited, reporter, depth + 1);
+                    Walk(root, definition.ModelGroup, types, wildcards, ref visited, reporter, depth + 1, substitution);
                     break;
+            }
+        }
+    }
+
+    private readonly struct SubstitutionContext
+    {
+        internal SubstitutionContext(SubstitutionGroups? groups, bool abstractMembers)
+        {
+            Groups = groups;
+            AbstractMembers = abstractMembers;
+        }
+
+        internal SubstitutionGroups? Groups { get; }
+
+        internal bool AbstractMembers { get; }
+    }
+
+    // The members of the substitution group of a head can stand where the head does, so they have to agree on the type as well.
+    private static void CompareMembers(
+        ElementDeclaration element,
+        Particle particle,
+        Dictionary<XPathQName, (object Type, TypeTable? Table, DocumentLocation Location)> types,
+        XsdIssueReporter reporter,
+        SubstitutionContext substitution
+    )
+    {
+        if (substitution.Groups is not { } groups || !element.IsGlobal || !groups.TryGetGroup(element, out var members))
+        {
+            return;
+        }
+
+        for (var i = 0; i < members.Count; i++)
+        {
+            if (
+                members[i] is ElementDeclaration member
+                && !ReferenceEquals(member, element)
+                && (substitution.AbstractMembers || !member.IsAbstract)
+            )
+            {
+                Compare(member, particle, types, reporter);
             }
         }
     }
