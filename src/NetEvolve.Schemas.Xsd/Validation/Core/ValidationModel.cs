@@ -517,7 +517,10 @@ internal sealed class ValidationModel
             }
 
             var ids = new List<int> { IdOf(element.Name) };
-            var instances = Substitutions.GetInstanceElements(element);
+            // XSD 1.1: the abstract members belong to the group for the unique particle attribution (cos-nonambig).
+            var instances = AllGroups11
+                ? Substitutions.GetMembers(element)
+                : Substitutions.GetInstanceElements(element);
             for (var i = 0; i < instances.Count; i++)
             {
                 if (!ReferenceEquals(instances[i], element))
@@ -540,7 +543,7 @@ internal sealed class ValidationModel
             var ids = new List<int>(members.Count) { IdOf(element.Name) };
             for (var i = 0; i < members.Count; i++)
             {
-                if (!ReferenceEquals(members[i], element) && !members[i].IsAbstract)
+                if (!ReferenceEquals(members[i], element) && (AllGroups11 || !members[i].IsAbstract))
                 {
                     ids.Add(IdOf(members[i].Name));
                 }

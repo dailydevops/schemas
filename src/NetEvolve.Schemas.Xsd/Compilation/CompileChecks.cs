@@ -261,7 +261,7 @@ internal static class CompileChecks
             };
             if (group is not null)
             {
-                ElementDeclarationsConsistent.Check(group, reporter, globals);
+                ElementDeclarationsConsistent.Check(group, reporter, globals, groups, version == XsdVersion.V11);
             }
         }
     }
