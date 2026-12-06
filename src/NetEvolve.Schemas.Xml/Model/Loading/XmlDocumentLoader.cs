@@ -173,6 +173,18 @@ public static class XmlDocumentLoader
         return LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, cancellationToken);
     }
 
+    // Like LoadFromMemory(ReadOnlyMemory<char>), but the URI is the base URI of the tree only: its document URI stays empty (fn:parse-xml).
+    internal static XmlDocumentTree LoadFromMemoryWithBaseUri(
+        ReadOnlyMemory<char> input,
+        XmlReaderOptions options,
+        Uri? baseUri
+    )
+    {
+        options = WithBaseUri(options, baseUri);
+        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
+        return Build(reader, options, null, baseUri);
+    }
+
     // An absolute base URI is the base of the relative system identifier of the document type declaration.
     internal static XmlReaderOptions WithBaseUri(XmlReaderOptions? options, Uri? baseUri)
     {
@@ -218,10 +230,16 @@ public static class XmlDocumentLoader
     private static void Track(XmlTreeBuilder builder, XmlPipelineReader reader) =>
         builder.EntityBaseUri = () => reader.BaseUri;
 
-    private static XmlDocumentTree Build<TReader>(TReader reader, XmlReaderOptions options, Uri? baseUri)
+    private static XmlDocumentTree Build<TReader>(
+        TReader reader,
+        XmlReaderOptions options,
+        Uri? baseUri,
+        Uri? onlyBaseUri = null
+    )
         where TReader : IXmlReader
     {
         using var builder = NewBuilder(options, baseUri);
+        builder.BaseUri = onlyBaseUri;
         XmlReadStatus status;
         if (options.DtdProcessing || options.XmlId)
         {

@@ -53,6 +53,7 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly XmlPosition[]? _positions; // one entry per element row, in row order
     private readonly int[]? _positionRows; // the element rows of _positions, ascending
     private readonly Uri? _documentUri;
+    private readonly Uri? _baseUri;
     private readonly Dictionary<string, int>? _ids;
     private readonly byte[]? _facts;
     private readonly XmlNameTable _nameTable;
@@ -90,9 +91,11 @@ public sealed class XmlDocumentTree : XmlTree
         XmlUnparsedEntity[] unparsedEntities,
         XmlNotation[] notations,
         string[] parsedEntityNames,
-        (int Start, string? Uri)[]? entityBases = null
+        (int Start, string? Uri)[]? entityBases = null,
+        Uri? baseUri = null
     )
     {
+        _baseUri = baseUri;
         _entityBases = entityBases;
         _nameTable = names;
         _kinds = kinds;
@@ -365,7 +368,7 @@ public sealed class XmlDocumentTree : XmlTree
         // Namespace, attribute, text, comment and processing instruction nodes take the base URI of their parent.
         // The base URI of the top node of an external entity is the URI of the entity (XML 1.0 section 4.2.2); the walk ends there.
         List<string>? chain = null;
-        var result = _documentUri;
+        var result = _documentUri ?? _baseUri;
         for (var current = index; current >= 0; current = _parents[current])
         {
             if (KindOf(current) == XmlNodeKind.Element && FindXmlBase(current) is { } value)

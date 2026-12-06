@@ -1671,6 +1671,7 @@ namespace NetEvolve.Schemas.Xml.Model
     public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlDoctypeDeclarationsSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
     {
         public XmlTreeBuilder(NetEvolve.Schemas.Xml.Contracts.XmlNameTable? names = null, System.Uri? documentUri = null, bool trackPositions = true) { }
+        public System.Uri? BaseUri { get; set; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
         public void AddNotation(NetEvolve.Schemas.Xml.Contracts.XmlNotation notation) { }
         public void AddParsedEntityName(string name) { }
