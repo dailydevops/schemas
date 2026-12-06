@@ -48,5 +48,21 @@ internal static class Registration
         builder.Add(new GenerateIdFunction());
         builder.Add(new Xslt20GenerateIdFunction());
         builder.Add(new KeyFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("name", "xs:string");
+        builder.Declare("local-name", "xs:string");
+        builder.Declare("namespace-uri", "xs:anyURI");
+        builder.Declare("node-name", "xs:QName?");
+        builder.Declare("nilled", "xs:boolean?");
+        builder.Declare("document-uri", "xs:anyURI?");
+        builder.Declare("root", "node()?");
+        builder.Declare("lang", "xs:boolean");
+        builder.Declare("position", "xs:integer");
+        builder.Declare("last", "xs:integer");
+        builder.Declare("string", "xs:string");
+        builder.Declare("data", "xs:anyAtomicType*");
+        builder.Declare("generate-id", "xs:string");
+        builder.Declare("key", "node()*");
     }
 }

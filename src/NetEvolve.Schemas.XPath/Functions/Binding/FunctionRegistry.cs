@@ -35,6 +35,21 @@ internal sealed class FunctionRegistry
         _user = user;
     }
 
+    /// <summary>Gets the built-in functions of the frozen catalog, in no defined order; host and user functions do not count.</summary>
+    public IEnumerable<XPathFunction> BuiltInFunctions
+    {
+        get
+        {
+            foreach (var candidates in _builtIn.Values)
+            {
+                for (var i = 0; i < candidates.Length; i++)
+                {
+                    yield return candidates[i];
+                }
+            }
+        }
+    }
+
     /// <summary>Resolves a function.</summary>
     /// <param name="context">The static context: the language version and the host functions.</param>
     /// <param name="name">The expanded name.</param>

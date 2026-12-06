@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -24,6 +25,9 @@ internal abstract class XPathFunction : XPathHostFunction
     private static readonly XPathParameterType AnyItems = new(XPathItemType.Item, Occurrence.ZeroOrMore);
 
     private readonly XPathParameterType[] _parameters;
+
+    // The declared result types by arity range; empty for a function without a declaration. Copy on write, so a bound copy may share it.
+    private DeclaredResult[] _results = [];
 
     /// <summary>Initializes a new instance of the <see cref="XPathFunction"/> class.</summary>
     /// <param name="name">The expanded name.</param>
@@ -60,6 +64,44 @@ internal abstract class XPathFunction : XPathHostFunction
         var bound = (XPathFunction)MemberwiseClone();
         bound.Collations = scope;
         return bound;
+    }
+
+    /// <summary>Gets the result type that the registration declares for a call with a given number of arguments.</summary>
+    /// <param name="arity">The number of arguments.</param>
+    /// <returns>The declared result type; <see langword="null"/> when the function declares none for this arity, which stands for the pessimistic default <c>item()*</c>.</returns>
+    internal SequenceTypeInfo? DeclaredResult(int arity)
+    {
+        for (var i = _results.Length - 1; i >= 0; i--)
+        {
+            if (arity >= _results[i].MinArity && arity <= _results[i].MaxArity)
+            {
+                return _results[i].Type;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Declares the result type for an arity range; a later declaration wins for an arity that an earlier one covers.</summary>
+    /// <param name="minArity">The smallest number of arguments the declaration covers.</param>
+    /// <param name="maxArity">The largest number of arguments the declaration covers.</param>
+    /// <param name="type">The result type.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The range is empty.</exception>
+    internal void DeclareResult(int minArity, int maxArity, SequenceTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentOutOfRangeException.ThrowIfLessThan(minArity, 0);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxArity, minArity);
+
+        var declared = new DeclaredResult[_results.Length + 1];
+        for (var i = 0; i < _results.Length; i++)
+        {
+            declared[i] = _results[i];
+        }
+
+        declared[declared.Length - 1] = new DeclaredResult(minArity, maxArity, type);
+        _results = declared;
     }
 
     /// <summary>Gets the type expected for an argument.</summary>

@@ -33,6 +33,7 @@ internal sealed class FunctionCatalog
                 var builder = new FunctionCatalogBuilder();
                 for (var i = 0; i < current.Staged.Length; i++)
                 {
+                    builder.BeginGroup();
                     current.Staged[i](builder);
                 }
 

@@ -1,0 +1,52 @@
+namespace NetEvolve.Schemas.XPath.Functions.Binding;
+
+using System;
+using System.Collections.Concurrent;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
+
+/// <summary>
+/// Binds the result types that a registration file declares as sequence type text in the notation of the Functions and Operators
+/// signatures, for example <c>xs:string?</c>, <c>xs:integer*</c>, or <c>xs:numeric?</c>. The text is parsed and bound once and cached.
+/// </summary>
+/// <remarks>The text binds in an XPath 3.1 static context with the <c>xs</c> prefix, so that <c>xs:numeric</c> resolves; a type that is not an atomic or item type of the library raises the static error of the binding.</remarks>
+internal static class DeclaredResultTypes
+{
+    private const string XsNamespace = "http://www.w3.org/2001/XMLSchema";
+
+    private static readonly XPathStaticContext Context = XPathStaticContext
+        .Default.ToBuilder()
+        .WithVersion(XPathVersion.V31)
+        .WithNamespace("xs", XsNamespace)
+        .Build();
+
+    private static readonly ConcurrentDictionary<string, SequenceTypeInfo> Cache = new(StringComparer.Ordinal);
+
+    /// <summary>Binds a result type.</summary>
+    /// <param name="text">The sequence type text.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="ArgumentException"><paramref name="text"/> is <see langword="null"/> or empty.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="text"/> is not a sequence type.</exception>
+    public static SequenceTypeInfo Bind(string text)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(text);
+
+        return Cache.GetOrAdd(text, Parse);
+    }
+
+    private static SequenceTypeInfo Parse(string text)
+    {
+        if (
+            !XPathParser.TryParse($"() instance of {text}".AsSpan(), out var expression, out _)
+            || expression is not InstanceOfExpression instance
+        )
+        {
+            throw new InvalidOperationException($"The declared result type '{text}' is not a sequence type.");
+        }
+
+        return SequenceTypeInfo.Bind(instance.Type, Context);
+    }
+}

@@ -38,5 +38,17 @@ internal static class Registration
         builder.Add(new FalseFunction());
         builder.Add(new BooleanFunction());
         builder.Add(new NotFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("abs", "xs:numeric?");
+        builder.Declare("ceiling", "xs:numeric?");
+        builder.Declare("floor", "xs:numeric?");
+        builder.Declare("round", "xs:numeric?");
+        builder.Declare("round-half-to-even", "xs:numeric?");
+        builder.Declare("number", "xs:double");
+        builder.Declare("true", "xs:boolean");
+        builder.Declare("false", "xs:boolean");
+        builder.Declare("boolean", "xs:boolean");
+        builder.Declare("not", "xs:boolean");
     }
 }

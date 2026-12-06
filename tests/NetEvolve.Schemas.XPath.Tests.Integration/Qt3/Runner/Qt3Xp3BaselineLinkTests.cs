@@ -12,7 +12,8 @@ public class Qt3Xp3BaselineLinkTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Qt3Xp3Selections.BaselineDirectoryOf(level);
-        var ids = Qt3Xp3Selections.LoadBaselines(level).Values.SelectMany(baseline => baseline.Ids).ToList();
+        var baselines = Qt3Xp3Selections.LoadBaselines(level);
+        var ids = baselines.Values.SelectMany(baseline => baseline.Ids).ToList();
         var links = Qt3BaselineLinkTests.ParseLinks(
             await File.ReadAllTextAsync(Path.Combine(directory, "known-failure-links.tsv"), cancellationToken)
         );
@@ -22,7 +23,8 @@ public class Qt3Xp3BaselineLinkTests
 
         var problems = Qt3BaselineLinkTests.Verify(ids, links, open);
 
-        await Assert.That(ids).IsNotEmpty();
+        // A fully passing tier has no entries left, so assert the baseline files load instead of the ids.
+        await Assert.That(baselines).IsNotEmpty();
         await Assert.That(problems).IsEmpty().Because(string.Join('\n', problems));
     }
 }

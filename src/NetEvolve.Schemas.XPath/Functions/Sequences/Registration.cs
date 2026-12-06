@@ -52,5 +52,27 @@ internal static class Registration
         builder.Add(new ErrorFunction(emptyCodeAllowed: true));
         builder.Add(new TraceFunction());
         builder.Add(TraceFunction.CreateWithoutLabel());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("empty", "xs:boolean");
+        builder.Declare("exists", "xs:boolean");
+        builder.Declare("count", "xs:integer");
+        builder.Declare("zero-or-one", "item()?");
+        builder.Declare("one-or-more", "item()+");
+        builder.Declare("exactly-one", "item()");
+        builder.Declare("sum", "xs:anyAtomicType", 1, 1);
+        builder.Declare("sum", "xs:anyAtomicType?", 2, 2);
+        builder.Declare("avg", "xs:anyAtomicType?");
+        builder.Declare("min", "xs:anyAtomicType?");
+        builder.Declare("max", "xs:anyAtomicType?");
+        builder.Declare("distinct-values", "xs:anyAtomicType*");
+        builder.Declare("index-of", "xs:integer*");
+        builder.Declare("deep-equal", "xs:boolean");
+        builder.Declare("subsequence", "item()*");
+        builder.Declare("insert-before", "item()*");
+        builder.Declare("remove", "item()*");
+        builder.Declare("reverse", "item()*");
+        builder.Declare("unordered", "item()*");
+        builder.Declare("trace", "item()*");
     }
 }

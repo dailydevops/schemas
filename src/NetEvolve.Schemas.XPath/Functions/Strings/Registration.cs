@@ -47,5 +47,23 @@ internal static class Registration
         builder.Add(new NormalizeUnicodeFunction());
         builder.Add(new CodepointsToStringFunction());
         builder.Add(new StringToCodepointsFunction());
+
+        // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
+        builder.Declare("concat", "xs:string");
+        builder.Declare("string-join", "xs:string");
+        builder.Declare("substring", "xs:string");
+        builder.Declare("string-length", "xs:integer");
+        builder.Declare("normalize-space", "xs:string");
+        builder.Declare("normalize-unicode", "xs:string");
+        builder.Declare("upper-case", "xs:string");
+        builder.Declare("lower-case", "xs:string");
+        builder.Declare("translate", "xs:string");
+        builder.Declare("contains", "xs:boolean");
+        builder.Declare("starts-with", "xs:boolean");
+        builder.Declare("ends-with", "xs:boolean");
+        builder.Declare("substring-before", "xs:string");
+        builder.Declare("substring-after", "xs:string");
+        builder.Declare("codepoints-to-string", "xs:string");
+        builder.Declare("string-to-codepoints", "xs:integer*");
     }
 }

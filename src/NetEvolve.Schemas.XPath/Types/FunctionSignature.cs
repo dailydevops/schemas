@@ -7,8 +7,11 @@ using System.Collections.Generic;
 /// The signature of a function item: the types of its parameters and of its result (XPath 3.0, 2.5.5.2). Immutable.
 /// </summary>
 /// <remarks>
-/// Limitation: a built-in function declares no result type, so its signature gives <c>item()*</c> as the result; a function test that
-/// names a narrower result type therefore does not match a built-in function.
+/// The signature of a built-in function of the string, numeric, boolean, sequence, node, QName, and date/time families reports the
+/// result type that its registration declares, after the signatures of the Functions and Operators 3.1, so a function test with a
+/// covariant result type matches it. Limitation: a built-in function of another family, or one whose result the type system cannot
+/// state (<c>fn:error</c> returns <c>none</c>), declares no result type and its signature gives the pessimistic default <c>item()*</c>;
+/// a function test that names a narrower result type does not match such a function.
 /// </remarks>
 internal sealed class FunctionSignature
 {
