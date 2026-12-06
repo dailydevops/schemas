@@ -300,6 +300,20 @@ public class ParseXmlFunctionTests
         await Assert.That(result.Diagnostic.Code).IsEqualTo("FODC0006");
     }
 
+    [Test]
+    public async Task ParseXml_OfAnExternalSubset_WithTheOptIn_ReadsAsWithoutIt(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var resolver = new DocumentsHarness.FakeResolver();
+        using var context = new XPathEvaluationContext { ResourceResolver = resolver, AllowExternalEntities = true };
+
+        var result = Evaluate("string(parse-xml('<!DOCTYPE a SYSTEM \"a.dtd\"><a>x</a>'))", context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        await Assert.That(resolver.Calls).IsEqualTo(0);
+    }
+
     private const string ExternalEntityQuery =
         "parse-xml(\"<!DOCTYPE a [<!ELEMENT a (#PCDATA)><!ENTITY foo SYSTEM 'foo.entity'>]><a>&foo;</a>\")";
 

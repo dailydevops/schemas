@@ -81,7 +81,11 @@ internal abstract class XmlTextFunction : Delta3Function
     private XmlReaderOptions ExternalEntityOptions(XPathEvaluationContext context) =>
         context is { AllowExternalEntities: true, ResourceResolver: { } resolver }
             ? _options.WithExternalAccess(
-                DtdValidationOptions.Default.WithResolver(resolver).WithAllowExternalGeneralEntities(true)
+                DtdValidationOptions
+                    .Default.WithResolver(new GeneralEntityOnlyResolver(resolver))
+                    .WithAllowExternalSubset(true)
+                    .WithAllowExternalParameterEntities(true)
+                    .WithAllowExternalGeneralEntities(true)
             )
             : _options;
 }
