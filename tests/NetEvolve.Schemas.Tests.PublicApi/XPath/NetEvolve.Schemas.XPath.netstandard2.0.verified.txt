@@ -9,6 +9,17 @@
         bool TryLookup(in NetEvolve.Schemas.XPath.Api.XPathQName name, in NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence values, in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, bool subtree, out NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence nodes);
     }
     public interface IXPathResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver { }
+    public interface IXPathSchemaProvider
+    {
+        bool TryGetSimpleType(in NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaType? type);
+    }
+    public interface IXPathSchemaType
+    {
+        NetEvolve.Schemas.XPath.Api.XPathQName BaseTypeName { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
+        NetEvolve.Schemas.XPath.Abstractions.XPathSchemaTypeVariety Variety { get; }
+        bool TryValidate(string lexical, out string normalized);
+    }
     public sealed class XPathDecimalFormat
     {
         public XPathDecimalFormat() { }
@@ -47,6 +58,12 @@
         public override int GetHashCode() { }
         public static bool operator !=(NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups left, NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups right) { }
         public static bool operator ==(NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups left, NetEvolve.Schemas.XPath.Abstractions.XPathRegexGroups right) { }
+    }
+    public enum XPathSchemaTypeVariety
+    {
+        Atomic = 0,
+        List = 1,
+        Union = 2,
     }
 }
 namespace NetEvolve.Schemas.XPath.Api
@@ -229,6 +246,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public string? DefaultElementNamespace { get; }
         public string DefaultFunctionNamespace { get; }
         public int MaxRecursionDepth { get; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider? SchemaProvider { get; }
         public NetEvolve.Schemas.XPath.Api.XPathVersion Version { get; }
         public bool XPath10Compatibility { get; }
         public static NetEvolve.Schemas.XPath.Context.XPathStaticContext Default { get; }
@@ -246,6 +264,7 @@ namespace NetEvolve.Schemas.XPath.Context
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithLibrary(NetEvolve.Schemas.XPath.Api.XPathFunctionLibrary library) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithMaxRecursionDepth(int depth) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithNamespace(string prefix, string namespaceName) { }
+            public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithSchemaProvider(NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider? provider) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithVariable(NetEvolve.Schemas.XPath.Api.XPathQName name, string? declaredType = null) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithVersion(NetEvolve.Schemas.XPath.Api.XPathVersion version) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithXPath10Compatibility(bool enabled) { }

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 
@@ -42,6 +43,7 @@ public sealed class XPathStaticContext
         _layers = [.. builder.Layers];
         _collations = builder.Collations;
         _defaultCollationSource = builder.DefaultCollationSource;
+        SchemaProvider = builder.SchemaProvider;
 
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
@@ -54,6 +56,9 @@ public sealed class XPathStaticContext
 
     /// <summary>Gets the language version.</summary>
     public XPathVersion Version { get; }
+
+    /// <summary>Gets the provider of the schema definitions that are in scope; <see langword="null"/> when only the built-in types are.</summary>
+    public IXPathSchemaProvider? SchemaProvider { get; }
 
     /// <summary>Gets a value indicating whether XPath 1.0 compatibility mode is on.</summary>
     public bool XPath10Compatibility { get; }
@@ -190,6 +195,7 @@ public sealed class XPathStaticContext
             Layers = [.. source._layers];
             Collations = source._collations;
             DefaultCollationSource = source._defaultCollationSource;
+            SchemaProvider = source.SchemaProvider;
         }
 
         internal XPathVersion Version { get; private set; }
@@ -213,6 +219,8 @@ public sealed class XPathStaticContext
         internal CollationRegistry Collations { get; private set; }
 
         internal string? DefaultCollationSource { get; private set; }
+
+        internal IXPathSchemaProvider? SchemaProvider { get; private set; }
 
         /// <summary>Sets the language version.</summary>
         /// <param name="version">The version.</param>
@@ -350,6 +358,15 @@ public sealed class XPathStaticContext
             ArgumentNullException.ThrowIfNullOrEmpty(uri);
 
             DefaultCollationSource = uri;
+            return this;
+        }
+
+        /// <summary>Registers the provider of the schema definitions that are in scope (schema-aware processing, DEF-40); registration is API-only, the query prolog has no <c>import schema</c>.</summary>
+        /// <param name="provider">The provider, <see langword="null"/> to keep the built-in types only.</param>
+        /// <returns>This builder.</returns>
+        public Builder WithSchemaProvider(IXPathSchemaProvider? provider)
+        {
+            SchemaProvider = provider;
             return this;
         }
 

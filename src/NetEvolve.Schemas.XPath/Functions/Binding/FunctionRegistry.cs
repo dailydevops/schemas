@@ -3,11 +3,13 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Collations;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Functions.QNames;
+using NetEvolve.Schemas.XPath.Types;
 
 /// <summary>
 /// Resolves a function call by expanded name and arity over three layers, the first match wins: the host functions of the static
@@ -82,8 +84,36 @@ internal sealed class FunctionRegistry
             }
         }
 
+        // The constructor function of an atomic type that the schema provider of the static context defines (XPath 2.0, 3.10.4).
+        if (arity == 1 && TryResolveUserConstructor(context, name, out var constructor))
+        {
+            function = constructor;
+            return true;
+        }
+
         function = null;
         return false;
+    }
+
+    private static bool TryResolveUserConstructor(
+        XPathStaticContext context,
+        XPathQName name,
+        out ConstructorFunction? function
+    )
+    {
+        function = null;
+        var table = CastingCatalog.Default.Table;
+        if (
+            context.SchemaProvider is not { } provider
+            || !XdmUserTypes.TryResolve(provider, name, out var id, out var type)
+            || !table.IsTarget(XdmUserTypes.BuiltInAncestor(id))
+        )
+        {
+            return false;
+        }
+
+        function = new ConstructorFunction(name, id, table, new UserAtomicCast(id, type!, table));
+        return true;
     }
 
     // A call reaches the evaluation context only, so the functions that read the static base URI get the one of the static context here (#806).
