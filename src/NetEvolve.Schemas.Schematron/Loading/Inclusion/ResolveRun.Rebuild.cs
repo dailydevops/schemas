@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
+﻿namespace NetEvolve.Schemas.Schematron.Loading.Inclusion;
 
 using System;
 using System.Collections.Generic;
@@ -223,6 +223,9 @@ internal sealed partial class ResolveRun
             _ => Array.Empty<SchematronPatternBase>(),
         };
 
+    private static IReadOnlyList<SchematronRule> RulesOf(SchematronNode resolved) =>
+        resolved is SchematronRule rule ? [rule] : Array.Empty<SchematronRule>();
+
     private static IReadOnlyList<SchematronLet> LetsOf(SchematronNode resolved) =>
         resolved switch
         {
@@ -305,14 +308,23 @@ internal sealed partial class ResolveRun
             return pattern;
         }
 
-        var rules = new List<SchematronRule>(rebuilt.Length + pattern.Includes.Count);
-        Interleave(
-            rebuilt,
-            rules,
-            pattern.Includes,
-            static i => i.Index,
-            static resolved => [(SchematronRule)resolved]
-        );
+        var includes = pattern.Includes;
+        var rules = new List<SchematronRule>(rebuilt.Length + includes.Count);
+        var paragraphs = new List<SchematronParagraph>(pattern.Paragraphs.Count);
+        var parameters = new List<SchematronParameter>(pattern.Parameters.Count);
+        var lets = new List<SchematronLet>(pattern.Lets.Count);
+        Interleave(rebuilt, rules, includes, static i => i.Index, RulesOf);
+        Interleave(pattern.Paragraphs, paragraphs, includes, static i => i.ParagraphIndex, ParagraphsOf);
+        Interleave(pattern.Parameters, parameters, includes, static i => i.ParameterIndex, ParametersOf);
+        Interleave(pattern.Lets, lets, includes, static i => i.LetIndex, LetsOf);
+        var title = pattern.Title;
+        foreach (var include in includes)
+        {
+            if (_children[include].Resolved is SchematronTitle included)
+            {
+                title ??= included;
+            }
+        }
         return pattern is SchematronGroup
             ? new SchematronGroup(
                 pattern.Location,
@@ -321,10 +333,10 @@ internal sealed partial class ResolveRun
                 pattern.IsA,
                 pattern.Documents,
                 pattern.Role,
-                pattern.Title,
-                pattern.Paragraphs,
-                pattern.Parameters,
-                pattern.Lets,
+                title,
+                paragraphs,
+                parameters,
+                lets,
                 rules,
                 pattern.ExpandedFrom
             )
@@ -339,10 +351,10 @@ internal sealed partial class ResolveRun
                 pattern.IsA,
                 pattern.Documents,
                 pattern.Role,
-                pattern.Title,
-                pattern.Paragraphs,
-                pattern.Parameters,
-                pattern.Lets,
+                title,
+                paragraphs,
+                parameters,
+                lets,
                 rules,
                 pattern.ExpandedFrom
             )
@@ -361,13 +373,27 @@ internal sealed partial class ResolveRun
             return rule;
         }
 
-        var lets = new List<SchematronLet>();
+        var own = new List<SchematronLet>();
+        var includes = new List<SchematronInclude>();
+        var title = rule.Title;
         var items = new List<SchematronNode>(rule.Items.Count);
         foreach (var item in rule.Items)
         {
             if (item is SchematronInclude include)
             {
-                items.Add(_children[include].Resolved!);
+                switch (_children[include].Resolved!)
+                {
+                    case SchematronTitle included:
+                        title ??= included;
+                        break;
+                    case SchematronLet:
+                        break;
+                    case var resolved:
+                        items.Add(resolved);
+                        break;
+                }
+
+                includes.Add(include);
             }
             else if (item is SchematronExtends { Href: not null } extends)
             {
@@ -377,7 +403,7 @@ internal sealed partial class ResolveRun
                     continue;
                 }
 
-                lets.AddRange(target.Lets);
+                own.AddRange(target.Lets);
                 items.AddRange(target.Items);
             }
             else
@@ -386,7 +412,10 @@ internal sealed partial class ResolveRun
             }
         }
 
-        lets.AddRange(rule.Lets);
+        // The variables of an included document sit at the position of the include among the own variables.
+        var lets = new List<SchematronLet>(own.Count + rule.Lets.Count + includes.Count);
+        lets.AddRange(own);
+        Interleave(rule.Lets, lets, includes, static i => i.LetIndex, LetsOf);
         return new SchematronRule(
             rule.Location,
             rule.Id,
@@ -396,7 +425,7 @@ internal sealed partial class ResolveRun
             rule.Role,
             rule.Subject,
             rule.IsAbstract,
-            rule.Title,
+            title,
             lets,
             items,
             rule.ExpandedFrom

@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Parsing.Core;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Parsing.Core;
 
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
@@ -348,10 +348,7 @@ public class CoreParserInclusionTests
     [Arguments("Container", "extends", "Unsupported")]
     [Arguments("Container", "rule", "WrongRoot")]
     [Arguments("Container", "schema", "WrongRoot")]
-    [Arguments("Pattern", "title", "Unsupported")]
     [Arguments("Pattern", "pattern", "WrongRoot")]
-    [Arguments("Rule", "title", "Unsupported")]
-    [Arguments("Rule", "let", "Unsupported")]
     [Arguments("Rule", "extends", "Unsupported")]
     [Arguments("Rule", "rule", "WrongRoot")]
     [Arguments("LibraryOrRule", "phase", "WrongRoot")]
