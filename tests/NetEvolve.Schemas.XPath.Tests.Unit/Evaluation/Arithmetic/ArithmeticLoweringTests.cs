@@ -156,10 +156,8 @@ public class ArithmeticLoweringTests
         var table = Table();
         ArithmeticLowerings.Register(registry, table);
 
-        await Assert.That(registry.TryGet(typeof(ArithmeticExpression), out var binary)).IsTrue();
-        await Assert.That(registry.TryGet(typeof(UnaryExpression), out var unary)).IsTrue();
-        await Assert.That(binary).IsNotNull();
-        await Assert.That(unary).IsNotNull();
+        await Assert.That(registry.IsRegistered(typeof(ArithmeticExpression))).IsTrue();
+        await Assert.That(registry.IsRegistered(typeof(UnaryExpression))).IsTrue();
         await Assert.That(() => ArithmeticLowerings.Register(registry, table)).Throws<InvalidOperationException>();
     }
 

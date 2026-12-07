@@ -20,7 +20,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// the levels and stops at <see cref="XPathLimits.MaxRecursionDepth"/>; the parser does not bound the depth of a left-deep chain
 /// such as <c>1+1+1</c>.
 /// </remarks>
-internal sealed class LoweringContext
+internal sealed partial class LoweringContext : SyntaxVisitor<ExecutableNode>
 {
     // Engine error for a syntax node kind without a lowering; the engine range is XP0xxx.
     internal static readonly XPathErrorCode NoLowering = new(XPathLimitErrors.EngineNamespace, "XP0002");
@@ -81,23 +81,22 @@ internal sealed class LoweringContext
             _peak = _depth;
         }
 
-        if (!_registry.TryGet(node.GetType(), out var lowering))
-        {
-            throw new XPathException(
-                new XPathDiagnostic(
-                    NoLowering,
-                    XPathErrorKind.Engine,
-                    $"No lowering is registered for the syntax node kind '{node.GetType().Name}'.",
-                    node.Location.Offset,
-                    node.Location.Length
-                )
-            );
-        }
-
-        var lowered = ExpressionOptimizer.Rewrite(lowering!(node, this), _optimizations);
+        var lowering = node.Accept(this) ?? throw NoLoweringFor(node);
+        var lowered = ExpressionOptimizer.Rewrite(lowering, _optimizations);
         _depth--;
         return lowered;
     }
+
+    private static XPathException NoLoweringFor(SyntaxNode node) =>
+        new(
+            new XPathDiagnostic(
+                NoLowering,
+                XPathErrorKind.Engine,
+                $"No lowering is registered for the syntax node kind '{node.GetType().Name}'.",
+                node.Location.Offset,
+                node.Location.Length
+            )
+        );
 
     /// <summary>Lowers a node and measures the depth of the tree below it.</summary>
     /// <param name="node">The node.</param>

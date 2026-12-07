@@ -134,10 +134,8 @@ public class InstanceOfTreatTests
         var registry = new LoweringRegistry();
         SequenceTypeLowerings.Register(registry);
 
-        await Assert.That(registry.TryGet(typeof(InstanceOfExpression), out var instance)).IsTrue();
-        await Assert.That(registry.TryGet(typeof(TreatExpression), out var treat)).IsTrue();
-        await Assert.That(instance).IsNotNull();
-        await Assert.That(treat).IsNotNull();
+        await Assert.That(registry.IsRegistered(typeof(InstanceOfExpression))).IsTrue();
+        await Assert.That(registry.IsRegistered(typeof(TreatExpression))).IsTrue();
         await Assert.That(() => SequenceTypeLowerings.Register(registry)).Throws<InvalidOperationException>();
     }
 
