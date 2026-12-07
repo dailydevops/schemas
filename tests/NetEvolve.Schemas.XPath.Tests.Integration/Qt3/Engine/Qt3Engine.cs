@@ -36,19 +36,22 @@ internal sealed class Qt3Engine : IQt3Engine
 {
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    private static readonly Dictionary<XPathVersion, Qt3Engine> s_shared = [];
+    private static readonly Dictionary<(XPathVersion, bool), Qt3Engine> s_shared = [];
 
     private readonly XPathVersion _version;
+    private readonly bool _staticTyping;
     private readonly Qt3EnvironmentCatalog _environments;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
     /// <param name="version">The language version every query of this engine is compiled under.</param>
-    public Qt3Engine(string suiteRoot, XPathVersion version = XPathVersion.V20)
+    /// <param name="staticTyping">Whether the queries of the cases (not the expressions of their assertions) are compiled with static typing on.</param>
+    public Qt3Engine(string suiteRoot, XPathVersion version = XPathVersion.V20, bool staticTyping = false)
     {
         _environments = new Qt3EnvironmentCatalog(suiteRoot);
         _version = version;
+        _staticTyping = staticTyping;
     }
 
     /// <summary>
@@ -56,21 +59,27 @@ internal sealed class Qt3Engine : IQt3Engine
     /// cached by checksum.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the fetch.</param>
-    /// <param name="version">The language version of the queries; one shared engine per version.</param>
+    /// <param name="version">The language version of the queries; one shared engine per version and typing option.</param>
+    /// <param name="staticTyping">Whether the queries are compiled with static typing on.</param>
     /// <returns>The engine.</returns>
     public static async Task<Qt3Engine> GetSharedAsync(
         CancellationToken cancellationToken,
-        XPathVersion version = XPathVersion.V20
+        XPathVersion version = XPathVersion.V20,
+        bool staticTyping = false
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
         await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (!s_shared.TryGetValue(version, out var engine))
+            if (!s_shared.TryGetValue((version, staticTyping), out var engine))
             {
-                engine = new Qt3Engine(await Qt3Suite.GetRootAsync(cancellationToken).ConfigureAwait(false), version);
-                s_shared[version] = engine;
+                engine = new Qt3Engine(
+                    await Qt3Suite.GetRootAsync(cancellationToken).ConfigureAwait(false),
+                    version,
+                    staticTyping
+                );
+                s_shared[(version, staticTyping)] = engine;
             }
             return engine;
         }
@@ -124,7 +133,7 @@ internal sealed class Qt3Engine : IQt3Engine
                 d is { Satisfied: true, Type: "feature", Value: "xpath-1.0-compatibility" }
             )
         );
-        var compiled = Compile(query, statics);
+        var compiled = Compile(query, statics, _staticTyping && testCase.ResultVariable is null);
         if (!compiled.Success)
         {
             return Failure(compiled.Diagnostic);
@@ -170,9 +179,9 @@ internal sealed class Qt3Engine : IQt3Engine
     }
 
     // The internal overload compiles under XPath 3.0 and 3.1; the public one stays XPath 2.0. The prefix math is predeclared from XPath 3.0 on.
-    private XPathCompileResult Compile(string query, XPathStaticContext statics)
+    private XPathCompileResult Compile(string query, XPathStaticContext statics, bool staticTyping = false)
     {
-        var builder = statics.ToBuilder().WithVersion(_version);
+        var builder = statics.ToBuilder().WithVersion(_version).WithStaticTyping(staticTyping);
         if (_version != XPathVersion.V20)
         {
             _ = builder.WithNamespace("math", "http://www.w3.org/2005/xpath-functions/math");
