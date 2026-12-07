@@ -226,7 +226,7 @@ public class InvalidInputTests
         var noRoot = Assert.Throws<XmlWriteException>(writer.EndDocument);
         var textOutside = Assert.Throws<XmlWriteException>(() => writer.Text("x", XmlTextKind.Text));
         var badVersion = Assert.Throws<XmlWriteException>(() =>
-            writer.StartDocument(new XmlDeclaration("1.1", "", null))
+            writer.StartDocument(new XmlDeclaration("2.0", "", null))
         );
         writer.StartElement(N(table, "r"), default);
         writer.EndAttributes();
