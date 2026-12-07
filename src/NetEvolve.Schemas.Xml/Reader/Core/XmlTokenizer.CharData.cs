@@ -27,6 +27,14 @@ internal partial struct XmlTokenizer
     // Section 2.11 of XML 1.1: NEL and LINE SEPARATOR are line ends, white space inside markup included.
     private readonly bool IsLineEnd11(char c) => _xml11 && XmlCharClass.IsXml11LineEnd(c);
 
+    // The first character that is not a Char of the document version. A 1.1 document also rejects the restricted characters
+    // (section 2.2); replacement text allows them, because they can only have come from a character reference, which the
+    // declaration of the entity value already checked (section 4.1).
+    private readonly int IndexOfIllegal(ReadOnlySpan<char> text) =>
+        _replacementText ? XmlCharClass.IndexOfNonChar11(text)
+        : _xml11 ? XmlCharClass.IndexOfRestrictedOrNonChar(text)
+        : XmlCharClass.IndexOfNonChar(text);
+
     // White space of the markup of the document version; NEL and LINE SEPARATOR count in a 1.1 document.
     private readonly int SkipMarkupSpaces(ReadOnlySpan<char> input, int pos)
     {
@@ -172,7 +180,7 @@ internal partial struct XmlTokenizer
         }
 
         // The characters before an invalid one are a token of their own, so the events before the error do not depend on the chunk edges.
-        var bad = XmlCharClass.IndexOfNonChar(input.Slice(pos, end - pos));
+        var bad = IndexOfIllegal(input.Slice(pos, end - pos));
         if (bad == 0)
         {
             return Fail(input, pos, XmlErrorCodes.XML0002);
@@ -269,7 +277,8 @@ internal partial struct XmlTokenizer
             input.Slice(pos, i + 1 - pos),
             out _,
             out var codePoint,
-            _nameEdition
+            _nameEdition,
+            _xml11 || _replacementText
         );
         if (error is null)
         {
@@ -384,7 +393,7 @@ internal partial struct XmlTokenizer
             return Scan.NeedMore;
         }
 
-        var bad = XmlCharClass.IndexOfNonChar(input.Slice(pos, end - pos));
+        var bad = IndexOfIllegal(input.Slice(pos, end - pos));
         if (bad == 0)
         {
             return Fail(input, pos, XmlErrorCodes.XML0002);
