@@ -277,6 +277,16 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("<r>x</r>");
 
     [Test]
+    public async Task DeliveryFormat_Serialized_ItemSeparatorAndBooleanForms_AreRead() =>
+        await Assert
+            .That(
+                Serialized(
+                    "<xsl:output item-separator=\";\" indent=\"no\" omit-xml-declaration=\"true\" method=\" xml \"/>"
+                )
+            )
+            .IsEqualTo("<r>x</r>");
+
+    [Test]
     public async Task DeliveryFormat_Serialized_InvalidMethodOfXslOutputIsAStaticError()
     {
         using var context = new XPathEvaluationContext();
