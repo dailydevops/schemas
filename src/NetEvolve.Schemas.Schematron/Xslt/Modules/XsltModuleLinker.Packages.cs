@@ -30,8 +30,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// components it accepted only when an <c>xsl:expose</c> says so; <c>xsl:expose</c> may also raise a private component of the package.
 /// </para>
 /// <para>
-/// Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:override</c>,
-/// <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
+/// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
+/// Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:original</c>, an
+/// override of anything else, <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
 /// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
@@ -44,6 +45,8 @@ internal sealed partial class XsltModuleLinker
     private readonly IXsltPackageResolver? _packageResolver;
     private readonly IReadOnlyList<Model.SchematronNamespace> _namespaces;
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _uses = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _overridden = new(StringComparer.Ordinal);
     private readonly HashSet<string> _activePackages = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<XsltVisibleComponent>> _views = new(StringComparer.Ordinal);
 
@@ -82,7 +85,7 @@ internal sealed partial class XsltModuleLinker
             return;
         }
 
-        if (!TryReadUseChildren(element, systemId, out var accepts))
+        if (!TryReadUseChildren(element, systemId, out var accepts, out var overrides))
         {
             return;
         }
@@ -93,7 +96,12 @@ internal sealed partial class XsltModuleLinker
         }
 
         var accepted = Accept(package, accepts, systemId);
-        if (accepted is null)
+        if (accepted is null || !TrackUses(accepted, overrides.Count > 0, element, systemId))
+        {
+            return;
+        }
+
+        if (overrides.Count > 0 && !ApplyOverrides(overrides, accepted, systemId))
         {
             return;
         }
@@ -122,6 +130,137 @@ internal sealed partial class XsltModuleLinker
                 );
             }
         }
+    }
+
+    // A package has one instance per build, so an overridden package may be used only once (a per-use instance is a follow-up of #2344).
+    private bool TrackUses(List<AcceptedComponent> accepted, bool overrides, XPathNode element, string? systemId)
+    {
+        var owners = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var component in accepted)
+        {
+            _ = owners.Add(component.Owner);
+        }
+
+        foreach (var owner in owners)
+        {
+            _ = _uses.TryGetValue(owner, out var count);
+            _uses[owner] = ++count;
+            if (_overridden.Contains(owner) || (overrides && count > 1))
+            {
+                return ReportUnsupported(
+                    element,
+                    systemId,
+                    "A package that is overridden by an xsl:override must be used by exactly one xsl:use-package: a second use of the package is not supported."
+                );
+            }
+        }
+
+        return true;
+    }
+
+    // Each override is placed under the owner of the component it replaces, one import level above the package, so the tables and the views find it.
+    private bool ApplyOverrides(List<XPathNode> overrides, List<AcceptedComponent> accepted, string? systemId)
+    {
+        var level = new Level { First = _rank + 1, Rank = _rank + 1 };
+        _rank++;
+        var done = new HashSet<string>(StringComparer.Ordinal);
+        var ok = true;
+        foreach (var node in overrides)
+        {
+            for (var child = node.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+            {
+                if (child.Kind != XmlNodeKind.Element)
+                {
+                    continue;
+                }
+
+                var item = new XPathNode(child);
+                ok &= ApplyOverride(item, accepted, systemId, level, done);
+            }
+        }
+
+        return ok;
+    }
+
+    private bool ApplyOverride(
+        XPathNode item,
+        List<AcceptedComponent> accepted,
+        string? systemId,
+        Level level,
+        HashSet<string> done
+    )
+    {
+        var function = XsltElementReader.IsXslt(item.Node, "function");
+        if (
+            !function
+            && (
+                !XsltElementReader.IsXslt(item.Node, "template")
+                || XsltElementReader.TryGetAttribute(item, "match", out _)
+            )
+        )
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                "An xsl:override may only hold xsl:function and named xsl:template declarations in this version."
+            );
+        }
+
+        if (!TryReadComponent(item, function, out var signature))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The signature of the overriding {Describe(item)} is not valid.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        var key = XsltPackageComponent.KeyOf(function, signature.Name, signature.Arity);
+        AcceptedComponent? target = null;
+        foreach (var component in accepted)
+        {
+            if (component.Key == key)
+            {
+                target = component;
+                break;
+            }
+        }
+
+        if (target is null || target.Visibility != XsltVisibility.Public)
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                target is null
+                    ? $"The overriding {Describe(item)} '{signature.Name.LocalName}' matches no component that the package makes visible."
+                    : $"The component '{signature.Name.LocalName}' is final and cannot be overridden.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        if (!done.Add(key))
+        {
+            Report(
+                SchematronDiagnosticCodes.LetDuplicate,
+                $"The component '{signature.Name.LocalName}' is overridden more than once.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        if (_placements.Count >= MaxPlacements)
+        {
+            ReportPlacementLimit(item, systemId);
+            return false;
+        }
+
+        _ = _overridden.Add(target.Owner);
+        _placements.Add(new Placement(item, systemId, level, target.Owner));
+        return true;
     }
 
     private void AddToView(
@@ -156,9 +295,15 @@ internal sealed partial class XsltModuleLinker
         view.Add(new XsltVisibleComponent(component.IsFunction, component.Name, component.Arity, component.Owner));
     }
 
-    private bool TryReadUseChildren(XPathNode element, string? systemId, out List<XPathNode> accepts)
+    private bool TryReadUseChildren(
+        XPathNode element,
+        string? systemId,
+        out List<XPathNode> accepts,
+        out List<XPathNode> overrides
+    )
     {
         accepts = [];
+        overrides = [];
         var ok = true;
         for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
@@ -171,16 +316,16 @@ internal sealed partial class XsltModuleLinker
             {
                 accepts.Add(new XPathNode(child));
             }
+            else if (XsltElementReader.IsXslt(child, "override"))
+            {
+                overrides.Add(new XPathNode(child));
+            }
             else
             {
                 ok = false;
                 Report(
-                    XsltElementReader.IsXslt(child, "override")
-                        ? SchematronDiagnosticCodes.XsltUnsupported
-                        : SchematronDiagnosticCodes.ElementMisplaced,
-                    XsltElementReader.IsXslt(child, "override")
-                        ? "The XSLT element 'xsl:override' is not supported."
-                        : "The xsl:use-package element may only have xsl:accept and xsl:override children.",
+                    SchematronDiagnosticCodes.ElementMisplaced,
+                    "The xsl:use-package element may only have xsl:accept and xsl:override children.",
                     new XPathNode(child),
                     systemId,
                     StructureConstraint
