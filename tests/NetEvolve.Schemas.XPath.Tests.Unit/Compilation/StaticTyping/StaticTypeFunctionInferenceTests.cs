@@ -81,6 +81,7 @@ public class StaticTypeFunctionInferenceTests
     [Arguments("function-arity(if (true()) then $sf else 'a')", 15, 29)]
     [Arguments("filter((1, 2), function($x) as xs:string { 'a' })", 15, 33)]
     [Arguments("filter((1, 2), function($x) as empty-sequence() { () })", 15, 39)]
+    [Arguments("filter((1, 2), function($x) as xs:boolean* { () })", 15, 34)]
     public async Task Infer_ArgumentThatCannotConvert_RaisesXpty0004AtTheArgument(
         string expression,
         int offset,
@@ -105,6 +106,9 @@ public class StaticTypeFunctionInferenceTests
     [Arguments("string-length(if (true()) then 'a' else ())")]
     [Arguments("for-each((1, 2), function($x) as empty-sequence() { () })")]
     [Arguments("for-each((1, 2), function($x) as xs:string? { () })")]
+    [Arguments("function-arity(map{})")]
+    [Arguments("function-arity([1])")]
+    [Arguments("function-arity(count#1)")]
     public void Infer_ArgumentWhoseEveryAlternativeRelatesToTheParameter_IsAccepted(string expression) =>
         Inferrer().Infer(Parse(expression));
 

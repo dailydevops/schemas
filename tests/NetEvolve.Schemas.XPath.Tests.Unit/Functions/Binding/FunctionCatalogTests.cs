@@ -128,6 +128,21 @@ public class FunctionCatalogTests
     }
 
     [Test]
+    public async Task DeclaredParameter_AfterSeveralDeclarations_ReturnsTheTypeOfTheMatchingIndexOnly()
+    {
+        var function = Fake("known", 3);
+        var first = DeclaredResultTypes.Bind("function(*)");
+        var second = DeclaredResultTypes.Bind("map(*)");
+
+        function.DeclareParameter(0, first);
+        function.DeclareParameter(2, second);
+
+        await Assert.That(function.DeclaredParameter(0)).IsSameReferenceAs(first);
+        await Assert.That(function.DeclaredParameter(2)).IsSameReferenceAs(second);
+        await Assert.That(function.DeclaredParameter(1)).IsNull();
+    }
+
+    [Test]
     public async Task Registry_OverlappingArityRanges_Fail()
     {
         var catalog = new FunctionCatalog();
