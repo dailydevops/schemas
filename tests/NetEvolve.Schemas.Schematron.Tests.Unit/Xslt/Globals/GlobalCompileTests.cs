@@ -94,11 +94,23 @@ public class GlobalCompileTests
     }
 
     [Test]
-    public async Task Variable_WithATypeThatIsNotSupported_IsReportedAndNotCompiled()
+    public async Task Variable_WithASequenceType_KeepsTheTypeAsWritten()
     {
         var fixture = new GlobalFixture();
 
-        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "1"), A("as", "xs:date")));
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "."), A("as", "item()")));
+
+        await Assert.That(global).IsNotNull();
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(global!.Declaration.DeclaredType).IsEqualTo("item()");
+    }
+
+    [Test]
+    public async Task Parameter_WithATypeThatIsNotSupported_IsReportedAndNotCompiled()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("param", 10, A("name", "g"), A("select", "1"), A("as", "xs:date")));
 
         await Assert.That(global).IsNull();
         await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3007");

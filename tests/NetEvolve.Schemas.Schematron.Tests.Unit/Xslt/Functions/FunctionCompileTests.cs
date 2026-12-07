@@ -485,7 +485,7 @@ public class FunctionCompileTests
     }
 
     [Test]
-    public async Task Compile_VariableWithUnsupportedAsType_ReportsUnsupported()
+    public async Task Compile_VariableWithASequenceType_PassesTheTypeAsWrittenToTheBinding()
     {
         var fixture = Create();
 
@@ -493,9 +493,9 @@ public class FunctionCompileTests
             Function("f:v", null, 10, Variable("n", "1", "xs:integer*", 11), Sequence("$n", 12))
         );
 
-        await Assert.That(component).IsNull();
-        await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3007");
-        await Assert.That(fixture.Problems.Problems[0].Location.Line).IsEqualTo(11);
+        await Assert.That(component).IsNotNull();
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(fixture.Binding.Compiled.Any(c => c.Scope.DeclaredType == "xs:integer*")).IsTrue();
     }
 
     [Test]
