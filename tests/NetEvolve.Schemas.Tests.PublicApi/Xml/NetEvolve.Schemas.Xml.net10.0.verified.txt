@@ -1669,6 +1669,35 @@ namespace NetEvolve.Schemas.Xml.Model.Loading
         public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree LoadFromMemory(System.ReadOnlyMemory<char> input, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
     }
 }
+namespace NetEvolve.Schemas.Xml.Model.Mutable
+{
+    public sealed class XmlMutableDocument
+    {
+        public XmlMutableDocument(NetEvolve.Schemas.Xml.Contracts.XmlReaderLimits? limits = null) { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlReaderLimits Limits { get; }
+        public NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableElement? Root { get; }
+        public NetEvolve.Schemas.Xml.Model.XmlDocumentTree Freeze() { }
+        public NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableElement SetRoot(string localName, string? namespaceUri = null, string? prefix = null) { }
+        public static NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableDocument FromTree(NetEvolve.Schemas.Xml.Model.XmlDocumentTree tree, NetEvolve.Schemas.Xml.Contracts.XmlReaderLimits? limits = null) { }
+    }
+    public sealed class XmlMutableElement : NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableNode
+    {
+        public string LocalName { get; }
+        public string NamespaceUri { get; }
+        public string Prefix { get; }
+        public NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableElement AppendElement(string localName, string? namespaceUri = null, string? prefix = null) { }
+        public void AppendText(string text) { }
+        public string? GetAttribute(string localName, string? namespaceUri = null) { }
+        public bool RemoveAttribute(string localName, string? namespaceUri = null) { }
+        public void SetAttribute(string localName, string value, string? namespaceUri = null, string? prefix = null) { }
+    }
+    public abstract class XmlMutableNode
+    {
+        public NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableDocument Document { get; }
+        public NetEvolve.Schemas.Xml.Model.Mutable.XmlMutableElement? Parent { get; }
+        public void Remove() { }
+    }
+}
 namespace NetEvolve.Schemas.Xml.Model.Traversal
 {
     public static class XmlTreePump

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Model.Mutable;
 using NetEvolve.Schemas.Xml.Tests.Unit.Model.Mutation;
 
 /// <summary>The mutable document model (#407): edit in place, then <c>Freeze</c> into an immutable tree.</summary>
@@ -249,7 +250,7 @@ public class XmlMutableDocumentTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var builder = new XmlTreeBuilder();
+        using var builder = new XmlTreeBuilder();
         builder.StartDocument(default);
         builder.Comment("only".AsSpan());
         builder.EndDocument();
@@ -318,9 +319,9 @@ public class XmlMutableDocumentTests
         var attributes = Assert.Throws<XmlParseException>(() => root.SetAttribute("y", "1"));
         var text = Assert.Throws<XmlParseException>(() => child.AppendText("12345"));
 
-        await Assert.That(depth.Diagnostic!.Value.Code).IsEqualTo(XmlErrorCodes.XML1102);
-        await Assert.That(attributes.Diagnostic!.Value.Code).IsEqualTo(XmlErrorCodes.XML1103);
-        await Assert.That(text.Diagnostic!.Value.Code).IsEqualTo(XmlErrorCodes.XML1107);
+        await Assert.That(depth.Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML1102);
+        await Assert.That(attributes.Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML1103);
+        await Assert.That(text.Diagnostic!.Code).IsEqualTo(XmlErrorCodes.XML1107);
     }
 
     [Test]
@@ -336,5 +337,34 @@ public class XmlMutableDocumentTests
         b.AppendElement("inside");
 
         await Assert.That(ImmutableModelTests.Describe(document.Freeze().Document)).IsEqualTo("#document[a[]]");
+    }
+
+    [Test]
+    public async Task Freeze_ResolvesPrefixConflicts_AndKeepsTheXmlPrefix(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var document = new XmlMutableDocument();
+        var root = document.SetRoot("a", Ns, "p");
+        root.SetAttribute("one", "1", "urn:other", "p"); // "p" is bound to Ns on this element: a new prefix is chosen
+        root.SetAttribute("two", "2", "urn:other"); // reuses the prefix that was just declared
+        root.SetAttribute("lang", "en", "http://www.w3.org/XML/1998/namespace");
+        var child = root.AppendElement("b");
+        child.SetAttribute("three", "3", "urn:other"); // the binding is in scope, so the child declares nothing
+
+        var tree = document.Freeze();
+        var a = tree.Document.FirstChild;
+        var first = a.FirstAttribute;
+        var second = first.NextAttribute;
+        var lang = second.NextAttribute;
+
+        await Assert.That(tree.Names.GetString(first.Name.NamespaceUri)).IsEqualTo("urn:other");
+        await Assert.That(tree.Names.GetString(first.Name.Prefix)).IsNotEqualTo("p");
+        await Assert.That(second.Name.Prefix).IsEqualTo(first.Name.Prefix);
+        await Assert.That(tree.Names.GetString(lang.Name.Prefix)).IsEqualTo("xml");
+        await Assert.That(a.FirstChild.FirstNamespace.IsEmpty).IsFalse(); // inherited rows
+        await Assert
+            .That(tree.Names.GetString(a.FirstChild.FirstAttribute.Name.Prefix))
+            .IsEqualTo(tree.Names.GetString(first.Name.Prefix));
     }
 }
