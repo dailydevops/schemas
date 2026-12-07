@@ -1,10 +1,11 @@
-namespace NetEvolve.Schemas.Xml.Model.Traversal;
+﻿namespace NetEvolve.Schemas.Xml.Model.Traversal;
 
 using System;
 using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Reader.Core;
+using NetEvolve.Schemas.Xml.Writer;
 
 /// <summary>Pumps a document or an element subtree of the model into a sink.</summary>
 /// <remarks>
@@ -39,7 +40,20 @@ public static class XmlTreePump
     /// </param>
     /// <param name="sink">The sink.</param>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="default"/> or <paramref name="sink"/> is <see langword="null"/>.</exception>
-    public static void Pump(XmlNode node, IXmlSink sink) => Pump(node, ref sink);
+    public static void Pump(XmlNode node, IXmlSink sink)
+    {
+        // The sealed writer pumps through a struct adapter, so the JIT specializes the pump and the sink calls are
+        // direct; the type test runs once per pump, not per event. The tree builder stays on the class path: it also
+        // implements IXmlEntityReferenceSink, which the adapter does not forward.
+        if (sink is XmlWriter writer)
+        {
+            var direct = new XmlWriterSink(writer);
+            Pump(node, ref direct);
+            return;
+        }
+
+        Pump(node, ref sink);
+    }
 
     /// <summary>Pumps a node and its descendants into a class sink or a mutable struct sink.</summary>
     /// <typeparam name="TSink">The sink type.</typeparam>

@@ -433,4 +433,77 @@ public class XmlTreePumpTests
 
         await Assert.That(tree.GetPositionForward(0, ref slot)).IsEqualTo(default(XmlPosition));
     }
+
+    [Test]
+    public async Task Pump_ClassOverloadWithWriter_ProducesSameBytesAsGenericOverload()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var options = new XmlWriterOptions(omitXmlDeclaration: true);
+        var direct = new ArrayBufferWriter<byte>();
+        var generic = new ArrayBufferWriter<byte>();
+
+        using (var writer = new XmlWriter(direct, names, options))
+        {
+            XmlTreePump.Pump(tree.Document, (IXmlSink)writer);
+        }
+
+        using (var writer = new XmlWriter(generic, names, options))
+        {
+            var sink = writer;
+            XmlTreePump.Pump(tree.Document, ref sink);
+        }
+
+        await Assert.That(direct.WrittenCount).IsGreaterThan(0);
+        await Assert.That(direct.WrittenSpan.SequenceEqual(generic.WrittenSpan)).IsTrue();
+    }
+
+    [Test]
+    public async Task Pump_ClassOverloadWithBuilder_ProducesSameTreeAsGenericOverload()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        using var direct = new XmlTreeBuilder(names);
+        using var generic = new XmlTreeBuilder(names);
+        var genericSink = generic;
+
+        XmlTreePump.Pump(tree.Document, (IXmlSink)direct);
+        XmlTreePump.Pump(tree.Document, ref genericSink);
+
+        var directEvents = new RecordingXmlSink(names);
+        var genericEvents = new RecordingXmlSink(names);
+        XmlTreePump.Pump(direct.Complete().Document, directEvents);
+        XmlTreePump.Pump(generic.Complete().Document, genericEvents);
+
+        await Assert.That(directEvents.Events.SequenceEqual(script)).IsTrue();
+        await Assert.That(directEvents.Events.SequenceEqual(genericEvents.Events)).IsTrue();
+    }
+
+    [Test]
+    public async Task Pump_ClassOverloadWithRecordingSink_ProducesSameEventsAsGenericOverload()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+        var direct = new RecordingXmlSink(names);
+        var generic = new RecordingXmlSink(names);
+
+        XmlTreePump.Pump(tree.Document, (IXmlSink)direct);
+        XmlTreePump.Pump(tree.Document, ref generic);
+
+        await Assert.That(direct.Events.SequenceEqual(script)).IsTrue();
+        await Assert.That(direct.Events.SequenceEqual(generic.Events)).IsTrue();
+    }
+
+    [Test]
+    public async Task Pump_ClassOverloadWithNullSink_ThrowsArgumentNullException()
+    {
+        var (names, script) = Sample();
+        var tree = Build(names, script);
+
+        var ex = await Assert
+            .That(() => XmlTreePump.Pump(tree.Document, (IXmlSink)null!))
+            .Throws<ArgumentNullException>();
+
+        await Assert.That(ex!.ParamName).IsEqualTo("sink");
+    }
 }
