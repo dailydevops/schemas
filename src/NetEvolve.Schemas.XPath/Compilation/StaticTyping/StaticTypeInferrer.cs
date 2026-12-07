@@ -415,7 +415,10 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
 
         var body = Infer(node.Return);
         _environment.Release(bound);
-        return NonEmpty(node, body.Quantify(StaticOccurrences.Product(occurrence, body.Quantifier)));
+        var type = body.Quantify(StaticOccurrences.Product(occurrence, body.Quantifier));
+
+        // A body written as () is deliberate, like the expression () itself, and QT3 expects such an iteration to be valid.
+        return IsEmptyLiteral(node.Return) ? type : NonEmpty(node, type);
     }
 
     /// <inheritdoc />
@@ -511,6 +514,9 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         // An operand without a map, array, or function item type cannot be looked up; an empty operand gives the empty sequence.
         return result ?? (operand.Alternatives.Count == 0 ? StaticType.Empty : throw TypeError(node));
     }
+
+    private static bool IsEmptyLiteral(Expression expression) =>
+        expression is ParenthesizedExpression { Inner: null or ParenthesizedExpression { Inner: null } };
 
     private static XPathException Error(XPathErrorCode code, SyntaxNode node) =>
         XPathErrors.Exception(code, node.Location.Offset, node.Location.Length);

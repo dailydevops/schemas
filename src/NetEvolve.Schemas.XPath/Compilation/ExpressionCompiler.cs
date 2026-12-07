@@ -42,13 +42,27 @@ internal static class ExpressionCompiler
         try
         {
             // The typing pass is opt-in (design #2334): with the option off nothing is allocated and no pass runs.
+            // A static error of the lowering (an unknown function, for example) is reported before a static type error.
+            XPathException? typing = null;
             if (context.StaticTyping)
             {
-                _ = new StaticTypeInferrer(StaticTypeEnvironment.Create(context), limits).Infer(syntax);
+                try
+                {
+                    _ = new StaticTypeInferrer(StaticTypeEnvironment.Create(context), limits).Infer(syntax);
+                }
+                catch (XPathException exception)
+                {
+                    typing = exception;
+                }
             }
 
             var lowering = new LoweringContext(context, registry, limits, optimizations);
             var root = lowering.Lower(syntax);
+            if (typing is not null)
+            {
+                throw typing;
+            }
+
             compiled = new CompiledExpression(source, context.Version, root, lowering.MaxDepth, syntax.Location);
             diagnostic = default;
             return true;

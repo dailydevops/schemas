@@ -132,7 +132,7 @@ public class StaticTypePathInferenceTests
     [Arguments("() ! 1")]
     [Arguments("1 ! ()")]
     [Arguments("for $x in () return 1")]
-    [Arguments("for $x in $s return ()")]
+    [Arguments("for $x in $s return $emp")]
     [Arguments("let $x := () return $x")]
     [Arguments("if (1) then () else ()")]
     public async Task Infer_ExpressionOfTheEmptySequenceType_RaisesXpst0005(string expression) =>
@@ -327,6 +327,8 @@ public class StaticTypePathInferenceTests
     [Arguments("a/b[1]")]
     [Arguments("$a/@x")]
     [Arguments("for $x in 1 return $x + 1")]
+    [Arguments("for $x in $s return ()")]
+    [Arguments("for $x in $s return (())")]
     [Arguments("some $x in $s satisfies $x = 'a'")]
     [Arguments("if ($i) then 1 else 'a'")]
     [Arguments("/a//b[@c = 'd']/text()")]
@@ -337,7 +339,9 @@ public class StaticTypePathInferenceTests
     [Arguments("$s/a", "XPTY0019")]
     [Arguments("$i[a]", "XPTY0020")]
     [Arguments("()/a", "XPST0005")]
+    [Arguments("for $x in $s return $emp", "XPST0005")]
     [Arguments("for $x in $s return $x + 1", "XPTY0004")]
+    [Arguments("($i to 10)/count()", "XPST0017")]
     public async Task Compile_WithTheOptionOn_RaisesTheStaticTypeErrorAtCompileTime(string expression, string code)
     {
         var result = XPathExpression.TryCompile(expression, Context);
