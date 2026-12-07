@@ -10,7 +10,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// <summary>
 /// <c>xsl:mode</c> (XSLT 3.0 section 6.6.1, #16): a top-level declaration without content that sets the built-in rule set
 /// (<c>on-no-match</c>) and the handling of several equal matches (<c>on-multiple-match</c>) of a mode, with the warning switches of both.
-/// Without a <see langword="name"/> it declares the unnamed mode. It needs the xslt3 binding.
+/// Without a <see langword="name"/> it declares the unnamed mode. The xslt2 and xslt3 bindings accept it, so a
+/// schema with an xslt2 binding may include a stylesheet of version 3.0 that declares modes (#2262).
 /// </summary>
 /// <remarks>
 /// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/>, <see langword="visibility"/>, and
@@ -32,17 +33,6 @@ internal sealed class XsltModeInstruction : IXsltInstruction
         executable = null!;
         problem = default;
         var element = context.Element;
-        if (!string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal))
-        {
-            Report(
-                context,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                "The xsl:mode declaration is an XSLT 3.0 feature and needs the xslt3 query binding.",
-                null
-            );
-            return false;
-        }
-
         var ok = ReadName(context, out var key);
         ok &= ReadChoice(
             context,
