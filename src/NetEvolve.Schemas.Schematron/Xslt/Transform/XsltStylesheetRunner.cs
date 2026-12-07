@@ -31,6 +31,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -48,8 +49,15 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, and <c>delivery-format</c> with the value <c>document</c> (the default). The result map has the key
-/// <c>output</c>. Limitations: the delivery formats <c>serialized</c> and <c>raw</c>, the secondary result documents, the
+/// <c>stylesheet-params</c>, and <c>delivery-format</c>. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
+/// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>.
+/// </para>
+/// <para>
+/// The delivery format <c>serialized</c> writes the result document with the unnamed <c>xsl:output</c> declarations of the principal
+/// stylesheet module (a later declaration overrides the attributes of an earlier one; the default is the xml method with an XML declaration).
+/// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
+/// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
+/// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents, the
 /// <c>template-params</c>, <c>cache</c>, and <c>post-process</c> options, and the stylesheet parameters whose name has a namespace are not supported; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>stylesheet-text</c>, <c>vendor-options</c>,
 /// and <c>xslt-version</c> are read as no-ops.
@@ -59,6 +67,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 {
     private const string OutputKey = "output";
     private const long EvaluationBudgetUnits = 1_000_000_000;
+
+    private static readonly string[] OutputFlags = ["indent", "omit-xml-declaration"];
 
     private readonly ValidationLimits _limits;
 
@@ -84,6 +94,12 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             ?? throw TransformErrors.Failed(problems.Describe("The stylesheet did not compile"));
         var output = Run(request, compiled, resolver, context, problems)
             ?? throw TransformErrors.Failed(problems.Describe("The transformation failed"));
+        if (request.Delivery == DeliveryFormat.Serialized)
+        {
+            var parameters = SerializationParameters.Read(compiled.OutputParameters.ToSequence());
+            var text = SerializeFunction.SerializeItems(in output, parameters, context.Limits);
+            output = XdmSequence.Create(XdmItem.FromString(text));
+        }
 
         return XdmMap.Empty.Put(XdmItem.FromString(OutputKey), output).ToSequence();
     }
@@ -177,8 +193,47 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return null;
         }
 
-        return new Compiled(withContents, planned, compiling);
+        return new Compiled(withContents, planned, compiling, ReadOutputParameters(principal));
     }
+
+    // The serialization parameters of the unnamed xsl:output declarations of the principal module, as the map that fn:serialize reads.
+    private static XdmMap ReadOutputParameters(List<XPathNode> principal)
+    {
+        var map = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));
+        foreach (var element in principal)
+        {
+            if (
+                !XsltElementReader.IsXslt(element.Node, "output")
+                || XsltElementReader.TryGetAttribute(element, "name", out _)
+            )
+            {
+                continue;
+            }
+
+            if (XsltElementReader.TryGetAttribute(element, "method", out var method))
+            {
+                map = Put(map, "method", XdmItem.FromString(method.Trim()));
+            }
+
+            if (XsltElementReader.TryGetAttribute(element, "item-separator", out var separator))
+            {
+                map = Put(map, "item-separator", XdmItem.FromString(separator));
+            }
+
+            foreach (var flag in OutputFlags)
+            {
+                if (XsltElementReader.TryGetAttribute(element, flag, out var value))
+                {
+                    map = Put(map, flag, XdmItem.FromBoolean(value.Trim() is "yes" or "true" or "1"));
+                }
+            }
+        }
+
+        return map;
+    }
+
+    private static XdmMap Put(XdmMap map, string key, XdmItem value) =>
+        map.Put(XdmItem.FromString(key), XdmSequence.Create(value));
 
     private static bool TryLoadPrincipal(
         Request request,
@@ -318,7 +373,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var frame = new XsltFrame(run, cancellationToken) { Focus = focus };
         var items = new ItemSequenceSink(names);
         var entry = new EntryExecutable(request, caller, tables.Templates);
-        var status = ElementConstruction.ConstructDocument(frame, items, default, entry);
+        var status =
+            request.Delivery == DeliveryFormat.Raw
+                ? entry.TryExecute(frame, items)
+                : ElementConstruction.ConstructDocument(frame, items, default, entry);
         if (status == QueryStatus.Problem)
         {
             problems.Add(frame.TakeProblem());
@@ -376,12 +434,15 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
     private sealed class Compiled
     {
-        internal Compiled(XsltModuleTables tables, ScopePlan plan, IQueryBinding binding)
+        internal Compiled(XsltModuleTables tables, ScopePlan plan, IQueryBinding binding, XdmMap outputParameters)
         {
             Tables = tables;
             Plan = plan;
             Binding = binding;
+            OutputParameters = outputParameters;
         }
+
+        internal XdmMap OutputParameters { get; }
 
         internal XsltModuleTables Tables { get; }
 
@@ -403,6 +464,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         internal string InitialMode { get; private set; } = XsltModes.Default;
 
         internal XPathQName? InitialTemplate { get; private set; }
+
+        internal DeliveryFormat Delivery { get; private set; }
 
         internal List<KeyValuePair<string, XdmSequence>> Parameters { get; } = [];
 
@@ -435,11 +498,15 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         request.InitialTemplate = ReadName(key, in value);
                         break;
                     case "delivery-format":
-                        if (!string.Equals(ReadString(key, in value), "document", StringComparison.Ordinal))
+                        request.Delivery = ReadString(key, in value) switch
                         {
-                            throw TransformErrors.InvalidOptions("Only the delivery format 'document' is supported.");
-                        }
-
+                            "document" => DeliveryFormat.Document,
+                            "serialized" => DeliveryFormat.Serialized,
+                            "raw" => DeliveryFormat.Raw,
+                            _ => throw TransformErrors.InvalidOptions(
+                                "The delivery format must be 'document', 'serialized', or 'raw'."
+                            ),
+                        };
                         break;
                     case "stylesheet-params":
                         request.ReadParameters(in value);
@@ -522,6 +589,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 )
                 : new XPathQName(string.Empty, text);
         }
+    }
+
+    private enum DeliveryFormat
+    {
+        Document,
+        Serialized,
+        Raw,
     }
 
     private sealed class Problems : IProblemSink

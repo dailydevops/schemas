@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
 using System.Text;
@@ -197,8 +197,159 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("FOXT0002");
     }
 
+    private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>";
+
+    private static XdmSequence Entry(XdmSequence result)
+    {
+        _ = XdmMap.TryRead(in result, out var map);
+        _ = map!.TryGet(Text("output"), out var output);
+        return output;
+    }
+
+    private static XdmSequence Deliver(string format, string body, string attributes = "", string source = "<a>x</a>")
+    {
+        using var context = new XPathEvaluationContext();
+        return Entry(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet(body, attributes))),
+                    ("source-node", Node(source)),
+                    ("delivery-format", Text(format))
+                ),
+                context
+            )
+        );
+    }
+
+    private static string Serialized(string output, string source = "<a>x</a>")
+    {
+        var value = Deliver(
+            "serialized",
+            $"{output}<xsl:template match=\"/\"><r><xsl:value-of select=\".\"/></r></xsl:template>",
+            source: source
+        );
+        _ = value[0].TryGetString(out var text);
+        return text!;
+    }
+
     [Test]
-    public async Task DeliveryFormat_Serialized_IsNotSupportedYet()
+    public async Task DeliveryFormat_Serialized_ReturnsOneStringWithTheXmlDeclarationByDefault()
+    {
+        var value = Deliver("serialized", "<xsl:template match=\"/\"><r>x</r></xsl:template>");
+
+        await Assert.That(value.Count).IsEqualTo(1);
+        await Assert.That(value[0].TryGetString(out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo(Declaration + "<r>x</r>");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_OmitXmlDeclarationOfXslOutputIsApplied() =>
+        await Assert.That(Serialized("<xsl:output omit-xml-declaration=\"yes\"/>")).IsEqualTo("<r>x</r>");
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_MethodTextOfXslOutputWritesTheStringValue() =>
+        await Assert.That(Serialized("<xsl:output method=\"text\"/>")).IsEqualTo("x");
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_MethodHtmlOfXslOutputWritesHtml() =>
+        await Assert.That(Serialized("<xsl:output method=\"html\"/>")).IsEqualTo("<r>x</r>");
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_IndentOfXslOutputBreaksTheLines()
+    {
+        var text = Deliver(
+            "serialized",
+            "<xsl:output indent=\"yes\" omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><c/></r></xsl:template>"
+        );
+        _ = text[0].TryGetString(out var value);
+
+        await Assert.That(value).IsEqualTo("<r>\n  <c/>\n</r>");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_LaterXslOutputOverridesAndNamedOutputIsIgnored() =>
+        await Assert
+            .That(
+                Serialized(
+                    "<xsl:output method=\"text\"/><xsl:output name=\"other\" method=\"xml\"/><xsl:output method=\"xml\" omit-xml-declaration=\"yes\"/>"
+                )
+            )
+            .IsEqualTo("<r>x</r>");
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_ItemSeparatorAndBooleanForms_AreRead() =>
+        await Assert
+            .That(
+                Serialized(
+                    "<xsl:output item-separator=\";\" indent=\"no\" omit-xml-declaration=\"true\" method=\" xml \"/>"
+                )
+            )
+            .IsEqualTo("<r>x</r>");
+
+    [Test]
+    public async Task DeliveryFormat_Serialized_InvalidMethodOfXslOutputIsAStaticError()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet("<xsl:output method=\"bad\"/>"))),
+                            ("source-node", Node("<a/>")),
+                            ("delivery-format", Text("serialized"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Raw_ReturnsTheResultSequenceWithoutADocumentNode()
+    {
+        var value = Deliver("raw", "<xsl:template match=\"/\"><xsl:sequence select=\"1, 'a'\"/></xsl:template>");
+
+        await Assert.That(value.Count).IsEqualTo(2);
+        await Assert.That(value[0].TryGetInteger(out var number)).IsTrue();
+        await Assert.That(number).IsEqualTo(1L);
+        await Assert.That(value[1].TryGetString(out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo("a");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Raw_ConstructedElementIsDeliveredAsAnElementNode()
+    {
+        var value = Deliver("raw", "<xsl:template match=\"/\"><r>x</r></xsl:template>");
+
+        await Assert.That(value.Count).IsEqualTo(1);
+        await Assert.That(value[0].TryGetNode(out var node)).IsTrue();
+        await Assert.That(node.Kind).IsEqualTo(XdmNodeKind.Element);
+        await Assert.That(node.StringValue()).IsEqualTo("x");
+    }
+
+    [Test]
+    public async Task DeliveryFormat_Raw_InitialTemplateAndEmptyResultAreDelivered()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = Entry(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet("<xsl:template name=\"t\"/>"))),
+                    ("initial-template", Text("t")),
+                    ("delivery-format", Text("raw"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(result.Count).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task DeliveryFormat_UnknownValue_IsFoxt0002()
     {
         using var context = new XPathEvaluationContext();
 
@@ -209,7 +360,7 @@ public class XsltStylesheetRunnerTests
                         Options(
                             ("stylesheet-node", Node(Stylesheet(""))),
                             ("source-node", Node("<a/>")),
-                            ("delivery-format", Text("serialized"))
+                            ("delivery-format", Text("bogus"))
                         ),
                         context
                     )
