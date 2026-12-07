@@ -14,42 +14,75 @@ internal sealed class LoweringRegistry
 {
     private readonly HashSet<Type> _registered = [];
 
-    internal Func<SequenceExpression, LoweringContext, ExecutableNode>? SequenceExpressionLowering;
-    internal Func<ForExpression, LoweringContext, ExecutableNode>? ForExpressionLowering;
-    internal Func<QuantifiedExpression, LoweringContext, ExecutableNode>? QuantifiedExpressionLowering;
-    internal Func<IfExpression, LoweringContext, ExecutableNode>? IfExpressionLowering;
-    internal Func<LogicalExpression, LoweringContext, ExecutableNode>? LogicalExpressionLowering;
-    internal Func<ComparisonExpression, LoweringContext, ExecutableNode>? ComparisonExpressionLowering;
-    internal Func<RangeExpression, LoweringContext, ExecutableNode>? RangeExpressionLowering;
-    internal Func<ArithmeticExpression, LoweringContext, ExecutableNode>? ArithmeticExpressionLowering;
-    internal Func<SetExpression, LoweringContext, ExecutableNode>? SetExpressionLowering;
-    internal Func<InstanceOfExpression, LoweringContext, ExecutableNode>? InstanceOfExpressionLowering;
-    internal Func<TreatExpression, LoweringContext, ExecutableNode>? TreatExpressionLowering;
-    internal Func<CastableExpression, LoweringContext, ExecutableNode>? CastableExpressionLowering;
-    internal Func<CastExpression, LoweringContext, ExecutableNode>? CastExpressionLowering;
-    internal Func<UnaryExpression, LoweringContext, ExecutableNode>? UnaryExpressionLowering;
-    internal Func<PathExpression, LoweringContext, ExecutableNode>? PathExpressionLowering;
-    internal Func<AxisStep, LoweringContext, ExecutableNode>? AxisStepLowering;
-    internal Func<FilterExpression, LoweringContext, ExecutableNode>? FilterExpressionLowering;
-    internal Func<IntegerLiteral, LoweringContext, ExecutableNode>? IntegerLiteralLowering;
-    internal Func<DecimalLiteral, LoweringContext, ExecutableNode>? DecimalLiteralLowering;
-    internal Func<DoubleLiteral, LoweringContext, ExecutableNode>? DoubleLiteralLowering;
-    internal Func<StringLiteral, LoweringContext, ExecutableNode>? StringLiteralLowering;
-    internal Func<VariableReference, LoweringContext, ExecutableNode>? VariableReferenceLowering;
-    internal Func<ParenthesizedExpression, LoweringContext, ExecutableNode>? ParenthesizedExpressionLowering;
-    internal Func<ContextItemExpression, LoweringContext, ExecutableNode>? ContextItemExpressionLowering;
-    internal Func<FunctionCall, LoweringContext, ExecutableNode>? FunctionCallLowering;
-    internal Func<LetExpression, LoweringContext, ExecutableNode>? LetExpressionLowering;
-    internal Func<SimpleMapExpression, LoweringContext, ExecutableNode>? SimpleMapExpressionLowering;
-    internal Func<StringConcatExpression, LoweringContext, ExecutableNode>? StringConcatExpressionLowering;
-    internal Func<NamedFunctionReference, LoweringContext, ExecutableNode>? NamedFunctionReferenceLowering;
-    internal Func<DynamicFunctionCall, LoweringContext, ExecutableNode>? DynamicFunctionCallLowering;
-    internal Func<InlineFunctionExpression, LoweringContext, ExecutableNode>? InlineFunctionExpressionLowering;
-    internal Func<MapConstructor, LoweringContext, ExecutableNode>? MapConstructorLowering;
-    internal Func<SquareArrayConstructor, LoweringContext, ExecutableNode>? SquareArrayConstructorLowering;
-    internal Func<CurlyArrayConstructor, LoweringContext, ExecutableNode>? CurlyArrayConstructorLowering;
-    internal Func<LookupExpression, LoweringContext, ExecutableNode>? LookupExpressionLowering;
-    internal Func<ArrowExpression, LoweringContext, ExecutableNode>? ArrowExpressionLowering;
+    internal Func<SequenceExpression, LoweringContext, ExecutableNode?> SequenceExpressionLowering =
+        Missing<SequenceExpression>.Lowering;
+    internal Func<ForExpression, LoweringContext, ExecutableNode?> ForExpressionLowering =
+        Missing<ForExpression>.Lowering;
+    internal Func<QuantifiedExpression, LoweringContext, ExecutableNode?> QuantifiedExpressionLowering =
+        Missing<QuantifiedExpression>.Lowering;
+    internal Func<IfExpression, LoweringContext, ExecutableNode?> IfExpressionLowering = Missing<IfExpression>.Lowering;
+    internal Func<LogicalExpression, LoweringContext, ExecutableNode?> LogicalExpressionLowering =
+        Missing<LogicalExpression>.Lowering;
+    internal Func<ComparisonExpression, LoweringContext, ExecutableNode?> ComparisonExpressionLowering =
+        Missing<ComparisonExpression>.Lowering;
+    internal Func<RangeExpression, LoweringContext, ExecutableNode?> RangeExpressionLowering =
+        Missing<RangeExpression>.Lowering;
+    internal Func<ArithmeticExpression, LoweringContext, ExecutableNode?> ArithmeticExpressionLowering =
+        Missing<ArithmeticExpression>.Lowering;
+    internal Func<SetExpression, LoweringContext, ExecutableNode?> SetExpressionLowering =
+        Missing<SetExpression>.Lowering;
+    internal Func<InstanceOfExpression, LoweringContext, ExecutableNode?> InstanceOfExpressionLowering =
+        Missing<InstanceOfExpression>.Lowering;
+    internal Func<TreatExpression, LoweringContext, ExecutableNode?> TreatExpressionLowering =
+        Missing<TreatExpression>.Lowering;
+    internal Func<CastableExpression, LoweringContext, ExecutableNode?> CastableExpressionLowering =
+        Missing<CastableExpression>.Lowering;
+    internal Func<CastExpression, LoweringContext, ExecutableNode?> CastExpressionLowering =
+        Missing<CastExpression>.Lowering;
+    internal Func<UnaryExpression, LoweringContext, ExecutableNode?> UnaryExpressionLowering =
+        Missing<UnaryExpression>.Lowering;
+    internal Func<PathExpression, LoweringContext, ExecutableNode?> PathExpressionLowering =
+        Missing<PathExpression>.Lowering;
+    internal Func<AxisStep, LoweringContext, ExecutableNode?> AxisStepLowering = Missing<AxisStep>.Lowering;
+    internal Func<FilterExpression, LoweringContext, ExecutableNode?> FilterExpressionLowering =
+        Missing<FilterExpression>.Lowering;
+    internal Func<IntegerLiteral, LoweringContext, ExecutableNode?> IntegerLiteralLowering =
+        Missing<IntegerLiteral>.Lowering;
+    internal Func<DecimalLiteral, LoweringContext, ExecutableNode?> DecimalLiteralLowering =
+        Missing<DecimalLiteral>.Lowering;
+    internal Func<DoubleLiteral, LoweringContext, ExecutableNode?> DoubleLiteralLowering =
+        Missing<DoubleLiteral>.Lowering;
+    internal Func<StringLiteral, LoweringContext, ExecutableNode?> StringLiteralLowering =
+        Missing<StringLiteral>.Lowering;
+    internal Func<VariableReference, LoweringContext, ExecutableNode?> VariableReferenceLowering =
+        Missing<VariableReference>.Lowering;
+    internal Func<ParenthesizedExpression, LoweringContext, ExecutableNode?> ParenthesizedExpressionLowering =
+        Missing<ParenthesizedExpression>.Lowering;
+    internal Func<ContextItemExpression, LoweringContext, ExecutableNode?> ContextItemExpressionLowering =
+        Missing<ContextItemExpression>.Lowering;
+    internal Func<FunctionCall, LoweringContext, ExecutableNode?> FunctionCallLowering = Missing<FunctionCall>.Lowering;
+    internal Func<LetExpression, LoweringContext, ExecutableNode?> LetExpressionLowering =
+        Missing<LetExpression>.Lowering;
+    internal Func<SimpleMapExpression, LoweringContext, ExecutableNode?> SimpleMapExpressionLowering =
+        Missing<SimpleMapExpression>.Lowering;
+    internal Func<StringConcatExpression, LoweringContext, ExecutableNode?> StringConcatExpressionLowering =
+        Missing<StringConcatExpression>.Lowering;
+    internal Func<NamedFunctionReference, LoweringContext, ExecutableNode?> NamedFunctionReferenceLowering =
+        Missing<NamedFunctionReference>.Lowering;
+    internal Func<DynamicFunctionCall, LoweringContext, ExecutableNode?> DynamicFunctionCallLowering =
+        Missing<DynamicFunctionCall>.Lowering;
+    internal Func<InlineFunctionExpression, LoweringContext, ExecutableNode?> InlineFunctionExpressionLowering =
+        Missing<InlineFunctionExpression>.Lowering;
+    internal Func<MapConstructor, LoweringContext, ExecutableNode?> MapConstructorLowering =
+        Missing<MapConstructor>.Lowering;
+    internal Func<SquareArrayConstructor, LoweringContext, ExecutableNode?> SquareArrayConstructorLowering =
+        Missing<SquareArrayConstructor>.Lowering;
+    internal Func<CurlyArrayConstructor, LoweringContext, ExecutableNode?> CurlyArrayConstructorLowering =
+        Missing<CurlyArrayConstructor>.Lowering;
+    internal Func<LookupExpression, LoweringContext, ExecutableNode?> LookupExpressionLowering =
+        Missing<LookupExpression>.Lowering;
+    internal Func<ArrowExpression, LoweringContext, ExecutableNode?> ArrowExpressionLowering =
+        Missing<ArrowExpression>.Lowering;
 
     /// <summary>Registers the lowering of a node kind.</summary>
     /// <typeparam name="TNode">The syntax node kind, matched by exact type.</typeparam>
@@ -221,7 +254,14 @@ internal sealed class LoweringRegistry
 
     // The JIT folds the typeof(TNode) checks above, so the cast is the identity for the matching kind.
     private static void Assign<TField, TNode>(
-        ref Func<TField, LoweringContext, ExecutableNode>? field,
+        ref Func<TField, LoweringContext, ExecutableNode?> field,
         Func<TNode, LoweringContext, ExecutableNode> lowering
-    ) => field = (Func<TField, LoweringContext, ExecutableNode>)(object)lowering;
+    ) => field = (Func<TField, LoweringContext, ExecutableNode?>)(object)lowering;
+
+    // The slot of a node kind without a lowering: yields null, which LoweringContext.Lower reports as XP0002.
+    private static class Missing<TNode>
+        where TNode : SyntaxNode
+    {
+        internal static readonly Func<TNode, LoweringContext, ExecutableNode?> Lowering = static (_, _) => null;
+    }
 }

@@ -8,144 +8,142 @@ internal sealed partial class LoweringContext
 {
     /// <inheritdoc />
     public override ExecutableNode? VisitSequenceExpression(SequenceExpression node) =>
-        _registry.SequenceExpressionLowering?.Invoke(node, this);
+        _registry.SequenceExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitForExpression(ForExpression node) =>
-        _registry.ForExpressionLowering?.Invoke(node, this);
+        _registry.ForExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitQuantifiedExpression(QuantifiedExpression node) =>
-        _registry.QuantifiedExpressionLowering?.Invoke(node, this);
+        _registry.QuantifiedExpressionLowering(node, this);
 
     /// <inheritdoc />
-    public override ExecutableNode? VisitIfExpression(IfExpression node) =>
-        _registry.IfExpressionLowering?.Invoke(node, this);
+    public override ExecutableNode? VisitIfExpression(IfExpression node) => _registry.IfExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitLogicalExpression(LogicalExpression node) =>
-        _registry.LogicalExpressionLowering?.Invoke(node, this);
+        _registry.LogicalExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitComparisonExpression(ComparisonExpression node) =>
-        _registry.ComparisonExpressionLowering?.Invoke(node, this);
+        _registry.ComparisonExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitRangeExpression(RangeExpression node) =>
-        _registry.RangeExpressionLowering?.Invoke(node, this);
+        _registry.RangeExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitArithmeticExpression(ArithmeticExpression node) =>
-        _registry.ArithmeticExpressionLowering?.Invoke(node, this);
+        _registry.ArithmeticExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitSetExpression(SetExpression node) =>
-        _registry.SetExpressionLowering?.Invoke(node, this);
+        _registry.SetExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitInstanceOfExpression(InstanceOfExpression node) =>
-        _registry.InstanceOfExpressionLowering?.Invoke(node, this);
+        _registry.InstanceOfExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitTreatExpression(TreatExpression node) =>
-        _registry.TreatExpressionLowering?.Invoke(node, this);
+        _registry.TreatExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitCastableExpression(CastableExpression node) =>
-        _registry.CastableExpressionLowering?.Invoke(node, this);
+        _registry.CastableExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitCastExpression(CastExpression node) =>
-        _registry.CastExpressionLowering?.Invoke(node, this);
+        _registry.CastExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitUnaryExpression(UnaryExpression node) =>
-        _registry.UnaryExpressionLowering?.Invoke(node, this);
+        _registry.UnaryExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitPathExpression(PathExpression node) =>
-        _registry.PathExpressionLowering?.Invoke(node, this);
+        _registry.PathExpressionLowering(node, this);
 
     /// <inheritdoc />
-    public override ExecutableNode? VisitAxisStep(AxisStep node) => _registry.AxisStepLowering?.Invoke(node, this);
+    public override ExecutableNode? VisitAxisStep(AxisStep node) => _registry.AxisStepLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitFilterExpression(FilterExpression node) =>
-        _registry.FilterExpressionLowering?.Invoke(node, this);
+        _registry.FilterExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitIntegerLiteral(IntegerLiteral node) =>
-        _registry.IntegerLiteralLowering?.Invoke(node, this);
+        _registry.IntegerLiteralLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitDecimalLiteral(DecimalLiteral node) =>
-        _registry.DecimalLiteralLowering?.Invoke(node, this);
+        _registry.DecimalLiteralLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitDoubleLiteral(DoubleLiteral node) =>
-        _registry.DoubleLiteralLowering?.Invoke(node, this);
+        _registry.DoubleLiteralLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitStringLiteral(StringLiteral node) =>
-        _registry.StringLiteralLowering?.Invoke(node, this);
+        _registry.StringLiteralLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitVariableReference(VariableReference node) =>
-        _registry.VariableReferenceLowering?.Invoke(node, this);
+        _registry.VariableReferenceLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitParenthesizedExpression(ParenthesizedExpression node) =>
-        _registry.ParenthesizedExpressionLowering?.Invoke(node, this);
+        _registry.ParenthesizedExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitContextItemExpression(ContextItemExpression node) =>
-        _registry.ContextItemExpressionLowering?.Invoke(node, this);
+        _registry.ContextItemExpressionLowering(node, this);
 
     /// <inheritdoc />
-    public override ExecutableNode? VisitFunctionCall(FunctionCall node) =>
-        _registry.FunctionCallLowering?.Invoke(node, this);
+    public override ExecutableNode? VisitFunctionCall(FunctionCall node) => _registry.FunctionCallLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitLetExpression(LetExpression node) =>
-        _registry.LetExpressionLowering?.Invoke(node, this);
+        _registry.LetExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitSimpleMapExpression(SimpleMapExpression node) =>
-        _registry.SimpleMapExpressionLowering?.Invoke(node, this);
+        _registry.SimpleMapExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitStringConcatExpression(StringConcatExpression node) =>
-        _registry.StringConcatExpressionLowering?.Invoke(node, this);
+        _registry.StringConcatExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitNamedFunctionReference(NamedFunctionReference node) =>
-        _registry.NamedFunctionReferenceLowering?.Invoke(node, this);
+        _registry.NamedFunctionReferenceLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitDynamicFunctionCall(DynamicFunctionCall node) =>
-        _registry.DynamicFunctionCallLowering?.Invoke(node, this);
+        _registry.DynamicFunctionCallLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitInlineFunctionExpression(InlineFunctionExpression node) =>
-        _registry.InlineFunctionExpressionLowering?.Invoke(node, this);
+        _registry.InlineFunctionExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitMapConstructor(MapConstructor node) =>
-        _registry.MapConstructorLowering?.Invoke(node, this);
+        _registry.MapConstructorLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitSquareArrayConstructor(SquareArrayConstructor node) =>
-        _registry.SquareArrayConstructorLowering?.Invoke(node, this);
+        _registry.SquareArrayConstructorLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitCurlyArrayConstructor(CurlyArrayConstructor node) =>
-        _registry.CurlyArrayConstructorLowering?.Invoke(node, this);
+        _registry.CurlyArrayConstructorLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitLookupExpression(LookupExpression node) =>
-        _registry.LookupExpressionLowering?.Invoke(node, this);
+        _registry.LookupExpressionLowering(node, this);
 
     /// <inheritdoc />
     public override ExecutableNode? VisitArrowExpression(ArrowExpression node) =>
-        _registry.ArrowExpressionLowering?.Invoke(node, this);
+        _registry.ArrowExpressionLowering(node, this);
 }
