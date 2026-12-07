@@ -165,4 +165,26 @@ public class XmlLineTrackerTests
             _ = tracker.Normalize(input.AsSpan(), destination);
         });
     }
+
+    [Test]
+    public async Task Normalize_ColumnAtIntMaxValue_SaturatesInsteadOfWrapping()
+    {
+        var tracker = new XmlLineTracker(0, int.MaxValue - 2);
+
+        _ = Normalize(ref tracker, "abcdef");
+
+        await Assert.That(tracker.Position.Column).IsEqualTo(int.MaxValue);
+        await Assert.That(tracker.Position.CharOffset).IsEqualTo(6);
+    }
+
+    [Test]
+    public async Task Normalize_LineAtIntMaxValue_SaturatesInsteadOfWrapping()
+    {
+        var tracker = new XmlLineTracker(int.MaxValue - 2, 0);
+
+        _ = Normalize(ref tracker, "\n\n\n\n");
+
+        await Assert.That(tracker.Position.Line).IsEqualTo(int.MaxValue);
+        await Assert.That(tracker.Position.Column).IsEqualTo(1);
+    }
 }

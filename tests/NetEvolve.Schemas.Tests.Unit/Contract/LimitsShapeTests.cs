@@ -14,7 +14,7 @@ public class LimitsShapeTests
         var maxEntityDepthCeiling = ValidationLimits.MaxEntityDepthCeiling;
         await Assert.That(maxEntityDepthCeiling).IsEqualTo(1_000);
         var maxInputSizeCeiling = ValidationLimits.MaxInputSizeCeiling;
-        await Assert.That(maxInputSizeCeiling).IsEqualTo(2_000_000_000L);
+        await Assert.That(maxInputSizeCeiling).IsEqualTo(1L << 40);
         var maxResourceSizeCeiling = ValidationLimits.MaxResourceSizeCeiling;
         await Assert.That(maxResourceSizeCeiling).IsEqualTo(2_000_000_000L);
     }
@@ -31,7 +31,7 @@ public class LimitsShapeTests
                     "const Int32 MaxDepthCeiling=10000",
                     "const Int32 MaxEntityDepthCeiling=1000",
                     "const Int32 MaxPatternLengthCeiling=16384",
-                    "const Int64 MaxInputSizeCeiling=2000000000",
+                    "const Int64 MaxInputSizeCeiling=1099511627776",
                     "const Int64 MaxResourceSizeCeiling=2000000000",
                     "static ValidationLimits Default { get }",
                     "Int32 MaxIssues { get }",
