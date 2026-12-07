@@ -24,7 +24,7 @@ using NetEvolve.Schemas.Xsd.Validation.Core;
 /// <remarks>
 /// <para>
 /// A hint is advisory: it is read where the attributes of its element are complete. Under XSD 1.0 a hint for a namespace that an
-/// element or attribute of the document already used is an error and loads nothing (Structures 1.0, 4.3.2); under XSD 1.1 that rule
+/// element or attribute of the document already used is an error and loads nothing (Structures 1.0, 4.3.2), unless it repeats a hint that the run already saw; under XSD 1.1 that rule
 /// is gone, so a late hint is processed like any other and affects only the items after its element. The element that carries the
 /// hint does not count as a use before its hints are read. A hint for a namespace that the schema already defines, or that an earlier hint of the run loaded, is ignored without a request. Every request counts
 /// against <see cref="ValidationLimits.MaxExternalResources"/>, those that the hinted schema makes for its own includes and imports
@@ -47,6 +47,7 @@ internal sealed class SchemaLocationHints
     private readonly CancellationToken _cancellationToken;
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
     private readonly HashSet<string> _hinted = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _pairs = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loaded = new(StringComparer.Ordinal);
     private Dictionary<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>>? _constraints;
     private int _requests;
@@ -186,7 +187,9 @@ internal sealed class SchemaLocationHints
         // XSD 1.0 Part 1, 4.3.2: such an attribute after the first item of its namespace is an error. XSD 1.1 Part 1 (changes from
         // 1.0) lifts the rule: the hint is processed like any other, and the components it adds cannot change the outcome of the
         // items that were assessed before the element that bears it, which holds because the model of the run only grows forward.
-        if (_version == XsdVersion.V10 && _used.Contains(namespaceName))
+        // A repeat of a pair that was already seen carries nothing new, so it is no late hint (XSTS 1.0 addB163).
+        var key = namespaceName + " " + reference;
+        if (_version == XsdVersion.V10 && _used.Contains(namespaceName) && !_pairs.Contains(key))
         {
             Report(
                 where,
@@ -196,6 +199,8 @@ internal sealed class SchemaLocationHints
             );
             return model;
         }
+
+        _ = _pairs.Add(key);
 
         // The schema already describes the namespace, or an earlier hint loaded it: the hint is ignored (Structures 4.3.2 lets a
         // processor use the schema that it has), so an instance may repeat the hint for the schema that the builder was given.

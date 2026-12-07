@@ -89,6 +89,32 @@ public class SchemaLocationErrorTests
         await Assert.That(resolver.Requests.Count).IsEqualTo(1);
     }
 
+    // XSTS 1.0 addB163: a repeat of an earlier hint after the first use of the namespace carries nothing new, so it is no error.
+    [Test]
+    public async Task ALateHintThatRepeatsAnEarlierOne_UnderVersion10_IsIgnored()
+    {
+        var resolver = HintFixture.Resolver();
+        var validator = HintFixture.Build(resolver, version: XsdVersion.V10);
+        var instance = HintFixture.HintedRoot(Hint, $"<h:a>1</h:a><h:a {Hint}>2</h:a>");
+
+        var result = HintFixture.Run(validator, instance);
+
+        await Assert.That(result.Issues.Any(i => i.Constraint == "schema_reference")).IsFalse();
+        await Assert.That(resolver.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ALateHintWithAnotherLocationThanAnEarlierOne_UnderVersion10_IsStillAnError()
+    {
+        var resolver = HintFixture.Resolver();
+        var validator = HintFixture.Build(resolver, version: XsdVersion.V10);
+        var instance = HintFixture.BaseRoot(Hint, "<h:root/><h:root xsi:schemaLocation=\"urn:h other.xsd\"/>");
+
+        var result = HintFixture.Run(validator, instance);
+
+        await Assert.That(result.Issues.Count(i => i.Constraint == "schema_reference")).IsEqualTo(1);
+    }
+
     [Test]
     public async Task ALoadedDocumentWithAnotherTargetNamespace_IsAnError()
     {
