@@ -308,8 +308,6 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     {
         ArgumentNullException.ThrowIfNull(scope);
 
-        var source = text.ToString();
-
         var statics = StaticContextOf(scope, out var activeHost);
         if (_version is { } version)
         {
@@ -335,7 +333,9 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             return false;
         }
 
-        var result = XPathExpression.TryCompile(text, statics, activeHost);
+        // One copy of the text: the compiled expression keeps it and a static problem reads it.
+        var source = text.ToString();
+        var result = XPathEngine.TryCompile(text, source, statics, activeHost, out var syntax, allowXPath3: true);
         if (!result.Success)
         {
             expression = null!;
@@ -343,7 +343,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             return false;
         }
 
-        SlotReferences.Collect(text, scope, statics.Version, out var slots, out var names);
+        SlotReferences.Collect(syntax!, scope, out var slots, out var names);
         expression = new XPathQueryExpression(
             result.Expression!,
             new DocumentLocation(scope.BaseUri, 0, 0),
