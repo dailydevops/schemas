@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Reader.Core;
 using System;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Input.Position;
 using NetEvolve.Schemas.Xml.Reader.Declaration;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -657,7 +658,7 @@ internal partial struct XmlTokenizer
 
     // CRLF and a lone CR are one line break, even when a consumed span ends between the CR and the LF; the offset still
     // counts every character.
-    private static void Advance(
+    internal static void Advance(
         ReadOnlySpan<char> text,
         ref int line,
         ref int column,
@@ -699,10 +700,10 @@ internal partial struct XmlTokenizer
 
             if (c is '\r' or '\n')
             {
-                line++;
+                line = Math.Min(line + 1, XmlLineTracker.MaxZeroBased);
                 column = 0;
             }
-            else
+            else if (column < XmlLineTracker.MaxZeroBased)
             {
                 column++;
             }

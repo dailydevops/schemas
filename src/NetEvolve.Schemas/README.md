@@ -149,7 +149,7 @@ The limits of a validation are `ValidationLimits`, which is immutable. Every lim
 | Limit | Default | Ceiling |
 | --- | --- | --- |
 | `MaxIssues` | 1,000 | none |
-| `MaxInputSize` | 64 MiB | 2,000,000,000 |
+| `MaxInputSize` | 64 MiB | 1 TiB (1,099,511,627,776) |
 | `MaxDepth` | 256 | 10,000 |
 | `MaxAttributesPerElement` | 1,024 | none |
 | `MaxEntityExpansion` | 10,000,000 | none |
