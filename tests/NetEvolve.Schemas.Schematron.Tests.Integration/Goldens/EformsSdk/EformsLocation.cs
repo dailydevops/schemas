@@ -14,8 +14,8 @@ using System.Text.RegularExpressions;
 /// <c>[1]</c> and the prefix of the root element removed, which names the same node on both sides.
 /// </para>
 /// <para>
-/// The reference leaves the location empty when the context is an attribute, so the location of an engine path that ends in an
-/// attribute is dropped too.
+/// An attribute context is written as <c>/@name</c> on both sides, the attribute without prefix (release 1.16.1 names it; earlier
+/// releases left the location empty).
 /// </para>
 /// </remarks>
 internal static partial class EformsLocation
@@ -28,14 +28,9 @@ internal static partial class EformsLocation
     {
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(prefixes);
-        if (AttributeStep().IsMatch(location))
-        {
-            return string.Empty;
-        }
-
         var first = true;
         var converted = ElementStep()
-            .Replace(location, match =>
+            .Replace(AttributeStep().Replace(location, "/@$1"), match =>
             {
                 var name = match.Groups[1].Value;
                 var prefix = !first && prefixes.TryGetValue(match.Groups[2].Value, out var p) ? $"{p}:" : string.Empty;
@@ -45,7 +40,7 @@ internal static partial class EformsLocation
         return RootPrefix().Replace(FirstPosition().Replace(converted, string.Empty), "/");
     }
 
-    [GeneratedRegex(@"/@\*\[local-name\(\)='[^']*' and namespace-uri\(\)='[^']*'\]$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"/@\*\[local-name\(\)='([^']*)' and namespace-uri\(\)='[^']*'\]$", RegexOptions.CultureInvariant)]
     private static partial Regex AttributeStep();
 
     [GeneratedRegex(
