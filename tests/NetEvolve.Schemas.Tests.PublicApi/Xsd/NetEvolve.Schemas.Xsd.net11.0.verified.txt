@@ -133,6 +133,11 @@ namespace NetEvolve.Schemas.Xsd
         NetEvolve.Schemas.DocumentLocation Location { get; }
         NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
     }
+    public interface IXsdSchemaInformation
+    {
+        System.Collections.Generic.IReadOnlyList<string> SchemaDocuments { get; }
+        string TargetNamespace { get; }
+    }
     public interface IXsdSimpleTypeDefinition : NetEvolve.Schemas.Xsd.IXsdSchemaComponent, NetEvolve.Schemas.Xsd.IXsdTypeDefinition
     {
         System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdFacetConstraint> Facets { get; }
@@ -179,9 +184,12 @@ namespace NetEvolve.Schemas.Xsd
         public NetEvolve.Schemas.Xsd.IXsdSimpleTypeDefinition? MemberType { get; }
         public NetEvolve.Schemas.Xsd.XsdTypeName MemberTypeName { get; }
         public string? SchemaDefault { get; }
+        public System.Collections.Generic.IReadOnlyList<string> SchemaErrorCodes { get; }
+        public System.Collections.Generic.IReadOnlyList<NetEvolve.Schemas.Xsd.IXsdSchemaInformation> SchemaInformation { get; }
         public NetEvolve.Schemas.Xsd.XsdTypeName TypeName { get; }
         public int TypedValueCount { get; }
         public NetEvolve.Schemas.Xsd.XsdTypedValueKind TypedValueKind { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNode ValidationContext { get; }
         public NetEvolve.Schemas.Xsd.XsdValidity Validity { get; }
         public int CopyTypedValue(System.Span<NetEvolve.Schemas.XPath.Xdm.Values.XdmItem> destination) { }
         public bool Equals(NetEvolve.Schemas.Xsd.XsdAnnotation other) { }

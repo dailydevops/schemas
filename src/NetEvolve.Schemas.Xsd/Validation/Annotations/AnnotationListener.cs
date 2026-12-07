@@ -99,6 +99,7 @@ internal sealed class AnnotationListener : ValidationListener
                 )
             );
             _psvi?.AttributeDeclaration(info.Declaration);
+            _psvi?.AttributeDetails(info.ContextOrdinal, info.ErrorCodes);
         }
     }
 
@@ -117,6 +118,7 @@ internal sealed class AnnotationListener : ValidationListener
                     info.Ordinal == _defaultedOrdinal ? _defaultedValue : null
                 )
             );
+            _psvi?.ElementDetails(info.Ordinal, info.ContextOrdinal, info.ErrorCodes);
         }
     }
 }
