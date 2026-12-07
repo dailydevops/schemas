@@ -186,13 +186,6 @@ public class StaticTypeInferrerTests
     }
 
     [Test]
-    [Arguments("string-length('a' + 1)")]
-    [Arguments("count((1, 2))")]
-    [Arguments("concat('a' + 1, 'b')")]
-    public async Task Infer_FunctionCalls_WidenAndAreAcceptedUntilTheyHaveARule(string expression) =>
-        await Assert.That(Infer(expression)).IsEqualTo("item()*");
-
-    [Test]
     [Arguments("$dt + $dur", "xs:dateTime")]
     [Arguments("$dur + $dt", "xs:dateTime")]
     [Arguments("$d + $ym", "xs:date")]
