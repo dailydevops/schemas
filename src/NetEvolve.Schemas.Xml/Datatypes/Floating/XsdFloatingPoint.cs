@@ -106,10 +106,51 @@ public static class XsdFloatingPoint
             }
         }
 
+#if NET
+        if (scan.First >= 0)
+        {
+            if (TryMagnitudeFast(mantissa, scan, exponent, single, out var fast))
+            {
+                value = scan.Negative ? -fast : fast;
+            }
+            else
+            {
+                // The form passed the XSD scan: a plain signed decimal with an optional exponent. The runtime parser is
+                // correctly rounded (ties to even) since .NET Core 3.0; a float is rounded once, to 24 bits.
+                const NumberStyles Style =
+                    NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent;
+                value = single
+                    ? float.Parse(lexical, Style, CultureInfo.InvariantCulture)
+                    : double.Parse(lexical, Style, CultureInfo.InvariantCulture);
+            }
+
+            return DatatypeError.None;
+        }
+#endif
         var magnitude = Magnitude(mantissa, scan, exponent, single);
         value = scan.Negative ? -magnitude : magnitude;
         return DatatypeError.None;
     }
+
+#if NET
+    private static bool TryMagnitudeFast(
+        ReadOnlySpan<char> mantissa,
+        in FloatDigitScan scan,
+        int exponent,
+        bool single,
+        out double magnitude
+    )
+    {
+        magnitude = 0;
+        return scan.Significant <= FloatDigitScanner.InlineDigits
+            && BinaryFloat.TryRound(
+                FloatDigitScanner.Inline(mantissa, scan),
+                exponent - scan.Scale,
+                single,
+                out magnitude
+            );
+    }
+#endif
 
     private static double Magnitude(ReadOnlySpan<char> mantissa, in FloatDigitScan scan, int exponent, bool single)
     {
