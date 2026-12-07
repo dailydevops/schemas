@@ -11,7 +11,10 @@ using NetEvolve.Schemas.Resources.FileSystem;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 // The regions between the sample markers are the code blocks of src/NetEvolve.Schemas.Xsd/README.md, character for character.
 public class XsdReadmeTests
@@ -216,6 +219,47 @@ public class XsdReadmeTests
 
         await Assert.That(outcome.IsEvaluated).IsTrue();
         await Assert.That(outcome.Value[0].TryGetInteger(out var count) ? count : -1).IsEqualTo(1L);
+    }
+
+    [Test]
+    public async Task TypedDocumentSample_AtomizesWithTheTypedValue(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:types"
+                       targetNamespace="urn:example:types" elementFormDefault="qualified">
+              <xs:simpleType name="SmallPercent">
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="0"/>
+                  <xs:maxInclusive value="10"/>
+                </xs:restriction>
+              </xs:simpleType>
+              <xs:element name="root">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="share" type="t:SmallPercent"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:schema>
+            """;
+        var validator = await SchemaValidator.ForXsd().AddSchema(schema.AsMemory()).BuildAsync(cancellationToken);
+        var tree = XmlDocumentLoader.Load("<root xmlns='urn:example:types'><share>5</share></root>".AsSpan());
+
+        // <sample>
+        var typed = validator.ValidateTree(tree, cancellationToken);
+        var statics = XPathStaticContext
+            .Default.ToBuilder()
+            .WithNamespace("t", "urn:example:types")
+            .WithSchemaProvider(validator.ToXPathSchemaProvider())
+            .Build();
+
+        using var evaluation = new XPathEvaluationContext { TypedDocument = typed };
+        evaluation.SetContextItem(XdmItem.FromNode(new XPathNode(typed.Document.Document)));
+        var value = XPathExpression.Compile("fn:data(/t:root/t:share) + 1", statics).Evaluate(evaluation);
+        // </sample>
+
+        await Assert.That(value[0].TryGetInteger(out var sum) ? sum : -1).IsEqualTo(6L);
     }
 
     [Test]
