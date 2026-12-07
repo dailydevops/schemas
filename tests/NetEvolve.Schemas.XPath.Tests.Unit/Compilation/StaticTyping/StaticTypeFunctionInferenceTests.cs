@@ -77,6 +77,9 @@ public class StaticTypeFunctionInferenceTests
     [Arguments("index-of((1), ())", 14, 2)]
     [Arguments("node-name(1)", 10, 1)]
     [Arguments("1 + string-length(true())", 18, 6)]
+    [Arguments("function-arity(if (true()) then dateTime#2 else 1)", 15, 34)]
+    [Arguments("function-arity(if (true()) then $sf else 'a')", 15, 29)]
+    [Arguments("filter((1, 2), function($x) as xs:string { 'a' })", 15, 33)]
     public async Task Infer_ArgumentThatCannotConvert_RaisesXpty0004AtTheArgument(
         string expression,
         int offset,
@@ -93,6 +96,14 @@ public class StaticTypeFunctionInferenceTests
         await Assert.That(exception.Diagnostic.Offset).IsEqualTo(offset);
         await Assert.That(exception.Diagnostic.Length).IsEqualTo(length);
     }
+
+    [Test]
+    [Arguments("function-arity(if (true()) then count#1 else $fn)")]
+    [Arguments("filter((1, 2), function($x) { true() })")]
+    [Arguments("filter((1, 2), function($x) as xs:boolean { true() })")]
+    [Arguments("string-length(if (true()) then 'a' else ())")]
+    public void Infer_ArgumentWhoseEveryAlternativeRelatesToTheParameter_IsAccepted(string expression) =>
+        Inferrer().Infer(Parse(expression));
 
     [Test]
     [Arguments("map{'a': 1}", "map(xs:string, xs:integer)")]
