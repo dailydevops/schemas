@@ -367,6 +367,37 @@ public class SerializeFunctionTests
     }
 
     [Test]
+    [Arguments("<output:cdata-section-elements/>")]
+    [Arguments("<output:suppress-indentation/>")]
+    [Arguments("<output:cdata-section-elements value=\"zz:e\"/>")]
+    [Arguments("<output:suppress-indentation value=\"zz:e\"/>")]
+    public async Task Serialize_NameParameterWithoutValueOrWithUnboundPrefix_RaisesSepm0016(
+        string parameter,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\">{parameter}</output:serialization-parameters>"
+        );
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Serialize_NameParameterWithUnclosedEqName_IsReadAsLocalName(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:cdata-section-elements value=\"Q{{x\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters))).IsEqualTo("<a/>");
+    }
+
+    [Test]
     public async Task Serialize_AttributeNode_RaisesSenr0001(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
