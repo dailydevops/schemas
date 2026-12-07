@@ -126,6 +126,9 @@ public sealed class XPathEvaluationContext : IDisposable
         }
     }
 
+    /// <summary>Gets or sets the typed document that supplies type annotations and typed values; <see langword="null"/> for untyped processing, which is the default. Stays through <see cref="Reset"/>.</summary>
+    public IXPathTypedDocument? TypedDocument { get; set; }
+
     internal XPathFocus Focus { get; private set; }
 
     /// <summary>Gets or sets the number of function items that are being called; a call of a function item recurses, so the depth is bounded by <see cref="XPathLimits.MaxRecursionDepth"/>.</summary>

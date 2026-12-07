@@ -5,6 +5,8 @@ namespace NetEvolve.Schemas.Xsd;
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Tree;
@@ -31,7 +33,7 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 /// anonymous types have no name (#792).
 /// </para>
 /// </remarks>
-public sealed class XsdAnnotatedResult
+public sealed class XsdAnnotatedResult : IXPathTypedDocument
 {
     private readonly AnnotationSource _source;
     private readonly TreeIssueLog _issues;
@@ -97,6 +99,26 @@ public sealed class XsdAnnotatedResult
         node = default;
         return false;
     }
+
+    /// <inheritdoc />
+    public bool TryGetTypeAnnotation(in XPathNode node, out XdmTypeId type)
+    {
+        type = node.TypeAnnotation;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetTypedValue(in XPathNode node, out XdmSequence typedValue)
+    {
+        typedValue = XdmSequence.Empty;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool HasTypedValue(in XPathNode node) => true;
+
+    /// <inheritdoc />
+    public bool IsNilled(in XPathNode node) => false;
 
     /// <summary>Atomizes a sequence of nodes of <see cref="Document"/> the way <c>fn:data</c> does.</summary>
     /// <param name="sequence">The sequence, typically the result of an XPath expression over <see cref="Document"/>.</param>
