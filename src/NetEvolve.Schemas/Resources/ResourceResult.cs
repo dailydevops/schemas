@@ -32,7 +32,7 @@ public readonly struct ResourceResult : IDisposable
     /// <summary>Gets the content of a <c>Found(ReadOnlyMemory&lt;byte&gt;)</c> result.</summary>
     public ReadOnlyMemory<byte> Content { get; }
 
-    /// <summary>Gets the final URI after redirects, the base URI of the loaded resource.</summary>
+    /// <summary>Gets the final URI after redirects, the base URI of the loaded resource. It can differ from <see cref="ResourceRequest.ResolvedUri"/> when the resolver followed a redirect.</summary>
     public string? SystemId { get; }
 
     /// <summary>Gets the message of a denial or miss.</summary>
