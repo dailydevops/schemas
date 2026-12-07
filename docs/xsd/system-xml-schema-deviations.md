@@ -27,8 +27,9 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 |---|---|---|
 | `AllowExtensionInSimpleTypeFinal` | A final attribute that names extension on a simple type | The schema is accepted (XSD 1.0 mode) |
 | `RejectLengthWithMinOrMaxLength` | The length facet combined with minLength or maxLength | A restriction step that states length with minLength or maxLength is a schema error, as in the baseline |
+| `RejectListValueConstraintInEnumeration` | A list type whose default value is in its enumeration | A default or fixed value with more than one item, or any value for a list of a union type, is a schema error when the list type has an enumeration, as in the baseline |
 
-The entries without a switch are follow-up slices of #89.
+The entries without a switch are follow-up slices of #89 (#2339).
 
 ## Summary
 

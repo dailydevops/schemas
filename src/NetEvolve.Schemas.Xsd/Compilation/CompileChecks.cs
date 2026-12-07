@@ -112,14 +112,14 @@ internal static class CompileChecks
         {
             var element = context.FoundElements[i];
             CheckNotationType(context, element.TypeDefinition, element.Location, version, reporter);
-            _ = ValueConstraintCheck.Check(element, context.Assessor, version, reporter);
+            _ = ValueConstraintCheck.Check(element, context.Assessor, version, reporter, context.Deviations);
         }
 
         for (var i = 0; i < context.BuiltAttributes.Count; i++)
         {
             var attribute = context.BuiltAttributes[i];
             CheckNotationType(context, attribute.TypeDefinition, attribute.Location, version, reporter);
-            _ = ValueConstraintCheck.Check(attribute, context.Assessor, version, reporter);
+            _ = ValueConstraintCheck.Check(attribute, context.Assessor, version, reporter, context.Deviations);
         }
 
         // The use of a local declaration states the constraint of the declaration, which was checked with it.
@@ -127,7 +127,13 @@ internal static class CompileChecks
         {
             if (context.BuiltUses[i].Declaration.IsGlobal)
             {
-                _ = ValueConstraintCheck.Check(context.BuiltUses[i], context.Assessor, version, reporter);
+                _ = ValueConstraintCheck.Check(
+                    context.BuiltUses[i],
+                    context.Assessor,
+                    version,
+                    reporter,
+                    context.Deviations
+                );
             }
         }
     }

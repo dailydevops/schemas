@@ -408,7 +408,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             XsdDerivationMethod.None,
             restricted,
             FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
-            _context.Reporter
+            _context.Reporter,
+            SimpleTypeBuilder.StatesEnumeration(step)
         );
         if (type is not null)
         {

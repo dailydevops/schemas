@@ -224,7 +224,8 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             final,
             parent,
             FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
-            _context.Reporter
+            _context.Reporter,
+            StatesEnumeration(step)
         );
         if (type is not null)
         {
@@ -518,6 +519,20 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         {
             absent = candidate;
         }
+    }
+
+    // Whether the step of a restriction states an enumeration facet.
+    internal static bool StatesEnumeration(List<FacetDeclaration> step)
+    {
+        for (var i = 0; i < step.Count; i++)
+        {
+            if (step[i].Kind == FacetKind.Enumeration)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     internal List<FacetDeclaration> ReadFacets(SchemaSyntaxNode restriction)
