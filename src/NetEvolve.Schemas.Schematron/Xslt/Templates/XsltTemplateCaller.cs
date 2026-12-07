@@ -142,7 +142,9 @@ internal sealed class XsltTemplateCaller
                 return status;
             }
 
-            return template.Body.TryExecute(frame, sink);
+            return template.ResultType is { } type
+                ? TryRunTyped(template, type, frame, sink)
+                : template.Body.TryExecute(frame, sink);
         }
         finally
         {
@@ -157,6 +159,45 @@ internal sealed class XsltTemplateCaller
             Restore(template, saved);
             _depth.Exit();
         }
+    }
+
+    // The as attribute: the body runs into an item sink, the value is converted to the type, and the items go on to the caller.
+    private static QueryStatus TryRunTyped(
+        XsltTemplateComponent template,
+        XsltSequenceType type,
+        XsltFrame frame,
+        ISequenceSink sink
+    )
+    {
+        if (!ConstructionOutput.TryNewItems(frame, sink, template.Location, out var items))
+        {
+            return QueryStatus.Problem;
+        }
+
+        if (template.Body.TryExecute(frame, items) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        var value = items.Result;
+        if (!type.TryConvert(in value, out value, out var diagnostic))
+        {
+            return frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    $"The result of the template '{template.DisplayName}' does not match the declared type '{type.Text}' (XTTE0505): {diagnostic.Message}",
+                    template.Location,
+                    diagnostic.Code
+                )
+            );
+        }
+
+        foreach (var item in value)
+        {
+            sink.Item(in item);
+        }
+
+        return QueryStatus.Ok;
     }
 
     // Clears the current group and grouping key of the run when the binding starts a template without them; null when it keeps them.

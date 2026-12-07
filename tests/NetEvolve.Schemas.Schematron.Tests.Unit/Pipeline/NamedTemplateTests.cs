@@ -648,14 +648,6 @@ public class NamedTemplateTests
     }
 
     [Test]
-    public async Task Template_WithAnAsAttribute_IsTheUnsupportedConstructError()
-    {
-        var failure = Capture(() => _ = Inline("<xsl:template name=\"t\" as=\"xs:integer\"/>", "true()"));
-
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-    }
-
-    [Test]
     public async Task Template_WithXsParamAfterTheFirstInstruction_IsMisplaced()
     {
         var failure = Capture(() =>
