@@ -295,7 +295,7 @@ public class InvalidInputTests
     {
         var table = NewTable();
         using var writer = new XmlWriter(new RewindableCharWriter(), table);
-        _ = Assert.Throws<XmlWriteException>(() => writer.StartDocument(new XmlDeclaration("1.1", "", null)));
+        _ = Assert.Throws<XmlWriteException>(() => writer.StartDocument(new XmlDeclaration("2.0", "", null)));
 
         writer.StartDocument(new XmlDeclaration("1.0", "", null));
 

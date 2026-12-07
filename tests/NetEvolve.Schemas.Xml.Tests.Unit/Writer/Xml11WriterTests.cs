@@ -203,7 +203,7 @@ public class Xml11WriterTests
 
         await Assert.That(omitted).IsSameReferenceAs(XmlErrorCodes.XML0002);
         await Assert.That(canonical).IsSameReferenceAs(XmlErrorCodes.XML0002);
-        await Assert.That(plain).IsEqualTo("<a>x&#xD;</a>");
+        await Assert.That(plain).IsEqualTo("<a>x&#13;</a>");
         await Assert.That(c14n).IsEqualTo("<a>x</a>");
     }
 
