@@ -52,7 +52,7 @@ internal static class XmlDocumentImporter
         return emitter.Complete();
     }
 
-    // Returns whether the node has children to visit. An entity reference is transparent: its expansion is visited in place.
+    // Returns whether the node has children to visit. An entity reference keeps its node with the option; the expansion is visited in place.
     private static bool Enter(XmlNode node, TreeEmitter emitter)
     {
         switch (node.NodeType)
@@ -61,6 +61,7 @@ internal static class XmlDocumentImporter
                 StartElement((XmlElement)node, emitter);
                 return node.HasChildNodes;
             case XmlNodeType.EntityReference:
+                emitter.StartEntityReference(node.Name);
                 return node.HasChildNodes;
             case XmlNodeType.Text:
             case XmlNodeType.Whitespace:
@@ -91,6 +92,10 @@ internal static class XmlDocumentImporter
         if (node is XmlElement element)
         {
             emitter.EndElement(element.Prefix, element.LocalName, element.NamespaceURI);
+        }
+        else if (node.NodeType == XmlNodeType.EntityReference)
+        {
+            emitter.EndEntityReference(node.Name);
         }
     }
 

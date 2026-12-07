@@ -103,6 +103,27 @@ internal sealed class FakeXmlTree : XmlTree
 
     protected internal override int GetNextSibling(int index) => Record(nameof(GetNextSibling), index).NextSibling;
 
+    protected internal override int GetFirstInterchangeChild(int index) =>
+        Record(nameof(GetFirstInterchangeChild), index).FirstChild;
+
+    protected internal override int GetNextInterchangeSibling(int index) =>
+        Record(nameof(GetNextInterchangeSibling), index).NextSibling;
+
+    protected internal override int GetInterchangeParent(int index) =>
+        Record(nameof(GetInterchangeParent), index).Parent;
+
+    protected internal override string? GetPublicId(int index)
+    {
+        _ = Record(nameof(GetPublicId), index);
+        return null;
+    }
+
+    protected internal override string? GetSystemId(int index)
+    {
+        _ = Record(nameof(GetSystemId), index);
+        return null;
+    }
+
     protected internal override int GetFirstAttribute(int index) =>
         Record(nameof(GetFirstAttribute), index).FirstAttribute;
 

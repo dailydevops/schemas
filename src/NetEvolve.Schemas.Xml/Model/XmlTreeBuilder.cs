@@ -19,8 +19,17 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// fragment whose first top-level node is the root, parentless like <c>root()</c> expects. The first node of a fragment may
 /// also be a single attribute (<see cref="Attribute"/>) or namespace node (<see cref="NamespaceDeclaration"/>); no other node
 /// follows it. Consecutive <see cref="Text"/> events form one text node; empty text
-/// creates no node. A <see cref="Doctype"/> event adds no node; the following <see cref="DoctypeDeclarations"/> event adds the
-/// unparsed entities and the notations of the document type declaration to the next tree, in declaration order, after those added by hand.
+/// creates no node. A <see cref="Doctype"/> event adds no node unless <see cref="PreserveDtdNodes"/> is set; the following
+/// <see cref="DoctypeDeclarations"/> event adds the unparsed entities and the notations of the document type declaration to the
+/// next tree, in declaration order, after those added by hand.
+/// </para>
+/// <para>
+/// With <see cref="PreserveDtdNodes"/> the builder keeps the document type declaration as a <see cref="XmlNodeKind.DocumentType"/>
+/// node and each pair of <see cref="StartEntityReference"/> and <see cref="EndEntityReference"/> as an
+/// <see cref="XmlNodeKind.EntityReference"/> node that holds the expansion. Neither is part of the Data Model, so
+/// <see cref="XmlNode.FirstChild"/>, <see cref="XmlNode.NextSibling"/>, and the XPath axes skip them and see the expansion as content of the
+/// parent; <see cref="XmlNode.FirstInterchangeChild"/> sees all. Text next to an entity reference is not merged across it.
+/// Without the option the references are transparent: their expansion is plain content.
 /// </para>
 /// <para>
 /// Working columns are pooled and kept across <see cref="Complete"/> calls, so one builder can build many trees; only the
@@ -34,7 +43,11 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// scope here and belongs to XML-08.
 /// </para>
 /// </remarks>
-public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarationsSink, IDisposable
+public sealed class XmlTreeBuilder
+    : IXmlAttributeInfoSink,
+        IXmlDoctypeDeclarationsSink,
+        IXmlEntityReferenceSink,
+        IDisposable
 {
     private readonly bool _ownsNames;
     private readonly bool _trackPositions;
@@ -67,6 +80,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     private int _openText = XmlTree.NoNode;
     private int _lastAttribute = XmlTree.NoNode;
     private bool _inTag;
+    private int _doctypeRow = XmlTree.NoNode;
+    private string? _doctypePublicId;
+    private string? _doctypeSystemId;
+    private bool _hasMarkup;
+    private bool _documentElementSeen;
     private bool _inheritNamespaces = true;
     private int _namespaceRows;
     private XmlPosition _tagPosition;
@@ -85,6 +103,10 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
 
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;
+
+    /// <summary>Gets or sets a value indicating whether the trees keep the document type declaration and the entity references as nodes; the default is <see langword="false"/>.</summary>
+    /// <remarks>See the remarks of the type. Set it before the first event of a tree.</remarks>
+    public bool PreserveDtdNodes { get; set; }
 
     /// <summary>Gets or sets the base URI of the trees that has no document URI, or <see langword="null"/> for none.</summary>
     /// <remarks>
@@ -198,6 +220,7 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _inheritNamespaces = inheritNamespaces;
         _tagPosition = position;
         var row = AddRow(XmlNodeKind.Element, Parent(), name, position);
+        _documentElementSeen |= _depth == 1 && KindOf(_open[0]) == XmlNodeKind.Document;
         _lastAttribute = XmlTree.NoNode;
         Push(row);
         _declared.Clear();
@@ -313,8 +336,83 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
     }
 
     /// <inheritdoc />
-    /// <remarks>The XDM has no document type node, so the event adds nothing.</remarks>
-    public void Doctype(in XmlDoctypeInfo doctype) { }
+    /// <remarks>
+    /// The XDM has no document type node, so the event adds nothing unless <see cref="PreserveDtdNodes"/> is set. Then it adds a
+    /// <see cref="XmlNodeKind.DocumentType"/> node below the document node.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">With <see cref="PreserveDtdNodes"/>: there is no open document node, the document element started already, or the tree has a document type node.</exception>
+    public void Doctype(in XmlDoctypeInfo doctype)
+    {
+        if (!PreserveDtdNodes)
+        {
+            return;
+        }
+
+        if (_depth != 1 || KindOf(_open[0]) != XmlNodeKind.Document || _documentElementSeen)
+        {
+            throw new InvalidOperationException(
+                "The document type belongs directly below the document node, before the document element."
+            );
+        }
+
+        if (_doctypeRow != XmlTree.NoNode)
+        {
+            throw new InvalidOperationException("A tree holds one document type node.");
+        }
+
+        _doctypeRow = AddRow(
+            XmlNodeKind.DocumentType,
+            Parent(),
+            new XmlName(default, _nameTable.Intern(doctype.Name.ToString()), default),
+            default
+        );
+        _other.Append(doctype.InternalSubset);
+        _doctypePublicId = doctype.PublicId.IsEmpty ? null : doctype.PublicId.ToString();
+        _doctypeSystemId = doctype.SystemId.IsEmpty ? null : doctype.SystemId.ToString();
+        _hasMarkup = true;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Adds an <see cref="XmlNodeKind.EntityReference"/> node that holds the events up to <see cref="EndEntityReference"/> when
+    /// <see cref="PreserveDtdNodes"/> is set; otherwise the reference is transparent and the expansion is plain content.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">With <see cref="PreserveDtdNodes"/>: no element or entity reference is open.</exception>
+    public void StartEntityReference(XmlSymbol name)
+    {
+        FlushTag();
+        if (!PreserveDtdNodes)
+        {
+            return;
+        }
+
+        if (_depth == 0 || KindOf(_open[_depth - 1]) is not (XmlNodeKind.Element or XmlNodeKind.EntityReference))
+        {
+            throw new InvalidOperationException("An entity reference belongs inside an element.");
+        }
+
+        Push(AddRow(XmlNodeKind.EntityReference, Parent(), new XmlName(default, name, default), default));
+        _hasMarkup = true;
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">With <see cref="PreserveDtdNodes"/>: no entity reference is open.</exception>
+    public void EndEntityReference(XmlSymbol name)
+    {
+        FlushTag();
+        if (!PreserveDtdNodes)
+        {
+            return;
+        }
+
+        if (_depth == 0 || KindOf(_open[_depth - 1]) != XmlNodeKind.EntityReference)
+        {
+            throw new InvalidOperationException("EndEntityReference requires an open entity reference.");
+        }
+
+        _openText = XmlTree.NoNode;
+        _depth--;
+    }
 
     /// <inheritdoc />
     public void DoctypeDeclarations(IDtdDeclarations declarations)
@@ -379,7 +477,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
             [.. _parsedEntityNames],
             _entityBases.Count == 0 ? null : [.. _entityBases],
             BaseUri,
-            _version
+            _version,
+            _doctypeRow,
+            _doctypePublicId,
+            _doctypeSystemId,
+            _hasMarkup
         );
 
         if (_ownsNames)
@@ -575,6 +677,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _inTag = false;
         var element = _open[_depth - 1];
         var parent = _parents.WrittenSpan[element];
+        while (parent >= 0 && KindOf(parent) == XmlNodeKind.EntityReference)
+        {
+            parent = _parents.WrittenSpan[parent];
+        }
+
         var declared = _declared.WrittenSpan;
         var inside = parent >= 0 && KindOf(parent) == XmlNodeKind.Element;
         if (inside && declared.Length == 0 && _inheritNamespaces)
@@ -715,6 +822,11 @@ public sealed class XmlTreeBuilder : IXmlAttributeInfoSink, IXmlDoctypeDeclarati
         _parsedEntityNames.Clear();
         _entityBases.Clear();
         _baseSeen = false;
+        _doctypeRow = XmlTree.NoNode;
+        _doctypePublicId = null;
+        _doctypeSystemId = null;
+        _hasMarkup = false;
+        _documentElementSeen = false;
         _version = "1.0";
         _ids = null;
         _openText = XmlTree.NoNode;

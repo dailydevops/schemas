@@ -18,16 +18,23 @@ using NetEvolve.Schemas.Xml.Reader.Core;
 /// (an empty URI) of prefixes that the parent has in scope; the source order of the declarations is not kept.
 /// </para>
 /// <para>
-/// Limitations: the model does not keep the XML declaration, the document type declaration, the origin of text (CDATA or
-/// reference) or redundant redeclarations of an unchanged binding, so a pumped document carries an empty declaration, no
-/// doctype event, text events of kind <see cref="XmlTextKind.Text"/> and none of those redeclarations.
+/// Limitations: the model does not keep the XML declaration, the origin of text (CDATA or reference) or redundant
+/// redeclarations of an unchanged binding, so a pumped document carries an empty declaration, text events of kind
+/// <see cref="XmlTextKind.Text"/> and none of those redeclarations.
+/// </para>
+/// <para>
+/// A tree built with <c>PreserveDtdNodes</c> holds document type and entity reference nodes: the pump reports a document type node
+/// as a <see cref="IXmlSink.Doctype"/> event, and an entity reference node as <see cref="IXmlEntityReferenceSink.StartEntityReference"/>
+/// and <see cref="IXmlEntityReferenceSink.EndEntityReference"/> around the events of the expansion when the sink (of a reference type)
+/// implements <see cref="IXmlEntityReferenceSink"/>; any other sink receives the expansion as plain content. Without such nodes the pumped
+/// document carries no doctype event.
 /// </para>
 /// </remarks>
 public static class XmlTreePump
 {
     /// <summary>Pumps a node and its descendants into a class sink.</summary>
     /// <param name="node">
-    /// The document, element, text, comment or processing instruction node. An attribute or namespace node emits nothing,
+    /// The document, element, text, comment, processing instruction, document type or entity reference node. An attribute or namespace node emits nothing,
     /// because neither is an event of the sink contract on its own; they are pumped as part of their element.
     /// </param>
     /// <param name="sink">The sink.</param>
@@ -70,11 +77,12 @@ public static class XmlTreePump
 
         // Like the reader, offer the declaration facts to a class sink and to an XmlAttributeInfoStructSink<T> only.
         var info = XmlParser.FindInfoSink(ref sink);
+        var entities = FindEntitySink(ref sink);
         while (true)
         {
-            var kind = Open(tree, index, root, ref sink, target, ref slot, info);
-            var child = kind is XmlNodeKind.Document or XmlNodeKind.Element
-                ? tree.GetFirstChild(index)
+            var kind = Open(tree, index, root, ref sink, target, ref slot, info, entities);
+            var child = kind is XmlNodeKind.Document or XmlNodeKind.Element or XmlNodeKind.EntityReference
+                ? tree.GetFirstInterchangeChild(index)
                 : XmlTree.NoNode;
             if (child != XmlTree.NoNode)
             {
@@ -84,20 +92,20 @@ public static class XmlTreePump
 
             while (true)
             {
-                Close(tree, index, ref sink, target);
+                Close(tree, index, ref sink, target, entities);
                 if (index == root)
                 {
                     return;
                 }
 
-                var sibling = tree.GetNextSibling(index);
+                var sibling = tree.GetNextInterchangeSibling(index);
                 if (sibling != XmlTree.NoNode)
                 {
                     index = sibling;
                     break;
                 }
 
-                index = tree.GetParent(index);
+                index = tree.GetInterchangeParent(index);
             }
         }
     }
@@ -109,7 +117,8 @@ public static class XmlTreePump
         ref TSink sink,
         XmlNameTable target,
         ref int slot,
-        IXmlAttributeInfoSink? info
+        IXmlAttributeInfoSink? info,
+        IXmlEntityReferenceSink? entities
     )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
@@ -122,6 +131,19 @@ public static class XmlTreePump
         {
             case XmlNodeKind.Document:
                 sink.StartDocument(default);
+                break;
+            case XmlNodeKind.DocumentType:
+                sink.Doctype(
+                    new XmlDoctypeInfo(
+                        tree.Names.GetString(tree.GetName(index).Local).AsSpan(),
+                        tree.GetPublicId(index).AsSpan(),
+                        tree.GetSystemId(index).AsSpan(),
+                        tree.GetValueSpan(index)
+                    )
+                );
+                break;
+            case XmlNodeKind.EntityReference:
+                entities?.StartEntityReference(Map(tree, tree.GetName(index).Local, target));
                 break;
             case XmlNodeKind.Element:
                 OpenElement(tree, index, root, ref sink, target, ref slot, info);
@@ -144,7 +166,13 @@ public static class XmlTreePump
         return kind;
     }
 
-    private static void Close<TSink>(XmlDocumentTree tree, int index, ref TSink sink, XmlNameTable target)
+    private static void Close<TSink>(
+        XmlDocumentTree tree,
+        int index,
+        ref TSink sink,
+        XmlNameTable target,
+        IXmlEntityReferenceSink? entities
+    )
         where TSink : IXmlSink
 #if NET9_0_OR_GREATER
             ,
@@ -159,6 +187,10 @@ public static class XmlTreePump
             case XmlNodeKind.Element:
                 sink.EndElement(Map(tree, tree.GetName(index), target));
                 break;
+            case XmlNodeKind.EntityReference:
+                entities?.EndEntityReference(Map(tree, tree.GetName(index).Local, target));
+                break;
+            case XmlNodeKind.DocumentType:
             case XmlNodeKind.Attribute:
             case XmlNodeKind.Namespace:
             case XmlNodeKind.Text:
@@ -279,6 +311,26 @@ public static class XmlTreePump
         }
 
         sink.EndAttributes();
+    }
+
+    // Only a sink of a reference type is offered the entity reference events, like the declaration facts.
+    private static IXmlEntityReferenceSink? FindEntitySink<TSink>(ref TSink sink)
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
+        if (typeof(TSink).IsValueType)
+        {
+            return null;
+        }
+
+#if NET9_0_OR_GREATER
+        return Unsafe.As<TSink, object>(ref sink) as IXmlEntityReferenceSink;
+#else
+        return sink as IXmlEntityReferenceSink;
+#endif
     }
 
     private static bool IsBound(XmlDocumentTree tree, int element, XmlSymbol prefix, XmlSymbol uri)

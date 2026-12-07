@@ -164,8 +164,15 @@ internal struct XPathAxisIterator
                     break;
                 }
 
+                // Attribute, namespace, document type, and entity reference rows are no descendants in the data model.
                 if (
-                    tree.GetKind(row) is not (XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+                    tree.GetKind(row)
+                        is not (
+                            XmlNodeKind.Attribute
+                            or XmlNodeKind.Namespace
+                            or XmlNodeKind.DocumentType
+                            or XmlNodeKind.EntityReference
+                        )
                     && _matcher.Matches(tree, row)
                 )
                 {

@@ -13,11 +13,15 @@ internal sealed class TreeEmitter : IDisposable
 {
     internal const string XmlnsUri = "http://www.w3.org/2000/xmlns/";
 
-    private readonly XmlTreeBuilder _builder = new();
+    private readonly XmlTreeBuilder _builder;
     private readonly bool _allowDocumentType;
     private int _depth;
 
-    internal TreeEmitter(XmlInteropOptions? options) => _allowDocumentType = options?.AllowDocumentType ?? false;
+    internal TreeEmitter(XmlInteropOptions? options)
+    {
+        _allowDocumentType = options?.AllowDocumentType ?? false;
+        _builder = new XmlTreeBuilder { PreserveDtdNodes = options?.PreserveDtdNodes ?? false };
+    }
 
     private XmlNameTable Names => _builder.Names;
 
@@ -45,6 +49,10 @@ internal sealed class TreeEmitter : IDisposable
 
         _builder.Doctype(new XmlDoctypeInfo(name, publicId, systemId, internalSubset));
     }
+
+    internal void StartEntityReference(string name) => _builder.StartEntityReference(Names.Intern(name));
+
+    internal void EndEntityReference(string name) => _builder.EndEntityReference(Names.Intern(name));
 
     internal void StartElement(string prefix, string local, string namespaceUri, XmlPosition position)
     {

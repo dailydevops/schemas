@@ -53,6 +53,22 @@ public readonly struct XmlNode : IEquatable<XmlNode>
     /// <summary>Gets the next sibling; empty for none.</summary>
     public XmlNode NextSibling => Wrap(_tree!.GetNextSibling(Index));
 
+    /// <summary>Gets the first child in the interchange view, which also holds document type and entity reference nodes; empty for none.</summary>
+    /// <remarks>The children of an entity reference node are the nodes of its expansion. Trees without such nodes have the same children in both views.</remarks>
+    public XmlNode FirstInterchangeChild => Wrap(_tree!.GetFirstInterchangeChild(Index));
+
+    /// <summary>Gets the next sibling in the interchange view; empty for none.</summary>
+    public XmlNode NextInterchangeSibling => Wrap(_tree!.GetNextInterchangeSibling(Index));
+
+    /// <summary>Gets the parent in the interchange view, so the entity reference node for a node of an expansion; empty for the root.</summary>
+    public XmlNode InterchangeParent => Wrap(_tree!.GetInterchangeParent(Index));
+
+    /// <summary>Gets the public identifier of a document type node; <see langword="null"/> for other nodes and when the declaration has none.</summary>
+    public string? PublicId => _tree!.GetPublicId(Index);
+
+    /// <summary>Gets the system identifier of a document type node; <see langword="null"/> for other nodes and when the declaration has none.</summary>
+    public string? SystemId => _tree!.GetSystemId(Index);
+
     /// <summary>Gets the first attribute; empty for none.</summary>
     public XmlNode FirstAttribute => Wrap(_tree!.GetFirstAttribute(Index));
 
