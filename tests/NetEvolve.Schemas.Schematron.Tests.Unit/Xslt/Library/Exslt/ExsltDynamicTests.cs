@@ -207,6 +207,69 @@ public class ExsltDynamicTests
     }
 
     [Test]
+    [Arguments("count(dyn:map(b, '1 idiv 0'))")]
+    [Arguments("dyn:sum(b, '1 idiv 0')")]
+    [Arguments("dyn:min(b, '1 idiv 0')")]
+    [Arguments("count(dyn:closure(b, '1 idiv 0'))")]
+    [Arguments("dyn:evaluate('1 idiv 0')")]
+    public async Task Dynamic_Function_WithADynamicRuntimeError_PropagatesTheProblem(string call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+
+        var result = Run($"{call} = 0", Instance, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES");
+    }
+
+    private const string Declared =
+        "<xsl:function xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:my=\"urn:my\" name=\"my:one\"><xsl:sequence select=\"1\"/></xsl:function>";
+
+    private static ValidationResult RunWithFunction(string test, SchematronCompileOptions options)
+    {
+        var schema = Wrap(
+            $"{Dyn}<ns prefix=\"my\" uri=\"urn:my\"/>{Declared}<pattern><rule context=\"a\"><assert test=\"{test}\">failed</assert></rule></pattern>",
+            " queryBinding=\"exslt\""
+        );
+        var validator = SchemaValidator.ForSchematron(schema.AsSpan(), SystemId, options).Build();
+        return Validate(validator, Instance);
+    }
+
+    [Test]
+    [Arguments("dyn:evaluate('count(b)') = my:one() + 2")]
+    [Arguments("dyn:sum(b, '.') = 6")]
+    [Arguments("count(dyn:map(b, '.')) = 3")]
+    [Arguments("count(dyn:closure(b, '..')) = 2")]
+    [Arguments("dyn:evaluate('1') = 1")]
+    public async Task Dynamic_Function_NextToAStylesheetFunction_Works(string test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+
+        var result = RunWithFunction(test, Enabled);
+
+        await Assert.That(string.Join("|", result.Issues.Select(i => i.Message))).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    [Arguments("count(dyn:map(b, '1 idiv 0')) = 0")]
+    [Arguments("count(dyn:closure(b, '1 idiv 0')) = 0")]
+    public async Task Dynamic_Function_NextToAStylesheetFunction_PropagatesRuntimeErrors(string test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+
+        var result = RunWithFunction(test, Enabled);
+
+        await Assert.That(Describe(result)).Contains("NES");
+    }
+
+    [Test]
+    public async Task Dynamic_Function_NextToAStylesheetFunction_WithTheSwitchOff_RaisesTheDisabledError()
+    {
+        var result = RunWithFunction("dyn:evaluate('1') = 1", new SchematronCompileOptions());
+
+        await Assert.That(Describe(result)).Contains("NES3301");
+    }
+
+    [Test]
     public async Task Dynamic_Function_UnderOtherBinding_IsUnavailable()
     {
         var failure = BuildFailure(Schema("xslt", "dyn:evaluate('1') = 1"));
