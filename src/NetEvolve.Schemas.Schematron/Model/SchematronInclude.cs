@@ -1,10 +1,10 @@
-namespace NetEvolve.Schemas.Schematron.Model;
+﻿namespace NetEvolve.Schemas.Schematron.Model;
 
 // Internal parser intermediate: replaced by stage Resolve, absent from the effective model.
 // The indices place the include among the lists of its parent (the number of entries before it): Index is the position among
-// the patterns of a container, among the rules of a pattern; the others are the positions among the variables, parameters, and
-// foreign children of a container. In a diagnostics Index is the position among the diagnostics; in a phase Index, LetIndex, and
-// ParagraphIndex are the positions among the activations, variables, and paragraphs. In a container, ParagraphIndex, NamespaceIndex, and PhaseIndex are the positions among the paragraphs, namespace declarations, and phases. A rule keeps the include inline in its items, so its indices stay zero.
+// the patterns of a container, among the rules of a pattern; the others are the positions among the variables, parameters, paragraphs, and
+// foreign children of a container or pattern. In a diagnostics Index is the position among the diagnostics; in a phase Index, LetIndex, and
+// ParagraphIndex are the positions among the activations, variables, and paragraphs. In a container, ParagraphIndex, NamespaceIndex, and PhaseIndex are the positions among the paragraphs, namespace declarations, and phases. A rule keeps the include inline in its items; only its LetIndex is set (the position among the variables of the rule).
 internal sealed class SchematronInclude : SchematronNode
 {
     internal SchematronInclude(

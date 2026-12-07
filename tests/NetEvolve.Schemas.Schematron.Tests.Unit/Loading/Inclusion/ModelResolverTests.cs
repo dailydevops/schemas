@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 
 using System;
 using System.Collections.Generic;
@@ -903,6 +903,72 @@ public class ModelResolverTests
         await Assert.That(outcome.Schema.Paragraphs.Count).IsEqualTo(2);
         await Assert.That(outcome.Schema.Lets.Select(l => l.Name)).IsEquivalentTo(["a", "v"]);
         await Assert.That(outcome.Schema.Parameters.Single().Name).IsEqualTo("q");
+    }
+
+    [Test]
+    public async Task Include_TitleParagraphParamAndLetInPattern_SpliceIntoTheirListsAtThePosition()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/t.sch", El("title", string.Empty, "inc"))
+            .Add("file:///s/p.sch", El("p", string.Empty, "inc"))
+            .Add("file:///s/pa.sch", El("param", " name=\"q\" value=\"2\"", string.Empty))
+            .Add("file:///s/l.sch", El("let", " name=\"v\" value=\"1\"", string.Empty));
+        var body =
+            Include("t.sch")
+            + El("p", string.Empty, "own")
+            + Include("p.sch")
+            + El("let", " name=\"a\" value=\"0\"", string.Empty)
+            + Include("l.sch")
+            + Include("pa.sch")
+            + Rule("c", AssertEl("1"));
+
+        var outcome = Resolve(Schema(Pattern("x", body), Edition2025), files);
+
+        var pattern = outcome.Schema.Patterns[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(pattern.Title).IsNotNull();
+        await Assert.That(pattern.Paragraphs.Count).IsEqualTo(2);
+        await Assert.That(pattern.Lets.Select(l => l.Name)).IsEquivalentTo(["a", "v"]);
+        await Assert.That(pattern.Parameters.Single().Name).IsEqualTo("q");
+        await Assert.That(pattern.Rules.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Include_TitleInPatternWithOwnTitle_KeepsTheOwnTitle()
+    {
+        var files = new FakeResources().Add("file:///s/t.sch", El("title", string.Empty, "inc"));
+
+        var outcome = Resolve(
+            Schema(Pattern("x", El("title", string.Empty, "own") + Include("t.sch") + Rule("c", AssertEl("1")))),
+            files
+        );
+
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(outcome.Schema.Patterns[0].Title!.Location.Source).IsEqualTo(RootId);
+    }
+
+    [Test]
+    public async Task Include_TitleLetAndParagraphInRule_SpliceIntoTheirParts()
+    {
+        var files = new FakeResources()
+            .Add("file:///s/t.sch", El("title", string.Empty, "inc"))
+            .Add("file:///s/p.sch", El("p", string.Empty, "inc"))
+            .Add("file:///s/l.sch", El("let", " name=\"v\" value=\"1\"", string.Empty));
+        var body =
+            Include("t.sch")
+            + El("let", " name=\"a\" value=\"0\"", string.Empty)
+            + Include("l.sch")
+            + AssertEl("1")
+            + Include("p.sch");
+
+        var outcome = Resolve(Schema(Pattern("x", Rule("c", body))), files);
+
+        var rule = outcome.Schema.Patterns[0].Rules[0];
+        await Assert.That(outcome.Ok).IsTrue();
+        await Assert.That(rule.Title).IsNotNull();
+        await Assert.That(rule.Lets.Select(l => l.Name)).IsEquivalentTo(["a", "v"]);
+        await Assert.That(rule.Items.Count).IsEqualTo(2);
+        await Assert.That(rule.Items[1]).IsTypeOf<SchematronParagraph>();
     }
 
     [Test]

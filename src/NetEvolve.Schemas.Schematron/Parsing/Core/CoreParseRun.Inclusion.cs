@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Parsing.Core;
+﻿namespace NetEvolve.Schemas.Schematron.Parsing.Core;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
@@ -110,8 +110,18 @@ internal sealed partial class CoreParseRun
         {
             FragmentTarget.Container => kind is CoreElement.Ns or CoreElement.Phase || IsLibraryContent(kind),
             FragmentTarget.LibraryContainer => IsLibraryContent(kind),
-            FragmentTarget.Pattern => kind == CoreElement.Rule,
-            FragmentTarget.Rule => kind is CoreElement.Assert or CoreElement.Report or CoreElement.Paragraph,
+            FragmentTarget.Pattern => kind
+                is CoreElement.Rule
+                    or CoreElement.Title
+                    or CoreElement.Paragraph
+                    or CoreElement.Param
+                    or CoreElement.Let,
+            FragmentTarget.Rule => kind
+                is CoreElement.Assert
+                    or CoreElement.Report
+                    or CoreElement.Paragraph
+                    or CoreElement.Title
+                    or CoreElement.Let,
             FragmentTarget.Diagnostics => kind == CoreElement.Diagnostic,
             FragmentTarget.Phase => kind is CoreElement.Paragraph or CoreElement.Let or CoreElement.Active,
             _ => kind is CoreElement.Library or CoreElement.Rule,
@@ -135,12 +145,7 @@ internal sealed partial class CoreParseRun
         target switch
         {
             FragmentTarget.Container or FragmentTarget.LibraryContainer => kind == CoreElement.Extends,
-            FragmentTarget.Pattern => kind
-                is CoreElement.Title
-                    or CoreElement.Paragraph
-                    or CoreElement.Param
-                    or CoreElement.Let,
-            FragmentTarget.Rule => kind is CoreElement.Title or CoreElement.Let or CoreElement.Extends,
+            FragmentTarget.Rule => kind == CoreElement.Extends,
             _ => false,
         };
 

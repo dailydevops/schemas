@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Parsing.Core;
+﻿namespace NetEvolve.Schemas.Schematron.Parsing.Core;
 
 using System;
 using System.Collections.Generic;
@@ -291,7 +291,16 @@ internal sealed partial class CoreParseRun
                     parts.PatternRules.Add(ParseRule(child));
                     break;
                 case CoreElement.Include:
-                    parts.Includes.Add(ParseInclude(child, parts.PatternRules.Count));
+                    parts.Includes.Add(
+                        ParseInclude(
+                            child,
+                            parts.PatternRules.Count,
+                            parts.Lets.Count,
+                            parts.Parameters.Count,
+                            0,
+                            parts.Paragraphs.Count
+                        )
+                    );
                     break;
                 default:
                     Reject(child, kind, parent);
@@ -336,7 +345,7 @@ internal sealed partial class CoreParseRun
                     items.Add(ParseReport(child));
                     break;
                 case CoreElement.Include:
-                    items.Add(ParseInclude(child));
+                    items.Add(ParseInclude(child, letIndex: lets.Count));
                     break;
                 case CoreElement.Extends:
                     items.Add(ParseExtends(child));

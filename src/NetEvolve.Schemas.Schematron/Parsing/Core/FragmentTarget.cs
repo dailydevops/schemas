@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Parsing.Core;
+﻿namespace NetEvolve.Schemas.Schematron.Parsing.Core;
 
 /// <summary>The place an included document replaces; it decides which root elements the document may have.</summary>
 internal enum FragmentTarget
@@ -9,10 +9,10 @@ internal enum FragmentTarget
     /// <summary>An <c>include</c> in <c>library</c>: as <see cref="Container"/>, but <c>ns</c> and <c>phase</c> are not allowed.</summary>
     LibraryContainer,
 
-    /// <summary>An <c>include</c> in <c>pattern</c> or <see langword="group"/>: a <c>rule</c> root.</summary>
+    /// <summary>An <c>include</c> in <c>pattern</c> or <see langword="group"/>: a <c>rule</c>, <c>title</c>, <c>p</c>, <c>param</c>, or <see langword="let"/> root.</summary>
     Pattern,
 
-    /// <summary>An <c>include</c> in <c>rule</c>: an <c>assert</c>, <c>report</c>, or <c>p</c> root.</summary>
+    /// <summary>An <c>include</c> in <c>rule</c>: an <c>assert</c>, <c>report</c>, <c>p</c>, <c>title</c>, or <see langword="let"/> root.</summary>
     Rule,
 
     /// <summary>An <c>include</c> in <c>diagnostics</c>: a <c>diagnostic</c> root.</summary>
