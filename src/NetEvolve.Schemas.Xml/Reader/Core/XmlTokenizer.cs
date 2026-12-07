@@ -232,15 +232,23 @@ internal partial struct XmlTokenizer
 
         if (result == Scan.Token)
         {
-            _tokenPosition = PositionAt(input, _constructStart);
+            // One pass: advance to the construct start, read the position there, and advance over the rest of the token.
+            var constructStart = Math.Min(Math.Max(_constructStart, _origin), pos);
+            Advance(input.Slice(_origin, constructStart - _origin));
+            _tokenPosition = new XmlPosition(_line + 1, _column + 1, _offset);
+            Advance(input.Slice(constructStart, pos - constructStart));
             _atStart = false;
         }
-        else if (pos > _origin)
+        else
         {
-            _atStart = false;
+            if (pos > _origin)
+            {
+                _atStart = false;
+            }
+
+            Advance(input.Slice(_origin, pos - _origin));
         }
 
-        Advance(input.Slice(_origin, pos - _origin));
         consumed = pos;
         return result switch
         {
@@ -662,8 +670,22 @@ internal partial struct XmlTokenizer
         ref bool afterCr
     )
     {
-        foreach (var c in text)
+        var index = 0;
+        while (index < text.Length)
         {
+            // A run without a line break only moves the column and the offset; it also ends a pending CR.
+            var run = text.Slice(index).IndexOfAny('\r', '\n');
+            if (run != 0)
+            {
+                var length = run < 0 ? text.Length - index : run;
+                column += length;
+                offset += length;
+                afterCr = false;
+                index += length;
+                continue;
+            }
+
+            var c = text[index++];
             offset++;
             var skipLineFeed = afterCr && c == '\n';
             afterCr = c == '\r';
