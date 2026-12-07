@@ -28,6 +28,37 @@ public class SystemXmlSchemaCompatibilityTests
         </xs:schema>
         """;
 
+    private const string ListDefaultInEnumeration = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="l"><xs:list itemType="xs:string"/></xs:simpleType>
+          <xs:simpleType name="t">
+            <xs:restriction base="l"><xs:enumeration value="a b"/><xs:enumeration value="c"/></xs:restriction>
+          </xs:simpleType>
+          <xs:element name="e" type="t" default="a b"/>
+        </xs:schema>
+        """;
+
+    private const string SingleItemListDefaultInEnumeration = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="l"><xs:list itemType="xs:string"/></xs:simpleType>
+          <xs:simpleType name="t">
+            <xs:restriction base="l"><xs:enumeration value="a b"/><xs:enumeration value="c"/></xs:restriction>
+          </xs:simpleType>
+          <xs:element name="e" type="t" default="c"/>
+        </xs:schema>
+        """;
+
+    private const string UnionListDefaultInEnumeration = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="u"><xs:union memberTypes="xs:int xs:string"/></xs:simpleType>
+          <xs:simpleType name="l"><xs:list itemType="u"/></xs:simpleType>
+          <xs:simpleType name="t">
+            <xs:restriction base="l"><xs:enumeration value="1"/><xs:enumeration value="2"/></xs:restriction>
+          </xs:simpleType>
+          <xs:element name="e" type="t" default="1"/>
+        </xs:schema>
+        """;
+
     private static bool Builds(string schema, XsdVersion version, XsdSystemXmlSchemaDeviations deviations)
     {
         try
@@ -160,4 +191,62 @@ public class SystemXmlSchemaCompatibilityTests
     [Test]
     public async Task LengthWithMinLengthInOneStep_Baseline_Rejects() =>
         await Assert.That(BaselineAccepts(LengthWithMinLength)).IsFalse();
+
+    [Test]
+    public async Task ListDefaultInEnumeration_StrictMode_IsAccepted() =>
+        await Assert.That(Builds(ListDefaultInEnumeration, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+
+    [Test]
+    public async Task ListDefaultInEnumeration_WithSwitch_IsASchemaError() =>
+        await Assert
+            .That(
+                Builds(
+                    ListDefaultInEnumeration,
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
+                )
+            )
+            .IsFalse();
+
+    [Test]
+    public async Task ListDefaultInEnumeration_WithSwitchAndOneItem_IsAccepted() =>
+        await Assert
+            .That(
+                Builds(
+                    SingleItemListDefaultInEnumeration,
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
+                )
+            )
+            .IsTrue();
+
+    [Test]
+    public async Task ListDefaultInEnumeration_Baseline_Rejects() =>
+        await Assert.That(BaselineAccepts(ListDefaultInEnumeration)).IsFalse();
+
+    [Test]
+    public async Task ListDefaultInEnumerationWithOneItem_Baseline_Accepts() =>
+        await Assert.That(BaselineAccepts(SingleItemListDefaultInEnumeration)).IsTrue();
+
+    [Test]
+    public async Task UnionListDefaultInEnumeration_WithSwitchAndOneItem_IsASchemaError() =>
+        await Assert
+            .That(
+                Builds(
+                    UnionListDefaultInEnumeration,
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
+                )
+            )
+            .IsFalse();
+
+    [Test]
+    public async Task UnionListDefaultInEnumeration_StrictMode_IsAccepted() =>
+        await Assert
+            .That(Builds(UnionListDefaultInEnumeration, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None))
+            .IsTrue();
+
+    [Test]
+    public async Task UnionListDefaultInEnumeration_Baseline_Rejects() =>
+        await Assert.That(BaselineAccepts(UnionListDefaultInEnumeration)).IsFalse();
 }

@@ -37,4 +37,10 @@ public enum XsdSystemXmlSchemaDeviations
     /// (a schema error by default).
     /// </summary>
     RejectLengthWithMinOrMaxLength = 2,
+
+    /// <summary>
+    /// Deviation from the standard: rejects a default or fixed value with more than one item for a list type that carries an
+    /// enumeration, even where the value is one of the enumerated values (Datatypes 1.0, 4.3.5.4; a valid schema by default).
+    /// </summary>
+    RejectListValueConstraintInEnumeration = 4,
 }

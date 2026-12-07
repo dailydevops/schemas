@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
+﻿namespace NetEvolve.Schemas.Xsd.SimpleTypes.Checks;
 
 using System;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
@@ -31,12 +31,14 @@ internal static class ValueConstraintCheck
     /// <param name="assessor">The assessor that checks the value against the type.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <returns><see langword="true"/> when the declaration has no constraint, or when the constraint is valid.</returns>
     internal static bool Check(
         ElementDeclaration element,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -56,7 +58,7 @@ internal static class ValueConstraintCheck
                 // An unresolved type is reported by the resolver; a second error would only repeat it.
                 return true;
             case ComplexTypeDefinition complex:
-                return CheckComplexType(element, complex, constraint.Value, assessor, version, reporter);
+                return CheckComplexType(element, complex, constraint.Value, assessor, version, reporter, deviations);
             case { Kind: XsdComponentKind.SimpleType } simple:
                 return !IsIdWithConstraint(simple, element.Location, version, reporter)
                     && CheckValue(
@@ -65,7 +67,8 @@ internal static class ValueConstraintCheck
                         assessor,
                         XsdRuleCodes.CosValidDefault,
                         element.Location,
-                        reporter
+                        reporter,
+                        deviations
                     );
             default:
                 // A built-in complex type is anyType, which is mixed with a particle that can be empty.
@@ -78,12 +81,14 @@ internal static class ValueConstraintCheck
     /// <param name="assessor">The assessor that checks the value against the type.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <returns><see langword="true"/> when the declaration has no constraint, or when the constraint is valid.</returns>
     internal static bool Check(
         AttributeDeclaration attribute,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         ArgumentNullException.ThrowIfNull(attribute);
@@ -105,7 +110,8 @@ internal static class ValueConstraintCheck
             attribute.Location,
             assessor,
             AttributeRule(version),
-            reporter
+            reporter,
+            deviations
         );
     }
 
@@ -114,12 +120,14 @@ internal static class ValueConstraintCheck
     /// <param name="assessor">The assessor that checks the value against the type of the declaration.</param>
     /// <param name="version">The XSD version.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="deviations">The switches of the System.Xml.Schema compatibility mode.</param>
     /// <returns><see langword="true"/> when the use has no constraint, or when the constraint is valid.</returns>
     internal static bool Check(
         AttributeUse use,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations = XsdSystemXmlSchemaDeviations.None
     )
     {
         ArgumentNullException.ThrowIfNull(use);
@@ -143,7 +151,8 @@ internal static class ValueConstraintCheck
             use.Location,
             assessor,
             XsdRuleCodes.AuPropsCorrect,
-            reporter
+            reporter,
+            deviations
         );
     }
 
@@ -163,11 +172,12 @@ internal static class ValueConstraintCheck
         DocumentLocation location,
         ISimpleValueAssessor assessor,
         DiagnosticCode rule,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations
     ) =>
         constraint.Kind == AttributeValueConstraintKind.None
         || constraint.Value is null
-        || CheckValue(type, constraint.Value, assessor, rule, location, reporter);
+        || CheckValue(type, constraint.Value, assessor, rule, location, reporter, deviations);
 
     private static bool CheckComplexType(
         ElementDeclaration element,
@@ -175,7 +185,8 @@ internal static class ValueConstraintCheck
         string value,
         ISimpleValueAssessor assessor,
         XsdVersion version,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations
     )
     {
         switch (type.ContentKind)
@@ -190,7 +201,8 @@ internal static class ValueConstraintCheck
                             assessor,
                             XsdRuleCodes.CosValidDefault,
                             element.Location,
-                            reporter
+                            reporter,
+                            deviations
                         )
                     );
             case ComplexContentKind.Mixed
@@ -246,15 +258,53 @@ internal static class ValueConstraintCheck
         ISimpleValueAssessor assessor,
         DiagnosticCode rule,
         DocumentLocation location,
-        XsdIssueReporter reporter
+        XsdIssueReporter reporter,
+        XsdSystemXmlSchemaDeviations deviations
     )
     {
-        if (assessor.Assess(type, value.AsSpan(), out _).IsValid)
+        if (assessor.Assess(type, value.AsSpan(), out _).IsValid && !RejectedByCompatibility(type, value, deviations))
         {
             return true;
         }
 
         reporter.Report(rule, location, "The default or fixed value is not valid for the type.");
         return false;
+    }
+
+    // Deviation from the standard (RejectListValueConstraintInEnumeration): System.Xml.Schema does not match a value with
+    // several items, or any value of a list of a union type, against the enumerated values of a list type.
+    private static bool RejectedByCompatibility(
+        IXsdComponent type,
+        string value,
+        XsdSystemXmlSchemaDeviations deviations
+    )
+    {
+        if (
+            (deviations & XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration) == 0
+            || type is not SimpleTypeDefinition { Variety: DatatypeVariety.List, HasEnumeration: true } list
+        )
+        {
+            return false;
+        }
+
+        if (list.ItemType is { Variety: DatatypeVariety.Union })
+        {
+            return true;
+        }
+
+        var items = 0;
+        var inItem = false;
+        for (var i = 0; i < value.Length; i++)
+        {
+            var space = value[i] is ' ' or '\t' or '\r' or '\n';
+            if (!space && !inItem)
+            {
+                items++;
+            }
+
+            inItem = !space;
+        }
+
+        return items > 1;
     }
 }
