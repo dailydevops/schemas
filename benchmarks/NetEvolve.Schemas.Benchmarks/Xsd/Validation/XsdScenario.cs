@@ -80,6 +80,15 @@ internal sealed class XsdScenario
         return Validator.Validate(stream).Issues.Count;
     }
 
+    /// <summary>Validates the instance with this library through a stream, incrementally.</summary>
+    /// <returns>The number of issues.</returns>
+    public async Task<int> ValidateStreamAsync()
+    {
+        using var stream = new MemoryStream(Instance, writable: false);
+
+        return (await Validator.ValidateAsync(stream).ConfigureAwait(false)).Issues.Count;
+    }
+
     /// <summary>Validates the instance with this library through a span.</summary>
     /// <returns>The number of issues.</returns>
     public int ValidateSpan() => Validator.Validate(Instance.AsSpan()).Issues.Count;

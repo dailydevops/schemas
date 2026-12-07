@@ -3,12 +3,15 @@ namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Input.Sequence;
+using NetEvolve.Schemas.Xml.Input.Stream;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Traversal;
 using NetEvolve.Schemas.Xml.Reader.Pipeline;
@@ -177,6 +180,30 @@ internal sealed class ValidationCore : IValidationCore
         return collector.ToResult();
     }
 
+    /// <summary>
+    /// Validates a stream of bytes incrementally (design #2403): the async stream reader decodes chunks and feeds the same sink as
+    /// the other readers, so the document is never held as a whole.
+    /// </summary>
+    /// <param name="stream">The stream, read from its current position and left open.</param>
+    /// <param name="systemId">The system identifier of the document, <see langword="null"/> when unknown.</param>
+    /// <param name="cancellationToken">The caller's cancellation token.</param>
+    /// <returns>The result.</returns>
+    internal async ValueTask<ValidationResult> ValidateAsync(
+        Stream stream,
+        string? systemId,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var collector = new ValidationIssueCollector(_limits);
+        var run = new Run(this, collector, systemId, cancellationToken);
+        await run.PumpAsync(stream, _options).ConfigureAwait(false);
+
+        return collector.ToResult();
+    }
+
     // The state of one call: the collector, the listeners, and the validator that the reader pumps into.
     private sealed class Run
     {
@@ -212,6 +239,17 @@ internal sealed class ValidationCore : IValidationCore
             var sink = CreateSink();
             sink.UsePositions(reader);
             if (reader.Pump(ref sink) != XmlReadStatus.Completed)
+            {
+                Report(reader.Diagnostic);
+            }
+        }
+
+        internal async ValueTask PumpAsync(Stream stream, XmlReaderOptions options)
+        {
+            var sink = CreateSink();
+            using var reader = new XmlStreamReader<SessionSink>(stream, sink, options);
+            sink.UsePositions(new StreamPosition(reader));
+            if (await reader.ReadAsync(_cancellationToken).ConfigureAwait(false) != XmlReadStatus.Completed)
             {
                 Report(reader.Diagnostic);
             }
@@ -257,6 +295,11 @@ internal sealed class ValidationCore : IValidationCore
             {
                 builder.Dispose();
             }
+        }
+
+        private sealed class StreamPosition(XmlStreamReader<SessionSink> reader) : IXmlPositionSource
+        {
+            public XmlPosition Current => reader.TokenStart;
         }
 
         private SessionSink CreateSink()
