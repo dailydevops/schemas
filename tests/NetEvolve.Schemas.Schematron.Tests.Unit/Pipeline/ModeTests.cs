@@ -310,14 +310,8 @@ public class ModeTests
         );
 
     [Test]
-    public async Task XslMode_WithoutTheXslt3Binding_IsUnsupported()
-    {
-        var failure = BuildFailure(Principal(Mode("name=\"m\"") + Runs + Check("true()")));
-
-        await Assert
-            .That(failure.Issues.Any(issue => issue.Message.Contains("xsl:mode", StringComparison.Ordinal)))
-            .IsTrue();
-    }
+    public async Task XslMode_UnderTheXslt2Binding_IsAccepted() =>
+        await AssertValid(Principal(Mode("name=\"m\" on-no-match=\"deep-skip\"") + Runs + Check("empty(f:runm(.))")));
 
     [Test]
     public async Task XslMode_StreamableYes_IsUnsupported()
