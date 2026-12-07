@@ -162,7 +162,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     /// <summary>
     /// Selects the extent of the post-schema-validation infoset that <see cref="IXsdValidator.ValidateTree(NetEvolve.Schemas.Xml.Contracts.XmlTree, CancellationToken)"/>
     /// records. <see cref="XsdPsviLevel.Basic"/> is the default and costs nothing more than before; <see cref="XsdPsviLevel.Full"/> makes the
-    /// declaration, the member type definition, and the schema default of <see cref="XsdAnnotation"/> available.
+    /// declaration, the member type definition, the schema default, the schema error codes, the validation context, and the schema information of <see cref="XsdAnnotation"/> available.
     /// </summary>
     /// <param name="level">The level.</param>
     /// <returns>This builder.</returns>
