@@ -125,7 +125,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             }
         }
 
-        if (UriReference.TryCreateAbsolute(scope.BaseUri) is { } baseUri)
+        if (UriReference.BaseOf(scope.BaseUri) is { } baseUri)
         {
             _ = builder.WithBaseUri(baseUri);
         }
