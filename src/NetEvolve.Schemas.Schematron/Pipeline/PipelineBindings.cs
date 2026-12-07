@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Common;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Dates;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Dynamic;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Math;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Regexp;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Sets;
@@ -46,6 +47,7 @@ internal static class PipelineBindings
                 .StaticContext.ToBuilder()
                 .WithLibrary(ExsltCommon.Create())
                 .WithLibrary(ExsltDates.Create())
+                .WithLibrary(ExsltDynamic.Create())
                 .WithLibrary(ExsltMath.Create())
                 .WithLibrary(ExsltRegexp.Create())
                 .WithLibrary(ExsltSets.Create())

@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 
 using System;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -15,14 +15,18 @@ internal sealed class XsltEvaluateRegistry : IXsltInstructionRegistry
     private readonly IXsltInstructionRegistry _inner;
     private readonly XsltEvaluateInstruction _instruction;
 
-    internal XsltEvaluateRegistry(IXsltInstructionRegistry inner, SchematronCompileOptions options)
+    internal XsltEvaluateRegistry(
+        IXsltInstructionRegistry inner,
+        SchematronCompileOptions options,
+        DynamicEvaluationSettings? settings = null
+    )
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(options);
 
         _inner = inner;
         _instruction = new XsltEvaluateInstruction(
-            options.AllowDynamicEvaluation ? new DynamicEvaluationSettings(options) : null
+            options.AllowDynamicEvaluation ? settings ?? new DynamicEvaluationSettings(options) : null
         );
     }
 

@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Parsing.Core;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Exslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -117,11 +118,16 @@ internal sealed class ModelResolver : IModelResolver
         }
 
         var declarations = new List<SchematronNode>();
+        var exslt = string.Equals(schema.QueryBinding, "exslt", StringComparison.Ordinal);
         foreach (var element in schema.ForeignElements)
         {
             if (string.Equals(element.NamespaceUri, XsltInstructionRegistry.Namespace, StringComparison.Ordinal))
             {
                 declarations.Add(element);
+            }
+            else if (exslt && ExsltFunctions.IsFunction(element))
+            {
+                declarations.Add(ExsltFunctions.ToXslt(element));
             }
         }
 

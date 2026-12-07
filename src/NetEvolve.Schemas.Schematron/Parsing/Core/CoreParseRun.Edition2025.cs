@@ -74,6 +74,7 @@ internal sealed partial class CoreParseRun
         || string.Equals(queryBinding, "xslt", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "xslt1", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "xslt1.1", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(queryBinding, "exslt", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "xslt2", StringComparison.OrdinalIgnoreCase)
         || string.Equals(queryBinding, "xslt3", StringComparison.OrdinalIgnoreCase);
 

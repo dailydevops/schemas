@@ -174,7 +174,8 @@ internal static class ValidationRun
                         warning.Constraint
                     )
                 ),
-            cancellationToken
+            cancellationToken,
+            program.Dynamic
         );
 
         foreach (var parameter in parameters)

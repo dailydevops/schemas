@@ -1,7 +1,8 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 /// <summary>
@@ -31,6 +32,9 @@ internal sealed class XsltFunctionHost
 
     /// <summary>Gets or sets the caller of the named templates of the run, or <see langword="null"/> when the schema declares none (#15).</summary>
     internal XsltTemplateCaller? Templates { get; set; }
+
+    /// <summary>Gets or sets what the EXSLT Dynamic functions need (#68), or <see langword="null"/> outside a build that has it.</summary>
+    internal DynamicFunctionHost? Dynamic { get; set; }
 
     /// <summary>Gets the functions by expanded name and arity.</summary>
     internal XsltFunctionTable Table { get; }
