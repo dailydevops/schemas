@@ -1017,6 +1017,8 @@ fn-timezone-from-date/cbcl-timezone-from-date-005	spec XQ10+: applies to XQuery 
 fn-timezone-from-date/cbcl-timezone-from-date-006	spec XQ10+: applies to XQuery or XSLT only	
 fn-timezone-from-date/cbcl-timezone-from-date-007	spec XQ10+: applies to XQuery or XSLT only	
 fn-tokenize/cbcl-fn-tokenize-003	spec XQ10+: applies to XQuery or XSLT only	
+fn-transform/fn-transform-2	spec XQ31+: applies to XQuery or XSLT only	
+fn-transform/fn-transform-19	spec XQ31+: applies to XQuery or XSLT only	
 fn-unordered/cbcl-fn-unordered-002	spec XQ10+: applies to XQuery or XSLT only	
 fn-unordered/fn-unordered-108	spec XQ10+: applies to XQuery or XSLT only	
 fn-unordered/fn-unordered-109	spec XQ10+: applies to XQuery or XSLT only	
@@ -8878,7 +8880,7 @@ app-Walmsley/d1e76104	spec XQ31+: applies to XQuery or XSLT only
 app-Walmsley/d1e77397	spec XQ31+: applies to XQuery or XSLT only	
 app-Walmsley/d1e77408	spec XQ31+: applies to XQuery or XSLT only	
 app-Walmsley/d1e77419	spec XQ31+: applies to XQuery or XSLT only	
-app-Walmsley/d1e78807	spec XQ31+: applies to XQuery or XSLT only; feature fn-transform-XSLT: fn:transform: DEF-47 (#59)	DEF-47
+app-Walmsley/d1e78807	spec XQ31+: applies to XQuery or XSLT only	
 app-Walmsley/d1e78807c	spec XQ31+: applies to XQuery or XSLT only	
 app-Walmsley/d1e78807d	spec XQ31+: applies to XQuery or XSLT only	
 app-Walmsley/d1e78807e	spec XQ31+: applies to XQuery or XSLT only	
