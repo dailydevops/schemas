@@ -47,7 +47,7 @@ fn-normalize-space/fn-normalize-space-26	feature schemaValidation: schema-aware 
 fn-string/fn-string-22	feature schemaValidation: schema-aware processing: DEF-40 (#52)	DEF-40
 fn-string-length/fn-string-length-22	feature schemaValidation: schema-aware processing: DEF-40 (#52)	DEF-40
 fn-string-length/fn-string-length-23	feature schemaValidation: schema-aware processing: DEF-40 (#52)	DEF-40
-fn-transform/fn-transform-70	test set fn-transform: fn:transform: DEF-47 (#59); feature fn-transform-XSLT: fn:transform: DEF-47 (#59); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-47
+fn-transform/fn-transform-70	feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
 fn-xml-to-json/xml-to-json-046	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
 fn-xml-to-json/xml-to-json-047	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
 fn-xml-to-json/xml-to-json-048	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45

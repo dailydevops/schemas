@@ -1,9 +1,11 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 
 using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -34,6 +36,12 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// </remarks>
 internal sealed class Qt3Engine : IQt3Engine
 {
+    // The XSLT runner of the Schematron package serves fn:transform; its type is internal, so it is resolved through its registration.
+    private static readonly IXPathTransformProvider TransformProvider = new ServiceCollection()
+        .AddXPathTransformProvider()
+        .BuildServiceProvider()
+        .GetRequiredService<IXPathTransformProvider>();
+
     private static readonly XPathQName Result = new(string.Empty, "result");
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static readonly Dictionary<XPathVersion, Qt3Engine> s_shared = [];
@@ -142,6 +150,7 @@ internal sealed class Qt3Engine : IQt3Engine
             ),
         };
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
+        context.Host.Transform = TransformProvider;
         foreach (var collection in environment.Collections)
         {
             context.AvailableCollections[collection.ContextUri] = [.. collection.Sources.Select(s => s.DocumentUri)];

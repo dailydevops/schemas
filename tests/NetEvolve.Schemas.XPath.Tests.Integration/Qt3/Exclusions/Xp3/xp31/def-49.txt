@@ -39,6 +39,7 @@ fn-function-lookup/fn-function-lookup-373	mentions \b(?:uri-)?collection\b: a ca
 fn-function-lookup/fn-function-lookup-374	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
 fn-function-lookup/fn-function-lookup-375	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
 fn-function-lookup/fn-function-lookup-376	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
+fn-function-lookup/fn-function-lookup-766a	mentions \b(?:uri-)?collection\b: a case of another test set that uses fn:collection or fn:uri-collection: DEF-49 (#61)	DEF-49
 fn-generate-id/generate-id-012	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
 fn-generate-id/generate-id-013	feature non_empty_sequence_collection: fn:collection and fn:uri-collection: DEF-49 (#61)	DEF-49
 fn-uri-collection/fn-uri-collection-1	test set fn-uri-collection: fn:uri-collection: DEF-49 (#61)	DEF-49
