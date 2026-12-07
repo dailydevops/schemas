@@ -1,7 +1,7 @@
 {
   "key": "eforms-sdk",
-  "url": "https://github.com/OP-TED/eForms-SDK/archive/refs/tags/1.16.0.zip",
-  "sha256": "21a1c95268418d0cdd6555bcfecf2a360dfcd101b1f91f9fb25e6e180622f4da",
+  "url": "https://github.com/OP-TED/eForms-SDK/archive/refs/tags/1.16.1.zip",
+  "sha256": "d1f5c2459aab852df5c8dc5fb1c730480b5aa42f8cdab97c531433f91bf411f5",
   "archive": "zip",
-  "subPath": "eForms-SDK-1.16.0"
+  "subPath": "eForms-SDK-1.16.1"
 }
