@@ -161,6 +161,25 @@ public class XsdXPathSchemaProviderTests
     }
 
     [Test]
+    [Arguments("count('ABC DEF' cast as t:Codes)", "2")]
+    [Arguments("count('ABC DE' cast as t:Codes?)", "0")]
+    [Arguments("'ABC DE' castable as t:Codes", "false")]
+    [Arguments("'ABC DEF' castable as t:Codes", "true")]
+    [Arguments("('ABC DEF' cast as t:Codes)[2] instance of t:Code", "true")]
+    [Arguments("('50' cast as t:Either) instance of t:Percent", "true")]
+    [Arguments("('ABC' cast as t:Either) instance of t:Code", "true")]
+    [Arguments("'abc' castable as t:Either", "false")]
+    [Arguments("t:Percent('7') instance of t:Either", "true")]
+    public async Task Adapter_ListAndUnionTypes_WorkInXPath(string expression, string expected)
+    {
+        var provider = Validator().ToXPathSchemaProvider();
+
+        var text = Evaluate(expression, provider);
+
+        await Assert.That(text).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task Adapter_FacetViolationInCast_RaisesAnError()
     {
         var provider = Validator().ToXPathSchemaProvider();
