@@ -14,7 +14,7 @@ An XML 1.0 (Fifth Edition) and Namespaces in XML 1.0 (Third Edition) reader for 
 - Secure by default - a document type declaration is rejected, the reader never fetches anything external, and every limit is finite, see [Security defaults](#security-defaults)
 - DTD validation - `SchemaValidator.ForDtd()` checks a document against its document type declaration and reports every validity constraint of XML 1.0 with a code, see [DTD validation](#dtd-validation)
 - Conformance measured - checked against the W3C XML Conformance Test Suite, see [Conformance](#conformance)
-- XML writer - `XmlWriter` writes the events of the sink contract as well-formed XML 1.0 to a stream or a buffer writer, optionally canonical
+- XML writer - `XmlWriter` writes the events of the sink contract as well-formed XML 1.0, or XML 1.1 when the declaration says so (restricted characters, U+0085, U+2028, and carriage return are written as character references), to a stream or a buffer writer, optionally canonical
 - XSD datatypes and regular expressions - the built-in datatypes of XSD 1.0 and 1.1, and a regular expression engine with an XSD and an XPath dialect
 
 ## Installation
@@ -402,7 +402,7 @@ The cases that fail are all invalid documents for which the run reports no valid
 
 ## Limitations
 
-- **XML 1.1 is only partly supported (#62).** By default a document that declares another version than 1.0 is rejected with `XML0010`, including versions such as 1.7 that the Fifth Edition of XML 1.0 allows. `XmlReaderOptions.WithXml11Processing(true)` accepts `version="1.1"` (reported as `XmlTree.Version` and `XmlPullReader.Version`) and makes U+0085 and U+2028 in the XML declaration an `XML0002` error; the content of such a document is still read by the XML 1.0 rules, and Namespaces in XML 1.1 are not supported.
+- **XML 1.1 is only partly supported (#62).** By default a document that declares another version than 1.0 is rejected with `XML0010`, including versions such as 1.7 that the Fifth Edition of XML 1.0 allows. `XmlReaderOptions.WithXml11Processing(true)` accepts `version="1.1"` (reported as `XmlTree.Version` and `XmlPullReader.Version`) and makes U+0085 and U+2028 in the XML declaration an `XML0002` error; the content of such a document is still read by the XML 1.0 rules, and Namespaces in XML 1.1 are not supported. `XmlWriter` writes `version="1.1"` documents: it escapes restricted characters, U+0085, U+2028, and carriage return in text and attribute values as character references, fails with `XML0002` for such characters (and U+0000) where no reference is possible (comment, processing instruction, CDATA section for restricted characters, document type declaration, namespace URI), and does not infer 1.1 from content.
 - **DTD processing is off by default.** A document type declaration is rejected with `XML2001` unless `WithDtdProcessing(true)` is set. Even then the reader reads only the internal subset, and it never opens an external resource (see [No external access](#no-external-access)).
 - **The reader does not validate.** `XmlDocumentLoader` and the readers check well-formedness only. The validator of `SchemaValidator.ForDtd()` checks validity (see [DTD validation](#dtd-validation)).
 - **External access is off by default.** A validating processor should read the external subset and the external entities (XML 1.0, section 5.1). The DTD validator does so only when the caller sets a resolver and the flag of the kind of resource. A document that depends on an external subset ends with `XML2002` until access is enabled.

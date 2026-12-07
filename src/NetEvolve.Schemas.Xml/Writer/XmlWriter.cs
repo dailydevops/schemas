@@ -23,10 +23,17 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// an exception from <see cref="EndAttributes"/> the writer must not be used further.
 /// </para>
 /// <para>
-/// Limitations: XML 1.0 only; output encodings are UTF-8 and UTF-16 little endian (with a byte order mark written by
+/// Limitations: XML 1.0 and, with a 1.1 declaration, XML 1.1 (see below); output encodings are UTF-8 and UTF-16 little endian (with a byte order mark written by
 /// <see cref="StartDocument"/>). The stream path buffers in memory and writes only in <see cref="FlushAsync"/>; the
 /// stream itself is neither flushed nor closed. The writer does not check that a document type declaration names the
 /// root element, and it does not check namespace-reserved URIs other than the <c>xml</c> and <c>xmlns</c> prefixes.
+/// </para>
+/// <para>
+/// With a 1.1 declaration, restricted characters, U+0085, U+2028 and carriage return in text and attribute values are
+/// written as character references. The same characters in a comment, a processing instruction, a document type
+/// declaration or a namespace URI, and restricted characters in a CDATA section, throw <see cref="XmlWriteException"/>
+/// with <c>XML0002</c>, because no reference can carry them. Canonical output and output without a declaration keep the
+/// XML 1.0 rules, and the writer never infers 1.1 from content.
 /// </para>
 /// <para>
 /// Canonical output (<see cref="XmlWriterOptions.Canonical"/>) is a documented subset of the canonical form of the W3C XML
@@ -76,6 +83,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     private bool _rootSeen;
     private bool _started;
     private bool _doctypeSeen;
+    private bool _xml11;
 
     /// <summary>Initializes a new instance of the <see cref="XmlWriter"/> class that writes characters.</summary>
     /// <param name="output">The destination.</param>
@@ -154,7 +162,8 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     public void StartDocument(in XmlDeclaration declaration)
     {
         var hasDeclaration = !declaration.Version.IsEmpty;
-        if (hasDeclaration && !declaration.Version.SequenceEqual("1.0".AsSpan()))
+        var version11 = declaration.Version.SequenceEqual("1.1".AsSpan());
+        if (hasDeclaration && !version11 && !declaration.Version.SequenceEqual("1.0".AsSpan()))
         {
             throw Error(XmlErrorCodes.XML0010);
         }
@@ -177,7 +186,9 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             return;
         }
 
-        Put("<?xml version=\"1.0\"");
+        // The 1.1 rules apply only when a 1.1 declaration is written; without one the reader assumes 1.0.
+        _xml11 = version11;
+        Put(version11 ? "<?xml version=\"1.1\"" : "<?xml version=\"1.0\"");
         if (_adapter is not null)
         {
             Put(_utf16 ? " encoding=\"UTF-16\"" : " encoding=\"UTF-8\"");
@@ -263,7 +274,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     {
         InTag();
         ValidateName(name, attribute: true);
-        CheckChars(value);
+        CheckContent(value);
         for (var i = 0; i < _entryCount; i++)
         {
             if (
@@ -365,14 +376,20 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             return;
         }
 
-        CheckChars(text);
+        CheckContent(text);
         if (_depth == 0)
         {
             throw Error(XmlErrorCodes.XML0018);
         }
 
+        // A CDATA section cannot carry a reference, so a restricted character is an error in it.
+        if (_xml11 && kind == XmlTextKind.CData && XmlCharClass.IndexOfRestrictedOrNonChar(text) >= 0)
+        {
+            throw Error(XmlErrorCodes.XML0002);
+        }
+
         CloseTag();
-        if (kind == XmlTextKind.CData && !_canonical && text.IndexOf('\r') < 0)
+        if (kind == XmlTextKind.CData && !_canonical && !HasLineEnd(text))
         {
             PutCData(text);
         }

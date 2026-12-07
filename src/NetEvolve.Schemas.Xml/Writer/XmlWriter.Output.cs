@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Writer;
 
 using System;
 using System.Buffers;
+using System.Globalization;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -11,6 +12,7 @@ public sealed partial class XmlWriter
     private const int MaxCachedSymbols = 4096;
     private const byte NCNameFlag = 1;
     private const byte CharsFlag = 2;
+    private const byte StrictFlag = 4;
 
     private string Str(XmlSymbol symbol) =>
         _names.TryGetString(symbol, out var text) && text is not null ? text : throw Error(XmlErrorCodes.XML3004);
@@ -18,19 +20,41 @@ public sealed partial class XmlWriter
     private static bool IsNCName(string name) =>
         name.Length > 0 && XmlCharClass.NameLength(name.AsSpan()) == name.Length && name.AsSpan().IndexOf(':') < 0;
 
-    private static void CheckChars(ReadOnlySpan<char> text)
+    // Text outside content (comments, instructions, the document type declaration, URIs) cannot carry a reference.
+    private void CheckChars(ReadOnlySpan<char> text)
     {
-        if (XmlCharClass.IndexOfNonChar(text) >= 0)
+        if (!IsStrict(text, _xml11))
         {
             throw Error(XmlErrorCodes.XML0002);
         }
     }
 
+    // Character data and attribute values: in a 1.1 document restricted characters are legal, they are written as references.
+    private void CheckContent(ReadOnlySpan<char> text)
+    {
+        if ((_xml11 ? XmlCharClass.IndexOfNonChar11(text) : XmlCharClass.IndexOfNonChar(text)) >= 0)
+        {
+            throw Error(XmlErrorCodes.XML0002);
+        }
+    }
+
+    private static bool IsStrict(ReadOnlySpan<char> text, bool xml11) =>
+        xml11
+            ? XmlCharClass.IndexOfRestrictedOrNonChar(text) < 0 && !HasLineEnd(text, xml11: true)
+            : XmlCharClass.IndexOfNonChar(text) < 0;
+
+    private bool HasLineEnd(ReadOnlySpan<char> text) => HasLineEnd(text, _xml11);
+
+    private static bool HasLineEnd(ReadOnlySpan<char> text, bool xml11) =>
+        xml11 ? text.IndexOfAny((char)13, (char)0x85, (char)0x2028) >= 0 : text.IndexOf((char)13) >= 0;
+
     // Validation results are kept per symbol: a symbol always resolves to the same text, and documents repeat few names.
     private bool IsValidNCName(XmlSymbol symbol) => IsValid(symbol, NCNameFlag, static text => IsNCName(text));
 
     private bool HasOnlyChars(XmlSymbol symbol) =>
-        IsValid(symbol, CharsFlag, static text => XmlCharClass.IndexOfNonChar(text.AsSpan()) < 0);
+        _xml11
+            ? IsValid(symbol, StrictFlag, static text => IsStrict(text.AsSpan(), xml11: true))
+            : IsValid(symbol, CharsFlag, static text => XmlCharClass.IndexOfNonChar(text.AsSpan()) < 0);
 
     private bool IsValid(XmlSymbol symbol, byte flag, Func<string, bool> check)
     {
@@ -183,17 +207,37 @@ public sealed partial class XmlWriter
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
-            if (c >= 0x40 || ((mask >> c) & 1) == 0)
+            var listed = c < 0x40 && ((mask >> c) & 1) != 0;
+            if (!listed && !(_xml11 && NeedsReference11(c)))
             {
                 continue;
             }
 
             Put(text.Slice(start, i - start));
-            Put(Replacement(c, _c14n).AsSpan());
+            if (listed && !(_xml11 && c == (char)13))
+            {
+                Put(Replacement(c, _c14n).AsSpan());
+            }
+            else
+            {
+                PutReference(c);
+            }
+
             start = i + 1;
         }
 
         Put(text.Slice(start));
+    }
+
+    // Restricted controls (tab and line feed are not restricted), the C1 controls including U+0085, and U+2028: a reader would reject or change them.
+    private static bool NeedsReference11(char c) =>
+        c is (< (char)0x20 and not (char)9 and not (char)10) or (>= (char)0x7F and <= (char)0x9F) or (char)0x2028;
+
+    private void PutReference(char c)
+    {
+        Put("&#x");
+        Put(((int)c).ToString("X", CultureInfo.InvariantCulture).AsSpan());
+        Put(';');
     }
 
     private static string Replacement(char c, bool c14n) =>
