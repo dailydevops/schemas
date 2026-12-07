@@ -168,12 +168,16 @@ namespace NetEvolve.Schemas.Xsd
         System.Collections.Generic.IReadOnlyList<string> Namespaces { get; }
         NetEvolve.Schemas.Xsd.XsdWildcardProcessing ProcessContents { get; }
     }
-    public sealed class XsdAnnotatedResult
+    public sealed class XsdAnnotatedResult : NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument
     {
         public NetEvolve.Schemas.Xml.Model.XmlDocumentTree Document { get; }
         public NetEvolve.Schemas.ValidationResult Result { get; }
+        public bool HasTypedValue(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
+        public bool IsNilled(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node) { }
         public bool TryGetAnnotation(NetEvolve.Schemas.Xml.Contracts.XmlNode node, out NetEvolve.Schemas.Xsd.XsdAnnotation annotation) { }
         public bool TryGetIssueNode(NetEvolve.Schemas.ValidationIssue issue, out NetEvolve.Schemas.Xml.Contracts.XmlNode node) { }
+        public bool TryGetTypeAnnotation(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId type) { }
+        public bool TryGetTypedValue(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence typedValue) { }
     }
     public readonly struct XsdAnnotation : System.IEquatable<NetEvolve.Schemas.Xsd.XsdAnnotation>
     {

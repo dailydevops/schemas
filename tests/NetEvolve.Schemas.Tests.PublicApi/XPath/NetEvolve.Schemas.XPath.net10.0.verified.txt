@@ -24,6 +24,13 @@
     {
         NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Transform(in NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence options, NetEvolve.Schemas.XPath.Context.XPathEvaluationContext context);
     }
+    public interface IXPathTypedDocument
+    {
+        bool HasTypedValue(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node);
+        bool IsNilled(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node);
+        bool TryGetTypeAnnotation(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId type);
+        bool TryGetTypedValue(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence typedValue);
+    }
     public sealed class XPathDecimalFormat
     {
         public XPathDecimalFormat() { }
@@ -245,6 +252,7 @@ namespace NetEvolve.Schemas.XPath.Context
         public string? DefaultLanguage { get; set; }
         public NetEvolve.Schemas.XPath.Abstractions.XPathHostSlots Host { get; }
         public NetEvolve.Schemas.XPath.Abstractions.IXPathResourceResolver? ResourceResolver { get; set; }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathTypedDocument? TypedDocument { get; set; }
         public NetEvolve.Schemas.XPath.Context.XPathVariables Variables { get; }
         public NetEvolve.Schemas.XPath.Limits.XPathWorkBudget? WorkBudget { get; set; }
         public void Dispose() { }

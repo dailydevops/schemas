@@ -1,4 +1,4 @@
-#pragma warning disable NE0002 // Approved public namespace NetEvolve.Schemas.Xsd for the annotated result and its annotations (design #146 DP-1, DP-18)
+﻿#pragma warning disable NE0002 // Approved public namespace NetEvolve.Schemas.Xsd for the annotated result and its annotations (design #146 DP-1, DP-18)
 
 namespace NetEvolve.Schemas.Xsd;
 
@@ -6,6 +6,8 @@ using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
@@ -28,21 +30,27 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 /// <para>
 /// Limitations: the model holds no
 /// document type declaration and no unparsed entities, so a case that depends on them can differ from the streaming path (#731); an XPath
-/// expression reads the typed values of the annotated tree only through the annotations, because the evaluator takes no annotation source yet
-/// (#791); an issue of an attribute maps to the element that owns it. The type of an annotation is the declared or <c>xsi:type</c> type, and
+/// expression reads the type annotations and typed values of the annotated tree when the result is set as
+/// <c>XPathEvaluationContext.TypedDocument</c>, because the result implements <see cref="IXPathTypedDocument"/>; a user-defined atomic type is
+/// annotated by its handle only for the types that the schema provider of the validator resolves (named atomic simple types), and
+/// <c>schema-element()</c> and <c>schema-attribute()</c> are not supported (#2307); an issue of an attribute maps to the element that owns it. The type of an annotation is the declared or <c>xsi:type</c> type, and
 /// anonymous types have no name (#792).
 /// </para>
 /// </remarks>
 public sealed class XsdAnnotatedResult : IXPathTypedDocument
 {
+    private const string SchemaNamespace = "http://www.w3.org/2001/XMLSchema";
+
     private readonly AnnotationSource _source;
     private readonly TreeIssueLog _issues;
+    private readonly IXPathSchemaProvider? _provider;
 
     internal XsdAnnotatedResult(
         ValidationResult result,
         XmlDocumentTree document,
         AnnotationSource source,
-        TreeIssueLog issues
+        TreeIssueLog issues,
+        IXPathSchemaProvider? provider = null
     )
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -54,6 +62,7 @@ public sealed class XsdAnnotatedResult : IXPathTypedDocument
         Document = document;
         _source = source;
         _issues = issues;
+        _provider = provider;
     }
 
     /// <summary>Gets the issues.</summary>
@@ -103,22 +112,41 @@ public sealed class XsdAnnotatedResult : IXPathTypedDocument
     /// <inheritdoc />
     public bool TryGetTypeAnnotation(in XPathNode node, out XdmTypeId type)
     {
+        if (_source.TryGetAnnotation(node.Node, out var annotation))
+        {
+            type = annotation.DataModelType;
+            if (
+                _provider is not null
+                && annotation.Validity == XsdValidity.Valid
+                && annotation.TypeName is { IsAnonymous: false } name
+                && !string.Equals(name.NamespaceName, SchemaNamespace, StringComparison.Ordinal)
+                && XdmUserTypes.TryResolve(
+                    _provider,
+                    new XPathQName(name.NamespaceName, name.LocalName),
+                    out var id,
+                    out _
+                )
+            )
+            {
+                type = id;
+            }
+
+            return true;
+        }
+
         type = node.TypeAnnotation;
         return false;
     }
 
     /// <inheritdoc />
-    public bool TryGetTypedValue(in XPathNode node, out XdmSequence typedValue)
-    {
-        typedValue = XdmSequence.Empty;
-        return false;
-    }
+    public bool TryGetTypedValue(in XPathNode node, out XdmSequence typedValue) =>
+        _source.TryGetTypedValues(in node, out typedValue);
 
     /// <inheritdoc />
-    public bool HasTypedValue(in XPathNode node) => true;
+    public bool HasTypedValue(in XPathNode node) => _source.HasTypedValue(in node);
 
     /// <inheritdoc />
-    public bool IsNilled(in XPathNode node) => false;
+    public bool IsNilled(in XPathNode node) => _source.IsNilled(in node);
 
     /// <summary>Atomizes a sequence of nodes of <see cref="Document"/> the way <c>fn:data</c> does.</summary>
     /// <param name="sequence">The sequence, typically the result of an XPath expression over <see cref="Document"/>.</param>

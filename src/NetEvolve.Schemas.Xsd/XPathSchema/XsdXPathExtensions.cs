@@ -14,7 +14,7 @@ using NetEvolve.Schemas.Xsd.Validation.Assembly;
 
 /// <summary>Schema-aware XPath over a compiled XSD: the schema as an <see cref="IXPathSchemaProvider"/> and a validate-then-query helper.</summary>
 /// <remarks>
-/// Limitations: the provider exposes named simple types only; the typed values of the annotated tree are not yet read by an expression, so
+/// Limitations: the provider exposes named simple types only; <see cref="ValidateAndQuery"/> does not hand the annotated tree to the evaluation yet (#2306), so
 /// the query sees an untyped tree and uses the provider for <c>cast as</c>, <c>castable as</c>, <c>instance of</c>, and constructor functions.
 /// </remarks>
 public static class XsdXPathExtensions

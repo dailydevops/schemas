@@ -46,9 +46,14 @@ public class XsdTypedDocumentTests
         "<root xmlns='urn:example:typed' level='42'><small>7</small><big>90</big><plain>x</plain>"
         + "<list>1 2 3</list><gone xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:nil='true'/><empty/></root>";
 
+    private static readonly IXsdValidator Validator = SchemaValidator
+        .ForXsd()
+        .AddSchema(Schema.AsMemory(), "file:///s.xsd")
+        .Build();
+
     private static XsdAnnotatedResult Annotated()
     {
-        var validator = SchemaValidator.ForXsd().AddSchema(Schema.AsMemory(), "file:///s.xsd").Build();
+        var validator = Validator;
         var tree = XmlDocumentLoader.Load(Instance.AsSpan(), null, new Uri("file:///i.xml"));
         var result = validator.ValidateTree(tree, CancellationToken.None);
         if (!result.Result.IsValid)
@@ -64,6 +69,7 @@ public class XsdTypedDocumentTests
             .Default.ToBuilder()
             .WithNamespace("t", Ns)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
+            .WithSchemaProvider(Validator.ToXPathSchemaProvider())
             .Build();
 
     private static XdmSequence Evaluate(string expression, XsdAnnotatedResult? typed)
@@ -137,7 +143,7 @@ public class XsdTypedDocumentTests
     [Arguments("/t:root/@level instance of attribute(*, t:Percent)", true)]
     [Arguments("/t:root/@level instance of attribute(*, t:SmallPercent)", false)]
     [Arguments("/t:root/t:gone instance of element(*, xs:integer)", false)]
-    [Arguments("/t:root/t:gone instance of element(*, xs:integer?)", false)]
+    [Arguments("/t:root/t:gone instance of element(*, xs:integer?)", true)]
     public async Task InstanceOf_AnnotatedNode_HonorsTheTypeAndDerivation(string expression, bool expected)
     {
         var typed = Annotated();

@@ -28,7 +28,7 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
         ArgumentNullException.ThrowIfNull(core);
 
         _core = core;
-        _tree = new TreeValidator(core);
+        _tree = new TreeValidator(core, () => core is ValidationCore ? XPathSchemaProvider : null);
         Version = version;
     }
 
