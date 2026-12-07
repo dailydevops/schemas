@@ -106,6 +106,20 @@ public class GlobalCompileTests
     }
 
     [Test]
+    public async Task ReadDeclaredType_WithASequenceTypeAndNoBinding_IsReportedAsUnsupported()
+    {
+        var fixture = new GlobalFixture();
+        var element = Declaration(X("variable", 10, A("name", "g"), A("select", "."), A("as", "item()")));
+        var context = new XsltCompileContext(element, fixture.Scope, _ => null, fixture.Problems);
+
+        var ok = XsltVariableInstruction.TryReadDeclaredType(context, "g", out var declared, true);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(declared).IsNull();
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3007");
+    }
+
+    [Test]
     public async Task Parameter_WithATypeThatIsNotSupported_IsReportedAndNotCompiled()
     {
         var fixture = new GlobalFixture();
