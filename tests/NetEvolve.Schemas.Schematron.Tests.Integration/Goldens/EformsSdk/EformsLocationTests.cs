@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.EformsSdk;
+﻿namespace NetEvolve.Schemas.Schematron.Tests.Integration.Goldens.EformsSdk;
 
 public class EformsLocationTests
 {
@@ -21,6 +21,8 @@ public class EformsLocationTests
         "/*[local-name()='ContractNotice' and namespace-uri()='urn:cn'][1]/*[local-name()='ID' and namespace-uri()='urn:other'][1]",
         "/ContractNotice/ID"
     )]
+    [Arguments("/cn:ContractNotice/cbc:ID", "/ContractNotice/cbc:ID")]
+    [Arguments("/can:ContractAwardNotice/cbc:ID[1]/cbc:Name[2]", "/ContractAwardNotice/cbc:ID/cbc:Name[2]")]
     [Arguments("/ContractNotice/cbc:ID[1]/cbc:Name[1]", "/ContractNotice/cbc:ID/cbc:Name")]
     [Arguments("/ContractNotice/cbc:ID[12]", "/ContractNotice/cbc:ID[12]")]
     [Arguments("", "")]
