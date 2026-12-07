@@ -46,6 +46,31 @@ public class NamedTemplateTests
         string.Join("|", result.Issues.Select(issue => issue.Message));
 
     [Test]
+    public async Task Call_OfATemplateWithAnAsAttribute_ReturnsTheConvertedResult()
+    {
+        var validator = Inline(
+            "<xsl:template name=\"answer\" as=\"xs:double\">" + Seq("42") + "</xsl:template>" + Run(Call("answer")),
+            "f:run() = 42"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Call_OfATemplateWhoseResultDoesNotMatchTheAsAttribute_IsNotValid()
+    {
+        var validator = Inline(
+            "<xsl:template name=\"answer\" as=\"xs:integer\">"
+                + Seq("'text'")
+                + "</xsl:template>"
+                + Run(Call("answer")),
+            "f:run() = 42"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsFalse();
+    }
+
+    [Test]
     public async Task Call_WithoutParameters_ReturnsTheSequenceOfTheBody()
     {
         var validator = Inline(Tpl("answer", Seq("42")) + Run(Call("answer")), "f:run() = 42");
