@@ -11,12 +11,14 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Interop;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Traversal;
+using XmlDeclaration = NetEvolve.Schemas.Xml.Contracts.XmlDeclaration;
+using XmlNameTable = NetEvolve.Schemas.Xml.Contracts.XmlNameTable;
 using XmlNode = NetEvolve.Schemas.Xml.Contracts.XmlNode;
 
 public class DtdNodesTests
 {
     private const string Source =
-        "<!DOCTYPE a PUBLIC \"-//P//E\" \"a.dtd\" [<!ENTITY e \"x\"><!ENTITY n \"\">]><a>1&e;2&n;3</a>";
+        "<!DOCTYPE a PUBLIC \"-//P//E\" \"a.dtd\"[<!ENTITY e \"x\"><!ENTITY n \"\">]><a>1&e;2&n;3</a>";
 
     private static readonly XmlInteropOptions Preserve = new(allowDocumentType: true, preserveDtdNodes: true);
     private static readonly XmlInteropOptions Plain = new(allowDocumentType: true);
@@ -196,9 +198,7 @@ public class DtdNodesTests
 
         await Assert
             .That(output.ToString())
-            .IsEqualTo(
-                "<!DOCTYPE a PUBLIC \"-//P//E\" \"a.dtd\" [<!ENTITY e \"x\"><!ENTITY n \"\">]><a>1&e;2&n;3</a>"
-            );
+            .IsEqualTo("<!DOCTYPE a PUBLIC \"-//P//E\" \"a.dtd\"[<!ENTITY e \"x\"><!ENTITY n \"\">]><a>1&e;2&n;3</a>");
     }
 
     [Test]
@@ -338,6 +338,84 @@ public class DtdNodesTests
         builder.StartEntityReference(builder.Names.Intern("e"));
 
         await Assert.That(() => builder.Complete()).Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task FromXmlReader_ThatKeepsEntityReferences_KeepsThemAsNodes()
+    {
+        using var xml = new XmlTextReader(new StringReader(Source))
+        {
+            DtdProcessing = DtdProcessing.Parse,
+            EntityHandling = EntityHandling.ExpandCharEntities,
+            XmlResolver = null!,
+        };
+
+        var tree = XmlInterop.FromXmlReader(xml, Preserve);
+
+        await Assert.That(Interchange(tree.Document)).IsEqualTo("D(!a<a>('1'&e('x')'2'&n'3'))");
+    }
+
+    [Test]
+    public async Task Pump_IntoABuilderThatPreserves_CopiesBothKinds()
+    {
+        var tree = XmlInterop.FromXmlDocument(LoadDom(Source), Preserve);
+        using var builder = new XmlTreeBuilder(tree.Names) { PreserveDtdNodes = true };
+
+        XmlTreePump.Pump(tree.Document, builder);
+        var copy = builder.Complete();
+
+        await Assert.That(Interchange(copy.Document)).IsEqualTo(Interchange(tree.Document));
+        await Assert.That(copy.Document.FirstInterchangeChild.PublicId).IsEqualTo("-//P//E");
+    }
+
+    [Test]
+    public async Task XmlWriterSink_ReferenceWithElementContent_WritesTheReferenceOnly()
+    {
+        var document = LoadDom("<!DOCTYPE a [<!ENTITY e \"<b x='1'><!--c--><?p d?>t</b>\">]><a>&e;</a>");
+        var tree = XmlInterop.FromXmlDocument(document, Preserve);
+        var output = new StringBuilder();
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { OmitXmlDeclaration = true }))
+        {
+            XmlTreePump.Pump(tree.Document, new XmlWriterSink(writer, tree.Names));
+        }
+
+        await Assert.That(output.ToString()).Contains("<a>&e;</a>");
+        await Assert.That(output.ToString()).EndsWith("<a>&e;</a>");
+    }
+
+    [Test]
+    public async Task ToXmlDocument_ReferenceWithElementContent_RestoresTheReference()
+    {
+        var document = LoadDom("<!DOCTYPE a [<!ENTITY e \"<b x='1'><!--c--><?p d?>t</b>\">]><a>&e;</a>");
+        var tree = XmlInterop.FromXmlDocument(document, Preserve);
+
+        var copy = XmlInterop.ToXmlDocument(tree.Document);
+
+        await Assert.That(copy.DocumentElement!.FirstChild!.NodeType).IsEqualTo(XmlNodeType.EntityReference);
+        await Assert.That(copy.DocumentElement.InnerText).IsEqualTo("t");
+    }
+
+    [Test]
+    public async Task Builder_Doctype_Twice_Throws()
+    {
+        using var builder = new XmlTreeBuilder { PreserveDtdNodes = true };
+        builder.StartDocument(default);
+        builder.Doctype(new XmlDoctypeInfo("a".AsSpan(), default, default, default));
+
+        await Assert
+            .That(() => builder.Doctype(new XmlDoctypeInfo("a".AsSpan(), default, default, default)))
+            .Throws<InvalidOperationException>();
+    }
+
+    [Test]
+    public async Task Builder_StartEntityReference_OutsideAnElement_Throws()
+    {
+        using var builder = new XmlTreeBuilder { PreserveDtdNodes = true };
+        builder.StartDocument(default);
+
+        await Assert
+            .That(() => builder.StartEntityReference(builder.Names.Intern("e")))
+            .Throws<InvalidOperationException>();
     }
 
     private class RecordingSink(XmlNameTable names) : IXmlSink
