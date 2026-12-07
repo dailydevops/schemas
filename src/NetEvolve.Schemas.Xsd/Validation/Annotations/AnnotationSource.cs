@@ -6,7 +6,9 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.SchemaDocuments;
 using NetEvolve.Schemas.Xsd.Validation.Core;
 
 /// <summary>
@@ -42,12 +44,20 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
     private XmlTree _tree;
     private readonly Dictionary<int, int> _ordinals = [];
     private readonly List<int> _elements = [];
+    private readonly XsdSchemaSet? _schema;
+    private IReadOnlyList<IXsdSchemaInformation>? _information;
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationSource"/> class.</summary>
     /// <param name="table">The table that the run filled.</param>
     /// <param name="tree">The tree of the same document.</param>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
-    internal AnnotationSource(AnnotationTable table, XmlTree tree, ISimpleValueAssessor assessor)
+    /// <param name="schema">The compiled schema that assessed the run, which tells the schema information; <see langword="null"/> for none.</param>
+    internal AnnotationSource(
+        AnnotationTable table,
+        XmlTree tree,
+        ISimpleValueAssessor assessor,
+        XsdSchemaSet? schema = null
+    )
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(tree);
@@ -56,6 +66,7 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
         _table = table;
         _tree = tree;
         Assessor = assessor;
+        _schema = schema;
         NumberElements();
     }
 
@@ -78,6 +89,72 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
     /// <param name="record">The record of the node.</param>
     /// <returns>The declaration.</returns>
     internal IXsdComponent? DeclarationOf(in AnnotationRecord record) => _table.DeclarationOf(in record);
+
+    /// <summary>Gets the validation context and the schema error codes of an annotated node, empty unless the run recorded declarations.</summary>
+    /// <param name="record">The record of the node.</param>
+    /// <returns>The details.</returns>
+    internal PsviDetail DetailOf(in AnnotationRecord record) => _table.DetailOf(in record);
+
+    /// <summary>Gets the element at which the assessment that covers a node began.</summary>
+    /// <param name="record">The record of the node.</param>
+    /// <returns>The element, the empty node when the run did not record it.</returns>
+    internal XmlNode ContextOf(in AnnotationRecord record) =>
+        TryGetElement(_table.DetailOf(in record).ContextOrdinal, out var element) ? element : default;
+
+    /// <summary>
+    /// Gets the schema information of the run: one entry per target namespace whose components were declared in a schema document, listing
+    /// the documents. It is derived from the compiled schema on first use and shared by every annotation of the result.
+    /// </summary>
+    internal IReadOnlyList<IXsdSchemaInformation> SchemaInformation => _information ??= BuildSchemaInformation();
+
+    private IXsdSchemaInformation[] BuildSchemaInformation()
+    {
+        if (_schema is null)
+        {
+            return [];
+        }
+
+        var documents = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        for (var k = (int)XsdComponentKind.SimpleType; k <= (int)XsdComponentKind.TypeTable; k++)
+        {
+            var kind = (XsdComponentKind)k;
+            foreach (var name in _schema.NamesOf(kind))
+            {
+                if (!_schema.TryGet(kind, name, out var component) || component is null)
+                {
+                    continue;
+                }
+
+                var source = component.Location.Source;
+                if (
+                    source is null
+                    && string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+                )
+                {
+                    // The built-in types belong to no schema document.
+                    continue;
+                }
+
+                if (!documents.TryGetValue(name.NamespaceName, out var set))
+                {
+                    documents.Add(name.NamespaceName, set = new SortedSet<string>(StringComparer.Ordinal));
+                }
+
+                _ = set.Add(source ?? string.Empty);
+            }
+        }
+
+        var result = new IXsdSchemaInformation[documents.Count];
+        var index = 0;
+        foreach (var pair in documents)
+        {
+            var list = new string[pair.Value.Count];
+            pair.Value.CopyTo(list);
+            result[index++] = new SchemaInformation(pair.Key, list);
+        }
+
+        return result;
+    }
 
     /// <summary>Gets a value indicating whether the run recorded declarations, which is the full PSVI level.</summary>
     internal bool HasDeclarations => _table.HasDeclarations;

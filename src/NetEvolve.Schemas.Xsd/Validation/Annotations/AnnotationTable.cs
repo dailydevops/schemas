@@ -24,6 +24,8 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
     private int _limit;
     private IXsdComponent?[]? _elementDeclarations;
     private IXsdComponent?[]? _attributeDeclarations;
+    private PsviDetail[]? _elementDetails;
+    private PsviDetail[]? _attributeDetails;
 
     /// <summary>Initializes a new instance of the <see cref="AnnotationTable"/> class without a store for declarations: the default, which costs nothing more than the records.</summary>
     public AnnotationTable() { }
@@ -36,6 +38,8 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
         {
             _elementDeclarations = [];
             _attributeDeclarations = [];
+            _elementDetails = [];
+            _attributeDetails = [];
         }
     }
 
@@ -100,6 +104,8 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
         {
             Array.Clear(_elementDeclarations, 0, _elementDeclarations.Length);
             Array.Clear(_attributeDeclarations!, 0, _attributeDeclarations!.Length);
+            Array.Clear(_elementDetails!, 0, _elementDetails!.Length);
+            Array.Clear(_attributeDetails!, 0, _attributeDetails!.Length);
         }
 
         _attributeCount = 0;
@@ -142,6 +148,63 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
         }
 
         _attributeDeclarations[_attributeCount - 1] = declaration;
+    }
+
+    /// <inheritdoc />
+    public void ElementDetails(int ordinal, int contextOrdinal, string[]? errorCodes)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(ordinal, 1);
+
+        if (_elementDetails is null)
+        {
+            return;
+        }
+
+        if (ordinal >= _elementDetails.Length)
+        {
+            Array.Resize(
+                ref _elementDetails,
+                Math.Max(MinimumCapacity, Math.Max(_elementDetails.Length * 2, ordinal + 1))
+            );
+        }
+
+        _elementDetails[ordinal] = new PsviDetail(contextOrdinal, errorCodes);
+    }
+
+    /// <inheritdoc />
+    public void AttributeDetails(int contextOrdinal, string[]? errorCodes)
+    {
+        // The details belong to the attribute record that arrived last.
+        if (_attributeDetails is null || _attributeCount == 0)
+        {
+            return;
+        }
+
+        if (_attributeCount > _attributeDetails.Length)
+        {
+            Array.Resize(ref _attributeDetails, _attributes.Length);
+        }
+
+        _attributeDetails[_attributeCount - 1] = new PsviDetail(contextOrdinal, errorCodes);
+    }
+
+    /// <summary>Gets the validation context and the schema error codes of an annotated node.</summary>
+    /// <param name="record">The record of the node.</param>
+    /// <returns>The details, empty when the table keeps none and for a node without any.</returns>
+    internal PsviDetail DetailOf(in AnnotationRecord record)
+    {
+        if (_elementDetails is null)
+        {
+            return default;
+        }
+
+        if (!record.IsAttribute)
+        {
+            return record.Ordinal < _elementDetails.Length ? _elementDetails[record.Ordinal] : default;
+        }
+
+        var position = IndexOfAttribute(record.Ordinal, record.AttributeIndex);
+        return position >= 0 && position < _attributeDetails!.Length ? _attributeDetails[position] : default;
     }
 
     /// <summary>Gets the declaration of an annotated node.</summary>

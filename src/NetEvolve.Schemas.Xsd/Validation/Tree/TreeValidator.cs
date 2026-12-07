@@ -32,6 +32,11 @@ internal sealed class TreeValidator
         var issues = new TreeIssueLog();
         var result = _core.ValidateTree(node, table, issues, out var copy, cancellationToken);
 
-        return new XsdAnnotatedResult(result, copy, new AnnotationSource(table, copy, _core.Assessor), issues);
+        return new XsdAnnotatedResult(
+            result,
+            copy,
+            new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema),
+            issues
+        );
     }
 }

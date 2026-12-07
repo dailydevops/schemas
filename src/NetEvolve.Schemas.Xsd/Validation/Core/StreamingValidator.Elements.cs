@@ -97,7 +97,17 @@ internal sealed partial class StreamingValidator
         Settle(frame);
         for (var i = 0; i < _onEnd.Length; i++)
         {
-            _onEnd[i].EndElement(new ElementEndInfo(frame.Ordinal, frame.IsValid, frame.IsNilled, frame.Type));
+            _onEnd[i]
+                .EndElement(
+                    new ElementEndInfo(
+                        frame.Ordinal,
+                        frame.IsValid,
+                        frame.IsNilled,
+                        frame.Type,
+                        frame.ContextOrdinal,
+                        RecordSchemaErrors ? frame.ErrorCodes?.ToArray() : null
+                    )
+                );
             Settle(frame);
         }
 
@@ -521,6 +531,13 @@ internal sealed partial class StreamingValidator
         var frame = _frames[_depth] ??= new ElementFrame();
         _depth++;
         frame.Start(name, qname, location, _ordinal, _scope.Count, _reporter.ErrorCount);
+
+        // The assessment that covers an element began at its nearest ancestor that was assessed, or at the element itself (PSVI validation context).
+        if (_depth > 1 && _frames[_depth - 2] is { Type: not null } parent)
+        {
+            frame.ContextOrdinal = parent.ContextOrdinal;
+        }
+
         return frame;
     }
 
@@ -658,12 +675,30 @@ internal sealed partial class StreamingValidator
 
     private void Invalid(ElementFrame frame, DocumentLocation location, XsdRule rule, string message, string clause)
     {
-        Report(rule, location, message, clause);
+        Report(rule, location, message, clause, frame);
         frame.IsValid = false;
     }
 
-    private void Report(XsdRule rule, DocumentLocation location, string message, string? clause) =>
+    // The rule is recorded as a schema error code of the node whose own constraint failed: the frame that the caller names, otherwise the
+    // innermost open element, which is also the owner of an attribute.
+    private void Report(
+        XsdRule rule,
+        DocumentLocation location,
+        string message,
+        string? clause,
+        ElementFrame? frame = null
+    )
+    {
         _reporter.Report(rule, location, message, clause);
+        if (RecordSchemaErrors && (frame ?? (_depth > 0 ? _frames[_depth - 1] : null)) is { } target)
+        {
+            var codes = target.ErrorCodes ??= [];
+            if (!codes.Contains(rule.Id))
+            {
+                codes.Add(rule.Id);
+            }
+        }
+    }
 
     internal static string Display(XPathQName name) =>
         name.LocalName.Length == 0 ? "(anonymous)"

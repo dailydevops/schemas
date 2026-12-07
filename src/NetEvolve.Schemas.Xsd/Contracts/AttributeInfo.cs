@@ -14,7 +14,9 @@ internal readonly ref struct AttributeInfo
         ReadOnlySpan<char> value,
         IXsdComponent? type,
         bool isValid,
-        bool isDefaulted
+        bool isDefaulted,
+        int contextOrdinal = 0,
+        string[]? errorCodes = null
     )
     {
         OwnerOrdinal = ownerOrdinal;
@@ -25,6 +27,8 @@ internal readonly ref struct AttributeInfo
         Type = type;
         IsValid = isValid;
         IsDefaulted = isDefaulted;
+        ContextOrdinal = contextOrdinal;
+        ErrorCodes = errorCodes;
     }
 
     /// <summary>Gets the ordinal of the owner element.</summary>
@@ -50,4 +54,10 @@ internal readonly ref struct AttributeInfo
 
     /// <summary>Gets a value indicating whether the attribute comes from a default or fixed value.</summary>
     public bool IsDefaulted { get; }
+
+    /// <summary>Gets the ordinal of the element at which the assessment that covers the owner began, zero when the validator does not record it.</summary>
+    public int ContextOrdinal { get; }
+
+    /// <summary>Gets the ids of the rules that the attribute violated, <see langword="null"/> for none and when the validator does not record them.</summary>
+    public string[]? ErrorCodes { get; }
 }

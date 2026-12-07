@@ -181,6 +181,7 @@ internal sealed partial class StreamingValidator
                 continue;
             }
 
+            MarkAttribute(frame);
             AssessByDeclaration(frame, entry, qname, false);
         }
     }
@@ -196,6 +197,7 @@ internal sealed partial class StreamingValidator
                 continue;
             }
 
+            MarkAttribute(frame);
             Invalid(
                 frame,
                 entry.Location,
@@ -232,6 +234,7 @@ internal sealed partial class StreamingValidator
                 continue;
             }
 
+            MarkAttribute(frame);
             var index = FindUse(uses, qname);
             if (index >= 0)
             {
@@ -402,7 +405,8 @@ internal sealed partial class StreamingValidator
             value,
             declaration.TypeDefinition,
             true,
-            true
+            true,
+            frame.ContextOrdinal
         );
         for (var i = 0; i < _onAttribute.Length; i++)
         {
@@ -432,12 +436,29 @@ internal sealed partial class StreamingValidator
             ValueOf(entry),
             type,
             valid,
-            defaulted
+            defaulted,
+            frame.ContextOrdinal,
+            type is not null ? TakeAttributeCodes(frame) : null
         );
         for (var i = 0; i < _onAttribute.Length; i++)
         {
             _onAttribute[i].Attribute(info);
         }
+    }
+
+    // The codes that are reported between the mark and the end of the assessment of one attribute belong to that attribute, not to its element.
+    private static void MarkAttribute(ElementFrame frame) => frame.AttributeMark = frame.ErrorCodes?.Count ?? 0;
+
+    private string[]? TakeAttributeCodes(ElementFrame frame)
+    {
+        if (!RecordSchemaErrors || frame.ErrorCodes is not { } codes || codes.Count <= frame.AttributeMark)
+        {
+            return null;
+        }
+
+        var taken = codes.GetRange(frame.AttributeMark, codes.Count - frame.AttributeMark).ToArray();
+        codes.RemoveRange(frame.AttributeMark, codes.Count - frame.AttributeMark);
+        return taken;
     }
 
     private ReadOnlySpan<char> ValueOf(AttributeEntry entry) => _attributeChars.AsSpan(entry.Start, entry.Length);

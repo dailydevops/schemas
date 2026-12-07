@@ -24,7 +24,8 @@ using NetEvolve.Schemas.Xsd.Validation.Annotations;
 /// <see langword="default"/> is safe and reads as not known, with empty names and no typed value.
 /// </summary>
 /// <remarks>
-/// Limitations: the white space facet of a user-defined type is not applied.
+/// Limitations: the white space facet of a user-defined type is not applied. The schema error codes name the rules that the validator core reports
+/// for the node; an issue that the ID, entity, identity constraint, or assertion checks report carries no code here.
 /// </remarks>
 public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
 {
@@ -144,6 +145,29 @@ public readonly struct XsdAnnotation : IEquatable<XsdAnnotation>
             IXsdAttributeDeclaration attribute => attribute.ValueConstraint.Value,
             _ => null,
         };
+
+    /// <summary>
+    /// Gets the schema error codes (XSD part 1, PSVI schema error code): the ids of the rules, such as <c>cvc-complex-type</c> (see
+    /// <see cref="XsdRuleCodes"/>), that the node itself violated. A constraint that a child or an attribute violated is recorded on that
+    /// node, not on this one. It is empty for a valid node, for a node that is not known, and unless the validator ran at
+    /// <see cref="XsdPsviLevel.Full"/>.
+    /// </summary>
+    public IReadOnlyList<string> SchemaErrorCodes => _source?.DetailOf(in _record).ErrorCodes ?? [];
+
+    /// <summary>
+    /// Gets the validation context (XSD part 1, PSVI validation context): the element at which the assessment that covers the node began.
+    /// It is the node itself for the root of the assessment. It is the empty node unless the validator ran at <see cref="XsdPsviLevel.Full"/>
+    /// and for a node that is not known.
+    /// </summary>
+    public XmlNode ValidationContext => _source?.ContextOf(in _record) ?? default;
+
+    /// <summary>
+    /// Gets the schema information (XSD part 1, PSVI schema information): one entry per target namespace of the schema that assessed the
+    /// node. It is empty unless the validator ran at <see cref="XsdPsviLevel.Full"/> and for a node that is not known. The list is built when
+    /// it is first read; the annotation stores only a reference to the schema.
+    /// </summary>
+    public IReadOnlyList<IXsdSchemaInformation> SchemaInformation =>
+        _source is { HasDeclarations: true } ? _source.SchemaInformation : [];
 
     /// <summary>Gets a value indicating whether the node took its value from the default or fixed value of its declaration: an empty element, or an attribute that the document did not specify.</summary>
     public bool IsDefaulted => _record.DefaultedValue is not null;

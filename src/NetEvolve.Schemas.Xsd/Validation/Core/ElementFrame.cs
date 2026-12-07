@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Core;
 
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
@@ -40,6 +41,9 @@ internal sealed class ElementFrame
     internal ComplexTypeDefinition? WildcardParent;
     internal int NamespaceMark;
     internal int ErrorMark;
+    internal int ContextOrdinal;
+    internal int AttributeMark;
+    internal List<string>? ErrorCodes;
 
     internal void Start(
         XmlName name,
@@ -77,5 +81,8 @@ internal sealed class ElementFrame
         WildcardParent = null;
         NamespaceMark = namespaceMark;
         ErrorMark = errorMark;
+        ContextOrdinal = ordinal;
+        AttributeMark = 0;
+        ErrorCodes?.Clear();
     }
 }

@@ -59,6 +59,14 @@ internal sealed class TreeDefaults : IAnnotationSink, IPsviSink
     public void AttributeDeclaration(IXsdComponent? declaration) =>
         (_next as IPsviSink)?.AttributeDeclaration(declaration);
 
+    /// <inheritdoc />
+    public void ElementDetails(int ordinal, int contextOrdinal, string[]? errorCodes) =>
+        (_next as IPsviSink)?.ElementDetails(ordinal, contextOrdinal, errorCodes);
+
+    /// <inheritdoc />
+    public void AttributeDetails(int contextOrdinal, string[]? errorCodes) =>
+        (_next as IPsviSink)?.AttributeDetails(contextOrdinal, errorCodes);
+
     /// <summary>Adds the defaulted attributes that the end of a start tag reported to the copy, after the specified ones, and forgets them.</summary>
     /// <param name="copy">The builder of the copy, with the start tag of the element open.</param>
     internal void CopyAttributes(XmlTreeBuilder copy)

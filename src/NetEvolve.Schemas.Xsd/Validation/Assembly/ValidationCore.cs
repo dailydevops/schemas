@@ -283,7 +283,10 @@ internal sealed class ValidationCore : IValidationCore
                 typeAlternatives: _core._hasTypeAlternatives,
                 hints: hints,
                 cancellationToken: _cancellationToken
-            );
+            )
+            {
+                RecordSchemaErrors = _core.Psvi,
+            };
 
             return new SessionSink(validator, _cancellationToken);
         }
