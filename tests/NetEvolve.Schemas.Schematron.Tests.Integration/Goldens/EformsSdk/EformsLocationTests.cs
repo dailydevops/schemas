@@ -30,7 +30,7 @@ public class EformsLocationTests
         await Assert.That(EformsLocation.Normalize(location, Prefixes)).IsEqualTo(expected);
 
     [Test]
-    public async Task Normalize_PathEndingInAnAttribute_IsEmpty() =>
+    public async Task Normalize_PathEndingInAnAttribute_NamesTheAttributeLikeTheReference() =>
         await Assert
             .That(
                 EformsLocation.Normalize(
@@ -38,7 +38,7 @@ public class EformsLocationTests
                     Prefixes
                 )
             )
-            .IsEmpty();
+            .IsEqualTo("/ContractNotice/cbc:ID/@listName");
 
     [Test]
     public async Task Normalize_NullArguments_Throw()
