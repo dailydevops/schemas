@@ -77,7 +77,7 @@ fn-format-integer	77
 fn-format-number	252
 fn-format-time	88
 fn-function-arity	19
-fn-function-lookup	620
+fn-function-lookup	621
 fn-function-name	22
 fn-generate-id	17
 fn-has-children	33
@@ -154,6 +154,7 @@ fn-timezone-from-dateTime	27
 fn-timezone-from-time	27
 fn-tokenize	64
 fn-trace	29
+fn-transform	26
 fn-translate	44
 fn-true	25
 fn-unordered	40
