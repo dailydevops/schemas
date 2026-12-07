@@ -287,7 +287,8 @@ A schema with an XSLT `queryBinding` can use a package ([#25](https://github.com
 - A package is a document whose root is `xsl:package` with the `name` that the locator was asked for. It can declare `xsl:function` and named `xsl:template` components, `xsl:use-package`, and `xsl:expose`.
 - The visibility attribute of a component is `public`, `private` (the default), or `final`. A used package exports its public and final components. `xsl:accept` (a child of `xsl:use-package`) narrows what the using module accepts to `public`, `final`, `private`, or `hidden`, for components selected by `component` and `names` (`*`, `prefix:*`, `*:local`, a QName, `Q{uri}local`, and `name#arity` for functions); accepting with a higher visibility, or naming no component, is an error. `xsl:expose` (a child of `xsl:package`) sets the visibility of a package's own components, and of the components it accepted, in the interface of the package; a used component is not re-exported without it.
 - Every package sees its own components and what it accepted, and a private component is unreachable from outside: the registry resolves a name through the view of the module that calls it, and each component records the package that owns it, so two packages (or a package and the principal module) may declare the same name.
-- Not supported yet, each reported as `NES3204` at the element: `xsl:override`, `visibility="abstract"`, and package declarations other than functions and named templates ([#2344](https://github.com/dailydevops/schemas/issues/2344)). A package that uses itself, directly or through others, is `NES3100`. Version patterns with a name part, a range, or a list are `NES3006`.
+- `xsl:override` (a child of `xsl:use-package`) replaces a public function or named template of the package, for the package's own calls too. The package must be used by one `xsl:use-package` only; a final, private, unknown, or twice overridden component is an error, and the body sees the components of the package, not of the using module ([#2344](https://github.com/dailydevops/schemas/issues/2344)).
+- Not supported yet, each reported as `NES3204` at the element: `xsl:original`, an override of anything but a function or named template, `visibility="abstract"`, and package declarations other than functions and named templates ([#2344](https://github.com/dailydevops/schemas/issues/2344)). A package that uses itself, directly or through others, is `NES3100`. Version patterns with a name part, a range, or a list are `NES3006`.
 
 ### The unsupported XSLT construct error
 
@@ -296,7 +297,7 @@ Every other element of the XSLT namespace is not registered. Compiling one raise
 | Element | Deferral |
 | --- | --- |
 | `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
-| `xsl:package` as a stylesheet root, `xsl:override`, `xsl:original`, abstract components, and package components other than functions and named templates | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25), follow-up [#2344](https://github.com/dailydevops/schemas/issues/2344)); `xsl:use-package`, `xsl:accept`, and `xsl:expose` are supported, see below |
+| `xsl:package` as a stylesheet root, `xsl:override` beyond public functions and named templates, `xsl:original`, abstract components, and package components other than functions and named templates | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25), follow-up [#2344](https://github.com/dailydevops/schemas/issues/2344)); `xsl:use-package`, `xsl:accept`, and `xsl:expose` are supported, see below |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |
 
