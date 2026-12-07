@@ -7,10 +7,21 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 internal partial struct XmlTokenizer
 {
+#if NET
+    private static readonly System.Buffers.SearchValues<char> TextStops = System.Buffers.SearchValues.Create("<&\r\n]");
+    private static readonly System.Buffers.SearchValues<char> CDataStops = System.Buffers.SearchValues.Create("\r\n]");
+    private static readonly System.Buffers.SearchValues<char> DoubleQuoteStops = System.Buffers.SearchValues.Create(
+        "\"&<\t\r\n"
+    );
+    private static readonly System.Buffers.SearchValues<char> SingleQuoteStops = System.Buffers.SearchValues.Create(
+        "'&<\t\r\n"
+    );
+#else
     private static readonly char[] TextStops = ['<', '&', '\r', '\n', ']'];
     private static readonly char[] CDataStops = ['\r', '\n', ']'];
     private static readonly char[] DoubleQuoteStops = ['"', '&', '<', '\t', '\r', '\n'];
     private static readonly char[] SingleQuoteStops = ['\'', '&', '<', '\t', '\r', '\n'];
+#endif
 
     // A line break (CRLF, CR, or LF) is one token; a CR at the end of non-final input is held back until the next character is known.
     // In replacement text the line ends were normalized when the entity value was declared, so a CR is a character that came
@@ -100,7 +111,11 @@ internal partial struct XmlTokenizer
         ReadOnlySpan<char> input,
         int pos,
         bool isFinal,
+#if NET
+        System.Buffers.SearchValues<char> stops,
+#else
         char[] stops,
+#endif
         out int terminator
     )
     {
