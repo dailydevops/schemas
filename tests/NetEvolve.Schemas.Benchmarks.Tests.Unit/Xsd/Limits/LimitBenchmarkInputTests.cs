@@ -44,22 +44,16 @@ public class LimitBenchmarkInputTests
     }
 
     [Test]
-    public async Task Nested_RejectsDepthBelowOne()
-    {
+    public async Task Nested_RejectsDepthBelowOne() =>
         await Assert.That(() => LimitBenchmarkInput.Nested(0)).Throws<ArgumentOutOfRangeException>();
-    }
 
     [Test]
-    public async Task Padded_RejectsLengthBelowTheEnvelope()
-    {
+    public async Task Padded_RejectsLengthBelowTheEnvelope() =>
         await Assert.That(() => LimitBenchmarkInput.Padded(6)).Throws<ArgumentOutOfRangeException>();
-    }
 
     [Test]
-    public async Task Schema_DeclaresTheRecursiveElement()
-    {
+    public async Task Schema_DeclaresTheRecursiveElement() =>
         await Assert.That(LimitBenchmarkInput.Schema).Contains("maxOccurs=\"unbounded\"");
-    }
 
     private static int Count(string text, string needle)
     {
