@@ -81,7 +81,10 @@ internal sealed class ExternalEntityFrame : IDisposable
     /// <summary>Gets the base URI of the entity: the final URI the resolver reported, otherwise <see cref="ResolvedUri"/>. Relative identifiers inside the entity resolve against it.</summary>
     internal string? BaseUri { get; }
 
-    /// <summary>Gets the error that ended the reading, <see langword="null"/> while reading and after a complete read.</summary>
+    /// <summary>Gets a value indicating whether the entity is scanned with the XML 1.1 rules.</summary>
+    internal bool IsXml11 { get; private set; }
+
+    /// <summary>Gets the error that ended the reading,<see langword="null"/> while reading and after a complete read.</summary>
     internal XmlErrorCode? Error { get; private set; }
 
     /// <summary>Gets the offset of the first offending byte of a <c>XML4003</c> error, counted from the first byte of the entity.</summary>
