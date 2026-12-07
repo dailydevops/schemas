@@ -147,7 +147,7 @@ public class StaticTypePathInferenceTests
     [Arguments("$s[$i]", "xs:string?")]
     [Arguments("$s[1.5]", "xs:string?")]
     [Arguments("$s[. = 'a']", "xs:string*")]
-    [Arguments("$s[last()]", "xs:string*")]
+    [Arguments("$s[last()]", "xs:string?")]
     [Arguments("$s[. = 'a'][1]", "xs:string?")]
     [Arguments("$s[1][. = 'a']", "xs:string?")]
     [Arguments("$el[1]", "element(*)?")]
