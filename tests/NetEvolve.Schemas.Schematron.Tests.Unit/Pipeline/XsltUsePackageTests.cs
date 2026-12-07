@@ -397,15 +397,92 @@ public class XsltUsePackageTests
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(CoreDiagnosticCodes.ResourceDenied);
     }
 
+    private static string Override(string body) => $"<xsl:override>{body}</xsl:override>";
+
     [Test]
-    public async Task Override_IsStillUnsupported()
+    public async Task OverriddenPublicFunction_ReplacesTheComponent_ForTheUsingModule() =>
+        await AssertPasses(Build("f:pub(2) = 7", Use(Lib, "*", Override(Fn("pub", "public", "7"))), PublicAndPrivate));
+
+    [Test]
+    public async Task OverriddenPublicFunction_IsAlsoCalledFromInsideThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:wrap(2) = 8",
+                Use(Lib, "*", Override(Fn("pub", "public", "$x * 4"))),
+                (Lib, "1.0", Fn("pub", "public", "$x") + Fn("wrap", "public", "f:pub($x)"))
+            )
+        );
+
+    [Test]
+    public async Task OverriddenNamedTemplate_ReplacesTheComponent() =>
+        await AssertPasses(
+            Build(
+                "string(f:via()) = 'O'",
+                Use(Lib, "*", Override("<xsl:template name=\"f:tpl\">O</xsl:template>"))
+                    + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
+                (Lib, "1.0", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            )
+        );
+
+    [Test]
+    public async Task OverrideOfAFinalFunction_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", Override(Fn("fin", "public", "1"))),
+            (Lib, "1.0", Fn("fin", "final", "$x"))
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OverrideOfAPrivateFunction_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib, "*", Override(Fn("priv", "public", "1"))), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OverrideOfAnUnknownFunction_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib, "*", Override(Fn("nope", "public", "1"))), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OverrideOfTheSameFunctionTwice_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", Override(Fn("pub", "public", "1")) + Override(Fn("pub", "public", "2"))),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OverrideWithAMatchTemplate_IsUnsupported()
+    {
+        var failure = Fail("true()", Use(Lib, "*", Override("<xsl:template match=\"a\"/>")), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
+    public async Task OriginalInAnOverride_IsUnsupported()
     {
         var failure = Fail(
             "true()",
             Use(
                 Lib,
                 "*",
-                "<xsl:override><xsl:function name=\"f:pub\"><xsl:param name=\"x\"/><xsl:sequence select=\"1\"/></xsl:function></xsl:override>"
+                Override(
+                    "<xsl:function name=\"f:pub\"><xsl:param name=\"x\"/><xsl:sequence select=\"1\"/><xsl:original/></xsl:function>"
+                )
             ),
             PublicAndPrivate
         );
