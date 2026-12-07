@@ -316,12 +316,12 @@ internal partial struct XmlTokenizer
             return input[nameEnd + 1] == '>' ? null : Fail(input, nameEnd, XmlErrorCodes.XML0011);
         }
 
-        if (!IsSpace(c))
+        if (!IsSpace(c) && !IsLineEnd11(c))
         {
             return Fail(input, nameEnd, XmlErrorCodes.XML0011);
         }
 
-        dataStart = SkipSpaces(input, hint > 0 ? Math.Max(nameEnd, pos + hint) : nameEnd);
+        dataStart = SkipMarkupSpaces(input, hint > 0 ? Math.Max(nameEnd, pos + hint) : nameEnd);
         if (dataStart < input.Length)
         {
             return null;

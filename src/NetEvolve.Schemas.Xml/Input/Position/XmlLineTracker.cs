@@ -11,11 +11,14 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// CRLF and a lone CR become one LF and advance the line by one; the column counts UTF-16 code units and a tab is one column.
 /// A CR at the end of a chunk is emitted as LF at once and a LF that starts the next chunk is dropped, so no chunk
 /// boundary changes the result. The offset counts the decoded input, so CRLF advances it by two.
-/// Limitation: XML 1.1 line ends (NEL, U+2028) are not recognized.
+/// With <see cref="Xml11"/> set (XML 1.1, section 2.11), NEL (U+0085) and LINE SEPARATOR (U+2028) are line ends as well, and
+/// CR NEL is one pair like CRLF; otherwise they are ordinary characters.
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
 internal struct XmlLineTracker
 {
+    private static readonly char[] Xml11Ends = ['\r', '\n', '\u0085', '\u2028'];
+
     // Zero-based; Position reports one-based values.
     private int _line;
     private int _column;
@@ -47,7 +50,7 @@ internal struct XmlLineTracker
         if (_afterCr)
         {
             _afterCr = false;
-            if (input[0] == '\n')
+            if (input[0] == '\n' || (Xml11 && input[0] == '\u0085'))
             {
                 read = 1;
                 _offset++;
@@ -57,7 +60,7 @@ internal struct XmlLineTracker
         while (read < input.Length)
         {
             var rest = input.Slice(read);
-            var index = rest.IndexOfAny('\r', '\n');
+            var index = Xml11 ? rest.IndexOfAny(Xml11Ends) : rest.IndexOfAny('\r', '\n');
             var run = index < 0 ? rest.Length : index;
 
             rest.Slice(0, run).CopyTo(destination.Slice(written));
@@ -82,7 +85,7 @@ internal struct XmlLineTracker
                 {
                     _afterCr = true;
                 }
-                else if (input[read] == '\n')
+                else if (input[read] == '\n' || (Xml11 && input[read] == '\u0085'))
                 {
                     read++;
                     _offset++;
