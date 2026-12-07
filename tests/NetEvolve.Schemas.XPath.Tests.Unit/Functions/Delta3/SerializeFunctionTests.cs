@@ -407,7 +407,7 @@ public class SerializeFunctionTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var parameters = Root(
-            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:use-character-maps><output:character-map character=\"a\" map-string=\"b\"/></output:use-character-maps><output:cdata-section-elements>a</output:cdata-section-elements></output:serialization-parameters>"
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:use-character-maps><output:character-map character=\"a\" map-string=\"b\"/></output:use-character-maps><output:media-type>a</output:media-type></output:serialization-parameters>"
         );
 
         await Assert.That(Text(Delta3Harness.Call("serialize", Root("<a/>"), parameters))).IsEqualTo("<a/>");
