@@ -50,6 +50,7 @@ public class RegexProgramEquivalenceTests
         ("(a|b)*a(a|b){12}", ["abababababababab", "bbbbbbbbbbbbb", "abbbbbbbbbbbb", "baaaaaaaaaaaa"]),
         ("a{0,1000}", ["", "a", new string('a', 1000), new string('a', 1001)]),
         ("(ab){2,}|c", ["abab", "ab", "c", "cc", "ababab"]),
+        ("\\p{L}+-\\d+", ["J\u00fcrgen-1", "\U00010400-2", "\u00fc-", "\ud800-1"]),
     ];
 
     public static IEnumerable<(string Pattern, string Input)> Corpus() =>
