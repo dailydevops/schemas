@@ -179,7 +179,14 @@ internal sealed class PatternMatcher : IPatternMatcher
         return context;
     }
 
-    private sealed record Memo(object Namespaces, string? DefaultElementNamespace, XPathStaticContext Context);
+    private sealed class Memo(object namespaces, string? defaultElementNamespace, XPathStaticContext context)
+    {
+        internal object Namespaces { get; } = namespaces;
+
+        internal string? DefaultElementNamespace { get; } = defaultElementNamespace;
+
+        internal XPathStaticContext Context { get; } = context;
+    }
 
     private static XPathStaticContext StaticContext(QueryStaticScope scope)
     {
