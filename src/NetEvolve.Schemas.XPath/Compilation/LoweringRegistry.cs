@@ -14,9 +14,7 @@ internal sealed class LoweringRegistry
 {
     private readonly HashSet<Type> _registered = [];
 
-    internal Func<QualifiedName, LoweringContext, ExecutableNode>? QualifiedNameLowering;
     internal Func<SequenceExpression, LoweringContext, ExecutableNode>? SequenceExpressionLowering;
-    internal Func<VariableBinding, LoweringContext, ExecutableNode>? VariableBindingLowering;
     internal Func<ForExpression, LoweringContext, ExecutableNode>? ForExpressionLowering;
     internal Func<QuantifiedExpression, LoweringContext, ExecutableNode>? QuantifiedExpressionLowering;
     internal Func<IfExpression, LoweringContext, ExecutableNode>? IfExpressionLowering;
@@ -25,8 +23,6 @@ internal sealed class LoweringRegistry
     internal Func<RangeExpression, LoweringContext, ExecutableNode>? RangeExpressionLowering;
     internal Func<ArithmeticExpression, LoweringContext, ExecutableNode>? ArithmeticExpressionLowering;
     internal Func<SetExpression, LoweringContext, ExecutableNode>? SetExpressionLowering;
-    internal Func<SequenceType, LoweringContext, ExecutableNode>? SequenceTypeLowering;
-    internal Func<SingleType, LoweringContext, ExecutableNode>? SingleTypeLowering;
     internal Func<InstanceOfExpression, LoweringContext, ExecutableNode>? InstanceOfExpressionLowering;
     internal Func<TreatExpression, LoweringContext, ExecutableNode>? TreatExpressionLowering;
     internal Func<CastableExpression, LoweringContext, ExecutableNode>? CastableExpressionLowering;
@@ -43,41 +39,17 @@ internal sealed class LoweringRegistry
     internal Func<ParenthesizedExpression, LoweringContext, ExecutableNode>? ParenthesizedExpressionLowering;
     internal Func<ContextItemExpression, LoweringContext, ExecutableNode>? ContextItemExpressionLowering;
     internal Func<FunctionCall, LoweringContext, ExecutableNode>? FunctionCallLowering;
-    internal Func<NameTest, LoweringContext, ExecutableNode>? NameTestLowering;
-    internal Func<AnyKindTest, LoweringContext, ExecutableNode>? AnyKindTestLowering;
-    internal Func<DocumentTest, LoweringContext, ExecutableNode>? DocumentTestLowering;
-    internal Func<TextTest, LoweringContext, ExecutableNode>? TextTestLowering;
-    internal Func<CommentTest, LoweringContext, ExecutableNode>? CommentTestLowering;
-    internal Func<ProcessingInstructionTest, LoweringContext, ExecutableNode>? ProcessingInstructionTestLowering;
-    internal Func<AttributeTest, LoweringContext, ExecutableNode>? AttributeTestLowering;
-    internal Func<SchemaAttributeTest, LoweringContext, ExecutableNode>? SchemaAttributeTestLowering;
-    internal Func<ElementTest, LoweringContext, ExecutableNode>? ElementTestLowering;
-    internal Func<SchemaElementTest, LoweringContext, ExecutableNode>? SchemaElementTestLowering;
-    internal Func<AtomicType, LoweringContext, ExecutableNode>? AtomicTypeLowering;
-    internal Func<AnyItemType, LoweringContext, ExecutableNode>? AnyItemTypeLowering;
-    internal Func<KindItemType, LoweringContext, ExecutableNode>? KindItemTypeLowering;
     internal Func<LetExpression, LoweringContext, ExecutableNode>? LetExpressionLowering;
     internal Func<SimpleMapExpression, LoweringContext, ExecutableNode>? SimpleMapExpressionLowering;
     internal Func<StringConcatExpression, LoweringContext, ExecutableNode>? StringConcatExpressionLowering;
-    internal Func<ArgumentPlaceholder, LoweringContext, ExecutableNode>? ArgumentPlaceholderLowering;
-    internal Func<NamespaceNodeTest, LoweringContext, ExecutableNode>? NamespaceNodeTestLowering;
-    internal Func<AnyFunctionTest, LoweringContext, ExecutableNode>? AnyFunctionTestLowering;
     internal Func<NamedFunctionReference, LoweringContext, ExecutableNode>? NamedFunctionReferenceLowering;
     internal Func<DynamicFunctionCall, LoweringContext, ExecutableNode>? DynamicFunctionCallLowering;
-    internal Func<FunctionParameter, LoweringContext, ExecutableNode>? FunctionParameterLowering;
     internal Func<InlineFunctionExpression, LoweringContext, ExecutableNode>? InlineFunctionExpressionLowering;
-    internal Func<TypedFunctionTest, LoweringContext, ExecutableNode>? TypedFunctionTestLowering;
-    internal Func<ParenthesizedItemType, LoweringContext, ExecutableNode>? ParenthesizedItemTypeLowering;
-    internal Func<MapEntry, LoweringContext, ExecutableNode>? MapEntryLowering;
     internal Func<MapConstructor, LoweringContext, ExecutableNode>? MapConstructorLowering;
     internal Func<SquareArrayConstructor, LoweringContext, ExecutableNode>? SquareArrayConstructorLowering;
     internal Func<CurlyArrayConstructor, LoweringContext, ExecutableNode>? CurlyArrayConstructorLowering;
     internal Func<LookupExpression, LoweringContext, ExecutableNode>? LookupExpressionLowering;
     internal Func<ArrowExpression, LoweringContext, ExecutableNode>? ArrowExpressionLowering;
-    internal Func<AnyMapTest, LoweringContext, ExecutableNode>? AnyMapTestLowering;
-    internal Func<TypedMapTest, LoweringContext, ExecutableNode>? TypedMapTestLowering;
-    internal Func<AnyArrayTest, LoweringContext, ExecutableNode>? AnyArrayTestLowering;
-    internal Func<TypedArrayTest, LoweringContext, ExecutableNode>? TypedArrayTestLowering;
 
     /// <summary>Registers the lowering of a node kind.</summary>
     /// <typeparam name="TNode">The syntax node kind, matched by exact type.</typeparam>
@@ -94,17 +66,9 @@ internal sealed class LoweringRegistry
         }
 
         if (false) { }
-        else if (typeof(TNode) == typeof(QualifiedName))
-        {
-            Assign(ref QualifiedNameLowering, lowering);
-        }
         else if (typeof(TNode) == typeof(SequenceExpression))
         {
             Assign(ref SequenceExpressionLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(VariableBinding))
-        {
-            Assign(ref VariableBindingLowering, lowering);
         }
         else if (typeof(TNode) == typeof(ForExpression))
         {
@@ -137,14 +101,6 @@ internal sealed class LoweringRegistry
         else if (typeof(TNode) == typeof(SetExpression))
         {
             Assign(ref SetExpressionLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(SequenceType))
-        {
-            Assign(ref SequenceTypeLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(SingleType))
-        {
-            Assign(ref SingleTypeLowering, lowering);
         }
         else if (typeof(TNode) == typeof(InstanceOfExpression))
         {
@@ -210,58 +166,6 @@ internal sealed class LoweringRegistry
         {
             Assign(ref FunctionCallLowering, lowering);
         }
-        else if (typeof(TNode) == typeof(NameTest))
-        {
-            Assign(ref NameTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AnyKindTest))
-        {
-            Assign(ref AnyKindTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(DocumentTest))
-        {
-            Assign(ref DocumentTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(TextTest))
-        {
-            Assign(ref TextTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(CommentTest))
-        {
-            Assign(ref CommentTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(ProcessingInstructionTest))
-        {
-            Assign(ref ProcessingInstructionTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AttributeTest))
-        {
-            Assign(ref AttributeTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(SchemaAttributeTest))
-        {
-            Assign(ref SchemaAttributeTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(ElementTest))
-        {
-            Assign(ref ElementTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(SchemaElementTest))
-        {
-            Assign(ref SchemaElementTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AtomicType))
-        {
-            Assign(ref AtomicTypeLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AnyItemType))
-        {
-            Assign(ref AnyItemTypeLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(KindItemType))
-        {
-            Assign(ref KindItemTypeLowering, lowering);
-        }
         else if (typeof(TNode) == typeof(LetExpression))
         {
             Assign(ref LetExpressionLowering, lowering);
@@ -274,18 +178,6 @@ internal sealed class LoweringRegistry
         {
             Assign(ref StringConcatExpressionLowering, lowering);
         }
-        else if (typeof(TNode) == typeof(ArgumentPlaceholder))
-        {
-            Assign(ref ArgumentPlaceholderLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(NamespaceNodeTest))
-        {
-            Assign(ref NamespaceNodeTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AnyFunctionTest))
-        {
-            Assign(ref AnyFunctionTestLowering, lowering);
-        }
         else if (typeof(TNode) == typeof(NamedFunctionReference))
         {
             Assign(ref NamedFunctionReferenceLowering, lowering);
@@ -294,25 +186,9 @@ internal sealed class LoweringRegistry
         {
             Assign(ref DynamicFunctionCallLowering, lowering);
         }
-        else if (typeof(TNode) == typeof(FunctionParameter))
-        {
-            Assign(ref FunctionParameterLowering, lowering);
-        }
         else if (typeof(TNode) == typeof(InlineFunctionExpression))
         {
             Assign(ref InlineFunctionExpressionLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(TypedFunctionTest))
-        {
-            Assign(ref TypedFunctionTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(ParenthesizedItemType))
-        {
-            Assign(ref ParenthesizedItemTypeLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(MapEntry))
-        {
-            Assign(ref MapEntryLowering, lowering);
         }
         else if (typeof(TNode) == typeof(MapConstructor))
         {
@@ -333,22 +209,6 @@ internal sealed class LoweringRegistry
         else if (typeof(TNode) == typeof(ArrowExpression))
         {
             Assign(ref ArrowExpressionLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AnyMapTest))
-        {
-            Assign(ref AnyMapTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(TypedMapTest))
-        {
-            Assign(ref TypedMapTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(AnyArrayTest))
-        {
-            Assign(ref AnyArrayTestLowering, lowering);
-        }
-        else if (typeof(TNode) == typeof(TypedArrayTest))
-        {
-            Assign(ref TypedArrayTestLowering, lowering);
         }
         else
         {

@@ -27,4 +27,15 @@ public sealed class LoweringRegistryTests
         await Assert
             .That(() => new LoweringRegistry().Register<ContextItemExpression>(null!))
             .Throws<ArgumentNullException>();
+
+    [Test]
+    public async Task Register_NodeKindWithoutALoweringSlot_ThrowsAndStaysUnregistered()
+    {
+        var registry = new LoweringRegistry();
+
+        await Assert
+            .That(() => registry.Register<QualifiedName>(static (_, _) => new ContextItemNode()))
+            .Throws<InvalidOperationException>();
+        await Assert.That(registry.IsRegistered(typeof(QualifiedName))).IsFalse();
+    }
 }
