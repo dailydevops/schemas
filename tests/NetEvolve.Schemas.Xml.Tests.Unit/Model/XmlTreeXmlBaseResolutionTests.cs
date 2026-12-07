@@ -1,0 +1,30 @@
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Model;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Model.Loading;
+
+/// <summary>The <c>xml:base</c> value is resolved with RFC 3986, not with <see cref="Uri"/>, so every target gives one result.</summary>
+public class XmlTreeXmlBaseResolutionTests
+{
+    [Test]
+    [Arguments("http://h/a/b", "x./y../z", "http://h/a/x./y../z")]
+    [Arguments("http://h/a/b", "x/../../../y", "http://h/y")]
+    [Arguments("http://h/a/b", "p\\q", "http://h/a/p%5Cq")]
+    [Arguments("http://h/a/b", "c d", "http://h/a/c%20d")]
+    [Arguments("http://h/a/b", "?q", "http://h/a/b?q")]
+    public async Task BaseUri_RelativeXmlBase_IsResolvedWithRfc3986(
+        string document,
+        string xmlBase,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load($"<e xml:base=\"{xmlBase}\"/>".AsSpan(), null, new Uri(document));
+
+        await Assert.That(tree.Document.FirstChild.BaseUri?.OriginalString).IsEqualTo(expected);
+    }
+}
