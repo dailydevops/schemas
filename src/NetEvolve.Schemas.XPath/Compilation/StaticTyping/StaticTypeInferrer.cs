@@ -472,10 +472,8 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     public override StaticType? VisitLookupExpression(LookupExpression node)
     {
         var operand = node.Operand is null ? _context : Infer(node.Operand);
-        if (node.Key is not null)
-        {
-            _ = Infer(node.Key);
-        }
+        var key = node.Key is null ? null : Infer(node.Key);
+        var acceptsArrayKey = key is null || AcceptsKey(key);
 
         // A name or an integer is one key; an expression or the wildcard gives any number of keys.
         var single = node.KeyKind is LookupKeyKind.Name or LookupKeyKind.Integer;
@@ -485,6 +483,10 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
             StaticType? type;
             switch (alternative.Kind)
             {
+                // An array takes an integer key only; a name or a key of another atomic type cannot succeed on it.
+                case StaticItemKind.Array when node.KeyKind == LookupKeyKind.Name || !acceptsArrayKey:
+                    type = null;
+                    break;
                 case StaticItemKind.Map or StaticItemKind.Array when alternative.Result is { } member:
                     type = member.Quantify(
                         single

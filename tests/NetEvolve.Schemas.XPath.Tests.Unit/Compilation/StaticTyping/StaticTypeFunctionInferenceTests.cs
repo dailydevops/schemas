@@ -64,7 +64,7 @@ public class StaticTypeFunctionInferenceTests
     [Arguments("nosuch#1", "function(*)")]
     [Arguments("count#5", "function(*)")]
     [Arguments("function($a as xs:integer, $b) as xs:string { 'x' }", "function(xs:integer, item()*) as xs:string")]
-    [Arguments("function($a as xs:integer) { 1 }", "function(xs:integer) as item()*")]
+    [Arguments("function($a as xs:integer) { 1 }", "function(xs:integer) as xs:integer")]
     [Arguments("function() as empty-sequence() { () }", "function() as empty-sequence()")]
     public async Task Infer_FunctionItems_GetFunctionTypes(string expression, string expected) =>
         await Assert.That(Infer(expression)).IsEqualTo(expected);
@@ -128,19 +128,19 @@ public class StaticTypeFunctionInferenceTests
     }
 
     [Test]
-    [Arguments("$mm?a", "xs:integer*")]
+    [Arguments("$mm?a", "xs:integer?")]
     [Arguments("$mm?*", "xs:integer*")]
     [Arguments("$mm?('a', 'b')", "xs:integer*")]
-    [Arguments("$arr?1", "xs:integer*")]
+    [Arguments("$arr?1", "xs:integer?")]
     [Arguments("$arr?*", "xs:integer*")]
     [Arguments("$arr?(1)", "xs:integer*")]
     [Arguments("$fn?x", "item()*")]
     [Arguments("$u?a", "item()*")]
-    [Arguments("$mm?1", "xs:integer*")]
+    [Arguments("$mm?1", "xs:integer?")]
     [Arguments("?a", "item()*")]
     [Arguments("()?a", "empty-sequence()")]
-    [Arguments("map{'a': 1}?a", "xs:integer*")]
-    [Arguments("[1, 'a']?1", "(xs:integer|xs:string)*")]
+    [Arguments("map{'a': 1}?a", "xs:integer?")]
+    [Arguments("[1, 'a']?1", "(xs:integer|xs:string)?")]
     [Arguments("(map{'a': 1}, [2])?*", "xs:integer*")]
     public async Task Infer_Lookup_GivesTheValueOrMemberType(string expression, string expected) =>
         await Assert.That(Infer(expression)).IsEqualTo(expected);

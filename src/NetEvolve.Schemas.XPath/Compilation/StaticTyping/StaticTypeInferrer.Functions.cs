@@ -77,21 +77,6 @@ internal sealed partial class StaticTypeInferrer
     }
 
     /// <inheritdoc />
-    public override StaticType? VisitInlineFunctionExpression(InlineFunctionExpression node)
-    {
-        var parameters = new StaticType[node.Parameters.Count];
-        for (var i = 0; i < parameters.Length; i++)
-        {
-            parameters[i] = node.Parameters[i].Type is { } declared
-                ? _environment.Convert(declared)
-                : StaticType.AnyItems;
-        }
-
-        var result = node.ReturnType is { } returned ? _environment.Convert(returned) : StaticType.AnyItems;
-        return StaticType.Of(StaticItemType.Function(parameters, result), StaticOccurrence.ExactlyOne);
-    }
-
-    /// <inheritdoc />
     public override StaticType? VisitMapConstructor(MapConstructor node)
     {
         XdmTypeId? key = null;
@@ -142,46 +127,6 @@ internal sealed partial class StaticTypeInferrer
             content.Alternatives.Count == 0 ? StaticItemType.AnyArray : StaticItemType.Array(content.Prime()),
             StaticOccurrence.ExactlyOne
         );
-    }
-
-    /// <inheritdoc />
-    public override StaticType? VisitLookupExpression(LookupExpression node)
-    {
-        var operand = node.Operand is null
-            ? StaticType.Of(StaticItemType.Item, StaticOccurrence.ExactlyOne)
-            : Infer(node.Operand);
-        var key = node.Key is null ? null : Infer(node.Key);
-        if (operand.Alternatives.Count == 0)
-        {
-            return StaticType.Empty;
-        }
-
-        // An array takes an integer key only; a name or a key of another atomic type cannot succeed on it.
-        var arrayKey = node.KeyKind != LookupKeyKind.Name && (key is null || AcceptsKey(key));
-        StaticType? result = null;
-        foreach (var alternative in operand.Alternatives)
-        {
-            StaticType? members;
-            switch (alternative.Kind)
-            {
-                case StaticItemKind.Map:
-                    members = alternative.Result ?? StaticType.AnyItems;
-                    break;
-                case StaticItemKind.Array when arrayKey:
-                    members = alternative.Result ?? StaticType.AnyItems;
-                    break;
-                case StaticItemKind.Item or StaticItemKind.Function:
-                    members = StaticType.AnyItems;
-                    break;
-                default:
-                    continue;
-            }
-
-            var many = members.Quantify(StaticOccurrence.ZeroOrMore);
-            result = result is null ? many : result.Union(many);
-        }
-
-        return result ?? throw TypeError(node.Location);
     }
 
     private static bool AcceptsKey(StaticType key)
