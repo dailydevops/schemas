@@ -139,7 +139,7 @@ the schema set to the binding (`xslt1`, `xslt2`); a test set is named `<binding>
 
 ## eForms SDK (`eforms-sdk.json`)
 
-The eForms SDK is pinned by its release tag `1.16.0` (CC-BY-4.0); the runner lives in
+The eForms SDK is pinned by its release tag `1.16.1` (CC-BY-4.0); the runner lives in
 `tests/NetEvolve.Schemas.Schematron.Tests.Integration/Goldens/EformsSdk`. The `subPath` is the SDK root, so the static rule set is
 `schematrons/static/complete-validation.sch` and the notices and expected reports are in `examples/notices` and `examples/reports`.
 
@@ -154,11 +154,11 @@ The eForms SDK is pinned by its release tag `1.16.0` (CC-BY-4.0); the runner liv
 - **Comparison, rule ids:** one case per notice and validation stage in the test sets `stage-1` to `stage-5`, taken from the stage
   in the id of the active pattern. The failed assertions and successful reports are compared as a multiset of assertion id, role, and
   location. A notice that fires nothing on both sides is a case of the test set `valid`. Only findings of patterns that the expected
-  report names as active are compared, because the reports of 1.16.0 predate some per-subtype patterns of the rule set.
+  report names as active are compared, because the reports of 1.16.1 predate some per-subtype patterns of the rule set.
 - **Comparison, locations:** the engine writes the path of a node with `local-name()` and `namespace-uri()` steps and a position on
-  every step; the reference writes prefixed names, the root without prefix, and a position only where siblings of the same name
-  exist. Both are brought to the form of the reference with `[1]` removed. The reference leaves the location empty for an attribute
-  context, so the location of a path that ends in an attribute is dropped.
+  every step; the reference writes prefixed names (the root too, since 1.16.1), and a position only where siblings of the same name
+  exist. Both are brought to the form of the reference with `[1]` and the root prefix removed. An attribute
+  context is written as `/@name` on both sides.
 - **Comparison, text:** a separate verdict in the test set `text`: the findings that both sides share must carry the same text with
   collapsed white space.
 - **Baseline:** `tests/conformance/baselines/eforms-sdk/<test set>.txt` lists the known failures; each entry has a line in
