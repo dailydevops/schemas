@@ -55,9 +55,7 @@ internal sealed partial class DtdSubsetParser
     // XML 1.0 (Fifth Edition) 5.1: set once a parameter-entity reference is skipped because its external text is not read;
     // entity and attribute-list declarations after it are checked but not recorded, unless the document is standalone.
     private readonly bool _standalone;
-
-    // Whether the document is XML 1.1, where a character reference may denote a restricted character (section 4.1).
-    private readonly bool _xml11;
+    private readonly bool _documentXml11;
     private bool _unreadReference;
 
     // Locations and parse-time facts are recorded only when the validating pipeline asks for them (design #122, D4).
@@ -81,7 +79,7 @@ internal sealed partial class DtdSubsetParser
     )
     {
         _standalone = standalone;
-        _xml11 = xml11;
+        _documentXml11 = xml11;
         _nameEdition = nameEdition;
         _builder = builder;
         _limits = limits;
@@ -126,7 +124,7 @@ internal sealed partial class DtdSubsetParser
     /// <param name="recordFacts"><see langword="true"/> to record the location of each declaration and the parse-time facts of design #122, D4 (#608).</param>
     /// <param name="subsetStart">The position of the first character of the internal subset in the document; the default value reads as line 1, column 1.</param>
     /// <param name="standalone"><see langword="true"/> when the XML declaration says <c>standalone="yes"</c>; declarations after an unread parameter-entity reference are then still processed (XML 1.0 5.1).</param>
-    /// <param name="xml11"><see langword="true"/> when the document is XML 1.1, so a character reference in an entity value may denote a restricted character.</param>
+    /// <param name="xml11"><see langword="true"/> when the XML declaration says version <c>1.1</c>: the internal subset then has the line ends of section 2.11 of XML 1.1, and the external subset has the version of the document.</param>
     /// <returns><see langword="null"/> when the subsets are well formed, otherwise the error code.</returns>
     internal static XmlErrorCode? Parse(
         in XmlDoctypeInfo doctype,
@@ -150,7 +148,7 @@ internal sealed partial class DtdSubsetParser
         var parser = new DtdSubsetParser(builder, limits, external, nameEdition, standalone, xml11);
         if (
             !parser.ParseSequence(
-                doctype.InternalSubset.ToString(),
+                xml11 ? NormalizeLineEnds11(doctype.InternalSubset.ToString()) : doctype.InternalSubset.ToString(),
                 0,
                 inExternal: false,
                 baseUri,

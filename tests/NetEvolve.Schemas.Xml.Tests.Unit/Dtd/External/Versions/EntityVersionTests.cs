@@ -129,6 +129,23 @@ public class EntityVersionTests
     }
 
     [Test]
+    public async Task InternalSubset_OfVersion11_TreatsEveryLineEndAsWhiteSpaceAndOneLineEnd(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var run = ReadDoc(
+            "1.1",
+            Doc("<!ENTITY\u0085j\r\u0085\"b\r\u0085c\rd\r\ne\"\u0085>\r\n", "&j;"),
+            new RecordingResolver()
+        );
+
+        await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(Flat(run)).IsEqualTo("<doc|T'b\nc\nd\ne'|/doc");
+    }
+
+    [Test]
     public async Task EntityValue_InTheInternalSubsetOfVersion10_KeepsTheNextLineCharacters(
         CancellationToken cancellationToken
     )
@@ -197,10 +214,10 @@ public class EntityVersionTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = ReadDoc("1.1", SubsetDocument, Subset(declaration + "<!ENTITY i \"a\u0085b&#x1;\">"));
+        var run = ReadDoc("1.1", SubsetDocument, Subset(declaration + "<!ENTITY i \"a\u0085b\"><!ENTITY r \"&#x1;\">"));
 
         await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Completed);
-        await Assert.That(Flat(run)).IsEqualTo("<doc|T'a\nb\u0001'|/doc");
+        await Assert.That(Flat(run)).IsEqualTo("<doc|T'a\nb'|/doc");
     }
 
     [Test]

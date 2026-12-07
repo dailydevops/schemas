@@ -292,7 +292,9 @@ internal sealed partial class DtdSubsetParser
             }
 
             next++;
-            if (!(_xml11 ? XmlCharClass.IsChar11((int)value) : XmlCharClass.IsChar((int)value)))
+
+            // XML 1.1 section 4.1: a reference to a restricted character is legal, in an entity of version 1.1.
+            if (!(Xml11 ? XmlCharClass.IsChar11((int)value) : XmlCharClass.IsChar((int)value)))
             {
                 return Fail(XmlErrorCodes.XML0009);
             }
@@ -316,6 +318,38 @@ internal sealed partial class DtdSubsetParser
         : hex && c is >= 'a' and <= 'f' ? c - 'a' + 10
         : hex && c is >= 'A' and <= 'F' ? c - 'A' + 10
         : -1;
+
+    // The version of the text that is parsed: the entity that is read when it is external text (its own text declaration),
+    // otherwise the document entity, which holds the internal subset and the replacement texts declared in it.
+    private bool Xml11 => _source?.IsXml11 ?? _documentXml11;
+
+    // Section 2.11 of XML 1.1, for the internal subset of a document of that version: CR LF, CR NEL, a lone CR, a lone
+    // NEL, and a lone LINE SEPARATOR become LF. A character reference is text at this point, so it is not changed.
+    private static string NormalizeLineEnds11(string text)
+    {
+        if (text.AsSpan().IndexOfAny('\r', '\u0085', (char)0x2028) < 0)
+        {
+            return text;
+        }
+
+        var builder = new StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] != '\r' && !XmlCharClass.IsXml11LineEnd(text[i]))
+            {
+                _ = builder.Append(text[i]);
+                continue;
+            }
+
+            _ = builder.Append('\n');
+            if (text[i] == '\r' && i + 1 < text.Length && text[i + 1] is '\n' or '\u0085')
+            {
+                i++;
+            }
+        }
+
+        return builder.ToString();
+    }
 
     // Section 2.11: CR LF and a lone CR become LF. The entity value does this before character references are expanded
     // (section 4.5), so a carriage return in the replacement text comes only from a character reference.
