@@ -47,6 +47,11 @@ namespace NetEvolve.Schemas.Xml.Contracts
     {
         void DoctypeDeclarations(NetEvolve.Schemas.Xml.Dtd.Model.IDtdDeclarations declarations);
     }
+    public interface IXmlEntityReferenceSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
+    {
+        void EndEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name);
+        void StartEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name);
+    }
     public interface IXmlPositionSource
     {
         NetEvolve.Schemas.Xml.Contracts.XmlPosition Current { get; }
@@ -247,17 +252,22 @@ namespace NetEvolve.Schemas.Xml.Contracts
         public System.Uri? DocumentUri { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstAttribute { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstChild { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstInterchangeChild { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode FirstNamespace { get; }
         public int Index { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNode InterchangeParent { get; }
         public bool IsEmpty { get; }
         public bool IsSpecified { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNodeKind Kind { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlName Name { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode NextAttribute { get; }
+        public NetEvolve.Schemas.Xml.Contracts.XmlNode NextInterchangeSibling { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode NextNamespace { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode NextSibling { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNode Parent { get; }
+        public string? PublicId { get; }
         public string StringValue { get; }
+        public string? SystemId { get; }
         public NetEvolve.Schemas.Xml.Contracts.XmlTree? Tree { get; }
         public int CompareDocumentOrder(NetEvolve.Schemas.Xml.Contracts.XmlNode other) { }
         public bool Equals(NetEvolve.Schemas.Xml.Contracts.XmlNode other) { }
@@ -276,6 +286,8 @@ namespace NetEvolve.Schemas.Xml.Contracts
         Comment = 4,
         ProcessingInstruction = 5,
         Namespace = 6,
+        DocumentType = 7,
+        EntityReference = 8,
     }
     public sealed class XmlNotation
     {
@@ -402,15 +414,20 @@ namespace NetEvolve.Schemas.Xml.Contracts
         protected abstract System.Uri? GetDocumentUri(int index);
         protected abstract int GetFirstAttribute(int index);
         protected abstract int GetFirstChild(int index);
+        protected virtual int GetFirstInterchangeChild(int index) { }
         protected abstract int GetFirstNamespace(int index);
+        protected virtual int GetInterchangeParent(int index) { }
         protected virtual bool GetIsSpecified(int index) { }
         protected abstract NetEvolve.Schemas.Xml.Contracts.XmlNodeKind GetKind(int index);
         protected abstract NetEvolve.Schemas.Xml.Contracts.XmlName GetName(int index);
         protected abstract int GetNextAttribute(int index);
+        protected virtual int GetNextInterchangeSibling(int index) { }
         protected abstract int GetNextNamespace(int index);
         protected abstract int GetNextSibling(int index);
         protected abstract int GetParent(int index);
+        protected virtual string? GetPublicId(int index) { }
         protected abstract string GetStringValue(int index);
+        protected virtual string? GetSystemId(int index) { }
         protected virtual bool TryCopyStringValue(int index, System.Span<char> destination, out int charsWritten) { }
     }
     public sealed class XmlUnparsedEntity
@@ -1603,9 +1620,11 @@ namespace NetEvolve.Schemas.Xml.Interop
     public sealed class XmlInteropOptions
     {
         public XmlInteropOptions(bool allowDocumentType = false) { }
+        public XmlInteropOptions(bool allowDocumentType, bool preserveDtdNodes) { }
         public bool AllowDocumentType { get; }
+        public bool PreserveDtdNodes { get; }
     }
-    public sealed class XmlWriterSink : NetEvolve.Schemas.Xml.Contracts.IXmlSink
+    public sealed class XmlWriterSink : NetEvolve.Schemas.Xml.Contracts.IXmlEntityReferenceSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink
     {
         public XmlWriterSink(System.Xml.XmlWriter writer, NetEvolve.Schemas.Xml.Contracts.XmlNameTable names) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
@@ -1615,10 +1634,12 @@ namespace NetEvolve.Schemas.Xml.Interop
         public void EndAttributes() { }
         public void EndDocument() { }
         public void EndElement(NetEvolve.Schemas.Xml.Contracts.XmlName name) { }
+        public void EndEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name) { }
         public void NamespaceDeclaration(NetEvolve.Schemas.Xml.Contracts.XmlSymbol prefix, NetEvolve.Schemas.Xml.Contracts.XmlSymbol uri) { }
         public void ProcessingInstruction(NetEvolve.Schemas.Xml.Contracts.XmlSymbol target, System.ReadOnlySpan<char> data) { }
         public void StartDocument(in NetEvolve.Schemas.Xml.Contracts.XmlDeclaration declaration) { }
         public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
+        public void StartEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name) { }
         public void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind) { }
     }
 }
@@ -1660,24 +1681,30 @@ namespace NetEvolve.Schemas.Xml.Model
         protected override System.Uri? GetDocumentUri(int index) { }
         protected override int GetFirstAttribute(int index) { }
         protected override int GetFirstChild(int index) { }
+        protected override int GetFirstInterchangeChild(int index) { }
         protected override int GetFirstNamespace(int index) { }
+        protected override int GetInterchangeParent(int index) { }
         protected override bool GetIsSpecified(int index) { }
         protected override NetEvolve.Schemas.Xml.Contracts.XmlNodeKind GetKind(int index) { }
         protected override NetEvolve.Schemas.Xml.Contracts.XmlName GetName(int index) { }
         protected override int GetNextAttribute(int index) { }
+        protected override int GetNextInterchangeSibling(int index) { }
         protected override int GetNextNamespace(int index) { }
         protected override int GetNextSibling(int index) { }
         protected override int GetParent(int index) { }
         public NetEvolve.Schemas.Xml.Contracts.XmlPosition GetPosition(int index) { }
+        protected override string? GetPublicId(int index) { }
         protected override string GetStringValue(int index) { }
+        protected override string? GetSystemId(int index) { }
         protected override bool TryCopyStringValue(int index, System.Span<char> destination, out int charsWritten) { }
         public bool TryGetElementById(string id, out NetEvolve.Schemas.Xml.Contracts.XmlNode element) { }
     }
-    public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlDoctypeDeclarationsSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
+    public sealed class XmlTreeBuilder : NetEvolve.Schemas.Xml.Contracts.IXmlAttributeInfoSink, NetEvolve.Schemas.Xml.Contracts.IXmlDoctypeDeclarationsSink, NetEvolve.Schemas.Xml.Contracts.IXmlEntityReferenceSink, NetEvolve.Schemas.Xml.Contracts.IXmlSink, System.IDisposable
     {
         public XmlTreeBuilder(NetEvolve.Schemas.Xml.Contracts.XmlNameTable? names = null, System.Uri? documentUri = null, bool trackPositions = true) { }
         public System.Uri? BaseUri { get; set; }
         public NetEvolve.Schemas.Xml.Contracts.XmlNameTable Names { get; }
+        public bool PreserveDtdNodes { get; set; }
         public void AddNotation(NetEvolve.Schemas.Xml.Contracts.XmlNotation notation) { }
         public void AddParsedEntityName(string name) { }
         public void AddUnparsedEntity(NetEvolve.Schemas.Xml.Contracts.XmlUnparsedEntity entity) { }
@@ -1691,12 +1718,14 @@ namespace NetEvolve.Schemas.Xml.Model
         public void EndAttributes() { }
         public void EndDocument() { }
         public void EndElement(NetEvolve.Schemas.Xml.Contracts.XmlName name) { }
+        public void EndEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name) { }
         public void NamespaceDeclaration(NetEvolve.Schemas.Xml.Contracts.XmlSymbol prefix, NetEvolve.Schemas.Xml.Contracts.XmlSymbol uri) { }
         public void ProcessingInstruction(NetEvolve.Schemas.Xml.Contracts.XmlSymbol target, System.ReadOnlySpan<char> data) { }
         public void RegisterId(string id) { }
         public void StartDocument(in NetEvolve.Schemas.Xml.Contracts.XmlDeclaration declaration) { }
         public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position) { }
         public void StartElement(NetEvolve.Schemas.Xml.Contracts.XmlName name, NetEvolve.Schemas.Xml.Contracts.XmlPosition position, bool inheritNamespaces) { }
+        public void StartEntityReference(NetEvolve.Schemas.Xml.Contracts.XmlSymbol name) { }
         public void Text(System.ReadOnlySpan<char> text, NetEvolve.Schemas.Xml.Contracts.XmlTextKind kind) { }
     }
 }

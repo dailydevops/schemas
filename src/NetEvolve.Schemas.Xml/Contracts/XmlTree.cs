@@ -72,6 +72,34 @@ public abstract class XmlTree
     /// <returns>The sibling index, <see cref="NoNode"/> for none.</returns>
     protected internal abstract int GetNextSibling(int index);
 
+    /// <summary>Gets the first child of a node in the interchange view, which includes document type and entity reference nodes.</summary>
+    /// <param name="index">The node index.</param>
+    /// <returns>The child index, <see cref="NoNode"/> for none.</returns>
+    /// <remarks>The default implementation is <see cref="GetFirstChild(int)"/>: a tree without such nodes has one view.</remarks>
+    protected internal virtual int GetFirstInterchangeChild(int index) => GetFirstChild(index);
+
+    /// <summary>Gets the next sibling of a node in the interchange view.</summary>
+    /// <param name="index">The node index.</param>
+    /// <returns>The sibling index, <see cref="NoNode"/> for none.</returns>
+    /// <remarks>The default implementation is <see cref="GetNextSibling(int)"/>.</remarks>
+    protected internal virtual int GetNextInterchangeSibling(int index) => GetNextSibling(index);
+
+    /// <summary>Gets the parent of a node in the interchange view: the entity reference node that holds an expansion node.</summary>
+    /// <param name="index">The node index.</param>
+    /// <returns>The parent index, <see cref="NoNode"/> for the root.</returns>
+    /// <remarks>The default implementation is <see cref="GetParent(int)"/>.</remarks>
+    protected internal virtual int GetInterchangeParent(int index) => GetParent(index);
+
+    /// <summary>Gets the public identifier of a document type node.</summary>
+    /// <param name="index">The node index.</param>
+    /// <returns>The identifier, <see langword="null"/> for a node of another kind and for a declaration without one.</returns>
+    protected internal virtual string? GetPublicId(int index) => null;
+
+    /// <summary>Gets the system identifier of a document type node.</summary>
+    /// <param name="index">The node index.</param>
+    /// <returns>The identifier, <see langword="null"/> for a node of another kind and for a declaration without one.</returns>
+    protected internal virtual string? GetSystemId(int index) => null;
+
     /// <summary>Gets the first attribute of an element node.</summary>
     /// <param name="index">The node index.</param>
     /// <returns>The attribute index, <see cref="NoNode"/> for none.</returns>

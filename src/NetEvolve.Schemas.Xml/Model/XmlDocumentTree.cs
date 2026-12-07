@@ -63,6 +63,10 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly string _version;
     private readonly (int Start, string? Uri)[]? _entityBases; // ascending start rows; a null URI is the document
     private readonly bool _hasXmlBase;
+    private readonly bool _hasMarkup; // a document type or an entity reference row exists
+    private readonly int _doctypeRow;
+    private readonly string? _doctypePublicId;
+    private readonly string? _doctypeSystemId;
     private readonly XmlSymbol _xmlBaseLocal;
     private readonly XmlSymbol _xmlNamespace;
 
@@ -94,9 +98,17 @@ public sealed class XmlDocumentTree : XmlTree
         string[] parsedEntityNames,
         (int Start, string? Uri)[]? entityBases = null,
         Uri? baseUri = null,
-        string version = "1.0"
+        string version = "1.0",
+        int doctypeRow = XmlTree.NoNode,
+        string? doctypePublicId = null,
+        string? doctypeSystemId = null,
+        bool hasMarkup = false
     )
     {
+        _hasMarkup = hasMarkup;
+        _doctypeRow = doctypeRow;
+        _doctypePublicId = doctypePublicId;
+        _doctypeSystemId = doctypeSystemId;
         _baseUri = baseUri;
         _version = version;
         _entityBases = entityBases;
@@ -248,21 +260,92 @@ public sealed class XmlDocumentTree : XmlTree
         KindOf(index) == XmlNodeKind.Namespace ? new XmlName(default, _names[index].Local, default) : _names[index];
 
     /// <inheritdoc />
-    protected internal override int GetParent(int index) => _parents[index];
+    protected internal override int GetParent(int index) =>
+        _hasMarkup ? SkipReferences(_parents[index]) : _parents[index];
 
     /// <inheritdoc />
-    protected internal override int GetFirstChild(int index) => _firstChildren[index];
+    protected internal override int GetFirstChild(int index)
+    {
+        if (!_hasMarkup)
+        {
+            return _firstChildren[index];
+        }
+
+        return IsMarkup(KindOf(index)) ? NoNode : Visible(_firstChildren[index], index);
+    }
 
     /// <inheritdoc />
     protected internal override int GetNextSibling(int index)
     {
-        if (KindOf(index) is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
+        var kind = KindOf(index);
+        if (kind is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
             return NoNode;
         }
 
+        if (!_hasMarkup)
+        {
+            return InterchangeNext(index);
+        }
+
+        return IsMarkup(kind) ? NoNode : Visible(_ends[index], SkipReferences(_parents[index]));
+    }
+
+    /// <inheritdoc />
+    protected internal override int GetFirstInterchangeChild(int index) => _firstChildren[index];
+
+    /// <inheritdoc />
+    protected internal override int GetNextInterchangeSibling(int index) =>
+        KindOf(index) is XmlNodeKind.Attribute or XmlNodeKind.Namespace ? NoNode : InterchangeNext(index);
+
+    /// <inheritdoc />
+    protected internal override int GetInterchangeParent(int index) => _parents[index];
+
+    /// <inheritdoc />
+    protected internal override string? GetPublicId(int index) => index == _doctypeRow ? _doctypePublicId : null;
+
+    /// <inheritdoc />
+    protected internal override string? GetSystemId(int index) => index == _doctypeRow ? _doctypeSystemId : null;
+
+    private int InterchangeNext(int index)
+    {
         var next = _ends[index];
         return next < _kinds.Length && _parents[next] == _parents[index] ? next : NoNode;
+    }
+
+    private static bool IsMarkup(XmlNodeKind kind) => kind is XmlNodeKind.DocumentType or XmlNodeKind.EntityReference;
+
+    // The nearest ancestor row that is not an entity reference: the parent in the Data Model view.
+    private int SkipReferences(int row)
+    {
+        while (row >= 0 && KindOf(row) == XmlNodeKind.EntityReference)
+        {
+            row = _parents[row];
+        }
+
+        return row;
+    }
+
+    // The first node of the Data Model view at or after a row that has the given visible parent: a document type row is skipped
+    // with its range, an entity reference row is entered, so its expansion reads as content of the parent.
+    private int Visible(int row, int visibleParent)
+    {
+        while (row >= 0 && row < _kinds.Length && SkipReferences(_parents[row]) == visibleParent)
+        {
+            switch (KindOf(row))
+            {
+                case XmlNodeKind.EntityReference:
+                    row++;
+                    break;
+                case XmlNodeKind.DocumentType:
+                    row = _ends[row];
+                    break;
+                default:
+                    return row;
+            }
+        }
+
+        return NoNode;
     }
 
     /// <summary>Gets the first row after the subtree of a node.</summary>

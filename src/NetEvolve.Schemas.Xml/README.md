@@ -209,6 +209,12 @@ Here `directory` holds `note.dtd` with `<!ELEMENT note EMPTY>`, and `result` is 
 
 `AddDtdValidator` and `AddKeyedDtdValidator` (namespace `Microsoft.Extensions.DependencyInjection`, package `NetEvolve.Schemas.DependencyInjection`) register a lazily built singleton `IDtdValidator`. `AddKeyedDtdValidator` also accepts `KeyedService.AnyKey`: the configure callback then runs once for each requested key and receives that concrete key, and each key gets its own cached validator.
 
+### Document type and entity reference nodes
+
+The interop adapters (`XmlInterop`) drop the document type declaration and expand entity references by default. `new XmlInteropOptions(allowDocumentType: true, preserveDtdNodes: true)` keeps them as nodes of kind `XmlNodeKind.DocumentType` and `XmlNodeKind.EntityReference`; `XmlTreeBuilder.PreserveDtdNodes` is the same switch for a tree that is built from sink events. The document type node holds the root element name (`Name`), the internal subset (`StringValue`), and the identifiers (`PublicId`, `SystemId`). The children of an entity reference node are the nodes of its expansion.
+
+Neither node is part of the XQuery and XPath data model. `FirstChild`, `NextSibling`, `Parent`, and every XPath axis skip them and see the expansion as content of the parent, so XPath and the validators give the same result with and without the option. `FirstInterchangeChild`, `NextInterchangeSibling`, and `InterchangeParent` navigate the complete tree. `XmlTreePump` reports a document type node as `IXmlSink.Doctype` and an entity reference as `IXmlEntityReferenceSink.StartEntityReference` and `EndEntityReference` around the expansion; a sink without that interface receives the expansion as plain content. `XmlWriterSink` writes `&name;`, `XmlInterop.ToXmlDocument` creates an `XmlEntityReference`, and `XmlInterop.ToXDocument` keeps the expansion because an `XDocument` has no entity reference node. Text next to an entity reference stays in separate text nodes.
+
 ## Configuration
 
 ### Security defaults

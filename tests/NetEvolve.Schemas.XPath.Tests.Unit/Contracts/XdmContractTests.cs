@@ -167,11 +167,14 @@ public class XdmContractTests
     [Test]
     public async Task XdmNodeKind_MirrorsXmlNodeKind()
     {
-        var xml = Enum.GetNames<XmlNodeKind>();
+        // The Data Model has no document type or entity reference node: only the interchange view of the document model has them.
+        var xml = Enum.GetNames<XmlNodeKind>()
+            .Where(name => name is not (nameof(XmlNodeKind.DocumentType) or nameof(XmlNodeKind.EntityReference)))
+            .ToArray();
         var xdm = Enum.GetNames<XdmNodeKind>();
 
         await Assert.That(xdm).IsEquivalentTo(xml);
-        foreach (var value in Enum.GetValues<XmlNodeKind>())
+        foreach (var value in Enum.GetValues<XmlNodeKind>().Where(v => xml.Contains(v.ToString())))
         {
             await Assert.That((int)Enum.Parse<XdmNodeKind>(value.ToString())).IsEqualTo((int)value);
         }
