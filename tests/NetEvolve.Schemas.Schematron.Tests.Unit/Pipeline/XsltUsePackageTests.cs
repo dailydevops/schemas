@@ -473,6 +473,60 @@ public class XsltUsePackageTests
     }
 
     [Test]
+    public async Task OverrideOfAFunctionWithoutAName_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", Override("<xsl:function><xsl:sequence select=\"1\"/></xsl:function>")),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
+    }
+
+    [Test]
+    public async Task OverrideOfATemplateWithoutAName_IsUnsupported()
+    {
+        var failure = Fail("true()", Use(Lib, "*", Override("<xsl:template>x</xsl:template>")), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OverrideOfAnUnknownTemplate_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", Override("<xsl:template name=\"f:none\">x</xsl:template>")),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
+    }
+
+    [Test]
+    public async Task OverrideWithACommentChild_IgnoresTheComment() =>
+        await AssertPasses(
+            Build("f:pub(2) = 7", Use(Lib, "*", Override("<!-- c -->" + Fn("pub", "public", "7"))), PublicAndPrivate)
+        );
+
+    [Test]
+    public async Task OverriddenPackageUsedTwice_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib, "*", Override(Fn("pub", "public", "1"))) + Use(Lib), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
+    public async Task OverrideInASecondUseOfAPackage_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib) + Use(Lib, "*", Override(Fn("pub", "public", "1"))), PublicAndPrivate);
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
     public async Task OriginalInAnOverride_IsUnsupported()
     {
         var failure = Fail(
