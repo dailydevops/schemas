@@ -45,13 +45,13 @@ public readonly struct ResourceRequest
     /// <summary>Gets the kind of resource.</summary>
     public ResourceKind Kind { get; }
 
-    /// <summary>Gets the reference as written, never <see langword="null"/>; <see langword="default"/> gives an empty string.</summary>
+    /// <summary>Gets the reference as written (informational when <see cref="ResolvedUri"/> is set), never <see langword="null"/>; <see langword="default"/> gives an empty string.</summary>
     public string Reference => _reference ?? string.Empty;
 
-    /// <summary>Gets the base URI.</summary>
+    /// <summary>Gets the base URI. Informational: a resolver does not need it when <see cref="ResolvedUri"/> is set.</summary>
     public string? BaseUri { get; }
 
-    /// <summary>Gets the resolved absolute URI.</summary>
+    /// <summary>Gets the resolved absolute URI, or <see langword="null"/> without an absolute base. When present it is the authoritative identifier of the resource: a resolver uses it as is and does not re-resolve <see cref="Reference"/> against <see cref="BaseUri"/>.</summary>
     public string? ResolvedUri { get; }
 
     /// <summary>Gets the public identifier.</summary>
