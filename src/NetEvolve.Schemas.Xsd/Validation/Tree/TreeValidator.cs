@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Validation.Tree;
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 using NetEvolve.Schemas.Xsd.Validation.Assembly;
 
@@ -10,12 +11,14 @@ using NetEvolve.Schemas.Xsd.Validation.Assembly;
 internal sealed class TreeValidator
 {
     private readonly IValidationCore _core;
+    private readonly Func<IXPathSchemaProvider?>? _provider;
 
-    internal TreeValidator(IValidationCore core)
+    internal TreeValidator(IValidationCore core, Func<IXPathSchemaProvider?>? provider = null)
     {
         ArgumentNullException.ThrowIfNull(core);
 
         _core = core;
+        _provider = provider;
     }
 
     /// <summary>Validates a node and its descendants.</summary>
@@ -36,7 +39,8 @@ internal sealed class TreeValidator
             result,
             copy,
             new AnnotationSource(table, copy, _core.Assessor, (_core as ValidationCore)?.Schema),
-            issues
+            issues,
+            _provider?.Invoke()
         );
     }
 }

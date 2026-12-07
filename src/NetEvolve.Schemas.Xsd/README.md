@@ -190,7 +190,24 @@ var outcome = validator.ValidateAndQuery(
 );
 ```
 
-Limitations: only named simple types are in scope (the built-in types are resolved by the XPath engine), and the query sees an untyped tree because the evaluator does not read the annotations yet (#791).
+Limitations: only named simple types are in scope (the built-in types are resolved by the XPath engine), and `ValidateAndQuery` still evaluates against an untyped view (the validate-then-query helper for typed evaluation is tracked in #2306).
+
+`XsdAnnotatedResult` implements `IXPathTypedDocument`. Setting it as `XPathEvaluationContext.TypedDocument` makes `fn:data`, operators, and casts atomize with the typed values of the annotated tree, and makes `instance of` and `treat as` test the annotated type, including derived types:
+
+```csharp
+var typed = validator.ValidateTree(tree, cancellationToken);
+var statics = XPathStaticContext
+    .Default.ToBuilder()
+    .WithNamespace("t", "urn:example:types")
+    .WithSchemaProvider(validator.ToXPathSchemaProvider())
+    .Build();
+
+using var evaluation = new XPathEvaluationContext { TypedDocument = typed };
+evaluation.SetContextItem(XdmItem.FromNode(new XPathNode(typed.Document.Document)));
+var value = XPathExpression.Compile("fn:data(/t:root/t:share) + 1", statics).Evaluate(evaluation);
+```
+
+Without a typed document an evaluation behaves exactly as before. Limitations: the annotation of a user-defined type carries a handle only for named atomic simple types that the schema provider resolves (register it, as above); a list, union, or complex type annotates as its built-in base type; `schema-element()` and `schema-attribute()` are not supported (#2307).
 
 ### Compilers older than C# 14
 
@@ -356,7 +373,7 @@ The summary file then also holds the row `NetEvolve.Schemas.Xsd`, which counts t
 - The enumeration facet of a restriction is evaluated for hexBinary and base64Binary by comparing the decoded octets, but not for QName and NOTATION, and not for a list of binary items or a binary member of a union (a union member of a binary type compares the lexical forms ordinally); the other facets of a user-defined simple type are evaluated. The enumeration of a union type compares in the value space of the member that accepts the value for members of the decimal, integer, float, double, duration, date and time, and boolean families; for every other member, including members that are lists or unions, it compares the lexical forms ordinally after whitespace handling.
 - Substitution groups are not supported yet (#868). Circular redefinitions of one component build with the redefinition of the outermost document. The XSTS 1.0 instance tests `schU4.i` and `schU5.i` of `msMeta-Schema_w3c` stay in the known-failures list as an accepted, documented deviation: the specification does not say what several redefinitions of one component in a circle mean, the working group marked the schema tests of these groups indeterminate (bugzilla 4136), and the verdict `valid` of this library is correct under every reading of the redefinitions, while the suite expects `invalid`. They are not bugs ([#1511](https://github.com/dailydevops/schemas/issues/1511)); the deviation is recorded in `docs/xsd/system-xml-schema-deviations.md`. A group (XSD 1.0) or attribute group that is redefined without a reference to itself is checked against the original. `xs:include`, `xs:import`, and `xs:redefine` otherwise work through the resolver.
 - The datatype `xs:precisionDecimal` follows the W3C note "An XSD datatype for IEEE floating-point decimal" (XSD 1.1 only, #64, #1431): the lexical space, the partial order (NaN is incomparable with every value, `-0` equals `0`), the scale that keeps trailing zeros, and the facets `totalDigits`, `maxScale`, and `minScale`. A violation of `maxScale` or `minScale` in an instance is reported under `cvc-datatype-valid`, and an invalid restriction of the two facets under `st-restrict-facets`, because the catalog has no rule of their own; the type has no `XsdValue` form and is not part of the XPath casting.
-- The model of the document tree holds no document type declaration, so a tree validation can differ from the streaming path for an instance that depends on one (#731); the XPath evaluator reads typed values only through the annotations (#791).
+- The model of the document tree holds no document type declaration, so a tree validation can differ from the streaming path for an instance that depends on one (#731); the XPath evaluator reads type annotations and typed values when the `XsdAnnotatedResult` is set as `XPathEvaluationContext.TypedDocument`.
 - A `Stream` input is buffered completely before the run, see [Streaming and tree validation](#streaming-and-tree-validation).
 
 The differences to `System.Xml.Schema` that the differential run finds over the XSTS cases of XSD 1.0 are listed in the [deviation list](https://github.com/dailydevops/schemas/blob/main/docs/xsd/system-xml-schema-deviations.md): each is classified as a place where this library follows the specification, an equivalent difference in issue positions, or a defect that a bug issue tracks.

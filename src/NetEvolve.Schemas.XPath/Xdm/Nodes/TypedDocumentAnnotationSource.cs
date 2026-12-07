@@ -1,0 +1,56 @@
+namespace NetEvolve.Schemas.XPath.Xdm.Nodes;
+
+using System;
+using NetEvolve.Schemas.XPath.Abstractions;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>Adapts a public <see cref="IXPathTypedDocument"/> to the internal annotation slot that atomization and type matching read.</summary>
+internal sealed class TypedDocumentAnnotationSource : IXdmTypeAnnotationSource
+{
+    private readonly IXPathTypedDocument _document;
+
+    /// <summary>Initializes a new instance of the <see cref="TypedDocumentAnnotationSource"/> class.</summary>
+    /// <param name="document">The typed document.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+    internal TypedDocumentAnnotationSource(IXPathTypedDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        _document = document;
+    }
+
+    /// <inheritdoc />
+    public XdmTypeId GetTypeAnnotation(in XPathNode node) =>
+        _document.TryGetTypeAnnotation(in node, out var type) ? type : node.TypeAnnotation;
+
+    /// <inheritdoc />
+    public bool TryGetTypedValue(in XPathNode node, out XdmItem typedValue)
+    {
+        if (_document.TryGetTypedValue(in node, out var values) && values.Count == 1)
+        {
+            typedValue = values[0];
+            return true;
+        }
+
+        typedValue = default;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetTypedValues(in XPathNode node, out XdmSequence values)
+    {
+        if (_document.TryGetTypedValue(in node, out values))
+        {
+            return true;
+        }
+
+        values = XdmSequence.Empty;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool HasTypedValue(in XPathNode node) => _document.HasTypedValue(in node);
+
+    /// <inheritdoc />
+    public bool IsNilled(in XPathNode node) => _document.IsNilled(in node);
+}
