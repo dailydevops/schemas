@@ -43,6 +43,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Evaluation.Arithmetic",
         // The Xsd annotation source resolves the prefix of a QName or NOTATION value with the in-scope namespaces of the XPath node, instead of a second copy (#2156).
         "NetEvolve.Schemas.XPath.Functions.QNames",
+        // The fn:transform runner serializes the result of a stylesheet with the serializer and the parameter reader of fn:serialize, instead of a second serializer (#2348).
+        "NetEvolve.Schemas.XPath.Functions.Delta3",
     ];
 
     private static readonly string[] AllowedFriends =
