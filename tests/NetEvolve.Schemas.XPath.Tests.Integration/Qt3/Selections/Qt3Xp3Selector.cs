@@ -6,7 +6,8 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 /// <summary>
 /// Selects the cases of the QT3 suite that apply to XPath 3.0 or XPath 3.1. Only declared catalog dependencies, the test set names,
 /// and the functions and collations of <see cref="Qt3Xp3Exclusions"/> filter; set-level and case-level dependencies are combined with
-/// AND. Limitation: the cases that apply to XQuery or XSLT only are excluded with that reason, and no DEF issue covers them.
+/// AND. Limitation: the cases that apply to XQuery or XSLT only are excluded with that reason, and no DEF issue covers them. The static
+/// typing profile (<c>staticTyping: true</c>) treats the dependency <c>feature staticTyping</c> as met and selects only the cases that carry it.
 /// </summary>
 internal static class Qt3Xp3Selector
 {
@@ -26,7 +27,7 @@ internal static class Qt3Xp3Selector
 
     private static readonly List<(Regex Pattern, Qt3ExclusionEntry Entry)> PatternEntries = Patterns();
 
-    public static Qt3Selection Select(IReadOnlyList<Qt3TestSet> testSets, Qt3SpecLevel level)
+    public static Qt3Selection Select(IReadOnlyList<Qt3TestSet> testSets, Qt3SpecLevel level, bool staticTyping = false)
     {
         ArgumentNullException.ThrowIfNull(testSets);
         var accepted = level == Qt3SpecLevel.XPath30 ? Xp30Tokens : Xp31Tokens;
@@ -35,7 +36,7 @@ internal static class Qt3Xp3Selector
         foreach (var set in testSets)
         {
             var reasons = new List<string>();
-            CollectUnmet(set.Dependencies, accepted, reasons);
+            CollectUnmet(set.Dependencies, accepted, reasons, staticTyping);
             if (TestSetEntries.TryGetValue(set.Name, out var entry))
             {
                 reasons.Add($"test set {set.Name}: {entry.Describe()}");
@@ -45,7 +46,12 @@ internal static class Qt3Xp3Selector
             foreach (var testCase in set.Cases)
             {
                 reasons.RemoveRange(setReasons, reasons.Count - setReasons);
-                CollectUnmet(testCase.Dependencies, accepted, reasons);
+                CollectUnmet(testCase.Dependencies, accepted, reasons, staticTyping);
+                if (staticTyping && !Qt3Selector.CarriesStaticTyping(set, testCase))
+                {
+                    continue;
+                }
+
                 if (CaseEntries.TryGetValue(testCase.Id, out var caseEntry))
                 {
                     reasons.Add($"case {testCase.Id}: {caseEntry.Describe()}");
@@ -69,7 +75,12 @@ internal static class Qt3Xp3Selector
         return new Qt3Selection(selected, excluded);
     }
 
-    private static void CollectUnmet(IReadOnlyList<Qt3Dependency> dependencies, string[] accepted, List<string> reasons)
+    private static void CollectUnmet(
+        IReadOnlyList<Qt3Dependency> dependencies,
+        string[] accepted,
+        List<string> reasons,
+        bool staticTyping
+    )
     {
         foreach (var dependency in dependencies)
         {
@@ -93,7 +104,10 @@ internal static class Qt3Xp3Selector
 
             foreach (var entry in DependencyEntries)
             {
-                if (Qt3Xp3Exclusions.Matches(entry, dependency))
+                if (
+                    Qt3Xp3Exclusions.Matches(entry, dependency)
+                    && !(staticTyping && string.Equals(entry.Key, "feature staticTyping", StringComparison.Ordinal))
+                )
                 {
                     reasons.Add($"{entry.Key}: {entry.Describe()}");
                 }
