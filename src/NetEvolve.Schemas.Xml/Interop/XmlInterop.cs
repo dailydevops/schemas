@@ -15,14 +15,16 @@ using XmlNode = NetEvolve.Schemas.Xml.Contracts.XmlNode;
 /// <para>
 /// Adapters copy; they are not views over the foreign tree. The library has no type named <c>XmlDocument</c>: the document is
 /// an <see cref="XmlTree"/>. Input with a document type declaration is rejected with <c>XML2001</c> unless
-/// <see cref="XmlInteropOptions.AllowDocumentType"/> is set; the declaration itself is not part of the model.
+/// <see cref="XmlInteropOptions.AllowDocumentType"/> is set. The declaration and entity references are not part of the data model, so they
+/// are dropped (and entities stay expanded) unless <see cref="XmlInteropOptions.PreserveDtdNodes"/> keeps them as
+/// <see cref="XmlNodeKind.DocumentType"/> and <see cref="XmlNodeKind.EntityReference"/> nodes, which XPath and the validators do not see.
 /// </para>
 /// <para>
 /// Limitations: the model keeps positions of elements only (a start tag position, taken from <see cref="IXmlLineInfo"/> when
 /// the source provides it; <see cref="XmlDocument"/> has none), so attributes carry none. It keeps no XML declaration, no
 /// distinction between text and CDATA after the import, no redundant namespace redeclarations, and the declarations of an
-/// element come before its attributes, whatever their source order. Entity reference nodes and document type content are
-/// not mapped. An <see cref="XName"/> has no prefix, so an <see cref="XDocument"/> yields the first prefix bound to a namespace.
+/// element come before its attributes, whatever their source order. An <see cref="XDocument"/> has no entity reference
+/// nodes, so such nodes of the model are written as their expansion. An <see cref="XName"/> has no prefix, so an <see cref="XDocument"/> yields the first prefix bound to a namespace.
 /// </para>
 /// </remarks>
 public static class XmlInterop

@@ -7,7 +7,7 @@ using XmlDeclaration = NetEvolve.Schemas.Xml.Contracts.XmlDeclaration;
 using XmlNameTable = NetEvolve.Schemas.Xml.Contracts.XmlNameTable;
 
 /// <summary>An <see cref="IXmlSink"/> that copies the events into an <see cref="XDocument"/>.</summary>
-/// <remarks>The XML declaration, positions, and the document type are not carried over; the model does not keep CDATA sections, so text is plain text.</remarks>
+/// <remarks>The XML declaration and positions are not carried over; the model does not keep CDATA sections, so text is plain text. The document type becomes an <see cref="XDocumentType"/>; an <see cref="XDocument"/> has no entity reference node, so the expansion stays content.</remarks>
 internal sealed class XDocumentSink : IXmlSink
 {
     private readonly XDocument _document = new();
@@ -65,5 +65,13 @@ internal sealed class XDocumentSink : IXmlSink
     public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) =>
         _current.Add(new XProcessingInstruction(Names.GetString(target), data.ToString()));
 
-    public void Doctype(in XmlDoctypeInfo doctype) { }
+    public void Doctype(in XmlDoctypeInfo doctype) =>
+        _document.Add(
+            new XDocumentType(
+                doctype.Name.ToString(),
+                doctype.PublicId.IsEmpty ? null : doctype.PublicId.ToString(),
+                doctype.SystemId.IsEmpty ? null : doctype.SystemId.ToString(),
+                doctype.InternalSubset.IsEmpty ? null : doctype.InternalSubset.ToString()
+            )
+        );
 }

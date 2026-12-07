@@ -71,7 +71,7 @@ internal static class XmlReaderImporter
                 );
                 break;
             case XmlNodeType.EntityReference:
-                // The expansion follows as ordinary nodes; the matching EndEntity node carries no content of its own.
+                // The expansion follows as ordinary nodes, closed by the matching EndEntity node.
                 if (!reader.CanResolveEntity)
                 {
                     throw new XmlParseException(
@@ -79,7 +79,11 @@ internal static class XmlReaderImporter
                     );
                 }
 
+                emitter.StartEntityReference(reader.Name);
                 reader.ResolveEntity();
+                break;
+            case XmlNodeType.EndEntity:
+                emitter.EndEntityReference(reader.Name);
                 break;
             default:
                 // The end of an entity and the node kinds without a model counterpart carry no content.
