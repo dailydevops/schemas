@@ -86,10 +86,15 @@ internal struct XdmItemList : IDisposable
     /// <param name="sequence">The sequence.</param>
     public void AddRange(in XdmSequence sequence)
     {
-        var count = sequence.Count;
-        for (var i = 0; i < count; i++)
+        if (sequence.TryGetArray(out var array))
         {
-            Add(sequence[i]);
+            AddRange(array);
+            return;
+        }
+
+        if (sequence.Count == 1)
+        {
+            Add(sequence[0]);
         }
     }
 

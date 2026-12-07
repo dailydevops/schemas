@@ -38,7 +38,7 @@ internal sealed class MapForEachFunction : MapFunction
             }
         }
 
-        invocation.Result = XdmSequence.Create(results.ToArray());
+        invocation.Result = XdmSequence.FromOwnedArray(results.ToArray());
         return XPathEvaluationStatus.Ok;
     }
 }

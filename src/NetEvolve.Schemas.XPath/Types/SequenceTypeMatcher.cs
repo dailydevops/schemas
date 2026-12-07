@@ -75,7 +75,7 @@ internal sealed class SequenceTypeMatcher
                 : XdmItem.FromFunction(new CoercedFunction(function, signature));
         }
 
-        coerced = XdmSequence.Create(items);
+        coerced = XdmSequence.FromOwnedArray(items);
         return true;
     }
 
