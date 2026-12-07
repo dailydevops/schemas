@@ -122,6 +122,12 @@ internal sealed class DescriptorValueAssessor : ISimpleValueAssessor
 
             if (current.BaseType is not { } baseType)
             {
+                if (current.BuiltInDescriptor is { } direct)
+                {
+                    result = direct.Validate(lexical);
+                    break;
+                }
+
                 result =
                     string.Equals(current.Name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
                     && _builtIns.TryGetValue(current.Name.LocalName, out var descriptor)

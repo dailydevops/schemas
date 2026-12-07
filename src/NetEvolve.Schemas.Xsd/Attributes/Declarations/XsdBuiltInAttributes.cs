@@ -44,7 +44,7 @@ internal static class XsdBuiltInAttributes
         {
             if (type is XsdBuiltInType { Kind: XsdComponentKind.SimpleType, Descriptor: { } descriptor } builtIn)
             {
-                types[builtIn.Name.LocalName] = SimpleTypeDefinition.FromDatatype(builtIn.Name, default, descriptor);
+                types[builtIn.Name.LocalName] = SimpleTypeDefinition.FromBuiltIn(builtIn.Name, default, descriptor);
             }
         }
 

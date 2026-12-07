@@ -45,6 +45,20 @@ public class SimpleTypeDefinitionTests
     }
 
     [Test]
+    public async Task FromBuiltIn_HoldsTheDescriptorAndFromDatatypeDoesNot()
+    {
+        var descriptor = new FakeDatatype("string", DatatypeVariety.Atomic, NoFacets);
+        var name = new XPathQName("http://www.w3.org/2001/XMLSchema", "string");
+
+        var builtIn = SimpleTypeDefinition.FromBuiltIn(name, Where, descriptor);
+        var placeholder = SimpleTypeDefinition.FromDatatype(name, Where, descriptor);
+
+        await Assert.That(builtIn.BuiltInDescriptor).IsSameReferenceAs(descriptor);
+        await Assert.That(builtIn.BaseType).IsNull();
+        await Assert.That(placeholder.BuiltInDescriptor).IsNull();
+    }
+
+    [Test]
     public async Task Restrict_Atomic_RecordsBaseTypeAndKeepsTheVariety()
     {
         var baseType = Builtin("string", DatatypeVariety.Atomic);

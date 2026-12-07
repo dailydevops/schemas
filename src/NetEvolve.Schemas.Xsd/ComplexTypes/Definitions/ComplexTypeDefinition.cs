@@ -656,7 +656,7 @@ internal sealed partial class ComplexTypeDefinition : IReferencingComponent, IBl
         {
             SimpleTypeDefinition simple => simple,
             XsdBuiltInType { Kind: XsdComponentKind.SimpleType, Descriptor: { } descriptor } builtIn =>
-                SimpleTypeDefinition.FromDatatype(builtIn.Name, builtIn.Location, descriptor),
+                SimpleTypeDefinition.FromBuiltIn(builtIn.Name, builtIn.Location, descriptor),
             _ => null,
         };
 

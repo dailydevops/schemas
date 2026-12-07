@@ -166,6 +166,12 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// </summary>
     internal IDatatypeDescriptor? ValueDescriptor => Validator?.Atomic ?? Datatype;
 
+    /// <summary>
+    /// Gets the descriptor of the built-in type that this definition wraps; <see langword="null"/> for every other definition, and
+    /// for a placeholder, which accepts every value.
+    /// </summary>
+    internal IDatatypeDescriptor? BuiltInDescriptor { get; private set; }
+
     private IDatatypeDescriptor? Datatype { get; }
 
     private int BuiltInFacets { get; }
@@ -198,6 +204,22 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
             datatype.Facets.Count,
             true
         );
+    }
+
+    /// <summary>Wraps a built-in type, which keeps its descriptor so that a value is assessed without a lookup by name.</summary>
+    /// <param name="name">The expanded name.</param>
+    /// <param name="location">The location.</param>
+    /// <param name="datatype">The descriptor of the built-in type.</param>
+    /// <returns>The definition.</returns>
+    internal static SimpleTypeDefinition FromBuiltIn(
+        XPathQName name,
+        DocumentLocation location,
+        IDatatypeDescriptor datatype
+    )
+    {
+        var definition = FromDatatype(name, location, datatype);
+        definition.BuiltInDescriptor = datatype;
+        return definition;
     }
 
     /// <summary>Defines a type by restriction; variety, item type, and member types come from the base type.</summary>

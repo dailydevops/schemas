@@ -239,7 +239,7 @@ internal sealed class BuildContext
             case XsdBuiltInType { Kind: XsdComponentKind.SimpleType, Descriptor: { } descriptor } builtIn:
                 if (!_wrappers.TryGetValue(builtIn, out var wrapper))
                 {
-                    wrapper = SimpleTypeDefinition.FromDatatype(builtIn.Name, builtIn.Location, descriptor);
+                    wrapper = SimpleTypeDefinition.FromBuiltIn(builtIn.Name, builtIn.Location, descriptor);
                     _wrappers.Add(builtIn, wrapper);
                 }
 
