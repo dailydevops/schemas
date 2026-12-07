@@ -41,6 +41,20 @@ public class XsdXPathSchemaProviderTests
         </xs:schema>
         """;
 
+    private const string AnonymousSchema = """
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:example:types">
+          <xs:simpleType name="AnonList">
+            <xs:list><xs:simpleType><xs:restriction base="xs:integer"/></xs:simpleType></xs:list>
+          </xs:simpleType>
+          <xs:simpleType name="AnonUnion">
+            <xs:union><xs:simpleType><xs:restriction base="xs:integer"/></xs:simpleType></xs:union>
+          </xs:simpleType>
+        </xs:schema>
+        """;
+
+    private static IXsdValidator AnonymousValidator() =>
+        SchemaValidator.ForXsd().AddSchema(AnonymousSchema.AsMemory(), "file:///a.xsd").Build();
+
     private static IXsdValidator Validator() =>
         SchemaValidator.ForXsd().AddSchema(Schema.AsMemory(), "file:///s.xsd").Build();
 
@@ -86,6 +100,45 @@ public class XsdXPathSchemaProviderTests
         _ = provider.TryGetSimpleType(new XPathQName(Ns, local), out var type);
 
         await Assert.That(type!.Variety).IsEqualTo(variety);
+    }
+
+    [Test]
+    public async Task ToXPathSchemaProvider_List_ReportsTheItemTypeName()
+    {
+        var provider = Validator().ToXPathSchemaProvider();
+
+        _ = provider.TryGetSimpleType(new XPathQName(Ns, "Codes"), out var list);
+        _ = provider.TryGetSimpleType(new XPathQName(Ns, "Percent"), out var atomic);
+
+        await Assert.That(list!.ItemTypeName).IsEqualTo(new XPathQName(Ns, "Code"));
+        await Assert.That(list.MemberTypeNames).IsEmpty();
+        await Assert.That(atomic!.ItemTypeName).IsNull();
+        await Assert.That(atomic.MemberTypeNames).IsEmpty();
+    }
+
+    [Test]
+    public async Task ToXPathSchemaProvider_Union_ReportsTheMemberTypeNamesInOrder()
+    {
+        var provider = Validator().ToXPathSchemaProvider();
+
+        _ = provider.TryGetSimpleType(new XPathQName(Ns, "Either"), out var union);
+
+        await Assert.That(union!.ItemTypeName).IsNull();
+        await Assert
+            .That(union.MemberTypeNames)
+            .IsEquivalentTo([new XPathQName(Ns, "Percent"), new XPathQName(Ns, "Code")]);
+    }
+
+    [Test]
+    public async Task ToXPathSchemaProvider_AnonymousItemAndMemberTypes_AreNotInScopeInXPath()
+    {
+        var provider = AnonymousValidator().ToXPathSchemaProvider();
+
+        _ = provider.TryGetSimpleType(new XPathQName(Ns, "AnonList"), out var list);
+
+        await Assert.That(list!.ItemTypeName).IsNull();
+        await Assert.That(() => Evaluate("'1' castable as t:AnonList", provider)).Throws<XPathException>();
+        await Assert.That(() => Evaluate("'1' castable as t:AnonUnion", provider)).Throws<XPathException>();
     }
 
     [Test]
@@ -162,7 +215,7 @@ public class XsdXPathSchemaProviderTests
 
     [Test]
     [Arguments("count('ABC DEF' cast as t:Codes)", "2")]
-    [Arguments("count('ABC DE' cast as t:Codes?)", "0")]
+    [Arguments("count(() cast as t:Codes?)", "0")]
     [Arguments("'ABC DE' castable as t:Codes", "false")]
     [Arguments("'ABC DEF' castable as t:Codes", "true")]
     [Arguments("('ABC DEF' cast as t:Codes)[2] instance of t:Code", "true")]

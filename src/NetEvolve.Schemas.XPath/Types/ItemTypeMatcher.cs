@@ -1,10 +1,12 @@
 namespace NetEvolve.Schemas.XPath.Types;
 
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Axes;
@@ -19,7 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// An immutable struct; matching an item does not allocate.
 /// </summary>
 /// <remarks>
-/// Limitations: list, union, and complex types of a schema provider are not in scope yet (DEF-40, #52); atomic types of the provider are;
+/// Limitations: complex types of a schema provider are not in scope yet (DEF-40, #52); atomic, list, and union types of the provider are (an item matches a list type when it matches the item type, a union type when it matches a member type);
 /// <c>schema-element()</c> and <c>schema-attribute()</c> match through the declarations of the provider (see <see cref="SchemaDeclarationMatcher"/>), but not inside <c>document-node()</c>, where they still raise XPST0008;
 /// a nilled element matches <c>element(N, T?)</c> and does not match <c>element(N, T)</c>, as far as the annotation source reports it. A map test matches a map item by the types of its keys and values, an array test matches an array item by the types of its members (XPath 3.1, 2.5.5.6), and an array or a map also matches the function tests by its signature. A function test matches a function item by the signature of the item (see <see cref="FunctionSignature"/>).
 /// </remarks>
@@ -79,6 +81,9 @@ internal readonly struct ItemTypeMatcher
                 return new(ItemTypeKind.AnyItem, default, default);
             case AtomicType atomic when IsNumericName(atomic.Name, context):
                 return new(ItemTypeKind.Numeric, default, default);
+            case AtomicType atomic
+                when TryResolveStructured(atomic.Name, context, CastingCatalog.Default.Table, out var structured):
+                return new(ItemTypeKind.AtomicSet, default, default, structured!.LeafTypes);
             case AtomicType atomic:
                 return new(ItemTypeKind.Atomic, default, ResolveAtomic(atomic.Name, context));
             case KindItemType kind:
@@ -137,6 +142,8 @@ internal readonly struct ItemTypeMatcher
                 return true;
             case ItemTypeKind.Atomic:
                 return !item.IsNode && item.Kind != XdmItemKind.Function && XdmTypes.IsDerivedFrom(item.TypeId, _type);
+            case ItemTypeKind.AtomicSet:
+                return !item.IsNode && item.Kind != XdmItemKind.Function && IsDerivedFromAny(item.TypeId, _detail);
             case ItemTypeKind.Numeric:
                 return !item.IsNode
                     && item.Kind != XdmItemKind.Function
@@ -376,6 +383,48 @@ internal readonly struct ItemTypeMatcher
         return TryResolveUser(name, context, out var user, out _) ? user : throw UnknownType(name);
     }
 
+    /// <summary>Resolves the name of a list or union type against the schema provider of the static context.</summary>
+    /// <param name="name">The type name as written.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="table">The casting table.</param>
+    /// <param name="cast">The cast of the type.</param>
+    /// <returns><see langword="true"/> when the provider defines a list or union type of the expanded name and every type it names is in scope.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081).</exception>
+    internal static bool TryResolveStructured(
+        QualifiedName name,
+        XPathStaticContext context,
+        CastingTable table,
+        out SchemaTypeCast? cast
+    )
+    {
+        cast = null;
+        if (context.SchemaProvider is not { } provider)
+        {
+            return false;
+        }
+
+        var namespaceUri = ExpandTypeNamespace(name, context);
+        var expanded = new XPathQName(namespaceUri, name.LocalName);
+        return !XdmTypes.TryGet(namespaceUri, name.LocalName, out _)
+            && provider.TryGetSimpleType(expanded, out var view)
+            && view is { Variety: not XPathSchemaTypeVariety.Atomic }
+            && SchemaTypeCast.TryBind(provider, expanded, table, out cast);
+    }
+
+    // The leaf types of a list or union type; the item matches when it derives from one of them.
+    private static bool IsDerivedFromAny(XdmTypeId type, object? leaves)
+    {
+        foreach (var leaf in (IReadOnlyList<XdmTypeId>)leaves!)
+        {
+            if (XdmTypes.IsDerivedFrom(type, leaf))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Resolves a type name against the schema provider of the static context.</summary>
     /// <param name="name">The type name as written.</param>
     /// <param name="context">The static context.</param>
@@ -483,5 +532,6 @@ internal readonly struct ItemTypeMatcher
         Map = 7,
         Numeric = 8,
         SchemaDeclaration = 9,
+        AtomicSet = 10,
     }
 }
