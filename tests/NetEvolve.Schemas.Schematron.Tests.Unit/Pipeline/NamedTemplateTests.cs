@@ -462,6 +462,30 @@ public class NamedTemplateTests
     }
 
     [Test]
+    public async Task Template_WithAnAsAttributeThatIsNotAType_IsReported()
+    {
+        var failure = Capture(() =>
+            _ = Inline(
+                "<xsl:template name=\"t\" as=\"xs:integer+++\">" + Seq("1") + "</xsl:template>" + Run(Call("t")),
+                "true()"
+            )
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+    }
+
+    [Test]
+    public async Task Call_OfATemplateWithAnAsAttributeWhoseBodyFails_IsNotValid()
+    {
+        var validator = Inline(
+            "<xsl:template name=\"t\" as=\"xs:integer\">" + Seq("1 idiv 0") + "</xsl:template>" + Run(Call("t")),
+            "f:run() = 1"
+        );
+
+        await Assert.That(Validate(validator, "<a/>").IsValid).IsFalse();
+    }
+
+    [Test]
     public async Task Template_WithABodyThatDoesNotCompile_IsReported()
     {
         var failure = Capture(() => _ = Inline(Tpl("t", Seq("1 +")) + Run(Call("t")), "true()"));
