@@ -335,7 +335,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 
         // One copy of the text: the compiled expression keeps it and a static problem reads it.
         var source = text.ToString();
-        var result = XPathEngine.TryCompile(text, source, statics, activeHost, out var syntax, allowXPath3: true);
+        var result = XPathExpression.TryCompile(text, source, statics, activeHost, out var syntax);
         if (!result.Success)
         {
             expression = null!;
