@@ -6,6 +6,7 @@ using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 
 /// <summary>
@@ -31,7 +32,8 @@ internal sealed class CompiledProgram : CompiledSchema
         ScopePlan plan,
         IReadOnlyList<CompiledRuleSet> sets,
         XsltModuleTables? xsltTables = null,
-        bool xsltAssertions = false
+        bool xsltAssertions = false,
+        DynamicFunctionHost? dynamic = null
     )
         : base(schema, effectivePhase)
     {
@@ -50,6 +52,7 @@ internal sealed class CompiledProgram : CompiledSchema
         Sets = sets;
         XsltTables = xsltTables;
         XsltAssertions = xsltAssertions;
+        Dynamic = dynamic;
         var recorder = (CompilingBinding)binding;
         SchemaNames = recorder.Names;
         Contexts = new ValidationContextPool(SchemaNames);
@@ -87,4 +90,7 @@ internal sealed class CompiledProgram : CompiledSchema
 
     /// <summary>Gets a value indicating whether a run evaluates <c>xsl:assert</c> (#27).</summary>
     internal bool XsltAssertions { get; }
+
+    /// <summary>Gets what the EXSLT Dynamic functions need (#68), or <see langword="null"/> when the build has none.</summary>
+    internal DynamicFunctionHost? Dynamic { get; }
 }

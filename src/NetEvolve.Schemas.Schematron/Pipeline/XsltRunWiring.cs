@@ -9,6 +9,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt;
 using NetEvolve.Schemas.Schematron.Xslt.Accumulators;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
@@ -33,6 +34,7 @@ internal static class XsltRunWiring
     /// <param name="messages">The sink of <c>xsl:message</c>.</param>
     /// <param name="warn">Receives a recoverable error of the templates (XTRE0540); <see langword="null"/> drops it.</param>
     /// <param name="cancellationToken">The token of the run.</param>
+    /// <param name="dynamic">What the EXSLT Dynamic functions need (#68), or <see langword="null"/> when the build has none.</param>
     internal static void Attach(
         XsltModuleTables? xsltTables,
         IQueryRun run,
@@ -42,7 +44,8 @@ internal static class XsltRunWiring
         bool assertions,
         EvaluationMessages messages,
         Action<SchematronProblem>? warn,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        DynamicFunctionHost? dynamic = null
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -78,7 +81,14 @@ internal static class XsltRunWiring
             {
                 Warn = warn,
             };
+            host.Dynamic = dynamic;
             functionRun.FunctionCalls = host;
+        }
+
+        if (xsltTables is null && dynamic is not null && run is IXsltFunctionRun dynamicRun)
+        {
+            // No stylesheet declarations, so no function host: the EXSLT dynamic functions find their state in a host of their own (#68).
+            dynamicRun.FunctionCalls = new DynamicRunHost(dynamic, dynamicRun);
         }
 
         if (xsltTables is { Whitespace.HasStrip: true } documentStripping && run is IXsltFunctionRun documentRun)

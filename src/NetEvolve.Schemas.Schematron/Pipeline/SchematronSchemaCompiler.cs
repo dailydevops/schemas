@@ -95,11 +95,15 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         }
 
         // The registry of this build adds xsl:evaluate (#22), as the disabled error or the run-time compile, and the host extensions (#1712).
+        var dynamicSettings = settings.CompileOptions.AllowDynamicEvaluation
+            ? new DynamicEvaluationSettings(settings.CompileOptions)
+            : null;
         IXsltInstructionRegistry extensions = new XsltEvaluateRegistry(
             settings.Extensions.Count > 0
                 ? new XsltExtensionRegistry(XsltRegistryCatalog.Shared.Default, settings.Extensions)
                 : XsltRegistryCatalog.Shared.Default,
-            settings.CompileOptions
+            settings.CompileOptions,
+            dynamicSettings
         );
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
@@ -219,7 +223,12 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             plan,
             sets,
             tables,
-            settings.XsltAssertions
+            settings.XsltAssertions,
+            new DynamicFunctionHost(
+                dynamicSettings,
+                binding,
+                new QueryStaticScope(effective.Namespaces, [], null, effective.Edition)
+            )
         );
         return true;
     }
