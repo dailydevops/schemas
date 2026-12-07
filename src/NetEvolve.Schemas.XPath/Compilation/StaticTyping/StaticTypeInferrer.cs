@@ -351,6 +351,12 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
         }
 
         var item = _environment.NodeTestItem(node.Axis, node.Test);
+        if (!CanReach(node.Axis, Nodes(_context), item))
+        {
+            // XPST0005: the node test intersected with the context type and with what the axis reaches leaves nothing.
+            throw Error(XPathErrorCodes.XPST0005, node);
+        }
+
         StaticType type;
         switch (node.Axis)
         {
@@ -521,6 +527,47 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
 
     // The type of the item that an iteration binds or a predicate tests: the prime type; an empty source widens to item().
     private static StaticType Focus(StaticType source) => source.Alternatives.Count == 0 ? ContextItem : source.Prime();
+
+    // False only when no context alternative can reach an item of the node test along the axis; the axes not listed are never decided empty.
+    private static bool CanReach(Axis axis, StaticType context, StaticItemType item)
+    {
+        if (
+            axis is not (Axis.Self or Axis.Parent or Axis.Attribute or Axis.DescendantOrSelf)
+            || context.Alternatives.Count == 0
+        )
+        {
+            return true;
+        }
+
+        if (
+            axis == Axis.Parent
+            && item.Kind is not (StaticItemKind.AnyNode or StaticItemKind.Element or StaticItemKind.Document)
+        )
+        {
+            return false;
+        }
+
+        foreach (var alternative in context.Alternatives)
+        {
+            var node = alternative.Kind == StaticItemKind.Item ? StaticItemType.AnyNode : alternative;
+            var container =
+                node.IntersectWith(StaticItemType.Element()) is not null
+                || node.IntersectWith(StaticItemType.Document()) is not null;
+            var reached = axis switch
+            {
+                Axis.Self => node.IntersectWith(item) is not null,
+                Axis.Parent => node.Kind != StaticItemKind.Document,
+                Axis.Attribute => node.IntersectWith(StaticItemType.Element()) is not null,
+                _ => node.IntersectWith(item) is not null || container,
+            };
+            if (reached)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static StaticType Containers(StaticItemType item, StaticOccurrence occurrence) =>
         item.Kind == StaticItemKind.AnyNode

@@ -334,6 +334,29 @@ public class StaticTypePathInferenceTests
         await Assert.That(XPathExpression.TryCompile(expression, Context).Success).IsTrue();
 
     [Test]
+    [Arguments("$a/self::b")]
+    [Arguments("$a/self::text()")]
+    [Arguments("$a/@x/self::*")]
+    [Arguments("$a/@x/descendant-or-self::*")]
+    [Arguments("$a/text()/descendant-or-self::a")]
+    [Arguments("/attribute::*")]
+    [Arguments("/parent::*")]
+    [Arguments("/..")]
+    [Arguments("$a/parent::text()")]
+    public async Task Infer_AxisStepThatCannotReachAnyNode_RaisesXpst0005(string expression) =>
+        await AssertError(expression, "XPST0005");
+
+    [Test]
+    [Arguments("$a/self::a", "element(a)*")]
+    [Arguments("$n/self::a", "element(a)*")]
+    [Arguments("$a/@x/self::node()", "attribute(x)*")]
+    [Arguments("$a/@x/descendant-or-self::node()", "node()*")]
+    [Arguments("$a/attribute::*", "attribute(*)*")]
+    [Arguments("$a/..", "(element(*)|document-node())*")]
+    public async Task Infer_AxisStepThatCanReachANode_IsAccepted(string expression, string expected) =>
+        await Assert.That(Infer(expression)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("$s/a", "XPTY0019")]
     [Arguments("$i[a]", "XPTY0020")]
     [Arguments("()/a", "XPST0005")]
