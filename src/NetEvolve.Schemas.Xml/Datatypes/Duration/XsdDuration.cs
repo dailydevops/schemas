@@ -14,7 +14,8 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// </summary>
 /// <remarks>
 /// Limitation: each integer component of a lexical form is capped at 17 digits (<see cref="DatatypeError.YearOrComponentCap"/>),
-/// so the month count fits a <see cref="long"/>. The partial order lives in the ordering namespace (DT-54).
+/// so the month count fits a <see cref="long"/>; <see cref="XsdBigDuration"/> keeps longer year and month counts exactly. The partial
+/// order lives in the ordering namespace (DT-54).
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
 public readonly struct XsdDuration : IEquatable<XsdDuration>
