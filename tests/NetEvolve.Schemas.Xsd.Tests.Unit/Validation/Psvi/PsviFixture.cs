@@ -63,6 +63,9 @@ internal static class PsviFixture
         throw new InvalidOperationException("No such attribute.");
     }
 
+    public static XmlNode Node(XsdAnnotatedResult result, string local) =>
+        Find(result.Document.Document, result.Document, local);
+
     private static XmlNode Find(XmlNode node, XmlTree tree, string local)
     {
         if (
