@@ -39,6 +39,8 @@ public class XmlStreamReaderSyncTests
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         var expected = await StreamRuns.StreamAsync(bytes, _ => 3, 4, null, cancellationToken);
         var actual = StreamRuns.Sync(bytes, _ => 3, 4, null);
 
