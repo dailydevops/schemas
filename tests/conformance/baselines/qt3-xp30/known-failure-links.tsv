@@ -1,6 +1,7 @@
 fn-data/K2-DataFunc-6	#2447	The runner loads sources untyped; validation="strict" needs schema-aware loading.
 fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
+fn-parse-xml/parse-xml-007	#2296	The "empty" QT3 environment has no static base URI, so static-base-uri() and base-uri(parse-xml(...)) are both empty and the comparison is not true.
 fn-parse-xml/parse-xml-010	#2296	Deviation: the secure reader options refuse external entity resolution, so the external entity reference is FODC0006.
 prod-CastExpr.derived/cbcl-cast-date-001	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-date-002	#2297	Casting accepts dates and dateTimes beyond the year range.
