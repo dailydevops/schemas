@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Assembly;
+﻿namespace NetEvolve.Schemas.Xsd.Tests.Unit.Validation.Assembly;
 
 using System.Linq;
 using System.Threading.Tasks;
@@ -166,7 +166,68 @@ public class IncompleteSchemaTests
         await Assert.That(() => Build(schema)).Throws<SchemaCompilationException>();
     }
 
-    // Known limit (follow-up #1676): the marker does not pass through simpleContent; an extension compiles without the marker, a restriction stays an error.
+    [Test]
+    [Arguments(
+        XsdVersion.V10,
+        "<xs:element name=\"bad\"><xs:complexType><xs:attribute ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(
+        XsdVersion.V10,
+        "<xs:element name=\"bad\"><xs:complexType><xs:attributeGroup ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(
+        XsdVersion.V10,
+        "<xs:element name=\"bad\"><xs:complexType><xs:group ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(XsdVersion.V10, "<xs:simpleType name=\"bad\"><xs:restriction base=\"t:absent\"/></xs:simpleType>")]
+    [Arguments(
+        XsdVersion.V10,
+        "<xs:complexType name=\"bad\"><xs:complexContent><xs:extension base=\"t:absent\"/></xs:complexContent></xs:complexType>"
+    )]
+    [Arguments(
+        XsdVersion.V11,
+        "<xs:element name=\"bad\"><xs:complexType><xs:attribute ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(
+        XsdVersion.V11,
+        "<xs:element name=\"bad\"><xs:complexType><xs:attributeGroup ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(
+        XsdVersion.V11,
+        "<xs:element name=\"bad\"><xs:complexType><xs:group ref=\"t:absent\"/></xs:complexType></xs:element>"
+    )]
+    [Arguments(XsdVersion.V11, "<xs:simpleType name=\"bad\"><xs:restriction base=\"t:absent\"/></xs:simpleType>")]
+    public async Task Compile_AbsentAttributeGroupModelGroupOrBaseType_StaysAnError(XsdVersion version, string body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+
+        await Assert
+            .That(() => AssemblyFixture.Build(AssemblyFixture.WrapSchema(body), version))
+            .Throws<SchemaCompilationException>();
+    }
+
+    [Test]
+    [Arguments(XsdVersion.V10)]
+    [Arguments(XsdVersion.V11)]
+    public async Task Validate_XmlNamespaceAttributes_NeedNoDeclaration(XsdVersion version)
+    {
+        var validator = AssemblyFixture.Build(
+            AssemblyFixture.WrapSchema(
+                "<xs:element name=\"e\"><xs:complexType><xs:attribute ref=\"xml:base\"/><xs:attribute ref=\"xml:lang\"/><xs:attribute ref=\"xml:space\"/></xs:complexType></xs:element>"
+            ),
+            version
+        );
+
+        await Assert
+            .That(
+                AssemblyFixture
+                    .Run(validator, "<e xmlns=\"urn:t\" xml:lang=\"en\" xml:space=\"preserve\" xml:base=\"a\"/>")
+                    .IsValid
+            )
+            .IsTrue();
+    }
+
+    // Known limit (a decision of #1676, tolerance of simpleContent is not planned): the marker does not pass through simpleContent; an extension compiles without the marker, a restriction stays an error.
     [Test]
     [Arguments("extension")]
     [Arguments("restriction")]

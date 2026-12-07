@@ -2356,6 +2356,16 @@ The deviation is accepted: an instance has no verdict against a schema that is n
 - Specification: XSD 1.1 Part 1, 3.14.6 (enumeration-required-notation)
 - Cases: 1 (`saxonMeta-Override/1.1/over027/over027.n01.xml`, known-failures list of the instance tests of XSD 1.1, no issue)
 
+### A schema document with a mistyped type name that the suite expects to be invalid
+
+The schema `idB005` of `msMeta-IdentityConstraint_w3c` redefines `idB005a.xsd` and gives the identity constraint of its root element the id `foo123`, which `idB005a.xsd` also declares. The sibling case `idA005` has the same shape and is expected `valid`. The only difference is the type name `keyinfo` (lowercase) of the element `keyElement`, which no document declares. Under XSD 1.0 an element declaration with an absent type does not make the schema invalid; only the use of the element is (XSD 1.0 Part 1, 5.3). An id is unique within a schema document, not across the documents of a schema, so this library reports the schema as valid. The suite expects `invalid`.
+
+The deviation is accepted: the verdict does not follow from the specification. An id check across the documents of a schema was tried and regressed about 20 valid cases per version, and limiting it to redefining documents broke `idA005` and `idC005`. The case is not a bug. Absent attribute declarations, attribute groups, model groups, and base types keep the `src-resolve` error in XSD 1.0 and XSD 1.1.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library reports `valid`
+- Specification: XSD 1.0 Part 1, 5.3 (Missing Sub-components) and 3.15.3 (src-resolve)
+- Cases: 1 (`msMeta-IdentityConstraint_w3c/1.0/idB005/idB005`, baseline `msMeta-IdentityConstraint_w3c.txt`, issue #1676)
+
 ### A restriction that XSD 1.1 accepts by content model subsumption and XSD 1.0 rejects
 
 The case `particlesK006` of `msMeta-Particles_w3c` (version 1.1) derives a complex type by restriction from a base type whose content is `<all minOccurs="0">` with `a0` (optional), `a1` (required), and `a2` (optional). The restriction is `<sequence><element a1 minOccurs="0" maxOccurs="1"/></sequence>`. This library accepts the schema. The suite expects a schema error.
