@@ -22,6 +22,9 @@ internal struct XmlLineTracker
     private long _offset;
     private bool _afterCr;
 
+    /// <summary>Gets or sets a value indicating whether the document is XML 1.1, where NEL and LINE SEPARATOR are line ends.</summary>
+    internal bool Xml11 { get; set; }
+
     /// <summary>Gets the position of the next input character.</summary>
     internal readonly XmlPosition Position => new(_line + 1, _column + 1, _offset);
 
