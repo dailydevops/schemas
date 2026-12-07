@@ -27,4 +27,26 @@ public class XmlTreeXmlBaseResolutionTests
 
         await Assert.That(tree.Document.FirstChild.BaseUri?.OriginalString).IsEqualTo(expected);
     }
+
+    [Test]
+    [Arguments("http://[")]
+    [Arguments("%zz:")]
+    public async Task BaseUri_UnusableXmlBase_KeepsTheDocumentBase(string xmlBase, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load($"<e xml:base=\"{xmlBase}\"/>".AsSpan(), null, new Uri("http://h/a/b"));
+
+        await Assert.That(tree.Document.FirstChild.BaseUri?.OriginalString).IsEqualTo("http://h/a/b");
+    }
+
+    [Test]
+    public async Task BaseUri_RelativeXmlBaseWithoutDocumentUri_HasNoBase(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var tree = XmlDocumentLoader.Load("<e xml:base=\"x/y\"/>".AsSpan(), null, null);
+
+        await Assert.That(tree.Document.FirstChild.BaseUri).IsNull();
+    }
 }
