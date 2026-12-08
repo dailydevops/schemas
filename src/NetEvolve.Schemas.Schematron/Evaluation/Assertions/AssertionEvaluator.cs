@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using System;
 using NetEvolve.Schemas.Schematron.Evaluation.Annotations;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -28,6 +29,8 @@ internal sealed class AssertionEvaluator : IDisposable
     private readonly TextSink _message;
     private readonly TextSink _reference;
     private readonly TextSink _path;
+    private readonly SiblingMemo _siblings = new();
+    private XmlNode? _pathNode;
     private readonly AnnotationEvaluator _annotations;
     private readonly SeverityFilter? _severityFilter;
     private string[] _diagnosticIds = [];
@@ -158,8 +161,13 @@ internal sealed class AssertionEvaluator : IDisposable
         ReadOnlySpan<char> path = default;
         if (_events.WantsLocationPath)
         {
-            _path.Clear();
-            NodeLocation.AppendPath(in node, _path);
+            if (!_pathNode.HasValue || _pathNode.Value != node.Node)
+            {
+                _path.Clear();
+                NodeLocation.AppendPath(in node, _path, _siblings);
+                _pathNode = node.Node;
+            }
+
             path = _path.Written;
         }
 

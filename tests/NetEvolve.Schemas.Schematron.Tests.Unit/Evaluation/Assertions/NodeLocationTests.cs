@@ -71,4 +71,26 @@ public class NodeLocationTests
 
         await Assert.That(() => NodeLocation.AppendPath(in node, null!)).Throws<ArgumentNullException>();
     }
+
+    [Test]
+    [Arguments("order1", "order2")]
+    [Arguments("order2", "order1")]
+    [Arguments("order1", "px")]
+    [Arguments("px", "order2")]
+    [Arguments("item2", "order2")]
+    public async Task AppendPath_WithMemo_EqualsThePathWithoutMemo(string first, string second)
+    {
+        var memo = new SiblingMemo();
+        foreach (var key in new[] { first, second, second, first })
+        {
+            var node = AssertionTree.Node(key);
+            using var expected = new TextSink(1000);
+            using var actual = new TextSink(1000);
+
+            NodeLocation.AppendPath(in node, expected);
+            NodeLocation.AppendPath(in node, actual, memo);
+
+            await Assert.That(actual.ToString()).IsEqualTo(expected.ToString());
+        }
+    }
 }
