@@ -324,6 +324,8 @@ internal partial struct XmlTokenizer
             case '\r':
             case '\n':
                 return ScanLineBreak(input, ref pos, isFinal, XmlTokenKind.LineBreak, '\n', out token);
+            case '\u0085' or '\u2028' when _xml11:
+                return ScanLineBreak(input, ref pos, isFinal, XmlTokenKind.LineBreak, '\n', out token);
             default:
                 return ScanCharData(input, ref pos, isFinal, false, out token);
         }
@@ -399,7 +401,7 @@ internal partial struct XmlTokenizer
         }
 
         var valueStart = nameEnd + 2;
-        var length = input.Slice(valueStart).IndexOfAny(quote == '"' ? DoubleQuoteStops : SingleQuoteStops);
+        var length = input.Slice(valueStart).IndexOfAny(AttributeStopsOf(quote));
         if (
             length < 0
             || input[valueStart + length] != quote
@@ -519,7 +521,7 @@ internal partial struct XmlTokenizer
             return Pending(input, isFinal);
         }
 
-        return input[pos] is '\r' or '\n'
+        return input[pos] is '\r' or '\n' || IsLineEnd11(input[pos])
             ? ScanLineBreak(input, ref pos, isFinal, XmlTokenKind.CData, '\n', out token)
             : ScanCharData(input, ref pos, isFinal, true, out token);
     }
@@ -619,9 +621,9 @@ internal partial struct XmlTokenizer
         return cut;
     }
 
-    private static int SkipSpace(ReadOnlySpan<char> input, int pos, ref bool sawSpace)
+    private readonly int SkipSpace(ReadOnlySpan<char> input, int pos, ref bool sawSpace)
     {
-        while (pos < input.Length && input[pos] is ' ' or '\t' or '\r' or '\n')
+        while (pos < input.Length && (input[pos] is ' ' or '\t' or '\r' or '\n' || IsLineEnd11(input[pos])))
         {
             pos++;
             sawSpace = true;
@@ -644,13 +646,14 @@ internal partial struct XmlTokenizer
             ref line,
             ref column,
             ref charOffset,
-            ref afterCr
+            ref afterCr,
+            _xml11
         );
         return new XmlPosition(line + 1, column + 1, charOffset);
     }
 
     private void Advance(ReadOnlySpan<char> consumed) =>
-        Advance(consumed, ref _line, ref _column, ref _offset, ref _afterCr);
+        Advance(consumed, ref _line, ref _column, ref _offset, ref _afterCr, _xml11);
 
     // CRLF and a lone CR are one line break, even when a consumed span ends between the CR and the LF; the offset still
     // counts every character.
@@ -659,9 +662,16 @@ internal partial struct XmlTokenizer
         ref int line,
         ref int column,
         ref long offset,
-        ref bool afterCr
+        ref bool afterCr,
+        bool xml11
     )
     {
+        if (xml11)
+        {
+            AdvanceXml11(text, ref line, ref column, ref offset, ref afterCr);
+            return;
+        }
+
         foreach (var c in text)
         {
             offset++;

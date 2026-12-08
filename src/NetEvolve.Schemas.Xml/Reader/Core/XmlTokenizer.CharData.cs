@@ -12,6 +12,95 @@ internal partial struct XmlTokenizer
     private static readonly char[] DoubleQuoteStops = ['"', '&', '<', '\t', '\r', '\n'];
     private static readonly char[] SingleQuoteStops = ['\'', '&', '<', '\t', '\r', '\n'];
 
+    // The stop sets of a version 1.1 document add NEL (U+0085) and LINE SEPARATOR (U+2028); the sets above are never edited.
+    private static readonly char[] TextStops11 = ['<', '&', '\r', '\n', '\u0085', '\u2028', ']'];
+    private static readonly char[] CDataStops11 = ['\r', '\n', '\u0085', '\u2028', ']'];
+    private static readonly char[] DoubleQuoteStops11 = ['"', '&', '<', '\t', '\r', '\n', '\u0085', '\u2028'];
+    private static readonly char[] SingleQuoteStops11 = ['\'', '&', '<', '\t', '\r', '\n', '\u0085', '\u2028'];
+
+    // The attribute value stop set of the document version.
+    private readonly char[] AttributeStopsOf(char quote) =>
+        _xml11
+            ? (quote == '"' ? DoubleQuoteStops11 : SingleQuoteStops11)
+            : (quote == '"' ? DoubleQuoteStops : SingleQuoteStops);
+
+    // Section 2.11 of XML 1.1: NEL and LINE SEPARATOR are line ends, white space inside markup included.
+    private readonly bool IsLineEnd11(char c) => _xml11 && XmlCharClass.IsXml11LineEnd(c);
+
+    // White space of the markup of the document version; NEL and LINE SEPARATOR count in a 1.1 document.
+    private readonly int SkipMarkupSpaces(ReadOnlySpan<char> input, int pos)
+    {
+        pos = SkipSpaces(input, pos);
+        while (pos < input.Length && IsLineEnd11(input[pos]))
+        {
+            pos = SkipSpaces(input, pos + 1);
+        }
+
+        return pos;
+    }
+
+    // The version 1.1 line end: CRLF, CR NEL, a lone CR, NEL, or LINE SEPARATOR is one token. A CR at the end of non-final input
+    // is held back until the next character is known, now also for the pair CR NEL.
+    private static Scan ScanLineBreak11(
+        ReadOnlySpan<char> input,
+        ref int pos,
+        bool isFinal,
+        XmlTokenKind kind,
+        char replacement,
+        out XmlToken token
+    )
+    {
+        token = default;
+        if (input[pos] == '\r')
+        {
+            if (pos + 1 >= input.Length && !isFinal)
+            {
+                return Scan.NeedMore;
+            }
+
+            pos += pos + 1 < input.Length && input[pos + 1] is '\n' or '\u0085' ? 2 : 1;
+        }
+        else
+        {
+            pos++;
+        }
+
+        token = XmlToken.Inline(kind, replacement);
+        return Scan.Token;
+    }
+
+    // The position after `text` in a version 1.1 document: CRLF, CR NEL, a lone CR, LF, NEL, and LINE SEPARATOR are one line break
+    // each, even when a consumed span ends between the CR and the second character; the offset still counts every character.
+    private static void AdvanceXml11(
+        ReadOnlySpan<char> text,
+        ref int line,
+        ref int column,
+        ref long offset,
+        ref bool afterCr
+    )
+    {
+        foreach (var c in text)
+        {
+            offset++;
+            var skip = afterCr && c is '\n' or '\u0085';
+            afterCr = c == '\r';
+            if (skip)
+            {
+                continue;
+            }
+
+            if (c is '\r' or '\n' or '\u0085' or '\u2028')
+            {
+                line++;
+                column = 0;
+            }
+            else
+            {
+                column++;
+            }
+        }
+    }
+
     // A line break (CRLF, CR, or LF) is one token; a CR at the end of non-final input is held back until the next character is known.
     // In replacement text the line ends were normalized when the entity value was declared, so a CR is a character that came
     // from a character reference and is reported as it is, without pairing with a following LF (section 4.5, #645).
@@ -29,6 +118,11 @@ internal partial struct XmlTokenizer
         {
             token = XmlToken.Inline(kind, input[pos++]);
             return Scan.Token;
+        }
+
+        if (_xml11)
+        {
+            return ScanLineBreak11(input, ref pos, isFinal, kind, replacement, out token);
         }
 
         if (input[pos] == '\r')
@@ -53,7 +147,8 @@ internal partial struct XmlTokenizer
     private Scan ScanCharData(ReadOnlySpan<char> input, ref int pos, bool isFinal, bool cdata, out XmlToken token)
     {
         token = default;
-        var end = FindCharDataEnd(input, pos, isFinal, cdata ? CDataStops : TextStops, out var terminator);
+        var stops = _xml11 ? (cdata ? CDataStops11 : TextStops11) : (cdata ? CDataStops : TextStops);
+        var end = FindCharDataEnd(input, pos, isFinal, stops, out var terminator);
         if (end == input.Length && !isFinal && end > pos && char.IsHighSurrogate(input[end - 1]))
         {
             end--;
@@ -261,6 +356,8 @@ internal partial struct XmlTokenizer
                 return Fail(input, pos, XmlErrorCodes.XML0013);
             case '\r' when !_replacementText:
                 return ScanLineBreak(input, ref pos, isFinal, XmlTokenKind.Reference, ' ', out token);
+            case '\u0085' or '\u2028' when _xml11:
+                return ScanLineBreak(input, ref pos, isFinal, XmlTokenKind.Reference, ' ', out token);
             case '\r':
             case '\n':
             case '\t':
@@ -275,7 +372,7 @@ internal partial struct XmlTokenizer
     private Scan ScanAttributeText(ReadOnlySpan<char> input, ref int pos, bool isFinal, out XmlToken token)
     {
         token = default;
-        var offset = input.Slice(pos).IndexOfAny(_quote == '"' ? DoubleQuoteStops : SingleQuoteStops);
+        var offset = input.Slice(pos).IndexOfAny(AttributeStopsOf(_quote));
         var end = offset < 0 ? input.Length : pos + offset;
         if (offset < 0 && !isFinal && char.IsHighSurrogate(input[end - 1]))
         {
