@@ -395,7 +395,7 @@ The run reads the cases that the catalog marks for editions one to four only and
 ### DTD validation conformance
 
 <!-- conformance:xml-validation:begin -->
-**Validation rate: 99.8%** (1,027 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 2 cases fail.
+**Validation rate: 99.7%** (1,027 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 3 cases fail.
 <!-- conformance:xml-validation:end -->
 
 The run feeds the valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
