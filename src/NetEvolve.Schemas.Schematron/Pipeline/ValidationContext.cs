@@ -1,5 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
 
+using System;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>The state of one validation: the name table that the instance is read into.</summary>
@@ -15,7 +17,26 @@ internal sealed class ValidationContext
         Limit = limit;
     }
 
+    private ValidationLimits? _optionsFor;
+    private XmlReaderOptions? _options;
+
     internal SpanInterningNameTable Names { get; }
+
+    /// <summary>Gets the reader options under the limits with the name table of this context; built once per limits reference (#1218).</summary>
+    /// <param name="limits">The limits of the validator.</param>
+    /// <returns>The options.</returns>
+    internal XmlReaderOptions ReaderOptions(ValidationLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+
+        if (!ReferenceEquals(_optionsFor, limits) || _options is null)
+        {
+            _options = XmlIssues.Options(limits).WithNameTable(Names);
+            _optionsFor = limits;
+        }
+
+        return _options;
+    }
 
     internal int Limit { get; }
 }

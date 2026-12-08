@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Pipeline;
+﻿namespace NetEvolve.Schemas.Schematron.Pipeline;
 
 using System;
 using System.Collections.Generic;
@@ -113,7 +113,7 @@ internal static class ValidationRun
     {
         cancellationToken.ThrowIfCancellationRequested();
         var systemId = source.SystemId;
-        if (!InstanceReader.TryRead(in source, limits, context.Names, out var tree, out var failure))
+        if (!InstanceReader.TryRead(in source, limits, context, out var tree, out var failure))
         {
             Fail(collector, events, failure, systemId);
             return collector.ToResult();
@@ -178,9 +178,12 @@ internal static class ValidationRun
             program.Dynamic
         );
 
-        foreach (var parameter in parameters)
+        if (parameters.Count > 0)
         {
-            _ = binder.SetParameter(parameter.Key, parameter.Value);
+            foreach (var parameter in parameters)
+            {
+                _ = binder.SetParameter(parameter.Key, parameter.Value);
+            }
         }
 
         using var assertions = new AssertionEvaluator(
