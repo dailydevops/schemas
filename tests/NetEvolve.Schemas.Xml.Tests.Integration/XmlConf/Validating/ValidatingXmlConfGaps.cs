@@ -18,9 +18,6 @@ internal static class ValidatingXmlConfGaps
     private const string Missing =
         "The document is missing from the pinned archive. Also in the reader baseline of the suite.";
 
-    private const string NelAsWhiteSpace =
-        "NEL and LINE SEPARATOR are character data in XML 1.1 but the content model step treats them as white space, so element-only content with them is accepted (#2490).";
-
     private static string EntityReferences(string constraint) =>
         $"The reader has no event for an expanded entity reference, so the constraint {constraint} is not reported.";
 
@@ -57,7 +54,5 @@ internal static class ValidatingXmlConfGaps
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["eduni-errata-2e/rmt-e2e-15a"] = EntityReferences("Element Valid for EMPTY content"),
-            ["ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i01.xml"] = NelAsWhiteSpace,
-            ["ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i02.xml"] = NelAsWhiteSpace,
         };
 }

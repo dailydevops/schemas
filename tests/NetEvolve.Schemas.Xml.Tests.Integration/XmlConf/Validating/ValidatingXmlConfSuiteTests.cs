@@ -25,7 +25,7 @@ public class ValidatingXmlConfSuiteTests
         (XmlConfType.Valid, XmlConfEntities.General, 34, 0, 0),
         (XmlConfType.Valid, XmlConfEntities.Parameter, 78, 0, 0),
         (XmlConfType.Valid, XmlConfEntities.Both, 46, 0, 0),
-        (XmlConfType.Invalid, XmlConfEntities.None, 188, 4, 3),
+        (XmlConfType.Invalid, XmlConfEntities.None, 188, 4, 1),
         (XmlConfType.Invalid, XmlConfEntities.General, 6, 0, 0),
         (XmlConfType.Invalid, XmlConfEntities.Parameter, 44, 0, 0),
         (XmlConfType.Invalid, XmlConfEntities.Both, 4, 0, 0),

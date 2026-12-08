@@ -395,7 +395,7 @@ The run reads the cases that the catalog marks for editions one to four only and
 ### DTD validation conformance
 
 <!-- conformance:xml-validation:begin -->
-**Validation rate: 99.7%** (1,027 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 3 cases fail.
+**Validation rate: 99.9%** (1,029 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 1 case fails.
 <!-- conformance:xml-validation:end -->
 
 The run feeds the valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
@@ -414,7 +414,6 @@ The cases that fail are all invalid documents for which the run reports no valid
 | Failure class | Cases | Reason |
 | --- | --- | --- |
 | Expanded entity reference | 1 | The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported. |
-| NEL and LINE SEPARATOR as white space | 2 | NEL and LINE SEPARATOR are character data in XML 1.1 but the content model step treats them as white space, so element-only content with them is accepted (#2490). |
 
 ## Limitations
 
