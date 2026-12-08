@@ -672,8 +672,23 @@ internal partial struct XmlTokenizer
             return;
         }
 
-        foreach (var c in text)
+        while (!text.IsEmpty)
         {
+            // Bulk count a run without line breaks: only the column and the offset move, and a pending CR is settled
+            // by the first character of the run (not a LF, so it cannot be skipped).
+            var run = text.IndexOfAny('\r', '\n');
+            if (run != 0)
+            {
+                var length = run < 0 ? text.Length : run;
+                offset += length;
+                column += length;
+                afterCr = false;
+                text = text.Slice(length);
+                continue;
+            }
+
+            var c = text[0];
+            text = text.Slice(1);
             offset++;
             var skipLineFeed = afterCr && c == '\n';
             afterCr = c == '\r';
