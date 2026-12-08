@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Transform;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Transform;
 
 using System;
 using System.Collections.Generic;
@@ -61,7 +61,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
 /// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
 /// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents, the
-/// <c>cache</c>, and <c>post-process</c> options, and the stylesheet parameters whose name has a namespace are not supported; an
+/// <c>cache</c>, and <c>post-process</c> options, are not supported; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
 /// and <c>xslt-version</c> are read as no-ops.
 /// </para>
@@ -328,7 +328,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var binder = new SlotBinder(plan, run, focus, problems, embedded);
         foreach (var parameter in request.Parameters)
         {
-            _ = binder.SetParameterValue(parameter.Key, parameter.Value);
+            // The stylesheet writes the name of a parameter with a prefix, so the expanded name finds the written form.
+            if (tables.Globals.TryGet(parameter.Key, out var declaration))
+            {
+                _ = binder.SetParameterValue(declaration!.Name, parameter.Value);
+            }
         }
 
         if (run is XPathQueryRun xpathRun)
@@ -524,7 +528,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal XsltTemplateArgument[] TemplateArguments() => [.. TemplateParams, .. TunnelParams];
 
-        internal List<KeyValuePair<string, XdmSequence>> Parameters { get; } = [];
+        internal List<KeyValuePair<XPathQName, XdmSequence>> Parameters { get; } = [];
 
         internal static Request Read(XdmMap map)
         {
@@ -672,12 +676,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             foreach (var entry in map!.Entries())
             {
                 var name = ReadName("stylesheet-params", XdmSequence.Create(entry.Key));
-                if (name.NamespaceName.Length > 0)
-                {
-                    throw TransformErrors.InvalidOptions("A stylesheet parameter with a namespace is not supported.");
-                }
-
-                Parameters.Add(new KeyValuePair<string, XdmSequence>(name.LocalName, entry.Value));
+                Parameters.Add(new KeyValuePair<XPathQName, XdmSequence>(name, entry.Value));
             }
         }
 

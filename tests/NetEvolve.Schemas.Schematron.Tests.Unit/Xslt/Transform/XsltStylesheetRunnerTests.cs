@@ -781,26 +781,49 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
-    public async Task StylesheetParams_WithANamespacedName_IsFoxt0002()
-    {
-        using var context = new XPathEvaluationContext();
-        var parameters = XdmMap.Empty.Put(Text("Q{urn:p}p"), Seq(Text("v"))).ToSequence()[0];
-
+    public async Task StylesheetParams_WithANamespacedName_BindTheParameterOfThatExpandedName() =>
         await Assert
             .That(
-                Code(() =>
-                    new XsltStylesheetRunner().Transform(
-                        Options(
-                            ("stylesheet-node", Node(Stylesheet(""))),
-                            ("source-node", Node("<a/>")),
-                            ("stylesheet-params", parameters)
-                        ),
-                        context
-                    )
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"q:p\" select=\"'none'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$q:p\"/></xsl:template>",
+                        "xmlns:q=\"urn:p\""
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(Text("Q{urn:p}p"), Seq(Text("given"))).ToSequence()[0])
                 )
             )
-            .IsEqualTo("FOXT0002");
-    }
+            .IsEqualTo("given");
+
+    [Test]
+    public async Task StylesheetParams_WithANamespacedName_IgnoreAParameterOfAnotherNamespace() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"q:p\" select=\"'none'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$q:p\"/></xsl:template>",
+                        "xmlns:q=\"urn:p\""
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(Text("Q{urn:other}p"), Seq(Text("x"))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("none");
+
+    [Test]
+    public async Task StylesheetParams_WithATypedParameter_KeepTheTypedValue() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"n\" as=\"xs:integer\" select=\"0\"/><xsl:template match=\"/\"><xsl:value-of select=\"$n + 1\"/></xsl:template>",
+                        "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(Text("n"), Seq(XdmItem.FromInteger(41))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("42");
 
     [Test]
     public async Task Stylesheet_WithABrokenTemplate_FailsWithFoxt0003AndNamesTheProblem()

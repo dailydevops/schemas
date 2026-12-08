@@ -56,7 +56,7 @@ public class GlobalCompileTests
         var global = fixture.CompileOne(X("variable", 10, A("name", "f:g"), A("select", "1")));
 
         await Assert.That(global!.Name).IsEqualTo(new XPathQName(Functions, "g"));
-        await Assert.That(global.Declaration.Name).IsEqualTo("f:g");
+        await Assert.That(global.Declaration.Name).IsEqualTo(VariableKey.Of(Functions, "g"));
     }
 
     [Test]
