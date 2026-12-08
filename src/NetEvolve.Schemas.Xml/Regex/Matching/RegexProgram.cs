@@ -32,7 +32,7 @@ using NetEvolve.Schemas.Xml.Regex.XPathDialect;
 /// pick different matches, each of them a valid one. The backtracking machine keeps its stack in a pooled array that grows with
 /// the work done, at most 3 integers per step. The compiled program is
 /// immutable, but an XSD program also holds a lazily built cache of automaton states (at most 256 states, each with a table
-/// of 128 transition slots, and at most about 128 K program counters in all the states together). The cache is built under a lock and read without one, so the
+/// of one transition slot per character class of the pattern, and at most about 128 K program counters in all the states together). The cache is built under a lock and read without one, so the
 /// instance may be shared between threads; a call keeps its state on the stack or in a pooled array. Capture
 /// enumeration, replace, and tokenize are not part of this type (DT-57).
 /// </remarks>

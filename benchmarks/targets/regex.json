@@ -12,6 +12,12 @@
     "baselineRatio": 2.3
   },
   {
+    "name": "RegexMatchBenchmarks.MatchCompiledNonAscii",
+    "meanNs": 1000.0,
+    "allocatedBytes": 0,
+    "baselineRatio": 0.5
+  },
+  {
     "name": "RegexStepLimitBenchmarks.MatchUntilStepLimit",
     "meanNs": 783746.0,
     "allocatedBytes": 0
