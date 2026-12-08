@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Model;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 
@@ -463,7 +464,7 @@ public sealed class XmlDocumentTree : XmlTree
             if (KindOf(current) == XmlNodeKind.Element && FindXmlBase(current) is { } value)
             {
                 (chain ??= []).Add(value);
-                if (IsAbsolute(value, out _))
+                if (UriReference.IsAbsolute(value))
                 {
                     break;
                 }
@@ -474,7 +475,7 @@ public sealed class XmlDocumentTree : XmlTree
                 && (_parents[current] < 0 || EntityBaseOf(_parents[current]) != entity)
             )
             {
-                result = Uri.TryCreate(entity, UriKind.Absolute, out var entityUri) ? entityUri : null;
+                result = UriReference.TryCreateAbsolute(entity);
                 break;
             }
         }
@@ -524,19 +525,16 @@ public sealed class XmlDocumentTree : XmlTree
     /// <inheritdoc />
     protected internal override int CompareDocumentOrder(int first, int second) => first.CompareTo(second);
 
-    // A rooted path such as "/dir/" parses as an absolute file URI on Unix but as relative on Windows; treat it as relative everywhere.
-    private static bool IsAbsolute(string value, out Uri? uri) =>
-        Uri.TryCreate(value, UriKind.Absolute, out uri) && value.Length > 0 && value[0] != '/';
-
+    // Resolved with RFC 3986 (UriReference), not with System.Uri, whose result depends on the runtime; a base that cannot be used is kept.
     private static Uri? Resolve(Uri? baseUri, string value)
     {
-        if (IsAbsolute(value, out var absolute))
+        if (UriReference.TryCreateAbsolute(value) is { } absolute)
         {
             return absolute;
         }
 
-        return baseUri is not null && baseUri.IsAbsoluteUri && Uri.TryCreate(baseUri, value, out var resolved)
-            ? resolved
+        return baseUri is not null && baseUri.IsAbsoluteUri
+            ? UriReference.TryCreateAbsolute(UriReference.Resolve(value, baseUri.OriginalString).Uri) ?? baseUri
             : baseUri;
     }
 
