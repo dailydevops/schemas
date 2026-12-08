@@ -1,11 +1,13 @@
 namespace NetEvolve.Schemas.XPath.Evaluation.Comparison;
 
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -83,8 +85,18 @@ internal sealed class ValueComparisonNode : ExecutableNode
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var left = XPathAtomization.Atomize(_left.Evaluate(context), context.Annotations);
-        var right = XPathAtomization.Atomize(_right.Evaluate(context), context.Annotations);
+        var leftValue = _left.Evaluate(context);
+        var rightValue = _right.Evaluate(context);
+        if (_collation is null && ReferenceEquals(context.Annotations, UntypedAnnotationSource.Instance))
+        {
+            if (TryCompareText(leftValue, rightValue, out var textResult))
+            {
+                return textResult;
+            }
+        }
+
+        var left = XPathAtomization.Atomize(leftValue, context.Annotations);
+        var right = XPathAtomization.Atomize(rightValue, context.Annotations);
         if (left.IsEmpty || right.IsEmpty)
         {
             return null;
@@ -104,4 +116,68 @@ internal sealed class ValueComparisonNode : ExecutableNode
             ? implementation!(_relation, leftItem, rightItem, context)
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
+
+    // One untyped node (document, element, attribute, text) against a string or another such node: both are strings of the codepoint
+    // collation, so the characters of the tree are compared without a string. Everything else takes the atomizing route.
+    private bool TryCompareText(in XdmSequence left, in XdmSequence right, out bool holds)
+    {
+        holds = false;
+        if (left.Count != 1 || right.Count != 1)
+        {
+            return false;
+        }
+
+        var leftItem = left[0];
+        var rightItem = right[0];
+        var leftIsText = TryGetUntypedText(leftItem, out var leftText);
+        if (leftIsText && TryGetUntypedText(rightItem, out var rightText))
+        {
+            holds = HoldsText(leftText, rightText);
+            return true;
+        }
+
+        if (leftIsText && rightItem.TypeId == XdmTypeId.XsString && rightItem.TryGetString(out var rightString))
+        {
+            holds = HoldsText(leftText, rightString.AsSpan());
+            return true;
+        }
+
+        if (
+            !leftIsText
+            && leftItem.TypeId == XdmTypeId.XsString
+            && leftItem.TryGetString(out var leftString)
+            && TryGetUntypedText(rightItem, out var otherText)
+        )
+        {
+            holds = HoldsText(leftString.AsSpan(), otherText);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryGetUntypedText(in XdmItem item, out ReadOnlySpan<char> text)
+    {
+        if (
+            item.IsNode
+            && item.TryGetNode(out var node)
+            && node.Kind is XdmNodeKind.Document or XdmNodeKind.Element or XdmNodeKind.Attribute or XdmNodeKind.Text
+            && node.Node.Tree is XmlDocumentTree tree
+        )
+        {
+            text = tree.GetStringValueSpan(node.Node.Index);
+            return true;
+        }
+
+        text = default;
+        return false;
+    }
+
+    private bool HoldsText(ReadOnlySpan<char> left, ReadOnlySpan<char> right) =>
+        _relation switch
+        {
+            ComparisonRelation.Equal => left.SequenceEqual(right),
+            ComparisonRelation.NotEqual => !left.SequenceEqual(right),
+            _ => ComparisonRelations.Holds(_relation, CodepointComparison.Compare(left, right)),
+        };
 }
