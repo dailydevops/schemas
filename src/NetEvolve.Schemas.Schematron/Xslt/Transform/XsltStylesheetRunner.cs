@@ -513,6 +513,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal DeliveryFormat Delivery { get; private set; }
 
+        internal bool HasInitialMode { get; private set; }
+
         internal XPathQName? InitialFunction { get; private set; }
 
         internal XdmSequence[]? FunctionParams { get; private set; }
@@ -549,6 +551,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         break;
                     case "initial-mode":
                         request.InitialMode = XsltModes.KeyOf(ReadName(key, in value));
+                        request.HasInitialMode = true;
                         break;
                     case "initial-template":
                         request.InitialTemplate = ReadName(key, in value);
@@ -597,6 +600,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             {
                 throw TransformErrors.InvalidOptions(
                     "Exactly one of the options 'stylesheet-location', 'stylesheet-node', and 'stylesheet-text' is required."
+                );
+            }
+
+            if (HasInitialMode && InitialTemplate is not null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "The options 'initial-mode' and 'initial-template' are mutually exclusive."
                 );
             }
 
