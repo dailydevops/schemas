@@ -215,6 +215,21 @@ The interop adapters (`XmlInterop`) drop the document type declaration and expan
 
 Neither node is part of the XQuery and XPath data model. `FirstChild`, `NextSibling`, `Parent`, and every XPath axis skip them and see the expansion as content of the parent, so XPath and the validators give the same result with and without the option. `FirstInterchangeChild`, `NextInterchangeSibling`, and `InterchangeParent` navigate the complete tree. `XmlTreePump` reports a document type node as `IXmlSink.Doctype` and an entity reference as `IXmlEntityReferenceSink.StartEntityReference` and `EndEntityReference` around the expansion; a sink without that interface receives the expansion as plain content. `XmlWriterSink` writes `&name;`, `XmlInterop.ToXmlDocument` creates an `XmlEntityReference`, and `XmlInterop.ToXDocument` keeps the expansion because an `XDocument` has no entity reference node. Text next to an entity reference stays in separate text nodes.
 
+### Editing a document
+
+The tree of `XmlDocumentLoader` is immutable. The sample below also needs `using NetEvolve.Schemas.Xml.Model.Mutable;`. `XmlMutableDocument` (namespace `NetEvolve.Schemas.Xml.Model.Mutable`) is the separate model for edits in place: build one from scratch or copy a tree with `FromTree`, edit it, and call `Freeze()` for an immutable snapshot that XPath, XSD, and Schematron accept (#407).
+
+```csharp
+var document = new XmlMutableDocument();
+var root = document.SetRoot("order", "urn:example:order", "o");
+root.SetAttribute("id", "42");
+root.AppendElement("line", "urn:example:order", "o").AppendText("Pencil");
+
+var tree = document.Freeze();
+```
+
+Names are expanded names; `Freeze()` derives the namespace declarations, so no `xmlns` attribute is edited by hand. Edits are bounded by `XmlReaderLimits` (`XML1102` depth, `XML1103` attributes, `XML1107` text length). The document is not thread-safe; a frozen tree is.
+
 ## Configuration
 
 ### Security defaults
@@ -412,6 +427,7 @@ The cases that fail are all invalid documents for which the run reports no valid
 - **Span inputs are synchronous.** `Load` and `LoadFromMemory` run on the calling thread, and so does the load of a sequence. Only `LoadAsync` is asynchronous. A span is copied or decoded during the call; memory and a sequence are read during the call only, so they must stay valid and unchanged until it returns.
 - **The stream path buffers.** `LoadAsync` reads the stream to its end through pooled buffers in chunks and decodes them as it goes. A token that spans a chunk edge waits in the parser until it is complete, bounded by the limits. A sequence of several segments is copied once into pooled chunk buffers. Whatever the input kind, the whole tree is held in memory, so `MaxDocumentCharacters` and `MaxNodeCount` bound its size.
 - **Namespace processing cannot be switched off.** An unbound prefix is an error.
+- **The mutable document is a first slice (#407).** It edits elements, attributes, and text of one root element. `FromTree` keeps comments and processing instructions inside the root but not those outside it, the XML declaration, or the document type declaration, and a frozen tree has no source positions. Sibling insertion, moving, renaming, and public comment editing are not part of it.
 
 ## Requirements
 

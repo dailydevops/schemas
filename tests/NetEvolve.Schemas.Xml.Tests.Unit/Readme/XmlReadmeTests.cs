@@ -11,7 +11,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Testing.Readme;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Model.Mutable;
 
 // The regions between the sample markers are the code blocks of src/NetEvolve.Schemas.Xml/README.md, character for character.
 public class XmlReadmeTests
@@ -469,6 +471,21 @@ public class XmlReadmeTests
         }
 
         return headings;
+    }
+
+    [Test]
+    public async Task MutableDocumentSample_EditsAndFreezes()
+    {
+        // <sample>
+        var document = new XmlMutableDocument();
+        var root = document.SetRoot("order", "urn:example:order", "o");
+        root.SetAttribute("id", "42");
+        root.AppendElement("line", "urn:example:order", "o").AppendText("Pencil");
+
+        var tree = document.Freeze();
+        // </sample>
+
+        await Assert.That(tree.Document.FirstChild.FirstChild.FirstChild.StringValue).IsEqualTo("Pencil");
     }
 
     [Test]
