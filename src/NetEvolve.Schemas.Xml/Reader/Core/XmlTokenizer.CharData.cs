@@ -7,10 +7,21 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 internal partial struct XmlTokenizer
 {
+#if NET
+    private static readonly System.Buffers.SearchValues<char> TextStops = System.Buffers.SearchValues.Create("<&\r\n]");
+    private static readonly System.Buffers.SearchValues<char> CDataStops = System.Buffers.SearchValues.Create("\r\n]");
+    private static readonly System.Buffers.SearchValues<char> DoubleQuoteStops = System.Buffers.SearchValues.Create(
+        "\"&<\t\r\n"
+    );
+    private static readonly System.Buffers.SearchValues<char> SingleQuoteStops = System.Buffers.SearchValues.Create(
+        "'&<\t\r\n"
+    );
+#else
     private static readonly char[] TextStops = ['<', '&', '\r', '\n', ']'];
     private static readonly char[] CDataStops = ['\r', '\n', ']'];
     private static readonly char[] DoubleQuoteStops = ['"', '&', '<', '\t', '\r', '\n'];
     private static readonly char[] SingleQuoteStops = ['\'', '&', '<', '\t', '\r', '\n'];
+#endif
 
     // The stop sets of a version 1.1 document add NEL (U+0085) and LINE SEPARATOR (U+2028); the sets above are never edited.
     private static readonly char[] TextStops11 = ['<', '&', '\r', '\n', '\u0085', '\u2028', ']'];
@@ -203,7 +214,11 @@ internal partial struct XmlTokenizer
         ReadOnlySpan<char> input,
         int pos,
         bool isFinal,
+#if NET
+        System.Buffers.SearchValues<char> stops,
+#else
         char[] stops,
+#endif
         out int terminator
     )
     {

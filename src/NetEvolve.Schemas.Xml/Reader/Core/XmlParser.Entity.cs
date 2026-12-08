@@ -25,7 +25,13 @@ internal sealed partial class XmlParser
         internal bool SourceEnded;
     }
 
+#if NET
+    private static readonly System.Buffers.SearchValues<char> AttributeStops = System.Buffers.SearchValues.Create(
+        "&<\t\r\n"
+    );
+#else
     private static readonly char[] AttributeStops = ['&', '<', '\t', '\r', '\n'];
+#endif
 
     // Built once: the guard of the factory allocates on netstandard2.0, so it must not run for every frame.
     private readonly XmlTokenizer _replacementTokenizer;
