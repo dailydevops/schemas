@@ -291,11 +291,8 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
             return 0;
         }
 
-        if (kind == XmlTextKind.LineBreak)
-        {
-            return -1;
-        }
-
+        // A literal line end is normalized to LF; NEL and LINE SEPARATOR survive only from a character reference in an
+        // entity value, and they are not S in XML 1.1 (#2490), so the line break is checked like text.
         for (var i = 0; i < text.Length; i++)
         {
             if (text[i] is not (' ' or '\t' or '\r' or '\n'))

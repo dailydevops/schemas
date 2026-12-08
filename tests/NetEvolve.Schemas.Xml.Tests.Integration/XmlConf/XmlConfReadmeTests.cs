@@ -139,11 +139,6 @@ public class XmlConfReadmeTests
             "The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported.",
             ["eduni-errata-2e/rmt-e2e-15a"]
         ),
-        (
-            "NEL and LINE SEPARATOR as white space",
-            "NEL and LINE SEPARATOR are character data in XML 1.1 but the content model step treats them as white space, so element-only content with them is accepted (#2490).",
-            ["ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i01.xml", "ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i02.xml"]
-        ),
     ];
 
     [Test]
