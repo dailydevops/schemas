@@ -54,7 +54,7 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
             return TryCompileContent(context, name, scope.VariableNames.Count, ok, out executable);
         }
 
-        ok &= TryReadDeclaredType(context, name, out var declared);
+        ok &= TryReadDeclaredType(context, name, out var declared, true);
         ok &= CheckContent(context, hasSelect, "xsl:variable");
         if (!ok)
         {
@@ -135,8 +135,16 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
     /// <param name="context">The compile context.</param>
     /// <param name="name">The name as written, for the message.</param>
     /// <param name="declared">The canonical type name, or <see langword="null"/> when there is no type.</param>
+    /// <param name="allowSequenceType">
+    /// <see langword="true"/> for a variable: a sequence type such as <c>item()</c> is kept as written when the binding can bind it (#2421).
+    /// </param>
     /// <returns><see langword="false"/> when the type is not supported.</returns>
-    internal static bool TryReadDeclaredType(XsltCompileContext context, string name, out string? declared)
+    internal static bool TryReadDeclaredType(
+        XsltCompileContext context,
+        string name,
+        out string? declared,
+        bool allowSequenceType = false
+    )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(name);
@@ -148,6 +156,27 @@ internal sealed class XsltVariableInstruction : IXsltInstruction
         )
         {
             return true;
+        }
+
+        // The binding binds the type once on an empty sequence, as the scopes do for a let; a type it cannot bind stays unsupported.
+        var written = typeText.Trim();
+        if (allowSequenceType && written.Length > 0 && context.Binding is { } binding)
+        {
+            var scope = context.Scope;
+            var probe = new QueryStaticScope(
+                scope.Namespaces,
+                scope.VariableNames,
+                scope.BaseUri,
+                scope.Edition,
+                ConstantValue.IsAtomicType(written) ? written + " " : written,
+                scope.DefaultElementNamespace,
+                scope.DefaultCollation
+            );
+            if (binding.TryCompile("()".AsSpan(), QueryExpressionKind.Value, probe, out _, out _))
+            {
+                declared = ConstantValue.IsAtomicType(written) ? written + " " : written;
+                return true;
+            }
         }
 
         XsltProblems.Report(

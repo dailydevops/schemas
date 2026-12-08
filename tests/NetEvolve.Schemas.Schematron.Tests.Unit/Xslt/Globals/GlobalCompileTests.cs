@@ -94,11 +94,49 @@ public class GlobalCompileTests
     }
 
     [Test]
-    public async Task Variable_WithATypeThatIsNotSupported_IsReportedAndNotCompiled()
+    public async Task Variable_WithASequenceType_KeepsTheTypeAsWritten()
     {
         var fixture = new GlobalFixture();
 
-        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "1"), A("as", "xs:date")));
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "."), A("as", "item()")));
+
+        await Assert.That(global).IsNotNull();
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(global!.Declaration.DeclaredType).IsEqualTo("item()");
+    }
+
+    [Test]
+    public async Task Variable_WithAnAtomicTypeOfAnUnboundPrefix_IsHandedToTheBindingWithATrailingSpace()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "."), A("as", " xs:string ")));
+
+        await Assert.That(global).IsNotNull();
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(global!.Declaration.DeclaredType).IsEqualTo("xs:string ");
+    }
+
+    [Test]
+    public async Task ReadDeclaredType_WithASequenceTypeAndNoBinding_IsReportedAsUnsupported()
+    {
+        var fixture = new GlobalFixture();
+        var element = Declaration(X("variable", 10, A("name", "g"), A("select", "."), A("as", "item()")));
+        var context = new XsltCompileContext(element, fixture.Scope, _ => null, fixture.Problems);
+
+        var ok = XsltVariableInstruction.TryReadDeclaredType(context, "g", out var declared, true);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(declared).IsNull();
+        await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3007");
+    }
+
+    [Test]
+    public async Task Parameter_WithATypeThatIsNotSupported_IsReportedAndNotCompiled()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("param", 10, A("name", "g"), A("select", "1"), A("as", "xs:date")));
 
         await Assert.That(global).IsNull();
         await Assert.That(Codes(fixture.Problems)).IsEqualTo("NES3007");

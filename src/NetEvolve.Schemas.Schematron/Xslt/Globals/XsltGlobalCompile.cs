@@ -73,7 +73,7 @@ internal static class XsltGlobalCompile
         string? declared = null;
         ok &= hasContent
             ? TryCheckContentType(context, written)
-            : XsltVariableInstruction.TryReadDeclaredType(context, written, out declared);
+            : XsltVariableInstruction.TryReadDeclaredType(context, written, out declared, !isParameter);
         ok &= TryCheckStatic(context, kind, hasContent);
         var required = false;
         if (isParameter)
