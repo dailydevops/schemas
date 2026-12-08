@@ -142,6 +142,16 @@ public class XPathReadmeTests
     }
 
     [Test]
+    public async Task StaticTypingSample_EnablesTheOption()
+    {
+        // <sample>
+        var context = XPathStaticContext.Default.ToBuilder().WithStaticTyping().Build();
+        // </sample>
+
+        await Assert.That(context.StaticTyping).IsTrue();
+    }
+
+    [Test]
     public async Task SecuritySample_DeniesExternalDocumentsWithoutAResolver()
     {
         // <sample>
