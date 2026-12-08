@@ -602,6 +602,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         if (_doctypeHandler is DtdDoctypeHandler dtdHandler)
         {
             dtdHandler.Standalone = _standalone;
+            dtdHandler.Xml11 = _tokenizer.IsXml11;
         }
 
         var error = _doctypeHandler!.Handle(in info);

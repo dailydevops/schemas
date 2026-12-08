@@ -182,7 +182,7 @@ internal partial struct XmlTokenizer
                 checkEnd--;
             }
 
-            var bad = XmlCharClass.IndexOfNonChar(input.Slice(i, checkEnd - i));
+            var bad = IndexOfIllegal(input.Slice(i, checkEnd - i));
             _scanned += checkEnd - i;
             if (bad >= 0)
             {
@@ -358,7 +358,7 @@ internal partial struct XmlTokenizer
         }
 
         var checkLength = Math.Max(0, end - validFrom);
-        var bad = XmlCharClass.IndexOfNonChar(input.Slice(validFrom, checkLength));
+        var bad = IndexOfIllegal(input.Slice(validFrom, checkLength));
         _scanned += checkLength;
         if (bad >= 0)
         {

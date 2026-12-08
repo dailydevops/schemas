@@ -411,7 +411,7 @@ internal partial struct XmlTokenizer
                 _limits.MaxStartTagCharacters - _tagCharacters,
                 valueStart + length + 1 - _origin
             )
-            || XmlCharClass.IndexOfNonChar(input.Slice(valueStart, length)) >= 0
+            || IndexOfIllegal(input.Slice(valueStart, length)) >= 0
         )
         {
             return false;

@@ -239,7 +239,13 @@ internal sealed partial class XmlParser
             {
                 var length = run < 0 ? rest.Length : run;
                 frame.Offset += length;
-                if (XmlCharClass.IndexOfNonChar(rest.Slice(0, length)) >= 0)
+                if (
+                    (
+                        _tokenizer.IsXml11
+                            ? XmlCharClass.IndexOfNonChar11(rest.Slice(0, length))
+                            : XmlCharClass.IndexOfNonChar(rest.Slice(0, length))
+                    ) >= 0
+                )
                 {
                     return Fail(XmlErrorCodes.XML0002, position);
                 }
@@ -278,7 +284,13 @@ internal sealed partial class XmlParser
                 return AppendValue(InlineSpan(in space), position);
         }
 
-        var error = XmlReferenceResolver.TryParseReference(rest, out var length, out var codePoint, _nameEdition);
+        var error = XmlReferenceResolver.TryParseReference(
+            rest,
+            out var length,
+            out var codePoint,
+            _nameEdition,
+            _tokenizer.IsXml11
+        );
         if (error is null)
         {
             frame.Offset += length;

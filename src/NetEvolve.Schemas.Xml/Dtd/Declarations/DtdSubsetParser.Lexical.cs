@@ -292,7 +292,7 @@ internal sealed partial class DtdSubsetParser
             }
 
             next++;
-            if (!XmlCharClass.IsChar((int)value))
+            if (!(_xml11 ? XmlCharClass.IsChar11((int)value) : XmlCharClass.IsChar((int)value)))
             {
                 return Fail(XmlErrorCodes.XML0009);
             }
