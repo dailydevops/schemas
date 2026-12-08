@@ -1,6 +1,7 @@
 ﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -122,6 +124,314 @@ public class XsltStylesheetRunnerTests
                     ),
                     "<a/>",
                     ("stylesheet-params", XdmMap.Empty.Put(Text("p"), Seq(Text("given"))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("given");
+
+    private static XdmItem Params(params (string Name, string Value)[] entries)
+    {
+        var map = XdmMap.Empty;
+        foreach (var (name, value) in entries)
+        {
+            map = map.Put(Text(name), Seq(Text(value)));
+        }
+
+        return map.ToSequence()[0];
+    }
+
+    private const string ThreeParams =
+        "<xsl:template name=\"main\"><xsl:param name=\"a\" select=\"'a0'\"/><xsl:param name=\"b\" select=\"'b0'\" tunnel=\"yes\"/>"
+        + "<xsl:param name=\"c\" select=\"'c0'\"/><xsl:value-of select=\"$a, $b, $c\"/></xsl:template>";
+
+    [Test]
+    public async Task TemplateParams_OverrideTheNonTunnelParametersOfTheInitialTemplate() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(ThreeParams),
+                    null,
+                    ("initial-template", Text("main")),
+                    ("template-params", Params(("a", "a1"), ("b", "ignored"), ("unknown", "x")))
+                )
+            )
+            .IsEqualTo("a1 b0 c0");
+
+    [Test]
+    public async Task TunnelParams_OverrideTheTunnelParametersOfTheInitialTemplate() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(ThreeParams),
+                    null,
+                    ("initial-template", Text("main")),
+                    ("template-params", Params(("a", "a1"))),
+                    ("tunnel-params", Params(("b", "b1"), ("c", "ignored")))
+                )
+            )
+            .IsEqualTo("a1 b1 c0");
+
+    [Test]
+    public async Task TemplateParams_ArePassedToTheTemplateRulesOfTheInitialMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\"><xsl:param name=\"p\" select=\"'none'\"/><xsl:value-of select=\"$p\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("template-params", Params(("p", "given")))
+                )
+            )
+            .IsEqualTo("given");
+
+    [Test]
+    public async Task TemplateParams_MissingRequiredParameter_IsFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            (
+                                "stylesheet-node",
+                                Node(
+                                    Stylesheet(
+                                        "<xsl:template name=\"main\"><xsl:param name=\"r\" required=\"yes\"/>x</xsl:template>"
+                                    )
+                                )
+                            ),
+                            ("initial-template", Text("main")),
+                            ("template-params", Params(("other", "v")))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+    }
+
+    private const string UserFunction =
+        "<xsl:function name=\"my:f\" visibility=\"public\"><xsl:param name=\"x\"/><xsl:param name=\"y\"/><this><xsl:value-of select=\"$x, $y\"/></this></xsl:function>";
+
+    private static XdmItem Array(params string[] members) =>
+        XdmArray.Create([.. members.Select(member => Seq(Text(member)))]).ToItem();
+
+    private static XdmItem Name(string value) => XdmItem.FromString("Q{urn:t}" + value);
+
+    [Test]
+    public async Task InitialFunction_CallsTheFunctionWithTheFunctionParams() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(UserFunction, "xmlns:my=\"urn:t\""),
+                    null,
+                    ("initial-function", Name("f")),
+                    ("function-params", Array("n1", "n2"))
+                )
+            )
+            .IsEqualTo("n1 n2");
+
+    [Test]
+    public async Task InitialFunction_WithRawDelivery_ReturnsTheResultOfTheFunction()
+    {
+        using var context = new XPathEvaluationContext();
+        var value = Entry(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    (
+                        "stylesheet-node",
+                        Node(
+                            Stylesheet(
+                                "<xsl:function name=\"my:f\" visibility=\"public\"><xsl:param name=\"x\"/><xsl:sequence select=\"$x, 2\"/></xsl:function>",
+                                "xmlns:my=\"urn:t\""
+                            )
+                        )
+                    ),
+                    ("initial-function", Name("f")),
+                    ("function-params", Array("1")),
+                    ("delivery-format", Text("raw"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(value.Count).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task InitialFunction_WithoutFunctionParams_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(UserFunction, "xmlns:my=\"urn:t\""))),
+                            ("initial-function", Name("f"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task InitialFunction_UnknownFunction_IsFoxt0003()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet(UserFunction, "xmlns:my=\"urn:t\""))),
+                            ("initial-function", Name("g")),
+                            ("function-params", Array("1", "2"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+    }
+
+    [Test]
+    public async Task StylesheetText_ParsesTheStylesheetFromAString()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                ("stylesheet-text", Text(Stylesheet("<xsl:template match=\"/\">text</xsl:template>"))),
+                ("source-node", Node("<a/>"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("text");
+    }
+
+    [Test]
+    public async Task InitialMode_WithInitialTemplate_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet("<xsl:template name=\"t\"/>"))),
+                            ("initial-mode", Text("m")),
+                            ("initial-template", Text("t"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    private static string Fail(params (string Key, XdmItem Value)[] entries)
+    {
+        using var context = new XPathEvaluationContext();
+        return Code(() => new XsltStylesheetRunner().Transform(Options(entries), context));
+    }
+
+    [Test]
+    public async Task StylesheetText_NotWellFormed_IsFoxt0002() =>
+        await Assert
+            .That(Fail(("stylesheet-text", Text("<xsl:stylesheet")), ("source-node", Node("<a/>"))))
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task StylesheetText_WithStylesheetLocation_IsFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-text", Text(Stylesheet(""))),
+                    ("stylesheet-location", Text("urn:test:a.xsl")),
+                    ("source-node", Node("<a/>"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task FunctionParams_NotAnArray_IsFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-node", Node(Stylesheet(UserFunction, "xmlns:my=\"urn:t\""))),
+                    ("initial-function", Name("f")),
+                    ("function-params", Text("x"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task InitialFunction_WithInitialTemplate_IsFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-node", Node(Stylesheet(UserFunction, "xmlns:my=\"urn:t\""))),
+                    ("initial-function", Name("f")),
+                    ("initial-template", Text("t")),
+                    ("function-params", Array("1", "2"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    [Arguments("template-params")]
+    [Arguments("tunnel-params")]
+    public async Task TemplateAndTunnelParams_NotAMap_IsFoxt0002(string option) =>
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-node", Node(Stylesheet("<xsl:template name=\"t\"/>"))),
+                    ("initial-template", Text("t")),
+                    (option, Text("x"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task InitialFunction_FailingBody_IsFoxt0003() =>
+        await Assert
+            .That(
+                Fail(
+                    (
+                        "stylesheet-node",
+                        Node(
+                            Stylesheet(
+                                "<xsl:function name=\"my:f\" visibility=\"public\"><xsl:param name=\"x\"/><xsl:sequence select=\"error()\"/></xsl:function>",
+                                "xmlns:my=\"urn:t\""
+                            )
+                        )
+                    ),
+                    ("initial-function", Name("f")),
+                    ("function-params", Array("1"))
+                )
+            )
+            .IsEqualTo("FOXT0003");
+
+    [Test]
+    public async Task TemplateParams_NamespacedName_IsMatchedByExpandedName() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template name=\"main\"><xsl:param name=\"my:p\" select=\"'none'\"/><xsl:value-of select=\"$my:p\"/></xsl:template>",
+                        "xmlns:my=\"urn:t\""
+                    ),
+                    null,
+                    ("initial-template", Text("main")),
+                    ("template-params", Params(("Q{urn:t}p", "given")))
                 )
             )
             .IsEqualTo("given");
