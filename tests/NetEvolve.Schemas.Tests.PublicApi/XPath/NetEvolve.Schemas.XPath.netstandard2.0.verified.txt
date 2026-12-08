@@ -1,8 +1,21 @@
 ﻿namespace NetEvolve.Schemas.XPath.Abstractions
 {
+    public interface IXPathAttributeDeclaration
+    {
+        NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName TypeName { get; }
+    }
     public interface IXPathDecimalFormatProvider
     {
         bool TryGetDecimalFormat(NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.XPathDecimalFormat? format);
+    }
+    public interface IXPathElementDeclaration
+    {
+        bool BlocksSubstitution { get; }
+        bool IsNillable { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName? SubstitutionGroupHead { get; }
+        NetEvolve.Schemas.XPath.Api.XPathQName TypeName { get; }
     }
     public interface IXPathKeyProvider
     {
@@ -11,6 +24,8 @@
     public interface IXPathResourceResolver : NetEvolve.Schemas.Resources.IResourceResolver { }
     public interface IXPathSchemaProvider
     {
+        bool TryGetAttributeDeclaration(in NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.IXPathAttributeDeclaration? declaration);
+        bool TryGetElementDeclaration(in NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.IXPathElementDeclaration? declaration);
         bool TryGetSimpleType(in NetEvolve.Schemas.XPath.Api.XPathQName name, out NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaType? type);
     }
     public interface IXPathSchemaType

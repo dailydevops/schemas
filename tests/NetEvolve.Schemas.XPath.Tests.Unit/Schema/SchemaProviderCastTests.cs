@@ -186,9 +186,9 @@ public class SchemaProviderCastTests
     }
 
     [Test]
-    public async Task ProviderContract_IsTwoMembers()
+    public async Task ProviderContract_IsThreeLookups()
     {
-        await Assert.That(typeof(IXPathSchemaProvider).GetMethods()).HasSingleItem();
+        await Assert.That(typeof(IXPathSchemaProvider).GetMethods()).Count().IsEqualTo(3);
         await Assert.That(typeof(IXPathSchemaType).GetProperties()).Count().IsEqualTo(3);
     }
 }

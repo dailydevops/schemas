@@ -15,4 +15,16 @@ public interface IXPathSchemaProvider
     /// <param name="type">The type, <see langword="null"/> when the provider defines no simple type of that name.</param>
     /// <returns><see langword="true"/> when the type exists.</returns>
     bool TryGetSimpleType(in XPathQName name, out IXPathSchemaType? type);
+
+    /// <summary>Looks up a global element declaration.</summary>
+    /// <param name="name">The expanded name of the element.</param>
+    /// <param name="declaration">The declaration, <see langword="null"/> when the provider declares no element of that name.</param>
+    /// <returns><see langword="true"/> when the declaration exists.</returns>
+    bool TryGetElementDeclaration(in XPathQName name, out IXPathElementDeclaration? declaration);
+
+    /// <summary>Looks up a global attribute declaration.</summary>
+    /// <param name="name">The expanded name of the attribute.</param>
+    /// <param name="declaration">The declaration, <see langword="null"/> when the provider declares no attribute of that name.</param>
+    /// <returns><see langword="true"/> when the declaration exists.</returns>
+    bool TryGetAttributeDeclaration(in XPathQName name, out IXPathAttributeDeclaration? declaration);
 }

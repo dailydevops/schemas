@@ -46,4 +46,20 @@ internal sealed class XsdXPathSchemaProvider : IXPathSchemaProvider
         type = new XsdXPathSimpleType(definition, _assessor);
         return true;
     }
+
+    /// <inheritdoc />
+    /// <remarks>Limitation: element declarations are not exposed yet (#2306).</remarks>
+    public bool TryGetElementDeclaration(in XPathQName name, out IXPathElementDeclaration? declaration)
+    {
+        declaration = null;
+        return false;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Limitation: attribute declarations are not exposed yet (#2306).</remarks>
+    public bool TryGetAttributeDeclaration(in XPathQName name, out IXPathAttributeDeclaration? declaration)
+    {
+        declaration = null;
+        return false;
+    }
 }
