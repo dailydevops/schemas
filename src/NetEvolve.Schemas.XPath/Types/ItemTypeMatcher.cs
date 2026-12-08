@@ -272,11 +272,11 @@ internal readonly struct ItemTypeMatcher
             case SchemaElementTest or SchemaAttributeTest:
                 return BindSchemaDeclaration(test, context);
             case DocumentTest { Element: { } element }:
-                var (documentElement, type, documentNilled) = BindNamedTest(element, context);
-                return new(ItemTypeKind.DocumentElement, documentElement, type, null, documentNilled);
+                var (documentElement, type, documentNilled, documentLeaves) = BindNamedTest(element, context);
+                return new(ItemTypeKind.DocumentElement, documentElement, type, documentLeaves, documentNilled);
             case ElementTest or AttributeTest:
-                var (named, annotation, rejectNilled) = BindNamedTest(test, context);
-                return new(ItemTypeKind.Node, named, annotation, null, rejectNilled);
+                var (named, annotation, rejectNilled, leaves) = BindNamedTest(test, context);
+                return new(ItemTypeKind.Node, named, annotation, leaves, rejectNilled);
             case AnyKindTest:
                 return new(ItemTypeKind.AnyNode, default, default);
             default:
@@ -286,7 +286,7 @@ internal readonly struct ItemTypeMatcher
     }
 
     // An element or attribute test: the name part is the existing node test, the type name is bound here.
-    private static (XPathNodeTest Test, XdmTypeId Type, bool RejectNilled) BindNamedTest(
+    private static (XPathNodeTest Test, XdmTypeId Type, bool RejectNilled, object? Leaves) BindNamedTest(
         KindTest test,
         XPathStaticContext context
     )
@@ -296,19 +296,23 @@ internal readonly struct ItemTypeMatcher
             case SchemaElementTest or SchemaAttributeTest:
                 throw UndeclaredSchemaTest(test, context);
             case ElementTest element:
-                var elementType = element.TypeName is null ? default : ResolveAny(element.TypeName, context);
+                var numeric = element.TypeName is not null && IsNumericName(element.TypeName, context);
+                var elementType = element.TypeName is null || numeric ? default : ResolveAny(element.TypeName, context);
                 var withoutType = new ElementTest(element.Location, element.Name, null, false);
                 return (
                     ToNodeTest(withoutType, context),
                     elementType,
-                    element.TypeName is not null && !element.IsNillable
+                    element.TypeName is not null && !element.IsNillable,
+                    numeric ? NumericLeaves : null
                 );
             case AttributeTest attribute:
-                var attributeType = attribute.TypeName is null ? default : ResolveAny(attribute.TypeName, context);
+                var numericAttribute = attribute.TypeName is not null && IsNumericName(attribute.TypeName, context);
+                var attributeType =
+                    attribute.TypeName is null || numericAttribute ? default : ResolveAny(attribute.TypeName, context);
                 var plain = new AttributeTest(attribute.Location, attribute.Name, null);
-                return (ToNodeTest(plain, context), attributeType, false);
+                return (ToNodeTest(plain, context), attributeType, false, numericAttribute ? NumericLeaves : null);
             default:
-                return (ToNodeTest(test, context), default, false);
+                return (ToNodeTest(test, context), default, false, null);
         }
     }
 
@@ -446,6 +450,8 @@ internal readonly struct ItemTypeMatcher
         return true;
     }
 
+    private static readonly XdmTypeId[] NumericLeaves = [XdmTypeId.XsDecimal, XdmTypeId.XsFloat, XdmTypeId.XsDouble];
+
     // The leaf types of a list or union type; the item matches when it derives from one of them.
     private static bool IsDerivedFromAny(XdmTypeId type, object? leaves)
     {
@@ -521,11 +527,15 @@ internal readonly struct ItemTypeMatcher
     }
 
     // The type check reads the annotation slot of the node: an untyped node carries xs:untyped (elements, documents) or xs:untypedAtomic.
+    // For xs:numeric the leaves of the union stand in for the single type.
     private bool MatchesType(in XPathNode node, IXdmTypeAnnotationSource annotations) =>
-        _type.Value == 0
+        (_type.Value == 0 && _detail is null)
         || (
-            XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type)
-            && !(_rejectNilled && annotations.IsNilled(node))
+            (
+                _detail is IReadOnlyList<XdmTypeId> leaves
+                    ? IsDerivedFromAny(annotations.GetTypeAnnotation(node), leaves)
+                    : XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(node), _type)
+            ) && !(_rejectNilled && annotations.IsNilled(node))
         );
 
     // document-node(element(N, T)): exactly one element child that matches, comments and processing instructions may accompany it.

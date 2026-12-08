@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Tests.Unit.Fakes;
+using NetEvolve.Schemas.XPath.Tests.Unit.Types;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -38,12 +39,22 @@ public class TypedDocumentContextTests
         public bool IsNilled(in XPathNode node) => nilled && node.Kind == XdmNodeKind.Element;
     }
 
-    private static XdmSequence Run(string expression, IXPathTypedDocument? typed, bool attribute = false)
+    private static XdmSequence Run(
+        string expression,
+        IXPathTypedDocument? typed,
+        bool attribute = false,
+        XPathVersion? version = null
+    )
     {
         var tree = new FakeNodeSource();
         using var context = new XPathEvaluationContext { TypedDocument = typed };
         context.SetContextItem(XdmItem.FromNode(new XPathNode(attribute ? tree.Attribute : tree.Element)));
-        return XPathExpression.Compile(expression, XPathStaticContext.Default).Evaluate(context);
+        var compiled = version is { } v
+            ? XPathExpression
+                .TryCompile(expression, TypeFixture.Statics.ToBuilder().WithVersion(v).Build(), XPathEngine.AllSlots)
+                .Expression!
+            : XPathExpression.Compile(expression);
+        return compiled.Evaluate(context);
     }
 
     private static FakeTypedDocument Integer(long value) =>
@@ -113,6 +124,25 @@ public class TypedDocumentContextTests
         await Assert
             .That(Run(". instance of element(*, xs:string)", typed)[0].TryGetBoolean(out var no) && no)
             .IsFalse();
+    }
+
+    [Test]
+    public async Task InstanceOf_NumericElementTest_MatchesAMemberOfTheUnion()
+    {
+        var typed = Integer(1);
+
+        await Assert
+            .That(
+                Run(". instance of element(*, xs:numeric)", typed, version: XPathVersion.V31)[0]
+                    .TryGetBoolean(out var yes) && yes
+            )
+            .IsTrue();
+        await Assert
+            .That(
+                Run(". instance of element(*, xs:numeric?)", typed, version: XPathVersion.V31)[0]
+                    .TryGetBoolean(out var nillable) && nillable
+            )
+            .IsTrue();
     }
 
     [Test]
