@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.Globals;
+﻿namespace NetEvolve.Schemas.Schematron.Xslt.Globals;
 
 using System;
 using System.Collections.Generic;
@@ -110,7 +110,7 @@ internal static class XsltGlobalCompile
         executable = new XsltGlobalDeclaration(
             name,
             new GlobalDeclaration(
-                written,
+                VariableKey.Of(name.NamespaceName, name.LocalName),
                 value,
                 declared,
                 isParameter,
