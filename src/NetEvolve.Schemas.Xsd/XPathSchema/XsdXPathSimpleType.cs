@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.XPathSchema;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -42,6 +43,36 @@ internal sealed class XsdXPathSimpleType : IXPathSchemaType
     /// <remarks>A list or union type derives from <c>xs:anySimpleType</c>; an anonymous base type has no name and reports it too.</remarks>
     public XPathQName BaseTypeName =>
         _definition.BaseType is { IsAnonymous: false } baseType ? baseType.Name : AnySimpleType;
+
+    /// <inheritdoc />
+    /// <remarks>Limitation: an anonymous item type has no name that the XPath engine could look up, so the list type is not in scope there.</remarks>
+    public XPathQName? ItemTypeName =>
+        _definition is { Variety: DatatypeVariety.List, ItemType: { IsAnonymous: false } item } ? item.Name : null;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Limitation: an anonymous member type has no name that the XPath engine could look up, so the union type is not in scope there; the
+    /// name of an anonymous member is the default name, which the provider does not define.
+    /// </remarks>
+    public IReadOnlyList<XPathQName> MemberTypeNames
+    {
+        get
+        {
+            if (_definition.Variety != DatatypeVariety.Union)
+            {
+                return [];
+            }
+
+            var members = _definition.MemberTypes;
+            var names = new XPathQName[members.Count];
+            for (var i = 0; i < names.Length; i++)
+            {
+                names[i] = members[i].Name;
+            }
+
+            return names;
+        }
+    }
 
     /// <inheritdoc />
     public bool TryValidate(string lexical, out string normalized)

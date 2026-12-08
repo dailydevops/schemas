@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Schema;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -33,7 +34,83 @@ internal sealed class FakeSchemaProvider : IXPathSchemaProvider
             (text, _) => Regex.IsMatch(text, "^[A-Z]{3}$", RegexOptions.None, TimeSpan.FromSeconds(1)),
             collapse: true
         ),
-        [new XPathQName(Ns, "Codes")] = new("Codes", "string", Xs, XPathSchemaTypeVariety.List, (_, _) => true),
+        [new XPathQName(Ns, "Codes")] = new(
+            "Codes",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.List,
+            (text, _) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(IsCode),
+            collapse: true,
+            itemType: new XPathQName(Ns, "Code")
+        ),
+        // A list of percent values with a facet on the whole list: at most three items.
+        [new XPathQName(Ns, "Percents")] = new(
+            "Percents",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.List,
+            (text, _) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length <= 3,
+            collapse: true,
+            itemType: new XPathQName(Ns, "Percent")
+        ),
+        [new XPathQName(Ns, "Either")] = new(
+            "Either",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (text, _) =>
+                IsCode(text)
+                || (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v <= 100),
+            members: [new XPathQName(Ns, "Percent"), new XPathQName(Ns, "Code")]
+        ),
+        [new XPathQName(Ns, "IntFirst")] = new(
+            "IntFirst",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (_, _) => true,
+            members: [new XPathQName(Xs, "integer"), new XPathQName(Xs, "string")]
+        ),
+        [new XPathQName(Ns, "StrFirst")] = new(
+            "StrFirst",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (_, _) => true,
+            members: [new XPathQName(Xs, "string"), new XPathQName(Xs, "integer")]
+        ),
+        [new XPathQName(Ns, "Nested")] = new(
+            "Nested",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (_, _) => true,
+            members: [new XPathQName(Ns, "Either"), new XPathQName(Xs, "boolean")]
+        ),
+        [new XPathQName(Ns, "BadList")] = new(
+            "BadList",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.List,
+            (_, _) => true,
+            itemType: new XPathQName(Ns, "Missing")
+        ),
+        [new XPathQName(Ns, "BadUnion")] = new(
+            "BadUnion",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (_, _) => true,
+            members: [new XPathQName(Ns, "Percent"), new XPathQName(Ns, "Missing")]
+        ),
+        [new XPathQName(Ns, "LoopUnion")] = new(
+            "LoopUnion",
+            "anySimpleType",
+            Xs,
+            XPathSchemaTypeVariety.Union,
+            (_, _) => true,
+            members: [new XPathQName(Ns, "LoopUnion")]
+        ),
         [new XPathQName(Ns, "Loop")] = new("Loop", "Loop", Ns, XPathSchemaTypeVariety.Atomic, (_, _) => true),
     };
 
@@ -50,6 +127,9 @@ internal sealed class FakeSchemaProvider : IXPathSchemaProvider
         [new XPathQName(Ns, "loopA")] = new("loopA", "Percent", head: "loopB"),
         [new XPathQName(Ns, "loopB")] = new("loopB", "Percent", head: "loopA"),
     };
+
+    private static bool IsCode(string text) =>
+        Regex.IsMatch(text, "^[A-Z]{3}$", RegexOptions.None, TimeSpan.FromSeconds(1));
 
     public int Lookups { get; private set; }
 
@@ -107,7 +187,9 @@ internal sealed class FakeSchemaProvider : IXPathSchemaProvider
         string baseNamespace,
         XPathSchemaTypeVariety variety,
         Func<string, object?, bool> valid,
-        bool collapse = false
+        bool collapse = false,
+        XPathQName? itemType = null,
+        XPathQName[]? members = null
     ) : IXPathSchemaType
     {
         public XPathQName Name { get; } = new(Ns, local);
@@ -115,6 +197,10 @@ internal sealed class FakeSchemaProvider : IXPathSchemaProvider
         public XPathSchemaTypeVariety Variety => variety;
 
         public XPathQName BaseTypeName { get; } = new(baseNamespace, baseLocal);
+
+        public XPathQName? ItemTypeName { get; } = itemType;
+
+        public IReadOnlyList<XPathQName> MemberTypeNames { get; } = members ?? [];
 
         public bool TryValidate(string lexical, out string normalized)
         {

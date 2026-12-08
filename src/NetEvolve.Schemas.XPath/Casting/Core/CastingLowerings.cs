@@ -58,7 +58,7 @@ internal static class CastingLowerings
                     node.Type.AllowsEmpty,
                     table,
                     node.Location,
-                    NamespacesFor(node.Operand, context.StaticContext, table, user?.BuiltIn ?? target),
+                    NamespacesFor(node.Operand, context.StaticContext, table, target, user),
                     user
                 );
             }
@@ -83,7 +83,7 @@ internal static class CastingLowerings
                     target,
                     node.Type.AllowsEmpty,
                     table,
-                    NamespacesFor(node.Operand, context.StaticContext, table, user?.BuiltIn ?? target),
+                    NamespacesFor(node.Operand, context.StaticContext, table, target, user),
                     user
                 );
             }
@@ -95,6 +95,7 @@ internal static class CastingLowerings
     /// <param name="statics">The static context.</param>
     /// <param name="table">The casting table.</param>
     /// <param name="target">The target type.</param>
+    /// <param name="user">The cast to a type of a schema provider, <see langword="null"/> for a built-in target; it decides when it is given.</param>
     /// <returns>
     /// <see langword="null"/> when the cast does not depend on the namespaces, and when XPath 2.0 does not let the operand be cast from its lexical form:
     /// there only a string literal is cast to <c>xs:QName</c> (Functions and Operators, 17.1.1), so any other string or untyped operand is XPTY0004.
@@ -105,14 +106,15 @@ internal static class CastingLowerings
         Expression operand,
         XPathStaticContext statics,
         CastingTable table,
-        XdmTypeId target
+        XdmTypeId target,
+        SchemaTypeCast? user = null
     )
     {
         ArgumentNullException.ThrowIfNull(operand);
         ArgumentNullException.ThrowIfNull(statics);
         ArgumentNullException.ThrowIfNull(table);
 
-        if (!table.IsNamespaceSensitive(target))
+        if (!(user?.IsNamespaceSensitive() ?? table.IsNamespaceSensitive(target)))
         {
             return null;
         }

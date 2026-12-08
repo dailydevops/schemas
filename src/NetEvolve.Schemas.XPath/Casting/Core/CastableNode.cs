@@ -18,7 +18,7 @@ internal sealed class CastableNode : ExecutableNode
     private readonly bool _allowsEmpty;
     private readonly CastingTable _table;
     private readonly INamespaceContext? _namespaces;
-    private readonly UserAtomicCast? _user;
+    private readonly SchemaTypeCast? _user;
     private readonly bool _numeric;
 
     /// <summary>Initializes a new instance of the <see cref="CastableNode"/> class.</summary>
@@ -27,7 +27,7 @@ internal sealed class CastableNode : ExecutableNode
     /// <param name="allowsEmpty">Whether the optional marker is present.</param>
     /// <param name="table">The casting table.</param>
     /// <param name="namespaces">The namespaces that resolve the prefix of a lexical form, <see langword="null"/> when the operand may not be cast from its lexical form.</param>
-    /// <param name="user">The cast to a user-defined type of a schema provider, <see langword="null"/> for a built-in target.</param>
+    /// <param name="user">The cast to a type of a schema provider (atomic, list, or union), <see langword="null"/> for a built-in target.</param>
     /// <param name="numeric">Whether the target is the union type <c>xs:numeric</c> (see <see cref="NumericCast"/>); <paramref name="target"/> is then ignored.</param>
     /// <exception cref="System.ArgumentNullException"><paramref name="operand"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="target"/> is <see langword="default"/>.</exception>
@@ -37,7 +37,7 @@ internal sealed class CastableNode : ExecutableNode
         bool allowsEmpty,
         CastingTable table,
         INamespaceContext? namespaces = null,
-        UserAtomicCast? user = null,
+        SchemaTypeCast? user = null,
         bool numeric = false
     )
     {
@@ -74,9 +74,11 @@ internal sealed class CastableNode : ExecutableNode
     }
 
     private bool Castable(in XdmItem source) =>
-        (
-            _numeric ? NumericCast.TryCast(_table, in source, out _)
-            : _user is null ? _table.TryCast(in source, _target, _namespaces, out _)
-            : _user.TryCast(in source, _namespaces, out _)
-        ) == CastStatus.Ok;
+        _user is not null
+            ? _user.TryCast(in source, _namespaces, out _) == CastStatus.Ok
+            : (
+                _numeric
+                    ? NumericCast.TryCast(_table, in source, out _)
+                    : _table.TryCast(in source, _target, _namespaces, out _)
+            ) == CastStatus.Ok;
 }

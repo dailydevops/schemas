@@ -175,7 +175,7 @@ Here `found` is `true`, `annotation.Validity` is `XsdValidity.Valid`, and the de
 
 ### Schema-aware XPath
 
-`ToXPathSchemaProvider()` exposes the named simple types of the compiled schema as an `IXPathSchemaProvider`, so the user-defined atomic types of the XSD work in `cast as`, `castable as`, `instance of`, and as constructor functions. The provider holds the schema set and the datatype assessor only, so it stays collectable with the validator, and every call for the same validator returns the same instance. Register it with `XPathStaticContext.Builder.WithSchemaProvider`.
+`ToXPathSchemaProvider()` exposes the named simple types of the compiled schema as an `IXPathSchemaProvider`, so the user-defined atomic types of the XSD work in `cast as`, `castable as`, `instance of`, and as constructor functions, and its list and union types work in `cast as`, `castable as`, and `instance of` (a list reports its item type name, a union its member type names in declaration order; a list or union that has an anonymous item or member type is not in scope, and neither has a constructor function). The provider holds the schema set and the datatype assessor only, so it stays collectable with the validator, and every call for the same validator returns the same instance. Register it with `XPathStaticContext.Builder.WithSchemaProvider`.
 
 `ValidateAndQuery` validates a loaded tree and, when the instance is valid, evaluates an XPath 2.0 expression against the annotated tree with the provider registered. An invalid instance is not queried: `IsEvaluated` is `false` and `Value` is empty. The static context argument carries the namespace prefixes of the expression.
 
