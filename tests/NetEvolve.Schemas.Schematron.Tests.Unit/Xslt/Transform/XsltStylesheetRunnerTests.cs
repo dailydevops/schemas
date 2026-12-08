@@ -317,6 +317,27 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task InitialMode_WithInitialTemplate_IsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet("<xsl:template name=\"t\"/>"))),
+                            ("initial-mode", Text("m")),
+                            ("initial-template", Text("t"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
     public async Task StylesheetLocation_LoadsThroughTheResolverOfTheContext()
     {
         var resolver = new InMemoryResourceResolver().Add(
