@@ -5,7 +5,7 @@ fn-error/K-ErrorFunc-4	spec XQ10 XP20 XQ30 XP30: applies to another XPath versio
 fn-format-number/numberformat128	spec XQ30 XP30: applies to another XPath version	
 fn-local-name-from-QName/LocalNameFromQNameFunc015	spec XQ10 XP20: applies to another XPath version	
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015	spec XQ10 XP20: applies to another XPath version	
-fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version	
 fn-nilled/K-NilledFunc-1	spec XP20 XQ10: applies to another XPath version	
 fn-node-name/K-NodeNameFunc-1	spec XP20 XQ10: applies to another XPath version	
 fn-round/K-RoundFunc-2	spec XP20 XQ10: applies to another XPath version	

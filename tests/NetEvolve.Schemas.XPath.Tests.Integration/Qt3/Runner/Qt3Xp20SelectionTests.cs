@@ -73,7 +73,7 @@ public class Qt3Xp20SelectionTests
         var selection = await Qt3Suite.GetSelectionAsync(cancellationToken);
         var all = string.Join(';', selection.Excluded.Select(e => e.Reason));
 
-        await Assert.That(all).Contains("feature schemaImport");
+        await Assert.That(all).Contains("feature staticTyping");
         await Assert.That(all).Contains("feature namespace-axis");
         await Assert.That(all).Contains("xml-version 1.1");
     }

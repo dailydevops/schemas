@@ -14,6 +14,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.Xsd;
 using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QName;
 
 /// <summary>
@@ -31,7 +32,8 @@ using QName = NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static.QN
 /// Limitations: the prefixes <c>xs</c>, <c>xsi</c>, <c>fn</c>, <c>math</c>, <c>map</c> and <c>array</c> are declared in every static context, the implicit timezone and the
 /// clock are the defaults of the library, and the static base URI is absent unless the environment gives one, so that a result never
 /// depends on the checkout path. Source documents are loaded with their internal document type declaration processed and are not
-/// validated.
+/// validated unless the environment declares a schema and the source a <c>validation</c>. The schemas are XSD 1.0, are registered through the provider of the
+/// validator, and only the document of the context item supplies type annotations, because an evaluation holds one typed document.
 /// </para>
 /// </remarks>
 internal sealed class Qt3Engine : IQt3Engine
@@ -50,6 +52,7 @@ internal sealed class Qt3Engine : IQt3Engine
     private readonly bool _staticTyping;
     private readonly Qt3EnvironmentCatalog _environments;
     private readonly ConcurrentDictionary<string, Lazy<XmlDocumentTree>> _documents = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Lazy<IXsdValidator>> _validators = new(StringComparer.Ordinal);
 
     /// <summary>Initializes a new instance of the <see cref="Qt3Engine"/> class.</summary>
     /// <param name="suiteRoot">The directory of the QT3 suite, <c>catalog.xml</c> inside.</param>
@@ -134,8 +137,10 @@ internal sealed class Qt3Engine : IQt3Engine
         }
         var query = testCase.QueryFile is null ? testCase.Query : File.ReadAllText(testCase.QueryFile);
 
+        var provider = SchemaProvider(environment);
         var statics = Statics(
             environment,
+            provider,
             hasResult: testCase.ResultVariable is not null,
             compatibility: testCase.Dependencies.Any(d =>
                 d is { Satisfied: true, Type: "feature", Value: "xpath-1.0-compatibility" }
@@ -168,7 +173,7 @@ internal sealed class Qt3Engine : IQt3Engine
                 context.DefaultCollection = collection.ContextUri;
             }
         }
-        var variables = Bind(environment, context);
+        var variables = Bind(environment, provider, context);
         if (testCase.ResultVariable is { } items)
         {
             var sequence = new XdmItem[items.Count];
@@ -199,10 +204,16 @@ internal sealed class Qt3Engine : IQt3Engine
         return XPathExpression.TryCompile(query, builder.Build(), XPathEngine.AllSlots);
     }
 
-    private static XPathStaticContext Statics(Qt3Environment environment, bool hasResult, bool compatibility = false)
+    private static XPathStaticContext Statics(
+        Qt3Environment environment,
+        IXPathSchemaProvider? provider,
+        bool hasResult,
+        bool compatibility = false
+    )
     {
         var builder = XPathStaticContext
             .Default.ToBuilder()
+            .WithSchemaProvider(provider)
             .WithXPath10Compatibility(compatibility)
             .WithNamespace("xs", "http://www.w3.org/2001/XMLSchema")
             .WithNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
@@ -236,12 +247,16 @@ internal sealed class Qt3Engine : IQt3Engine
     }
 
     // The sources bind the context item and the variables; the parameters are then evaluated with that context item, before any variable is set.
-    private List<(XPathQName Name, XdmSequence Value)> Bind(Qt3Environment environment, XPathEvaluationContext context)
+    private List<(XPathQName Name, XdmSequence Value)> Bind(
+        Qt3Environment environment,
+        IXPathSchemaProvider? provider,
+        XPathEvaluationContext context
+    )
     {
         var variables = new List<(XPathQName, XdmSequence)>();
         foreach (var source in environment.Sources)
         {
-            var document = XdmItem.FromNode(new XPathNode(LoadOrThrow(source).Document));
+            var document = XdmItem.FromNode(new XPathNode(LoadOrThrow(source, environment, context).Document));
             if (string.Equals(source.Role, ".", StringComparison.Ordinal))
             {
                 context.SetContextItem(document);
@@ -252,7 +267,7 @@ internal sealed class Qt3Engine : IQt3Engine
             }
         }
 
-        var statics = Statics(environment, hasResult: false);
+        var statics = Statics(environment, provider, hasResult: false);
         foreach (var parameter in environment.Params)
         {
             if (parameter.Select is not null)
@@ -264,17 +279,60 @@ internal sealed class Qt3Engine : IQt3Engine
         return variables;
     }
 
-    private XmlDocumentTree LoadOrThrow(Qt3Source source)
+    private XmlDocumentTree LoadOrThrow(Qt3Source source, Qt3Environment environment, XPathEvaluationContext context)
     {
         try
         {
-            return Load(source);
+            var tree = Load(source);
+            return source.Validation is "strict" or "lax" && environment.Schemas.Count > 0
+                ? Validate(tree, source, environment, context)
+                : tree;
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             throw new InvalidDataException($"The source document {source.File} did not load.", exception);
         }
     }
+
+    // A strict or lax source is validated against the schemas of its environment; an invalid one is no document of the case, so the case is not bound.
+    private XmlDocumentTree Validate(
+        XmlDocumentTree tree,
+        Qt3Source source,
+        Qt3Environment environment,
+        XPathEvaluationContext context
+    )
+    {
+        var result = GetValidator(environment).ValidateTree(tree);
+        if (!result.Result.IsValid)
+        {
+            throw new InvalidDataException($"The source document {source.File} is not valid against its schemas.");
+        }
+
+        if (string.Equals(source.Role, ".", StringComparison.Ordinal))
+        {
+            context.TypedDocument = result;
+        }
+        return result.Document;
+    }
+
+    private IXPathSchemaProvider? SchemaProvider(Qt3Environment environment) =>
+        environment.Schemas.Count == 0 ? null : GetValidator(environment).ToXPathSchemaProvider();
+
+    private IXsdValidator GetValidator(Qt3Environment environment) =>
+        _validators
+            .GetOrAdd(string.Join("\n", environment.Schemas.Select(static s => s.File)), key => new Lazy<IXsdValidator>(
+                () =>
+                {
+                    var builder = SchemaValidator.ForXsd();
+                    foreach (var schema in environment.Schemas)
+                    {
+                        _ = builder.AddSchema(File.ReadAllBytes(schema.File), new Uri(schema.File).AbsoluteUri);
+                    }
+                    return builder.Build();
+                },
+                LazyThreadSafetyMode.ExecutionAndPublication
+            ))
+            .Value;
 
     private XmlDocumentTree Load(Qt3Source source) =>
         _documents
