@@ -114,6 +114,15 @@ public class TypedDocumentContextTests
     }
 
     [Test]
+    public async Task Nilled_NilledElement_ReturnsTrue()
+    {
+        var typed = new FakeTypedDocument(XdmTypeId.XsInteger, XdmSequence.Empty, nilled: true);
+
+        await Assert.That(Run("fn:nilled(.)", typed)[0].TryGetBoolean(out var value) && value).IsTrue();
+        await Assert.That(Run("fn:nilled(.)", Integer(1))[0].TryGetBoolean(out var plain) && plain).IsFalse();
+    }
+
+    [Test]
     public async Task InstanceOf_AnnotatedElement_UsesTheAnnotatedType()
     {
         var typed = Integer(1);

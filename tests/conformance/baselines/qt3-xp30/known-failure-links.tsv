@@ -1,6 +1,5 @@
 fn-analyze-string/analyzeString-020	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
 fn-analyze-string/analyzeString-021	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
-fn-nilled/fn-nilled-37	#2477	Validated elements with xsi:nil true are not reported as nilled.
 fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-007	#2296	The "empty" QT3 environment has no static base URI, so static-base-uri() and base-uri(parse-xml(...)) are both empty and the comparison is not true.
