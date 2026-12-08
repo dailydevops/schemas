@@ -44,7 +44,11 @@ internal static class StringDatatypes
 
         public DatatypeError Check(ReadOnlySpan<char> normalized, XsdVersion version, out int errorOffset)
         {
-            errorOffset = XmlCharClass.IndexOfNonChar(normalized);
+            // XSD 1.1 takes the Char production of XML 1.1; the reader still rejects such a control in an instance that declares XML 1.0.
+            errorOffset =
+                version == XsdVersion.V11
+                    ? XmlCharClass.IndexOfNonChar11(normalized)
+                    : XmlCharClass.IndexOfNonChar(normalized);
             if (errorOffset >= 0)
             {
                 return DatatypeError.InvalidCharacter;

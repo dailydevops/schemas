@@ -95,6 +95,21 @@ public class StringDatatypesTests
     }
 
     [Test]
+    [Arguments("string")]
+    [Arguments("normalizedString")]
+    [Arguments("token")]
+    public async Task Strings_Xsd11_AcceptAControlThatXml11Allows(string name)
+    {
+        var xsd10 = Get<XsdString>(name);
+        var xsd11 = Get<XsdString>(name, XsdVersion.V11);
+
+        await Assert.That(xsd10.Validate("a\u0007b").IsValid).IsFalse();
+        await Assert.That(xsd11.Validate("a\u0007b").IsValid).IsTrue();
+        await Assert.That(xsd11.Validate("a\u0000b").IsValid).IsFalse();
+        await Assert.That(xsd11.Validate("\uFFFE").IsValid).IsFalse();
+    }
+
+    [Test]
     public async Task Strings_AcceptTheEmptyString() =>
         await Assert.That(Get<XsdString>("string").Parse(string.Empty).Success).IsTrue();
 
