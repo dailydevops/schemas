@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Benchmarks.Xml.Pipeline;
 
 using System.Text;
+using System.Xml.Linq;
 using BenchmarkDotNet.Attributes;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -9,7 +10,7 @@ using NetEvolve.Schemas.Xml.Model.Loading;
 /// <summary>
 /// Loads of the pipeline corpus declared <c>version="1.1"</c>: plain, with NEL and LINE SEPARATOR line ends, and with
 /// character references to restricted characters. The 1.0 targets of <see cref="DocumentLoadBenchmarks"/> and
-/// <see cref="StreamLoadBenchmarks"/> are the reference; <c>System.Xml</c> reads no XML 1.1, so there is no baseline method.
+/// <see cref="StreamLoadBenchmarks"/> are the reference; <c>System.Xml</c> reads no XML 1.1, so the baseline loads the 1.0 corpus with <c>XDocument.Load</c>.
 /// </summary>
 #pragma warning disable CA1515 // BenchmarkDotNet requires public benchmark classes
 public class Xml11LoadBenchmarks
@@ -17,6 +18,7 @@ public class Xml11LoadBenchmarks
 {
     private static readonly XmlReaderOptions Options = XmlReaderOptions.Default.WithXml11Processing(true);
 
+    private readonly byte[] _reference = PipelineBenchmarkInput.Document;
     private readonly byte[] _plain = Variant(static t => t);
     private readonly byte[] _lineEnds = Variant(static t =>
         t.Replace("</description>", $"{(char)0x85}x{(char)0x2028}y</description>", StringComparison.Ordinal)
@@ -44,6 +46,15 @@ public class Xml11LoadBenchmarks
                 throw new InvalidOperationException("The document is not read as XML 1.1.");
             }
         }
+    }
+
+    /// <summary>Baseline: <c>XDocument.Load</c> reads the 1.0 corpus, the same infoset without the 1.1 declaration.</summary>
+    /// <returns>The document.</returns>
+    [Benchmark(Baseline = true)]
+    public XDocument LoadDocument11SystemXml()
+    {
+        using var stream = new MemoryStream(_reference, writable: false);
+        return XDocument.Load(stream);
     }
 
     /// <summary>Loads the plain 1.1 document from a span.</summary>
