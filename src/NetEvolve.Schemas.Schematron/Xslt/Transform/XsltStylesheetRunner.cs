@@ -27,6 +27,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -49,7 +50,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, and <c>delivery-format</c>. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
+/// <c>stylesheet-params</c>, <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>, and
+/// <c>delivery-format</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
+/// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>.
 /// </para>
 /// <para>
@@ -58,8 +61,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
 /// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
 /// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents, the
-/// <c>template-params</c>, <c>cache</c>, and <c>post-process</c> options, and the stylesheet parameters whose name has a namespace are not supported; an
-/// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>stylesheet-text</c>, <c>vendor-options</c>,
+/// <c>cache</c>, and <c>post-process</c> options, and the stylesheet parameters whose name has a namespace are not supported; an
+/// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
 /// and <c>xslt-version</c> are read as no-ops.
 /// </para>
 /// </remarks>
@@ -346,7 +349,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         );
         _ = events;
         _ = document;
-        if (run is not IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Templates: { } caller } })
+        if (run is not IXsltFunctionRun { FunctionCalls: XsltFunctionHost { Templates: { } caller } host })
         {
             problems.Add(
                 new SchematronProblem(
@@ -372,7 +375,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         var frame = new XsltFrame(run, cancellationToken) { Focus = focus };
         var items = new ItemSequenceSink(names);
-        var entry = new EntryExecutable(request, caller, tables.Templates);
+        var entry = new EntryExecutable(request, caller, tables.Templates, host);
         var status =
             request.Delivery == DeliveryFormat.Raw
                 ? entry.TryExecute(frame, items)
@@ -397,17 +400,30 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         private readonly Request _request;
         private readonly XsltTemplateCaller _caller;
         private readonly XsltTemplateTable _table;
+        private readonly XsltFunctionHost _host;
 
-        internal EntryExecutable(Request request, XsltTemplateCaller caller, XsltTemplateTable table)
+        internal EntryExecutable(
+            Request request,
+            XsltTemplateCaller caller,
+            XsltTemplateTable table,
+            XsltFunctionHost host
+        )
         {
             _request = request;
             _caller = caller;
             _table = table;
+            _host = host;
         }
 
         internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
         {
             var location = default(DocumentLocation);
+            if (_request.InitialFunction is { } functionName)
+            {
+                return CallFunction(functionName, frame, sink);
+            }
+
+            var arguments = _request.TemplateArguments();
             if (_request.InitialTemplate is { } name)
             {
                 if (!_table.TryGet(in name, out var template))
@@ -422,13 +438,42 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                     );
                 }
 
-                return _caller.TryCall(template, frame, sink, []);
+                return _caller.TryCall(template, frame, sink, arguments);
             }
 
             var node = _request.SourceNode!.Value;
             using var items = new ItemBuffer(1);
             items.Item(XdmItem.FromNode(in node));
-            return _caller.TryApply(frame, sink, items, null, [], location, _request.InitialMode);
+            return _caller.TryApply(frame, sink, items, null, arguments, location, _request.InitialMode);
+        }
+
+        private QueryStatus CallFunction(XPathQName name, XsltFrame frame, ISequenceSink sink)
+        {
+            var members = _request.FunctionParams!;
+            if (!_host.Table.TryGet(in name, members.Length, out var function))
+            {
+                return frame.Fail(
+                    new SchematronProblem(
+                        SchematronDiagnosticCodes.EvaluationFailed,
+                        $"The stylesheet has no function '{name.LocalName}' with {members.Length} parameters (XTDE0041).",
+                        default,
+                        "XTDE0041"
+                    )
+                );
+            }
+
+            if (_host.Caller.TryCall(function, members, out var result) == QueryStatus.Problem)
+            {
+                return frame.Fail(_host.Caller.GetProblem());
+            }
+
+            for (var i = 0; i < result.Count; i++)
+            {
+                var item = result[i];
+                sink.Item(in item);
+            }
+
+            return QueryStatus.Ok;
         }
     }
 
@@ -467,6 +512,18 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal DeliveryFormat Delivery { get; private set; }
 
+        internal bool HasInitialMode { get; private set; }
+
+        internal XPathQName? InitialFunction { get; private set; }
+
+        internal XdmSequence[]? FunctionParams { get; private set; }
+
+        internal List<XsltTemplateArgument> TemplateParams { get; } = [];
+
+        internal List<XsltTemplateArgument> TunnelParams { get; } = [];
+
+        internal XsltTemplateArgument[] TemplateArguments() => [.. TemplateParams, .. TunnelParams];
+
         internal List<KeyValuePair<string, XdmSequence>> Parameters { get; } = [];
 
         internal static Request Read(XdmMap map)
@@ -493,6 +550,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         break;
                     case "initial-mode":
                         request.InitialMode = XsltModes.KeyOf(ReadName(key, in value));
+                        request.HasInitialMode = true;
                         break;
                     case "initial-template":
                         request.InitialTemplate = ReadName(key, in value);
@@ -507,6 +565,21 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                                 "The delivery format must be 'document', 'serialized', or 'raw'."
                             ),
                         };
+                        break;
+                    case "stylesheet-text":
+                        request.StylesheetNode = ParseText(ReadString(key, in value));
+                        break;
+                    case "initial-function":
+                        request.InitialFunction = ReadName(key, in value);
+                        break;
+                    case "function-params":
+                        request.FunctionParams = ReadArray(key, in value);
+                        break;
+                    case "template-params":
+                        request.ReadTemplateParams(key, in value, tunnel: false);
+                        break;
+                    case "tunnel-params":
+                        request.ReadTemplateParams(key, in value, tunnel: true);
                         break;
                     case "stylesheet-params":
                         request.ReadParameters(in value);
@@ -525,14 +598,66 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             if (StylesheetLocation is null == StylesheetNode is null)
             {
                 throw TransformErrors.InvalidOptions(
-                    "Exactly one of the options 'stylesheet-location' and 'stylesheet-node' is required."
+                    "Exactly one of the options 'stylesheet-location', 'stylesheet-node', and 'stylesheet-text' is required."
                 );
             }
 
-            if (InitialTemplate is null && SourceNode is null)
+            if (HasInitialMode && InitialTemplate is not null)
             {
                 throw TransformErrors.InvalidOptions(
-                    "One of the options 'source-node' and 'initial-template' is required."
+                    "The options 'initial-mode' and 'initial-template' are mutually exclusive."
+                );
+            }
+
+            if (InitialFunction is not null)
+            {
+                if (InitialTemplate is not null || FunctionParams is null)
+                {
+                    throw TransformErrors.InvalidOptions(
+                        "The option 'initial-function' needs 'function-params' and excludes 'initial-template'."
+                    );
+                }
+            }
+            else if (InitialTemplate is null && SourceNode is null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "One of the options 'source-node', 'initial-template', and 'initial-function' is required."
+                );
+            }
+        }
+
+        private static XPathNode ParseText(string text)
+        {
+            try
+            {
+                return new XPathNode(XmlDocumentLoader.Load(text.AsSpan()).Document);
+            }
+            catch (XmlParseException failure)
+            {
+                throw TransformErrors.InvalidOptions(
+                    $"The option 'stylesheet-text' is not well-formed: {failure.Message}"
+                );
+            }
+        }
+
+        private static XdmSequence[] ReadArray(string key, in XdmSequence value) =>
+            XdmArrayMembers.TryRead(in value, out var members)
+                ? members
+                : throw TransformErrors.InvalidOptions($"The option '{key}' must be an array.");
+
+        private void ReadTemplateParams(string key, in XdmSequence value, bool tunnel)
+        {
+            if (!XdmMap.TryRead(in value, out var map))
+            {
+                throw TransformErrors.InvalidOptions($"The option '{key}' must be a map.");
+            }
+
+            var target = tunnel ? TunnelParams : TemplateParams;
+            foreach (var entry in map!.Entries())
+            {
+                var name = ReadName(key, XdmSequence.Create(entry.Key));
+                target.Add(
+                    new XsltTemplateArgument(VariableKey.Of(name.NamespaceName, name.LocalName), tunnel, entry.Value)
                 );
             }
         }

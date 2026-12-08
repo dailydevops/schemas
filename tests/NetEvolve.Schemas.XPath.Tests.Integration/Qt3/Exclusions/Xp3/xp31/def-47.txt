@@ -45,17 +45,8 @@ fn-transform/fn-transform-48	case fn-transform/fn-transform-48: fn:transform: DE
 fn-transform/fn-transform-50	case fn-transform/fn-transform-50: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-51	case fn-transform/fn-transform-51: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-52	case fn-transform/fn-transform-52: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-53	case fn-transform/fn-transform-53: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-54	case fn-transform/fn-transform-54: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-55	case fn-transform/fn-transform-55: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-56	case fn-transform/fn-transform-56: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-57	case fn-transform/fn-transform-57: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-58	case fn-transform/fn-transform-58: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-60	case fn-transform/fn-transform-60: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-61	case fn-transform/fn-transform-61: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-62	case fn-transform/fn-transform-62: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-63	case fn-transform/fn-transform-63: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-64	case fn-transform/fn-transform-64: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-65	case fn-transform/fn-transform-65: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-66	case fn-transform/fn-transform-66: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-67	case fn-transform/fn-transform-67: fn:transform: DEF-47 (#59)	DEF-47
@@ -65,6 +56,7 @@ fn-transform/fn-transform-71	case fn-transform/fn-transform-71: fn:transform: DE
 fn-transform/fn-transform-72	case fn-transform/fn-transform-72: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-73	case fn-transform/fn-transform-73: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-74	case fn-transform/fn-transform-74: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-75	case fn-transform/fn-transform-75: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-76	case fn-transform/fn-transform-76: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-77	case fn-transform/fn-transform-77: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-78	case fn-transform/fn-transform-78: fn:transform: DEF-47 (#59)	DEF-47
