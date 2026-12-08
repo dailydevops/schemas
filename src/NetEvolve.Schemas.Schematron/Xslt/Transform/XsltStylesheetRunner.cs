@@ -33,6 +33,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -51,16 +52,18 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
 /// <c>stylesheet-params</c>, <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>, and
-/// <c>delivery-format</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
+/// <c>delivery-format</c>, and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
-/// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>.
+/// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
+/// <c>href</c> resolved against <c>base-output-uri</c> (an absolute <c>href</c> needs no base; a relative one without a base is FOXT0002, the
+/// same URI twice is FOXT0003), delivered as a document node, or as a string for <c>serialized</c>.
 /// </para>
 /// <para>
 /// The delivery format <c>serialized</c> writes the result document with the unnamed <c>xsl:output</c> declarations of the principal
 /// stylesheet module (a later declaration overrides the attributes of an earlier one; the default is the xml method with an XML declaration).
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
 /// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
-/// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents are not supported;
+/// <c>serialization-params</c> option are not applied. Limitations:
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
@@ -96,17 +99,47 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var problems = new Problems();
         var compiled = Compile(request, resolver, problems, context.CancellationToken)
             ?? throw TransformErrors.Failed(problems.Describe("The stylesheet did not compile"));
-        var output = Run(request, compiled, resolver, context, problems)
+        var secondary = new ResultDocuments();
+        var output = Run(request, compiled, resolver, context, problems, secondary)
             ?? throw TransformErrors.Failed(problems.Describe("The transformation failed"));
-        if (request.Delivery == DeliveryFormat.Serialized)
+        var parameters = SerializationParameters.Read(compiled.OutputParameters.ToSequence());
+        var result = XdmMap.Empty.Put(XdmItem.FromString(OutputKey), Deliver(request, output, parameters, context));
+        foreach (var (href, document) in secondary.Items)
         {
-            var parameters = SerializationParameters.Read(compiled.OutputParameters.ToSequence());
-            var text = SerializeFunction.SerializeItems(in output, parameters, context.Limits);
-            output = XdmSequence.Create(XdmItem.FromString(text));
+            var key = ResolveOutputUri(href, request.BaseOutputUri);
+            if (key == OutputKey || result.TryGet(XdmItem.FromString(key), out _))
+            {
+                throw TransformErrors.Failed($"Two result documents have the output URI '{key}' (XTDE1490).");
+            }
+
+            result = result.Put(
+                XdmItem.FromString(key),
+                Deliver(request, XdmSequence.Create(document), parameters, context)
+            );
         }
 
-        return XdmMap.Empty.Put(XdmItem.FromString(OutputKey), output).ToSequence();
+        return result.ToSequence();
     }
+
+    private static XdmSequence Deliver(
+        Request request,
+        XdmSequence output,
+        SerializationParameters parameters,
+        XPathEvaluationContext context
+    ) =>
+        request.Delivery == DeliveryFormat.Serialized
+            ? XdmSequence.Create(
+                XdmItem.FromString(SerializeFunction.SerializeItems(in output, parameters, context.Limits))
+            )
+            : output;
+
+    // The key of a secondary result document: href against the base-output-uri option; a relative href without a base has no location (FOXT0002).
+    private static string ResolveOutputUri(string href, string? baseOutputUri) =>
+        href.Length > 0 && ResourceUris.Resolve(href, baseOutputUri, out var absolute) == ResourceUriStatus.Resolved
+            ? absolute!
+            : throw TransformErrors.InvalidOptions(
+                $"The result document '{href}' has no output URI; give 'base-output-uri' or an absolute href."
+            );
 
     private Compiled? Compile(
         Request request,
@@ -153,9 +186,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return null;
         }
 
-        IXsltInstructionRegistry registry = new XsltEvaluateRegistry(
-            XsltRegistryCatalog.Shared.Default,
-            settings.CompileOptions
+        IXsltInstructionRegistry registry = new XsltResultDocumentRegistry(
+            new XsltEvaluateRegistry(XsltRegistryCatalog.Shared.Default, settings.CompileOptions)
         );
         var compiling = new CompilingBinding(XsltDeclarations.WithSignatures(resolved, origin, modules));
         var ok = XsltDeclarations.TryCompileGlobals(origin, modules, compiling, problems, out var globals, registry);
@@ -307,7 +339,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         Compiled compiled,
         IResourceResolver resolver,
         XPathEvaluationContext context,
-        Problems problems
+        Problems problems,
+        ResultDocuments secondary
     )
     {
         var tables = compiled.Tables;
@@ -378,7 +411,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return null;
         }
 
-        var frame = new XsltFrame(run, cancellationToken) { Focus = focus };
+        var frame = new XsltFrame(run, cancellationToken) { Focus = focus, ResultDocuments = secondary };
         var items = new ItemSequenceSink(names);
         var entry = new EntryExecutable(request, caller, tables.Templates, host);
         var status =
@@ -517,6 +550,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal DeliveryFormat Delivery { get; private set; }
 
+        internal string? BaseOutputUri { get; private set; }
+
         internal bool HasInitialMode { get; private set; }
 
         internal XPathQName? InitialFunction { get; private set; }
@@ -570,6 +605,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                                 "The delivery format must be 'document', 'serialized', or 'raw'."
                             ),
                         };
+                        break;
+                    case "base-output-uri":
+                        request.BaseOutputUri = ReadString(key, in value);
                         break;
                     case "stylesheet-text":
                         request._text = ReadString(key, in value);
@@ -767,6 +805,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 )
                 : new XPathQName(string.Empty, text);
         }
+    }
+
+    private sealed class ResultDocuments : IXsltResultDocuments
+    {
+        internal List<(string Href, XdmItem Document)> Items { get; } = [];
+
+        public void Add(string href, XdmItem document) => Items.Add((href, document));
     }
 
     private enum DeliveryFormat

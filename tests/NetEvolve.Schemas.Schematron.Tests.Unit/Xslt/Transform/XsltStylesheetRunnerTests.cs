@@ -1046,6 +1046,90 @@ public class XsltStylesheetRunnerTests
             .That(Run(Stylesheet("<xsl:template match=\"/\"><xsl:message>hi</xsl:message>done</xsl:template>"), "<a/>"))
             .IsEqualTo("done");
 
+    private const string TwoResults =
+        "<xsl:template match=\"/\">main<xsl:result-document href=\"HREF\"><s>one</s></xsl:result-document>"
+        + "<xsl:result-document href=\"two.xml\"><s>two</s></xsl:result-document></xsl:template>";
+
+    private static string Results(string href) => TwoResults.Replace("HREF", href, StringComparison.Ordinal);
+
+    private static XdmMap RunMap(string stylesheet, params (string Key, XdmItem Value)[] more)
+    {
+        var entries = new System.Collections.Generic.List<(string, XdmItem)>
+        {
+            ("stylesheet-node", Node(stylesheet)),
+            ("source-node", Node("<a/>")),
+        };
+        entries.AddRange(more);
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(Options([.. entries]), context);
+        _ = XdmMap.TryRead(in result, out var map);
+        return map!;
+    }
+
+    [Test]
+    public async Task ResultDocument_WithABaseOutputUri_IsAKeyOfTheResultMap()
+    {
+        var map = RunMap(Stylesheet(Results("one.xml")), ("base-output-uri", Text("urn:test:out/")));
+
+        _ = map.TryGet(Text("urn:test:out/one.xml"), out var one);
+        _ = map.TryGet(Text("urn:test:out/two.xml"), out var two);
+        _ = one[0].TryGetNode(out var oneNode);
+        _ = two[0].TryGetNode(out var twoNode);
+        _ = map.TryGet(Text("output"), out var principal);
+        _ = principal[0].TryGetNode(out var principalNode);
+        await Assert
+            .That(oneNode.StringValue() + twoNode.StringValue() + principalNode.StringValue())
+            .IsEqualTo("onetwomain");
+    }
+
+    [Test]
+    public async Task ResultDocument_WithSerializedDelivery_IsAString()
+    {
+        var map = RunMap(
+            Stylesheet(Results("one.xml")),
+            ("base-output-uri", Text("urn:test:out/")),
+            ("delivery-format", Text("serialized"))
+        );
+
+        _ = map.TryGet(Text("urn:test:out/one.xml"), out var one);
+        _ = one[0].TryGetString(out var text);
+        await Assert.That(text).IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-8\"?><s>one</s>");
+    }
+
+    [Test]
+    public async Task ResultDocument_WithAnAbsoluteHrefAndNoBase_UsesTheHref()
+    {
+        var map = RunMap(
+            Stylesheet(Results("urn:test:abs.xml").Replace("two.xml", "urn:test:two.xml", StringComparison.Ordinal))
+        );
+
+        await Assert.That(map.TryGet(Text("urn:test:abs.xml"), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task ResultDocument_WithARelativeHrefAndNoBase_IsFoxt0002() =>
+        await Assert.That(Code(() => RunMapSequence(Stylesheet(Results("one.xml"))))).IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task ResultDocument_WithTheSameUriTwice_FailsWithFoxt0003() =>
+        await Assert
+            .That(
+                Code(() => RunMapSequence(Stylesheet(Results("two.xml")), ("base-output-uri", Text("urn:test:out/"))))
+            )
+            .IsEqualTo("FOXT0003");
+
+    private static XdmSequence RunMapSequence(string stylesheet, params (string Key, XdmItem Value)[] more)
+    {
+        var entries = new System.Collections.Generic.List<(string, XdmItem)>
+        {
+            ("stylesheet-node", Node(stylesheet)),
+            ("source-node", Node("<a/>")),
+        };
+        entries.AddRange(more);
+        using var context = new XPathEvaluationContext();
+        return new XsltStylesheetRunner().Transform(Options([.. entries]), context);
+    }
+
     private static IXPathResourceResolver Wrap(NetEvolve.Schemas.Resources.IResourceResolver resolver) =>
         resolver as IXPathResourceResolver ?? new Adapter(resolver);
 
