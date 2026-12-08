@@ -485,8 +485,8 @@ fn-json-to-xml/json-to-xml-012	spec XP31+ XQ31+: applies to another XPath versio
 fn-json-to-xml/json-to-xml-013	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-014	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-015	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
-fn-json-to-xml/json-to-xml-016	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
-fn-json-to-xml/json-to-xml-017	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52); spec XP31+: applies to another XPath version	DEF-40,DEF-45
+fn-json-to-xml/json-to-xml-016	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-017	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XP31+: applies to another XPath version	DEF-45
 fn-json-to-xml/json-to-xml-018	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-019	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-020	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -506,8 +506,8 @@ fn-json-to-xml/json-to-xml-033	spec XP31+ XQ31+: applies to another XPath versio
 fn-json-to-xml/json-to-xml-034	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-035	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-036	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
-fn-json-to-xml/json-to-xml-037	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52); spec XP31+: applies to another XPath version	DEF-40,DEF-45
-fn-json-to-xml/json-to-xml-038	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52); spec XP31+: applies to another XPath version	DEF-40,DEF-45
+fn-json-to-xml/json-to-xml-037	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XP31+: applies to another XPath version	DEF-45
+fn-json-to-xml/json-to-xml-038	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XP31+: applies to another XPath version	DEF-45
 fn-json-to-xml/json-to-xml-039	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-040	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-041	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -542,7 +542,7 @@ fn-json-to-xml/json-to-xml-error-024	spec XP31+ XQ31+: applies to another XPath 
 fn-json-to-xml/json-to-xml-error-025	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-026	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-027	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-45
-fn-json-to-xml/json-to-xml-error-028	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
+fn-json-to-xml/json-to-xml-error-028	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-029	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-030	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-031	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -555,8 +555,8 @@ fn-json-to-xml/json-to-xml-error-038	spec XP31+ XQ31+: applies to another XPath 
 fn-json-to-xml/json-to-xml-error-039	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-040	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-041	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
-fn-json-to-xml/json-to-xml-error-042	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
-fn-json-to-xml/json-to-xml-error-043	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-45
+fn-json-to-xml/json-to-xml-error-042	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-error-043	spec XP31+ XQ31+: applies to another XPath version; test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-load-xquery-module/fn-load-xquery-module-001	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-002	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-003	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
@@ -595,8 +595,8 @@ fn-load-xquery-module/fn-load-xquery-module-041	spec XP31+ XQ31+: applies to ano
 fn-load-xquery-module/fn-load-xquery-module-042	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-045	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-046	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
-fn-load-xquery-module/fn-load-xquery-module-050	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-48
-fn-load-xquery-module/fn-load-xquery-module-051	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40,DEF-48
+fn-load-xquery-module/fn-load-xquery-module-050	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
+fn-load-xquery-module/fn-load-xquery-module-051	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-060	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-061	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
 fn-load-xquery-module/fn-load-xquery-module-062	spec XP31+ XQ31+: applies to another XPath version; feature fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60); test set fn-load-xquery-module: fn:load-xquery-module: DEF-48 (#60)	DEF-48
@@ -633,7 +633,7 @@ fn-max/fn-max-19	spec XP31+ XQ31+: applies to another XPath version
 fn-min/fn-min-15	spec XP31+ XQ31+: applies to another XPath version	
 fn-min/fn-min-19	spec XP31+ XQ31+: applies to another XPath version	
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015	spec XQ10 XP20: applies to another XPath version	
-fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version	
 fn-nilled/K-NilledFunc-1	spec XP20 XQ10: applies to another XPath version	
 fn-node-name/K-NodeNameFunc-1	spec XP20 XQ10: applies to another XPath version	
 fn-parse-ietf-date/parse-ietf-date-0	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
@@ -1126,7 +1126,7 @@ fn-transform/fn-transform-66	spec XQ31+ XP31+: applies to another XPath version;
 fn-transform/fn-transform-67	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-67: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-68	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-68: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-69	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-69: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-70	spec XQ31+ XP31+: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+fn-transform/fn-transform-70	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-71	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-71: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-72	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-72: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-73	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-73: fn:transform: DEF-47 (#59)	DEF-47
@@ -1675,8 +1675,8 @@ xs-numeric/xs-numeric-016	spec XP31+ XQ31+: applies to another XPath version
 xs-numeric/xs-numeric-017	spec XP31+ XQ31+: applies to another XPath version	
 xs-numeric/xs-numeric-018	spec XP31+ XQ31+: applies to another XPath version	
 xs-numeric/xs-numeric-019	spec XP31+ XQ31+: applies to another XPath version	
-xs-numeric/xs-numeric-021	spec XP31+ XQ31+: applies to another XPath version; feature schemaValidation: schema-aware processing: DEF-40 (#52); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
-xs-numeric/xs-numeric-022	spec XP31+ XQ31+: applies to another XPath version; feature schemaValidation: schema-aware processing: DEF-40 (#52); feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+xs-numeric/xs-numeric-021	spec XP31+ XQ31+: applies to another XPath version	
+xs-numeric/xs-numeric-022	spec XP31+ XQ31+: applies to another XPath version	
 op-base64Binary-less-than/base64Binary-lt-1	spec XP31+ XQ31+: applies to another XPath version	
 op-base64Binary-less-than/base64Binary-lt-2	spec XP31+ XQ31+: applies to another XPath version	
 op-base64Binary-less-than/base64Binary-lt-3	spec XP31+ XQ31+: applies to another XPath version	
@@ -1891,10 +1891,10 @@ prod-ArrowPostfix/ArrowPostfix-109	spec XP31+ XQ31+: applies to another XPath ve
 prod-ArrowPostfix/ArrowPostfix-110	spec XP31+ XQ31+: applies to another XPath version	
 prod-CastableExpr/CastableAs648	spec XP20 XQ10: applies to another XPath version	
 prod-CastableExpr/CastableAs664	spec XP31+ XQ31+: applies to another XPath version	
-prod-CastableExpr/CastableAs665	spec XP31+ XQ31+: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
-prod-CastableExpr/CastableAs666	spec XP31+ XQ31+: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
-prod-CastableExpr/CastableAs667	spec XP31+ XQ31+: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
-prod-CastableExpr/CastableAs668	spec XP31+ XQ31+: applies to another XPath version; feature schemaImport: schema-aware processing: DEF-40 (#52)	DEF-40
+prod-CastableExpr/CastableAs665	spec XP31+ XQ31+: applies to another XPath version	
+prod-CastableExpr/CastableAs666	spec XP31+ XQ31+: applies to another XPath version	
+prod-CastableExpr/CastableAs667	spec XP31+ XQ31+: applies to another XPath version	
+prod-CastableExpr/CastableAs668	spec XP31+ XQ31+: applies to another XPath version	
 prod-CastExpr/K-SeqExprCast-71a	spec XP20 XQ10: applies to another XPath version	
 prod-CastExpr/K-SeqExprCast-422	spec XQ10 XP20: applies to another XPath version	
 prod-CurlyArrayConstructor/CurlyArray-002	spec XP31+ XQ31+: applies to another XPath version	

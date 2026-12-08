@@ -60,6 +60,15 @@ public class Qt3SelectionTests
     [Test]
     [Arguments("schemaImport")]
     [Arguments("schemaValidation")]
+    public async Task Select_SchemaFeature_IsSelectedBecauseTheEngineImportsSchemas(string feature)
+    {
+        var selection = Select("", TestCase("c1", Dependency("feature", feature)));
+
+        await Assert.That(selection.Selected.Count).IsEqualTo(1);
+        await Assert.That(selection.Excluded).IsEmpty();
+    }
+
+    [Test]
     [Arguments("staticTyping")]
     [Arguments("namespace-axis")]
     [Arguments("non_unicode_codepoint_collation")]

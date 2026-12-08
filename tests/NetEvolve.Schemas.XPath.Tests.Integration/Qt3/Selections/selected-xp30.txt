@@ -6,7 +6,7 @@ fn-abs	183
 fn-adjust-date-to-timezone	41
 fn-adjust-dateTime-to-timezone	48
 fn-adjust-time-to-timezone	42
-fn-analyze-string	26
+fn-analyze-string	28
 fn-available-environment-variables	10
 fn-avg	237
 fn-base-uri	4
@@ -73,7 +73,7 @@ fn-iri-to-uri	46
 fn-lang	38
 fn-last	54
 fn-local-name	40
-fn-local-name-from-QName	26
+fn-local-name-from-QName	27
 fn-lower-case	28
 fn-matches	161
 fn-matches.re	1002
@@ -89,9 +89,9 @@ fn-name	31
 fn-namespace-uri	16
 fn-namespace-uri-for-prefix	2
 fn-namespace-uri-from-QName	24
-fn-nilled	13
+fn-nilled	30
 fn-node-name	13
-fn-normalize-space	35
+fn-normalize-space	39
 fn-normalize-unicode	43
 fn-not	80
 fn-number	66
@@ -115,9 +115,9 @@ fn-seconds-from-duration	32
 fn-seconds-from-time	27
 fn-starts-with	39
 fn-static-base-uri	5
-fn-string	62
+fn-string	63
 fn-string-join	36
-fn-string-length	34
+fn-string-length	36
 fn-string-to-codepoints	44
 fn-subsequence	105
 fn-substring	48
@@ -246,7 +246,7 @@ prod-AxisStep.preceding-sibling	18
 prod-AxisStep.unabbr	26
 prod-CastExpr	2737
 prod-CastExpr.derived	153
-prod-CastableExpr	779
+prod-CastableExpr	839
 prod-Comment	27
 prod-ContextItemExpr	43
 prod-DirElemContent	4

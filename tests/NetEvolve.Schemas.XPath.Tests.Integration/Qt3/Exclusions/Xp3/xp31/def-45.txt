@@ -17,6 +17,9 @@ fn-json-to-xml/json-to-xml-012	test set fn-json-to-xml: the JSON function fn:jso
 fn-json-to-xml/json-to-xml-013	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-014	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-015	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-016	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-017	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-017b	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
 fn-json-to-xml/json-to-xml-018	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-019	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-020	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -36,11 +39,19 @@ fn-json-to-xml/json-to-xml-033	test set fn-json-to-xml: the JSON function fn:jso
 fn-json-to-xml/json-to-xml-034	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-035	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-036	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-037	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-037b	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
+fn-json-to-xml/json-to-xml-038	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-038b	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
 fn-json-to-xml/json-to-xml-039	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-040	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-041	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-042	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-043	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-044	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
+fn-json-to-xml/json-to-xml-045	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
+fn-json-to-xml/json-to-xml-046	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
+fn-json-to-xml/json-to-xml-047	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); spec XQ31+: applies to XQuery or XSLT only	DEF-45
 fn-json-to-xml/json-to-xml-048	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-049	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-001	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -70,6 +81,7 @@ fn-json-to-xml/json-to-xml-error-024	test set fn-json-to-xml: the JSON function 
 fn-json-to-xml/json-to-xml-error-025	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-026	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-027	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57); xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-45
+fn-json-to-xml/json-to-xml-error-028	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-029	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-030	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-031	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
@@ -82,6 +94,8 @@ fn-json-to-xml/json-to-xml-error-038	test set fn-json-to-xml: the JSON function 
 fn-json-to-xml/json-to-xml-error-039	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-040	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-json-to-xml/json-to-xml-error-041	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-error-042	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
+fn-json-to-xml/json-to-xml-error-043	test set fn-json-to-xml: the JSON function fn:json-to-xml: DEF-45 (#57)	DEF-45
 fn-xml-to-json/xml-to-json-001	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57)	DEF-45
 fn-xml-to-json/xml-to-json-002	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57)	DEF-45
 fn-xml-to-json/xml-to-json-003	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57)	DEF-45
@@ -124,6 +138,9 @@ fn-xml-to-json/xml-to-json-042	test set fn-xml-to-json: the JSON function fn:xml
 fn-xml-to-json/xml-to-json-043	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-044	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-045	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
+fn-xml-to-json/xml-to-json-046	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
+fn-xml-to-json/xml-to-json-047	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
+fn-xml-to-json/xml-to-json-048	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-049	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-050	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only; xml-version 1.1: an XML 1.1 case; the documents of the runner are XML 1.0	DEF-45
 fn-xml-to-json/xml-to-json-051	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
@@ -136,6 +153,7 @@ fn-xml-to-json/xml-to-json-057	test set fn-xml-to-json: the JSON function fn:xml
 fn-xml-to-json/xml-to-json-058	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-059	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-060	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
+fn-xml-to-json/xml-to-json-061	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-062	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-063	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45
 fn-xml-to-json/xml-to-json-064	test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57); spec XQ31: applies to XQuery or XSLT only	DEF-45

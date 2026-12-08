@@ -26,7 +26,7 @@ fn-abs	183
 fn-adjust-date-to-timezone	41
 fn-adjust-dateTime-to-timezone	48
 fn-adjust-time-to-timezone	42
-fn-analyze-string	26
+fn-analyze-string	28
 fn-apply	14
 fn-available-environment-variables	10
 fn-avg	238
@@ -96,7 +96,7 @@ fn-iri-to-uri	46
 fn-lang	38
 fn-last	54
 fn-local-name	40
-fn-local-name-from-QName	26
+fn-local-name-from-QName	27
 fn-lower-case	28
 fn-matches	161
 fn-matches.re	1002
@@ -112,9 +112,9 @@ fn-name	31
 fn-namespace-uri	16
 fn-namespace-uri-for-prefix	2
 fn-namespace-uri-from-QName	24
-fn-nilled	13
+fn-nilled	30
 fn-node-name	13
-fn-normalize-space	35
+fn-normalize-space	39
 fn-normalize-unicode	43
 fn-not	80
 fn-number	66
@@ -139,9 +139,9 @@ fn-seconds-from-time	27
 fn-sort	35
 fn-starts-with	39
 fn-static-base-uri	5
-fn-string	69
+fn-string	70
 fn-string-join	39
-fn-string-length	34
+fn-string-length	36
 fn-string-to-codepoints	44
 fn-subsequence	105
 fn-substring	48
@@ -154,7 +154,7 @@ fn-timezone-from-dateTime	27
 fn-timezone-from-time	27
 fn-tokenize	64
 fn-trace	29
-fn-transform	26
+fn-transform	27
 fn-translate	44
 fn-true	25
 fn-unordered	40
@@ -289,7 +289,7 @@ prod-AxisStep.preceding-sibling	18
 prod-AxisStep.unabbr	26
 prod-CastExpr	2737
 prod-CastExpr.derived	153
-prod-CastableExpr	780
+prod-CastableExpr	844
 prod-Comment	27
 prod-ContextItemExpr	43
 prod-CurlyArrayConstructor	2
@@ -333,5 +333,5 @@ xs-double	2
 xs-float	3
 xs-hexBinary	1
 xs-normalizedString	6
-xs-numeric	19
+xs-numeric	21
 xs-token	6

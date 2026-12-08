@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 /// <summary>
 /// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49, DEF-68,
 /// DEF-73, DEF-74, and DEF-76) and the three rules the XPath 2.0 selection already has. The list is preliminary until XP-73 closes it.
+/// The dependencies <c>schemaImport</c> and <c>schemaValidation</c> are met: the runner registers the schemas of the environment and validates its sources (#2308).
 /// </summary>
 /// <remarks>
 /// Limitation: the cases that apply to XQuery or XSLT only are not applicable to an XPath processor. The spec dependency excludes them,
@@ -128,8 +129,6 @@ internal static class Qt3Xp3Exclusions
     /// <summary>Gets every entry: first the dependencies, then the test sets, then the patterns.</summary>
     public static IReadOnlyList<Qt3ExclusionEntry> All { get; } =
     [
-        new(Qt3ExclusionKind.Dependency, $"{Feature}schemaImport", Schema, "DEF-40", 52),
-        new(Qt3ExclusionKind.Dependency, $"{Feature}schemaValidation", Schema, "DEF-40", 52),
         new(Qt3ExclusionKind.Dependency, $"{Feature}typedData", Schema, "DEF-40", 52),
         new(Qt3ExclusionKind.Dependency, $"{Feature}schema-location-hint", Schema, "DEF-40", 52),
         new(Qt3ExclusionKind.Dependency, $"{Feature}staticTyping", "static typing", "DEF-41", 53),

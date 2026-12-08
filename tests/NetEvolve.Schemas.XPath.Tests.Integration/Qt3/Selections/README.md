@@ -8,7 +8,7 @@ They sit on top of the XPath 2.0 selection of `Qt3/Runner/Qt3Selector.cs`, which
 - **Spec tokens.** XPath 3.0 selects `XP10+`, `XP20+`, `XP30`, and `XP30+`. XPath 3.1 selects `XP10+`, `XP20+`, `XP30+`, `XP31`, and `XP31+`.
   Set-level and case-level dependencies are combined with AND; `satisfied="false"` negates a dependency.
 - **Exclusion list.** `Qt3Xp3Exclusions` holds one entry per dependency, test set, or function pattern, each with a reason and, where a
-  deferred feature is the reason, its DEF ID and issue: DEF-40 to DEF-49, DEF-68, DEF-69, DEF-73, DEF-74, and DEF-76. Four entries
+  deferred feature is the reason, its DEF ID and issue: DEF-40 (the features `typedData` and `schema-location-hint`; the cases that need `schemaImport` or `schemaValidation` are selected) to DEF-49, DEF-68, DEF-69, DEF-73, DEF-74, and DEF-76. Four entries
   (XML 1.1, XSD 1.1, a host collation, and the fully-normalized form of `fn:normalize-unicode`) repeat the rules of the XPath 2.0
   selection and name no deferred feature. Seven case entries exclude the cases that need a non-codepoint collation, with DEF-43 (#55).
   The excluded cases keep their reason in the selection result. No case needs a language or a calendar that DEF-70, DEF-71, or DEF-72

@@ -2,7 +2,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
 /// Selects the XPath 2.0 cases. Only declared catalog dependencies filter; set-level and case-level dependencies
-/// are combined with AND. Limitation: XSD 1.1 and XML 1.1 cases and the features no package covers yet are excluded. The static typing
+/// are combined with AND. The schemaImport and schemaValidation cases are selected: the engine registers the schemas of the environment and validates its sources (XSD 1.0 only). Limitation: XSD 1.1 and XML 1.1 cases and the features no package covers yet are excluded. The static typing
 /// profile (<c>staticTyping: true</c>) treats the dependency <c>feature staticTyping</c> as met and selects only the cases that carry it.
 /// </summary>
 internal static class Qt3Selector
@@ -77,13 +77,7 @@ internal static class Qt3Selector
             case "feature" when dependency.Satisfied:
                 return (staticTyping && dependency.Value == "staticTyping")
                     || dependency.Value
-                        is not (
-                            "schemaImport"
-                            or "schemaValidation"
-                            or "staticTyping"
-                            or "namespace-axis"
-                            or "non_unicode_codepoint_collation"
-                        );
+                        is not ("staticTyping" or "namespace-axis" or "non_unicode_codepoint_collation");
             case "xml-version" when dependency.Satisfied:
                 return !Array.TrueForAll(tokens, static t => string.Equals(t, "1.1", StringComparison.Ordinal));
             case "unicode-normalization-form":

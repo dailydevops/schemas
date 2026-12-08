@@ -237,7 +237,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**15,266 of 15,286 decided cases pass, a rate of 99.8%** on `net10.0`, the leg that runs the suites by default. The other 20 are known failures, and 0 skipped cases do not count. The 20 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,283 of 15,310 decided cases pass, a rate of 99.8%** on `net10.0`, the leg that runs the suites by default. The other 27 are known failures, and 0 skipped cases do not count. The 27 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
@@ -246,7 +246,7 @@ Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run th
 dotnet test --project tests/NetEvolve.Schemas.XPath.Tests.Integration --configuration Release --framework net10.0 --treenode-filter "/*/*Conformance*/*/*"
 ```
 
-The XPath 2.0 selection excludes the cases that need XSD 1.1, XML 1.1, schema import, schema validation, static typing, the namespace axis, or a collation other than the codepoint collation. The selection rules are in [`Qt3Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Runner/Qt3Selector.cs) and the [suite manifest notes](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md).
+The XPath 2.0 selection excludes the cases that need XSD 1.1, XML 1.1, static typing, the namespace axis, or a collation other than the codepoint collation. The cases that need schema import or schema validation are selected: the runner registers the schemas of the environment through the provider of `NetEvolve.Schemas.Xsd` and validates the sources that declare `validation="strict"` or `"lax"` (XSD 1.0 only). The type annotations of the validated document of the context item are used; a source bound to a variable stays untyped. The selection rules are in [`Qt3Selector.cs`](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Runner/Qt3Selector.cs) and the [suite manifest notes](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md).
 
 ### Exclusions
 
@@ -254,7 +254,7 @@ Each deferred feature is its own issue.
 
 | Feature | Deferral | Behavior |
 | --- | --- | --- |
-| Schema-aware processing | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) | Partly supported: a host registers an `IXPathSchemaProvider` with `XPathStaticContext.Builder.WithSchemaProvider`, and the atomic types it defines work in `cast as`, `castable as`, `instance of`, and as constructor functions. List and union types work in `cast as`, `castable as`, and `instance of`: a list cast splits the string at white space and casts each token to the item type (`IXPathSchemaType.ItemTypeName`), a union cast tries the member types in declaration order (`IXPathSchemaType.MemberTypeNames`), and the type validates the whole value last; `instance of` matches an item against the item type of a list or any member type of a union. A name whose item or member types the provider does not define stays XPST0051. A host can set an `IXPathTypedDocument` (for example an `XsdAnnotatedResult` of `NetEvolve.Schemas.Xsd`) as `XPathEvaluationContext.TypedDocument`, so `fn:data`, `instance of`, and `treat as` use the type annotations and typed values of its nodes. Limitations: no constructor functions for list and union types, no list type as a member of a union or as the item type of a list, and anonymous item or member types are not in scope. `schema-element()`, `schema-attribute()`, and `import schema` in the prolog are not supported. |
+| Schema-aware processing | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) | Partly supported: a host registers an `IXPathSchemaProvider` with `XPathStaticContext.Builder.WithSchemaProvider`, and the atomic types it defines work in `cast as`, `castable as`, `instance of`, and as constructor functions. List and union types work in `cast as`, `castable as`, and `instance of`: a list cast splits the string at white space and casts each token to the item type (`IXPathSchemaType.ItemTypeName`), a union cast tries the member types in declaration order (`IXPathSchemaType.MemberTypeNames`), and the type validates the whole value last; `instance of` matches an item against the item type of a list or any member type of a union. A name whose item or member types the provider does not define stays XPST0051. A host can set an `IXPathTypedDocument` (for example an `XsdAnnotatedResult` of `NetEvolve.Schemas.Xsd`) as `XPathEvaluationContext.TypedDocument`, so `fn:data`, `instance of`, and `treat as` use the type annotations and typed values of its nodes. Limitations: no constructor functions for list and union types, no list type as a member of a union or as the item type of a list, and anonymous item or member types are not in scope. `schema-element()`, `schema-attribute()`, and `import schema` in the prolog are not supported. The QT3 cases that need `schemaImport` or `schemaValidation` run with the schemas of their environment; the cases that still fail are known failures with a linked issue. |
 | Static typing feature | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) | Implemented as an opt-in option, see [Static typing](#static-typing). The default QT3 profile runs with the option off, so its cases that need `staticTyping` stay excluded. |
 | Namespace axis | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) | Supported in every mode. The implicit `xml` namespace node is not delivered, so the QT3 cases that count it stay excluded. |
 | Unicode Collation Algorithm collations | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) | Only the primary-strength comparison is available (`http://www.w3.org/2013/collation/UCA?strength=primary`), without substring matching; other strengths, languages, and normalization are FOCH0002. |
@@ -267,8 +267,8 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,026 | 4,017 | 9 | 0 | 99.7% | 9 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,740 | 1,737 | 3 | 0 | 99.8% | 3 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.0 | 4,090 | 4,019 | 71 | 0 | 98.2% | 71 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.1 | 1,747 | 1,741 | 6 | 0 | 99.6% | 6 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md).
@@ -284,7 +284,7 @@ An excluded case is not part of the figures. The exclusion files in `tests/NetEv
 | --- | ---: | --- |
 | The case applies to XQuery or XSLT only | 9,096 / 9,002 | none |
 | The case applies to another XPath version | 2,790 / 34 | none |
-| Schema-aware processing | 87 / 120 | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) |
+| Schema-aware processing (the features `typedData` and `schema-location-hint`) | 0 / 0 | DEF-40 ([#52](https://github.com/dailydevops/schemas/issues/52)) |
 | Static typing | 46 / 46 | DEF-41 ([#53](https://github.com/dailydevops/schemas/issues/53)) |
 | Namespace axis (the implicit `xml` node) | 36 / 36 | DEF-42 ([#54](https://github.com/dailydevops/schemas/issues/54)) |
 | Unicode Collation Algorithm collations | 28 / 243 | DEF-43 ([#55](https://github.com/dailydevops/schemas/issues/55)) |

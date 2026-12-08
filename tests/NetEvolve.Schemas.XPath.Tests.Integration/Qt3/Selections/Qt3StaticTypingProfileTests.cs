@@ -42,9 +42,9 @@ public class Qt3StaticTypingProfileTests
     }
 
     [Test]
-    [Arguments(XPathVersion.V20, "schemaImport")]
-    [Arguments(XPathVersion.V30, "schemaImport")]
-    [Arguments(XPathVersion.V31, "schemaValidation")]
+    [Arguments(XPathVersion.V20, "namespace-axis")]
+    [Arguments(XPathVersion.V30, "namespace-axis")]
+    [Arguments(XPathVersion.V31, "namespace-axis")]
     public async Task Select_CaseWithAnotherUnmetDependency_IsExcludedWithThatReasonOnly(
         XPathVersion version,
         string feature
