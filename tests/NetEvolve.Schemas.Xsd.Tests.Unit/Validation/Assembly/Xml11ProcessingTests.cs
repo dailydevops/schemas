@@ -17,6 +17,13 @@ public class Xml11ProcessingTests
         return builder.Build();
     }
 
+    private static IXsdValidator BuildXml11(string schema) =>
+        SchemaValidator
+            .ForXsd()
+            .AddSchema(schema.AsMemory(), AssemblyFixture.SchemaId)
+            .WithXml11Processing(true)
+            .Build();
+
     [Test]
     public async Task WithXml11Processing_ReturnsTheSameBuilder()
     {
@@ -51,5 +58,22 @@ public class Xml11ProcessingTests
 
         await Assert.That(AssemblyFixture.Run(Build(null), xml10).IsValid).IsTrue();
         await Assert.That(AssemblyFixture.Run(Build(true), xml10).IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Validate_ControlCharacterReference_IsAcceptedOnlyInAnXml11Instance()
+    {
+        const string body = "<root xmlns=\"urn:t\"><item>1</item><s>a&#x07;b</s></root>";
+        var schema = AssemblyFixture.WrapSchema(
+            """
+            <xs:element name="root"><xs:complexType><xs:sequence>
+              <xs:element name="item" type="xs:int"/><xs:element name="s" type="xs:string"/>
+            </xs:sequence></xs:complexType></xs:element>
+            """
+        );
+        var validator = BuildXml11(schema);
+
+        await Assert.That(AssemblyFixture.Run(validator, "<?xml version=\"1.1\"?>" + body).IsValid).IsTrue();
+        await Assert.That(AssemblyFixture.Run(validator, "<?xml version=\"1.0\"?>" + body).IsValid).IsFalse();
     }
 }

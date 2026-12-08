@@ -9,6 +9,3 @@
 1.0/xv008/xv008.v01.xml
 1.0/xv009/xv009.v01.xml
 1.0/xv009/xv009.v02.xml
-1.1/xv003/xv003.v01.xml
-1.1/xv006/xv006.v01.xml
-1.1/xv008/xv008.v01.xml
