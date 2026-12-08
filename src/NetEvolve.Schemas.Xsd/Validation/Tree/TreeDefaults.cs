@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.Xsd.ComplexTypes.Definitions;
 using NetEvolve.Schemas.Xsd.Contracts;
 using NetEvolve.Schemas.Xsd.Validation.Annotations;
 
@@ -19,6 +20,7 @@ internal sealed class TreeDefaults : IAnnotationSink, IPsviSink
     private readonly IAnnotationSink _next;
     private readonly List<AnnotationRecord> _attributes = [];
     private string? _value;
+    private bool _elementOnly;
 
     /// <summary>Initializes a new instance of the <see cref="TreeDefaults"/> class.</summary>
     /// <param name="next">The sink that stores the annotations.</param>
@@ -82,6 +84,21 @@ internal sealed class TreeDefaults : IAnnotationSink, IPsviSink
         }
 
         _attributes.Clear();
+    }
+
+    /// <summary>Remembers whether the element whose start tag just ended has element-only content, until the tree sink takes it.</summary>
+    /// <param name="type">The type of the element.</param>
+    internal void ElementStarted(IXsdComponent? type) =>
+        _elementOnly = type is ComplexTypeDefinition { ContentKind: ComplexContentKind.ElementOnly };
+
+    /// <summary>Takes the element-only flag of the element whose start tag just ended and clears it.</summary>
+    /// <returns><see langword="true"/> for an element with element-only content.</returns>
+    internal bool TakeElementOnly()
+    {
+        var value = _elementOnly;
+        _elementOnly = false;
+
+        return value;
     }
 
     /// <summary>Takes the default or fixed value that the element which just ended took, <see langword="null"/> when it took none.</summary>

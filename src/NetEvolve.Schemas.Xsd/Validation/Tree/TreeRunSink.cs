@@ -32,6 +32,7 @@ internal sealed class TreeRunSink : IXmlSink
     private readonly TreeDefaults _defaults;
     private readonly XmlTree? _source;
     private int[] _open = new int[16];
+    private bool[] _elementOnly = new bool[16];
     private int _depth;
     private int _ordinal;
     private int _logged;
@@ -92,8 +93,10 @@ internal sealed class TreeRunSink : IXmlSink
         if (_depth == _open.Length)
         {
             Array.Resize(ref _open, _depth * 2);
+            Array.Resize(ref _elementOnly, _depth * 2);
         }
 
+        _elementOnly[_depth] = false;
         _open[_depth++] = ++_ordinal;
         _inner.StartElement(name, position);
         _copy.StartElement(name, position);
@@ -123,6 +126,7 @@ internal sealed class TreeRunSink : IXmlSink
 
         // The validator adds the defaulted attributes while it ends the start tag; they follow the specified ones.
         _defaults.CopyAttributes(_copy);
+        _elementOnly[_depth - 1] = _defaults.TakeElementOnly();
         _copy.EndAttributes();
         Observe();
     }
@@ -150,7 +154,13 @@ internal sealed class TreeRunSink : IXmlSink
     public void Text(ReadOnlySpan<char> text, XmlTextKind kind)
     {
         _inner.Text(text, kind);
-        _copy.Text(text, kind);
+
+        // The data model of a PSVI has no whitespace-only text node in element-only content (XDM 2.0, section 6), so the copy leaves it out (#2478).
+        if (_depth == 0 || !_elementOnly[_depth - 1] || !IsWhitespace(text))
+        {
+            _copy.Text(text, kind);
+        }
+
         Observe();
     }
 
@@ -208,6 +218,19 @@ internal sealed class TreeRunSink : IXmlSink
         }
 
         target.DoctypeDeclarations(builder.Build());
+    }
+
+    private static bool IsWhitespace(ReadOnlySpan<char> text)
+    {
+        foreach (var c in text)
+        {
+            if (c is not (' ' or '\t' or '\n' or '\r'))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // The issues that the last event added belong to the innermost open element, or to the document when none is open.
