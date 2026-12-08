@@ -22,12 +22,14 @@ internal static class XmlReferenceResolver
     /// <param name="length">The number of characters the reference spans, including the semicolon; valid when the reference is complete, even if it is not legal.</param>
     /// <param name="codePoint">The replacement code point; valid when the result is <see langword="null"/>.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply to an entity name.</param>
+    /// <param name="xml11">Whether the XML 1.1 <c>Char</c> applies, so a reference to a restricted character is legal; <c>#x0</c> never is.</param>
     /// <returns><see langword="null"/> on success, otherwise <c>XML0008</c>, <c>XML0009</c>, or <c>XML0016</c>.</returns>
     internal static XmlErrorCode? TryParseReference(
         ReadOnlySpan<char> text,
         out int length,
         out int codePoint,
-        NameEdition nameEdition = NameEdition.Xml10FifthEdition
+        NameEdition nameEdition = NameEdition.Xml10FifthEdition,
+        bool xml11 = false
     )
     {
         length = 0;
@@ -38,7 +40,7 @@ internal static class XmlReferenceResolver
         }
 
         return text.Length > 1 && text[1] == '#'
-            ? ParseCharacterReference(text, out length, out codePoint)
+            ? ParseCharacterReference(text, xml11, out length, out codePoint)
             : ParseEntityReference(text, out length, out codePoint, nameEdition);
     }
 
@@ -110,7 +112,12 @@ internal static class XmlReferenceResolver
 
     // Production 66: '&#' [0-9]+ ';' | '&#x' [0-9a-fA-F]+ ';'. The value saturates above U+10FFFF so a long digit
     // run cannot overflow; it is then rejected by the Legal Character constraint.
-    private static XmlErrorCode? ParseCharacterReference(ReadOnlySpan<char> text, out int length, out int codePoint)
+    private static XmlErrorCode? ParseCharacterReference(
+        ReadOnlySpan<char> text,
+        bool xml11,
+        out int length,
+        out int codePoint
+    )
     {
         length = 0;
         codePoint = 0;
@@ -144,7 +151,7 @@ internal static class XmlReferenceResolver
         }
 
         length = index + 1;
-        if (!XmlCharClass.IsChar(value))
+        if (!(xml11 ? XmlCharClass.IsChar11(value) : XmlCharClass.IsChar(value)))
         {
             return XmlErrorCodes.XML0009;
         }

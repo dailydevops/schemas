@@ -51,7 +51,7 @@ internal partial struct XmlTokenizer
             return Fail(input, pos, XmlErrorCodes.XML1115);
         }
 
-        var bad = XmlCharClass.IndexOfNonChar(input.Slice(pos, end - pos));
+        var bad = IndexOfIllegal(input.Slice(pos, end - pos));
         if (bad >= 0)
         {
             return Fail(input, pos + bad, XmlErrorCodes.XML0002);
