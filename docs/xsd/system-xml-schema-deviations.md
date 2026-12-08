@@ -2376,6 +2376,46 @@ The deviation is accepted: the language of the restriction is {epsilon, a1}, a s
 - Specification: XSD 1.1 Part 1, 3.9.6 and 3.4.6 (cos-content-act-restrict, content model subsumption)
 - Cases: 1 (`msMeta-Particles_w3c/1.1/particlesK006/particlesK006`, known-failures list of the schema tests of XSD 1.1, no issue)
 
+### The empty string as xml:lang of an annotation
+
+The case `annotF001` of `msMeta-Annotations_w3c` (version 1.1) puts `xml:lang=""` on a `documentation` element. This library accepts the schema document under XSD 1.1. The suite expects a schema error.
+
+The deviation is accepted: the type of `xml:lang` in `xml.xsd` is the union of `xs:language` and an enumeration of the empty string, which "allows for the 'un-declaration' of xml:lang", so the empty value is valid (the `xml` namespace schema `xml.xsd`, referenced by the `xml:lang` attribute use of `documentation`, XSD 1.1 Part 1, 3.13.2). The expectation `invalid` is the XSD 1.0 rule, which types `xml:lang` as `xs:language` only, and the suite does not filter it by version. XSD 1.0 mode of this library rejects the value. The sibling case `annotF003` (`xml:lang=" "`) is valid under neither reading and is a bug that is fixed (#2388).
+
+- Difference: none to the baseline; the suite expects `invalid`, this library accepts the schema under XSD 1.1
+- Specification: `xml.xsd` of the XML namespace, attribute `lang`; XSD 1.1 Part 1, 3.13.2 (annotation)
+- Cases: 1 (`msMeta-Annotations_w3c/1.1/annotF001/annotF001`, known-failures list of the schema tests of XSD 1.1, no issue)
+
+### A restriction that gives open content and no content model
+
+The case `complex018` of `saxonMeta-Complex` (version 1.1) restricts a type with open content `##any` by `<restriction><openContent><any namespace="##other"/></openContent></restriction>`, with no model group after `openContent`. This library accepts the schema. The suite expects a schema error because the schema for schema documents of the time did not allow `openContent` without a particle.
+
+The deviation is accepted: the working group resolved spec bug 16786 by making the group after `openContent` optional (the XML representation summary of Structures 1.1, 3.4.2, already allowed it), so the restriction is valid. The open content of the restriction (`##other`) is a subset of the one of the base (`##any`), and the effective content is empty, which the mapping turns into an element-only content type with the open content of the restriction (XSD 1.1 Part 1, 3.4.2, `{content type}` clause 6.2). The expectation `invalid` is stale; the test was added before the resolution.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library accepts the schema
+- Specification: XSD 1.1 Part 1, 3.4.2 (XML representation of complex type definitions, `{content type}`); W3C bug 16786
+- Cases: 1 (`saxonMeta-Complex/1.1/complex018/complex018.xsd`, known-failures list of the schema tests of XSD 1.1, no issue)
+
+### Element and wildcard particles that compete
+
+The case `particlesZ033_g` of `msMeta-Particles_w3c` (version 1.1) has content models in which an element particle (`m1`, 3 to 6 occurrences) is followed by an `xs:any` wildcard that also matches `m1`. This library accepts the schema under XSD 1.1 and rejects it under XSD 1.0, where it reports the two element and wildcard pairs. The suite expects a schema error for both versions.
+
+The deviation is accepted: XSD 1.1 relaxes Unique Particle Attribution so that an element particle and a wildcard particle may compete, and the element declaration is chosen (XSD 1.1 Part 1, 3.8.6.4, notes of cos-nonambig). The two wildcard particles and the element particles of the content models do not compete with each other, so the schema is valid. The expectation `invalid` is inherited from XSD 1.0 and not filtered by version.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library accepts the schema under XSD 1.1
+- Specification: XSD 1.1 Part 1, 3.8.6.4 (cos-nonambig, Unique Particle Attribution)
+- Cases: 1 (`msMeta-Particles_w3c/1.1/particlesZ033_g/particlesZ033_g`, known-failures list of the schema tests of XSD 1.1, no issue)
+
+### Circular attribute group references through the default attributes
+
+The case `s3_4_2_4si03s` of `ibmMeta-defaultAttributesApply` (version 1.1) names an attribute group in `defaultAttributes` that refers to a second attribute group that refers back to the first. This library accepts the schema. The suite expects a schema error because of the circular definition.
+
+The deviation is accepted: XSD 1.1 allows circular references between attribute groups ("Circular reference is not disallowed"; the effect is the transitive closure of the attribute uses and the attribute wildcard of the groups in the cycle, XSD 1.1 Part 1, 3.6.2). Default attributes and an explicit `ref` to the same group contribute the same attribute declarations, which Complex Type Definition Properties Correct (clause 4) allows because they are not distinct. The expectation is the XSD 1.0 rule, from before the change, and the test dates from 2010.
+
+- Difference: none to the baseline; the suite expects `invalid`, this library accepts the schema
+- Specification: XSD 1.1 Part 1, 3.6.2 (XML representation of attribute group definitions) and 3.4.6 (ct-props-correct)
+- Cases: 1 (`ibmMeta-defaultAttributesApply/1.1/s3_4_2_4si03/s3_4_2_4si03s`, known-failures list of the schema tests of XSD 1.1, no issue)
+
 ## Position differences: equivalent
 
 ### Same issues on the same lines, different columns
