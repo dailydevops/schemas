@@ -33,6 +33,7 @@ internal sealed partial class XmlParser
     private int _frameCount;
     private XmlPosition _referencePosition;
     private bool _standalone;
+    private bool _documentXml11;
 
     // The open element depth the innermost content frame started at; zero outside of a frame.
     private int FrameElementDepth => _frameCount > 0 ? _frames[_frameCount - 1].ElementDepth : 0;
@@ -98,10 +99,11 @@ internal sealed partial class XmlParser
         }
     }
 
+    // The replacement text of an internal entity belongs to the document entity, so it is scanned with the version of the document.
     private bool PushContentFrame(string text)
     {
         PushFrame(text);
-        return EnterContentFrame();
+        return EnterContentFrame(_documentXml11);
     }
 
     // The text of an external entity is read through the source as the tokenizer asks for more.
@@ -112,14 +114,16 @@ internal sealed partial class XmlParser
         frame.Source = source;
         frame.Pending = new PooledBuffer<char>();
 
-        return EnterContentFrame();
+        // Section 4.3.4: an external entity is scanned with the rules of its own version.
+        return EnterContentFrame(source.IsXml11);
     }
 
-    private bool EnterContentFrame()
+    private bool EnterContentFrame(bool xml11)
     {
         _frames[_frameCount - 1].Saved = _tokenizer;
         _frames[_frameCount - 1].ElementDepth = _depth;
         _tokenizer = _replacementTokenizer;
+        _tokenizer.SetEntityVersion(xml11);
 
         return true;
     }

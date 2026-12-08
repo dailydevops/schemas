@@ -22,6 +22,7 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin,
     private readonly string? _baseUri;
     private readonly NameEdition _nameEdition;
     private readonly bool _recordFacts;
+    private bool _xml11;
     private DtdAttributeTable? _attributes;
 
     internal DtdDoctypeHandler(XmlReaderLimits limits, NameEdition nameEdition = NameEdition.Xml10FifthEdition)
@@ -87,8 +88,19 @@ internal sealed class DtdDoctypeHandler : IXmlDoctypeHandler, IXmlDoctypeOrigin,
     /// <summary>Sets whether the XML declaration of the document says <c>standalone="yes"</c>; read by the next <see cref="Handle"/>.</summary>
     internal bool Standalone { private get; set; }
 
-    /// <summary>Sets whether the document is XML 1.1; read by the next <see cref="Handle"/>.</summary>
-    internal bool Xml11 { private get; set; }
+    /// <summary>Sets whether the XML declaration of the document says version <c>1.1</c>; read by the next <see cref="Handle"/>. The internal and the external subset follow the version of the document entity (XML 1.1, section 4.3.4), and it bounds the version of the external entities.</summary>
+    internal bool Xml11
+    {
+        private get => _xml11;
+        set
+        {
+            _xml11 = value;
+            if (_external is { } external)
+            {
+                external.Loader.DocumentIsXml11 = value;
+            }
+        }
+    }
 
     /// <inheritdoc />
     public XmlErrorCode? Handle(in XmlDoctypeInfo doctype)

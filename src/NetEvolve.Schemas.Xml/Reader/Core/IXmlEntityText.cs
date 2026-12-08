@@ -13,6 +13,9 @@ internal interface IXmlEntityText : IDisposable
     /// <summary>Gets the base URI of the entity, <see langword="null"/> when it is not known.</summary>
     string? BaseUri { get; }
 
+    /// <summary>Gets a value indicating whether the entity is version 1.1, from its text declaration (section 4.3.4); an entity without one is version 1.0.</summary>
+    bool IsXml11 { get; }
+
     /// <summary>Gets the error that ended the text, <see langword="null"/> while it is read and after a complete read.</summary>
     XmlErrorCode? Error { get; }
 

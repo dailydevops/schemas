@@ -23,6 +23,9 @@ internal sealed class ExternalGeneralEntityText : IXmlEntityText
     public string? BaseUri => _frame.BaseUri;
 
     /// <inheritdoc />
+    public bool IsXml11 => _frame.IsXml11;
+
+    /// <inheritdoc />
     public XmlErrorCode? Error => _frame.Error;
 
     /// <inheritdoc />
