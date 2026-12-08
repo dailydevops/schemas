@@ -106,6 +106,18 @@ public class GlobalCompileTests
     }
 
     [Test]
+    public async Task Variable_WithAnAtomicTypeOfAnUnboundPrefix_IsHandedToTheBindingWithATrailingSpace()
+    {
+        var fixture = new GlobalFixture();
+
+        var global = fixture.CompileOne(X("variable", 10, A("name", "g"), A("select", "."), A("as", " xs:string ")));
+
+        await Assert.That(global).IsNotNull();
+        await Assert.That(fixture.Problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(global!.Declaration.DeclaredType).IsEqualTo("xs:string ");
+    }
+
+    [Test]
     public async Task ReadDeclaredType_WithASequenceTypeAndNoBinding_IsReportedAsUnsupported()
     {
         var fixture = new GlobalFixture();
