@@ -55,6 +55,58 @@ public class Qt3EngineTests
             _ => item.GetType().Name,
         };
 
+    private const string SchemaFile =
+        "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:s\" xmlns=\"urn:s\" elementFormDefault=\"qualified\">"
+        + "<xs:element name=\"r\" type=\"xs:int\"/>"
+        + "<xs:simpleType name=\"pos\"><xs:restriction base=\"xs:int\"><xs:minInclusive value=\"1\"/></xs:restriction></xs:simpleType>"
+        + "</xs:schema>";
+
+    private static EngineResult EvaluateWithSchema(string source, string query, string validation = "strict")
+    {
+        using var directory = new TempDirectory();
+        var environment =
+            "<environment name=\"s\"><schema uri=\"urn:s\" file=\"s.xsd\"/><namespace prefix=\"s\" uri=\"urn:s\"/>"
+            + $"<source role=\".\" file=\"s.xml\" validation=\"{validation}\"/></environment>";
+        var root = WriteSuite(
+            directory,
+            ("set", environment + CaseXml(query, environment: "<environment ref=\"s\"/>"))
+        );
+        File.WriteAllText(Path.Combine(directory.Path, "s.xsd"), SchemaFile);
+        File.WriteAllText(Path.Combine(directory.Path, "s.xml"), source);
+        return new Qt3Engine(root).Evaluate(Qt3CatalogReader.Read(root)[0].Cases[0]);
+    }
+
+    [Test]
+    public async Task Evaluate_SchemaEnvironmentWithStrictSource_ContextItemIsTyped()
+    {
+        var result = EvaluateWithSchema("<r xmlns=\"urn:s\">5</r>", "data(/s:r) instance of xs:int");
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Evaluate_SchemaEnvironment_RegistersTheSchemaTypes()
+    {
+        var result = EvaluateWithSchema(
+            "<r xmlns=\"urn:s\">5</r>",
+            "(\"5\" castable as s:pos, \"0\" castable as s:pos)"
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Items.Count).IsEqualTo(2);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("true");
+        await Assert.That(Text(result.Items[1])).IsEqualTo("false");
+    }
+
+    [Test]
+    public async Task Evaluate_SchemaEnvironmentWithInvalidStrictSource_IsNotBound()
+    {
+        var result = EvaluateWithSchema("<r xmlns=\"urn:s\">five</r>", "1");
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.NotBound);
+    }
+
     [Test]
     public async Task Evaluate_EnvironmentWithSourceAndNamespace_ContextItemIsTheDocument()
     {
