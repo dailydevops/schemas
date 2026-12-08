@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// </summary>
 /// <remarks>
 /// Limitation: function lookup covers host functions of the static context; the built-in library and the conversion
-/// rules arrive with XP-53. Static typing is not performed (DEF-41). The lowering recurses once per syntax level, so it counts
+/// rules arrive with XP-53. Static typing is a separate, optional pass (see StaticTypeInferrer). The lowering recurses once per syntax level, so it counts
 /// the levels and stops at <see cref="XPathLimits.MaxRecursionDepth"/>; the parser does not bound the depth of a left-deep chain
 /// such as <c>1+1+1</c>.
 /// </remarks>
