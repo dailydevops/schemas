@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Annotations;
 
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.Validation.Tree;
 
 /// <summary>
 /// The listener that hands the type, validity, and nilled state of every assessed element and attribute to an annotation sink
@@ -46,7 +47,8 @@ internal sealed class AnnotationListener : ValidationListener
     /// <inheritdoc />
     public override ListenerInterest Interest =>
         _sink is null ? ListenerInterest.None
-        : _psvi is null ? ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement
+        : _psvi is null && _sink is not TreeDefaults
+            ? ListenerInterest.Attribute | ListenerInterest.SimpleValue | ListenerInterest.EndElement
         : ListenerInterest.StartElement
             | ListenerInterest.Attribute
             | ListenerInterest.SimpleValue
@@ -65,8 +67,11 @@ internal sealed class AnnotationListener : ValidationListener
     }
 
     /// <inheritdoc />
-    public override void StartElement(in ElementStartInfo info) =>
+    public override void StartElement(in ElementStartInfo info)
+    {
         _psvi?.ElementDeclaration(info.Ordinal, info.Declaration);
+        (_sink as TreeDefaults)?.ElementStarted(info.Type);
+    }
 
     public override void SimpleValue(in SimpleValueInfo info)
     {
