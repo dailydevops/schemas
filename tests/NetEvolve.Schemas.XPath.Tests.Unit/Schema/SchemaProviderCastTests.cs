@@ -154,11 +154,9 @@ public class SchemaProviderCastTests
     }
 
     [Test]
-    public async Task UnknownListAndCyclicTypes_AreNotInScope()
+    public async Task UnknownAndCyclicTypes_AreNotInScope()
     {
         await Assert.That(CompileError("'a' cast as ex:Missing")).IsEqualTo("XPST0051");
-        await Assert.That(CompileError("'a' cast as ex:Codes")).IsEqualTo("XPST0051");
-        await Assert.That(CompileError("1 instance of ex:Codes")).IsEqualTo("XPST0051");
         await Assert.That(CompileError("'a' cast as ex:Loop")).IsEqualTo("XPST0051");
         await Assert.That(CompileError("'a' cast as nope:Percent")).IsEqualTo("XPST0081");
     }
@@ -186,9 +184,9 @@ public class SchemaProviderCastTests
     }
 
     [Test]
-    public async Task ProviderContract_IsThreeLookups()
+    public async Task ProviderContract_IsThreeLookupsAndFiveTypeProperties()
     {
         await Assert.That(typeof(IXPathSchemaProvider).GetMethods()).Count().IsEqualTo(3);
-        await Assert.That(typeof(IXPathSchemaType).GetProperties()).Count().IsEqualTo(3);
+        await Assert.That(typeof(IXPathSchemaType).GetProperties()).Count().IsEqualTo(5);
     }
 }
