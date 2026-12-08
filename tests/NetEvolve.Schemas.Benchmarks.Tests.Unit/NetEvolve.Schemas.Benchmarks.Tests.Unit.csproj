@@ -4,5 +4,6 @@
     <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Gate/*.cs" LinkBase="Gate" />
     <!-- The invoice generator is plain BCL code, so the test legs that the Exe project cannot target still check its bytes. -->
     <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/XPath/Core/XPathBenchmarkInput.cs" LinkBase="XPath/Core" />
+    <Compile Include="../../benchmarks/NetEvolve.Schemas.Benchmarks/Xsd/Limits/LimitBenchmarkInput.cs" LinkBase="Xsd/Limits" />
   </ItemGroup>
 </Project>

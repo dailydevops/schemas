@@ -1,0 +1,37 @@
+[
+  {
+    "name": "DepthLimitBenchmarks.ValidateDefaultDepth",
+    "meanNs": 69638.4,
+    "allocatedBytes": 144256
+  },
+  {
+    "name": "DepthLimitBenchmarks.ValidateDefaultDepthOnOneMegabyteStack",
+    "meanNs": 201521.6,
+    "allocatedBytes": 149782
+  },
+  {
+    "name": "DepthLimitBenchmarks.ValidateDoubleDepth",
+    "meanNs": 54197.8,
+    "allocatedBytes": 141904
+  },
+  {
+    "name": "DepthLimitBenchmarks.ValidateHalfDepth",
+    "meanNs": 38924.7,
+    "allocatedBytes": 74528
+  },
+  {
+    "name": "InputSizeLimitBenchmarks.ValidateDefaultSize",
+    "meanNs": 423060775.2,
+    "allocatedBytes": 6112
+  },
+  {
+    "name": "InputSizeLimitBenchmarks.ValidateDoubleSize",
+    "meanNs": 110.2,
+    "allocatedBytes": 392
+  },
+  {
+    "name": "InputSizeLimitBenchmarks.ValidateHalfSize",
+    "meanNs": 198397167.6,
+    "allocatedBytes": 6112
+  }
+]
