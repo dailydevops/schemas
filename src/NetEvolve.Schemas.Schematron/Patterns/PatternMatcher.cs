@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Patterns;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -121,7 +122,7 @@ internal sealed class PatternMatcher : IPatternMatcher
             return false;
         }
 
-        var builder = new PatternBuilder(_binding, scope, StaticContext(scope), text, locator, extended);
+        var builder = new PatternBuilder(_binding, scope, StaticContextOf(scope), text, locator, extended);
         if (!builder.TryBuild(tree!, out var plan, out problem))
         {
             return false;
@@ -150,6 +151,41 @@ internal sealed class PatternMatcher : IPatternMatcher
 
         matched = false;
         return QueryStatus.Ok;
+    }
+
+    // One matcher serves one build and the registry may share it between threads, so the memo is one immutable entry, published with
+    // Volatile.Write and compared by reference to the namespace list (all rule contexts of a schema share it).
+    private Memo? _memo;
+    private int _built;
+
+    /// <summary>Gets the number of static contexts this matcher built; a test hook for the reuse of the context per scope.</summary>
+    internal int StaticContextsBuilt => Volatile.Read(ref _built);
+
+    private XPathStaticContext StaticContextOf(QueryStaticScope scope)
+    {
+        var memo = Volatile.Read(ref _memo);
+        if (
+            memo is not null
+            && ReferenceEquals(memo.Namespaces, scope.Namespaces)
+            && string.Equals(memo.DefaultElementNamespace, scope.DefaultElementNamespace, StringComparison.Ordinal)
+        )
+        {
+            return memo.Context;
+        }
+
+        var context = StaticContext(scope);
+        _ = Interlocked.Increment(ref _built);
+        Volatile.Write(ref _memo, new Memo(scope.Namespaces, scope.DefaultElementNamespace, context));
+        return context;
+    }
+
+    private sealed class Memo(object namespaces, string? defaultElementNamespace, XPathStaticContext context)
+    {
+        internal object Namespaces { get; } = namespaces;
+
+        internal string? DefaultElementNamespace { get; } = defaultElementNamespace;
+
+        internal XPathStaticContext Context { get; } = context;
     }
 
     private static XPathStaticContext StaticContext(QueryStaticScope scope)
