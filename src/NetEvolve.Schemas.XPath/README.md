@@ -267,7 +267,7 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,090 | 4,019 | 71 | 0 | 98.2% | 71 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.0 | 4,090 | 4,079 | 11 | 0 | 99.7% | 11 baseline entries in `tests/conformance/baselines/qt3-xp30` |
 | XPath 3.1 | 1,747 | 1,741 | 6 | 0 | 99.6% | 6 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
