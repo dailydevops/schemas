@@ -30,5 +30,9 @@ internal static class Registration
         builder.Declare("function-name", "xs:QName?");
         builder.Declare("function-arity", "xs:integer");
         builder.Declare("function-lookup", "function(*)?");
+
+        // The function parameters, for the static typing pass: the conversion at run time is item().
+        builder.DeclareParameter("function-name", 0, "function(*)");
+        builder.DeclareParameter("function-arity", 0, "function(*)");
     }
 }

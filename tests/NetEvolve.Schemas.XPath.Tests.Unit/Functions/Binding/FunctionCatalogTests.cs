@@ -92,6 +92,57 @@ public class FunctionCatalogTests
     }
 
     [Test]
+    public async Task DeclareParameter_UnknownFunction_Fails()
+    {
+        var catalog = new FunctionCatalog();
+        catalog.Stage(builder =>
+        {
+            builder.Add(Fake("known", 1));
+            builder.DeclareParameter("missing", 0, "function(*)");
+        });
+
+        var failure = Assert.Throws<InvalidOperationException>(() => _ = catalog.Registry);
+
+        await Assert.That(failure.Message).Contains("missing");
+    }
+
+    [Test]
+    public async Task DeclareParameter_EmptyName_Fails()
+    {
+        var catalog = new FunctionCatalog();
+        catalog.Stage(builder => builder.DeclareParameter(string.Empty, 0, "function(*)"));
+
+        await Assert.That(() => catalog.Registry).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task DeclareParameter_InvalidIndexOrType_Fails()
+    {
+        var function = Fake("known", 1);
+
+        await Assert
+            .That(() => function.DeclareParameter(-1, DeclaredResultTypes.Bind("function(*)")))
+            .Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => function.DeclareParameter(0, null!)).Throws<ArgumentNullException>();
+        await Assert.That(function.DeclaredParameter(0)).IsNull();
+    }
+
+    [Test]
+    public async Task DeclaredParameter_AfterSeveralDeclarations_ReturnsTheTypeOfTheMatchingIndexOnly()
+    {
+        var function = Fake("known", 3);
+        var first = DeclaredResultTypes.Bind("function(*)");
+        var second = DeclaredResultTypes.Bind("map(*)");
+
+        function.DeclareParameter(0, first);
+        function.DeclareParameter(2, second);
+
+        await Assert.That(function.DeclaredParameter(0)).IsSameReferenceAs(first);
+        await Assert.That(function.DeclaredParameter(2)).IsSameReferenceAs(second);
+        await Assert.That(function.DeclaredParameter(1)).IsNull();
+    }
+
+    [Test]
     public async Task Registry_OverlappingArityRanges_Fail()
     {
         var catalog = new FunctionCatalog();

@@ -14,9 +14,10 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// <para>
 /// A call is checked with the function conversion rules (XPath 3.1, 3.1.5.2) against the static signature: an argument is atomized when
-/// the parameter is atomic, and it must have at least one item type that is a subtype of the parameter type, promotes to it, or is cast
-/// to it (<c>xs:untypedAtomic</c>); an empty argument needs a parameter that allows the empty sequence. Nothing else is rejected: a wider
-/// argument type (<c>item()</c>, <c>xs:anyAtomicType</c>) and an occurrence above one pass, and the dynamic check stays.
+/// the parameter is atomic, and every item type of it must be a subtype of the parameter type, promotes to it, or is cast
+/// to it (<c>xs:untypedAtomic</c>); an empty argument needs a parameter that allows the empty sequence. A function item must also have a result
+/// that fits the result type of the expected function type. Nothing else is rejected: a wider argument type (<c>item()</c>,
+/// <c>xs:anyAtomicType</c>) and an occurrence above one pass, and the dynamic check stays.
 /// </para>
 /// <para>
 /// Limitation: the body of an inline function is not entered, because its parameters are not bound in the environment; the function type
@@ -257,7 +258,9 @@ internal sealed partial class StaticTypeInferrer
             : result!;
     }
 
-    // The function conversion rules (XPath 3.1, 3.1.5.2) as far as they decide statically that no value of the argument type can be accepted.
+    // The function conversion rules (XPath 3.1, 3.1.5.2) as far as they decide statically that a value of the argument type cannot be
+    // accepted: every item type of the argument must be a subtype of, promote to, or be cast to an item type of the parameter, or be
+    // wider than it (the dynamic check stays for a wider type).
     private static bool CanConvert(StaticType argument, StaticType expected)
     {
         if (argument.Alternatives.Count == 0)
@@ -278,24 +281,67 @@ internal sealed partial class StaticTypeInferrer
 
         foreach (var given in (atomic ? Atomize(argument) : argument).Alternatives)
         {
+            var converts = false;
             foreach (var wanted in expected.Alternatives)
             {
-                if (ItemConverts(given, wanted))
-                {
-                    return true;
-                }
+                converts |= ItemConverts(given, wanted);
+            }
+
+            if (!converts)
+            {
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
     // A wider given type may hold a value of the wanted type; an untyped atomic value is cast; maps and arrays are function items.
+    // A function item must also have a result that can be of the wanted result type.
     private static bool ItemConverts(StaticItemType given, StaticItemType wanted) =>
         given.IsSubtypeOrPromotable(wanted)
         || wanted.IsSubtypeOf(given)
         || (given.Kind == StaticItemKind.Atomic && given.AtomicType == XdmTypeId.UntypedAtomic)
-        || (IsFunctionItem(given) && IsFunctionItem(wanted));
+        || (
+            IsFunctionItem(given)
+            && IsFunctionItem(wanted)
+            && (
+                given.Kind != StaticItemKind.Function
+                || wanted.Kind != StaticItemKind.Function
+                || given.Result is not { } result
+                || wanted.Result is not { } wantedResult
+                || ResultFits(result, wantedResult)
+            )
+        );
+
+    // The result of a function item must be a subtype of the result type that the function type expects: an item type that is a subtype
+    // must also keep within the occurrence; a wider item type stays accepted, because the dynamic check decides it.
+    private static bool ResultFits(StaticType given, StaticType wanted)
+    {
+        if (given.Alternatives.Count == 0 || wanted.Alternatives.Count == 0)
+        {
+            return given.Alternatives.Count == 0 ? AllowsEmpty(wanted) : AllowsEmpty(given);
+        }
+
+        var within =
+            StaticOccurrences.Minimum(given.Quantifier) >= StaticOccurrences.Minimum(wanted.Quantifier)
+            && StaticOccurrences.Maximum(given.Quantifier) <= StaticOccurrences.Maximum(wanted.Quantifier);
+        foreach (var item in given.Alternatives)
+        {
+            var fits = false;
+            foreach (var target in wanted.Alternatives)
+            {
+                fits |= item.IsSubtypeOrPromotable(target) ? within : ItemConverts(item, target);
+            }
+
+            if (!fits)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private static bool IsFunctionItem(StaticItemType item) =>
         item.Kind is StaticItemKind.Function or StaticItemKind.Map or StaticItemKind.Array;

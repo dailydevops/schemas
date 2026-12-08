@@ -51,5 +51,10 @@ internal static class Registration
         builder.Declare("for-each", "item()*");
         builder.Declare("for-each-pair", "item()*");
         builder.Declare("sort", "item()*");
+
+        // The function parameters, for the static typing pass: the conversion at run time is item().
+        builder.DeclareParameter("for-each", 1, "function(item()) as item()*");
+        builder.DeclareParameter("filter", 1, "function(item()) as xs:boolean");
+        builder.DeclareParameter("for-each-pair", 2, "function(item(), item()) as item()*");
     }
 }
