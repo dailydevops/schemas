@@ -212,6 +212,43 @@ public class XsltModuleCompileTests
     }
 
     [Test]
+    [Arguments("item()")]
+    [Arguments("node()")]
+    [Arguments("xs:string?")]
+    public async Task Compile_GlobalVariableWithAnItemTypeAndASelect_Compiles(string type)
+    {
+        var files = new FakeResources().Add(
+            "file:///s/lib.xsl",
+            Sheet(
+                $"<xsl:variable name=\"v\" as=\"{type}\" select=\".\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"/>"
+            )
+        );
+
+        var (ok, _, problems) = Compile(Principal(Import("lib.xsl")), files);
+
+        await Assert.That(problems.Problems.Count).IsEqualTo(0);
+        await Assert.That(ok).IsTrue();
+    }
+
+    [Test]
+    [Arguments("xs:nonsense")]
+    [Arguments("")]
+    public async Task Compile_GlobalVariableWithATypeTheBindingCannotBind_IsReportedAsUnsupported(string type)
+    {
+        var files = new FakeResources().Add(
+            "file:///s/lib.xsl",
+            Sheet(
+                $"<xsl:variable name=\"v\" as=\"{type}\" select=\".\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"/>"
+            )
+        );
+
+        var (ok, _, problems) = Compile(Principal(Import("lib.xsl")), files);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problems.Problems.Any(p => p.Code == SchematronDiagnosticCodes.Unsupported)).IsTrue();
+    }
+
+    [Test]
     public async Task NotImplementedCompiler_ModuleOverload_Throws()
     {
         var schema = InclusionFixture.Parse(Principal(string.Empty)).Schema;
