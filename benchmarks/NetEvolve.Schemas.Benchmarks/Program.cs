@@ -17,6 +17,20 @@ if (args is ["summary", var results, ..])
     );
 }
 
+if (args is ["limits-probe", var probeKind, var probeAmount])
+{
+    return NetEvolve.Schemas.Benchmarks.Xsd.Limits.LimitProbe.Run(
+        probeKind,
+        long.Parse(probeAmount, System.Globalization.CultureInfo.InvariantCulture),
+        Console.Out
+    );
+}
+
+if (args is ["limits-sweep"])
+{
+    return NetEvolve.Schemas.Benchmarks.Xsd.Limits.LimitProbe.Sweep(Console.Out);
+}
+
 if (args is ["retained", ..])
 {
     NetEvolve.Schemas.Benchmarks.Schematron.EInvoicing.UblFirstRunBenchmarks.PrintRetained(
