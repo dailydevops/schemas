@@ -2344,7 +2344,7 @@ The deviation is accepted: the schema is in error under XSD 1.1, the working gro
 
 - Difference: none to the baseline; the schema does not build under XSD 1.1, so the instance has no verdict
 - Specification: XSD 1.1 Part 1, 3.14.6 (st-props-correct.2)
-- Cases: 1 (`msMeta-SimpleType_w3c/1.1/ste110/ste110.i`, known-failures list of the instance tests of XSD 1.1, issue #2156)
+- Cases: 1 (`msMeta-SimpleType_w3c/1.1/ste110/ste110.i`, known-failures list of the instance tests of XSD 1.1)
 
 ### A NOTATION attribute whose schema the suite now rejects and whose instance it still expects to be invalid
 
