@@ -33,7 +33,6 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
-using NetEvolve.Schemas.XPath.Xdm.Arrays;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -641,21 +640,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             }
         }
 
-        private static XdmSequence[] ReadArray(string key, in XdmSequence value)
-        {
-            if (value.Count != 1 || !XdmArray.TryGet(value[0], out var array) || array is null)
-            {
-                throw TransformErrors.InvalidOptions($"The option '{key}' must be an array.");
-            }
-
-            var members = new XdmSequence[array.Size];
-            for (var i = 0; i < members.Length; i++)
-            {
-                members[i] = array[i];
-            }
-
-            return members;
-        }
+        private static XdmSequence[] ReadArray(string key, in XdmSequence value) =>
+            XdmArrayMembers.TryRead(in value, out var members)
+                ? members
+                : throw TransformErrors.InvalidOptions($"The option '{key}' must be an array.");
 
         private void ReadTemplateParams(string key, in XdmSequence value, bool tunnel)
         {
