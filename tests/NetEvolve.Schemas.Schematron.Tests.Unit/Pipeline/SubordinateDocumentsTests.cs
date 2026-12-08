@@ -51,6 +51,30 @@ public class SubordinateDocumentsTests
             ResourceResult.Found(Encoding.UTF8.GetBytes("<a/>"));
     }
 
+    private sealed class RedirectingResolver : IResourceResolver
+    {
+        public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
+            ResourceResult.Found(Encoding.UTF8.GetBytes("<a/>"), "file:///data/final.xml");
+    }
+
+    [Test]
+    public async Task TryLoad_AResultWithSystemId_UsesTheReportedIdAsBase(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var documents = new SubordinateDocuments(
+            new RedirectingResolver(),
+            ValidationLimits.Default,
+            new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
+            null,
+            cancellationToken
+        );
+
+        var loaded = documents.TryLoad("file:///data/requested.xml", out var root, out _);
+
+        await Assert.That(loaded).IsTrue();
+        await Assert.That(root.BaseUri?.OriginalString).IsEqualTo("file:///data/final.xml");
+    }
+
     [Test]
     [Arguments("file:///data/a.xml")]
     public async Task TryLoad_AResultWithoutSystemId_UsesTheRequestedIdAsBase(

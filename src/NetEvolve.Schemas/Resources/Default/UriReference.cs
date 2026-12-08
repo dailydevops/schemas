@@ -29,6 +29,12 @@ internal static class UriReference
     internal static Uri? TryCreateAbsolute(string? reference) =>
         IsAbsolute(reference) && Uri.TryCreate(reference, UriKind.Absolute, out var uri) ? uri : null;
 
+    /// <summary>Derives the base <see cref="Uri"/> of a document from its system identifier.</summary>
+    /// <remarks>A <see langword="null"/>, empty, relative or rooted file path identifier has no base and gives <see langword="null"/>; only an identifier with a scheme gives a URI.</remarks>
+    /// <param name="systemId">The system identifier, or <see langword="null"/>.</param>
+    /// <returns>The base URI, or <see langword="null"/>.</returns>
+    internal static Uri? BaseOf(string? systemId) => TryCreateAbsolute(systemId);
+
     /// <summary>Resolves <paramref name="reference"/> against <paramref name="baseUri"/>.</summary>
     /// <param name="reference">The reference as written.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>

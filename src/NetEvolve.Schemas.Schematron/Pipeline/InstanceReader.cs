@@ -37,7 +37,7 @@ internal static class InstanceReader
         ArgumentNullException.ThrowIfNull(context);
 
         var options = context.ReaderOptions(limits);
-        var baseUri = UriReference.TryCreateAbsolute(source.SystemId);
+        var baseUri = UriReference.BaseOf(source.SystemId);
         try
         {
             tree = Load(in source, options, baseUri);
