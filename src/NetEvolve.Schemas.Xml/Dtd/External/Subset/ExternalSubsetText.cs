@@ -24,6 +24,9 @@ internal sealed class ExternalSubsetText : IDisposable
         _frame = frame;
     }
 
+    /// <summary>Gets a value indicating whether the entity is scanned with the XML 1.1 rules.</summary>
+    internal bool IsXml11 => _frame.IsXml11;
+
     /// <summary>Gets the error that ended the text, <see langword="null"/> while it is read and after a complete read.</summary>
     internal XmlErrorCode? Error { get; private set; }
 

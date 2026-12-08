@@ -10,6 +10,7 @@ using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Decoding;
 using NetEvolve.Schemas.Xml.Reader.Declaration;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
 
 /// <summary>
 /// One open external entity (design #122, section 8): it reads the stream of the resolver in chunks, decodes it with an
@@ -81,7 +82,10 @@ internal sealed class ExternalEntityFrame : IDisposable
     /// <summary>Gets the base URI of the entity: the final URI the resolver reported, otherwise <see cref="ResolvedUri"/>. Relative identifiers inside the entity resolve against it.</summary>
     internal string? BaseUri { get; }
 
-    /// <summary>Gets the error that ended the reading, <see langword="null"/> while reading and after a complete read.</summary>
+    /// <summary>Gets a value indicating whether the entity is scanned with the XML 1.1 rules: its text declaration says <c>1.1</c>, or it is the external subset of a document of version 1.1. Known once the frame exists.</summary>
+    internal bool IsXml11 { get; private set; }
+
+    /// <summary>Gets the error that ended the reading,<see langword="null"/> while reading and after a complete read.</summary>
     internal XmlErrorCode? Error { get; private set; }
 
     /// <summary>Gets the offset of the first offending byte of a <c>XML4003</c> error, counted from the first byte of the entity.</summary>
@@ -252,12 +256,22 @@ internal sealed class ExternalEntityFrame : IDisposable
             return true;
         }
 
-        // Only XML 1.0 is supported (DEF-50): like the XML declaration of a document, a text declaration with another version is XML0010.
-        if (declared.IsValid && declared.Version.Length > 0 && !declared.Version.SequenceEqual("1.0".AsSpan()))
+        // XML 1.1 section 4.3.4: the text declaration gives the version of the entity, an entity without one is 1.0. A
+        // version of 1.1 is allowed only in a document of version 1.1; any other version is XML0010, like the XML declaration.
+        var declaredXml11 = declared.IsValid && declared.Version.SequenceEqual("1.1".AsSpan());
+        if (
+            declared.IsValid
+            && declared.Version.Length > 0
+            && !declared.Version.SequenceEqual("1.0".AsSpan())
+            && !(declaredXml11 && _loader.DocumentIsXml11)
+        )
         {
             error = XmlErrorCodes.XML0010;
             return true;
         }
+
+        // The external subset follows the version of the document entity (section 4.3.4); other entities have their own.
+        IsXml11 = declaredXml11 || (Kind == ResourceKind.ExternalSubset && _loader.DocumentIsXml11);
 
         // No parser checks the characters of an external entity, so the decoder reports a non-Char as XML0002 (#712).
         _ = XmlInputDecoder.TryCreate(detection, out var decoder, out _, reportNonChar: true);
@@ -327,7 +341,16 @@ internal sealed class ExternalEntityFrame : IDisposable
         }
 
         var source = decoded.WrittenSpan.Slice(_consumed);
-        if (!_pendingCarriageReturn && source.IndexOf('\r') < 0)
+
+        // Section 2.2 of XML 1.1: a restricted character is well formed only as a character reference, never literally.
+        if (IsXml11 && XmlCharClass.IndexOfRestrictedOrNonChar(source) >= 0)
+        {
+            Fail(XmlErrorCodes.XML0002, 0);
+            return false;
+        }
+
+        var lineEnd = IsXml11 ? source.IndexOfAny('\r', '\u0085', (char)0x2028) : source.IndexOf('\r');
+        if (!_pendingCarriageReturn && lineEnd < 0)
         {
             chunk = decoded.WrittenMemory.Slice(_consumed);
             _consumed = decoded.Length;
@@ -348,20 +371,22 @@ internal sealed class ExternalEntityFrame : IDisposable
         return true;
     }
 
-    // Section 2.11: CR LF and a lone CR become LF; the state carries a CR at the end of a chunk into the next one.
+    // Section 2.11: CR LF and a lone CR become LF; in a version 1.1 entity also CR NEL, a lone NEL, and a lone LINE
+    // SEPARATOR. The state carries a CR at the end of a chunk into the next one.
     private int Normalize(ReadOnlySpan<char> source, Span<char> destination)
     {
+        var xml11 = IsXml11;
         var written = 0;
         foreach (var c in source)
         {
-            if (c == '\n' && _pendingCarriageReturn)
+            if (_pendingCarriageReturn && (c == '\n' || (xml11 && c == '\u0085')))
             {
                 _pendingCarriageReturn = false;
                 continue;
             }
 
             _pendingCarriageReturn = c == '\r';
-            destination[written++] = c == '\r' ? '\n' : c;
+            destination[written++] = c == '\r' || (xml11 && XmlCharClass.IsXml11LineEnd(c)) ? '\n' : c;
         }
 
         return written;
