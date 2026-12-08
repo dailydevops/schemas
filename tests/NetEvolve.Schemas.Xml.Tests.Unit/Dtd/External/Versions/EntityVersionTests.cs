@@ -101,16 +101,26 @@ public class EntityVersionTests
     }
 
     [Test]
-    [Arguments("1.1")]
-    [Arguments("1.0")]
-    public async Task Entity_OfVersion10_AcceptsTheControlCharactersOfVersion10(
-        string document,
+    public async Task Entity_OfVersion10_InADocumentOfVersion11_RejectsTheRestrictedCharacters(
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var run = ReadDoc(document, Doc(ExternalE, "&e;"), Serving(Decl10 + "\u007F\u0085\u009F"));
+        // The W3C suite (ibm-1-1-not-wf-P77-ibm77n04 and others) expects a fatal error, see #2488.
+        var run = ReadDoc("1.1", Doc(ExternalE, "&e;"), Serving(Decl10 + "\u007F\u009F"));
+
+        await Assert.That(run.Code).IsEqualTo("XML0002");
+    }
+
+    [Test]
+    public async Task Entity_OfVersion10_InADocumentOfVersion10_AcceptsTheControlCharactersOfVersion10(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var run = ReadDoc("1.0", Doc(ExternalE, "&e;"), Serving(Decl10 + "\u007F\u0085\u009F"));
 
         await Assert.That(run.Status).IsEqualTo(XmlReadStatus.Completed);
         await Assert.That(Flat(run)).IsEqualTo("<doc|T'\u007F\u0085\u009F'|/doc");
