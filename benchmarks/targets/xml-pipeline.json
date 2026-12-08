@@ -28,5 +28,17 @@
     "meanNs": 200000.0,
     "allocatedBytes": 1372,
     "baselineRatio": 4.1
+  },
+  {
+    "name": "SyncStreamLoadBenchmarks.LoadStreamBlocking",
+    "meanNs": 524626.0,
+    "allocatedBytes": 99992,
+    "baselineRatio": 4.3
+  },
+  {
+    "name": "SyncStreamLoadBenchmarks.LoadSyncStream",
+    "meanNs": 278136.0,
+    "allocatedBytes": 97744,
+    "baselineRatio": 2.3
   }
 ]

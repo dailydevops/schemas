@@ -51,6 +51,20 @@ internal static class StreamRuns
         );
     }
 
+    internal static StreamRun Sync(byte[] bytes, Func<int, int> chunkSize, int bufferSize, XmlReaderOptions? options)
+    {
+        using var stream = new ChunkedReadStream(bytes, chunkSize);
+        using var reader = new XmlStreamReader<RecordingXmlSink>(stream, NewSink(options), options, bufferSize);
+        var status = reader.Read();
+        return new StreamRun(
+            status,
+            StreamEventDump.Of(reader.Sink),
+            reader.Position,
+            reader.Diagnostic?.Code,
+            reader.Diagnostic?.Position
+        );
+    }
+
     /// <summary>Chunk sizes from a seeded generator, so a failure repeats.</summary>
     internal static Func<int, int> Seeded(int seed, int max)
     {
