@@ -24,6 +24,23 @@ internal partial struct XmlTokenizer
 #endif
 
     // The stop sets of a version 1.1 document add NEL (U+0085) and LINE SEPARATOR (U+2028); the sets above are never edited.
+#if NET
+    private static readonly System.Buffers.SearchValues<char> TextStops11 = System.Buffers.SearchValues.Create(
+        "<&\r\n\u0085\u2028]"
+    );
+    private static readonly System.Buffers.SearchValues<char> CDataStops11 = System.Buffers.SearchValues.Create(
+        "\r\n\u0085\u2028]"
+    );
+    private static readonly System.Buffers.SearchValues<char> DoubleQuoteStops11 = System.Buffers.SearchValues.Create(
+        "\"&<\t\r\n\u0085\u2028"
+    );
+    private static readonly System.Buffers.SearchValues<char> SingleQuoteStops11 = System.Buffers.SearchValues.Create(
+        "'&<\t\r\n\u0085\u2028"
+    );
+
+    // The attribute value stop set of the document version.
+    private readonly System.Buffers.SearchValues<char> AttributeStopsOf(char quote) =>
+#else
     private static readonly char[] TextStops11 = ['<', '&', '\r', '\n', '\u0085', '\u2028', ']'];
     private static readonly char[] CDataStops11 = ['\r', '\n', '\u0085', '\u2028', ']'];
     private static readonly char[] DoubleQuoteStops11 = ['"', '&', '<', '\t', '\r', '\n', '\u0085', '\u2028'];
@@ -31,6 +48,7 @@ internal partial struct XmlTokenizer
 
     // The attribute value stop set of the document version.
     private readonly char[] AttributeStopsOf(char quote) =>
+#endif
         _xml11
             ? (quote == '"' ? DoubleQuoteStops11 : SingleQuoteStops11)
             : (quote == '"' ? DoubleQuoteStops : SingleQuoteStops);
