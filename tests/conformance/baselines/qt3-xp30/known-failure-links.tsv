@@ -1,4 +1,6 @@
-fn-data/K2-DataFunc-6	#2447	The runner loads sources untyped; validation="strict" needs schema-aware loading.
+fn-analyze-string/analyzeString-020	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
+fn-analyze-string/analyzeString-021	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
+fn-nilled/fn-nilled-37	#2477	Validated elements with xsi:nil true are not reported as nilled.
 fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-007	#2296	The "empty" QT3 environment has no static base URI, so static-base-uri() and base-uri(parse-xml(...)) are both empty and the comparison is not true.
@@ -7,3 +9,63 @@ prod-CastExpr.derived/cbcl-cast-date-001	#2297	Casting accepts dates and dateTim
 prod-CastExpr.derived/cbcl-cast-date-002	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-dateTime-001	#2297	Casting accepts dates and dateTimes beyond the year range.
 prod-CastExpr.derived/cbcl-cast-dateTime-002	#2297	Casting accepts dates and dateTimes beyond the year range.
+prod-CastableExpr/cbcl-castable-ENTITIES-001	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-002	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-003	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-004	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-005	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-006	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-007	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-008	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-009	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-010	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-011	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-012	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-013	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-014	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-015	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-016	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-017	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-018	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-019	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-ENTITIES-020	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-001	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-002	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-003	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-004	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-005	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-006	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-007	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-008	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-009	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-010	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-011	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-012	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-013	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-014	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-015	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-016	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-017	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-018	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-019	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-IDREFS-020	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-001	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-002	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-003	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-004	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-005	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-006	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-007	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-008	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-009	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-010	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-011	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-012	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-013	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-014	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-015	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-016	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-017	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-018	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-019	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.
+prod-CastableExpr/cbcl-castable-NMTOKENS-020	#2479	Casting to the built-in list types xs:ENTITIES, xs:IDREFS, and xs:NMTOKENS is not supported.

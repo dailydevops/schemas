@@ -1,8 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 
 /// <summary>
-/// The parts of a QT3 environment an XPath 2.0 engine without schema import uses. Limitation: <c>schema</c>,
-/// <c>collation</c>, <c>function-library</c> and <c>context-item</c> are ignored, and
+/// The parts of a QT3 environment the engine uses. Limitation: <c>collation</c>, <c>function-library</c> and <c>context-item</c> are ignored, and
 /// the <c>uri</c> of a source and of a resource is served by a resolver, against the static base URI when it is relative.
 /// </summary>
 /// <param name="Sources">The sources.</param>
@@ -11,6 +10,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Engine;
 /// <param name="Resources">The resources, the files the text functions read.</param>
 /// <param name="Collections">The collections of source documents <c>fn:collection</c> serves.</param>
 /// <param name="DecimalFormats">The decimal formats <c>fn:format-number</c> resolves by name.</param>
+/// <param name="Schemas">The schemas the engine registers, in declaration order.</param>
 /// <param name="StaticBaseUri">The static base URI; <see langword="null"/> when the environment gives none or <c>#UNDEFINED</c>.</param>
 internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Source> Sources,
@@ -19,9 +19,10 @@ internal sealed record Qt3Environment(
     IReadOnlyList<Qt3Resource> Resources,
     IReadOnlyList<Qt3Collection> Collections,
     IReadOnlyList<Qt3DecimalFormat> DecimalFormats,
+    IReadOnlyList<Qt3Schema> Schemas,
     string? StaticBaseUri
 )
 {
     /// <summary>Gets the environment of a case without one: no context item, no variable, no binding.</summary>
-    public static Qt3Environment Empty { get; } = new([], [], [], [], [], [], null);
+    public static Qt3Environment Empty { get; } = new([], [], [], [], [], [], [], null);
 }

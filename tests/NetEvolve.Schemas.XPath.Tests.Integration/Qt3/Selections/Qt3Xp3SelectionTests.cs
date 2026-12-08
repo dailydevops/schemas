@@ -122,8 +122,8 @@ public class Qt3Xp3SelectionTests
     }
 
     [Test]
-    [Arguments("schemaImport", "DEF-40 (#52)")]
-    [Arguments("schemaValidation", "DEF-40 (#52)")]
+    [Arguments("typedData", "DEF-40 (#52)")]
+    [Arguments("schema-location-hint", "DEF-40 (#52)")]
     [Arguments("staticTyping", "DEF-41 (#53)")]
     [Arguments("namespace-axis", "DEF-42 (#54)")]
     [Arguments("simple-uca-fallback", "DEF-43 (#55)")]
@@ -151,7 +151,7 @@ public class Qt3Xp3SelectionTests
     {
         var selection = Select(
             Qt3SpecLevel.XPath31,
-            Dependency("feature", "schemaImport"),
+            Dependency("feature", "namespace-axis"),
             TestCase("a"),
             TestCase("b")
         );
@@ -161,7 +161,7 @@ public class Qt3Xp3SelectionTests
     }
 
     [Test]
-    [Arguments("schemaImport")]
+    [Arguments("namespace-axis")]
     [Arguments("serialization")]
     [Arguments("fn-load-xquery-module")]
     [Arguments("collection-stability")]

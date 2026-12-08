@@ -1,3 +1,6 @@
+fn-transform/fn-transform-70	#2348	The XSLT runner is not schema-aware; the transform options beyond the first slice are open.
 fn-transform/fn-transform-err-10	#2454	Secondary result documents of xsl:result-document are not delivered in the result map.
 fn-transform/fn-transform-err-11	#2454	Secondary result documents of xsl:result-document are not delivered in the result map.
 fn-transform/fn-transform-err-14	#2454	The raw delivery format is supported, so FOXT0003 is raised instead of FOXT0002.
+xs-numeric/xs-numeric-021	#2481	The element test with xs:numeric does not match members of the union.
+xs-numeric/xs-numeric-022	#2481	The element test with xs:numeric does not match members of the union.

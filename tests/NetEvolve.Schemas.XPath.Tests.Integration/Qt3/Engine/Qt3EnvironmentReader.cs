@@ -60,6 +60,21 @@ internal static class Qt3EnvironmentReader
             decimalFormats.Add(new Qt3DecimalFormat(ExpandName(element), ReadFormat(element)));
         }
 
+        var schemas = new List<Qt3Schema>();
+        foreach (var schema in environment.Elements(Ns + "schema"))
+        {
+            var file = (string?)schema.Attribute("file");
+            if (file is not null)
+            {
+                schemas.Add(
+                    new Qt3Schema(
+                        (string?)schema.Attribute("uri") ?? string.Empty,
+                        Path.GetFullPath(Path.Combine(directory, file))
+                    )
+                );
+            }
+        }
+
         var baseElement = environment.Element(Ns + "static-base-uri");
         var baseUri = (string?)baseElement?.Attribute("uri");
         if (baseElement is null && (resources.Count > 0 || sources.Exists(s => s.Uri is not null)))
@@ -76,6 +91,7 @@ internal static class Qt3EnvironmentReader
             resources,
             collections,
             decimalFormats,
+            schemas,
             string.Equals(baseUri, "#UNDEFINED", StringComparison.Ordinal) ? null : baseUri
         );
     }
@@ -102,7 +118,8 @@ internal static class Qt3EnvironmentReader
                     new Qt3Source(
                         (string?)source.Attribute("role") ?? ".",
                         Path.GetFullPath(Path.Combine(directory, file)),
-                        (string?)source.Attribute("uri")
+                        (string?)source.Attribute("uri"),
+                        (string?)source.Attribute("validation")
                     )
                 );
             }

@@ -81,7 +81,7 @@ public class Qt3EngineTests
     {
         var result = EvaluateWithSchema("<r xmlns=\"urn:s\">5</r>", "data(/s:r) instance of xs:int");
 
-        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value);
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason);
         await Assert.That(Text(result.Items[0])).IsEqualTo("true");
     }
 
