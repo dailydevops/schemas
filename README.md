@@ -188,8 +188,8 @@ The rates are generated from a conformance run on `net10.0`, see [Generated READ
 | xmlconf, DTD validation | `NetEvolve.Schemas.Xml` | 943 | 942 | 99.8% | `NetEvolve.Schemas.Xml.Tests.Integration`, filter `/*/*/*Xml*Conf*SuiteTests/*`; 1 baselined, 14 skipped |
 | W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 15,286 | 15,266 | 99.8% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 20 baselined cases in `tests/conformance/baselines/qt3`, 0 skipped |
 | W3C XML Schema Test Suite (XSTS) 1.0, schema tests | `NetEvolve.Schemas.Xsd` | 14,364 | 14,341 | 99.8% | `NetEvolve.Schemas.Xsd.Tests.Integration`, filter `/*/*Conformance*/*/*`; 23 baselined cases |
-| XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 25,017 | 24,987 | 99.8% | same run; 30 baselined cases |
-| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,520 | 99.9% | same run; 20 baselined cases |
+| XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 25,017 | 24,988 | 99.8% | same run; 29 baselined cases |
+| XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,521 | 99.9% | same run; 19 baselined cases |
 | Schematron conformance suite 2.0, bindings `xslt-1` and `xslt-2` | `NetEvolve.Schemas.Schematron` | 166 | 165 | 99.3% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*Conformance*/*/*`; 1 baselined cases in `tests/conformance/baselines/schematron-conformance`, excluded cases are listed in the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#excluded-cases) |
 | EN 16931 (CEN) validation artefacts 1.3.17, golden tests | `NetEvolve.Schemas.Schematron` | 1,174 | 1,174 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931GoldenTests/*`; no baselined cases |
 | EN 16931 (CEN) 1.3.17, EDIFACT binding, ISO 20625 XML examples | `NetEvolve.Schemas.Schematron` | 9 | 9 | 100.0% | `NetEvolve.Schemas.Schematron.Tests.Integration`, filter `/*/*/En16931ExtendedGoldenTests/*`; no baselined cases |

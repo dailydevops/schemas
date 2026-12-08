@@ -256,7 +256,7 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | XPath 3.0 | 4,026 | 4,017 | 9 | 0 | 99.7% | 9 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,713 | 1,713 | 0 | 0 | 100.0% | 0 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.1 | 1,740 | 1,737 | 3 | 0 | 99.8% | 3 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md).
