@@ -32,7 +32,10 @@ public class Qt3StaticTypingBaselineLinkTests
 
         var problems = Qt3BaselineLinkTests.Verify(ids, links, open);
 
-        await Assert.That(ids).IsNotEmpty();
+        if (version != XPathVersion.V20) // the 2.0 tier has no remaining baseline entries
+        {
+            await Assert.That(ids).IsNotEmpty();
+        }
         await Assert.That(problems).IsEmpty().Because(string.Join('\n', problems));
     }
 
