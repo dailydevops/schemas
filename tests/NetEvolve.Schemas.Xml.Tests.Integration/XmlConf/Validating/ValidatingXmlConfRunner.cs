@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Integration.XmlConf.Validating;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Conformance.Results;
 using NetEvolve.Schemas.Resources.FileSystem;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 
@@ -81,7 +82,12 @@ internal static class ValidatingXmlConfRunner
     /// <param name="options">The options of validation.</param>
     /// <returns>The outcome of the run.</returns>
     public static DtdPipelineResult Observe(byte[] bytes, string baseUri, DtdValidationOptions options) =>
-        DtdValidatingPipeline.Validate(bytes.AsSpan(), options, documentUri: baseUri);
+        DtdValidatingPipeline.Validate(
+            bytes.AsSpan(),
+            options,
+            XmlReaderOptions.Default.WithXml11Processing(true),
+            documentUri: baseUri
+        );
 
     /// <summary>Judges an outcome against the type of the case.</summary>
     /// <param name="type">The type of the case.</param>

@@ -15,13 +15,22 @@ internal sealed class CanonicalXmlConfSink : IXmlSink
     private readonly List<(string Name, string Value)> _attributes = [];
     private readonly Stack<string> _open = new();
     private string _pending = string.Empty;
+    private bool _xml11;
 
     public XmlNameTable Names { get; } = new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
 
     /// <summary>Gets the canonical form of the events received so far.</summary>
     public string Output => _output.ToString();
 
-    public void StartDocument(in XmlDeclaration declaration) { }
+    // The output files of the XML 1.1 cases start with the declaration; the 1.0 ones have none.
+    public void StartDocument(in XmlDeclaration declaration)
+    {
+        _xml11 = declaration.Version.SequenceEqual("1.1".AsSpan());
+        if (_xml11)
+        {
+            _ = _output.Append("<?xml version=\"1.1\"?>");
+        }
+    }
 
     public void EndDocument() { }
 
@@ -86,8 +95,13 @@ internal sealed class CanonicalXmlConfSink : IXmlSink
                 '\t' => _output.Append("&#9;"),
                 '\n' => _output.Append("&#10;"),
                 '\r' => _output.Append("&#13;"),
+                _ when _xml11 && IsRestricted(c) => _output.Append("&#").Append((int)c).Append(';'),
                 _ => _output.Append(c),
             };
         }
     }
+
+    // XML 1.1 restricted characters (production 2a) are written as character references in the output files.
+    private static bool IsRestricted(char c) =>
+        c is (>= '' and <= '') or '' or '' or (>= '' and <= '') or (>= '' and <= '');
 }

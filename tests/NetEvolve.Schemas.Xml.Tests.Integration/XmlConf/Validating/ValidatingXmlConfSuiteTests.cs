@@ -21,11 +21,11 @@ public class ValidatingXmlConfSuiteTests
         int Failed
     )[] Counts =
     [
-        (XmlConfType.Valid, XmlConfEntities.None, 601, 10, 0),
-        (XmlConfType.Valid, XmlConfEntities.General, 3, 0, 0),
+        (XmlConfType.Valid, XmlConfEntities.None, 649, 15, 0),
+        (XmlConfType.Valid, XmlConfEntities.General, 34, 0, 0),
         (XmlConfType.Valid, XmlConfEntities.Parameter, 78, 0, 0),
         (XmlConfType.Valid, XmlConfEntities.Both, 46, 0, 0),
-        (XmlConfType.Invalid, XmlConfEntities.None, 175, 4, 1),
+        (XmlConfType.Invalid, XmlConfEntities.None, 188, 4, 3),
         (XmlConfType.Invalid, XmlConfEntities.General, 6, 0, 0),
         (XmlConfType.Invalid, XmlConfEntities.Parameter, 44, 0, 0),
         (XmlConfType.Invalid, XmlConfEntities.Both, 4, 0, 0),

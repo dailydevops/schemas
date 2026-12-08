@@ -76,7 +76,8 @@ internal sealed class ValidationCore : IValidationCore
         bool dtdProcessing,
         ValidationLimits limits,
         IResourceResolver? hintResolver = null,
-        bool psvi = false
+        bool psvi = false,
+        bool xml11Processing = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -100,6 +101,7 @@ internal sealed class ValidationCore : IValidationCore
         Psvi = psvi;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
+            .WithXml11Processing(xml11Processing)
             .WithLimits(
                 XmlReaderLimits
                     .Default.WithMaxElementDepth(limits.MaxDepth)

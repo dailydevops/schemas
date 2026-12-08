@@ -234,8 +234,8 @@ public static class ConformanceFigures
     private static string XmlSuiteText(FigureResults results)
     {
         var counts = results.Get(XmlSuite);
-        return $"The suite has {Number(counts.Applicable + counts.Skipped)} cases. {Number(counts.Applicable)} of them apply to XML 1.0 (Fifth Edition) "
-            + $"and Namespaces in XML 1.0, and {Number(counts.Skipped)} cases are excluded:";
+        return $"The suite has {Number(counts.Applicable + counts.Skipped)} cases. {Number(counts.Applicable)} of them apply to XML 1.0 (Fifth Edition), "
+            + $"XML 1.1, and Namespaces in XML 1.0, and {Number(counts.Skipped)} cases are excluded:";
     }
 
     private static string XmlReader(FigureResults results)
