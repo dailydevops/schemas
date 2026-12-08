@@ -22,7 +22,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// characters before it: a run is cut so that this character is a token of its own, the error of an earlier character wins, and on the
 /// same character the document limit comes before the start tag limit; start tag characters count from the opening bracket.
 /// Limitations: the document type declaration (only with a handler) is rescanned only after the pending tail has doubled
-/// (feeder rule of AP2 without a hint, because the subset scanner is XML-14); XML 1.1 line ends are not recognized.
+/// (feeder rule of AP2 without a hint, because the subset scanner is XML-14).
 /// The tokenizer trusts the caller to re-present the same tail, so it stays internal. Not thread-safe.
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]

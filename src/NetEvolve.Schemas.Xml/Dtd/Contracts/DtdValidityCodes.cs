@@ -10,7 +10,7 @@ using System.Globalization;
 /// added for validation are in <see cref="DtdLimitCodes"/>.
 /// </summary>
 /// <remarks>
-/// Limitation: XML 1.0 only (XML 1.1 is DEF-50); validity issues are reported and never fatal.
+/// Validity issues are reported and never fatal.
 /// </remarks>
 public static class DtdValidityCodes
 {

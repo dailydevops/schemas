@@ -40,5 +40,29 @@
     "meanNs": 278136.0,
     "allocatedBytes": 97744,
     "baselineRatio": 2.3
+  },
+  {
+    "name": "Xml11LoadBenchmarks.LoadDocument11",
+    "meanNs": 326234.0,
+    "allocatedBytes": 97368,
+    "baselineRatio": 2.6
+  },
+  {
+    "name": "Xml11LoadBenchmarks.LoadDocument11LineEnds",
+    "meanNs": 368102.0,
+    "allocatedBytes": 98968,
+    "baselineRatio": 3.0
+  },
+  {
+    "name": "Xml11LoadBenchmarks.LoadDocument11RestrictedReferences",
+    "meanNs": 356400.0,
+    "allocatedBytes": 98568,
+    "baselineRatio": 2.9
+  },
+  {
+    "name": "Xml11LoadBenchmarks.LoadStream11",
+    "meanNs": 324586.0,
+    "allocatedBytes": 97768,
+    "baselineRatio": 2.6
   }
 ]
