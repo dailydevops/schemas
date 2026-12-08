@@ -1,7 +1,8 @@
-namespace NetEvolve.Schemas.Xml.Model.Loading;
+﻿namespace NetEvolve.Schemas.Xml.Model.Loading;
 
 using System;
 using System.Buffers;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -29,7 +30,7 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// document type declaration; a relative URI is reported as given and resolves nothing.
 /// </para>
 /// <para>
-/// Limitations: span inputs load synchronously and only the stream path is async; the stream is read from its current
+/// Limitations: span inputs load synchronously and a stream loads either way; the stream is read from its current
 /// position to its end and is left open; a <see cref="ReadOnlySpan{T}"/> of characters is read in place and one of bytes is decoded during the call, and a
 /// <see cref="ReadOnlyMemory{T}"/> and a <see cref="ReadOnlySequence{T}"/> are read during the call only; the notation and
 /// unparsed entity declarations of a document type declaration are not added to the tree (#731); the validating load
@@ -170,7 +171,26 @@ public static class XmlDocumentLoader
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(stream);
 
-        return LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, cancellationToken);
+        return LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, sync: false, cancellationToken);
+    }
+
+    /// <summary>Loads a document from a stream synchronously; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
+    /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown.</param>
+    /// <returns>The tree.</returns>
+    /// <remarks>Only <see cref="System.IO.Stream.Read(byte[], int, int)"/> of the stream is called.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    public static XmlDocumentTree Load(System.IO.Stream stream, XmlReaderOptions? options = null, Uri? baseUri = null)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+
+        var pending = LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, sync: true, CancellationToken.None);
+        Debug.Assert(pending.IsCompleted, "A synchronous load never suspends.");
+#pragma warning disable VSTHRD002 // The task is complete: the synchronous load never suspends.
+        return pending.GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
     }
 
     // Like LoadFromMemory(ReadOnlyMemory<char>), but the URI is the base URI of the tree only: its document URI stays empty (fn:parse-xml).
@@ -196,6 +216,7 @@ public static class XmlDocumentLoader
         System.IO.Stream stream,
         XmlReaderOptions options,
         Uri? baseUri,
+        bool sync,
         CancellationToken cancellationToken
     )
     {
@@ -210,7 +231,11 @@ public static class XmlDocumentLoader
                 builder.EntityBaseUri = () => classReader.EntityBaseUri;
             }
 
-            var classStatus = await classReader.ReadAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning disable CA1849, VSTHRD103 // The synchronous load exists to avoid the asynchronous read.
+            var classStatus = sync
+                ? classReader.Read()
+                : await classReader.ReadAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning restore CA1849, VSTHRD103
 
             return Complete(builder, options, classStatus, classReader.Diagnostic);
         }
@@ -221,7 +246,9 @@ public static class XmlDocumentLoader
             options,
             leaveOpen: true
         );
-        var status = await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning disable CA1849, VSTHRD103
+        var status = sync ? reader.Read() : await reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning restore CA1849, VSTHRD103
 
         return Complete(builder, options, status, reader.Diagnostic);
     }

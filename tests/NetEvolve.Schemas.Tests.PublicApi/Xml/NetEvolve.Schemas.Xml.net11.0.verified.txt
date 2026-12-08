@@ -1616,6 +1616,7 @@ namespace NetEvolve.Schemas.Xml.Input.Stream
         public TSink& Sink { get; }
         public void Dispose() { }
         public System.Threading.Tasks.ValueTask DisposeAsync() { }
+        public NetEvolve.Schemas.Xml.Contracts.XmlReadStatus Read() { }
         public System.Threading.Tasks.ValueTask<NetEvolve.Schemas.Xml.Contracts.XmlReadStatus> ReadAsync(System.Threading.CancellationToken cancellationToken = default) { }
     }
 }
@@ -1662,6 +1663,7 @@ namespace NetEvolve.Schemas.Xml.Model.Loading
     {
         public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree Load(System.Buffers.ReadOnlySequence<byte> input, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
         public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree Load(System.Buffers.ReadOnlySequence<char> input, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
+        public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree Load(System.IO.Stream stream, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
         public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree Load(System.ReadOnlySpan<byte> input, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
         public static NetEvolve.Schemas.Xml.Model.XmlDocumentTree Load(System.ReadOnlySpan<char> input, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null) { }
         public static System.Threading.Tasks.ValueTask<NetEvolve.Schemas.Xml.Model.XmlDocumentTree> LoadAsync(System.IO.Stream stream, NetEvolve.Schemas.Xml.Contracts.XmlReaderOptions? options = null, System.Uri? baseUri = null, System.Threading.CancellationToken cancellationToken = default) { }

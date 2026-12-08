@@ -1,7 +1,8 @@
-namespace NetEvolve.Schemas.Xml.Input.Stream;
+﻿namespace NetEvolve.Schemas.Xml.Input.Stream;
 
 using System;
 using System.Buffers;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -69,6 +70,7 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     private State _state;
     private bool _released;
     private bool _disposePending;
+    private bool _sync;
 
     /// <summary>Initializes a new instance of the <see cref="XmlStreamReader{TSink}"/> class.</summary>
     /// <param name="stream">The stream to read from its current position; it must be readable.</param>
@@ -204,6 +206,22 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
                 }
             }
         }
+    }
+
+    /// <summary>Reads the stream synchronously to its end, or until the first error, and pushes the events into the sink.</summary>
+    /// <returns><see cref="XmlReadStatus.Completed"/> or <see cref="XmlReadStatus.Error"/>; a further call returns the same status.</returns>
+    /// <remarks>The stream is read with <see cref="System.IO.Stream.Read(byte[], int, int)"/> only; its asynchronous read is never called.</remarks>
+    /// <exception cref="ObjectDisposedException">The reader is disposed.</exception>
+    /// <exception cref="InvalidOperationException">A read is running, or an earlier read ended by an exception.</exception>
+    public XmlReadStatus Read()
+    {
+        // Set only when this call starts the read; a second call while one runs must not switch the running read.
+        _sync = _state == State.Idle;
+        var pending = ReadAsync(CancellationToken.None);
+        Debug.Assert(pending.IsCompleted, "A synchronous read never suspends.");
+#pragma warning disable VSTHRD002 // The task is complete: the synchronous mode never suspends.
+        return pending.GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
     }
 
     /// <summary>Returns the buffers and, unless the stream was left open, disposes the stream.</summary>
@@ -395,10 +413,15 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
     }
 
     private ValueTask<int> ReadBytesAsync(CancellationToken cancellationToken) =>
+        _sync
+#pragma warning disable CA1849, VSTHRD103 // The synchronous mode exists to avoid the asynchronous read.
+            ? new ValueTask<int>(_stream.Read(_bytes!, 0, _bufferSize))
+#pragma warning restore CA1849, VSTHRD103
+            :
 #if NETSTANDARD2_0
-        new(_stream.ReadAsync(_bytes!, 0, _bufferSize, cancellationToken));
+            new(_stream.ReadAsync(_bytes!, 0, _bufferSize, cancellationToken));
 #else
-        _stream.ReadAsync(_bytes.AsMemory(0, _bufferSize), cancellationToken);
+            _stream.ReadAsync(_bytes.AsMemory(0, _bufferSize), cancellationToken);
 #endif
 
     // Feeds the pending characters to the parser and pumps; the parser copies what it keeps, so the buffer is reused.
