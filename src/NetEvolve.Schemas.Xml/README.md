@@ -368,7 +368,7 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 ### Reader
 
 <!-- conformance:xml-reader:begin -->
-**Rate: 98.4%** (2,230 of 2,264 applicable cases), 34 cases fail.
+**Rate: 98.9%** (2,240 of 2,264 applicable cases), 24 cases fail.
 <!-- conformance:xml-reader:end -->
 
 A not-well-formed case passes when the reader reports a fatal error. A valid or invalid case passes when the reader accepts the document, because the reader does not validate. The run reads with DTD processing on, which the public options allow, and with the external access that the public options do not expose.
