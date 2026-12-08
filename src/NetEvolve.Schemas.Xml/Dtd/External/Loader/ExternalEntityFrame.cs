@@ -343,7 +343,8 @@ internal sealed class ExternalEntityFrame : IDisposable
         var source = decoded.WrittenSpan.Slice(_consumed);
 
         // Section 2.2 of XML 1.1: a restricted character is well formed only as a character reference, never literally.
-        if (IsXml11 && XmlCharClass.IndexOfRestrictedOrNonChar(source) >= 0)
+        // An entity of a version 1.1 document is held to this rule whatever version its own text declaration gives (4.3.4).
+        if ((IsXml11 || _loader.DocumentIsXml11) && XmlCharClass.IndexOfRestrictedOrNonChar(source) >= 0)
         {
             Fail(XmlErrorCodes.XML0002, 0);
             return false;
