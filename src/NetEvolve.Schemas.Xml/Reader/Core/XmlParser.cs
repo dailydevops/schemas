@@ -659,9 +659,13 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     // Line ends are normalized to LF (section 2.11) in atomic tokens of the document; text and attribute values arrive normalized,
     // and the replacement text of an entity was normalized when the entity was declared, so it is not touched again.
+    private static readonly char[] Xml11LineEnds = ['\r', '\u0085', '\u2028'];
+
     private ReadOnlySpan<char> NormalizeLineEnds(ReadOnlySpan<char> text)
     {
-        if (text.IndexOf('\r') < 0)
+        // Version 1.1 (section 2.11): NEL and LINE SEPARATOR are line ends, and CR NEL is one pair like CR LF.
+        var xml11 = _tokenizer.IsXml11;
+        if (xml11 ? text.IndexOfAny(Xml11LineEnds) < 0 : text.IndexOf('\r') < 0)
         {
             return text;
         }
@@ -670,10 +674,14 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         scratch.Clear();
         for (var i = 0; i < text.Length; i++)
         {
-            if (text[i] == '\r')
+            if (text[i] == '\r' || (xml11 && text[i] is '\u0085' or '\u2028'))
             {
                 scratch.Append('\n');
-                if (i + 1 < text.Length && text[i + 1] == '\n')
+                if (
+                    text[i] == '\r'
+                    && i + 1 < text.Length
+                    && (text[i + 1] == '\n' || (xml11 && text[i + 1] == '\u0085'))
+                )
                 {
                     i++;
                 }
