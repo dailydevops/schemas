@@ -22,8 +22,7 @@ public class XmlConfReadmeTests
     /// <summary>The cases the filter drops, by the start of the reason of the filter, with the label and the reason of the readme.</summary>
     private static readonly (string FilterReason, string Label, string Reason)[] ExcludedClasses =
     [
-        ("XML 1.1 case;", "XML 1.1", "XML 1.1 is not supported."),
-        ("Namespaces in XML 1.1 case;", "Namespaces in XML 1.1", "XML 1.1 is not supported."),
+        ("Namespaces in XML 1.1 case;", "Namespaces in XML 1.1", "Namespaces in XML 1.1 is not supported."),
         (
             "Applies only to XML 1.0 editions one to four;",
             "XML 1.0 editions one to four only",
@@ -43,6 +42,11 @@ public class XmlConfReadmeTests
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v02.xml",
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v03.xml",
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v05.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P04-ibm04v01.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v01.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v02.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v03.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v05.xml",
                 "oasis/o-p04pass1",
                 "oasis/o-p05pass1",
                 "oasis/o-p08pass1",
@@ -69,6 +73,22 @@ public class XmlConfReadmeTests
             "The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010.",
             ["eduni-errata-4e/x-rmt-008b"]
         ),
+        (
+            "Text declaration of an external entity in XML 1.1",
+            "The reader accepts a malformed text declaration or a restricted character in an external entity of an XML 1.1 document, where the suite expects a fatal error (#2488).",
+            [
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n04.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n05.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n06.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n10.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n11.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n12.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n15.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n19.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n20.xml",
+                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n21.xml",
+            ]
+        ),
     ];
 
     /// <summary>The cases the validation run does not run, by class: the label and the reason of the readme and the case ids.</summary>
@@ -83,6 +103,11 @@ public class XmlConfReadmeTests
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v02.xml",
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v03.xml",
                 "eduni-errata-4e/x-ibm-1-0.5-valid-P05-ibm05v05.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P04-ibm04v01.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v01.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v02.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v03.xml",
+                "ibm-xml-1.1/ibm-1-1-valid-P05-ibm05v05.xml",
                 "oasis/o-p04pass1",
                 "oasis/o-p05pass1",
                 "oasis/o-p08pass1",
@@ -113,6 +138,11 @@ public class XmlConfReadmeTests
             "Expanded entity reference",
             "The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported.",
             ["eduni-errata-2e/rmt-e2e-15a"]
+        ),
+        (
+            "NEL and LINE SEPARATOR as white space",
+            "NEL and LINE SEPARATOR are character data in XML 1.1 but the content model step treats them as white space, so element-only content with them is accepted (#2490).",
+            ["ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i01.xml", "ibm-xml-1.1/ibm-1-1-valid-P46-ibm46i02.xml"]
         ),
     ];
 

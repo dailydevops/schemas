@@ -9,10 +9,10 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 public class XmlConfSuiteTests
 {
     /// <summary>The number of cases the pinned suite selects; a new release or a filter change moves it on purpose.</summary>
-    private const int SelectedCaseCount = 2001;
+    private const int SelectedCaseCount = 2264;
 
     /// <summary>The number of cases the filter drops from the pinned suite.</summary>
-    private const int ExcludedCaseCount = 584;
+    private const int ExcludedCaseCount = 321;
 
     [Test]
     [Explicit]
@@ -47,13 +47,13 @@ public class XmlConfSuiteTests
     [Test]
     [Explicit]
     [Category(ConformanceCategory.Name)]
-    public async Task Suite_ExcludedCases_AreOnlyXml11AndOldEditionCases(CancellationToken cancellationToken)
+    public async Task Suite_ExcludedCases_AreOnlyNamespaces11AndOldEditionCases(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
 
         await Assert
-            .That(selection.Selected.Any(c => c.Recommendation.Contains("1.1", StringComparison.Ordinal)))
+            .That(selection.Selected.Any(c => c.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal)))
             .IsFalse();
         await Assert.That(selection.Excluded.All(e => !string.IsNullOrWhiteSpace(e.Reason))).IsTrue();
     }

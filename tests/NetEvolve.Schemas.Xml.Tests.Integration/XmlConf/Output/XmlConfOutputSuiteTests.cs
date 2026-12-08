@@ -7,21 +7,21 @@ using NetEvolve.Schemas.Conformance.Results;
 public class XmlConfOutputSuiteTests
 {
     /// <summary>The number of selected cases that have an output file.</summary>
-    private const int OutputCaseCount = 387;
+    private const int OutputCaseCount = 432;
 
     /// <summary>
     /// The number of output cases that are compared with their output file: every case that needs no external entity, no
     /// namespace processing switch, and no processing instruction of the internal subset. All of them match (XML-16).
     /// </summary>
-    private const int ComparedCaseCount = 260;
+    private const int ComparedCaseCount = 299;
 
     /// <summary>The number of output cases left in the baseline: each one has a reason that the result carries.</summary>
-    private const int BaselinedCaseCount = 127;
+    private const int BaselinedCaseCount = 133;
 
     /// <summary>The reasons for which a case is left out of the comparison, and how many cases have each.</summary>
     private static readonly (string Reason, int Count)[] LeftOutReasons =
     [
-        (XmlConfOutputRunner.NeedsExternalEntities, 125),
+        (XmlConfOutputRunner.NeedsExternalEntities, 131),
         (XmlConfOutputRunner.NeedsNamespacesOff, 1),
         (XmlConfOutputRunner.NeedsSubsetProcessingInstruction, 1),
     ];
