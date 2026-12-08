@@ -24,7 +24,8 @@ internal static class CastTargetResolver
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(context);
 
-        return ItemTypeMatcher.Bind(new AtomicType(type.Name.Location, type.Name), context).IsNumeric;
+        return !ItemTypeMatcher.TryResolveBuiltInList(type.Name, context, CastingCatalog.Default.Table, out _)
+            && ItemTypeMatcher.Bind(new AtomicType(type.Name.Location, type.Name), context).IsNumeric;
     }
 
     /// <summary>Resolves the target type.</summary>
@@ -50,7 +51,10 @@ internal static class CastTargetResolver
         user = null;
 
         // A list or union type of the schema provider has no handle; its cast carries everything, and the target is a placeholder.
-        if (ItemTypeMatcher.TryResolveStructured(name, context, table, out var structured))
+        if (
+            ItemTypeMatcher.TryResolveBuiltInList(name, context, table, out var structured)
+            || ItemTypeMatcher.TryResolveStructured(name, context, table, out structured)
+        )
         {
             user = structured;
             return XdmTypes.Get("anySimpleType");

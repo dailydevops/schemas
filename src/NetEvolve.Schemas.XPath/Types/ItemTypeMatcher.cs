@@ -411,6 +411,41 @@ internal readonly struct ItemTypeMatcher
             && SchemaTypeCast.TryBind(provider, expanded, table, out cast);
     }
 
+    /// <summary>Resolves the name of a built-in list type, <c>xs:NMTOKENS</c>, <c>xs:IDREFS</c>, or <c>xs:ENTITIES</c>, which XPath 3.0 and 3.1 allow as the target of a cast.</summary>
+    /// <param name="name">The type name as written.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="table">The casting table.</param>
+    /// <param name="cast">The cast of the type.</param>
+    /// <returns><see langword="true"/> for one of the three list types in XPath 3.0 and later.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081).</exception>
+    internal static bool TryResolveBuiltInList(
+        QualifiedName name,
+        XPathStaticContext context,
+        CastingTable table,
+        out SchemaTypeCast? cast
+    )
+    {
+        cast = null;
+        var item = name.LocalName switch
+        {
+            "NMTOKENS" => "NMTOKEN",
+            "IDREFS" => "IDREF",
+            "ENTITIES" => "ENTITY",
+            _ => null,
+        };
+        if (
+            item is null
+            || context.Version == XPathVersion.V20
+            || !string.Equals(ExpandTypeNamespace(name, context), XdmTypes.SchemaNamespace, StringComparison.Ordinal)
+        )
+        {
+            return false;
+        }
+
+        cast = SchemaTypeCast.FromBuiltInList(XdmTypes.Get(item), table);
+        return true;
+    }
+
     // The leaf types of a list or union type; the item matches when it derives from one of them.
     private static bool IsDerivedFromAny(XdmTypeId type, object? leaves)
     {

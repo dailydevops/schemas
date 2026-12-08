@@ -52,7 +52,7 @@ internal sealed class SchemaTypeCast
         _builtIn = atomic.BuiltIn;
     }
 
-    private SchemaTypeCast(CastingTable table, IXPathSchemaType view, SchemaTypeCast item)
+    private SchemaTypeCast(CastingTable table, IXPathSchemaType? view, SchemaTypeCast item)
     {
         _shape = Shape.List;
         _table = table;
@@ -87,6 +87,18 @@ internal sealed class SchemaTypeCast
         ArgumentNullException.ThrowIfNull(table);
 
         return new(table, atomic);
+    }
+
+    /// <summary>Creates the cast to a built-in list type, <c>xs:NMTOKENS</c>, <c>xs:IDREFS</c>, or <c>xs:ENTITIES</c>.</summary>
+    /// <param name="itemType">The item type of the list.</param>
+    /// <param name="table">The casting table.</param>
+    /// <returns>The cast; a string without a token is an invalid lexical form, as the list needs at least one item.</returns>
+    /// <exception cref="System.ArgumentNullException"><paramref name="table"/> is <see langword="null"/>.</exception>
+    public static SchemaTypeCast FromBuiltInList(XdmTypeId itemType, CastingTable table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+
+        return new(table, null, new SchemaTypeCast(table, itemType));
     }
 
     /// <summary>Gets the types an item of the type can have: the built-in or user-defined atomic types at the leaves of the list item type and the union members.</summary>
@@ -314,12 +326,18 @@ internal sealed class SchemaTypeCast
             return CastStatus.NotAllowed;
         }
 
-        if (!_view!.TryValidate(text, out var normalized))
+        var normalized = text;
+        if (_view is not null && !_view.TryValidate(text, out normalized))
         {
             return CastStatus.InvalidLexical;
         }
 
         var tokens = normalized.Split(Whitespace, StringSplitOptions.RemoveEmptyEntries);
+        if (_view is null && tokens.Length == 0)
+        {
+            return CastStatus.InvalidLexical;
+        }
+
         var start = items.Count;
         foreach (var token in tokens)
         {
