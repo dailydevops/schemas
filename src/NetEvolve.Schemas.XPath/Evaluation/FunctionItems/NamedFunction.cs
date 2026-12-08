@@ -43,7 +43,8 @@ internal sealed class NamedFunction : XdmFunction
         var parameters = new SequenceTypeInfo[arity];
         for (var i = 0; i < parameters.Length; i++)
         {
-            parameters[i] = SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
+            parameters[i] = function.DeclaredParameter(i)
+                ?? SequenceTypeInfo.FromParameter(function.ParameterTypeAt(i));
         }
 
         return new FunctionSignature(parameters, function.DeclaredResult(arity) ?? BuiltInResultTypes.Of(function));

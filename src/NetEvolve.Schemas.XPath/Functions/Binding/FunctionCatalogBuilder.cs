@@ -57,5 +57,33 @@ internal sealed class FunctionCatalogBuilder
         }
     }
 
+    /// <summary>Declares the static type of one parameter of the functions that the running group has added so far, for the static typing pass.</summary>
+    /// <param name="localName">The local name of the function.</param>
+    /// <param name="index">The zero-based position of the parameter.</param>
+    /// <param name="type">The parameter type in the notation of the Functions and Operators, for example <c>function(*)</c>.</param>
+    /// <exception cref="System.ArgumentException"><paramref name="localName"/> or <paramref name="type"/> is <see langword="null"/> or empty.</exception>
+    /// <exception cref="System.InvalidOperationException"><paramref name="type"/> is not a sequence type, or no function of the group has this name.</exception>
+    /// <remarks>The conversion at run time keeps the declared parameter type; the declaration only narrows what the typing pass expects.</remarks>
+    public void DeclareParameter(string localName, int index, string type)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(localName);
+
+        var bound = DeclaredResultTypes.Bind(type);
+        var matched = false;
+        for (var i = _groupStart; i < _functions.Count; i++)
+        {
+            if (string.Equals(_functions[i].Name.LocalName, localName, StringComparison.Ordinal))
+            {
+                _functions[i].DeclareParameter(index, bound);
+                matched = true;
+            }
+        }
+
+        if (!matched)
+        {
+            throw new InvalidOperationException($"The group has no function {localName}.");
+        }
+    }
+
     internal FunctionRegistry Build() => FunctionRegistry.Create(_functions);
 }

@@ -29,6 +29,10 @@ internal abstract class XPathFunction : XPathHostFunction
     // The declared result types by arity range; empty for a function without a declaration. Copy on write, so a bound copy may share it.
     private DeclaredResult[] _results = [];
 
+    // The static types of single parameters (index and type) that the static typing pass reads in place of the conversion type, for a
+    // parameter that the conversion type cannot express (a function type). Copy on write, like the results.
+    private (int Index, SequenceTypeInfo Type)[] _staticParameters = [];
+
     /// <summary>Initializes a new instance of the <see cref="XPathFunction"/> class.</summary>
     /// <param name="name">The expanded name.</param>
     /// <param name="minArity">The minimum number of arguments.</param>
@@ -102,6 +106,42 @@ internal abstract class XPathFunction : XPathHostFunction
 
         declared[declared.Length - 1] = new DeclaredResult(minArity, maxArity, type);
         _results = declared;
+    }
+
+    /// <summary>Gets the static type that the typing pass expects for an argument, when it is declared.</summary>
+    /// <param name="index">The zero-based position of the argument.</param>
+    /// <returns>The declared static type; <see langword="null"/> when the conversion type stands for it.</returns>
+    internal SequenceTypeInfo? DeclaredParameter(int index)
+    {
+        foreach (var (position, type) in _staticParameters)
+        {
+            if (position == index)
+            {
+                return type;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Declares the static type of one parameter for the typing pass; the conversion at run time stays as it is.</summary>
+    /// <param name="index">The zero-based position of the argument.</param>
+    /// <param name="type">The parameter type.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative.</exception>
+    internal void DeclareParameter(int index, SequenceTypeInfo type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentOutOfRangeException.ThrowIfLessThan(index, 0);
+
+        var declared = new (int Index, SequenceTypeInfo Type)[_staticParameters.Length + 1];
+        for (var i = 0; i < _staticParameters.Length; i++)
+        {
+            declared[i] = _staticParameters[i];
+        }
+
+        declared[declared.Length - 1] = (index, type);
+        _staticParameters = declared;
     }
 
     /// <summary>Gets the type expected for an argument.</summary>
