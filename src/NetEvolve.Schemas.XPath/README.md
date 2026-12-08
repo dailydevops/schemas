@@ -237,7 +237,7 @@ The engine is measured against the W3C QT3 test suite, pinned by commit `201a6e4
 ### XPath 2.0
 
 <!-- conformance:xpath20:begin -->
-**15,286 of 15,310 decided cases pass, a rate of 99.8%** on `net10.0`, the leg that runs the suites by default. The other 24 are known failures, and 0 skipped cases do not count. The 24 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
+**15,290 of 15,310 decided cases pass, a rate of 99.8%** on `net10.0`, the leg that runs the suites by default. The other 20 are known failures, and 0 skipped cases do not count. The 20 baseline entries are the files of `tests/conformance/baselines/qt3`, one file per test set (238 test sets), and the run fails on a regression and on a listed case that passes.
 <!-- conformance:xpath20:end -->
 
 Reproduce the numbers on a clone: set `GITHUB_STEP_SUMMARY` to a file and run the conformance tests; one line per suite with its counts and its rate is appended to that file, and a failed case is listed below its line.
@@ -267,8 +267,8 @@ The QT3 runner compiles each query of a tier under the version of that tier (XPa
 <!-- conformance:xpath3-tiers:begin -->
 | Tier | New cases | Pass | Fail | Skipped | Rate | Baseline |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| XPath 3.0 | 4,090 | 4,079 | 11 | 0 | 99.7% | 11 baseline entries in `tests/conformance/baselines/qt3-xp30` |
-| XPath 3.1 | 1,747 | 1,741 | 6 | 0 | 99.6% | 6 baseline entries in `tests/conformance/baselines/qt3-xp31` |
+| XPath 3.0 | 4,090 | 4,080 | 10 | 0 | 99.7% | 10 baseline entries in `tests/conformance/baselines/qt3-xp30` |
+| XPath 3.1 | 1,747 | 1,743 | 4 | 0 | 99.7% | 4 baseline entries in `tests/conformance/baselines/qt3-xp31` |
 <!-- conformance:xpath3-tiers:end -->
 
 The selection rules, the exclusion list of the later tiers, and the regeneration commands are in the [selections readme](https://github.com/dailydevops/schemas/blob/main/tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3/Selections/README.md).
