@@ -87,7 +87,7 @@ internal sealed class SubordinateDocuments : ISubordinateDocuments
             );
         }
 
-        var baseUri = UriReference.TryCreateAbsolute(loaded.SystemId ?? systemId);
+        var baseUri = UriReference.BaseOf(loaded.SystemId);
         try
         {
             var tree = XmlDocumentLoader.Load(

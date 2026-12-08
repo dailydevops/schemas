@@ -187,4 +187,20 @@ internal sealed class UriReferenceTests
     [Test]
     public async Task TryCreateAbsolute_RootedPath_IsNull() =>
         await Assert.That(UriReference.TryCreateAbsolute("/data/doc.xml")).IsNull();
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("")]
+    [Arguments("/data/doc.xml")]
+    [Arguments("data/doc.xml")]
+    [Arguments("../doc.xml")]
+    public async Task BaseOf_NullEmptyOrRelative_IsNull(string? systemId) =>
+        await Assert.That(UriReference.BaseOf(systemId)).IsNull();
+
+    [Test]
+    [Arguments("file:///data/doc.xml")]
+    [Arguments("http://a/b/doc.xml")]
+    [Arguments("urn:x")]
+    public async Task BaseOf_AbsoluteUri_IsParsed(string systemId) =>
+        await Assert.That(UriReference.BaseOf(systemId)?.OriginalString).IsEqualTo(systemId);
 }

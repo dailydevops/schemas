@@ -36,7 +36,7 @@ internal static class LetContentTree
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(content);
 
-        using var sink = new TreeContentSink(names, UriReference.TryCreateAbsolute(baseUri));
+        using var sink = new TreeContentSink(names, UriReference.BaseOf(baseUri));
         var pass = new Pass(sink);
         var writer = ContentWriter.ForDocument(sink, sink.Content);
         pass.Write(content, writer);
