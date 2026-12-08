@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Benchmarks.Xml.Regex;
+﻿namespace NetEvolve.Schemas.Benchmarks.Xml.Regex;
 
 /// <summary>
 /// The pattern set of the regex benchmarks: pattern facets typical for e-invoicing rule sets and schemas (identifiers,
@@ -36,4 +36,16 @@ internal static class RegexBenchmarkInput
         "123e4567-e89b-12d3-a456-426614174000",
         "billing@example.org",
     ];
+
+    /// <summary>Gets the patterns of the non-ASCII inputs, in XSD syntax.</summary>
+    public static string[] NonAsciiPatterns { get; } =
+    [
+        "[\\p{L} .'-]{1,60}", // person name
+        "\\S+@\\S+\\.\\S+", // e-mail address with an internationalized domain
+        "[\\p{L}0-9 .,-]{1,60}", // street and city
+    ];
+
+    /// <summary>Gets the non-ASCII inputs; index <c>i</c> is accepted by non-ASCII pattern <c>i</c>.</summary>
+    public static string[] NonAsciiInputs { get; } =
+    ["Jürgen Müller-Lüdenscheidt", "jörg@bücher.example", "Königsallee 12, 40212 Düsseldorf 𠀀"];
 }

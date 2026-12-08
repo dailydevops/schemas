@@ -52,6 +52,16 @@ public sealed class RegexCharacterSet
         return Search(codePoint);
     }
 
+    // Adds the first code point of every range and the first one after it: between two boundaries the set does not change.
+    internal void AddBoundaries(System.Collections.Generic.List<int> boundaries)
+    {
+        for (var i = 0; i + 1 < _ranges.Length; i += 2)
+        {
+            boundaries.Add(_ranges[i]);
+            boundaries.Add(_ranges[i + 1] + 1);
+        }
+    }
+
     private bool Search(int codePoint)
     {
         var low = 0;
