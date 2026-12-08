@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -38,6 +40,18 @@ internal sealed class SerializationParameters
 
     /// <summary>Gets the character map; <see langword="null"/> when none is given.</summary>
     public CharacterMap? CharacterMap { get; private set; }
+
+    /// <summary>Gets the elements whose text children are written as CDATA sections, as <c>Q{uri}local</c> keys; <see langword="null"/> when none.</summary>
+    public HashSet<string>? CdataSectionElements { get; private set; }
+
+    /// <summary>Gets the elements that are not indented, nor their descendants, as <c>Q{uri}local</c> keys; <see langword="null"/> when none.</summary>
+    public HashSet<string>? SuppressIndentation { get; private set; }
+
+    /// <summary>Builds the key of an element name in <see cref="CdataSectionElements"/> and <see cref="SuppressIndentation"/>.</summary>
+    /// <param name="namespaceUri">The namespace URI, empty for none.</param>
+    /// <param name="local">The local name.</param>
+    /// <returns>The key.</returns>
+    public static string NameKey(string namespaceUri, string local) => "Q{" + namespaceUri + "}" + local;
 
     /// <summary>Creates the parameters of a node that is serialized inside another output method: no declaration, no other parameter.</summary>
     /// <param name="method">The method.</param>
@@ -129,6 +143,8 @@ internal sealed class SerializationParameters
                     or "item-separator"
                     or "json-node-output-method"
                     or "use-character-maps"
+                    or "cdata-section-elements"
+                    or "suppress-indentation"
         )
         {
             return;
@@ -166,7 +182,61 @@ internal sealed class SerializationParameters
             case "use-character-maps":
                 ReadCharacterMap(in value);
                 break;
+            case "cdata-section-elements":
+                CdataSectionElements = ReadNames(in value);
+                break;
+            case "suppress-indentation":
+                SuppressIndentation = ReadNames(in value);
+                break;
         }
+    }
+
+    // A sequence of xs:QName values.
+    private static HashSet<string> ReadNames(in XdmSequence value)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < value.Count; i++)
+        {
+            _ = value[i].TryGetQName(out var name);
+            _ = names.Add(
+                name is null
+                    ? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004)
+                    : NameKey(name.Name.NamespaceName ?? string.Empty, name.Name.LocalName)
+            );
+        }
+
+        return names;
+    }
+
+    // The value of a parameter element: whitespace-separated EQNames or lexical QNames, the prefixes resolved on the element.
+    private static HashSet<string> ReadNames(in XPathNode element, string raw)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var token in raw.Split([' ', (char)9, (char)10, (char)13], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (token.StartsWith("Q{", StringComparison.Ordinal) && token.AsSpan().IndexOf('}') is var close and > 0)
+            {
+                _ = names.Add(NameKey(token.Substring(2, close - 2), token.Substring(close + 1)));
+                continue;
+            }
+
+            var colon = token.AsSpan().IndexOf(':');
+            var prefix = colon < 0 ? string.Empty : token.Substring(0, colon);
+            if (colon < 0)
+            {
+                _ = names.Add(NameKey(string.Empty, token));
+            }
+            else if (InScopeNamespaces.TryResolve(in element, prefix.AsSpan(), out var uri))
+            {
+                _ = names.Add(NameKey(uri, token.Substring(colon + 1)));
+            }
+            else
+            {
+                throw SerializeErrors.InvalidParameter();
+            }
+        }
+
+        return names;
     }
 
     private static XdmItem ExactlyOne(in XdmSequence value) =>
@@ -218,7 +288,7 @@ internal sealed class SerializationParameters
 
         if (attribute.IsEmpty())
         {
-            // Parameters such as cdata-section-elements carry content instead of a value; only the ones we read need one.
+            // Other parameters carry content instead of a value; only the ones we read need one.
             if (
                 name
                 is "method"
@@ -227,6 +297,8 @@ internal sealed class SerializationParameters
                     or "allow-duplicate-names"
                     or "item-separator"
                     or "json-node-output-method"
+                    or "cdata-section-elements"
+                    or "suppress-indentation"
             )
             {
                 throw SerializeErrors.InvalidParameter();
@@ -255,6 +327,12 @@ internal sealed class SerializationParameters
                 break;
             case "item-separator":
                 ItemSeparator = raw;
+                break;
+            case "cdata-section-elements":
+                CdataSectionElements = ReadNames(in child, raw);
+                break;
+            case "suppress-indentation":
+                SuppressIndentation = ReadNames(in child, raw);
                 break;
         }
     }

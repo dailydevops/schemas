@@ -61,11 +61,17 @@ internal sealed class IndentingXmlSink : IXmlSink
     }
 
     private readonly IXmlSink _inner;
+    private readonly HashSet<string>? _suppressed;
     private readonly List<Event> _events = [];
 
     /// <summary>Initializes a new instance of the <see cref="IndentingXmlSink"/> class.</summary>
     /// <param name="inner">The sink that receives the indented markup.</param>
-    public IndentingXmlSink(IXmlSink inner) => _inner = inner;
+    /// <param name="suppressed">The <c>Q{uri}local</c> keys of the elements that are not indented, nor their descendants; or <see langword="null"/>.</param>
+    public IndentingXmlSink(IXmlSink inner, HashSet<string>? suppressed = null)
+    {
+        _inner = inner;
+        _suppressed = suppressed;
+    }
 
     /// <inheritdoc />
     public XmlNameTable Names => _inner.Names;
@@ -126,7 +132,8 @@ internal sealed class IndentingXmlSink : IXmlSink
             switch (e.Kind)
             {
                 case Kind.Start:
-                    var plain = mixed[element++] || (open.Count > 0 && open[open.Count - 1].Plain);
+                    var plain =
+                        mixed[element++] || IsSuppressed(e.Name) || (open.Count > 0 && open[open.Count - 1].Plain);
                     BreakBefore(open, ref topLevelNode);
                     open.Add((plain, false));
                     _inner.StartElement(e.Name, e.Position);
@@ -174,6 +181,12 @@ internal sealed class IndentingXmlSink : IXmlSink
 
         _events.Clear();
     }
+
+    private bool IsSuppressed(XmlName name) =>
+        _suppressed is not null
+        && _suppressed.Contains(
+            SerializationParameters.NameKey(Names.GetString(name.NamespaceUri), Names.GetString(name.Local))
+        );
 
     // For each element in start order: whether it has a text child.
     private bool[] FindMixedElements()

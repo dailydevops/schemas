@@ -487,6 +487,73 @@ public class SerializeJsonAdaptiveTests
     }
 
     [Test]
+    public async Task XmlSuppressIndentation_LeavesTheListedElementAndItsDescendantsUntouched(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = Options(("indent", Bool(true)), ("suppress-indentation", QName("c", string.Empty)));
+
+        await Assert
+            .That(Serialize(Root("<a><b/><c><d><e/></d></c></a>"), options))
+            .IsEqualTo("<a>\n  <b/>\n  <c><d><e/></d></c>\n</a>");
+    }
+
+    [Test]
+    public async Task XmlCdataSectionElements_WritesTextChildrenAsCdata(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = Options(("cdata-section-elements", QName("c", string.Empty)));
+
+        await Assert
+            .That(Serialize(Root("<a><b>x&lt;</b><c>x&lt;y]]&gt;</c></a>"), options))
+            .IsEqualTo("<a><b>x&lt;</b><c><![CDATA[x<y]]]]><![CDATA[>]]></c></a>");
+    }
+
+    [Test]
+    public async Task XmlCdataSectionElements_MatchesTheNamespaceAndWorksWithIndent(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = Options(("indent", Bool(true)), ("cdata-section-elements", QName("c", "urn:u")));
+
+        await Assert
+            .That(Serialize(Root("<a xmlns:u=\"urn:u\"><u:c>&amp;</u:c><c>&amp;</c></a>"), options))
+            .IsEqualTo("<a xmlns:u=\"urn:u\">\n  <u:c><![CDATA[&]]></u:c>\n  <c>&amp;</c>\n</a>");
+    }
+
+    [Test]
+    public async Task XmlCdataSectionElementsAndSuppressIndentation_ReadTheParameterElement(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\" xmlns:p=\"urn:p\">"
+                + "<output:indent value=\"yes\"/><output:cdata-section-elements value=\"c Q{urn:p}d p:e\"/>"
+                + "<output:suppress-indentation value=\"s\"/></output:serialization-parameters>"
+        );
+        _ = Root("<a><c>&amp;</c><s><x/></s></a>")[0].TryGetNode(out var element);
+
+        await Assert
+            .That(Serialize(XdmSequence.Create(XdmItem.FromNode(in element)), parameters))
+            .IsEqualTo("<a>\n  <c><![CDATA[&]]></c>\n  <s><x/></s>\n</a>");
+    }
+
+    [Test]
+    public async Task XmlCdataSectionElements_WithAWrongType_RaisesXpty0004(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var options = Options(("cdata-section-elements", Str("c")));
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), options)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
     public async Task XmlIndent_SeparatesTopLevelItemsByNewlines(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

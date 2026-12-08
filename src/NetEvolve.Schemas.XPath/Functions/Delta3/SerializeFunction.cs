@@ -26,8 +26,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <remarks>
 /// Limitation: of the parameters <c>method</c>, <c>omit-xml-declaration</c> (the default is yes, as for the function), <c>indent</c> (xml,
 /// xhtml, and json), <c>item-separator</c>, <c>allow-duplicate-names</c>, <c>json-node-output-method</c>, and <c>use-character-maps</c>
-/// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods, and
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>encoding</c>, and the doctype parameters are read and ignored. The html method is not
+/// (text, json, and adaptive) take effect; the character maps do not reach the markup of the xml, xhtml, and html methods.
+/// <c>suppress-indentation</c> takes effect wherever <c>indent</c> does, and <c>cdata-section-elements</c> in the xml method only; the
+/// <c>encoding</c> and the doctype parameters are read and ignored. The html method is not
 /// indented, and the json and adaptive methods ignore the <c>encoding</c>, so a string is never escaped for a narrow encoding. The xhtml method writes the empty-element
 /// forms of the XHTML namespace but adds no doctype and no content-type <c>meta</c> element; the html method follows HTML 5 (no XML declaration, void elements without end tag, raw <c>script</c> and <c>style</c> text, minimized boolean attributes) and likewise adds neither. The QT3 cases of
 /// fn-serialize stay excluded: they are written in XPath 3.1 syntax, which the QT3 runner does not compile.
@@ -96,7 +97,7 @@ internal sealed class SerializeFunction : Delta3Function
         var html = parameters.Method == SerializationMethod.Html;
         var names = new SpanInterningNameTable(MaxDistinctNames);
         IXmlSink sink = html ? new HtmlSerializationSink(names) : new XhtmlSerializationSink(names);
-        var indenting = parameters.Indent && !html ? new IndentingXmlSink(sink) : null;
+        var indenting = parameters.Indent && !html ? new IndentingXmlSink(sink, parameters.SuppressIndentation) : null;
         var target = indenting is null ? sink : (IXmlSink)indenting;
         var previous = false;
         var none = new StringBuilder();
@@ -121,8 +122,13 @@ internal sealed class SerializeFunction : Delta3Function
         writer.StartElement(wrapper, default);
         writer.EndAttributes();
 
-        var indenting = parameters.Indent ? new IndentingXmlSink(writer) : null;
+        var indenting = parameters.Indent ? new IndentingXmlSink(writer, parameters.SuppressIndentation) : null;
         var target = indenting is null ? (IXmlSink)writer : indenting;
+        if (parameters.CdataSectionElements is { } cdata)
+        {
+            target = new CdataSectionSink(target, cdata);
+        }
+
         var previous = false;
         for (var i = 0; i < items.Count; i++)
         {
