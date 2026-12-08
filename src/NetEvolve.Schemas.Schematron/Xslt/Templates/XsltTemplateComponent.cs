@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -28,7 +29,8 @@ internal sealed class XsltTemplateComponent
         XsltTemplateContextItem? contextItem = null,
         CompiledPattern? match = null,
         decimal? priority = null,
-        string[]? modes = null
+        string[]? modes = null,
+        XsltSequenceType? resultType = null
     )
     {
         ArgumentNullException.ThrowIfNull(displayName);
@@ -50,6 +52,7 @@ internal sealed class XsltTemplateComponent
         Match = match;
         Priority = priority;
         Modes = modes;
+        ResultType = resultType;
     }
 
     /// <summary>Gets the expanded name, or <see langword="null"/> for a template that has only a <see langword="match"/> attribute.</summary>
@@ -69,6 +72,9 @@ internal sealed class XsltTemplateComponent
 
     /// <summary>Gets the mode keys of the <see langword="mode"/> attribute, or <see langword="null"/> for a template of the unnamed mode only.</summary>
     internal string[]? Modes { get; }
+
+    /// <summary>Gets the <see langword="as"/> type of the result, or <see langword="null"/> when the result is not converted.</summary>
+    internal XsltSequenceType? ResultType { get; }
 
     /// <summary>Tells whether the template belongs to a mode.</summary>
     /// <param name="mode">The key of the mode.</param>

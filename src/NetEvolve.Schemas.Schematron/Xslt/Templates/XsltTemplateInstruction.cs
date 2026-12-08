@@ -20,8 +20,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// reported through the context and the compile continues after one.
 /// </summary>
 /// <remarks>
-/// Limitations: the <see langword="as"/>
-/// attribute of the template is not supported, and neither is <see langword="visibility"/> (packages, #25).
+/// The <see langword="as"/> attribute is the type of the result: the body runs into an item sink, the value is converted to the type,
+/// and the items go to the caller (XTTE0505 when it does not match). Limitations: a caller that builds only text gets a problem for
+/// a template with an <see langword="as"/> attribute, and <see langword="visibility"/> is not supported (packages, #25).
 /// </remarks>
 internal sealed class XsltTemplateInstruction : IXsltInstruction
 {
@@ -82,16 +83,7 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
         ok &= XsltModes.TryReadTemplateModes(context, out var modes);
         written ??= matchText ?? string.Empty;
 
-        if (XsltElementReader.TryGetAttribute(element, "as", out _))
-        {
-            XsltProblems.Report(
-                context.Problems,
-                SchematronDiagnosticCodes.XsltUnsupported,
-                $"The as attribute of the template '{written}' is not supported.",
-                element
-            );
-            ok = false;
-        }
+        ok &= TryReadResultType(context, written, out var resultType);
 
         var names = new List<string>(context.Scope.VariableNames);
         var slotBase = names.Count;
@@ -116,10 +108,42 @@ internal sealed class XsltTemplateInstruction : IXsltInstruction
             contextItem,
             match,
             priority,
-            modes
+            modes,
+            resultType
         );
         executable = new XsltTemplateDeclaration(component);
         return true;
+    }
+
+    private static bool TryReadResultType(XsltCompileContext context, string written, out XsltSequenceType? result)
+    {
+        result = null;
+        var element = context.Element;
+        if (!XsltElementReader.TryGetAttribute(element, "as", out var typeText))
+        {
+            return true;
+        }
+
+        if (
+            XsltSequenceType.TryParse(
+                typeText,
+                XsltElementReader.StaticContext(element),
+                out result,
+                out var diagnostic
+            )
+        )
+        {
+            return true;
+        }
+
+        XsltProblems.Report(
+            context.Problems,
+            SchematronDiagnosticCodes.ExpressionInvalid,
+            $"The type '{typeText}' of the template '{written}' is not valid: {diagnostic.Message}",
+            element,
+            diagnostic.Code
+        );
+        return false;
     }
 
     // XTSE0500: a template has a name, a match, or both; mode and priority belong to a match. A match is the matching template.
