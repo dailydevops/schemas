@@ -76,7 +76,7 @@ public class XmlConfRunnerTests
         cancellationToken.ThrowIfCancellationRequested();
         var results = await RunAsync(UnboundXmlConfReader.Instance, cancellationToken);
 
-        await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Fail)).IsEqualTo(8);
+        await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Fail)).IsEqualTo(10);
         await Assert.That(results.Count(r => r.Outcome == CaseOutcome.Pass)).IsEqualTo(0);
         await Assert.That(Of(results, "a/error-1").Outcome).IsEqualTo(CaseOutcome.Fail);
     }
@@ -90,10 +90,11 @@ public class XmlConfRunnerTests
         var results = await RunAsync(reader, cancellationToken);
 
         var skipped = results.Where(r => r.Outcome == CaseOutcome.Skipped).ToList();
-        await Assert.That(skipped.Count).IsEqualTo(4);
+        await Assert.That(skipped.Count).IsEqualTo(2);
         await Assert.That(skipped.All(r => !string.IsNullOrWhiteSpace(r.Reason))).IsTrue();
-        await Assert.That(reader.Calls).DoesNotContain("b/xml11-version");
-        await Assert.That(reader.Calls.Count).IsEqualTo(8);
+        await Assert.That(reader.Calls).DoesNotContain("b/ns11");
+        await Assert.That(reader.Calls).Contains("b/xml11-version");
+        await Assert.That(reader.Calls.Count).IsEqualTo(10);
     }
 
     [Test]
@@ -113,7 +114,14 @@ public class XmlConfRunnerTests
         await Assert.That(report.IsSuccess).IsFalse();
         await Assert
             .That(report.TestSets.SelectMany(t => t.Regressions))
-            .IsEquivalentTo(["a/valid-1", "b/both-versions", "b/edition-4-5", "b/no-namespaces"]);
+            .IsEquivalentTo([
+                "a/valid-1",
+                "b/both-versions",
+                "b/edition-4-5",
+                "b/no-namespaces",
+                "b/xml11-recommendation",
+                "b/xml11-version",
+            ]);
     }
 
     [Test]

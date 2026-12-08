@@ -91,6 +91,7 @@ internal sealed class InstanceXstsValidator : IXstsValidator
                     string.Equals(version, XstsVersions.V11, StringComparison.Ordinal) ? XsdVersion.V11 : XsdVersion.V10
                 )
                 .WithDtdProcessing(true)
+                .WithXml11Processing(string.Equals(version, XstsVersions.V11, StringComparison.Ordinal))
                 .WithLimits(Limits)
                 .WithSchemaLocationHints(true)
                 .WithResolver(new XstsImportResolver(new SandboxedFileSystemResourceResolver(_suiteRoot)));

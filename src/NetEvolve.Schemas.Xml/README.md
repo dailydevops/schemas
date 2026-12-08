@@ -351,14 +351,13 @@ Exceeding a limit is a fatal status and never a validity error. `Build` takes a 
 ## Conformance
 
 The package is checked against the W3C XML Conformance Test Suite (`xmlts20130923`), pinned by checksum in [`tests/conformance/suites/xmlconf.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/xmlconf.json). No part of the suite is committed; the conformance tests of the repository fetch it. <!-- conformance:xml-suite:begin -->
-The suite has 2,585 cases. 2,001 of them apply to XML 1.0 (Fifth Edition) and Namespaces in XML 1.0, and 584 cases are excluded:
+The suite has 2,585 cases. 2,264 of them apply to XML 1.0 (Fifth Edition), XML 1.1, and Namespaces in XML 1.0, and 321 cases are excluded:
 <!-- conformance:xml-suite:end -->
 
 | Excluded class | Cases | Reason |
 | --- | --- | --- |
-| XML 1.1 | 266 | XML 1.1 is not supported. |
-| Namespaces in XML 1.1 | 8 | XML 1.1 is not supported. |
-| XML 1.0 editions one to four only | 310 | They apply to the name rules of the older editions and run separately with `NameEdition.Xml10SecondEdition`, see [XML 1.0 editions one to four](#xml-10-editions-one-to-four). |
+| Namespaces in XML 1.1 | 8 | Namespaces in XML 1.1 is not supported. |
+| XML 1.0 editions one to four only | 313 | They apply to the name rules of the older editions and run separately with `NameEdition.Xml10SecondEdition`, see [XML 1.0 editions one to four](#xml-10-editions-one-to-four). |
 
 The rate is passed / (passed + failed); excluded and skipped cases are not counted, and the rate is truncated, never rounded up, to one decimal. Both runs read the external subset and the external entities through a resolver that is confined to the suite directory. The figures of this section are generated from a conformance run, see [Generated README figures](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/README.md). Reproduce the numbers on a clone with the suite tests of the Xml integration project:
 
@@ -369,7 +368,7 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 ### Reader
 
 <!-- conformance:xml-reader:begin -->
-**Rate: 99.0%** (1,982 of 2,001 applicable cases), 19 cases fail.
+**Rate: 98.4%** (2,230 of 2,264 applicable cases), 34 cases fail.
 <!-- conformance:xml-reader:end -->
 
 A not-well-formed case passes when the reader reports a fatal error. A valid or invalid case passes when the reader accepts the document, because the reader does not validate. The run reads with DTD processing on, which the public options allow, and with the external access that the public options do not expose.
@@ -378,9 +377,10 @@ The failures are listed in the committed baseline `tests/conformance/baselines/x
 
 | Failure class | Cases | Reason |
 | --- | --- | --- |
-| Namespace processing off | 9 | The case needs namespace processing switched off; the reader has no such mode. |
+| Namespace processing off | 14 | The case needs namespace processing switched off; the reader has no such mode. |
 | Document missing from the archive | 9 | The case names a document that the pinned archive does not contain. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
+| Text declaration of an external entity in XML 1.1 | 10 | The reader accepts a malformed text declaration or a restricted character in an external entity of an XML 1.1 document, where the suite expects a fatal error (#2488). |
 
 ### XML 1.0 editions one to four
 
@@ -390,12 +390,12 @@ The reader applies the name rules of the Fifth Edition by default. `XmlReaderOpt
 **Rate: 100.0%** (313 of 313 applicable cases).
 <!-- conformance:xml-editions:end -->
 
-The run reads the cases that the catalog marks for editions one to four only and for XML 1.0 with `NameEdition.Xml10SecondEdition`, with the same external access as the reader run. 312 are not-well-formed cases, which the reader must reject, and 1 is an error case, for which a report is optional. 310 of them are in the excluded class of the table above; the other 3 are excluded as XML 1.1 recommendation cases from the reader run but are XML 1.0 documents. The reader run itself is unchanged.
+The run reads the cases that the catalog marks for editions one to four only and for XML 1.0 with `NameEdition.Xml10SecondEdition`, with the same external access as the reader run. 312 are not-well-formed cases, which the reader must reject, and 1 is an error case, for which a report is optional. All 313 of them are in the excluded class of the table above. The reader run itself is unchanged.
 
 ### DTD validation conformance
 
 <!-- conformance:xml-validation:begin -->
-**Validation rate: 99.8%** (942 of 943 applicable cases). The selection has 957 valid and invalid cases; 14 cases are not run and 1 case fails.
+**Validation rate: 99.8%** (1,027 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 2 cases fail.
 <!-- conformance:xml-validation:end -->
 
 The run feeds the valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
@@ -404,7 +404,7 @@ The cases that are not run are the ones the reader cannot read; they are skipped
 
 | Not run | Cases | Reason |
 | --- | --- | --- |
-| Namespace processing off | 9 | The case needs namespace processing switched off; the reader has no such mode. |
+| Namespace processing off | 14 | The case needs namespace processing switched off; the reader has no such mode. |
 | Document missing from the archive | 2 | The case names a document that the pinned archive does not contain. |
 | Name above the default limit | 2 | The document has a name longer than the default `MaxNameLength` and is rejected with XML1105. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
@@ -414,6 +414,7 @@ The cases that fail are all invalid documents for which the run reports no valid
 | Failure class | Cases | Reason |
 | --- | --- | --- |
 | Expanded entity reference | 1 | The reader has no event for an expanded entity reference, so the content of an EMPTY element that comes from a reference is not reported. |
+| NEL and LINE SEPARATOR as white space | 2 | NEL and LINE SEPARATOR are character data in XML 1.1 but the content model step treats them as white space, so element-only content with them is accepted (#2490). |
 
 ## Limitations
 

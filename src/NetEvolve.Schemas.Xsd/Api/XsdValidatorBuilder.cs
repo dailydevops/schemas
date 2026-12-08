@@ -27,6 +27,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     private readonly List<(string Reference, string? NamespaceName)> _locations = [];
     private XsdVersion _version = XsdVersion.V11;
     private bool _dtdProcessing;
+    private bool _xml11Processing;
     private bool _schemaLocationHints;
     private XsdPsviLevel _psviLevel;
     private XsdSystemXmlSchemaDeviations _deviations;
@@ -144,6 +145,18 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
     }
 
     /// <summary>
+    /// Selects whether the validator reads an instance that declares XML 1.1. Off by default: the declaration <c>version="1.1"</c> then ends
+    /// the run with a reader error. When on, XML 1.0 and XML 1.1 instances are read, each by the rules of its declared version.
+    /// </summary>
+    /// <param name="enabled"><see langword="true"/> to read XML 1.1 instances.</param>
+    /// <returns>This builder.</returns>
+    public XsdValidatorBuilder WithXml11Processing(bool enabled)
+    {
+        _xml11Processing = enabled;
+        return this;
+    }
+
+    /// <summary>
     /// Selects whether the validator loads schema documents that the instance names with <c>xsi:schemaLocation</c> and
     /// <c>xsi:noNamespaceSchemaLocation</c>. Off by default: the hints are then ignored and no location is accessed. When on, every
     /// location goes through the resolver of the builder, which refuses everything unless another one is set.
@@ -186,7 +199,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             CancellationToken.None,
             _schemaLocationHints,
             _deviations,
-            _psviLevel == XsdPsviLevel.Full
+            _psviLevel == XsdPsviLevel.Full,
+            _xml11Processing
         );
 
     /// <inheritdoc />
@@ -211,7 +225,8 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
             cancellationToken,
             _schemaLocationHints,
             _deviations,
-            _psviLevel == XsdPsviLevel.Full
+            _psviLevel == XsdPsviLevel.Full,
+            _xml11Processing
         );
     }
 

@@ -310,6 +310,10 @@ The documents that a schema names with `include`, `import`, `redefine`, or `over
 
 A document type declaration in an instance ends the run with a reader error by default. `WithDtdProcessing(true)` reads the internal subset, so `ENTITY` and `ENTITIES` values are checked against its unparsed entity declarations. Only the internal subset is read; the entities of an external subset are not visible.
 
+### XML 1.1 instances
+
+An instance that declares `version="1.1"` ends the run with a reader error by default. `WithXml11Processing(true)` reads it by the rules of XML 1.1; instances that declare XML 1.0 are read as before.
+
 ## Requirements
 
 - .NET 10.0 or higher, or any runtime that implements .NET Standard 2.0 (the tests also run the `netstandard2.0` build on .NET 9)

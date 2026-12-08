@@ -124,7 +124,7 @@ internal static class XmlConfOutputRunner
     {
         using var reader = XmlPipelineReader.Create(
             input.AsSpan(),
-            hasDoctype ? XmlReaderOptions.Default.WithDtdProcessing(true) : null
+            XmlReaderOptions.Default.WithDtdProcessing(hasDoctype).WithXml11Processing(true)
         );
         var sink = new CanonicalXmlConfSink();
 

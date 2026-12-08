@@ -51,7 +51,8 @@ internal sealed class PipelineXmlConfReader(string suiteRoot, NameEdition nameEd
             .WithExternalAccess(_externalAccess)
             .WithBaseUri(baseUri)
             .WithLimits(Limits)
-            .WithNameEdition(nameEdition);
+            .WithNameEdition(nameEdition)
+            .WithXml11Processing(true);
         using var reader = XmlPipelineReader.Create(bytes.AsSpan(), options);
         var sink = new DiscardingXmlSink();
         return reader.Pump(ref sink) switch
