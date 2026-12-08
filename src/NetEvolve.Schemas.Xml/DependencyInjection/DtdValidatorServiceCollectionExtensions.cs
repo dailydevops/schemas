@@ -23,7 +23,6 @@ using NetEvolve.Schemas;
 /// The resolver stays deny-by-default: an external subset is refused unless the callback sets a resolver and enables the external
 /// subset. A DTD is part of the document, so the registration takes no schema.
 /// </para>
-/// <para>Limitation: XML 1.1 documents are not supported (DEF-50).</para>
 /// </remarks>
 public static class DtdValidatorServiceCollectionExtensions
 {

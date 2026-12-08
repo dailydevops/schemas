@@ -8,7 +8,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// with the encoding declaration of productions 80 and 81).
 /// </summary>
 /// <remarks>
-/// Limitation: a version <c>1.x</c> is accepted and reported; the caller decides which versions it supports. Line and column of the
+/// A version <c>1.x</c> is accepted and reported; the caller decides which versions it supports (the reader takes 1.0, and 1.1 with the XML 1.1 option). Line and column of the
 /// reported positions are zero by design; the reader (XML-08) composes them with XmlLineTracker.
 /// </remarks>
 internal static class XmlDeclarationParser
