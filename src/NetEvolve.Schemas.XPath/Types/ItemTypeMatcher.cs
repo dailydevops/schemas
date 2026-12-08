@@ -19,7 +19,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// An immutable struct; matching an item does not allocate.
 /// </summary>
 /// <remarks>
-/// Limitations: <c>schema-element()</c> and <c>schema-attribute()</c> and list, union, and complex types of a schema provider are not in scope yet (DEF-40, #52); atomic types of the provider are;
+/// Limitations: list, union, and complex types of a schema provider are not in scope yet (DEF-40, #52); atomic types of the provider are;
+/// <c>schema-element()</c> and <c>schema-attribute()</c> match through the declarations of the provider (see <see cref="SchemaDeclarationMatcher"/>), but not inside <c>document-node()</c>, where they still raise XPST0008;
 /// a nilled element matches <c>element(N, T?)</c> and does not match <c>element(N, T)</c>, as far as the annotation source reports it. A map test matches a map item by the types of its keys and values, an array test matches an array item by the types of its members (XPath 3.1, 2.5.5.6), and an array or a map also matches the function tests by its signature. A function test matches a function item by the signature of the item (see <see cref="FunctionSignature"/>).
 /// </remarks>
 [StructLayout(LayoutKind.Auto)]
@@ -169,6 +170,11 @@ internal readonly struct ItemTypeMatcher
             return true;
         }
 
+        if (_kind == ItemTypeKind.SchemaDeclaration)
+        {
+            return ((SchemaDeclarationMatcher)_detail!).Matches(node, annotations);
+        }
+
         BindTo(node, ref tree, ref bound);
         if (_kind == ItemTypeKind.DocumentElement)
         {
@@ -257,7 +263,7 @@ internal readonly struct ItemTypeMatcher
         switch (test)
         {
             case SchemaElementTest or SchemaAttributeTest:
-                throw UndeclaredSchemaTest(test, context);
+                return BindSchemaDeclaration(test, context);
             case DocumentTest { Element: { } element }:
                 var (documentElement, type, documentNilled) = BindNamedTest(element, context);
                 return new(ItemTypeKind.DocumentElement, documentElement, type, null, documentNilled);
@@ -297,6 +303,35 @@ internal readonly struct ItemTypeMatcher
             default:
                 return (ToNodeTest(test, context), default, false);
         }
+    }
+
+    // schema-element(N) and schema-attribute(N): the declaration comes from the provider of the static context.
+    private static ItemTypeMatcher BindSchemaDeclaration(KindTest test, XPathStaticContext context)
+    {
+        var isElement = test is SchemaElementTest;
+        var name = isElement ? ((SchemaElementTest)test).Name : ((SchemaAttributeTest)test).Name;
+        if (name.Prefix is not null && !context.TryResolveNamespace(name.Prefix, out _))
+        {
+            throw UndeclaredSchemaTest(test, context);
+        }
+
+        // An unprefixed element name takes the default element namespace, an unprefixed attribute name has no namespace.
+        var namespaceUri =
+            name.Prefix is null ? (isElement ? context.DefaultElementNamespace ?? string.Empty : string.Empty)
+            : context.TryResolveNamespace(name.Prefix, out var resolved) ? resolved!
+            : string.Empty;
+        var expanded = new XPathQName(namespaceUri, name.LocalName);
+        SchemaDeclarationMatcher? matcher = null;
+        var found =
+            context.SchemaProvider is { } provider
+            && (
+                isElement
+                    ? SchemaDeclarationMatcher.TryBindElement(provider, expanded, out matcher)
+                    : SchemaDeclarationMatcher.TryBindAttribute(provider, expanded, out matcher)
+            );
+        return found
+            ? new(ItemTypeKind.SchemaDeclaration, default, default, matcher)
+            : throw UndeclaredSchemaTest(test, context);
     }
 
     // The name is expanded before the declaration lookup, so an unbound prefix (XPST0081) wins over XPST0008.
@@ -447,5 +482,6 @@ internal readonly struct ItemTypeMatcher
         Array = 6,
         Map = 7,
         Numeric = 8,
+        SchemaDeclaration = 9,
     }
 }
