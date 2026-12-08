@@ -380,7 +380,6 @@ The failures are listed in the committed baseline `tests/conformance/baselines/x
 | Namespace processing off | 14 | The case needs namespace processing switched off; the reader has no such mode. |
 | Document missing from the archive | 9 | The case names a document that the pinned archive does not contain. |
 | Version other than 1.0 | 1 | The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010. |
-| Text declaration of an external entity in XML 1.1 | 10 | The reader accepts a malformed text declaration or a restricted character in an external entity of an XML 1.1 document, where the suite expects a fatal error (#2488). |
 
 ### XML 1.0 editions one to four
 

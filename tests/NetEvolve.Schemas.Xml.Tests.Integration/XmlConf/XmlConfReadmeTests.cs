@@ -73,22 +73,6 @@ public class XmlConfReadmeTests
             "The document declares version 1.7, which the Fifth Edition allows; the reader accepts 1.0 only and reports XML0010.",
             ["eduni-errata-4e/x-rmt-008b"]
         ),
-        (
-            "Text declaration of an external entity in XML 1.1",
-            "The reader accepts a malformed text declaration or a restricted character in an external entity of an XML 1.1 document, where the suite expects a fatal error (#2488).",
-            [
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n04.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n05.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n06.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n10.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n11.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n12.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n15.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n19.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n20.xml",
-                "ibm-xml-1.1/ibm-1-1-not-wf-P77-ibm77n21.xml",
-            ]
-        ),
     ];
 
     /// <summary>The cases the validation run does not run, by class: the label and the reason of the readme and the case ids.</summary>
