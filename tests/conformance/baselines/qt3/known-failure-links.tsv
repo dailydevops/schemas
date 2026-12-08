@@ -13,10 +13,6 @@ fn-element-with-id/fn-element-with-id-3	#91	fn:element-with-id is not implemente
 fn-element-with-id/fn-element-with-id-4	#91	fn:element-with-id is not implemented (XPST0017).
 fn-element-with-id/fn-element-with-id-5	#91	fn:element-with-id is not implemented (XPST0017).
 fn-lower-case/fn-lower-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
-fn-nilled/fn-nilled-33	#2477	Validated elements with xsi:nil true are not reported as nilled.
-fn-nilled/fn-nilled-35	#2477	Validated elements with xsi:nil true are not reported as nilled.
-fn-nilled/fn-nilled-46	#2477	Validated elements with xsi:nil true are not reported as nilled.
-fn-nilled/fn-nilled-50	#2477	Validated elements with xsi:nil true are not reported as nilled.
 fn-upper-case/fn-upper-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
 prod-CastableExpr/cbcl-castable-date-001	#889	Dates and dateTimes beyond the supported year range are accepted.
 prod-CastableExpr/cbcl-castable-date-002	#889	Dates and dateTimes beyond the supported year range are accepted.
