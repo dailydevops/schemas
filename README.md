@@ -186,7 +186,7 @@ The rates are generated from a conformance run on `net10.0`, see [Generated READ
 | --- | --- | ---: | ---: | ---: | --- |
 | W3C XML Conformance Test Suite (xmlconf), non-validating reader | `NetEvolve.Schemas.Xml` | 2,001 | 1,982 | 99.0% | [Xml package readme](src/NetEvolve.Schemas.Xml/README.md#conformance); 19 baselined cases in `tests/conformance/baselines/xmlconf` |
 | xmlconf, DTD validation | `NetEvolve.Schemas.Xml` | 943 | 942 | 99.8% | `NetEvolve.Schemas.Xml.Tests.Integration`, filter `/*/*/*Xml*Conf*SuiteTests/*`; 1 baselined, 14 skipped |
-| W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 15,286 | 15,266 | 99.8% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 20 baselined cases in `tests/conformance/baselines/qt3`, 0 skipped |
+| W3C QT3 test suite, XPath 2.0 selection | `NetEvolve.Schemas.XPath` | 15,310 | 15,283 | 99.8% | `NetEvolve.Schemas.XPath.Tests.Integration`, filter `/*/*Conformance*/*/*`; 27 baselined cases in `tests/conformance/baselines/qt3`, 0 skipped |
 | W3C XML Schema Test Suite (XSTS) 1.0, schema tests | `NetEvolve.Schemas.Xsd` | 14,364 | 14,341 | 99.8% | `NetEvolve.Schemas.Xsd.Tests.Integration`, filter `/*/*Conformance*/*/*`; 23 baselined cases |
 | XSTS 1.0, instance tests | `NetEvolve.Schemas.Xsd` | 25,017 | 24,988 | 99.8% | same run; 29 baselined cases |
 | XSTS 1.1, schema and instance tests | `NetEvolve.Schemas.Xsd` | 41,540 | 41,521 | 99.9% | same run; 19 baselined cases |
