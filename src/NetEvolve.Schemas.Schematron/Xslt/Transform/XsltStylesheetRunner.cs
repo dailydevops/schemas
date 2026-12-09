@@ -62,8 +62,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// The delivery format <c>serialized</c> writes the result document with the unnamed <c>xsl:output</c> declarations of the principal
 /// stylesheet module (a later declaration overrides the attributes of an earlier one; the default is the xml method with an XML declaration).
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
-/// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
-/// <c>serialization-params</c> option are not applied. Limitations:
+/// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, and the character maps are not
+/// applied; the entries of the <c>serialization-params</c> map override the declarations. Limitations:
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
@@ -102,7 +102,16 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var secondary = new ResultDocuments();
         var output = Run(request, compiled, resolver, context, problems, secondary)
             ?? throw TransformErrors.Failed(problems.Describe("The transformation failed"));
-        var parameters = SerializationParameters.Read(compiled.OutputParameters.ToSequence());
+        var merged = compiled.OutputParameters;
+        if (request.SerializationParams is { } overrides)
+        {
+            foreach (var entry in overrides.Entries())
+            {
+                merged = merged.Put(entry.Key, entry.Value);
+            }
+        }
+
+        var parameters = SerializationParameters.Read(merged.ToSequence());
         var result = XdmMap.Empty.Put(XdmItem.FromString(OutputKey), Deliver(request, output, parameters, context));
         foreach (var (href, document) in secondary.Items)
         {
@@ -554,6 +563,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal bool HasInitialMode { get; private set; }
 
+        internal XdmMap? SerializationParams { get; private set; }
+
         internal XPathQName? InitialFunction { get; private set; }
 
         internal XdmSequence[]? FunctionParams { get; private set; }
@@ -608,6 +619,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         break;
                     case "base-output-uri":
                         request.BaseOutputUri = ReadString(key, in value);
+                        break;
+                    case "serialization-params":
+                        request.SerializationParams = XdmMap.TryRead(in value, out var parameters)
+                            ? parameters
+                            : throw TransformErrors.InvalidOptions("The option 'serialization-params' must be a map.");
                         break;
                     case "stylesheet-text":
                         request._text = ReadString(key, in value);
