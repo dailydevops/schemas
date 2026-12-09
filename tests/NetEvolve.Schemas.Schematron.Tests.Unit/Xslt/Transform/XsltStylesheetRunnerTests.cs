@@ -610,6 +610,59 @@ public class XsltStylesheetRunnerTests
         await Assert.That(text).IsEqualTo(Declaration + "<r>x</r>");
     }
 
+    private static string SerializedWith(string output, XdmSequence serializationParams)
+    {
+        using var context = new XPathEvaluationContext();
+        var result = Entry(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet($"{output}<xsl:template match=\"/\"><r>x</r></xsl:template>"))),
+                    ("source-node", Node("<a/>")),
+                    ("delivery-format", Text("serialized")),
+                    ("serialization-params", serializationParams[0])
+                ),
+                context
+            )
+        );
+        _ = result[0].TryGetString(out var text);
+        return text!;
+    }
+
+    [Test]
+    public async Task SerializationParams_OverrideXslOutputOfTheStylesheet() =>
+        await Assert
+            .That(
+                SerializedWith(
+                    "<xsl:output omit-xml-declaration=\"no\"/>",
+                    XdmMap
+                        .Empty.Put(Text("omit-xml-declaration"), XdmSequence.Create(XdmItem.FromBoolean(true)))
+                        .ToSequence()
+                )
+            )
+            .IsEqualTo("<r>x</r>");
+
+    [Test]
+    public async Task SerializationParams_NoMapIsFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        await Assert
+            .That(
+                Code(() =>
+                    new XsltStylesheetRunner().Transform(
+                        Options(
+                            ("stylesheet-node", Node(Stylesheet("<xsl:template match=\"/\"><r/></xsl:template>"))),
+                            ("source-node", Node("<a/>")),
+                            ("delivery-format", Text("serialized")),
+                            ("serialization-params", Text("x"))
+                        ),
+                        context
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0002");
+    }
+
     [Test]
     public async Task DeliveryFormat_Serialized_OmitXmlDeclarationOfXslOutputIsApplied() =>
         await Assert.That(Serialized("<xsl:output omit-xml-declaration=\"yes\"/>")).IsEqualTo("<r>x</r>");
