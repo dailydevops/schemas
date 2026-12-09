@@ -20,7 +20,7 @@ internal sealed class MapKeysFunction : MapFunction
             keys[i] = entries[i].Key;
         }
 
-        invocation.Result = XdmSequence.Create(keys);
+        invocation.Result = XdmSequence.FromOwnedArray(keys);
         return XPathEvaluationStatus.Ok;
     }
 }
