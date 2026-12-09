@@ -1,4 +1,2 @@
 fn-transform/fn-transform-70
-fn-transform/fn-transform-err-10
-fn-transform/fn-transform-err-11
 fn-transform/fn-transform-err-14
