@@ -22,7 +22,6 @@ public class XmlConfReadmeTests
     /// <summary>The cases the filter drops, by the start of the reason of the filter, with the label and the reason of the readme.</summary>
     private static readonly (string FilterReason, string Label, string Reason)[] ExcludedClasses =
     [
-        ("Namespaces in XML 1.1 case;", "Namespaces in XML 1.1", "Namespaces in XML 1.1 is not supported."),
         (
             "Applies only to XML 1.0 editions one to four;",
             "XML 1.0 editions one to four only",

@@ -1,13 +1,12 @@
 ﻿namespace NetEvolve.Schemas.Xml.Tests.Integration.XmlConf;
 
-/// <summary>Selects the cases of XML 1.0 Fifth Edition, XML 1.1, and Namespaces in XML 1.0.</summary>
+/// <summary>Selects the cases of XML 1.0 Fifth Edition, XML 1.1, and Namespaces in XML 1.0 and 1.1.</summary>
 internal static class XmlConfFilter
 {
-    private const string Namespaces11Reason = "Namespaces in XML 1.1 case; these cases belong to DEF-51 (#63).";
     private const string EditionReason =
         "Applies only to XML 1.0 editions one to four; the run with NameEdition.Xml10SecondEdition covers it.";
 
-    /// <summary>Drops cases for Namespaces in XML 1.1 and for editions one to four only.</summary>
+    /// <summary>Drops cases for editions one to four only.</summary>
     /// <param name="cases">The catalog.</param>
     /// <returns>The selection; the order of the catalog is kept.</returns>
     public static XmlConfSelection Select(IReadOnlyList<XmlConfCase> cases)
@@ -43,18 +42,10 @@ internal static class XmlConfFilter
     private static bool IsOlderEditionCase(XmlConfCase xmlConfCase) =>
         xmlConfCase.Editions.Count > 0
         && !xmlConfCase.Editions.Contains("5", StringComparer.Ordinal)
-        && !xmlConfCase.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal)
         && (xmlConfCase.Versions.Count == 0 || xmlConfCase.Versions.Contains("1.0", StringComparer.Ordinal));
 
-    private static string? ExclusionReason(XmlConfCase xmlConfCase)
-    {
-        if (xmlConfCase.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal))
-        {
-            return Namespaces11Reason;
-        }
-
-        return xmlConfCase.Editions.Count > 0 && !xmlConfCase.Editions.Contains("5", StringComparer.Ordinal)
+    private static string? ExclusionReason(XmlConfCase xmlConfCase) =>
+        xmlConfCase.Editions.Count > 0 && !xmlConfCase.Editions.Contains("5", StringComparer.Ordinal)
             ? EditionReason
             : null;
-    }
 }

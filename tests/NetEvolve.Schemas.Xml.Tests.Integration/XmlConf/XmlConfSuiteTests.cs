@@ -9,10 +9,10 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 public class XmlConfSuiteTests
 {
     /// <summary>The number of cases the pinned suite selects; a new release or a filter change moves it on purpose.</summary>
-    private const int SelectedCaseCount = 2264;
+    private const int SelectedCaseCount = 2272;
 
     /// <summary>The number of cases the filter drops from the pinned suite.</summary>
-    private const int ExcludedCaseCount = 321;
+    private const int ExcludedCaseCount = 313;
 
     [Test]
     [Explicit]
@@ -47,13 +47,38 @@ public class XmlConfSuiteTests
     [Test]
     [Explicit]
     [Category(ConformanceCategory.Name)]
-    public async Task Suite_ExcludedCases_AreOnlyNamespaces11AndOldEditionCases(CancellationToken cancellationToken)
+    public async Task Namespaces11Cases_AreSelected_AndPassWithoutBaselineEntries(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
+        var cases = selection
+            .Selected.Where(c => c.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal))
+            .ToList();
+
+        var results = await XmlConfRunner.RunAsync(
+            new XmlConfSelection(cases, []),
+            new PipelineXmlConfReader(XmlConfSuite.SuiteRoot),
+            cancellationToken
+        );
+
+        var baselines = XmlConfSuite.LoadBaselines(selection);
+        await Assert.That(cases.Count).IsEqualTo(8);
+        await Assert
+            .That(results.Where(r => r.Outcome == CaseOutcome.Fail).Select(r => r.CaseId + ": " + r.Reason))
+            .IsEmpty();
+        await Assert.That(cases.Any(c => baselines[c.TestSet].Ids.Contains(c.Id, StringComparer.Ordinal))).IsFalse();
+    }
+
+    [Test]
+    [Explicit]
+    [Category(ConformanceCategory.Name)]
+    public async Task Suite_ExcludedCases_AreOnlyOldEditionCases(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var selection = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
 
         await Assert
-            .That(selection.Selected.Any(c => c.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal)))
+            .That(selection.Excluded.Any(e => e.Case.Recommendation.StartsWith("NS1.1", StringComparison.Ordinal)))
             .IsFalse();
         await Assert.That(selection.Excluded.All(e => !string.IsNullOrWhiteSpace(e.Reason))).IsTrue();
     }

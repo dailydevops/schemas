@@ -87,7 +87,8 @@ public sealed partial class XmlWriter
         if (!(attribute && prefix.IsEmpty))
         {
             var found = TryLookup(prefix.Value, out var bound);
-            var effective = found ? bound : (prefix.IsEmpty ? 0 : -1);
+            // A prefixed binding to the empty URI is an undeclaration (XML 1.1): the prefix is free to be declared again.
+            var effective = found && (bound != 0 || prefix.IsEmpty) ? bound : (prefix.IsEmpty ? 0 : -1);
             if (effective == uri.Value)
             {
                 return name;
