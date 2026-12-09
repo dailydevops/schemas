@@ -317,6 +317,64 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task StylesheetBaseUri_IsTheStaticBaseUriOfAStylesheetText()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                (
+                    "stylesheet-text",
+                    Text(
+                        Stylesheet(
+                            "<xsl:template match=\"/\"><xsl:value-of select=\"static-base-uri()\"/></xsl:template>"
+                        )
+                    )
+                ),
+                ("stylesheet-base-uri", Text("http://example.test/base/a.xsl")),
+                ("source-node", Node("<a/>"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("http://example.test/base/a.xsl");
+    }
+
+    [Test]
+    public async Task StaticParams_GiveTheStaticParametersTheirValue() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"s\" static=\"yes\" select=\"'none'\"/>"
+                            + "<xsl:template match=\"/\" use-when=\"$s = 'given'\">given</xsl:template>"
+                            + "<xsl:template match=\"/\" use-when=\"$s = 'none'\">none</xsl:template>"
+                    ),
+                    "<a/>",
+                    ("static-params", Params(("s", "given")))
+                )
+            )
+            .IsEqualTo("given");
+
+    [Test]
+    public async Task Cache_IsAcceptedAsABoolean_AndOtherwiseFoxt0002()
+    {
+        var stylesheet = Node(Stylesheet("<xsl:template match=\"/\">c</xsl:template>"));
+
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-node", stylesheet),
+                    ("source-node", Node("<a/>")),
+                    ("cache", XdmItem.FromBoolean(true))
+                )
+            )
+            .IsEqualTo("none");
+        await Assert
+            .That(Fail(("stylesheet-node", stylesheet), ("source-node", Node("<a/>")), ("cache", Text("yes"))))
+            .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
     public async Task InitialMode_WithInitialTemplate_IsFoxt0002()
     {
         using var context = new XPathEvaluationContext();

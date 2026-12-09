@@ -2,10 +2,13 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// <c>fn:transform($options as map(*)) as map(*)</c> (Functions and Operators 3.1, 16.6): runs an XSLT transformation. The package has no
@@ -39,7 +42,38 @@ internal sealed class TransformFunction : Delta3Function
             throw TransformErrors.Failed("The transform provider returned no map.");
         }
 
-        invocation.Result = result;
+        invocation.Result = PostProcess(in invocation.Arguments[0], result, invocation.Context);
         return XPathEvaluationStatus.Ok;
+    }
+
+    // The option post-process (16.6): a function(xs:string, item()*) as item()* that is called for each entry of the result map, and its
+    // result replaces the value of the entry.
+    private static XdmSequence PostProcess(in XdmSequence options, XdmSequence result, XPathEvaluationContext context)
+    {
+        _ = XdmMap.TryRead(in options, out var request);
+        if (!request!.TryGet(XdmItem.FromString("post-process"), out var option))
+        {
+            return result;
+        }
+
+        if (option.Count != 1 || !option[0].TryGetFunction(out var function) || function!.Arity != 2)
+        {
+            throw TransformErrors.InvalidOptions("The option 'post-process' must be a function with two arguments.");
+        }
+
+        _ = XdmMap.TryRead(in result, out var map);
+        var processed = XdmMap.Empty;
+        foreach (var entry in map!.Entries())
+        {
+            var value = FunctionInvoker.Call(
+                function,
+                context,
+                [XdmSequence.Create(entry.Key), entry.Value],
+                default(SourceSpan)
+            );
+            processed = processed.Put(entry.Key, value);
+        }
+
+        return processed.ToSequence();
     }
 }
