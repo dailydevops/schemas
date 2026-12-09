@@ -9,14 +9,14 @@ public class XmlConfFilterTests
     }
 
     [Test]
-    public async Task Select_Xml11Cases_AreKept_AndNamespaces11CasesAreExcludedWithAReason()
+    public async Task Select_Xml11AndNamespaces11Cases_AreKept()
     {
         var selection = Select();
 
-        var excluded = selection.Excluded.ToDictionary(e => e.Case.Id, e => e.Reason, StringComparer.Ordinal);
-        await Assert.That(excluded.ContainsKey("b/xml11-version")).IsFalse();
-        await Assert.That(excluded.ContainsKey("b/xml11-recommendation")).IsFalse();
-        await Assert.That(excluded["b/ns11"]).Contains("Namespaces in XML 1.1");
+        var kept = selection.Selected.Select(c => c.Id).ToList();
+        await Assert.That(kept).Contains("b/xml11-version");
+        await Assert.That(kept).Contains("b/xml11-recommendation");
+        await Assert.That(kept).Contains("b/ns11");
     }
 
     [Test]
@@ -41,11 +41,11 @@ public class XmlConfFilterTests
     }
 
     [Test]
-    public async Task Select_Exclusions_AreExactlyTheNamespaces11AndOldEditionCases()
+    public async Task Select_Exclusions_AreExactlyTheOldEditionCases()
     {
         var selection = Select();
 
-        await Assert.That(selection.Excluded.Select(e => e.Case.Id)).IsEquivalentTo(["b/ns11", "b/edition-1-4"]);
+        await Assert.That(selection.Excluded.Select(e => e.Case.Id)).IsEquivalentTo(["b/edition-1-4"]);
         await Assert.That(selection.Excluded.All(e => !string.IsNullOrWhiteSpace(e.Reason))).IsTrue();
     }
 
@@ -64,6 +64,7 @@ public class XmlConfFilterTests
                 "a/default-1",
                 "b/xml11-version",
                 "b/xml11-recommendation",
+                "b/ns11",
                 "b/edition-4-5",
                 "b/both-versions",
                 "b/no-namespaces",

@@ -237,4 +237,20 @@ public class Xml11WriterTests
 
         await Assert.That(xml).Contains("<a xmlns:p=\"\"/>");
     }
+
+    [Test]
+    public async Task StartElement_PrefixUndeclaredInScope_IsDeclaredAgainInsteadOfUsingAFreshPrefix()
+    {
+        var xml = Write11(w =>
+        {
+            w.Start("r", "p", "u", decls: [("p", "u")]);
+            w.Start("a", decls: [("p", "")]);
+            w.Start("c", "p", "v");
+            w.End("c", "p", "v");
+            w.End("a");
+            w.End("r", "p", "u");
+        });
+
+        await Assert.That(xml).Contains("<a xmlns:p=\"\"><p:c xmlns:p=\"v\"/></a>");
+    }
 }
