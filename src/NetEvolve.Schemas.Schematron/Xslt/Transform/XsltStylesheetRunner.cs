@@ -380,7 +380,12 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     private static bool TryWrapSimplified(XPathNode element, XPathLimits limits, out XmlNode wrapped)
     {
         wrapped = default;
-        var names = element.Tree.Names;
+        if (element.Tree is not { } tree)
+        {
+            return false;
+        }
+
+        var names = tree.Names;
         string? version = null;
         for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
         {
