@@ -133,7 +133,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             )
             : output;
 
-    // The key of a secondary result document: href against the base-output-uri option; a relative href without a base has no location (FOXT0002).
+    // The key of a secondary result document: href against base-output-uri; a relative href without a base is FOXT0002.
     private static string ResolveOutputUri(string href, string? baseOutputUri) =>
         href.Length > 0 && ResourceUris.Resolve(href, baseOutputUri, out var absolute) == ResourceUriStatus.Resolved
             ? absolute!
