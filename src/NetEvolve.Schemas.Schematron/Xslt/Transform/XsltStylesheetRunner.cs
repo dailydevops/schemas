@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Loading.Inclusion;
@@ -33,7 +34,6 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
-using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -135,8 +135,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
     // The key of a secondary result document: href against base-output-uri; a relative href without a base is FOXT0002.
     private static string ResolveOutputUri(string href, string? baseOutputUri) =>
-        href.Length > 0 && ResourceUris.Resolve(href, baseOutputUri, out var absolute) == ResourceUriStatus.Resolved
-            ? absolute!
+        href.Length > 0 && UriReference.Resolve(href, baseOutputUri).Uri is { } absolute
+            ? absolute
             : throw TransformErrors.InvalidOptions(
                 $"The result document '{href}' has no output URI; give 'base-output-uri' or an absolute href."
             );
@@ -186,7 +186,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return null;
         }
 
-        IXsltInstructionRegistry registry = new XsltResultDocumentRegistry(
+        var registry = Instructions.ResultDocument.Registration.Wrap(
             new XsltEvaluateRegistry(XsltRegistryCatalog.Shared.Default, settings.CompileOptions)
         );
         var compiling = new CompilingBinding(XsltDeclarations.WithSignatures(resolved, origin, modules));
