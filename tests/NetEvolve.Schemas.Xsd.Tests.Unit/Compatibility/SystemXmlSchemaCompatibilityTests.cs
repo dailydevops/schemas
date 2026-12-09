@@ -358,7 +358,9 @@ public class SystemXmlSchemaCompatibilityTests
     [Arguments("xs:gMonth", "minExclusive", "--01--")]
     [Arguments("xs:anyURI", "enumeration", ":a")]
     [Arguments("xs:anyURI", "enumeration", "%")]
+#if !NET11_0_OR_GREATER // the net11.0 baseline rejects non-zero padding bits, so the row is no baseline difference there
     [Arguments("xs:base64Binary", "enumeration", "M0SyLMT=")]
+#endif
     [Arguments("xs:positiveInteger", "maxExclusive", "1")]
     public async Task FacetValueOutsideBaseValueSpace_StrictRejects_SwitchAndBaselineAccept(
         string baseType,
