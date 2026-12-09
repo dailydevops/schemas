@@ -772,7 +772,7 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    public async Task AcceptAbstract_IsUnsupported()
+    public async Task AcceptAbstract_OfAPublicComponent_IsAnError()
     {
         var failure = Fail(
             "true()",
@@ -780,7 +780,7 @@ public partial class XsltUsePackageTests
             PublicAndPrivate
         );
 
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
     }
 
     [Test]
