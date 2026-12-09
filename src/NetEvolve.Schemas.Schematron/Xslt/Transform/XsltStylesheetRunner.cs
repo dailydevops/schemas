@@ -60,8 +60,9 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// stylesheet module (a later declaration overrides the attributes of an earlier one; the default is the xml method with an XML declaration).
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
 /// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, the character maps, and the
-/// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents, the
-/// <c>cache</c>, and <c>post-process</c> options, are not supported; an
+/// <c>serialization-params</c> option are not applied. Limitations: the secondary result documents are not supported;
+/// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
+/// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
 /// and <c>xslt-version</c> are read as no-ops.
 /// </para>
@@ -117,7 +118,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         cancellationToken.ThrowIfCancellationRequested();
         var settings = new BuildSettings(
             string.Empty,
-            new Dictionary<string, string>(),
+            request.StaticParams,
             _limits,
             resolver,
             cancellationToken: cancellationToken
@@ -571,7 +572,17 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         };
                         break;
                     case "stylesheet-text":
-                        request.StylesheetNode = ParseText(ReadString(key, in value));
+                        request._text = ReadString(key, in value);
+                        break;
+                    case "stylesheet-base-uri":
+                        request._baseUri = ReadBaseUri(ReadString(key, in value));
+                        break;
+                    case "static-params":
+                        request.ReadStaticParams(in value);
+                        break;
+                    case "cache":
+                        // The cache is optional (F&O 3.1, 16.6): a processor may keep no stylesheet, so only the value is checked.
+                        _ = ReadBoolean(key, in value);
                         break;
                     case "initial-function":
                         request.InitialFunction = ReadName(key, in value);
@@ -597,8 +608,18 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return request;
         }
 
+        private string? _text;
+        private Uri? _baseUri;
+
+        internal Dictionary<string, string> StaticParams { get; } = [];
+
         private void Check()
         {
+            if (_text is not null)
+            {
+                StylesheetNode = ParseText(_text, _baseUri);
+            }
+
             if (StylesheetLocation is null == StylesheetNode is null)
             {
                 throw TransformErrors.InvalidOptions(
@@ -630,11 +651,44 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             }
         }
 
-        private static XPathNode ParseText(string text)
+        private static Uri ReadBaseUri(string text) =>
+            Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                ? uri
+                : throw TransformErrors.InvalidOptions("The option 'stylesheet-base-uri' must be an absolute URI.");
+
+        private static bool ReadBoolean(string key, in XdmSequence value) =>
+            value.Count == 1 && value[0].TryGetBoolean(out var flag)
+                ? flag
+                : throw TransformErrors.InvalidOptions($"The option '{key}' must be a boolean.");
+
+        // ponytail: static parameters are matched by their local name and take a string, boolean, or integer value.
+        private void ReadStaticParams(in XdmSequence value)
+        {
+            if (!XdmMap.TryRead(in value, out var map))
+            {
+                throw TransformErrors.InvalidOptions("The option 'static-params' must be a map.");
+            }
+
+            foreach (var entry in map!.Entries())
+            {
+                var name = ReadName("static-params", XdmSequence.Create(entry.Key));
+                var item = entry.Value;
+                StaticParams[name.LocalName] =
+                    item.Count == 1 && item[0].TryGetString(out var text) && text is not null ? text
+                    : item.Count == 1 && item[0].TryGetBoolean(out var flag) ? (flag ? "true" : "false")
+                    : item.Count == 1 && item[0].TryGetInteger(out var number)
+                        ? number.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : throw TransformErrors.InvalidOptions(
+                        "A value of 'static-params' must be a string, a boolean, or an integer."
+                    );
+            }
+        }
+
+        private static XPathNode ParseText(string text, Uri? baseUri)
         {
             try
             {
-                return new XPathNode(XmlDocumentLoader.Load(text.AsSpan()).Document);
+                return new XPathNode(XmlDocumentLoader.Load(text.AsSpan(), null, baseUri).Document);
             }
             catch (XmlParseException failure)
             {

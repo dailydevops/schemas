@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -77,6 +78,37 @@ public class TransformFunctionTests
     [Test]
     public async Task Transform_ProviderReturnsNoMap_IsFoxt0003() =>
         await Assert.That(Code(new FakeProvider { ReturnsMap = false }, Options())).IsEqualTo("FOXT0003");
+
+    private static XdmItem Named(XPathFunction function, int arity) =>
+        XdmItem.FromFunction(new NamedFunction(function, NamedFunction.SignatureOf(function, arity), default));
+
+    private static XdmSequence WithPostProcess(XdmItem value) =>
+        XdmMap
+            .Empty.Put(XdmItem.FromString("stylesheet-location"), XdmSequence.Create(XdmItem.FromString("a.xsl")))
+            .Put(XdmItem.FromString("post-process"), XdmSequence.Create(value))
+            .ToSequence();
+
+    [Test]
+    public async Task Transform_PostProcess_ReplacesEachResultValueWithTheFunctionResult()
+    {
+        _ = Delta3Harness.TryResolve("concat", 2, out var concat, XPathVersion.V31);
+
+        var result = Call(new FakeProvider(), WithPostProcess(Named(concat!, 2)));
+
+        _ = XdmMap.TryRead(in result, out var map);
+        _ = map!.TryGet(XdmItem.FromString("output"), out var output);
+        _ = output[0].TryGetString(out var text);
+        await Assert.That(text).IsEqualTo("outputx");
+    }
+
+    [Test]
+    public async Task Transform_PostProcess_IsNoTwoArgumentFunction_IsFoxt0002()
+    {
+        _ = Delta3Harness.TryResolve("string-length", 1, out var length, XPathVersion.V31);
+
+        await Assert.That(Code(new FakeProvider(), WithPostProcess(Named(length!, 1)))).IsEqualTo("FOXT0002");
+        await Assert.That(Code(new FakeProvider(), WithPostProcess(XdmItem.FromString("f")))).IsEqualTo("FOXT0002");
+    }
 
     [Test]
     public async Task HostSlots_Clear_EmptiesTheTransformSlot()
