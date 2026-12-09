@@ -70,7 +70,7 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
         var byName = new Dictionary<XPathQName, (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)>();
         foreach (var pair in declared)
         {
-            if (string.Equals(pair.Key.Owner, viewer, StringComparison.Ordinal))
+            if (string.Equals(pair.Key.Owner, viewer, StringComparison.Ordinal) && !XsltPackageViews.IsOriginal(viewer))
             {
                 byName[pair.Key.Name] = (pair.Value.Parameters, viewer);
             }

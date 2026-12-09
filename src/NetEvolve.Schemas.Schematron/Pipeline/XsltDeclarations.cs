@@ -124,6 +124,7 @@ internal sealed class XsltDeclarations
         {
             if (
                 string.Equals(declaration.Owner, owner, StringComparison.Ordinal)
+                && !XsltPackageViews.IsOriginal(owner)
                 && XsltElementReader.IsXslt(declaration.Element.Node, "function")
                 && XsltFunctionInstruction.TryReadSignature(
                     declaration.Element,
@@ -138,6 +139,30 @@ internal sealed class XsltDeclarations
             )
             {
                 functions.Add(new XsltUserFunction(name, arity, owner));
+            }
+        }
+
+        // xsl:original(...) of an override reaches the original of its package, which sits under the owner of the originals (#2344).
+        var originals = XsltPackageViews.OriginalOf(owner);
+        var arities = new HashSet<int>();
+        foreach (var declaration in modules.Declarations)
+        {
+            if (
+                string.Equals(declaration.Owner, originals, StringComparison.Ordinal)
+                && XsltElementReader.IsXslt(declaration.Element.Node, "function")
+                && XsltFunctionInstruction.TryReadSignature(
+                    declaration.Element,
+                    schema.Namespaces,
+                    out _,
+                    out var originalArity,
+                    binding,
+                    scopes.Scope(declaration.Element),
+                    modules.Statics
+                )
+                && arities.Add(originalArity)
+            )
+            {
+                functions.Add(new XsltOriginalFunction(originalArity, originals));
             }
         }
 

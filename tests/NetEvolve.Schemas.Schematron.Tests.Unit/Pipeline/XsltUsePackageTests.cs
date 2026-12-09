@@ -532,12 +532,8 @@ public partial class XsltUsePackageTests
     public async Task OriginalInAnOverriddenFunction_CallsTheOriginalBody() =>
         await AssertPasses(
             Build(
-                "f:pub(2) = 22",
-                Use(
-                    Lib,
-                    "*",
-                    Override(Fn("pub", "public", $"{XslOriginal}($x) + 1"))
-                ),
+                "f:pub(2) = 21",
+                Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x) + 1"))),
                 (Lib, "1.0", Fn("pub", "public", "$x * 10"))
             )
         );
@@ -557,11 +553,7 @@ public partial class XsltUsePackageTests
         await AssertPasses(
             Build(
                 "f:pub(1) = 205",
-                Use(
-                    Lib,
-                    "*",
-                    Override(Fn("pub", "public", $"{XslOriginal}($x) + 100"))
-                ),
+                Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x) + 100"))),
                 (Lib, "1.0", Fn("pub", "public", "if ($x = 0) then 5 else f:pub($x - 1)"))
             )
         );
@@ -574,7 +566,9 @@ public partial class XsltUsePackageTests
                 Use(
                     Lib,
                     "*",
-                    Override(Fn("a", "public", $"{XslOriginal}($x) + 10") + Fn("b", "public", $"{XslOriginal}($x) + 20"))
+                    Override(
+                        Fn("a", "public", $"{XslOriginal}($x) + 10") + Fn("b", "public", $"{XslOriginal}($x) + 20")
+                    )
                 ),
                 (Lib, "1.0", Fn("a", "public", "$x") + Fn("b", "public", "$x + 1"))
             )
@@ -588,9 +582,7 @@ public partial class XsltUsePackageTests
                 Use(
                     Lib,
                     "*",
-                    Override(
-                        "<xsl:template name=\"f:tpl\">O+<xsl:call-template name=\"xsl:original\"/></xsl:template>"
-                    )
+                    Override("<xsl:template name=\"f:tpl\">O+<xsl:call-template name=\"xsl:original\"/></xsl:template>")
                 ) + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
                 (Lib, "1.0", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
             )
