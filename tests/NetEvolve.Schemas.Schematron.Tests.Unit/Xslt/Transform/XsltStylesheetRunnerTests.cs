@@ -1038,6 +1038,40 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task GlobalContextItem_IsTheContextOfGlobalVariables_WithoutASourceNode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:variable name=\"v\" select=\"string(/a/b)\"/><xsl:template name=\"go\"><xsl:value-of select=\"$v\"/></xsl:template>"
+                    ),
+                    null,
+                    ("global-context-item", Node("<a><b>ctx</b></a>")),
+                    ("initial-template", Text("go"))
+                )
+            )
+            .IsEqualTo("ctx");
+
+    [Test]
+    public async Task GlobalContextItem_NotANode_FailsWithFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet(""))),
+                    ("global-context-item", Text("x")),
+                    ("initial-template", Text("go"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("FOXT0002");
+    }
+
+    [Test]
     public async Task GlobalContextItem_ThatTheSourceDoesNotMatch_FailsWithFoxt0003()
     {
         using var context = new XPathEvaluationContext();
