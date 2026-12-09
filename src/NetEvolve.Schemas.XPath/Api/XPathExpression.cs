@@ -1,9 +1,10 @@
-namespace NetEvolve.Schemas.XPath.Api;
+﻿namespace NetEvolve.Schemas.XPath.Api;
 
 using System;
 using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>A compiled expression: immutable, and safe to evaluate from many threads at once, each with a context of its own.</summary>
@@ -65,6 +66,27 @@ public sealed class XPathExpression
         ArgumentNullException.ThrowIfNull(context);
 
         return XPathEngine.TryCompile(expression, expression.ToString(), context, activeHost, allowXPath3: true);
+    }
+
+    /// <summary>Compiles an expression under the host slots and flags of a host and returns the parse tree for a host that reads it.</summary>
+    /// <param name="expression">The expression text.</param>
+    /// <param name="source">The expression text as a string, kept by the compiled expression.</param>
+    /// <param name="context">The static context.</param>
+    /// <param name="activeHost">The host slots and flags the host provides.</param>
+    /// <param name="syntax">The parse tree; <see langword="null"/> when the text does not parse.</param>
+    /// <returns>The result; a host may compile under XPath 3.0 and 3.1.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
+    internal static XPathCompileResult TryCompile(
+        ReadOnlySpan<char> expression,
+        string source,
+        XPathStaticContext context,
+        XPathHostRequirements activeHost,
+        out Expression? syntax
+    )
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return XPathEngine.TryCompile(expression, source, context, activeHost, out syntax, allowXPath3: true);
     }
 
     /// <summary>Compiles an expression; never throws for syntax errors.</summary>

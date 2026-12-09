@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 public class SlotReferencesTests
 {
@@ -62,5 +64,17 @@ public class SlotReferencesTests
         SlotReferences.Collect(text, Scope("v", "{urn:f}v"), out var slots, out _);
 
         await Assert.That(slots.Length).IsEqualTo(count);
+    }
+
+    [Test]
+    public async Task Collect_OfAParsedTree_FindsTheSameSlotsAsTheText()
+    {
+        var parsed = XPathParser.TryParse("$f:v + $v", XPathVersion.V20, out var tree, out _);
+
+        SlotReferences.Collect(tree!, Scope("v", "{urn:f}v"), out var slots, out var names);
+
+        await Assert.That(parsed).IsTrue();
+        await Assert.That(slots).IsEquivalentTo([1, 0]);
+        await Assert.That(names[0].NamespaceName).IsEqualTo("urn:f");
     }
 }

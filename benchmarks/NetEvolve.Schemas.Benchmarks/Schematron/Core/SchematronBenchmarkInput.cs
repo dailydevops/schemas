@@ -43,7 +43,13 @@ internal static class SchematronBenchmarkInput
     /// <param name="withReports">Whether every rule also reports lines with a quantity above five, so that findings exist.</param>
     /// <param name="withDiagnostics">Whether the reports also reference two diagnostics, so that every finding renders two reference texts.</param>
     /// <returns>The schema as UTF-8.</returns>
-    public static byte[] Schema(int ruleCount, bool withReports = false, bool withDiagnostics = false)
+    /// <param name="withLets">Whether every rule declares a <see langword="let"/> variable that its assertion references.</param>
+    public static byte[] Schema(
+        int ruleCount,
+        bool withReports = false,
+        bool withDiagnostics = false,
+        bool withLets = false
+    )
     {
         var sb = new StringBuilder("<schema xmlns=\"http://purl.oclc.org/dsdl/schematron\"><ns prefix=\"i\" uri=\"")
             .Append(Namespace)
@@ -54,8 +60,11 @@ internal static class SchematronBenchmarkInput
                 .Append(i.ToString(CultureInfo.InvariantCulture))
                 .Append("\"><rule context=\"")
                 .Append(Context)
-                .Append("\"><assert test=\"")
+                .Append("\">")
+                .Append(withLets ? "<let name=\"q\" value=\"number(i:qty)\"/>" : string.Empty)
+                .Append("<assert test=\"")
                 .Append(Test(i).Replace(">", "&gt;", StringComparison.Ordinal))
+                .Append(withLets ? " and $q &gt; 0" : string.Empty)
                 .Append("\">The price is too low.</assert>");
             if (withReports)
             {

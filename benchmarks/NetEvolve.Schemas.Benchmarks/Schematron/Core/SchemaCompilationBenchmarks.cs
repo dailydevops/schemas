@@ -14,6 +14,12 @@ public class SchemaCompilationBenchmarks
     private readonly byte[] _small = SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Small);
     private readonly byte[] _medium = SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Medium);
     private readonly byte[] _large = SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Large);
+    private readonly byte[] _lets = SchematronBenchmarkInput.Schema(SchematronBenchmarkInput.Medium, withLets: true);
+
+    /// <summary>Compiles the medium rule set where every rule declares a <see langword="let"/> variable (second parse of the value).</summary>
+    /// <returns>The validator.</returns>
+    [Benchmark]
+    public ISchematronValidator CompileMediumLets() => SchemaValidator.ForSchematron(_lets).Build();
 
     /// <summary>Compiles the small rule set.</summary>
     /// <returns>The validator.</returns>

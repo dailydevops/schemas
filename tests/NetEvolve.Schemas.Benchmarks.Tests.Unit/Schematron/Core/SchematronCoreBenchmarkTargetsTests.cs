@@ -20,6 +20,7 @@ public class SchematronCoreBenchmarkTargetsTests
         string[] expected =
         [
             .. Sizes.Select(s => $"SchemaCompilationBenchmarks.Compile{s}"),
+            "SchemaCompilationBenchmarks.CompileMediumLets",
             .. Sizes.SelectMany(s =>
                 new[]
                 {
