@@ -98,7 +98,7 @@ public sealed class XmlReaderOptions
     /// With the option on, the declaration <c>version="1.1"</c> is accepted and the document reports <see cref="XmlTree.Version"/>
     /// <c>1.1</c>; every other version except <c>1.0</c> is still <see cref="XmlErrorCodes.XML0010"/>. A U+0085 or U+2028 inside the
     /// XML declaration is <see cref="XmlErrorCodes.XML0002"/> (XML 1.1, section 2.11). The content of a version 1.1 document
-    /// is read by the XML 1.1 rules (line ends, restricted characters, character references, entity versions); prefix undeclaring (<c>xmlns:p=""</c>) of Namespaces in XML 1.1 is accepted, IRI namespace names (#63) are not supported.
+    /// is read by the XML 1.1 rules (line ends, restricted characters, character references, entity versions); prefix undeclaring (<c>xmlns:p=""</c>) of Namespaces in XML 1.1 is accepted, IRI namespace names are accepted (namespace names are not checked as URI references).
     /// </remarks>
     public bool Xml11Processing => _xml11Processing;
 
