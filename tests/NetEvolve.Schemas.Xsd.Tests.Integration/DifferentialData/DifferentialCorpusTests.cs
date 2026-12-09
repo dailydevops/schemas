@@ -74,6 +74,8 @@ public class DifferentialCorpusTests
             "msMeta-DataTypes_w3c/1.0/NMTOKENS_maxLength001_1468/NMTOKENS_maxLength001_1468",
             "msMeta-DataTypes_w3c/1.0/NMTOKENS_minLength001_1464/NMTOKENS_minLength001_1464",
             "msMeta-DataTypes_w3c/1.0/NMTOKENS_minLength004_1467/NMTOKENS_minLength004_1467",
+            "msMeta-Attribute_w3c/1.0/attKb018/attKb018",
+            "msMeta-Attribute_w3c/1.0/attKc018/attKc018",
         ];
         var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
             .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))
@@ -87,6 +89,7 @@ public class DifferentialCorpusTests
                     | XsdSystemXmlSchemaDeviations.RejectLengthWithMinOrMaxLength
                     | XsdSystemXmlSchemaDeviations.RejectListValueConstraintInEnumeration
                     | XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum
+                    | XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema
             ),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),
