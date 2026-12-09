@@ -353,7 +353,7 @@ public class XmlReadmeTests
         var readme = ReadmeSamples.ReadText(Readme);
 
         await Assert.That(readme).Contains("## Limitations");
-        await Assert.That(readme).Contains("XML 1.1 is not supported");
+        await Assert.That(readme).Contains("XML 1.1 needs an option");
         await Assert.That(readme).Contains("DTD processing is off by default");
         await Assert.That(readme).Contains("Span inputs are synchronous");
         await Assert.That(readme).Contains("The stream path buffers");
