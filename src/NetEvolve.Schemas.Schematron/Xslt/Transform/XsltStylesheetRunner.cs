@@ -51,7 +51,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>, and
+/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
 /// <c>delivery-format</c>, and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
@@ -350,7 +350,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var collector = new ValidationIssueCollector(_limits);
         var events = new IssueMapper(collector, null);
         using var run = binding.BeginRun(new QueryResources(resolver, _limits), cancellationToken);
-        var source = request.SourceNode;
+        // The global context item defaults to the source node (F&O 3.1, 16.6).
+        var source = request.GlobalContextItem ?? request.SourceNode;
         var focus = source is { } sourceNode ? new QueryFocus(sourceNode, 1, 1) : default;
         var document = source is { } documentNode ? documentNode : default;
         var names = new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
@@ -544,6 +545,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal XPathNode? SourceNode { get; private set; }
 
+        internal XPathNode? GlobalContextItem { get; private set; }
+
         internal string InitialMode { get; private set; } = XsltModes.Default;
 
         internal XPathQName? InitialTemplate { get; private set; }
@@ -587,6 +590,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         break;
                     case "source-node":
                         request.SourceNode = ReadNode(key, in value);
+                        break;
+                    case "global-context-item":
+                        request.GlobalContextItem = ReadNode(key, in value);
                         break;
                     case "initial-mode":
                         request.InitialMode = XsltModes.KeyOf(ReadName(key, in value));
