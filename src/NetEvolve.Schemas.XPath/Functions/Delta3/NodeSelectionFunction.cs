@@ -57,7 +57,7 @@ internal sealed class NodeSelectionFunction : Delta3Function
             items[i] = XdmItem.FromNode(in node);
         }
 
-        invocation.Result = XdmSequence.Create(items);
+        invocation.Result = XdmSequence.FromOwnedArray(items);
         return XPathEvaluationStatus.Ok;
     }
 

@@ -22,7 +22,7 @@ internal sealed class TailFunction : Delta3Function
                 rest[i] = argument[i + 1];
             }
 
-            invocation.Result = XdmSequence.Create(rest);
+            invocation.Result = XdmSequence.FromOwnedArray(rest);
         }
 
         return XPathEvaluationStatus.Ok;

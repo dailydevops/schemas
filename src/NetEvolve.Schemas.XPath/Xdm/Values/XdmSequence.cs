@@ -111,16 +111,45 @@ public readonly struct XdmSequence : IEquatable<XdmSequence>
     {
         get
         {
-            ArgumentOutOfRangeException.ThrowIfLessThan(index, 0);
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+            // One unsigned comparison covers a negative index too.
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)index, (uint)Count);
 
             return _many switch
             {
-                null => _single,
                 XdmItem[] items => items[index],
+                null => _single,
                 _ => ((XdmLazyItems)_many).Items[index],
             };
         }
+    }
+
+    /// <summary>Gets the backing array of a sequence of two or more items.</summary>
+    /// <param name="items">The array, which the caller must not change; <see langword="null"/> otherwise.</param>
+    /// <returns><see langword="true"/> for an array sequence (a lazy one is read).</returns>
+    internal bool TryGetArray(out XdmItem[] items)
+    {
+        items = _many switch
+        {
+            null => null!,
+            XdmItem[] array => array,
+            _ => ((XdmLazyItems)_many).Items,
+        };
+        return items is not null;
+    }
+
+    /// <summary>Creates a sequence that owns the array: it is not copied.</summary>
+    /// <param name="items">The items; the caller keeps no other reference and never changes the array afterwards.</param>
+    /// <returns>The sequence.</returns>
+    internal static XdmSequence FromOwnedArray(XdmItem[] items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        return items.Length switch
+        {
+            0 => default,
+            1 => new(items[0]),
+            _ => new(items),
+        };
     }
 
     /// <summary>Creates a sequence of one item.</summary>

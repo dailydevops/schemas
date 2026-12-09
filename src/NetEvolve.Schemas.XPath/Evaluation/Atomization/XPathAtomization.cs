@@ -86,7 +86,7 @@ internal static class XPathAtomization
             items[i] = item.IsNode ? AtomizeNode(item, source)[0] : item;
         }
 
-        return XdmSequence.Create(items);
+        return XdmSequence.FromOwnedArray(items);
     }
 
     /// <summary>Atomizes one item with the untyped default: a node yields its <c>xs:untypedAtomic</c> or <c>xs:string</c> value, an atomic value passes through.</summary>
