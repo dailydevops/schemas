@@ -15,6 +15,8 @@ internal sealed class XsltPackageViews
     /// <summary>The owner of the declarations of the principal module.</summary>
     internal const string Principal = "";
 
+    private const string OriginalMarker = "\u0001original";
+
     private readonly Dictionary<string, List<XsltVisibleComponent>> _views;
 
     internal XsltPackageViews(Dictionary<string, List<XsltVisibleComponent>> views)
@@ -23,6 +25,16 @@ internal sealed class XsltPackageViews
 
         _views = views;
     }
+
+    /// <summary>Gets the owner that holds the overridden originals of a package, which <c>xsl:original</c> reaches (#2344).</summary>
+    /// <param name="owner">The owner of the package.</param>
+    /// <returns>The owner of the originals.</returns>
+    internal static string OriginalOf(string owner) => owner + OriginalMarker;
+
+    /// <summary>Gets a value indicating whether an owner holds overridden originals; they are reached by <c>xsl:original</c> only, never by name.</summary>
+    /// <param name="owner">The owner.</param>
+    /// <returns><see langword="true"/> for an owner made by <see cref="OriginalOf"/>.</returns>
+    internal static bool IsOriginal(string owner) => owner.EndsWith(OriginalMarker, StringComparison.Ordinal);
 
     /// <summary>Gets the owners that have a view, which are the owners that use a package.</summary>
     internal IEnumerable<string> Owners => _views.Keys;

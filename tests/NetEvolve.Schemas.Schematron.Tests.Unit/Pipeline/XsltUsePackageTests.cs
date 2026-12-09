@@ -526,8 +526,73 @@ public partial class XsltUsePackageTests
         await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
     }
 
+    private const string XslOriginal = "xsl:original";
+
     [Test]
-    public async Task OriginalInAnOverride_IsUnsupported()
+    public async Task OriginalInAnOverriddenFunction_CallsTheOriginalBody() =>
+        await AssertPasses(
+            Build(
+                "f:pub(2) = 21",
+                Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x) + 1"))),
+                (Lib, "1.0", Fn("pub", "public", "$x * 10"))
+            )
+        );
+
+    [Test]
+    public async Task OriginalBody_CallsAPrivateHelperOfThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:pub(2) = 21",
+                Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x)"))),
+                (Lib, "1.0", Fn("pub", "public", "f:helper($x)") + Fn("helper", "private", "$x * 10 + 1"))
+            )
+        );
+
+    [Test]
+    public async Task OriginalBody_CallsTheOverrideWhenItNamesTheOverriddenFunction() =>
+        await AssertPasses(
+            Build(
+                "f:pub(1) = 205",
+                Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x) + 100"))),
+                (Lib, "1.0", Fn("pub", "public", "if ($x = 0) then 5 else f:pub($x - 1)"))
+            )
+        );
+
+    [Test]
+    public async Task OriginalOfTwoOverriddenFunctions_ResolvesEachToItsOwnOriginal() =>
+        await AssertPasses(
+            Build(
+                "f:a(1) = 11 and f:b(1) = 22",
+                Use(
+                    Lib,
+                    "*",
+                    Override(
+                        Fn("a", "public", $"{XslOriginal}($x) + 10") + Fn("b", "public", $"{XslOriginal}($x) + 20")
+                    )
+                ),
+                (Lib, "1.0", Fn("a", "public", "$x") + Fn("b", "public", "$x + 1"))
+            )
+        );
+
+    [Test]
+    public async Task OriginalInAnOverriddenTemplate_CallsTheOriginalBody() =>
+        await AssertPasses(
+            Build(
+                "string(f:via()) = 'O+T'",
+                Use(
+                    Lib,
+                    "*",
+                    Override("<xsl:template name=\"f:tpl\">O+<xsl:call-template name=\"xsl:original\"/></xsl:template>")
+                ) + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
+                (Lib, "1.0", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            )
+        );
+
+    private static string TplOriginal(string with) =>
+        $"<xsl:call-template name=\"xsl:original\">{with}</xsl:call-template>";
+
+    [Test]
+    public async Task OriginalTemplateCall_WithAParameterTheOriginalLacks_IsXtse0680()
     {
         var failure = Fail(
             "true()",
@@ -535,13 +600,109 @@ public partial class XsltUsePackageTests
                 Lib,
                 "*",
                 Override(
-                    "<xsl:function name=\"f:pub\"><xsl:param name=\"x\"/><xsl:sequence select=\"1\"/><xsl:original/></xsl:function>"
+                    "<xsl:template name=\"f:tpl\"><xsl:param name=\"p\"/>"
+                        + TplOriginal("<xsl:with-param name=\"p\" select=\"1\"/>")
+                        + "</xsl:template>"
+                )
+            ),
+            (Lib, "1.0", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+        );
+
+        await Assert.That(failure.Issues.Select(i => i.Constraint)).Contains("XTSE0680");
+    }
+
+    [Test]
+    public async Task OriginalTemplateCall_WithAParameterTheOriginalDeclares_PassesIt() =>
+        await AssertPasses(
+            Build(
+                "string(f:via()) = 'O+7'",
+                Use(
+                    Lib,
+                    "*",
+                    Override(
+                        "<xsl:template name=\"f:tpl\">O+"
+                            + TplOriginal("<xsl:with-param name=\"p\" select=\"7\"/>")
+                            + "</xsl:template>"
+                    )
+                ) + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
+                (
+                    Lib,
+                    "1.0",
+                    "<xsl:template name=\"f:tpl\" visibility=\"public\"><xsl:param name=\"p\"/><xsl:value-of select=\"$p\"/></xsl:template>"
+                )
+            )
+        );
+
+    [Test]
+    public async Task OriginalTemplateCall_InAnOverriddenFunction_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(
+                Lib,
+                "*",
+                Override(
+                    "<xsl:function name=\"f:pub\" visibility=\"public\"><xsl:param name=\"x\"/>"
+                        + TplOriginal(string.Empty)
+                        + "</xsl:function>"
                 )
             ),
             PublicAndPrivate
         );
 
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+        await Assert.That(failure.Issues.Select(i => i.Constraint)).Contains("XTSE0650");
+    }
+
+    [Test]
+    public async Task OriginalFunctionCall_WithAnArityTheOriginalLacks_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x, 1)"))),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task OriginalFunctionCall_FromAFunctionThatIsNotOverridden_FailsWhenItRuns()
+    {
+        var validator = Build(
+            "f:other(1) = 1",
+            Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x)"))),
+            (Lib, "1.0", Fn("pub", "public", "$x") + Fn("other", "public", $"{XslOriginal}($x)"))
+        );
+
+        var result = Validate(validator, "<a/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task OriginalFunctionCall_WhenTheOriginalBodyFails_PropagatesTheFailure()
+    {
+        var validator = Build(
+            "f:pub(1) = 1",
+            Use(Lib, "*", Override(Fn("pub", "public", $"{XslOriginal}($x)"))),
+            (Lib, "1.0", Fn("pub", "public", "$x idiv 0"))
+        );
+
+        var result = Validate(validator, "<a/>");
+
+        await Assert.That(result.IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task OriginalOutsideAnOverride_IsAnError()
+    {
+        var failure = Fail(
+            "true()",
+            "<xsl:function name=\"f:x\"><xsl:call-template name=\"xsl:original\"/></xsl:function>",
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
 
     [Test]
