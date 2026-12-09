@@ -60,8 +60,28 @@ internal sealed class SlotReferences
         var parsed = XPathParser.TryParse(text, version, out var tree, out _);
         Debug.Assert(parsed, "The expression compiled, so it parses.");
 
+        Collect(tree!, scope, out slots, out names);
+    }
+
+    /// <summary>Collects the slots the expression reads from its parse tree, in order of first use.</summary>
+    /// <param name="tree">The parse tree of the expression, which has already compiled.</param>
+    /// <param name="scope">The scope it compiled in.</param>
+    /// <param name="slots">The slots.</param>
+    /// <param name="names">The name of each slot, parallel to <paramref name="slots"/>.</param>
+    internal static void Collect(Expression tree, QueryStaticScope scope, out int[] slots, out XPathQName[] names)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(scope);
+
+        slots = [];
+        names = [];
+        if (!AnyVisible(scope))
+        {
+            return;
+        }
+
         var run = new SlotReferences(scope);
-        run.Visit(tree!);
+        run.Visit(tree);
         slots = [.. run._slots];
         names = new XPathQName[slots.Length];
         for (var i = 0; i < slots.Length; i++)

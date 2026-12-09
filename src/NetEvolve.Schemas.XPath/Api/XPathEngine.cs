@@ -82,9 +82,30 @@ internal static class XPathEngine
         XPathHostRequirements activeHost,
         XPathOptimizations optimizations = XPathOptimizations.All,
         bool allowXPath3 = false
+    ) => TryCompile(text, source, context, activeHost, out _, optimizations, allowXPath3);
+
+    /// <summary>Compiles an expression without throwing for static errors and returns the parse tree for a host that reads it.</summary>
+    /// <param name="text">The expression text.</param>
+    /// <param name="source">The expression text as a string, kept by the compiled expression.</param>
+    /// <param name="context">The static context, <see langword="null"/> for <see cref="XPathStaticContext.Default"/>.</param>
+    /// <param name="activeHost">The host slots and flags that the host provides.</param>
+    /// <param name="syntax">The parse tree; <see langword="null"/> when the text does not parse.</param>
+    /// <param name="optimizations">The rewrites of the optimization stage.</param>
+    /// <param name="allowXPath3">Whether a static context of XPath 3.0 or 3.1 is compiled.</param>
+    /// <returns>The compiled expression, or the diagnostic.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    internal static XPathCompileResult TryCompile(
+        ReadOnlySpan<char> text,
+        string source,
+        XPathStaticContext? context,
+        XPathHostRequirements activeHost,
+        out Expression? syntax,
+        XPathOptimizations optimizations = XPathOptimizations.All,
+        bool allowXPath3 = false
     )
     {
         ArgumentNullException.ThrowIfNull(source);
+        syntax = null;
 
         context ??= XPathStaticContext.Default;
         if (context.Version != XPathVersion.V20 && !allowXPath3)
@@ -101,7 +122,7 @@ internal static class XPathEngine
             );
         }
 
-        if (!XPathParser.TryParse(text, context.Version, context.MaxRecursionDepth, out var syntax, out var diagnostic))
+        if (!XPathParser.TryParse(text, context.Version, context.MaxRecursionDepth, out syntax, out var diagnostic))
         {
             return new XPathCompileResult(null, diagnostic);
         }
