@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Integration.Hostile;
 
+using NetEvolve.Schemas.Resources.Http;
 using NetEvolve.Schemas.Schematron;
 using NetEvolve.Schemas.Xml.Contracts;
 
@@ -114,6 +115,32 @@ internal static partial class HostileCorpus
                 SchematronDiagnosticCodes.EvaluationFailed.Number,
                 external: true
             );
+        }
+
+        // The HttpResourceResolver answers the addresses outside the map, so its address policy is what refuses them.
+        var http = HttpResourceResolverOptions.Default.WithAllowedSchemes("http");
+        foreach (
+            var (id, body, options) in new (string, string, HttpResourceResolverOptions)[]
+            {
+                (
+                    "external-http-include-default-options",
+                    "<include href=\"http://corpus.test/rules.sch\"/>",
+                    HttpResourceResolverOptions.Default
+                ),
+                (
+                    "external-http-xinclude-cloud-metadata-address",
+                    "<xi:include href=\"http://169.254.169.254/latest/meta-data/\" parse=\"text\"/>",
+                    http.WithAllowedHosts("169.254.169.254")
+                ),
+                (
+                    "external-http-xslt-import-loopback",
+                    $"<xsl:import href=\"http://127.0.0.1:9/lib.xsl\"/>{Rule("true()")}",
+                    http.WithAllowedHosts("127.0.0.1")
+                ),
+            }
+        )
+        {
+            yield return Make(id, Schema(body), One, Denied, external: true, http: options);
         }
 
         yield return Make(

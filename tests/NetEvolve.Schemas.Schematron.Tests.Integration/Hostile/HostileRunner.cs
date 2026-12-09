@@ -24,7 +24,7 @@ internal static class HostileRunner
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(hostileCase);
 
-        var resolver = new RecordingResolver(hostileCase.Documents);
+        using var resolver = new RecordingResolver(hostileCase.Documents, hostileCase.Http);
         var stopwatch = Stopwatch.StartNew();
         using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var work = Task.Run(

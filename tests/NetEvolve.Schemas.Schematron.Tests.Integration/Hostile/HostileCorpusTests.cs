@@ -36,6 +36,11 @@ public class HostileCorpusTests
         from input in Inputs
         select (Func<(string, HostileInput)>)(() => (id, input));
 
+    public static IEnumerable<Func<(string, HostileInput)>> HttpRuns() =>
+        from id in Corpus.Value.Values.Where(static c => c.Http is not null).Select(static c => c.Id)
+        from input in Inputs
+        select (Func<(string, HostileInput)>)(() => (id, input));
+
     public static IEnumerable<Func<(string, HostileInput)>> BoundRuns() =>
         from id in Corpus.Value.Keys.Where(static id =>
             BoundPrefixes.Any(prefix => id.StartsWith(prefix, StringComparison.Ordinal))
@@ -91,6 +96,24 @@ public class HostileCorpusTests
         var outcome = await HostileRunner.RunAsync(hostileCase, input, defaultResolver: true, cancellationToken);
 
         await Assert.That(outcome.Codes).Contains(hostileCase.ExpectedCode);
+    }
+
+    [Test]
+    [MethodDataSource(nameof(HttpRuns))]
+    public async Task HttpCase_ReachesTheHttpResolverAndLoadsNothing(
+        string id,
+        HostileInput input,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var hostileCase = Find(id);
+        var outcome = await HostileRunner.RunAsync(hostileCase, input, defaultResolver: false, cancellationToken);
+
+        await Assert.That(outcome.Codes).Contains(hostileCase.ExpectedCode);
+        await Assert.That(outcome.Resolver.Requests).IsNotEmpty();
+        await Assert.That(outcome.Resolver.SuccessfulLoads).IsEqualTo(0);
     }
 
     [Test]

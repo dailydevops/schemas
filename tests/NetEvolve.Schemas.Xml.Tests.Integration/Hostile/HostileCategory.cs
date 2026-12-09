@@ -26,4 +26,7 @@ internal enum HostileCategory
 
     /// <summary>An attempt to reach an external resource.</summary>
     ExternalAccess,
+
+    /// <summary>An attempt to reach an address through the <c>HttpResourceResolver</c>, which must refuse it.</summary>
+    HttpResolver,
 }

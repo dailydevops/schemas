@@ -22,6 +22,11 @@ public class HostileCorpusTests
         from input in Inputs
         select (Func<(string, HostileInput)>)(() => (id, input));
 
+    public static IEnumerable<Func<(string, HostileInput)>> HttpRuns() =>
+        from id in HostileCorpus.All().Where(static c => c.Http is not null).Select(static c => c.Id)
+        from input in Inputs
+        select (Func<(string, HostileInput)>)(() => (id, input));
+
     public static IEnumerable<Func<(string, HostileInput)>> BoundRuns() =>
         from id in HostileCorpus
             .All()
@@ -64,6 +69,22 @@ public class HostileCorpusTests
 
         var outcome = await HostileRunner.RunAsync(Find(id), input, cancellationToken);
 
+        await Assert.That(outcome.Resolver.SuccessfulLoads).IsEqualTo(0);
+    }
+
+    [Test]
+    [MethodDataSource(nameof(HttpRuns))]
+    public async Task HttpCase_ReachesTheHttpResolverAndLoadsNothing(
+        string id,
+        HostileInput input,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var outcome = await HostileRunner.RunAsync(Find(id), input, cancellationToken);
+
+        await Assert.That(outcome.Resolver.Requests).IsNotEmpty();
         await Assert.That(outcome.Resolver.SuccessfulLoads).IsEqualTo(0);
     }
 
