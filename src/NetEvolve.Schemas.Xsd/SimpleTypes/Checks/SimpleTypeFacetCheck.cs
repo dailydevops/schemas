@@ -679,18 +679,34 @@ internal static class SimpleTypeFacetCheck
             && value[3] is >= '0' and <= '9'
             && ((value[2] - '0') * 10) + (value[3] - '0') is >= 1 and <= 12;
 
-        // The runtime decoder does not enforce the zero bits before the padding.
+        // The zero bits before the padding are not enforced (newer runtime decoders do enforce them, so the alphabet is checked here).
         private static bool IsBase64(string value)
         {
-            try
+            var count = 0;
+            var padding = 0;
+            foreach (var c in value)
             {
-                _ = Convert.FromBase64String(value);
-                return true;
+                if (c is ' ' or '\t' or '\r' or '\n')
+                {
+                    continue;
+                }
+
+                if (c == '=')
+                {
+                    padding++;
+                }
+                else if (
+                    padding > 0
+                    || !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '+' or '/')
+                )
+                {
+                    return false;
+                }
+
+                count++;
             }
-            catch (FormatException)
-            {
-                return false;
-            }
+
+            return count % 4 == 0 && padding <= 2;
         }
 
         private bool Has(Func<FacetKind, bool> predicate)
