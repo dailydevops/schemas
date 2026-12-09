@@ -14,8 +14,8 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Limitations: only the lexical form, the equality, and the order on the timeline are defined so far (#409); the arithmetic with
-/// durations, the validation, and the XPath functions do not use this type. A fraction is still capped by the digit cap of
+/// Limitations: only the lexical form, the equality, and the order on the timeline are defined so far (#409); the addition of
+/// an <see cref="Duration.XsdBigDuration"/> (internal; #2400), the validation, and the XPath functions do not use this type. A fraction is still capped by the digit cap of
 /// <see cref="XsdDecimal"/> (DT0010), and it wins over a year beyond 17 digits.
 /// </para>
 /// <para>
@@ -162,10 +162,10 @@ public readonly struct XsdBigDateTime : IEquatable<XsdBigDateTime>
     private static bool HasYear(XsdDateTimeKind kind) =>
         kind is XsdDateTimeKind.DateTime or XsdDateTimeKind.Date or XsdDateTimeKind.GYear or XsdDateTimeKind.GYearMonth;
 
-    private static int ReduceToCycle(BigInteger year) => (int)(((year % CycleYears) + CycleYears) % CycleYears);
+    internal static int ReduceToCycle(BigInteger year) => (int)(((year % CycleYears) + CycleYears) % CycleYears);
 
     // Equal years get equal representations: the inline year within 17 digits, the year of the cycle (400 to 799) beyond.
-    private static XsdBigDateTime Normalize(XsdDateTime value, BigInteger year)
+    internal static XsdBigDateTime Normalize(XsdDateTime value, BigInteger year)
     {
         if (!HasYear(value.Kind))
         {

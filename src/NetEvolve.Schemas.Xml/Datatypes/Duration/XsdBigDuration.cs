@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 
 /// <summary>
@@ -14,8 +15,8 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// rules and the canonical form are those of <see cref="XsdDuration"/>; only the month count is an exact <see cref="BigInteger"/>.
 /// </summary>
 /// <remarks>
-/// Limitations: only the lexical form and the equality are defined so far (#409); the partial order, the arithmetic with
-/// dateTime values, the validation, and the XPath functions do not use this type. The day, hour, minute, and second components
+/// Limitations: the lexical form, the equality, the partial order, and the addition to <see cref="XsdBigDateTime"/> are defined
+/// (#409, #2400; the order and the addition are internal so far); the validation and the XPath functions do not use this type. The day, hour, minute, and second components
 /// keep their cap of 17 digits, and the second fraction keeps the digit cap of <see cref="XsdDecimal"/>. A form within the cap
 /// is parsed by <see cref="XsdDuration"/> without any further allocation.
 /// </remarks>
