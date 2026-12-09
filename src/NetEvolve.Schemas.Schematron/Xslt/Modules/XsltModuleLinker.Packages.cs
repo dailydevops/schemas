@@ -31,8 +31,9 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
-/// Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:original</c>, an
-/// override of anything else, <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
+/// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
+/// uses its package (XTSE3040). Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:original</c>, an
+/// override of anything else, <c>xsl:accept</c> with <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
 /// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
@@ -96,12 +97,13 @@ internal sealed partial class XsltModuleLinker
         }
 
         var accepted = Accept(package, accepts, systemId);
-        if (accepted is null || !TrackUses(accepted, overrides.Count > 0, element, systemId))
+        var overridden = overrides.Count > 0 || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
+        if (accepted is null || !TrackUses(accepted, overridden, element, systemId))
         {
             return;
         }
 
-        if (overrides.Count > 0 && !ApplyOverrides(overrides, accepted, systemId))
+        if (overridden && !ApplyOverrides(overrides, element, accepted, systemId))
         {
             return;
         }
@@ -159,7 +161,12 @@ internal sealed partial class XsltModuleLinker
     }
 
     // Each override is placed under the owner of the component it replaces, one import level above the package, so the tables and the views find it.
-    private bool ApplyOverrides(List<XPathNode> overrides, List<AcceptedComponent> accepted, string? systemId)
+    private bool ApplyOverrides(
+        List<XPathNode> overrides,
+        XPathNode use,
+        List<AcceptedComponent> accepted,
+        string? systemId
+    )
     {
         var level = new Level { First = _rank + 1, Rank = _rank + 1 };
         _rank++;
@@ -176,6 +183,20 @@ internal sealed partial class XsltModuleLinker
 
                 var item = new XPathNode(child);
                 ok &= ApplyOverride(item, accepted, systemId, level, done);
+            }
+        }
+
+        foreach (var component in accepted)
+        {
+            if (component.Visibility == XsltVisibility.Abstract)
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"XTSE3040: the abstract {(component.IsFunction ? "function" : "template")} '{component.Name.LocalName}' is not overridden by the xsl:use-package.",
+                    use,
+                    systemId
+                );
+                ok = false;
             }
         }
 
@@ -228,7 +249,7 @@ internal sealed partial class XsltModuleLinker
             }
         }
 
-        if (target is null || target.Visibility != XsltVisibility.Public)
+        if (target is null || target.Visibility is not (XsltVisibility.Public or XsltVisibility.Abstract))
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
@@ -258,6 +279,7 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
+        target.Visibility = XsltVisibility.Public;
         _ = _overridden.Add(target.Owner);
         _placements.Add(new Placement(item, systemId, level, target.Owner));
         return true;
@@ -591,6 +613,19 @@ internal sealed partial class XsltModuleLinker
         }
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
+        var isAbstract = visibility == XsltVisibility.Abstract;
+        if (isAbstract && HasBody(item))
+        {
+            Report(
+                SchematronDiagnosticCodes.ElementMisplaced,
+                $"An abstract {Describe(item)} may only have xsl:param children.",
+                item,
+                systemId,
+                StructureConstraint
+            );
+            ok = false;
+        }
+
         if (TryReadComponent(item, function, out var component))
         {
             var key = XsltPackageComponent.KeyOf(function, component.Name, component.Arity);
@@ -604,7 +639,9 @@ internal sealed partial class XsltModuleLinker
                         component.Arity,
                         systemId,
                         visibility,
-                        visibility == XsltVisibility.Final ? XsltVisibility.Final : XsltVisibility.Public
+                        visibility is XsltVisibility.Final or XsltVisibility.Abstract
+                            ? visibility
+                            : XsltVisibility.Public
                     )
                 );
             }
@@ -616,8 +653,29 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
-        _placements.Add(new Placement(item, systemId, level, systemId));
+        // An abstract component has no body: the override of the using package is the only declaration.
+        if (!isAbstract)
+        {
+            _placements.Add(new Placement(item, systemId, level, systemId));
+        }
+
         return ok;
+    }
+
+    private static bool HasBody(XPathNode item)
+    {
+        for (var child = item.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                (child.Kind == XmlNodeKind.Element && !XsltElementReader.IsXslt(child, "param"))
+                || (child.Kind == XmlNodeKind.Text && !XsltElementReader.IsWhitespace(child.StringValue))
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TryReadComponent(XPathNode item, bool function, out (XPathQName Name, int Arity) component)
@@ -665,11 +723,8 @@ internal sealed partial class XsltModuleLinker
                 visibility = XsltVisibility.Final;
                 return true;
             case "abstract":
-                return ReportUnsupported(
-                    item,
-                    systemId,
-                    "A component with visibility 'abstract' is not supported: abstract components need xsl:override, which is not supported."
-                );
+                visibility = XsltVisibility.Abstract;
+                return true;
             default:
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
@@ -724,7 +779,7 @@ internal sealed partial class XsltModuleLinker
         var effective = new Dictionary<string, AcceptedComponent>(StringComparer.Ordinal);
         foreach (var component in package.Components.Values)
         {
-            if (component.Exported is XsltVisibility.Public or XsltVisibility.Final)
+            if (component.Exported is XsltVisibility.Public or XsltVisibility.Final or XsltVisibility.Abstract)
             {
                 effective.Add(component.Key, new AcceptedComponent(component, component.Exported));
             }
@@ -772,7 +827,7 @@ internal sealed partial class XsltModuleLinker
         foreach (var component in package.Components.Values)
         {
             if (
-                component.Exported is not (XsltVisibility.Public or XsltVisibility.Final)
+                component.Exported is not (XsltVisibility.Public or XsltVisibility.Final or XsltVisibility.Abstract)
                 || !Selects(kind, component)
                 || !tests.Matches(component, matched)
             )
@@ -781,6 +836,17 @@ internal sealed partial class XsltModuleLinker
             }
 
             var current = effective[component.Key];
+            if (current.Visibility == XsltVisibility.Abstract)
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"XTSE3040: the abstract component '{component.Name.LocalName}' cannot be hidden or narrowed by xsl:accept; the xsl:use-package must override it.",
+                    accept,
+                    systemId
+                );
+                return false;
+            }
+
             if (
                 !(
                     target is XsltVisibility.Hidden or XsltVisibility.Private
@@ -824,7 +890,8 @@ internal sealed partial class XsltModuleLinker
 
             var ceiling = component.Ceiling;
             if (
-                !(
+                ceiling == XsltVisibility.Abstract
+                || !(
                     target == XsltVisibility.Private
                     || ceiling == XsltVisibility.Public
                     || (ceiling == XsltVisibility.Final && target == XsltVisibility.Final)

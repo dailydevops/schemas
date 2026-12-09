@@ -16,7 +16,7 @@ using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 /// <see cref="IXsltPackageResolver"/> of the host, its public and final components are visible to the using module, its private
 /// components are not, and every package sees its own components, so equal names in two packages do not clash.
 /// </summary>
-public class XsltUsePackageTests
+public partial class XsltUsePackageTests
 {
     private const string Xsl = "xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"";
 
@@ -540,14 +540,6 @@ public class XsltUsePackageTests
             ),
             PublicAndPrivate
         );
-
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
-    }
-
-    [Test]
-    public async Task AbstractComponent_IsStillUnsupported()
-    {
-        var failure = Fail("true()", Use(Lib), (Lib, "1", Fn("abs", "abstract", "1")));
 
         await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
     }
