@@ -367,6 +367,12 @@ internal static class SimpleTypeFacetCheck
                     )
                 )
                 {
+                    if (BaselineReads(_step[i].Value))
+                    {
+                        _skipped[i] = true;
+                        continue;
+                    }
+
                     Report(
                         XsdRuleCodes.EnumerationValidRestriction,
                         _step[i].Location,
@@ -583,6 +589,11 @@ internal static class SimpleTypeFacetCheck
                 }
 
                 _skipped[i] = true;
+                if (BaselineReads(_step[i].Value))
+                {
+                    continue;
+                }
+
                 if (parsed.Success || parsed.Error == DatatypeError.FacetViolation)
                 {
                     Report(
@@ -637,7 +648,49 @@ internal static class SimpleTypeFacetCheck
                 FacetKind.MinExclusive => integer.Value + BigInteger.One,
                 _ => integer.Value,
             };
-            return _facts.InIntegerRange(integer.Value) && _facts.InIntegerRange(bound);
+            // Deviation from the standard (AcceptFacetValueOutsideBaseValueSpace): System.Xml.Schema checks the bound itself only.
+            return _facts.InIntegerRange(integer.Value)
+                && (
+                    Deviates(XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace)
+                    || _facts.InIntegerRange(bound)
+                );
+        }
+
+        private bool Deviates(XsdSystemXmlSchemaDeviations deviation) => (_deviations & deviation) != 0;
+
+        // Deviation from the standard (AcceptFacetValueOutsideBaseValueSpace): the values that System.Xml.Schema reads in a facet
+        // although they are not values of the base type. ponytail: one narrow rule per type, the lexical space of the baseline is not reproduced.
+        private bool BaselineReads(string value) =>
+            Deviates(XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace)
+            && _facts.Primitive switch
+            {
+                PrimitiveKind.GMonth => IsLegacyGMonth(value),
+                PrimitiveKind.AnyUri => Uri.TryCreate(value, UriKind.RelativeOrAbsolute, out _),
+                PrimitiveKind.Base64Binary => IsBase64(value),
+                _ => false,
+            };
+
+        // The XSD 1.0 first edition form --MM-- of gMonth.
+        private static bool IsLegacyGMonth(string value) =>
+            value.Length == 6
+            && value.StartsWith("--", StringComparison.Ordinal)
+            && value.EndsWith("--", StringComparison.Ordinal)
+            && value[2] is >= '0' and <= '9'
+            && value[3] is >= '0' and <= '9'
+            && ((value[2] - '0') * 10) + (value[3] - '0') is >= 1 and <= 12;
+
+        // The runtime decoder does not enforce the zero bits before the padding.
+        private static bool IsBase64(string value)
+        {
+            try
+            {
+                _ = Convert.FromBase64String(value);
+                return true;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
 
         private bool Has(Func<FacetKind, bool> predicate)

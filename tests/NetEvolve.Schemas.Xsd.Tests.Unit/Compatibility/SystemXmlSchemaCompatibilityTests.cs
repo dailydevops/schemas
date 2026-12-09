@@ -345,4 +345,54 @@ public class SystemXmlSchemaCompatibilityTests
             .IsTrue();
         await Assert.That(BaselineAccepts(Schema)).IsTrue();
     }
+
+    private static string Restriction(string baseType, string facet, string value) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="t"><xs:restriction base="{baseType}"><xs:{facet} value="{value}"/></xs:restriction></xs:simpleType>
+        </xs:schema>
+        """;
+
+    [Test]
+    [Arguments("xs:gMonth", "enumeration", "--10--")]
+    [Arguments("xs:gMonth", "maxInclusive", "--03--")]
+    [Arguments("xs:gMonth", "minExclusive", "--01--")]
+    [Arguments("xs:anyURI", "enumeration", ":a")]
+    [Arguments("xs:anyURI", "enumeration", "%")]
+    [Arguments("xs:base64Binary", "enumeration", "M0SyLMT=")]
+    [Arguments("xs:positiveInteger", "maxExclusive", "1")]
+    public async Task FacetValueOutsideBaseValueSpace_StrictRejects_SwitchAndBaselineAccept(
+        string baseType,
+        string facet,
+        string value
+    )
+    {
+        var schema = Restriction(baseType, facet, value);
+        const XsdSystemXmlSchemaDeviations Switch = XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace;
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsTrue();
+        await Assert.That(BaselineAccepts(schema)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("xs:int", "enumeration", "abc")]
+    [Arguments("xs:int", "maxInclusive", "99999999999")]
+    [Arguments("xs:gMonth", "enumeration", "abc")]
+    [Arguments("xs:gMonth", "enumeration", "--13--")]
+    [Arguments("xs:base64Binary", "enumeration", "abc")]
+    [Arguments("xs:positiveInteger", "maxExclusive", "0")]
+    [Arguments("xs:positiveInteger", "minInclusive", "0")]
+    public async Task FacetValueOutsideBaseValueSpace_SwitchStillRejects_WhatBaselineRejects(
+        string baseType,
+        string facet,
+        string value
+    )
+    {
+        var schema = Restriction(baseType, facet, value);
+
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
 }
