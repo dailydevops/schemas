@@ -1,8 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 
 /// <summary>
-/// The visibility of a component of a package (XSLT 3.0 section 3.5.3) in the first slice of DEF-13. <see langword="abstract"/> is not supported,
-/// and <c>hidden</c> is only the outcome of <c>xsl:accept</c>.
+/// The visibility of a component of a package (XSLT 3.0 section 3.5.3) in DEF-13. <c>hidden</c> is only the outcome of <c>xsl:accept</c>.
 /// </summary>
 internal enum XsltVisibility
 {
@@ -17,4 +16,7 @@ internal enum XsltVisibility
 
     /// <summary>The component is usable by the using package and cannot be overridden.</summary>
     Final,
+
+    /// <summary>The component has no body; every using package must override it (XTSE3040).</summary>
+    Abstract,
 }
