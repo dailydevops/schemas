@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Input.Position;
 using NetEvolve.Schemas.Xml.Reader.References;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -128,10 +129,10 @@ internal partial struct XmlTokenizer
 
             if (c is '\r' or '\n' or '\u0085' or '\u2028')
             {
-                line++;
+                line = Math.Min(line + 1, XmlLineTracker.MaxZeroBased);
                 column = 0;
             }
-            else
+            else if (column < XmlLineTracker.MaxZeroBased)
             {
                 column++;
             }

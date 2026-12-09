@@ -19,6 +19,9 @@ internal struct XmlLineTracker
 {
     private static readonly char[] Xml11Ends = ['\r', '\n', '\u0085', '\u2028'];
 
+    // Line and column saturate here, so the one-based value stays int.MaxValue on a document above 2 GiB; the offset stays exact.
+    internal const int MaxZeroBased = int.MaxValue - 1;
+
     // Zero-based; Position reports one-based values.
     private int _line;
     private int _column;
@@ -27,6 +30,15 @@ internal struct XmlLineTracker
 
     /// <summary>Gets or sets a value indicating whether the document is XML 1.1, where NEL and LINE SEPARATOR are line ends.</summary>
     internal bool Xml11 { get; set; }
+
+    // Seeds a position, zero-based; the tests use it to reach the saturation point without 2 GiB of input.
+    internal XmlLineTracker(int line, int column)
+    {
+        _line = line;
+        _column = column;
+        _offset = 0;
+        _afterCr = false;
+    }
 
     /// <summary>Gets the position of the next input character.</summary>
     internal readonly XmlPosition Position => new(_line + 1, _column + 1, _offset);
@@ -66,7 +78,7 @@ internal struct XmlLineTracker
             rest.Slice(0, run).CopyTo(destination.Slice(written));
             written += run;
             read += run;
-            _column += run;
+            _column = (int)Math.Min((long)_column + run, MaxZeroBased);
             _offset += run;
 
             if (index < 0)
@@ -75,7 +87,7 @@ internal struct XmlLineTracker
             }
 
             destination[written++] = '\n';
-            _line++;
+            _line = Math.Min(_line + 1, MaxZeroBased);
             _column = 0;
             _offset++;
 
