@@ -64,6 +64,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
 /// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, and the character maps are not
 /// applied; the entries of the <c>serialization-params</c> map override the declarations. Limitations:
+/// <c>initial-match-selection</c> (the items the template rules of the initial mode are applied to, instead of the source node),
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
@@ -493,9 +494,21 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 return _caller.TryCall(template, frame, sink, arguments);
             }
 
-            var node = _request.SourceNode!.Value;
-            using var items = new ItemBuffer(1);
-            items.Item(XdmItem.FromNode(in node));
+            var selection = _request.InitialMatchSelection;
+            using var items = new ItemBuffer(Math.Max(selection?.Count ?? 1, 1));
+            if (selection is { } chosen)
+            {
+                for (var i = 0; i < chosen.Count; i++)
+                {
+                    items.Item(chosen[i]);
+                }
+            }
+            else
+            {
+                var node = _request.SourceNode!.Value;
+                items.Item(XdmItem.FromNode(in node));
+            }
+
             return _caller.TryApply(frame, sink, items, null, arguments, location, _request.InitialMode);
         }
 
@@ -574,6 +587,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal XPathQName? InitialFunction { get; private set; }
 
+        internal XdmSequence? InitialMatchSelection { get; private set; }
+
         internal XdmSequence[]? FunctionParams { get; private set; }
 
         internal List<XsltTemplateArgument> TemplateParams { get; } = [];
@@ -648,6 +663,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         // The cache is optional (F&O 3.1, 16.6): a processor may keep no stylesheet, so only the value is checked.
                         _ = ReadBoolean(key, in value);
                         break;
+                    case "initial-match-selection":
+                        request.InitialMatchSelection = value;
+                        break;
                     case "initial-function":
                         request.InitialFunction = ReadName(key, in value);
                         break;
@@ -691,6 +709,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 );
             }
 
+            if (InitialMatchSelection is not null && InitialTemplate is not null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "The options 'initial-match-selection' and 'initial-template' are mutually exclusive."
+                );
+            }
+
             if (HasInitialMode && InitialTemplate is not null)
             {
                 throw TransformErrors.InvalidOptions(
@@ -700,14 +725,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
             if (InitialFunction is not null)
             {
-                if (InitialTemplate is not null || FunctionParams is null)
+                if (InitialTemplate is not null || InitialMatchSelection is not null || FunctionParams is null)
                 {
                     throw TransformErrors.InvalidOptions(
                         "The option 'initial-function' needs 'function-params' and excludes 'initial-template'."
                     );
                 }
             }
-            else if (InitialTemplate is null && SourceNode is null)
+            else if (InitialTemplate is null && SourceNode is null && InitialMatchSelection is null)
             {
                 throw TransformErrors.InvalidOptions(
                     "One of the options 'source-node', 'initial-template', and 'initial-function' is required."

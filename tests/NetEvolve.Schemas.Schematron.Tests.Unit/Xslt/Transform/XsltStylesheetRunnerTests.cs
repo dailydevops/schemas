@@ -103,6 +103,33 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("moded");
 
     [Test]
+    public async Task InitialMatchSelection_AppliesTheTemplateRulesToEveryItemInOrder()
+    {
+        using var context = new XPathEvaluationContext();
+        var selection = XdmSequence.Create([Node("<a>x</a>"), Node("<a>y</a>")]);
+        var sheet = Stylesheet("<xsl:template match=\"/\"><xsl:value-of select=\"a\"/></xsl:template>");
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(sheet)))
+            .Put(Text("initial-match-selection"), selection)
+            .ToSequence();
+
+        await Assert.That(Output(new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("xy");
+    }
+
+    [Test]
+    public async Task InitialMatchSelection_WithAnInitialTemplate_FailsWithFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(Stylesheet("<xsl:template name=\"go\">c</xsl:template>"))))
+            .Put(Text("initial-match-selection"), XdmSequence.Create(Node("<a/>")))
+            .Put(Text("initial-template"), Seq(Text("go")))
+            .ToSequence();
+
+        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("FOXT0002");
+    }
+
+    [Test]
     public async Task InitialTemplate_RunsTheNamedTemplateWithoutASourceNode() =>
         await Assert
             .That(
