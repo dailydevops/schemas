@@ -1162,11 +1162,46 @@ public class XsltStylesheetRunnerTests
         _ = map.TryGet(Text("urn:test:out/two.xml"), out var two);
         _ = one[0].TryGetNode(out var oneNode);
         _ = two[0].TryGetNode(out var twoNode);
-        _ = map.TryGet(Text("output"), out var principal);
+        // F&O 3.1, 16.6: with base-output-uri the principal result is keyed by that URI, not by "output".
+        _ = map.TryGet(Text("urn:test:out/"), out var principal);
         _ = principal[0].TryGetNode(out var principalNode);
         await Assert
             .That(oneNode.StringValue() + twoNode.StringValue() + principalNode.StringValue())
             .IsEqualTo("onetwomain");
+        await Assert.That(map.TryGet(Text("output"), out _)).IsFalse();
+    }
+
+    // The options base-output-uri and stylesheet-base-uri are xs:anyURI in F&O 3.1 (16.6), so a resolve-uri result must be accepted.
+    private static XdmItem AnyUri(string value)
+    {
+        using var context = new XPathEvaluationContext();
+        return XPathExpression.Compile($"xs:anyURI('{value}')").Evaluate(context)[0];
+    }
+
+    [Test]
+    public async Task ResultDocument_WithAnAnyUriBaseOutputUri_IsAKeyOfTheResultMap()
+    {
+        var map = RunMap(Stylesheet(Results("one.xml")), ("base-output-uri", AnyUri("urn:test:out/")));
+
+        await Assert.That(map.TryGet(Text("urn:test:out/one.xml"), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task StylesheetText_WithAnAnyUriStylesheetBaseUri_Runs()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = Output(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-text", Text(Stylesheet("<xsl:template match=\"/\">ok</xsl:template>"))),
+                    ("stylesheet-base-uri", AnyUri("urn:test:base/")),
+                    ("source-node", Node("<a/>"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(result).IsEqualTo("ok");
     }
 
     [Test]
