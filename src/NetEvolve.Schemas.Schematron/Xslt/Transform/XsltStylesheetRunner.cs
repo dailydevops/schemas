@@ -34,6 +34,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Delta3;
+using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -73,6 +74,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 {
+    private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
     private const string OutputKey = "output";
     private const long EvaluationBudgetUnits = 1_000_000_000;
 
@@ -98,7 +100,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var request = Request.Read(map!);
         var resolver = (IResourceResolver?)context.ResourceResolver ?? DenyAllResourceResolver.Instance;
         var problems = new Problems();
-        var compiled = Compile(request, resolver, problems, context.CancellationToken)
+        var compiled = Compile(request, resolver, problems, context.Limits, context.CancellationToken)
             ?? throw TransformErrors.Failed(problems.Describe("The stylesheet did not compile"));
         var secondary = new ResultDocuments();
         var output = Run(request, compiled, resolver, context, problems, secondary)
@@ -159,6 +161,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         Request request,
         IResourceResolver resolver,
         Problems problems,
+        XPathLimits limits,
         CancellationToken cancellationToken
     )
     {
@@ -183,7 +186,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         var loader = new ModuleLoader(resolver, _limits);
-        if (!TryLoadPrincipal(request, loader, problems, out var principal, out var systemId, cancellationToken))
+        if (
+            !TryLoadPrincipal(request, loader, problems, limits, out var principal, out var systemId, cancellationToken)
+        )
         {
             return null;
         }
@@ -289,6 +294,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         Request request,
         ModuleLoader loader,
         Problems problems,
+        XPathLimits limits,
         out List<XPathNode> principal,
         out string? systemId,
         CancellationToken cancellationToken
@@ -320,6 +326,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         while (!element.IsEmpty && element.Kind != XmlNodeKind.Element)
         {
             element = element.NextSibling;
+        }
+
+        if (!element.IsEmpty && TryWrapSimplified(new XPathNode(element), limits, out var wrapped))
+        {
+            element = wrapped;
         }
 
         if (
@@ -362,6 +373,60 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             request.SourceNode = new XPathNode(XsltWhitespaceStripper.Strip(tree, whitespace).Document);
         }
+    }
+
+    // A simplified stylesheet, a literal result element with xsl:version, stands for an xsl:stylesheet whose one template matches "/"
+    // (XSLT 3.0, 3.9). The element is serialized into that wrapper, which declares the namespaces in scope on the element.
+    private static bool TryWrapSimplified(XPathNode element, XPathLimits limits, out XmlNode wrapped)
+    {
+        wrapped = default;
+        var names = element.Tree.Names;
+        string? version = null;
+        for (var attribute = element.Node.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+        {
+            var name = attribute.Name;
+            if (
+                string.Equals(names.GetString(name.NamespaceUri), XsltNamespace, StringComparison.Ordinal)
+                && string.Equals(names.GetString(name.Local), "version", StringComparison.Ordinal)
+            )
+            {
+                version = attribute.StringValue;
+            }
+        }
+
+        if (
+            version is null
+            || XsltElementReader.IsXslt(element.Node, "stylesheet")
+            || XsltElementReader.IsXslt(element.Node, "transform")
+        )
+        {
+            return false;
+        }
+
+        var text = new StringBuilder("<xsl:stylesheet xmlns:xsl=\"" + XsltNamespace + "\" version=\"")
+            .Append(System.Security.SecurityElement.Escape(version))
+            .Append('"');
+        for (var ns = element.Node.FirstNamespace; !ns.IsEmpty; ns = ns.NextNamespace)
+        {
+            var prefix = ns.Name.Local.IsEmpty ? string.Empty : names.GetString(ns.Name.Local);
+            if (prefix is not ("xsl" or "xml"))
+            {
+                _ = text.Append(" xmlns")
+                    .Append(prefix.Length == 0 ? "" : ":" + prefix)
+                    .Append("=\"")
+                    .Append(System.Security.SecurityElement.Escape(ns.StringValue))
+                    .Append('"');
+            }
+        }
+
+        var literal = SerializeFunction.SerializeItems(
+            XdmSequence.Create(XdmItem.FromNode(element)),
+            SerializationParameters.Default,
+            limits
+        );
+        _ = text.Append("><xsl:template match=\"/\">").Append(literal).Append("</xsl:template></xsl:stylesheet>");
+        wrapped = XmlDocumentLoader.Load(text.ToString().AsSpan(), null, element.Node.BaseUri).Document.FirstChild;
+        return true;
     }
 
     private XdmSequence? Run(
