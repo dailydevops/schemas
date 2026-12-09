@@ -83,4 +83,21 @@ public partial class XsltUsePackageTests
             ),
             "XTSE3040"
         );
+
+    private const string AcceptHookAbstract =
+        "<xsl:accept component=\"function\" names=\"f:hook\" visibility=\"abstract\"/>";
+
+    [Test]
+    public async Task AcceptAbstract_OfAnAbstractFunction_StillNeedsTheOverride() =>
+        await AssertPasses(
+            Build(
+                "f:pub(2) = 5",
+                Use(Lib, "*", AcceptHookAbstract + Override(Fn("hook", "public", "$x * 2"))),
+                AbstractLib
+            )
+        );
+
+    [Test]
+    public async Task AcceptAbstract_OfAnAbstractFunction_NotOverridden_IsXTSE3040() =>
+        await AssertFails(Fail("true()", Use(Lib, "*", AcceptHookAbstract), AbstractLib), "XTSE3040");
 }
