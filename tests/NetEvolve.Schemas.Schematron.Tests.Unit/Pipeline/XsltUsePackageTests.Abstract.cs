@@ -100,4 +100,31 @@ public partial class XsltUsePackageTests
     [Test]
     public async Task AcceptAbstract_OfAnAbstractFunction_NotOverridden_IsXTSE3040() =>
         await AssertFails(Fail("true()", Use(Lib, "*", AcceptHookAbstract), AbstractLib), "XTSE3040");
+
+    private const string Mid = "urn:pkg:mid";
+
+    private const string ExposeHookAbstract =
+        "<xsl:expose component=\"function\" names=\"f:hook#1\" visibility=\"abstract\"/>";
+
+    private static (string, string, string) MidPackage(string expose) =>
+        (Mid, "1.0", Use(Lib) + Fn("mid", "public", "f:pub($x)") + expose);
+
+    [Test]
+    public async Task ReExportedAbstract_OverriddenByTheOuterUse_IsCalledByTheInnerPackage() =>
+        await AssertPasses(
+            Build(
+                "f:mid(2) = 5",
+                Use(Mid, "*", Override(Fn("hook", "public", "$x * 2"))),
+                AbstractLib,
+                MidPackage(ExposeHookAbstract)
+            )
+        );
+
+    [Test]
+    public async Task ReExportedAbstract_NotOverriddenByTheOuterUse_IsXTSE3040() =>
+        await AssertFails(Fail("true()", Use(Mid), AbstractLib, MidPackage(ExposeHookAbstract)), "XTSE3040");
+
+    [Test]
+    public async Task AbstractAcceptedByAPackage_NeitherOverriddenNorExposed_IsXTSE3040() =>
+        await AssertFails(Fail("true()", Use(Mid), AbstractLib, MidPackage(string.Empty)), "XTSE3040");
 }
