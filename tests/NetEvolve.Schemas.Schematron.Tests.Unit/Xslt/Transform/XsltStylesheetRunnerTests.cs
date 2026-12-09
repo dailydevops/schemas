@@ -1118,6 +1118,99 @@ public class XsltStylesheetRunnerTests
             )
             .IsEqualTo("FOXT0003");
 
+    [Test]
+    public async Task ResultDocument_WithAHrefTemplate_EvaluatesTheTemplate()
+    {
+        var map = RunMap(
+            Stylesheet(
+                "<xsl:template match=\"/\"><xsl:result-document href=\"{name(/*)}.xml\"><s/></xsl:result-document></xsl:template>"
+            ),
+            ("base-output-uri", Text("urn:test:out/"))
+        );
+
+        await Assert.That(map.TryGet(Text("urn:test:out/a.xml"), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task ResultDocument_WithAFailingHrefTemplate_FailsWithFoxt0003() =>
+        await Assert
+            .That(
+                Code(() =>
+                    RunMapSequence(
+                        Stylesheet(
+                            "<xsl:template match=\"/\"><xsl:result-document href=\"{error()}\"><s/></xsl:result-document></xsl:template>"
+                        ),
+                        ("base-output-uri", Text("urn:test:out/"))
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+
+    [Test]
+    public async Task ResultDocument_WithAFailingBody_FailsWithFoxt0003() =>
+        await Assert
+            .That(
+                Code(() =>
+                    RunMapSequence(
+                        Stylesheet(
+                            "<xsl:template match=\"/\"><xsl:result-document href=\"urn:test:x\"><xsl:value-of select=\"error()\"/></xsl:result-document></xsl:template>"
+                        )
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+
+    [Test]
+    public async Task ResultDocument_WithAValidationAttribute_FailsWithFoxt0003() =>
+        await Assert
+            .That(
+                Code(() =>
+                    RunMapSequence(
+                        Stylesheet(
+                            "<xsl:template match=\"/\"><xsl:result-document href=\"urn:test:x\" validation=\"strict\"><s/></xsl:result-document></xsl:template>"
+                        )
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+
+    [Test]
+    public async Task ResultDocument_AsADeclaration_FailsWithFoxt0003() =>
+        await Assert
+            .That(
+                Code(() =>
+                    RunMapSequence(
+                        Stylesheet(
+                            "<xsl:result-document href=\"urn:test:x\"><s/></xsl:result-document><xsl:template match=\"/\">x</xsl:template>"
+                        )
+                    )
+                )
+            )
+            .IsEqualTo("FOXT0003");
+
+    [Test]
+    public async Task ResultDocumentRegistry_KnowsTheInstructionAndDelegatesTheRest()
+    {
+        var registry = new NetEvolve.Schemas.Schematron.Xslt.Instructions.ResultDocument.XsltResultDocumentRegistry(
+            NetEvolve.Schemas.Schematron.Xslt.Registry.XsltRegistryCatalog.Shared.Default
+        );
+        var resultDocument = new XPathQName("http://www.w3.org/1999/XSL/Transform", "result-document");
+        var message = new XPathQName("http://www.w3.org/1999/XSL/Transform", "message");
+
+        await Assert.That(registry.TryGet(in resultDocument, out _)).IsTrue();
+        await Assert.That(registry.TryGet(in message, out _)).IsTrue();
+        await Assert.That(registry.IsAvailable(in resultDocument)).IsTrue();
+        await Assert.That(registry.IsAvailable(in message)).IsTrue();
+        await Assert
+            .That(
+                registry.Classify(in resultDocument, NetEvolve.Schemas.Schematron.Seams.XsltPosition.Instruction, out _)
+            )
+            .IsEqualTo(NetEvolve.Schemas.Schematron.Seams.XsltElementClass.Registered);
+        await Assert
+            .That(registry.Classify(in message, NetEvolve.Schemas.Schematron.Seams.XsltPosition.Instruction, out _))
+            .IsEqualTo(NetEvolve.Schemas.Schematron.Seams.XsltElementClass.Registered);
+    }
+
     private static XdmSequence RunMapSequence(string stylesheet, params (string Key, XdmItem Value)[] more)
     {
         var entries = new System.Collections.Generic.List<(string, XdmItem)>
