@@ -176,6 +176,27 @@ internal sealed class AttributeBuilder : IComponentBuilder
                 _context.Reporter,
                 inheritable
             );
+        // Deviation from the standard (RejectLocalAttributeInXsiNamespaceSchema): System.Xml.Schema applies no-xsi to the target namespace of the
+        // schema document, although an unqualified local attribute has an absent target namespace.
+        if (
+            declaration is not null
+            && !isGlobal
+            && (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema) != 0
+            && string.Equals(
+                unit.TargetNamespace,
+                "http://www.w3.org/2001/XMLSchema-instance",
+                StringComparison.Ordinal
+            )
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.NoXsi,
+                node.Location,
+                "An attribute must not be in the XML Schema instance namespace."
+            );
+            declaration = null;
+        }
+
         if (declaration is not null)
         {
             _context.BuiltAttributes.Add(declaration);
