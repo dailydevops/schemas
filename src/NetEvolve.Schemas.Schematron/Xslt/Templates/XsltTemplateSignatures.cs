@@ -14,16 +14,23 @@ using NetEvolve.Schemas.XPath.Api;
 internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
 {
     /// <summary>The signatures of a stylesheet that declares no named template.</summary>
-    internal static readonly XsltTemplateSignatures Empty = new([]);
+    internal static readonly XsltTemplateSignatures Empty = new([], []);
 
     private readonly Dictionary<
         XPathQName,
         (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)
     > _byName;
 
+    private readonly Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>> _originals;
+
     private XsltTemplateSignatures(
-        Dictionary<XPathQName, (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)> byName
-    ) => _byName = byName;
+        Dictionary<XPathQName, (IReadOnlyList<XsltTemplateParameterInfo> Parameters, string Owner)> byName,
+        Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>> originals
+    )
+    {
+        _byName = byName;
+        _originals = originals;
+    }
 
     /// <summary>Reads the signatures of the named templates that a module of an owner can call.</summary>
     /// <param name="modules">The linked modules.</param>
@@ -76,6 +83,16 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
             }
         }
 
+        var originals = new Dictionary<XPathQName, IReadOnlyList<XsltTemplateParameterInfo>>();
+        var originalOwner = XsltPackageViews.OriginalOf(viewer);
+        foreach (var pair in declared)
+        {
+            if (string.Equals(pair.Key.Owner, originalOwner, StringComparison.Ordinal))
+            {
+                originals[pair.Key.Name] = pair.Value.Parameters;
+            }
+        }
+
         if (modules.Packages is { } packages)
         {
             foreach (var component in packages.ViewOf(viewer))
@@ -91,7 +108,20 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
             }
         }
 
-        return byName.Count == 0 ? Empty : new XsltTemplateSignatures(byName);
+        return byName.Count == 0 ? Empty : new XsltTemplateSignatures(byName, originals);
+    }
+
+    /// <inheritdoc />
+    public bool TryGetOriginal(in XPathQName name, out IReadOnlyList<XsltTemplateParameterInfo> parameters)
+    {
+        if (_originals.TryGetValue(name, out var found))
+        {
+            parameters = found;
+            return true;
+        }
+
+        parameters = [];
+        return false;
     }
 
     /// <inheritdoc />

@@ -47,8 +47,9 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
             written = "xsl:original";
             if (ok)
             {
-                ok = context.Templates is { } own && own.TryGet(in name, out declared, out owner);
+                ok = context.Templates is { } own && own.TryGet(in name, out _, out owner);
                 owner = XsltPackageViews.OriginalOf(owner);
+                ok = ok && context.Templates!.TryGetOriginal(in name, out declared);
             }
         }
         else if (ok)
