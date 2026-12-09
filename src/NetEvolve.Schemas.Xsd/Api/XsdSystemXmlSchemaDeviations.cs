@@ -43,4 +43,12 @@ public enum XsdSystemXmlSchemaDeviations
     /// enumeration, even where the value is one of the enumerated values (Datatypes 1.0, 4.3.5.4; a valid schema by default).
     /// </summary>
     RejectListValueConstraintInEnumeration = 4,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a <c>minLength</c> or <c>maxLength</c> on a restriction of a built-in list type
+    /// (<c>NMTOKENS</c>, <c>IDREFS</c>, <c>ENTITIES</c>) that lies below the minimum length of one that the built-in type implies, as
+    /// <c>System.Xml.Schema</c> does by checking only the facets that a schema states (Datatypes 1.0, 4.3.2.4 and 4.3.3.4; a schema
+    /// error by default).
+    /// </summary>
+    AcceptListLengthBelowBuiltInMinimum = 16,
 }

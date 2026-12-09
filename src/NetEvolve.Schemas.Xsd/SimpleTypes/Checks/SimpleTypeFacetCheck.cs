@@ -462,7 +462,12 @@ internal static class SimpleTypeFacetCheck
 
             // Datatypes 1.0 and 1.1, 4.3.1.4 (length and minLength or maxLength): length with minLength or maxLength is allowed only across
             // derivation steps, so a step that states both is an error unless the base type already states the other facet with the same value.
-            var baseSet = _facts.CoreSet(fixedFacets);
+            // Deviation from the standard (AcceptListLengthBelowBuiltInMinimum): System.Xml.Schema does not see the minLength of one
+            // that a built-in list type implies. ponytail: only a built-in base is read this way, a stated facet of a chain still counts.
+            var baseSet = _facts.CoreSet(
+                fixedFacets,
+                (_deviations & XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum) != 0
+            );
             if (_length.HasValue)
             {
                 // Deviation from the standard (RejectLengthWithMinOrMaxLength): System.Xml.Schema ignores the base type here.
