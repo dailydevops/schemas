@@ -147,11 +147,11 @@ public class XIncludeErrorTests
     }
 
     [Test]
-    public async Task Depth_ChainNearMaxDepthWithAHighResourceLimit_Succeeds()
+    public async Task Depth_ChainNearTheIncludeNestingCapWithAHighResourceLimit_Succeeds()
     {
         var limits = ValidationLimits.Default.WithMaxExternalResources(100_000);
 
-        var outcome = Run(Doc(Inc("c1.xml")), Chain(250), limits);
+        var outcome = Run(Doc(Inc("c1.xml")), Chain(60), limits);
 
         await Assert.That(outcome.Ok).IsTrue();
     }
