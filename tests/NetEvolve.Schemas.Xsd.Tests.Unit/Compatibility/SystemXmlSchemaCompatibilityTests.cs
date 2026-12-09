@@ -249,4 +249,64 @@ public class SystemXmlSchemaCompatibilityTests
     [Test]
     public async Task UnionListDefaultInEnumeration_Baseline_Rejects() =>
         await Assert.That(BaselineAccepts(UnionListDefaultInEnumeration)).IsFalse();
+
+    private static string ListRestriction(string baseType, string facets) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="t"><xs:restriction base="{baseType}">{facets}</xs:restriction></xs:simpleType>
+        </xs:schema>
+        """;
+
+    [Test]
+    [Arguments("xs:NMTOKENS", "<xs:minLength value=\"0\"/>")]
+    [Arguments("xs:NMTOKENS", "<xs:maxLength value=\"0\"/>")]
+    [Arguments("xs:NMTOKENS", "<xs:minLength value=\"0\"/><xs:maxLength value=\"2\"/>")]
+    [Arguments("xs:IDREFS", "<xs:minLength value=\"0\"/>")]
+    [Arguments("xs:ENTITIES", "<xs:maxLength value=\"0\"/>")]
+    public async Task ListLengthBelowBuiltInMinimum_StrictRejects_SwitchAndBaselineAccept(
+        string baseType,
+        string facets
+    )
+    {
+        var schema = ListRestriction(baseType, facets);
+        const XsdSystemXmlSchemaDeviations Switch = XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum;
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.AllowExtensionInSimpleTypeFinal))
+            .IsFalse();
+        await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsTrue();
+        await Assert.That(BaselineAccepts(schema)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("xs:NMTOKENS", "<xs:minLength value=\"3\"/><xs:maxLength value=\"2\"/>")]
+    [Arguments("xs:NMTOKENS", "<xs:minLength value=\"-1\"/>")]
+    public async Task ListLengthBelowBuiltInMinimum_SwitchStillRejects_WhatBaselineRejects(
+        string baseType,
+        string facets
+    )
+    {
+        var schema = ListRestriction(baseType, facets);
+
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task ListLengthBelowStatedMinimum_SwitchStillRejects_AsBaselineDoes()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="a"><xs:restriction base="xs:NMTOKENS"><xs:minLength value="2"/></xs:restriction></xs:simpleType>
+              <xs:simpleType name="t"><xs:restriction base="a"><xs:minLength value="1"/></xs:restriction></xs:simpleType>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(Schema)).IsFalse();
+    }
 }

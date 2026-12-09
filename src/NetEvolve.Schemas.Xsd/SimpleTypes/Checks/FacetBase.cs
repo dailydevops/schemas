@@ -165,8 +165,9 @@ internal sealed class FacetBase
 
     /// <summary>Reads the effective length and whitespace facets of the base type.</summary>
     /// <param name="fixedFacets">The facets that the base type fixes.</param>
+    /// <param name="ignoreBuiltInLengthBounds">Leave out <c>minLength</c> and <c>maxLength</c> that a built-in base type lists.</param>
     /// <returns>The facets of the base type.</returns>
-    internal FacetSet CoreSet(FacetKindSet fixedFacets)
+    internal FacetSet CoreSet(FacetKindSet fixedFacets, bool ignoreBuiltInLengthBounds = false)
     {
         int? length = null;
         int? minLength = null;
@@ -188,6 +189,12 @@ internal sealed class FacetBase
             for (var i = 0; i < _facets.Count; i++)
             {
                 TakeCore(_facets[i], ref length, ref minLength, ref maxLength, ref whiteSpace);
+            }
+
+            if (ignoreBuiltInLengthBounds)
+            {
+                minLength = null;
+                maxLength = null;
             }
         }
 
