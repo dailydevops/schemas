@@ -92,7 +92,8 @@ public class XmlConfRunnerTests
         var skipped = results.Where(r => r.Outcome == CaseOutcome.Skipped).ToList();
         await Assert.That(skipped.Count).IsEqualTo(1);
         await Assert.That(skipped.All(r => !string.IsNullOrWhiteSpace(r.Reason))).IsTrue();
-        await Assert.That(reader.Calls).DoesNotContain("b/ns11");
+        await Assert.That(reader.Calls).DoesNotContain("b/edition-1-4");
+        await Assert.That(reader.Calls).Contains("b/ns11");
         await Assert.That(reader.Calls).Contains("b/xml11-version");
         await Assert.That(reader.Calls.Count).IsEqualTo(11);
     }
