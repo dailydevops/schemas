@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xml.Tests.Integration.Hostile;
 
+using NetEvolve.Schemas.Resources.Http;
 using NetEvolve.Schemas.Xml.Contracts;
 
 public static partial class HostileCorpus
@@ -116,6 +117,37 @@ public static partial class HostileCorpus
             "external-unparsed-entity-reference",
             XmlErrorCodes.XML0021,
             "<!DOCTYPE r [<!NOTATION n SYSTEM \"x\"><!ENTITY u SYSTEM \"file:///etc/passwd\" NDATA n>]><r>&u;</r>"
+        );
+    }
+
+    // Every access flag is on and the resolver is the HttpResourceResolver, so the refusal comes from its address policy.
+    private static HostileCase Http(
+        string name,
+        XmlErrorCode expected,
+        string document,
+        HttpResourceResolverOptions options
+    ) => new(name, HostileCategory.HttpResolver, expected, () => document, HostileAccess.Allowed, Http: options);
+
+    private static IEnumerable<HostileCase> HttpResolver()
+    {
+        var open = HttpResourceResolverOptions.Default.WithAllowedSchemes("http");
+        yield return Http(
+            "http-resolver-default-options-refuse-the-host",
+            XmlErrorCodes.XML2002,
+            "<!DOCTYPE r SYSTEM \"http://corpus.test/x.dtd\"><r/>",
+            HttpResourceResolverOptions.Default
+        );
+        yield return Http(
+            "http-resolver-refuses-the-cloud-metadata-address",
+            XmlErrorCodes.XML2002,
+            "<!DOCTYPE r [<!ENTITY xxe SYSTEM \"http://169.254.169.254/latest/meta-data/\">]><r>&xxe;</r>",
+            open.WithAllowedHosts("169.254.169.254")
+        );
+        yield return Http(
+            "http-resolver-refuses-a-loopback-parameter-entity",
+            XmlErrorCodes.XML2002,
+            "<!DOCTYPE r [<!ENTITY % p SYSTEM \"http://127.0.0.1:9/x.dtd\"> %p;]><r/>",
+            open.WithAllowedHosts("127.0.0.1")
         );
     }
 }

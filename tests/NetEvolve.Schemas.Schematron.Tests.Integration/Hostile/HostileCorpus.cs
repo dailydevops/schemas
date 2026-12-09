@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Integration.Hostile;
 
 using System.Text;
+using NetEvolve.Schemas.Resources.Http;
 
 /// <summary>
 /// The hostile corpus: every case is generated, because the sizes are the attack and a file would only hide them. Each case names the
@@ -43,7 +44,8 @@ internal static partial class HostileCorpus
         int code,
         IReadOnlyDictionary<string, string>? documents = null,
         ValidationLimits? limits = null,
-        bool external = false
+        bool external = false,
+        HttpResourceResolverOptions? http = null
     ) =>
         new(
             id,
@@ -52,7 +54,8 @@ internal static partial class HostileCorpus
             instance,
             code,
             limits ?? ValidationLimits.Default,
-            external
+            external,
+            http
         );
 
     /// <summary>The documents of a case by their file name below the case address.</summary>

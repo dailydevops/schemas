@@ -19,10 +19,12 @@ internal static class HostileRunner
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(hostileCase);
 
-        var resolver = new RecordingResolver(hostileCase.Documents);
+        using var resolver = new RecordingResolver(hostileCase.Documents, hostileCase.Http);
         var stopwatch = Stopwatch.StartNew();
         using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+#pragma warning disable CA2025 // The work is awaited or cancelled before the resolver is disposed; a timeout ends the test run anyway.
         var work = Task.Run(() => RunCoreAsync(hostileCase, input, resolver, bound.Token), bound.Token);
+#pragma warning restore CA2025
         var delay = Task.Delay(TimeBound, bound.Token);
         if (await Task.WhenAny(work, delay) != work)
         {
