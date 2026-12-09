@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Xsd.Tests.Integration.Hostile;
 
+using NetEvolve.Schemas.Resources.Http;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 
 /// <summary>One hostile schema and instance combination with the rule code its run must end with.</summary>
@@ -12,6 +13,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 /// <param name="SchemaLocationHints">Whether the xsi:schemaLocation hints of the instance are followed.</param>
 /// <param name="Limits">The limits of the validator.</param>
 /// <param name="ExternalAccess">Whether the case tries to reach a file or a network address outside the corpus.</param>
+/// <param name="Http">The options of an <c>HttpResourceResolver</c> that answers every address outside <paramref name="Documents"/>, <see langword="null"/> for none.</param>
 /// <param name="Version">The XSD version; in 1.1 the location of an include is only a hint, so a refused one ends without a diagnostic.</param>
 internal sealed record HostileCase(
     string Id,
@@ -23,7 +25,8 @@ internal sealed record HostileCase(
     bool SchemaLocationHints,
     ValidationLimits Limits,
     bool ExternalAccess,
-    XsdVersion Version = XsdVersion.V11
+    XsdVersion Version = XsdVersion.V11,
+    HttpResourceResolverOptions? Http = null
 )
 {
     /// <summary>The base address of the documents of a case.</summary>

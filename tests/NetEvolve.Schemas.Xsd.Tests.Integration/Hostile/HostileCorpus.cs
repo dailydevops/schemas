@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Integration.Hostile;
 
 using System.Globalization;
 using System.Text;
+using NetEvolve.Schemas.Resources.Http;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Tests.Integration.Differential;
 
@@ -67,10 +68,17 @@ internal static class HostileCorpus
                 options.TryGetValue("hints", out var hints) && hints == "true",
                 ValidationLimits.Default,
                 id.StartsWith("external-", StringComparison.Ordinal),
-                options.TryGetValue("version", out var version) && version == "1.0" ? XsdVersion.V10 : XsdVersion.V11
+                options.TryGetValue("version", out var version) && version == "1.0" ? XsdVersion.V10 : XsdVersion.V11,
+                options.TryGetValue("http", out var http) ? HttpOptions(http) : null
             );
         }
     }
+
+    /// <summary>The options of the HTTP resolver of a case: <see langword="default"/> allows nothing, anything else is the one allowed host of the <c>http</c> scheme.</summary>
+    private static HttpResourceResolverOptions HttpOptions(string host) =>
+        host == "default"
+            ? HttpResourceResolverOptions.Default
+            : HttpResourceResolverOptions.Default.WithAllowedSchemes("http").WithAllowedHosts(host);
 
     private static Dictionary<string, string> ReadOptions(string path)
     {

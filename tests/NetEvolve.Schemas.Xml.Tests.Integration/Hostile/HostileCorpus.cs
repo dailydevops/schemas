@@ -30,6 +30,7 @@ public static partial class HostileCorpus
             .. ExternalSubsets(),
             .. ExternalEntities(),
             .. ExternalParameterEntities(),
+            .. HttpResolver(),
         ]
     );
 

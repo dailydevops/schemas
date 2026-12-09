@@ -48,7 +48,7 @@ public class HostileCorpusTests
         var mismatches = new List<string>();
         foreach (var kind in Kinds)
         {
-            var resolver = new HostileResolver(hostile.Resources);
+            using var resolver = hostile.NewResolver();
             var outcome = await HostileInputs.LoadAsync(
                 kind,
                 xml,
@@ -89,7 +89,7 @@ public class HostileCorpusTests
         var requests = new List<string>();
         foreach (var kind in Kinds)
         {
-            var resolver = new HostileResolver(hostile.Resources);
+            using var resolver = hostile.NewResolver();
             _ = await HostileInputs.LoadAsync(
                 kind,
                 xml,
@@ -145,7 +145,7 @@ public class HostileCorpusTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var hostile = HostileCorpus.Get("parameter-external-self-reference");
-        var resolver = new HostileResolver(hostile.Resources);
+        using var resolver = hostile.NewResolver();
         _ = await HostileInputs.LoadAsync(
             HostileInputKind.ByteSpan,
             hostile.Document(),
@@ -169,14 +169,47 @@ public class HostileCorpusTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var hostile = HostileCorpus.Get("external-subset-local-file");
+        using var resolver = hostile.NewResolver();
         var outcome = await HostileInputs.LoadAsync(
             bytes ? HostileInputKind.ByteSequenceSegmented : HostileInputKind.CharSequenceSegmented,
             hostile.Document(),
-            HostileInputs.OptionsOf(hostile, new HostileResolver(hostile.Resources)),
+            HostileInputs.OptionsOf(hostile, resolver),
             HostileCorpus.TimeBound,
             cancellationToken
         );
 
         await Assert.That(outcome.Code).IsSameReferenceAs(XmlErrorCodes.XML2002);
+    }
+
+    [Test]
+    [MethodDataSource(typeof(HostileCorpus), nameof(HostileCorpus.Names))]
+    public async Task File_ThroughTheHttpResolver_ReachesItAndLoadsNothing_OnEveryInputKind(
+        string name,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var hostile = HostileCorpus.Get(name);
+        if (hostile.Category != HostileCategory.HttpResolver)
+        {
+            return;
+        }
+
+        var xml = hostile.Document();
+        foreach (var kind in Kinds)
+        {
+            using var resolver = hostile.NewResolver();
+            _ = await HostileInputs.LoadAsync(
+                kind,
+                xml,
+                HostileInputs.OptionsOf(hostile, resolver),
+                HostileCorpus.TimeBound,
+                cancellationToken
+            );
+
+            await Assert.That(resolver.Requests).IsNotEmpty();
+            await Assert.That(resolver.Loads).IsEqualTo(0);
+        }
     }
 }
