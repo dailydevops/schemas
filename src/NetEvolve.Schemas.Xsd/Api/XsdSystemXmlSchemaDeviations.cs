@@ -45,6 +45,14 @@ public enum XsdSystemXmlSchemaDeviations
     RejectListValueConstraintInEnumeration = 4,
 
     /// <summary>
+    /// Deviation from the standard: accepts a facet value that is not a value of the base type where <c>System.Xml.Schema</c> does,
+    /// and leaves that facet out of the restriction. The values are the legacy <c>--MM--</c> form of <c>gMonth</c>, a string that
+    /// <see cref="Uri"/> reads as a URI reference for <c>anyURI</c>, a <c>base64Binary</c> value with non-zero padding bits, and
+    /// an exclusive bound at the edge of the range of the base type (Datatypes 1.0, 4.3.5.5 and 4.3.7 to 4.3.10; a schema error by default).
+    /// </summary>
+    AcceptFacetValueOutsideBaseValueSpace = 8,
+
+    /// <summary>
     /// Deviation from the standard: accepts a <c>minLength</c> or <c>maxLength</c> on a restriction of a built-in list type
     /// (<c>NMTOKENS</c>, <c>IDREFS</c>, <c>ENTITIES</c>) that lies below the minimum length of one that the built-in type implies, as
     /// <c>System.Xml.Schema</c> does by checking only the facets that a schema states (Datatypes 1.0, 4.3.2.4 and 4.3.3.4; a schema

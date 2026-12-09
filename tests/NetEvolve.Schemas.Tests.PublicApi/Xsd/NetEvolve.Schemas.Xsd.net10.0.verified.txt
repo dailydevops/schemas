@@ -493,6 +493,7 @@ namespace NetEvolve.Schemas.Xsd
         AllowExtensionInSimpleTypeFinal = 1,
         RejectLengthWithMinOrMaxLength = 2,
         RejectListValueConstraintInEnumeration = 4,
+        AcceptFacetValueOutsideBaseValueSpace = 8,
         AcceptListLengthBelowBuiltInMinimum = 16,
         RejectLocalAttributeInXsiNamespaceSchema = 32,
     }
