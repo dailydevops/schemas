@@ -57,6 +57,8 @@ internal sealed partial class XsltModuleLinker
     private sealed class Package
     {
         internal Dictionary<string, XsltPackageComponent> Components { get; } = new(StringComparer.Ordinal);
+
+        internal string Id { get; set; } = string.Empty;
     }
 
     // Handles one xsl:use-package of the module of an owner; into holds the components of the package that is being read, or null for the principal module.
@@ -98,12 +100,12 @@ internal sealed partial class XsltModuleLinker
 
         var accepted = Accept(package, accepts, systemId);
         var overridden = overrides.Count > 0 || accepted?.Exists(c => c.Visibility == XsltVisibility.Abstract) == true;
-        if (accepted is null || !TrackUses(accepted, overridden, element, systemId))
+        if (accepted is null || !TrackUses(accepted, overridden, package.Id, element, systemId))
         {
             return;
         }
 
-        if (overridden && !ApplyOverrides(overrides, element, accepted, systemId))
+        if (overridden && !ApplyOverrides(overrides, element, accepted, systemId, into is not null))
         {
             return;
         }
@@ -135,7 +137,13 @@ internal sealed partial class XsltModuleLinker
     }
 
     // A package has one instance per build, so an overridden package may be used only once (a per-use instance is a follow-up of #2344).
-    private bool TrackUses(List<AcceptedComponent> accepted, bool overrides, XPathNode element, string? systemId)
+    private bool TrackUses(
+        List<AcceptedComponent> accepted,
+        bool overrides,
+        string direct,
+        XPathNode element,
+        string? systemId
+    )
     {
         var owners = new HashSet<string>(StringComparer.Ordinal);
         foreach (var component in accepted)
@@ -145,8 +153,13 @@ internal sealed partial class XsltModuleLinker
 
         foreach (var owner in owners)
         {
+            // An owner that reaches this use through a re-export of the used package is the same instance, not a further use.
             _ = _uses.TryGetValue(owner, out var count);
-            _uses[owner] = ++count;
+            if (string.Equals(owner, direct, StringComparison.Ordinal))
+            {
+                _uses[owner] = ++count;
+            }
+
             if (_overridden.Contains(owner) || (overrides && count > 1))
             {
                 return ReportUnsupported(
@@ -165,7 +178,8 @@ internal sealed partial class XsltModuleLinker
         List<XPathNode> overrides,
         XPathNode use,
         List<AcceptedComponent> accepted,
-        string? systemId
+        string? systemId,
+        bool insidePackage
     )
     {
         var level = new Level { First = _rank + 1, Rank = _rank + 1 };
@@ -189,7 +203,8 @@ internal sealed partial class XsltModuleLinker
 
         foreach (var component in accepted)
         {
-            if (component.Visibility == XsltVisibility.Abstract)
+            // Inside a package an abstract component may stay open when the package exposes it as abstract (checked after its xsl:expose elements).
+            if (component.Visibility == XsltVisibility.Abstract && !insidePackage)
             {
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
@@ -564,7 +579,7 @@ internal sealed partial class XsltModuleLinker
         out Package package
     )
     {
-        package = new Package();
+        package = new Package { Id = loaded.SystemId };
         var root = loaded.Root.Node.FirstChild;
         while (!root.IsEmpty && root.Kind != XmlNodeKind.Element)
         {
@@ -629,6 +644,24 @@ internal sealed partial class XsltModuleLinker
         foreach (var expose in exposes)
         {
             ok &= Expose(expose, package, loaded.SystemId);
+        }
+
+        foreach (var component in package.Components.Values)
+        {
+            if (
+                component.Ceiling == XsltVisibility.Abstract
+                && component.Exported != XsltVisibility.Abstract
+                && !string.Equals(component.Owner, loaded.SystemId, StringComparison.Ordinal)
+            )
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"XTSE3040: the abstract component '{component.Name.LocalName}' is neither overridden nor exposed as abstract by the package.",
+                    rootNode,
+                    loaded.SystemId
+                );
+                ok = false;
+            }
         }
 
         return ok;
@@ -952,9 +985,9 @@ internal sealed partial class XsltModuleLinker
 
             var ceiling = component.Ceiling;
             if (
-                ceiling == XsltVisibility.Abstract
+                (ceiling == XsltVisibility.Abstract) != (target == XsltVisibility.Abstract)
                 || !(
-                    target == XsltVisibility.Private
+                    target is XsltVisibility.Private or XsltVisibility.Abstract
                     || ceiling == XsltVisibility.Public
                     || (ceiling == XsltVisibility.Final && target == XsltVisibility.Final)
                 )
@@ -1024,15 +1057,9 @@ internal sealed partial class XsltModuleLinker
             case "hidden" when allowHidden:
                 visibility = XsltVisibility.Hidden;
                 return true;
-            case "abstract" when allowHidden:
+            case "abstract":
                 visibility = XsltVisibility.Abstract;
                 return true;
-            case "abstract":
-                return ReportUnsupported(
-                    element,
-                    systemId,
-                    "The visibility 'abstract' of xsl:expose is not supported."
-                );
             default:
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
