@@ -103,6 +103,30 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("moded");
 
     [Test]
+    public async Task StripSpace_RemovesWhitespaceOnlyTextNodesOfTheSourceDocument() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:strip-space elements=\"*\"/><xsl:template match=\"/\"><xsl:value-of select=\"count(a/text())\"/></xsl:template>"
+                    ),
+                    "<a> <b/> </a>"
+                )
+            )
+            .IsEqualTo("0");
+
+    [Test]
+    public async Task PreserveSpace_KeepsTheWhitespaceOnlyTextNodesOfTheSourceDocument() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template match=\"/\"><xsl:value-of select=\"count(a/text())\"/></xsl:template>"),
+                    "<a> <b/> </a>"
+                )
+            )
+            .IsEqualTo("2");
+
+    [Test]
     public async Task InitialMatchSelection_AppliesTheTemplateRulesToEveryItemInOrder()
     {
         using var context = new XPathEvaluationContext();

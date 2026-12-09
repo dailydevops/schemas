@@ -51,7 +51,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
+/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
 /// <c>delivery-format</c>, and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c> (the <c>base-output-uri</c> when that option is given). The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
@@ -348,6 +348,22 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         return true;
     }
 
+    // xsl:strip-space and xsl:preserve-space of the stylesheet apply to the source document (XSLT 3.0, 4.4).
+    // ponytail: only a document node is stripped; the tree of a source element is used as it is.
+    private static void StripSource(Request request, XsltWhitespaceTable whitespace)
+    {
+        if (
+            whitespace.HasStrip
+            && request.SourceNode is { } node
+            && node.Node is { Index: 0 } root
+            && root.Kind == XmlNodeKind.Document
+            && root.Tree is XmlDocumentTree tree
+        )
+        {
+            request.SourceNode = new XPathNode(XsltWhitespaceStripper.Strip(tree, whitespace).Document);
+        }
+    }
+
     private XdmSequence? Run(
         Request request,
         Compiled compiled,
@@ -358,6 +374,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     )
     {
         var tables = compiled.Tables;
+        StripSource(request, compiled.Tables.Whitespace);
         var plan = compiled.Plan;
         var binding = compiled.Binding;
         var cancellationToken = context.CancellationToken;
@@ -569,7 +586,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal XPathNode? StylesheetNode { get; private set; }
 
-        internal XPathNode? SourceNode { get; private set; }
+        internal XPathNode? SourceNode { get; set; }
 
         internal XPathNode? GlobalContextItem { get; private set; }
 
