@@ -13,14 +13,14 @@ public class XmlTokenizerSaturationTests
         var offset = 0L;
         var afterCr = false;
 
-        XmlTokenizer.Advance("abcdef\n\n\n\n".AsSpan(), ref line, ref column, ref offset, ref afterCr);
+        XmlTokenizer.Advance("abcdef\n\n\n\n".AsSpan(), ref line, ref column, ref offset, ref afterCr, false);
 
         await Assert.That(line + 1).IsEqualTo(int.MaxValue);
         await Assert.That(column).IsEqualTo(0);
         await Assert.That(offset).IsEqualTo(10L);
 
         column = int.MaxValue - 2;
-        XmlTokenizer.Advance("abcdef".AsSpan(), ref line, ref column, ref offset, ref afterCr);
+        XmlTokenizer.Advance("abcdef".AsSpan(), ref line, ref column, ref offset, ref afterCr, false);
 
         await Assert.That(column + 1).IsEqualTo(int.MaxValue);
     }

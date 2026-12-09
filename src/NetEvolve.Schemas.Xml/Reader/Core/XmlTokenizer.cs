@@ -682,7 +682,7 @@ internal partial struct XmlTokenizer
             {
                 var length = run < 0 ? text.Length : run;
                 offset += length;
-                column += length;
+                column = (int)Math.Min((long)column + length, XmlLineTracker.MaxZeroBased);
                 afterCr = false;
                 text = text.Slice(length);
                 continue;
