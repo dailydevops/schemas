@@ -351,7 +351,7 @@ Exceeding a limit is a fatal status and never a validity error. `Build` takes a 
 ## Conformance
 
 The package is checked against the W3C XML Conformance Test Suite (`xmlts20130923`), pinned by checksum in [`tests/conformance/suites/xmlconf.json`](https://github.com/dailydevops/schemas/blob/main/tests/conformance/suites/xmlconf.json). No part of the suite is committed; the conformance tests of the repository fetch it. <!-- conformance:xml-suite:begin -->
-The suite has 2,585 cases. 2,272 of them apply to XML 1.0 (Fifth Edition), XML 1.1, and Namespaces in XML 1.0 and 1.1, and 313 cases are excluded:
+The suite has 2,585 cases. 2,272 of them apply to XML 1.0 (Fifth Edition), XML 1.1, and Namespaces in XML 1.0, and 313 cases are excluded:
 <!-- conformance:xml-suite:end -->
 
 | Excluded class | Cases | Reason |
@@ -367,7 +367,7 @@ dotnet test --project tests/NetEvolve.Schemas.Xml.Tests.Integration --configurat
 ### Reader
 
 <!-- conformance:xml-reader:begin -->
-**Rate: 98.9%** (2,240 of 2,264 applicable cases), 24 cases fail.
+**Rate: 98.9%** (2,248 of 2,272 applicable cases), 24 cases fail.
 <!-- conformance:xml-reader:end -->
 
 A not-well-formed case passes when the reader reports a fatal error. A valid or invalid case passes when the reader accepts the document, because the reader does not validate. The run reads with DTD processing on, which the public options allow, and with the external access that the public options do not expose.
@@ -393,7 +393,7 @@ The run reads the cases that the catalog marks for editions one to four only and
 ### DTD validation conformance
 
 <!-- conformance:xml-validation:begin -->
-**Validation rate: 99.9%** (1,029 of 1,030 applicable cases). The selection has 1,049 valid and invalid cases; 19 cases are not run and 1 case fails.
+**Validation rate: 99.9%** (1,034 of 1,035 applicable cases). The selection has 1,054 valid and invalid cases; 19 cases are not run and 1 case fails.
 <!-- conformance:xml-validation:end -->
 
 The run feeds the valid and invalid cases of the selection to the DTD validation, for every value of the `ENTITIES` tag of the suite. A valid case passes when the run reports no validity error and no fatal status. An invalid case passes when it reports at least one validity error and no fatal status. The not-well-formed and error cases belong to the reader run above.
