@@ -772,7 +772,7 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    public async Task AcceptAbstract_IsUnsupported()
+    public async Task AcceptAbstract_OfAPublicComponent_IsAnError()
     {
         var failure = Fail(
             "true()",
@@ -780,7 +780,7 @@ public partial class XsltUsePackageTests
             PublicAndPrivate
         );
 
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
     }
 
     [Test]
@@ -821,6 +821,23 @@ public partial class XsltUsePackageTests
         var failure = Fail("true()", Use(Lib), (Lib, "1", Fn("one", "public", "1") + expose));
 
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task ExposeAbstract_IsUnsupported()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib),
+            (
+                Lib,
+                "1",
+                Fn("one", "public", "1")
+                    + "<xsl:expose component=\"function\" names=\"f:one#1\" visibility=\"abstract\"/>"
+            )
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
     }
 
     [Test]

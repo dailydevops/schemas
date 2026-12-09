@@ -33,7 +33,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
-/// override of anything else, <c>xsl:accept</c> with <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
+/// override of anything else, and every declaration of a package other than a function and a named template (variables,
 /// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
@@ -898,7 +898,7 @@ internal sealed partial class XsltModuleLinker
             }
 
             var current = effective[component.Key];
-            if (current.Visibility == XsltVisibility.Abstract)
+            if (current.Visibility == XsltVisibility.Abstract && target != XsltVisibility.Abstract)
             {
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
@@ -1024,8 +1024,15 @@ internal sealed partial class XsltModuleLinker
             case "hidden" when allowHidden:
                 visibility = XsltVisibility.Hidden;
                 return true;
+            case "abstract" when allowHidden:
+                visibility = XsltVisibility.Abstract;
+                return true;
             case "abstract":
-                return ReportUnsupported(element, systemId, "The visibility 'abstract' is not supported.");
+                return ReportUnsupported(
+                    element,
+                    systemId,
+                    "The visibility 'abstract' of xsl:expose is not supported."
+                );
             default:
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
