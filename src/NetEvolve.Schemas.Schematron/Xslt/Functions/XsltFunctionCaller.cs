@@ -77,6 +77,9 @@ internal sealed class XsltFunctionCaller
     /// </summary>
     internal XsltMergeState? Merge { get; set; }
 
+    /// <summary>Gets the function whose body runs now, or <see langword="null"/> outside one; <c>xsl:original</c> reads the overridden original from it (#2344).</summary>
+    internal XsltFunctionComponent? Current { get; private set; }
+
     /// <summary>Calls a function.</summary>
     /// <param name="function">The function.</param>
     /// <param name="arguments">The arguments as evaluated, one sequence each; their number is the arity.</param>
@@ -113,6 +116,8 @@ internal sealed class XsltFunctionCaller
         // of the iteration, and the iteration gets its focus back when the call ends.
         var callerFocus = _frame.Focus;
         var callerMerge = Merge;
+        var callerFunction = Current;
+        Current = function;
         _frame.Focus = XsltFunctionFocus.None;
         Merge = null;
         try
@@ -143,6 +148,7 @@ internal sealed class XsltFunctionCaller
         {
             _frame.Focus = callerFocus;
             Merge = callerMerge;
+            Current = callerFunction;
             if (entered)
             {
                 _run.ExitFunction();

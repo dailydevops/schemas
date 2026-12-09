@@ -41,7 +41,18 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
         ok &= ReadArguments(context, names, arguments);
         IReadOnlyList<XsltTemplateParameterInfo> declared = [];
         var owner = string.Empty;
-        if (ok)
+        if (ok && name.NamespaceName == XsltInstructionRegistry.Namespace && name.LocalName == "original")
+        {
+            ok = TryResolveOriginal(context, out name);
+            written = "xsl:original";
+            if (ok)
+            {
+                ok = context.Templates is { } own && own.TryGet(in name, out _, out owner);
+                owner = XsltPackageViews.OriginalOf(owner);
+                ok = ok && context.Templates!.TryGetOriginal(in name, out declared);
+            }
+        }
+        else if (ok)
         {
             var known = context.Templates is { } templates && templates.TryGet(in name, out declared, out owner);
             if (!known)
@@ -75,6 +86,37 @@ internal sealed class XsltCallTemplateInstruction : IXsltInstruction
             XsltElementResolver.LocationOf(element, null),
             owner
         );
+        return true;
+    }
+
+    // xsl:original as the name of a call is the template that the enclosing override replaces (XSLT 3.0 section 3.5.3.4, #2344).
+    private static bool TryResolveOriginal(XsltCompileContext context, out XPathQName name)
+    {
+        name = default;
+        var node = context.Element.Node.Parent;
+        while (!node.IsEmpty && !XsltElementReader.IsXslt(node, "template"))
+        {
+            node = node.Parent;
+        }
+
+        var template = node.IsEmpty ? default : new XPathNode(node);
+        if (
+            node.IsEmpty
+            || !XsltElementReader.IsXslt(node.Parent, "override")
+            || !XsltElementReader.TryGetAttribute(template, "name", out var written)
+            || !XsltTemplateNames.TryExpand(template, written, context.Scope.Namespaces, out name, out _, out _)
+        )
+        {
+            XsltProblems.Report(
+                context.Problems,
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "The name xsl:original of xsl:call-template is only valid in a named xsl:template inside xsl:override.",
+                context.Element,
+                "XTSE0650"
+            );
+            return false;
+        }
+
         return true;
     }
 

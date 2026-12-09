@@ -32,7 +32,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
-/// uses its package (XTSE3040). Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: <c>xsl:original</c>, an
+/// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, <c>xsl:accept</c> with <c>visibility="abstract"</c>, and every declaration of a package other than a function and a named template (variables,
 /// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
@@ -171,6 +171,7 @@ internal sealed partial class XsltModuleLinker
         var level = new Level { First = _rank + 1, Rank = _rank + 1 };
         _rank++;
         var done = new HashSet<string>(StringComparer.Ordinal);
+        var before = new HashSet<string>(_overridden, StringComparer.Ordinal);
         var ok = true;
         foreach (var node in overrides)
         {
@@ -198,6 +199,13 @@ internal sealed partial class XsltModuleLinker
                 );
                 ok = false;
             }
+        }
+
+        if (ok)
+        {
+            var owners = new HashSet<string>(_overridden, StringComparer.Ordinal);
+            owners.ExceptWith(before);
+            ViewOriginals(owners);
         }
 
         return ok;
@@ -281,8 +289,62 @@ internal sealed partial class XsltModuleLinker
 
         target.Visibility = XsltVisibility.Public;
         _ = _overridden.Add(target.Owner);
+        MoveOriginal(target.Owner, function, key);
         _placements.Add(new Placement(item, systemId, level, target.Owner));
         return true;
+    }
+
+    // The declaration that an override replaces moves to the owner of the originals of its package, where only xsl:original reaches it (#2344).
+    private void MoveOriginal(string owner, bool function, string key)
+    {
+        for (var i = 0; i < _placements.Count; i++)
+        {
+            var placement = _placements[i];
+            if (
+                string.Equals(placement.Owner, owner, StringComparison.Ordinal)
+                && XsltElementReader.IsXslt(placement.Element.Node, function ? "function" : "template")
+                && TryReadComponent(placement.Element, function, out var found)
+                && XsltPackageComponent.KeyOf(function, found.Name, found.Arity) == key
+            )
+            {
+                _placements[i] = new Placement(
+                    placement.Element,
+                    placement.SystemId,
+                    placement.Level,
+                    XsltPackageViews.OriginalOf(owner)
+                );
+                return;
+            }
+        }
+    }
+
+    // The original of a package sees what the package sees: the components of its used packages and its own components, by name.
+    private void ViewOriginals(HashSet<string> owners)
+    {
+        foreach (var owner in owners)
+        {
+            var view = new List<XsltVisibleComponent>();
+            if (_views.TryGetValue(owner, out var own))
+            {
+                view.AddRange(own);
+            }
+
+            foreach (var placement in _placements)
+            {
+                if (!string.Equals(placement.Owner, owner, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var function = XsltElementReader.IsXslt(placement.Element.Node, "function");
+                if (TryReadComponent(placement.Element, function, out var found))
+                {
+                    view.Add(new XsltVisibleComponent(function, found.Name, found.Arity, owner));
+                }
+            }
+
+            _views[XsltPackageViews.OriginalOf(owner)] = view;
+        }
     }
 
     private void AddToView(
