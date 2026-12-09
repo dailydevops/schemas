@@ -104,7 +104,7 @@
     {
         public const int MaxDepthCeiling = 10000;
         public const int MaxEntityDepthCeiling = 1000;
-        public const long MaxInputSizeCeiling = 2000000000;
+        public const long MaxInputSizeCeiling = 1099511627776;
         public const int MaxPatternLengthCeiling = 16384;
         public const long MaxResourceSizeCeiling = 2000000000;
         public int MaxAttributesPerElement { get; }

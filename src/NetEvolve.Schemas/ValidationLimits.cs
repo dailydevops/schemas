@@ -10,8 +10,8 @@ public sealed class ValidationLimits
     /// <summary>The highest allowed <see cref="MaxEntityDepth"/>.</summary>
     public const int MaxEntityDepthCeiling = 1_000;
 
-    /// <summary>The highest allowed <see cref="MaxInputSize"/>.</summary>
-    public const long MaxInputSizeCeiling = 2_000_000_000;
+    /// <summary>The highest allowed <see cref="MaxInputSize"/>: 1 TiB, so documents above <see cref="int.MaxValue"/> bytes can be validated.</summary>
+    public const long MaxInputSizeCeiling = 1L << 40;
 
     /// <summary>The highest allowed <see cref="MaxResourceSize"/>.</summary>
     public const long MaxResourceSizeCeiling = 2_000_000_000;
