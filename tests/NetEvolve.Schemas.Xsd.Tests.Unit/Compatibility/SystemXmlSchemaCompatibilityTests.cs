@@ -309,4 +309,40 @@ public class SystemXmlSchemaCompatibilityTests
             .IsFalse();
         await Assert.That(BaselineAccepts(Schema)).IsFalse();
     }
+
+    private static string XsiLocalAttribute(string attribute) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.w3.org/2001/XMLSchema-instance">
+          <xs:complexType name="t">{attribute}</xs:complexType>
+        </xs:schema>
+        """;
+
+    [Test]
+    public async Task LocalAttributeInXsiSchema_DefaultAccepts_SwitchAndBaselineReject()
+    {
+        var schema = XsiLocalAttribute("<xs:attribute name=\"a\" type=\"xs:string\"/>");
+        const XsdSystemXmlSchemaDeviations Switch =
+            XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema;
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum))
+            .IsTrue();
+        await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task LocalAttributeInOtherSchema_Switch_StillAccepts()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">
+              <xs:complexType name="t"><xs:attribute name="a" type="xs:string"/></xs:complexType>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema))
+            .IsTrue();
+        await Assert.That(BaselineAccepts(Schema)).IsTrue();
+    }
 }

@@ -29,6 +29,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `RejectLengthWithMinOrMaxLength` | The length facet combined with minLength or maxLength | A restriction step that states length with minLength or maxLength is a schema error, as in the baseline |
 | `RejectListValueConstraintInEnumeration` | A list type whose default value is in its enumeration | A default or fixed value with more than one item, or any value for a list of a union type, is a schema error when the list type has an enumeration, as in the baseline |
 | `AcceptListLengthBelowBuiltInMinimum` | A facet that is not a valid restriction of the base type (minLength or maxLength of a built-in list type) | A minLength or maxLength below the minimum length of one that NMTOKENS, IDREFS, or ENTITIES implies is accepted, as in the baseline |
+| `RejectLocalAttributeInXsiNamespaceSchema` | A local attribute in the schema for the xsi namespace | A local attribute declaration in a schema document with the xsi target namespace is a schema error (no-xsi), as in the baseline |
 
 The entries without a switch are follow-up slices of #89 (#2339).
 

@@ -51,4 +51,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// error by default).
     /// </summary>
     AcceptListLengthBelowBuiltInMinimum = 16,
+
+    /// <summary>
+    /// Deviation from the standard: rejects a local attribute declaration in a schema document whose target namespace is the XML Schema
+    /// instance namespace, as <c>System.Xml.Schema</c> does, even though an unqualified local attribute has an absent target namespace
+    /// and so does not violate Structures 1.0, 3.2.6 (a valid schema by default).
+    /// </summary>
+    RejectLocalAttributeInXsiNamespaceSchema = 32,
 }
