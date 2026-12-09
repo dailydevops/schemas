@@ -223,4 +223,18 @@ public class Xml11WriterTests
             .That(System.Text.Encoding.Unicode.GetString(bytes))
             .IsEqualTo("\uFEFF<?xml version=\"1.1\" encoding=\"UTF-16\"?><a>&#x1;</a>");
     }
+
+    [Test]
+    public async Task NamespaceDeclaration_EmptyUriForAPrefix_UndeclaresInXml11()
+    {
+        var xml = Write11(w =>
+        {
+            w.Start("r", decls: [("p", "u")]);
+            w.Start("a", decls: [("p", "")]);
+            w.End("a");
+            w.End("r");
+        });
+
+        await Assert.That(xml).Contains("<a xmlns:p=\"\"/>");
+    }
 }

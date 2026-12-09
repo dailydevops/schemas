@@ -156,7 +156,8 @@ internal sealed partial class XmlParser
                     tag.Slice(attribute.NameStart, attribute.NameLength),
                     tag.Slice(attribute.ValueStart, attribute.ValueLength),
                     out attribute.Binding,
-                    isName: true
+                    isName: true,
+                    allowPrefixUndeclaring: _tokenizer.IsXml11
                 );
                 if (error is not null)
                 {

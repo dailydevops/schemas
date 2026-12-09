@@ -14,8 +14,9 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// <see cref="IsDeclaration"/> is true (all declarations first, because they may follow the names that use them), then
 /// <see cref="ResolveElement"/> and <see cref="ResolveAttribute"/> for the remaining attributes, and
 /// <see cref="PopElement"/> at the end tag. Every method returns <see langword="null"/> or the first
-/// <see cref="XmlErrorCode"/> found; the caller reports it with the position. Limitations: Namespaces in XML 1.1 prefix
-/// undeclaring is not supported (<c>xmlns:p=""</c> is <c>XML3005</c>); two declarations of one prefix in one start tag are
+/// <see cref="XmlErrorCode"/> found; the caller reports it with the position. Prefix undeclaring
+/// (<c>xmlns:p=""</c>) is accepted only when the caller allows it for an XML 1.1 document, otherwise it is <c>XML3005</c>.
+/// Limitations: two declarations of one prefix in one start tag are
 /// a duplicate attribute, which the reader reports, so the later one silently wins here; namespace names are not checked
 /// as URI references. Not thread-safe. The name table must contain, or accept, the <c>xml</c> prefix and its namespace
 /// name when the scope is created.
@@ -97,12 +98,14 @@ internal sealed class XmlNamespaceScope
     /// <param name="value">The attribute value, the namespace name.</param>
     /// <param name="binding">The interned binding, <see langword="default"/> on error.</param>
     /// <param name="isName"><see langword="true"/> when the caller already checked <paramref name="attributeName"/> against production Name.</param>
+    /// <param name="allowPrefixUndeclaring"><see langword="true"/> for an XML 1.1 document: <c>xmlns:p=""</c> undeclares the prefix instead of being <c>XML3005</c>.</param>
     /// <returns><see langword="null"/>, or <c>XML3002</c>, <c>XML3004</c>, <c>XML3005</c>, <c>XML1111</c>, <c>XML1116</c>.</returns>
     internal XmlErrorCode? Declare(
         ReadOnlySpan<char> attributeName,
         ReadOnlySpan<char> value,
         out XmlNamespaceBinding binding,
-        bool isName = false
+        bool isName = false,
+        bool allowPrefixUndeclaring = false
     )
     {
         binding = default;
@@ -115,14 +118,15 @@ internal sealed class XmlNamespaceScope
                 return XmlErrorCodes.XML3004;
             }
 
-            if (value.IsEmpty)
-            {
-                return XmlErrorCodes.XML3005;
-            }
-
             if (prefix.SequenceEqual(XmlnsPrefix.AsSpan()))
             {
                 return XmlErrorCodes.XML3002;
+            }
+
+            // Namespaces in XML 1.1, section 2.2: xmlns:p="" undeclares the prefix, which the empty binding records.
+            if (value.IsEmpty && !allowPrefixUndeclaring)
+            {
+                return XmlErrorCodes.XML3005;
             }
         }
 
