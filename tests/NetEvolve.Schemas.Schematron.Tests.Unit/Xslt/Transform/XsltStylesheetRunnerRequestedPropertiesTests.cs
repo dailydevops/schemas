@@ -16,16 +16,18 @@ public class XsltStylesheetRunnerRequestedPropertiesTests
 {
     private const string Vendor = "Q{http://www.w3.org/1999/XSL/Transform}vendor";
 
-    private static string Code(string name, XdmItem wanted)
+    private static string Code(string name, XdmItem wanted) =>
+        Code(XdmMap.Empty.Put(XdmItem.FromString(name), XdmSequence.Create(wanted)).ToSequence());
+
+    private static string Code(XdmSequence properties)
     {
         var xsl =
             "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:template match=\"/\">x</xsl:template></xsl:stylesheet>";
         var node = XdmItem.FromNode(new XPathNode(XmlDocumentLoader.Load(xsl.AsSpan()).Document));
-        var properties = XdmMap.Empty.Put(XdmItem.FromString(name), XdmSequence.Create(wanted));
         var options = XdmMap
             .Empty.Put(XdmItem.FromString("stylesheet-node"), XdmSequence.Create(node))
             .Put(XdmItem.FromString("source-node"), XdmSequence.Create(node))
-            .Put(XdmItem.FromString("requested-properties"), properties.ToSequence());
+            .Put(XdmItem.FromString("requested-properties"), properties);
         using var context = new XPathEvaluationContext();
         try
         {
@@ -49,4 +51,18 @@ public class XsltStylesheetRunnerRequestedPropertiesTests
     [Test]
     public async Task RequestedProperty_Unknown_IsFoxt0001() =>
         await Assert.That(Code("Q{urn:t}nope", XdmItem.FromString("yes"))).IsEqualTo("FOXT0001");
+
+    [Test]
+    public async Task RequestedProperty_Boolean_IsComparedAsText() =>
+        await Assert
+            .That(Code("Q{http://www.w3.org/1999/XSL/Transform}is-schema-aware", XdmItem.FromBoolean(true)))
+            .IsEqualTo("FOXT0001");
+
+    [Test]
+    public async Task RequestedProperty_Integer_IsComparedAsText() =>
+        await Assert.That(Code(Vendor, XdmItem.FromInteger(1))).IsEqualTo("FOXT0001");
+
+    [Test]
+    public async Task RequestedProperties_NotAMap_IsRejected() =>
+        await Assert.That(Code(XdmSequence.Create(XdmItem.FromString("x")))).IsNotEqualTo("none");
 }
