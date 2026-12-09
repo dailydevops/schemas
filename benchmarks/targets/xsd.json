@@ -36,6 +36,12 @@
     "baselineRatio": 3.8
   },
   {
+    "name": "LargeValidation10000Benchmarks.ValidateStreamIncremental",
+    "meanNs": 396000000,
+    "allocatedBytes": 45035,
+    "baselineRatio": 4.3
+  },
+  {
     "name": "LargeValidation10000Benchmarks.ValidateStream",
     "meanNs": 353623981,
     "allocatedBytes": 46662,

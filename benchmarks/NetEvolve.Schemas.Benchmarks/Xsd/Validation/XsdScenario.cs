@@ -80,6 +80,17 @@ internal sealed class XsdScenario
         return Validator.Validate(stream).Issues.Count;
     }
 
+    /// <summary>Validates the instance with this library through a stream asynchronously, which is incremental.</summary>
+    /// <returns>The number of issues.</returns>
+    public int ValidateStreamIncremental()
+    {
+        using var stream = new MemoryStream(Instance, writable: false);
+
+#pragma warning disable VSTHRD002 // a benchmark must return a value
+        return Validator.ValidateAsync(stream).AsTask().GetAwaiter().GetResult().Issues.Count;
+#pragma warning restore VSTHRD002
+    }
+
     /// <summary>Validates the instance with this library through a span.</summary>
     /// <returns>The number of issues.</returns>
     public int ValidateSpan() => Validator.Validate(Instance.AsSpan()).Issues.Count;

@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Assembly;
 
 using System;
+using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -13,7 +15,7 @@ using ValidationResult = NetEvolve.Schemas.ValidationResult;
 
 /// <summary>The immutable, thread-safe XSD validator: every input kind of the base class ends in the one core.</summary>
 /// <remarks>
-/// A <see cref="System.IO.Stream"/> is buffered completely before the core runs (see <see cref="SchemaValidatorBase"/>). The limitations of
+/// The asynchronous stream overload is validated incrementally in chunks (#2403); the synchronous one is buffered completely before the core runs (see <see cref="SchemaValidatorBase"/>). The limitations of
 /// tree validation are those of <see cref="IXsdValidator.ValidateTree(XmlTree, CancellationToken)"/>.
 /// </remarks>
 internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
@@ -69,6 +71,16 @@ internal sealed class XsdValidator : SchemaValidatorBase, IXsdValidator
 
         return _tree.Validate(element, cancellationToken);
     }
+
+    /// <inheritdoc />
+    protected override ValueTask<ValidationResult> ValidateStreamAsync(
+        Stream stream,
+        string? systemId,
+        CancellationToken cancellationToken
+    ) =>
+        _core is ValidationCore incremental
+            ? incremental.ValidateAsync(stream, systemId, cancellationToken)
+            : base.ValidateStreamAsync(stream, systemId, cancellationToken);
 
     /// <inheritdoc />
     protected override ValidationResult ValidateCore(in DocumentSource source, CancellationToken cancellationToken) =>

@@ -27,6 +27,11 @@ public class LargeValidation10000Benchmarks
     [Benchmark]
     public int ValidateStream() => _scenario.ValidateStream();
 
+    /// <summary>Validates through a stream asynchronously, which is incremental.</summary>
+    /// <returns>The number of issues.</returns>
+    [Benchmark]
+    public int ValidateStreamIncremental() => _scenario.ValidateStreamIncremental();
+
     /// <summary>Validates through a span.</summary>
     /// <returns>The number of issues.</returns>
     [Benchmark]
