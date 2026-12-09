@@ -47,6 +47,38 @@ internal static class DurationOrder
         return result;
     }
 
+    /// <summary>The partial order of durations with exact month counts of any size; the seconds keep the cap of <see cref="XsdDuration"/>.</summary>
+    internal static XsdOrder Compare(in XsdBigDuration a, in XsdBigDuration b)
+    {
+        if (a.Seconds.Equals(b.Seconds))
+        {
+            return DateTimeTimeline.From(a.Months.CompareTo(b.Months));
+        }
+
+        if (a.Months == b.Months)
+        {
+            return DateTimeTimeline.From(a.Seconds.CompareTo(b.Seconds));
+        }
+
+        var result = XsdOrder.Incomparable;
+        for (var i = 0; i < References.Length; i++)
+        {
+            var reference = XsdBigDateTime.Normalize(References[i], References[i].Year);
+            var order = BigDateTimeTimeline.Compare(
+                BigDateTimeTimeline.Add(in a, in reference),
+                BigDateTimeTimeline.Add(in b, in reference)
+            );
+            if (order == XsdOrder.Incomparable || (i > 0 && order != result))
+            {
+                return XsdOrder.Incomparable;
+            }
+
+            result = order;
+        }
+
+        return result;
+    }
+
     private static XsdDateTime Reference(long year, int month) =>
         XsdDateTime.Create(XsdDateTimeKind.DateTime, year, month, 1, 0, 0, XsdDecimal.Zero, 0);
 }

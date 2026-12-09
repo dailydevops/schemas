@@ -1,9 +1,11 @@
 namespace NetEvolve.Schemas.Xml.Datatypes.Ordering;
 
+using System;
 using System.Numerics;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.Duration;
 
 /// <summary>
 /// The order of <see cref="XsdBigDateTime"/> values on the timeline: the rules of <see cref="DateTimeTimeline.Compare"/>, with the whole
@@ -58,6 +60,42 @@ internal static class BigDateTimeTimeline
         var instant = DateTimeTimeline.TimeOnTimeline(in reduced, extraMinutes);
         var cycles = value.Cycles;
         return cycles.IsZero ? instant : instant.Add(new XsdDecimal(cycles * SecondsPerCycle, 0));
+    }
+
+    /// <summary>
+    /// Adds a duration to a dateTime (XSD 1.1 Part 2, appendix E.3.3): the exact months first with the day pinned to the month, then the seconds.
+    /// </summary>
+    /// <remarks>
+    /// The calendar repeats every 400 years, so the sum is computed on the year reduced into the cycle (400 to 799). The seconds of a duration
+    /// have at most 17 digits of days, so they move the reduced year by fewer than 3 * 10^12 years, far inside a 64-bit year: the arithmetic
+    /// of <see cref="DateTimeTimeline.Add"/> cannot overflow, and the whole cycles are restored from the exact year by
+    /// <see cref="XsdBigDateTime.Normalize"/>.
+    /// </remarks>
+    internal static XsdBigDateTime Add(in XsdBigDuration duration, in XsdBigDateTime value)
+    {
+        var total = (value.Year * 12) + (value.Month - 1) + duration.Months;
+        var year = BigInteger.DivRem(total, 12, out var monthIndex);
+        if (monthIndex.Sign < 0)
+        {
+            monthIndex += 12;
+            year -= 1;
+        }
+
+        var month = (int)monthIndex + 1;
+        var reducedYear = 400 + XsdBigDateTime.ReduceToCycle(year);
+        var source = value.Reduced;
+        var pinned = XsdDateTime.Create(
+            XsdDateTimeKind.DateTime,
+            reducedYear,
+            month,
+            Math.Min(source.Day, XsdDateTime.DaysInMonth(reducedYear, month)),
+            source.Hour,
+            source.Minute,
+            source.Second,
+            source.TimezoneOffsetMinutes
+        );
+        var sum = DateTimeTimeline.Add(new XsdDuration(0, duration.Seconds), in pinned);
+        return XsdBigDateTime.Normalize(sum, year + (sum.Year - reducedYear));
     }
 
     private static XsdOrder Sign(int comparison) =>
