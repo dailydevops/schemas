@@ -53,7 +53,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
 /// <c>stylesheet-params</c>, <c>global-context-item</c> (a node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
 /// <c>delivery-format</c>, and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
-/// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c>. The value of <c>output</c> is a document node
+/// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c> (the <c>base-output-uri</c> when that option is given). The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
 /// <c>href</c> resolved against <c>base-output-uri</c> (an absolute <c>href</c> needs no base; a relative one without a base is FOXT0002, the
 /// same URI twice is FOXT0003), delivered as a document node, or as a string for <c>serialized</c>.
@@ -112,7 +112,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         var parameters = SerializationParameters.Read(merged.ToSequence());
-        var result = XdmMap.Empty.Put(XdmItem.FromString(OutputKey), Deliver(request, output, parameters, context));
+        // With base-output-uri the principal result is keyed by that URI, otherwise by "output" (F&O 3.1, 16.6).
+        var result = XdmMap.Empty.Put(
+            XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
+            Deliver(request, output, parameters, context)
+        );
         foreach (var (href, document) in secondary.Items)
         {
             var key = ResolveOutputUri(href, request.BaseOutputUri);
@@ -594,7 +598,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 switch (key)
                 {
                     case "stylesheet-location":
-                        request.StylesheetLocation = ReadString(key, in value);
+                        request.StylesheetLocation = ReadUriString(key, in value);
                         break;
                     case "stylesheet-node":
                         request.StylesheetNode = ReadNode(key, in value);
@@ -624,7 +628,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         };
                         break;
                     case "base-output-uri":
-                        request.BaseOutputUri = ReadString(key, in value);
+                        request.BaseOutputUri = ReadUriString(key, in value);
                         break;
                     case "serialization-params":
                         request.SerializationParams = XdmMap.TryRead(in value, out var parameters)
@@ -635,7 +639,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         request._text = ReadString(key, in value);
                         break;
                     case "stylesheet-base-uri":
-                        request._baseUri = ReadBaseUri(ReadString(key, in value));
+                        request._baseUri = ReadBaseUri(ReadUriString(key, in value));
                         break;
                     case "static-params":
                         request.ReadStaticParams(in value);
@@ -798,6 +802,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             value.Count == 1 && value[0].TryGetString(out var text) && text is not null
                 ? text
                 : throw TransformErrors.InvalidOptions($"The option '{key}' must be a string.");
+
+        // base-output-uri and stylesheet-base-uri are xs:anyURI (F&O 3.1, 16.6); an xs:string is accepted as well.
+        private static string ReadUriString(string key, in XdmSequence value) =>
+            value.Count == 1 && value[0].TryGetAnyUri(out var uri) && uri is not null ? uri : ReadString(key, in value);
 
         private static XPathNode ReadNode(string key, in XdmSequence value) =>
             value.Count == 1 && value[0].TryGetNode(out var node)

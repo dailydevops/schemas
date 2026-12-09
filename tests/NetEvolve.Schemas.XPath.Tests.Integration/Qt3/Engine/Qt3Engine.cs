@@ -126,6 +126,13 @@ internal sealed class Qt3Engine : IQt3Engine
         )
             ? _environments.TestSetDirectory(testCase)
             : null;
+        // A fn:transform case resolves its stylesheet and output URIs against static-base-uri(), so it gets the test-set directory as its base.
+        directoryRoot ??= testCase.Dependencies.Any(d =>
+            d is { Satisfied: true, Type: "feature" }
+            && d.Value.StartsWith("fn-transform-XSLT", StringComparison.Ordinal)
+        )
+            ? _environments.TestSetDirectory(testCase)
+            : null;
         if (directoryRoot is not null && environment.StaticBaseUri is null)
         {
             environment = environment with
