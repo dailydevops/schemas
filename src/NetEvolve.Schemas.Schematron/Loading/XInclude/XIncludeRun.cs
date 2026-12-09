@@ -23,8 +23,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
 
     // Each nested include costs a few stack frames, so the nesting is capped apart from MaxDepth, which can be raised to the
     // ceiling. The path holds the root document too, hence the cap counts the includes below it.
-    // The value is the default MaxDepth: the nesting of a document within the default limits is never refused by it.
-    private const int MaxIncludeNesting = 256;
+    // About ten frames per level: 245 levels overflow a 1 MB stack (Windows), so 64 keeps a wide margin.
+    private const int MaxIncludeNesting = 64;
     private const int MinElementLength = 4;
 
     private readonly XIncludeResolver _owner;
