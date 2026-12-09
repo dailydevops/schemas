@@ -252,7 +252,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML3002);
         }
 
-        if (p.Length > 0 && u.Length == 0)
+        if (p.Length > 0 && u.Length == 0 && !_xml11)
         {
             throw Error(XmlErrorCodes.XML3005);
         }
