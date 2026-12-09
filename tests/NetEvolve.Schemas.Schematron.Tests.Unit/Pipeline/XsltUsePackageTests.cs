@@ -824,6 +824,23 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
+    public async Task ExposeAbstract_IsUnsupported()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib),
+            (
+                Lib,
+                "1",
+                Fn("one", "public", "1")
+                    + "<xsl:expose component=\"function\" names=\"f:one#1\" visibility=\"abstract\"/>"
+            )
+        );
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
     public async Task MatchTemplateInAPackage_IsUnsupported()
     {
         var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template match=\"a\"/>"));
