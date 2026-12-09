@@ -66,4 +66,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// and so does not violate Structures 1.0, 3.2.6 (a valid schema by default).
     /// </summary>
     RejectLocalAttributeInXsiNamespaceSchema = 32,
+
+    /// <summary>
+    /// Deviation from the standard: rejects an <c>enumeration</c> value of a restriction of <c>NOTATION</c> that has no prefix, as
+    /// <c>System.Xml.Schema</c> does, even where the default namespace resolves it to a declared notation (Datatypes 1.0, 3.2.19; a
+    /// valid schema by default).
+    /// </summary>
+    RejectUnprefixedNotationEnumeration = 64,
 }
