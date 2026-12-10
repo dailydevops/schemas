@@ -13,6 +13,13 @@ internal sealed class XsltKeyTable
 
     private XsltKeyTable(Dictionary<XPathQName, XsltKeyComponent[]> byName) => _byName = byName;
 
+    /// <summary>Gives a key name the name space of its package: the keys of a package are private to it (#2344).</summary>
+    /// <param name="owner">The package, empty for the stylesheet.</param>
+    /// <param name="name">The expanded name.</param>
+    /// <returns>The name under the owner.</returns>
+    internal static XPathQName OwnerName(string owner, XPathQName name) =>
+        owner.Length == 0 ? name : new XPathQName(owner + "\u0001" + name.NamespaceName, name.LocalName);
+
     /// <summary>Gets the number of distinct key names.</summary>
     internal int Count => _byName.Count;
 

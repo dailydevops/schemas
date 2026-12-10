@@ -750,14 +750,35 @@ public partial class XsltUsePackageTests
         await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
 
-    [Test]
-    public async Task GlobalKeyInAPackage_IsUnsupportedAtThePackage()
-    {
-        var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:key name=\"k\" match=\"a\" use=\"1\"/>"));
+    private static string KeyOf(string value) => $"<xsl:key name=\"k\" match=\"a\" use=\"'{value}'\"/>";
 
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-        await Assert.That(failure.Issues.Single().Location.Source).IsEqualTo("file:///pkg0.xsl");
-    }
+    [Test]
+    public async Task KeyOfAPackage_IsUsedByTheComponentsOfThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:pub(/) = 1",
+                Use(Lib),
+                (Lib, "1.0", KeyOf("pkg") + Fn("pub", "public", "count(key('k', 'pkg', $x))"))
+            )
+        );
+
+    [Test]
+    public async Task KeysOfTheSameName_InThePackageAndThePrincipal_DoNotMeet() =>
+        await AssertPasses(
+            Build(
+                "f:pub(/) = 1 and f:own(/) = 1 and f:cross(/) = 0",
+                Use(Lib)
+                    + KeyOf("own")
+                    + "<xsl:function name=\"f:own\"><xsl:param name=\"x\"/><xsl:sequence select=\"count(key('k', 'own', $x))\"/></xsl:function>",
+                (
+                    Lib,
+                    "1.0",
+                    KeyOf("pkg")
+                        + Fn("pub", "public", "count(key('k', 'pkg', $x))")
+                        + Fn("cross", "public", "count(key('k', 'own', $x))")
+                )
+            )
+        );
 
     private static string AttributeSetOf(string value) =>
         $"<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">{value}</xsl:attribute></xsl:attribute-set>";

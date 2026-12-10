@@ -274,6 +274,10 @@ internal static class XsltModuleCompiler
                 // A key has no precedence: a module placed twice adds it once, or the key list would hold identical duplicates.
                 if (first)
                 {
+                    keyDeclaration.Component.Name = XsltKeyTable.OwnerName(
+                        XsltPackageViews.PackageOf(declaration.Owner),
+                        keyDeclaration.Component.Name
+                    );
                     keys.Add(keyDeclaration.Component);
                 }
 
