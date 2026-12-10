@@ -45,6 +45,8 @@ public class XPathSeamTests
         "NetEvolve.Schemas.XPath.Functions.QNames",
         // The fn:transform runner serializes the result of a stylesheet with the serializer and the parameter reader of fn:serialize, instead of a second serializer (#2348).
         "NetEvolve.Schemas.XPath.Functions.Delta3",
+        // The fn:transform runner passes the limits of the evaluation context on to the serializer when it wraps a simplified stylesheet (#2347).
+        "NetEvolve.Schemas.XPath.Limits",
     ];
 
     private static readonly string[] AllowedFriends =
