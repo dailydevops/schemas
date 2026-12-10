@@ -336,7 +336,7 @@ fn-function-lookup/fn-function-lookup-762	spec XP31+ XQ31+: applies to another X
 fn-function-lookup/fn-function-lookup-764	spec XP31+ XQ31+: applies to another XPath version	
 fn-function-lookup/fn-function-lookup-765	spec XP31+ XQ31+: applies to another XPath version	
 fn-function-lookup/fn-function-lookup-766a	spec XP31+ XQ31+: applies to another XPath version	
-fn-function-lookup/fn-function-lookup-766b	spec XP31+ XQ31+: applies to another XPath version; case fn-function-lookup/fn-function-lookup-766b: fn:transform: DEF-47 (#59)	DEF-47
+fn-function-lookup/fn-function-lookup-766b	spec XP31+ XQ31+: applies to another XPath version; feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it	
 fn-function-lookup/fn-function-lookup-767	spec XP31+ XQ31+: applies to another XPath version	
 fn-function-lookup/fn-function-lookup-768	spec XP31+ XQ31+: applies to another XPath version	
 fn-function-lookup/fn-function-lookup-769	spec XP31+ XQ31+: applies to another XPath version	
@@ -1168,8 +1168,8 @@ fn-transform/fn-transform-err-15	spec XQ31+ XP31+: applies to another XPath vers
 fn-transform/fn-transform-err-16	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-17	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-18	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-901	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-901: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-902	spec XQ31+ XP31+: applies to another XPath version; feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
+fn-transform/fn-transform-901	spec XQ31+ XP31+: applies to another XPath version; feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it; case fn-transform/fn-transform-901: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-902	spec XQ31+ XP31+: applies to another XPath version; feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it; feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
 fn-translate/fn-translate-21	spec XP31+ XQ31+: applies to another XPath version	
 fn-translate/fn-translate-22	spec XP31+ XQ31+: applies to another XPath version	
 fn-xml-to-json/xml-to-json-001	spec XP31+ XQ31+: applies to another XPath version; test set fn-xml-to-json: the JSON function fn:xml-to-json: DEF-45 (#57)	DEF-45
