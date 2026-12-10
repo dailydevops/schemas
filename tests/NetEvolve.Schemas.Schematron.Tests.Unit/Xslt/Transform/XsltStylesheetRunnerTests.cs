@@ -127,6 +127,30 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("2");
 
     [Test]
+    public async Task SimplifiedStylesheet_ActsAsTheTemplateOfTheRootNode() =>
+        await Assert
+            .That(Run($"<out {Xsl} xsl:version=\"2.0\"><xsl:value-of select=\".\"/></out>", "<doc>this</doc>"))
+            .IsEqualTo("this");
+
+    [Test]
+    public async Task SimplifiedStylesheet_AsNestedElement_KeepsInheritedNamespaces()
+    {
+        using var context = new XPathEvaluationContext();
+        var document = XmlDocumentLoader
+            .Load(
+                $"<w xmlns:p=\"urn:p\"><out {Xsl} xsl:version=\"2.0\"><xsl:value-of select=\"name(doc/p:x)\"/></out></w>".AsSpan()
+            )
+            .Document;
+        var sheet = new XPathNode(document.FirstChild.FirstChild);
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(XdmItem.FromNode(sheet)))
+            .Put(Text("source-node"), Seq(Node("<doc xmlns:p=\"urn:p\"><p:x/></doc>")))
+            .ToSequence();
+
+        await Assert.That(Output(new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("p:x");
+    }
+
+    [Test]
     public async Task InitialMatchSelection_AppliesTheTemplateRulesToEveryItemInOrder()
     {
         using var context = new XPathEvaluationContext();
