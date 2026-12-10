@@ -92,6 +92,8 @@ internal static partial class Qt3Xp3ExclusionFiles
             _ when reason.StartsWith("xsd-version", StringComparison.Ordinal) => "xsd-1.1.txt",
             _ when reason.StartsWith("unicode-normalization-form", StringComparison.Ordinal) =>
                 "unicode-normalization-form.txt",
+            _ when reason.StartsWith("feature fn-transform-XSLT30", StringComparison.Ordinal) =>
+                "fn-transform-xslt30.txt",
             _ when reason.StartsWith("feature remote_http", StringComparison.Ordinal) => "remote-http.txt",
             _ => "host-collation.txt",
         };
