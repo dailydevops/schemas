@@ -27,6 +27,10 @@ internal sealed class DescendantAttributeStep : PathStep
 
     private readonly XPathNodeTest _test;
 
+    // Symbols the names had in the last table seen: only guesses, checked against the table on each bind.
+    private int _localHint;
+    private int _namespaceHint;
+
     /// <summary>Initializes a new instance of the <see cref="DescendantAttributeStep"/> class.</summary>
     /// <param name="test">The node test of the attribute step.</param>
     public DescendantAttributeStep(XPathNodeTest test) => _test = test;
@@ -72,7 +76,7 @@ internal sealed class DescendantAttributeStep : PathStep
         {
             bound.Tree = tree;
             bound.Elements = Elements.Bind(tree!.Names);
-            bound.Attributes = _test.Bind(tree.Names);
+            bound.Attributes = _test.Bind(tree.Names, ref _localHint, ref _namespaceHint);
         }
 
         var before = results.Count;

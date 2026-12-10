@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
-/// <summary>A node test with its names resolved to namespace URIs; <see cref="Bind"/> ties it to the name table of a tree.</summary>
+/// <summary>A node test with its names resolved to namespace URIs; <see cref="Bind(XmlNameTable)"/> ties it to the name table of a tree.</summary>
 /// <remarks>
 /// A <see langword="null"/> local name or namespace URI is a wildcard; the empty namespace URI is the absent namespace. Limitations:
 /// <c>schema-element()</c> and <c>schema-attribute()</c> (#52) and type names in <c>element()</c> and <c>attribute()</c> (XP-21) are not
@@ -148,6 +148,61 @@ internal readonly struct XPathNodeTest
             _requireDocumentElement,
             missing
         );
+    }
+
+    /// <summary>Binds the test to a name table, trying the symbols of earlier binds first.</summary>
+    /// <param name="names">The name table of the tree to search.</param>
+    /// <param name="localHint">The symbol the local name had in an earlier table; only a guess, updated on a miss.</param>
+    /// <param name="namespaceHint">The symbol the namespace URI had in an earlier table; only a guess, updated on a miss.</param>
+    /// <returns>The matcher.</returns>
+    public XPathNodeMatcher Bind(XmlNameTable names, ref int localHint, ref int namespaceHint)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+
+        var local = default(XmlSymbol);
+        var namespaceUri = default(XmlSymbol);
+        var missing =
+            (_local is not null && !TryGet(names, _local, ref localHint, out local))
+            || (_namespaceUri is not null && !TryGet(names, _namespaceUri, ref namespaceHint, out namespaceUri));
+
+        return new XPathNodeMatcher(
+            _kind,
+            local,
+            namespaceUri,
+            _local is null,
+            _namespaceUri is null,
+            _requireDocumentElement,
+            missing
+        );
+    }
+
+    // The hint is validated against the table's own string, so a table with another layout can only cause a miss, never a wrong symbol.
+    private static bool TryGet(XmlNameTable names, string text, ref int hint, out XmlSymbol symbol)
+    {
+        if (text.Length == 0)
+        {
+            symbol = default;
+            return true;
+        }
+
+        var guess = hint;
+        if (
+            guess > 0
+            && names.TryGetString(new XmlSymbol(guess), out var known)
+            && string.Equals(known, text, StringComparison.Ordinal)
+        )
+        {
+            symbol = new XmlSymbol(guess);
+            return true;
+        }
+
+        if (names.TryGet(text.AsSpan(), out symbol))
+        {
+            hint = symbol.Value;
+            return true;
+        }
+
+        return false;
     }
 
     private static bool TryGet(XmlNameTable names, string text, out XmlSymbol symbol)

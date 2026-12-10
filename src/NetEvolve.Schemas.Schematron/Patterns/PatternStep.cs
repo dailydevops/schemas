@@ -22,6 +22,10 @@ internal sealed class PatternStep
     private readonly bool[] _usesLast;
     private readonly bool _positional;
 
+    // Symbols the names had in the last table seen: only guesses, checked against the table on each bind.
+    private int _localHint;
+    private int _namespaceHint;
+
     internal PatternStep(
         XPathNodeTest test,
         bool attributeAxis,
@@ -70,7 +74,7 @@ internal sealed class PatternStep
     internal QueryStatus Matches(IQueryRun run, in XPathNode node, out bool matched)
     {
         matched = false;
-        var matcher = _test.Bind(node.Tree!.Names);
+        var matcher = _test.Bind(node.Tree!.Names, ref _localHint, ref _namespaceHint);
         if (!Selects(in matcher, in node))
         {
             return QueryStatus.Ok;
