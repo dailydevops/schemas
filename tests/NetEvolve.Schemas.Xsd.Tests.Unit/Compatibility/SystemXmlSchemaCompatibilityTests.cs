@@ -1044,6 +1044,54 @@ public class SystemXmlSchemaCompatibilityTests
     }
 
     [Test]
+    public async Task RootWithoutDeclaration_DefaultRejects_SwitchAndBaselineAccept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="e" type="xs:string"/>
+            </xs:schema>
+            """;
+        const string Instance = "<other xmlns=\"urn:test:unknown\"/>";
+
+        bool Valid(XsdSystemXmlSchemaDeviations deviations, string document = Instance) =>
+            SchemaValidator
+                .ForXsd()
+                .WithVersion(XsdVersion.V10)
+                .WithSystemXmlSchemaCompatibility(deviations)
+                .AddSchema(Schema.AsMemory())
+                .Build()
+                .Validate(document.AsSpan(), "urn:test:i.xml", cancellationToken)
+                .IsValid;
+
+        var errors = new List<string>();
+        var set = new XmlSchemaSet();
+        using (var xsd = XmlReader.Create(new StringReader(Schema)))
+        {
+            _ = set.Add(null, xsd);
+        }
+
+        var settings = new XmlReaderSettings { ValidationType = ValidationType.Schema, Schemas = set };
+        settings.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var xml = XmlReader.Create(new StringReader(Instance), settings);
+#pragma warning disable CA1849, VSTHRD103
+        while (xml.Read()) { }
+#pragma warning restore CA1849, VSTHRD103
+
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration)).IsTrue();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration, "<other/>")).IsFalse();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
+
+    [Test]
     [Arguments("length", 3, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
     [Arguments("minLength", 9, "<e xmlns:p=\"urn:t\">p:a</e>")]
     [Arguments("maxLength", 2, "<e xmlns:p=\"urn:t\">p:abcd</e>")]

@@ -509,6 +509,7 @@ namespace NetEvolve.Schemas.Xsd
         AcceptSubstitutionGroupAmbiguity = 32768,
         AcceptQNameWithXmlnsPrefix = 131072,
         EnforceLengthFacetsOnQName = 65536,
+        AcceptRootWithoutDeclaration = 524288,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {
