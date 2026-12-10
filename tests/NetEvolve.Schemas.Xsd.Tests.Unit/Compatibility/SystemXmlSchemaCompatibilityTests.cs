@@ -487,6 +487,21 @@ public class SystemXmlSchemaCompatibilityTests
     }
 
     [Test]
+    public async Task AbsentTypeBelowSimpleContent_Switch_KeepsADeclaredComplexBase()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:complexType name="b"><xs:simpleContent><xs:extension base="xs:int"/></xs:simpleContent></xs:complexType>
+              <xs:complexType name="c"><xs:simpleContent><xs:restriction base="b"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleContent></xs:complexType>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent))
+            .IsTrue();
+    }
+
+    [Test]
     public async Task AbsentTypeBelowSimpleContent_Switch_KeepsADeclaredType()
     {
         const string Schema = """

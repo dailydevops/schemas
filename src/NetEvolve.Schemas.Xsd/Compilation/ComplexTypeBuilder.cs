@@ -342,15 +342,16 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         }
 
         // Deviation from the standard (RejectAbsentTypeBelowSimpleContent): System.Xml.Schema rejects a simple content that depends on an absent type.
+        var absent = AbsentContentOf(baseType);
         if (
             (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent) != 0
-            && AbsentContentOf(baseType) != default
+            && absent != default
         )
         {
             _context.Report(
                 XsdRuleCodes.SrcResolve,
                 derivation.Location,
-                $"The simple content depends on the type {AbsentContentOf(baseType)}, which is not declared."
+                $"The simple content depends on the type {absent}, which is not declared."
             );
             return null;
         }
@@ -371,13 +372,10 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
     }
 
     // The absent type that the simple content of a base type depends on (Structures 1.0, 5.3), default when it depends on none.
-    private static XPathQName AbsentContentOf(IXsdComponent baseType) =>
-        baseType switch
-        {
-            SimpleTypeDefinition simple => simple.AbsentTypeName,
-            ComplexTypeDefinition { SimpleContentType: { } content } => content.AbsentTypeName,
-            _ => default,
-        };
+    private XPathQName AbsentContentOf(IXsdComponent baseType) =>
+        baseType is ComplexTypeDefinition complex
+            ? complex.SimpleContentType?.AbsentTypeName ?? default
+            : _context.AsSimple(baseType)?.AbsentTypeName ?? default;
 
     // The simple type of a simpleContent restriction: the anonymous simpleType child and the facets that restrict it, or the
     // simple content type of the base restricted by the facets; null keeps the simple content type of the base.
