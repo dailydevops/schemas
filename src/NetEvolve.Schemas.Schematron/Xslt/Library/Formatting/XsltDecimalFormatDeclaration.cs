@@ -50,7 +50,7 @@ internal sealed class XsltDecimalFormatDeclaration : XsltExecutable
     }
 
     /// <summary>Gets the expanded name; <see langword="default"/> for the unnamed format, an unprefixed name has no namespace.</summary>
-    internal XPathQName Name { get; }
+    internal XPathQName Name { get; set; }
 
     /// <summary>Gets the name as written, for messages; empty for the unnamed format.</summary>
     internal string DisplayName { get; }

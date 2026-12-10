@@ -117,7 +117,9 @@ internal sealed class XsltFunctionCaller
         var callerFocus = _frame.Focus;
         var callerMerge = Merge;
         var callerFunction = Current;
+        var callerOwner = _depth.Owner;
         Current = function;
+        _depth.Owner = XsltPackageViews.PackageOf(function.Owner);
         _frame.Focus = XsltFunctionFocus.None;
         Merge = null;
         try
@@ -149,6 +151,7 @@ internal sealed class XsltFunctionCaller
             _frame.Focus = callerFocus;
             Merge = callerMerge;
             Current = callerFunction;
+            _depth.Owner = callerOwner;
             if (entered)
             {
                 _run.ExitFunction();

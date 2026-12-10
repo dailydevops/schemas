@@ -1039,4 +1039,29 @@ public partial class XsltUsePackageTests
     [Test]
     public async Task SamePackageUsedTwice_IsLoadedOnce() =>
         await AssertPasses(Build("f:pub(2) = 21", Use(Lib) + Use(Lib, "1.*"), PublicAndPrivate));
+
+    private const string Comma = "<xsl:decimal-format decimal-separator=\",\" grouping-separator=\".\"/>";
+
+    private const string Format = "<xsl:param name=\"x\"/><xsl:sequence select=\"format-number(1.5, '0,0')\"/>";
+
+    [Test]
+    public async Task DecimalFormatOfAPackage_IsUsedByTheComponentsOfThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:pub(1) = '1,5'",
+                Use(Lib),
+                (Lib, "1.0", Comma + $"<xsl:function name=\"f:pub\" visibility=\"public\">{Format}</xsl:function>")
+            )
+        );
+
+    [Test]
+    public async Task DecimalFormatOfAPackage_IsNotUsedByTheUsingModule() =>
+        await AssertPasses(
+            Build(
+                "f:pub(1) = '1,5' and f:own(1) = '1.5'",
+                Use(Lib)
+                    + $"<xsl:function name=\"f:own\">{Format.Replace("0,0", "0.0", StringComparison.Ordinal)}</xsl:function>",
+                (Lib, "1.0", Comma + $"<xsl:function name=\"f:pub\" visibility=\"public\">{Format}</xsl:function>")
+            )
+        );
 }

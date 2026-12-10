@@ -49,10 +49,10 @@ internal static class XsltRunWiring
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var callDepth = new XsltCallDepth();
         if (xsltTables is { } tables && run is IXsltFunctionRun functionRun)
         {
             // The slots of the functions lie above every slot of the plan, so the run grows its slot table on the first bind.
-            var callDepth = new XsltCallDepth();
             var caller = new XsltFunctionCaller(
                 functionRun,
                 binder,
@@ -115,7 +115,7 @@ internal static class XsltRunWiring
 
         if (xsltTables is { DecimalFormats.Count: > 0 } formatTables && run is IXsltFunctionRun formatRun)
         {
-            formatRun.DecimalFormats = formatTables.DecimalFormats;
+            formatRun.DecimalFormats = formatTables.DecimalFormats.ScopedBy(callDepth);
         }
 
         if (assertions && run is IXsltFunctionRun assertionRun)
