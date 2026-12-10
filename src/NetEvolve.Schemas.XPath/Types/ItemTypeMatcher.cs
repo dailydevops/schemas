@@ -377,7 +377,7 @@ internal readonly struct ItemTypeMatcher
         // xs:dateTimeStamp belongs to XSD 1.1, which XPath 3.1 adds; before that it is not an in-scope type.
         if (
             XdmTypes.TryGet(namespaceUri, name.LocalName, out var id)
-            && (context.Version == XPathVersion.V31 || !IsDateTimeStamp(name.LocalName))
+            && (context.Version >= XPathVersion.V31 || !IsDateTimeStamp(name.LocalName))
         )
         {
             return id;
@@ -506,7 +506,7 @@ internal readonly struct ItemTypeMatcher
 
     // xs:numeric is a predefined union type of XPath 3.1 (2.5.1); before that it is not an in-scope type.
     private static bool IsNumericName(QualifiedName name, XPathStaticContext context) =>
-        context.Version == XPathVersion.V31
+        context.Version >= XPathVersion.V31
         && string.Equals(name.LocalName, "numeric", StringComparison.Ordinal)
         && string.Equals(ExpandTypeNamespace(name, context), XdmTypes.SchemaNamespace, StringComparison.Ordinal);
 

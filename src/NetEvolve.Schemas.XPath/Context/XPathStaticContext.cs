@@ -132,7 +132,7 @@ public sealed class XPathStaticContext
 
     internal List<XPathHostFunction> HostFunctionsNamed(XPathQName name)
     {
-        var version = (XPathVersionMask)(1 << (int)Version);
+        var version = Version.ToMask();
         var found = new List<XPathHostFunction>();
         for (var layer = 0; layer < _layers.Length; layer++)
         {
@@ -151,7 +151,7 @@ public sealed class XPathStaticContext
 
     internal bool TryResolveFunction(XPathQName name, int arity, out XPathHostFunction? function)
     {
-        var version = (XPathVersionMask)(1 << (int)Version);
+        var version = Version.ToMask();
         for (var layer = _layers.Length - 1; layer >= 0; layer--)
         {
             var functions = _layers[layer].Functions;

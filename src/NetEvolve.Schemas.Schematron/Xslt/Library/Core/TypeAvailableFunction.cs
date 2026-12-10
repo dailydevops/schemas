@@ -50,7 +50,7 @@ internal sealed class TypeAvailableFunction : XPathFunction
         var available =
             XdmTypes.TryGet(name.NamespaceName, name.LocalName, out _)
             && (
-                _statics.Version == XPathVersion.V31
+                _statics.Version >= XPathVersion.V31
                 || !string.Equals(name.LocalName, "dateTimeStamp", StringComparison.Ordinal)
             );
         invocation.Result = XdmSequence.Create(XdmItem.FromBoolean(available));

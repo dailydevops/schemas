@@ -12,4 +12,7 @@ public enum XPathVersion
 
     /// <summary>XPath 3.1.</summary>
     V31 = 2,
+
+    /// <summary>XPath 4.0 (draft); behaves as XPath 3.1 for now, the 4.0-only syntax is not yet accepted.</summary>
+    V40 = 3,
 }
