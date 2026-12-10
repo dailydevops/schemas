@@ -290,6 +290,8 @@ internal sealed class CompilationRun
         var restrictImports =
             (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported) == 0;
         _componentResolver.Imports = restrictImports ? imports : null;
+        _componentResolver.AcceptProhibitedAbsentElement =
+            (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement) != 0;
         _context.Imports = restrictImports ? imports : null;
         foreach (var document in documents)
         {
@@ -595,6 +597,11 @@ internal sealed class CompilationRun
             for (var i = 0; i < component.ReferenceCount; i++)
             {
                 var reference = component.GetReference(i);
+                if (_componentResolver.IsProhibitedAbsent(_registry, in reference))
+                {
+                    continue;
+                }
+
                 if (_componentResolver.TryResolve(_registry, in reference, _reporter, out var target))
                 {
                     component.Bind(i, target!);
