@@ -467,7 +467,7 @@ internal sealed class RegionAnalysis
                 continue;
             }
 
-            foreach (var id in _model.NamesOf(target))
+            foreach (var id in _overlap.NamesOf(target))
             {
                 _named.Add(((long)id << 32) | (uint)target);
             }

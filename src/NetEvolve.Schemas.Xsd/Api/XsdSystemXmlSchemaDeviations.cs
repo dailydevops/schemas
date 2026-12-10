@@ -137,4 +137,12 @@ public enum XsdSystemXmlSchemaDeviations
     /// ur-type for a union, so the circularity is not stated as an error (a valid schema by default in XSD 1.0).
     /// </summary>
     RejectCircularUnionMembers = 262144,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a content model in which an element and a member of the substitution group of another
+    /// element of the same model can match the same element name, as <c>System.Xml.Schema</c> does, which compares only the declared
+    /// names of the particles and not their substitution group members (Structures 1.0, 3.8.6 <c>cos-nonambig</c>; a schema error by
+    /// default). Two particles of one declared name stay ambiguous.
+    /// </summary>
+    AcceptSubstitutionGroupAmbiguity = 32768,
 }

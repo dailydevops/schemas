@@ -41,6 +41,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `RejectXml11SchemaDocument` | A schema document that declares XML 1.1 | A schema document with the declaration `version="1.1"` is a schema error, as in the baseline, even where it uses only content that XML 1.0 allows (a deviation from the standard) |
 | `AcceptCircularRedefinition` | A circular definition through a redefinition | Two schema documents that redefine the same component of each other are accepted, as in the baseline: the redefinition that finds the other redefinition as its original is dropped and the remaining redefinition keeps the original component. By default it is a schema error (`src-redefine`, `ct-props-correct.3`) |
 | `RejectCircularUnionMembers` | Unions that name each other as members | Two union types that name each other as member types are a schema error (`cos-no-circular-unions`) under XSD 1.0, as in the baseline. By default the schema builds and each union takes the members of the other that do not lead back (case `ste110`) |
+| `AcceptSubstitutionGroupAmbiguity` | A content model that is ambiguous through a substitution group | An element and a member of the substitution group of another element of the same content model no longer compete for the same element name; the particles compete by their declared names only, as in the baseline. By default it is a schema error (`cos-nonambig`); two particles of one declared name stay ambiguous |
 
 The entries without a switch are follow-up slices of #89 (#2339).
 

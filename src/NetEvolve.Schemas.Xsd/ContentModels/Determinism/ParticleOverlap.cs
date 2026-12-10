@@ -20,9 +20,15 @@ internal sealed class ParticleOverlap
     private readonly CountingAutomaton _model;
     private readonly IWildcard?[] _wildcards;
     private readonly Func<int, XPathQName> _nameOf;
+    private readonly int[]?[]? _ownIds;
     private Dictionary<int, XPathQName>? _names;
 
-    internal ParticleOverlap(CountingAutomaton model, IReadOnlyList<IXsdComponent> terms, Func<int, XPathQName> nameOf)
+    internal ParticleOverlap(
+        CountingAutomaton model,
+        IReadOnlyList<IXsdComponent> terms,
+        Func<int, XPathQName> nameOf,
+        bool ownNamesOnly = false
+    )
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(terms);
@@ -43,8 +49,26 @@ internal sealed class ParticleOverlap
 
                 _wildcards[position] = wildcard;
             }
+            else if (ownNamesOnly)
+            {
+                // Deviation (AcceptSubstitutionGroupAmbiguity): the declared name only, the substitution group members are left out.
+                _ownIds ??= new int[]?[model.PositionCount];
+                foreach (var id in model.NamesOf(position))
+                {
+                    if (nameOf(id).Equals(terms[position].Name))
+                    {
+                        _ownIds[position] = [id];
+                        break;
+                    }
+                }
+            }
         }
     }
+
+    /// <summary>Gets the schema name ids that an element position competes with.</summary>
+    /// <param name="position">The element position.</param>
+    /// <returns>The ids of the declared name and of the substitution group members, or of the declared name alone for a switch.</returns>
+    internal int[] NamesOf(int position) => _ownIds?[position] ?? _model.NamesOf(position);
 
     /// <summary>Determines whether a position is a wildcard.</summary>
     /// <param name="position">The position.</param>
