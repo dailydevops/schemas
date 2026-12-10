@@ -713,13 +713,15 @@ internal sealed partial class XsltModuleLinker
         }
 
         // xsl:output is no component; the serialization declarations are parsed and ignored (#33), so a package may declare it.
-        // An attribute set (the XSLT 3.0 visibility attribute is rejected by the declaration itself), a key, and a decimal format are private to the package: no component, no view.
+        // An attribute set (the XSLT 3.0 visibility attribute is rejected by the declaration itself), a key, a decimal format, and a whitespace declaration are private to the package: no component, no view.
         if (
             XsltElementReader.IsXslt(item.Node, "output")
             || XsltElementReader.IsXslt(item.Node, "character-map")
             || XsltElementReader.IsXslt(item.Node, "attribute-set")
             || XsltElementReader.IsXslt(item.Node, "key")
             || XsltElementReader.IsXslt(item.Node, "decimal-format")
+            || XsltElementReader.IsXslt(item.Node, "strip-space")
+            || XsltElementReader.IsXslt(item.Node, "preserve-space")
         )
         {
             if (_placements.Count >= MaxPlacements)
