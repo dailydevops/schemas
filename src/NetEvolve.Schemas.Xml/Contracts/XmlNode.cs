@@ -104,6 +104,12 @@ public readonly struct XmlNode : IEquatable<XmlNode>
     /// <summary>Gets the document URI, <see langword="null"/> when there is none.</summary>
     public Uri? DocumentUri => _tree!.GetDocumentUri(Index);
 
+    // The base URI as written, without a System.Uri round trip.
+    internal string? BaseUriString => _tree!.GetBaseUriString(Index);
+
+    // The document URI as written, without a System.Uri round trip.
+    internal string? DocumentUriString => _tree!.GetDocumentUriString(Index);
+
     /// <summary>Compares this node with another in document order; nodes of different trees order by <see cref="XmlTree.TreeId"/>.</summary>
     /// <param name="other">The other node.</param>
     /// <returns>Less than zero when this node comes first, zero when both are the same node, greater than zero otherwise.</returns>

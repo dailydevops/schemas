@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Sequence;
 using NetEvolve.Schemas.Xml.Input.Stream;
@@ -46,30 +47,11 @@ public static class XmlDocumentLoader
     /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown.</param>
     /// <returns>The tree.</returns>
     /// <exception cref="XmlParseException">The document is not well formed or exceeds a limit.</exception>
-    public static XmlDocumentTree Load(ReadOnlySpan<char> input, XmlReaderOptions? options = null, Uri? baseUri = null)
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlPipelineReader.CreateForBorrowedChars(options);
-        using var builder = NewBuilder(options, baseUri);
-        XmlReadStatus status;
-        if (options.DtdProcessing || options.XmlId)
-        {
-            var sink = builder;
-            if (options.DtdProcessing)
-            {
-                Track(builder, reader);
-            }
-
-            status = reader.PumpBorrowed(input, ref sink);
-        }
-        else
-        {
-            var sink = new XmlTreeBuilderSink(builder);
-            status = reader.PumpBorrowed(input, ref sink);
-        }
-
-        return Complete(builder, options, status, reader.Diagnostic);
-    }
+    public static XmlDocumentTree Load(
+        ReadOnlySpan<char> input,
+        XmlReaderOptions? options = null,
+        Uri? baseUri = null
+    ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
@@ -77,12 +59,11 @@ public static class XmlDocumentLoader
     /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown.</param>
     /// <returns>The tree.</returns>
     /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
-    public static XmlDocumentTree Load(ReadOnlySpan<byte> input, XmlReaderOptions? options = null, Uri? baseUri = null)
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlPipelineReader.Create(input, options);
-        return Build(reader, options, baseUri);
-    }
+    public static XmlDocumentTree Load(
+        ReadOnlySpan<byte> input,
+        XmlReaderOptions? options = null,
+        Uri? baseUri = null
+    ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from characters in memory.</summary>
     /// <param name="input">The document.</param>
@@ -94,12 +75,7 @@ public static class XmlDocumentLoader
         ReadOnlyMemory<char> input,
         XmlReaderOptions? options = null,
         Uri? baseUri = null
-    )
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
-        return Build(reader, options, baseUri);
-    }
+    ) => LoadFromMemoryWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from bytes in memory; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
@@ -111,12 +87,7 @@ public static class XmlDocumentLoader
         ReadOnlyMemory<byte> input,
         XmlReaderOptions? options = null,
         Uri? baseUri = null
-    )
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
-        return Build(reader, options, baseUri);
-    }
+    ) => LoadFromMemoryWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from a sequence of characters.</summary>
     /// <param name="input">The document.</param>
@@ -128,12 +99,7 @@ public static class XmlDocumentLoader
         ReadOnlySequence<char> input,
         XmlReaderOptions? options = null,
         Uri? baseUri = null
-    )
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlSequenceReader.Create(input, options);
-        return Build(reader, options, baseUri);
-    }
+    ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from a sequence of bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
@@ -145,12 +111,7 @@ public static class XmlDocumentLoader
         ReadOnlySequence<byte> input,
         XmlReaderOptions? options = null,
         Uri? baseUri = null
-    )
-    {
-        options = WithBaseUri(options, baseUri);
-        using var reader = XmlSequenceReader.Create(input, options);
-        return Build(reader, options, baseUri);
-    }
+    ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
     /// <summary>Loads a document from a stream asynchronously; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
@@ -171,7 +132,13 @@ public static class XmlDocumentLoader
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(stream);
 
-        return LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, sync: false, cancellationToken);
+        return LoadCoreAsync(
+            stream,
+            WithBaseUri(options, baseUri),
+            baseUri?.OriginalString,
+            sync: false,
+            cancellationToken
+        );
     }
 
     /// <summary>Loads a document from a stream synchronously; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
@@ -186,11 +153,101 @@ public static class XmlDocumentLoader
     {
         ArgumentNullException.ThrowIfNull(stream);
 
-        var pending = LoadCoreAsync(stream, WithBaseUri(options, baseUri), baseUri, sync: true, CancellationToken.None);
+        var pending = LoadCoreAsync(
+            stream,
+            WithBaseUri(options, baseUri),
+            baseUri?.OriginalString,
+            sync: true,
+            CancellationToken.None
+        );
         Debug.Assert(pending.IsCompleted, "A synchronous load never suspends.");
 #pragma warning disable VSTHRD002 // The task is complete: the synchronous load never suspends.
         return pending.GetAwaiter().GetResult();
 #pragma warning restore VSTHRD002
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadWithSystemId(
+        ReadOnlySpan<char> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlPipelineReader.CreateForBorrowedChars(options);
+        using var builder = NewBuilder(options, systemId);
+        XmlReadStatus status;
+        if (options.DtdProcessing || options.XmlId)
+        {
+            var sink = builder;
+            if (options.DtdProcessing)
+            {
+                Track(builder, reader);
+            }
+
+            status = reader.PumpBorrowed(input, ref sink);
+        }
+        else
+        {
+            var sink = new XmlTreeBuilderSink(builder);
+            status = reader.PumpBorrowed(input, ref sink);
+        }
+
+        return Complete(builder, options, status, reader.Diagnostic);
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadWithSystemId(
+        ReadOnlySpan<byte> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlPipelineReader.Create(input, options);
+        return Build(reader, options, systemId);
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadFromMemoryWithSystemId(
+        ReadOnlyMemory<char> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
+        return Build(reader, options, systemId);
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadFromMemoryWithSystemId(
+        ReadOnlyMemory<byte> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlPipelineReader.CreateFromMemory(input, options);
+        return Build(reader, options, systemId);
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadWithSystemId(
+        ReadOnlySequence<char> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlSequenceReader.Create(input, options);
+        return Build(reader, options, systemId);
+    }
+
+    // The system identifier is carried as a string: System.Uri differs per runtime in length limits and normalization.
+    internal static XmlDocumentTree LoadWithSystemId(
+        ReadOnlySequence<byte> input,
+        XmlReaderOptions options,
+        string? systemId
+    )
+    {
+        using var reader = XmlSequenceReader.Create(input, options);
+        return Build(reader, options, systemId);
     }
 
     // Like LoadFromMemory(ReadOnlyMemory<char>), but the URI is the base URI of the tree only: its document URI stays empty (fn:parse-xml).
@@ -202,10 +259,13 @@ public static class XmlDocumentLoader
     {
         options = WithBaseUri(options, baseUri);
         using var reader = XmlPipelineReader.CreateFromMemory(input, options);
-        return Build(reader, options, null, baseUri);
+        return Build(reader, options, null, baseUri?.OriginalString);
     }
 
     // An absolute base URI is the base of the relative system identifier of the document type declaration.
+    internal static XmlReaderOptions WithSystemId(XmlReaderOptions options, string? systemId) =>
+        UriReference.IsAbsolute(systemId) ? options.WithBaseUri(systemId) : options;
+
     internal static XmlReaderOptions WithBaseUri(XmlReaderOptions? options, Uri? baseUri)
     {
         options ??= XmlReaderOptions.Default;
@@ -215,7 +275,7 @@ public static class XmlDocumentLoader
     private static async ValueTask<XmlDocumentTree> LoadCoreAsync(
         System.IO.Stream stream,
         XmlReaderOptions options,
-        Uri? baseUri,
+        string? baseUri,
         bool sync,
         CancellationToken cancellationToken
     )
@@ -260,13 +320,13 @@ public static class XmlDocumentLoader
     private static XmlDocumentTree Build<TReader>(
         TReader reader,
         XmlReaderOptions options,
-        Uri? baseUri,
-        Uri? onlyBaseUri = null
+        string? systemId,
+        string? onlyBaseUri = null
     )
         where TReader : IXmlReader
     {
-        using var builder = NewBuilder(options, baseUri);
-        builder.BaseUri = onlyBaseUri;
+        using var builder = NewBuilder(options, systemId);
+        builder.BaseUriString = onlyBaseUri;
         XmlReadStatus status;
         if (options.DtdProcessing || options.XmlId)
         {
@@ -289,7 +349,7 @@ public static class XmlDocumentLoader
     }
 
     // A table of the options is shared and stays open; without one the document owns a table of the configured size.
-    private static XmlTreeBuilder NewBuilder(XmlReaderOptions options, Uri? baseUri) =>
+    private static XmlTreeBuilder NewBuilder(XmlReaderOptions options, string? baseUri) =>
         new(options.NameTable ?? new SpanInterningNameTable(options.Limits.MaxDistinctNames), baseUri)
         {
             MaxNamespaceRows = options.Limits.MaxNodeCount,

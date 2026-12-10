@@ -28,10 +28,10 @@ internal class DocumentUriFunction : NodeFunction
         if (
             TryGetNode(ref invocation, 0, out var node)
             && node.Kind == XdmNodeKind.Document
-            && node.Node.DocumentUri is { } uri
+            && node.Node.DocumentUriString is { } uri
         )
         {
-            invocation.Result = XdmSequence.Create(XdmItem.FromAnyUri(uri.OriginalString));
+            invocation.Result = XdmSequence.Create(XdmItem.FromAnyUri(uri));
         }
 
         return XPathEvaluationStatus.Ok;

@@ -195,10 +195,14 @@ internal sealed class DocumentPool
             return null;
         }
 
-        var documentUri = UriReference.TryCreateAbsolute(result.SystemId ?? absolute);
+        var documentUri = UriReference.AbsoluteOrNull(result.SystemId ?? absolute);
         try
         {
-            return XmlDocumentLoader.LoadFromMemory(content, options, documentUri);
+            return XmlDocumentLoader.LoadFromMemoryWithSystemId(
+                content,
+                XmlDocumentLoader.WithSystemId(options, documentUri),
+                documentUri
+            );
         }
         catch (XmlParseException)
         {
