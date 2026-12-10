@@ -441,4 +441,27 @@ public class DtdValidationStepContractTests
         await Assert.That(typeof(ValidationElement).GetConstructors()).IsNotEmpty();
         await Assert.That(typeof(DtdValidationContext).GetConstructors()).IsNotEmpty();
     }
+
+    [Test]
+    public async Task Report_AtTheIssueCap_KeepsTheResultAndAllocatesNothingPerDroppedIssue()
+    {
+        var issues = new ValidationIssueCollector(ValidationLimits.Default.WithMaxIssues(1));
+        var context = DtdContractFixture.Context(issues);
+        var location = context.Locate(Position);
+        context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "kept");
+        context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "dropped"); // warm up
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1_000; i++)
+        {
+            context.Report(DtdValidityCodes.XML5004, IssueSeverity.Error, location, "dropped");
+        }
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        var result = issues.ToResult();
+        await Assert.That(allocated).IsLessThan(1_000L);
+        await Assert.That(result.Issues.Count).IsEqualTo(1);
+        await Assert.That(result.IsTruncated).IsTrue();
+        await Assert.That(result.IsValid).IsFalse();
+    }
 }

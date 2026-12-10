@@ -89,6 +89,11 @@ public sealed class DtdValidationContext
         ArgumentNullException.ThrowIfNull(code);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)severity, (int)IssueSeverity.Error);
 
+        if (_issues.TryDrop(severity))
+        {
+            return;
+        }
+
         var message = argument is null ? code.Message : $"{code.Message} ({argument})";
         _issues.Add(new ValidationIssue(code.Code, severity, message, OrDocumentType(location), code.Name));
     }
