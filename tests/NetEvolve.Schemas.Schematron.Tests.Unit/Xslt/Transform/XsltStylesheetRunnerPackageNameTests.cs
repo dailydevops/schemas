@@ -294,15 +294,13 @@ public class XsltStylesheetRunnerPackageNameTests
     }
 
     [Test]
-    public async Task AddXPathTransformProvider_WithAFactory_NullFactory_Throws()
-    {
+    public async Task AddXPathTransformProvider_WithAFactory_NullFactory_Throws() =>
         _ = await Assert
             .That(() =>
                 new ServiceCollection().AddXPathTransformProvider((Func<IServiceProvider, IXsltPackageResolver?>)null!)
             )
             .Throws<ArgumentNullException>()
             .WithParameterName("packageResolver");
-    }
 
     private sealed class Adapter(IResourceResolver inner) : IXPathResourceResolver
     {
