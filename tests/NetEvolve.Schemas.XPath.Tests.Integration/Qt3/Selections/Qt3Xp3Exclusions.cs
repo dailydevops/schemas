@@ -28,7 +28,6 @@ internal static class Qt3Xp3Exclusions
     // The cases that still fail with the XSLT runner of the Schematron package; the open options are tracked in #2348.
     private static readonly string[] OpenTransformCases =
     [
-        "fn-function-lookup/fn-function-lookup-766b",
         "fn-transform/fn-transform-84",
         "fn-transform/fn-transform-901",
     ];
@@ -70,6 +69,11 @@ internal static class Qt3Xp3Exclusions
             "a default language other than the default of the engine",
             "DEF-69",
             81
+        ),
+        new(
+            Qt3ExclusionKind.Dependency,
+            $"{Feature}fn-transform-XSLT",
+            "a case for a processor without XSLT; fn:transform of the runner supports it"
         ),
         new(
             Qt3ExclusionKind.Dependency,
@@ -143,7 +147,7 @@ internal static class Qt3Xp3Exclusions
     /// <param name="dependency">The dependency of a test set or a case.</param>
     /// <returns>
     /// <see langword="true"/> when the case needs what the entry excludes: a satisfied dependency with the type and the value of the
-    /// key (for <c>unicode-normalization-form</c> and <c>fn-transform-XSLT30</c> an unsatisfied one), where <c>xml-version</c> matches when every version is 1.1 and <c>xsd-version</c> when 1.0 is not one of them.
+    /// key (for <c>unicode-normalization-form</c>, <c>fn-transform-XSLT</c>, and <c>fn-transform-XSLT30</c> an unsatisfied one), where <c>xml-version</c> matches when every version is 1.1 and <c>xsd-version</c> when 1.0 is not one of them.
     /// </returns>
     public static bool Matches(Qt3ExclusionEntry entry, Qt3Dependency dependency)
     {
@@ -165,9 +169,9 @@ internal static class Qt3Xp3Exclusions
             return !dependency.Satisfied && string.Equals(dependency.Value, value, StringComparison.Ordinal);
         }
 
-        if (dependency.Type == "feature" && value == "fn-transform-XSLT30")
+        if (dependency.Type == "feature" && value is "fn-transform-XSLT" or "fn-transform-XSLT30")
         {
-            // fn:transform supports XSLT 3.0, so only a case written for a processor without it is not applicable.
+            // fn:transform supports XSLT 3.0, so only a case written for a processor without XSLT or XSLT 3.0 is not applicable.
             return !dependency.Satisfied && string.Equals(dependency.Value, value, StringComparison.Ordinal);
         }
 
