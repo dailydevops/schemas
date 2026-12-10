@@ -36,6 +36,9 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         StringComparer.Ordinal
     );
 
+    /// <summary>Gets or sets the owner of the package whose declaration compiles, empty for the stylesheet: the sets are looked up under it.</summary>
+    internal string Owner { get; set; } = string.Empty;
+
     internal XsltAttributeSets(XsltAttributeSetTable table, XsltAttributeCompiler? compile)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -66,7 +69,7 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         var active = new HashSet<string>(StringComparer.Ordinal);
         if (own is not null)
         {
-            _ = active.Add(own);
+            _ = active.Add(XsltAttributeSetTable.OwnerKey(Owner, own));
         }
 
         // The sets that failed in this call: a diamond reaches one failing set on many paths, and each would walk it again.
@@ -118,7 +121,9 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         var ok = true;
         foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
-            if (!XsltAttributeSetTable.TryKey(instruction, token, out var key))
+            var resolved = XsltAttributeSetTable.TryKey(instruction, token, out var key);
+            key = XsltAttributeSetTable.OwnerKey(Owner, key);
+            if (!resolved)
             {
                 XsltProblems.Report(
                     problems,
