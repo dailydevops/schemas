@@ -808,6 +808,33 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
+    public async Task AttributeSetOfAPackage_AfterTheLimitOfPlacements_IsAnError()
+    {
+        // 1,000 imports of a, which imports c 1,000 times: exactly the limit of placements, so the attribute set has no room left.
+        var builder = Builder(
+            "true()",
+            string.Concat(Enumerable.Repeat("<xsl:import href=\"file:///a.xsl\"/>", 1_000)) + Use(Lib),
+            out var packages,
+            out var files,
+            (Lib, "1.0", AttributeSetOf("pkg"))
+        );
+        static byte[] sheet(string body) =>
+            Encoding.UTF8.GetBytes($"<xsl:stylesheet version=\"3.0\" {Xsl}>{body}</xsl:stylesheet>");
+        _ = files
+            .Add(
+                "file:///a.xsl",
+                sheet(string.Concat(Enumerable.Repeat("<xsl:import href=\"file:///c.xsl\"/>", 1_000)))
+            )
+            .Add("file:///c.xsl", sheet("<xsl:variable name=\"v\" select=\"1\"/>"));
+
+        var failure = Capture(() => _ = builder.WithResolver(files).WithPackageResolver(packages).BuildNow());
+
+        await Assert
+            .That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ExternalResourceLimitExceeded))
+            .IsTrue();
+    }
+
+    [Test]
     public async Task PackageDocument_IsNotAStylesheetModule()
     {
         var builder = Builder("true()", "<xsl:include href=\"pkg0.xsl\"/>", out _, out var files, PublicAndPrivate);
