@@ -1489,6 +1489,27 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task GlobalContextItem_WithXsltVersion3_IsHonored()
+    {
+        var document = XmlDocumentLoader.Load("<dummy/>".AsSpan()).Document;
+        var element = XdmItem.FromNode(new XPathNode(document.FirstChild));
+
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:variable name=\"v\" select=\".\"/><xsl:template match=\".\"><xsl:value-of select=\"$v instance of element()\"/></xsl:template>"
+                    ),
+                    null,
+                    ("source-node", element),
+                    ("global-context-item", element),
+                    ("xslt-version", XdmItem.FromDecimal(XsdDecimal.Parse("3.0").Value))
+                )
+            )
+            .IsEqualTo("true");
+    }
+
+    [Test]
     public async Task GlobalContextItem_NotANode_FailsWithFoxt0002()
     {
         using var context = new XPathEvaluationContext();
