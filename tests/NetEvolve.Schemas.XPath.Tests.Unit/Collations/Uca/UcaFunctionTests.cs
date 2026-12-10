@@ -30,6 +30,16 @@ public class UcaFunctionTests
     [Arguments("deep-equal(('a', 'É'), ('A', 'f'), " + Uca + ")", "boolean:False")]
     [Arguments("max(('a', 'B', 'c'), " + Uca + ")", "string:c")]
     [Arguments("min(('b', 'A', 'c'), " + Uca + ")", "string:A")]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=secondary')", "integer:0")]
+    [Arguments("compare('e', 'é', 'http://www.w3.org/2013/collation/UCA?strength=secondary')", "integer:-1")]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary')", "integer:-1")]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA')", "integer:-1")]
+    [Arguments("compare('A', 'á', 'http://www.w3.org/2013/collation/UCA')", "integer:-1")]
+    [Arguments("count(distinct-values(('a', 'A', 'á', 'a'), 'http://www.w3.org/2013/collation/UCA'))", "integer:3")]
+    [Arguments(
+        "count(distinct-values(('a', 'A', 'á', 'a'), 'http://www.w3.org/2013/collation/UCA?strength=secondary'))",
+        "integer:2"
+    )]
     [Arguments("'a' = 'A'", "boolean:False")]
     public async Task Expression_UsesTheUnicodeCollation(
         string expression,
@@ -43,7 +53,11 @@ public class UcaFunctionTests
     }
 
     [Test]
-    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary')", "FOCH0002")]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary')", "FOCH0002")]
+    [Arguments(
+        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary;caseFirst=upper')",
+        "FOCH0002"
+    )]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?lang=de;strength=primary')", "FOCH0002")]
     [Arguments("contains('tattoo', 't', " + Uca + ")", "FOCH0004")]
     [Arguments("starts-with('tattoo', 't', " + Uca + ")", "FOCH0004")]

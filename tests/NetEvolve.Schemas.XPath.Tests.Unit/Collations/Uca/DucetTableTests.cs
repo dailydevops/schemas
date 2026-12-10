@@ -60,6 +60,22 @@ public class DucetTableTests
     }
 
     [Test]
+    public async Task SecondaryAndTertiaryAt_CaseIsATertiaryDifferenceAndAccentsASecondaryOne()
+    {
+        var table = DucetTable.Shared;
+        _ = table.TryGetElements('a', out var lower, out _);
+        _ = table.TryGetElements('A', out var upper, out _);
+        _ = table.TryGetElements('é', out var accented, out _);
+        _ = table.TryGetElements(0x0301, out var acute, out _);
+
+        await Assert.That(table.SecondaryAt(lower)).IsEqualTo(table.SecondaryAt(upper));
+        await Assert.That(table.TertiaryAt(lower)).IsLessThan(table.TertiaryAt(upper));
+        await Assert.That(table.SecondaryAt(lower)).IsNotEqualTo(0);
+        await Assert.That(table.SecondaryAt(accented + 1)).IsEqualTo(table.SecondaryAt(acute));
+        await Assert.That(table.SecondaryAt(acute)).IsGreaterThan(table.SecondaryAt(lower));
+    }
+
+    [Test]
     public async Task TryGetElements_ScriptsFollowTheDucetOrder()
     {
         var table = DucetTable.Shared;

@@ -12,8 +12,8 @@ using System.IO.Compression;
 /// Unicode collation through <see cref="Shared"/>: a process that never names one pays nothing, not even a type load of the data.
 /// </summary>
 /// <remarks>
-/// This slice reads the header and the primary section; the secondary, tertiary, and contraction sections stay compressed and are skipped,
-/// so they cost neither time nor memory until a later slice needs them. Immutable and thread-safe once loaded.
+/// This slice reads the header and the primary, secondary, and tertiary sections; the contraction section stays compressed and is skipped,
+/// so it costs neither time nor memory until a later slice needs it. Immutable and thread-safe once loaded.
 /// </remarks>
 internal sealed class DucetTable
 {
@@ -30,6 +30,8 @@ internal sealed class DucetTable
     private readonly int[] _codePoints;
     private readonly int[] _starts;
     private readonly int[] _weights;
+    private readonly int[] _secondary;
+    private readonly byte[] _tertiary;
     private readonly int[] _bmp;
     private readonly int _firstSupplementary;
     private readonly int[] _rangeStarts;
@@ -42,6 +44,8 @@ internal sealed class DucetTable
         int[] codePoints,
         int[] starts,
         int[] weights,
+        int[] secondary,
+        byte[] tertiary,
         int[] rangeStarts,
         int[] rangeEnds,
         int[] rangeBases
@@ -52,6 +56,8 @@ internal sealed class DucetTable
         _codePoints = codePoints;
         _starts = starts;
         _weights = weights;
+        _secondary = secondary;
+        _tertiary = tertiary;
         _rangeStarts = rangeStarts;
         _rangeEnds = rangeEnds;
         _rangeBases = rangeBases;
@@ -141,10 +147,26 @@ internal sealed class DucetTable
     /// <returns>The primary weight.</returns>
     public int PrimaryAt(int index) => _weights[index] >> 1;
 
+    /// <summary>Gets the secondary weight of an element; zero when the element is ignorable at the secondary level.</summary>
+    /// <param name="index">The index of the element.</param>
+    /// <returns>The secondary weight.</returns>
+    public int SecondaryAt(int index) => _secondary[index];
+
+    /// <summary>Gets the tertiary weight of an element; zero when the element is ignorable at the tertiary level.</summary>
+    /// <param name="index">The index of the element.</param>
+    /// <returns>The tertiary weight.</returns>
+    public int TertiaryAt(int index) => _tertiary[index];
+
     /// <summary>Tells whether an element is a variable element (space, punctuation, symbol).</summary>
     /// <param name="index">The index of the element.</param>
     /// <returns><see langword="true"/> for a variable element.</returns>
     public bool IsVariableAt(int index) => (_weights[index] & 1) != 0;
+
+    /// <summary>The secondary weight of the first element of an implicit weight (UTS #10, 10.1.3); the second element has none.</summary>
+    internal const int ImplicitSecondary = 0x20;
+
+    /// <summary>The tertiary weight of the first element of an implicit weight (UTS #10, 10.1.3); the second element has none.</summary>
+    internal const int ImplicitTertiary = 0x02;
 
     /// <summary>Computes the implicit primary weights of a code point without an entry (UTS #10, 10.1.3): a range of the data file gets one weight and the offset, any other code point gets the weights of the unassigned range.</summary>
     /// <param name="codePoint">The code point.</param>
@@ -230,19 +252,36 @@ internal sealed class DucetTable
         }
 
         starts[entryCount] = weights.Count;
+
+        var secondaryData = Inflate(reader);
+        var secondary = new int[weights.Count];
+        position = 0;
+        for (var i = 0; i < secondary.Length; i++)
+        {
+            secondary[i] = ReadVarint(secondaryData, ref position);
+        }
+
+        var tertiary = Inflate(reader);
+        if (tertiary.Length != weights.Count)
+        {
+            throw new InvalidDataException("The collation table has a tertiary section of the wrong length.");
+        }
+
         return new DucetTable(
             version,
             contractionCount,
             codePoints,
             starts,
             weights.ToArray(),
+            secondary,
+            tertiary,
             rangeStarts,
             rangeEnds,
             rangeBases
         );
     }
 
-    // The secondary, tertiary, and contraction sections are skipped by their packed length.
+    // The contraction section is skipped by not reading it.
     private static byte[] Inflate(BinaryReader reader)
     {
         var rawLength = reader.ReadInt32();
