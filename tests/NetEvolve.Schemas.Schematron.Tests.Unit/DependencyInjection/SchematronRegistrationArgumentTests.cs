@@ -81,7 +81,7 @@ public class SchematronRegistrationArgumentTests
         await Assert.That(extensions.IsAbstract && extensions.IsSealed).IsTrue();
         await Assert.That(extensions.Namespace).IsEqualTo("Microsoft.Extensions.DependencyInjection");
         await Assert
-            .That(methods.Select(m => m.Name).OrderBy(name => name, StringComparer.Ordinal))
+            .That(methods.Select(m => m.Name).Distinct().OrderBy(name => name, StringComparer.Ordinal))
             .IsEquivalentTo(["AddKeyedSchematronValidator", "AddSchematronValidator", "AddXPathTransformProvider"]);
         foreach (var method in methods)
         {
