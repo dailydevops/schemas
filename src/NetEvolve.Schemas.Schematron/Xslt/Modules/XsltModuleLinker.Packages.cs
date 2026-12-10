@@ -51,7 +51,21 @@ internal sealed partial class XsltModuleLinker
     private readonly HashSet<string> _activePackages = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<XsltVisibleComponent>> _views = new(StringComparer.Ordinal);
 
-    private XsltPackageViews? Views => _views.Count == 0 ? null : new XsltPackageViews(_views);
+    // The globals that each owner reads by name: the planner key of each, and the name the owner writes for it (#2344).
+    private readonly Dictionary<string, Dictionary<string, string>> _globalViews = new(StringComparer.Ordinal);
+
+    private XsltPackageViews? Views => _views.Count == 0 ? null : new XsltPackageViews(_views, _globalViews);
+
+    private Dictionary<string, string> GlobalViewOf(string owner)
+    {
+        if (!_globalViews.TryGetValue(owner, out var view))
+        {
+            view = new Dictionary<string, string>(StringComparer.Ordinal);
+            _globalViews.Add(owner, view);
+        }
+
+        return view;
+    }
 
     // A used package: the components it declares and accepts, keyed for the lookup of an xsl:accept and an xsl:expose.
     private sealed class Package
@@ -119,12 +133,20 @@ internal sealed partial class XsltModuleLinker
         foreach (var component in accepted)
         {
             AddToView(view, component, element, systemId);
+            if (component.Kind == XsltComponentKind.Variable)
+            {
+                GlobalViewOf(owner)[XsltPackageViews.GlobalKey(component.Owner, component.Name)] = VariableKey.Of(
+                    component.Name.NamespaceName,
+                    component.Name.LocalName
+                );
+            }
+
             if (into is not null && !into.Components.ContainsKey(component.Key))
             {
                 into.Components.Add(
                     component.Key,
                     new XsltPackageComponent(
-                        component.IsFunction,
+                        component.Kind,
                         component.Name,
                         component.Arity,
                         component.Owner,
@@ -208,7 +230,7 @@ internal sealed partial class XsltModuleLinker
             {
                 Report(
                     SchematronDiagnosticCodes.AttributeInvalid,
-                    $"XTSE3040: the abstract {(component.IsFunction ? "function" : "template")} '{component.Name.LocalName}' is not overridden by the xsl:use-package.",
+                    $"XTSE3040: the abstract {KindName(component.Kind)} '{component.Name.LocalName}' is not overridden by the xsl:use-package.",
                     use,
                     systemId
                 );
@@ -234,23 +256,16 @@ internal sealed partial class XsltModuleLinker
         HashSet<string> done
     )
     {
-        var function = XsltElementReader.IsXslt(item.Node, "function");
-        if (
-            !function
-            && (
-                !XsltElementReader.IsXslt(item.Node, "template")
-                || XsltElementReader.TryGetAttribute(item, "match", out _)
-            )
-        )
+        if (KindOf(item) is not { } kind)
         {
             return ReportUnsupported(
                 item,
                 systemId,
-                "An xsl:override may only hold xsl:function and named xsl:template declarations in this version."
+                "An xsl:override may only hold xsl:function, named xsl:template, xsl:variable, and xsl:param declarations in this version."
             );
         }
 
-        if (!TryReadComponent(item, function, out var signature))
+        if (!TryReadComponent(item, kind, out var signature))
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
@@ -261,7 +276,7 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
-        var key = XsltPackageComponent.KeyOf(function, signature.Name, signature.Arity);
+        var key = XsltPackageComponent.KeyOf(kind, signature.Name, signature.Arity);
         AcceptedComponent? target = null;
         foreach (var component in accepted)
         {
@@ -304,22 +319,27 @@ internal sealed partial class XsltModuleLinker
 
         target.Visibility = XsltVisibility.Public;
         _ = _overridden.Add(target.Owner);
-        MoveOriginal(target.Owner, function, key);
+        // A variable has no xsl:original: the replaced declaration stays in place and loses to the override on the import precedence.
+        if (kind != XsltComponentKind.Variable)
+        {
+            MoveOriginal(target.Owner, kind, key);
+        }
+
         _placements.Add(new Placement(item, systemId, level, target.Owner));
         return true;
     }
 
     // The declaration that an override replaces moves to the owner of the originals of its package, where only xsl:original reaches it (#2344).
-    private void MoveOriginal(string owner, bool function, string key)
+    private void MoveOriginal(string owner, XsltComponentKind kind, string key)
     {
         for (var i = 0; i < _placements.Count; i++)
         {
             var placement = _placements[i];
             if (
                 string.Equals(placement.Owner, owner, StringComparison.Ordinal)
-                && XsltElementReader.IsXslt(placement.Element.Node, function ? "function" : "template")
-                && TryReadComponent(placement.Element, function, out var found)
-                && XsltPackageComponent.KeyOf(function, found.Name, found.Arity) == key
+                && KindOf(placement.Element) == kind
+                && TryReadComponent(placement.Element, kind, out var found)
+                && XsltPackageComponent.KeyOf(kind, found.Name, found.Arity) == key
             )
             {
                 _placements[i] = new Placement(
@@ -351,10 +371,13 @@ internal sealed partial class XsltModuleLinker
                     continue;
                 }
 
-                var function = XsltElementReader.IsXslt(placement.Element.Node, "function");
-                if (TryReadComponent(placement.Element, function, out var found))
+                if (
+                    KindOf(placement.Element) is { } kind
+                    && kind != XsltComponentKind.Variable
+                    && TryReadComponent(placement.Element, kind, out var found)
+                )
                 {
-                    view.Add(new XsltVisibleComponent(function, found.Name, found.Arity, owner));
+                    view.Add(new XsltVisibleComponent(kind, found.Name, found.Arity, owner));
                 }
             }
 
@@ -372,7 +395,7 @@ internal sealed partial class XsltModuleLinker
         foreach (var known in view)
         {
             if (
-                known.IsFunction == component.IsFunction
+                known.Kind == component.Kind
                 && known.Name == component.Name
                 && (!known.IsFunction || known.Arity == component.Arity)
             )
@@ -381,7 +404,7 @@ internal sealed partial class XsltModuleLinker
                 {
                     Report(
                         SchematronDiagnosticCodes.LetDuplicate,
-                        $"The {(component.IsFunction ? "function" : "template")} '{component.Name.LocalName}' is accepted from two packages.",
+                        $"The {KindName(component.Kind)} '{component.Name.LocalName}' is accepted from two packages.",
                         element,
                         systemId
                     );
@@ -391,7 +414,7 @@ internal sealed partial class XsltModuleLinker
             }
         }
 
-        view.Add(new XsltVisibleComponent(component.IsFunction, component.Name, component.Arity, component.Owner));
+        view.Add(new XsltVisibleComponent(component.Kind, component.Name, component.Arity, component.Owner));
     }
 
     private bool TryReadUseChildren(
@@ -688,32 +711,41 @@ internal sealed partial class XsltModuleLinker
             return true;
         }
 
-        var function = XsltElementReader.IsXslt(item.Node, "function");
-        if (!function && !XsltElementReader.IsXslt(item.Node, "template"))
+        if (KindOf(item) is not { } kind)
         {
             return ReportUnsupported(
                 item,
                 systemId,
-                $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions and named templates."
+                XsltElementReader.IsXslt(item.Node, "template")
+                    ? "An xsl:template with a match pattern in a used package is not supported: a package may only declare named templates."
+                    : $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions, named templates, variables, and parameters."
             );
         }
 
-        if (!function && XsltElementReader.TryGetAttribute(item, "match", out _))
+        var isVariable = kind == XsltComponentKind.Variable;
+        if (
+            isVariable
+            && XsltElementReader.IsXslt(item.Node, "param")
+            && XsltElementReader.TryGetAttribute(item, "required", out var required)
+            && required.Trim() is "yes" or "true" or "1"
+        )
         {
             return ReportUnsupported(
                 item,
                 systemId,
-                "An xsl:template with a match pattern in a used package is not supported: a package may only declare named templates."
+                "A required xsl:param in a used package is not supported: the caller of the package has no way to give it a value."
             );
         }
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
         var isAbstract = visibility == XsltVisibility.Abstract;
-        if (isAbstract && HasBody(item))
+        if (isAbstract && (HasBody(item) || (isVariable && XsltElementReader.TryGetAttribute(item, "select", out _))))
         {
             Report(
                 SchematronDiagnosticCodes.ElementMisplaced,
-                $"An abstract {Describe(item)} may only have xsl:param children.",
+                isVariable
+                    ? $"An abstract {Describe(item)} has neither a select attribute nor content."
+                    : $"An abstract {Describe(item)} may only have xsl:param children.",
                 item,
                 systemId,
                 StructureConstraint
@@ -721,15 +753,23 @@ internal sealed partial class XsltModuleLinker
             ok = false;
         }
 
-        if (TryReadComponent(item, function, out var component))
+        if (TryReadComponent(item, kind, out var component))
         {
-            var key = XsltPackageComponent.KeyOf(function, component.Name, component.Arity);
+            var key = XsltPackageComponent.KeyOf(kind, component.Name, component.Arity);
+            if (isVariable)
+            {
+                GlobalViewOf(systemId)[XsltPackageViews.GlobalKey(systemId, component.Name)] = VariableKey.Of(
+                    component.Name.NamespaceName,
+                    component.Name.LocalName
+                );
+            }
+
             if (!package.Components.ContainsKey(key))
             {
                 package.Components.Add(
                     key,
                     new XsltPackageComponent(
-                        function,
+                        kind,
                         component.Name,
                         component.Arity,
                         systemId,
@@ -773,10 +813,10 @@ internal sealed partial class XsltModuleLinker
         return false;
     }
 
-    private bool TryReadComponent(XPathNode item, bool function, out (XPathQName Name, int Arity) component)
+    private bool TryReadComponent(XPathNode item, XsltComponentKind kind, out (XPathQName Name, int Arity) component)
     {
         component = default;
-        if (function)
+        if (kind == XsltComponentKind.Function)
         {
             if (!XsltFunctionInstruction.TryReadSignature(item, _namespaces, out var functionName, out var arity))
             {
@@ -848,14 +888,16 @@ internal sealed partial class XsltModuleLinker
     {
         internal AcceptedComponent(XsltPackageComponent component, XsltVisibility visibility)
         {
-            IsFunction = component.IsFunction;
+            Kind = component.Kind;
             Name = component.Name;
             Arity = component.Arity;
             Owner = component.Owner;
             Visibility = visibility;
         }
 
-        internal bool IsFunction { get; }
+        internal XsltComponentKind Kind { get; }
+
+        internal bool IsFunction => Kind == XsltComponentKind.Function;
 
         internal XPathQName Name { get; }
 
@@ -865,7 +907,7 @@ internal sealed partial class XsltModuleLinker
 
         internal XsltVisibility Visibility { get; set; }
 
-        internal string Key => XsltPackageComponent.KeyOf(IsFunction, Name, Arity);
+        internal string Key => XsltPackageComponent.KeyOf(Kind, Name, Arity);
     }
 
     // The components of the package that the using module can reach: the exported ones, narrowed by the xsl:accept elements in document order.
@@ -1106,7 +1148,37 @@ internal sealed partial class XsltModuleLinker
         return false;
     }
 
-    // A package of this slice has functions and named templates only; the other kinds select nothing.
+    // The attribute sets and the modes of a package are not supported, so those kinds select nothing.
     private static bool Selects(string kind, XsltPackageComponent component) =>
-        kind == "*" || (kind == "function" && component.IsFunction) || (kind == "template" && !component.IsFunction);
+        kind == "*"
+        || (kind == "function" && component.Kind == XsltComponentKind.Function)
+        || (kind == "template" && component.Kind == XsltComponentKind.Template)
+        || (kind == "variable" && component.Kind == XsltComponentKind.Variable);
+
+    private static string KindName(XsltComponentKind kind) =>
+        kind switch
+        {
+            XsltComponentKind.Function => "function",
+            XsltComponentKind.Template => "template",
+            _ => "variable",
+        };
+
+    // The kind of a declaration that a package or an xsl:override may hold, or null for any other declaration.
+    private static XsltComponentKind? KindOf(XPathNode item)
+    {
+        if (XsltElementReader.IsXslt(item.Node, "function"))
+        {
+            return XsltComponentKind.Function;
+        }
+
+        if (XsltElementReader.IsXslt(item.Node, "variable") || XsltElementReader.IsXslt(item.Node, "param"))
+        {
+            return XsltComponentKind.Variable;
+        }
+
+        return
+            XsltElementReader.IsXslt(item.Node, "template") && !XsltElementReader.TryGetAttribute(item, "match", out _)
+            ? XsltComponentKind.Template
+            : null;
+    }
 }

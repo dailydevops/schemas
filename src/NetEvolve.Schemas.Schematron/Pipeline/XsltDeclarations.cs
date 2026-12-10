@@ -32,7 +32,9 @@ internal sealed class XsltDeclarations
     private readonly Dictionary<string, XsltTemplateSignatures> _ownerTemplates = new(StringComparer.Ordinal);
     private IQueryBinding _binding;
     private readonly IXsltInstructionRegistry _registry;
-    private readonly IReadOnlyList<string> _variableNames;
+    private IReadOnlyList<string> _variableNames;
+    private readonly ScopePlan? _plan;
+    private readonly Dictionary<string, IReadOnlyList<string>> _ownerNames = new(StringComparer.Ordinal);
     private readonly XsltAttributeSets? _attributeSets;
     private readonly XsltStaticValues? _statics;
 
@@ -46,7 +48,8 @@ internal sealed class XsltDeclarations
         XsltNamespaceAliasTable aliases,
         XsltModuleSet? modules = null,
         XsltStaticValues? statics = null,
-        IXsltInstructionRegistry? registry = null
+        IXsltInstructionRegistry? registry = null,
+        ScopePlan? plan = null
     )
     {
         _statics = statics ?? modules?.Statics;
@@ -56,6 +59,7 @@ internal sealed class XsltDeclarations
         _binding = binding;
         _registry = registry ?? XsltRegistryCatalog.Shared.Default;
         _variableNames = variableNames;
+        _plan = plan;
         _templates = modules is null
             ? XsltTemplateSignatures.Empty
             : XsltTemplateSignatures.Create(modules, schema.Namespaces);
@@ -429,7 +433,7 @@ internal sealed class XsltDeclarations
             names.Add(string.Empty);
         }
 
-        var step = new XsltDeclarations(schema, binding, names, AliasesOf(modules), modules, null, registry);
+        var step = new XsltDeclarations(schema, binding, names, AliasesOf(modules), modules, null, registry, plan);
         var ok = XsltModuleCompiler.TryCompile(
             Select(modules, functions: true),
             step._registry,
@@ -501,13 +505,11 @@ internal sealed class XsltDeclarations
                 names.Add(string.Empty);
             }
 
-            var step = new XsltDeclarations(schema, binding, names, aliases, modules, null, registry);
+            var step = new XsltDeclarations(schema, binding, names, aliases, modules, null, registry, plan);
             var instruction = new ContentInstruction(slot);
             var compiled = step.Compile(
-                declaration.Element,
+                declaration,
                 instruction,
-                step.Scope(declaration.Element),
-                declaration.SystemId,
                 new XsltModuleProblemSink(problems, declaration.SystemId)
             );
             if (compiled is null || instruction.Content is not { } content)
@@ -775,6 +777,8 @@ internal sealed class XsltDeclarations
         }
 
         _templates = signatures;
+        var names = _variableNames;
+        _variableNames = NamesOf(declaration.Owner);
         try
         {
             return Compile(
@@ -789,7 +793,43 @@ internal sealed class XsltDeclarations
         {
             _binding = binding;
             _templates = templates;
+            _variableNames = names;
         }
+    }
+
+    // The slots of the global variables that an owner of a package reads (#2344): the ones it declared or accepted, under the names it
+    // writes for them; every other slot, also that of a variable of the principal module, stays hidden.
+    private IReadOnlyList<string> NamesOf(string owner)
+    {
+        if (_plan is null)
+        {
+            return _variableNames;
+        }
+
+        if (!_ownerNames.TryGetValue(owner, out var names))
+        {
+            var visible = new string[_variableNames.Count];
+            for (var i = 0; i < visible.Length; i++)
+            {
+                visible[i] = string.Empty;
+            }
+
+            if (_modules?.Packages?.GlobalNamesOf(owner) is { } view)
+            {
+                foreach (var global in _plan.Globals)
+                {
+                    if (global.Slot < visible.Length && view.TryGetValue(global.Name, out var written))
+                    {
+                        visible[global.Slot] = written;
+                    }
+                }
+            }
+
+            names = visible;
+            _ownerNames.Add(owner, names);
+        }
+
+        return names;
     }
 
     private XsltExecutable? Compile(
