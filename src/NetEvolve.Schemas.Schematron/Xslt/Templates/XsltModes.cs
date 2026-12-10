@@ -5,7 +5,9 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
 /// The mode names of XSLT 2.0 section 6.5 and XSLT 3.0 section 6.6: a mode is identified by a key, the token <see cref="Default"/> for the
@@ -29,6 +31,46 @@ internal static class XsltModes
     /// <returns>The key.</returns>
     internal static string KeyOf(XPathQName name) =>
         name.NamespaceName.Length == 0 ? name.LocalName : $"{{{name.NamespaceName}}}{name.LocalName}";
+
+    /// <summary>
+    /// Gets the default mode of an element (XSLT 3.0 section 6.6.1): the <c>default-mode</c> of the nearest ancestor-or-self that has the
+    /// attribute, <c>#unnamed</c> standing for the unnamed mode. A value that is no valid mode name leaves the unnamed mode.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The key of the default mode, <see cref="Default"/> when no element declares one.</returns>
+    internal static string DefaultOf(XPathNode element)
+    {
+        if (element.Tree is not { } tree)
+        {
+            return Default;
+        }
+
+        for (
+            var current = element.Node;
+            !current.IsEmpty && current.Kind == XmlNodeKind.Element;
+            current = current.Parent
+        )
+        {
+            if (XsltStandardScope.Read(current, tree.Names, "default-mode") is not { } written)
+            {
+                continue;
+            }
+
+            written = written.Trim();
+            if (written.StartsWith("Q{", StringComparison.Ordinal) && written.AsSpan().IndexOf('}') is var end and > 1)
+            {
+                return KeyOf(new XPathQName(written.Substring(2, end - 2), written.Substring(end + 1)));
+            }
+
+            return
+                written != "#unnamed"
+                && XsltTemplateNames.TryExpand(new XPathNode(current), written, [], out var name, out _, out _)
+                ? KeyOf(name)
+                : Default;
+        }
+
+        return Default;
+    }
 
     /// <summary>Reads one mode token.</summary>
     /// <param name="context">The compile context.</param>
@@ -54,14 +96,17 @@ internal static class XsltModes
         key = Default;
         constraint = null;
         reason = null;
+        var xslt3 = string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal);
         if (token == Default)
         {
+            // XSLT 3.0: #default is the default mode of the element, which is the unnamed mode unless default-mode says otherwise.
+            key = xslt3 ? DefaultOf(context.Element) : Default;
             return true;
         }
 
         if (token == "#unnamed")
         {
-            if (string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal))
+            if (xslt3)
             {
                 return true;
             }
@@ -113,6 +158,8 @@ internal static class XsltModes
         modes = null;
         if (!XsltElementReader.TryGetAttribute(context.Element, "mode", out var text))
         {
+            var fallback = DefaultFor(context);
+            modes = fallback == Default ? null : [fallback];
             return true;
         }
 
@@ -160,6 +207,7 @@ internal static class XsltModes
         mode = Default;
         if (!XsltElementReader.TryGetAttribute(context.Element, "mode", out var text))
         {
+            mode = DefaultFor(context);
             return true;
         }
 
@@ -171,6 +219,10 @@ internal static class XsltModes
         mode = Default;
         return Report(context, $"The mode '{text}' of xsl:apply-templates {reason}.", "XTSE0020");
     }
+
+    // default-mode is an XSLT 3.0 attribute; the other bindings keep the unnamed mode.
+    private static string DefaultFor(XsltCompileContext context) =>
+        string.Equals(context.Binding?.Name, "xslt3", StringComparison.Ordinal) ? DefaultOf(context.Element) : Default;
 
     private static bool Report(XsltCompileContext context, string message, string constraint)
     {
