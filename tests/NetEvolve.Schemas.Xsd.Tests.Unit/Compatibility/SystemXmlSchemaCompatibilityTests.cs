@@ -696,4 +696,63 @@ public class SystemXmlSchemaCompatibilityTests
             .IsTrue();
         await Assert.That(BaselineAccepts(schema)).IsTrue();
     }
+
+    private sealed class MalformedResolver : XmlResolver
+    {
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn) =>
+            new MemoryStream(
+                Encoding.UTF8.GetBytes("<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element")
+            );
+    }
+
+    [Test]
+    [Arguments("<xs:import namespace=\"urn:a\" schemaLocation=\"bad.xsd\"/>")]
+    public async Task MalformedImportedDocument_DefaultRejects_SwitchAndBaselineAccept(string directive)
+    {
+        var main = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">
+              {directive}
+              <xs:element name="e" type="xs:string"/>
+            </xs:schema>
+            """;
+        const string Bad = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element";
+
+        bool BuildsMain(XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .WithResolver(new MapResolver().Add("file:///bad.xsd", Bad))
+                    .AddSchema(main.AsMemory(), "file:///main.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet { XmlResolver = new MalformedResolver() };
+        var errors = new List<string>();
+        // The baseline reports the malformed document as a warning, which does not make the schema invalid.
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var reader = XmlReader.Create(new StringReader(main), null, "file:///main.xsd");
+        _ = baseline.Add(null, reader);
+        baseline.Compile();
+
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation)).IsFalse();
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }
