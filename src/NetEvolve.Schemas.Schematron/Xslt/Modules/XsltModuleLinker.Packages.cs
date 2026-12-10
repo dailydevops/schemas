@@ -34,7 +34,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template, a variable, a parameter,
-/// an attribute set, a key, a decimal format, and xsl:output (modes, match templates, accumulators, and the rest). An attribute set, a key, and a decimal format of a package are
+/// an attribute set, a key, a decimal format, xsl:output, and xsl:character-map (modes, match templates, accumulators, and the rest). An attribute set, a key, and a decimal format of a package are
 /// private to it: only the components of the package use them (#2344). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
@@ -716,6 +716,7 @@ internal sealed partial class XsltModuleLinker
         // An attribute set (the XSLT 3.0 visibility attribute is rejected by the declaration itself), a key, and a decimal format are private to the package: no component, no view.
         if (
             XsltElementReader.IsXslt(item.Node, "output")
+            || XsltElementReader.IsXslt(item.Node, "character-map")
             || XsltElementReader.IsXslt(item.Node, "attribute-set")
             || XsltElementReader.IsXslt(item.Node, "key")
             || XsltElementReader.IsXslt(item.Node, "decimal-format")
