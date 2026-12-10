@@ -70,7 +70,7 @@ internal sealed class FunctionRegistry
         ArgumentNullException.ThrowIfNull(context);
         ArgumentOutOfRangeException.ThrowIfLessThan(arity, 0);
 
-        var version = (XPathVersionMask)(1 << (int)context.Version);
+        var version = context.Version.ToMask();
 
         if (context.TryResolveFunction(name, arity, out var host) && IsActive(host!, activeHost))
         {
@@ -212,7 +212,7 @@ internal sealed class FunctionRegistry
             }
         }
 
-        var version = (XPathVersionMask)(1 << (int)context.Version);
+        var version = context.Version.ToMask();
         for (var i = 0; i < _user.Length; i++)
         {
             if (MatchesAnyArity(_user[i], name, version, activeHost))
@@ -262,7 +262,7 @@ internal sealed class FunctionRegistry
     public bool IsDefinedByCatalog(XPathVersion version, XPathQName name, int arity)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XPathVersion.V20);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XPathVersion.V31);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)version, (int)XPathVersion.V40);
         ArgumentOutOfRangeException.ThrowIfLessThan(arity, 0);
 
         if (!_builtIn.TryGetValue(name, out var candidates))
@@ -270,7 +270,7 @@ internal sealed class FunctionRegistry
             return false;
         }
 
-        var mask = (XPathVersionMask)(1 << (int)version);
+        var mask = version.ToMask();
         for (var i = 0; i < candidates.Length; i++)
         {
             if (

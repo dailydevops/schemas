@@ -13,7 +13,7 @@ Validates XML documents against ISO Schematron schemas. A schema is compiled onc
 - Single document pass - the rule contexts of the active patterns are matched in one pass over a document
 - Phases and parameters - select a phase with `WithPhase` and set a `param` with `WithParameter`
 - SVRL output - `SvrlReportSink` writes the events of a run as 2016-compatible SVRL plus the 2025 grammar
-- Query bindings - `xslt`, `xslt1`, `xslt2`, `xslt3`, `xpath`, `xpath2`, `xpath3`, and `xpath31` on the XPath engine of `NetEvolve.Schemas.XPath`, see [Query bindings](#query-bindings)
+- Query bindings - `xslt`, `xslt1`, `xslt2`, `xslt3`, `xpath`, `xpath2`, `xpath3`, `xpath31`, and `xpath4` on the XPath engine of `NetEvolve.Schemas.XPath`, see [Query bindings](#query-bindings)
 - A subset of XSLT 2.0 in a schema - functions, keys, variables, and the instructions of their bodies, see [XSLT constructs](#xslt-constructs)
 - Deny-by-default resources - `include`, `extends`, and `xi:include` reach nothing unless a resolver is set, see [Resolvers and security defaults](#resolvers-and-security-defaults)
 
@@ -161,7 +161,7 @@ The `queryBinding` of the schema selects the language of the expressions. Names 
 | `xslt3` | supported, with the XPath 2.0 contract of `xslt2` | XPath 3.x semantics are planned: SCH-21 ([#378](https://github.com/dailydevops/schemas/issues/378)). The cases of the suite for this binding are excluded from the conformance rate. |
 | `xpath3` | supported | XPath 3.0 for every expression ([#378](https://github.com/dailydevops/schemas/issues/378)): inline functions and dynamic function calls compile, a map constructor is a static error. XSLT elements in the schema are ignored, and the functions of XSLT are not available. |
 | `xpath31` | supported | As `xpath3`, with XPath 3.1: maps, arrays, and the arrow operator compile. |
-| `xpath4` | deferred: DEF-38 ([#50](https://github.com/dailydevops/schemas/issues/50)) | |
+| `xpath4` | supported: xpath4 (3.1 grammar, 4.0 syntax not yet) | As `xpath31`. XPath 4.0 syntax is a static error until the later slices of [#50](https://github.com/dailydevops/schemas/issues/50) land. |
 | `xquery` | deferred: DEF-34 ([#46](https://github.com/dailydevops/schemas/issues/46)) | |
 | `xquery3` | deferred: DEF-35 ([#47](https://github.com/dailydevops/schemas/issues/47)) | |
 | `xquery31` | deferred: DEF-36 ([#48](https://github.com/dailydevops/schemas/issues/48)) | |

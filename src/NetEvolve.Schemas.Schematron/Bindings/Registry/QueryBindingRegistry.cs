@@ -66,6 +66,12 @@ internal sealed class QueryBindingRegistry
                 extension: extension,
                 version: XPathVersion.V31
             ),
+            new XPathQueryBinding(
+                "xpath4",
+                allowsXsltInstructions: false,
+                extension: extension,
+                version: XPathVersion.V40
+            ),
             new XPathQueryBinding("xslt2", allowsXsltInstructions: true, extension: extension),
             new XPathQueryBinding("xslt3", allowsXsltInstructions: true, extension: extension),
         ]);

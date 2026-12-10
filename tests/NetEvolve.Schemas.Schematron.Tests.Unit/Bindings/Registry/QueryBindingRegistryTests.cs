@@ -38,6 +38,7 @@ public class QueryBindingRegistryTests
     [Arguments("xslt2")]
     [Arguments("xpath3")]
     [Arguments("xpath31")]
+    [Arguments("xpath4")]
     public async Task Resolve_Xpath2AndXslt2_ReturnXPathBinding(string name)
     {
         var ok = QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
@@ -53,6 +54,11 @@ public class QueryBindingRegistryTests
     [Arguments("xpath31", "function($a) { $a + 1 }(1)", true)]
     [Arguments("xpath3", "map { 'a': 1 }", false)]
     [Arguments("xpath31", "map { 'a': 1 }", true)]
+    [Arguments("xpath4", "function($a) { $a + 1 }(1)", true)]
+    [Arguments("xpath4", "map { 'a': 1 }", true)]
+    [Arguments("xpath4", "sort((3, 1, 2))", true)]
+    [Arguments("xpath4", "xs:dateTimeStamp('2020-01-01T00:00:00Z') instance of xs:dateTimeStamp", true)]
+    [Arguments("xpath4", "1 otherwise 2", false)]
     public async Task Compile_LanguageVersionOfTheName_DecidesTheStaticError(string name, string text, bool compiles)
     {
         QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
@@ -103,7 +109,6 @@ public class QueryBindingRegistryTests
     [Arguments("xquery3")]
     [Arguments("xquery31")]
     [Arguments("xquery4")]
-    [Arguments("xpath4")]
     [Arguments("xslt4")]
     [Arguments("stx")]
     [Arguments("nope")]
@@ -124,7 +129,7 @@ public class QueryBindingRegistryTests
         await Assert
             .That(problem.Message)
             .IsEqualTo(
-                "The queryBinding 'nope' is not supported. Supported bindings: exslt, xpath, xpath2, xpath3, xpath31, xslt, xslt1, xslt1.1, xslt2, xslt3."
+                "The queryBinding 'nope' is not supported. Supported bindings: exslt, xpath, xpath2, xpath3, xpath31, xpath4, xslt, xslt1, xslt1.1, xslt2, xslt3."
             );
     }
 
