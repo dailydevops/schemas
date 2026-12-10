@@ -14,6 +14,10 @@ internal static class TransformErrors
     /// <summary>The transformation failed.</summary>
     internal static readonly XPathErrorCode FOXT0003 = new("FOXT0003");
 
+    /// <summary>Builds the exception for <see cref="FOXT0001"/> when a requested property is not met.</summary>
+    internal static XPathException NoProcessor(string property) =>
+        Create(FOXT0001, $"No XSLT processor offers the requested property '{property}'.");
+
     /// <summary>Builds the exception for <see cref="FOXT0001"/>.</summary>
     /// <returns>The exception to throw.</returns>
     internal static XPathException NoProcessor() =>
