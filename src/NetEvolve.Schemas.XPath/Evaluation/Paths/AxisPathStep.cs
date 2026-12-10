@@ -33,6 +33,10 @@ internal class AxisPathStep : PathStep
     private readonly StrongBox<ItemTypeMatcher>? _typed;
     private readonly ExecutableNode[] _predicates;
 
+    // Symbols the names had in the last table seen: only guesses, checked against the table on each bind.
+    private int _localHint;
+    private int _namespaceHint;
+
     /// <summary>Initializes a new instance of the <see cref="AxisPathStep"/> class.</summary>
     /// <param name="axis">The axis.</param>
     /// <param name="test">The node test; <c>node()</c> when <paramref name="typed"/> does the matching.</param>
@@ -160,7 +164,7 @@ internal class AxisPathStep : PathStep
         if (!ReferenceEquals(tree, state.Tree))
         {
             state.Tree = tree;
-            state.Matcher = _test.Bind(tree!.Names);
+            state.Matcher = _test.Bind(tree!.Names, ref _localHint, ref _namespaceHint);
         }
 
         // A step without predicates and cutoff delivers straight into the results; the others collect, filter, and copy.
