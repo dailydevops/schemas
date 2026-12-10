@@ -53,7 +53,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
+/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>package-location</c>, <c>package-node</c>, <c>package-text</c> (a top-level <c>xsl:package</c>; <c>package-name</c> is FOXT0003 as no package repository exists), <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
 /// <c>delivery-format</c>, <c>requested-properties</c> (each must equal <c>system-property</c>, else FOXT0001), and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c> (the <c>base-output-uri</c> when that option is given). The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
@@ -336,13 +336,17 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         if (
             element.IsEmpty
-            || !(XsltElementReader.IsXslt(element, "stylesheet") || XsltElementReader.IsXslt(element, "transform"))
+            || !(
+                XsltElementReader.IsXslt(element, "stylesheet")
+                || XsltElementReader.IsXslt(element, "transform")
+                || XsltElementReader.IsXslt(element, "package")
+            )
         )
         {
             problems.Add(
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
-                    "The stylesheet root element is neither xsl:stylesheet nor xsl:transform.",
+                    "The stylesheet root element is neither xsl:stylesheet, xsl:transform, nor xsl:package.",
                     new DocumentLocation(systemId, 1, 1)
                 )
             );
@@ -701,10 +705,21 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 switch (key)
                 {
                     case "stylesheet-location":
+                    case "package-location":
                         request.StylesheetLocation = ReadUriString(key, in value);
+                        request._sources++;
                         break;
                     case "stylesheet-node":
+                    case "package-node":
                         request.StylesheetNode = ReadNode(key, in value);
+                        request._sources++;
+                        break;
+                    case "package-name":
+                        request._packageName = ReadString(key, in value);
+                        request._sources++;
+                        break;
+                    case "package-version":
+                        request._hasPackageVersion = ReadString(key, in value) is not null;
                         break;
                     case "source-node":
                         request.SourceNode = ReadNode(key, in value);
@@ -739,7 +754,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                             : throw TransformErrors.InvalidOptions("The option 'serialization-params' must be a map.");
                         break;
                     case "stylesheet-text":
+                    case "package-text":
                         request._text = ReadString(key, in value);
+                        request._sources++;
                         break;
                     case "stylesheet-base-uri":
                         request._baseUri = ReadBaseUri(ReadUriString(key, in value));
@@ -782,6 +799,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         private string? _text;
+        private string? _packageName;
+        private bool _hasPackageVersion;
+        private int _sources;
         private Uri? _baseUri;
 
         internal Dictionary<string, string> StaticParams { get; } = [];
@@ -793,11 +813,23 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 StylesheetNode = ParseText(_text, _baseUri);
             }
 
-            if (StylesheetLocation is null == StylesheetNode is null)
+            if (_sources != 1)
             {
                 throw TransformErrors.InvalidOptions(
-                    "Exactly one of the options 'stylesheet-location', 'stylesheet-node', and 'stylesheet-text' is required."
+                    "Exactly one of the options 'stylesheet-location', 'stylesheet-node', 'stylesheet-text', "
+                        + "'package-name', 'package-location', 'package-node', and 'package-text' is required."
                 );
+            }
+
+            if (_hasPackageVersion && _packageName is null)
+            {
+                throw TransformErrors.InvalidOptions("The option 'package-version' needs 'package-name'.");
+            }
+
+            // ponytail: no package repository exists, so a package by name is never available; add a repository to resolve it.
+            if (_packageName is not null)
+            {
+                throw TransformErrors.Failed($"The package '{_packageName}' is not available.");
             }
 
             if (InitialMatchSelection is not null && InitialTemplate is not null)
