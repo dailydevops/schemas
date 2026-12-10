@@ -110,6 +110,8 @@ internal sealed class XsltTemplateCaller
         var saved = template.SlotCount == 0 ? null : ArrayPool<SavedSlot>.Shared.Rent(template.SlotCount);
         var inherited = _tunnel;
         var focus = frame.Focus;
+        var callerOwner = _depth.Owner;
+        _depth.Owner = XsltPackageViews.PackageOf(template.Owner);
 
         // Under XSLT 3.0 the template starts without the group of its caller: the arguments were evaluated before, in the caller.
         var groups = ClearGroup(out var outerGroup, out var outerKey);
@@ -155,6 +157,7 @@ internal sealed class XsltTemplateCaller
             }
 
             frame.Focus = focus;
+            _depth.Owner = callerOwner;
             _tunnel = inherited;
             Restore(template, saved);
             _depth.Exit();
