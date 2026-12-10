@@ -11,7 +11,9 @@ internal readonly ref struct SimpleValueInfo
         IXsdComponent? type,
         int memberIndex,
         bool isValid,
-        bool isDefaulted
+        bool isDefaulted,
+        DocumentLocation location = default,
+        int parentOrdinal = 0
     )
     {
         Ordinal = ordinal;
@@ -20,6 +22,8 @@ internal readonly ref struct SimpleValueInfo
         MemberIndex = memberIndex;
         IsValid = isValid;
         IsDefaulted = isDefaulted;
+        Location = location;
+        ParentOrdinal = parentOrdinal;
     }
 
     /// <summary>Gets the ordinal of the element that holds the value.</summary>
@@ -39,4 +43,10 @@ internal readonly ref struct SimpleValueInfo
 
     /// <summary>Gets a value indicating whether the value comes from a default or fixed value.</summary>
     public bool IsDefaulted { get; }
+
+    /// <summary>Gets the location of the element that holds the value.</summary>
+    public DocumentLocation Location { get; }
+
+    /// <summary>Gets the ordinal of the parent of the element that holds the value, <c>-1</c> for the root element, <c>0</c> when unknown.</summary>
+    public int ParentOrdinal { get; }
 }
