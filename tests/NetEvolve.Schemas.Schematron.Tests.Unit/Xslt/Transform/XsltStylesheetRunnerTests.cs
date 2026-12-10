@@ -299,7 +299,7 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("given");
 
     [Test]
-    public async Task TemplateParams_MissingRequiredParameter_IsFoxt0003()
+    public async Task TemplateParams_MissingRequiredParameter_IsXtde0700()
     {
         using var context = new XPathEvaluationContext();
 
@@ -323,7 +323,7 @@ public class XsltStylesheetRunnerTests
                     )
                 )
             )
-            .IsEqualTo("FOXT0003");
+            .IsEqualTo("XTDE0700");
     }
 
     private const string UserFunction =

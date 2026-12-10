@@ -105,7 +105,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             ?? throw problems.Fail("The stylesheet did not compile");
         var secondary = new ResultDocuments();
         var output = Run(request, compiled, resolver, context, problems, secondary)
-            ?? throw TransformErrors.Failed(problems.Describe("The transformation failed"));
+            ?? throw problems.Fail("The transformation failed");
         var merged = compiled.OutputParameters;
         if (request.SerializationParams is { } overrides)
         {
@@ -1049,13 +1049,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         public void Add(in SchematronProblem problem) => _items.Add(problem);
 
-        // A module that cannot be retrieved (XTSE0165) is raised under its own code, every other failure is FOXT0003.
+        // A module that cannot be retrieved (XTSE0165) or a required parameter of the initial template left out (XTDE0700) is raised under its own code, every other failure is FOXT0003.
         internal NetEvolve.Schemas.XPath.Errors.XPathException Fail(string headline)
         {
             var message = Describe(headline);
             foreach (var item in _items)
             {
-                if (item.ErrorNamespace is null && item.Constraint == "XTSE0165")
+                if (item.ErrorNamespace is null && item.Constraint is "XTSE0165" or "XTDE0700")
                 {
                     return TransformErrors.Failed(item.Constraint, message);
                 }
