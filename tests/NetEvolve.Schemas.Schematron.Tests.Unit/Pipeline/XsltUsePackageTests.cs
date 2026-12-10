@@ -361,6 +361,29 @@ public partial class XsltUsePackageTests
         );
 
     [Test]
+    [Arguments("1.2-beta", 11)]
+    [Arguments("1.2", 12)]
+    [Arguments("to 1.2-beta", 11)]
+    [Arguments("to 1.2", 12)]
+    [Arguments("1.0 to 1.2-beta", 11)]
+    [Arguments("1.2-beta to 1.2", 12)]
+    [Arguments("1.2-alpha+", 13)]
+    [Arguments("1.2+", 13)]
+    [Arguments("1.*", 13)]
+    [Arguments("1.0, 1.2-beta", 11)]
+    public async Task VersionPatternWithNamePart_SelectsTheHighestMatch(string pattern, int expected) =>
+        await AssertPasses(
+            Build(
+                $"f:v(0) = {expected}",
+                Use(Lib, pattern),
+                (Lib, "1.0", Fn("v", "public", "10")),
+                (Lib, "1.2-beta", Fn("v", "public", "11")),
+                (Lib, "1.2", Fn("v", "public", "12")),
+                (Lib, "1.3-rc", Fn("v", "public", "13"))
+            )
+        );
+
+    [Test]
     public async Task OmittedPackageVersion_MatchesEveryVersion() =>
         await AssertPasses(
             Build(
@@ -381,7 +404,8 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    [Arguments("1.2-beta")]
+    [Arguments("1.2-beta.*")]
+    [Arguments("1.2-be ta")]
     [Arguments("[1,2]")]
     [Arguments("1.0 to")]
     [Arguments("1.0 to 1.2+")]
@@ -389,7 +413,7 @@ public partial class XsltUsePackageTests
     [Arguments("1.0to2.0")]
     [Arguments("1.0,")]
     [Arguments(",1.0")]
-    [Arguments("1.0,1.2-beta")]
+    [Arguments("1.0,1.2-beta.*")]
     [Arguments("")]
     public async Task UnsupportedVersionPattern_IsAnError(string pattern)
     {
