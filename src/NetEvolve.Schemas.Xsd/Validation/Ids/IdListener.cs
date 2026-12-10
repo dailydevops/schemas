@@ -63,15 +63,12 @@ internal sealed class IdListener : ValidationListener
     private Pending[] _pending = new Pending[16];
     private int _pendingCount;
     private int _idAttributes;
-    private int[] _depthOrdinals = new int[16];
     private int[] _owners = new int[16];
-    private int _startDepth;
+    private int _attributeOwner;
     private int _owner;
     private bool _inAttribute;
     private XsdIssueReporter? _reporter;
     private INamespaceContext? _namespaces;
-    private int _startOrdinal;
-    private DocumentLocation _startLocation;
 
     /// <summary>Initializes a new instance of the <see cref="IdListener"/> class.</summary>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
@@ -96,8 +93,7 @@ internal sealed class IdListener : ValidationListener
     }
 
     /// <inheritdoc />
-    public override ListenerInterest Interest =>
-        ListenerInterest.StartElement | ListenerInterest.Attribute | ListenerInterest.SimpleValue;
+    public override ListenerInterest Interest => ListenerInterest.Attribute | ListenerInterest.SimpleValue;
 
     /// <inheritdoc />
     public override void BeginRun(in ValidationRunContext context)
@@ -107,37 +103,25 @@ internal sealed class IdListener : ValidationListener
         _ids.Clear();
         _pendingNames.Clear();
         _pendingCount = 0;
-        _startOrdinal = 0;
-        _startLocation = default;
         _idAttributes = 0;
-        _startDepth = 0;
+        _attributeOwner = -1;
         _owner = 0;
-    }
-
-    /// <inheritdoc />
-    public override void StartElement(in ElementStartInfo info)
-    {
-        // The simple value of an element carries no location; its element is the last one that started, because the
-        // children of an element with simple content are rejected and never reach a listener.
-        _startOrdinal = info.Ordinal;
-        _idAttributes = 0;
-        _startLocation = info.Location;
-        _startDepth = info.Depth;
-        if (info.Depth >= _depthOrdinals.Length)
-        {
-            Array.Resize(ref _depthOrdinals, Math.Max(info.Depth + 1, _depthOrdinals.Length * 2));
-        }
-
-        _depthOrdinals[info.Depth] = info.Ordinal;
     }
 
     /// <inheritdoc />
     public override void Attribute(in AttributeInfo info)
     {
-        if (_reporter is not null && info.IsValid && info.Type is not null)
+        if (_reporter is not null && info.IsValid && info.Type is not null && MayCarry(info.Type))
         {
+            // The attributes of one element arrive together; the count of ID attributes starts again with the next element.
+            if (info.OwnerOrdinal != _attributeOwner)
+            {
+                _attributeOwner = info.OwnerOrdinal;
+                _idAttributes = 0;
+            }
+
             _inAttribute = true;
-            _owner = _startOrdinal;
+            _owner = info.OwnerOrdinal;
             Visit(info.Type, info.Value, info.Location, info.IsDefaulted);
             _inAttribute = false;
         }
@@ -146,12 +130,11 @@ internal sealed class IdListener : ValidationListener
     /// <inheritdoc />
     public override void SimpleValue(in SimpleValueInfo info)
     {
-        if (_reporter is not null && info.IsValid && info.Type is not null)
+        if (_reporter is not null && info.IsValid && info.Type is not null && MayCarry(info.Type))
         {
-            var location = info.Ordinal == _startOrdinal ? _startLocation : default;
             // The parent owns the ID of an element; the root has none, so its value denotes no element (-1).
-            _owner = _startDepth > 1 ? _depthOrdinals[_startDepth - 1] : (_startDepth == 1 ? -1 : 0);
-            Visit(info.Type, info.Value, location, info.IsDefaulted);
+            _owner = info.ParentOrdinal;
+            Visit(info.Type, info.Value, info.Location, info.IsDefaulted);
         }
     }
 
@@ -175,6 +158,9 @@ internal sealed class IdListener : ValidationListener
             }
         }
     }
+
+    // A type defined in a schema knows once whether any level above it can be of this check; a built-in type keeps the name test of Visit.
+    private static bool MayCarry(IXsdComponent type) => type is not SimpleTypeDefinition { MayCarryId: false };
 
     // Follows the restriction chain, the items of a list, and the accepting member of a union down to a type of this check.
     private void Visit(IXsdComponent? type, ReadOnlySpan<char> value, DocumentLocation location, bool defaulted)

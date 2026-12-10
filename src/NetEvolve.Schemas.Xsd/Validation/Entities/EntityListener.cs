@@ -53,8 +53,6 @@ internal sealed class EntityListener : ValidationListener
     private readonly DtdIdTable _parsed = new();
     private bool _hasDeclarations;
     private XsdIssueReporter? _reporter;
-    private int _startOrdinal;
-    private DocumentLocation _startLocation;
 
     /// <summary>Initializes a new instance of the <see cref="EntityListener"/> class.</summary>
     /// <param name="assessor">The datatype contract, which tells the accepting member of a union.</param>
@@ -67,18 +65,13 @@ internal sealed class EntityListener : ValidationListener
 
     /// <inheritdoc />
     public override ListenerInterest Interest =>
-        ListenerInterest.Doctype
-        | ListenerInterest.StartElement
-        | ListenerInterest.Attribute
-        | ListenerInterest.SimpleValue;
+        ListenerInterest.Doctype | ListenerInterest.Attribute | ListenerInterest.SimpleValue;
 
     /// <inheritdoc />
     public override void BeginRun(in ValidationRunContext context)
     {
         _reporter = context.Reporter;
         Forget();
-        _startOrdinal = 0;
-        _startLocation = default;
     }
 
     /// <inheritdoc />
@@ -95,18 +88,9 @@ internal sealed class EntityListener : ValidationListener
     }
 
     /// <inheritdoc />
-    public override void StartElement(in ElementStartInfo info)
-    {
-        // The simple value of an element carries no location; its element is the last one that started, because the
-        // children of an element with simple content are rejected and never reach a listener.
-        _startOrdinal = info.Ordinal;
-        _startLocation = info.Location;
-    }
-
-    /// <inheritdoc />
     public override void Attribute(in AttributeInfo info)
     {
-        if (_reporter is not null && info.IsValid && info.Type is not null)
+        if (_reporter is not null && info.IsValid && info.Type is not null && MayCarry(info.Type))
         {
             Visit(info.Type, info.Value, info.Location);
         }
@@ -115,9 +99,9 @@ internal sealed class EntityListener : ValidationListener
     /// <inheritdoc />
     public override void SimpleValue(in SimpleValueInfo info)
     {
-        if (_reporter is not null && info.IsValid && info.Type is not null)
+        if (_reporter is not null && info.IsValid && info.Type is not null && MayCarry(info.Type))
         {
-            Visit(info.Type, info.Value, info.Ordinal == _startOrdinal ? _startLocation : default);
+            Visit(info.Type, info.Value, info.Location);
         }
     }
 
@@ -127,6 +111,9 @@ internal sealed class EntityListener : ValidationListener
         _parsed.Clear();
         _hasDeclarations = false;
     }
+
+    // A type defined in a schema knows once whether any level above it can be of this check; a built-in type keeps the name test of Visit.
+    private static bool MayCarry(IXsdComponent type) => type is not SimpleTypeDefinition { MayCarryEntity: false };
 
     // Follows the restriction chain, the items of a list, and the accepting member of a union down to a type of this check.
     private void Visit(IXsdComponent? type, ReadOnlySpan<char> value, DocumentLocation location)

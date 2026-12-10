@@ -28,11 +28,13 @@ public class IdListenerEdgeTests
         return (listener, collector);
     }
 
-    private static void Attribute(IdListener listener, IXsdComponent? type, string value) =>
-        listener.Attribute(new AttributeInfo(1, default, Here, null, value.AsSpan(), type, true, false));
+    // The owner is the ordinal of the element that has the attribute.
+    private static void Attribute(IdListener listener, IXsdComponent? type, string value, int owner = 1) =>
+        listener.Attribute(new AttributeInfo(owner, default, Here, null, value.AsSpan(), type, true, false));
 
-    private static void Value(IdListener listener, IXsdComponent? type, string value) =>
-        listener.SimpleValue(new SimpleValueInfo(1, value.AsSpan(), type, -1, true, false));
+    // The parent is the ordinal of the parent element, -1 for the root element.
+    private static void Value(IdListener listener, IXsdComponent? type, string value, int parent = 0) =>
+        listener.SimpleValue(new SimpleValueInfo(1, value.AsSpan(), type, -1, true, false, Here, parent));
 
     [Test]
     public async Task Idref_Dangling_MoreTokensThanTheInitialBuffer_AreAllReportedInDocumentOrder()
@@ -171,16 +173,12 @@ public class IdListenerEdgeTests
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(0);
     }
 
-    private static void Start(IdListener listener, int ordinal) =>
-        listener.StartElement(new ElementStartInfo(ordinal, default, Here, null, null, 1));
-
     [Test]
     public async Task Attribute_TwoIdAttributesOnOneElement_Version10_ReportTheSecondOne()
     {
         var (listener, collector) = Begin(XsdVersion.V10);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1);
         Attribute(listener, id, "a");
         Attribute(listener, id, "b");
         listener.EndRun();
@@ -197,7 +195,6 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(XsdVersion.V11);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1);
         Attribute(listener, id, "a");
         Attribute(listener, id, "b");
         listener.EndRun();
@@ -211,11 +208,9 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(XsdVersion.V10);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1);
         Attribute(listener, id, "a");
-        Start(listener, 2);
-        Attribute(listener, id, "b");
-        Attribute(listener, SchemaFixture.Simple("IDREF"), "a");
+        Attribute(listener, id, "b", owner: 2);
+        Attribute(listener, SchemaFixture.Simple("IDREF"), "a", owner: 2);
         listener.EndRun();
 
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(0);
@@ -227,7 +222,6 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(XsdVersion.V10);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1);
         Attribute(listener, id, "a");
         Value(listener, id, "b");
         listener.EndRun();
@@ -235,29 +229,17 @@ public class IdListenerEdgeTests
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(0);
     }
 
-    private static void Start(IdListener listener, int ordinal, int depth) =>
-        listener.StartElement(new ElementStartInfo(ordinal, default, Here, null, null, depth));
-
     [Test]
     public async Task Id_OnTheSameElement_Version11_AnAttributeAndAChildElementValueShareTheOwner()
     {
         var (listener, collector) = Begin(XsdVersion.V11);
         var id = SchemaFixture.Simple("ID");
 
-        // The attribute of the parent (ordinal 1) and the ID children of that parent (depth 2) have one owner, even past the initial depth capacity.
-        Start(listener, 1, 1);
-        Attribute(listener, id, "a");
-        Start(listener, 2, 2);
-        Value(listener, id, "a");
-        Start(listener, 3, 2);
-        Value(listener, id, "a");
-        for (var depth = 2; depth < 40; depth++)
-        {
-            Start(listener, depth + 2, depth);
-        }
-
-        Start(listener, 100, 40);
-        Value(listener, id, "a");
+        // The attribute of the parent (ordinal 1) and the ID children of that parent have one owner; a value under another parent is a duplicate.
+        Attribute(listener, id, "a", owner: 1);
+        Value(listener, id, "a", parent: 1);
+        Value(listener, id, "a", parent: 1);
+        Value(listener, id, "a", parent: 39);
         listener.EndRun();
 
         var issues = collector.ToResult().Issues;
@@ -271,11 +253,8 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(XsdVersion.V11);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1, 1);
-        Start(listener, 2, 2);
-        Attribute(listener, id, "a");
-        Start(listener, 3, 2);
-        Attribute(listener, id, "a");
+        Attribute(listener, id, "a", owner: 2);
+        Attribute(listener, id, "a", owner: 3);
         listener.EndRun();
 
         await Assert.That(collector.ToResult().Issues.Count).IsEqualTo(1);
@@ -287,7 +266,6 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(XsdVersion.V11);
         var id = SchemaFixture.Simple("ID");
 
-        Start(listener, 1, 1);
         for (var i = 0; i < 50; i++)
         {
             Attribute(listener, id, "v" + i);
@@ -307,8 +285,7 @@ public class IdListenerEdgeTests
         var (listener, collector) = Begin(version);
 
         // The value of an element of type ID is bound to the parent of the element; the root has none, so a reference does not resolve.
-        Start(listener, 1, 1);
-        Value(listener, SchemaFixture.Simple("ID"), "b1");
+        Value(listener, SchemaFixture.Simple("ID"), "b1", parent: -1);
         Attribute(listener, SchemaFixture.Simple("IDREF"), "b1");
         listener.EndRun();
 
