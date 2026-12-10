@@ -266,8 +266,14 @@ internal sealed class StxPatternParser
         string? target = null;
         if (Peek('\'') || Peek('"'))
         {
-            var close = _text.IndexOf(_text[_pos], _pos + 1);
-            if (close < 0)
+            var quote = _text[_pos];
+            var close = _pos + 1;
+            while (close < _text.Length && _text[close] != quote)
+            {
+                close++;
+            }
+
+            if (close >= _text.Length)
             {
                 return Fail<StxNodeTest>(
                     "Unterminated string literal in the processing-instruction() test.",
