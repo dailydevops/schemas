@@ -48,7 +48,7 @@ internal sealed class DtdValidatingSink<TInner>
     where TInner : IXmlSink
 {
     private readonly IXmlPositionSource _position;
-    private readonly IReadOnlyList<IDtdValidationStep> _steps;
+    private readonly IDtdValidationStep[] _steps;
     private readonly DtdValidationOptions _options;
     private readonly ValidationIssueCollector _issues;
     private readonly string? _documentUri;
@@ -90,7 +90,7 @@ internal sealed class DtdValidatingSink<TInner>
 
         _position = position;
         _box = new Box(inner);
-        _steps = steps;
+        _steps = [.. steps];
         _options = options;
         _issues = issues;
         _documentUri = documentUri;
@@ -175,7 +175,7 @@ internal sealed class DtdValidatingSink<TInner>
             position,
             DtdEntityOutcome.Undeclared
         );
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].EntityReference(in reference);
         }
@@ -202,7 +202,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         var element = new ValidationElement(_elementName.AsMemory(), _elementPosition, _infos.AsMemory(0, _factCount));
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].StartElement(in element);
         }
@@ -219,7 +219,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         var element = new ValidationElement(NameOf(name).AsMemory(), _position.Current);
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].EndElement(in element);
         }
@@ -235,7 +235,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         var position = _position.Current;
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].Text(text, kind, in position);
         }
@@ -251,7 +251,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         var position = _position.Current;
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].Comment(in position);
         }
@@ -267,7 +267,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         var position = _position.Current;
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].ProcessingInstruction(in position);
         }
@@ -282,7 +282,7 @@ internal sealed class DtdValidatingSink<TInner>
             return;
         }
 
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].EndDocument();
         }
@@ -298,7 +298,7 @@ internal sealed class DtdValidatingSink<TInner>
     private void Begin(IDtdDeclarations declarations, DocumentLocation location)
     {
         _context = new DtdValidationContext(declarations, _options, _issues, _isStandalone, _documentUri, location);
-        for (var i = 0; i < _steps.Count; i++)
+        for (var i = 0; i < _steps.Length; i++)
         {
             _steps[i].BeginDocument(_context);
         }

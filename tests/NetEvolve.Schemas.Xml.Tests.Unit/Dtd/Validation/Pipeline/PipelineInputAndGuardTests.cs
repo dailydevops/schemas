@@ -223,6 +223,30 @@ public class PipelineInputAndGuardTests
     }
 
     [Test]
+    public async Task Sink_FansOutToTheStepsRegisteredAtConstruction_EvenWhenTheListChangesLater()
+    {
+        using var reader = XmlPipelineReader.Create("<r/>".AsSpan());
+        var issues = new ValidationIssueCollector(ValidationLimits.Default);
+        var first = new ScriptedDtdValidationStep();
+        var late = new ScriptedDtdValidationStep();
+        var steps = new List<IDtdValidationStep> { first };
+        var sink = new DtdValidatingSink<RecordingSink>(
+            reader,
+            new RecordingSink(),
+            steps,
+            DtdValidationOptions.Default,
+            issues,
+            null
+        );
+
+        steps.Add(late);
+        _ = reader.Pump(ref sink);
+
+        await Assert.That(first.Events).Contains("StartElement:r");
+        await Assert.That(late.Events).IsEmpty();
+    }
+
+    [Test]
     public async Task Result_IsWellFormed_FollowsTheStatus()
     {
         var ok = new DtdPipelineResult(XmlReadStatus.Completed, null, ValidationResult.Valid);
