@@ -470,6 +470,53 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("given");
 
     [Test]
+    public async Task StaticParams_AreReadableInSelectExpressions() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\" static=\"yes\" select=\"'dflt'\"/>"
+                            + "<xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("static-params", Params(("p", "Hello World")))
+                )
+            )
+            .IsEqualTo("Hello World");
+
+    [Test]
+    public async Task StaticParams_DependentStaticParamIsRecomputed() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\" static=\"yes\" select=\"'dflt'\"/>"
+                            + "<xsl:param name=\"q\" static=\"yes\" select=\"upper-case($p)\"/>"
+                            + "<xsl:template match=\"/\"><xsl:value-of select=\"$p\"/><xsl:value-of select=\"$q\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("static-params", Params(("p", "Hello")))
+                )
+            )
+            .IsEqualTo("HelloHELLO");
+
+    [Test]
+    public async Task StaticParams_ProvidedValueOverridesADependentStaticParam() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\" static=\"yes\" select=\"'dflt'\"/>"
+                            + "<xsl:param name=\"q\" static=\"yes\" select=\"upper-case($p)\"/>"
+                            + "<xsl:template match=\"/\"><xsl:value-of select=\"$p\"/><xsl:value-of select=\"$q\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("static-params", Params(("p", "Hello"), ("q", "World")))
+                )
+            )
+            .IsEqualTo("HelloWorld");
+
+    [Test]
     public async Task Cache_IsAcceptedAsABoolean_AndOtherwiseFoxt0002()
     {
         var stylesheet = Node(Stylesheet("<xsl:template match=\"/\">c</xsl:template>"));
