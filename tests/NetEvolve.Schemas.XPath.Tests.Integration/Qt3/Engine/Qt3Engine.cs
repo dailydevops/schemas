@@ -133,6 +133,13 @@ internal sealed class Qt3Engine : IQt3Engine
         )
             ? _environments.TestSetDirectory(testCase)
             : null;
+        // fn:parse-xml gives the static base URI to the parsed document and resolves an external entity against it, so its test sets get
+        // the test-set directory as the base, and the files below it are served to the resolver.
+        var serveFiles = testCase.TestSet.StartsWith("fn-parse-xml", StringComparison.Ordinal);
+        if (serveFiles)
+        {
+            directoryRoot ??= _environments.TestSetDirectory(testCase);
+        }
         if (directoryRoot is not null && environment.StaticBaseUri is null)
         {
             environment = environment with
@@ -167,7 +174,8 @@ internal sealed class Qt3Engine : IQt3Engine
                 environment.Sources.Concat(environment.Collections.SelectMany(c => c.Sources)),
                 environment.Resources,
                 environment.StaticBaseUri,
-                directoryRoot
+                directoryRoot,
+                serveFiles
             ),
         };
         context.Host.DecimalFormats = new Qt3DecimalFormats(environment);
