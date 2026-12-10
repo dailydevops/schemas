@@ -154,7 +154,7 @@ fn-timezone-from-dateTime	27
 fn-timezone-from-time	27
 fn-tokenize	64
 fn-trace	29
-fn-transform	87
+fn-transform	90
 fn-translate	44
 fn-true	25
 fn-unordered	40

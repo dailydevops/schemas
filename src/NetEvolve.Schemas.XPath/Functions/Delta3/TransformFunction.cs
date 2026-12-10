@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -20,9 +21,17 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class TransformFunction : Delta3Function
 {
-    /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class.</summary>
+    private readonly string? _staticBaseUri;
+
+    /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class without a static base URI.</summary>
     public TransformFunction()
-        : base("transform", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)]) { }
+        : this(null) { }
+
+    /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class.</summary>
+    /// <param name="staticBaseUri">The static base URI that a relative <c>stylesheet-location</c> is resolved against, or <see langword="null"/>.</param>
+    public TransformFunction(Uri? staticBaseUri)
+        : base("transform", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)]) =>
+        _staticBaseUri = ResourceUris.BaseOf(staticBaseUri);
 
     /// <inheritdoc />
     /// <exception cref="XPathException">
@@ -36,7 +45,8 @@ internal sealed class TransformFunction : Delta3Function
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        var result = provider.Transform(in invocation.Arguments[0], invocation.Context);
+        var options = ResolveLocation(in invocation.Arguments[0], _staticBaseUri);
+        var result = provider.Transform(in options, invocation.Context);
         if (!XdmMap.TryRead(in result, out _))
         {
             throw TransformErrors.Failed("The transform provider returned no map.");
@@ -44,6 +54,26 @@ internal sealed class TransformFunction : Delta3Function
 
         invocation.Result = PostProcess(in invocation.Arguments[0], result, invocation.Context);
         return XPathEvaluationStatus.Ok;
+    }
+
+    // A relative stylesheet-location is resolved against the static base URI of the call (F&O 3.1, 16.6).
+    private static XdmSequence ResolveLocation(in XdmSequence options, string? baseUri)
+    {
+        var key = XdmItem.FromString("stylesheet-location");
+        _ = XdmMap.TryRead(in options, out var request);
+        if (
+            baseUri is null
+            || !request!.TryGet(key, out var location)
+            || location.Count != 1
+            || !(location[0].TryGetAnyUri(out var text) || location[0].TryGetString(out text))
+            || text is null
+            || ResourceUris.Resolve(text, baseUri, out var absolute) != ResourceUriStatus.Resolved
+        )
+        {
+            return options;
+        }
+
+        return request.Put(key, XdmSequence.Create(XdmItem.FromString(absolute!))).ToSequence();
     }
 
     // The option post-process (16.6): a function(xs:string, item()*) as item()* that is called for each entry of the result map, and its

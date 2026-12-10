@@ -162,6 +162,7 @@ internal sealed class FunctionRegistry
             ResolveUriFunction => new ResolveUriFunction(context.BaseUri),
             ParseXmlFunction => new ParseXmlFunction(context.BaseUri),
             ParseXmlFragmentFunction => new ParseXmlFragmentFunction(context.BaseUri),
+            TransformFunction => new TransformFunction(context.BaseUri),
             DocFunction => new DocFunction(context.BaseUri),
             DocAvailableFunction => new DocAvailableFunction(context.BaseUri),
             CollectionFunction => new CollectionFunction(context.BaseUri),

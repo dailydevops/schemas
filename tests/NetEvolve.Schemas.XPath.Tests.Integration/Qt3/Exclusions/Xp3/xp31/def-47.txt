@@ -1,6 +1,4 @@
 fn-function-lookup/fn-function-lookup-766b	case fn-function-lookup/fn-function-lookup-766b: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-22	case fn-transform/fn-transform-22: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-25	case fn-transform/fn-transform-25: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-27	case fn-transform/fn-transform-27: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-43	case fn-transform/fn-transform-43: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-50	case fn-transform/fn-transform-50: fn:transform: DEF-47 (#59)	DEF-47
@@ -26,7 +24,6 @@ fn-transform/fn-transform-88	case fn-transform/fn-transform-88: fn:transform: DE
 fn-transform/fn-transform-err-3	case fn-transform/fn-transform-err-3: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-4	case fn-transform/fn-transform-err-4: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-5	case fn-transform/fn-transform-err-5: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-err-9	case fn-transform/fn-transform-err-9: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-9a	case fn-transform/fn-transform-err-9a: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-15	case fn-transform/fn-transform-err-15: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-17	case fn-transform/fn-transform-err-17: fn:transform: DEF-47 (#59)	DEF-47
