@@ -81,6 +81,7 @@ internal sealed class SchemaDocumentLoader
     private readonly SchemaSinkFilter? _filter;
     private ResourceLoader _loader;
     private readonly bool _hintsAreAdvisory;
+    private readonly bool _skipMalformedImports;
     private bool _limitReported;
 
     internal SchemaDocumentLoader(
@@ -90,7 +91,8 @@ internal sealed class SchemaDocumentLoader
         Func<string, bool>? isProvided = null,
         SchemaSinkFilter? filter = null,
         XsdVersion version = XsdVersion.V10,
-        bool hintsAreAdvisory = false
+        bool hintsAreAdvisory = false,
+        bool skipMalformedImports = false
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -106,6 +108,7 @@ internal sealed class SchemaDocumentLoader
         // The default resolver refuses every request on purpose: its refusal is the explicit denial and stays an error.
         // hintsAreAdvisory is the deviation switch AcceptUnreadableSchemaLocation, which gives XSD 1.0 the behavior of XSD 1.1 here.
         _hintsAreAdvisory = (version == XsdVersion.V11 || hintsAreAdvisory) && resolver is not DenyAllResourceResolver;
+        _skipMalformedImports = skipMalformedImports;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -610,7 +613,7 @@ internal sealed class SchemaDocumentLoader
         systemId = result.SystemId is null ? null : WithoutFragment(result.SystemId);
         return systemId is not null && _byKey.TryGetValue(Key(systemId, scope), out known)
             ? null
-            : Parse(result.Content.Span, systemId, node);
+            : Parse(result.Content.Span, systemId, node, ReferenceEquals(rule, SrcImport));
     }
 
     private bool IsIgnored(SchemaSyntaxNode node, XsdRule rule, in ResourceLoadResult result)
@@ -663,9 +666,21 @@ internal sealed class SchemaDocumentLoader
             $"The schema document is larger than {limit} bytes."
         );
 
-    private SchemaDocument? Parse(ReadOnlySpan<byte> content, string? baseUri, SchemaSyntaxNode node)
+    private SchemaDocument? Parse(ReadOnlySpan<byte> content, string? baseUri, SchemaSyntaxNode node, bool isImport)
     {
-        var document = SchemaDocumentParser.Parse(content, baseUri, _reporter, _filter);
+        // The switch AcceptMalformedImportedSchemaDocument: the import location is a hint, so a document that is not well-formed
+        // is skipped without an error, as System.Xml.Schema does with a warning.
+        var document = SchemaDocumentParser.Parse(
+            content,
+            baseUri,
+            _skipMalformedImports && isImport ? new XsdIssueReporter(new ValidationIssueCollector(_limits)) : _reporter,
+            _filter
+        );
+        if (_skipMalformedImports && isImport && document.Root is null)
+        {
+            return null;
+        }
+
         if (document.Root is null && document.ReadError is not null)
         {
             _reporter.Report(
