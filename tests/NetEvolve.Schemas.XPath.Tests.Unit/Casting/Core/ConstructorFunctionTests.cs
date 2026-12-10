@@ -50,7 +50,9 @@ public class ConstructorFunctionTests
         var registry = FunctionCatalog.Default.Registry;
         var qname = new XPathQName(Xs, name);
 
-        foreach (var version in (XPathVersion[])[XPathVersion.V20, XPathVersion.V30, XPathVersion.V31])
+        foreach (
+            var version in (XPathVersion[])[XPathVersion.V20, XPathVersion.V30, XPathVersion.V31, XPathVersion.V40]
+        )
         {
             await Assert.That(registry.IsDefinedByCatalog(version, qname, 1)).IsTrue();
         }

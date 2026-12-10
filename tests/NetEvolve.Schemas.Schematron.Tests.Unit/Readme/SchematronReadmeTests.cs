@@ -56,20 +56,12 @@ public class SchematronReadmeTests
         "xslt3",
         "xpath3",
         "xpath31",
+        "xpath4",
         "exslt",
         "xslt1.1",
     ];
 
-    private static readonly string[] OtherBindings =
-    [
-        "xpath4",
-        "xquery",
-        "xquery3",
-        "xquery31",
-        "xquery4",
-        "xslt4",
-        "stx",
-    ];
+    private static readonly string[] OtherBindings = ["xquery", "xquery3", "xquery31", "xquery4", "xslt4", "stx"];
 
     [Test]
     public async Task QuickStartSample_ReportsTheFailedAssert(CancellationToken cancellationToken)

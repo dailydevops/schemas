@@ -246,6 +246,7 @@ namespace NetEvolve.Schemas.XPath.Api
         V20 = 0,
         V30 = 1,
         V31 = 2,
+        V40 = 3,
     }
     [System.Flags]
     public enum XPathVersionMask
