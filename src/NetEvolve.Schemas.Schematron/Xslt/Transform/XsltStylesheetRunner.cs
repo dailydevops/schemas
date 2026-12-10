@@ -29,6 +29,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xml.Text.NameTable;
@@ -123,7 +124,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             foreach (var entry in overrides.Entries())
             {
-                merged = merged.Put(entry.Key, entry.Value);
+                merged = merged.Put(entry.Key, MergeParameter(merged, entry.Key, entry.Value));
             }
         }
 
@@ -296,10 +297,151 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         return new Compiled(withContents, planned, compiling, ReadOutputParameters(principal));
     }
 
+    // The lists of element names and the character maps of the serialization-params are added to those of the xsl:output declarations
+    // (F&O 3.1, 16.6); any other parameter replaces the declared one.
+    private static XdmSequence MergeParameter(XdmMap declared, XdmItem key, XdmSequence value)
+    {
+        if (
+            !key.TryGetString(out var name)
+            || name is not ("cdata-section-elements" or "suppress-indentation" or "use-character-maps")
+            || !declared.TryGet(in key, out var current)
+        )
+        {
+            return value;
+        }
+
+        if (name != "use-character-maps")
+        {
+            var items = new List<XdmItem>();
+            for (var i = 0; i < current.Count; i++)
+            {
+                items.Add(current[i]);
+            }
+
+            for (var i = 0; i < value.Count; i++)
+            {
+                items.Add(value[i]);
+            }
+
+            return XdmSequence.Create(items.ToArray());
+        }
+
+        if (!XdmMap.TryRead(in current, out var currentMap) || !XdmMap.TryRead(in value, out var valueMap))
+        {
+            return value;
+        }
+
+        var characters = currentMap!;
+        foreach (var entry in valueMap!.Entries())
+        {
+            characters = characters.Put(entry.Key, entry.Value);
+        }
+
+        return characters.ToSequence();
+    }
+
+    private sealed class SingleNamespace(string uri) : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> name, out string? resolved)
+        {
+            resolved = name.SequenceEqual("p".AsSpan()) ? uri : null;
+            return resolved is not null;
+        }
+    }
+
+    // The xs:QName items of a whitespace-separated list of QNames on an xsl:output declaration; an unprefixed name is in no namespace.
+    private static void AddNames(List<XdmItem> names, XPathNode element, string list)
+    {
+        foreach (var token in list.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!XsltElementReader.TryParseQName(token, out var prefix, out var local))
+            {
+                continue;
+            }
+
+            var uri = string.Empty;
+            if (prefix is not null && !XsltElementReader.TryResolvePrefix(element, prefix, out uri))
+            {
+                continue;
+            }
+
+            var parsed = XsdQName.Parse((uri.Length == 0 ? local : "p:" + local).AsSpan(), new SingleNamespace(uri));
+            names.Add(XdmItem.FromQName(new XdmQName(parsed.Value, prefix)));
+        }
+    }
+
+    // The expanded name Q{uri}local of a QName attribute value, or null when the prefix is unbound.
+    private static string? ExpandedName(XPathNode element, string token)
+    {
+        if (!XsltElementReader.TryParseQName(token.Trim(), out var prefix, out var local))
+        {
+            return null;
+        }
+
+        var uri = string.Empty;
+        return prefix is not null && !XsltElementReader.TryResolvePrefix(element, prefix, out uri)
+            ? null
+            : "Q{" + uri + "}" + local;
+    }
+
+    // The map of a character map and the maps it uses (XSLT 3.0, 20.1); the characters of the map itself win, a cycle is not followed.
+    private static void CollectCharacters(
+        string name,
+        Dictionary<string, XPathNode> declared,
+        HashSet<string> visited,
+        XdmMap[] characters
+    )
+    {
+        if (!visited.Add(name) || !declared.TryGetValue(name, out var element))
+        {
+            return;
+        }
+
+        if (XsltElementReader.TryGetAttribute(element, "use-character-maps", out var used))
+        {
+            foreach (var token in used.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (ExpandedName(element, token) is { } expanded)
+                {
+                    CollectCharacters(expanded, declared, visited, characters);
+                }
+            }
+        }
+
+        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (
+                XsltElementReader.IsXslt(child, "output-character")
+                && XsltElementReader.TryGetAttribute(new XPathNode(child), "character", out var character)
+                && XsltElementReader.TryGetAttribute(new XPathNode(child), "string", out var replacement)
+            )
+            {
+                characters[0] = Put(characters[0], character, XdmItem.FromString(replacement));
+            }
+        }
+    }
+
     // The serialization parameters of the unnamed xsl:output declarations of the principal module, as the map that fn:serialize reads.
     private static XdmMap ReadOutputParameters(List<XPathNode> principal)
     {
         var map = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));
+        var cdata = new List<XdmItem>();
+        var suppressed = new List<XdmItem>();
+        var characterMaps = new Dictionary<string, XPathNode>(StringComparer.Ordinal);
+        foreach (var element in principal)
+        {
+            if (
+                XsltElementReader.IsXslt(element.Node, "character-map")
+                && XsltElementReader.TryGetAttribute(element, "name", out var mapName)
+                && ExpandedName(element, mapName) is { } key
+            )
+            {
+                characterMaps[key] = element;
+            }
+        }
+
+        var characters = new[] { XdmMap.Empty };
+        var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var element in principal)
         {
             if (
@@ -327,6 +469,42 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                     map = Put(map, flag, XdmItem.FromBoolean(value.Trim() is "yes" or "true" or "1"));
                 }
             }
+
+            if (XsltElementReader.TryGetAttribute(element, "cdata-section-elements", out var cdataList))
+            {
+                AddNames(cdata, element, cdataList);
+            }
+
+            if (XsltElementReader.TryGetAttribute(element, "suppress-indentation", out var suppressList))
+            {
+                AddNames(suppressed, element, suppressList);
+            }
+
+            if (XsltElementReader.TryGetAttribute(element, "use-character-maps", out var mapList))
+            {
+                foreach (var token in mapList.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (ExpandedName(element, token) is { } expanded)
+                    {
+                        CollectCharacters(expanded, characterMaps, used, characters);
+                    }
+                }
+            }
+        }
+
+        if (cdata.Count > 0)
+        {
+            map = map.Put(XdmItem.FromString("cdata-section-elements"), XdmSequence.Create(cdata.ToArray()));
+        }
+
+        if (suppressed.Count > 0)
+        {
+            map = map.Put(XdmItem.FromString("suppress-indentation"), XdmSequence.Create(suppressed.ToArray()));
+        }
+
+        if (characters[0].Entries().Length > 0)
+        {
+            map = map.Put(XdmItem.FromString("use-character-maps"), characters[0].ToSequence());
         }
 
         return map;
