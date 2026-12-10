@@ -79,6 +79,34 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task StaticCurrentDateTime_WithCacheFalse_IsEvaluatedAgainForEachCall()
+    {
+        const string Query = """
+            let $xsl := "<xsl:stylesheet version='3.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'>
+                <xsl:variable name='dateTime' static='yes' select='current-dateTime()'/>
+                <xsl:template match='/'>
+                    <x dither='{sum((-100000 to +100000)!(.*.))}'><xsl:value-of select='$dateTime'/></x>
+                </xsl:template>
+            </xsl:stylesheet>"
+            return let $one := fn:transform(map { "stylesheet-text": $xsl, "source-node": parse-xml("<doc1/>"), "cache": false() })?output//x/string()
+            return let $two := fn:transform(map { "stylesheet-text": $xsl, "source-node": parse-xml("<doc2/>"), "cache": false() })?output//x/string()
+            return $one eq $two
+            """;
+        var compiled = XPathExpression.TryCompile(
+            Query,
+            XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V31).Build(),
+            XPathEngine.AllSlots
+        );
+        using var context = new XPathEvaluationContext();
+        context.Host.Transform = new XsltStylesheetRunner();
+        var result = compiled.Expression!.TryEvaluate(context);
+
+        await Assert.That(result.Status).IsEqualTo(XPathEvaluationStatus.Ok);
+        _ = result.Value[0].TryGetBoolean(out var same);
+        await Assert.That(same).IsFalse();
+    }
+
+    [Test]
     public async Task StylesheetNode_ApplyTemplatesToTheSourceNode_BuildsTheResultDocument() =>
         await Assert
             .That(
