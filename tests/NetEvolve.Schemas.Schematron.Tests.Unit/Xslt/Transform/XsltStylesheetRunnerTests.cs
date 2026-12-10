@@ -1749,6 +1749,250 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo(NetEvolve.Schemas.Schematron.Seams.XsltElementClass.Registered);
     }
 
+    private static string SerializedResult(string body, string key, string attributes = "")
+    {
+        var map = RunMap(
+            Stylesheet(body, attributes),
+            ("delivery-format", Text("serialized")),
+            ("base-output-uri", Text("urn:test:out/"))
+        );
+        _ = map.TryGet(Text(key), out var value);
+        _ = value[0].TryGetString(out var text);
+        return text!;
+    }
+
+    [Test]
+    public async Task ResultDocument_Serialized_OmitXmlDeclarationOfTheInstructionIsApplied() =>
+        await Assert
+            .That(
+                SerializedResult(
+                    "<xsl:template match=\"/\"><xsl:result-document href=\"o\" omit-xml-declaration=\"yes\"><out>1</out></xsl:result-document></xsl:template>",
+                    "urn:test:out/o"
+                )
+            )
+            .IsEqualTo("<out>1</out>");
+
+    [Test]
+    public async Task ResultDocument_WithAnEmptyPrincipalResult_LeavesThePrincipalKeyOut()
+    {
+        var map = RunMap(
+            Stylesheet(
+                "<xsl:template match=\"/\"><xsl:result-document href=\"o\"><out/></xsl:result-document></xsl:template>"
+            ),
+            ("delivery-format", Text("serialized")),
+            ("base-output-uri", Text("urn:test:out/"))
+        );
+
+        // Only the secondary result is a key; QT3 fn-transform-43 parses every value of the map as XML.
+        await Assert.That(map.Entries().Length).IsEqualTo(1);
+        await Assert.That(map.TryGet(Text("urn:test:out/o"), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task EmptyPrincipalResult_WithoutResultDocuments_KeepsThePrincipalKey()
+    {
+        var map = RunMap(Stylesheet("<xsl:template match=\"/\"/>"));
+
+        await Assert.That(map.TryGet(Text("output"), out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task ResultDocument_Serialized_MethodOfTheInstructionIsApplied() =>
+        await Assert
+            .That(
+                SerializedResult(
+                    "<xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"text\"><out>1</out></xsl:result-document></xsl:template>",
+                    "urn:test:out/o"
+                )
+            )
+            .IsEqualTo("1");
+
+    [Test]
+    public async Task ResultDocument_Serialized_AttributeValueTemplateOfTheInstructionIsEvaluated() =>
+        await Assert
+            .That(
+                SerializedResult(
+                    "<xsl:template match=\"/\"><xsl:result-document href=\"o\" omit-xml-declaration=\"{'yes'}\"><out>1</out></xsl:result-document></xsl:template>",
+                    "urn:test:out/o"
+                )
+            )
+            .IsEqualTo("<out>1</out>");
+
+    [Test]
+    public async Task ResultDocument_Serialized_WithoutAttributesKeepsTheOutputDeclaration() =>
+        await Assert
+            .That(
+                SerializedResult(
+                    "<xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><xsl:result-document href=\"o\"><out>1</out></xsl:result-document></xsl:template>",
+                    "urn:test:out/o"
+                )
+            )
+            .IsEqualTo("<out>1</out>");
+
+    [Test]
+    public async Task ResultDocument_Serialized_InvalidMethodIsAnError() =>
+        _ = await Assert
+            .That(() =>
+                SerializedResult(
+                    "<xsl:template match=\"/\"><xsl:result-document href=\"o\" method=\"bogus\"><out>1</out></xsl:result-document></xsl:template>",
+                    "urn:test:out/o"
+                )
+            )
+            .Throws<NetEvolve.Schemas.XPath.Errors.XPathException>();
+
+    [Test]
+    public async Task DefaultMode_SelectsTheTemplateRulesOfThatModeAsInitialMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\" mode=\"#unnamed\">WRONG</xsl:template><xsl:template match=\"/\" mode=\"x\">RIGHT</xsl:template>",
+                        "default-mode=\"x\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("RIGHT");
+
+    [Test]
+    public async Task DefaultMode_AppliesToApplyTemplatesWithoutAMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\"><xsl:apply-templates select=\"*\"/></xsl:template>"
+                            + "<xsl:template match=\"a\" mode=\"x\">RIGHT</xsl:template><xsl:template match=\"a\" mode=\"#unnamed\">WRONG</xsl:template>",
+                        "default-mode=\"x\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("RIGHT");
+
+    [Test]
+    public async Task DefaultMode_UnnamedKeepsTheUnnamedMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\">UNNAMED</xsl:template><xsl:template match=\"/\" mode=\"x\">X</xsl:template>",
+                        "default-mode=\"#unnamed\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("UNNAMED");
+
+    [Test]
+    public async Task DefaultMode_InitialModeOptionWins() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\" mode=\"x\">X</xsl:template><xsl:template match=\"/\" mode=\"y\">Y</xsl:template>",
+                        "default-mode=\"x\""
+                    ),
+                    "<a/>",
+                    ("initial-mode", Text("y"))
+                )
+            )
+            .IsEqualTo("Y");
+
+    private static string ResultDocumentBody(string attributes) =>
+        ResultDocumentTemplate.Replace("ATTRS", attributes, StringComparison.Ordinal);
+
+    private const string ResultDocumentTemplate =
+        "<xsl:template match=\"/\"><xsl:result-document href=\"o\" ATTRS><out>1</out></xsl:result-document></xsl:template>";
+
+    [Test]
+    public async Task ResultDocument_Serialized_FlagsAndItemSeparatorAreRead() =>
+        await Assert
+            .That(
+                SerializedResult(
+                    ResultDocumentBody("indent=\"no\" omit-xml-declaration=\"false\" item-separator=\"|\""),
+                    "urn:test:out/o"
+                )
+            )
+            .Contains("<out>1</out>");
+
+    [Test]
+    public async Task ResultDocument_Serialized_InvalidFlagIsAnError() =>
+        _ = await Assert
+            .That(() => SerializedResult(ResultDocumentBody("indent=\"{'maybe'}\""), "urn:test:out/o"))
+            .Throws<XPathException>();
+
+    [Test]
+    public async Task ResultDocument_Serialized_SerializationParamsOverrideTheInstruction()
+    {
+        var parameters = XdmMap.Empty.Put(Text("omit-xml-declaration"), Seq(XdmItem.FromBoolean(true))).ToSequence();
+        var map = RunMap(
+            Stylesheet(ResultDocumentBody("omit-xml-declaration=\"no\"")),
+            ("delivery-format", Text("serialized")),
+            ("base-output-uri", Text("urn:test:out/")),
+            ("serialization-params", parameters[0])
+        );
+        _ = map.TryGet(Text("urn:test:out/o"), out var value);
+        _ = value[0].TryGetString(out var text);
+
+        await Assert.That(text).IsEqualTo("<out>1</out>");
+    }
+
+    [Test]
+    public async Task DefaultMode_ExpandedNameIsUsed() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\">RIGHT</xsl:template><xsl:template match=\"/\" mode=\"#unnamed\">WRONG</xsl:template>",
+                        "default-mode=\"Q{urn:x}m\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("RIGHT");
+
+    [Test]
+    public async Task DefaultMode_InvalidNameKeepsTheUnnamedMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\">UNNAMED</xsl:template><xsl:template match=\"/\" mode=\"x\">X</xsl:template>",
+                        "default-mode=\"1 bad\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("UNNAMED");
+
+    [Test]
+    public async Task DefaultMode_TemplateWithoutModeJoinsTheDefaultMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\">RIGHT</xsl:template><xsl:template match=\"/\" mode=\"#unnamed\">WRONG</xsl:template>",
+                        "default-mode=\"x\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("RIGHT");
+
+    [Test]
+    public async Task DefaultMode_DefaultTokenResolvesToTheDefaultMode() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:template match=\"/\" mode=\"#default\">RIGHT</xsl:template><xsl:template match=\"/\" mode=\"#unnamed\">WRONG</xsl:template>",
+                        "default-mode=\"x\""
+                    ),
+                    "<a/>"
+                )
+            )
+            .IsEqualTo("RIGHT");
+
     private static XdmSequence RunMapSequence(string stylesheet, params (string Key, XdmItem Value)[] more)
     {
         var entries = new System.Collections.Generic.List<(string, XdmItem)>

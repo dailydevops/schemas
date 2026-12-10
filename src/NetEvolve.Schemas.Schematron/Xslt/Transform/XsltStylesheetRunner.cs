@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Xslt.Transform;
+namespace NetEvolve.Schemas.Schematron.Xslt.Transform;
 
 using System;
 using System.Collections.Generic;
@@ -130,12 +130,37 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         var parameters = SerializationParameters.Read(merged.ToSequence());
         // With base-output-uri the principal result is keyed by that URI, otherwise by "output" (F&O 3.1, 16.6).
-        var result = XdmMap.Empty.Put(
-            XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
-            Deliver(request, output, parameters, context)
-        );
-        foreach (var (href, document) in secondary.Items)
+        // An empty principal result is left out when the stylesheet delivers through xsl:result-document (F&O 3.1, 16.6; QT3 bug 30209).
+        var result =
+            secondary.Items.Count > 0 && IsEmpty(output)
+                ? XdmMap.Empty
+                : XdmMap.Empty.Put(
+                    XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
+                    Deliver(request, output, parameters, context)
+                );
+        foreach (var (href, document, serialization) in secondary.Items)
         {
+            var documentParameters = parameters;
+            if (serialization is not null && request.Delivery == DeliveryFormat.Serialized)
+            {
+                // The attributes of xsl:result-document override the xsl:output declarations; serialization-params override both.
+                var own = compiled.OutputParameters;
+                foreach (var entry in serialization.Entries())
+                {
+                    own = own.Put(entry.Key, entry.Value);
+                }
+
+                if (request.SerializationParams is { } extra)
+                {
+                    foreach (var entry in extra.Entries())
+                    {
+                        own = own.Put(entry.Key, entry.Value);
+                    }
+                }
+
+                documentParameters = SerializationParameters.Read(own.ToSequence());
+            }
+
             var key = ResolveOutputUri(href, request.BaseOutputUri);
             if (key == OutputKey || result.TryGet(XdmItem.FromString(key), out _))
             {
@@ -144,7 +169,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
             result = result.Put(
                 XdmItem.FromString(key),
-                Deliver(request, XdmSequence.Create(document), parameters, context)
+                Deliver(request, XdmSequence.Create(document), documentParameters, context)
             );
         }
 
@@ -192,6 +217,16 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 $"No package '{name}' with a version that matches '{request.PackageVersion ?? "*"}' is available (XTSE3000)."
             );
     }
+
+    // No items, or one document node without children.
+    private static bool IsEmpty(XdmSequence output) =>
+        output.Count == 0
+        || (
+            output.Count == 1
+            && output[0].TryGetNode(out var node)
+            && node.Node.Kind == XmlNodeKind.Document
+            && node.Node.FirstChild.IsEmpty
+        );
 
     private static XdmSequence Deliver(
         Request request,
@@ -294,7 +329,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return null;
         }
 
-        return new Compiled(withContents, planned, compiling, ReadOutputParameters(principal));
+        // The initial mode defaults to the default mode of the principal module (XSLT 3.0, 6.6.1); every top-level element shares it.
+        var defaultMode = principal.Count > 0 ? XsltModes.DefaultOf(principal[0]) : XsltModes.Default;
+        return new Compiled(withContents, planned, compiling, ReadOutputParameters(principal), defaultMode);
     }
 
     // The lists of element names and the character maps of the serialization-params are added to those of the xsl:output declarations
@@ -763,7 +800,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         var frame = new XsltFrame(run, cancellationToken) { Focus = focus, ResultDocuments = secondary };
         var items = new ItemSequenceSink(names);
-        var entry = new EntryExecutable(request, caller, tables.Templates, host);
+        var entry = new EntryExecutable(request, caller, tables.Templates, host, compiled.DefaultMode);
         var status =
             request.Delivery == DeliveryFormat.Raw
                 ? entry.TryExecute(frame, items)
@@ -789,14 +826,17 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         private readonly XsltTemplateCaller _caller;
         private readonly XsltTemplateTable _table;
         private readonly XsltFunctionHost _host;
+        private readonly string _defaultMode;
 
         internal EntryExecutable(
             Request request,
             XsltTemplateCaller caller,
             XsltTemplateTable table,
-            XsltFunctionHost host
+            XsltFunctionHost host,
+            string defaultMode
         )
         {
+            _defaultMode = defaultMode;
             _request = request;
             _caller = caller;
             _table = table;
@@ -844,7 +884,15 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 items.Item(XdmItem.FromNode(in node));
             }
 
-            return _caller.TryApply(frame, sink, items, null, arguments, location, _request.InitialMode);
+            return _caller.TryApply(
+                frame,
+                sink,
+                items,
+                null,
+                arguments,
+                location,
+                _request.HasInitialMode ? _request.InitialMode : _defaultMode
+            );
         }
 
         private QueryStatus CallFunction(XPathQName name, XsltFrame frame, ISequenceSink sink)
@@ -879,8 +927,15 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
     private sealed class Compiled
     {
-        internal Compiled(XsltModuleTables tables, ScopePlan plan, IQueryBinding binding, XdmMap outputParameters)
+        internal Compiled(
+            XsltModuleTables tables,
+            ScopePlan plan,
+            IQueryBinding binding,
+            XdmMap outputParameters,
+            string defaultMode
+        )
         {
+            DefaultMode = defaultMode;
             Tables = tables;
             Plan = plan;
             Binding = binding;
@@ -888,6 +943,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         internal XdmMap OutputParameters { get; }
+
+        internal string DefaultMode { get; }
 
         internal XsltModuleTables Tables { get; }
 
@@ -1275,9 +1332,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
     private sealed class ResultDocuments : IXsltResultDocuments
     {
-        internal List<(string Href, XdmItem Document)> Items { get; } = [];
+        internal List<(string Href, XdmItem Document, XdmMap? Serialization)> Items { get; } = [];
 
-        public void Add(string href, XdmItem document) => Items.Add((href, document));
+        public void Add(string href, XdmItem document, XdmMap? serialization = null) =>
+            Items.Add((href, document, serialization));
     }
 
     private enum DeliveryFormat
