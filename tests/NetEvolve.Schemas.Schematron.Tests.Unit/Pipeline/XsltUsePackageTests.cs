@@ -890,6 +890,18 @@ public partial class XsltUsePackageTests
             .IsNotNull();
 
     [Test]
+    public async Task OutputDeclarationsInAPackage_BeyondThePlacementLimit_AreRefused()
+    {
+        var outputs = string.Concat(Enumerable.Repeat("<xsl:output/>", 1_000_001));
+
+        var failure = Fail("true()", Use(Lib), (Lib, "1", outputs));
+
+        await Assert
+            .That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ExternalResourceLimitExceeded))
+            .IsTrue();
+    }
+
+    [Test]
     public async Task MatchTemplateInAPackage_IsUnsupported()
     {
         var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template match=\"a\"/>"));
