@@ -73,7 +73,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The option <c>vendor-options</c>
-/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored.
+/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored. The keys of <c>stylesheet-params</c> must be QNames (FOXT0002) and the option a map (XPTY0004).
 /// </para>
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
@@ -1295,11 +1295,17 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             if (!XdmMap.TryRead(in value, out var map))
             {
-                throw TransformErrors.InvalidOptions("The option 'stylesheet-params' must be a map.");
+                throw TransformErrors.WrongType("The option 'stylesheet-params' must be a map.");
             }
 
             foreach (var entry in map!.Entries())
             {
+                // The keys are xs:QName (F&O 3.1, 16.6); a string key is an invalid option value.
+                if (!entry.Key.TryGetQName(out _))
+                {
+                    throw TransformErrors.InvalidOptions("The keys of 'stylesheet-params' must be of type xs:QName.");
+                }
+
                 var name = ReadName("stylesheet-params", XdmSequence.Create(entry.Key));
                 Parameters.Add(new KeyValuePair<XPathQName, XdmSequence>(name, entry.Value));
             }

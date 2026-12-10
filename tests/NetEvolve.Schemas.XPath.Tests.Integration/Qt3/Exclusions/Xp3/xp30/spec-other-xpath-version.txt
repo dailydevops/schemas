@@ -1153,7 +1153,7 @@ fn-transform/fn-transform-err-1	spec XQ31+ XP31+: applies to another XPath versi
 fn-transform/fn-transform-err-2	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-3	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-4	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-err-5	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-err-5: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-err-5	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-6	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-7	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-8	spec XQ31+ XP31+: applies to another XPath version	
@@ -1167,7 +1167,7 @@ fn-transform/fn-transform-err-14	spec XQ31+ XP31+: applies to another XPath vers
 fn-transform/fn-transform-err-15	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-16	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-17	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-err-18	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-err-18: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-err-18	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-901	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-901: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-902	spec XQ31+ XP31+: applies to another XPath version; feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
 fn-translate/fn-translate-21	spec XP31+ XQ31+: applies to another XPath version	
