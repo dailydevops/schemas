@@ -79,4 +79,22 @@ public partial class XsltUsePackageTests
                 (Lib, "1.0", Text("P", mode: " mode=\"m\"") + Apply("pub", " mode=\"m\""))
             )
         );
+
+    private const string Both = "<xsl:template name=\"f:tpl\" match=\"a\" visibility=\"public\">P</xsl:template>";
+
+    [Test]
+    public async Task NamedMatchTemplate_OfAPackage_IsCallableByNameFromThePrincipal() =>
+        await AssertPasses(
+            Build(
+                "string(f:via()) = 'P'",
+                Use(Lib) + "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>",
+                (Lib, "1.0", Both)
+            )
+        );
+
+    [Test]
+    public async Task NamedMatchTemplate_OfAPackage_IsAppliedByAFunctionOfThePackageOnly() =>
+        await AssertPasses(
+            Build("f:pub(.) = 'P' and f:own(.) = ''", Use(Lib) + Apply("own"), (Lib, "1.0", Both + Apply("pub")))
+        );
 }
