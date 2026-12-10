@@ -779,6 +779,8 @@ internal sealed class XsltDeclarations
         _templates = signatures;
         var names = _variableNames;
         _variableNames = NamesOf(declaration.Owner);
+        _attributeSets!.Owner = declaration.Owner;
+
         try
         {
             return Compile(
@@ -794,6 +796,7 @@ internal sealed class XsltDeclarations
             _binding = binding;
             _templates = templates;
             _variableNames = names;
+            _attributeSets!.Owner = string.Empty;
         }
     }
 

@@ -34,6 +34,7 @@ internal sealed class XsltAttributeSetTable
                 && TryKey(declaration.Element, name, out var key)
             )
             {
+                key = OwnerKey(declaration.Owner, key);
                 if (!byName.TryGetValue(key, out var entries))
                 {
                     entries = [];
@@ -63,6 +64,12 @@ internal sealed class XsltAttributeSetTable
 
         return new XsltAttributeSetTable(byName);
     }
+
+    /// <summary>Gives the key of a set in the name space of its owner: a package sees its own sets, so two packages do not meet.</summary>
+    /// <param name="owner">The owner of the declaration, empty for the stylesheet.</param>
+    /// <param name="key">The key of the expanded name.</param>
+    /// <returns>The key under the owner.</returns>
+    internal static string OwnerKey(string owner, string key) => owner.Length == 0 ? key : owner + "\u0001" + key;
 
     /// <summary>Finds the declarations of a name.</summary>
     /// <param name="key">The key of the expanded name, see <see cref="TryKey"/>.</param>
