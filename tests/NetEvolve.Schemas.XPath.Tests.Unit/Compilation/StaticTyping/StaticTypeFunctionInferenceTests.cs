@@ -288,4 +288,20 @@ public class StaticTypeFunctionInferenceTests
 
         await Assert.That(result.Expression).IsNotNull();
     }
+
+    [Test]
+    public async Task Compile_WithAStaticBaseUri_KeepsTheDeclaredResultTypeOfParseXmlFragment()
+    {
+        var context = XPathStaticContext
+            .Default.ToBuilder()
+            .WithVersion(XPathVersion.V30)
+            .WithBaseUri(new Uri("http://example.com/base/"))
+            .WithStaticTyping()
+            .Build();
+
+        var result = XPathExpression.TryCompile("parse-xml-fragment('<a/>')/..", context, XPathEngine.AllSlots);
+
+        await Assert.That(result.Success).IsFalse();
+        await Assert.That(result.Diagnostic.Code).IsEqualTo("XPST0005");
+    }
 }

@@ -86,6 +86,17 @@ internal abstract class XPathFunction : XPathHostFunction
         return null;
     }
 
+    /// <summary>Takes over the declared result and parameter types of <paramref name="source"/>, for a copy of it that holds a static base URI.</summary>
+    /// <param name="source">The function the copy stands for.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    internal void CopyDeclarationsFrom(XPathFunction source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        _results = source._results;
+        _staticParameters = source._staticParameters;
+    }
+
     /// <summary>Declares the result type for an arity range; a later declaration wins for an arity that an earlier one covers.</summary>
     /// <param name="minArity">The smallest number of arguments the declaration covers.</param>
     /// <param name="maxArity">The largest number of arguments the declaration covers.</param>
