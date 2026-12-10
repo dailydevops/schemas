@@ -445,6 +445,63 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BaselineAccepts(Schema)).IsTrue();
     }
 
+    private static string AbsentTypeBelowSimpleContent(string derivation) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="inner"><xs:list itemType="absent"/></xs:simpleType>
+          <xs:complexType name="b"><xs:simpleContent><xs:extension base="inner"/></xs:simpleContent></xs:complexType>
+          <xs:complexType name="c"><xs:simpleContent>{derivation}</xs:simpleContent></xs:complexType>
+        </xs:schema>
+        """;
+
+    [Test]
+    [Arguments("<xs:extension base=\"inner\"/>")]
+    [Arguments("<xs:extension base=\"b\"/>")]
+    [Arguments("<xs:restriction base=\"b\"/>")]
+    [Arguments("<xs:restriction base=\"b\"><xs:maxLength value=\"3\"/></xs:restriction>")]
+    public async Task AbsentTypeBelowSimpleContent_Switch_RejectsAsTheBaselineDoes(string derivation)
+    {
+        var schema = AbsentTypeBelowSimpleContent(derivation);
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent))
+            .IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task AbsentTypeBelowSimpleContent_OtherSwitches_DoNotReject()
+    {
+        var schema = AbsentTypeBelowSimpleContent("<xs:extension base=\"inner\"/>");
+
+        await Assert
+            .That(
+                Builds(
+                    schema,
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported
+                        | XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration
+                )
+            )
+            .IsTrue();
+    }
+
+    [Test]
+    public async Task AbsentTypeBelowSimpleContent_Switch_KeepsADeclaredType()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="inner"><xs:list itemType="xs:int"/></xs:simpleType>
+              <xs:complexType name="c"><xs:simpleContent><xs:extension base="inner"/></xs:simpleContent></xs:complexType>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent))
+            .IsTrue();
+        await Assert.That(BaselineAccepts(Schema)).IsTrue();
+    }
+
     private static string Restriction(string baseType, string facet, string value) => $"""
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
           <xs:simpleType name="t"><xs:restriction base="{baseType}"><xs:{facet} value="{value}"/></xs:restriction></xs:simpleType>

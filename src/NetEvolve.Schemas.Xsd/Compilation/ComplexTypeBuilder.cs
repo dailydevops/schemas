@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Facets.Core;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Assertions.ComplexTypes;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Attributes.DefaultAttributes;
@@ -340,6 +341,20 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             return null;
         }
 
+        // Deviation from the standard (RejectAbsentTypeBelowSimpleContent): System.Xml.Schema rejects a simple content that depends on an absent type.
+        if (
+            (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent) != 0
+            && AbsentContentOf(baseType) != default
+        )
+        {
+            _context.Report(
+                XsdRuleCodes.SrcResolve,
+                derivation.Location,
+                $"The simple content depends on the type {AbsentContentOf(baseType)}, which is not declared."
+            );
+            return null;
+        }
+
         var simpleType = method == XsdDerivationMethod.Restriction ? RestrictContent(derivation, unit, baseType) : null;
         var uses = ReadUses(derivation, unit, baseType, out var wildcard);
         uses = WithDefaults(typeNode, unit, uses, ref wildcard);
@@ -354,6 +369,15 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
             _context.Version
         );
     }
+
+    // The absent type that the simple content of a base type depends on (Structures 1.0, 5.3), default when it depends on none.
+    private static XPathQName AbsentContentOf(IXsdComponent baseType) =>
+        baseType switch
+        {
+            SimpleTypeDefinition simple => simple.AbsentTypeName,
+            ComplexTypeDefinition { SimpleContentType: { } content } => content.AbsentTypeName,
+            _ => default,
+        };
 
     // The simple type of a simpleContent restriction: the anonymous simpleType child and the facets that restrict it, or the
     // simple content type of the base restricted by the facets; null keeps the simple content type of the base.
@@ -413,6 +437,8 @@ internal sealed class ComplexTypeBuilder : IComponentBuilder
         );
         if (type is not null)
         {
+            // A restriction of a simple content that depends on an absent type depends on it too.
+            type.AbsentTypeName = _context.AsSimple(restricted)?.AbsentTypeName ?? default;
             _context.SetFixed(type, check.Fixed);
             _context.NoteEnumeration(type, restricted, step);
             _context.SimpleTypes.NoteNotationValues(restriction, unit, facts);
