@@ -6,6 +6,7 @@ using NetEvolve.Arguments;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
@@ -65,6 +66,7 @@ internal sealed class XsltAccumulatorFunction : XPathHostFunction
             return Fail(ref invocation, "XTDE3340", "The accumulator name is not a valid QName or Q{uri}local name.");
         }
 
+        name = XsltKeyTable.OwnerName(provider.Owner, name);
         if (provider.TryGet(in name, in node, _after, out var value) == QueryStatus.Ok)
         {
             invocation.Result = value;

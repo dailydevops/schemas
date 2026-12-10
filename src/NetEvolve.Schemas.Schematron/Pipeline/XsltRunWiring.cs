@@ -71,6 +71,7 @@ internal static class XsltRunWiring
                     functionRun,
                     binder,
                     new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
+                    callDepth,
                     cancellationToken
                 );
             }
