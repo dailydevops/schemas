@@ -89,7 +89,8 @@ internal sealed class SchemaDocumentLoader
         ValidationIssueCollector collector,
         Func<string, bool>? isProvided = null,
         SchemaSinkFilter? filter = null,
-        XsdVersion version = XsdVersion.V10
+        XsdVersion version = XsdVersion.V10,
+        bool hintsAreAdvisory = false
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -103,7 +104,8 @@ internal sealed class SchemaDocumentLoader
         _isProvided = isProvided;
         _filter = filter;
         // The default resolver refuses every request on purpose: its refusal is the explicit denial and stays an error.
-        _hintsAreAdvisory = version == XsdVersion.V11 && resolver is not DenyAllResourceResolver;
+        // hintsAreAdvisory is the deviation switch AcceptUnreadableSchemaLocation, which gives XSD 1.0 the behavior of XSD 1.1 here.
+        _hintsAreAdvisory = (version == XsdVersion.V11 || hintsAreAdvisory) && resolver is not DenyAllResourceResolver;
         _reporter = new XsdIssueReporter(collector);
     }
 

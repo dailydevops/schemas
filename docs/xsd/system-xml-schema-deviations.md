@@ -34,6 +34,8 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `RejectUnprefixedNotationEnumeration` | An enumerated NOTATION restriction with an unprefixed name | An enumeration value of a NOTATION restriction without a prefix is a schema error, even where the default namespace resolves it to a declared notation, as in the baseline |
 | `AcceptReferenceToNamespaceNotImported` | A QName that refers to a namespace that is not imported | A reference to a component of a namespace that the referencing document does not import resolves through the schema set, as in the baseline, which reports a warning only. A reference to an element declaration that no document declares stays a schema error (case `schZ011_b`) |
 
+| `AcceptUnreadableSchemaLocation` | A schema document that include, import, or redefine cannot read | The schemaLocation of an include, or of a redefine without redefinitions, is a hint: a document that the resolver cannot supply is skipped and the schema is built without it, as in the baseline, which reports a warning only |
+
 The entries without a switch are follow-up slices of #89 (#2339).
 
 ## Summary

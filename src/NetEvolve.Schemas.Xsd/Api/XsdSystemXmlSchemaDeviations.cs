@@ -80,4 +80,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// the schema set (Structures 1.0, 3.15.3 <c>src-resolve</c> and 4.2.3 <c>src-import</c>; a schema error by default).
     /// </summary>
     AcceptReferenceToNamespaceNotImported = 128,
+
+    /// <summary>
+    /// Deviation from the standard: treats the <c>schemaLocation</c> of an <c>include</c> or a <c>redefine</c> without redefinitions
+    /// as a hint in XSD 1.0, as <c>System.Xml.Schema</c> does: a document that the resolver cannot supply is skipped and the schema is
+    /// built without it, where Structures 1.0, 4.2.1 and 4.2.2 make it a schema error (a schema error by default).
+    /// </summary>
+    AcceptUnreadableSchemaLocation = 1024,
 }
