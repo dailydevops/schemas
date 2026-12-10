@@ -31,6 +31,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `AcceptFacetValueOutsideBaseValueSpace` | A facet value outside the value space of the base type | A facet value that the baseline reads (legacy `--MM--` gMonth, a URI reference of `System.Uri` for anyURI, base64Binary with non-zero padding bits (baseline up to net10.0 only; the net11.0 baseline rejects it), an exclusive bound at the edge of the base range) is accepted and the facet is left out |
 | `AcceptListLengthBelowBuiltInMinimum` | A facet that is not a valid restriction of the base type (minLength or maxLength of a built-in list type) | A minLength or maxLength below the minimum length of one that NMTOKENS, IDREFS, or ENTITIES implies is accepted, as in the baseline |
 | `RejectLocalAttributeInXsiNamespaceSchema` | A local attribute in the schema for the xsi namespace | A local attribute declaration in a schema document with the xsi target namespace is a schema error (no-xsi), as in the baseline |
+| `RejectUnprefixedNotationEnumeration` | An enumerated NOTATION restriction with an unprefixed name | An enumeration value of a NOTATION restriction without a prefix is a schema error, even where the default namespace resolves it to a declared notation, as in the baseline |
 
 The entries without a switch are follow-up slices of #89 (#2339).
 

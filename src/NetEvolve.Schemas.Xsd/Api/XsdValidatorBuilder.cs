@@ -74,6 +74,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace
                 | XsdSystemXmlSchemaDeviations.AcceptListLengthBelowBuiltInMinimum
                 | XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema
+                | XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration
             )
         );
 
