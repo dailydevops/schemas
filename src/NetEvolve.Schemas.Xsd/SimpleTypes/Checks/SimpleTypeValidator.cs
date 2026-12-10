@@ -47,13 +47,15 @@ internal sealed class SimpleTypeValidator
     /// <param name="datatype">The built-in datatype at the root of the derivation, <see langword="null"/> for a user-defined list or union.</param>
     /// <param name="facets">All facets of the definition: the built-in ones, then the added ones.</param>
     /// <param name="builtInCount">The number of leading facets that belong to <paramref name="datatype"/>.</param>
+    /// <param name="enforceQNameLength"><see langword="true"/> to evaluate the length facets of QName and NOTATION (deviation switch <c>EnforceLengthFacetsOnQName</c>).</param>
     /// <returns>The validator, <see langword="null"/> when there is nothing to evaluate beyond the base type.</returns>
     internal static SimpleTypeValidator? Create(
         string name,
         DatatypeVariety variety,
         IDatatypeDescriptor? datatype,
         IReadOnlyList<IFacet> facets,
-        int builtInCount
+        int builtInCount,
+        bool enforceQNameLength = false
     )
     {
         if (facets.Count <= builtInCount)
@@ -62,7 +64,7 @@ internal sealed class SimpleTypeValidator
         }
 
         // The length facets are no-ops for QName and NOTATION (Datatypes 1.0 section 4.3.1), so they are not evaluated.
-        var lengthless = datatype?.Name is "QName" or "NOTATION";
+        var lengthless = !enforceQNameLength && datatype?.Name is "QName" or "NOTATION";
         var own = new List<IFacet>(facets.Count - builtInCount);
         for (var i = builtInCount; i < facets.Count; i++)
         {

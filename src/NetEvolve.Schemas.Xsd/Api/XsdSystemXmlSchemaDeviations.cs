@@ -152,4 +152,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// (<c>cvc-resolve-instance</c>) makes the value invalid (an instance is invalid by default). Other unbound prefixes stay invalid.
     /// </summary>
     AcceptQNameWithXmlnsPrefix = 131072,
+
+    /// <summary>
+    /// Deviation from the standard: evaluates the <c>length</c>, <c>minLength</c>, and <c>maxLength</c> facets of a restriction of
+    /// <c>QName</c> or <c>NOTATION</c> against the lexical value, as <c>System.Xml.Schema</c> does, where Datatypes 1.0, 4.3.1.3 and
+    /// 3.2.18.1 make every value valid for them (an instance is valid by default).
+    /// </summary>
+    EnforceLengthFacetsOnQName = 65536,
 }

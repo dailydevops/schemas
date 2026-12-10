@@ -95,6 +95,9 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
     /// <summary>Gets the name of the item or member type that no document declares, <see langword="default"/> when the type is complete (Structures 1.0, 5.3). A type with an absent component stands in as <c>anySimpleType</c> and is invalid where it is used.</summary>
     internal XPathQName AbsentTypeName { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the length facets of a QName or NOTATION restriction are evaluated (switch <c>EnforceLengthFacetsOnQName</c>); set before the first validation.</summary>
+    internal bool EnforceQNameLength { get; set; }
+
     /// <summary>Gets a value indicating whether the type has no name.</summary>
     public bool IsAnonymous => Name == default;
 
@@ -468,7 +471,8 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
                 Variety,
                 Datatype,
                 Facets,
-                BuiltInFacets
+                BuiltInFacets,
+                EnforceQNameLength
             );
     }
 
