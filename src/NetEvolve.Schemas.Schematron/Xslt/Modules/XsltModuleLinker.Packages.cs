@@ -32,7 +32,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
-/// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
+/// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function and a named template (variables,
 /// parameters, keys, modes, match templates, accumulators, attribute sets, decimal formats, and the rest). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
@@ -708,6 +708,19 @@ internal sealed partial class XsltModuleLinker
         if (XsltElementReader.IsXslt(item.Node, "expose"))
         {
             exposes.Add(item);
+            return true;
+        }
+
+        // xsl:output is no component; the serialization declarations are parsed and ignored (#33), so a package may declare it.
+        if (XsltElementReader.IsXslt(item.Node, "output"))
+        {
+            if (_placements.Count >= MaxPlacements)
+            {
+                ReportPlacementLimit(item, systemId);
+                return false;
+            }
+
+            _placements.Add(new Placement(item, systemId, level, systemId));
             return true;
         }
 
