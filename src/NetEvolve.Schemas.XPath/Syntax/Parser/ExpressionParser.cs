@@ -24,12 +24,13 @@ internal ref partial struct ExpressionParser
     private const int OrLevel = 1;
     private const int AndLevel = 2;
     private const int ComparisonLevel = 3;
-    private const int ConcatLevel = 4;
-    private const int RangeLevel = 5;
-    private const int AdditiveLevel = 6;
-    private const int MultiplicativeLevel = 7;
-    private const int UnionLevel = 8;
-    private const int IntersectLevel = 9;
+    private const int OtherwiseLevel = 4;
+    private const int ConcatLevel = 5;
+    private const int RangeLevel = 6;
+    private const int AdditiveLevel = 7;
+    private const int MultiplicativeLevel = 8;
+    private const int UnionLevel = 9;
+    private const int IntersectLevel = 10;
 
     private readonly ReadOnlySpan<char> _text;
     private readonly bool _v30;
@@ -338,6 +339,7 @@ internal ref partial struct ExpressionParser
         kind switch
         {
             XPathTokenKind.Or => OrLevel,
+            XPathTokenKind.Otherwise => OtherwiseLevel,
             XPathTokenKind.Concat => ConcatLevel,
             XPathTokenKind.And => AndLevel,
             XPathTokenKind.Equal
@@ -369,6 +371,7 @@ internal ref partial struct ExpressionParser
         {
             XPathTokenKind.Or => new LogicalExpression(span, LogicalOperator.Or, left, right),
             XPathTokenKind.And => new LogicalExpression(span, LogicalOperator.And, left, right),
+            XPathTokenKind.Otherwise => new OtherwiseExpression(span, left, right),
             XPathTokenKind.Concat => new StringConcatExpression(span, left, right),
             XPathTokenKind.To => new RangeExpression(span, left, right),
             XPathTokenKind.Plus => new ArithmeticExpression(span, ArithmeticOperator.Add, left, right),

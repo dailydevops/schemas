@@ -121,6 +121,9 @@ internal enum XPathTokenKind
     /// <summary>Keyword <see langword="or"/>.</summary>
     Or,
 
+    /// <summary>Keyword <c>otherwise</c> (XPath 4.0).</summary>
+    Otherwise,
+
     /// <summary>Keyword <c>div</c>.</summary>
     Div,
 

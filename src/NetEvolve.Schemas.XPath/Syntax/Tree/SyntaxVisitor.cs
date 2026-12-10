@@ -183,6 +183,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitStringConcatExpression(StringConcatExpression node) { }
 
+    /// <summary>Visits a <see cref="OtherwiseExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitOtherwiseExpression(OtherwiseExpression node) { }
+
     /// <summary>Visits a <see cref="ArgumentPlaceholder"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitArgumentPlaceholder(ArgumentPlaceholder node) { }
