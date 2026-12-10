@@ -30,6 +30,7 @@ using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.QNames;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xml.Text.NameTable;
@@ -72,7 +73,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The option <c>vendor-options</c>
-/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise) but does not change the processing.
+/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored.
 /// </para>
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
@@ -736,8 +737,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var collector = new ValidationIssueCollector(_limits);
         var events = new IssueMapper(collector, null);
         using var run = binding.BeginRun(new QueryResources(resolver, _limits), cancellationToken);
-        // The global context item defaults to the source node (F&O 3.1, 16.6).
-        var source = request.GlobalContextItem ?? request.SourceNode;
+        // The global context item defaults to the root of the tree of the source node (F&O 3.1, 16.6; QT3 fn-transform-82b).
+        var source = (request.IgnoresGlobalContextItem ? null : request.GlobalContextItem)
+            ?? (
+                request.SourceNode is { Tree: XmlDocumentTree sourceTree }
+                    ? new XPathNode(sourceTree.Document)
+                    : request.SourceNode
+            );
         var focus = source is { } sourceNode ? new QueryFocus(sourceNode, 1, 1) : default;
         var document = source is { } documentNode ? documentNode : default;
         var names = new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
@@ -963,6 +969,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         internal XPathNode? SourceNode { get; set; }
 
+        internal bool IgnoresGlobalContextItem { get; set; }
+
         internal XPathNode? GlobalContextItem { get; private set; }
 
         internal string InitialMode { get; private set; } = XsltModes.Default;
@@ -1074,6 +1082,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         {
                             throw TransformErrors.WrongType("The option 'xslt-version' must be a decimal.");
                         }
+
+                        // An XSLT 2.0 processor ignores global-context-item (F&O 3.1, 16.6; QT3 fn-transform-82e).
+                        request.IgnoresGlobalContextItem = value[0].TryGetDecimal(out var version)
+                            ? version < XsdDecimal.Parse("3.0").Value
+                            : value[0].TryGetInteger(out var whole) && whole < 3;
 
                         break;
                     case "requested-properties":
