@@ -47,7 +47,11 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver, ICollectionRes
     {
         cancellationToken.ThrowIfCancellationRequested();
         var key = request.ResolvedUri ?? request.Reference;
-        if (!_files.TryGetValue(key, out var file) && !_files.TryGetValue(request.Reference, out file))
+        if (
+            !_files.TryGetValue(key, out var file)
+            && !_files.TryGetValue(request.Reference, out file)
+            && !TryFindBelowRoot(key, out file)
+        )
         {
             if (TryFileBelowRoot(key) is { } below)
             {
@@ -117,6 +121,30 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver, ICollectionRes
         var file = Path.GetFullPath(parsed.LocalPath);
         var root = Path.TrimEndingDirectorySeparator(_directoryRoot) + Path.DirectorySeparatorChar;
         return file.StartsWith(root, StringComparison.Ordinal) && File.Exists(file) ? file : null;
+    }
+
+    // A file below the root is served as well, so that a stylesheet of the test set can be loaded by its file URI.
+    private bool TryFindBelowRoot(string uri, out string file)
+    {
+        file = string.Empty;
+        if (_directoryRoot is null || !Uri.TryCreate(uri, UriKind.Absolute, out var parsed) || !parsed.IsFile)
+        {
+            return false;
+        }
+
+        var path = Path.GetFullPath(parsed.LocalPath);
+        if (
+            !path.StartsWith(
+                Path.TrimEndingDirectorySeparator(_directoryRoot) + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase
+            ) || !File.Exists(path)
+        )
+        {
+            return false;
+        }
+
+        file = path;
+        return true;
     }
 
     private void Add(string uri, string file, Uri? baseUri)

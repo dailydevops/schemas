@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.FunctionItems;
 using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Functions.Delta3;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -73,6 +74,22 @@ public class TransformFunctionTests
         await Assert.That(XdmMap.TryRead(in result, out var map)).IsTrue();
         await Assert.That(map!.TryGet(XdmItem.FromString("output"), out var output)).IsTrue();
         await Assert.That(output.Count).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Transform_RelativeStylesheetLocation_IsResolvedAgainstTheStaticBaseUri()
+    {
+        var provider = new FakeProvider();
+        using var context = new XPathEvaluationContext();
+        context.Host.Transform = provider;
+
+        _ = new TransformFunction(new System.Uri("http://example.com/dir/")).Call(context, [Options()]);
+
+        var received = provider.Options;
+        await Assert.That(XdmMap.TryRead(in received, out var map)).IsTrue();
+        await Assert.That(map!.TryGet(XdmItem.FromString("stylesheet-location"), out var location)).IsTrue();
+        await Assert.That(location[0].TryGetString(out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo("http://example.com/dir/a.xsl");
     }
 
     [Test]

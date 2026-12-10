@@ -1247,7 +1247,7 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
-    public async Task StylesheetLocation_IncludeOfAMissingModule_FailsWithFoxt0003()
+    public async Task StylesheetLocation_IncludeOfAMissingModule_FailsWithXtse0165()
     {
         var resolver = new InMemoryResourceResolver().Add(
             "urn:test:main.xsl",
@@ -1262,7 +1262,50 @@ public class XsltStylesheetRunnerTests
             )
         );
 
-        await Assert.That(code).IsEqualTo("FOXT0003");
+        await Assert.That(code).IsEqualTo("XTSE0165");
+    }
+
+    private const string BaseOfIncludedModule =
+        "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\">"
+        + "<xsl:template name=\"main\"><x><xsl:value-of select=\"static-base-uri()\"/></x></xsl:template></xsl:stylesheet>";
+
+    [Test]
+    public async Task StylesheetText_WithABaseUri_IncludesARelativeModuleAndKnowsItsBaseUri()
+    {
+        var resolver = new InMemoryResourceResolver().Add(
+            "urn:test:dir/inc.xsl",
+            Encoding.UTF8.GetBytes(BaseOfIncludedModule)
+        );
+        using var context = new XPathEvaluationContext { ResourceResolver = Wrap(resolver) };
+
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                ("stylesheet-text", Text(Stylesheet("<xsl:include href=\"inc.xsl\"/>"))),
+                ("stylesheet-base-uri", Text("urn:test:dir/main.xsl")),
+                ("initial-template", Text("main"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("urn:test:dir/inc.xsl");
+    }
+
+    [Test]
+    public async Task StylesheetText_WithARelativeIncludeAndNoBaseUri_FailsWithXtse0165()
+    {
+        using var context = new XPathEvaluationContext();
+
+        var code = Code(() =>
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-text", Text(Stylesheet("<xsl:include href=\"inc.xsl\"/>"))),
+                    ("initial-template", Text("main"))
+                ),
+                context
+            )
+        );
+
+        await Assert.That(code).IsEqualTo("XTSE0165");
     }
 
     [Test]

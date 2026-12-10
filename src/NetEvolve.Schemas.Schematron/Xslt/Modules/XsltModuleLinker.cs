@@ -250,7 +250,17 @@ internal sealed partial class XsltModuleLinker
         if (!_loader.TryLoad(in reference, _cancellationToken, out var loaded, out var problem))
         {
             _failed = true;
-            _problems.Add(in problem);
+            // A module that cannot be retrieved or parsed is XTSE0165, whatever the loader reports.
+            _problems.Add(
+                new SchematronProblem(
+                    problem.Code,
+                    problem.Message,
+                    problem.Location,
+                    problem.Constraint ?? "XTSE0165",
+                    problem.ErrorNamespace,
+                    problem.IsUncatchable
+                )
+            );
             module = null!;
             return false;
         }
