@@ -259,8 +259,8 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltModeDeclaration mode:
-                key = $"m|{mode.Component.Key}";
-                if (templates.TryAddMode(mode.Component, declaration.Precedence, out problem))
+                key = $"{declaration.Owner}|m|{mode.Component.Key}";
+                if (templates.TryAddMode(mode.Component, declaration.Precedence, out problem, declaration.Owner))
                 {
                     Track(winners, key, declaration);
                     return true;

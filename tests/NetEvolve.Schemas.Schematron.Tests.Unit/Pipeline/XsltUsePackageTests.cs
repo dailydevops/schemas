@@ -1015,9 +1015,9 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    public async Task MatchTemplateInAPackage_IsUnsupported()
+    public async Task NamedMatchTemplateInAPackage_IsUnsupported()
     {
-        var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template match=\"a\"/>"));
+        var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template name=\"t\" match=\"a\"/>"));
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
     }
