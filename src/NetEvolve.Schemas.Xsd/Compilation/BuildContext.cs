@@ -585,7 +585,11 @@ internal sealed class BuildContext
     // as members are not a stated error (XSTS ste110, queried); Structures 1.1 states it. The cycle must consist of union member edges only.
     private bool IsUnionCycle(List<Frame> path, Definition dependency)
     {
-        if (Version != XsdVersion.V10 || !path[path.Count - 1].UnionOnly.Contains(dependency))
+        if (
+            Version != XsdVersion.V10
+            || (Deviations & XsdSystemXmlSchemaDeviations.RejectCircularUnionMembers) != 0
+            || !path[path.Count - 1].UnionOnly.Contains(dependency)
+        )
         {
             return false;
         }

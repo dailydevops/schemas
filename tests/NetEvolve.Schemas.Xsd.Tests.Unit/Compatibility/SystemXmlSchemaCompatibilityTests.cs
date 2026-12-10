@@ -928,4 +928,22 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition)).IsTrue();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    [Test]
+    public async Task CircularUnionMembers_DefaultAccepts_SwitchAndBaselineReject()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="a"><xs:union memberTypes="b xs:int"/></xs:simpleType>
+              <xs:simpleType name="b"><xs:union memberTypes="a xs:string"/></xs:simpleType>
+              <xs:element name="e" type="a"/>
+            </xs:schema>
+            """;
+
+        await Assert.That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectCircularUnionMembers))
+            .IsFalse();
+        await Assert.That(BaselineRejectsXml11(Schema)).IsTrue();
+    }
 }
