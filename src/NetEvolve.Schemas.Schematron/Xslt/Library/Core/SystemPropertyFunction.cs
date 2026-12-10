@@ -56,7 +56,7 @@ internal sealed class SystemPropertyFunction : XPathFunction
         return XPathEvaluationStatus.Ok;
     }
 
-    private static string Value(XPathQName name) =>
+    internal static string Value(XPathQName name) =>
         !string.Equals(name.NamespaceName, XsltNamespace, StringComparison.Ordinal)
             ? string.Empty
             : name.LocalName switch

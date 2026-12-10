@@ -22,6 +22,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
@@ -52,7 +53,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
 /// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
-/// <c>delivery-format</c>, and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
+/// <c>delivery-format</c>, <c>requested-properties</c> (each must equal <c>system-property</c>, else FOXT0001), and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c> (the <c>base-output-uri</c> when that option is given). The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
 /// <c>href</c> resolved against <c>base-output-uri</c> (an absolute <c>href</c> needs no base; a relative one without a base is FOXT0002, the
@@ -680,6 +681,9 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         // The cache is optional (F&O 3.1, 16.6): a processor may keep no stylesheet, so only the value is checked.
                         _ = ReadBoolean(key, in value);
                         break;
+                    case "requested-properties":
+                        ReadRequestedProperties(in value);
+                        break;
                     case "initial-match-selection":
                         request.InitialMatchSelection = value;
                         break;
@@ -766,6 +770,31 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             value.Count == 1 && value[0].TryGetBoolean(out var flag)
                 ? flag
                 : throw TransformErrors.InvalidOptions($"The option '{key}' must be a boolean.");
+
+        // F&O 3.1, 16.6: every requested property must equal the system-property() value of this processor, else FOXT0001.
+        private static void ReadRequestedProperties(in XdmSequence value)
+        {
+            if (!XdmMap.TryRead(in value, out var map))
+            {
+                throw TransformErrors.InvalidOptions("The option 'requested-properties' must be a map.");
+            }
+
+            foreach (var entry in map!.Entries())
+            {
+                var name = ReadName("requested-properties", XdmSequence.Create(entry.Key));
+                var wanted = entry.Value;
+                var text =
+                    wanted.Count == 1 && wanted[0].TryGetString(out var s) && s is not null ? s
+                    : wanted.Count == 1 && wanted[0].TryGetBoolean(out var flag) ? (flag ? "true" : "false")
+                    : wanted.Count == 1 && wanted[0].TryGetInteger(out var number)
+                        ? number.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    : null;
+                if (!string.Equals(text, SystemPropertyFunction.Value(name), StringComparison.Ordinal))
+                {
+                    throw TransformErrors.NoProcessor(name.LocalName);
+                }
+            }
+        }
 
         // ponytail: static parameters are matched by their local name and take a string, boolean, or integer value.
         private void ReadStaticParams(in XdmSequence value)
