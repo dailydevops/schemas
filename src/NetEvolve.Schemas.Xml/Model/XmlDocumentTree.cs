@@ -540,7 +540,8 @@ public sealed class XmlDocumentTree : XmlTree
     {
         if (UriReference.IsAbsolute(value))
         {
-            return value;
+            // Usable when System.Uri accepts it; one beyond its length limit is kept as written.
+            return value.Length > 65000 || UriReference.TryCreateAbsolute(value) is not null ? value : baseUri;
         }
 
         return UriReference.IsAbsolute(baseUri) ? UriReference.Resolve(value, baseUri).Uri ?? baseUri : baseUri;
