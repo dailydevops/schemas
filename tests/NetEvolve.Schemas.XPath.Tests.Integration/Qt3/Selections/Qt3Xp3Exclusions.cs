@@ -42,7 +42,6 @@ internal static class Qt3Xp3Exclusions
         "fn-transform/fn-transform-901",
         "fn-transform/fn-transform-err-18",
         "fn-transform/fn-transform-err-5",
-        "fn-transform/fn-transform-err-9a",
     ];
 
     /// <summary>Gets every entry: first the dependencies, then the test sets, then the patterns.</summary>

@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
+﻿namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Delta3;
 
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Abstractions;
@@ -90,6 +90,26 @@ public class TransformFunctionTests
         await Assert.That(map!.TryGet(XdmItem.FromString("stylesheet-location"), out var location)).IsTrue();
         await Assert.That(location[0].TryGetString(out var text)).IsTrue();
         await Assert.That(text).IsEqualTo("http://example.com/dir/a.xsl");
+    }
+
+    [Test]
+    public async Task Transform_RelativeStylesheetBaseUri_IsResolvedAgainstTheStaticBaseUri()
+    {
+        var provider = new FakeProvider();
+        using var context = new XPathEvaluationContext();
+        context.Host.Transform = provider;
+        var options = XdmMap
+            .Empty.Put(XdmItem.FromString("stylesheet-text"), XdmSequence.Create(XdmItem.FromString("<x/>")))
+            .Put(XdmItem.FromString("stylesheet-base-uri"), XdmSequence.Create(XdmItem.FromString("t/include.xsl")))
+            .ToSequence();
+
+        _ = new TransformFunction(new System.Uri("http://example.com/dir/")).Call(context, [options]);
+
+        var received = provider.Options;
+        await Assert.That(XdmMap.TryRead(in received, out var map)).IsTrue();
+        await Assert.That(map!.TryGet(XdmItem.FromString("stylesheet-base-uri"), out var baseUri)).IsTrue();
+        await Assert.That(baseUri[0].TryGetString(out var text)).IsTrue();
+        await Assert.That(text).IsEqualTo("http://example.com/dir/t/include.xsl");
     }
 
     [Test]
