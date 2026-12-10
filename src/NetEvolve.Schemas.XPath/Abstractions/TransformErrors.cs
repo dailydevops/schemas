@@ -33,6 +33,12 @@ internal static class TransformErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException Failed(string message) => Create(FOXT0003, message);
 
+    /// <summary>Builds an exception for a static error of the stylesheet, which keeps its XSLT error code.</summary>
+    /// <param name="code">The XSLT error code.</param>
+    /// <param name="message">The reason.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException Failed(string code, string message) => Create(new XPathErrorCode(code), message);
+
     private static XPathException Create(XPathErrorCode code, string message) =>
         new(new XPathDiagnostic(code, XPathErrorKind.Function, message, -1, 0));
 }

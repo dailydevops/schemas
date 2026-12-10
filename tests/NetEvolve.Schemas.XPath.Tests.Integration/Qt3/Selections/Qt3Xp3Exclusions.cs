@@ -29,8 +29,6 @@ internal static class Qt3Xp3Exclusions
     private static readonly string[] OpenTransformCases =
     [
         "fn-function-lookup/fn-function-lookup-766b",
-        "fn-transform/fn-transform-22",
-        "fn-transform/fn-transform-25",
         "fn-transform/fn-transform-27",
         "fn-transform/fn-transform-43",
         "fn-transform/fn-transform-50",
@@ -60,7 +58,6 @@ internal static class Qt3Xp3Exclusions
         "fn-transform/fn-transform-err-3",
         "fn-transform/fn-transform-err-4",
         "fn-transform/fn-transform-err-5",
-        "fn-transform/fn-transform-err-9",
         "fn-transform/fn-transform-err-9a",
     ];
 

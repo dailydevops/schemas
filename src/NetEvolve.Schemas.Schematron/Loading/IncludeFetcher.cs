@@ -124,7 +124,11 @@ internal sealed class IncludeFetcher
         ArgumentNullException.ThrowIfNull(systemId);
 
         using var reader = XmlPipelineReader.Create(content, options);
-        using var builder = new XmlTreeBuilder();
+        // The system identifier is the document URI of the module, so the base URI of its nodes is its own, not that of the includer.
+        using var builder = new XmlTreeBuilder(
+            null,
+            Uri.TryCreate(systemId, UriKind.Absolute, out var documentUri) ? documentUri : null
+        );
         var sink = builder;
         if (reader.Pump(ref sink) == XmlReadStatus.Completed)
         {
