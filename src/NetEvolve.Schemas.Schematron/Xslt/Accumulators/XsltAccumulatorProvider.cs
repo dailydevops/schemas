@@ -31,6 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XsltAccumulatorProvider
 {
     private readonly XsltAccumulatorTable _table;
+    private readonly XsltCallDepth? _scope;
     private readonly IPatternMatcher _matcher;
     private readonly IXsltFunctionRun _run;
     private readonly ISlotBinder _binder;
@@ -49,6 +50,7 @@ internal sealed class XsltAccumulatorProvider
     /// <param name="run">The run that evaluates the rules and holds the slot values.</param>
     /// <param name="binder">The binder of the schema-level slots that the rules read.</param>
     /// <param name="names">The name table of the run, for the sequences that a rule builds.</param>
+    /// <param name="scope">The counter that holds the package whose component runs, or <see langword="null"/> when no package is used.</param>
     /// <param name="cancellationToken">The token checked for every node of a build.</param>
     /// <exception cref="System.ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
     internal XsltAccumulatorProvider(
@@ -57,6 +59,7 @@ internal sealed class XsltAccumulatorProvider
         IXsltFunctionRun run,
         ISlotBinder binder,
         XmlNameTable names,
+        XsltCallDepth? scope = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -72,8 +75,12 @@ internal sealed class XsltAccumulatorProvider
         _binder = binder;
         _names = names;
         _cancellationToken = cancellationToken;
+        _scope = scope;
         _frame = new XsltFrame(run, cancellationToken);
     }
+
+    /// <summary>Gets the package whose component runs, empty for the stylesheet: the accumulators of a package are private to it (#2344).</summary>
+    internal string Owner => _scope?.Owner ?? string.Empty;
 
     /// <summary>Gets the number of passes made so far: one per accumulator and tree that was asked for.</summary>
     internal int Builds { get; private set; }

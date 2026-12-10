@@ -279,6 +279,15 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltAccumulatorDeclaration accumulator:
+                // An accumulator of a used package is private to it: its name lives under the package, as a key name does.
+                if (declaration.Owner.Length != 0)
+                {
+                    accumulator.Component.Name = XsltKeyTable.OwnerName(
+                        XsltPackageViews.PackageOf(declaration.Owner),
+                        accumulator.Component.Name
+                    );
+                }
+
                 key = $"a|{accumulator.Component.Name.NamespaceName}|{accumulator.Component.Name.LocalName}";
                 if (accumulators.TryAdd(accumulator.Component, declaration.Precedence, out problem))
                 {
