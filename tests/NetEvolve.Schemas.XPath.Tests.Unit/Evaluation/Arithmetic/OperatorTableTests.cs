@@ -121,6 +121,122 @@ public class OperatorTableTests
     }
 
     [Test]
+    public async Task TryGetDispatch_ForAPlainEntry_ReturnsThePlainImplementationAndAContextualForm()
+    {
+        var table = new ArithmeticOperatorTable();
+        table.Register(ArithmeticOperator.Add, XdmTypeId.XsString, XdmTypeId.XsString, Concatenate);
+
+        var found = table.TryGetDispatch(
+            ArithmeticOperator.Add,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+        var item = XdmItem.FromString("a");
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(plain).IsNotNull();
+        await Assert.That(Describe(plain!(item, item))).IsEqualTo("string:aa");
+        await Assert.That(contextual).IsNotNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForAContextualEntry_ReturnsNoPlainImplementation()
+    {
+        var table = new ArithmeticOperatorTable();
+        table.RegisterContextual(
+            ArithmeticOperator.Add,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            (in XdmItem left, in XdmItem right, NetEvolve.Schemas.XPath.Context.XPathEvaluationContext _) =>
+                Concatenate(left, right)
+        );
+
+        var found = table.TryGetDispatch(
+            ArithmeticOperator.Add,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(plain).IsNull();
+        await Assert.That(contextual).IsNotNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForATypeWithoutAnEntry_ReturnsFalse_AndNothing()
+    {
+        var table = new ArithmeticOperatorTable();
+        table.Register(ArithmeticOperator.Add, XdmTypeId.XsString, XdmTypeId.XsString, Concatenate);
+
+        var found = table.TryGetDispatch(
+            ArithmeticOperator.Subtract,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+
+        await Assert.That(found).IsFalse();
+        await Assert.That(plain).IsNull();
+        await Assert.That(contextual).IsNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForTheTypesAboveTheDenseRange_FindsTheExactEntryAndTheSubstitution()
+    {
+        var table = new ArithmeticOperatorTable();
+        var derivedString = XdmTypes.Get("token");
+        var token = XdmTypes.Get("normalizedString");
+        table.Register(ArithmeticOperator.Add, derivedString, derivedString, Marker);
+        table.Register(ArithmeticOperator.Add, XdmTypeId.XsString, XdmTypeId.XsString, Concatenate);
+        var item = XdmItem.FromString("a");
+
+        _ = table.TryGetDispatch(ArithmeticOperator.Add, derivedString, derivedString, out var exact, out _);
+        var substituted = table.TryGetDispatch(ArithmeticOperator.Add, token, token, out var derived, out _);
+
+        await Assert.That(Describe(exact!(item, item))).IsEqualTo("string:marker");
+        await Assert.That(substituted).IsTrue();
+        await Assert.That(Describe(derived!(item, item))).IsEqualTo("string:aa");
+    }
+
+    [Test]
+    public async Task TryGet_Unary_ForTheTypesAboveTheDenseRange_FindsTheExactEntryAndTheSubstitution()
+    {
+        var table = new ArithmeticOperatorTable();
+        var derivedString = XdmTypes.Get("token");
+        var token = XdmTypes.Get("normalizedString");
+        table.Register(UnaryOperator.Minus, derivedString, (in XdmItem _) => XdmItem.FromString("exact"));
+        table.Register(UnaryOperator.Minus, XdmTypeId.XsString, NegateString);
+        var item = XdmItem.FromString("x");
+
+        var exact = table.TryGet(UnaryOperator.Minus, derivedString, out var exactImplementation);
+        var substituted = table.TryGet(UnaryOperator.Minus, token, out var derivedImplementation);
+
+        await Assert.That(exact).IsTrue();
+        await Assert.That(Describe(exactImplementation!(item))).IsEqualTo("string:exact");
+        await Assert.That(substituted).IsTrue();
+        await Assert.That(Describe(derivedImplementation!(item))).IsEqualTo("string:-x");
+    }
+
+    [Test]
+    public async Task TryGetDispatch_AnOperatorOutsideTheEnumeration_Throws() =>
+        await Assert
+            .That(() =>
+                new ArithmeticOperatorTable().TryGetDispatch(
+                    (ArithmeticOperator)99,
+                    XdmTypeId.XsString,
+                    XdmTypeId.XsString,
+                    out _,
+                    out _
+                )
+            )
+            .Throws<ArgumentOutOfRangeException>();
+
+    [Test]
     public async Task Register_TheSameKeyTwice_Throws()
     {
         var table = new ArithmeticOperatorTable();

@@ -291,6 +291,133 @@ public class ComparisonOperatorTableTests
     }
 
     [Test]
+    public async Task TryGetDispatch_ForAPlainEntry_ReturnsThePlainImplementationAndAContextualForm()
+    {
+        var table = new ComparisonOperatorTable();
+        table.Register(ComparisonRelation.Equal, XdmTypeId.XsString, XdmTypeId.XsString, Always);
+
+        var found = table.TryGetDispatch(
+            ComparisonRelation.Equal,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+        var item = XdmItem.FromString("a");
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(plain).IsNotNull();
+        await Assert.That(plain!(ComparisonRelation.Equal, item, item)).IsTrue();
+        await Assert.That(contextual).IsNotNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForAContextualEntry_ReturnsNoPlainImplementation()
+    {
+        var table = new ComparisonOperatorTable();
+        table.RegisterContextual(
+            ComparisonRelation.Equal,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            (
+                ComparisonRelation _,
+                in XdmItem _,
+                in XdmItem _,
+                NetEvolve.Schemas.XPath.Context.XPathEvaluationContext _
+            ) => true
+        );
+
+        var found = table.TryGetDispatch(
+            ComparisonRelation.Equal,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(plain).IsNull();
+        await Assert.That(contextual).IsNotNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForATypeWithoutAnEntry_ReturnsFalse_AndNothing()
+    {
+        var table = new ComparisonOperatorTable();
+
+        var found = table.TryGetDispatch(
+            ComparisonRelation.Equal,
+            XdmTypeId.XsString,
+            XdmTypeId.XsInteger,
+            out var plain,
+            out var contextual
+        );
+
+        await Assert.That(found).IsFalse();
+        await Assert.That(plain).IsNull();
+        await Assert.That(contextual).IsNull();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForTheTypesAboveTheDenseRange_FindsTheExactEntryAndTheSubstitution()
+    {
+        var table = new ComparisonOperatorTable();
+        var integer = XdmTypes.Get("int");
+        var normalized = XdmTypes.Get("normalizedString");
+        table.Register(ComparisonRelation.Equal, integer, integer, Never);
+        table.Register(ComparisonRelation.Equal, XdmTypeId.XsString, XdmTypeId.XsString, Always);
+        var item = XdmItem.FromInteger(1);
+
+        _ = table.TryGetDispatch(ComparisonRelation.Equal, integer, integer, out var exact, out _);
+        var substituted = table.TryGetDispatch(
+            ComparisonRelation.Equal,
+            normalized,
+            XdmTypeId.XsString,
+            out var derived,
+            out _
+        );
+
+        await Assert.That(exact!(ComparisonRelation.Equal, item, item)).IsFalse();
+        await Assert.That(substituted).IsTrue();
+        await Assert.That(derived!(ComparisonRelation.Equal, item, item)).IsTrue();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_AllocatesNothing()
+    {
+        var table = Table();
+        var found = false;
+
+        AllocationAssert.NoAllocation(
+            () =>
+                found = table.TryGetDispatch(
+                    ComparisonRelation.LessThan,
+                    XdmTypeId.XsDouble,
+                    XdmTypeId.XsInteger,
+                    out _,
+                    out _
+                ),
+            warmups: 50
+        );
+
+        await Assert.That(found).IsTrue();
+    }
+
+    [Test]
+    public async Task TryGetDispatch_ForARelationThatIsNotDefined_IsRejected() =>
+        await Assert
+            .That(() =>
+                new ComparisonOperatorTable().TryGetDispatch(
+                    (ComparisonRelation)6,
+                    XdmTypeId.XsString,
+                    XdmTypeId.XsString,
+                    out _,
+                    out _
+                )
+            )
+            .Throws<ArgumentOutOfRangeException>();
+
+    [Test]
     public async Task ANullImplementation_IsRejected()
     {
         var table = new ComparisonOperatorTable();

@@ -71,8 +71,10 @@ internal sealed class ArithmeticNode : ExecutableNode
 
         var leftItem = ArithmeticOperands.Single(left);
         var rightItem = ArithmeticOperands.Single(right);
-        return _table.TryGetContextual(_operator, leftItem.TypeId, rightItem.TypeId, out var implementation)
-            ? XdmSequence.Create(implementation!(leftItem, rightItem, context))
+        return _table.TryGetDispatch(_operator, leftItem.TypeId, rightItem.TypeId, out var plain, out var contextual)
+            ? XdmSequence.Create(
+                plain is not null ? plain(leftItem, rightItem) : contextual!(leftItem, rightItem, context)
+            )
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 }

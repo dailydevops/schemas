@@ -29,10 +29,19 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class ArithmeticOperatorTable
 {
+    // The type handles below this bound (the well-known primitive types) are looked up in a dense array; larger handles take the dictionary.
+    private const int DirectHandles = 16;
+    private const int BinaryCount = (int)ArithmeticOperator.Modulo + 1;
+    private const int UnaryCount = (int)UnaryOperator.Minus + 1;
+
     private readonly Dictionary<(int Operator, int Left, int Right), BinaryEntry> _binary = [];
     private readonly Dictionary<(int Operator, int Operand), UnaryOperatorImplementation> _unary = [];
     private readonly List<BinaryEntry>[] _binaryEntries;
     private readonly List<UnaryEntry>[] _unaryEntries;
+    private readonly BinaryEntry[] _binaryDirect = new BinaryEntry[BinaryCount * DirectHandles * DirectHandles];
+    private readonly UnaryOperatorImplementation?[] _unaryDirect = new UnaryOperatorImplementation?[
+        UnaryCount * DirectHandles
+    ];
 
     /// <summary>Initializes a new instance of the <see cref="ArithmeticOperatorTable"/> class, empty.</summary>
     public ArithmeticOperatorTable()
@@ -142,6 +151,11 @@ internal sealed class ArithmeticOperatorTable
         }
 
         _unary.Add(key, implementation);
+        if ((uint)operand.Value < DirectHandles)
+        {
+            _unaryDirect[((int)@operator * DirectHandles) + operand.Value] = implementation;
+        }
+
         _unaryEntries[(int)@operator].Add(new UnaryEntry(operand, implementation));
     }
 
@@ -201,7 +215,15 @@ internal sealed class ArithmeticOperatorTable
     {
         CheckOperator(@operator);
 
-        if (_unary.TryGetValue(((int)@operator, operand.Value), out implementation))
+        if ((uint)operand.Value < DirectHandles)
+        {
+            implementation = _unaryDirect[((int)@operator * DirectHandles) + operand.Value];
+            if (implementation is not null)
+            {
+                return true;
+            }
+        }
+        else if (_unary.TryGetValue(((int)@operator, operand.Value), out implementation))
         {
             return true;
         }
@@ -224,6 +246,29 @@ internal sealed class ArithmeticOperatorTable
         return best >= 0;
     }
 
+    /// <summary>Finds both forms of the implementation of a binary operator for a pair of operand types, so that the caller can skip the wrapper of a plain entry.</summary>
+    /// <param name="operator">The operator.</param>
+    /// <param name="left">The type of the left operand.</param>
+    /// <param name="right">The type of the right operand.</param>
+    /// <param name="plain">The implementation without the context, <see langword="null"/> when there is none or the entry reads the dynamic context.</param>
+    /// <param name="contextual">The implementation with the context, <see langword="null"/> when there is no entry.</param>
+    /// <returns><see langword="true"/> when an entry matches the types exactly or by subtype substitution.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="operator"/> is not a defined operator.</exception>
+    /// <remarks>Allocates nothing; the lookup is the one of <c>TryGet</c>. Operand types below 16 are found in a dense array.</remarks>
+    public bool TryGetDispatch(
+        ArithmeticOperator @operator,
+        XdmTypeId left,
+        XdmTypeId right,
+        out BinaryOperatorImplementation? plain,
+        out ContextBinaryOperatorImplementation? contextual
+    )
+    {
+        var found = TryFind(@operator, left, right, out var entry);
+        plain = found ? entry.Plain : null;
+        contextual = found ? entry.Contextual : null;
+        return found;
+    }
+
     private void Add(ArithmeticOperator @operator, in BinaryEntry entry)
     {
         var key = ((int)@operator, entry.Left.Value, entry.Right.Value);
@@ -235,6 +280,11 @@ internal sealed class ArithmeticOperatorTable
         }
 
         _binary.Add(key, entry);
+        if ((uint)entry.Left.Value < DirectHandles && (uint)entry.Right.Value < DirectHandles)
+        {
+            _binaryDirect[BinaryIndex((int)@operator, entry.Left.Value, entry.Right.Value)] = entry;
+        }
+
         _binaryEntries[(int)@operator].Add(entry);
     }
 
@@ -242,7 +292,16 @@ internal sealed class ArithmeticOperatorTable
     {
         CheckOperator(@operator);
 
-        if (_binary.TryGetValue(((int)@operator, left.Value, right.Value), out entry))
+        if ((uint)left.Value < DirectHandles && (uint)right.Value < DirectHandles)
+        {
+            // An empty slot has no contextual delegate: every registered entry has one.
+            entry = _binaryDirect[BinaryIndex((int)@operator, left.Value, right.Value)];
+            if (entry.Contextual is not null)
+            {
+                return true;
+            }
+        }
+        else if (_binary.TryGetValue(((int)@operator, left.Value, right.Value), out entry))
         {
             return true;
         }
@@ -273,6 +332,9 @@ internal sealed class ArithmeticOperatorTable
         entry = best < 0 ? default : entries[best];
         return best >= 0;
     }
+
+    private static int BinaryIndex(int @operator, int left, int right) =>
+        (((@operator * DirectHandles) + left) * DirectHandles) + right;
 
     private static void CheckOperator(ArithmeticOperator @operator)
     {

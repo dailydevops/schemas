@@ -112,8 +112,10 @@ internal sealed class ValueComparisonNode : ExecutableNode
             return holds;
         }
 
-        return _table.TryGetContextual(_relation, leftItem.TypeId, rightItem.TypeId, out var implementation)
-            ? implementation!(_relation, leftItem, rightItem, context)
+        return _table.TryGetDispatch(_relation, leftItem.TypeId, rightItem.TypeId, out var plain, out var contextual)
+            ? plain is not null
+                ? plain(_relation, leftItem, rightItem)
+                : contextual!(_relation, leftItem, rightItem, context)
             : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
     }
 

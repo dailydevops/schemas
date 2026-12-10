@@ -33,8 +33,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal sealed class ComparisonOperatorTable
 {
+    // The type handles below this bound (the well-known primitive types) are looked up in a dense array; larger handles take the dictionary.
+    private const int DirectHandles = 16;
+    private const int RelationCount = (int)ComparisonRelation.GreaterThanOrEqual + 1;
+
     private readonly Dictionary<(int Relation, int Left, int Right), Entry> _entries = [];
     private readonly List<Entry>[] _byRelation;
+    private readonly Entry[] _direct = new Entry[RelationCount * DirectHandles * DirectHandles];
 
     /// <summary>Initializes a new instance of the <see cref="ComparisonOperatorTable"/> class, empty.</summary>
     public ComparisonOperatorTable()
@@ -140,6 +145,29 @@ internal sealed class ComparisonOperatorTable
         return found;
     }
 
+    /// <summary>Finds both forms of the implementation of a relation for a pair of operand types, so that the caller can skip the wrapper of a plain entry.</summary>
+    /// <param name="relation">The relation.</param>
+    /// <param name="left">The type of the left operand.</param>
+    /// <param name="right">The type of the right operand.</param>
+    /// <param name="plain">The implementation without the context, <see langword="null"/> when there is none or the entry reads the dynamic context.</param>
+    /// <param name="contextual">The implementation with the context, <see langword="null"/> when there is no entry.</param>
+    /// <returns><see langword="true"/> when an entry matches the types exactly or by subtype substitution.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="relation"/> is not a defined relation.</exception>
+    /// <remarks>Allocates nothing; the lookup is the one of <c>TryGet</c>. Operand types below 16 are found in a dense array.</remarks>
+    public bool TryGetDispatch(
+        ComparisonRelation relation,
+        XdmTypeId left,
+        XdmTypeId right,
+        out ComparisonImplementation? plain,
+        out ContextComparisonImplementation? contextual
+    )
+    {
+        var found = TryFind(relation, left, right, out var entry);
+        plain = found ? entry.Plain : null;
+        contextual = found ? entry.Contextual : null;
+        return found;
+    }
+
     private void Add(ComparisonRelation relation, in Entry entry)
     {
         var key = ((int)relation, entry.Left.Value, entry.Right.Value);
@@ -151,6 +179,11 @@ internal sealed class ComparisonOperatorTable
         }
 
         _entries.Add(key, entry);
+        if ((uint)entry.Left.Value < DirectHandles && (uint)entry.Right.Value < DirectHandles)
+        {
+            _direct[DirectIndex((int)relation, entry.Left.Value, entry.Right.Value)] = entry;
+        }
+
         _byRelation[(int)relation].Add(entry);
     }
 
@@ -158,7 +191,16 @@ internal sealed class ComparisonOperatorTable
     {
         ComparisonRelations.Check(relation);
 
-        if (_entries.TryGetValue(((int)relation, left.Value, right.Value), out entry))
+        if ((uint)left.Value < DirectHandles && (uint)right.Value < DirectHandles)
+        {
+            // An empty slot has no contextual delegate: every registered entry has one.
+            entry = _direct[DirectIndex((int)relation, left.Value, right.Value)];
+            if (entry.Contextual is not null)
+            {
+                return true;
+            }
+        }
+        else if (_entries.TryGetValue(((int)relation, left.Value, right.Value), out entry))
         {
             return true;
         }
@@ -189,6 +231,9 @@ internal sealed class ComparisonOperatorTable
         entry = best < 0 ? default : entries[best];
         return best >= 0;
     }
+
+    private static int DirectIndex(int relation, int left, int right) =>
+        (((relation * DirectHandles) + left) * DirectHandles) + right;
 
     [StructLayout(LayoutKind.Auto)]
     private readonly struct Entry(
