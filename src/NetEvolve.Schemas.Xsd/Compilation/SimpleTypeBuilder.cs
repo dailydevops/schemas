@@ -229,6 +229,8 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
         );
         if (type is not null)
         {
+            type.EnforceQNameLength =
+                (_context.Deviations & XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName) != 0;
             _context.SetFixed(type, check.Fixed.Union(timezone.Fixed));
             _context.NoteEnumeration(type, baseType, step);
             NoteNotationValues(restriction, unit, facts);
