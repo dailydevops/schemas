@@ -12,6 +12,11 @@ internal sealed class DeterminismChecker : IDeterminismCheck
 {
     // A checker belongs to one compilation run, which is single threaded, so its buffers are reused for every model.
     private readonly RegionAnalysis _scratch = new();
+    private readonly bool _ownNamesOnly;
+
+    /// <summary>Initializes a new instance of the <see cref="DeterminismChecker"/> class.</summary>
+    /// <param name="ownNamesOnly">Whether an element particle competes by its declared name only, not by its substitution group members.</param>
+    internal DeterminismChecker(bool ownNamesOnly = false) => _ownNamesOnly = ownNamesOnly;
 
     /// <inheritdoc />
     public bool Check(
@@ -20,5 +25,5 @@ internal sealed class DeterminismChecker : IDeterminismCheck
         Func<int, XPathQName> nameOf,
         XsdIssueReporter reporter,
         DocumentLocation location
-    ) => DeterminismCheck.Check(model, terms, nameOf, reporter, location, _scratch);
+    ) => DeterminismCheck.Check(model, terms, nameOf, reporter, location, _scratch, _ownNamesOnly);
 }

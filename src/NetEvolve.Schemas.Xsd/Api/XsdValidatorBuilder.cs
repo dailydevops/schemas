@@ -84,6 +84,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument
                 | XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition
                 | XsdSystemXmlSchemaDeviations.RejectCircularUnionMembers
+                | XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity
             )
         );
 

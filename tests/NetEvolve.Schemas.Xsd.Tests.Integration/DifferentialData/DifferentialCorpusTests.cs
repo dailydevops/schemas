@@ -151,6 +151,10 @@ public class DifferentialCorpusTests
             "msMeta-Regex_w3c/1.0/reN97/reN97.i",
             "msMeta-Element_w3c/1.0/elemZ006/elemZ006",
             "msMeta-Element_w3c/1.0/elemZ007/elemZ007",
+            "msMeta-Element_w3c/1.0/elemZ028d/elemZ028d",
+            "msMeta-Element_w3c/1.0/elemZ028f1/elemZ028f1",
+            "msMeta-Element_w3c/1.0/elemZ028f2/elemZ028f2",
+            "msMeta-Element_w3c/1.0/elemZ028f3/elemZ028f3",
             "msMeta-IdentityConstraint_w3c/1.0/idC019/idC019",
             "msMeta-Schema_w3c/1.0/schG9/schG9",
             "msMeta-Schema_w3c/1.0/schZ004/schZ004",
@@ -179,6 +183,7 @@ public class DifferentialCorpusTests
                     | XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
                     | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement
                     | XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition
+                    | XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity
             ),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),

@@ -946,4 +946,57 @@ public class SystemXmlSchemaCompatibilityTests
             .IsFalse();
         await Assert.That(BaselineRejectsXml11(Schema)).IsTrue();
     }
+
+    [Test]
+    public async Task SubstitutionGroupAmbiguity_DefaultRejects_SwitchAndBaselineAccept()
+    {
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="b" type="xs:decimal"/>
+              <xs:element name="a" type="xs:short" substitutionGroup="b"/>
+              <xs:complexType name="t">
+                <xs:choice>
+                  <xs:element ref="a"/>
+                  <xs:element ref="b"/>
+                </xs:choice>
+              </xs:complexType>
+              <xs:element name="doc" type="t"/>
+            </xs:schema>
+            """;
+
+        bool Builds(XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .AddSchema(Schema.AsMemory(), "file:///main.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet();
+        var errors = new List<string>();
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var reader = XmlReader.Create(new StringReader(Schema), null, "file:///main.xsd");
+        _ = baseline.Add(null, reader);
+        baseline.Compile();
+
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }
