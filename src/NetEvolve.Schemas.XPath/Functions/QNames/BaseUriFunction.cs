@@ -22,9 +22,9 @@ internal sealed class BaseUriFunction : QNameFunction
     /// <exception cref="XPathException">There is no argument and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)
     {
-        if (TryGetNode(ref invocation, 0, out var node) && node.BaseUri() is { } baseUri)
+        if (TryGetNode(ref invocation, 0, out var node) && node.Node.BaseUriString is { } baseUri)
         {
-            invocation.Result = XdmSequence.Create(XdmItem.FromAnyUri(baseUri.OriginalString));
+            invocation.Result = XdmSequence.Create(XdmItem.FromAnyUri(baseUri));
         }
 
         return XPathEvaluationStatus.Ok;

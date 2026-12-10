@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Model;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Xml.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
@@ -51,7 +52,7 @@ public sealed class XmlTreeBuilder
 {
     private readonly bool _ownsNames;
     private readonly bool _trackPositions;
-    private readonly Uri? _documentUri;
+    private readonly string? _documentUri;
     private readonly PooledBuffer<byte> _kinds = new();
     private readonly PooledBuffer<int> _parents = new();
     private readonly PooledBuffer<XmlName> _names = new();
@@ -97,9 +98,13 @@ public sealed class XmlTreeBuilder
     {
         _ownsNames = names is null;
         _nameTable = names ?? CreateOwnedTable();
-        _documentUri = documentUri;
+        _documentUri = documentUri?.OriginalString;
         _trackPositions = trackPositions;
     }
+
+    // The document URI as the system identifier string: System.Uri limits its length and normalizes it differently per runtime.
+    internal XmlTreeBuilder(XmlNameTable? names, string? documentUri)
+        : this(names) => _documentUri = documentUri;
 
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;
@@ -113,7 +118,13 @@ public sealed class XmlTreeBuilder
     /// The nodes report it as their base URI while <c>document-uri</c> of the document node stays empty, as for a document
     /// that was parsed from a string. A document URI given to the constructor takes precedence as the base URI.
     /// </remarks>
-    public Uri? BaseUri { get; set; }
+    public Uri? BaseUri
+    {
+        get => XmlDocumentTree.ViewOf(BaseUriString);
+        set => BaseUriString = value?.OriginalString;
+    }
+
+    internal string? BaseUriString { get; set; }
 
     // The most namespace rows one tree may hold, charged in FlushTag; the loaders set the MaxNodeCount of the options.
     internal int MaxNamespaceRows { get; set; } = int.MaxValue;
@@ -476,7 +487,7 @@ public sealed class XmlTreeBuilder
             [.. _notations],
             [.. _parsedEntityNames],
             _entityBases.Count == 0 ? null : [.. _entityBases],
-            BaseUri,
+            BaseUriString,
             _version,
             _doctypeRow,
             _doctypePublicId,

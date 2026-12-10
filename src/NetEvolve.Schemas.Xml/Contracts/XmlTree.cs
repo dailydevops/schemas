@@ -165,6 +165,12 @@ public abstract class XmlTree
     /// <returns>The document URI, <see langword="null"/> when there is none.</returns>
     protected internal abstract Uri? GetDocumentUri(int index);
 
+    // The base URI as written: the string stays independent of the length and normalization limits of System.Uri.
+    internal virtual string? GetBaseUriString(int index) => GetBaseUri(index)?.OriginalString;
+
+    // The document URI as written.
+    internal virtual string? GetDocumentUriString(int index) => GetDocumentUri(index)?.OriginalString;
+
     /// <summary>Compares two nodes of this tree in document order; an element precedes its namespace nodes, attributes, and children.</summary>
     /// <param name="first">The index of the first node.</param>
     /// <param name="second">The index of the second node.</param>
