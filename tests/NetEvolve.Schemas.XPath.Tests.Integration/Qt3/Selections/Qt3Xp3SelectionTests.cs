@@ -369,6 +369,7 @@ public class Qt3Xp3SelectionTests
                 "feature non_unicode_codepoint_collation",
                 "unicode-normalization-form FULLY-NORMALIZED",
                 "feature remote_http",
+                "feature fn-transform-XSLT",
                 "feature fn-transform-XSLT30",
             ]);
     }
@@ -552,5 +553,17 @@ public class Qt3Xp3SelectionTests
         var exclusion = selection.Excluded.Single(e => e.CaseId == "fn-transform/fn-transform-err-14");
 
         await Assert.That(exclusion.Reason).Contains("feature fn-transform-XSLT30");
+    }
+
+    [Test]
+    public async Task Selection_FnFunctionLookup766b_WithoutXslt_IsNotApplicable(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt3Xp3Selections.GetSelectionAsync(Qt3SpecLevel.XPath31, cancellationToken);
+
+        var exclusion = selection.Excluded.Single(e => e.CaseId == "fn-function-lookup/fn-function-lookup-766b");
+
+        await Assert.That(exclusion.Reason).Contains("feature fn-transform-XSLT:");
+        await Assert.That(exclusion.Reason).DoesNotContain("DEF-47");
     }
 }

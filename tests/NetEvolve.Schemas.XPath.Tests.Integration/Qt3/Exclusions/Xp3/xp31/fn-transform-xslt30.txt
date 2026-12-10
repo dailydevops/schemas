@@ -1,2 +1,0 @@
-fn-transform/fn-transform-902	feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
-fn-transform/fn-transform-err-14	feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
