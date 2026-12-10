@@ -1042,4 +1042,57 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix, Unbound)).IsFalse();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    [Test]
+    [Arguments("length", 3, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
+    [Arguments("minLength", 9, "<e xmlns:p=\"urn:t\">p:a</e>")]
+    [Arguments("maxLength", 2, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
+    public async Task LengthFacetOnQName_DefaultAccepts_SwitchAndBaselineReject(
+        string facet,
+        int value,
+        string instance,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:simpleType name="t"><xs:restriction base="xs:QName"><xs:{facet} value="{value}"/></xs:restriction></xs:simpleType>
+              <xs:element name="e" type="t"/>
+            </xs:schema>
+            """;
+
+        bool Valid(XsdSystemXmlSchemaDeviations deviations) =>
+            SchemaValidator
+                .ForXsd()
+                .WithVersion(XsdVersion.V10)
+                .WithSystemXmlSchemaCompatibility(deviations)
+                .AddSchema(schema.AsMemory())
+                .Build()
+                .Validate(instance.AsSpan(), "urn:test:i.xml", cancellationToken)
+                .IsValid;
+
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName)).IsFalse();
+        await Assert.That(BaselineInstanceErrors(schema, instance)).IsNotEmpty();
+    }
+
+    private static List<string> BaselineInstanceErrors(string schema, string instance)
+    {
+        var errors = new List<string>();
+        var set = new XmlSchemaSet();
+        using (var xsd = XmlReader.Create(new StringReader(schema)))
+        {
+            set.Add(null, xsd);
+        }
+
+        var settings = new XmlReaderSettings { ValidationType = ValidationType.Schema, Schemas = set };
+        settings.ValidationEventHandler += (_, e) => errors.Add(e.Message);
+        using var xml = XmlReader.Create(new StringReader(instance), settings);
+#pragma warning disable CA1849, VSTHRD103
+        while (xml.Read()) { }
+#pragma warning restore CA1849, VSTHRD103
+
+        return errors;
+    }
 }
