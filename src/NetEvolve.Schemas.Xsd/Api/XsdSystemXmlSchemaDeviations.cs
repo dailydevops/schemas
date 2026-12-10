@@ -82,6 +82,14 @@ public enum XsdSystemXmlSchemaDeviations
     AcceptReferenceToNamespaceNotImported = 128,
 
     /// <summary>
+    /// Deviation from the standard: rejects a complex type with <c>simpleContent</c> whose base type is a simple type that depends on
+    /// an absent type (for example a list of an undeclared item type), or a complex type with such simple content, as
+    /// <c>System.Xml.Schema</c> does, even though Structures 1.0, 5.3 leaves the schema usable and only the use of the type invalid
+    /// (a valid schema by default in XSD 1.0).
+    /// </summary>
+    RejectAbsentTypeBelowSimpleContent = 512,
+
+    /// <summary>
     /// Deviation from the standard: treats the <c>schemaLocation</c> of an <c>include</c> or a <c>redefine</c> without redefinitions
     /// as a hint in XSD 1.0, as <c>System.Xml.Schema</c> does: a document that the resolver cannot supply is skipped and the schema is
     /// built without it, where Structures 1.0, 4.2.1 and 4.2.2 make it a schema error (a schema error by default).

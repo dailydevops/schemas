@@ -498,6 +498,7 @@ namespace NetEvolve.Schemas.Xsd
         RejectLocalAttributeInXsiNamespaceSchema = 32,
         RejectUnprefixedNotationEnumeration = 64,
         AcceptReferenceToNamespaceNotImported = 128,
+        RejectAbsentTypeBelowSimpleContent = 512,
         AcceptUnreadableSchemaLocation = 1024,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>

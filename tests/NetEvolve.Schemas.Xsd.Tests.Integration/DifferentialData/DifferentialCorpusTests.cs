@@ -134,6 +134,7 @@ public class DifferentialCorpusTests
                     | XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema
                     | XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration
                     | XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported
+                    | XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent
                     | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
             ),
             new SystemXmlSchemaEngine(),

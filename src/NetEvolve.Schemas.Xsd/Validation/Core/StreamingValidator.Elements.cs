@@ -465,6 +465,16 @@ internal sealed partial class StreamingValidator
             case ComplexContentKind.Simple:
                 frame.Content = FrameContent.SimpleContent;
                 frame.SimpleType = complex.SimpleContentType;
+                if (complex.SimpleContentType is { AbsentTypeName: var absent } && absent != default)
+                {
+                    Invalid(
+                        frame,
+                        ValidationRules.Type,
+                        $"The simple content of element {Display(frame.QName)} depends on the type {Display(absent)}, which is not declared.",
+                        "cvc-type.1"
+                    );
+                }
+
                 _textLength = 0;
                 break;
             default:
