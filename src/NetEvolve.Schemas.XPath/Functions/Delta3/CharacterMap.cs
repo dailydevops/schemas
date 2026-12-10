@@ -23,7 +23,56 @@ internal sealed class CharacterMap
             throw SerializeErrors.InvalidParameter();
         }
 
+        if (!_entries.ContainsKey(character))
+        {
+            _order.Add(character);
+        }
+
         _entries[character] = replacement;
+    }
+
+    // ponytail: the placeholders are private-use characters, so a private-use character of the content would be restored wrongly;
+    // the first 6400 entries are masked. Upgrade to a writer with a raw-text event when that matters.
+    private const char FirstPlaceholder = '';
+    private const int MaxPlaceholders = 0xF8FF - 0xE000 + 1;
+    private readonly List<string> _order = [];
+
+    /// <summary>Replaces each mapped character of a value with a placeholder that <see cref="Restore"/> expands.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The masked value.</returns>
+    public string Mask(string value)
+    {
+        var output = new StringBuilder(value.Length);
+        for (var i = 0; i < value.Length; i++)
+        {
+            var width =
+                char.IsHighSurrogate(value[i]) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]) ? 2 : 1;
+            var index = _order.IndexOf(value.Substring(i, width));
+            _ = index is >= 0 and < MaxPlaceholders
+                ? output.Append((char)(FirstPlaceholder + index))
+                : output.Append(value, i, width);
+            i += width - 1;
+        }
+
+        return output.ToString();
+    }
+
+    /// <summary>Replaces the placeholders of <see cref="Mask"/> with the replacement strings.</summary>
+    /// <param name="markup">The written markup.</param>
+    /// <returns>The markup with the replacements.</returns>
+    public string Restore(string markup)
+    {
+        var output = new StringBuilder(markup.Length);
+        foreach (var c in markup)
+        {
+            var index = c - FirstPlaceholder;
+            _ =
+                index >= 0 && index < _order.Count && index < MaxPlaceholders
+                    ? output.Append(_entries[_order[index]])
+                    : output.Append(c);
+        }
+
+        return output.ToString();
     }
 
     /// <summary>Replaces the mapped characters of a value; a replacement is output as is, the other text goes through <paramref name="escape"/>.</summary>

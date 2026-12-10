@@ -129,6 +129,11 @@ internal sealed class SerializeFunction : Delta3Function
             target = new CdataSectionSink(target, cdata);
         }
 
+        if (parameters.CharacterMap is { } characterMap)
+        {
+            target = new CharacterMapSink(target, characterMap);
+        }
+
         var previous = false;
         for (var i = 0; i < items.Count; i++)
         {
@@ -139,6 +144,11 @@ internal sealed class SerializeFunction : Delta3Function
         writer.EndElement(wrapper);
         writer.EndDocument();
         var written = output.ToString();
+        if (parameters.CharacterMap is { } restored)
+        {
+            written = restored.Restore(written);
+        }
+
         // The writer emits no declaration here, so the result is "<w>...</w>" or "<w/>"; strip the wrapper by length.
         var body = written.Equals("<w/>", StringComparison.Ordinal)
             ? string.Empty
