@@ -999,4 +999,47 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity)).IsTrue();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    [Test]
+    public async Task QNameWithXmlnsPrefix_DefaultRejects_SwitchAndBaselineAccept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="e" type="xs:QName"/>
+            </xs:schema>
+            """;
+        const string Instance = "<e>xmlns:xsi</e>";
+        const string Unbound = "<e>p:abc</e>";
+
+        bool Valid(XsdSystemXmlSchemaDeviations deviations, string xml = Instance) =>
+            SchemaValidator
+                .ForXsd()
+                .WithVersion(XsdVersion.V10)
+                .WithSystemXmlSchemaCompatibility(deviations)
+                .AddSchema(Schema.AsMemory())
+                .Build()
+                .Validate(xml.AsSpan(), "urn:test:i.xml", cancellationToken)
+                .IsValid;
+
+        var errors = new List<string>();
+        var set = new XmlSchemaSet();
+        using (var xsd = XmlReader.Create(new StringReader(Schema)))
+        {
+            _ = set.Add(null, xsd);
+        }
+
+        var settings = new XmlReaderSettings { ValidationType = ValidationType.Schema, Schemas = set };
+        settings.ValidationEventHandler += (_, e) => errors.Add(e.Message);
+        using var xml = XmlReader.Create(new StringReader(Instance), settings);
+#pragma warning disable CA1849, VSTHRD103
+        while (xml.Read()) { }
+#pragma warning restore CA1849, VSTHRD103
+
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix)).IsTrue();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix, Unbound)).IsFalse();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }

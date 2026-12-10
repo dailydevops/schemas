@@ -72,6 +72,7 @@ internal sealed class ValidationCore : IValidationCore
     private readonly ValidationLimits _limits;
     private readonly XmlReaderOptions _options;
     private readonly IResourceResolver? _hintResolver;
+    private readonly bool _acceptXmlnsQNamePrefix;
 
     internal ValidationCore(
         SchemaCompilation compilation,
@@ -80,7 +81,8 @@ internal sealed class ValidationCore : IValidationCore
         ValidationLimits limits,
         IResourceResolver? hintResolver = null,
         bool psvi = false,
-        bool xml11Processing = false
+        bool xml11Processing = false,
+        bool acceptXmlnsQNamePrefix = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -102,6 +104,7 @@ internal sealed class ValidationCore : IValidationCore
         _limits = limits;
         _hintResolver = hintResolver;
         Psvi = psvi;
+        _acceptXmlnsQNamePrefix = acceptXmlnsQNamePrefix;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
             .WithXml11Processing(xml11Processing)
@@ -331,6 +334,7 @@ internal sealed class ValidationCore : IValidationCore
             )
             {
                 RecordSchemaErrors = _core.Psvi,
+                AcceptXmlnsQNamePrefix = _core._acceptXmlnsQNamePrefix,
             };
 
             return new SessionSink(validator, _cancellationToken);

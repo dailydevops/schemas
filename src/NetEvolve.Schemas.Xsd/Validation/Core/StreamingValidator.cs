@@ -173,6 +173,9 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <summary>Gets or sets a value indicating whether the validator keeps the rule ids that each node violated for the annotation listener (PSVI schema error code, #90); off by default, which costs nothing.</summary>
     internal bool RecordSchemaErrors { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a QName value with the prefix <c>xmlns</c> is accepted (switch <c>AcceptQNameWithXmlnsPrefix</c>); off by default.</summary>
+    internal bool AcceptXmlnsQNamePrefix { get; set; }
+
     /// <inheritdoc />
     public XmlNameTable Names { get; }
 

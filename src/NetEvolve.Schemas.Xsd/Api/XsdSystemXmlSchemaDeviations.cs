@@ -145,4 +145,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// default). Two particles of one declared name stay ambiguous.
     /// </summary>
     AcceptSubstitutionGroupAmbiguity = 32768,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a <c>QName</c> or <c>NOTATION</c> value with the prefix <c>xmlns</c> (<c>xmlns:xsi</c>),
+    /// as <c>System.Xml.Schema</c> does, where that prefix is bound to no namespace and Structures 1.0, 3.15.4
+    /// (<c>cvc-resolve-instance</c>) makes the value invalid (an instance is invalid by default). Other unbound prefixes stay invalid.
+    /// </summary>
+    AcceptQNameWithXmlnsPrefix = 131072,
 }

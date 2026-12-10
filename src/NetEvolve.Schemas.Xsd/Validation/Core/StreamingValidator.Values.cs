@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xsd.Validation.Core;
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Limits;
@@ -152,7 +153,15 @@ internal sealed partial class StreamingValidator
         if (result.IsValid)
         {
             // A default or fixed value of a declaration resolves against the schema document, whose declarations are not in scope here.
-            if (resolve && !QNameResolution.Resolves(type, value, _scope, _assessor))
+            if (
+                resolve
+                && !QNameResolution.Resolves(
+                    type,
+                    value,
+                    AcceptXmlnsQNamePrefix ? new XmlnsBound(_scope) : _scope,
+                    _assessor
+                )
+            )
             {
                 Report(
                     ValidationRules.ResolveInstance,
@@ -258,4 +267,19 @@ internal sealed partial class StreamingValidator
 
     private static string Shorten(ReadOnlySpan<char> value) =>
         value.Length <= MaxReportedValue ? value.ToString() : $"{value.Slice(0, MaxReportedValue).ToString()}...";
+
+    // Switch AcceptQNameWithXmlnsPrefix: the baseline resolves the prefix xmlns, which Namespaces in XML leaves unbound.
+    private sealed class XmlnsBound(INamespaceContext inner) : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
+        {
+            if (prefix.SequenceEqual("xmlns".AsSpan()))
+            {
+                namespaceName = "http://www.w3.org/2000/xmlns/";
+                return true;
+            }
+
+            return inner.TryResolvePrefix(prefix, out namespaceName);
+        }
+    }
 }
