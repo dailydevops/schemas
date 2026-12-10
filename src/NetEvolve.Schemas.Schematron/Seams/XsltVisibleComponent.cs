@@ -1,6 +1,5 @@
 namespace NetEvolve.Schemas.Schematron.Seams;
 
-using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>

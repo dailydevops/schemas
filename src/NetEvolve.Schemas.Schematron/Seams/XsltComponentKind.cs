@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
+namespace NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>The kinds of component of a package that this version reaches through <c>xsl:use-package</c> (#2344).</summary>
 internal enum XsltComponentKind
