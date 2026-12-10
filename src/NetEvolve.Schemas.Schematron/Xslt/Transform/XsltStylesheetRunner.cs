@@ -228,17 +228,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             resolver,
             cancellationToken: cancellationToken
         );
-        if (!PipelineBindings.Registry.TryGet("xslt3", out var resolved))
-        {
-            problems.Add(
-                new SchematronProblem(
-                    SchematronDiagnosticCodes.BindingUnsupported,
-                    "The xslt3 binding is not registered.",
-                    default
-                )
-            );
-            return null;
-        }
+        var resolved = PipelineBindings.Transform;
 
         var loader = new ModuleLoader(resolver, _limits);
         if (
