@@ -109,6 +109,7 @@ internal static class XsltRunWiring
                 new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames),
                 messages,
                 binding is XPath10QueryBinding or CompilingBinding { IsXPath10Compatible: true },
+                callDepth,
                 cancellationToken
             );
         }
