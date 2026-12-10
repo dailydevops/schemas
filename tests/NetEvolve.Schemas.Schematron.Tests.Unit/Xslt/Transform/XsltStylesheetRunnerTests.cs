@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
 using System.Linq;
@@ -988,6 +988,30 @@ public class XsltStylesheetRunnerTests
         );
 
         await Assert.That(text).Contains(">a(hyphen)b(star)c</out>");
+    }
+
+    [Test]
+    public async Task SerializationParams_UsedCharacterMapsAreFollowedOnceAndTheOwnCharactersWin()
+    {
+        var text = SerializedBody(
+            "<xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\" use-character-maps=\"n m\"><xsl:output-character character=\"-\" string=\"(h)\"/></xsl:character-map><xsl:character-map name=\"n\" use-character-maps=\"m\"><xsl:output-character character=\"*\" string=\"(s)\"/><xsl:output-character character=\"-\" string=\"(old)\"/></xsl:character-map><xsl:template name=\"main\"><out>a-b*c</out></xsl:template>",
+            "omit-xml-declaration",
+            XdmSequence.Create(XdmItem.FromBoolean(true))
+        );
+
+        await Assert.That(text).IsEqualTo("<out xmlns:my=\"urn:my\">a(h)b(s)c</out>");
+    }
+
+    [Test]
+    public async Task SerializationParams_UnparsableAndUnboundNamesOfTheXslOutputAreIgnored()
+    {
+        var text = SerializedBody(
+            "<xsl:output cdata-section-elements=\"b 1x zz:q\" suppress-indentation=\"1x zz:q\"/><xsl:template name=\"main\"><a><b>g</b><c>u</c></a></xsl:template>",
+            "omit-xml-declaration",
+            XdmSequence.Create(XdmItem.FromBoolean(true))
+        );
+
+        await Assert.That(text).IsEqualTo("<a xmlns:my=\"urn:my\"><b><![CDATA[g]]></b><c>u</c></a>");
     }
 
     [Test]
