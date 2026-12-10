@@ -1,8 +1,8 @@
 # Unicode collation (DEF-43, #55)
 
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
-followed by `?` and the parameters `name=value`, separated by semicolons. This folder is the first slice: the embedded table, its
-loader, and the comparison at primary strength.
+followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
+loader, and the comparison at primary, secondary, and tertiary strength (slices 1 and 2).
 
 ## The embedded table
 
@@ -27,7 +27,7 @@ all three target frameworks). A reader inflates the sections it needs and skips 
 | --- | --- | --- |
 | Whole resource | 69,810 | 100,000 |
 | Primary section, packed | 62,002 | 70,000 |
-| Secondary + tertiary + contractions, packed | 7,678 | none (not read in this slice) |
+| Secondary + tertiary + contractions, packed | 7,678 | none (the contraction part is not read yet) |
 
 Both budgets are asserted by `DucetTableTests`; a table that outgrows them is a design decision, not a silent change. The data changes
 about once a year and grows slowly; a CLDR tailoring (a language) adds a section of its own, never entries to these.
@@ -35,9 +35,9 @@ about once a year and grows slowly; a CLDR tailoring (a language) adds a section
 ### Lazy load, no startup cost
 
 Nothing reads the resource at startup or when a codepoint or HTML collation is used. `DucetTable.Shared` is a `Lazy<DucetTable>`; the
-first resolution of a supported Unicode collation URI inflates the primary section (about 200 KB raw) and builds a direct index of the
+first resolution of a supported Unicode collation URI inflates the primary, secondary, and tertiary sections (about 200 KB raw for the primary section) and builds a direct index of the
 Basic Multilingual Plane (256 KB); the supplementary code points use a binary search. An unsupported URI is refused before the table is
-touched. The comparison is allocation-free (`UcaPrimaryReader` is a `ref struct`).
+touched. The comparison is allocation-free (`UcaLevelReader` is a `ref struct`, one pass per level).
 
 ### Regenerating
 
@@ -50,16 +50,24 @@ touched. The comparison is allocation-free (`UcaPrimaryReader` is a `ref struct`
 `CollationRegistry` looks an exact URI up first (a collation registered under a UCA URI wins), then asks `UcaCollationFactory`. The
 factory resolves a URI only when this slice honors all parameters exactly; every other URI is FOCH0002, never a silent fallback.
 
-| Parameter | Slice 1 |
+| Parameter | Honored |
 | --- | --- |
-| `strength` | `primary` or `1`; required (the default of the specification, tertiary, is refused) |
-| `caseFirst`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect at primary strength |
+| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`; without it, tertiary (the default of the specification) |
+| `caseFirst=off`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
+| `caseFirst=upper` or `lower` | accepted below tertiary strength (no effect there), refused at tertiary (it reorders the tertiary level) |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
-| `lang`, `reorder`, `version`, other values of the parameters above | refused (need CLDR tailoring or later slices) |
+| `strength=quaternary`/`4`/`identical`/`5`, `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
+
+## How the levels compare
+
+A string is read once per level (UTS #10, 8.1): the nonzero primary weights of its collation elements, then the secondary, then the
+tertiary ones. Two strings compare by the first level on which the sequences differ, a shorter sequence that is a prefix of the other
+first. A code point without an entry has the implicit primary weights, the secondary weight 0x20, and the tertiary weight 0x02.
+`GetHashCode` hashes the levels up to the strength, so equal strings hash equal.
 
 ## Remaining slices
 
-1. Secondary and tertiary strength, `identical`, and `caseFirst`/`caseLevel` (the data is already in the table).
+1. Done: secondary and tertiary strength. Open: `identical`, quaternary, and `caseFirst`/`caseLevel` (the data is already in the table).
 2. Contractions and discontiguous contractions (the section is already in the table), and `normalization=yes` with an embedded
    canonical decomposition table instead of `string.Normalize`.
 3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.

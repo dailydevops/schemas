@@ -13,7 +13,7 @@ public class SearchTests
 {
     private const string Html = "http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive";
 
-    private const string Other = "http://www.w3.org/2013/collation/UCA";
+    private const string Other = "http://www.w3.org/2013/collation/UCA?strength=identical";
 
     [Test]
     [Arguments("contains", "tattoo", "t", "boolean:true")]

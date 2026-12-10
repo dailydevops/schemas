@@ -13,8 +13,8 @@ orders strings by Unicode code point, not by UTF-16 code unit: a supplementary c
 code units gets the other way round. No operating system culture data is used, so the result is the same on every target framework
 (`netstandard2.0`, `net10.0`, `net11.0`), and a comparison allocates nothing.
 
-A URI of the Unicode Collation Algorithm family (`http://www.w3.org/2013/collation/UCA?strength=primary`) resolves to the Unicode
-collation of `Uca/` (DEF-43, #55; the first slice compares at primary strength, see `Uca/README.md`). Every other collation URI is the
+A URI of the Unicode Collation Algorithm family (`http://www.w3.org/2013/collation/UCA`, with or without `?strength=primary|secondary|tertiary`) resolves to the Unicode
+collation of `Uca/` (DEF-43, #55; strengths primary to tertiary, see `Uca/README.md`). Every other collation URI is the
 error `FOCH0002`, never a silent fallback: an unknown absolute URI, and a UCA URI whose parameters the slice does not honor yet.
 
 | Type                | Role                                                                                                       |
@@ -40,7 +40,7 @@ overrides the built-in one (the layering of the function registry).
 
 ## Limitations
 
-- Only the codepoint, the HTML ASCII case-insensitive, and the Unicode collation at primary strength ship; other collations raise `FOCH0002`.
+- Only the codepoint, the HTML ASCII case-insensitive, and the Unicode collation at primary to tertiary strength ship; other collations raise `FOCH0002`.
 - A host registers a collation with `XPathStaticContext.Builder.WithCollation(XPathCollation)`. The function registry binds every
   function that takes a collation argument (`fn:compare`, `fn:contains`, `fn:starts-with`, `fn:ends-with`, `fn:substring-before`,
   `fn:substring-after`, `fn:index-of`, `fn:distinct-values`, `fn:deep-equal`, `fn:min`, `fn:max`, `fn:contains-token`,

@@ -28,6 +28,15 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?strength=primary;maxVariable=space")]
     [Arguments(Base + "?strength=primary;maxVariable=symbol")]
     [Arguments(Base + "?strength=primary;maxVariable=currency")]
+    [Arguments(Base + "?strength=secondary")]
+    [Arguments(Base + "?strength=2")]
+    [Arguments(Base + "?strength=tertiary")]
+    [Arguments(Base + "?strength=3")]
+    [Arguments(Base)]
+    [Arguments(Base + "?")]
+    [Arguments(Base + "?fallback=yes")]
+    [Arguments(Base + "?strength=secondary;caseFirst=upper")]
+    [Arguments(Base + "?strength=tertiary;caseFirst=off;caseLevel=no")]
     [Arguments(Base + "?strength=primary;unknownparameter=x")]
     [Arguments(Base + "?strength=primary;fallback=yes;unknownparameter=x")]
     [Arguments(Base + "?strength=primary;;")]
@@ -38,17 +47,17 @@ public class UcaCollationFactoryTests
         await Assert.That(found).IsTrue();
         await Assert.That(collation).IsNotNull();
         await Assert.That(collation!.Uri).IsEqualTo(uri);
-        await Assert.That(collation.Compare("a", "A")).IsEqualTo(0);
+        await Assert.That(collation.Compare("a", "a")).IsEqualTo(0);
     }
 
     [Test]
-    [Arguments(Base)]
-    [Arguments(Base + "?")]
-    [Arguments(Base + "?strength=secondary")]
-    [Arguments(Base + "?strength=tertiary")]
+    [Arguments(Base + "?strength=tertiary;caseFirst=upper")]
+    [Arguments(Base + "?caseFirst=lower")]
+    [Arguments(Base + "?strength=tertiary;caseLevel=yes")]
+    [Arguments(Base + "?strength=secondary;backwards=yes")]
+    [Arguments(Base + "?strength=4")]
     [Arguments(Base + "?strength=quaternary")]
     [Arguments(Base + "?strength=identical")]
-    [Arguments(Base + "?strength=2")]
     [Arguments(Base + "?strength=5")]
     [Arguments(Base + "?strength=PRIMARY")]
     [Arguments(Base + "?strength=")]
@@ -81,6 +90,24 @@ public class UcaCollationFactoryTests
     {
         await Assert.That(UcaCollationFactory.TryCreate(uri, out var collation)).IsFalse();
         await Assert.That(collation).IsNull();
+    }
+
+    [Test]
+    [Arguments(Base + "?strength=primary", 1)]
+    [Arguments(Base + "?strength=1", 1)]
+    [Arguments(Base + "?strength=secondary", 2)]
+    [Arguments(Base + "?strength=2", 2)]
+    [Arguments(Base + "?strength=tertiary", 3)]
+    [Arguments(Base + "?strength=3", 3)]
+    [Arguments(Base, 3)]
+    [Arguments(Base + "?", 3)]
+    public async Task TryCreate_Strength_DecidesWhatCounts(string uri, int strength)
+    {
+        _ = UcaCollationFactory.TryCreate(uri, out var collation);
+
+        // "a" and "A" differ at the tertiary level only, "a" and "á" from the secondary level.
+        await Assert.That(collation!.AreEqual("a", "A")).IsEqualTo(strength < 3);
+        await Assert.That(collation.AreEqual("a", "á")).IsEqualTo(strength < 2);
     }
 
     [Test]
@@ -135,7 +162,9 @@ public class UcaCollationFactoryTests
     [Test]
     public async Task Default_UnsupportedUcaUri_IsStillFOCH0002()
     {
-        await Assert.That(CollationRegistry.Default.TryResolve(Base, null, out var collation)).IsFalse();
+        await Assert
+            .That(CollationRegistry.Default.TryResolve(Base + "?strength=identical", null, out var collation))
+            .IsFalse();
         await Assert.That(collation).IsNull();
     }
 }
