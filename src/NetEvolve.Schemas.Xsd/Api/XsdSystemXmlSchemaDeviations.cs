@@ -159,4 +159,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// 3.2.18.1 make every value valid for them (an instance is valid by default).
     /// </summary>
     EnforceLengthFacetsOnQName = 65536,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a root element that has no declaration in a namespace that no schema document defines, as
+    /// <c>System.Xml.Schema</c> does, which treats the element as not validated and reports no error, where Structures 1.0, 3.3.4 (<c>cvc-assess-elt</c>, clause 1.1.1) makes the
+    /// strict assessment fail (an instance is invalid by default). An undeclared root in a defined namespace stays invalid.
+    /// </summary>
+    AcceptRootWithoutDeclaration = 524288,
 }

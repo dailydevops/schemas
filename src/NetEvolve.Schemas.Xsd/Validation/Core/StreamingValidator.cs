@@ -176,6 +176,9 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <summary>Gets or sets a value indicating whether a QName value with the prefix <c>xmlns</c> is accepted (switch <c>AcceptQNameWithXmlnsPrefix</c>); off by default.</summary>
     internal bool AcceptXmlnsQNamePrefix { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether a root element without a declaration is accepted (switch <c>AcceptRootWithoutDeclaration</c>); off by default.</summary>
+    internal bool AcceptRootWithoutDeclaration { get; set; }
+
     /// <inheritdoc />
     public XmlNameTable Names { get; }
 

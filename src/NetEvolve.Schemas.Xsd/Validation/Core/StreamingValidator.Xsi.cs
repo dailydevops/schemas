@@ -68,7 +68,10 @@ internal sealed partial class StreamingValidator
                 return;
             }
 
-            if (frame.UndeclaredRoot)
+            if (
+                frame.UndeclaredRoot
+                && !(AcceptRootWithoutDeclaration && !_model.Schema.DefinesNamespace(frame.QName.NamespaceName))
+            )
             {
                 frame.IsValid = false;
                 Report(

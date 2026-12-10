@@ -63,7 +63,8 @@ internal static class ValidatorAssembly
                 hintsEnabled ? resolver : null,
                 psvi,
                 xml11Processing,
-                (deviations & XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix) != 0
+                (deviations & XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix) != 0,
+                (deviations & XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration) != 0
             ),
             version,
             limits,
