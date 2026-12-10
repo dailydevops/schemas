@@ -882,6 +882,14 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
+    public async Task OutputDeclarationInAPackage_IsAccepted() =>
+        await Assert
+            .That(
+                Build("f:one(1) = 1", Use(Lib), (Lib, "1", "<xsl:output method=\"xml\"/>" + Fn("one", "public", "1")))
+            )
+            .IsNotNull();
+
+    [Test]
     public async Task MatchTemplateInAPackage_IsUnsupported()
     {
         var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:template match=\"a\"/>"));
