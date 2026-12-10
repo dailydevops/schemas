@@ -850,4 +850,82 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(Builds(both)).IsTrue();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    private sealed class MapXmlResolver(Dictionary<string, string> documents) : XmlResolver
+    {
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn) =>
+            documents.TryGetValue(absoluteUri.AbsoluteUri, out var text)
+                ? new MemoryStream(Encoding.UTF8.GetBytes(text))
+                : null;
+    }
+
+    [Test]
+    public async Task CircularRedefinition_DefaultRejects_SwitchAndBaselineAccept()
+    {
+        const string A = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" xmlns:x="urn:t">
+              <xs:redefine schemaLocation="b.xsd">
+                <xs:complexType name="c">
+                  <xs:complexContent>
+                    <xs:extension base="x:c"><xs:sequence><xs:element name="a1"/></xs:sequence></xs:extension>
+                  </xs:complexContent>
+                </xs:complexType>
+              </xs:redefine>
+              <xs:element name="root" type="x:c"/>
+            </xs:schema>
+            """;
+        const string B = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" xmlns:x="urn:t">
+              <xs:redefine schemaLocation="a.xsd">
+                <xs:complexType name="c">
+                  <xs:complexContent>
+                    <xs:extension base="x:c"><xs:sequence><xs:element name="b1"/></xs:sequence></xs:extension>
+                  </xs:complexContent>
+                </xs:complexType>
+              </xs:redefine>
+              <xs:complexType name="c"><xs:sequence><xs:element name="e1"/></xs:sequence></xs:complexType>
+            </xs:schema>
+            """;
+
+        bool Builds(XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .WithResolver(new MapResolver().Add("file:///b.xsd", B))
+                    .AddSchema(A.AsMemory(), "file:///a.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet
+        {
+            XmlResolver = new MapXmlResolver(
+                new Dictionary<string, string> { ["file:///a.xsd"] = A, ["file:///b.xsd"] = B }
+            ),
+        };
+        var errors = new List<string>();
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var reader = XmlReader.Create(new StringReader(A), null, "file:///a.xsd");
+        _ = baseline.Add(null, reader);
+        baseline.Compile();
+
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }
