@@ -757,6 +757,39 @@ public class SystemXmlSchemaCompatibilityTests
     }
 
     [Test]
+    public async Task Xml11Declaration_DefaultAccepts_SwitchAndBaselineReject()
+    {
+        const string Schema = """
+            <?xml version="1.1"?>
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="e" type="xs:string"/>
+            </xs:schema>
+            """;
+
+        await Assert.That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(Schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument))
+            .IsFalse();
+        await Assert.That(BaselineRejectsXml11(Schema)).IsTrue();
+    }
+
+    private static bool BaselineRejectsXml11(string schema)
+    {
+        try
+        {
+            return !BaselineAccepts(schema);
+        }
+        catch (XmlException)
+        {
+            return true;
+        }
+        catch (XmlSchemaException)
+        {
+            return true;
+        }
+    }
+
+    [Test]
     public async Task ProhibitedReferenceToAbsentElement_DefaultRejects_SwitchAndBaselineAccept()
     {
         const string Main = """
