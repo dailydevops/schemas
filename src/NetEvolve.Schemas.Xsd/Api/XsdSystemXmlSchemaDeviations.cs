@@ -82,6 +82,13 @@ public enum XsdSystemXmlSchemaDeviations
     AcceptReferenceToNamespaceNotImported = 128,
 
     /// <summary>
+    /// Deviation from the standard: rejects a <c>pattern</c> that uses a block escape for a Unicode block outside the Basic
+    /// Multilingual Plane (<c>\p{IsGothic}</c>, <c>\p{IsTags}</c>, and seven others), as <c>System.Xml.Schema</c> does because the
+    /// .NET regular expression engine does not know these block names (Datatypes 1.0, Appendix F; a valid schema by default).
+    /// </summary>
+    RejectBlockEscapeOutsideBasicMultilingualPlane = 256,
+
+    /// <summary>
     /// Deviation from the standard: rejects a complex type with <c>simpleContent</c> whose base type is a simple type that depends on
     /// an absent type (for example a list of an undeclared item type), or a complex type with such simple content, as
     /// <c>System.Xml.Schema</c> does, even though Structures 1.0, 5.3 leaves the schema usable and only the use of the type invalid

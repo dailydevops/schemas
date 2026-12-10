@@ -653,4 +653,47 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BuildsMain(main, XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation)).IsTrue();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    private static string PatternSchema(string pattern) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:simpleType name="t"><xs:restriction base="xs:string"><xs:pattern value="{pattern}"/></xs:restriction></xs:simpleType>
+        </xs:schema>
+        """;
+
+    [Test]
+    [Arguments(@"\p{IsGothic}?")]
+    [Arguments(@"[\P{IsTags}]")]
+    [Arguments(@"a\p{IsMusicalSymbols}")]
+    public async Task BlockEscapeOutsideBmp_DefaultAccepts_SwitchAndBaselineReject(string pattern)
+    {
+        var schema = PatternSchema(pattern);
+        const XsdSystemXmlSchemaDeviations Switch =
+            XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane;
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration))
+            .IsTrue();
+        await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    [Arguments(@"\p{IsBasicLatin}")]
+    [Arguments(@"\p{L}")]
+    public async Task BlockEscapeInBmp_Switch_StillAccepts(string pattern)
+    {
+        var schema = PatternSchema(pattern);
+
+        await Assert
+            .That(
+                Builds(
+                    schema,
+                    XsdVersion.V10,
+                    XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane
+                )
+            )
+            .IsTrue();
+        await Assert.That(BaselineAccepts(schema)).IsTrue();
+    }
 }
