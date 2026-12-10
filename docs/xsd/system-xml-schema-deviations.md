@@ -32,6 +32,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `AcceptListLengthBelowBuiltInMinimum` | A facet that is not a valid restriction of the base type (minLength or maxLength of a built-in list type) | A minLength or maxLength below the minimum length of one that NMTOKENS, IDREFS, or ENTITIES implies is accepted, as in the baseline |
 | `RejectLocalAttributeInXsiNamespaceSchema` | A local attribute in the schema for the xsi namespace | A local attribute declaration in a schema document with the xsi target namespace is a schema error (no-xsi), as in the baseline |
 | `RejectUnprefixedNotationEnumeration` | An enumerated NOTATION restriction with an unprefixed name | An enumeration value of a NOTATION restriction without a prefix is a schema error, even where the default namespace resolves it to a declared notation, as in the baseline |
+| `AcceptReferenceToNamespaceNotImported` | A QName that refers to a namespace that is not imported | A reference to a component of a namespace that the referencing document does not import resolves through the schema set, as in the baseline, which reports a warning only. A reference to an element declaration that no document declares stays a schema error (case `schZ011_b`) |
 
 The entries without a switch are follow-up slices of #89 (#2339).
 

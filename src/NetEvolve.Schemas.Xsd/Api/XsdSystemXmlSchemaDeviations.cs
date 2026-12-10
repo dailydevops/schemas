@@ -73,4 +73,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// valid schema by default).
     /// </summary>
     RejectUnprefixedNotationEnumeration = 64,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a reference to a component of a namespace that the referencing schema document does not
+    /// import, as <c>System.Xml.Schema</c> does, which reports a warning only or resolves the reference through another document of
+    /// the schema set (Structures 1.0, 3.15.3 <c>src-resolve</c> and 4.2.3 <c>src-import</c>; a schema error by default).
+    /// </summary>
+    AcceptReferenceToNamespaceNotImported = 128,
 }
