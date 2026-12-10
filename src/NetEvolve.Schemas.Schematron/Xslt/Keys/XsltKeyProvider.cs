@@ -29,6 +29,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class XsltKeyProvider : IXPathKeyProvider
 {
     private readonly XsltKeyTable _table;
+    private readonly XsltCallDepth? _scope;
     private readonly IPatternMatcher _matcher;
     private readonly IQueryRun _run;
     private readonly ISlotBinder _binder;
@@ -52,6 +53,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
     /// <param name="run">The run that evaluates the key values.</param>
     /// <param name="binder">The binder of the schema-level slots that a declaration reads.</param>
     /// <param name="names">The name table of the run, for the sequences that a key value builds.</param>
+    /// <param name="scope">The counter that holds the package whose component runs, or <see langword="null"/> when no package is used.</param>
     /// <param name="cancellationToken">The token checked for every node of an index build.</param>
     /// <param name="messages">The diagnostic channel that the <c>xsl:message</c> instructions of the key bodies send to, or <see langword="null"/> to drop the messages.</param>
     /// <param name="stringKeys"><see langword="true"/> under a binding with XPath 1.0 compatibility: the key values and the lookup values compare as strings.</param>
@@ -64,6 +66,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         XmlNameTable names,
         IXsltMessageSink? messages = null,
         bool stringKeys = false,
+        XsltCallDepth? scope = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -80,6 +83,7 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         _names = names;
         _cancellationToken = cancellationToken;
         _stringKeys = stringKeys;
+        _scope = scope;
 
         _frame = new XsltFrame(run, cancellationToken) { Messages = messages };
         _slots = run as IXsltFunctionRun;
@@ -102,7 +106,8 @@ internal sealed class XsltKeyProvider : IXPathKeyProvider
         out XdmSequence nodes
     )
     {
-        if (TryLookup(in name, in values, in node, subtree, out nodes) == QueryStatus.Ok)
+        var scoped = XsltKeyTable.OwnerName(_scope?.Owner ?? string.Empty, name);
+        if (TryLookup(in scoped, in values, in node, subtree, out nodes) == QueryStatus.Ok)
         {
             return true;
         }

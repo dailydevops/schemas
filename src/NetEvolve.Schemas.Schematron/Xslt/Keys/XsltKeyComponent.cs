@@ -55,7 +55,7 @@ internal sealed class XsltKeyComponent
     }
 
     /// <summary>Gets the expanded name; an unprefixed name has no namespace.</summary>
-    internal XPathQName Name { get; }
+    internal XPathQName Name { get; set; }
 
     /// <summary>Gets the name as written, for messages.</summary>
     internal string DisplayName { get; }
