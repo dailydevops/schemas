@@ -316,6 +316,18 @@ internal static class SimpleTypeFacetCheck
                 }
 
                 if (
+                    Deviates(XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane)
+                    && UsesBlockEscapeOutsideBasicMultilingualPlane(_step[i].Value)
+                )
+                {
+                    // Deviation from the standard: the .NET regular expression engine does not know these block names.
+                    Report(
+                        XsdRuleCodes.SrcPatternValue,
+                        _step[i].Location,
+                        "The pattern uses a block escape that the compatibility baseline does not support."
+                    );
+                }
+                else if (
                     !PatternFacet.TryCreate(
                         [_step[i].Value],
                         _version,
@@ -654,6 +666,45 @@ internal static class SimpleTypeFacetCheck
                     Deviates(XsdSystemXmlSchemaDeviations.AcceptFacetValueOutsideBaseValueSpace)
                     || _facts.InIntegerRange(bound)
                 );
+        }
+
+        private static readonly string[] UnsupportedBlocks =
+        [
+            "IsByzantineMusicalSymbols",
+            "IsCJKCompatibilityIdeographsSupplement",
+            "IsCJKUnifiedIdeographsExtensionB",
+            "IsDeseret",
+            "IsGothic",
+            "IsMathematicalAlphanumericSymbols",
+            "IsMusicalSymbols",
+            "IsOldItalic",
+            "IsTags",
+        ];
+
+        // Finds \p{IsName} or \P{IsName} for a block name that .NET rejects; an escaped backslash is skipped as a pair.
+        private static bool UsesBlockEscapeOutsideBasicMultilingualPlane(string pattern)
+        {
+            for (var i = 0; i < pattern.Length - 1; i++)
+            {
+                if (pattern[i] != '\\')
+                {
+                    continue;
+                }
+
+                var kind = pattern[++i];
+                if (kind is not ('p' or 'P') || i + 1 >= pattern.Length || pattern[i + 1] != '{')
+                {
+                    continue;
+                }
+
+                var end = pattern.IndexOf('}', i + 2);
+                if (end > 0 && Array.IndexOf(UnsupportedBlocks, pattern.Substring(i + 2, end - i - 2)) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool Deviates(XsdSystemXmlSchemaDeviations deviation) => (_deviations & deviation) != 0;
