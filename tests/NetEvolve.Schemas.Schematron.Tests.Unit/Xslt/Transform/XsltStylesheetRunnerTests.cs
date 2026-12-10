@@ -1291,7 +1291,7 @@ public class XsltStylesheetRunnerTests
             )
             .IsEqualTo("ok");
 
-    private static XdmItem QName(string text)
+    private static XdmItem PrefixedQName(string text)
     {
         var name = XsdQName.Parse(text.AsSpan(), new QNameBindings()).Value;
         var colon = text.IndexOf(':', StringComparison.Ordinal);
@@ -1321,7 +1321,7 @@ public class XsltStylesheetRunnerTests
                         "xmlns:q=\"urn:p\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(QName("q:p"), Seq(Text("given"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(PrefixedQName("q:p"), Seq(Text("given"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("given");
@@ -1336,7 +1336,7 @@ public class XsltStylesheetRunnerTests
                         "xmlns:q=\"urn:p\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(QName("o:p"), Seq(Text("x"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(PrefixedQName("o:p"), Seq(Text("x"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("none");
@@ -1351,7 +1351,10 @@ public class XsltStylesheetRunnerTests
                         "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(QName("n"), Seq(XdmItem.FromInteger(41))).ToSequence()[0])
+                    (
+                        "stylesheet-params",
+                        XdmMap.Empty.Put(PrefixedQName("n"), Seq(XdmItem.FromInteger(41))).ToSequence()[0]
+                    )
                 )
             )
             .IsEqualTo("42");
@@ -1442,7 +1445,7 @@ public class XsltStylesheetRunnerTests
                         "<xsl:param name=\"p\" select=\"'dflt'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(QName("other"), Seq(Text("x"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(PrefixedQName("other"), Seq(Text("x"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("dflt");
