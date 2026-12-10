@@ -30,9 +30,6 @@ internal static class Qt3Xp3Exclusions
     [
         "fn-function-lookup/fn-function-lookup-766b",
         "fn-transform/fn-transform-43",
-        "fn-transform/fn-transform-65",
-        "fn-transform/fn-transform-66",
-        "fn-transform/fn-transform-67",
         "fn-transform/fn-transform-82b",
         "fn-transform/fn-transform-82e",
         "fn-transform/fn-transform-84",

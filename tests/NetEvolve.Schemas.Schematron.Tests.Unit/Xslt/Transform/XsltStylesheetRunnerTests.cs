@@ -1,4 +1,4 @@
-﻿namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
 using System.Linq;
@@ -916,6 +916,103 @@ public class XsltStylesheetRunnerTests
                 )
             )
             .IsEqualTo("<r>x</r>");
+
+    private sealed class MyBindings : NetEvolve.Schemas.Xml.Datatypes.QNames.INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> name, out string? resolved)
+        {
+            resolved = name.SequenceEqual("my".AsSpan()) ? "urn:my" : null;
+            return resolved is not null;
+        }
+    }
+
+    // "my:x" is in urn:my, a bare "x" is in no namespace.
+    private static XdmItem QName(string lexical)
+    {
+        var name = NetEvolve.Schemas.Xml.Datatypes.QNames.XsdQName.Parse(lexical.AsSpan(), new MyBindings()).Value;
+        return XdmItem.FromQName(new XdmQName(name, lexical.Contains(':', StringComparison.Ordinal) ? "my" : null));
+    }
+
+    private static string SerializedBody(string body, string key, XdmSequence value)
+    {
+        using var context = new XPathEvaluationContext();
+        var result = Entry(
+            new XsltStylesheetRunner().Transform(
+                Options(
+                    ("stylesheet-node", Node(Stylesheet(body, "xmlns:my=\"urn:my\""))),
+                    ("initial-template", QName("main")),
+                    ("delivery-format", Text("serialized")),
+                    ("serialization-params", XdmMap.Empty.Put(Text(key), value).ToSequence()[0])
+                ),
+                context
+            )
+        );
+        _ = result[0].TryGetString(out var text);
+        return text!;
+    }
+
+    [Test]
+    public async Task SerializationParams_CdataSectionElementsAreMergedWithTheXslOutputDeclaration()
+    {
+        var text = SerializedBody(
+            "<xsl:output cdata-section-elements=\"b my:b\"/><xsl:template name=\"main\"><my:a><my:b>g</my:b><my:c>u</my:c><b>r</b><c>p</c><d>k</d></my:a></xsl:template>",
+            "cdata-section-elements",
+            XdmSequence.Create(new[] { QName("my:c"), QName("c") })
+        );
+
+        await Assert.That(text).Contains("<![CDATA[g]]>").And.Contains("<![CDATA[u]]>");
+        await Assert.That(text).Contains("<b><![CDATA[r]]></b>").And.Contains("<c><![CDATA[p]]></c>");
+        await Assert.That(text).Contains("<d>k</d>");
+    }
+
+    [Test]
+    public async Task SerializationParams_SuppressIndentationIsMergedWithTheXslOutputDeclaration()
+    {
+        var text = SerializedBody(
+            "<xsl:output indent=\"yes\" suppress-indentation=\"b my:b\"/><xsl:template name=\"main\"><my:a><my:b><t>g</t></my:b><b><t>r</t></b><c><t>p</t></c><d><t>k</t></d></my:a></xsl:template>",
+            "suppress-indentation",
+            XdmSequence.Create(QName("c"))
+        );
+
+        await Assert.That(text).Contains("><t>g</t><").And.Contains("><t>r</t><").And.Contains("><t>p</t><");
+        await Assert.That(text).DoesNotContain("><t>k</t><");
+    }
+
+    [Test]
+    public async Task SerializationParams_CharacterMapIsMergedWithTheNamedCharacterMapsOfTheXslOutput()
+    {
+        var text = SerializedBody(
+            "<xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\"><xsl:output-character character=\"-\" string=\"(hyphen)\"/><xsl:output-character character=\"*\" string=\"(asterisk)\"/></xsl:character-map><xsl:template name=\"main\"><out>a-b*c</out></xsl:template>",
+            "use-character-maps",
+            XdmMap.Empty.Put(Text("*"), Seq(Text("(star)"))).ToSequence()
+        );
+
+        await Assert.That(text).Contains(">a(hyphen)b(star)c</out>");
+    }
+
+    [Test]
+    public async Task SerializationParams_UsedCharacterMapsAreFollowedOnceAndTheOwnCharactersWin()
+    {
+        var text = SerializedBody(
+            "<xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\" use-character-maps=\"n m\"><xsl:output-character character=\"-\" string=\"(h)\"/></xsl:character-map><xsl:character-map name=\"n\" use-character-maps=\"m\"><xsl:output-character character=\"*\" string=\"(s)\"/><xsl:output-character character=\"-\" string=\"(old)\"/></xsl:character-map><xsl:template name=\"main\"><out>a-b*c</out></xsl:template>",
+            "omit-xml-declaration",
+            XdmSequence.Create(XdmItem.FromBoolean(true))
+        );
+
+        await Assert.That(text).IsEqualTo("<out xmlns:my=\"urn:my\">a(h)b(s)c</out>");
+    }
+
+    [Test]
+    public async Task SerializationParams_UnparsableAndUnboundNamesOfTheXslOutputAreIgnored()
+    {
+        var text = SerializedBody(
+            "<xsl:output cdata-section-elements=\"b 1x zz:q\" suppress-indentation=\"1x zz:q\"/><xsl:template name=\"main\"><a><b>g</b><c>u</c></a></xsl:template>",
+            "omit-xml-declaration",
+            XdmSequence.Create(XdmItem.FromBoolean(true))
+        );
+
+        await Assert.That(text).IsEqualTo("<a xmlns:my=\"urn:my\"><b><![CDATA[g]]></b><c>u</c></a>");
+    }
 
     [Test]
     public async Task SerializationParams_NoMapIsFoxt0002()
