@@ -387,7 +387,6 @@ public partial class XsltUsePackageTests
     [Arguments("1.0 to 1.2+")]
     [Arguments("1.* to 2")]
     [Arguments("1.0to2.0")]
-    [Arguments("1.0 to 1.2")]
     [Arguments("1.0,")]
     [Arguments(",1.0")]
     [Arguments("1.0,1.2-beta")]

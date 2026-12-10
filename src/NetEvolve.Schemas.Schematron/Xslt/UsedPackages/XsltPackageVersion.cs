@@ -16,6 +16,11 @@ internal readonly struct XsltPackageVersion : IComparable<XsltPackageVersion>
 
     private XsltPackageVersion(int[] parts) => _parts = parts;
 
+    /// <summary>Wraps parts that <see cref="TryParseParts"/> accepted.</summary>
+    /// <param name="parts">The parts.</param>
+    /// <returns>The version.</returns>
+    internal static XsltPackageVersion FromParts(int[] parts) => new(parts);
+
     /// <summary>Gets the numeric parts.</summary>
     internal ReadOnlySpan<int> Parts => _parts;
 
