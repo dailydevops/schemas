@@ -63,7 +63,16 @@ internal sealed partial class StreamingValidator
 
         if (_onValue.Length > 0)
         {
-            var info = new SimpleValueInfo(frame.Ordinal, value, frame.SimpleType, member, valid, defaulted);
+            var info = new SimpleValueInfo(
+                frame.Ordinal,
+                value,
+                frame.SimpleType,
+                member,
+                valid,
+                defaulted,
+                frame.Location,
+                _depth > 1 ? _frames[_depth - 2].Ordinal : -1
+            );
             for (var i = 0; i < _onValue.Length; i++)
             {
                 _onValue[i].SimpleValue(info);

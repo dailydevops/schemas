@@ -84,18 +84,13 @@ public class EntityListenerEdgeTests
         listener.SimpleValue(new SimpleValueInfo(ordinal, value.AsSpan(), type, -1, true, false));
 
     [Test]
-    public async Task Interest_IsTheDoctypeTheElementStartTheAttributesAndTheSimpleValues()
+    public async Task Interest_IsTheDoctypeTheAttributesAndTheSimpleValues()
     {
         var listener = new EntityListener(new ScriptedAssessor());
 
         await Assert
             .That(listener.Interest)
-            .IsEqualTo(
-                ListenerInterest.Doctype
-                    | ListenerInterest.StartElement
-                    | ListenerInterest.Attribute
-                    | ListenerInterest.SimpleValue
-            );
+            .IsEqualTo(ListenerInterest.Doctype | ListenerInterest.Attribute | ListenerInterest.SimpleValue);
     }
 
     [Test]
@@ -137,19 +132,18 @@ public class EntityListenerEdgeTests
     }
 
     [Test]
-    public async Task Value_OfAnElementThatDidNotStartLast_HasNoLocation()
+    public async Task Value_TakesItsLocationFromTheValueInfo()
     {
         var (listener, collector) = Begin("");
-        listener.StartElement(new ElementStartInfo(5, default, Here, null, null, 1));
 
-        Value(listener, SchemaFixture.Simple("ENTITY"), "nope", ordinal: 6);
-        Value(listener, SchemaFixture.Simple("ENTITY"), "nope", ordinal: 5);
+        listener.SimpleValue(
+            new SimpleValueInfo(6, "nope".AsSpan(), SchemaFixture.Simple("ENTITY"), -1, true, false, Here)
+        );
 
         var issues = collector.ToResult().Issues;
-        await Assert.That(issues.Count).IsEqualTo(2);
-        await Assert.That(issues[0].Location.Line).IsEqualTo(0);
-        await Assert.That(issues[1].Location.Line).IsEqualTo(3);
-        await Assert.That(issues[1].Location.Column).IsEqualTo(4);
+        await Assert.That(issues.Count).IsEqualTo(1);
+        await Assert.That(issues[0].Location.Line).IsEqualTo(3);
+        await Assert.That(issues[0].Location.Column).IsEqualTo(4);
     }
 
     [Test]

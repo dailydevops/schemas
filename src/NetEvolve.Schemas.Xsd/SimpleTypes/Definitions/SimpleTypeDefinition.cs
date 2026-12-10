@@ -66,6 +66,10 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
         BuiltInFacets = builtInFacets;
         ContainsList = ComputeContainsList(variety, memberTypes);
         InvolvesQName = ComputeInvolvesQName(name, variety, baseType, itemType, memberTypes);
+        MayCarryId = MayReach(IsIdTypeName, name, baseType, itemType, memberTypes, static t => t.MayCarryId);
+        MayCarryEntity = MayReach(IsEntityTypeName, name, baseType, itemType, memberTypes, static t =>
+            t.MayCarryEntity
+        );
         Root = baseType?.Root ?? this;
 
         // A root (built-in, list, union) already lists all its facets; a restriction resolves them on demand from its parent link.
@@ -143,6 +147,16 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
 
     /// <summary>Gets a value indicating whether the type is, or derives from, <c>QName</c> or <c>NOTATION</c>, or is a list or union with such an item or member; computed once at construction.</summary>
     internal bool InvolvesQName { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether a value of this type can reach <c>xs:ID</c>, <c>xs:IDREF</c>, <c>xs:IDREFS</c>, or
+    /// <c>xs:NOTATION</c> through its own name, its base type, its item type, or a member type. Conservative: <see langword="false"/>
+    /// means the ID listener has nothing to do for the type.
+    /// </summary>
+    internal bool MayCarryId { get; }
+
+    /// <summary>Gets a value indicating whether a value of this type can reach <c>xs:ENTITY</c> or <c>xs:ENTITIES</c> (see <see cref="MayCarryId"/>).</summary>
+    internal bool MayCarryEntity { get; }
 
     /// <summary>Gets the compiled validator of the facets this type adds to its built-in root, <see langword="null"/> when there are none or they cannot be compiled; compiled on first use.</summary>
     internal SimpleTypeValidator? Validator
@@ -548,6 +562,39 @@ internal sealed partial class SimpleTypeDefinition : IXsdComponent
 
     private static void Report(XsdIssueReporter reporter, DocumentLocation location, string message) =>
         reporter.Report(XsdRuleLookup.Find(XsdRuleCodes.CosStRestricts), location, message);
+
+    private static bool IsIdTypeName(XPathQName name) =>
+        string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+        && name.LocalName is "ID" or "IDREF" or "IDREFS" or "NOTATION";
+
+    private static bool IsEntityTypeName(XPathQName name) =>
+        string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal)
+        && name.LocalName is "ENTITY" or "ENTITIES";
+
+    private static bool MayReach(
+        Func<XPathQName, bool> own,
+        XPathQName name,
+        SimpleTypeDefinition? baseType,
+        SimpleTypeDefinition? itemType,
+        IReadOnlyList<SimpleTypeDefinition> memberTypes,
+        Func<SimpleTypeDefinition, bool> flag
+    )
+    {
+        if (own(name) || (baseType is not null && flag(baseType)) || (itemType is not null && flag(itemType)))
+        {
+            return true;
+        }
+
+        for (var i = 0; i < memberTypes.Count; i++)
+        {
+            if (flag(memberTypes[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static bool ComputeContainsList(DatatypeVariety variety, IReadOnlyList<SimpleTypeDefinition> memberTypes)
     {
