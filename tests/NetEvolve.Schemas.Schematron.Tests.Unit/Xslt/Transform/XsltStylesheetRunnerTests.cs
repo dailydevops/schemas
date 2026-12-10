@@ -495,6 +495,30 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task PackageText_WithExposeAndVisibilities_RunsAsPrincipal()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                (
+                    "package-text",
+                    Text(
+                        Package(
+                            "<xsl:expose component=\"function\" names=\"*\" visibility=\"public\"/>"
+                                + "<xsl:template name=\"t\" visibility=\"public\">named</xsl:template>"
+                                + "<xsl:template match=\"/\"><xsl:call-template name=\"t\"/></xsl:template>"
+                        )
+                    )
+                ),
+                ("source-node", Node("<a/>"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("named");
+    }
+
+    [Test]
     public async Task PackageNode_RunsTheTopLevelPackage()
     {
         using var context = new XPathEvaluationContext();
