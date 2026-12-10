@@ -759,6 +759,54 @@ public partial class XsltUsePackageTests
         await Assert.That(failure.Issues.Single().Location.Source).IsEqualTo("file:///pkg0.xsl");
     }
 
+    private static string AttributeSetOf(string value) =>
+        $"<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">{value}</xsl:attribute></xsl:attribute-set>";
+
+    private const string ReadSet =
+        "<xsl:variable name=\"e\"><e xmlns=\"\" xsl:use-attribute-sets=\"s\"/></xsl:variable><xsl:sequence select=\"string($e/e/@k)\"/>";
+
+    [Test]
+    public async Task AttributeSetOfAPackage_IsUsedByTheComponentsOfThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:pub(1) = 'pkg'",
+                Use(Lib),
+                (
+                    Lib,
+                    "1.0",
+                    AttributeSetOf("pkg")
+                        + $"<xsl:function name=\"f:pub\" visibility=\"public\"><xsl:param name=\"x\"/>{ReadSet}</xsl:function>"
+                )
+            )
+        );
+
+    [Test]
+    public async Task AttributeSetsOfTheSameName_InThePackageAndThePrincipal_DoNotMeet() =>
+        await AssertPasses(
+            Build(
+                "f:pub(1) = 'pkg' and f:own() = 'own'",
+                Use(Lib) + AttributeSetOf("own") + $"<xsl:function name=\"f:own\">{ReadSet}</xsl:function>",
+                (
+                    Lib,
+                    "1.0",
+                    AttributeSetOf("pkg")
+                        + $"<xsl:function name=\"f:pub\" visibility=\"public\"><xsl:param name=\"x\"/>{ReadSet}</xsl:function>"
+                )
+            )
+        );
+
+    [Test]
+    public async Task AttributeSetOfAPackage_IsNotVisibleToTheUsingModule()
+    {
+        var failure = Fail(
+            "f:own() = 'pkg'",
+            Use(Lib) + $"<xsl:function name=\"f:own\">{ReadSet}</xsl:function>",
+            (Lib, "1.0", AttributeSetOf("pkg"))
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
     [Test]
     public async Task PackageDocument_IsNotAStylesheetModule()
     {
