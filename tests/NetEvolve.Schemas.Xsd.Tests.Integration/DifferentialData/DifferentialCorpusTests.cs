@@ -116,6 +116,7 @@ public class DifferentialCorpusTests
             "msMeta-Schema_w3c/1.0/schG9/schG9",
             "msMeta-Schema_w3c/1.0/schZ004/schZ004",
             "msMeta-Schema_w3c/1.0/schZ005/schZ005",
+            "msMeta-DataTypes_w3c/1.0/anyURI_a001_1336/anyURI_a001_1336",
         ];
         var cases = (await DifferentialCorpus.LoadAsync(cancellationToken))
             .Where(c => ids.Contains(c.Id, StringComparer.Ordinal))
@@ -133,6 +134,7 @@ public class DifferentialCorpusTests
                     | XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema
                     | XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration
                     | XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported
+                    | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
             ),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),

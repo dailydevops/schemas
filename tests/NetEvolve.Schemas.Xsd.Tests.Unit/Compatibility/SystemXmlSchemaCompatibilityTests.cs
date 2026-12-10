@@ -506,4 +506,57 @@ public class SystemXmlSchemaCompatibilityTests
             .IsFalse();
         await Assert.That(BaselineAccepts(schema)).IsFalse();
     }
+
+    [Test]
+    [Arguments("<xs:include schemaLocation=\"missing.xsd\"/>")]
+    [Arguments("<xs:redefine schemaLocation=\"missing.xsd\"/>")]
+    public async Task UnreadableIncludeOrRedefine_DefaultRejects_SwitchAndBaselineAccept(string directive)
+    {
+        var main = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              {directive}
+              <xs:element name="e" type="xs:string"/>
+            </xs:schema>
+            """;
+
+        static bool BuildsMain(string main, XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .WithResolver(new MapResolver())
+                    .AddSchema(main.AsMemory(), "file:///main.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet { XmlResolver = null };
+        var errors = new List<string>();
+        // The baseline reports the unreadable location as a warning, which does not make the schema invalid.
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var reader = XmlReader.Create(new StringReader(main));
+        _ = baseline.Add(null, reader);
+        baseline.Compile();
+
+        await Assert.That(BuildsMain(main, XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert
+            .That(BuildsMain(main, XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported))
+            .IsFalse();
+        await Assert.That(BuildsMain(main, XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }
