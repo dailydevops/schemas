@@ -69,8 +69,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>initial-match-selection</c> (the items the template rules of the initial mode are applied to, instead of the source node),
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
-/// unsupported value of a supported option is FOXT0002, and the other options are ignored. The options <c>vendor-options</c>
-/// and <c>xslt-version</c> are read as no-ops.
+/// unsupported value of a supported option is FOXT0002, and the other options are ignored. The option <c>vendor-options</c>
+/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise) but does not change the processing.
 /// </para>
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
@@ -770,6 +770,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         // The cache is optional (F&O 3.1, 16.6): a processor may keep no stylesheet, so only the value is checked.
                         _ = ReadBoolean(key, in value);
                         break;
+                    case "xslt-version":
+                        // The version is a decimal (F&O 3.1, 16.6); the runner always processes as XSLT 3.0, so only the type is checked.
+                        if (value.Count != 1 || !(value[0].TryGetDecimal(out _) || value[0].TryGetInteger(out _)))
+                        {
+                            throw TransformErrors.WrongType("The option 'xslt-version' must be a decimal.");
+                        }
+
+                        break;
                     case "requested-properties":
                         ReadRequestedProperties(in value);
                         break;
@@ -838,6 +846,13 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             {
                 throw TransformErrors.InvalidOptions(
                     "The options 'initial-match-selection' and 'initial-template' are mutually exclusive."
+                );
+            }
+
+            if (InitialMatchSelection is not null && SourceNode is not null)
+            {
+                throw TransformErrors.InvalidOptions(
+                    "The options 'initial-match-selection' and 'source-node' are mutually exclusive."
                 );
             }
 

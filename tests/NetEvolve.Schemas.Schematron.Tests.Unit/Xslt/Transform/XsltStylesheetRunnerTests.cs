@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 using NetEvolve.Schemas.Testing.Fakes;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -175,6 +176,44 @@ public class XsltStylesheetRunnerTests
             .ToSequence();
 
         await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task InitialMatchSelection_WithASourceNode_FailsWithFoxt0002()
+    {
+        using var context = new XPathEvaluationContext();
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(Stylesheet("<xsl:template match=\"/\">c</xsl:template>"))))
+            .Put(Text("initial-match-selection"), XdmSequence.Create(Node("<a/>")))
+            .Put(Text("source-node"), Seq(Node("<a/>")))
+            .ToSequence();
+
+        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task XsltVersion_WithADecimal_IsAccepted() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template match=\"/\">ok</xsl:template>"),
+                    "<a/>",
+                    ("xslt-version", XdmItem.FromDecimal(XsdDecimal.Parse("3.0").Value))
+                )
+            )
+            .IsEqualTo("ok");
+
+    [Test]
+    public async Task XsltVersion_WithAString_FailsWithXpty0004()
+    {
+        using var context = new XPathEvaluationContext();
+        var options = Options(
+            ("stylesheet-node", Node(Stylesheet("<xsl:template match=\"/\">ok</xsl:template>"))),
+            ("source-node", Node("<a/>")),
+            ("xslt-version", Text("2.0"))
+        );
+
+        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("XPTY0004");
     }
 
     [Test]
