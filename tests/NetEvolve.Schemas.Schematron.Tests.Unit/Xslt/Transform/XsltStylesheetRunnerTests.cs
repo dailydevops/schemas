@@ -7,7 +7,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 using NetEvolve.Schemas.Testing.Fakes;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
+using NetEvolve.Schemas.Xml.Datatypes.QNames;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
@@ -265,7 +267,7 @@ public class XsltStylesheetRunnerTests
                         "<xsl:param name=\"p\" select=\"'none'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(Text("p"), Seq(Text("given"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("p"), Seq(Text("given"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("given");
@@ -1248,20 +1250,65 @@ public class XsltStylesheetRunnerTests
         await Assert
             .That(Code(() => runner.Transform(Options(("stylesheet-node", Text("x"))), context)))
             .IsEqualTo("FOXT0002");
+    }
+
+    [Test]
+    public async Task StylesheetParams_NoMap_FailsWithXpty0004() =>
         await Assert
             .That(
-                Code(() =>
-                    runner.Transform(
-                        Options(
-                            ("stylesheet-node", Node(Stylesheet(""))),
-                            ("source-node", Node("<a/>")),
-                            ("stylesheet-params", Text("x"))
-                        ),
-                        context
+                Fail(
+                    ("stylesheet-node", Node(Stylesheet(""))),
+                    ("source-node", Node("<a/>")),
+                    ("stylesheet-params", Text("x"))
+                )
+            )
+            .IsEqualTo("XPTY0004");
+
+    [Test]
+    public async Task StylesheetParams_WithAStringKey_FailsWithFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("stylesheet-node", Node(Stylesheet(""))),
+                    ("source-node", Node("<a/>")),
+                    (
+                        "stylesheet-params",
+                        XdmMap.Empty.Put(Text("debug"), Seq(XdmItem.FromBoolean(true))).ToSequence()[0]
                     )
                 )
             )
             .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task XsltVersion_AsANumber_IsAccepted() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template match=\"/\">ok</xsl:template>"),
+                    "<a/>",
+                    ("xslt-version", XdmItem.FromInteger(3))
+                )
+            )
+            .IsEqualTo("ok");
+
+    private static XdmItem QName(string text)
+    {
+        var name = XsdQName.Parse(text.AsSpan(), new QNameBindings()).Value;
+        var colon = text.IndexOf(':', StringComparison.Ordinal);
+        return XdmItem.FromQName(new XdmQName(name, colon < 0 ? null : text.Substring(0, colon)));
+    }
+
+    // The prefix q is urn:p and the prefix o is urn:other.
+    private sealed class QNameBindings : INamespaceContext
+    {
+        public bool TryResolvePrefix(ReadOnlySpan<char> name, out string? resolved)
+        {
+            resolved =
+                name.SequenceEqual("q".AsSpan()) ? "urn:p"
+                : name.SequenceEqual("o".AsSpan()) ? "urn:other"
+                : null;
+            return resolved is not null;
+        }
     }
 
     [Test]
@@ -1274,7 +1321,7 @@ public class XsltStylesheetRunnerTests
                         "xmlns:q=\"urn:p\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(Text("Q{urn:p}p"), Seq(Text("given"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("q:p"), Seq(Text("given"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("given");
@@ -1289,7 +1336,7 @@ public class XsltStylesheetRunnerTests
                         "xmlns:q=\"urn:p\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(Text("Q{urn:other}p"), Seq(Text("x"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("o:p"), Seq(Text("x"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("none");
@@ -1304,7 +1351,7 @@ public class XsltStylesheetRunnerTests
                         "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(Text("n"), Seq(XdmItem.FromInteger(41))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("n"), Seq(XdmItem.FromInteger(41))).ToSequence()[0])
                 )
             )
             .IsEqualTo("42");
@@ -1395,7 +1442,7 @@ public class XsltStylesheetRunnerTests
                         "<xsl:param name=\"p\" select=\"'dflt'\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p\"/></xsl:template>"
                     ),
                     "<a/>",
-                    ("stylesheet-params", XdmMap.Empty.Put(Text("other"), Seq(Text("x"))).ToSequence()[0])
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("other"), Seq(Text("x"))).ToSequence()[0])
                 )
             )
             .IsEqualTo("dflt");
