@@ -978,6 +978,23 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
+    public async Task CharacterMapInAPackage_IsAccepted() =>
+        await Assert
+            .That(
+                Build(
+                    "f:one(1) = 1",
+                    Use(Lib),
+                    (
+                        Lib,
+                        "1",
+                        "<xsl:character-map name=\"m\"><xsl:output-character character=\"a\" string=\"b\"/></xsl:character-map>"
+                            + Fn("one", "public", "1")
+                    )
+                )
+            )
+            .IsNotNull();
+
+    [Test]
     public async Task OutputDeclarationInAPackage_IsAccepted() =>
         await Assert
             .That(
