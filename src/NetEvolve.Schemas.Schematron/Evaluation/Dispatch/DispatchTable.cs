@@ -17,8 +17,10 @@ internal sealed class DispatchTable
     /// <summary>The number of node kind positions: document, element, attribute, text, comment, processing instruction.</summary>
     internal const int KindCount = 6;
 
-    private readonly bool[]?[] _any = new bool[]?[KindCount];
-    private readonly Dictionary<XPathQName, bool[]>?[] _named = new Dictionary<XPathQName, bool[]>?[KindCount];
+    private readonly RuleCandidates?[] _any = new RuleCandidates?[KindCount];
+    private readonly Dictionary<XPathQName, RuleCandidates>?[] _named = new Dictionary<XPathQName, RuleCandidates>?[
+        KindCount
+    ];
 
     /// <summary>Initializes a new instance of the <see cref="DispatchTable"/> class.</summary>
     /// <param name="sets">The active patterns in document order.</param>
@@ -27,29 +29,31 @@ internal sealed class DispatchTable
         ArgumentNullException.ThrowIfNull(sets);
 
         SetCount = sets.Count;
+        var any = new List<int>?[KindCount][];
+        var named = new Dictionary<XPathQName, List<int>?[]>?[KindCount];
         for (var set = 0; set < sets.Count; set++)
         {
             var rules = sets[set].Rules;
             for (var r = 0; r < rules.Length; r++)
             {
-                Add(rules[r].Context, set);
+                Add(any, named, rules[r].Context, set, r);
             }
         }
 
-        // A node with a name that a context lists is a candidate of the contexts without a name test as well.
+        // A node with a name that a context lists is a candidate of the contexts without a name test as well; both lists ascend.
         for (var position = 0; position < KindCount; position++)
         {
-            if (_any[position] is not { } fallback || _named[position] is not { } table)
+            var fallback = any[position];
+            _any[position] = fallback is null ? null : Freeze(fallback);
+            if (named[position] is not { } table)
             {
                 continue;
             }
 
-            foreach (var flags in table.Values)
+            var frozen = _named[position] = [];
+            foreach (var pair in table)
             {
-                for (var i = 0; i < flags.Length; i++)
-                {
-                    flags[i] |= fallback[i];
-                }
+                frozen.Add(pair.Key, Freeze(fallback is null ? pair.Value : Merge(pair.Value, fallback)));
             }
         }
     }
@@ -65,9 +69,9 @@ internal sealed class DispatchTable
     /// <summary>Gets the patterns that can match a node.</summary>
     /// <param name="position">The node kind position.</param>
     /// <param name="name">The expanded name of the node; ignored when <see cref="HasNames"/> is <see langword="false"/>.</param>
-    /// <returns>One flag per pattern, or <see langword="null"/> when no pattern can match such a node.</returns>
-    internal bool[]? Candidates(int position, XPathQName name) =>
-        _named[position] is { } table && table.TryGetValue(name, out var flags) ? flags : _any[position];
+    /// <returns>The patterns and, per pattern, its rules that can match; <see langword="null"/> when no pattern can match such a node.</returns>
+    internal RuleCandidates? Candidates(int position, XPathQName name) =>
+        _named[position] is { } table && table.TryGetValue(name, out var candidates) ? candidates : _any[position];
 
     /// <summary>Gets the position of a node kind in the tables.</summary>
     /// <param name="kind">The kind.</param>
@@ -95,7 +99,13 @@ internal sealed class DispatchTable
             _ => QueryNodeKinds.ProcessingInstruction,
         };
 
-    private void Add(CompiledPattern context, int set)
+    private void Add(
+        List<int>?[][] any,
+        Dictionary<XPathQName, List<int>?[]>?[] named,
+        CompiledPattern context,
+        int set,
+        int rule
+    )
     {
         for (var position = 0; position < KindCount; position++)
         {
@@ -106,21 +116,88 @@ internal sealed class DispatchTable
 
             if (context.CandidateNames.Length == 0)
             {
-                (_any[position] ??= new bool[SetCount])[set] = true;
+                Append((any[position] ??= new List<int>?[SetCount]), set, rule);
                 continue;
             }
 
-            var table = _named[position] ??= [];
+            var table = named[position] ??= [];
             foreach (var name in context.CandidateNames)
             {
-                if (!table.TryGetValue(name, out var flags))
+                if (!table.TryGetValue(name, out var lists))
                 {
-                    flags = new bool[SetCount];
-                    table.Add(name, flags);
+                    lists = new List<int>?[SetCount];
+                    table.Add(name, lists);
                 }
 
-                flags[set] = true;
+                Append(lists, set, rule);
             }
         }
+    }
+
+    // A context can list a name twice; the rule is added once.
+    private static void Append(List<int>?[] lists, int set, int rule)
+    {
+        var list = lists[set] ??= [];
+        if (list.Count == 0 || list[list.Count - 1] != rule)
+        {
+            list.Add(rule);
+        }
+    }
+
+    private static List<int>?[] Merge(List<int>?[] named, List<int>?[] fallback)
+    {
+        var merged = new List<int>?[named.Length];
+        for (var set = 0; set < merged.Length; set++)
+        {
+            var left = named[set];
+            var right = fallback[set];
+            if (left is null || right is null)
+            {
+                merged[set] = left ?? right;
+                continue;
+            }
+
+            var list = new List<int>(left.Count + right.Count);
+            int l = 0,
+                r = 0;
+            while (l < left.Count || r < right.Count)
+            {
+                var next = r == right.Count || (l < left.Count && left[l] <= right[r]) ? left[l++] : right[r++];
+                if (list.Count == 0 || list[list.Count - 1] != next)
+                {
+                    list.Add(next);
+                }
+            }
+
+            merged[set] = list;
+        }
+
+        return merged;
+    }
+
+    private static RuleCandidates Freeze(List<int>?[] lists)
+    {
+        var count = 0;
+        foreach (var list in lists)
+        {
+            if (list is not null)
+            {
+                count++;
+            }
+        }
+
+        var sets = new int[count];
+        var rules = new int[count][];
+        var next = 0;
+        for (var set = 0; set < lists.Length; set++)
+        {
+            if (lists[set] is { } list)
+            {
+                sets[next] = set;
+                rules[next++] = [.. list];
+            }
+        }
+
+        return new RuleCandidates(sets, rules);
     }
 }
