@@ -53,6 +53,27 @@ public class StxPatternMatcherTests
     }
 
     [Test]
+    public async Task IsMatch_WithNullArguments_Throws()
+    {
+        var pattern = new StxPattern([]);
+        var chain = new[] { new StxNodeEvent(StxNodeKind.Element, null, "a") };
+
+        await Assert.That(() => StxPatternMatcher.IsMatch(null!, chain)).Throws<System.ArgumentNullException>();
+        await Assert.That(() => StxPatternMatcher.IsMatch(pattern, null!)).Throws<System.ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task IsMatch_WithUnknownTestKind_DoesNotMatch()
+    {
+        var step = new StxPatternStep(false, false, new StxNodeTest((StxNodeTestKind)99, null, null));
+        var pattern = new StxPattern([new StxPathPattern(false, [step])]);
+
+        await Assert
+            .That(StxPatternMatcher.IsMatch(pattern, [new StxNodeEvent(StxNodeKind.Element, null, "a")]))
+            .IsFalse();
+    }
+
+    [Test]
     [Arguments("a", "a", true)]
     [Arguments("a", "x a", true)]
     [Arguments("a", "b", false)]
@@ -117,6 +138,15 @@ public class StxPatternMatcherTests
     [Arguments("a/text()", "a #text", true)]
     [Arguments("a/text()", "b #text", false)]
     [Arguments("a//text()", "a b #text", true)]
+    [Arguments("a/b", "b", false)]
+    [Arguments("a//b", "b", false)]
+    [Arguments("p:*", "@a", false)]
+    [Arguments("*:a", "@a", false)]
+    [Arguments("@p:a", "x @p:a", true)]
+    [Arguments("@p:*", "x @p:a", true)]
+    [Arguments("@*:a", "x @q:a", true)]
+    [Arguments("processing-instruction('t')", "a", false)]
+    [Arguments("/a", "", false)]
     public async Task IsMatch_OfPatternAndChain_ReturnsExpected(string pattern, string chain, bool expected) =>
         await Assert.That(Match(pattern, chain)).IsEqualTo(expected);
 }
