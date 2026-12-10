@@ -2,24 +2,34 @@ namespace NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 
 using System;
 using System.Globalization;
+using NetEvolve.Schemas.Schematron.Xslt.Functions;
 
 /// <summary>
-/// A package version (XSLT 3.0 section 3.5.1): one to eight dot-separated non-negative integers such as <c>1.2.3</c>. Versions compare
-/// part by part as numbers, a missing part counting as zero, so <c>1.2</c> equals <c>1.2.0</c>. Only the numeric form is supported; a
-/// version with a name part such as <c>1.2-beta</c> is not.
+/// A package version (XSLT 3.0 section 3.5.1): one to eight dot-separated non-negative integers such as <c>1.2.3</c>, optionally
+/// followed by a hyphen and a name part such as <c>1.2-beta</c>. Versions compare portion by portion, a missing integer counting as
+/// zero, so <c>1.2</c> equals <c>1.2.0</c>; a name sorts before an integer and before the end of the version, so
+/// <c>1.2-beta</c> is lower than <c>1.2</c> and <c>1.2.0</c>, and names compare by code point.
 /// </summary>
 internal readonly struct XsltPackageVersion : IComparable<XsltPackageVersion>
 {
     private const int MaxParts = 8;
 
     private readonly int[]? _parts;
+    private readonly string? _name;
 
-    private XsltPackageVersion(int[] parts) => _parts = parts;
+    private XsltPackageVersion(int[] parts, string? name = null)
+    {
+        _parts = parts;
+        _name = name;
+    }
 
     /// <summary>Wraps parts that <see cref="TryParseParts"/> accepted.</summary>
     /// <param name="parts">The parts.</param>
     /// <returns>The version.</returns>
     internal static XsltPackageVersion FromParts(int[] parts) => new(parts);
+
+    /// <summary>Gets the name part, or <see langword="null"/> when the version has none.</summary>
+    internal string? Name => _name;
 
     /// <summary>Gets the numeric parts.</summary>
     internal ReadOnlySpan<int> Parts => _parts;
@@ -33,12 +43,24 @@ internal readonly struct XsltPackageVersion : IComparable<XsltPackageVersion>
         ArgumentNullException.ThrowIfNull(text);
 
         version = default;
+        string? name = null;
+        var hyphen = text.AsSpan().IndexOf('-');
+        if (hyphen >= 0)
+        {
+            name = text.Substring(hyphen + 1);
+            text = text.Substring(0, hyphen);
+            if (!(XsltElementReader.TryParseQName(name, out var prefix, out _) && prefix is null))
+            {
+                return false;
+            }
+        }
+
         if (!TryParseParts(text, MaxParts, out var parts))
         {
             return false;
         }
 
-        version = new XsltPackageVersion(parts);
+        version = new XsltPackageVersion(parts, name);
         return true;
     }
 
@@ -102,16 +124,28 @@ internal readonly struct XsltPackageVersion : IComparable<XsltPackageVersion>
     {
         var left = Parts;
         var right = other.Parts;
-        for (var i = 0; i < Math.Max(left.Length, right.Length); i++)
+        var count = Math.Max(left.Length, right.Length);
+        for (var i = 0; i <= count; i++)
         {
-            var a = i < left.Length ? left[i] : 0;
-            var b = i < right.Length ? right[i] : 0;
-            if (a != b)
+            var a = Portion(left, _name, i);
+            var b = Portion(right, other._name, i);
+            if (a == b)
             {
-                return a < b ? -1 : 1;
+                continue;
             }
+
+            // A name sorts before an integer; with the end of the version it sorts after it (2.0-rc1 < 2.0).
+            return a.IsName == b.IsName ? Math.Sign(a.Number - b.Number)
+                : a.IsName ? -1
+                : 1;
         }
 
-        return 0;
+        return Math.Sign(string.CompareOrdinal(_name, other._name));
     }
+
+    // Integer portions past the end read as zero; the name portion sits right after the integers.
+    private static (bool IsName, int Number) Portion(ReadOnlySpan<int> parts, string? name, int index) =>
+        index < parts.Length ? (false, parts[index])
+        : index == parts.Length && name is not null ? (true, 0)
+        : (false, 0);
 }
