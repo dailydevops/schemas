@@ -107,6 +107,8 @@ public class LetContentTypeTests
             NetEvolve.Schemas.Xml.Model.XmlDocumentTree
         >? DocumentFilter { get; set; }
 
+        public System.Func<string>? DocumentScope { get; set; }
+
         public QueryStatus TryEvaluateBoolean(QueryExpression expression, in QueryFocus focus, out bool value) =>
             throw new NotSupportedException();
 

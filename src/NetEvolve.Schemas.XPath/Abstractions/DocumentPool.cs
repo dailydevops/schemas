@@ -43,6 +43,12 @@ internal sealed class DocumentPool
     /// </summary>
     internal Func<XmlDocumentTree, XmlDocumentTree>? Filter { get; set; }
 
+    /// <summary>
+    /// Gets or sets the scope that a document is pooled under in addition to its URI (the package that loads it, whose whitespace declarations
+    /// the <see cref="Filter"/> applies); <see langword="null"/>, or an empty scope, pools by URI alone.
+    /// </summary>
+    internal Func<string>? Scope { get; set; }
+
     /// <summary>Gets the pool of a context, creating it on first use.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The pool.</returns>
@@ -88,7 +94,8 @@ internal sealed class DocumentPool
         ArgumentNullException.ThrowIfNull(absolute);
         ArgumentNullException.ThrowIfNull(options);
 
-        if (_documents.TryGetValue(absolute, out var pooled))
+        var key = Scope?.Invoke() is { Length: > 0 } scope ? $"{absolute}\0{scope}" : absolute;
+        if (_documents.TryGetValue(key, out var pooled))
         {
             return pooled;
         }
@@ -104,7 +111,7 @@ internal sealed class DocumentPool
             loaded = filter(loaded);
         }
 
-        _documents[absolute] = loaded;
+        _documents[key] = loaded;
         return loaded;
     }
 
