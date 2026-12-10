@@ -83,6 +83,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement
                 | XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument
                 | XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition
+                | XsdSystemXmlSchemaDeviations.RejectCircularUnionMembers
             )
         );
 

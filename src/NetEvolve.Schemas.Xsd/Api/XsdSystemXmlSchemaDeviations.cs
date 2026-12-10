@@ -130,4 +130,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// circular definition a schema error (a schema error by default).
     /// </summary>
     AcceptCircularRedefinition = 16384,
+
+    /// <summary>
+    /// Deviation from the standard: rejects union types that name each other as member types in XSD 1.0, as
+    /// <c>System.Xml.Schema</c> does, where Structures 1.0, 3.14.6 (<c>st-props-correct.2</c>) follows only the base type, which is the
+    /// ur-type for a union, so the circularity is not stated as an error (a valid schema by default in XSD 1.0).
+    /// </summary>
+    RejectCircularUnionMembers = 262144,
 }
