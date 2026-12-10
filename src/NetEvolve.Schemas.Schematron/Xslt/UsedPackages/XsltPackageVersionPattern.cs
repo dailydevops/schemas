@@ -6,8 +6,8 @@ using System;
 /// The <c>package-version</c> of <c>xsl:use-package</c> (XSLT 3.0 section 3.5.1) over numeric versions: an exact version (<c>1.2</c>),
 /// a prefix (<c>1.*</c>, or <c>*</c> for every version), a lower bound (<c>1.2+</c>, every version from 1.2 onwards, including 2.0),
 /// and the ranges <c>1.2 to 1.5</c>, <c>1.2 to 1.5.*</c> and <c>to 1.5</c>, whose upper end is the highest version that matches the
-/// version or prefix written after <c>to</c>. A comma-separated list matches when any of its patterns does. A pattern with a name
-/// part such as <c>1.2-beta</c> is not supported.
+/// version or prefix written after <c>to</c>. A comma-separated list matches when any of its patterns does. A version or bound may carry a name
+/// part such as <c>1.2-beta</c>, which sorts before <c>1.2</c>; a <c>.*</c> prefix may not.
 /// </summary>
 internal sealed class XsltPackageVersionPattern
 {
@@ -22,18 +22,28 @@ internal sealed class XsltPackageVersionPattern
     private readonly int[] _parts;
     private readonly Form _form;
     private readonly XsltPackageVersionPattern[]? _alternatives;
-    private readonly int[]? _lower;
+    private readonly XsltPackageVersion _version;
+    private readonly XsltPackageVersion? _lower;
     private readonly bool _upperPrefix;
 
-    private XsltPackageVersionPattern(int[] parts, Form form)
+    // A prefix: the leading numeric parts that a version must have.
+    private XsltPackageVersionPattern(int[] parts)
     {
         _parts = parts;
+        _form = Form.Prefix;
+    }
+
+    private XsltPackageVersionPattern(XsltPackageVersion version, Form form)
+    {
+        _parts = [];
+        _version = version;
         _form = form;
     }
 
-    private XsltPackageVersionPattern(int[]? lower, int[] upper, bool upperPrefix)
+    private XsltPackageVersionPattern(XsltPackageVersion? lower, XsltPackageVersion upper, bool upperPrefix)
     {
-        _parts = upper;
+        _parts = upperPrefix ? upper.Parts.ToArray() : [];
+        _version = upper;
         _form = Form.Range;
         _lower = lower;
         _upperPrefix = upperPrefix;
@@ -73,7 +83,7 @@ internal sealed class XsltPackageVersionPattern
         text = text.Trim();
         if (string.Equals(text, "*", StringComparison.Ordinal))
         {
-            pattern = new XsltPackageVersionPattern([], Form.Prefix);
+            pattern = new XsltPackageVersionPattern(Array.Empty<int>());
             return true;
         }
 
@@ -85,21 +95,28 @@ internal sealed class XsltPackageVersionPattern
         var form = Form.Exact;
         if (text.EndsWith(".*", StringComparison.Ordinal))
         {
-            form = Form.Prefix;
-            text = text.Substring(0, text.Length - 2);
+            // The prefix of ".*" is numeric: it adds nothing after a name part.
+            if (!XsltPackageVersion.TryParseParts(text.Substring(0, text.Length - 2), 8, out var prefix))
+            {
+                return false;
+            }
+
+            pattern = new XsltPackageVersionPattern(prefix);
+            return true;
         }
-        else if (text.Length > 0 && text[text.Length - 1] == '+')
+
+        if (text.Length > 0 && text[text.Length - 1] == '+')
         {
             form = Form.From;
             text = text.Substring(0, text.Length - 1);
         }
 
-        if (!XsltPackageVersion.TryParseParts(text, 8, out var parts))
+        if (!XsltPackageVersion.TryParse(text, out var version))
         {
             return false;
         }
 
-        pattern = new XsltPackageVersionPattern(parts, form);
+        pattern = new XsltPackageVersionPattern(version, form);
         return true;
     }
 
@@ -132,14 +149,28 @@ internal sealed class XsltPackageVersionPattern
             upperText = upperText.Substring(0, upperText.Length - 2);
         }
 
-        int[]? lower = null;
-        if (
-            (lowerText is not null && !XsltPackageVersion.TryParseParts(lowerText, 8, out lower))
-            || !XsltPackageVersion.TryParseParts(upperText, 8, out var upper)
-        )
+        XsltPackageVersion? lower = null;
+        if (lowerText is not null)
+        {
+            if (!XsltPackageVersion.TryParse(lowerText, out var bound))
+            {
+                return false;
+            }
+
+            lower = bound;
+        }
+
+        var parsed = upperPrefix
+            ? XsltPackageVersion.TryParseParts(upperText, 8, out var upperParts)
+                ? (true, XsltPackageVersion.FromParts(upperParts))
+                : (false, default)
+            : (XsltPackageVersion.TryParse(upperText, out var exact), exact);
+        if (!parsed.Item1)
         {
             return false;
         }
+
+        var upper = parsed.Item2;
 
         pattern = new XsltPackageVersionPattern(lower, upper, upperPrefix);
         return true;
@@ -165,13 +196,17 @@ internal sealed class XsltPackageVersionPattern
 
         if (_form == Form.From)
         {
-            return version.CompareTo(XsltPackageVersion.FromParts(_parts)) >= 0;
+            return version.CompareTo(_version) >= 0;
         }
 
         if (_form == Form.Range)
         {
-            return (_lower is null || version.CompareTo(XsltPackageVersion.FromParts(_lower)) >= 0)
-                && IsAtMostUpper(version);
+            return (_lower is not { } lower || version.CompareTo(lower) >= 0) && IsAtMostUpper(version);
+        }
+
+        if (_form == Form.Exact)
+        {
+            return version.CompareTo(_version) == 0;
         }
 
         var actual = version.Parts;
@@ -183,7 +218,7 @@ internal sealed class XsltPackageVersionPattern
             }
         }
 
-        return _form != Form.Exact || AllZero(actual, _parts.Length);
+        return true;
     }
 
     // "to 4.0" is at most 4.0; "to 3.3.*" is at most the highest 3.3.x, so only the leading portions of the version count.
@@ -191,7 +226,7 @@ internal sealed class XsltPackageVersionPattern
     {
         if (!_upperPrefix)
         {
-            return version.CompareTo(XsltPackageVersion.FromParts(_parts)) <= 0;
+            return version.CompareTo(_version) <= 0;
         }
 
         var actual = version.Parts;
@@ -201,20 +236,6 @@ internal sealed class XsltPackageVersionPattern
             if (part != _parts[i])
             {
                 return part < _parts[i];
-            }
-        }
-
-        return true;
-    }
-
-    // An exact pattern ends where the version ends: 1.2 equals 1.2.0 and is not 1.2.1.
-    private static bool AllZero(ReadOnlySpan<int> parts, int from)
-    {
-        for (var i = from; i < parts.Length; i++)
-        {
-            if (parts[i] != 0)
-            {
-                return false;
             }
         }
 
