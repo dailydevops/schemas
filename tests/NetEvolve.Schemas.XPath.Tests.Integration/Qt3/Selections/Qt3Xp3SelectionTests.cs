@@ -369,6 +369,7 @@ public class Qt3Xp3SelectionTests
                 "feature non_unicode_codepoint_collation",
                 "unicode-normalization-form FULLY-NORMALIZED",
                 "feature remote_http",
+                "feature fn-transform-XSLT30",
             ]);
     }
 
@@ -540,5 +541,16 @@ public class Qt3Xp3SelectionTests
         await Assert
             .That(selection.Selected.Select(static c => c.Id))
             .Contains("fn-normalize-unicode/cbcl-fn-normalize-unicode-001");
+    }
+
+    [Test]
+    public async Task Selection_FnTransformErr14_WithoutXslt30_IsNotApplicable(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var selection = await Qt3Xp3Selections.GetSelectionAsync(Qt3SpecLevel.XPath31, cancellationToken);
+
+        var exclusion = selection.Excluded.Single(e => e.CaseId == "fn-transform/fn-transform-err-14");
+
+        await Assert.That(exclusion.Reason).Contains("feature fn-transform-XSLT30");
     }
 }
