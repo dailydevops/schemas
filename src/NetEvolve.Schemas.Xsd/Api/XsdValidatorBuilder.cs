@@ -85,6 +85,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptCircularRedefinition
                 | XsdSystemXmlSchemaDeviations.RejectCircularUnionMembers
                 | XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity
+                | XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix
             )
         );
 
