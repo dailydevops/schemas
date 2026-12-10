@@ -697,8 +697,17 @@ internal static class SimpleTypeFacetCheck
                     continue;
                 }
 
-                var end = pattern.IndexOf('}', i + 2);
-                if (end > 0 && Array.IndexOf(UnsupportedBlocks, pattern.Substring(i + 2, end - i - 2)) >= 0)
+                // Manual scan: string.IndexOf(char, int) trips CA1307 on net11.0 and has no StringComparison overload on netstandard2.0.
+                var end = i + 2;
+                while (end < pattern.Length && pattern[end] != '}')
+                {
+                    end++;
+                }
+
+                if (
+                    end < pattern.Length
+                    && Array.IndexOf(UnsupportedBlocks, pattern.Substring(i + 2, end - i - 2)) >= 0
+                )
                 {
                     return true;
                 }
