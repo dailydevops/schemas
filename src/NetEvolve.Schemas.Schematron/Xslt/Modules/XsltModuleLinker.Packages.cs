@@ -34,7 +34,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template, a variable, a parameter,
-/// an attribute set, a key, a decimal format, xsl:output, and xsl:character-map (modes, match templates, accumulators, and the rest). An attribute set, a key, and a decimal format of a package are
+/// an attribute set, a key, a decimal format, xsl:output, xsl:character-map, a matching template, and a mode (the rest). A matching template, a mode, an attribute set, a key, and a decimal format of a package are
 /// private to it: only the components of the package use them (#2344). A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
@@ -723,6 +723,8 @@ internal sealed partial class XsltModuleLinker
             || XsltElementReader.IsXslt(item.Node, "strip-space")
             || XsltElementReader.IsXslt(item.Node, "preserve-space")
             || XsltElementReader.IsXslt(item.Node, "accumulator")
+            || XsltElementReader.IsXslt(item.Node, "mode")
+            || IsMatchTemplate(item)
         )
         {
             if (_placements.Count >= MaxPlacements)
@@ -741,8 +743,8 @@ internal sealed partial class XsltModuleLinker
                 item,
                 systemId,
                 XsltElementReader.IsXslt(item.Node, "template")
-                    ? "An xsl:template with a match pattern in a used package is not supported: a package may only declare named templates."
-                    : $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions, named templates, variables, parameters, attribute sets, keys, accumulators, and decimal formats."
+                    ? "An xsl:template with both a name and a match pattern in a used package is not supported."
+                    : $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions, named templates, matching templates, modes, variables, parameters, attribute sets, keys, accumulators, and decimal formats."
             );
         }
 
@@ -1188,6 +1190,12 @@ internal sealed partial class XsltModuleLinker
         };
 
     // The kind of a declaration that a package or an xsl:override may hold, or null for any other declaration.
+    // A matching template without a name is no component: it is private to its package, as its modes are.
+    private static bool IsMatchTemplate(XPathNode item) =>
+        XsltElementReader.IsXslt(item.Node, "template")
+        && XsltElementReader.TryGetAttribute(item, "match", out _)
+        && !XsltElementReader.TryGetAttribute(item, "name", out _);
+
     private static XsltComponentKind? KindOf(XPathNode item)
     {
         if (XsltElementReader.IsXslt(item.Node, "function"))

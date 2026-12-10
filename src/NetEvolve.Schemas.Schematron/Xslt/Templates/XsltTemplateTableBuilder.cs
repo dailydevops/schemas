@@ -41,15 +41,17 @@ internal sealed class XsltTemplateTableBuilder
     /// <param name="mode">The mode.</param>
     /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
     /// <param name="problem">The problem when the result is <see langword="false"/>: NES3200 with <c>XTSE0545</c>.</param>
+    /// <param name="owner">The package that declared the mode, empty for the stylesheet: the modes of a package are private to it.</param>
     /// <returns><see langword="false"/> when a declaration of the same mode and precedence sets other values.</returns>
-    internal bool TryAddMode(XsltModeComponent mode, int precedence, out SchematronProblem problem)
+    internal bool TryAddMode(XsltModeComponent mode, int precedence, out SchematronProblem problem, string owner = "")
     {
         ArgumentNullException.ThrowIfNull(mode);
 
         problem = default;
-        if (!_modes.TryGetValue(mode.Key, out var existing))
+        var key = XsltTemplateTable.ModeKey(owner, mode.Key);
+        if (!_modes.TryGetValue(key, out var existing))
         {
-            _modes[mode.Key] = (mode, precedence);
+            _modes[key] = (mode, precedence);
             return true;
         }
 
@@ -57,19 +59,19 @@ internal sealed class XsltTemplateTableBuilder
         // Limit: one precedence is kept per mode, the highest seen.
         if (precedence > existing.Precedence)
         {
-            _modes[mode.Key] = (existing.Mode.Overlay(mode), precedence);
+            _modes[key] = (existing.Mode.Overlay(mode), precedence);
             return true;
         }
 
         if (existing.Precedence != precedence)
         {
-            _modes[mode.Key] = (mode.Overlay(existing.Mode), existing.Precedence);
+            _modes[key] = (mode.Overlay(existing.Mode), existing.Precedence);
             return true;
         }
 
         if (existing.Mode.Agrees(mode))
         {
-            _modes[mode.Key] = (existing.Mode.Overlay(mode), precedence);
+            _modes[key] = (existing.Mode.Overlay(mode), precedence);
             return true;
         }
 

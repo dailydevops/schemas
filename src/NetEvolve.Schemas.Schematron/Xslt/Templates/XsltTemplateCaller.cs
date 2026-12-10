@@ -429,7 +429,15 @@ internal sealed class XsltTemplateCaller
                 continue;
             }
 
-            if (!rule.Template.AppliesTo(_mode))
+            // The templates of a package are applied by the components of the package only, and the stylesheet applies its own (XSLT 3.0, 3.5).
+            if (
+                !rule.Template.AppliesTo(_mode)
+                || !string.Equals(
+                    XsltPackageViews.PackageOf(rule.Template.Owner),
+                    _depth.Owner,
+                    StringComparison.Ordinal
+                )
+            )
             {
                 continue;
             }
@@ -497,7 +505,7 @@ internal sealed class XsltTemplateCaller
     // on-multiple-match="fail" makes the tie the dynamic error XTDE0540; otherwise it is the recoverable error XTRE0540.
     private QueryStatus ReportConflict(XsltFrame frame, XsltMatchRule earlier, XsltMatchRule last)
     {
-        var mode = Table.ModeOf(_mode);
+        var mode = Table.ModeOf(_mode, _depth.Owner);
         var fail = mode.FailOnMultiple;
         var code = fail ? "XTDE0540" : "XTRE0540";
         var problem = new SchematronProblem(
@@ -532,7 +540,7 @@ internal sealed class XsltTemplateCaller
         DocumentLocation location
     )
     {
-        var mode = Table.ModeOf(_mode);
+        var mode = Table.ModeOf(_mode, _depth.Owner);
         if (mode.WarnOnNoMatch && Warn is { } warn)
         {
             warn(

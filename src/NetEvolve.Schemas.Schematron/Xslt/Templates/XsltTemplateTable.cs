@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -46,8 +47,16 @@ internal sealed class XsltTemplateTable
     /// <summary>Gets the declaration of a mode.</summary>
     /// <param name="key">The key of the mode.</param>
     /// <returns>The <c>xsl:mode</c> declaration, or <see cref="XsltModeComponent.Implicit"/> for a mode that is not declared.</returns>
-    internal XsltModeComponent ModeOf(string key) =>
-        _modes is not null && _modes.TryGetValue(key, out var mode) ? mode : XsltModeComponent.Implicit;
+    /// <param name="owner">The package whose component asks, empty for the stylesheet.</param>
+    internal XsltModeComponent ModeOf(string key, string owner = "") =>
+        _modes is not null && _modes.TryGetValue(ModeKey(owner, key), out var mode) ? mode : XsltModeComponent.Implicit;
+
+    /// <summary>Gets the key under which a mode is kept: the modes of a package live under the package.</summary>
+    /// <param name="owner">The package, empty for the stylesheet.</param>
+    /// <param name="key">The key of the mode.</param>
+    /// <returns>The key.</returns>
+    internal static string ModeKey(string owner, string key) =>
+        owner.Length == 0 ? key : string.Concat(XsltPackageViews.PackageOf(owner), "\0", key);
 
     /// <summary>Gets the number of named templates.</summary>
     internal int Count => _byName.Count;
