@@ -1,9 +1,6 @@
 fn-function-lookup/fn-function-lookup-766b	case fn-function-lookup/fn-function-lookup-766b: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-27	case fn-transform/fn-transform-27: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-43	case fn-transform/fn-transform-43: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-50	case fn-transform/fn-transform-50: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-51	case fn-transform/fn-transform-51: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-52	case fn-transform/fn-transform-52: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-65	case fn-transform/fn-transform-65: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-66	case fn-transform/fn-transform-66: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-67	case fn-transform/fn-transform-67: fn:transform: DEF-47 (#59)	DEF-47
