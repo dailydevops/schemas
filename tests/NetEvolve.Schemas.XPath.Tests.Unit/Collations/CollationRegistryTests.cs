@@ -27,7 +27,7 @@ public class CollationRegistryTests
     [Test]
     [Arguments("http://www.example.com/COLLATION/NOT/SUPPORTED")]
     [Arguments("http://www.w3.org/2013/collation/UCA?lang=en;strength=primary")]
-    [Arguments("http://www.w3.org/2013/collation/UCA")]
+    [Arguments("http://www.w3.org/2013/collation/UCA?strength=identical")]
     [Arguments("http://www.w3.org/2005/xpath-functions/collation/codepoint/")]
     [Arguments("http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive/")]
     [Arguments("urn:collation:codepoint")]
