@@ -50,6 +50,8 @@ internal static class XsltGlobalCompile
         var parent = element.Node.Parent;
         return XsltElementReader.IsXslt(parent, "stylesheet")
             || XsltElementReader.IsXslt(parent, "transform")
+            || XsltElementReader.IsXslt(parent, "package")
+            || XsltElementReader.IsXslt(parent, "override")
             || IsSchematron(parent, "schema")
             || IsSchematron(parent, "library");
     }

@@ -25,6 +25,37 @@ internal sealed class XsltGlobalDeclaration : XsltExecutable
     /// <summary>Gets the declaration the planner takes.</summary>
     internal GlobalDeclaration Declaration { get; }
 
+    /// <summary>
+    /// Gives a global that a used package declares its key in the plan, which no other owner shares, and the views of its owner (#2344): the
+    /// schema level reads it only under the name that it accepted it with.
+    /// </summary>
+    /// <param name="owner">The owner that declared the global.</param>
+    /// <param name="packages">What each owner sees of the used packages.</param>
+    /// <returns>The declaration of the owner.</returns>
+    internal XsltGlobalDeclaration ForOwner(string owner, XsltPackageViews? packages)
+    {
+        var key = XsltPackageViews.GlobalKey(owner, Name);
+        var visible =
+            packages?.GlobalNamesOf(string.Empty) is { } principal && principal.TryGetValue(key, out var written)
+                ? written
+                : string.Empty;
+        return new XsltGlobalDeclaration(
+            VariableKey.ToQName(key),
+            new GlobalDeclaration(
+                key,
+                Declaration.Value,
+                Declaration.DeclaredType,
+                Declaration.IsParameter,
+                Declaration.IsRequired,
+                Declaration.Location,
+                Declaration.ContentSource,
+                Declaration.BaseUri,
+                visible,
+                packages?.GlobalNamesOf(owner)
+            )
+        );
+    }
+
     /// <inheritdoc />
     internal override QueryStatus TryExecute(XsltFrame frame, ISequenceSink sink)
     {

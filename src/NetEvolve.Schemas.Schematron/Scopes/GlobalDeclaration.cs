@@ -1,5 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Scopes;
 
+using System.Collections.Generic;
+
 /// <summary>
 /// A top-level <c>xsl:variable</c> or <c>xsl:param</c> reduced to what the planner needs (design #150 EP-4): the name as written, the
 /// text of the value, the canonical <see langword="as"/> type, and whether the declaration is a parameter or a required one. The
@@ -16,12 +18,16 @@ internal sealed class GlobalDeclaration
         bool isRequired,
         DocumentLocation location,
         object? contentSource = null,
-        string? baseUri = null
+        string? baseUri = null,
+        string? visibleName = null,
+        IReadOnlyDictionary<string, string>? view = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
 
         Name = name;
+        VisibleName = visibleName ?? name;
+        View = view;
         Value = value;
         DeclaredType = declaredType;
         IsParameter = isParameter;
@@ -34,8 +40,20 @@ internal sealed class GlobalDeclaration
     /// <summary>Gets the base URI of the declaration, <see langword="null"/> for the system identifier of the schema (#1499).</summary>
     internal string? BaseUri { get; }
 
-    /// <summary>Gets the name as written; it is the key of the caller value of a parameter.</summary>
+    /// <summary>Gets the name as written; it is the key of the caller value of a parameter, and the key of the declaration in the plan.</summary>
     internal string Name { get; }
+
+    /// <summary>
+    /// Gets the name under which the schema level reads the declaration, or an empty string when the schema level cannot see it. It
+    /// differs from <see cref="Name"/> for a global of a used package (#2344).
+    /// </summary>
+    internal string VisibleName { get; }
+
+    /// <summary>
+    /// Gets the globals that the value of the declaration reads, by the <see cref="Name"/> of each and the name the value writes for it,
+    /// or <see langword="null"/> when the value reads the globals of the schema level by their names.
+    /// </summary>
+    internal IReadOnlyDictionary<string, string>? View { get; }
 
     /// <summary>Gets the value expression, or <see langword="null"/> for a required parameter, which has no default.</summary>
     internal string? Value { get; }

@@ -116,9 +116,20 @@ public partial class XsltUsePackageTests
             .IsGreaterThan(0);
 
     [Test]
-    public async Task AcceptPrivate_NarrowsAVariable() =>
+    public async Task AcceptPrivate_KeepsAVariableUsableByTheUsingModule() =>
+        await AssertPasses(Build("$v = 20", Use(Lib, "*", AcceptVar("v", "private")), VarLib));
+
+    [Test]
+    public async Task AcceptPrivate_DoesNotReExportAVariable() =>
         await Assert
-            .That(Fail("$v = 20", Use(Lib, "*", AcceptVar("v", "private")), VarLib).Issues.Count)
+            .That(
+                Fail(
+                    "$v = 20",
+                    Use(Mid),
+                    VarLib,
+                    (Mid, "1.0", Use(Lib, "*", AcceptVar("v", "private")) + ExposeVar("v", "public"))
+                ).Issues.Count
+            )
             .IsGreaterThan(0);
 
     [Test]
@@ -254,7 +265,13 @@ public partial class XsltUsePackageTests
 
     [Test]
     public async Task OverridingVariable_ReadsThePackageView() =>
-        await AssertPasses(Build("$v = 40", Use(Lib, "*", Override(Var("v", "public", "$w * 1"))), VarLib));
+        await AssertPasses(
+            Build(
+                "$v = 30",
+                Use(Lib, "*", Override(Var("v", "public", "$w * 10"))),
+                (Lib, "1.0", Var("v", "public", "20") + Var("w", "private", "3"))
+            )
+        );
 
     [Test]
     public async Task AbstractVariable_OverriddenByTheUse_IsReadByThePackage() =>
@@ -277,10 +294,10 @@ public partial class XsltUsePackageTests
     public async Task ReExportedAbstractVariable_OverriddenByTheOuterUse_IsReadByTheInnerPackage() =>
         await AssertPasses(
             Build(
-                "f:pub(1) = 6",
+                "f:mid(1) = 6",
                 Use(Mid, "*", Override(Var("v", "public", "5"))),
                 AbstractVarLib,
-                (Mid, "1.0", Use(Lib) + ExposeVar("v", "abstract"))
+                (Mid, "1.0", Use(Lib) + ExposeVar("v", "abstract") + Fn("mid", "public", "f:pub($x)"))
             )
         );
 

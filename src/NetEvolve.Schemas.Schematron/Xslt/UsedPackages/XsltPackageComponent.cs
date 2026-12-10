@@ -3,13 +3,13 @@ namespace NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
-/// A function or a named template that a package can reach, declared by it or accepted from a package it uses: what the package
-/// exports of it, and the visibility an <c>xsl:expose</c> may give it at most.
+/// A function, a named template, or a global variable that a package can reach, declared by it or accepted from a package it uses:
+/// what the package exports of it, and the visibility an <c>xsl:expose</c> may give it at most.
 /// </summary>
 internal sealed class XsltPackageComponent
 {
     internal XsltPackageComponent(
-        bool isFunction,
+        XsltComponentKind kind,
         XPathQName name,
         int arity,
         string owner,
@@ -17,7 +17,7 @@ internal sealed class XsltPackageComponent
         XsltVisibility ceiling
     )
     {
-        IsFunction = isFunction;
+        Kind = kind;
         Name = name;
         Arity = arity;
         Owner = owner;
@@ -25,7 +25,9 @@ internal sealed class XsltPackageComponent
         Ceiling = ceiling;
     }
 
-    internal bool IsFunction { get; }
+    internal XsltComponentKind Kind { get; }
+
+    internal bool IsFunction => Kind == XsltComponentKind.Function;
 
     internal XPathQName Name { get; }
 
@@ -40,8 +42,16 @@ internal sealed class XsltPackageComponent
     /// <summary>Gets the highest visibility that <c>xsl:expose</c> may give: an accepted component keeps the visibility it was accepted with.</summary>
     internal XsltVisibility Ceiling { get; }
 
-    internal string Key => KeyOf(IsFunction, Name, Arity);
+    internal string Key => KeyOf(Kind, Name, Arity);
 
-    internal static string KeyOf(bool isFunction, XPathQName name, int arity) =>
-        $"{(isFunction ? 'f' : 't')}|{name.NamespaceName}|{name.LocalName}|{(isFunction ? arity : 0)}";
+    internal static string KeyOf(XsltComponentKind kind, XPathQName name, int arity)
+    {
+        var letter = kind switch
+        {
+            XsltComponentKind.Function => 'f',
+            XsltComponentKind.Template => 't',
+            _ => 'v',
+        };
+        return $"{letter}|{name.NamespaceName}|{name.LocalName}|{(kind == XsltComponentKind.Function ? arity : 0)}";
+    }
 }

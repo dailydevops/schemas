@@ -15,6 +15,8 @@ internal sealed class PlanRun
     private readonly IReadOnlyList<GlobalDeclaration> _globals;
     private readonly bool _hoist;
     private string[] _names = [];
+    private readonly HashSet<int> _duplicates = [];
+    private int _globalFirst;
     private bool _ok = true;
 
     internal PlanRun(
@@ -227,14 +229,17 @@ internal sealed class PlanRun
         for (var i = 0; i < _globals.Count; i++)
         {
             var global = _globals[i];
-            if (IsDuplicate(global.Name, 0, first + i))
+            if (global.VisibleName.Length > 0 && IsDuplicate(global.VisibleName, 0, first + i))
             {
-                Duplicate(global.Name, global.Location);
+                Duplicate(global.VisibleName, global.Location);
+                _ = _duplicates.Add(i);
                 continue;
             }
 
-            _names[first + i] = global.Name;
+            _names[first + i] = global.VisibleName;
         }
+
+        _globalFirst = first;
     }
 
     // A global value is compiled in the scope of the whole schema level, so it may read any parameter, let, or global wherever it is
@@ -245,14 +250,22 @@ internal sealed class PlanRun
         {
             var global = _globals[i];
             var slot = first + i;
-            if (_names[slot].Length == 0)
+            if (_duplicates.Contains(i))
             {
                 continue;
             }
 
             var value = global.Value is null
                 ? null
-                : Compile(global.Value, global.Location, schemaCount, global.DeclaredType, global.BaseUri);
+                : Compile(
+                    global.Value,
+                    global.Location,
+                    schemaCount,
+                    global.DeclaredType,
+                    global.BaseUri,
+                    null,
+                    global.View
+                );
             if (global.Value is null || value is not null)
             {
                 into.Add(
@@ -349,10 +362,11 @@ internal sealed class PlanRun
         int slot,
         string? declaredType,
         string? baseUri = null,
-        IReadOnlyList<SchematronNamespace>? namespaces = null
+        IReadOnlyList<SchematronNamespace>? namespaces = null,
+        IReadOnlyDictionary<string, string>? view = null
     )
     {
-        var scope = Snapshot(slot, declaredType, baseUri, namespaces);
+        var scope = Snapshot(slot, declaredType, baseUri, namespaces, view);
         if (_binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out var expression, out var problem))
         {
             return expression.At(location);
@@ -466,11 +480,28 @@ internal sealed class PlanRun
         int length,
         string? declaredType,
         string? baseUri = null,
-        IReadOnlyList<SchematronNamespace>? namespaces = null
+        IReadOnlyList<SchematronNamespace>? namespaces = null,
+        IReadOnlyDictionary<string, string>? view = null
     )
     {
         var names = new string[length];
-        Array.Copy(_names, names, length);
+        if (view is null)
+        {
+            Array.Copy(_names, names, length);
+        }
+        else
+        {
+            // The value of a global of a used package reads the globals in the view of its package, and no let or parameter of the schema.
+            for (var i = 0; i < length; i++)
+            {
+                var global = i - _globalFirst;
+                names[i] =
+                    global >= 0 && global < _globals.Count && view.TryGetValue(_globals[global].Name, out var visible)
+                        ? visible
+                        : string.Empty;
+            }
+        }
+
         return new QueryStaticScope(
             namespaces ?? _schema.Namespaces,
             names,
