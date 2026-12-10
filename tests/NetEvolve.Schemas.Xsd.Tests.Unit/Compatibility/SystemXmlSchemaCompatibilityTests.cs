@@ -11,6 +11,7 @@ using System.Xml.Schema;
 using NetEvolve.Schemas.Resources;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xsd.Compilation;
+using NetEvolve.Schemas.Xsd.Tests.Unit.Composition;
 
 public class SystemXmlSchemaCompatibilityTests
 {
@@ -353,6 +354,69 @@ public class SystemXmlSchemaCompatibilityTests
             .IsTrue();
         await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsFalse();
         await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task ReferenceToNamespaceNotImported_DefaultRejects_SwitchAndBaselineAccept()
+    {
+        const string Main = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:a" xmlns:b="urn:b" targetNamespace="urn:t">
+              <xs:import namespace="urn:a" schemaLocation="a.xsd"/>
+              <xs:element name="e" type="b:b"/>
+            </xs:schema>
+            """;
+        const string A = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:a">
+              <xs:import namespace="urn:b" schemaLocation="b.xsd"/>
+            </xs:schema>
+            """;
+        const string B = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:b">
+              <xs:simpleType name="b"><xs:restriction base="xs:string"/></xs:simpleType>
+            </xs:schema>
+            """;
+
+        static bool BuildsMain(XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .WithResolver(new MapResolver().Add("file:///a.xsd", A).Add("file:///b.xsd", B))
+                    .AddSchema(Main.AsMemory(), "file:///main.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet { XmlResolver = null };
+        var errors = new List<string>();
+        // The baseline reports the unimported namespace as a warning, which does not make the schema invalid.
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        foreach (var text in new[] { Main, A, B })
+        {
+            using var reader = XmlReader.Create(new StringReader(text));
+            _ = baseline.Add(null, reader);
+        }
+
+        baseline.Compile();
+
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration)).IsFalse();
+        await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
 
     [Test]

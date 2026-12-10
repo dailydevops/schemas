@@ -286,8 +286,11 @@ internal sealed class CompilationRun
         var units = new List<UnitScope>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var imports = new ImportScope();
-        _componentResolver.Imports = imports;
-        _context.Imports = imports;
+        // Deviation from the standard (AcceptReferenceToNamespaceNotImported): System.Xml.Schema does not restrict the namespaces of a document.
+        var restrictImports =
+            (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptReferenceToNamespaceNotImported) == 0;
+        _componentResolver.Imports = restrictImports ? imports : null;
+        _context.Imports = restrictImports ? imports : null;
         foreach (var document in documents)
         {
             cancellationToken.ThrowIfCancellationRequested();
