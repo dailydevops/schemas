@@ -186,6 +186,36 @@ public class OperatorTableTests
     }
 
     [Test]
+    public async Task TryGetDispatch_ForAnEntryWithBothForms_ReturnsNoPlainImplementation_SoTheContextFormRuns()
+    {
+        var table = new ArithmeticOperatorTable();
+        table.Register(
+            ArithmeticOperator.Add,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            Concatenate,
+            (in XdmItem left, in XdmItem right, NetEvolve.Schemas.XPath.Context.XPathEvaluationContext _) =>
+                Marker(left, right)
+        );
+        var item = XdmItem.FromString("a");
+
+        var found = table.TryGetDispatch(
+            ArithmeticOperator.Add,
+            XdmTypeId.XsString,
+            XdmTypeId.XsString,
+            out var plain,
+            out var contextual
+        );
+        var viaTryGet = table.TryGet(ArithmeticOperator.Add, XdmTypeId.XsString, XdmTypeId.XsString, out var plainForm);
+
+        await Assert.That(found).IsTrue();
+        await Assert.That(plain).IsNull();
+        await Assert.That(contextual).IsNotNull();
+        await Assert.That(viaTryGet).IsTrue();
+        await Assert.That(Describe(plainForm!(item, item))).IsEqualTo("string:aa");
+    }
+
+    [Test]
     public async Task TryGetDispatch_ForTheTypesAboveTheDenseRange_FindsTheExactEntryAndTheSubstitution()
     {
         var table = new ArithmeticOperatorTable();

@@ -79,8 +79,12 @@ internal sealed class ArithmeticOperatorTable
 
         Add(
             @operator,
-            new BinaryEntry(left, right, implementation, (in XdmItem a, in XdmItem b, XPathEvaluationContext _) =>
-                implementation(a, b)
+            new BinaryEntry(
+                left,
+                right,
+                implementation,
+                (in XdmItem a, in XdmItem b, XPathEvaluationContext _) => implementation(a, b),
+                wrapped: true
             )
         );
     }
@@ -250,7 +254,7 @@ internal sealed class ArithmeticOperatorTable
     /// <param name="operator">The operator.</param>
     /// <param name="left">The type of the left operand.</param>
     /// <param name="right">The type of the right operand.</param>
-    /// <param name="plain">The implementation without the context, <see langword="null"/> when there is none or the entry reads the dynamic context.</param>
+    /// <param name="plain">The implementation without the context when the contextual form only wraps it, so the caller may skip the wrapper; <see langword="null"/> when the entry has a contextual form of its own, such as the numeric operators that charge the limits of the evaluation, or none.</param>
     /// <param name="contextual">The implementation with the context, <see langword="null"/> when there is no entry.</param>
     /// <returns><see langword="true"/> when an entry matches the types exactly or by subtype substitution.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="operator"/> is not a defined operator.</exception>
@@ -264,7 +268,7 @@ internal sealed class ArithmeticOperatorTable
     )
     {
         var found = TryFind(@operator, left, right, out var entry);
-        plain = found ? entry.Plain : null;
+        plain = found && entry.Wrapped ? entry.Plain : null;
         contextual = found ? entry.Contextual : null;
         return found;
     }
@@ -357,10 +361,14 @@ internal sealed class ArithmeticOperatorTable
         XdmTypeId left,
         XdmTypeId right,
         BinaryOperatorImplementation? plain,
-        ContextBinaryOperatorImplementation contextual
+        ContextBinaryOperatorImplementation contextual,
+        bool wrapped = false
     )
     {
         public XdmTypeId Left { get; } = left;
+
+        // Whether the contextual form only drops the context of the plain form.
+        public bool Wrapped { get; } = wrapped;
 
         public XdmTypeId Right { get; } = right;
 
