@@ -517,6 +517,28 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BaselineAccepts(Schema)).IsTrue();
     }
 
+    [Test]
+    [Arguments("<xs:extension base=\"xs:string\"/>")]
+    [Arguments("<xs:extension base=\"b\"/>")]
+    [Arguments("<xs:restriction base=\"b\"/>")]
+    [Arguments("<xs:restriction base=\"b\"><xs:maxLength value=\"3\"/></xs:restriction>")]
+    [Arguments(
+        "<xs:restriction base=\"b\"><xs:simpleType><xs:restriction base=\"xs:string\"/></xs:simpleType></xs:restriction>"
+    )]
+    public async Task AbsentTypeBelowSimpleContent_Switch_KeepsDerivationsOfDeclaredTypes(string derivation)
+    {
+        var schema = $"""
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:complexType name="b"><xs:simpleContent><xs:extension base="xs:string"/></xs:simpleContent></xs:complexType>
+              <xs:complexType name="c"><xs:simpleContent>{derivation}</xs:simpleContent></xs:complexType>
+            </xs:schema>
+            """;
+
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent))
+            .IsTrue();
+    }
+
     private static string Restriction(string baseType, string facet, string value) => $"""
         <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
           <xs:simpleType name="t"><xs:restriction base="{baseType}"><xs:{facet} value="{value}"/></xs:restriction></xs:simpleType>
