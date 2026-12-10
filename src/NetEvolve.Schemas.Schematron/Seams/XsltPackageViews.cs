@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Seams;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
 /// What each owner of declarations sees besides its own declarations (DEF-13, SCH-58). The owner of a declaration of the principal
@@ -18,12 +19,49 @@ internal sealed class XsltPackageViews
     private const string OriginalMarker = "\u0001original";
 
     private readonly Dictionary<string, List<XsltVisibleComponent>> _views;
+    private readonly Dictionary<string, Dictionary<string, string>> _globals;
 
-    internal XsltPackageViews(Dictionary<string, List<XsltVisibleComponent>> views)
+    internal XsltPackageViews(
+        Dictionary<string, List<XsltVisibleComponent>> views,
+        Dictionary<string, Dictionary<string, string>>? globals = null
+    )
     {
         ArgumentNullException.ThrowIfNull(views);
 
         _views = views;
+        _globals = globals ?? [];
+    }
+
+    /// <summary>
+    /// Gets the key under which the planner holds a global variable of an owner (#2344): the plain key for the principal module and a key
+    /// in a namespace of its own for a package, so the globals of two packages, and of a package and the principal module, never meet.
+    /// </summary>
+    /// <param name="owner">The owner that declared the global.</param>
+    /// <param name="name">The expanded name of the global.</param>
+    /// <returns>The planner key.</returns>
+    internal static string GlobalKey(string owner, XPathQName name) =>
+        VariableKey.Of(
+            owner.Length == 0 ? name.NamespaceName : "\u0001" + owner + "\u0001" + name.NamespaceName,
+            name.LocalName
+        );
+
+    /// <summary>
+    /// Gets the globals that an owner reads by name: the planner key of each global it declares or accepted, and the key the owner writes for
+    /// it. A global of another owner that is not in the map is hidden from the owner.
+    /// </summary>
+    /// <param name="owner">The owner.</param>
+    /// <returns>The map, or <see langword="null"/> when the owner has no global of a package in its view.</returns>
+    internal IReadOnlyDictionary<string, string>? GlobalNamesOf(string owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+
+        // The originals of a package read the globals of the package.
+        if (IsOriginal(owner))
+        {
+            owner = owner.Substring(0, owner.Length - OriginalMarker.Length);
+        }
+
+        return _globals.TryGetValue(owner, out var names) ? names : null;
     }
 
     /// <summary>Gets the owner that holds the overridden originals of a package, which <c>xsl:original</c> reaches (#2344).</summary>

@@ -98,6 +98,7 @@ internal static class XsltModuleCompiler
                     contextItems,
                     accumulators,
                     winners,
+                    set.Packages,
                     problems
                 );
         }
@@ -201,6 +202,7 @@ internal static class XsltModuleCompiler
         List<XsltGlobalContextItemDeclaration> contextItems,
         XsltAccumulatorTableBuilder accumulators,
         Dictionary<string, Winner> winners,
+        XsltPackageViews? packages,
         IProblemSink problems
     )
     {
@@ -248,7 +250,9 @@ internal static class XsltModuleCompiler
                 }
 
                 break;
-            case XsltGlobalDeclaration global:
+            case XsltGlobalDeclaration declared:
+                // A global of a used package is planned under a key of its owner, so it meets no global of another owner.
+                var global = declaration.Owner.Length == 0 ? declared : declared.ForOwner(declaration.Owner, packages);
                 key = $"g|{global.Name.NamespaceName}|{global.Name.LocalName}";
                 if (globals.TryAdd(global, declaration.Precedence, out problem))
                 {

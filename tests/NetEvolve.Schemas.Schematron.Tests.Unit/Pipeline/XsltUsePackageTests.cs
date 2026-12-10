@@ -751,13 +751,9 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    public async Task GlobalVariableInAPackage_IsUnsupportedAtThePackage()
+    public async Task GlobalKeyInAPackage_IsUnsupportedAtThePackage()
     {
-        var failure = Fail(
-            "true()",
-            Use(Lib),
-            (Lib, "1", "<xsl:variable name=\"v\" select=\"1\" visibility=\"public\"/>")
-        );
+        var failure = Fail("true()", Use(Lib), (Lib, "1", "<xsl:key name=\"k\" match=\"a\" use=\"1\"/>"));
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
         await Assert.That(failure.Issues.Single().Location.Source).IsEqualTo("file:///pkg0.xsl");

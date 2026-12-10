@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -98,7 +99,7 @@ internal sealed class XsltTemplateSignatures : IXsltTemplateSignatures
             foreach (var component in packages.ViewOf(viewer))
             {
                 if (
-                    !component.IsFunction
+                    component.Kind == XsltComponentKind.Template
                     && !byName.ContainsKey(component.Name)
                     && declared.TryGetValue((component.Owner, component.Name), out var accepted)
                 )
