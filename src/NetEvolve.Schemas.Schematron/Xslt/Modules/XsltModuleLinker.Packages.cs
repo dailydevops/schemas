@@ -722,6 +722,7 @@ internal sealed partial class XsltModuleLinker
             || XsltElementReader.IsXslt(item.Node, "decimal-format")
             || XsltElementReader.IsXslt(item.Node, "strip-space")
             || XsltElementReader.IsXslt(item.Node, "preserve-space")
+            || XsltElementReader.IsXslt(item.Node, "accumulator")
         )
         {
             if (_placements.Count >= MaxPlacements)
@@ -741,7 +742,7 @@ internal sealed partial class XsltModuleLinker
                 systemId,
                 XsltElementReader.IsXslt(item.Node, "template")
                     ? "An xsl:template with a match pattern in a used package is not supported: a package may only declare named templates."
-                    : $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions, named templates, variables, parameters, attribute sets, keys, and decimal formats."
+                    : $"The XSLT declaration '{Describe(item)}' in a used package is not supported: a package may only declare functions, named templates, variables, parameters, attribute sets, keys, accumulators, and decimal formats."
             );
         }
 

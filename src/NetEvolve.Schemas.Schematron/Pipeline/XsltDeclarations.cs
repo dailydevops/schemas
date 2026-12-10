@@ -94,21 +94,28 @@ internal sealed class XsltDeclarations
 
         var scopes = new XsltDeclarations(schema, binding, [], XsltNamespaceAliasTable.Empty);
         var functions = new List<XPathHostFunction>();
-        var accumulators = false;
-        foreach (var declaration in modules.Declarations)
-        {
-            accumulators |= XsltElementReader.IsXslt(declaration.Element.Node, "accumulator");
-        }
-
         AddFunctions(functions, binding, schema, modules, scopes, XsltPackageViews.Principal);
-
-        if (accumulators)
-        {
-            functions.Add(new XsltAccumulatorFunction(after: false, schema.Namespaces));
-            functions.Add(new XsltAccumulatorFunction(after: true, schema.Namespaces));
-        }
+        AddAccumulatorFunctions(functions, schema, modules);
 
         return functions.Count == 0 ? binding : host.WithFunctions(functions);
+    }
+
+    // accumulator-before and accumulator-after exist as soon as any module, of a package or not, declares an accumulator.
+    private static void AddAccumulatorFunctions(
+        List<XPathHostFunction> functions,
+        XsltOrigin schema,
+        XsltModuleSet modules
+    )
+    {
+        foreach (var declaration in modules.Declarations)
+        {
+            if (XsltElementReader.IsXslt(declaration.Element.Node, "accumulator"))
+            {
+                functions.Add(new XsltAccumulatorFunction(after: false, schema.Namespaces));
+                functions.Add(new XsltAccumulatorFunction(after: true, schema.Namespaces));
+                return;
+            }
+        }
     }
 
     // The signature of every function an owner can call: the functions it declares, and those it accepted from the packages it uses.
@@ -225,6 +232,7 @@ internal sealed class XsltDeclarations
         {
             var functions = new List<XPathHostFunction>();
             AddFunctions(functions, binding, schema, modules, scopes, owner);
+            AddAccumulatorFunctions(functions, schema, modules);
             result.Add(owner, wrap(functions.Count == 0 ? binding : host.WithFunctions(functions)));
         }
 
