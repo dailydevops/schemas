@@ -100,7 +100,15 @@ internal sealed partial class Particle : IReferencingComponent
             maxOccurs,
             null,
             // Only a group reference is part of the definition: it forms circular definitions, an element reference does not.
-            [new XsdReference(space, name, location, space == XsdSymbolSpace.Groups)]
+            [
+                new XsdReference(
+                    space,
+                    name,
+                    location,
+                    space == XsdSymbolSpace.Groups,
+                    maxOccurs == 0 && space == XsdSymbolSpace.Elements
+                ),
+            ]
         );
 
     /// <summary>Appends every unresolved reference below this particle.</summary>

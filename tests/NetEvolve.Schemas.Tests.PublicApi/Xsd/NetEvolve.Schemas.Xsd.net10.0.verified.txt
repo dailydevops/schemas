@@ -502,6 +502,7 @@ namespace NetEvolve.Schemas.Xsd
         RejectAbsentTypeBelowSimpleContent = 512,
         AcceptUnreadableSchemaLocation = 1024,
         AcceptMalformedImportedSchemaDocument = 2048,
+        AcceptProhibitedReferenceToAbsentElement = 4096,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

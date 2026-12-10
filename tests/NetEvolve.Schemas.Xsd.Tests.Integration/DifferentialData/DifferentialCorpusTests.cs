@@ -68,6 +68,7 @@ public class DifferentialCorpusTests
         string[] ids =
         [
             "msMeta-SimpleType_w3c/1.0/stZ041/stZ041",
+            "msMeta-Additional_w3c/1.0/addB32/addB32",
             "msMeta-DataTypes_w3c/1.0/IDREFS_length006_395/IDREFS_length006_395",
             "msMeta-DataTypes_w3c/1.0/NMTOKENS_length006_438/NMTOKENS_length006_438",
             "msMeta-SimpleType_w3c/1.0/stZ072/stZ072",
@@ -173,6 +174,8 @@ public class DifferentialCorpusTests
                     | XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane
                     | XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent
                     | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
+                    | XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
+                    | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement
             ),
             new SystemXmlSchemaEngine(),
             new DeviationList(DeviationList.Load(DeviationData.ListPath).BaselineRuntime, []),

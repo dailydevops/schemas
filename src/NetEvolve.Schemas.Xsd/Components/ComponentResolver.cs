@@ -26,6 +26,12 @@ internal sealed class ComponentResolver : IComponentResolver
     /// <summary>Gets or sets the namespaces each document may refer to, <see langword="null"/> for no restriction.</summary>
     internal ImportScope? Imports { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether a prohibited (<c>maxOccurs="0"</c>) element reference to an absent element is left
+    /// unresolved without a report (the switch <c>AcceptProhibitedReferenceToAbsentElement</c>).
+    /// </summary>
+    internal bool AcceptProhibitedAbsentElement { get; set; }
+
     internal ComponentResolver(XsdVersion version)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -73,6 +79,7 @@ internal sealed class ComponentResolver : IComponentResolver
                 // Structures 1.0, 5.3: the type or head of an element declaration may be absent; only the use of the element is invalid.
                 tolerant.NoteAbsent(i);
             }
+            else if (IsProhibitedAbsent(registry, in reference)) { }
             else if (TryResolve(registry, reference, reporter, out var target))
             {
                 component.Bind(i, target!);
@@ -87,6 +94,10 @@ internal sealed class ComponentResolver : IComponentResolver
     internal static bool IsTolerated(XsdVersion version, XPathQName name) =>
         version == XsdVersion.V10
         && !string.Equals(name.NamespaceName, SchemaGrammar.Namespace, StringComparison.Ordinal);
+
+    /// <summary>Tells whether the switch <c>AcceptProhibitedReferenceToAbsentElement</c> leaves a reference unresolved: a <c>maxOccurs="0"</c> particle that refers to an absent element.</summary>
+    internal bool IsProhibitedAbsent(ComponentRegistry registry, in XsdReference reference) =>
+        AcceptProhibitedAbsentElement && reference.IsProhibited && IsAbsent(registry, in reference);
 
     // A reference whose namespace is visible but that no document declares; a namespace that is not imported stays an error.
     private bool IsAbsent(ComponentRegistry registry, in XsdReference reference) =>
