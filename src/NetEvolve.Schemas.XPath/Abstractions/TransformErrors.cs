@@ -28,6 +28,11 @@ internal static class TransformErrors
     /// <returns>The exception to throw.</returns>
     internal static XPathException InvalidOptions(string message) => Create(FOXT0002, message);
 
+    /// <summary>Builds the exception for a value of the wrong type (XPTY0004).</summary>
+    /// <param name="message">The reason.</param>
+    /// <returns>The exception to throw.</returns>
+    internal static XPathException WrongType(string message) => Create(XPathErrorCodes.XPTY0004, message);
+
     /// <summary>Builds the exception for <see cref="FOXT0003"/>.</summary>
     /// <param name="message">The reason.</param>
     /// <returns>The exception to throw.</returns>

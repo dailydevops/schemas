@@ -963,12 +963,18 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         {
             if (!XdmMap.TryRead(in value, out var map))
             {
-                throw TransformErrors.InvalidOptions("The option 'stylesheet-params' must be a map.");
+                throw TransformErrors.WrongType("The option 'stylesheet-params' must be a map.");
             }
 
             foreach (var entry in map!.Entries())
             {
-                var name = ReadName("stylesheet-params", XdmSequence.Create(entry.Key));
+                // The keys are xs:QName (F&O 3.1, 16.6); a string key is FOXT0002.
+                if (!entry.Key.TryGetQName(out var qname) || qname is null)
+                {
+                    throw TransformErrors.InvalidOptions("The keys of 'stylesheet-params' must be of type xs:QName.");
+                }
+
+                var name = new XPathQName(qname.Name.NamespaceName ?? string.Empty, qname.Name.LocalName);
                 Parameters.Add(new KeyValuePair<XPathQName, XdmSequence>(name, entry.Value));
             }
         }

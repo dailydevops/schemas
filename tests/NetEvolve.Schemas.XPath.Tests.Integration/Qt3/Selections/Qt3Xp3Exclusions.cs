@@ -54,10 +54,8 @@ internal static class Qt3Xp3Exclusions
         "fn-transform/fn-transform-901",
         "fn-transform/fn-transform-err-15",
         "fn-transform/fn-transform-err-17",
-        "fn-transform/fn-transform-err-18",
         "fn-transform/fn-transform-err-3",
         "fn-transform/fn-transform-err-4",
-        "fn-transform/fn-transform-err-5",
         "fn-transform/fn-transform-err-9a",
     ];
 
