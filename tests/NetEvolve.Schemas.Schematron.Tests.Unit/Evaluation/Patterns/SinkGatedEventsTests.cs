@@ -63,10 +63,8 @@ public class SinkGatedEventsTests
 
         public bool HasDroppedError => false;
 
-        public ValidationIssue? Map(bool isReport, string constraint, string message, DocumentLocation location)
-        {
-            return null;
-        }
+        public ValidationIssue? Map(bool isReport, string constraint, string message, DocumentLocation location) =>
+            null;
 
         public void Begin(in SchematronRunInfo info) { }
 
