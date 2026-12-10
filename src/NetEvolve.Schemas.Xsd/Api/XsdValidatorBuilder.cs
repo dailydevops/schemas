@@ -81,6 +81,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
                 | XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
                 | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement
+                | XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument
             )
         );
 

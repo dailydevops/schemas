@@ -82,6 +82,7 @@ internal sealed class SchemaDocumentLoader
     private ResourceLoader _loader;
     private readonly bool _hintsAreAdvisory;
     private readonly bool _skipMalformedImports;
+    private readonly bool _rejectXml11;
     private bool _limitReported;
 
     internal SchemaDocumentLoader(
@@ -92,7 +93,8 @@ internal sealed class SchemaDocumentLoader
         SchemaSinkFilter? filter = null,
         XsdVersion version = XsdVersion.V10,
         bool hintsAreAdvisory = false,
-        bool skipMalformedImports = false
+        bool skipMalformedImports = false,
+        bool rejectXml11 = false
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -109,6 +111,7 @@ internal sealed class SchemaDocumentLoader
         // hintsAreAdvisory is the deviation switch AcceptUnreadableSchemaLocation, which gives XSD 1.0 the behavior of XSD 1.1 here.
         _hintsAreAdvisory = (version == XsdVersion.V11 || hintsAreAdvisory) && resolver is not DenyAllResourceResolver;
         _skipMalformedImports = skipMalformedImports;
+        _rejectXml11 = rejectXml11;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -674,7 +677,8 @@ internal sealed class SchemaDocumentLoader
             content,
             baseUri,
             _skipMalformedImports && isImport ? new XsdIssueReporter(new ValidationIssueCollector(_limits)) : _reporter,
-            _filter
+            _filter,
+            _rejectXml11
         );
         if (_skipMalformedImports && isImport && document.Root is null)
         {

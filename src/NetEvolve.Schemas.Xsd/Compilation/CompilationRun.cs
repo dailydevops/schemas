@@ -152,6 +152,8 @@ internal sealed class CompilationRun
 
     // Conditional inclusion (Structures 1.1, 4.2.2) runs on the events, so an excluded block never reaches the syntax, the loader
     // (include, import, redefine, override), the construct gate, or the compile steps; strict 1.0 passes the events through.
+    private bool RejectXml11 => (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectXml11SchemaDocument) != 0;
+
     private IXmlSink Filter(IXmlSink inner, string? baseUri, XsdIssueReporter reporter) =>
         new ConditionalInclusionSink(inner, _version, baseUri, reporter);
 
@@ -160,14 +162,14 @@ internal sealed class CompilationRun
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
     internal SchemaDocument Read(ReadOnlySpan<char> schema, string? baseUri) =>
-        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter));
+        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter, RejectXml11));
 
     /// <summary>Reads a schema document given as bytes.</summary>
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The base URI, or <see langword="null"/>.</param>
     /// <returns>The parsed document.</returns>
     internal SchemaDocument Read(ReadOnlySpan<byte> schema, string? baseUri) =>
-        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter));
+        Checked(SchemaDocumentParser.Parse(schema, baseUri, _reporter, Filter, RejectXml11));
 
     /// <summary>Reads a schema document given as a <see cref="SchemaInput"/>.</summary>
     /// <param name="input">The input.</param>
@@ -309,7 +311,8 @@ internal sealed class CompilationRun
                 Filter,
                 _version,
                 (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation) != 0,
-                (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument) != 0
+                (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument) != 0,
+                RejectXml11
             ).Load(document, cancellationToken);
             // XSD 1.1 (Structures 3.17.6.2, clause 4.2) knows no namespace besides the own, the imported, and the schema ones.
             if (documents.Count > 1 && _version == XsdVersion.V10)

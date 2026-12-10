@@ -116,4 +116,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// resolving it (Structures 1.0, 3.9.3 and 3.15.3 <c>src-resolve</c>; a schema error by default).
     /// </summary>
     AcceptProhibitedReferenceToAbsentElement = 4096,
+
+    /// <summary>
+    /// Deviation from the standard: rejects a schema document that declares XML 1.1 (<c>version="1.1"</c>), as
+    /// <c>System.Xml.Schema</c> does, even where the document uses only content that XML 1.0 allows (XML 1.0 Fifth Edition, 2.8 and
+    /// Structures 1.0, 3.15.2; a valid schema by default).
+    /// </summary>
+    RejectXml11SchemaDocument = 8192,
 }

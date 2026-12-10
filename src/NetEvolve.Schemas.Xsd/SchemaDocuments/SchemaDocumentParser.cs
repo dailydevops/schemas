@@ -26,22 +26,27 @@ internal static class SchemaDocumentParser
         .Default.WithDtdProcessing(true)
         .WithXml11Processing(true);
 
+    // Deviation from the standard (RejectXml11SchemaDocument): without XML 1.1 processing the declaration ends the parse with a reader error.
+    private static readonly XmlReaderOptions Xml10OnlyReaderOptions = XmlReaderOptions.Default.WithDtdProcessing(true);
+
     /// <summary>Parses a schema document given as characters.</summary>
     /// <param name="schema">The document.</param>
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
     /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
+    /// <param name="rejectXml11"><see langword="true"/> to end the parse on an XML 1.1 declaration (switch <c>RejectXml11SchemaDocument</c>).</param>
     /// <returns>The parsed document.</returns>
     internal static SchemaDocument Parse(
         ReadOnlySpan<char> schema,
         string? baseUri,
         XsdIssueReporter reporter,
-        SchemaSinkFilter? filter = null
+        SchemaSinkFilter? filter = null,
+        bool rejectXml11 = false
     )
     {
         ArgumentNullException.ThrowIfNull(reporter);
 
-        using var reader = XmlPipelineReader.Create(schema, ReaderOptions);
+        using var reader = XmlPipelineReader.Create(schema, rejectXml11 ? Xml10OnlyReaderOptions : ReaderOptions);
         return Parse(reader, baseUri, reporter, filter);
     }
 
@@ -50,17 +55,19 @@ internal static class SchemaDocumentParser
     /// <param name="baseUri">The document base URI, or <see langword="null"/>.</param>
     /// <param name="reporter">Receives the structural errors.</param>
     /// <param name="filter">Wraps the sink that builds the syntax (conditional inclusion), or <see langword="null"/>.</param>
+    /// <param name="rejectXml11"><see langword="true"/> to end the parse on an XML 1.1 declaration (switch <c>RejectXml11SchemaDocument</c>).</param>
     /// <returns>The parsed document.</returns>
     internal static SchemaDocument Parse(
         ReadOnlySpan<byte> schema,
         string? baseUri,
         XsdIssueReporter reporter,
-        SchemaSinkFilter? filter = null
+        SchemaSinkFilter? filter = null,
+        bool rejectXml11 = false
     )
     {
         ArgumentNullException.ThrowIfNull(reporter);
 
-        using var reader = XmlPipelineReader.Create(schema, ReaderOptions);
+        using var reader = XmlPipelineReader.Create(schema, rejectXml11 ? Xml10OnlyReaderOptions : ReaderOptions);
         return Parse(reader, baseUri, reporter, filter);
     }
 
