@@ -56,24 +56,32 @@ internal sealed class TransformFunction : Delta3Function
         return XPathEvaluationStatus.Ok;
     }
 
-    // A relative stylesheet-location is resolved against the static base URI of the call (F&O 3.1, 16.6).
+    // A relative stylesheet-location or stylesheet-base-uri is resolved against the static base URI of the call (F&O 3.1, 16.6).
     private static XdmSequence ResolveLocation(in XdmSequence options, string? baseUri)
     {
-        var key = XdmItem.FromString("stylesheet-location");
-        _ = XdmMap.TryRead(in options, out var request);
-        if (
-            baseUri is null
-            || !request!.TryGet(key, out var location)
-            || location.Count != 1
-            || !(location[0].TryGetAnyUri(out var text) || location[0].TryGetString(out text))
-            || text is null
-            || ResourceUris.Resolve(text, baseUri, out var absolute) != ResourceUriStatus.Resolved
-        )
+        if (baseUri is null || !XdmMap.TryRead(in options, out var request))
         {
             return options;
         }
 
-        return request.Put(key, XdmSequence.Create(XdmItem.FromString(absolute!))).ToSequence();
+        var changed = false;
+        foreach (var name in new[] { "stylesheet-location", "stylesheet-base-uri" })
+        {
+            var key = XdmItem.FromString(name);
+            if (
+                request!.TryGet(key, out var location)
+                && location.Count == 1
+                && (location[0].TryGetAnyUri(out var text) || location[0].TryGetString(out text))
+                && text is not null
+                && ResourceUris.Resolve(text, baseUri, out var absolute) == ResourceUriStatus.Resolved
+            )
+            {
+                request = request.Put(key, XdmSequence.Create(XdmItem.FromString(absolute!)));
+                changed = true;
+            }
+        }
+
+        return changed ? request!.ToSequence() : options;
     }
 
     // The option post-process (16.6): a function(xs:string, item()*) as item()* that is called for each entry of the result map, and its
