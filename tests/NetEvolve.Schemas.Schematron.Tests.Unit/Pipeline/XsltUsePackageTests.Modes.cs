@@ -203,4 +203,57 @@ public partial class XsltUsePackageTests
 
         await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
     }
+
+    private static string Chained(string instruction) =>
+        $"<xsl:template match=\"a\" mode=\"m\"><xsl:text>M</xsl:text><xsl:{instruction}/></xsl:template>";
+
+    [Test]
+    public async Task NextMatch_OfAPrincipalTemplate_ReachesThePackageTemplateOfThePublicMode() =>
+        await AssertPasses(Build("f:own(.) = 'MP'", Use(Lib) + Chained("next-match") + Apply("own", InM), ModeLib()));
+
+    [Test]
+    public async Task ApplyImports_OfAPrincipalTemplate_ReachesThePackageTemplateOfThePublicMode() =>
+        await AssertPasses(
+            Build("f:own(.) = 'MP'", Use(Lib) + Chained("apply-imports") + Apply("own", InM), ModeLib())
+        );
+
+    [Test]
+    public async Task AbstractMode_OfThePrincipal_IsUnsupported()
+    {
+        var failure = Fail("true()", Mode("m", "abstract"));
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
+    }
+
+    [Test]
+    public async Task UnknownVisibility_OfAModeOfThePrincipal_IsAnError()
+    {
+        var failure = Fail("true()", Mode("m", "bogus"));
+
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
+    }
+
+    [Test]
+    public async Task UnknownVisibility_OfAModeOfAPackage_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1.0", Mode("m", "bogus")));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task PrivateUnnamedMode_OfAPackage_IsAccepted() =>
+        await AssertPasses(Build("true()", Use(Lib), (Lib, "1.0", "<xsl:mode visibility=\"private\"/>")));
+
+    [Test]
+    public async Task UnnamedModeWithoutVisibility_OfAPackage_IsAccepted() =>
+        await AssertPasses(Build("true()", Use(Lib), (Lib, "1.0", "<xsl:mode/>")));
+
+    [Test]
+    public async Task PublicMode_WithAnInvalidName_OfAPackage_IsAnError()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1.0", Mode("1bad", "public")));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
 }
