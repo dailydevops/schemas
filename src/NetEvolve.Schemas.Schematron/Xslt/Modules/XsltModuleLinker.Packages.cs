@@ -81,7 +81,7 @@ internal sealed partial class XsltModuleLinker
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
-                $"The package-version '{text}' of xsl:use-package is not supported: use an exact version such as '1.2', a prefix such as '1.*' (or '*'), or a floor such as '1.2+'.",
+                $"The package-version '{text}' of xsl:use-package is not supported: use an exact version such as '1.2', a prefix such as '1.*' (or '*'), a floor such as '1.2+', or a comma-separated list of these.",
                 element,
                 systemId
             );
