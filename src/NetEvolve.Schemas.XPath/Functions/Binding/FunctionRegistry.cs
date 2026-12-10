@@ -133,7 +133,19 @@ internal sealed class FunctionRegistry
 
     // A call reaches the evaluation context only, so the functions that read the static base URI get the one of the static context here (#806).
     // The same holds for the collation arguments: a function that takes one gets the registry and the static base URI of the static context (#752).
-    private static XPathFunction BindStaticBaseUri(XPathFunction candidate, XPathStaticContext context) =>
+    private static XPathFunction BindStaticBaseUri(XPathFunction candidate, XPathStaticContext context)
+    {
+        var bound = BindCore(candidate, context);
+        if (!ReferenceEquals(bound, candidate))
+        {
+            // A new instance starts without the result and parameter types that the catalog declared for the candidate, which static typing reads.
+            bound.CopyDeclarationsFrom(candidate);
+        }
+
+        return bound;
+    }
+
+    private static XPathFunction BindCore(XPathFunction candidate, XPathStaticContext context) =>
         candidate is ICollationAware
         && (
             context.BaseUri is not null

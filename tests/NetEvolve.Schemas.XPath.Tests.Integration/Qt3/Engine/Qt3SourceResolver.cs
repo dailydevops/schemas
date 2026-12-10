@@ -12,19 +12,23 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver, ICollectionRes
 {
     private readonly Dictionary<string, string> _files = new(StringComparer.Ordinal);
     private readonly string? _directoryRoot;
+    private readonly bool _serveFiles;
 
     /// <summary>Initializes a new instance of the <see cref="Qt3SourceResolver"/> class.</summary>
     /// <param name="sources">The sources of the environment; one without a <c>uri</c> is served under its file URI.</param>
     /// <param name="resources">The resources of the environment.</param>
     /// <param name="staticBaseUri">The static base URI of the environment, or <see langword="null"/>.</param>
     /// <param name="directoryRoot">The directory below which a directory URI is served as a collection of its files, or <see langword="null"/> for none.</param>
+    /// <param name="serveFiles"><see langword="true"/> to serve any <see langword="file"/> URI below <paramref name="directoryRoot"/> as a resource.</param>
     public Qt3SourceResolver(
         IEnumerable<Qt3Source> sources,
         IEnumerable<Qt3Resource> resources,
         string? staticBaseUri,
-        string? directoryRoot = null
+        string? directoryRoot = null,
+        bool serveFiles = false
     )
     {
+        _serveFiles = serveFiles;
         _directoryRoot = directoryRoot is null ? null : Path.GetFullPath(directoryRoot);
         var baseUri =
             staticBaseUri is not null && Uri.TryCreate(staticBaseUri, UriKind.Absolute, out var parsed) ? parsed : null;
@@ -45,6 +49,11 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver, ICollectionRes
         var key = request.ResolvedUri ?? request.Reference;
         if (!_files.TryGetValue(key, out var file) && !_files.TryGetValue(request.Reference, out file))
         {
+            if (TryFileBelowRoot(key) is { } below)
+            {
+                return ResourceResult.Found(File.ReadAllBytes(below), key);
+            }
+
             return ResourceResult.NotFound("not a source or a resource of the environment");
         }
 
@@ -91,6 +100,23 @@ internal sealed class Qt3SourceResolver : IXPathResourceResolver, ICollectionRes
             members.Add(memberUri);
         }
         return members;
+    }
+
+    private string? TryFileBelowRoot(string uri)
+    {
+        if (
+            !_serveFiles
+            || _directoryRoot is null
+            || !Uri.TryCreate(uri, UriKind.Absolute, out var parsed)
+            || !parsed.IsFile
+        )
+        {
+            return null;
+        }
+
+        var file = Path.GetFullPath(parsed.LocalPath);
+        var root = Path.TrimEndingDirectorySeparator(_directoryRoot) + Path.DirectorySeparatorChar;
+        return file.StartsWith(root, StringComparison.Ordinal) && File.Exists(file) ? file : null;
     }
 
     private void Add(string uri, string file, Uri? baseUri)
