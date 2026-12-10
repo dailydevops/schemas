@@ -61,10 +61,10 @@ public partial class XsltUsePackageTests
         );
 
     [Test]
-    public async Task Accept_Private_HidesAPublicMode() =>
+    public async Task AcceptPrivate_KeepsAPublicModeUsableInsideTheUsingModule() =>
         await AssertPasses(
             Build(
-                "f:own(.) = ''",
+                "f:own(.) = 'P'",
                 Use(Lib, "*", "<xsl:accept component=\"mode\" names=\"m\" visibility=\"private\"/>")
                     + Apply("own", InM),
                 ModeLib()

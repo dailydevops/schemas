@@ -117,7 +117,8 @@ internal sealed class XsltTemplateTableBuilder
 
     /// <summary>Creates the table from a copy of the templates added so far.</summary>
     /// <returns>The table.</returns>
-    internal XsltTemplateTable Build()
+    /// <param name="packages">What each owner sees of the used packages, or <see langword="null"/> for none.</param>
+    internal XsltTemplateTable Build(XsltPackageViews? packages = null)
     {
         if (_byName.Count == 0 && _rules.Count == 0 && _modes.Count == 0)
         {
@@ -136,6 +137,31 @@ internal sealed class XsltTemplateTableBuilder
             modes.Add(pair.Key, pair.Value.Mode);
         }
 
-        return new XsltTemplateTable(byName, _rules.ToArray(), modes);
+        return new XsltTemplateTable(byName, _rules.ToArray(), modes, VisibleModes(packages));
+    }
+
+    // The public modes that each owner accepted from a used package: (viewing package, mode key) to the package that declared the mode.
+    private static Dictionary<(string Viewer, string Mode), string>? VisibleModes(XsltPackageViews? packages)
+    {
+        if (packages is null)
+        {
+            return null;
+        }
+
+        Dictionary<(string Viewer, string Mode), string>? visible = null;
+        foreach (var viewer in packages.Owners)
+        {
+            foreach (var component in packages.ViewOf(viewer))
+            {
+                if (component.Kind == XsltComponentKind.Mode)
+                {
+                    visible ??= [];
+                    visible[(XsltPackageViews.PackageOf(viewer), XsltModes.KeyOf(component.Name))] =
+                        XsltPackageViews.PackageOf(component.Owner);
+                }
+            }
+        }
+
+        return visible;
     }
 }
