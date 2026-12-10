@@ -23,6 +23,9 @@ internal sealed class XsltCallDepth
     /// <summary>Gets the limit of nested evaluations.</summary>
     internal int Max { get; }
 
+    /// <summary>Gets or sets the package whose component runs now, empty for the stylesheet: a decimal format is private to its package (#2344).</summary>
+    internal string Owner { get; set; } = string.Empty;
+
     /// <summary>Gets the number of evaluations that are active now.</summary>
     internal int Current { get; private set; }
 

@@ -280,6 +280,10 @@ internal static class XsltModuleCompiler
                 return true;
             case XsltDecimalFormatDeclaration format:
                 // The formats of one name merge attribute by attribute with the precedence, so every placement is added.
+                format.Name = XsltDecimalFormatTable.OwnerName(
+                    XsltPackageViews.PackageOf(declaration.Owner),
+                    format.Name
+                );
                 decimals.Add(format, declaration.Precedence);
                 return true;
             case XsltAttributeSetDeclaration:

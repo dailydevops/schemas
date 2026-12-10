@@ -69,6 +69,12 @@ internal sealed class XsltPackageViews
     /// <returns>The owner of the originals.</returns>
     internal static string OriginalOf(string owner) => owner + OriginalMarker;
 
+    /// <summary>Gets the package of an owner: the owner itself, or the package whose originals the owner holds.</summary>
+    /// <param name="owner">The owner.</param>
+    /// <returns>The owner of the package.</returns>
+    internal static string PackageOf(string owner) =>
+        IsOriginal(owner) ? owner.Substring(0, owner.Length - OriginalMarker.Length) : owner;
+
     /// <summary>Gets a value indicating whether an owner holds overridden originals; they are reached by <c>xsl:original</c> only, never by name.</summary>
     /// <param name="owner">The owner.</param>
     /// <returns><see langword="true"/> for an owner made by <see cref="OriginalOf"/>.</returns>
