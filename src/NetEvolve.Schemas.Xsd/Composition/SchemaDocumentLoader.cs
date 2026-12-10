@@ -83,6 +83,7 @@ internal sealed class SchemaDocumentLoader
     private readonly bool _hintsAreAdvisory;
     private readonly bool _skipMalformedImports;
     private readonly bool _rejectXml11;
+    private readonly bool _acceptCircularRedefinition;
     private bool _limitReported;
 
     internal SchemaDocumentLoader(
@@ -94,7 +95,8 @@ internal sealed class SchemaDocumentLoader
         XsdVersion version = XsdVersion.V10,
         bool hintsAreAdvisory = false,
         bool skipMalformedImports = false,
-        bool rejectXml11 = false
+        bool rejectXml11 = false,
+        bool acceptCircularRedefinition = false
     )
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -112,6 +114,7 @@ internal sealed class SchemaDocumentLoader
         _hintsAreAdvisory = (version == XsdVersion.V11 || hintsAreAdvisory) && resolver is not DenyAllResourceResolver;
         _skipMalformedImports = skipMalformedImports;
         _rejectXml11 = rejectXml11;
+        _acceptCircularRedefinition = acceptCircularRedefinition;
         _reporter = new XsdIssueReporter(collector);
     }
 
@@ -846,6 +849,18 @@ internal sealed class SchemaDocumentLoader
             }
 
             var original = FindOriginal(redefinition.Target, redefinition, []);
+
+            // The switch AcceptCircularRedefinition: the component to redefine is itself the redefinition of a document that redefines it
+            // back (a circle); the baseline accepts it, so this redefinition is dropped and the other one keeps its original.
+            if (
+                _acceptCircularRedefinition
+                && original is not null
+                && _redefinitions.Exists(r => ReferenceEquals(r.Node, original))
+            )
+            {
+                _ = redefinition.Unit.Components.Remove(redefinition.Node);
+                continue;
+            }
             if (original is null)
             {
                 _reporter.Report(

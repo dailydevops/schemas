@@ -39,6 +39,7 @@ By default no code path in the library reproduces System.Xml.Schema behavior. Th
 | `AcceptMalformedImportedSchemaDocument` | A referenced schema document that is not well-formed | An imported document that is not well-formed is skipped and the schema is built without it, as in the baseline, which reports a warning only |
 | `AcceptProhibitedReferenceToAbsentElement` | A reference to an element that no document declares | An element reference of a particle with `maxOccurs="0"` to an element that no document declares (for example one of a skipped imported document) is accepted, as in the baseline, which ignores a prohibited particle. By default it is a schema error (`src-resolve`); other absent references are not affected by the switch |
 | `RejectXml11SchemaDocument` | A schema document that declares XML 1.1 | A schema document with the declaration `version="1.1"` is a schema error, as in the baseline, even where it uses only content that XML 1.0 allows (a deviation from the standard) |
+| `AcceptCircularRedefinition` | A circular definition through a redefinition | Two schema documents that redefine the same component of each other are accepted, as in the baseline: the redefinition that finds the other redefinition as its original is dropped and the remaining redefinition keeps the original component. By default it is a schema error (`src-redefine`, `ct-props-correct.3`) |
 
 The entries without a switch are follow-up slices of #89 (#2339).
 
