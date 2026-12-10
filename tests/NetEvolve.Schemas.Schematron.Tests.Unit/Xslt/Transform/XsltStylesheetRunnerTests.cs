@@ -452,6 +452,69 @@ public class XsltStylesheetRunnerTests
         return Code(() => new XsltStylesheetRunner().Transform(Options(entries), context));
     }
 
+    private static string Package(string body) =>
+        $"<xsl:package name=\"urn:test:p\" package-version=\"1.0\" version=\"3.0\" {Xsl}>{body}</xsl:package>";
+
+    [Test]
+    public async Task PackageText_RunsTheTopLevelPackage()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                ("package-text", Text(Package("<xsl:template match=\"/\">pkg</xsl:template>"))),
+                ("source-node", Node("<a/>"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("pkg");
+    }
+
+    [Test]
+    public async Task PackageNode_RunsTheTopLevelPackage()
+    {
+        using var context = new XPathEvaluationContext();
+        var result = new XsltStylesheetRunner().Transform(
+            Options(
+                ("package-node", Node(Package("<xsl:template match=\"/\">node</xsl:template>"))),
+                ("source-node", Node("<a/>"))
+            ),
+            context
+        );
+
+        await Assert.That(Output(result)).IsEqualTo("node");
+    }
+
+    [Test]
+    public async Task PackageText_WithStylesheetText_IsFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("package-text", Text(Package(""))),
+                    ("stylesheet-text", Text(Stylesheet(""))),
+                    ("source-node", Node("<a/>"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task PackageVersion_WithoutPackageName_IsFoxt0002() =>
+        await Assert
+            .That(
+                Fail(
+                    ("package-text", Text(Package(""))),
+                    ("package-version", Text("1.0")),
+                    ("source-node", Node("<a/>"))
+                )
+            )
+            .IsEqualTo("FOXT0002");
+
+    [Test]
+    public async Task PackageName_NotAvailable_IsFoxt0003() =>
+        await Assert
+            .That(Fail(("package-name", Text("urn:test:missing")), ("source-node", Node("<a/>"))))
+            .IsEqualTo("FOXT0003");
+
     [Test]
     public async Task StylesheetText_NotWellFormed_IsFoxt0002() =>
         await Assert
