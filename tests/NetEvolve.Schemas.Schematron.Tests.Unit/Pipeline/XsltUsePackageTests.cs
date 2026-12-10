@@ -334,6 +334,10 @@ public partial class XsltUsePackageTests
     [Arguments("1+", 20)]
     [Arguments("*", 20)]
     [Arguments("1", 10)]
+    [Arguments("1.0, 2.0", 20)]
+    [Arguments("1.0,1.2", 12)]
+    [Arguments("3.*, 1.2", 12)]
+    [Arguments("1.0 , 1.*", 19)]
     public async Task VersionPattern_SelectsTheHighestMatch(string pattern, int expected) =>
         await AssertPasses(
             Build(
@@ -369,6 +373,10 @@ public partial class XsltUsePackageTests
     [Test]
     [Arguments("1.2-beta")]
     [Arguments("[1,2]")]
+    [Arguments("1.0 to 1.2")]
+    [Arguments("1.0,")]
+    [Arguments(",1.0")]
+    [Arguments("1.0,1.2-beta")]
     [Arguments("")]
     public async Task UnsupportedVersionPattern_IsAnError(string pattern)
     {
