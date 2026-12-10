@@ -353,9 +353,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             return false;
         }
 
+        // An xsl:expose of the principal package only describes what a using package would see; nothing uses this package (XSLT 3.0, 3.5.4).
+        var isPackage = XsltElementReader.IsXslt(element, "package");
         for (var child = element.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {
-            if (child.Kind == XmlNodeKind.Element)
+            if (child.Kind == XmlNodeKind.Element && !(isPackage && XsltElementReader.IsXslt(child, "expose")))
             {
                 principal.Add(new XPathNode(child));
             }
