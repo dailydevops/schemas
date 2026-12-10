@@ -755,4 +755,66 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(BuildsMain(XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument)).IsTrue();
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
+
+    [Test]
+    public async Task ProhibitedReferenceToAbsentElement_DefaultRejects_SwitchAndBaselineAccept()
+    {
+        const string Main = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" xmlns:x="urn:t" xmlns:imp="urn:i">
+              <xs:import namespace="urn:i" schemaLocation="bad.xsd"/>
+              <xs:complexType name="B">
+                <xs:sequence><xs:any namespace="##other" minOccurs="0" maxOccurs="1"/></xs:sequence>
+              </xs:complexType>
+              <xs:complexType name="R">
+                <xs:complexContent>
+                  <xs:restriction base="x:B">
+                    <xs:sequence><xs:element ref="imp:e" minOccurs="0" maxOccurs="0"/></xs:sequence>
+                  </xs:restriction>
+                </xs:complexContent>
+              </xs:complexType>
+            </xs:schema>
+            """;
+        const string Bad = "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element";
+        var both =
+            XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
+            | XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement;
+
+        bool Builds(XsdSystemXmlSchemaDeviations deviations)
+        {
+            try
+            {
+                _ = SchemaValidator
+                    .ForXsd()
+                    .WithVersion(XsdVersion.V10)
+                    .WithSystemXmlSchemaCompatibility(deviations)
+                    .WithResolver(new MapResolver().Add("file:///bad.xsd", Bad))
+                    .AddSchema(Main.AsMemory(), "file:///main.xsd")
+                    .Build();
+                return true;
+            }
+            catch (SchemaCompilationException)
+            {
+                return false;
+            }
+        }
+
+        var baseline = new XmlSchemaSet { XmlResolver = new MalformedResolver() };
+        var errors = new List<string>();
+        baseline.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var reader = XmlReader.Create(new StringReader(Main), null, "file:///main.xsd");
+        _ = baseline.Add(null, reader);
+        baseline.Compile();
+
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument)).IsFalse();
+        await Assert.That(Builds(XsdSystemXmlSchemaDeviations.AcceptProhibitedReferenceToAbsentElement)).IsFalse();
+        await Assert.That(Builds(both)).IsTrue();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
 }

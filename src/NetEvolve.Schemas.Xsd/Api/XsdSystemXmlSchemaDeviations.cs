@@ -109,4 +109,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// error (a schema error by default).
     /// </summary>
     AcceptMalformedImportedSchemaDocument = 2048,
+
+    /// <summary>
+    /// Deviation from the standard: accepts a reference to a global element declaration that no schema document declares when the
+    /// referencing particle has <c>maxOccurs="0"</c>, as <c>System.Xml.Schema</c> does, which ignores a prohibited particle without
+    /// resolving it (Structures 1.0, 3.9.3 and 3.15.3 <c>src-resolve</c>; a schema error by default).
+    /// </summary>
+    AcceptProhibitedReferenceToAbsentElement = 4096,
 }

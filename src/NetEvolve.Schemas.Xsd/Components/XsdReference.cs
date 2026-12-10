@@ -7,12 +7,19 @@ using NetEvolve.Schemas.XPath.Api;
 [StructLayout(LayoutKind.Auto)]
 internal readonly struct XsdReference
 {
-    internal XsdReference(XsdSymbolSpace space, XPathQName name, DocumentLocation location, bool isStructural)
+    internal XsdReference(
+        XsdSymbolSpace space,
+        XPathQName name,
+        DocumentLocation location,
+        bool isStructural,
+        bool isProhibited = false
+    )
     {
         Space = space;
         Name = name;
         Location = location;
         IsStructural = isStructural;
+        IsProhibited = isProhibited;
     }
 
     /// <summary>Gets the symbol space the name is looked up in.</summary>
@@ -30,4 +37,7 @@ internal readonly struct XsdReference
     /// declaration is not one.
     /// </summary>
     public bool IsStructural { get; }
+
+    /// <summary>Gets a value indicating whether the reference is the element reference of a particle with <c>maxOccurs="0"</c>.</summary>
+    public bool IsProhibited { get; }
 }
