@@ -10,6 +10,8 @@ internal sealed class FakeEvaluationEvents(bool wantsLocationPath) : IEvaluation
 
     internal List<string> Events => _inner.Events;
 
+    public bool HasSink => true;
+
     public bool WantsLocationPath { get; } = wantsLocationPath;
 
     public bool HasDroppedError => false;

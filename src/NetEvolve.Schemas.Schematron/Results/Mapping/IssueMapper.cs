@@ -25,6 +25,9 @@ internal sealed class IssueMapper : IEvaluationEvents
     }
 
     /// <inheritdoc />
+    public bool HasSink => _sink is not null;
+
+    /// <inheritdoc />
     public bool WantsLocationPath => _sink is not null;
 
     /// <inheritdoc />

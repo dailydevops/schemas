@@ -5,6 +5,9 @@ using NetEvolve.Schemas.Formats;
 /// <summary>The events the evaluator emits; the issue mapper and the optional caller sink are composed behind it.</summary>
 internal interface IEvaluationEvents : ISchematronReportSink
 {
+    /// <summary>Gets a value indicating whether a caller sink consumes the pattern and fired-rule events; when <see langword="false"/> the evaluator neither builds nor delivers them.</summary>
+    bool HasSink { get; }
+
     /// <summary>Gets a value indicating whether a location path is built; <see langword="false"/> when no caller sink is attached.</summary>
     bool WantsLocationPath { get; }
 

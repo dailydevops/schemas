@@ -75,6 +75,7 @@ public class IssueMapperTests
 
         var finding = sink.Last;
         await Assert.That(mapper.WantsLocationPath).IsTrue();
+        await Assert.That(mapper.HasSink).IsTrue();
         await Assert.That(finding).IsNotNull();
         await Assert.That(finding!.Flags).IsEqualTo("f1 f2");
         await Assert.That(finding.Role).IsEqualTo("warning");
@@ -131,6 +132,7 @@ public class IssueMapperTests
         RunWithoutFindings(mapper);
 
         await Assert.That(mapper.WantsLocationPath).IsFalse();
+        await Assert.That(mapper.HasSink).IsFalse();
     }
 
     [Test]

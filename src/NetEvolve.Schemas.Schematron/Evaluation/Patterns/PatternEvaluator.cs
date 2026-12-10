@@ -56,6 +56,7 @@ internal sealed class PatternEvaluator
     private readonly SlotBinder _binder;
     private readonly AssertionEvaluator _assertions;
     private readonly IEvaluationEvents _events;
+    private readonly bool _hasSink;
     private readonly EvaluationProblems _problems;
     private readonly EvaluationBudget? _budget;
     private readonly CancellationToken _cancellationToken;
@@ -109,6 +110,7 @@ internal sealed class PatternEvaluator
         _binder = binder;
         _assertions = assertions;
         _events = events;
+        _hasSink = events.HasSink;
         _problems = problems;
         _budget = budget;
         _cancellationToken = cancellationToken;
@@ -182,14 +184,18 @@ internal sealed class PatternEvaluator
                 documents = string.Join(" ", _subordinate!);
             }
 
-            var pattern = new SchematronPatternEvent(
-                set.Id.AsSpan(),
-                documents.AsSpan(),
-                set.Name.AsSpan(),
-                role.AsSpan(),
-                set.IsGroup
-            );
-            _events.ActivePattern(in pattern);
+            if (_hasSink)
+            {
+                var pattern = new SchematronPatternEvent(
+                    set.Id.AsSpan(),
+                    documents.AsSpan(),
+                    set.Name.AsSpan(),
+                    role.AsSpan(),
+                    set.IsGroup
+                );
+                _events.ActivePattern(in pattern);
+            }
+
             _contextErrors.Clear();
 
             var stopped =
@@ -567,14 +573,17 @@ internal sealed class PatternEvaluator
             rule.Id.Length > 0 ? rule.Id : rule.ContextText,
             in focus
         );
-        var ruleEvent = new SchematronRuleEvent(
-            rule.Id.AsSpan(),
-            rule.ContextText.AsSpan(),
-            role.AsSpan(),
-            flags.AsSpan(),
-            _document.AsSpan()
-        );
-        _events.FiredRule(in ruleEvent);
+        if (_hasSink)
+        {
+            var ruleEvent = new SchematronRuleEvent(
+                rule.Id.AsSpan(),
+                rule.ContextText.AsSpan(),
+                role.AsSpan(),
+                flags.AsSpan(),
+                _document.AsSpan()
+            );
+            _events.FiredRule(in ruleEvent);
+        }
 
         var assertions = rule.Assertions;
         for (var i = 0; i < assertions.Length && !StopRequested; i++)
