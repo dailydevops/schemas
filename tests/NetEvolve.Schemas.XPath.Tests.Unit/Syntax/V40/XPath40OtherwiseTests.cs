@@ -63,7 +63,7 @@ public class XPath40OtherwiseTests
 
     private static string Run(string expression)
     {
-        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out var diagnostic);
+        _ = XPathParser.TryParse(expression.AsSpan(), XPathVersion.V40, out var syntax, out _);
         if (
             !ExpressionCompiler.TryCompile(
                 syntax!,
@@ -71,7 +71,7 @@ public class XPath40OtherwiseTests
                 XPathStaticContext.Default,
                 Flow30Fixture.Registry(),
                 out var compiled,
-                out diagnostic
+                out var diagnostic
             )
         )
         {
