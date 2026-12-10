@@ -1086,7 +1086,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         // An XSLT 2.0 processor ignores global-context-item (F&O 3.1, 16.6; QT3 fn-transform-82e).
                         request.IgnoresGlobalContextItem = value[0].TryGetDecimal(out var version)
                             ? version < XsdDecimal.Parse("3.0").Value
-                            : value[0].TryGetInteger(out var whole) && whole < 3;
+                            // Non-short-circuit: the item is an integer here (checked above), so no unreachable branch is left.
+                            : value[0].TryGetInteger(out var whole) & whole < 3;
 
                         break;
                     case "requested-properties":
