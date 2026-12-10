@@ -108,6 +108,8 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitStringConcatExpression(StringConcatExpression node) => Count(node);
 
+    public override void VisitOtherwiseExpression(OtherwiseExpression node) => Count(node);
+
     public override void VisitArgumentPlaceholder(ArgumentPlaceholder node) => Count(node);
 
     public override void VisitNamespaceNodeTest(NamespaceNodeTest node) => Count(node);

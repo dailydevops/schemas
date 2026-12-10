@@ -97,6 +97,8 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitStringConcatExpression(StringConcatExpression node) => nameof(StringConcatExpression);
 
+    public override string? VisitOtherwiseExpression(OtherwiseExpression node) => nameof(OtherwiseExpression);
+
     public override string? VisitArgumentPlaceholder(ArgumentPlaceholder node) => nameof(ArgumentPlaceholder);
 
     public override string? VisitNamespaceNodeTest(NamespaceNodeTest node) => nameof(NamespaceNodeTest);
