@@ -59,6 +59,16 @@ public class SystemXmlSchemaCompatibilityTests
         </xs:schema>
         """;
 
+    private static string NotationEnumeration(string value) => $"""
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:t" xmlns:t="urn:t" targetNamespace="urn:t">
+          <xs:notation name="n" public="p"/>
+          <xs:simpleType name="s">
+            <xs:restriction base="xs:NOTATION"><xs:enumeration value="{value}"/></xs:restriction>
+          </xs:simpleType>
+          <xs:element name="e" type="s"/>
+        </xs:schema>
+        """;
+
     private static bool Builds(string schema, XsdVersion version, XsdSystemXmlSchemaDeviations deviations)
     {
         try
@@ -329,6 +339,31 @@ public class SystemXmlSchemaCompatibilityTests
             .IsTrue();
         await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsFalse();
         await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task UnprefixedNotationEnumeration_DefaultAccepts_SwitchAndBaselineReject()
+    {
+        var schema = NotationEnumeration("n");
+        const XsdSystemXmlSchemaDeviations Switch = XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration;
+
+        await Assert.That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectLocalAttributeInXsiNamespaceSchema))
+            .IsTrue();
+        await Assert.That(Builds(schema, XsdVersion.V10, Switch)).IsFalse();
+        await Assert.That(BaselineAccepts(schema)).IsFalse();
+    }
+
+    [Test]
+    public async Task PrefixedNotationEnumeration_Switch_StillAccepts()
+    {
+        var schema = NotationEnumeration("t:n");
+
+        await Assert
+            .That(Builds(schema, XsdVersion.V10, XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration))
+            .IsTrue();
+        await Assert.That(BaselineAccepts(schema)).IsTrue();
     }
 
     [Test]

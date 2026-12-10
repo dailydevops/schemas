@@ -260,7 +260,20 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
                 continue;
             }
 
-            if (unit.Scope.TryResolve(child, value, out var name))
+            // Deviation from the standard (RejectUnprefixedNotationEnumeration): System.Xml.Schema does not resolve an unprefixed value
+            // through the default namespace.
+            if (
+                (_context.Deviations & XsdSystemXmlSchemaDeviations.RejectUnprefixedNotationEnumeration) != 0
+                && value.AsSpan().IndexOf(':') < 0
+            )
+            {
+                _context.Report(
+                    XsdRuleCodes.SrcResolve,
+                    child.Location,
+                    $"The notation '{value}' is not a QName with a prefix."
+                );
+            }
+            else if (unit.Scope.TryResolve(child, value, out var name))
             {
                 _context.NoteNotationValue(name, child.Location);
             }
