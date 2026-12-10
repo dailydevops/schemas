@@ -242,7 +242,7 @@ internal sealed class PatternEvaluator
             return false;
         }
 
-        var instanceBase = root.BaseUri?.OriginalString;
+        var instanceBase = root.BaseUriString;
         foreach (var (reference, baseUri) in references.References)
         {
             var uri = DocumentReferenceSink.Resolve(reference, baseUri ?? instanceBase);

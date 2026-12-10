@@ -37,7 +37,7 @@ internal static class InstanceReader
         ArgumentNullException.ThrowIfNull(context);
 
         var options = context.ReaderOptions(limits);
-        var baseUri = UriReference.BaseOf(source.SystemId);
+        var baseUri = UriReference.AbsoluteOrNull(source.SystemId);
         try
         {
             tree = Load(in source, options, baseUri);
@@ -52,17 +52,18 @@ internal static class InstanceReader
         }
     }
 
-    private static XmlDocumentTree Load(in DocumentSource source, XmlReaderOptions options, Uri? baseUri)
+    private static XmlDocumentTree Load(in DocumentSource source, XmlReaderOptions options, string? baseUri)
     {
+        options = XmlDocumentLoader.WithSystemId(options, baseUri);
         if (source.Kind == DocumentSourceKind.Bytes)
         {
             return source.IsSingleSegment
-                ? XmlDocumentLoader.Load(source.Bytes, options, baseUri)
-                : XmlDocumentLoader.Load(source.ByteSequence, options, baseUri);
+                ? XmlDocumentLoader.LoadWithSystemId(source.Bytes, options, baseUri)
+                : XmlDocumentLoader.LoadWithSystemId(source.ByteSequence, options, baseUri);
         }
 
         return source.IsSingleSegment
-            ? XmlDocumentLoader.Load(source.Chars, options, baseUri)
-            : XmlDocumentLoader.Load(source.CharSequence, options, baseUri);
+            ? XmlDocumentLoader.LoadWithSystemId(source.Chars, options, baseUri)
+            : XmlDocumentLoader.LoadWithSystemId(source.CharSequence, options, baseUri);
     }
 }

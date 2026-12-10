@@ -43,7 +43,7 @@ internal sealed class DocumentReferenceSink : ISequenceSink
     {
         if (item.TryGetNode(out var node))
         {
-            References.Add((node.Node.StringValue, node.Node.BaseUri?.OriginalString));
+            References.Add((node.Node.StringValue, node.Node.BaseUriString));
         }
         else if (item.TryGetString(out var text) && text is not null)
         {

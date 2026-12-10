@@ -7,6 +7,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xsd" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.XPath" />
+    <InternalsVisibleTo Include="NetEvolve.Schemas.Schematron" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.XPath.Tests.Unit" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xml.Tests.Unit" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xml.Tests.Integration" />

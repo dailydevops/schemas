@@ -53,8 +53,8 @@ public sealed class XmlDocumentTree : XmlTree
     private readonly char[] _other;
     private readonly XmlPosition[]? _positions; // one entry per element row, in row order
     private readonly int[]? _positionRows; // the element rows of _positions, ascending
-    private readonly Uri? _documentUri;
-    private readonly Uri? _baseUri;
+    private readonly string? _documentUri;
+    private readonly string? _baseUri;
     private readonly Dictionary<string, int>? _ids;
     private readonly byte[]? _facts;
     private readonly XmlNameTable _nameTable;
@@ -91,14 +91,14 @@ public sealed class XmlDocumentTree : XmlTree
         char[] other,
         XmlPosition[]? positions,
         int[]? positionRows,
-        Uri? documentUri,
+        string? documentUri,
         Dictionary<string, int>? ids,
         byte[]? facts,
         XmlUnparsedEntity[] unparsedEntities,
         XmlNotation[] notations,
         string[] parsedEntityNames,
         (int Start, string? Uri)[]? entityBases = null,
-        Uri? baseUri = null,
+        string? baseUri = null,
         string version = "1.0",
         int doctypeRow = XmlTree.NoNode,
         string? doctypePublicId = null,
@@ -453,7 +453,10 @@ public sealed class XmlDocumentTree : XmlTree
     }
 
     /// <inheritdoc />
-    protected internal override Uri? GetBaseUri(int index)
+    protected internal override Uri? GetBaseUri(int index) => ViewOf(GetBaseUriString(index));
+
+    /// <inheritdoc />
+    internal override string? GetBaseUriString(int index)
     {
         // Namespace, attribute, text, comment and processing instruction nodes take the base URI of their parent.
         // The base URI of the top node of an external entity is the URI of the entity (XML 1.0 section 4.2.2); the walk ends there.
@@ -475,7 +478,7 @@ public sealed class XmlDocumentTree : XmlTree
                 && (_parents[current] < 0 || EntityBaseOf(_parents[current]) != entity)
             )
             {
-                result = UriReference.TryCreateAbsolute(entity);
+                result = entity;
                 break;
             }
         }
@@ -519,23 +522,28 @@ public sealed class XmlDocumentTree : XmlTree
         return found;
     }
 
+    // The Uri view of an identifier; null when the runtime cannot hold it as a Uri.
+    internal static Uri? ViewOf(string? identifier) =>
+        identifier is not null && Uri.TryCreate(identifier, UriKind.RelativeOrAbsolute, out var uri) ? uri : null;
+
     /// <inheritdoc />
-    protected internal override Uri? GetDocumentUri(int index) => _documentUri;
+    protected internal override Uri? GetDocumentUri(int index) => ViewOf(_documentUri);
+
+    /// <inheritdoc />
+    internal override string? GetDocumentUriString(int index) => _documentUri;
 
     /// <inheritdoc />
     protected internal override int CompareDocumentOrder(int first, int second) => first.CompareTo(second);
 
     // Resolved with RFC 3986 (UriReference), not with System.Uri, whose result depends on the runtime; a base that cannot be used is kept.
-    private static Uri? Resolve(Uri? baseUri, string value)
+    private static string? Resolve(string? baseUri, string value)
     {
-        if (UriReference.TryCreateAbsolute(value) is { } absolute)
+        if (UriReference.IsAbsolute(value))
         {
-            return absolute;
+            return value;
         }
 
-        return baseUri is not null && baseUri.IsAbsoluteUri
-            ? UriReference.TryCreateAbsolute(UriReference.Resolve(value, baseUri.OriginalString).Uri) ?? baseUri
-            : baseUri;
+        return UriReference.IsAbsolute(baseUri) ? UriReference.Resolve(value, baseUri).Uri ?? baseUri : baseUri;
     }
 
     private XmlNodeKind KindOf(int index) => (XmlNodeKind)(_kinds[index] & KindMask);
