@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Compilation;
+using NetEvolve.Schemas.XPath.Evaluation.Flow;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
@@ -33,6 +34,9 @@ internal static class Flow30Lowerings
         registry.Register<SimpleMapExpression>(
             static (node, context) =>
                 new SimpleMapNode(context.Lower(node.Left), context.Lower(node.Right), node.Location)
+        );
+        registry.Register<OtherwiseExpression>(
+            static (node, context) => new OtherwiseNode(context.Lower(node.Left), context.Lower(node.Right))
         );
         registry.Register<StringConcatExpression>(static (node, context) => LowerConcat(node, context));
     }

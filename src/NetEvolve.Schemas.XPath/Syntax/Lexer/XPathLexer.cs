@@ -34,6 +34,7 @@ internal ref struct XPathLexer
     private readonly ReadOnlySpan<char> _text;
     private readonly bool _v30;
     private readonly bool _v31;
+    private readonly bool _v40;
     private int _position;
     private int _depth;
     private int _typeDepth;
@@ -51,6 +52,7 @@ internal ref struct XPathLexer
         _text = text;
         _v30 = version >= XPathVersion.V30;
         _v31 = version >= XPathVersion.V31;
+        _v40 = version >= XPathVersion.V40;
         _position = 0;
         _depth = 0;
         _typeDepth = 0;
@@ -437,6 +439,7 @@ internal ref struct XPathLexer
             "as" when _v30 => XPathTokenKind.As,
             "and" => XPathTokenKind.And,
             "or" => XPathTokenKind.Or,
+            "otherwise" when _v40 => XPathTokenKind.Otherwise,
             "div" => XPathTokenKind.Div,
             "idiv" => XPathTokenKind.IDiv,
             "mod" => XPathTokenKind.Mod,
