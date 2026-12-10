@@ -1003,6 +1003,8 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             {
                 var name = ReadName("static-params", XdmSequence.Create(entry.Key));
                 var item = entry.Value;
+                // The value also binds the declaration at run time, so a select or a dependent static parameter reads it.
+                Parameters.Add(new KeyValuePair<XPathQName, XdmSequence>(name, item));
                 StaticParams[name.LocalName] =
                     item.Count == 1 && item[0].TryGetString(out var text) && text is not null ? text
                     : item.Count == 1 && item[0].TryGetBoolean(out var flag) ? (flag ? "true" : "false")
