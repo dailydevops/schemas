@@ -1124,17 +1124,17 @@ fn-transform/fn-transform-64	spec XQ31+ XP31+: applies to another XPath version
 fn-transform/fn-transform-65	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-65: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-66	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-66: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-67	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-67: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-68	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-68: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-69	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-69: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-68	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-69	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-70	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-71	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-71: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-72	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-72: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-73	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-73: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-71	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-72	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-73	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-74	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-75	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-75: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-76	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-76: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-77	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-77: fn:transform: DEF-47 (#59)	DEF-47
-fn-transform/fn-transform-78	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-78: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-75	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-76	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-77	spec XQ31+ XP31+: applies to another XPath version	
+fn-transform/fn-transform-78	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-79	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-80	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-81	spec XQ31+ XP31+: applies to another XPath version	
@@ -1151,7 +1151,7 @@ fn-transform/fn-transform-87	spec XQ31+ XP31+: applies to another XPath version
 fn-transform/fn-transform-88	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-88: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-1	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-2	spec XQ31+ XP31+: applies to another XPath version	
-fn-transform/fn-transform-err-3	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-err-3: fn:transform: DEF-47 (#59)	DEF-47
+fn-transform/fn-transform-err-3	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-4	spec XQ31+ XP31+: applies to another XPath version	
 fn-transform/fn-transform-err-5	spec XQ31+ XP31+: applies to another XPath version; case fn-transform/fn-transform-err-5: fn:transform: DEF-47 (#59)	DEF-47
 fn-transform/fn-transform-err-6	spec XQ31+ XP31+: applies to another XPath version	
