@@ -299,10 +299,15 @@ internal sealed class CompilationRun
                 continue;
             }
 
-            var set = new SchemaDocumentLoader(_resolver, _limits, _collector, _isProvided, Filter, _version).Load(
-                document,
-                cancellationToken
-            );
+            var set = new SchemaDocumentLoader(
+                _resolver,
+                _limits,
+                _collector,
+                _isProvided,
+                Filter,
+                _version,
+                (_context.Deviations & XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation) != 0
+            ).Load(document, cancellationToken);
             // XSD 1.1 (Structures 3.17.6.2, clause 4.2) knows no namespace besides the own, the imported, and the schema ones.
             if (documents.Count > 1 && _version == XsdVersion.V10)
             {
