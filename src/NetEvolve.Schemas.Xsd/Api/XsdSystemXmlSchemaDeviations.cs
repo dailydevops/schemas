@@ -102,4 +102,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// built without it, where Structures 1.0, 4.2.1 and 4.2.2 make it a schema error (a schema error by default).
     /// </summary>
     AcceptUnreadableSchemaLocation = 1024,
+
+    /// <summary>
+    /// Deviation from the standard: skips an imported schema document that is not well-formed, as <c>System.Xml.Schema</c> does with a
+    /// warning, and builds the schema without it, where Structures 1.0, 4.2.1 and 5.1 make a document that is not well-formed a schema
+    /// error (a schema error by default).
+    /// </summary>
+    AcceptMalformedImportedSchemaDocument = 2048,
 }

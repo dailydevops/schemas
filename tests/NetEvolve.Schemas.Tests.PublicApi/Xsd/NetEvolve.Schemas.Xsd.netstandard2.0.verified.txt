@@ -501,6 +501,7 @@ namespace NetEvolve.Schemas.Xsd
         RejectBlockEscapeOutsideBasicMultilingualPlane = 256,
         RejectAbsentTypeBelowSimpleContent = 512,
         AcceptUnreadableSchemaLocation = 1024,
+        AcceptMalformedImportedSchemaDocument = 2048,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

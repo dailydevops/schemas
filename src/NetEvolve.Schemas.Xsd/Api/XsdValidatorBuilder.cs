@@ -79,6 +79,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.RejectBlockEscapeOutsideBasicMultilingualPlane
                 | XsdSystemXmlSchemaDeviations.RejectAbsentTypeBelowSimpleContent
                 | XsdSystemXmlSchemaDeviations.AcceptUnreadableSchemaLocation
+                | XsdSystemXmlSchemaDeviations.AcceptMalformedImportedSchemaDocument
             )
         );
 
