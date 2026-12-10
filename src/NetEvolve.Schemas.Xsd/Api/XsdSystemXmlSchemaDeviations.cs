@@ -123,4 +123,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// Structures 1.0, 3.15.2; a valid schema by default).
     /// </summary>
     RejectXml11SchemaDocument = 8192,
+
+    /// <summary>
+    /// Deviation from the standard: accepts two schema documents that redefine the same component of each other, as
+    /// <c>System.Xml.Schema</c> does, where Structures 1.0, 4.2.2 (<c>src-redefine</c>) and 3.4.6 (<c>ct-props-correct.3</c>) make the
+    /// circular definition a schema error (a schema error by default).
+    /// </summary>
+    AcceptCircularRedefinition = 16384,
 }
