@@ -227,32 +227,60 @@ public class IncompleteSchemaTests
             .IsTrue();
     }
 
-    // Known limit (a decision of #1676, tolerance of simpleContent is not planned): the marker does not pass through simpleContent; an extension compiles without the marker, a restriction stays an error.
+    // Structures 1.0, 5.3: a simple type that depends on an absent type leaves the schema usable below a simpleContent derivation too;
+    // only the use of the type is invalid. The restriction needs a complex base type (src-ct.2).
+    private const string SimpleContentSchema =
+        "<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:c\"/>"
+        + "<xs:complexType name=\"b\"><xs:simpleContent><xs:extension base=\"t:inner\"/></xs:simpleContent></xs:complexType>"
+        + "<xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>";
+
     [Test]
-    [Arguments("extension")]
-    [Arguments("restriction")]
-    public async Task Compile_ComplexTypeWithSimpleContentOverAnAbsentType_IsPinned(string derivation)
+    [Arguments("<xs:extension base=\"t:inner\"/>")]
+    [Arguments("<xs:extension base=\"t:b\"/>")]
+    [Arguments("<xs:restriction base=\"t:b\"/>")]
+    [Arguments("<xs:restriction base=\"t:b\"><xs:maxLength value=\"3\"/></xs:restriction>")]
+    public async Task Validate_ComplexTypeWithSimpleContentOverAnAbsentType_IsInvalidOnlyWhereUsed(string derivation)
+    {
+        ArgumentNullException.ThrowIfNull(derivation);
+        var validator = Build(
+            AssemblyFixture.WrapSchema(
+                SimpleContentSchema
+                    + "<xs:complexType name=\"c\"><xs:simpleContent>"
+                    + derivation
+                    + "</xs:simpleContent></xs:complexType>"
+            )
+        );
+
+        await Assert.That(AssemblyFixture.Run(validator, "<good xmlns=\"urn:t\">1</good>").IsValid).IsTrue();
+        await Assert.That(AssemblyFixture.Run(validator, "<bad xmlns=\"urn:t\">a</bad>").IsValid).IsFalse();
+    }
+
+    [Test]
+    public async Task Compile_SimpleContentRestrictionOfASimpleType_StaysAnError() =>
+        await Assert
+            .That(() =>
+                Build(
+                    AssemblyFixture.WrapSchema(
+                        "<xs:complexType name=\"c\"><xs:simpleContent><xs:restriction base=\"xs:string\"/></xs:simpleContent></xs:complexType>"
+                    )
+                )
+            )
+            .Throws<SchemaCompilationException>();
+
+    [Test]
+    [Arguments("<xs:extension base=\"t:inner\"/>")]
+    [Arguments("<xs:restriction base=\"t:b\"/>")]
+    public async Task Compile_ComplexTypeWithSimpleContentOverAnAbsentTypeInXsd11_StaysAnError(string derivation)
     {
         ArgumentNullException.ThrowIfNull(derivation);
         var schema = AssemblyFixture.WrapSchema(
-            "<xs:element name=\"good\" type=\"xs:integer\"/><xs:element name=\"bad\" type=\"t:c\"/>"
-                + "<xs:complexType name=\"c\"><xs:simpleContent><xs:"
+            SimpleContentSchema
+                + "<xs:complexType name=\"c\"><xs:simpleContent>"
                 + derivation
-                + " base=\"t:inner\"/></xs:simpleContent></xs:complexType>"
-                + "<xs:simpleType name=\"inner\"><xs:list itemType=\"t:absent\"/></xs:simpleType>"
+                + "</xs:simpleContent></xs:complexType>"
         );
 
-        var compiled = true;
-        try
-        {
-            _ = Build(schema);
-        }
-        catch (SchemaCompilationException)
-        {
-            compiled = false;
-        }
-
-        await Assert.That(compiled).IsEqualTo(derivation == "extension");
+        await Assert.That(() => AssemblyFixture.Build(schema, XsdVersion.V11)).Throws<SchemaCompilationException>();
     }
 
     private static IXsdValidator Build(string schema) => AssemblyFixture.Build(schema, XsdVersion.V10);
