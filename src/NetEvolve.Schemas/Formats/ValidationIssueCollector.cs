@@ -47,6 +47,26 @@ public sealed class ValidationIssueCollector
         _hasDroppedErrors |= issue.Severity == IssueSeverity.Error;
     }
 
+    /// <summary>Records an issue of this severity as dropped when <see cref="Add"/> would drop it, so a caller skips building it.</summary>
+    /// <param name="severity">The severity of the issue that would be added.</param>
+    /// <returns><see langword="true"/> when the issue is dropped (cap reached or stopped); <see langword="false"/> when it must be built and added.</returns>
+    internal bool TryDrop(IssueSeverity severity)
+    {
+        if (_isStopped)
+        {
+            return true;
+        }
+
+        if (_issues.Count < _maxIssues)
+        {
+            return false;
+        }
+
+        _isTruncated = true;
+        _hasDroppedErrors |= severity == IssueSeverity.Error;
+        return true;
+    }
+
     /// <summary>Appends a stop issue of severity error and ignores later issues.</summary>
     /// <param name="stopIssue">The stop issue.</param>
     public void Stop(ValidationIssue stopIssue)
