@@ -506,6 +506,7 @@ namespace NetEvolve.Schemas.Xsd
         RejectXml11SchemaDocument = 8192,
         AcceptCircularRedefinition = 16384,
         RejectCircularUnionMembers = 262144,
+        AcceptSubstitutionGroupAmbiguity = 32768,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

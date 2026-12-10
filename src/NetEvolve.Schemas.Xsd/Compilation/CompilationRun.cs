@@ -111,7 +111,12 @@ internal sealed class CompilationRun
         _componentResolver = new ComponentResolver(version);
         var values = new ValueSpace(new DescriptorValueAssessor(version), version);
         _derivation = new TypeDerivationCheck(version, values);
-        _determinism = version == XsdVersion.V10 ? new DeterminismChecker() : new DeterminismChecker11();
+        _determinism =
+            version == XsdVersion.V10
+                ? new DeterminismChecker(
+                    (deviations & XsdSystemXmlSchemaDeviations.AcceptSubstitutionGroupAmbiguity) != 0
+                )
+                : new DeterminismChecker11();
         _particleRestriction =
             version == XsdVersion.V10 ? new ParticleRestriction(new TypeDerivationOk(version), values) : null;
         _subsumption =
