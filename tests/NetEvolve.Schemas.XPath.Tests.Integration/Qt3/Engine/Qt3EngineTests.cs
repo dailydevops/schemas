@@ -316,6 +316,35 @@ public class Qt3EngineTests
         await Assert.That(Text(result.Items[0])).IsEqualTo("3");
     }
 
+    private static EngineResult EvaluateParseXmlCase(string query)
+    {
+        using var directory = new TempDirectory();
+        var root = WriteSuite(directory, ("fn-parse-xml", CaseXml(System.Security.SecurityElement.Escape(query))));
+        _ = Directory.CreateDirectory(Path.Combine(directory.Path, "parse-xml"));
+        File.WriteAllText(Path.Combine(directory.Path, "parse-xml", "foo.entity"), "<bar>baz</bar>");
+        return new Qt3Engine(root, XPathVersion.V30).Evaluate(Qt3CatalogReader.Read(root)[0].Cases[0]);
+    }
+
+    [Test]
+    public async Task Evaluate_ParseXmlTestSet_BaseUriOfTheParsedDocumentIsTheStaticBaseUri()
+    {
+        var result = EvaluateParseXmlCase("base-uri(parse-xml(\"<a>foo</a>\")) eq static-base-uri()");
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason + result.ErrorCode);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("true");
+    }
+
+    [Test]
+    public async Task Evaluate_ParseXmlTestSet_ExternalEntityIsResolvedAgainstTheStaticBaseUri()
+    {
+        var result = EvaluateParseXmlCase(
+            "string(parse-xml(\"<!DOCTYPE a [<!ELEMENT a ANY><!ENTITY foo SYSTEM 'parse-xml/foo.entity'>]><a>&foo;</a>\"))"
+        );
+
+        await Assert.That(result.Kind).IsEqualTo(EngineResultKind.Value).Because(result.Reason + result.ErrorCode);
+        await Assert.That(Text(result.Items[0])).IsEqualTo("baz");
+    }
+
     [Test]
     public async Task Evaluate_DocOfARelativeUri_WithoutStaticBaseUri_ResolvesAgainstTheCaseFolder()
     {
