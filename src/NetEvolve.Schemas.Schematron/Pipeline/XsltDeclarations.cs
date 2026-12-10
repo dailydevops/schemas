@@ -451,7 +451,8 @@ internal sealed class XsltDeclarations
             globals.Whitespace,
             globals.GlobalContextItem,
             compiled.Accumulators,
-            compiled.Templates
+            compiled.Templates,
+            globals.PackageWhitespace
         );
         return ok;
     }
@@ -533,7 +534,8 @@ internal sealed class XsltDeclarations
                 tables.Whitespace,
                 tables.GlobalContextItem,
                 tables.Accumulators,
-                tables.Templates
+                tables.Templates,
+                tables.PackageWhitespace
             );
         }
 

@@ -22,7 +22,8 @@ internal sealed class XsltModuleTables
         XsltWhitespaceTable? whitespace = null,
         XsltGlobalContextItemDeclaration? globalContextItem = null,
         XsltAccumulatorTable? accumulators = null,
-        XsltTemplateTable? templates = null
+        XsltTemplateTable? templates = null,
+        IReadOnlyDictionary<string, XsltWhitespaceTable>? packageWhitespace = null
     )
     {
         ArgumentNullException.ThrowIfNull(functions);
@@ -39,6 +40,7 @@ internal sealed class XsltModuleTables
         GlobalContextItem = globalContextItem;
         Accumulators = accumulators ?? XsltAccumulatorTable.Empty;
         Templates = templates ?? XsltTemplateTable.Empty;
+        PackageWhitespace = packageWhitespace ?? new Dictionary<string, XsltWhitespaceTable>();
     }
 
     /// <summary>Gets the stylesheet functions by expanded name and arity.</summary>
@@ -61,6 +63,9 @@ internal sealed class XsltModuleTables
 
     /// <summary>Gets the whitespace declarations, merged with the import precedence applied.</summary>
     internal XsltWhitespaceTable Whitespace { get; }
+
+    /// <summary>Gets the whitespace declarations of each used package by package, which apply to the documents that the package loads only (#2344).</summary>
+    internal IReadOnlyDictionary<string, XsltWhitespaceTable> PackageWhitespace { get; }
 
     /// <summary>Gets the <c>xsl:global-context-item</c> declaration, or <see langword="null"/> when the modules have none.</summary>
     internal XsltGlobalContextItemDeclaration? GlobalContextItem { get; }

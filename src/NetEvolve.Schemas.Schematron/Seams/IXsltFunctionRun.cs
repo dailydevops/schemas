@@ -55,6 +55,13 @@ internal interface IXsltFunctionRun : IQueryRun
     Func<XmlDocumentTree, XmlDocumentTree>? DocumentFilter { get; set; }
 
     /// <summary>
+    /// Gets or sets the scope that a loaded document is pooled under in addition to its URI, which is the package that runs the load (#2344): the
+    /// whitespace declarations of a used package apply to the documents of that package only, so two packages get a tree of their own for one URI.
+    /// <see langword="null"/> pools by URI alone.
+    /// </summary>
+    Func<string>? DocumentScope { get; set; }
+
+    /// <summary>
     /// Makes the problem of a failed call the problem of the run: the <see cref="IQueryRun.GetProblem"/> of the evaluation that made
     /// the call reports it, and not a generic one.
     /// </summary>

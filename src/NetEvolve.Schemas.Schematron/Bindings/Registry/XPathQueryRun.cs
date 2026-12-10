@@ -105,6 +105,13 @@ internal sealed class XPathQueryRun
     }
 
     /// <inheritdoc />
+    public Func<string>? DocumentScope
+    {
+        get => _documents.Scope;
+        set => _documents.Scope = value;
+    }
+
+    /// <inheritdoc />
     public object? FunctionCalls
     {
         get => _functions;

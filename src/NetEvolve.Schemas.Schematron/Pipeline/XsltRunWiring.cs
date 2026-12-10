@@ -91,11 +91,19 @@ internal static class XsltRunWiring
             dynamicRun.FunctionCalls = new DynamicRunHost(dynamic, dynamicRun);
         }
 
-        if (xsltTables is { Whitespace.HasStrip: true } documentStripping && run is IXsltFunctionRun documentRun)
+        if (xsltTables is { } documentStripping && run is IXsltFunctionRun documentRun && HasStrip(documentStripping))
         {
-            // Documents of document() and doc() get the same declarations as the instance, once per URI (#1531).
-            var whitespace = documentStripping.Whitespace;
-            documentRun.DocumentFilter = loaded => XsltWhitespaceStripper.Strip(loaded, whitespace);
+            // Documents of document() and doc() get the declarations of the package that loads them (the stylesheet itself outside a package),
+            // once per URI and package: the declarations of a used package are local to it (#1531, #2344).
+            documentRun.DocumentFilter = loaded =>
+            {
+                var table =
+                    callDepth.Owner.Length == 0 ? documentStripping.Whitespace
+                    : documentStripping.PackageWhitespace.TryGetValue(callDepth.Owner, out var own) ? own
+                    : XsltWhitespaceTable.Empty;
+                return table.HasStrip ? XsltWhitespaceStripper.Strip(loaded, table) : loaded;
+            };
+            documentRun.DocumentScope = () => callDepth.Owner;
         }
 
         if (xsltTables is { Keys.Count: > 0 } keyTables && run is IXsltFunctionRun keyRun)
@@ -123,5 +131,23 @@ internal static class XsltRunWiring
         {
             assertionRun.XsltAssertions = true;
         }
+    }
+
+    private static bool HasStrip(XsltModuleTables tables)
+    {
+        if (tables.Whitespace.HasStrip)
+        {
+            return true;
+        }
+
+        foreach (var package in tables.PackageWhitespace.Values)
+        {
+            if (package.HasStrip)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

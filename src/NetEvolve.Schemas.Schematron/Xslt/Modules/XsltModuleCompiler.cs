@@ -62,7 +62,7 @@ internal static class XsltModuleCompiler
         var globals = new XsltGlobalTableBuilder();
         var keys = new List<XsltKeyComponent>();
         var decimals = new XsltDecimalFormatTableBuilder(xslt3);
-        var whitespace = new XsltWhitespaceTable.Builder();
+        var whitespace = new Dictionary<string, XsltWhitespaceTable.Builder>(StringComparer.Ordinal);
         var contextItems = new List<XsltGlobalContextItemDeclaration>();
         var accumulators = new XsltAccumulatorTableBuilder();
         var compiled = new Dictionary<XPathNode, XsltExecutable?>();
@@ -111,12 +111,29 @@ internal static class XsltModuleCompiler
             XsltKeyTable.Create(keys),
             formats,
             null,
-            whitespace.Build(),
+            whitespace.TryGetValue(string.Empty, out var principalWhitespace) ? principalWhitespace.Build() : null,
             contextItems.Count > 0 ? contextItems[0] : null,
             accumulators.Build(),
-            templates.Build()
+            templates.Build(),
+            PackageTables(whitespace)
         );
         return ok;
+    }
+
+    private static Dictionary<string, XsltWhitespaceTable> PackageTables(
+        Dictionary<string, XsltWhitespaceTable.Builder> builders
+    )
+    {
+        var tables = new Dictionary<string, XsltWhitespaceTable>(StringComparer.Ordinal);
+        foreach (var pair in builders)
+        {
+            if (pair.Key.Length > 0)
+            {
+                tables.Add(pair.Key, pair.Value.Build());
+            }
+        }
+
+        return tables;
     }
 
     // XTSE0810: two declarations for one namespace at the highest import precedence of that namespace. A module that is placed twice at
@@ -198,7 +215,7 @@ internal static class XsltModuleCompiler
         XsltGlobalTableBuilder globals,
         List<XsltKeyComponent> keys,
         XsltDecimalFormatTableBuilder decimals,
-        XsltWhitespaceTable.Builder whitespace,
+        Dictionary<string, XsltWhitespaceTable.Builder> whitespace,
         List<XsltGlobalContextItemDeclaration> contextItems,
         XsltAccumulatorTableBuilder accumulators,
         Dictionary<string, Winner> winners,
@@ -301,7 +318,14 @@ internal static class XsltModuleCompiler
                 return true;
             case XsltWhitespaceDeclaration stripping:
                 // Every placement is added, so the precedence of each decides; the table resolves the match of an element name.
-                whitespace.Add(stripping, declaration.Precedence);
+                // A declaration in a used package belongs to the package: it applies to the documents that the package loads only (#2344).
+                var package = XsltPackageViews.PackageOf(declaration.Owner);
+                if (!whitespace.TryGetValue(package, out var table))
+                {
+                    whitespace.Add(package, table = new XsltWhitespaceTable.Builder());
+                }
+
+                table.Add(stripping, declaration.Precedence);
                 return true;
             case XsltGlobalContextItemDeclaration contextItem:
                 // A module placed twice is the same declaration; a second declaration element is XTSE3087.

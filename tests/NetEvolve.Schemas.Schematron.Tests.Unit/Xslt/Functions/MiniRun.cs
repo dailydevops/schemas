@@ -31,6 +31,8 @@ internal sealed class MiniRun : IXsltFunctionRun, IParameterRun
         NetEvolve.Schemas.Xml.Model.XmlDocumentTree
     >? DocumentFilter { get; set; }
 
+    public System.Func<string>? DocumentScope { get; set; }
+
     /// <summary>Gets or sets the units that remain for <see cref="TryChargeWork"/>; <see langword="null"/> for no budget.</summary>
     internal long? Budget { get; set; }
 
