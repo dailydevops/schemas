@@ -44,7 +44,7 @@ internal readonly struct XsltPackageVersion : IComparable<XsltPackageVersion>
 
         version = default;
         string? name = null;
-        var hyphen = text.IndexOf('-', StringComparison.Ordinal);
+        var hyphen = text.AsSpan().IndexOf('-');
         if (hyphen >= 0)
         {
             name = text.Substring(hyphen + 1);
