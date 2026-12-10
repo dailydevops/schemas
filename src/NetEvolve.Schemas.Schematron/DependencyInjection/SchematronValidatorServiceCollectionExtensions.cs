@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NetEvolve.Schemas;
+using NetEvolve.Schemas.Schematron;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 using NetEvolve.Schemas.XPath.Abstractions;
 
@@ -97,7 +98,33 @@ public static class SchematronValidatorServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.TryAddSingleton<IXPathTransformProvider>(static _ => new XsltStylesheetRunner());
+        services.TryAddSingleton<IXPathTransformProvider>(static provider => new XsltStylesheetRunner(
+            null,
+            provider.GetService<IXsltPackageResolver>()
+        ));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the XSLT stylesheet runner as the <see cref="IXPathTransformProvider"/> like <see cref="AddXPathTransformProvider(IServiceCollection)"/>,
+    /// with the package resolver that serves <c>package-name</c> and <c>package-version</c> of <c>fn:transform</c> and <c>xsl:use-package</c> in a stylesheet it runs.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="packageResolver">Returns the package resolver, or <see langword="null"/> for none.</param>
+    /// <returns>The same <paramref name="services"/> instance.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="packageResolver"/> is <see langword="null"/>.</exception>
+    public static IServiceCollection AddXPathTransformProvider(
+        this IServiceCollection services,
+        Func<IServiceProvider, IXsltPackageResolver?> packageResolver
+    )
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(packageResolver);
+
+        services.TryAddSingleton<IXPathTransformProvider>(provider => new XsltStylesheetRunner(
+            null,
+            packageResolver(provider)
+        ));
         return services;
     }
 }

@@ -26,6 +26,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
+using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -53,7 +54,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// Supported options: <c>stylesheet-location</c>, <c>stylesheet-node</c>, <c>source-node</c>, <c>initial-mode</c>, <c>initial-template</c>,
-/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>package-location</c>, <c>package-node</c>, <c>package-text</c> (a top-level <c>xsl:package</c>; <c>package-name</c> is FOXT0003 as no package repository exists), <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
+/// <c>stylesheet-params</c>, <c>global-context-item</c> (a node; <c>xsl:strip-space</c> applies to a source document node), <c>stylesheet-text</c>, <c>package-location</c>, <c>package-node</c>, <c>package-text</c> (a top-level <c>xsl:package</c>; <c>package-name</c> and <c>package-version</c> go through the <see cref="IXsltPackageResolver"/> of the host, FOXT0003 when none matches), <c>template-params</c>, <c>tunnel-params</c>, <c>initial-function</c>, <c>function-params</c>,
 /// <c>delivery-format</c>, <c>requested-properties</c> (each must equal <c>system-property</c>, else FOXT0001), and <c>base-output-uri</c>. The template and tunnel parameters go to the initial template or to the template rules of the initial mode; the
 /// initial function is called with the members of <c>function-params</c> and its result is delivered like the result of a template. The result map has the key <c>output</c> (the <c>base-output-uri</c> when that option is given). The value of <c>output</c> is a document node
 /// for the delivery format <c>document</c> (the default), a string for <c>serialized</c>, and the result sequence as it is for <c>raw</c>. Each <c>xsl:result-document</c> adds a secondary result to the map, keyed by its
@@ -82,10 +83,16 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     private static readonly string[] OutputFlags = ["indent", "omit-xml-declaration"];
 
     private readonly ValidationLimits _limits;
+    private readonly IXsltPackageResolver? _packages;
 
     /// <summary>Initializes a new instance of the <see cref="XsltStylesheetRunner"/> class.</summary>
     /// <param name="limits">The limits of the compile and the loads, or <see langword="null"/> for the defaults.</param>
-    internal XsltStylesheetRunner(ValidationLimits? limits = null) => _limits = limits ?? ValidationLimits.Default;
+    /// <param name="packages">The resolver of <c>package-name</c> and of <c>xsl:use-package</c>, or <see langword="null"/> for none.</param>
+    internal XsltStylesheetRunner(ValidationLimits? limits = null, IXsltPackageResolver? packages = null)
+    {
+        _limits = limits ?? ValidationLimits.Default;
+        _packages = packages;
+    }
 
     /// <inheritdoc />
     public XdmSequence Transform(in XdmSequence options, XPathEvaluationContext context)
@@ -99,6 +106,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         var request = Request.Read(map!);
+        if (request.PackageName is not null)
+        {
+            request.StylesheetLocation = SelectPackage(request, context.CancellationToken);
+        }
+
         var resolver = (IResourceResolver?)context.ResourceResolver ?? DenyAllResourceResolver.Instance;
         var problems = new Problems();
         var compiled = Compile(request, resolver, problems, context.Limits, context.CancellationToken)
@@ -136,6 +148,48 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         return result.ToSequence();
+    }
+
+    // package-name: the highest candidate of the resolver that matches package-version (default '*'); the document is then loaded like package-location.
+    private string SelectPackage(Request request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var name = request.PackageName!;
+        if (_packages is null)
+        {
+            throw TransformErrors.Failed(
+                $"The package '{name}' is not available: no IXsltPackageResolver is registered."
+            );
+        }
+
+        _ = XsltPackageVersionPattern.TryParse(request.PackageVersion ?? "*", out var pattern);
+        XsltPackageCandidate? best = null;
+        XsltPackageVersion bestVersion = default;
+        foreach (var candidate in _packages.GetCandidates(name, cancellationToken) ?? [])
+        {
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            if (!XsltPackageVersion.TryParse(candidate.Version, out var version))
+            {
+                throw TransformErrors.Failed(
+                    $"The version '{candidate.Version}' that the package resolver gives for '{name}' is not a numeric version."
+                );
+            }
+
+            if (pattern.IsMatch(version) && (best is null || version.CompareTo(bestVersion) > 0))
+            {
+                best = candidate;
+                bestVersion = version;
+            }
+        }
+
+        return best?.Location
+            ?? throw TransformErrors.Failed(
+                $"No package '{name}' with a version that matches '{request.PackageVersion ?? "*"}' is available (XTSE3000)."
+            );
     }
 
     private static XdmSequence Deliver(
@@ -195,7 +249,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         var origin = new XsltStylesheetOrigin(systemId);
-        var linker = new XsltModuleLinker(loader, problems, cancellationToken);
+        var linker = new XsltModuleLinker(loader, problems, cancellationToken, packageResolver: _packages);
         if (!linker.TryLink(principal, systemId, out var modules))
         {
             return null;
@@ -347,6 +401,25 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 new SchematronProblem(
                     SchematronDiagnosticCodes.ModuleInvalid,
                     "The stylesheet root element is neither xsl:stylesheet, xsl:transform, nor xsl:package.",
+                    new DocumentLocation(systemId, 1, 1)
+                )
+            );
+            return false;
+        }
+
+        if (
+            request.PackageName is not null
+            && !(
+                XsltElementReader.IsXslt(element, "package")
+                && XsltElementReader.TryGetAttribute(new XPathNode(element), "name", out var declared)
+                && declared.Trim() == request.PackageName
+            )
+        )
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ModuleInvalid,
+                    $"The document is not an xsl:package named '{request.PackageName}'.",
                     new DocumentLocation(systemId, 1, 1)
                 )
             );
@@ -659,7 +732,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     {
         private Request() { }
 
-        internal string? StylesheetLocation { get; private set; }
+        internal string? StylesheetLocation { get; set; }
 
         internal XPathNode? StylesheetNode { get; private set; }
 
@@ -717,11 +790,11 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         request._sources++;
                         break;
                     case "package-name":
-                        request._packageName = ReadString(key, in value);
+                        request.PackageName = ReadString(key, in value);
                         request._sources++;
                         break;
                     case "package-version":
-                        request._hasPackageVersion = ReadString(key, in value) is not null;
+                        request.PackageVersion = ReadString(key, in value);
                         break;
                     case "source-node":
                         request.SourceNode = ReadNode(key, in value);
@@ -809,8 +882,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         private string? _text;
-        private string? _packageName;
-        private bool _hasPackageVersion;
+        internal string? PackageName { get; private set; }
+
+        internal string? PackageVersion { get; private set; }
+
         private int _sources;
         private Uri? _baseUri;
 
@@ -831,15 +906,16 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 );
             }
 
-            if (_hasPackageVersion && _packageName is null)
+            if (PackageVersion is not null && PackageName is null)
             {
                 throw TransformErrors.InvalidOptions("The option 'package-version' needs 'package-name'.");
             }
 
-            // ponytail: no package repository exists, so a package by name is never available; add a repository to resolve it.
-            if (_packageName is not null)
+            if (PackageVersion is not null && !XsltPackageVersionPattern.TryParse(PackageVersion, out _))
             {
-                throw TransformErrors.Failed($"The package '{_packageName}' is not available.");
+                throw TransformErrors.InvalidOptions(
+                    $"The option 'package-version' has the unsupported pattern '{PackageVersion}'."
+                );
             }
 
             if (InitialMatchSelection is not null && InitialTemplate is not null)
