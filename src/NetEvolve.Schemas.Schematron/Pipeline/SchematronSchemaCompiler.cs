@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Evaluation.Subordinate;
 using NetEvolve.Schemas.Schematron.Model;
@@ -171,7 +172,19 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             ok &= ScopePlanner.TryPlan(effective, selection, binding, problems, out plan, settings.GlobalPatternLets);
         }
 
-        var matcher = new PatternMatcher(binding);
+        // The stx binding compiles the contexts with its own parser; its instance is streamed, so a phase condition cannot run (#69).
+        IPatternMatcher matcher = new PatternMatcher(binding);
+        if (resolved is StxQueryBinding && (plan.PhaseFrom is not null || plan.PhaseWhen is not null))
+        {
+            problems.Add(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.ExpressionInvalid,
+                    "The phase condition (from or when) is not streamable: the stx binding does not read the instance into a tree.",
+                    effective.Location
+                )
+            );
+            ok = false;
+        }
 
         // The XSLT content of a property compiles in the scope of the rule that refers to it, also when the schema declares no module (#855).
         var contents = resolved.AllowsXsltInstructions
