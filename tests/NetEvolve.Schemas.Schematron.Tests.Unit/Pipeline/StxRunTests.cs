@@ -453,4 +453,21 @@ public class StxRunTests
 
         await Assert.That(failure.Issues[0].Message).Contains("exslt, stx, xpath,");
     }
+
+    [Test]
+    public async Task Validate_Finding_CarriesDiagnosticsAndProperties(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var schema = Stx(
+            "<properties><property id=\"pr\" role=\"info\" scheme=\"s\">prop of a</property><property id=\"unused\">u</property></properties>"
+                + "<diagnostics><diagnostic id=\"d\" role=\"hint\" xml:lang=\"en\">see a</diagnostic><diagnostic id=\"d2\">plain</diagnostic></diagnostics>"
+                + Rule("<assert test=\"@x\" diagnostics=\"d d2\" properties=\"pr\">x is required.</assert>")
+        );
+        var sink = new FakeReportSink();
+
+        _ = Builder(schema).BuildNow().WithReportSink(sink).Validate("<r><a/></r>".AsSpan(), null, cancellationToken);
+
+        await Assert.That(sink.DiagnosticTexts).IsEquivalentTo(["d=see a|hint|en", "d2=plain||"]);
+        await Assert.That(sink.PropertyTexts).IsEquivalentTo(["pr=prop of a|info|s"]);
+    }
 }
