@@ -65,12 +65,12 @@ internal static class Qt3Xp3Exclusions
         new(
             Qt3ExclusionKind.Dependency,
             $"{Feature}fn-transform-XSLT",
-            "a case for a processor without XSLT; fn:transform of the runner supports it"
+            "a case that expects a processor without XSLT (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0"
         ),
         new(
             Qt3ExclusionKind.Dependency,
             $"{Feature}fn-transform-XSLT30",
-            "a case for a processor without XSLT 3.0; fn:transform of the runner supports it"
+            "a case that expects a processor without XSLT 3.0 (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0"
         ),
         new(Qt3ExclusionKind.TestSet, "fn-parse-json", "the JSON function fn:parse-json", "DEF-44", 56),
         new(Qt3ExclusionKind.TestSet, "fn-json-doc", "the JSON function fn:json-doc", "DEF-44", 56),

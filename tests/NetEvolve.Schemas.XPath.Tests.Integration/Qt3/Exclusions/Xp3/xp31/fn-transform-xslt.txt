@@ -1,4 +1,4 @@
-fn-function-lookup/fn-function-lookup-766b	feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it	
-fn-transform/fn-transform-err-14	feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
-fn-transform/fn-transform-901	feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it	
-fn-transform/fn-transform-902	feature fn-transform-XSLT: a case for a processor without XSLT; fn:transform of the runner supports it; feature fn-transform-XSLT30: a case for a processor without XSLT 3.0; fn:transform of the runner supports it	
+fn-function-lookup/fn-function-lookup-766b	feature fn-transform-XSLT: a case that expects a processor without XSLT (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0	
+fn-transform/fn-transform-err-14	feature fn-transform-XSLT30: a case that expects a processor without XSLT 3.0 (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0	
+fn-transform/fn-transform-901	feature fn-transform-XSLT: a case that expects a processor without XSLT (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0	
+fn-transform/fn-transform-902	feature fn-transform-XSLT: a case that expects a processor without XSLT (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0; feature fn-transform-XSLT30: a case that expects a processor without XSLT 3.0 (the feature is unsatisfied in the catalog); fn:transform of the runner implements XSLT 3.0	
