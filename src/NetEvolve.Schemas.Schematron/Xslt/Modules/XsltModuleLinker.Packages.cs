@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
@@ -32,7 +33,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
 /// A template rule (<c>match</c>, no <c>name</c>) in an <c>xsl:override</c> is added to a public mode of the package at a higher precedence than its rules.
-/// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
+/// A function, named template, variable, parameter, or attribute set with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template (with or without a match pattern), a variable, a parameter,
 /// an attribute set, a key, a decimal format, xsl:output, xsl:character-map, a matching template, and a mode (the rest). A matching template, an attribute set, a key, and a decimal format of a package are
@@ -304,6 +305,23 @@ internal sealed partial class XsltModuleLinker
                 target is null
                     ? $"The overriding {Describe(item)} '{signature.Name.LocalName}' matches no component that the package makes visible."
                     : $"The component '{signature.Name.LocalName}' is final and cannot be overridden.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        if (
+            kind == XsltComponentKind.AttributeSet
+            && target.Visibility == XsltVisibility.Abstract
+            && UsesOriginalSet(item)
+        )
+        {
+            // The override counts as given, so the completeness check does not add an XTSE3040 for the same set.
+            target.Visibility = XsltVisibility.Public;
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"XTSE3075: xsl:original cannot be used in the override of the abstract attribute set '{signature.Name.LocalName}'.",
                 item,
                 systemId
             );
@@ -868,16 +886,24 @@ internal sealed partial class XsltModuleLinker
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
         var isAbstract = visibility == XsltVisibility.Abstract;
-        if (isAbstract && kind == XsltComponentKind.AttributeSet)
+        // XSLT 3.0 10.2.2: an abstract attribute set has no xsl:attribute children and no use-attribute-sets attribute.
+        if (isAbstract && kind == XsltComponentKind.AttributeSet && HasAttributeSetBody(item))
         {
-            return ReportUnsupported(
+            Report(
+                SchematronDiagnosticCodes.ElementMisplaced,
+                "An abstract xsl:attribute-set has no xsl:attribute children and no use-attribute-sets attribute (XSLT 3.0 10.2.2).",
                 item,
                 systemId,
-                "The visibility 'abstract' of xsl:attribute-set is not supported."
+                StructureConstraint
             );
+            ok = false;
         }
 
-        if (isAbstract && (HasBody(item) || (isVariable && XsltElementReader.TryGetAttribute(item, "select", out _))))
+        if (
+            isAbstract
+            && kind != XsltComponentKind.AttributeSet
+            && (HasBody(item) || (isVariable && XsltElementReader.TryGetAttribute(item, "select", out _)))
+        )
         {
             Report(
                 SchematronDiagnosticCodes.ElementMisplaced,
@@ -950,6 +976,60 @@ internal sealed partial class XsltModuleLinker
         }
 
         return ok;
+    }
+
+    private static bool HasAttributeSetBody(XPathNode item)
+    {
+        if (XsltElementReader.TryGetAttribute(item, "use-attribute-sets", out _))
+        {
+            return true;
+        }
+
+        for (var child = item.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+        {
+            if (XsltElementReader.IsXslt(child, "attribute"))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // XTSE3075: xsl:original names the overridden set in the use-attribute-sets of the set or of any element inside it.
+    private static bool UsesOriginalSet(XPathNode item)
+    {
+        var pending = new Stack<XPathNode>();
+        pending.Push(item);
+        var names = item.Tree!.Names;
+        var original = VariableKey.Of(XsltInstructionRegistry.Namespace, "original");
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            for (var a = current.Node.FirstAttribute; !a.IsEmpty; a = a.NextAttribute)
+            {
+                if (
+                    string.Equals(names.GetString(a.Name.Local), "use-attribute-sets", StringComparison.Ordinal)
+                    && Array.Exists(
+                        a.StringValue.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries),
+                        token => XsltAttributeSetTable.TryKey(current, token, out var key) && key == original
+                    )
+                )
+                {
+                    return true;
+                }
+            }
+
+            for (var child = current.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+            {
+                if (child.Kind == XmlNodeKind.Element)
+                {
+                    pending.Push(new XPathNode(child));
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool HasBody(XPathNode item)
