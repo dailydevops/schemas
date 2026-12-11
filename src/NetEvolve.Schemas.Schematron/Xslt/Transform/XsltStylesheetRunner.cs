@@ -73,7 +73,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
 /// unsupported value of a supported option is FOXT0002, and the other options are ignored. The option <c>vendor-options</c>
-/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (XPTY0004 otherwise); a version below 3.0 makes <c>global-context-item</c> ignored. The keys of <c>stylesheet-params</c> must be QNames (FOXT0002) and the option a map (XPTY0004).
+/// is a no-op, and <c>xslt-version</c> is checked to be a decimal (FOXT0002 otherwise; a higher version is accepted); a version below 3.0 makes <c>global-context-item</c> ignored. The keys of <c>stylesheet-params</c> must be QNames (FOXT0002) and the option a map (XPTY0004).
 /// </para>
 /// </remarks>
 internal sealed class XsltStylesheetRunner : IXPathTransformProvider
@@ -1077,10 +1077,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                         _ = ReadBoolean(key, in value);
                         break;
                     case "xslt-version":
-                        // The version is a decimal (F&O 3.1, 16.6); the runner always processes as XSLT 3.0, so only the type is checked.
+                        // The version is a decimal (F&O 3.1, 16.6); the runner always processes as XSLT 3.0, so only the type is checked (FOXT0002); a higher version runs with forwards-compatible behavior.
                         if (value.Count != 1 || !(value[0].TryGetDecimal(out _) || value[0].TryGetInteger(out _)))
                         {
-                            throw TransformErrors.WrongType("The option 'xslt-version' must be a decimal.");
+                            throw TransformErrors.InvalidOptions("The option 'xslt-version' must be a decimal.");
                         }
 
                         // An XSLT 2.0 processor ignores global-context-item (F&O 3.1, 16.6; QT3 fn-transform-82e).
