@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -123,7 +124,10 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         foreach (var token in value.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
         {
             var resolved = XsltAttributeSetTable.TryKey(instruction, token, out var key);
-            key = _table.Resolve(owner, key);
+            key =
+                resolved && TryOriginalOf(instruction, key, owner, out var original)
+                    ? original
+                    : _table.Resolve(owner, key);
             if (!resolved)
             {
                 XsltProblems.Report(
@@ -183,6 +187,36 @@ internal sealed class XsltAttributeSets : IXsltAttributeSets
         }
 
         return ok;
+    }
+
+    // xsl:original in the use-attribute-sets of an overriding set, or of any element inside it, is the overridden set, which the linker moved
+    // under the owner of the originals of the package (XSLT 3.0 3.5.3.4, #2344). Anywhere else the name stays unknown.
+    private static bool TryOriginalOf(XPathNode instruction, string key, string owner, out string original)
+    {
+        original = string.Empty;
+        if (key != VariableKey.Of(XsltInstructionRegistry.Namespace, "original"))
+        {
+            return false;
+        }
+
+        for (var node = instruction.Node; !node.IsEmpty; node = node.Parent)
+        {
+            if (
+                XsltElementReader.IsXslt(node, "attribute-set")
+                && XsltElementReader.IsXslt(node.Parent, "override")
+                && XsltElementReader.TryGetAttribute(new XPathNode(node), "name", out var name)
+                && XsltAttributeSetTable.TryKey(new XPathNode(node), name, out var set)
+            )
+            {
+                original = XsltAttributeSetTable.OwnerKey(
+                    XsltPackageViews.OriginalOf(XsltPackageViews.PackageOf(owner)),
+                    set
+                );
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TryExpand(

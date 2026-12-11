@@ -207,4 +207,79 @@ public partial class XsltUsePackageTests
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
         await Assert.That(failure.Issues.Single().Message).Contains("XTSE3055");
     }
+
+    private const string PkgSets =
+        "<xsl:attribute-set name=\"s\" visibility=\"public\"><xsl:attribute name=\"j\">pkg</xsl:attribute><xsl:attribute name=\"k\">pkg</xsl:attribute></xsl:attribute-set>"
+        + "<xsl:attribute-set name=\"u\" visibility=\"public\"><xsl:attribute name=\"k\">u</xsl:attribute></xsl:attribute-set>";
+
+    private static string OriginalSet(string use, string attributes = "", string wrapper = "") =>
+        Use(
+            Lib,
+            "*",
+            Override(
+                $"<xsl:attribute-set name=\"s\" use-attribute-sets=\"{use}\">{attributes}</xsl:attribute-set>" + wrapper
+            )
+        ) + OwnFn;
+
+    [Test]
+    [Arguments("xsl:original", "pkg,pkg")]
+    [Arguments("xsl:original u", "pkg,u")]
+    [Arguments("u xsl:original", "pkg,pkg")]
+    public async Task OriginalInAnOverridingAttributeSet_IsTheOverriddenSetAtItsTokenPosition(
+        string use,
+        string expected
+    ) => await AssertPasses(Build($"f:own() = '{expected}'", OriginalSet(use), (Lib, "1.0", PkgSets)));
+
+    [Test]
+    public async Task OriginalInAnOverridingAttributeSet_ComesBeforeTheOwnAttributes() =>
+        await AssertPasses(
+            Build(
+                "f:own() = 'pkg,own'",
+                OriginalSet("xsl:original", "<xsl:attribute name=\"k\">own</xsl:attribute>"),
+                (Lib, "1.0", PkgSets)
+            )
+        );
+
+    [Test]
+    public async Task OriginalInADescendantOfAnOverridingAttributeSet_Compiles() =>
+        await AssertPasses(
+            Build(
+                "true()",
+                OriginalSet(
+                    "u",
+                    "<xsl:attribute name=\"x\"><e xmlns=\"\" xsl:use-attribute-sets=\"xsl:original\"/></xsl:attribute>"
+                ),
+                (Lib, "1.0", PkgSets)
+            )
+        );
+
+    [Test]
+    public async Task OriginalOutsideAnOverride_IsAnUnknownAttributeSet()
+    {
+        var failure = Fail(
+            "true()",
+            Use(Lib),
+            (Lib, "1.0", "<xsl:attribute-set name=\"t\" use-attribute-sets=\"xsl:original\"/>")
+        );
+
+        await Assert.That(failure.Issues.Single().Message).Contains("no attribute set 'xsl:original'");
+    }
+
+    [Test]
+    public async Task OriginalInAnOverridingFunction_IsNotAnAttributeSet()
+    {
+        var failure = Fail(
+            "true()",
+            Use(
+                Lib,
+                "*",
+                Override(
+                    "<xsl:function name=\"f:pub\"><xsl:param name=\"x\"/><e xsl:use-attribute-sets=\"xsl:original\"/></xsl:function>"
+                )
+            ),
+            PublicAndPrivate
+        );
+
+        await Assert.That(failure.Issues.Single().Message).Contains("no attribute set 'xsl:original'");
+    }
 }
