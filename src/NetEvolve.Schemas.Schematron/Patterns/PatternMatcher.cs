@@ -85,6 +85,30 @@ internal sealed class PatternMatcher : IPatternMatcher
         return QueryStatus.Ok;
     }
 
+    /// <summary>
+    /// Matches an atomic item (XSLT 3.0 section 5.5): only the context item pattern <c>.</c> matches one, with its default priority.
+    /// </summary>
+    /// <param name="compiled">The pattern this matcher compiled.</param>
+    /// <param name="matched">Whether an alternative is the context item pattern.</param>
+    /// <param name="priority">The priority of the context item pattern; zero when none matches.</param>
+    /// <remarks>A predicate on the context item pattern (<c>.[. gt 1]</c> or a type test) is not evaluated for atomic items yet.</remarks>
+    internal static void MatchesAtomic(CompiledPattern compiled, out bool matched, out decimal priority)
+    {
+        ArgumentNullException.ThrowIfNull(compiled);
+
+        var plan = (PatternPlan)compiled;
+        matched = false;
+        priority = 0m;
+        for (var i = 0; i < plan.Alternatives.Length; i++)
+        {
+            if (plan.Alternatives[i] is AnyNodePatternAlternative && (!matched || plan.Priorities[i] > priority))
+            {
+                matched = true;
+                priority = plan.Priorities[i];
+            }
+        }
+    }
+
     /// <inheritdoc />
     public bool TryCompile(
         ReadOnlySpan<char> pattern,
