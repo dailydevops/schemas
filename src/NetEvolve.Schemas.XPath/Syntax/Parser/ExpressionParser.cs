@@ -35,6 +35,7 @@ internal ref partial struct ExpressionParser
     private readonly ReadOnlySpan<char> _text;
     private readonly bool _v30;
     private readonly bool _v31;
+    private readonly bool _v40;
     private XPathLexer _lexer;
     private XPathToken _current;
     private XPathToken _peeked;
@@ -81,6 +82,7 @@ internal ref partial struct ExpressionParser
         _text = text;
         _v30 = version >= XPathVersion.V30;
         _v31 = version >= XPathVersion.V31;
+        _v40 = version >= XPathVersion.V40;
         _lexer = new XPathLexer(text, version);
         _current = _lexer.Next();
         _lastEnd = 0;
@@ -192,6 +194,19 @@ internal ref partial struct ExpressionParser
         Expect(XPathTokenKind.LeftParen);
         var condition = ParseExpr();
         Expect(XPathTokenKind.RightParen);
+
+        // XPath 4.0 (BracedAction ::= EnclosedExpr): if (C) { T } is if (C) then T else ().
+        if (_v40 && _current.Kind == XPathTokenKind.LeftBrace)
+        {
+            var bodyStart = Advance().Span.Offset;
+            var body =
+                _current.Kind == XPathTokenKind.RightBrace
+                    ? new ParenthesizedExpression(Span(bodyStart), null)
+                    : ParseExpr();
+            Expect(XPathTokenKind.RightBrace);
+            return new IfExpression(Span(start), condition, body, new ParenthesizedExpression(Span(bodyStart), null));
+        }
+
         Expect(XPathTokenKind.Then);
         var then = ParseExprSingle();
         Expect(XPathTokenKind.Else);
