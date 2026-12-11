@@ -513,6 +513,7 @@ namespace NetEvolve.Schemas.Xsd
         AcceptMalformedSchemaLocationHint = 1048576,
         EnumerateUnprefixedQNameWithoutNamespace = 2097152,
         IgnoreXsiAttributesInIdentityFields = 4194304,
+        AcceptPatternAnchors = 8388608,
     }
     public readonly struct XsdTypeName : System.IEquatable<NetEvolve.Schemas.Xsd.XsdTypeName>
     {

@@ -70,7 +70,12 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
         ArgumentOutOfRangeException.ThrowIfGreaterThan(regexLimits.MaxPatternLength, MaxPatternLengthCeiling);
 
         // The name escapes use the Fifth Edition in both XSD modes; the Unicode tables behind \p, \d, and \w split by version.
-        var syntax = new RegexSyntax(RegexDialect.Xsd, NameEdition.Xml10FifthEdition, version == XsdVersion.V10);
+        var syntax = new RegexSyntax(
+            RegexDialect.Xsd,
+            NameEdition.Xml10FifthEdition,
+            version == XsdVersion.V10,
+            regexLimits.AnchorsInXsd
+        );
         var programs = new RegexProgram[patterns.Count];
         var texts = new string[patterns.Count];
         for (var i = 0; i < programs.Length; i++)
@@ -162,7 +167,7 @@ public sealed class PatternFacet : IDiagnosticLexicalFacet
             sets[i] = tree.GetSet(i);
         }
 
-        error = RegexProgram.TryCompile(tree.Nodes, tree.Root, sets, RegexDialect.Xsd, out var program);
+        error = RegexProgram.TryCompile(tree.Nodes, tree.Root, sets, RegexDialect.Xsd, syntax.Anchors, out var program);
         position = 0;
         return program;
     }

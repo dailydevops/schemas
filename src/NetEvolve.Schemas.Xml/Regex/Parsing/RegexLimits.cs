@@ -4,14 +4,18 @@ namespace NetEvolve.Schemas.Xml.Regex.Parsing;
 /// <remarks>Limitation: the defaults are those of the approved design; the program size limit belongs to the matcher.</remarks>
 public sealed class RegexLimits
 {
-    private RegexLimits(int maxPatternLength, int maxNesting)
+    private RegexLimits(int maxPatternLength, int maxNesting, bool anchorsInXsd = false)
     {
+        AnchorsInXsd = anchorsInXsd;
         MaxPatternLength = maxPatternLength;
         MaxNesting = maxNesting;
     }
 
     /// <summary>Gets the default limits.</summary>
     public static RegexLimits Default { get; } = new(4096, 64);
+
+    // The XSD pattern facet reads ^ and $ outside a character class as anchors (switch AcceptPatternAnchors). Not public API.
+    internal bool AnchorsInXsd { get; }
 
     /// <summary>Gets the maximum pattern length in UTF-16 code units; the default is 4,096.</summary>
     public int MaxPatternLength { get; }
@@ -25,7 +29,7 @@ public sealed class RegexLimits
     public RegexLimits WithMaxPatternLength(int value)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-        return new(value, MaxNesting);
+        return new(value, MaxNesting, AnchorsInXsd);
     }
 
     /// <summary>Returns a copy with another <see cref="MaxNesting"/>.</summary>
@@ -34,6 +38,8 @@ public sealed class RegexLimits
     public RegexLimits WithMaxNesting(int value)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-        return new(MaxPatternLength, value);
+        return new(MaxPatternLength, value, AnchorsInXsd);
     }
+
+    internal RegexLimits WithAnchorsInXsd(bool value) => new(MaxPatternLength, MaxNesting, value);
 }

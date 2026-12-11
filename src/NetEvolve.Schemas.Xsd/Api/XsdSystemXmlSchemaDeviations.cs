@@ -188,4 +188,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// them, so that the field selects more than one node and the instance is invalid (an instance is invalid by default).
     /// </summary>
     IgnoreXsiAttributesInIdentityFields = 4194304,
+
+    /// <summary>
+    /// Deviation from the standard: reads the characters <c>^</c> and <c>$</c> outside a character class of a pattern facet as
+    /// anchors, as <c>System.Xml.Schema</c> does, where the XSD regular expression grammar (Datatypes 1.0, appendix F) reads them
+    /// as literal characters (a value that does not contain them does not match by default).
+    /// </summary>
+    AcceptPatternAnchors = 8388608,
 }

@@ -91,6 +91,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint
                 | XsdSystemXmlSchemaDeviations.EnumerateUnprefixedQNameWithoutNamespace
                 | XsdSystemXmlSchemaDeviations.IgnoreXsiAttributesInIdentityFields
+                | XsdSystemXmlSchemaDeviations.AcceptPatternAnchors
             )
         );
 
