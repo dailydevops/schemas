@@ -171,6 +171,7 @@ internal sealed class TreeFactory
             Make(s => new SimpleMapExpression(s, Var(), Var())),
             Make(s => new StringConcatExpression(s, Var(), Var())),
             Make(s => new OtherwiseExpression(s, Var(), Var())),
+            Make(s => new KeywordArgument(s, Q("k"), Var())),
             Make(s => new InlineFunctionExpression(
                 s,
                 [Make(p => new FunctionParameter(p, Q("a"), SeqType(null)))],

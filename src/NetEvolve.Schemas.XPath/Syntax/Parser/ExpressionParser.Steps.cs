@@ -434,9 +434,36 @@ internal ref partial struct ExpressionParser
         }
 
         var start = Mark();
+        List<string>? keywords = null;
         do
         {
-            Push(ParseArgument());
+            var argument = ParseArgument();
+
+            // XPath 4.0: keyword arguments come last, and a name is used once.
+            if (argument is KeywordArgument keyword)
+            {
+                keywords ??= [];
+                if (keywords.Contains(keyword.Name.LocalName))
+                {
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0003,
+                        keyword.Location.Offset,
+                        keyword.Location.Length
+                    );
+                }
+
+                keywords.Add(keyword.Name.LocalName);
+            }
+            else if (keywords is not null)
+            {
+                throw XPathErrors.Exception(
+                    XPathErrorCodes.XPST0003,
+                    argument.Location.Offset,
+                    argument.Location.Length
+                );
+            }
+
+            Push(argument);
         } while (Accept(XPathTokenKind.Comma));
 
         Expect(XPathTokenKind.RightParen);
@@ -445,6 +472,14 @@ internal ref partial struct ExpressionParser
 
     private Expression ParseArgument()
     {
+        // XPath 4.0 [KeywordArgument]: an NCName, ":=", and an expression.
+        if (_v40 && _current.Kind == XPathTokenKind.Name && PeekKind() == XPathTokenKind.ColonEqual)
+        {
+            var nameToken = Advance();
+            _ = Advance();
+            return new KeywordArgument(Span(nameToken.Span.Offset), CreateName(nameToken), ParseExprSingle());
+        }
+
         if (
             _v30
             && _current.Kind == XPathTokenKind.Question

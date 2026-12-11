@@ -30,6 +30,12 @@ internal sealed partial class StaticTypeInferrer
     /// <inheritdoc />
     public override StaticType? VisitFunctionCall(FunctionCall node)
     {
+        // A keyword call is typed after its rewrite to a positional call, so the pessimistic type stands here.
+        if (FunctionItemLowerings.HasKeyword(node.Arguments))
+        {
+            return StaticType.AnyItems;
+        }
+
         var (locations, types) = InferArguments(node.Arguments, null);
         return InferCall(node.Name, locations, types);
     }
@@ -37,6 +43,11 @@ internal sealed partial class StaticTypeInferrer
     /// <inheritdoc />
     public override StaticType? VisitArrowExpression(ArrowExpression node)
     {
+        if (FunctionItemLowerings.HasKeyword(node.Arguments))
+        {
+            return StaticType.AnyItems;
+        }
+
         var (locations, types) = InferArguments(node.Arguments, node.Operand);
         if (node.Target is QualifiedName name)
         {
@@ -51,6 +62,11 @@ internal sealed partial class StaticTypeInferrer
     /// <inheritdoc />
     public override StaticType? VisitDynamicFunctionCall(DynamicFunctionCall node)
     {
+        if (FunctionItemLowerings.HasKeyword(node.Arguments))
+        {
+            return StaticType.AnyItems;
+        }
+
         var function = Infer(node.Function);
         var (locations, types) = InferArguments(node.Arguments, null);
         return InferDynamicCall(node.Location, function, locations, types);

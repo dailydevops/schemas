@@ -239,6 +239,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitArgumentPlaceholder(ArgumentPlaceholder node) => default;
 
+    /// <summary>Visits a <see cref="KeywordArgument"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitKeywordArgument(KeywordArgument node) => default;
+
     /// <summary>Visits a <see cref="NamespaceNodeTest"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>
