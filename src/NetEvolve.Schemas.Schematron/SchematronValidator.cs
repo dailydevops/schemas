@@ -75,7 +75,25 @@ internal sealed class SchematronValidator : SchemaValidatorBase, ISchematronVali
     }
 
     protected override ValidationResult ValidateCore(in DocumentSource source, CancellationToken cancellationToken) =>
-        _compiled is CompiledProgram program
-            ? ValidationRun.Execute(program, _sink, _parameters, in source, Limits, _severityFilter, cancellationToken)
-            : throw NotImplementedFailure.For("evaluation");
+        _compiled switch
+        {
+            CompiledProgram { Binding: CompilingBinding { IsStreaming: true } } streamed => StxRun.Execute(
+                streamed,
+                _sink,
+                in source,
+                Limits,
+                _severityFilter,
+                cancellationToken
+            ),
+            CompiledProgram program => ValidationRun.Execute(
+                program,
+                _sink,
+                _parameters,
+                in source,
+                Limits,
+                _severityFilter,
+                cancellationToken
+            ),
+            _ => throw NotImplementedFailure.For("evaluation"),
+        };
 }

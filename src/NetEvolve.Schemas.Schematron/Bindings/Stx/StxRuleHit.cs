@@ -3,7 +3,15 @@ namespace NetEvolve.Schemas.Schematron.Bindings.Stx;
 /// <summary>A node matched by a rule while streaming.</summary>
 internal sealed class StxRuleHit
 {
-    internal StxRuleHit(int ruleIndex, StxNodeKind kind, string name, int line, int column, bool? testResult)
+    internal StxRuleHit(
+        int ruleIndex,
+        StxNodeKind kind,
+        string name,
+        int line,
+        int column,
+        bool? testResult,
+        int node = 0
+    )
     {
         RuleIndex = ruleIndex;
         Kind = kind;
@@ -11,7 +19,11 @@ internal sealed class StxRuleHit
         Line = line;
         Column = column;
         TestResult = testResult;
+        Node = node;
     }
+
+    /// <summary>Gets the ordinal of the matched node in document order, shared by every hit of that node.</summary>
+    internal int Node { get; }
 
     /// <summary>Gets the index of the matching rule.</summary>
     internal int RuleIndex { get; }

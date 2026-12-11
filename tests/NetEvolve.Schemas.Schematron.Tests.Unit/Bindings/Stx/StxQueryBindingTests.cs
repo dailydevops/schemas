@@ -1,0 +1,101 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Stx;
+
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
+using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Seams;
+
+public class StxQueryBindingTests
+{
+    private static readonly QueryStaticScope Scope = new([], [], "file:///schema.sch", SchematronEdition.Iso2025);
+
+    [Test]
+    public async Task Binding_IsNamedStxAndRejectsXsltInstructions(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var binding = new StxQueryBinding();
+
+        await Assert.That(binding.Name).IsEqualTo("stx");
+        await Assert.That(binding.AllowsXsltInstructions).IsFalse();
+    }
+
+    [Test]
+    public async Task TryCompile_BooleanTest_Compiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = new StxQueryBinding().TryCompile("@x = '1'", QueryExpressionKind.Boolean, Scope, out var e, out _);
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(e).IsTypeOf<StxQueryExpression>();
+    }
+
+    [Test]
+    public async Task TryCompile_UnsupportedTest_ReportsTheParserProblem(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = new StxQueryBinding().TryCompile("(", QueryExpressionKind.Boolean, Scope, out _, out var problem);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+    }
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    public async Task TryCompile_ExpressionThatNeedsTheDocumentModel_IsNotStreamable(
+        int kind,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = new StxQueryBinding().TryCompile("@x", (QueryExpressionKind)kind, Scope, out _, out var problem);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+        await Assert.That(problem.Message).Contains("not streamable");
+    }
+
+    [Test]
+    public async Task BeginRun_HasNoDocumentModelRun(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var binding = new StxQueryBinding();
+        var resources = new QueryResources(DenyAllResourceResolver.Instance);
+
+        await Assert.That(() => binding.BeginRun(resources, CancellationToken.None)).Throws<NotSupportedException>();
+    }
+
+    [Test]
+    public async Task ContextCompiler_StreamablePattern_Compiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = StxContextCompiler.TryCompile("a/b", Scope, out var compiled, out _);
+
+        await Assert.That(ok).IsTrue();
+        await Assert.That(compiled).IsTypeOf<StxCompiledPattern>();
+    }
+
+    [Test]
+    public async Task ContextCompiler_UnsupportedPattern_ReportsTheParserProblem(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ok = StxContextCompiler.TryCompile("a[", Scope, out _, out var problem);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
+    }
+
+    [Test]
+    public async Task ContextCompiler_NullScope_Throws(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert
+            .That(() => StxContextCompiler.TryCompile("a", null!, out _, out _))
+            .Throws<ArgumentNullException>();
+    }
+}
