@@ -270,6 +270,21 @@ internal sealed partial class XmlParser
         var local = name.Slice(colon + 1);
         var open = _stack[_depth - 1];
         _endTagPosition = position;
+        // Raw text of the open element's parts: equal text means a match without hashing; a mismatch falls through to the
+        // symbol comparison below, which stays the reference for the error path.
+        if (
+            _names!.TryGetString(open.Local, out var openLocal)
+            && local.SequenceEqual(openLocal.AsSpan())
+            && (
+                colon < 0
+                    ? open.Prefix.IsEmpty
+                    : _names.TryGetString(open.Prefix, out var openPrefix) && prefix.SequenceEqual(openPrefix.AsSpan())
+            )
+        )
+        {
+            return true;
+        }
+
         return (
                 _names!.TryGet(prefix, out var prefixSymbol)
                 && _names.TryGet(local, out var localSymbol)
