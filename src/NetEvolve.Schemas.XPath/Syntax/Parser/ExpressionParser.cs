@@ -123,6 +123,7 @@ internal ref partial struct ExpressionParser
     private Expression ParseExprSingle()
     {
         Enter();
+        var begin = _current.Span.Offset;
         var expression = _current.Kind switch
         {
             XPathTokenKind.For => ParseFor(),
@@ -131,6 +132,16 @@ internal ref partial struct ExpressionParser
             XPathTokenKind.If => ParseIf(),
             _ => ParseBinary(OrLevel),
         };
+
+        // XPath 4.0: C ?? T !! E is if (C) then T else E; the branches are ExprSingle, so the chain nests to the right.
+        if (_v40 && _current.Kind == XPathTokenKind.TernaryThen && expression is not IfExpression)
+        {
+            _ = Advance();
+            var then = ParseExprSingle();
+            Expect(XPathTokenKind.TernaryElse);
+            expression = new IfExpression(Span(begin), expression, then, ParseExprSingle());
+        }
+
         _depth--;
         return expression;
     }

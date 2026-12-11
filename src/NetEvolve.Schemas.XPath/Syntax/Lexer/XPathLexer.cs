@@ -353,6 +353,11 @@ internal ref struct XPathLexer
             case '$':
                 return Emit(XPathTokenKind.Dollar, start, 1, false);
             case '?':
+                if (_v40 && !_inType && Peek(start + 1) == '?')
+                {
+                    return Emit(XPathTokenKind.TernaryThen, start, 2, false);
+                }
+
                 // Outside a sequence type, a "?" of XPath 3.1 starts a lookup: the next token is its key specifier.
                 _lookupKey = _v31 && !_inType;
                 return Emit(XPathTokenKind.Question, start, 1, true);
@@ -405,6 +410,8 @@ internal ref struct XPathLexer
                 return Emit(XPathTokenKind.ColonEqual, start, 2, false);
             case ':' when _v31:
                 return Emit(XPathTokenKind.Colon, start, 1, false);
+            case '!' when _v40 && Peek(start + 1) == '!':
+                return Emit(XPathTokenKind.TernaryElse, start, 2, false);
             case '!' when _v30:
                 return Emit(XPathTokenKind.Bang, start, 1, false);
             case '#' when _v30:
