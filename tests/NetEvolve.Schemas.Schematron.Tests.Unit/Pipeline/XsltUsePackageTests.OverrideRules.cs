@@ -297,7 +297,7 @@ public partial class XsltUsePackageTests
     [Test]
     public async Task OverrideRule_BeyondThePlacementLimit_IsRefused()
     {
-        var outputs = string.Concat(Enumerable.Repeat("<xsl:output/>", 999_996));
+        var outputs = string.Concat(Enumerable.Repeat("<xsl:output/>", 999_997));
 
         await Assert.That(Build("true()", Use(Lib), ModeLib(extra: outputs))).IsNotNull();
         await AssertFailsWith(
