@@ -214,4 +214,46 @@ public partial class XsltUsePackageTests
             Fail("true()", Own(Rule("O")) + Use(Lib), ModeLib()),
             SchematronDiagnosticCodes.XsltUnsupported
         );
+
+    private const string Via = "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>";
+
+    private static string NamedRule(string content, string attributes = InM) =>
+        Override($"<xsl:template name=\"f:tpl\" match=\"a\"{attributes}>{content}</xsl:template>");
+
+    private static (string, string, string) NamedLib() =>
+        ModeLib(extra: "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>");
+
+    [Test]
+    public async Task OverrideNamedRule_ReplacesTheNamedTemplate() =>
+        await AssertPasses(Build("string(f:via()) = 'O'", Use(Lib, "*", NamedRule("O")) + Via, NamedLib()));
+
+    [Test]
+    public async Task OverrideNamedRule_AlsoAddsTheRuleToThePublicMode() =>
+        await AssertPasses(Build("f:own(.) = 'O'", Use(Lib, "*", NamedRule("O")) + Apply("own", InM), NamedLib()));
+
+    [Test]
+    public async Task OverrideNamedRule_WithoutAMode_IsXTSE3440() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O", "")) + Via, NamedLib()),
+            SchematronDiagnosticCodes.AttributeInvalid,
+            "XTSE3440"
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_InAPrivateMode_IsAnError() =>
+        await AssertFailsWith(
+            Fail(
+                "true()",
+                Use(Lib, "*", NamedRule("O")) + Via,
+                ModeLib("private", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            ),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_OfAnUnknownTemplate_IsAnError() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O")) + Via, ModeLib()),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
 }

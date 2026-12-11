@@ -32,7 +32,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
-/// A template rule (<c>match</c>, no <c>name</c>) in an <c>xsl:override</c> is added to every public mode it names, which must all belong to one package, at a higher precedence than its rules.
+/// A template rule (<c>match</c>, with or without a <c>name</c> that also overrides the named template) in an <c>xsl:override</c> is added to every public mode it names, which must all belong to one package, at a higher precedence than its rules.
 /// A function, named template, variable, parameter, or attribute set with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template (with or without a match pattern), a variable, a parameter,
@@ -267,13 +267,20 @@ internal sealed partial class XsltModuleLinker
             return ApplyRuleOverride(item, accepted, systemId, level);
         }
 
-        if (KindOf(item) is not { } kind || IsNamedMatchTemplate(item))
+        if (KindOf(item) is not { } kind)
         {
             return ReportUnsupported(
                 item,
                 systemId,
                 "An xsl:override may only hold xsl:function, named xsl:template, xsl:variable, xsl:param, and xsl:attribute-set declarations in this version."
             );
+        }
+
+        // A named template with a match pattern is the component and a rule of its mode at once: the mode must be a public mode of the same package.
+        string? ruleOwner = null;
+        if (IsNamedMatchTemplate(item) && !TryResolveRuleMode(item, accepted, systemId, out ruleOwner))
+        {
+            return false;
         }
 
         if (!TryReadComponent(item, kind, out var signature))
@@ -328,6 +335,15 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
+        if (ruleOwner is not null && ruleOwner != target.Owner)
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                "A named template with a match pattern in an xsl:override whose mode comes from another package than the template is not supported."
+            );
+        }
+
         if (!done.Add(key))
         {
             Report(
@@ -366,6 +382,30 @@ internal sealed partial class XsltModuleLinker
     // so it wins over the rules of the package, and xsl:next-match reaches them (XSLT 3.0 3.5.4, #2344).
     private bool ApplyRuleOverride(XPathNode item, List<AcceptedComponent> accepted, string? systemId, Level level)
     {
+        if (!TryResolveRuleMode(item, accepted, systemId, out var owner) || owner is null)
+        {
+            return false;
+        }
+
+        if (_placements.Count >= MaxPlacements)
+        {
+            ReportPlacementLimit(item, systemId);
+            return false;
+        }
+
+        _ = _overridden.Add(owner);
+        _placements.Add(new Placement(item, systemId, level, owner));
+        return true;
+    }
+
+    private bool TryResolveRuleMode(
+        XPathNode item,
+        List<AcceptedComponent> accepted,
+        string? systemId,
+        out string? owner
+    )
+    {
+        owner = null;
         var tokens = XsltElementReader.TryGetAttribute(item, "mode", out var written)
             ? written.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
             : [];
@@ -392,7 +432,6 @@ internal sealed partial class XsltModuleLinker
         }
 
         // Every named mode must be a public mode of the package; the rule is placed once, so all of them must belong to one owner.
-        string? owner = null;
         foreach (var token in tokens)
         {
             AcceptedComponent? target = null;
@@ -425,14 +464,6 @@ internal sealed partial class XsltModuleLinker
             owner = target.Owner;
         }
 
-        if (_placements.Count >= MaxPlacements)
-        {
-            ReportPlacementLimit(item, systemId);
-            return false;
-        }
-
-        _ = _overridden.Add(owner!);
-        _placements.Add(new Placement(item, systemId, level, owner!));
         return true;
     }
 
