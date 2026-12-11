@@ -369,6 +369,11 @@ internal ref partial struct ExpressionParser
     private InlineFunctionExpression ParseInlineFunction()
     {
         var start = Advance().Span.Offset;
+        if (_v40 && _current.Kind == XPathTokenKind.LeftBrace)
+        {
+            return ParseFocusFunction(start);
+        }
+
         Expect(XPathTokenKind.LeftParen);
         List<FunctionParameter> parameters = [];
         if (_current.Kind != XPathTokenKind.RightParen)
@@ -395,6 +400,27 @@ internal ref partial struct ExpressionParser
                 : ParseExpr();
         Expect(XPathTokenKind.RightBrace);
         return new InlineFunctionExpression(Span(start), parameters, returnType, body);
+    }
+
+    // XPath 4.0 focus function: function { E } is function($Z as item()*) as item()* { $Z -> (E) }, with $Z a name nobody can write.
+    // ponytail: the parameter is item() and the body $Z ! (E), exact for one item; the context value is a single item in this engine, so a longer argument raises XPTY0004.
+    private InlineFunctionExpression ParseFocusFunction(int start)
+    {
+        var bodyStart = _current.Span.Offset;
+        _ = Advance();
+        var body = _current.Kind == XPathTokenKind.RightBrace ? null : ParseExpr();
+        Expect(XPathTokenKind.RightBrace);
+        var span = Span(start);
+        var name = new QualifiedName(span, null, "focus argument");
+        Expression mapped = body is null
+            ? new ParenthesizedExpression(Span(bodyStart), null)
+            : new SimpleMapExpression(span, new VariableReference(span, name), body);
+        var parameter = new FunctionParameter(
+            span,
+            name,
+            new SequenceType(span, new AnyItemType(span), Occurrence.ExactlyOne)
+        );
+        return new InlineFunctionExpression(span, [parameter], null, mapped);
     }
 
     // [48] ArgumentList; in 3.0 an argument may be the placeholder "?".
