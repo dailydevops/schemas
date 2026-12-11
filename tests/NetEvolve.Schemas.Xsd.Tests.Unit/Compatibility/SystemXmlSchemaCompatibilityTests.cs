@@ -1091,6 +1091,75 @@ public class SystemXmlSchemaCompatibilityTests
         await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
     }
 
+    private sealed class StringResolver(string content) : XmlResolver
+    {
+        public override object? GetEntity(Uri absoluteUri, string? role, Type? ofObjectToReturn) =>
+            new MemoryStream(Encoding.UTF8.GetBytes(content));
+    }
+
+    [Test]
+    [Arguments("<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element")]
+    public async Task MalformedSchemaLocationHint_DefaultRejects_SwitchAndBaselineAccept(
+        string hinted,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="e" type="xs:string"/>
+            </xs:schema>
+            """;
+        const string Instance =
+            "<a:r xmlns:a=\"urn:a\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"urn:a a.xsd\"/>";
+
+        bool Valid(XsdSystemXmlSchemaDeviations deviations, string document = Instance) =>
+            SchemaValidator
+                .ForXsd()
+                .WithVersion(XsdVersion.V10)
+                .WithSystemXmlSchemaCompatibility(deviations)
+                .WithSchemaLocationHints(true)
+                .WithResolver(new MapResolver().Add("file:///a.xsd", hinted))
+                .AddSchema(Schema.AsMemory())
+                .Build()
+                .Validate(document.AsSpan(), "file:///i.xml", cancellationToken)
+                .IsValid;
+
+        var errors = new List<string>();
+        var set = new XmlSchemaSet();
+        using (var xsd = XmlReader.Create(new StringReader(Schema)))
+        {
+            _ = set.Add(null, xsd);
+        }
+
+        var settings = new XmlReaderSettings
+        {
+            ValidationType = ValidationType.Schema,
+            Schemas = set,
+            XmlResolver = new StringResolver(hinted),
+        };
+        settings.ValidationFlags |= XmlSchemaValidationFlags.ProcessSchemaLocation;
+        settings.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var xml = XmlReader.Create(new StringReader(Instance), settings, "file:///i.xml");
+#pragma warning disable CA1849, VSTHRD103
+        while (xml.Read()) { }
+#pragma warning restore CA1849, VSTHRD103
+
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.None)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration)).IsFalse();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint)).IsTrue();
+        await Assert
+            .That(Valid(XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint, "<a:r xmlns:a=\"urn:a\"/>"))
+            .IsFalse();
+        await Assert.That(errors).IsEmpty().Because(string.Join(" | ", errors));
+    }
+
     [Test]
     [Arguments("length", 3, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
     [Arguments("minLength", 9, "<e xmlns:p=\"urn:t\">p:a</e>")]
