@@ -130,10 +130,58 @@ public partial class XsltUsePackageTests
             SchematronDiagnosticCodes.AttributeInvalid
         );
 
+    private const string InN = " mode=\"n\"";
+
+    private static (string, string, string) TwoModeLib(string visibilityN = "public") =>
+        (
+            Lib,
+            "1.0",
+            Mode("m", "public")
+                + Mode("n", visibilityN)
+                + Text("P", mode: InM)
+                + Text("Q", mode: InN)
+                + Apply("pub", InM)
+        );
+
     [Test]
-    public async Task OverrideRule_InSeveralModes_IsUnsupported() =>
+    public async Task OverrideRule_InSeveralPublicModes_IsAddedToEach() =>
+        await AssertPasses(
+            Build(
+                "f:own(.) = 'O' and f:own2(.) = 'O'",
+                Use(Lib, "*", Rule("O", " mode=\"m n\"")) + Apply("own", InM) + Apply("own2", InN),
+                TwoModeLib()
+            )
+        );
+
+    [Test]
+    public async Task OverrideRule_InSeveralModes_OneOfThemPrivate_IsAnError() =>
+        await AssertFailsWith(
+            Fail("true()", Own(Rule("O", " mode=\"m n\"")), TwoModeLib("private")),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideRule_InSeveralModes_OneOfThemUndeclared_IsAnError() =>
         await AssertFailsWith(
             Fail("true()", Own(Rule("O", " mode=\"m n\"")), ModeLib()),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideRule_InModesOfDifferentPackages_IsUnsupported() =>
+        await AssertFailsWith(
+            Fail(
+                "true()",
+                Use("urn:pkg:outer", "*", Rule("O", " mode=\"m n\"")),
+                ModeLib(),
+                (
+                    "urn:pkg:outer",
+                    "1.0",
+                    Use(Lib)
+                        + "<xsl:expose component=\"mode\" names=\"m\" visibility=\"public\"/>"
+                        + Mode("n", "public")
+                )
+            ),
             SchematronDiagnosticCodes.XsltUnsupported
         );
 
