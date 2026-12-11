@@ -1,80 +1,80 @@
 [
   {
     "name": "CiiCompilationBenchmarks.CompileCii",
-    "meanNs": 6797437,
-    "allocatedBytes": 8162093,
-    "baselineRatio": 2.1
+    "meanNs": 5262974,
+    "allocatedBytes": 3674085,
+    "baselineRatio": 1.2
   },
   {
     "name": "CiiValidationBenchmarks.ValidateSpan",
-    "meanNs": 537714,
+    "meanNs": 307394,
     "allocatedBytes": 31391,
-    "baselineRatio": 4.9
+    "baselineRatio": 2.02
   },
   {
     "name": "CiiValidationBenchmarks.ValidateStream",
-    "meanNs": 487913,
+    "meanNs": 308861,
     "allocatedBytes": 31496,
-    "baselineRatio": 4.5
+    "baselineRatio": 1.97
   },
   {
     "name": "IdentityConstraintValidationBenchmarks.ValidateSpan",
-    "meanNs": 12267,
-    "allocatedBytes": 16480,
+    "meanNs": 8914,
+    "allocatedBytes": 16283,
     "baselineRatio": 1.4
   },
   {
     "name": "IdentityConstraintValidationBenchmarks.ValidateStream",
-    "meanNs": 12139,
-    "allocatedBytes": 16584,
+    "meanNs": 8931,
+    "allocatedBytes": 16390,
     "baselineRatio": 1.4
   },
   {
     "name": "LargeValidation10000Benchmarks.ValidateSpan",
-    "meanNs": 350190772,
-    "allocatedBytes": 46557,
-    "baselineRatio": 3.8
+    "meanNs": 228133522,
+    "allocatedBytes": 45510,
+    "baselineRatio": 1.83
   },
   {
     "name": "LargeValidation10000Benchmarks.ValidateStreamIncremental",
-    "meanNs": 396000000,
+    "meanNs": 229647450,
     "allocatedBytes": 45035,
-    "baselineRatio": 4.3
+    "baselineRatio": 1.84
   },
   {
     "name": "LargeValidation10000Benchmarks.ValidateStream",
-    "meanNs": 353623981,
-    "allocatedBytes": 46662,
-    "baselineRatio": 3.8
+    "meanNs": 233594051,
+    "allocatedBytes": 45617,
+    "baselineRatio": 1.89
   },
   {
     "name": "LargeValidation1000Benchmarks.ValidateSpan",
-    "meanNs": 34891684,
-    "allocatedBytes": 46557,
-    "baselineRatio": 3.9
+    "meanNs": 22443061,
+    "allocatedBytes": 45510,
+    "baselineRatio": 1.95
   },
   {
     "name": "LargeValidation1000Benchmarks.ValidateStream",
-    "meanNs": 36092690,
-    "allocatedBytes": 46665,
-    "baselineRatio": 4.1
+    "meanNs": 23147198,
+    "allocatedBytes": 45617,
+    "baselineRatio": 2.0
   },
   {
     "name": "UblCompilationBenchmarks.CompileUbl",
-    "meanNs": 71173436,
-    "allocatedBytes": 33320041,
-    "baselineRatio": 2.4
+    "meanNs": 38749788,
+    "allocatedBytes": 11371383,
+    "baselineRatio": 1.08
   },
   {
     "name": "UblValidationBenchmarks.ValidateSpan",
-    "meanNs": 418328,
-    "allocatedBytes": 46557,
-    "baselineRatio": 3.8
+    "meanNs": 299479,
+    "allocatedBytes": 45510,
+    "baselineRatio": 2.19
   },
   {
     "name": "UblValidationBenchmarks.ValidateStream",
-    "meanNs": 428728,
-    "allocatedBytes": 46662,
-    "baselineRatio": 3.9
+    "meanNs": 298847,
+    "allocatedBytes": 45617,
+    "baselineRatio": 2.19
   }
 ]
