@@ -32,7 +32,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
-/// A template rule (<c>match</c>, no <c>name</c>) in an <c>xsl:override</c> is added to a public mode of the package at a higher precedence than its rules.
+/// A template rule (<c>match</c>, no <c>name</c>) in an <c>xsl:override</c> is added to every public mode it names, which must all belong to one package, at a higher precedence than its rules.
 /// A function, named template, variable, parameter, or attribute set with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template (with or without a match pattern), a variable, a parameter,
@@ -380,15 +380,6 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
-        if (tokens.Length > 1)
-        {
-            return ReportUnsupported(
-                item,
-                systemId,
-                "A template rule in an xsl:override that names more than one mode is not supported."
-            );
-        }
-
         if (ContainsApplyImports(item))
         {
             Report(
@@ -400,22 +391,38 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
-        AcceptedComponent? target = null;
-        if (XsltTemplateNames.TryExpand(item, tokens[0], _namespaces, out var name, out _, out _))
+        // Every named mode must be a public mode of the package; the rule is placed once, so all of them must belong to one owner.
+        string? owner = null;
+        foreach (var token in tokens)
         {
-            var key = XsltPackageComponent.KeyOf(XsltComponentKind.Mode, name, 0);
-            target = accepted.Find(c => c.Key == key);
-        }
+            AcceptedComponent? target = null;
+            if (XsltTemplateNames.TryExpand(item, token, _namespaces, out var name, out _, out _))
+            {
+                var key = XsltPackageComponent.KeyOf(XsltComponentKind.Mode, name, 0);
+                target = accepted.Find(c => c.Key == key);
+            }
 
-        if (target is null || target.Visibility != XsltVisibility.Public)
-        {
-            Report(
-                SchematronDiagnosticCodes.AttributeInvalid,
-                $"The mode '{tokens[0]}' of the overriding template rule is not a public mode that the package makes visible.",
-                item,
-                systemId
-            );
-            return false;
+            if (target is null || target.Visibility != XsltVisibility.Public)
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The mode '{token}' of the overriding template rule is not a public mode that the package makes visible.",
+                    item,
+                    systemId
+                );
+                return false;
+            }
+
+            if (owner is not null && !string.Equals(owner, target.Owner, StringComparison.Ordinal))
+            {
+                return ReportUnsupported(
+                    item,
+                    systemId,
+                    "A template rule in an xsl:override that names modes of different packages is not supported."
+                );
+            }
+
+            owner = target.Owner;
         }
 
         if (_placements.Count >= MaxPlacements)
@@ -424,8 +431,8 @@ internal sealed partial class XsltModuleLinker
             return false;
         }
 
-        _ = _overridden.Add(target.Owner);
-        _placements.Add(new Placement(item, systemId, level, target.Owner));
+        _ = _overridden.Add(owner!);
+        _placements.Add(new Placement(item, systemId, level, owner!));
         return true;
     }
 
