@@ -293,4 +293,16 @@ public partial class XsltUsePackageTests
             ),
             SchematronDiagnosticCodes.XsltUnsupported
         );
+
+    [Test]
+    public async Task OverrideRule_BeyondThePlacementLimit_IsRefused()
+    {
+        var outputs = string.Concat(Enumerable.Repeat("<xsl:output/>", 999_996));
+
+        await Assert.That(Build("true()", Use(Lib), ModeLib(extra: outputs))).IsNotNull();
+        await AssertFailsWith(
+            Fail("true()", Own(Rule("O")), ModeLib(extra: outputs)),
+            CoreDiagnosticCodes.ExternalResourceLimitExceeded
+        );
+    }
 }
