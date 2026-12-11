@@ -27,12 +27,20 @@ internal static class Delta3Harness
 
     internal static XdmSequence Call(string local, params XdmSequence[] arguments) => CallCore(local, null, arguments);
 
+    internal static XdmSequence Call(string local, XPathVersion version, params XdmSequence[] arguments) =>
+        CallCore(local, null, arguments, version);
+
     internal static XdmSequence CallWithContextItem(string local, XdmItem item, params XdmSequence[] arguments) =>
         CallCore(local, item, arguments);
 
-    private static XdmSequence CallCore(string local, XdmItem? contextItem, XdmSequence[] arguments)
+    private static XdmSequence CallCore(
+        string local,
+        XdmItem? contextItem,
+        XdmSequence[] arguments,
+        XPathVersion version = XPathVersion.V31
+    )
     {
-        if (!TryResolve(local, arguments.Length, out var function, XPathVersion.V31))
+        if (!TryResolve(local, arguments.Length, out var function, version))
         {
             throw new InvalidOperationException($"fn:{local}#{arguments.Length} is not registered.");
         }

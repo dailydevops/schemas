@@ -18,6 +18,12 @@ public enum XPathVersionMask
     /// <summary>XPath 3.1.</summary>
     V31 = 4,
 
+    /// <summary>XPath 4.0.</summary>
+    V40 = 8,
+
+    /// <summary>XPath 4.0 and every later version.</summary>
+    V40AndLater = V40,
+
     /// <summary>Every version.</summary>
-    All = V20 | V30 | V31,
+    All = V20 | V30 | V31 | V40,
 }
