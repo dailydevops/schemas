@@ -28,8 +28,10 @@ public class W3cCanonicalizationTests
             canonicalization: method,
             inclusiveNamespacePrefixes: inclusivePrefixes
         );
-        using var writer = new XmlWriter(buffer, table, options);
-        script(writer, table);
+        using (var writer = new XmlWriter(buffer, table, options))
+        {
+            script(writer, table);
+        }
 
         return new UTF8Encoding(false).GetString(buffer.WrittenSpan);
     }
@@ -105,14 +107,18 @@ public class W3cCanonicalizationTests
     {
         var table = NewTable();
         var buffer = new ArrayBufferWriter<byte>();
-        using var writer = new XmlWriter(
-            buffer,
-            table,
-            new XmlWriterOptions(encoding: XmlWriterEncoding.Utf16, canonicalization: Inclusive)
-        );
-        writer.Start("a");
-        writer.Text("é", XmlTextKind.Text);
-        writer.End("a");
+        using (
+            var writer = new XmlWriter(
+                buffer,
+                table,
+                new XmlWriterOptions(encoding: XmlWriterEncoding.Utf16, canonicalization: Inclusive)
+            )
+        )
+        {
+            writer.Start("a");
+            writer.Text("é", XmlTextKind.Text);
+            writer.End("a");
+        }
 
         await Assert.That(buffer.WrittenSpan.ToArray()).IsEquivalentTo(Encoding.UTF8.GetBytes("<a>é</a>"));
     }

@@ -24,7 +24,7 @@ using NetEvolve.Schemas.Xml.Text.CharClasses;
 /// </para>
 /// <para>
 /// Limitations: XML 1.0 and, with a 1.1 declaration, XML 1.1 (see below); output encodings are UTF-8 and UTF-16 little endian (with a byte order mark written by
-/// <see cref="StartDocument"/>). The stream path buffers in memory and writes only in <see cref="FlushAsync"/>; the
+/// <see cref="StartDocument"/>). The writer encodes into the destination only at <see cref="EndDocument"/>, <see cref="FlushAsync"/> or <see cref="Dispose"/>. The stream path buffers in memory and writes only in <see cref="FlushAsync"/>; the
 /// stream itself is neither flushed nor closed. The writer does not check that a document type declaration names the
 /// root element, and it does not check namespace-reserved URIs other than the <c>xml</c> and <c>xmlns</c> prefixes.
 /// </para>
@@ -152,11 +152,16 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
     /// <inheritdoc />
     public XmlNameTable Names => _names;
 
-    /// <summary>Writes the bytes buffered since the last call to the stream with one asynchronous write; it does nothing for buffer writer output.</summary>
+    /// <summary>Encodes the pending output into the destination and, for a stream, writes the bytes buffered since the last call with one asynchronous write.</summary>
+    /// <remarks>Bytes are guaranteed to be visible in the destination only after <see cref="EndDocument"/>, this method or <see cref="Dispose"/>.</remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the stream has accepted the bytes.</returns>
-    public Task FlushAsync(CancellationToken cancellationToken = default) =>
-        _stream is null ? Task.CompletedTask : _stream.FlushAsync(cancellationToken);
+    public Task FlushAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Flush();
+        return _stream is null ? Task.CompletedTask : _stream.FlushAsync(cancellationToken);
+    }
 
     /// <inheritdoc />
     public void StartDocument(in XmlDeclaration declaration)
@@ -182,7 +187,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         if (_omitDeclaration || !hasDeclaration)
         {
-            Emit();
             return;
         }
 
@@ -200,7 +204,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         Put("?>");
-        Emit();
     }
 
     /// <inheritdoc />
@@ -215,6 +218,8 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         {
             throw Error(XmlErrorCodes.XML0012);
         }
+
+        Flush();
     }
 
     /// <inheritdoc />
@@ -228,7 +233,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         ValidateName(name);
         CloseTag();
-        Emit();
         _rootSeen = true;
         _pending = name;
         _inTag = true;
@@ -331,7 +335,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         Push(_pending, mark, renderMark);
         _inTag = false;
         _tagOpen = true;
-        Emit();
     }
 
     /// <inheritdoc />
@@ -356,7 +359,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         {
             _tagOpen = false;
             Put("/>");
-            Emit();
             return;
         }
 
@@ -364,7 +366,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         Put("</");
         PutName(top);
         Put('>');
-        Emit();
     }
 
     /// <inheritdoc />
@@ -397,8 +398,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         {
             PutEscaped(text, attribute: false);
         }
-
-        Emit();
     }
 
     /// <inheritdoc />
@@ -422,7 +421,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         Put(text);
         Put("-->");
         PutLineFeedAfter();
-        Emit();
     }
 
     /// <inheritdoc />
@@ -458,7 +456,6 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         Put("?>");
         PutLineFeedAfter();
-        Emit();
     }
 
     /// <inheritdoc />
@@ -491,13 +488,17 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         _doctypeSeen = true;
         _started = true;
         WriteDoctype(doctype);
-        Emit();
     }
 
     /// <summary>Releases the buffers of the writer.</summary>
     public void Dispose()
     {
         _chars.Dispose();
+        if (_adapter is { IsDisposed: false })
+        {
+            _adapter.Flush();
+        }
+
         _adapter?.Dispose();
         _stream?.Dispose();
         if (_symbolFlags.Length > 0)
@@ -507,7 +508,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
     }
 
-    private void Emit() => _adapter?.Flush();
+    private void Flush() => _adapter?.Flush();
 
     private static bool HasBothQuotes(ReadOnlySpan<char> text) => text.IndexOf('"') >= 0 && text.IndexOf('\'') >= 0;
 
