@@ -753,19 +753,6 @@ internal sealed partial class XsltModuleLinker
         }
 
         var isVariable = kind == XsltComponentKind.Variable;
-        if (
-            isVariable
-            && XsltElementReader.IsXslt(item.Node, "param")
-            && XsltElementReader.TryGetAttribute(item, "required", out var required)
-            && required.Trim() is "yes" or "true" or "1"
-        )
-        {
-            return ReportUnsupported(
-                item,
-                systemId,
-                "A required xsl:param in a used package is not supported: the caller of the package has no way to give it a value."
-            );
-        }
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
         var isAbstract = visibility == XsltVisibility.Abstract;

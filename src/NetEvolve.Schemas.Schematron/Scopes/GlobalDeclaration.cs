@@ -20,13 +20,15 @@ internal sealed class GlobalDeclaration
         object? contentSource = null,
         string? baseUri = null,
         string? visibleName = null,
-        IReadOnlyDictionary<string, string>? view = null
+        IReadOnlyDictionary<string, string>? view = null,
+        string? parameterName = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
 
         Name = name;
         VisibleName = visibleName ?? name;
+        ParameterName = parameterName ?? name;
         View = view;
         Value = value;
         DeclaredType = declaredType;
@@ -36,6 +38,9 @@ internal sealed class GlobalDeclaration
         ContentSource = contentSource;
         BaseUri = baseUri;
     }
+
+    /// <summary>Gets the name under which the caller gives a value to a parameter; it differs from <see cref="Name"/> for a parameter of a used package (#2344).</summary>
+    internal string ParameterName { get; }
 
     /// <summary>Gets the base URI of the declaration, <see langword="null"/> for the system identifier of the schema (#1499).</summary>
     internal string? BaseUri { get; }

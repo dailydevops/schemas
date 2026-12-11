@@ -309,7 +309,7 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
         // A global xsl:param takes a caller value too (#795).
         foreach (var global in globals?.Declarations ?? [])
         {
-            if (global.IsParameter && string.Equals(global.Name, name, StringComparison.Ordinal))
+            if (global.IsParameter && string.Equals(global.ParameterName, name, StringComparison.Ordinal))
             {
                 return true;
             }

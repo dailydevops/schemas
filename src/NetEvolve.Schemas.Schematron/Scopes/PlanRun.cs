@@ -278,7 +278,8 @@ internal sealed class PlanRun
                         global.DeclaredType,
                         null,
                         global.IsParameter,
-                        hasGlobalContent: global.ContentSource is not null
+                        hasGlobalContent: global.ContentSource is not null,
+                        parameterName: global.ParameterName
                     )
                 );
             }
