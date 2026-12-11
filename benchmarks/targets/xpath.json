@@ -24,9 +24,9 @@
   },
   {
     "name": "XPathComparisonBenchmarks.EvaluateComparisons",
-    "meanNs": 116743.5,
-    "allocatedBytes": 8904,
-    "baselineRatio": 4.6
+    "meanNs": 42327,
+    "allocatedBytes": 5834,
+    "baselineRatio": 1.84
   },
   {
     "name": "XPathComparisonExtendedBenchmarks.EvaluateExtended",
@@ -65,9 +65,9 @@
   },
   {
     "name": "XPathCompileBenchmarks.CompileCompatible",
-    "meanNs": 15345.8,
-    "allocatedBytes": 20976,
-    "baselineRatio": 3.7
+    "meanNs": 10665,
+    "allocatedBytes": 16967,
+    "baselineRatio": 3.06
   },
   {
     "name": "XPathCompileExtendedBenchmarks.CompileExtended",
@@ -86,9 +86,9 @@
   },
   {
     "name": "XPathPredicateBenchmarks.EvaluatePredicates",
-    "meanNs": 356024.4,
-    "allocatedBytes": 8226,
-    "baselineRatio": 8.3
+    "meanNs": 52800,
+    "allocatedBytes": 3362,
+    "baselineRatio": 1.34
   },
   {
     "name": "XPathPositionalRangeBenchmarks.EvaluatePositionalRanges",
