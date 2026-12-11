@@ -223,7 +223,14 @@ internal sealed class SimpleTypeBuilder : IComponentBuilder
             node.Location,
             final,
             parent,
-            FacetFactory.Create(step, facts, _context.Version, check.CompiledPattern, _context.PatternLimits),
+            FacetFactory.Create(
+                step,
+                facts,
+                _context.Version,
+                check.CompiledPattern,
+                _context.PatternLimits,
+                (_context.Deviations & XsdSystemXmlSchemaDeviations.EnumerateUnprefixedQNameWithoutNamespace) != 0
+            ),
             _context.Reporter,
             StatesEnumeration(step)
         );

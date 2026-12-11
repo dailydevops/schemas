@@ -55,13 +55,15 @@ internal static class FacetFactory
     /// <param name="version">The XSD version.</param>
     /// <param name="compiledPattern">The facet that the check compiled from the only pattern of the step, or <see langword="null"/>.</param>
     /// <param name="patternLimits">The limits of the pattern parser, or <see langword="null"/> for the default.</param>
+    /// <param name="unprefixedQNameWithoutNamespace">Whether an unprefixed name of a QName or NOTATION enumeration is in no namespace (switch <c>EnumerateUnprefixedQNameWithoutNamespace</c>).</param>
     /// <returns>The facets in document order, the patterns of the step combined into one facet at the first pattern.</returns>
     internal static IReadOnlyList<IFacet> Create(
         IReadOnlyList<FacetDeclaration> step,
         FacetBase? facts,
         XsdVersion version,
         PatternFacet? compiledPattern,
-        RegexLimits? patternLimits = null
+        RegexLimits? patternLimits = null,
+        bool unprefixedQNameWithoutNamespace = false
     )
     {
         ArgumentNullException.ThrowIfNull(step);
@@ -114,7 +116,8 @@ internal static class FacetFactory
                             facts.CoreSet(default).WhiteSpace.GetValueOrDefault(WhitespaceMode.Preserve)
                         )
                     )
-                : facts.Primitive is PrimitiveKind.QName or PrimitiveKind.Notation ? QNameEnumeration(enumerated)!
+                : facts.Primitive is PrimitiveKind.QName or PrimitiveKind.Notation
+                    ? QNameEnumeration(enumerated, unprefixedQNameWithoutNamespace)!
                 : Enumeration(enumeration, facts.Descriptor)!;
         }
 
@@ -277,12 +280,15 @@ internal static class FacetFactory
     }
 
     // The listed names are resolved with the namespace declarations in scope at their facet elements; a name that does not resolve is left out, the check has reported it where it can.
-    private static QNameEnumerationFacet? QNameEnumeration(List<FacetDeclaration> declarations)
+    private static QNameEnumerationFacet? QNameEnumeration(
+        List<FacetDeclaration> declarations,
+        bool unprefixedWithoutNamespace
+    )
     {
         var names = new List<XsdQName>(declarations.Count);
         foreach (var declaration in declarations)
         {
-            if (QNameLiteral.TryResolve(declaration, out var name))
+            if (QNameLiteral.TryResolve(declaration, out var name, unprefixedWithoutNamespace))
             {
                 names.Add(name);
             }
