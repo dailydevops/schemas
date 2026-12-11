@@ -19,13 +19,15 @@ internal sealed class VariableSlot
         IReadOnlyList<SchematronNode>? content = null,
         bool hasGlobalContent = false,
         string? baseUri = null,
-        QueryExpression? typeSource = null
+        QueryExpression? typeSource = null,
+        string? parameterName = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentOutOfRangeException.ThrowIfLessThan(slot, 0);
 
         Name = name;
+        ParameterName = parameterName ?? name;
         Slot = slot;
         Level = level;
         Location = location;
@@ -40,6 +42,9 @@ internal sealed class VariableSlot
     }
 
     internal string Name { get; }
+
+    /// <summary>Gets the name under which the caller gives a value to a parameter; it differs from <see cref="Name"/> for a parameter of a used package (#2344).</summary>
+    internal string ParameterName { get; }
 
     internal int Slot { get; }
 

@@ -51,7 +51,8 @@ internal sealed class XsltGlobalDeclaration : XsltExecutable
                 Declaration.ContentSource,
                 Declaration.BaseUri,
                 visible,
-                packages?.GlobalNamesOf(owner)
+                packages?.GlobalNamesOf(owner),
+                Declaration.ParameterName
             )
         );
     }

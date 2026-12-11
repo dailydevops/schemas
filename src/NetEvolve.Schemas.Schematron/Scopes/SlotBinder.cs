@@ -96,7 +96,7 @@ internal sealed class SlotBinder : ISlotBinder
         for (var i = 0; i < _plan.Globals.Count; i++)
         {
             var declaration = _plan.Globals[i];
-            if (declaration.IsParameter && string.Equals(declaration.Name, name, StringComparison.Ordinal))
+            if (declaration.IsParameter && string.Equals(declaration.ParameterName, name, StringComparison.Ordinal))
             {
                 _external[declaration.Slot] = value;
                 return true;
@@ -117,7 +117,7 @@ internal sealed class SlotBinder : ISlotBinder
         for (var i = 0; i < _plan.Globals.Count; i++)
         {
             var declaration = _plan.Globals[i];
-            if (declaration.IsParameter && string.Equals(declaration.Name, name, StringComparison.Ordinal))
+            if (declaration.IsParameter && string.Equals(declaration.ParameterName, name, StringComparison.Ordinal))
             {
                 _externalValues ??= new XdmSequence?[_plan.SlotCount];
                 _externalValues[declaration.Slot] = value.Materialize();

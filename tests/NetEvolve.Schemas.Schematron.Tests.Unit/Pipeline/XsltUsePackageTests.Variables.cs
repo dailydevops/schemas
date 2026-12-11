@@ -300,16 +300,4 @@ public partial class XsltUsePackageTests
                 (Mid, "1.0", Use(Lib) + ExposeVar("v", "abstract") + Fn("mid", "public", "f:pub($x)"))
             )
         );
-
-    [Test]
-    public async Task RequiredParameterInAPackage_IsUnsupported()
-    {
-        var failure = Fail(
-            "true()",
-            Use(Lib),
-            (Lib, "1.0", "<xsl:param name=\"p\" required=\"yes\" visibility=\"public\"/>")
-        );
-
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
-    }
 }

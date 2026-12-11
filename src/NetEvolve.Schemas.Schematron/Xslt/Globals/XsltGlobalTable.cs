@@ -59,7 +59,7 @@ internal sealed class XsltGlobalTable
         for (var i = 0; i < _declarations.Length; i++)
         {
             var declaration = _declarations[i];
-            if (!declaration.IsRequired || supplied.ContainsKey(declaration.Name))
+            if (!declaration.IsRequired || supplied.ContainsKey(declaration.ParameterName))
             {
                 continue;
             }
