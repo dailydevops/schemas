@@ -64,7 +64,9 @@ internal static class StxReaderEvaluator
                         );
                     }
 
-                    chain.Add(new StxNodeEvent(StxNodeKind.Element, Prefix(reader), reader.LocalName));
+                    chain.Add(
+                        new StxNodeEvent(StxNodeKind.Element, Prefix(reader), reader.LocalName, reader.NamespaceURI)
+                    );
                     var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
                     var attributeNodes =
                         new List<(StxNodeEvent Node, string Name, string Value, int Line, int Column, string Path)>();
@@ -96,7 +98,12 @@ internal static class StxReaderEvaluator
                             attributes[reader.Name] = reader.Value;
                             attributeNodes.Add(
                                 (
-                                    new StxNodeEvent(StxNodeKind.Attribute, Prefix(reader), reader.LocalName),
+                                    new StxNodeEvent(
+                                        StxNodeKind.Attribute,
+                                        Prefix(reader),
+                                        reader.LocalName,
+                                        reader.NamespaceURI
+                                    ),
                                     reader.Name,
                                     reader.Value,
                                     lineInfo?.LineNumber ?? 0,
