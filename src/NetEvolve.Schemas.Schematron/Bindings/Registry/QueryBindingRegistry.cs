@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
 using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
@@ -53,6 +54,7 @@ internal sealed class QueryBindingRegistry
     internal static QueryBindingRegistry Create(XPathQueryBinding.StaticContextExtension? extension) =>
         new([
             .. Registration.Create(extension),
+            new StxQueryBinding(),
             new XPathQueryBinding("xpath2", allowsXsltInstructions: false, extension: extension),
             new XPathQueryBinding(
                 "xpath3",

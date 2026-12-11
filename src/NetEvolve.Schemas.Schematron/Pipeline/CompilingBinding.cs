@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
 using NetEvolve.Schemas.Schematron.Bindings.Xslt1;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
@@ -64,6 +65,9 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
 
     /// <summary>Gets a value indicating whether the binding runs with XPath 1.0 compatibility (the XSLT 1.0 bindings).</summary>
     internal bool IsXPath10Compatible => _inner is XPath10QueryBinding;
+
+    /// <summary>Gets a value indicating whether the binding is <c>stx</c>: the instance is streamed, not read into a tree.</summary>
+    internal bool IsStreaming => _inner is StxQueryBinding;
 
     /// <summary>Gets the text of every expression that was compiled, in the order of compilation.</summary>
     internal IReadOnlyList<string> Texts => _texts;

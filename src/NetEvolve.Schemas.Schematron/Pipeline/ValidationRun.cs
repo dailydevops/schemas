@@ -319,7 +319,7 @@ internal static class ValidationRun
         return true;
     }
 
-    private static void Begin(CompiledProgram program, IssueMapper events, string? systemId)
+    internal static void Begin(CompiledProgram program, IssueMapper events, string? systemId)
     {
         var schema = program.Schema;
         var info = new SchematronRunInfo(
@@ -333,7 +333,7 @@ internal static class ValidationRun
         events.Begin(in info);
     }
 
-    private static void Fail(
+    internal static void Fail(
         ValidationIssueCollector collector,
         IssueMapper events,
         ValidationIssue failure,
@@ -353,7 +353,7 @@ internal static class ValidationRun
         events.Finish(new SchematronRunSummary(false, default));
     }
 
-    private static SchematronRunSummary NoActivePattern(IssueMapper events, string? systemId)
+    internal static SchematronRunSummary NoActivePattern(IssueMapper events, string? systemId)
     {
         var code = SchematronDiagnosticCodes.NoActivePattern.ToString();
         var error = new SchematronErrorEvent(

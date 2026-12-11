@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Patterns;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
@@ -120,6 +121,11 @@ internal sealed class PatternMatcher : IPatternMatcher
     {
         ArgumentNullException.ThrowIfNull(scope);
         compiled = null!;
+        if (string.Equals(_binding.Name, StxQueryBinding.BindingName, StringComparison.Ordinal))
+        {
+            return StxContextCompiler.TryCompile(pattern, scope, out compiled, out problem);
+        }
+
         var text = pattern.ToString();
         var locator = new PatternLocator(text, scope.BaseUri);
         if (!XPathParser.TryParse(pattern, out var tree, out var syntaxError))

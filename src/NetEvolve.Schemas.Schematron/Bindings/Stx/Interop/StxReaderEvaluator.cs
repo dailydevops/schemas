@@ -28,6 +28,7 @@ internal static class StxReaderEvaluator
         var counters = new List<int[]> { new int[KindCount] };
         var lineInfo = reader as IXmlLineInfo;
         var noAttributes = new Dictionary<string, string>();
+        var ordinal = 0;
 
         while (reader.Read())
         {
@@ -71,6 +72,7 @@ internal static class StxReaderEvaluator
                     foreach (
                         var hit in Fire(
                             rules,
+                            ++ordinal,
                             chain,
                             StxNodeKind.Element,
                             elementName,
@@ -93,6 +95,7 @@ internal static class StxReaderEvaluator
                         foreach (
                             var hit in Fire(
                                 rules,
+                                ++ordinal,
                                 chain,
                                 StxNodeKind.Attribute,
                                 name,
@@ -140,6 +143,7 @@ internal static class StxReaderEvaluator
                     foreach (
                         var hit in Fire(
                             rules,
+                            ++ordinal,
                             chain,
                             kind,
                             target,
@@ -169,6 +173,7 @@ internal static class StxReaderEvaluator
 
     private static IEnumerable<StxRuleHit> Fire(
         IReadOnlyList<StxRule> rules,
+        int node,
         List<StxNodeEvent> chain,
         StxNodeKind kind,
         string name,
@@ -194,7 +199,7 @@ internal static class StxReaderEvaluator
                 result = test.EvaluateBoolean(context);
             }
 
-            yield return new StxRuleHit(i, kind, name, line, column, result);
+            yield return new StxRuleHit(i, kind, name, line, column, result, node);
         }
     }
 }
