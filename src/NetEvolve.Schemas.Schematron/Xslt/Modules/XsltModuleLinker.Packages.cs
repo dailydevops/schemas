@@ -902,6 +902,23 @@ internal sealed partial class XsltModuleLinker
                 );
             }
 
+            // XSLT 3.0 10.2.2: every declaration that makes up one attribute set of a package carries the same visibility.
+            // An absent attribute counts as private; an explicit private is not told apart from it (the lenient reading).
+            if (
+                kind == XsltComponentKind.AttributeSet
+                && package.Components.TryGetValue(key, out var first)
+                && first.Exported != visibility
+            )
+            {
+                Report(
+                    SchematronDiagnosticCodes.AttributeInvalid,
+                    $"The attribute set '{component.Name.LocalName}' is declared with different visibility values in one package (XSLT 3.0 10.2.2).",
+                    item,
+                    systemId
+                );
+                ok = false;
+            }
+
             if (!package.Components.ContainsKey(key))
             {
                 package.Components.Add(

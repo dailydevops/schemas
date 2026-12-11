@@ -282,4 +282,27 @@ public partial class XsltUsePackageTests
 
         await Assert.That(failure.Issues.Single().Message).Contains("no attribute set 'xsl:original'");
     }
+
+    // XSLT 3.0 10.2.2: visibility must be present with the same value on every declaration that makes up one attribute set of a package.
+    [Test]
+    [Arguments("public", "private")]
+    [Arguments("public", "final")]
+    [Arguments("final", "public")]
+    public async Task AttributeSetDeclaredTwiceWithDifferentVisibility_IsAnError(string first, string second)
+    {
+        var failure = Fail(
+            "f:own() = 'pkg'",
+            Use(Lib) + OwnFn,
+            (Lib, "1.0", VisibleSet(first, "a") + VisibleSet(second, "b"))
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+        await Assert.That(failure.Issues.Single().Message).Contains("visibility");
+    }
+
+    [Test]
+    public async Task AttributeSetDeclaredTwiceWithTheSameVisibility_IsMerged() =>
+        await AssertPasses(
+            Build("true()", Use(Lib) + OwnFn, (Lib, "1.0", VisibleSet("public", "a") + VisibleSet("public", "b")))
+        );
 }
