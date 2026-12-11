@@ -13,5 +13,5 @@
   { "name": "SvrlWriteBenchmarks.WriteSvrlReusedSink", "meanNs": 4002657.2, "allocatedBytes": 139272 },
   { "name": "SvrlWriteBenchmarks.WriteSvrlWithDiagnostics", "meanNs": 1664000.0, "allocatedBytes": 139800 },
   { "name": "LetRuleSetBenchmarks.ValidateMemory", "meanNs": 2500000.0, "allocatedBytes": 103960 },
-  { "name": "ManyPatternsLargeDocBenchmarks.ValidateMemory", "meanNs": 12000000.0, "allocatedBytes": 944000 }
+  { "name": "ManyPatternsLargeDocBenchmarks.ValidateMemory", "meanNs": 3230000.0, "allocatedBytes": 676200 }
 ]
