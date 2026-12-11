@@ -15,15 +15,17 @@ internal static class StxInstanceStream
     /// <param name="systemId">The system id of the instance.</param>
     /// <param name="limits">The limits of the validator.</param>
     /// <param name="rules">The rules.</param>
-    /// <returns>The hits, produced lazily while the reader advances.</returns>
     /// <param name="failure">Receives the message and position when the instance is not well-formed or exceeds a limit; the stream then ends.</param>
+    /// <param name="withPaths">Whether each hit carries the location path of its node.</param>
+    /// <returns>The hits, produced lazily while the reader advances.</returns>
     internal static IEnumerable<StxRuleHit> Evaluate(
         byte[]? bytes,
         string? text,
         string? systemId,
         ValidationLimits limits,
         IReadOnlyList<StxRule> rules,
-        StxInstanceFailure failure
+        StxInstanceFailure failure,
+        bool withPaths = false
     )
     {
         var settings = new XmlReaderSettings
@@ -38,7 +40,7 @@ internal static class StxInstanceStream
             ? XmlReader.Create(new MemoryStream(bytes), settings, systemId)
             : XmlReader.Create(new StringReader(text!), settings, systemId);
         using var hits = StxReaderEvaluator
-            .Evaluate(reader, rules, limits.MaxDepth, limits.MaxAttributesPerElement)
+            .Evaluate(reader, rules, limits.MaxDepth, limits.MaxAttributesPerElement, withPaths)
             .GetEnumerator();
         while (true)
         {
