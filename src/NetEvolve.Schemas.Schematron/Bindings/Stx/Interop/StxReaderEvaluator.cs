@@ -13,16 +13,29 @@ internal static class StxReaderEvaluator
     /// <summary>Streams the reader and reports every node matched by a rule, in document order, rules in list order.</summary>
     /// <param name="reader">The reader, positioned before the content. The caller owns it.</param>
     /// <param name="rules">The rules.</param>
+    /// <param name="maxDepth">The deepest element nesting allowed.</param>
+    /// <param name="maxAttributes">The most attributes (without namespace declarations) of one element allowed.</param>
     /// <returns>The hits, produced lazily while the reader advances.</returns>
-    internal static IEnumerable<StxRuleHit> Evaluate(XmlReader reader, IReadOnlyList<StxRule> rules)
+    /// <exception cref="StxLimitException">The instance exceeds <paramref name="maxDepth"/> or <paramref name="maxAttributes"/>, thrown while the hits are enumerated.</exception>
+    internal static IEnumerable<StxRuleHit> Evaluate(
+        XmlReader reader,
+        IReadOnlyList<StxRule> rules,
+        int maxDepth = int.MaxValue,
+        int maxAttributes = int.MaxValue
+    )
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(rules);
-        return EvaluateCore(reader, rules);
+        return EvaluateCore(reader, rules, maxDepth, maxAttributes);
     }
 
     // ponytail: the string value of an element is not known at its start tag, so it is empty; position counts preceding siblings of the same kind. Buffer on demand once a test needs it.
-    private static IEnumerable<StxRuleHit> EvaluateCore(XmlReader reader, IReadOnlyList<StxRule> rules)
+    private static IEnumerable<StxRuleHit> EvaluateCore(
+        XmlReader reader,
+        IReadOnlyList<StxRule> rules,
+        int maxDepth,
+        int maxAttributes
+    )
     {
         var chain = new List<StxNodeEvent>();
         var counters = new List<int[]> { new int[KindCount] };
@@ -37,6 +50,16 @@ internal static class StxReaderEvaluator
             switch (reader.NodeType)
             {
                 case XmlNodeType.Element:
+                    if (chain.Count >= maxDepth)
+                    {
+                        throw new StxLimitException(
+                            CoreDiagnosticCodes.DepthLimitExceeded,
+                            $"The element nesting exceeds {maxDepth}.",
+                            line,
+                            column
+                        );
+                    }
+
                     chain.Add(new StxNodeEvent(StxNodeKind.Element, Prefix(reader), reader.LocalName));
                     var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
                     var attributeNodes =
@@ -51,6 +74,16 @@ internal static class StxReaderEvaluator
                             if (reader.Prefix == "xmlns" || reader.Name == "xmlns")
                             {
                                 continue;
+                            }
+
+                            if (attributeNodes.Count >= maxAttributes)
+                            {
+                                throw new StxLimitException(
+                                    CoreDiagnosticCodes.AttributeLimitExceeded,
+                                    $"An element has more than {maxAttributes} attributes.",
+                                    line,
+                                    column
+                                );
                             }
 
                             attributes[reader.Name] = reader.Value;

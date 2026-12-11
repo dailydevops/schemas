@@ -280,6 +280,37 @@ public class StxRunTests
     }
 
     [Test]
+    public async Task Validate_DepthOverTheLimit_ReportsTheDepthLimit(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validator = Builder(Stx(Rule(Required))).WithLimits(ValidationLimits.Default.WithMaxDepth(6)).BuildNow();
+
+        var refused = Validate(validator, "<a x=\"1\"><b><c><d><e><f><g/></f></e></d></c></b></a>");
+        var allowed = Validate(validator, "<a x=\"1\"><b><c><d><e><f/></e></d></c></b></a>");
+
+        await Assert.That(refused.Issues.Count).IsEqualTo(1);
+        await Assert.That(refused.Issues[0].Code).IsEqualTo(CoreDiagnosticCodes.DepthLimitExceeded);
+        await Assert.That(refused.Issues[0].Location.Line).IsEqualTo(1);
+        await Assert.That(allowed.IsValid).IsTrue();
+    }
+
+    [Test]
+    public async Task Validate_AttributesOverTheLimit_ReportsTheAttributeLimit(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var validator = Builder(Stx(Rule(Required)))
+            .WithLimits(ValidationLimits.Default.WithMaxAttributesPerElement(1))
+            .BuildNow();
+
+        var refused = Validate(validator, "<r><a x=\"1\" y=\"2\"/></r>");
+        var allowed = Validate(validator, "<r xmlns:n=\"urn:n\"><a x=\"1\"/></r>");
+
+        await Assert.That(refused.Issues.Count).IsEqualTo(1);
+        await Assert.That(refused.Issues[0].Code).IsEqualTo(CoreDiagnosticCodes.AttributeLimitExceeded);
+        await Assert.That(allowed.IsValid).IsTrue();
+    }
+
+    [Test]
     public async Task Validate_IssueLimit_StopsTheRun(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

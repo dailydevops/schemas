@@ -37,7 +37,9 @@ internal static class StxInstanceStream
         using var reader = bytes is not null
             ? XmlReader.Create(new MemoryStream(bytes), settings, systemId)
             : XmlReader.Create(new StringReader(text!), settings, systemId);
-        using var hits = StxReaderEvaluator.Evaluate(reader, rules).GetEnumerator();
+        using var hits = StxReaderEvaluator
+            .Evaluate(reader, rules, limits.MaxDepth, limits.MaxAttributesPerElement)
+            .GetEnumerator();
         while (true)
         {
             try
@@ -46,6 +48,16 @@ internal static class StxInstanceStream
                 {
                     yield break;
                 }
+            }
+            catch (StxLimitException error)
+            {
+                (failure.Code, failure.Message, failure.Line, failure.Column) = (
+                    error.Code,
+                    error.Message,
+                    error.Line,
+                    error.Column
+                );
+                yield break;
             }
             catch (XmlException error)
             {
