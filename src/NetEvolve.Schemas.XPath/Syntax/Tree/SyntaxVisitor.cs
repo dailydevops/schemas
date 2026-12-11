@@ -191,6 +191,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitArgumentPlaceholder(ArgumentPlaceholder node) { }
 
+    /// <summary>Visits a <see cref="KeywordArgument"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitKeywordArgument(KeywordArgument node) { }
+
     /// <summary>Visits a <see cref="NamespaceNodeTest"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitNamespaceNodeTest(NamespaceNodeTest node) { }

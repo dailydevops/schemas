@@ -57,6 +57,14 @@ internal sealed class InlineFunction : XdmFunction
     /// <inheritdoc />
     internal override int BodyDepth => _bodyDepth;
 
+    /// <summary>Finds a parameter by its unprefixed name, for a keyword argument (XPath 4.0).</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The zero-based position, or -1 when there is no such parameter.</returns>
+    internal int IndexOfParameter(string name) =>
+        Array.FindIndex(_parameters, p =>
+            p.NamespaceName.Length == 0 && string.Equals(p.LocalName, name, StringComparison.Ordinal)
+        );
+
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {

@@ -193,6 +193,11 @@ internal static class XPathEngine
     )
     {
         var statics = context.StaticContext;
+        if (FunctionItemLowerings.HasKeyword(node.Arguments))
+        {
+            node = KeywordCalls.ToPositional(node, context, activeHost);
+        }
+
         var arity = node.Arguments.Count;
         var function = FunctionItemLowerings.Resolve(node.Name, arity, node.Location, context, activeHost);
 

@@ -114,9 +114,63 @@ internal static class FunctionItemLowerings
         );
     }
 
+    /// <summary>Determines whether a list of arguments holds a keyword argument (XPath 4.0).</summary>
+    /// <param name="arguments">The arguments.</param>
+    /// <returns><see langword="true"/> when an argument is <c>name := value</c>.</returns>
+    public static bool HasKeyword(IReadOnlyList<Expression> arguments)
+    {
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (arguments[i] is KeywordArgument)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The keyword arguments come last (the parser enforces it); a placeholder cannot be mixed in.
+    private static KeywordDynamicCallNode LowerKeywordDynamic(
+        DynamicFunctionCall node,
+        ExecutableNode function,
+        LoweringContext context
+    )
+    {
+        var positional = new List<ExecutableNode>();
+        var names = new List<string>();
+        var values = new List<ExecutableNode>();
+        foreach (var argument in node.Arguments)
+        {
+            switch (argument)
+            {
+                case KeywordArgument keyword:
+                    names.Add(keyword.Name.LocalName);
+                    values.Add(context.Lower(keyword.Value));
+                    break;
+                case ArgumentPlaceholder:
+                    throw XPathErrors.Exception(
+                        XPathErrorCodes.XPST0003,
+                        argument.Location.Offset,
+                        argument.Location.Length
+                    );
+                default:
+                    positional.Add(context.Lower(argument));
+                    break;
+            }
+        }
+
+        return new KeywordDynamicCallNode(function, [.. positional], [.. names], [.. values], node.Location);
+    }
+
     private static ExecutableNode LowerDynamic(DynamicFunctionCall node, LoweringContext context)
     {
         var function = context.Lower(node.Function);
+        if (HasKeyword(node.Arguments))
+        {
+            return LowerKeywordDynamic(node, function, context);
+        }
+
         if (HasPlaceholder(node.Arguments))
         {
             return new PartialApplicationNode(function, LowerPartialArguments(node.Arguments, context), node.Location);
