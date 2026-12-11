@@ -16,7 +16,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// <c>use-attribute-sets</c>. Every problem is reported through the context and the compile continues after one; a failed compile
 /// returns <see langword="false"/> with a default problem, which means that the problems are already reported.
 /// </summary>
-/// <remarks>Limitation: the XSLT 3.0 attributes <c>visibility</c> and <c>streamable</c> are the unsupported construct error.</remarks>
+/// <remarks>Limitation: the XSLT 3.0 attribute <c>streamable</c> is the unsupported construct error, and so is <c>visibility</c> outside a used package and an <c>xsl:override</c>.</remarks>
 internal sealed class XsltAttributeSetInstruction : IXsltInstruction
 {
     private const string InvalidValueConstraint = "XTSE0020";
@@ -39,6 +39,12 @@ internal sealed class XsltAttributeSetInstruction : IXsltInstruction
         var ok = TryReadName(context, out var key);
         foreach (var attribute in new[] { "visibility", "streamable" })
         {
+            // The linker reads the visibility of a set that a package or an xsl:override declares (#2344).
+            if (attribute == "visibility" && IsComponentPlace(element))
+            {
+                continue;
+            }
+
             if (XsltElementReader.TryGetAttribute(element, attribute, out _))
             {
                 ConstructionCompile.ReportUnsupported(
@@ -69,6 +75,13 @@ internal sealed class XsltAttributeSetInstruction : IXsltInstruction
 
         executable = new XsltAttributeSetDeclaration();
         return true;
+    }
+
+    private static bool IsComponentPlace(XPathNode element)
+    {
+        var parent = element.Node.Parent;
+        return !parent.IsEmpty
+            && (XsltElementReader.IsXslt(parent, "package") || XsltElementReader.IsXslt(parent, "override"));
     }
 
     private static bool TryReadName(XsltCompileContext context, out string? key)
