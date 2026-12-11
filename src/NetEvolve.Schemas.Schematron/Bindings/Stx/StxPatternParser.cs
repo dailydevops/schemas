@@ -340,27 +340,7 @@ internal sealed class StxPatternParser
     private T? Fail<T>(string message, int? offset = null)
         where T : class
     {
-        var target = offset ?? _pos;
-        var line = _start.Line;
-        var column = _start.Column;
-        for (var i = 0; i < target; i++)
-        {
-            if (i < _text.Length && _text[i] == '\n')
-            {
-                line++;
-                column = 1;
-            }
-            else
-            {
-                column++;
-            }
-        }
-
-        _problem = new SchematronProblem(
-            SchematronDiagnosticCodes.ExpressionInvalid,
-            message,
-            new DocumentLocation(_start.Source, line, column)
-        );
+        _problem = StxProblems.At(_text, _start, offset ?? _pos, message);
         return null;
     }
 }
