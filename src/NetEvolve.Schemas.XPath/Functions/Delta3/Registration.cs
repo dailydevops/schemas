@@ -43,10 +43,16 @@ internal static class Registration
         builder.Add(new EnvironmentFunction(all: false));
         builder.Add(new EnvironmentFunction(all: true));
         builder.Add(new TransformFunction());
+        builder.Add(new FootFunction());
+        builder.Add(new TrunkFunction());
+        builder.Add(new ItemsAtFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("head", "item()?");
         builder.Declare("tail", "item()*");
+        builder.Declare("foot", "item()?");
+        builder.Declare("trunk", "item()*");
+        builder.Declare("items-at", "item()*");
         builder.Declare("innermost", "node()*");
         builder.Declare("outermost", "node()*");
         builder.Declare("path", "xs:string?");
