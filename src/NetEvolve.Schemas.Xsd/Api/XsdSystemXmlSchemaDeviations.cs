@@ -166,4 +166,12 @@ public enum XsdSystemXmlSchemaDeviations
     /// strict assessment fail (an instance is invalid by default). An undeclared root in a defined namespace stays invalid.
     /// </summary>
     AcceptRootWithoutDeclaration = 524288,
+
+    /// <summary>
+    /// Deviation from the standard: skips a schema document that an <c>xsi:schemaLocation</c> hint names and that is not well-formed,
+    /// as <c>System.Xml.Schema</c> does with a warning, and treats a root element of that namespace without a declaration as not
+    /// validated, where Structures 1.0, 3.3.4 (<c>cvc-assess-elt</c>, clause 1.1.1) and 4.3.2 make the hint an error and the
+    /// strict assessment fail (an instance is invalid by default).
+    /// </summary>
+    AcceptMalformedSchemaLocationHint = 1048576,
 }

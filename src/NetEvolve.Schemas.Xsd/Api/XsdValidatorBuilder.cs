@@ -88,6 +88,7 @@ public sealed class XsdValidatorBuilder : SchemaValidatorBuilder<XsdValidatorBui
                 | XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix
                 | XsdSystemXmlSchemaDeviations.EnforceLengthFacetsOnQName
                 | XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration
+                | XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint
             )
         );
 

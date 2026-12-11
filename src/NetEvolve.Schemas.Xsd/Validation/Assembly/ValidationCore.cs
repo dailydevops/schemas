@@ -74,6 +74,7 @@ internal sealed class ValidationCore : IValidationCore
     private readonly IResourceResolver? _hintResolver;
     private readonly bool _acceptXmlnsQNamePrefix;
     private readonly bool _acceptRootWithoutDeclaration;
+    private readonly bool _skipMalformedHints;
 
     internal ValidationCore(
         SchemaCompilation compilation,
@@ -84,7 +85,8 @@ internal sealed class ValidationCore : IValidationCore
         bool psvi = false,
         bool xml11Processing = false,
         bool acceptXmlnsQNamePrefix = false,
-        bool acceptRootWithoutDeclaration = false
+        bool acceptRootWithoutDeclaration = false,
+        bool skipMalformedHints = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -108,6 +110,7 @@ internal sealed class ValidationCore : IValidationCore
         Psvi = psvi;
         _acceptXmlnsQNamePrefix = acceptXmlnsQNamePrefix;
         _acceptRootWithoutDeclaration = acceptRootWithoutDeclaration;
+        _skipMalformedHints = skipMalformedHints;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
             .WithXml11Processing(xml11Processing)
@@ -320,7 +323,8 @@ internal sealed class ValidationCore : IValidationCore
                     _core._limits,
                     reporter,
                     _systemId,
-                    _cancellationToken
+                    _cancellationToken,
+                    _core._skipMalformedHints
                 );
             var validator = new StreamingValidator(
                 _core._model,

@@ -49,6 +49,8 @@ internal sealed class SchemaLocationHints
     private readonly HashSet<string> _hinted = new(StringComparer.Ordinal);
     private readonly HashSet<string> _pairs = new(StringComparer.Ordinal);
     private readonly HashSet<string> _loaded = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _skipped = new(StringComparer.Ordinal);
+    private readonly bool _skipMalformed;
     private Dictionary<IXsdComponent, IReadOnlyList<IdentityConstraintDefinition>>? _constraints;
     private int _requests;
     private bool _limitReported;
@@ -60,13 +62,15 @@ internal sealed class SchemaLocationHints
     /// <param name="reporter">The reporter for the issues of the hints.</param>
     /// <param name="documentUri">The system identifier of the instance, the base of relative locations; <see langword="null"/> for none.</param>
     /// <param name="cancellationToken">The token that is passed to the resolver.</param>
+    /// <param name="skipMalformed">Whether a hinted document that cannot be used is skipped without an issue (switch <c>AcceptMalformedSchemaLocationHint</c>).</param>
     internal SchemaLocationHints(
         XsdVersion version,
         IResourceResolver resolver,
         ValidationLimits limits,
         XsdIssueReporter reporter,
         string? documentUri,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool skipMalformed = false
     )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)version, (int)XsdVersion.V10);
@@ -81,6 +85,7 @@ internal sealed class SchemaLocationHints
         _reporter = reporter;
         _documentUri = documentUri;
         _cancellationToken = cancellationToken;
+        _skipMalformed = skipMalformed;
     }
 
     /// <summary>Gets a value indicating whether a loaded schema names an ID, IDREF, IDREFS, or NOTATION type.</summary>
@@ -97,6 +102,11 @@ internal sealed class SchemaLocationHints
     /// <returns>The constraints, <see langword="null"/> for none.</returns>
     internal IReadOnlyList<IdentityConstraintDefinition>? ConstraintsOf(IXsdComponent declaration) =>
         _constraints is not null && _constraints.TryGetValue(declaration, out var constraints) ? constraints : null;
+
+    /// <summary>Gets a value indicating whether the hint for a namespace named a document that was skipped as unusable.</summary>
+    /// <param name="namespaceName">The namespace name, empty for none.</param>
+    /// <returns><see langword="true"/> when the document was skipped.</returns>
+    internal bool WasSkipped(string namespaceName) => _skipped.Contains(namespaceName);
 
     /// <summary>Records that an element or attribute of a namespace is assessed, so a later hint for the namespace is an error.</summary>
     /// <param name="namespaceName">The namespace name, empty for none.</param>
@@ -290,6 +300,13 @@ internal sealed class SchemaLocationHints
         _requests += budget.Forwarded;
         if (!compilation.IsValid)
         {
+            // System.Xml.Schema reports a hinted document that is not well-formed as a warning and goes on without it.
+            if (_skipMalformed && document.Root is null)
+            {
+                _ = _skipped.Add(namespaceName);
+                return model;
+            }
+
             Forward(compilation.Result.Issues);
             return model;
         }
