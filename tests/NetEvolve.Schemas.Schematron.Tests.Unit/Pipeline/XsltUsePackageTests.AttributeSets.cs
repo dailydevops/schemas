@@ -102,6 +102,7 @@ public partial class XsltUsePackageTests
         var failure = Fail("f:own() = 'pkg'", principal, (Lib, "1.0", VisibleSet("public", "pkg")));
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3050");
     }
 
     [Test]
@@ -192,5 +193,18 @@ public partial class XsltUsePackageTests
         var failure = Fail("true()", principal, (Lib, "1.0", VisibleSet("public", "pkg")));
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+    }
+
+    [Test]
+    public async Task OverriddenAttributeSet_HomonymousWithADeclarationOfTheUsingModule_IsAnError()
+    {
+        var principal =
+            Use(Lib, "*", Override(AttributeSetOf("own")))
+            + "<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">other</xsl:attribute></xsl:attribute-set>"
+            + OwnFn;
+        var failure = Fail("f:own() = 'own'", principal, (Lib, "1.0", VisibleSet("public", "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3055");
     }
 }

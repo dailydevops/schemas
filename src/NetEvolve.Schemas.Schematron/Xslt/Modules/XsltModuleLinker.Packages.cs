@@ -50,6 +50,9 @@ internal sealed partial class XsltModuleLinker
     private readonly Dictionary<string, Package?> _packages = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _uses = new(StringComparer.Ordinal);
     private readonly HashSet<string> _overridden = new(StringComparer.Ordinal);
+
+    // The attribute sets that an xsl:override replaces, as owner and component key: a declaration of the using module that is homonymous with one is XTSE3055.
+    private readonly HashSet<string> _overriddenSets = new(StringComparer.Ordinal);
     private readonly HashSet<string> _activePackages = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<XsltVisibleComponent>> _views = new(StringComparer.Ordinal);
 
@@ -326,6 +329,11 @@ internal sealed partial class XsltModuleLinker
 
         target.Visibility = XsltVisibility.Public;
         _ = _overridden.Add(target.Owner);
+        if (kind == XsltComponentKind.AttributeSet)
+        {
+            _ = _overriddenSets.Add(target.Owner + "\n" + key);
+        }
+
         // A variable has no xsl:original: the replaced declaration stays in place and loses to the override on the import precedence.
         if (kind != XsltComponentKind.Variable)
         {
@@ -1335,6 +1343,7 @@ internal sealed partial class XsltModuleLinker
     }
 
     // XTSE3050: an attribute set that a module or package declares itself and an attribute set that it accepted from a used package must not be homonymous.
+    // XTSE3055: the same for a declaration that is homonymous with an attribute set that an xsl:override of the module or package replaced.
     private void CheckAttributeSetClashes()
     {
         foreach (var placement in _placements)
@@ -1352,9 +1361,16 @@ internal sealed partial class XsltModuleLinker
             {
                 if (component.Kind == XsltComponentKind.AttributeSet && component.Name == declared.Name)
                 {
+                    var code = _overriddenSets.Contains(
+                        component.Owner
+                            + "\n"
+                            + XsltPackageComponent.KeyOf(component.Kind, component.Name, component.Arity)
+                    )
+                        ? "XTSE3055"
+                        : "XTSE3050";
                     Report(
                         SchematronDiagnosticCodes.LetDuplicate,
-                        $"XTSE3050: the attribute set '{declared.Name.LocalName}' is declared here and accepted from a used package.",
+                        $"{code}: the attribute set '{declared.Name.LocalName}' is declared here and accepted from a used package.",
                         placement.Element,
                         placement.SystemId
                     );
