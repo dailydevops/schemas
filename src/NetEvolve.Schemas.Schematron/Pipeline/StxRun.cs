@@ -24,7 +24,7 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// pattern, which keeps the events in pattern order and the memory bounded by the nesting depth.
 /// </para>
 /// <para>
-/// Limitations: the location path of a finding is empty and a finding carries no diagnostics and no properties. The depth, the attributes of
+/// Limitations: the location path of a finding is empty; its diagnostics and properties carry their static text. The depth, the attributes of
 /// an element, the size of the input, and the entity expansion are limited; the first two report the core limit codes, and a document type
 /// declaration is an error.
 /// </para>
@@ -231,13 +231,40 @@ internal static class StxRun
             flags.AsSpan(),
             severity.AsSpan(),
             text.AsSpan(),
-            default,
-            default,
+            References(assertion.Diagnostics, false),
+            References(assertion.Properties, true),
             issue,
             assertion.Message.Language.AsSpan()
         );
         events.Finding(in finding);
         return events.HasDroppedError;
+    }
+
+    // The referenced diagnostics or properties; their text is static under this binding, so each renders without a node.
+    private static SchematronReferenceList References(CompiledMessage[] references, bool withScheme)
+    {
+        var ids = new string[references.Length];
+        var texts = new string[references.Length];
+        var languages = new string[references.Length];
+        var roles = new string[references.Length];
+        var schemes = new string[references.Length];
+        for (var i = 0; i < references.Length; i++)
+        {
+            var text = new StringBuilder();
+            Append(text, references[i].Parts, string.Empty);
+            (ids[i], texts[i], languages[i]) = (references[i].Id, text.ToString(), references[i].Language);
+            roles[i] = references[i].RoleAnnotation?.Text ?? string.Empty;
+            schemes[i] = withScheme ? references[i].Scheme : string.Empty;
+        }
+
+        return new SchematronReferenceList(
+            ids,
+            texts,
+            languages: languages,
+            roles: roles,
+            schemes: schemes,
+            sources: references
+        );
     }
 
     // The parts that a test-only binding can compile: text, the name of the node, and inline markup around them.
