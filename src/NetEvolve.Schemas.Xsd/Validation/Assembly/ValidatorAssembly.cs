@@ -65,7 +65,8 @@ internal static class ValidatorAssembly
                 xml11Processing,
                 (deviations & XsdSystemXmlSchemaDeviations.AcceptQNameWithXmlnsPrefix) != 0,
                 (deviations & XsdSystemXmlSchemaDeviations.AcceptRootWithoutDeclaration) != 0,
-                (deviations & XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint) != 0
+                (deviations & XsdSystemXmlSchemaDeviations.AcceptMalformedSchemaLocationHint) != 0,
+                (deviations & XsdSystemXmlSchemaDeviations.IgnoreXsiAttributesInIdentityFields) != 0
             ),
             version,
             limits,

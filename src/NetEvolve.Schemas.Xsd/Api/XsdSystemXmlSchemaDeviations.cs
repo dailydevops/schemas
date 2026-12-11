@@ -181,4 +181,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// scope (an instance value that equals the enumerated name is valid by default).
     /// </summary>
     EnumerateUnprefixedQNameWithoutNamespace = 2097152,
+
+    /// <summary>
+    /// Deviation from the standard: leaves the <c>xsi</c> attributes (<c>xsi:nil</c>, <c>xsi:type</c>, ...) out of the attributes that
+    /// an identity-constraint field <c>@*</c> selects, as <c>System.Xml.Schema</c> does, where Structures 1.0, 3.11.4 and 3.2.2 count
+    /// them, so that the field selects more than one node and the instance is invalid (an instance is invalid by default).
+    /// </summary>
+    IgnoreXsiAttributesInIdentityFields = 4194304,
 }
