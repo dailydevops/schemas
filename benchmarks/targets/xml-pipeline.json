@@ -19,15 +19,15 @@
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocument",
-    "meanNs": 200199.0,
+    "meanNs": 100968.0,
     "allocatedBytes": 1219,
-    "baselineRatio": 4.1
+    "baselineRatio": 1.71
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocumentToStream",
-    "meanNs": 200000.0,
+    "meanNs": 99209.0,
     "allocatedBytes": 1372,
-    "baselineRatio": 4.1
+    "baselineRatio": 1.68
   },
   {
     "name": "SyncStreamLoadBenchmarks.LoadStreamBlocking",
