@@ -455,6 +455,33 @@ public class StxRunTests
     }
 
     [Test]
+    public async Task Validate_Finding_CarriesTheLocationPathOfTheDocumentPath(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        // The document path also reports the whitespace runs, which the stream skips; every streamed location must be one of its locations.
+        const string instance =
+            "<r xmlns:p=\"urn:p\"> <a/>t<!--c--><p:a/>\n<a/>x<!--d--><![CDATA[y]]><b x=\"1\"/><b/></r>";
+        const string items = "<assert test=\"false()\">m</assert>";
+        const string contexts = "a|p:a|b|@x|text()|comment()";
+        var xpath = Wrap(
+            "<ns prefix=\"p\" uri=\"urn:p\"/>"
+                + $"<pattern id=\"p\"><rule context=\"a | p:a | b | @x | text() | comment()\">{items}</rule></pattern>"
+        );
+        var stx = Stx(
+            $"<ns prefix=\"p\" uri=\"urn:p\"/><pattern id=\"p\"><rule context=\"{contexts}\">{items}</rule></pattern>"
+        );
+        var expected = new FakeReportSink();
+        var actual = new FakeReportSink();
+
+        _ = Builder(xpath).BuildNow().WithReportSink(expected).Validate(instance.AsSpan(), null, cancellationToken);
+        _ = Builder(stx).BuildNow().WithReportSink(actual).Validate(instance.AsSpan(), null, cancellationToken);
+
+        await Assert.That(actual.FindingLocations.Count).IsEqualTo(11);
+        await Assert.That(actual.FindingLocations.Except(expected.FindingLocations)).IsEmpty();
+        await Assert.That(actual.FindingLocations[0]).IsNotEmpty();
+    }
+
+    [Test]
     public async Task Validate_Finding_CarriesDiagnosticsAndProperties(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

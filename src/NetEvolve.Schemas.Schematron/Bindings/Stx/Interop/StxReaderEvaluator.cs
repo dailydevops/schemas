@@ -15,18 +15,20 @@ internal static class StxReaderEvaluator
     /// <param name="rules">The rules.</param>
     /// <param name="maxDepth">The deepest element nesting allowed.</param>
     /// <param name="maxAttributes">The most attributes (without namespace declarations) of one element allowed.</param>
+    /// <param name="withPaths">Whether each hit carries the location path of its node, in the form of the document path.</param>
     /// <returns>The hits, produced lazily while the reader advances.</returns>
     /// <exception cref="StxLimitException">The instance exceeds <paramref name="maxDepth"/> or <paramref name="maxAttributes"/>, thrown while the hits are enumerated.</exception>
     internal static IEnumerable<StxRuleHit> Evaluate(
         XmlReader reader,
         IReadOnlyList<StxRule> rules,
         int maxDepth = int.MaxValue,
-        int maxAttributes = int.MaxValue
+        int maxAttributes = int.MaxValue,
+        bool withPaths = false
     )
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(rules);
-        return EvaluateCore(reader, rules, maxDepth, maxAttributes);
+        return EvaluateCore(reader, rules, maxDepth, maxAttributes, withPaths);
     }
 
     // ponytail: the string value of an element is not known at its start tag, so it is empty; position counts preceding siblings of the same kind. Buffer on demand once a test needs it.
@@ -34,9 +36,11 @@ internal static class StxReaderEvaluator
         XmlReader reader,
         IReadOnlyList<StxRule> rules,
         int maxDepth,
-        int maxAttributes
+        int maxAttributes,
+        bool withPaths
     )
     {
+        var levels = new List<PathLevel> { new(string.Empty) };
         var chain = new List<StxNodeEvent>();
         var counters = new List<int[]> { new int[KindCount] };
         var lineInfo = reader as IXmlLineInfo;
@@ -63,8 +67,11 @@ internal static class StxReaderEvaluator
                     chain.Add(new StxNodeEvent(StxNodeKind.Element, Prefix(reader), reader.LocalName));
                     var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
                     var attributeNodes =
-                        new List<(StxNodeEvent Node, string Name, string Value, int Line, int Column)>();
+                        new List<(StxNodeEvent Node, string Name, string Value, int Line, int Column, string Path)>();
                     var elementName = reader.Name;
+                    var elementPath = withPaths
+                        ? levels[levels.Count - 1].Element(reader.LocalName, reader.NamespaceURI)
+                        : string.Empty;
                     var isEmpty = reader.IsEmptyElement;
                     if (reader.MoveToFirstAttribute())
                     {
@@ -93,7 +100,10 @@ internal static class StxReaderEvaluator
                                     reader.Name,
                                     reader.Value,
                                     lineInfo?.LineNumber ?? 0,
-                                    lineInfo?.LinePosition ?? 0
+                                    lineInfo?.LinePosition ?? 0,
+                                    withPaths
+                                        ? elementPath + PathLevel.Attribute(reader.LocalName, reader.NamespaceURI)
+                                        : string.Empty
                                 )
                             );
                         } while (reader.MoveToNextAttribute());
@@ -113,7 +123,8 @@ internal static class StxReaderEvaluator
                             column,
                             position,
                             string.Empty,
-                            attributes
+                            attributes,
+                            elementPath
                         )
                     )
                     {
@@ -121,7 +132,7 @@ internal static class StxReaderEvaluator
                     }
 
                     var attributePosition = 0;
-                    foreach (var (node, name, value, attributeLine, attributeColumn) in attributeNodes)
+                    foreach (var (node, name, value, attributeLine, attributeColumn, attributePath) in attributeNodes)
                     {
                         chain.Add(node);
                         attributePosition++;
@@ -136,7 +147,8 @@ internal static class StxReaderEvaluator
                                 attributeColumn,
                                 attributePosition,
                                 value,
-                                attributes
+                                attributes,
+                                attributePath
                             )
                         )
                         {
@@ -153,12 +165,15 @@ internal static class StxReaderEvaluator
                     else
                     {
                         counters.Add(new int[KindCount]);
+                        levels.Add(new PathLevel(elementPath));
                     }
 
                     break;
                 case XmlNodeType.EndElement:
                     chain.RemoveAt(chain.Count - 1);
                     counters.RemoveAt(counters.Count - 1);
+                    levels.RemoveAt(levels.Count - 1);
+                    levels[levels.Count - 1].EndRun();
                     break;
                 case XmlNodeType.Text:
                 case XmlNodeType.CDATA:
@@ -172,6 +187,7 @@ internal static class StxReaderEvaluator
                         _ => StxNodeKind.ProcessingInstruction,
                     };
                     var target = kind == StxNodeKind.ProcessingInstruction ? reader.Name : string.Empty;
+                    var nodePath = withPaths ? levels[levels.Count - 1].Leaf(kind, target) : string.Empty;
                     chain.Add(new StxNodeEvent(kind, localName: target.Length == 0 ? null : target));
                     foreach (
                         var hit in Fire(
@@ -184,7 +200,8 @@ internal static class StxReaderEvaluator
                             column,
                             Next(counters, kind),
                             reader.Value,
-                            noAttributes
+                            noAttributes,
+                            nodePath
                         )
                     )
                     {
@@ -194,10 +211,71 @@ internal static class StxReaderEvaluator
                     chain.RemoveAt(chain.Count - 1);
                     break;
                 default:
-                    // Whitespace, declarations and document types are not nodes of the streamed model.
+                    // Whitespace, declarations and document types are not nodes of the streamed model; whitespace still belongs to the text node of the document path.
+                    if (withPaths && reader.NodeType is XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)
+                    {
+                        _ = levels[levels.Count - 1].Leaf(StxNodeKind.Text, string.Empty);
+                    }
+
                     break;
             }
         }
+    }
+
+    // The open element as the document path counts its children: same-name siblings by expanded name, text runs, comments.
+    private sealed class PathLevel(string path)
+    {
+        private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
+        private bool _inText;
+
+        internal static string Attribute(string local, string ns) =>
+            "/@*[local-name()=" + Literal(local) + " and namespace-uri()=" + Literal(ns) + "]";
+
+        internal string Element(string local, string ns)
+        {
+            _inText = false;
+            return path
+                + "/*[local-name()="
+                + Literal(local)
+                + " and namespace-uri()="
+                + Literal(ns)
+                + "]["
+                + Count("e" + ns + "\0" + local)
+                + "]";
+        }
+
+        // Text, CDATA and whitespace in a row are one text node, as in the document model; the other kinds end the run.
+        internal string Leaf(StxNodeKind kind, string target)
+        {
+            if (kind is StxNodeKind.Text or StxNodeKind.Cdata)
+            {
+                if (_inText)
+                {
+                    return path + "/text()[" + _counts["t"] + "]";
+                }
+
+                _inText = true;
+                return path + "/text()[" + Count("t") + "]";
+            }
+
+            _inText = false;
+            return kind == StxNodeKind.Comment
+                ? path + "/comment()[" + Count("c") + "]"
+                : path + "/processing-instruction(" + Literal(target) + ")[" + Count("p" + target) + "]";
+        }
+
+        internal void EndRun() => _inText = false;
+
+        private int Count(string key)
+        {
+            _ = _counts.TryGetValue(key, out var count);
+            _counts[key] = ++count;
+            return count;
+        }
+
+        // A literal uses the quote that its text does not contain; XPath 1.0 has no escape.
+        private static string Literal(string text) =>
+            text.AsSpan().IndexOf('\'') >= 0 ? "\"" + text + "\"" : "'" + text + "'";
     }
 
     private static string? Prefix(XmlReader reader) => reader.Prefix.Length == 0 ? null : reader.Prefix;
@@ -214,7 +292,8 @@ internal static class StxReaderEvaluator
         int column,
         int position,
         string value,
-        IReadOnlyDictionary<string, string> attributes
+        IReadOnlyDictionary<string, string> attributes,
+        string path
     )
     {
         StxEvaluationContext? context = null;
@@ -232,7 +311,7 @@ internal static class StxReaderEvaluator
                 result = test.EvaluateBoolean(context);
             }
 
-            yield return new StxRuleHit(i, kind, name, line, column, result, node);
+            yield return new StxRuleHit(i, kind, name, line, column, result, node, path);
         }
     }
 }

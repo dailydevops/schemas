@@ -10,9 +10,11 @@ internal sealed class StxRuleHit
         int line,
         int column,
         bool? testResult,
-        int node = 0
+        int node = 0,
+        string path = ""
     )
     {
+        Path = path;
         RuleIndex = ruleIndex;
         Kind = kind;
         Name = name;
@@ -24,6 +26,9 @@ internal sealed class StxRuleHit
 
     /// <summary>Gets the ordinal of the matched node in document order, shared by every hit of that node.</summary>
     internal int Node { get; }
+
+    /// <summary>Gets the location path of the node in the form of the document path, or an empty string when it was not requested.</summary>
+    internal string Path { get; }
 
     /// <summary>Gets the index of the matching rule.</summary>
     internal int RuleIndex { get; }
