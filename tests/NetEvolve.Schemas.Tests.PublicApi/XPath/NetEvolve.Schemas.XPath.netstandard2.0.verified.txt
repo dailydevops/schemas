@@ -255,7 +255,9 @@ namespace NetEvolve.Schemas.XPath.Api
         V20 = 1,
         V30 = 2,
         V31 = 4,
-        All = 7,
+        V40 = 8,
+        V40AndLater = 8,
+        All = 15,
     }
 }
 namespace NetEvolve.Schemas.XPath.Context
