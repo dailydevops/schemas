@@ -888,47 +888,47 @@ fn-parse-json/fn-parse-json-945	spec XP31+ XQ31+: applies to another XPath versi
 fn-parse-json/fn-parse-json-953	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-954	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-955	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
-fn-random-number-generator/fn-random-number-generator-1	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-2	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-3	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-4	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-5	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-6	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-7	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-8	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-9	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-10	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-11	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-12	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-13	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-14	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-15	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-16	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-17	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-18	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-19	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-20	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-23	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-24	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-25	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-26	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-27	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-28	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-29	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-30	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-32	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-33	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-34	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-35	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-36	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-37	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-38	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-39	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-40	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-41	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-42	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-43	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-44	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
+fn-random-number-generator/fn-random-number-generator-1	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-2	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-3	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-4	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-5	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-6	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-7	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-8	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-9	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-10	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-11	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-12	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-13	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-14	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-15	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-16	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-17	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-18	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-19	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-20	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-23	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-24	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-25	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-26	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-27	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-28	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-29	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-30	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-32	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-33	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-34	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-35	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-36	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-37	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-38	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-39	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-40	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-41	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-42	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-43	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-44	spec XP31+ XQ31+: applies to another XPath version	
 fn-replace/fn-replace-58	spec XP31+ XQ31+: applies to another XPath version	
 fn-round/K-RoundFunc-2	spec XP20 XQ10: applies to another XPath version	
 fn-sort/fn-sort-1	spec XP31+ XQ31+: applies to another XPath version	

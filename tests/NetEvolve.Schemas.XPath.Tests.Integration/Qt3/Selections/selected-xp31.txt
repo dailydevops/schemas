@@ -78,7 +78,7 @@ fn-format-integer	77
 fn-format-number	252
 fn-format-time	88
 fn-function-arity	19
-fn-function-lookup	627
+fn-function-lookup	630
 fn-function-name	22
 fn-generate-id	17
 fn-has-children	33
@@ -126,6 +126,7 @@ fn-parse-xml-fragment	25
 fn-path	12
 fn-position	67
 fn-prefix-from-QName	27
+fn-random-number-generator	41
 fn-remove	51
 fn-replace	90
 fn-resolve-QName	8
