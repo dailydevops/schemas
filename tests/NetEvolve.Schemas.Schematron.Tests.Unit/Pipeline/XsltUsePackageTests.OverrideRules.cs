@@ -132,7 +132,7 @@ public partial class XsltUsePackageTests
 
     private const string InN = " mode=\"n\"";
 
-    private static (string, string, string) TwoModeLib(string visibilityN = "public") =>
+    private static (string, string, string) TwoModeLib(string visibilityN = "public", string extra = "") =>
         (
             Lib,
             "1.0",
@@ -141,6 +141,7 @@ public partial class XsltUsePackageTests
                 + Text("P", mode: InM)
                 + Text("Q", mode: InN)
                 + Apply("pub", InM)
+                + extra
         );
 
     [Test]
@@ -255,5 +256,41 @@ public partial class XsltUsePackageTests
         await AssertFailsWith(
             Fail("true()", Use(Lib, "*", NamedRule("O")) + Via, ModeLib()),
             SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_WithApplyImports_IsXTSE3460() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O<xsl:apply-imports/>")) + Via, NamedLib()),
+            SchematronDiagnosticCodes.AttributeInvalid,
+            "XTSE3460"
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_InSeveralModes_AddsTheRuleToEveryMode() =>
+        await AssertPasses(
+            Build(
+                "f:own(.) = 'O' and f:own2(.) = 'O' and string(f:via()) = 'O'",
+                Use(Lib, "*", NamedRule("O", " mode=\"m n\"")) + Apply("own", InM) + Apply("own2", InN) + Via,
+                TwoModeLib(extra: "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            )
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_WithAModeOfAnotherPackage_IsUnsupported() =>
+        await AssertFailsWith(
+            Fail(
+                "true()",
+                Use("urn:pkg:outer", "*", NamedRule("O", " mode=\"n\"")) + Via,
+                NamedLib(),
+                (
+                    "urn:pkg:outer",
+                    "1.0",
+                    Use(Lib)
+                        + "<xsl:expose component=\"template\" names=\"f:tpl\" visibility=\"public\"/>"
+                        + Mode("n", "public")
+                )
+            ),
+            SchematronDiagnosticCodes.XsltUnsupported
         );
 }
