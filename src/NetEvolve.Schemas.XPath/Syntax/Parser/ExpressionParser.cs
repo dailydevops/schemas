@@ -281,12 +281,21 @@ internal ref partial struct ExpressionParser
     {
         var start = _current.Span.Offset;
         var expression = ParseUnary();
-        while (_v31 && _current.Kind == XPathTokenKind.Arrow)
+        while (_v31 && _current.Kind is XPathTokenKind.Arrow or XPathTokenKind.MappingArrow)
         {
-            _ = Advance();
+            var mapping = Advance().Kind == XPathTokenKind.MappingArrow;
             var target = ParseArrowTarget();
             var arguments = ParseArguments();
-            expression = new ArrowExpression(Span(start), expression, target, arguments.Items);
+            var span = Span(start);
+
+            // XPath 4.0: E =!> f(args) is E ! (. => f(args)), the function applied to each item in turn.
+            expression = mapping
+                ? new SimpleMapExpression(
+                    span,
+                    expression,
+                    new ArrowExpression(span, new ContextItemExpression(span), target, arguments.Items)
+                )
+                : new ArrowExpression(span, expression, target, arguments.Items);
         }
 
         return expression;

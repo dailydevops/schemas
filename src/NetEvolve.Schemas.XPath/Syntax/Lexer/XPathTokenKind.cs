@@ -241,6 +241,9 @@ internal enum XPathTokenKind
     /// <summary><c>=&gt;</c>, the arrow operator (XPath 3.1).</summary>
     Arrow,
 
+    /// <summary><c>=!&gt;</c>, the mapping arrow operator (XPath 4.0).</summary>
+    MappingArrow,
+
     /// <summary><c>:</c>, the separator of a map entry (XPath 3.1).</summary>
     Colon,
 
