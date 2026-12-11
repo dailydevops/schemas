@@ -30,7 +30,6 @@ internal static partial class Qt3Xp3ExclusionFiles
         "DEF-47",
         "DEF-48",
         "DEF-49",
-        "DEF-68",
         "DEF-69",
         "DEF-70",
         "DEF-71",

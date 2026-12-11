@@ -18,34 +18,34 @@ fn-boolean/boolean-010b	spec XP31+ XQ31+: applies to another XPath version
 fn-boolean/boolean-011	spec XP31+ XQ31+: applies to another XPath version	
 fn-boolean/boolean-013	spec XP31+ XQ31+: applies to another XPath version	
 fn-boolean/boolean-014	spec XP31+ XQ31+: applies to another XPath version	
-fn-collation-key/collation-key-001	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-002	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-003	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-004	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-005	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-006	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-007	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-008	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-009u	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
-fn-collation-key/collation-key-009l	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-010	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-011	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-012	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-013	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-014	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-015	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-101	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-102	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-103	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-104	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-105	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-201	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-202	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-203	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-204	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
-fn-collation-key/collation-key-205	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-206	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-901	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-001	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-002	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-003	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-004	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-005	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-006	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-007	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-008	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-009u	spec XP31+ XQ31+: applies to another XPath version; feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-collation-key/collation-key-009l	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-010	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-011	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-012	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-013	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-014	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-015	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-101	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-102	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-103	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-104	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-105	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-201	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-202	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-203	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-204	spec XP31+ XQ31+: applies to another XPath version; feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-collation-key/collation-key-205	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-206	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-901	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-014	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-015	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-016	spec XP31+ XQ31+: applies to another XPath version	

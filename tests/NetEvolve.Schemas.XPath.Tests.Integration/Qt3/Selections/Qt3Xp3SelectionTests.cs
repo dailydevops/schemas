@@ -20,7 +20,6 @@ public class Qt3Xp3SelectionTests
         "DEF-46",
         "DEF-48",
         "DEF-49",
-        "DEF-68",
         "DEF-69",
         "DEF-73",
         "DEF-74",
@@ -214,7 +213,6 @@ public class Qt3Xp3SelectionTests
     [Arguments("fn-load-xquery-module", "DEF-48 (#60)")]
     [Arguments("fn-collection", "DEF-49 (#61)")]
     [Arguments("fn-uri-collection", "DEF-49 (#61)")]
-    [Arguments("fn-collation-key", "DEF-68 (#80)")]
     [Arguments("fn-parse-ietf-date", "DEF-73 (#85)")]
     [Arguments("fn-random-number-generator", "DEF-74 (#86)")]
     public async Task Select_ExcludedTestSet_ExcludesEveryCaseWithTheDeferredFeature(string testSet, string deferred)
@@ -245,7 +243,6 @@ public class Qt3Xp3SelectionTests
     [Arguments("fn:load-xquery-module('urn:x')", "DEF-48 (#60)")]
     [Arguments("fn:collection('urn:x')", "DEF-49 (#61)")]
     [Arguments("fn:uri-collection()", "DEF-49 (#61)")]
-    [Arguments("fn:collation-key('a')", "DEF-68 (#80)")]
     [Arguments("fn:parse-ietf-date('x')", "DEF-73 (#85)")]
     [Arguments("fn:random-number-generator()", "DEF-74 (#86)")]
     public async Task Select_CaseThatMentionsAnExcludedFunction_IsExcludedWithTheDeferredFeature(
@@ -320,7 +317,6 @@ public class Qt3Xp3SelectionTests
             ["DEF-46"] = 58,
             ["DEF-48"] = 60,
             ["DEF-49"] = 61,
-            ["DEF-68"] = 80,
             ["DEF-69"] = 81,
             ["DEF-73"] = 85,
             ["DEF-74"] = 86,

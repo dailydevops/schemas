@@ -3,7 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Selections;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
-/// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49, DEF-68,
+/// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49,
 /// DEF-73, and DEF-74) and the three rules the XPath 2.0 selection already has. The list is preliminary until XP-73 closes it.
 /// The dependencies <c>schemaImport</c> and <c>schemaValidation</c> are met: the runner registers the schemas of the environment and validates its sources (#2308).
 /// </summary>
@@ -81,7 +81,6 @@ internal static class Qt3Xp3Exclusions
         new(Qt3ExclusionKind.TestSet, "fn-load-xquery-module", XQueryModule, "DEF-48", 60),
         new(Qt3ExclusionKind.TestSet, "fn-collection", "fn:collection", "DEF-49", 61),
         new(Qt3ExclusionKind.TestSet, "fn-uri-collection", "fn:uri-collection", "DEF-49", 61),
-        new(Qt3ExclusionKind.TestSet, "fn-collation-key", "fn:collation-key", "DEF-68", 80),
         new(Qt3ExclusionKind.TestSet, "fn-parse-ietf-date", "fn:parse-ietf-date", "DEF-73", 85),
         new(Qt3ExclusionKind.TestSet, "fn-random-number-generator", "fn:random-number-generator", "DEF-74", 86),
         new(
@@ -108,7 +107,6 @@ internal static class Qt3Xp3Exclusions
             "DEF-49",
             61
         ),
-        new(Qt3ExclusionKind.Pattern, @"\bcollation-key\b", $"{OtherSet}fn:collation-key", "DEF-68", 80),
         new(Qt3ExclusionKind.Pattern, @"\bparse-ietf-date\b", $"{OtherSet}fn:parse-ietf-date", "DEF-73", 85),
         new(
             Qt3ExclusionKind.Pattern,
