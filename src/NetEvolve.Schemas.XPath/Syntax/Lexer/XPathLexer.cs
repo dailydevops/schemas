@@ -486,6 +486,8 @@ internal ref struct XPathLexer
             "function" when _v30 && following == '(' => XPathTokenKind.Function,
             // XPath 4.0 (InlineFunctionExpr, focus function): function { E } and fn { E }.
             "function" or "fn" when _v40 && following == '{' => XPathTokenKind.Function,
+            // XPath 4.0: fn is a synonym of function, so fn($x) { E } is an inline function expression.
+            "fn" when _v40 && following == '(' => XPathTokenKind.Function,
             "map" when _v31 && following == '{' => XPathTokenKind.Map,
             "array" when _v31 && following == '{' => XPathTokenKind.Array,
             _ => XPathTokenKind.Name,
