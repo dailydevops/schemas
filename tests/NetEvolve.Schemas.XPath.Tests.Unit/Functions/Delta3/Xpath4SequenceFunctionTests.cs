@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Tests.Unit.Functions.Arrays;
 
 /// <summary>The XPath 4.0 sequence functions <c>fn:foot</c>, <c>fn:trunk</c>, and <c>fn:items-at</c> (Functions and Operators 4.0, 2.1).</summary>
@@ -21,6 +22,103 @@ public class Xpath4SequenceFunctionTests
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V30)).IsFalse();
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V31)).IsFalse();
         await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V40)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("replicate", 2)]
+    [Arguments("all-equal", 1)]
+    [Arguments("all-equal", 2)]
+    [Arguments("all-different", 1)]
+    [Arguments("all-different", 2)]
+    public async Task Registry_ResolvesTheValueFunctionsInXPath40Only(
+        string local,
+        int arity,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V31)).IsFalse();
+        await Assert.That(Delta3Harness.TryResolve(local, arity, out _, XPathVersion.V40)).IsTrue();
+    }
+
+    [Test]
+    [Arguments("replicate((1, 2), 2)")]
+    [Arguments("all-equal((1, 2))")]
+    [Arguments("all-different((1, 2))")]
+    public async Task Compile_ValueFunctions_InXPath31_ReturnXpst0017_AndInXPath40Succeed(
+        string query,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(ArrayFixture.Code(query, XPathVersion.V31)).IsEqualTo("XPST0017");
+        await Assert.That(ArrayFixture.Code(query, XPathVersion.V40)).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    [Arguments("replicate", "0", 6, "0|0|0|0|0|0")]
+    [Arguments("replicate", "1 2", 2, "1|2|1|2")]
+    [Arguments("replicate", "1 2", 0, "")]
+    [Arguments("replicate", "", 3, "")]
+    [Arguments("all-equal", "1 2 3", 0, "false")]
+    [Arguments("all-equal", "5 5 5", 0, "true")]
+    [Arguments("all-equal", "", 0, "true")]
+    [Arguments("all-equal", "7", 0, "true")]
+    [Arguments("all-different", "1 2 3", 0, "true")]
+    [Arguments("all-different", "1 2 1", 0, "false")]
+    [Arguments("all-different", "", 0, "true")]
+    public async Task ValueFunctions_FollowTheSpecificationExamples(
+        string local,
+        string values,
+        int count,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(values);
+
+        var input = Delta3Harness.IntsOf(values);
+        var result =
+            local == "replicate"
+                ? Delta3Harness.Call(local, XPathVersion.V40, input, Delta3Harness.Ints(count))
+                : Delta3Harness.Call(local, XPathVersion.V40, input);
+        await Assert.That(Delta3Harness.Show(result)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task Replicate_WithANegativeCount_IsATypeError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var failure = await Assert
+            .That(() =>
+                Delta3Harness.Call("replicate", XPathVersion.V40, Delta3Harness.Ints(1), Delta3Harness.Ints(-1))
+            )
+            .Throws<XPathException>();
+        await Assert.That(failure!.Diagnostic.Code).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task AllEqual_UsesTheCollation(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        const string codepoint = "http://www.w3.org/2005/xpath-functions/collation/codepoint";
+        await Assert
+            .That(
+                Delta3Harness.Show(
+                    Delta3Harness.Call(
+                        "all-equal",
+                        XPathVersion.V40,
+                        Delta3Harness.Str("a", "A"),
+                        Delta3Harness.Str(codepoint)
+                    )
+                )
+            )
+            .IsEqualTo("false");
     }
 
     [Test]
