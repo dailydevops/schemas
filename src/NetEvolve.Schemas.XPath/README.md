@@ -292,12 +292,12 @@ An excluded case is not part of the figures. The exclusion files in `tests/NetEv
 | `fn:collection`, `fn:uri-collection` | 58 / 58 | DEF-49 ([#61](https://github.com/dailydevops/schemas/issues/61)) |
 | `fn:parse-json`, `fn:json-doc` | 0 / 248 | DEF-44 ([#56](https://github.com/dailydevops/schemas/issues/56)) |
 | `fn:json-to-xml`, `fn:xml-to-json` | 0 / 228 | DEF-45 ([#57](https://github.com/dailydevops/schemas/issues/57)) |
-| `fn:transform` | 0 / 126 | DEF-47 ([#59](https://github.com/dailydevops/schemas/issues/59)) |
 | `fn:load-xquery-module` | 0 / 80 | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) |
 | A default language other than the engine default | 0 / 1 | DEF-69 ([#81](https://github.com/dailydevops/schemas/issues/81)) |
 | XSD 1.1 case | 78 / 78 | none |
 | XML 1.1 case | 8 / 11 | none |
 | Host collation, remote HTTP resource, fully-normalized `fn:normalize-unicode` | 9 / 9 | none |
+| A case that expects a processor without XSLT or XSLT 3.0 (features `fn-transform-XSLT`, `fn-transform-XSLT30`) | 0 / 4 | none |
 
 The selection is preliminary for the groups whose issue is closed: the engine implements those functions, and the exclusion entries wait for the cleanup of the selection.
 
@@ -307,7 +307,7 @@ Every 3.0 and 3.1 function of Functions and Operators that the engine does not p
 
 | Function | Deferred issue | State |
 | --- | --- | --- |
-| `fn:transform` | DEF-47 ([#59](https://github.com/dailydevops/schemas/issues/59)) | Not registered in this package; a first slice of its options runs in the Schematron package, the rest is [#2348](https://github.com/dailydevops/schemas/issues/2348). A call here is the static error `XPST0017`. |
+| `fn:transform` | none | Implemented by the XSLT runner of the Schematron package, which the QT3 runner uses. This package does not register it; a call here is the static error `XPST0017`. The QT3 cases of the test set `fn-transform` that apply to XPath 3.1 run; 3 of them and 1 case of `fn-function-lookup` expect a processor without XSLT or XSLT 3.0 and are not applicable. |
 | `fn:load-xquery-module` | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) | Not registered; a call is `XPST0017`. |
 | `fn:element-with-id` | DEF-79 ([#91](https://github.com/dailydevops/schemas/issues/91)) | Implemented for ID-typed element content that a type annotation provides; the issue stays open for the general case. |
 
