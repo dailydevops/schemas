@@ -106,7 +106,9 @@ internal sealed class CompilationRun
         ErrorType.Register(_registry, version);
         _context = new BuildContext(version, _registry, _reporter, deviations)
         {
-            PatternLimits = RegexLimits.Default.WithMaxPatternLength(limits.MaxPatternLength),
+            PatternLimits = RegexLimits
+                .Default.WithMaxPatternLength(limits.MaxPatternLength)
+                .WithAnchorsInXsd((deviations & XsdSystemXmlSchemaDeviations.AcceptPatternAnchors) != 0),
         };
         _componentResolver = new ComponentResolver(version);
         var values = new ValueSpace(new DescriptorValueAssessor(version), version);

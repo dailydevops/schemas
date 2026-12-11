@@ -179,6 +179,9 @@ internal sealed partial class StreamingValidator : IXmlSink
     /// <summary>Gets or sets a value indicating whether a root element without a declaration is accepted (switch <c>AcceptRootWithoutDeclaration</c>); off by default.</summary>
     internal bool AcceptRootWithoutDeclaration { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the xsi attributes are left out of the attributes an identity field <c>@*</c> selects (switch <c>IgnoreXsiAttributesInIdentityFields</c>); off by default.</summary>
+    internal bool IgnoreXsiInIdentityFields { get; set; }
+
     /// <inheritdoc />
     public XmlNameTable Names { get; }
 
