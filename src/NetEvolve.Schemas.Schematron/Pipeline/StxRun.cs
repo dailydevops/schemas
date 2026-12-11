@@ -24,7 +24,8 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// pattern, which keeps the events in pattern order and the memory bounded by the nesting depth.
 /// </para>
 /// <para>
-/// Limitations: the location path of a finding is empty; its diagnostics and properties carry their static text. The depth, the attributes of
+/// Limitations: the location path of a finding is built from the reader events in the form of the document path, and only when a sink
+/// asks for it; the diagnostics and properties of a finding carry their static text. The depth, the attributes of
 /// an element, the size of the input, and the entity expansion are limited; the first two report the core limit codes, and a document type
 /// declaration is an error.
 /// </para>
@@ -146,7 +147,17 @@ internal static class StxRun
 
         CompiledRule? active = null;
         var activeNode = 0;
-        foreach (var hit in StxInstanceStream.Evaluate(content.Bytes, content.Text, systemId, limits, rules, failure))
+        foreach (
+            var hit in StxInstanceStream.Evaluate(
+                content.Bytes,
+                content.Text,
+                systemId,
+                limits,
+                rules,
+                failure,
+                events.WantsLocationPath
+            )
+        )
         {
             cancellationToken.ThrowIfCancellationRequested();
             var (rule, assertion) = owners[hit.RuleIndex];
@@ -226,7 +237,7 @@ internal static class StxRun
             assertion.RuleId.AsSpan(),
             assertion.Constraint.AsSpan(),
             assertion.Test.AsSpan(),
-            default,
+            hit.Path.AsSpan(),
             role.AsSpan(),
             flags.AsSpan(),
             severity.AsSpan(),

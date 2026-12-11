@@ -42,6 +42,92 @@ public class StxReaderEvaluatorTests
             .ToList();
     }
 
+    private static List<string> Paths(string xml, params StxRule[] rules)
+    {
+        using var reader = XmlReader.Create(new StringReader(xml));
+        return StxReaderEvaluator.Evaluate(reader, rules, withPaths: true).Select(h => h.Path).ToList();
+    }
+
+    private static string Step(string local, string ns, int position) =>
+        $"/*[local-name()='{local}' and namespace-uri()='{ns}'][{position}]";
+
+    [Test]
+    public async Task Evaluate_WithoutPaths_LeavesThePathEmpty()
+    {
+        var hits = Run("<r><a/></r>", Rule("a"));
+        using var reader = XmlReader.Create(new StringReader("<r><a/></r>"));
+
+        var paths = StxReaderEvaluator.Evaluate(reader, [Rule("a")]).Select(h => h.Path).ToList();
+
+        await Assert.That(hits.Count).IsEqualTo(1);
+        await Assert.That(paths).IsEquivalentTo([string.Empty]);
+    }
+
+    [Test]
+    public async Task Evaluate_ElementPath_CountsSameNameSiblingsPerParentAndNamespace()
+    {
+        var paths = Paths("<r xmlns:p='urn:p'><a/><p:a/><a/><b><a/></b></r>", Rule("*"));
+
+        var r = Step("r", string.Empty, 1);
+        await Assert
+            .That(paths)
+            .IsEquivalentTo([
+                r,
+                r + Step("a", string.Empty, 1),
+                r + Step("a", "urn:p", 1),
+                r + Step("a", string.Empty, 2),
+                r + Step("b", string.Empty, 1),
+                r + Step("b", string.Empty, 1) + Step("a", string.Empty, 1),
+            ]);
+    }
+
+    [Test]
+    public async Task Evaluate_AttributePath_NamesTheAttributeWithoutPosition()
+    {
+        var paths = Paths("<r><a x='1' xmlns:q='urn:q' q:y='2'/></r>", Rule("@*"));
+
+        var a = Step("r", string.Empty, 1) + Step("a", string.Empty, 1);
+        await Assert
+            .That(paths)
+            .IsEquivalentTo([
+                a + "/@*[local-name()='x' and namespace-uri()='']",
+                a + "/@*[local-name()='y' and namespace-uri()='urn:q']",
+            ]);
+    }
+
+    [Test]
+    public async Task Evaluate_TextCommentAndProcessingInstructionPaths_CountTheirSiblings()
+    {
+        var paths = Paths(
+            "<r> <!--c--><?t x?>one<![CDATA[two]]><!--d--><?t y?><?u z?>three</r>",
+            Rule("text()"),
+            Rule("comment()"),
+            Rule("processing-instruction()")
+        );
+
+        var r = Step("r", string.Empty, 1);
+        await Assert
+            .That(paths)
+            .IsEquivalentTo([
+                r + "/comment()[1]",
+                r + "/processing-instruction('t')[1]",
+                r + "/text()[2]",
+                r + "/text()[2]",
+                r + "/comment()[2]",
+                r + "/processing-instruction('t')[2]",
+                r + "/processing-instruction('u')[1]",
+                r + "/text()[3]",
+            ]);
+    }
+
+    [Test]
+    public async Task Evaluate_PathLiteral_UsesTheQuoteThatTheTextDoesNotContain()
+    {
+        var paths = Paths("<r xmlns='a&apos;b'/>", Rule("*"));
+
+        await Assert.That(paths).IsEquivalentTo(["/*[local-name()='r' and namespace-uri()=\"a'b\"][1]"]);
+    }
+
     [Test]
     public async Task Evaluate_Elements_ReportsMatchesInDocumentOrder()
     {

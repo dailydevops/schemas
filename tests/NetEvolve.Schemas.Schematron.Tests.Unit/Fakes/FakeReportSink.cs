@@ -14,6 +14,8 @@ internal sealed class FakeReportSink : ISchematronReportSink
 
     internal ValidationIssue? FindingIssue { get; private set; }
 
+    internal List<string> FindingLocations { get; } = [];
+
     internal int DiagnosticCount { get; private set; }
 
     internal List<string> DiagnosticTexts { get; } = [];
@@ -34,6 +36,7 @@ internal sealed class FakeReportSink : ISchematronReportSink
         FindingMessage = finding.Message.ToString();
         FindingConstraint = finding.Constraint.ToString();
         FindingIssue = finding.Issue;
+        FindingLocations.Add(finding.Location.ToString());
         DiagnosticCount = finding.Diagnostics.Count;
         for (var i = 0; i < finding.Diagnostics.Count; i++)
         {
