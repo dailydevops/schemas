@@ -153,6 +153,7 @@ internal sealed partial class XsltModuleLinker
             }
         }
 
+        CheckAttributeSetClashes();
         var declarations = new XsltModuleDeclaration[_placements.Count];
         for (var i = 0; i < declarations.Length; i++)
         {

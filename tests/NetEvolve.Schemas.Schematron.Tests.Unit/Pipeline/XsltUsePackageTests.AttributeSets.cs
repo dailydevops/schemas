@@ -1,0 +1,196 @@
+namespace NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline;
+
+using System.Linq;
+using System.Threading.Tasks;
+
+/// <summary>
+/// An <c>xsl:attribute-set</c> of a used package is a component (XSLT 3.0 section 3.5.3, #2344): a public or final set is visible to the
+/// using module through <c>use-attribute-sets</c>, a private one is not, <c>xsl:accept</c> and <c>xsl:expose</c> address it with
+/// <c>component="attribute-set"</c>, and <c>xsl:override</c> replaces it as a whole (attribute sets are never merged across packages).
+/// </summary>
+public partial class XsltUsePackageTests
+{
+    private static string VisibleSet(string visibility, string value, string name = "s", string use = "") =>
+        $"<xsl:attribute-set name=\"{name}\" visibility=\"{visibility}\"{use}><xsl:attribute name=\"k\">{value}</xsl:attribute></xsl:attribute-set>";
+
+    private const string OwnFn =
+        "<xsl:function name=\"f:own\"><xsl:variable name=\"e\"><e xmlns=\"\" xsl:use-attribute-sets=\"s\"/></xsl:variable><xsl:sequence select=\"string-join($e/e/@*/string(), ',')\"/></xsl:function>";
+
+    private static string AttributeSetExpose(string visibility) =>
+        $"<xsl:expose component=\"attribute-set\" names=\"s\" visibility=\"{visibility}\"/>";
+
+    [Test]
+    [Arguments("public")]
+    [Arguments("final")]
+    public async Task ExportedAttributeSet_IsUsableByTheUsingModule(string visibility) =>
+        await AssertPasses(Build("f:own() = 'pkg'", Use(Lib) + OwnFn, (Lib, "1.0", VisibleSet(visibility, "pkg"))));
+
+    [Test]
+    public async Task PrivateAttributeSet_StaysHiddenFromTheUsingModule()
+    {
+        var failure = Fail("f:own() = 'pkg'", Use(Lib) + OwnFn, (Lib, "1.0", VisibleSet("private", "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task AcceptHidden_HidesAnAttributeSet()
+    {
+        var accept = "<xsl:accept component=\"attribute-set\" names=\"s\" visibility=\"hidden\"/>";
+        var failure = Fail("f:own() = 'pkg'", Use(Lib, "*", accept) + OwnFn, (Lib, "1.0", VisibleSet("public", "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task ExposeOfAnAttributeSet_ReExportsItFromTheUsingPackage()
+    {
+        var inner = ("urn:pkg:inner", "1", VisibleSet("public", "deep"));
+
+        await AssertPasses(
+            Build(
+                "f:own() = 'deep'",
+                Use("urn:pkg:outer") + OwnFn,
+                inner,
+                ("urn:pkg:outer", "1", Use("urn:pkg:inner") + AttributeSetExpose("public"))
+            )
+        );
+
+        var failure = Fail(
+            "f:own() = 'deep'",
+            Use("urn:pkg:outer") + OwnFn,
+            inner,
+            ("urn:pkg:outer", "1", Use("urn:pkg:inner"))
+        );
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task ExposeOfAPrivateAttributeSet_RaisesItToPublic() =>
+        await AssertPasses(
+            Build(
+                "f:own() = 'pkg'",
+                Use(Lib) + OwnFn,
+                (Lib, "1.0", VisibleSet("private", "pkg") + AttributeSetExpose("public"))
+            )
+        );
+
+    [Test]
+    public async Task AttributeSetOfAPackage_ResolvesItsNamesInThePackage()
+    {
+        // The set calls a private function and uses a private set of its package; the using module has a function and a set of the same names.
+        var package =
+            Fn("priv", "private", "'pkg'")
+            + "<xsl:attribute-set name=\"t\"><xsl:attribute name=\"m\">x</xsl:attribute></xsl:attribute-set>"
+            + "<xsl:attribute-set name=\"s\" visibility=\"public\" use-attribute-sets=\"t\"><xsl:attribute name=\"k\" select=\"f:priv(1)\"/></xsl:attribute-set>";
+        var principal =
+            Use(Lib)
+            + Fn("priv", "public", "'own'")
+            + "<xsl:attribute-set name=\"t\"><xsl:attribute name=\"m\">own</xsl:attribute></xsl:attribute-set>"
+            + OwnFn;
+
+        await AssertPasses(Build("f:own() = 'x,pkg'", principal, (Lib, "1.0", package)));
+    }
+
+    [Test]
+    public async Task AttributeSetOfTheUsingModule_ClashingWithAnAcceptedOne_IsAnError()
+    {
+        var principal =
+            Use(Lib)
+            + "<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">own</xsl:attribute></xsl:attribute-set>"
+            + OwnFn;
+        var failure = Fail("f:own() = 'pkg'", principal, (Lib, "1.0", VisibleSet("public", "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+    }
+
+    [Test]
+    public async Task AttributeSet_AcceptedFromTwoPackages_IsAnError()
+    {
+        var failure = Fail(
+            "f:own() = 'a'",
+            Use("urn:pkg:a") + Use("urn:pkg:b") + OwnFn,
+            ("urn:pkg:a", "1", VisibleSet("public", "a")),
+            ("urn:pkg:b", "1", VisibleSet("public", "b"))
+        );
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+    }
+
+    [Test]
+    public async Task AbstractAttributeSet_IsNotSupported()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1.0", "<xsl:attribute-set name=\"s\" visibility=\"abstract\"/>"));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    }
+
+    [Test]
+    public async Task OverriddenAttributeSet_ReplacesTheComponentAsAWhole_AlsoInsideThePackage()
+    {
+        var package =
+            VisibleSet("public", "pkg")
+            + "<xsl:attribute-set name=\"s\" visibility=\"public\"><xsl:attribute name=\"extra\">pkg</xsl:attribute></xsl:attribute-set>"
+            + "<xsl:function name=\"f:pub\" visibility=\"public\"><xsl:param name=\"x\"/><xsl:variable name=\"e\"><e xmlns=\"\" xsl:use-attribute-sets=\"s\"/></xsl:variable><xsl:sequence select=\"string-join($e/e/@*/string(), ',')\"/></xsl:function>";
+        var principal =
+            Use(
+                Lib,
+                "*",
+                Override(
+                    "<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">own</xsl:attribute></xsl:attribute-set>"
+                )
+            ) + OwnFn;
+
+        await AssertPasses(Build("f:own() = 'own' and f:pub(1) = 'own'", principal, (Lib, "1.0", package)));
+    }
+
+    [Test]
+    public async Task OverriddenAttributeSet_OfAPackageThatDeclaredItSeveralTimes_ReplacesAllDeclarations() =>
+        await AssertPasses(
+            Build(
+                "f:own() = 'own'",
+                Use(
+                    Lib,
+                    "*",
+                    Override(
+                        "<xsl:attribute-set name=\"s\"><xsl:attribute name=\"k\">own</xsl:attribute></xsl:attribute-set>"
+                    )
+                ) + OwnFn,
+                (
+                    Lib,
+                    "1.0",
+                    VisibleSet("public", "pkg")
+                        + "<xsl:attribute-set name=\"s\" visibility=\"public\"><xsl:attribute name=\"j\">pkg</xsl:attribute></xsl:attribute-set>"
+                )
+            )
+        );
+
+    [Test]
+    [Arguments("private")]
+    [Arguments("final")]
+    public async Task OverrideOfANonPublicAttributeSet_IsAnError(string visibility)
+    {
+        var principal = Use(Lib, "*", Override(AttributeSetOf("own")));
+        var failure = Fail("true()", principal, (Lib, "1.0", VisibleSet(visibility, "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task OverrideOfAnUnknownAttributeSet_IsAnError()
+    {
+        var principal = Use(Lib, "*", Override(AttributeSetOf("own")));
+        var failure = Fail("true()", principal, (Lib, "1.0", VisibleSet("public", "pkg", "other")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+    }
+
+    [Test]
+    public async Task AttributeSet_OverriddenTwice_IsAnError()
+    {
+        var principal = Use(Lib, "*", Override(AttributeSetOf("a") + AttributeSetOf("b")));
+        var failure = Fail("true()", principal, (Lib, "1.0", VisibleSet("public", "pkg")));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
+    }
+}

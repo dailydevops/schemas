@@ -15,8 +15,13 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal sealed class XsltAttributeSetTable
 {
     private readonly Dictionary<string, List<Entry>> _byName;
+    private readonly Dictionary<string, string> _accepted;
 
-    private XsltAttributeSetTable(Dictionary<string, List<Entry>> byName) => _byName = byName;
+    private XsltAttributeSetTable(Dictionary<string, List<Entry>> byName, Dictionary<string, string> accepted)
+    {
+        _byName = byName;
+        _accepted = accepted;
+    }
 
     /// <summary>Builds the table of the declarations of a module set.</summary>
     /// <param name="modules">The linked modules.</param>
@@ -41,7 +46,9 @@ internal sealed class XsltAttributeSetTable
                     byName.Add(key, entries);
                 }
 
-                entries.Add(new Entry(declaration.Element, declaration.SystemId, declaration.Precedence));
+                entries.Add(
+                    new Entry(declaration.Element, declaration.SystemId, declaration.Precedence, declaration.Owner)
+                );
             }
         }
 
@@ -62,7 +69,37 @@ internal sealed class XsltAttributeSetTable
             }
         }
 
-        return new XsltAttributeSetTable(byName);
+        // The sets that an owner accepted from a used package (#2344): the name under the owner leads to the key under the package that declared it.
+        var accepted = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (modules.Packages is { } packages)
+        {
+            foreach (var owner in packages.Owners)
+            {
+                foreach (var component in packages.ViewOf(owner))
+                {
+                    if (component.Kind == XsltComponentKind.AttributeSet)
+                    {
+                        var name = VariableKey.Of(component.Name.NamespaceName, component.Name.LocalName);
+                        accepted[OwnerKey(owner, name)] = OwnerKey(component.Owner, name);
+                    }
+                }
+            }
+        }
+
+        return new XsltAttributeSetTable(byName, accepted);
+    }
+
+    /// <summary>
+    /// Gives the key under which a name that an owner writes is held: the set the owner declares, else the set it accepted from a used
+    /// package (the owner keeps no set of the same name next to an accepted one, XTSE3050), else the owner's key, which is unknown.
+    /// </summary>
+    /// <param name="owner">The owner that writes the name; the originals of a package write it like the package.</param>
+    /// <param name="key">The key of the expanded name.</param>
+    /// <returns>The key under the owner that declares the set.</returns>
+    internal string Resolve(string owner, string key)
+    {
+        var own = OwnerKey(XsltPackageViews.PackageOf(owner), key);
+        return !_byName.ContainsKey(own) && _accepted.TryGetValue(own, out var found) ? found : own;
     }
 
     /// <summary>Gives the key of a set in the name space of its owner: a package sees its own sets, so two packages do not meet.</summary>
@@ -118,11 +155,12 @@ internal sealed class XsltAttributeSetTable
     /// <summary>One declaration: its element, the module that holds it, and its import precedence.</summary>
     internal sealed class Entry
     {
-        internal Entry(XPathNode element, string? systemId, int precedence)
+        internal Entry(XPathNode element, string? systemId, int precedence, string owner)
         {
             Element = element;
             SystemId = systemId;
             Precedence = precedence;
+            Owner = owner;
         }
 
         internal XPathNode Element { get; }
@@ -130,5 +168,8 @@ internal sealed class XsltAttributeSetTable
         internal string? SystemId { get; }
 
         internal int Precedence { get; }
+
+        /// <summary>Gets the owner whose names the declaration writes: its package, empty for the stylesheet.</summary>
+        internal string Owner { get; }
     }
 }
