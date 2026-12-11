@@ -18,8 +18,13 @@ internal static class QNameLiteral
     /// <summary>Resolves the lexical value of a facet declaration.</summary>
     /// <param name="declaration">The facet declaration.</param>
     /// <param name="name">The expanded name.</param>
+    /// <param name="ignoreDefaultNamespace"><see langword="true"/> to leave an unprefixed value in no namespace (switch <c>EnumerateUnprefixedQNameWithoutNamespace</c>).</param>
     /// <returns><see langword="false"/> when the declaration has no element, or the value is malformed or has an unbound prefix.</returns>
-    internal static bool TryResolve(in FacetDeclaration declaration, out XsdQName name)
+    internal static bool TryResolve(
+        in FacetDeclaration declaration,
+        out XsdQName name,
+        bool ignoreDefaultNamespace = false
+    )
     {
         name = default;
         if (declaration.Node is not { } node)
@@ -28,7 +33,10 @@ internal static class QNameLiteral
         }
 
         // The whitespace facet of QName and NOTATION is collapse; a name holds no inner whitespace.
-        var parsed = XsdQName.Parse(declaration.Value.Trim(' ', '\t', '\r', '\n').AsSpan(), new NodeContext(node));
+        var parsed = XsdQName.Parse(
+            declaration.Value.Trim(' ', '\t', '\r', '\n').AsSpan(),
+            new NodeContext(node, ignoreDefaultNamespace)
+        );
         if (parsed.Error != DatatypeError.None)
         {
             return false;
@@ -38,10 +46,16 @@ internal static class QNameLiteral
         return true;
     }
 
-    private sealed class NodeContext(SchemaSyntaxNode node) : INamespaceContext
+    private sealed class NodeContext(SchemaSyntaxNode node, bool ignoreDefaultNamespace) : INamespaceContext
     {
         public bool TryResolvePrefix(ReadOnlySpan<char> prefix, out string? namespaceName)
         {
+            if (ignoreDefaultNamespace && prefix.IsEmpty)
+            {
+                namespaceName = null;
+                return false;
+            }
+
             var found = node.TryResolvePrefix(prefix.ToString(), out var uri);
             namespaceName = uri;
             return found;
