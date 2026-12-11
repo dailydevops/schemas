@@ -1,6 +1,6 @@
 [
-  { "name": "UblInvoiceValidationBenchmarks.ValidateStream", "meanNs": 17565536.5, "allocatedBytes": 507756, "baselineRatio": 92.6 },
-  { "name": "UblInvoiceValidationBenchmarks.ValidateMemory", "meanNs": 15703071.9, "allocatedBytes": 507651, "baselineRatio": 91.6 },
-  { "name": "CiiInvoiceValidationBenchmarks.ValidateStream", "meanNs": 10057929.2, "allocatedBytes": 394385, "baselineRatio": 103.2 },
-  { "name": "CiiInvoiceValidationBenchmarks.ValidateMemory", "meanNs": 8981837.9, "allocatedBytes": 394280, "baselineRatio": 99.8 }
+  { "name": "UblInvoiceValidationBenchmarks.ValidateStream", "meanNs": 3000000.0, "allocatedBytes": 114930, "baselineRatio": 20.5 },
+  { "name": "UblInvoiceValidationBenchmarks.ValidateMemory", "meanNs": 3033000.0, "allocatedBytes": 114830, "baselineRatio": 20.8 },
+  { "name": "CiiInvoiceValidationBenchmarks.ValidateStream", "meanNs": 2915000.0, "allocatedBytes": 151880, "baselineRatio": 14.1 },
+  { "name": "CiiInvoiceValidationBenchmarks.ValidateMemory", "meanNs": 2928000.0, "allocatedBytes": 151780, "baselineRatio": 14.2 }
 ]
