@@ -16,6 +16,10 @@ internal sealed class FakeReportSink : ISchematronReportSink
 
     internal int DiagnosticCount { get; private set; }
 
+    internal List<string> DiagnosticTexts { get; } = [];
+
+    internal List<string> PropertyTexts { get; } = [];
+
     public void Begin(in SchematronRunInfo info) =>
         Events.Add($"begin:{info.Phase.ToString()}:{info.InstanceSystemId.ToString()}");
 
@@ -31,6 +35,19 @@ internal sealed class FakeReportSink : ISchematronReportSink
         FindingConstraint = finding.Constraint.ToString();
         FindingIssue = finding.Issue;
         DiagnosticCount = finding.Diagnostics.Count;
+        for (var i = 0; i < finding.Diagnostics.Count; i++)
+        {
+            DiagnosticTexts.Add(
+                $"{finding.Diagnostics.IdAt(i)}={finding.Diagnostics.TextAt(i)}|{finding.Diagnostics.Role(i)}|{finding.Diagnostics.LanguageAt(i)}"
+            );
+        }
+
+        for (var i = 0; i < finding.Properties.Count; i++)
+        {
+            PropertyTexts.Add(
+                $"{finding.Properties.IdAt(i)}={finding.Properties.TextAt(i)}|{finding.Properties.Role(i)}|{finding.Properties.SchemeAt(i)}"
+            );
+        }
     }
 
     public void ErrorOccurred(in SchematronErrorEvent errorEvent) =>
