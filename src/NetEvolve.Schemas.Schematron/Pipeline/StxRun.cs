@@ -24,8 +24,8 @@ using NetEvolve.Schemas.Schematron.Seams;
 /// pattern, which keeps the events in pattern order and the memory bounded by the nesting depth.
 /// </para>
 /// <para>
-/// Limitations: the location path of a finding is empty, a finding carries no diagnostics and no properties, and the limits on the element
-/// depth and the attributes of an element are not enforced; the size of the input and the entity expansion are, and a document type
+/// Limitations: the location path of a finding is empty and a finding carries no diagnostics and no properties. The depth, the attributes of
+/// an element, the size of the input, and the entity expansion are limited; the first two report the core limit codes, and a document type
 /// declaration is an error.
 /// </para>
 /// </remarks>
@@ -87,7 +87,7 @@ internal static class StxRun
                 collector,
                 events,
                 new ValidationIssue(
-                    SchematronDiagnosticCodes.ModuleInvalid,
+                    failure.Code ?? SchematronDiagnosticCodes.ModuleInvalid,
                     IssueSeverity.Error,
                     failure.Message,
                     new DocumentLocation(systemId, failure.Line, failure.Column)
