@@ -223,7 +223,7 @@ internal static class ValidationRun
         var summary =
             program.Plan.PhaseWhen is { } when && !PhaseIsActive(when, run, binder, document, problems) ? default
             : program.Sets.Count == 0 ? NoActivePattern(events, systemId)
-            : evaluator.Evaluate(program.Sets, document, program.Sets.Count > 1 ? program.Dispatch : null);
+            : evaluator.Evaluate(program.Sets, document, program.Dispatch);
         events.Finish(in summary);
         return collector.ToResult();
     }
