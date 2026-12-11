@@ -305,6 +305,36 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    [Arguments("1.0")]
+    [Arguments("2.0")]
+    [Arguments("4.0")]
+    [Arguments("17.5")]
+    public async Task XsltVersion_AnyDecimal_IsAccepted(string version) =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet("<xsl:template match=\"/\">ok</xsl:template>"),
+                    "<a/>",
+                    ("xslt-version", XdmItem.FromDecimal(XsdDecimal.Parse(version).Value))
+                )
+            )
+            .IsEqualTo("ok");
+
+    [Test]
+    public async Task StylesheetParams_KeepTheTypeOfTheSuppliedValue() =>
+        await Assert
+            .That(
+                Run(
+                    Stylesheet(
+                        "<xsl:param name=\"p\"/><xsl:template match=\"/\"><xsl:value-of select=\"$p instance of xs:integer\"/></xsl:template>"
+                    ),
+                    "<a/>",
+                    ("stylesheet-params", XdmMap.Empty.Put(QName("p"), Seq(XdmItem.FromInteger(5))).ToSequence()[0])
+                )
+            )
+            .IsEqualTo("true");
+
+    [Test]
     public async Task InitialTemplate_RunsTheNamedTemplateWithoutASourceNode() =>
         await Assert
             .That(
