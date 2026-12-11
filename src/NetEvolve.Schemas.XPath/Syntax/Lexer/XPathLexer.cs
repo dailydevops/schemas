@@ -357,6 +357,11 @@ internal ref struct XPathLexer
                 _lookupKey = _v31 && !_inType;
                 return Emit(XPathTokenKind.Question, start, 1, true);
             case '=':
+                if (_v40 && Peek(start + 1) == '!' && Peek(start + 2) == '>')
+                {
+                    return Emit(XPathTokenKind.MappingArrow, start, 3, false);
+                }
+
                 return _v31 && Peek(start + 1) == '>'
                     ? Emit(XPathTokenKind.Arrow, start, 2, false)
                     : Emit(XPathTokenKind.Equal, start, 1, false);
