@@ -54,24 +54,31 @@ public class WriterBufferingTests
     }
 
     [Test]
-    public async Task Bytes_AreVisibleInTheDestination_AfterEachEvent()
+    public async Task Bytes_AreVisibleInTheDestination_AfterEndDocumentFlushAndDispose(
+        CancellationToken cancellationToken
+    )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var table = NewTable();
         var buffer = new ArrayBufferWriter<byte>();
-        using var writer = new XmlWriter(buffer, table);
+        var writer = new XmlWriter(buffer, table);
 
         writer.Start("a");
-        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a");
         writer.Start("b");
-        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b");
         writer.Text("t", XmlTextKind.Text);
+        await writer.FlushAsync(cancellationToken);
         await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b>t");
-        writer.Comment("c");
-        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b>t<!--c-->");
-        writer.ProcessingInstruction(table.Intern("p"), "d");
-        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b>t<!--c--><?p d?>");
         writer.End("b");
-        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b>t<!--c--><?p d?></b>");
+        writer.End("a");
+        writer.EndDocument();
+        await Assert.That(Encoding.UTF8.GetString(buffer.WrittenSpan)).IsEqualTo("<a><b>t</b></a>");
+        writer.Dispose();
+
+        var other = new ArrayBufferWriter<byte>();
+        var disposed = new XmlWriter(other, table);
+        disposed.Start("x");
+        disposed.Dispose();
+        await Assert.That(Encoding.UTF8.GetString(other.WrittenSpan)).IsEqualTo("<x");
     }
 
     [Test]

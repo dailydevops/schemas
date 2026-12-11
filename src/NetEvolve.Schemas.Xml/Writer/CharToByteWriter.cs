@@ -38,6 +38,8 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
     }
 
+    internal bool IsDisposed => _scratch.Length == 0;
+
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_scratch.Length == 0, this);
 
     internal void WriteBom()

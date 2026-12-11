@@ -32,8 +32,10 @@ internal static class WriterHarness
     {
         var table = NewTable();
         var buffer = new ArrayBufferWriter<byte>();
-        using var writer = new XmlWriter(buffer, table, new XmlWriterOptions(canonical, encoding));
-        script(writer, table);
+        using (var writer = new XmlWriter(buffer, table, new XmlWriterOptions(canonical, encoding)))
+        {
+            script(writer, table);
+        }
 
         return buffer.WrittenSpan.ToArray();
     }
