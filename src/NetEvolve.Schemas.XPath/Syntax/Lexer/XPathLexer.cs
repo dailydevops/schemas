@@ -479,6 +479,8 @@ internal ref struct XPathLexer
             "every" when following == '$' => XPathTokenKind.Every,
             "let" when _v30 && following == '$' => XPathTokenKind.Let,
             "function" when _v30 && following == '(' => XPathTokenKind.Function,
+            // XPath 4.0 (InlineFunctionExpr, focus function): function { E } and fn { E }.
+            "function" or "fn" when _v40 && following == '{' => XPathTokenKind.Function,
             "map" when _v31 && following == '{' => XPathTokenKind.Map,
             "array" when _v31 && following == '{' => XPathTokenKind.Array,
             _ => XPathTokenKind.Name,
