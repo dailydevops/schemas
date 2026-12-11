@@ -132,7 +132,7 @@ public partial class XsltUsePackageTests
 
     private const string InN = " mode=\"n\"";
 
-    private static (string, string, string) TwoModeLib(string visibilityN = "public") =>
+    private static (string, string, string) TwoModeLib(string visibilityN = "public", string extra = "") =>
         (
             Lib,
             "1.0",
@@ -141,6 +141,7 @@ public partial class XsltUsePackageTests
                 + Text("P", mode: InM)
                 + Text("Q", mode: InN)
                 + Apply("pub", InM)
+                + extra
         );
 
     [Test]
@@ -214,4 +215,94 @@ public partial class XsltUsePackageTests
             Fail("true()", Own(Rule("O")) + Use(Lib), ModeLib()),
             SchematronDiagnosticCodes.XsltUnsupported
         );
+
+    private const string Via = "<xsl:function name=\"f:via\"><xsl:call-template name=\"f:tpl\"/></xsl:function>";
+
+    private static string NamedRule(string content, string attributes = InM) =>
+        Override($"<xsl:template name=\"f:tpl\" match=\"a\"{attributes}>{content}</xsl:template>");
+
+    private static (string, string, string) NamedLib() =>
+        ModeLib(extra: "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>");
+
+    [Test]
+    public async Task OverrideNamedRule_ReplacesTheNamedTemplate() =>
+        await AssertPasses(Build("string(f:via()) = 'O'", Use(Lib, "*", NamedRule("O")) + Via, NamedLib()));
+
+    [Test]
+    public async Task OverrideNamedRule_AlsoAddsTheRuleToThePublicMode() =>
+        await AssertPasses(Build("f:own(.) = 'O'", Use(Lib, "*", NamedRule("O")) + Apply("own", InM), NamedLib()));
+
+    [Test]
+    public async Task OverrideNamedRule_WithoutAMode_IsXTSE3440() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O", "")) + Via, NamedLib()),
+            SchematronDiagnosticCodes.AttributeInvalid,
+            "XTSE3440"
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_InAPrivateMode_IsAnError() =>
+        await AssertFailsWith(
+            Fail(
+                "true()",
+                Use(Lib, "*", NamedRule("O")) + Via,
+                ModeLib("private", "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            ),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_OfAnUnknownTemplate_IsAnError() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O")) + Via, ModeLib()),
+            SchematronDiagnosticCodes.AttributeInvalid
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_WithApplyImports_IsXTSE3460() =>
+        await AssertFailsWith(
+            Fail("true()", Use(Lib, "*", NamedRule("O<xsl:apply-imports/>")) + Via, NamedLib()),
+            SchematronDiagnosticCodes.AttributeInvalid,
+            "XTSE3460"
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_InSeveralModes_AddsTheRuleToEveryMode() =>
+        await AssertPasses(
+            Build(
+                "f:own(.) = 'O' and f:own2(.) = 'O' and string(f:via()) = 'O'",
+                Use(Lib, "*", NamedRule("O", " mode=\"m n\"")) + Apply("own", InM) + Apply("own2", InN) + Via,
+                TwoModeLib(extra: "<xsl:template name=\"f:tpl\" visibility=\"public\">T</xsl:template>")
+            )
+        );
+
+    [Test]
+    public async Task OverrideNamedRule_WithAModeOfAnotherPackage_IsUnsupported() =>
+        await AssertFailsWith(
+            Fail(
+                "true()",
+                Use("urn:pkg:outer", "*", NamedRule("O", " mode=\"n\"")) + Via,
+                NamedLib(),
+                (
+                    "urn:pkg:outer",
+                    "1.0",
+                    Use(Lib)
+                        + "<xsl:expose component=\"template\" names=\"f:tpl\" visibility=\"public\"/>"
+                        + Mode("n", "public")
+                )
+            ),
+            SchematronDiagnosticCodes.XsltUnsupported
+        );
+
+    [Test]
+    public async Task OverrideRule_BeyondThePlacementLimit_IsRefused()
+    {
+        var outputs = string.Concat(Enumerable.Repeat("<xsl:output/>", 999_997));
+
+        await Assert.That(Build("true()", Use(Lib), ModeLib(extra: outputs))).IsNotNull();
+        await AssertFailsWith(
+            Fail("true()", Own(Rule("O")), ModeLib(extra: outputs)),
+            CoreDiagnosticCodes.ExternalResourceLimitExceeded
+        );
+    }
 }

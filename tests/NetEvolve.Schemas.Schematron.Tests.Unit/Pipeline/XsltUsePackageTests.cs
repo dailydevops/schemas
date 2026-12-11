@@ -510,18 +510,6 @@ public partial class XsltUsePackageTests
     }
 
     [Test]
-    public async Task OverrideWithANamedMatchTemplate_IsUnsupported()
-    {
-        var failure = Fail(
-            "true()",
-            Use(Lib, "*", Override("<xsl:template name=\"f:tpl\" match=\"a\"/>")),
-            PublicAndPrivate
-        );
-
-        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.XsltUnsupported)).IsTrue();
-    }
-
-    [Test]
     public async Task OverrideOfAFunctionWithoutAName_IsAnError()
     {
         var failure = Fail(
@@ -1016,18 +1004,6 @@ public partial class XsltUsePackageTests
         await Assert
             .That(failure.Issues.Any(i => i.Code == CoreDiagnosticCodes.ExternalResourceLimitExceeded))
             .IsTrue();
-    }
-
-    [Test]
-    public async Task OverrideOfANamedMatchTemplate_IsUnsupported()
-    {
-        var failure = Fail(
-            "true()",
-            Use(Lib, "*", Override("<xsl:template name=\"t\" match=\"a\"/>")),
-            (Lib, "1", "<xsl:template name=\"t\" visibility=\"public\"/>")
-        );
-
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
     }
 
     [Test]
