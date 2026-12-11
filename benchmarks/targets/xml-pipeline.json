@@ -1,21 +1,21 @@
 [
   {
     "name": "DocumentLoadBenchmarks.LoadDocument",
-    "meanNs": 488095.0,
+    "meanNs": 268870.0,
     "allocatedBytes": 97304,
-    "baselineRatio": 4.5
+    "baselineRatio": 2.24
   },
   {
     "name": "StreamLoadBenchmarks.LoadStream",
-    "meanNs": 484583.0,
-    "allocatedBytes": 153040,
-    "baselineRatio": 3.3
+    "meanNs": 277254.0,
+    "allocatedBytes": 100702,
+    "baselineRatio": 1.48
   },
   {
     "name": "StreamLoadBenchmarks.LoadSpan",
-    "meanNs": 473601.0,
-    "allocatedBytes": 152784,
-    "baselineRatio": 3.2
+    "meanNs": 265476.0,
+    "allocatedBytes": 100290,
+    "baselineRatio": 1.42
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocument",
