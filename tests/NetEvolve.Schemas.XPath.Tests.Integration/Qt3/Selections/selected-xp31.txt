@@ -2,7 +2,7 @@ app-FunctxFn	407
 app-UseCaseJSON	1
 app-UseCaseSEQ	1
 app-UseCaseSTRING	1
-app-spec-examples	508
+app-spec-examples	509
 array-append	8
 array-filter	12
 array-flatten	7
@@ -35,10 +35,10 @@ fn-boolean	138
 fn-ceiling	87
 fn-codepoint-equal	30
 fn-codepoints-to-string	70
-fn-compare	63
+fn-compare	66
 fn-concat	96
-fn-contains	41
-fn-contains-token	32
+fn-contains	45
+fn-contains-token	36
 fn-count	75
 fn-current-date	26
 fn-current-dateTime	27
@@ -48,7 +48,7 @@ fn-dateTime	52
 fn-day-from-date	27
 fn-day-from-dateTime	27
 fn-days-from-duration	31
-fn-deep-equal	189
+fn-deep-equal	191
 fn-default-collation	7
 fn-default-language	5
 fn-distinct-values	91
@@ -137,7 +137,7 @@ fn-seconds-from-dateTime	27
 fn-seconds-from-duration	32
 fn-seconds-from-time	27
 fn-sort	35
-fn-starts-with	39
+fn-starts-with	47
 fn-static-base-uri	5
 fn-string	70
 fn-string-join	39
@@ -145,8 +145,8 @@ fn-string-length	36
 fn-string-to-codepoints	44
 fn-subsequence	105
 fn-substring	48
-fn-substring-after	36
-fn-substring-before	35
+fn-substring-after	37
+fn-substring-before	36
 fn-sum	222
 fn-tail	5
 fn-timezone-from-date	28

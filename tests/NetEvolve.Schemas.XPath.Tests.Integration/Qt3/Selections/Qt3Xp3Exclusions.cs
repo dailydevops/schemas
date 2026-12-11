@@ -4,7 +4,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
 /// The exclusion list of the XPath 3.0 and 3.1 selections: the deferred features of the issue (DEF-40 to DEF-49, DEF-68,
-/// DEF-73, DEF-74, and DEF-76) and the three rules the XPath 2.0 selection already has. The list is preliminary until XP-73 closes it.
+/// DEF-73, and DEF-74) and the three rules the XPath 2.0 selection already has. The list is preliminary until XP-73 closes it.
 /// The dependencies <c>schemaImport</c> and <c>schemaValidation</c> are met: the runner registers the schemas of the environment and validates its sources (#2308).
 /// </summary>
 /// <remarks>
@@ -116,13 +116,6 @@ internal static class Qt3Xp3Exclusions
             $"{OtherSet}fn:random-number-generator",
             "DEF-74",
             86
-        ),
-        new(
-            Qt3ExclusionKind.Pattern,
-            "html-ascii-case-insensitive",
-            $"{OtherSet}the HTML ASCII case-insensitive collation",
-            "DEF-76",
-            88
         ),
         new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-4", Collation, "DEF-43", 55),
         new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-5", Collation, "DEF-43", 55),

@@ -24,7 +24,6 @@ public class Qt3Xp3SelectionTests
         "DEF-69",
         "DEF-73",
         "DEF-74",
-        "DEF-76",
     ];
 
     private static Qt3Selection Select(Qt3SpecLevel level, string setDependencies, params string[] cases) =>
@@ -249,10 +248,6 @@ public class Qt3Xp3SelectionTests
     [Arguments("fn:collation-key('a')", "DEF-68 (#80)")]
     [Arguments("fn:parse-ietf-date('x')", "DEF-73 (#85)")]
     [Arguments("fn:random-number-generator()", "DEF-74 (#86)")]
-    [Arguments(
-        "fn:compare('a', 'A', 'http://www.w3.org/2005/xpath-functions/collation/html-ascii-case-insensitive')",
-        "DEF-76 (#88)"
-    )]
     public async Task Select_CaseThatMentionsAnExcludedFunction_IsExcludedWithTheDeferredFeature(
         string query,
         string deferred
@@ -329,7 +324,6 @@ public class Qt3Xp3SelectionTests
             ["DEF-69"] = 81,
             ["DEF-73"] = 85,
             ["DEF-74"] = 86,
-            ["DEF-76"] = 88,
         };
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Qt3Xp3Exclusions.All)
