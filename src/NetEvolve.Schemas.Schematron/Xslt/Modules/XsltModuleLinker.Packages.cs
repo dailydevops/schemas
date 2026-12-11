@@ -31,6 +31,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </para>
 /// <para>
 /// <c>xsl:override</c> replaces a public function or named template of a package that is used once, for the package too (#2344).
+/// A template rule (<c>match</c>, no <c>name</c>) in an <c>xsl:override</c> is added to a public mode of the package at a higher precedence than its rules.
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template (with or without a match pattern), a variable, a parameter,
@@ -257,6 +258,11 @@ internal sealed partial class XsltModuleLinker
         HashSet<string> done
     )
     {
+        if (IsMatchTemplate(item))
+        {
+            return ApplyRuleOverride(item, accepted, systemId, level);
+        }
+
         if (KindOf(item) is not { } kind || IsNamedMatchTemplate(item))
         {
             return ReportUnsupported(
@@ -328,6 +334,100 @@ internal sealed partial class XsltModuleLinker
 
         _placements.Add(new Placement(item, systemId, level, target.Owner));
         return true;
+    }
+
+    // A template rule in an xsl:override is no component: it is added to a public mode of the package at the precedence of the override level,
+    // so it wins over the rules of the package, and xsl:next-match reaches them (XSLT 3.0 3.5.4, #2344).
+    private bool ApplyRuleOverride(XPathNode item, List<AcceptedComponent> accepted, string? systemId, Level level)
+    {
+        var tokens = XsltElementReader.TryGetAttribute(item, "mode", out var written)
+            ? written.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            : [];
+        if (tokens.Length == 0 || Array.Exists(tokens, t => t[0] == '#'))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "XTSE3440: a template rule in an xsl:override must name its mode, which cannot be #all, #unnamed or #default.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        if (tokens.Length > 1)
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                "A template rule in an xsl:override that names more than one mode is not supported."
+            );
+        }
+
+        if (ContainsApplyImports(item))
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                "XTSE3460: xsl:apply-imports cannot appear in a template rule of an xsl:override; use xsl:next-match.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        AcceptedComponent? target = null;
+        if (XsltTemplateNames.TryExpand(item, tokens[0], _namespaces, out var name, out _, out _))
+        {
+            var key = XsltPackageComponent.KeyOf(XsltComponentKind.Mode, name, 0);
+            target = accepted.Find(c => c.Key == key);
+        }
+
+        if (target is null || target.Visibility != XsltVisibility.Public)
+        {
+            Report(
+                SchematronDiagnosticCodes.AttributeInvalid,
+                $"The mode '{tokens[0]}' of the overriding template rule is not a public mode that the package makes visible.",
+                item,
+                systemId
+            );
+            return false;
+        }
+
+        if (_placements.Count >= MaxPlacements)
+        {
+            ReportPlacementLimit(item, systemId);
+            return false;
+        }
+
+        _ = _overridden.Add(target.Owner);
+        _placements.Add(new Placement(item, systemId, level, target.Owner));
+        return true;
+    }
+
+    private static bool ContainsApplyImports(XPathNode item)
+    {
+        var pending = new Stack<XPathNode>();
+        pending.Push(item);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            for (var child = current.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
+            {
+                if (child.Kind != XmlNodeKind.Element)
+                {
+                    continue;
+                }
+
+                var node = new XPathNode(child);
+                if (XsltElementReader.IsXslt(child, "apply-imports"))
+                {
+                    return true;
+                }
+
+                pending.Push(node);
+            }
+        }
+
+        return false;
     }
 
     // The declaration that an override replaces moves to the owner of the originals of its package, where only xsl:original reaches it (#2344).
