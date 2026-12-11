@@ -258,20 +258,11 @@ internal sealed class XsltTemplateCaller
             {
                 frame.CancellationToken.ThrowIfCancellationRequested();
                 var item = items.Get(order is null ? i : order[i]);
-                if (!item.TryGetNode(out var node))
-                {
-                    return frame.Fail(
-                        new SchematronProblem(
-                            SchematronDiagnosticCodes.EvaluationFailed,
-                            "The select of xsl:apply-templates gave an item that is not a node (XTTE0520).",
-                            location,
-                            "XTTE0520"
-                        )
-                    );
-                }
-
                 frame.Focus = QueryFocus.ForItem(in item, i + 1, -1, items);
-                if (TryApplyTo(frame, sink, in node, arguments, location) == QueryStatus.Problem)
+                var status = item.TryGetNode(out var node)
+                    ? TryApplyTo(frame, sink, in node, arguments, location)
+                    : TryApplyToAtomic(frame, sink, arguments, location);
+                if (status == QueryStatus.Problem)
                 {
                     return QueryStatus.Problem;
                 }
@@ -284,6 +275,32 @@ internal sealed class XsltTemplateCaller
             frame.Focus = outer;
             _mode = outerMode;
         }
+    }
+
+    // An atomic item is matched by a rule with the pattern "." only; without one there is no built-in rule for it here (XTTE0520).
+    private QueryStatus TryApplyToAtomic(
+        XsltFrame frame,
+        ISequenceSink sink,
+        XsltTemplateArgument[] arguments,
+        DocumentLocation location
+    )
+    {
+        var none = default(XPathNode);
+        if (Choose(frame, in none, int.MinValue, int.MaxValue, null, out var chosen) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        return chosen is null
+            ? frame.Fail(
+                new SchematronProblem(
+                    SchematronDiagnosticCodes.EvaluationFailed,
+                    "The select of xsl:apply-templates gave an item that is not a node (XTTE0520).",
+                    location,
+                    "XTTE0520"
+                )
+            )
+            : Run(frame, sink, in none, chosen, arguments, location);
     }
 
     private QueryStatus TryApplyTo(
@@ -491,10 +508,19 @@ internal sealed class XsltTemplateCaller
         var pattern = rule.Template.Match!;
         matched = false;
         priority = 0m;
-        if (
-            _binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem
-            || PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out matched, out var found)
-                == QueryStatus.Problem
+        if (_binder.EnsureBound(pattern.ReferencedSlots) == QueryStatus.Problem)
+        {
+            return QueryStatus.Problem;
+        }
+
+        decimal found;
+        if (node.Tree is null)
+        {
+            PatternMatcher.MatchesAtomic(pattern, out matched, out found);
+        }
+        else if (
+            PatternMatcher.MatchesWithPriority(pattern, frame.Run, in node, out matched, out found)
+            == QueryStatus.Problem
         )
         {
             return QueryStatus.Problem;

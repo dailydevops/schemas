@@ -18,19 +18,11 @@ internal static class Qt3Xp3Exclusions
     private const string Uca = "Unicode Collation Algorithm collations";
     private const string UcaOne = "a Unicode Collation Algorithm collation";
     private const string Collection = "fn:collection and fn:uri-collection";
-    private const string Transform = "fn:transform";
     private const string XQueryModule = "fn:load-xquery-module";
     private const string Collation = "a non-codepoint collation that the engine does not register";
     private const string OtherSet = "a case of another test set that uses ";
 
     private static readonly char[] Separators = [' ', '\t', '\r', '\n'];
-
-    // The cases that still fail with the XSLT runner of the Schematron package; the open options are tracked in #2348.
-    private static readonly string[] OpenTransformCases =
-    [
-        "fn-transform/fn-transform-84",
-        "fn-transform/fn-transform-901",
-    ];
 
     /// <summary>Gets every entry: first the dependencies, then the test sets, then the patterns.</summary>
     public static IReadOnlyList<Qt3ExclusionEntry> All { get; } =
@@ -132,7 +124,6 @@ internal static class Qt3Xp3Exclusions
             "DEF-76",
             88
         ),
-        .. OpenTransformCases.Select(id => new Qt3ExclusionEntry(Qt3ExclusionKind.Case, id, Transform, "DEF-47", 59)),
         new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-4", Collation, "DEF-43", 55),
         new(Qt3ExclusionKind.Case, "fn-sort/fn-sort-collation-5", Collation, "DEF-43", 55),
         new(Qt3ExclusionKind.Case, "array-sort/array-sort-collation-4", Collation, "DEF-43", 55),

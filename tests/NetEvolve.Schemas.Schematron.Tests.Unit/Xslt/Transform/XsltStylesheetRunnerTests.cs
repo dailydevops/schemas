@@ -196,6 +196,64 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
+    public async Task InitialMatchSelection_OfAtomicValues_AppliesTheTemplateRulesAndDeliversRawItems()
+    {
+        using var context = new XPathEvaluationContext();
+        var selection = XdmSequence.Create([XdmItem.FromInteger(1), XdmItem.FromInteger(2), XdmItem.FromInteger(3)]);
+        var sheet = Stylesheet(
+            "<xsl:template match=\".\" as=\"xs:integer\"><xsl:sequence select=\". * .\"/></xsl:template>",
+            "xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
+        );
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(sheet)))
+            .Put(Text("initial-match-selection"), selection)
+            .Put(Text("delivery-format"), Seq(Text("raw")))
+            .ToSequence();
+
+        var value = Entry(new XsltStylesheetRunner().Transform(options, context));
+
+        await Assert.That(value.Count).IsEqualTo(3);
+        await Assert.That(value[2].TryGetInteger(out var last)).IsTrue();
+        await Assert.That(last).IsEqualTo(9L);
+    }
+
+    [Test]
+    [Arguments("<xsl:template match=\"a\">c</xsl:template>", "XTTE0520")]
+    [Arguments(
+        "<xsl:mode on-multiple-match=\"fail\"/><xsl:template match=\".\">a</xsl:template><xsl:template match=\".\">b</xsl:template>",
+        "XTDE0540"
+    )]
+    public async Task InitialMatchSelection_OfAtomicValues_FailsWithoutASingleTemplateForDot(string body, string code)
+    {
+        using var context = new XPathEvaluationContext();
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(Stylesheet(body))))
+            .Put(Text("initial-match-selection"), XdmSequence.Create(XdmItem.FromInteger(1)))
+            .ToSequence();
+
+        var failure = Assert.Throws<XPathException>(() => new XsltStylesheetRunner().Transform(options, context));
+
+        await Assert.That(failure.Message).Contains(code);
+    }
+
+    [Test]
+    public async Task InitialMatchSelection_OfAtomicValues_UnionOfDotPatternsMatches()
+    {
+        using var context = new XPathEvaluationContext();
+        var sheet = Stylesheet("<xsl:template match=\".|.\"><xsl:sequence select=\". + 1\"/></xsl:template>");
+        var options = XdmMap
+            .Empty.Put(Text("stylesheet-node"), Seq(Node(sheet)))
+            .Put(Text("initial-match-selection"), XdmSequence.Create(XdmItem.FromInteger(1)))
+            .Put(Text("delivery-format"), Seq(Text("raw")))
+            .ToSequence();
+
+        var value = Entry(new XsltStylesheetRunner().Transform(options, context));
+
+        await Assert.That(value[0].TryGetInteger(out var number)).IsTrue();
+        await Assert.That(number).IsEqualTo(2L);
+    }
+
+    [Test]
     public async Task InitialMatchSelection_WithAnInitialTemplate_FailsWithFoxt0002()
     {
         using var context = new XPathEvaluationContext();
