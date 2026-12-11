@@ -2,7 +2,7 @@ app-FunctxFn	407
 app-UseCaseJSON	1
 app-UseCaseSEQ	1
 app-UseCaseSTRING	1
-app-spec-examples	509
+app-spec-examples	514
 array-append	8
 array-filter	12
 array-flatten	7
@@ -35,6 +35,7 @@ fn-boolean	138
 fn-ceiling	87
 fn-codepoint-equal	30
 fn-codepoints-to-string	70
+fn-collation-key	17
 fn-compare	66
 fn-concat	96
 fn-contains	45
@@ -77,7 +78,7 @@ fn-format-integer	77
 fn-format-number	252
 fn-format-time	88
 fn-function-arity	19
-fn-function-lookup	621
+fn-function-lookup	632
 fn-function-name	22
 fn-generate-id	17
 fn-has-children	33
@@ -120,11 +121,13 @@ fn-not	80
 fn-number	66
 fn-one-or-more	53
 fn-outermost	46
+fn-parse-ietf-date	105
 fn-parse-xml	17
 fn-parse-xml-fragment	25
 fn-path	12
 fn-position	67
 fn-prefix-from-QName	27
+fn-random-number-generator	41
 fn-remove	51
 fn-replace	90
 fn-resolve-QName	8

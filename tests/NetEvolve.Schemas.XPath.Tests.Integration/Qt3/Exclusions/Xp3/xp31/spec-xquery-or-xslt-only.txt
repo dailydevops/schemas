@@ -9002,3 +9002,6 @@ app-spec-examples/fo-test-map-remove-003	spec XQ31: applies to XQuery or XSLT on
 app-spec-examples/fo-test-map-remove-004	spec XQ31: applies to XQuery or XSLT only	
 app-spec-examples/fo-test-fn-collation-key-001	spec XQ31: applies to XQuery or XSLT only	
 app-spec-examples/fo-test-fn-collation-key-002	spec XQ31: applies to XQuery or XSLT only	
+fn-random-number-generator/fn-random-number-generator-21	spec XQ31+: applies to XQuery or XSLT only	
+fn-random-number-generator/fn-random-number-generator-22	spec XQ31+: applies to XQuery or XSLT only	
+fn-random-number-generator/fn-random-number-generator-31	spec XQ31+: applies to XQuery or XSLT only	

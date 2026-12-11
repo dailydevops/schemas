@@ -951,9 +951,9 @@ fn-QName/ExpandedQNameConstructFunc018	spec XQ10+: applies to XQuery or XSLT onl
 fn-QName/ExpandedQNameConstructFunc019	spec XQ10+: applies to XQuery or XSLT only	
 fn-QName/ExpandedQNameConstructFunc020	spec XQ10+: applies to XQuery or XSLT only	
 fn-QName/ExpandedQNameConstructFunc021	spec XQ10+: applies to XQuery or XSLT only	
-fn-random-number-generator/fn-random-number-generator-21	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XQ31+: applies to XQuery or XSLT only	DEF-74
-fn-random-number-generator/fn-random-number-generator-22	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XQ31+: applies to XQuery or XSLT only	DEF-74
-fn-random-number-generator/fn-random-number-generator-31	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XQ31+: applies to XQuery or XSLT only	DEF-74
+fn-random-number-generator/fn-random-number-generator-21	spec XP31+ XQ31+: applies to another XPath version; spec XQ31+: applies to XQuery or XSLT only	
+fn-random-number-generator/fn-random-number-generator-22	spec XP31+ XQ31+: applies to another XPath version; spec XQ31+: applies to XQuery or XSLT only	
+fn-random-number-generator/fn-random-number-generator-31	spec XP31+ XQ31+: applies to another XPath version; spec XQ31+: applies to XQuery or XSLT only	
 fn-replace/K2-ReplaceFunc-8	spec XQ10+: applies to XQuery or XSLT only	
 fn-resolve-QName/fn-resolve-qname-1	spec XQ10+: applies to XQuery or XSLT only	
 fn-resolve-QName/fn-resolve-qname-2	spec XQ10+: applies to XQuery or XSLT only	

@@ -216,10 +216,13 @@ internal static class IetfDateParser
         var count = pos - start;
         if (Skip(s, ref pos, ':'))
         {
-            if (count > 2 || !TryDigits(s, ref pos, 2, 2, out minutes))
+            if (count > 2)
             {
                 return false;
             }
+
+            // tzoffset ::= ("+"|"-") tzhours ":"? tzminutes?, so the minutes after the colon are optional.
+            _ = TryDigits(s, ref pos, 2, 2, out minutes);
 
             hours = value;
         }

@@ -15,6 +15,7 @@ public class RandomNumberGeneratorTests
     [Arguments("let $n := map:get(random-number-generator(1), 'number') return $n ge 0 and $n lt 1", "boolean:True")]
     [Arguments("map:get(random-number-generator(1), 'next') instance of function(*)", "boolean:True")]
     [Arguments("map:size(map:get(random-number-generator(1), 'next')())", "integer:3")]
+    [Arguments("random-number-generator(1)?next instance of function() as map(xs:string, item())", "boolean:True")]
     [Arguments(
         "let $g := map:get(random-number-generator(1), 'next')() return map:get(map:get($g, 'next')(), 'number') lt 1",
         "boolean:True"
