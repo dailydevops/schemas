@@ -14,4 +14,7 @@ internal enum XsltComponentKind
 
     /// <summary>A mode with <c>visibility="public"</c> or <c>final</c>: its matching templates merge into the mode of a using module.</summary>
     Mode,
+
+    /// <summary>An <c>xsl:attribute-set</c>: a component that a using module reaches through <c>use-attribute-sets</c>; an override replaces all its declarations.</summary>
+    AttributeSet,
 }

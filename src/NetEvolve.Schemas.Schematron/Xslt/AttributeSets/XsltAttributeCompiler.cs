@@ -10,6 +10,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// </summary>
 /// <param name="attribute">The <c>xsl:attribute</c> element.</param>
 /// <param name="systemId">The system identifier of the module that holds the set.</param>
+/// <param name="owner">The owner of the module that holds the set: the principal module (empty) or the used package whose names the attribute resolves.</param>
 /// <param name="names">The visible variable names of the instruction that uses the set, slot by slot.</param>
 /// <param name="problems">The sink of the problems.</param>
 /// <param name="executable">The executable, or <see langword="null"/> when a false <c>use-when</c> removed the element.</param>
@@ -17,6 +18,7 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal delegate bool XsltAttributeCompiler(
     XPathNode attribute,
     string? systemId,
+    string owner,
     List<string> names,
     IProblemSink problems,
     out XsltExecutable? executable

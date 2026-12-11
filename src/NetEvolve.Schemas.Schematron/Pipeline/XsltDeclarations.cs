@@ -773,23 +773,7 @@ internal sealed class XsltDeclarations
             );
         }
 
-        var binding = _binding;
-        var templates = _templates;
-        if (_modules.OwnerBindings is { } owners && owners.TryGetValue(declaration.Owner, out var own))
-        {
-            _binding = own;
-        }
-
-        if (!_ownerTemplates.TryGetValue(declaration.Owner, out var signatures))
-        {
-            signatures = XsltTemplateSignatures.Create(_modules, _schema.Namespaces, declaration.Owner);
-            _ownerTemplates.Add(declaration.Owner, signatures);
-        }
-
-        _templates = signatures;
-        var names = _variableNames;
-        _variableNames = NamesOf(declaration.Owner);
-        _attributeSets!.Owner = declaration.Owner;
+        var saved = EnterOwner(declaration.Owner);
 
         try
         {
@@ -803,11 +787,44 @@ internal sealed class XsltDeclarations
         }
         finally
         {
-            _binding = binding;
-            _templates = templates;
-            _variableNames = names;
-            _attributeSets!.Owner = string.Empty;
+            LeaveOwner(saved);
         }
+    }
+
+    // Compiles in the view of an owner: its binding, its template signatures, the globals it reads, and the attribute sets it names.
+    private (
+        IQueryBinding Binding,
+        XsltTemplateSignatures Templates,
+        IReadOnlyList<string> Names,
+        string Owner
+    ) EnterOwner(string owner)
+    {
+        var saved = (_binding, _templates, _variableNames, _attributeSets!.Owner);
+        if (_modules!.OwnerBindings is { } owners && owners.TryGetValue(owner, out var own))
+        {
+            _binding = own;
+        }
+
+        if (!_ownerTemplates.TryGetValue(owner, out var signatures))
+        {
+            signatures = XsltTemplateSignatures.Create(_modules, _schema.Namespaces, owner);
+            _ownerTemplates.Add(owner, signatures);
+        }
+
+        _templates = signatures;
+        _variableNames = NamesOf(owner);
+        _attributeSets.Owner = owner;
+        return saved;
+    }
+
+    private void LeaveOwner(
+        (IQueryBinding Binding, XsltTemplateSignatures Templates, IReadOnlyList<string> Names, string Owner) saved
+    )
+    {
+        _binding = saved.Binding;
+        _templates = saved.Templates;
+        _variableNames = saved.Names;
+        _attributeSets!.Owner = saved.Owner;
     }
 
     // The slots of the global variables that an owner of a package reads (#2344): the ones it declared or accepted, under the names it
@@ -910,9 +927,35 @@ internal sealed class XsltDeclarations
     private bool TryCompileAttribute(
         XPathNode attribute,
         string? systemId,
+        string owner,
         List<string> names,
         IProblemSink problems,
         out XsltExecutable? executable
+    )
+    {
+        // A set of a used package that the using module reaches compiles in the view of its package, not of the module that uses it (#2344).
+        var enter = owner.Length != 0 && !string.Equals(owner, _attributeSets!.Owner, StringComparison.Ordinal);
+        var saved = enter ? EnterOwner(owner) : default;
+        try
+        {
+            return CompileAttribute(attribute, systemId, names, problems, out executable, enter);
+        }
+        finally
+        {
+            if (enter)
+            {
+                LeaveOwner(saved);
+            }
+        }
+    }
+
+    private bool CompileAttribute(
+        XPathNode attribute,
+        string? systemId,
+        List<string> names,
+        IProblemSink problems,
+        out XsltExecutable? executable,
+        bool otherOwner
     )
     {
         executable = null;
@@ -921,7 +964,7 @@ internal sealed class XsltDeclarations
         var visible = new string[names.Count];
         for (var i = 0; i < visible.Length; i++)
         {
-            visible[i] = i < _variableNames.Count ? names[i] : string.Empty;
+            visible[i] = i < _variableNames.Count ? (otherOwner ? _variableNames[i] : names[i]) : string.Empty;
         }
 
         var scope = new QueryStaticScope(

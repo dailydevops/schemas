@@ -268,7 +268,7 @@ internal sealed partial class XsltModuleLinker
             return ReportUnsupported(
                 item,
                 systemId,
-                "An xsl:override may only hold xsl:function, named xsl:template, xsl:variable, and xsl:param declarations in this version."
+                "An xsl:override may only hold xsl:function, named xsl:template, xsl:variable, xsl:param, and xsl:attribute-set declarations in this version."
             );
         }
 
@@ -449,7 +449,12 @@ internal sealed partial class XsltModuleLinker
                     placement.Level,
                     XsltPackageViews.OriginalOf(owner)
                 );
-                return;
+
+                // An attribute set may be declared several times in a package; the override replaces all of them (3.5.3.3).
+                if (kind != XsltComponentKind.AttributeSet)
+                {
+                    return;
+                }
             }
         }
     }
@@ -474,7 +479,7 @@ internal sealed partial class XsltModuleLinker
 
                 if (
                     KindOf(placement.Element) is { } kind
-                    && kind != XsltComponentKind.Variable
+                    && kind is not (XsltComponentKind.Variable or XsltComponentKind.AttributeSet)
                     && TryReadComponent(placement.Element, kind, out var found)
                 )
                 {
@@ -819,11 +824,10 @@ internal sealed partial class XsltModuleLinker
         }
 
         // xsl:output is no component; the serialization declarations are parsed and ignored (#33), so a package may declare it.
-        // An attribute set (the XSLT 3.0 visibility attribute is rejected by the declaration itself), a key, a decimal format, and a whitespace declaration are private to the package: no component, no view.
+        // A key, a decimal format, and a whitespace declaration are private to the package: no component, no view.
         if (
             XsltElementReader.IsXslt(item.Node, "output")
             || XsltElementReader.IsXslt(item.Node, "character-map")
-            || XsltElementReader.IsXslt(item.Node, "attribute-set")
             || XsltElementReader.IsXslt(item.Node, "key")
             || XsltElementReader.IsXslt(item.Node, "decimal-format")
             || XsltElementReader.IsXslt(item.Node, "strip-space")
@@ -856,6 +860,15 @@ internal sealed partial class XsltModuleLinker
 
         var ok = TryReadVisibility(item, systemId, out var visibility);
         var isAbstract = visibility == XsltVisibility.Abstract;
+        if (isAbstract && kind == XsltComponentKind.AttributeSet)
+        {
+            return ReportUnsupported(
+                item,
+                systemId,
+                "The visibility 'abstract' of xsl:attribute-set is not supported."
+            );
+        }
+
         if (isAbstract && (HasBody(item) || (isVariable && XsltElementReader.TryGetAttribute(item, "select", out _))))
         {
             Report(
@@ -1265,13 +1278,13 @@ internal sealed partial class XsltModuleLinker
         return false;
     }
 
-    // The attribute sets of a package are no components, so that kind selects nothing.
     private static bool Selects(string kind, XsltPackageComponent component) =>
         kind == "*"
         || (kind == "function" && component.Kind == XsltComponentKind.Function)
         || (kind == "template" && component.Kind == XsltComponentKind.Template)
         || (kind == "variable" && component.Kind == XsltComponentKind.Variable)
-        || (kind == "mode" && component.Kind == XsltComponentKind.Mode);
+        || (kind == "mode" && component.Kind == XsltComponentKind.Mode)
+        || (kind == "attribute-set" && component.Kind == XsltComponentKind.AttributeSet);
 
     // A named mode of a package is a component whose visibility decides whether a using module merges its matching templates into its own mode of that name (#2344).
     // The unnamed mode and an abstract mode are not supported.
@@ -1321,12 +1334,42 @@ internal sealed partial class XsltModuleLinker
         return true;
     }
 
+    // XTSE3050: an attribute set that a module or package declares itself and an attribute set that it accepted from a used package must not be homonymous.
+    private void CheckAttributeSetClashes()
+    {
+        foreach (var placement in _placements)
+        {
+            if (
+                KindOf(placement.Element) != XsltComponentKind.AttributeSet
+                || !_views.TryGetValue(placement.Owner, out var view)
+                || !TryReadComponent(placement.Element, XsltComponentKind.AttributeSet, out var declared)
+            )
+            {
+                continue;
+            }
+
+            foreach (var component in view)
+            {
+                if (component.Kind == XsltComponentKind.AttributeSet && component.Name == declared.Name)
+                {
+                    Report(
+                        SchematronDiagnosticCodes.LetDuplicate,
+                        $"XTSE3050: the attribute set '{declared.Name.LocalName}' is declared here and accepted from a used package.",
+                        placement.Element,
+                        placement.SystemId
+                    );
+                }
+            }
+        }
+    }
+
     private static string KindName(XsltComponentKind kind) =>
         kind switch
         {
             XsltComponentKind.Function => "function",
             XsltComponentKind.Template => "template",
             XsltComponentKind.Mode => "mode",
+            XsltComponentKind.AttributeSet => "attribute-set",
             _ => "variable",
         };
 
@@ -1347,6 +1390,11 @@ internal sealed partial class XsltModuleLinker
         if (XsltElementReader.IsXslt(item.Node, "variable") || XsltElementReader.IsXslt(item.Node, "param"))
         {
             return XsltComponentKind.Variable;
+        }
+
+        if (XsltElementReader.IsXslt(item.Node, "attribute-set"))
+        {
+            return XsltComponentKind.AttributeSet;
         }
 
         // A template with a name is a component; its match pattern, if any, makes it a package-local matching template as well.
