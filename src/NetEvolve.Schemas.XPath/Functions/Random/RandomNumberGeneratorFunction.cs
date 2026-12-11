@@ -86,7 +86,7 @@ internal sealed class RandomNumberGeneratorFunction : XPathFunction
     private static double ToDouble(ulong value) => (value >> 11) * (1.0 / (1UL << 53));
 
     private sealed class NextFunction(ulong state)
-        : XdmFunction(null, new FunctionSignature([], SequenceTypeInfo.AnyItems))
+        : XdmFunction(null, new FunctionSignature([], DeclaredResultTypes.Bind("map(xs:string, item())")))
     {
         public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments) =>
             Generator(state).ToSequence();

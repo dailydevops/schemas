@@ -18,34 +18,34 @@ fn-boolean/boolean-010b	spec XP31+ XQ31+: applies to another XPath version
 fn-boolean/boolean-011	spec XP31+ XQ31+: applies to another XPath version	
 fn-boolean/boolean-013	spec XP31+ XQ31+: applies to another XPath version	
 fn-boolean/boolean-014	spec XP31+ XQ31+: applies to another XPath version	
-fn-collation-key/collation-key-001	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-002	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-003	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-004	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-005	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-006	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-007	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-008	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-009u	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
-fn-collation-key/collation-key-009l	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-010	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-011	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-012	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-013	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-014	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-015	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-101	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-102	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-103	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-104	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-105	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-201	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-202	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-203	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-204	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80); feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43,DEF-68
-fn-collation-key/collation-key-205	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-206	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
-fn-collation-key/collation-key-901	spec XP31+ XQ31+: applies to another XPath version; test set fn-collation-key: fn:collation-key: DEF-68 (#80)	DEF-68
+fn-collation-key/collation-key-001	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-002	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-003	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-004	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-005	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-006	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-007	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-008	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-009u	spec XP31+ XQ31+: applies to another XPath version; feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-collation-key/collation-key-009l	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-010	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-011	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-012	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-013	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-014	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-015	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-101	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-102	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-103	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-104	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-105	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-201	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-202	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-203	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-204	spec XP31+ XQ31+: applies to another XPath version; feature advanced-uca-fallback: Unicode Collation Algorithm collations: DEF-43 (#55)	DEF-43
+fn-collation-key/collation-key-205	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-206	spec XP31+ XQ31+: applies to another XPath version	
+fn-collation-key/collation-key-901	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-014	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-015	spec XP31+ XQ31+: applies to another XPath version	
 fn-compare/compare-016	spec XP31+ XQ31+: applies to another XPath version	
@@ -636,111 +636,111 @@ fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc015	spec XQ10 XP20: applies
 fn-namespace-uri-from-QName/NamespaceURIFromQNameFunc021	spec XP20 XQ10: applies to another XPath version	
 fn-nilled/K-NilledFunc-1	spec XP20 XQ10: applies to another XPath version	
 fn-node-name/K-NodeNameFunc-1	spec XP20 XQ10: applies to another XPath version	
-fn-parse-ietf-date/parse-ietf-date-0	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-1	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-2	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-3	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-4	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-5	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-6	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-7	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-8	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-9	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-10	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-11	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-12	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-13	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-14	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-15	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-16	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-17	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-18	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-19	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-20	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-21	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-22	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-23	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-24	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-25	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-26	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-27	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-28	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-29	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-30	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-31	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-32	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-33	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-34	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-35	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-36	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-37	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-38	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-39	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-40	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-41	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-42	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-43	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-44	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-45	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-46	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-47	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-48	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-49	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-50	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-51	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-52	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-53	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-54	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-54a	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-55	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-56	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-57	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-58	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-59	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-60	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-61	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-62	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-63	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-64	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs-0	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs2	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs3	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs4	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs5	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs6	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs7	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs8	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs9	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs10	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs11	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs12	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs13	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs14	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs15	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs16	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs17	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs18	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs19	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs20	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs21	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs22	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs23	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs24	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs25	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs26	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs27	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs28	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs29	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs30	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs31	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs32	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs33	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs34	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs35	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs36	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs37	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs38	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
-fn-parse-ietf-date/parse-ietf-date-errs39	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-ietf-date: fn:parse-ietf-date: DEF-73 (#85)	DEF-73
+fn-parse-ietf-date/parse-ietf-date-0	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-1	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-2	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-3	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-4	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-5	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-6	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-7	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-8	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-9	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-10	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-11	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-12	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-13	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-14	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-15	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-16	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-17	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-18	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-19	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-20	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-21	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-22	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-23	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-24	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-25	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-26	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-27	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-28	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-29	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-30	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-31	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-32	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-33	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-34	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-35	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-36	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-37	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-38	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-39	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-40	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-41	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-42	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-43	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-44	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-45	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-46	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-47	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-48	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-49	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-50	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-51	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-52	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-53	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-54	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-54a	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-55	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-56	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-57	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-58	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-59	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-60	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-61	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-62	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-63	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-64	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs-0	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs2	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs3	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs4	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs5	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs6	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs7	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs8	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs9	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs10	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs11	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs12	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs13	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs14	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs15	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs16	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs17	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs18	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs19	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs20	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs21	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs22	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs23	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs24	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs25	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs26	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs27	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs28	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs29	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs30	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs31	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs32	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs33	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs34	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs35	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs36	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs37	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs38	spec XP31+ XQ31+: applies to another XPath version	
+fn-parse-ietf-date/parse-ietf-date-errs39	spec XP31+ XQ31+: applies to another XPath version	
 fn-parse-json/fn-parse-json-001	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-002	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-003	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
@@ -888,47 +888,47 @@ fn-parse-json/fn-parse-json-945	spec XP31+ XQ31+: applies to another XPath versi
 fn-parse-json/fn-parse-json-953	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-954	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
 fn-parse-json/fn-parse-json-955	spec XP31+ XQ31+: applies to another XPath version; test set fn-parse-json: the JSON function fn:parse-json: DEF-44 (#56)	DEF-44
-fn-random-number-generator/fn-random-number-generator-1	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-2	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-3	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-4	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-5	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-6	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-7	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-8	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-9	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-10	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-11	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-12	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-13	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-14	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-15	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-16	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-17	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-18	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-19	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-20	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-23	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-24	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-25	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-26	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-27	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-28	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-29	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-30	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86); spec XP31+ XQ31+: applies to another XPath version	DEF-74
-fn-random-number-generator/fn-random-number-generator-32	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-33	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-34	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-35	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-36	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-37	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-38	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-39	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-40	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-41	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-42	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-43	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
-fn-random-number-generator/fn-random-number-generator-44	spec XP31+ XQ31+: applies to another XPath version; test set fn-random-number-generator: fn:random-number-generator: DEF-74 (#86)	DEF-74
+fn-random-number-generator/fn-random-number-generator-1	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-2	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-3	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-4	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-5	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-6	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-7	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-8	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-9	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-10	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-11	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-12	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-13	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-14	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-15	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-16	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-17	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-18	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-19	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-20	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-23	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-24	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-25	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-26	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-27	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-28	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-29	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-30	spec XP31+ XQ31+: applies to another XPath version; spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-32	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-33	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-34	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-35	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-36	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-37	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-38	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-39	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-40	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-41	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-42	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-43	spec XP31+ XQ31+: applies to another XPath version	
+fn-random-number-generator/fn-random-number-generator-44	spec XP31+ XQ31+: applies to another XPath version	
 fn-replace/fn-replace-58	spec XP31+ XQ31+: applies to another XPath version	
 fn-round/K-RoundFunc-2	spec XP20 XQ10: applies to another XPath version	
 fn-sort/fn-sort-1	spec XP31+ XQ31+: applies to another XPath version	
