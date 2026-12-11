@@ -394,6 +394,11 @@ internal ref struct XPathLexer
                     '>' => Emit(XPathTokenKind.Follows, start, 2, false),
                     _ => Emit(XPathTokenKind.Greater, start, 1, false),
                 };
+            // XPath 4.0: U+00D7 and U+00F7 are synonyms of "*" and "div".
+            case '\u00D7' when _v40:
+                return Emit(XPathTokenKind.Star, start, 1, false);
+            case '\u00F7' when _v40:
+                return Emit(XPathTokenKind.Div, start, 1, false);
             case ':' when Peek(start + 1) == ':':
                 return Emit(XPathTokenKind.ColonColon, start, 2, false);
             case ':' when _v30 && Peek(start + 1) == '=':
@@ -468,6 +473,9 @@ internal ref struct XPathLexer
             "gt" => XPathTokenKind.Gt,
             "ge" => XPathTokenKind.Ge,
             "is" => XPathTokenKind.Is,
+            // XPath 4.0: synonyms of "<<" and ">>".
+            "precedes" when _v40 => XPathTokenKind.Precedes,
+            "follows" when _v40 => XPathTokenKind.Follows,
             _ => XPathTokenKind.Name,
         };
 
