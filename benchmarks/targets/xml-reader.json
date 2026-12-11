@@ -1,9 +1,9 @@
 [
   {
     "name": "InvoiceCharsReaderBenchmarks.Read",
-    "meanNs": 402963.7,
+    "meanNs": 280524.0,
     "allocatedBytes": 3816,
-    "baselineRatio": 7.5
+    "baselineRatio": 3.7
   },
   {
     "name": "InvoiceUtf16ReaderBenchmarks.Read",
@@ -13,15 +13,15 @@
   },
   {
     "name": "InvoiceUtf8ReaderBenchmarks.Read",
-    "meanNs": 545195.6,
+    "meanNs": 289677.0,
     "allocatedBytes": 3936,
-    "baselineRatio": 9.4
+    "baselineRatio": 3.93
   },
   {
     "name": "LargeCharsReaderBenchmarks.Read",
-    "meanNs": 37072089.8,
+    "meanNs": 27956163.0,
     "allocatedBytes": 3816,
-    "baselineRatio": 7.8
+    "baselineRatio": 3.95
   },
   {
     "name": "LargeUtf16ReaderBenchmarks.Read",
@@ -31,20 +31,20 @@
   },
   {
     "name": "LargeUtf8ReaderBenchmarks.Read",
-    "meanNs": 52097135.0,
+    "meanNs": 29256753.0,
     "allocatedBytes": 3936,
-    "baselineRatio": 9.5
+    "baselineRatio": 3.95
   },
   {
     "name": "SmallCharsReaderBenchmarks.Read",
-    "meanNs": 1865.9,
+    "meanNs": 1612.0,
     "allocatedBytes": 3416,
-    "baselineRatio": 2.5
+    "baselineRatio": 1.41
   },
   {
     "name": "SmallUtf8ReaderBenchmarks.Read",
-    "meanNs": 2392.7,
+    "meanNs": 1809.0,
     "allocatedBytes": 3536,
-    "baselineRatio": 3.3
+    "baselineRatio": 1.68
   }
 ]
