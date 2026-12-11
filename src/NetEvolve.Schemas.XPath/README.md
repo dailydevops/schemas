@@ -298,7 +298,6 @@ An excluded case is not part of the figures. The exclusion files in `tests/NetEv
 | A default language other than the engine default | 0 / 1 | DEF-69 ([#81](https://github.com/dailydevops/schemas/issues/81)) |
 | `fn:parse-ietf-date` | 0 / 112 | DEF-73 ([#85](https://github.com/dailydevops/schemas/issues/85)) |
 | `fn:random-number-generator` | 0 / 47 | DEF-74 ([#86](https://github.com/dailydevops/schemas/issues/86)) |
-| The HTML ASCII case-insensitive collation | 0 / 24 | DEF-76 ([#88](https://github.com/dailydevops/schemas/issues/88)) |
 | XSD 1.1 case | 78 / 78 | none |
 | XML 1.1 case | 8 / 11 | none |
 | Host collation, remote HTTP resource, fully-normalized `fn:normalize-unicode` | 9 / 9 | none |
