@@ -56,6 +56,7 @@ internal static class Registration
         builder.Declare("foot", "item()?");
         builder.Declare("trunk", "item()*");
         builder.Declare("items-at", "item()*");
+        builder.Declare("replicate", "item()*");
         builder.Declare("all-equal", "xs:boolean");
         builder.Declare("all-different", "xs:boolean");
         builder.Declare("innermost", "node()*");
