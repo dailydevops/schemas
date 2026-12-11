@@ -174,4 +174,11 @@ public enum XsdSystemXmlSchemaDeviations
     /// strict assessment fail (an instance is invalid by default).
     /// </summary>
     AcceptMalformedSchemaLocationHint = 1048576,
+
+    /// <summary>
+    /// Deviation from the standard: leaves an unprefixed name in an <c>enumeration</c> facet of <c>QName</c> in no namespace, as
+    /// <c>System.Xml.Schema</c> does, where Datatypes 1.0, 3.2.18 and 4.3.5.4 resolve it through the default namespace declaration in
+    /// scope (an instance value that equals the enumerated name is valid by default).
+    /// </summary>
+    EnumerateUnprefixedQNameWithoutNamespace = 2097152,
 }

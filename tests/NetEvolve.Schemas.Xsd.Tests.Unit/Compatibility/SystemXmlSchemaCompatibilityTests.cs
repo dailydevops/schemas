@@ -1161,6 +1161,57 @@ public class SystemXmlSchemaCompatibilityTests
     }
 
     [Test]
+    public async Task UnprefixedQNameEnumeration_DefaultAccepts_SwitchAndBaselineReject(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string Schema = """
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:t" targetNamespace="urn:t" elementFormDefault="qualified">
+              <xs:simpleType name="t">
+                <xs:restriction base="xs:QName"><xs:enumeration value="a"/></xs:restriction>
+              </xs:simpleType>
+              <xs:element name="e" type="t"/>
+            </xs:schema>
+            """;
+        const string Instance = "<e xmlns=\"urn:t\">a</e>";
+
+        bool Valid(XsdSystemXmlSchemaDeviations deviations) =>
+            SchemaValidator
+                .ForXsd()
+                .WithVersion(XsdVersion.V10)
+                .WithSystemXmlSchemaCompatibility(deviations)
+                .AddSchema(Schema.AsMemory())
+                .Build()
+                .Validate(Instance.AsSpan(), "file:///i.xml", cancellationToken)
+                .IsValid;
+
+        var errors = new List<string>();
+        var set = new XmlSchemaSet();
+        using (var xsd = XmlReader.Create(new StringReader(Schema)))
+        {
+            _ = set.Add(null, xsd);
+        }
+
+        var settings = new XmlReaderSettings { ValidationType = ValidationType.Schema, Schemas = set };
+        settings.ValidationEventHandler += (_, e) =>
+        {
+            if (e.Severity == XmlSeverityType.Error)
+            {
+                errors.Add(e.Message);
+            }
+        };
+        using var xml = XmlReader.Create(new StringReader(Instance), settings);
+#pragma warning disable CA1849, VSTHRD103
+        while (xml.Read()) { }
+#pragma warning restore CA1849, VSTHRD103
+
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.None)).IsTrue();
+        await Assert.That(Valid(XsdSystemXmlSchemaDeviations.EnumerateUnprefixedQNameWithoutNamespace)).IsFalse();
+        await Assert.That(errors).IsNotEmpty();
+    }
+
+    [Test]
     [Arguments("length", 3, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
     [Arguments("minLength", 9, "<e xmlns:p=\"urn:t\">p:a</e>")]
     [Arguments("maxLength", 2, "<e xmlns:p=\"urn:t\">p:abcd</e>")]
