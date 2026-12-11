@@ -34,7 +34,6 @@ internal static partial class Qt3Xp3ExclusionFiles
         "DEF-70",
         "DEF-71",
         "DEF-72",
-        "DEF-73",
     ];
 
     private const string Spec = "spec ";

@@ -21,7 +21,6 @@ public class Qt3Xp3SelectionTests
         "DEF-48",
         "DEF-49",
         "DEF-69",
-        "DEF-73",
     ];
 
     private static Qt3Selection Select(Qt3SpecLevel level, string setDependencies, params string[] cases) =>
@@ -212,7 +211,6 @@ public class Qt3Xp3SelectionTests
     [Arguments("fn-load-xquery-module", "DEF-48 (#60)")]
     [Arguments("fn-collection", "DEF-49 (#61)")]
     [Arguments("fn-uri-collection", "DEF-49 (#61)")]
-    [Arguments("fn-parse-ietf-date", "DEF-73 (#85)")]
     public async Task Select_ExcludedTestSet_ExcludesEveryCaseWithTheDeferredFeature(string testSet, string deferred)
     {
         var selection = SelectNamed(Qt3SpecLevel.XPath31, testSet, TestCase("a") + TestCase("b"));
@@ -241,7 +239,6 @@ public class Qt3Xp3SelectionTests
     [Arguments("fn:load-xquery-module('urn:x')", "DEF-48 (#60)")]
     [Arguments("fn:collection('urn:x')", "DEF-49 (#61)")]
     [Arguments("fn:uri-collection()", "DEF-49 (#61)")]
-    [Arguments("fn:parse-ietf-date('x')", "DEF-73 (#85)")]
     public async Task Select_CaseThatMentionsAnExcludedFunction_IsExcludedWithTheDeferredFeature(
         string query,
         string deferred
@@ -315,7 +312,6 @@ public class Qt3Xp3SelectionTests
             ["DEF-48"] = 60,
             ["DEF-49"] = 61,
             ["DEF-69"] = 81,
-            ["DEF-73"] = 85,
         };
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var entry in Qt3Xp3Exclusions.All)

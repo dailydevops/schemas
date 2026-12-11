@@ -295,7 +295,6 @@ An excluded case is not part of the figures. The exclusion files in `tests/NetEv
 | `fn:transform` | 0 / 126 | DEF-47 ([#59](https://github.com/dailydevops/schemas/issues/59)) |
 | `fn:load-xquery-module` | 0 / 80 | DEF-48 ([#60](https://github.com/dailydevops/schemas/issues/60)) |
 | A default language other than the engine default | 0 / 1 | DEF-69 ([#81](https://github.com/dailydevops/schemas/issues/81)) |
-| `fn:parse-ietf-date` | 0 / 112 | DEF-73 ([#85](https://github.com/dailydevops/schemas/issues/85)) |
 | XSD 1.1 case | 78 / 78 | none |
 | XML 1.1 case | 8 / 11 | none |
 | Host collation, remote HTTP resource, fully-normalized `fn:normalize-unicode` | 9 / 9 | none |

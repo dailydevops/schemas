@@ -59,6 +59,7 @@ public class ParseIetfDateTests
     [Arguments("-0530", "-05:30")]
     [Arguments("+01:00", "+01:00")]
     [Arguments("+1:30", "+01:30")]
+    [Arguments("-05:", "-05:00")]
     [Arguments("+1", "+01:00")]
     [Arguments("+01", "+01:00")]
     [Arguments("-0000", "Z")]
