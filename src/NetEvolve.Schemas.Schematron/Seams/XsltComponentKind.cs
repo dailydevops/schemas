@@ -11,4 +11,7 @@ internal enum XsltComponentKind
 
     /// <summary>A global <c>xsl:variable</c> or <c>xsl:param</c>.</summary>
     Variable,
+
+    /// <summary>A mode with <c>visibility="public"</c> or <c>final</c>: its matching templates merge into the mode of a using module.</summary>
+    Mode,
 }

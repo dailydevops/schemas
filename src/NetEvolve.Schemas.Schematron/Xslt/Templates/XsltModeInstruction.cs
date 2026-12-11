@@ -14,8 +14,8 @@ using NetEvolve.Schemas.XPath.Api;
 /// schema with an xslt2 binding may include a stylesheet of version 3.0 that declares modes (#2262).
 /// </summary>
 /// <remarks>
-/// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/>, <see langword="visibility"/>, and
-/// <see langword="use-accumulators"/> are the unsupported construct error.
+/// Limitations: the attributes <see langword="streamable"/> (yes), <see langword="typed"/>, <see langword="use-accumulators"/>, and
+/// <c>visibility="abstract"</c> are the unsupported construct error. The other visibilities are read by the package linker (#2344).
 /// </remarks>
 internal sealed class XsltModeInstruction : IXsltInstruction
 {
@@ -158,7 +158,35 @@ internal sealed class XsltModeInstruction : IXsltInstruction
             ok = false;
         }
 
-        foreach (var attribute in new[] { "typed", "visibility", "use-accumulators" })
+        // The visibility makes a mode of a used package public or private (#2344); abstract modes are not supported.
+        if (XsltElementReader.TryGetAttribute(context.Element, "visibility", out var visibility))
+        {
+            switch (visibility.Trim())
+            {
+                case "public" or "private" or "final":
+                    break;
+                case "abstract":
+                    Report(
+                        context,
+                        SchematronDiagnosticCodes.XsltUnsupported,
+                        "The visibility 'abstract' of xsl:mode is not supported.",
+                        null
+                    );
+                    ok = false;
+                    break;
+                default:
+                    Report(
+                        context,
+                        SchematronDiagnosticCodes.AttributeInvalid,
+                        $"The visibility '{visibility}' of xsl:mode is not public, private, final, or abstract.",
+                        "XTSE0020"
+                    );
+                    ok = false;
+                    break;
+            }
+        }
+
+        foreach (var attribute in new[] { "typed", "use-accumulators" })
         {
             if (XsltElementReader.TryGetAttribute(context.Element, attribute, out _))
             {
