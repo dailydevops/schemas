@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Schematron.Bindings.Stx;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
@@ -37,7 +38,13 @@ internal static class StxContextCompiler
             return false;
         }
 
-        compiled = new StxCompiledPattern(parsed);
+        var namespaces = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var ns in scope.Namespaces)
+        {
+            namespaces[ns.Prefix] = ns.NamespaceName;
+        }
+
+        compiled = new StxCompiledPattern(new StxPattern(parsed.Alternatives, namespaces));
         return true;
     }
 }

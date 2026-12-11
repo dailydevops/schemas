@@ -80,6 +80,24 @@ public class StxQueryBindingTests
     }
 
     [Test]
+    public async Task ContextCompiler_CarriesTheNamespaceDeclarationsOfTheScope(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = new QueryStaticScope(
+            [new SchematronNamespace(new DocumentLocation("file:///schema.sch", 1, 1), "p", "urn:x")],
+            [],
+            "file:///schema.sch",
+            SchematronEdition.Iso2025
+        );
+
+        _ = StxContextCompiler.TryCompile("p:a", scope, out var compiled, out _);
+
+        var pattern = ((StxCompiledPattern)compiled).Pattern;
+        var node = new StxNodeEvent(StxNodeKind.Element, "q", "a", "urn:x");
+        await Assert.That(StxPatternMatcher.IsMatch(pattern, [node])).IsTrue();
+    }
+
+    [Test]
     public async Task ContextCompiler_UnsupportedPattern_ReportsTheParserProblem(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

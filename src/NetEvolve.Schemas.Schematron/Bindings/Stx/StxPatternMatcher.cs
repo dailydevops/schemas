@@ -21,7 +21,7 @@ internal static class StxPatternMatcher
             var matched =
                 path.Steps.Count == 0
                     ? chain.Count == 0
-                    : chain.Count > 0 && MatchStep(path, path.Steps.Count - 1, chain, chain.Count - 1);
+                    : chain.Count > 0 && MatchStep(pattern, path, path.Steps.Count - 1, chain, chain.Count - 1);
             if (matched)
             {
                 return true;
@@ -32,10 +32,16 @@ internal static class StxPatternMatcher
     }
 
     // Matches steps[i] against chain[j], then the rest of the steps against the ancestors; recursion depth is bounded by the pattern length.
-    private static bool MatchStep(StxPathPattern path, int i, IReadOnlyList<StxNodeEvent> chain, int j)
+    private static bool MatchStep(
+        StxPattern pattern,
+        StxPathPattern path,
+        int i,
+        IReadOnlyList<StxNodeEvent> chain,
+        int j
+    )
     {
         var step = path.Steps[i];
-        if (!MatchTest(step, chain[j]))
+        if (!MatchTest(pattern, step, chain[j]))
         {
             return false;
         }
@@ -48,12 +54,12 @@ internal static class StxPatternMatcher
 
         if (!step.AfterDescendantSeparator)
         {
-            return j > 0 && MatchStep(path, i - 1, chain, j - 1);
+            return j > 0 && MatchStep(pattern, path, i - 1, chain, j - 1);
         }
 
         for (var k = j - 1; k >= 0; k--)
         {
-            if (MatchStep(path, i - 1, chain, k))
+            if (MatchStep(pattern, path, i - 1, chain, k))
             {
                 return true;
             }
@@ -62,8 +68,8 @@ internal static class StxPatternMatcher
         return false;
     }
 
-    // ponytail: prefixes are compared lexically (the pattern has no namespace context); resolve by URI once the binding supplies in-scope namespaces.
-    private static bool MatchTest(StxPatternStep step, StxNodeEvent node)
+    // A prefix bound in the pattern is compared by namespace name; an unbound prefix and an unprefixed name are compared lexically (ponytail: unprefixed names ignore the namespace).
+    private static bool MatchTest(StxPattern pattern, StxPatternStep step, StxNodeEvent node)
     {
         var test = step.Test;
         if (step.IsAttribute != (node.Kind == StxNodeKind.Attribute))
@@ -74,11 +80,10 @@ internal static class StxPatternMatcher
         return test.Kind switch
         {
             StxNodeTestKind.Name => IsNamed(step, node)
-                && string.Equals(test.Prefix, node.Prefix, StringComparison.Ordinal)
+                && SamePrefix(pattern, test, node)
                 && string.Equals(test.LocalName, node.LocalName, StringComparison.Ordinal),
             StxNodeTestKind.AnyName => IsNamed(step, node),
-            StxNodeTestKind.AnyLocalName => IsNamed(step, node)
-                && string.Equals(test.Prefix, node.Prefix, StringComparison.Ordinal),
+            StxNodeTestKind.AnyLocalName => IsNamed(step, node) && SamePrefix(pattern, test, node),
             StxNodeTestKind.AnyPrefix => IsNamed(step, node)
                 && string.Equals(test.LocalName, node.LocalName, StringComparison.Ordinal),
             StxNodeTestKind.Node => true,
@@ -90,6 +95,11 @@ internal static class StxPatternMatcher
             _ => false,
         };
     }
+
+    private static bool SamePrefix(StxPattern pattern, StxNodeTest test, StxNodeEvent node) =>
+        test.Prefix is { } prefix && pattern.Namespaces is { } map && map.TryGetValue(prefix, out var uri)
+            ? string.Equals(uri, node.NamespaceUri ?? string.Empty, StringComparison.Ordinal)
+            : string.Equals(test.Prefix, node.Prefix, StringComparison.Ordinal);
 
     // The name axis of the step: attributes for "@", elements otherwise. The attribute/element split is already checked.
     private static bool IsNamed(StxPatternStep step, StxNodeEvent node) =>

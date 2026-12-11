@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Bindings.Stx;
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Bindings.Stx;
@@ -71,6 +72,40 @@ public class StxPatternMatcherTests
         await Assert
             .That(StxPatternMatcher.IsMatch(pattern, [new StxNodeEvent(StxNodeKind.Element, null, "a")]))
             .IsFalse();
+    }
+
+    [Test]
+    [Arguments("p:a", "q", "urn:x", "a", true)]
+    [Arguments("p:a", "p", "urn:other", "a", false)]
+    [Arguments("p:a", null, "urn:x", "a", true)]
+    [Arguments("p:a", "q", "urn:x", "b", false)]
+    [Arguments("p:*", "q", "urn:x", "b", true)]
+    [Arguments("p:*", "p", "urn:other", "b", false)]
+    [Arguments("p:a", "p", "urn:x", "a", true)]
+    public async Task IsMatch_WithNamespaceBinding_ComparesTheNamespaceNotThePrefix(
+        string pattern,
+        string? prefix,
+        string namespaceName,
+        string local,
+        bool expected
+    )
+    {
+        _ = StxPatternParser.TryParse(pattern, new DocumentLocation("file:///schema.sch", 1, 1), out var p, out _);
+        var bound = new StxPattern(p.Alternatives, new Dictionary<string, string> { ["p"] = "urn:x" });
+        var node = new StxNodeEvent(StxNodeKind.Element, prefix, local, namespaceName);
+
+        await Assert.That(StxPatternMatcher.IsMatch(bound, [node])).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task IsMatch_WithAnUnboundPrefix_ComparesThePrefixLexically()
+    {
+        _ = StxPatternParser.TryParse("p:a", new DocumentLocation("file:///schema.sch", 1, 1), out var p, out _);
+        var bound = new StxPattern(p.Alternatives, new Dictionary<string, string>());
+
+        await Assert
+            .That(StxPatternMatcher.IsMatch(bound, [new StxNodeEvent(StxNodeKind.Element, "p", "a", "urn:y")]))
+            .IsTrue();
     }
 
     [Test]

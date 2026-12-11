@@ -52,6 +52,17 @@ public class StxReaderEvaluatorTests
         $"/*[local-name()='{local}' and namespace-uri()='{ns}'][{position}]";
 
     [Test]
+    public async Task Evaluate_WithANamespaceBinding_MatchesByNamespaceNotByPrefix()
+    {
+        _ = StxPatternParser.TryParse("p:a", Location, out var p, out _);
+        var rule = new StxRule(new StxPattern(p.Alternatives, new Dictionary<string, string> { ["p"] = "urn:x" }));
+
+        var hits = Run("<r xmlns:q='urn:x' xmlns:p='urn:y'><q:a/><p:a/><a/></r>", rule);
+
+        await Assert.That(hits).IsEquivalentTo(["0:Element:q:a:-"]);
+    }
+
+    [Test]
     public async Task Evaluate_WithoutPaths_LeavesThePathEmpty()
     {
         var hits = Run("<r><a/></r>", Rule("a"));
