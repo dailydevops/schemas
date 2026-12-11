@@ -244,6 +244,12 @@ internal enum XPathTokenKind
     /// <summary><c>=!&gt;</c>, the mapping arrow operator (XPath 4.0).</summary>
     MappingArrow,
 
+    /// <summary><c>??</c>, the condition separator of the ternary conditional (XPath 4.0).</summary>
+    TernaryThen,
+
+    /// <summary><c>!!</c>, the branch separator of the ternary conditional (XPath 4.0).</summary>
+    TernaryElse,
+
     /// <summary><c>:</c>, the separator of a map entry (XPath 3.1).</summary>
     Colon,
 
