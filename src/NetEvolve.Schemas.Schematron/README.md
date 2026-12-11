@@ -161,7 +161,7 @@ The `queryBinding` of the schema selects the language of the expressions. Names 
 | `xslt3` | supported, with the XPath 2.0 contract of `xslt2` | XPath 3.x semantics are planned: SCH-21 ([#378](https://github.com/dailydevops/schemas/issues/378)). The cases of the suite for this binding are excluded from the conformance rate. |
 | `xpath3` | supported | XPath 3.0 for every expression ([#378](https://github.com/dailydevops/schemas/issues/378)): inline functions and dynamic function calls compile, a map constructor is a static error. XSLT elements in the schema are ignored, and the functions of XSLT are not available. |
 | `xpath31` | supported | As `xpath3`, with XPath 3.1: maps, arrays, and the arrow operator compile. |
-| `xpath4` | supported: xpath4 (3.1 grammar, 4.0 syntax not yet) | As `xpath31`, plus the `otherwise` operator. The remaining XPath 4.0 syntax is a static error until the later slices of [#50](https://github.com/dailydevops/schemas/issues/50) land. |
+| `xpath4` | supported: xpath4 (3.1 grammar, 4.0 syntax not yet) | As `xpath31`, plus the `otherwise` operator. The ternary `C ?? T !! E` is a project extension that is not part of the XPath 4.0 draft (checked 2026-12-11); it may change or be removed. The remaining XPath 4.0 syntax is a static error until the later slices of [#50](https://github.com/dailydevops/schemas/issues/50) land. |
 | `xquery` | deferred: DEF-34 ([#46](https://github.com/dailydevops/schemas/issues/46)) | |
 | `xquery3` | deferred: DEF-35 ([#47](https://github.com/dailydevops/schemas/issues/47)) | |
 | `xquery31` | deferred: DEF-36 ([#48](https://github.com/dailydevops/schemas/issues/48)) | |
