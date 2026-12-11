@@ -145,6 +145,21 @@ public class SinglePassDispatchTests
     }
 
     [Test]
+    public async Task Evaluate_SinglePatternWithTable_VisitsOnlyCandidateNodes()
+    {
+        var schema = Schema(Pattern("p", Rule("r1", "a", Fails("m"))));
+        using var h = new PatternHarness(schema, E("r", E("a"), E("b"), E("c")));
+        var budget = new EvaluationBudget(1_000);
+        var evaluator = NamedContexts.Evaluator(h, out var sets, budget);
+
+        _ = evaluator.Evaluate(sets, h.Document, new DispatchTable(sets));
+
+        // One unit per visited node plus one per fired rule: the bucket path visits only the element a (old path: 5 nodes, 6 units).
+        await Assert.That(h.Log.Fired).IsEqualTo("r1");
+        await Assert.That(budget.Used).IsEqualTo(2);
+    }
+
+    [Test]
     public async Task Dispatch_NameTestAndFallbackInOnePattern_UnionOfBoth()
     {
         var schema = Schema(Group("g", Rule("r1", "a"), Rule("r2", "*")), Pattern("p", Rule("r3", "c")));
