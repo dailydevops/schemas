@@ -34,8 +34,8 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 /// A function or named template with <c>visibility="abstract"</c> has no body and must be overridden by every <c>xsl:use-package</c> that
 /// uses its package (XTSE3040). <c>xsl:original</c> in an override reaches the replaced body (#2344). xsl:output is accepted and ignored. Not supported, each reported as <see cref="SchematronDiagnosticCodes.XsltUnsupported"/> at the element: an
 /// override of anything else, and every declaration of a package other than a function, a named template (with or without a match pattern), a variable, a parameter,
-/// an attribute set, a key, a decimal format, xsl:output, xsl:character-map, a matching template, and a mode (the rest). A matching template, a mode, an attribute set, a key, and a decimal format of a package are
-/// private to it: only the components of the package use them (#2344). A package nesting is
+/// an attribute set, a key, a decimal format, xsl:output, xsl:character-map, a matching template, and a mode (the rest). A matching template, an attribute set, a key, and a decimal format of a package are
+/// private to it: only the components of the package use them (#2344). A named mode with visibility public or final is a component: a using module that accepts it merges its matching templates into its own mode of that name. A package nesting is
 /// bounded by <see cref="MaxPackageDepth"/>; a package that uses itself, directly or through others, is
 /// <see cref="SchematronDiagnosticCodes.IncludeCycle"/>.
 /// </para>
@@ -712,6 +712,12 @@ internal sealed partial class XsltModuleLinker
             return true;
         }
 
+        // A named mode is a component; the declaration is placed below like every other mode.
+        if (XsltElementReader.IsXslt(item.Node, "mode") && !ReadMode(item, systemId, package))
+        {
+            return false;
+        }
+
         // xsl:output is no component; the serialization declarations are parsed and ignored (#33), so a package may declare it.
         // An attribute set (the XSLT 3.0 visibility attribute is rejected by the declaration itself), a key, a decimal format, and a whitespace declaration are private to the package: no component, no view.
         if (
@@ -1172,18 +1178,68 @@ internal sealed partial class XsltModuleLinker
         return false;
     }
 
-    // The attribute sets and the modes of a package are not supported, so those kinds select nothing.
+    // The attribute sets of a package are no components, so that kind selects nothing.
     private static bool Selects(string kind, XsltPackageComponent component) =>
         kind == "*"
         || (kind == "function" && component.Kind == XsltComponentKind.Function)
         || (kind == "template" && component.Kind == XsltComponentKind.Template)
-        || (kind == "variable" && component.Kind == XsltComponentKind.Variable);
+        || (kind == "variable" && component.Kind == XsltComponentKind.Variable)
+        || (kind == "mode" && component.Kind == XsltComponentKind.Mode);
+
+    // A named mode of a package is a component whose visibility decides whether a using module merges its matching templates into its own mode of that name (#2344).
+    // The unnamed mode and an abstract mode are not supported.
+    private bool ReadMode(XPathNode item, string systemId, Package package)
+    {
+        if (!TryReadVisibility(item, systemId, out var visibility))
+        {
+            return false;
+        }
+
+        if (visibility == XsltVisibility.Abstract)
+        {
+            return ReportUnsupported(item, systemId, "The visibility 'abstract' of xsl:mode is not supported.");
+        }
+
+        if (!XsltElementReader.TryGetAttribute(item, "name", out var written))
+        {
+            return visibility is XsltVisibility.Private
+                || ReportUnsupported(
+                    item,
+                    systemId,
+                    "The unnamed mode of a used package cannot be public or final: only a named mode can be a component."
+                );
+        }
+
+        if (!XsltTemplateNames.TryExpand(item, written.Trim(), _namespaces, out var name, out _, out _))
+        {
+            return true; // The declaration reports the invalid name when it compiles.
+        }
+
+        var key = XsltPackageComponent.KeyOf(XsltComponentKind.Mode, name, 0);
+        if (!package.Components.ContainsKey(key))
+        {
+            package.Components.Add(
+                key,
+                new XsltPackageComponent(
+                    XsltComponentKind.Mode,
+                    name,
+                    0,
+                    systemId,
+                    visibility,
+                    visibility == XsltVisibility.Final ? XsltVisibility.Final : XsltVisibility.Public
+                )
+            );
+        }
+
+        return true;
+    }
 
     private static string KindName(XsltComponentKind kind) =>
         kind switch
         {
             XsltComponentKind.Function => "function",
             XsltComponentKind.Template => "template",
+            XsltComponentKind.Mode => "mode",
             _ => "variable",
         };
 

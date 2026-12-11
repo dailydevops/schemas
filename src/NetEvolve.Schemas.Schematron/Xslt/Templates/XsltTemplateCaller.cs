@@ -419,6 +419,7 @@ internal sealed class XsltTemplateCaller
             return QueryStatus.Problem;
         }
 
+        var imported = Table.PackageOfMode(_depth.Owner, _mode);
         XsltMatchRule best = default;
         var bestPriority = 0m;
         XsltMatchRule? tied = null;
@@ -429,13 +430,14 @@ internal sealed class XsltTemplateCaller
                 continue;
             }
 
-            // The templates of a package are applied by the components of the package only, and the stylesheet applies its own (XSLT 3.0, 3.5).
+            // The templates of a package are applied by the components of the package only, and the stylesheet applies its own (XSLT 3.0, 3.5);
+            // the templates of a public mode that the owner accepted from a package join the mode of the owner (#2344).
+            var rulePackage = XsltPackageViews.PackageOf(rule.Template.Owner);
             if (
                 !rule.Template.AppliesTo(_mode)
-                || !string.Equals(
-                    XsltPackageViews.PackageOf(rule.Template.Owner),
-                    _depth.Owner,
-                    StringComparison.Ordinal
+                || !(
+                    string.Equals(rulePackage, _depth.Owner, StringComparison.Ordinal)
+                    || string.Equals(rulePackage, imported, StringComparison.Ordinal)
                 )
             )
             {

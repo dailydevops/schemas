@@ -18,10 +18,13 @@ internal sealed class XsltTemplateTable
 
     private readonly Dictionary<string, XsltModeComponent>? _modes;
 
+    private readonly Dictionary<(string Viewer, string Mode), string>? _visibleModes;
+
     internal XsltTemplateTable(
         Dictionary<(string Owner, XPathQName Name), XsltTemplateComponent> byName,
         XsltMatchRule[] rules,
-        Dictionary<string, XsltModeComponent>? modes = null
+        Dictionary<string, XsltModeComponent>? modes = null,
+        Dictionary<(string Viewer, string Mode), string>? visibleModes = null
     )
     {
         ArgumentNullException.ThrowIfNull(byName);
@@ -30,6 +33,7 @@ internal sealed class XsltTemplateTable
         _byName = byName;
         Rules = rules;
         _modes = modes;
+        _visibleModes = visibleModes;
         foreach (var template in byName.Values)
         {
             SlotEnd = Math.Max(SlotEnd, template.SlotBase + template.SlotCount);
@@ -48,8 +52,30 @@ internal sealed class XsltTemplateTable
     /// <param name="key">The key of the mode.</param>
     /// <returns>The <c>xsl:mode</c> declaration, or <see cref="XsltModeComponent.Implicit"/> for a mode that is not declared.</returns>
     /// <param name="owner">The package whose component asks, empty for the stylesheet.</param>
-    internal XsltModeComponent ModeOf(string key, string owner = "") =>
-        _modes is not null && _modes.TryGetValue(ModeKey(owner, key), out var mode) ? mode : XsltModeComponent.Implicit;
+    internal XsltModeComponent ModeOf(string key, string owner = "")
+    {
+        if (_modes is null)
+        {
+            return XsltModeComponent.Implicit;
+        }
+
+        // A mode of the owner wins; else the declaration of the public mode that the owner accepted from a package (#2344).
+        if (_modes.TryGetValue(ModeKey(owner, key), out var mode))
+        {
+            return mode;
+        }
+
+        return PackageOfMode(owner, key) is { } package && _modes.TryGetValue(ModeKey(package, key), out mode)
+            ? mode
+            : XsltModeComponent.Implicit;
+    }
+
+    /// <summary>Gets the package whose public mode a package or the stylesheet accepted, whose matching templates join the mode of the owner.</summary>
+    /// <param name="owner">The package whose component asks, empty for the stylesheet.</param>
+    /// <param name="key">The key of the mode.</param>
+    /// <returns>The package that declared the mode, or <see langword="null"/> when the owner accepted no public mode of that name.</returns>
+    internal string? PackageOfMode(string owner, string key) =>
+        _visibleModes is not null && _visibleModes.TryGetValue((owner, key), out var package) ? package : null;
 
     /// <summary>Gets the key under which a mode is kept: the modes of a package live under the package.</summary>
     /// <param name="owner">The package, empty for the stylesheet.</param>

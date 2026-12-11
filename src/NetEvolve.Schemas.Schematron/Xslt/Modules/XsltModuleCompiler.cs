@@ -114,7 +114,7 @@ internal static class XsltModuleCompiler
             whitespace.TryGetValue(string.Empty, out var principalWhitespace) ? principalWhitespace.Build() : null,
             contextItems.Count > 0 ? contextItems[0] : null,
             accumulators.Build(),
-            templates.Build(),
+            templates.Build(set.Packages),
             PackageTables(whitespace)
         );
         return ok;
