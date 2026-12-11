@@ -292,7 +292,7 @@ public class XsltStylesheetRunnerTests
             .IsEqualTo("ok");
 
     [Test]
-    public async Task XsltVersion_WithAString_FailsWithFoxt0002()
+    public async Task XsltVersion_WithAString_FailsWithXpty0004()
     {
         using var context = new XPathEvaluationContext();
         var options = Options(
@@ -301,7 +301,7 @@ public class XsltStylesheetRunnerTests
             ("xslt-version", Text("2.0"))
         );
 
-        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("FOXT0002");
+        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("XPTY0004");
     }
 
     [Test]
