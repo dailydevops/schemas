@@ -118,12 +118,100 @@ public partial class XsltUsePackageTests
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.LetDuplicate);
     }
 
-    [Test]
-    public async Task AbstractAttributeSet_IsNotSupported()
-    {
-        var failure = Fail("true()", Use(Lib), (Lib, "1.0", "<xsl:attribute-set name=\"s\" visibility=\"abstract\"/>"));
+    private const string AbstractSet = "<xsl:attribute-set name=\"s\" visibility=\"abstract\"/>";
 
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
+    private const string PubFn =
+        "<xsl:function name=\"f:pub\" visibility=\"public\"><xsl:param name=\"x\"/><xsl:variable name=\"e\"><e xmlns=\"\" xsl:use-attribute-sets=\"s\"/></xsl:variable><xsl:sequence select=\"string-join($e/e/@*/string(), ',')\"/></xsl:function>";
+
+    [Test]
+    public async Task AbstractAttributeSet_OverriddenByTheUse_IsUsedByTheUsingModuleAndThePackage() =>
+        await AssertPasses(
+            Build(
+                "f:own() = 'own' and f:pub(1) = 'own'",
+                Use(Lib, "*", Override(AttributeSetOf("own"))) + OwnFn,
+                (Lib, "1.0", AbstractSet + PubFn)
+            )
+        );
+
+    [Test]
+    public async Task AbstractAttributeSet_NotOverridden_IsXtse3040()
+    {
+        var failure = Fail("true()", Use(Lib), (Lib, "1.0", AbstractSet));
+
+        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.AttributeInvalid);
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3040");
+    }
+
+    [Test]
+    public async Task AbstractAttributeSet_ExposedAsAbstract_PassesTheDutyToTheOuterUse()
+    {
+        var outer = ("urn:pkg:outer", "1", Use("urn:pkg:inner") + AttributeSetExpose("abstract"));
+        var inner = ("urn:pkg:inner", "1", AbstractSet);
+
+        await AssertPasses(
+            Build("f:own() = 'own'", Use("urn:pkg:outer", "*", Override(AttributeSetOf("own"))) + OwnFn, inner, outer)
+        );
+
+        var failure = Fail("true()", Use("urn:pkg:outer"), inner, outer);
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3040");
+    }
+
+    [Test]
+    [Arguments("<xsl:attribute name=\"k\">x</xsl:attribute>", "")]
+    [Arguments("", " use-attribute-sets=\"t\"")]
+    public async Task AbstractAttributeSet_WithAttributesOrUseAttributeSets_IsAnError(string body, string use)
+    {
+        var package =
+            "<xsl:attribute-set name=\"t\"/>"
+            + $"<xsl:attribute-set name=\"s\" visibility=\"abstract\"{use}>{body}</xsl:attribute-set>";
+        var failure = Fail("true()", Use(Lib, "*", Override(AttributeSetOf("own"))), (Lib, "1.0", package));
+
+        await Assert.That(failure.Issues.Single().Message).Contains("abstract");
+    }
+
+    [Test]
+    public async Task OverrideOfAnAbstractAttributeSet_MayUseOtherSets() =>
+        await AssertPasses(
+            Build(
+                "f:own() = 'u,own'",
+                Use(
+                    Lib,
+                    "*",
+                    Override(
+                        "<xsl:attribute-set name=\"s\" use-attribute-sets=\"u\"><xsl:attribute name=\"k\">own</xsl:attribute></xsl:attribute-set>"
+                    )
+                ) + OwnFn,
+                (
+                    Lib,
+                    "1.0",
+                    AbstractSet
+                        + "<xsl:attribute-set name=\"u\" visibility=\"public\"><xsl:attribute name=\"j\">u</xsl:attribute></xsl:attribute-set>"
+                )
+            )
+        );
+
+    [Test]
+    public async Task OriginalInTheOverrideOfAnAbstractAttributeSet_IsXtse3075()
+    {
+        var principal = Use(Lib, "*", Override("<xsl:attribute-set name=\"s\" use-attribute-sets=\"xsl:original\"/>"));
+        var failure = Fail("true()", principal, (Lib, "1.0", AbstractSet));
+
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3075");
+    }
+
+    [Test]
+    public async Task OriginalInADescendantInTheOverrideOfAnAbstractAttributeSet_IsXtse3075()
+    {
+        var principal = Use(
+            Lib,
+            "*",
+            Override(
+                "<xsl:attribute-set name=\"s\"><xsl:attribute name=\"x\"><e xmlns=\"\" xsl:use-attribute-sets=\"xsl:original\"/></xsl:attribute></xsl:attribute-set>"
+            )
+        );
+        var failure = Fail("true()", principal, (Lib, "1.0", AbstractSet));
+
+        await Assert.That(failure.Issues.Single().Message).Contains("XTSE3075");
     }
 
     [Test]
