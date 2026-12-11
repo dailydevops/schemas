@@ -7,6 +7,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Attributes.Declarations;
 using NetEvolve.Schemas.Xsd.Components;
 using NetEvolve.Schemas.Xsd.Contracts;
+using NetEvolve.Schemas.Xsd.IdentityConstraints.Evaluation;
 using NetEvolve.Schemas.Xsd.SimpleTypes.Definitions;
 
 internal sealed partial class StreamingValidator
@@ -149,6 +150,11 @@ internal sealed partial class StreamingValidator
             );
             for (var l = 0; l < _onXsiAttribute.Length; l++)
             {
+                if (IgnoreXsiInIdentityFields && _onXsiAttribute[l] is IdentityConstraintListener)
+                {
+                    continue;
+                }
+
                 _onXsiAttribute[l].Attribute(info);
             }
         }

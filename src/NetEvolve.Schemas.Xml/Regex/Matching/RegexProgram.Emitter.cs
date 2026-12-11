@@ -106,6 +106,9 @@ public sealed partial class RegexProgram
         private long _visits;
         private readonly RegexNode[] _nodes;
         private readonly bool _xpath;
+
+        // The XSD dialect with the switch AcceptPatternAnchors emits anchors too.
+        public bool AllowAnchors { get; set; }
         private readonly RegexOptions _options;
         private readonly bool _backtracking;
         private readonly int _counterThreshold;
@@ -237,7 +240,7 @@ public sealed partial class RegexProgram
                 case RegexNodeKind.Repeat:
                     EmitRepeat(index, node, depth);
                     break;
-                case RegexNodeKind.Anchor when _xpath:
+                case RegexNodeKind.Anchor when _xpath || AllowAnchors:
                     EmitAnchor(node);
                     break;
                 case RegexNodeKind.BackReference when _xpath:
@@ -246,7 +249,7 @@ public sealed partial class RegexProgram
                 case RegexNodeKind.Empty:
                     break;
                 default:
-                    // Anchors and back references belong to the XPath dialect.
+                    // Anchors (other than in the switch AcceptPatternAnchors) and back references belong to the XPath dialect.
                     Fail(RegexError.ConstructNotAllowed);
                     break;
             }

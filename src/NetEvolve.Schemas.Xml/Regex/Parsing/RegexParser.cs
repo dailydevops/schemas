@@ -164,6 +164,7 @@ public static class RegexParser
         private readonly NameEdition _names;
         private readonly bool _legacyUnicode;
         private readonly bool _xsd11Classes;
+        private readonly bool _anchors;
         private readonly RegexDialect _dialect;
         private readonly RegexOptions _options;
         private readonly int[]? _map;
@@ -197,6 +198,7 @@ public static class RegexParser
             _names = syntax.Names;
             _legacyUnicode = syntax.LegacyUnicode;
             _xsd11Classes = syntax.Xsd11Classes;
+            _anchors = syntax.Anchors;
             _dialect = syntax.Dialect;
             _options = syntax.Options;
             _map = map;
@@ -531,7 +533,7 @@ public static class RegexParser
                     return Fail(RegexError.Unbalanced, _pos);
                 case '{' or '}' or '?' or '*' or '+':
                     return Fail(RegexError.InvalidQuantifier, _pos);
-                case '^' or '$' when IsXPath:
+                case '^' or '$' when IsXPath || _anchors:
                     return Add(RegexNode.Anchor(_p[_pos++] == '^' ? RegexAnchor.Start : RegexAnchor.End));
                 case '.':
                     _pos++;

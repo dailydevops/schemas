@@ -76,7 +76,9 @@ public sealed partial class RegexProgram : IRegexMatcher
         _captureSlots = captureSlots;
         _slotCount = slotCount;
         _dfa =
-            !backtracking && _counters.Length == 0 && (dialect == RegexDialect.Xsd || CanRunDeterministically(program))
+            !backtracking
+            && _counters.Length == 0
+            && (dialect == RegexDialect.Xsd ? !HasAnchor(program) : CanRunDeterministically(program))
                 ? new Dfa()
                 : null;
     }
@@ -100,6 +102,15 @@ public sealed partial class RegexProgram : IRegexMatcher
         ReadOnlySpan<RegexCharacterSet> sets,
         RegexDialect dialect,
         out RegexProgram? program
+    ) => TryCompile(nodes, root, sets, dialect, false, out program);
+
+    internal static RegexError TryCompile(
+        ReadOnlySpan<RegexNode> nodes,
+        int root,
+        ReadOnlySpan<RegexCharacterSet> sets,
+        RegexDialect dialect,
+        bool anchors,
+        out RegexProgram? program
     ) =>
         Compile(
             nodes.ToArray(),
@@ -109,6 +120,7 @@ public sealed partial class RegexProgram : IRegexMatcher
             dialect,
             RegexOptions.None,
             MaxProgramSize,
+            anchors,
             out program
         );
 
@@ -140,6 +152,7 @@ public sealed partial class RegexProgram : IRegexMatcher
             tree.Dialect,
             tree.Options,
             counterThreshold,
+            false,
             out program
         );
     }
@@ -152,6 +165,7 @@ public sealed partial class RegexProgram : IRegexMatcher
         RegexDialect dialect,
         RegexOptions options,
         int counterThreshold,
+        bool anchors,
         out RegexProgram? program
     )
     {
@@ -159,7 +173,10 @@ public sealed partial class RegexProgram : IRegexMatcher
         var nodes = new ReadOnlySpan<RegexNode>(nodeArray, 0, nodeCount);
         var xpath = dialect == RegexDialect.XPath;
         var backtracking = xpath && HasBackReference(nodes);
-        using var emitter = new Emitter(nodeArray, nodeCount, xpath, options, backtracking, counterThreshold);
+        using var emitter = new Emitter(nodeArray, nodeCount, xpath, options, backtracking, counterThreshold)
+        {
+            AllowAnchors = anchors,
+        };
         emitter.Emit(root, 0);
         _ = emitter.Add(Opcode.Match, 0, 0);
 
@@ -188,6 +205,20 @@ public sealed partial class RegexProgram : IRegexMatcher
             captureSlots + emitter.LoopCount
         );
         return RegexError.None;
+    }
+
+    // The automaton of the XSD dialect knows no anchors (switch AcceptPatternAnchors): such a program runs on the simulation.
+    private static bool HasAnchor(Instruction[] program)
+    {
+        foreach (var instruction in program)
+        {
+            if (instruction.Opcode is Opcode.AssertStart or Opcode.AssertEnd)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool HasBackReference(ReadOnlySpan<RegexNode> nodes)
@@ -298,7 +329,7 @@ public sealed partial class RegexProgram : IRegexMatcher
         var next = new StateSet(buffer.Slice(2 * size, size), buffer.Slice(3 * size, size));
         steps = 0;
         _ = current.Add(0);
-        if (!Expand(ref current, maxSteps, ref steps))
+        if (!Expand(ref current, maxSteps, ref steps, true, input.Length == 0))
         {
             return RegexMatchResult.Aborted;
         }
@@ -315,7 +346,7 @@ public sealed partial class RegexProgram : IRegexMatcher
                 return RegexMatchResult.NoMatch;
             }
 
-            if (!Expand(ref current, maxSteps, ref steps))
+            if (!Expand(ref current, maxSteps, ref steps, false, position == input.Length))
             {
                 return RegexMatchResult.Aborted;
             }
@@ -368,7 +399,7 @@ public sealed partial class RegexProgram : IRegexMatcher
         };
 
     // Follows the jumps and splits of every state in the set; one step is one state entering the set at one position.
-    private bool Expand(ref StateSet set, long maxSteps, ref long steps)
+    private bool Expand(ref StateSet set, long maxSteps, ref long steps, bool atStart, bool atEnd)
     {
         for (var i = 0; i < set.Count; i++)
         {
@@ -387,6 +418,10 @@ public sealed partial class RegexProgram : IRegexMatcher
                     break;
                 case Opcode.Jump:
                     _ = set.Add(instruction.A);
+                    break;
+                case Opcode.AssertStart when atStart:
+                case Opcode.AssertEnd when atEnd:
+                    _ = set.Add(set.Dense[i] + 1);
                     break;
                 default:
                     break;

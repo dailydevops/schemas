@@ -29,9 +29,10 @@ public readonly record struct RegexSyntax
         Xsd11Classes = false;
     }
 
-    internal RegexSyntax(RegexDialect dialect, NameEdition names, bool legacyUnicode)
+    internal RegexSyntax(RegexDialect dialect, NameEdition names, bool legacyUnicode, bool anchors = false)
         : this(dialect, names, RegexOptions.None)
     {
+        Anchors = anchors;
         LegacyUnicode = legacyUnicode;
         Xsd11Classes = dialect == RegexDialect.Xsd && !legacyUnicode;
     }
@@ -52,4 +53,7 @@ public readonly record struct RegexSyntax
     // XSD 1.1 mode of the XSD pattern facet: a hyphen may stand between the members of a character class, and a block name that
     // is not known stands for all characters (Datatypes 1.1, appendix G). Not public API.
     internal bool Xsd11Classes { get; }
+
+    // The XSD dialect reads ^ and $ outside a character class as anchors (switch AcceptPatternAnchors). Not public API.
+    internal bool Anchors { get; }
 }

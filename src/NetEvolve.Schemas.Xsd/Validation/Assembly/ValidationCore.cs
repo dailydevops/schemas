@@ -75,6 +75,7 @@ internal sealed class ValidationCore : IValidationCore
     private readonly bool _acceptXmlnsQNamePrefix;
     private readonly bool _acceptRootWithoutDeclaration;
     private readonly bool _skipMalformedHints;
+    private readonly bool _ignoreXsiInIdentityFields;
 
     internal ValidationCore(
         SchemaCompilation compilation,
@@ -86,7 +87,8 @@ internal sealed class ValidationCore : IValidationCore
         bool xml11Processing = false,
         bool acceptXmlnsQNamePrefix = false,
         bool acceptRootWithoutDeclaration = false,
-        bool skipMalformedHints = false
+        bool skipMalformedHints = false,
+        bool ignoreXsiInIdentityFields = false
     )
     {
         ArgumentNullException.ThrowIfNull(compilation);
@@ -111,6 +113,7 @@ internal sealed class ValidationCore : IValidationCore
         _acceptXmlnsQNamePrefix = acceptXmlnsQNamePrefix;
         _acceptRootWithoutDeclaration = acceptRootWithoutDeclaration;
         _skipMalformedHints = skipMalformedHints;
+        _ignoreXsiInIdentityFields = ignoreXsiInIdentityFields;
         _options = XmlReaderOptions
             .Default.WithDtdProcessing(dtdProcessing)
             .WithXml11Processing(xml11Processing)
@@ -343,6 +346,7 @@ internal sealed class ValidationCore : IValidationCore
                 RecordSchemaErrors = _core.Psvi,
                 AcceptXmlnsQNamePrefix = _core._acceptXmlnsQNamePrefix,
                 AcceptRootWithoutDeclaration = _core._acceptRootWithoutDeclaration,
+                IgnoreXsiInIdentityFields = _core._ignoreXsiInIdentityFields,
             };
 
             return new SessionSink(validator, _cancellationToken);
