@@ -6,7 +6,9 @@ using System.Threading;
 using NetEvolve.Schemas.Schematron.Evaluation.Dispatch;
 using NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns;
+using NetEvolve.Schemas.XPath.Api;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternModel;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Evaluation.Patterns.PatternTree;
 
@@ -104,6 +106,57 @@ public class SinglePassDispatchTests
         // One a, two b, and one x: each node is matched by the one rule that names it.
         await Assert.That(h.Matcher.MatchCalls).IsEqualTo(4);
         await Assert.That(h.Log.Fired).IsEqualTo("r1,r3,r2,r2");
+    }
+
+    [Test]
+    public async Task Candidates_NamedRuleAndFallbackRule_AreMergedInRuleOrder()
+    {
+        var schema = Schema(
+            Group("g", Rule("r1", "b"), Rule("r2", "*"), Rule("r3", "a"), Rule("r4", "a")),
+            Pattern("p", Rule("r5", "c"))
+        );
+        using var h = new PatternHarness(schema, E("r"));
+        _ = NamedContexts.Evaluator(h, out var sets);
+
+        var table = new DispatchTable(sets);
+        var a = table.Candidates(DispatchTable.PositionOf(QueryNodeKinds.Element), new XPathQName(string.Empty, "a"));
+        var other = table.Candidates(
+            DispatchTable.PositionOf(QueryNodeKinds.Element),
+            new XPathQName(string.Empty, "z")
+        );
+
+        await Assert.That(a!.Sets).IsEquivalentTo([0]);
+        await Assert.That(a.Rules[0]).IsEquivalentTo([1, 2, 3]);
+        await Assert.That(other!.Sets).IsEquivalentTo([0]);
+        await Assert.That(other.Rules[0]).IsEquivalentTo([1]);
+    }
+
+    [Test]
+    public async Task Evaluate_SinglePatternWithTable_UsesTheIndexAndFiresTheSame()
+    {
+        var schema = Schema(Pattern("p", Rule("r1", "a", Fails("m")), Rule("r2", "*", Fails("n"))));
+        using var h = new PatternHarness(schema, E("r", E("a"), E("b")));
+        var evaluator = NamedContexts.Evaluator(h, out var sets);
+
+        _ = evaluator.Evaluate(sets, h.Document, new DispatchTable(sets));
+
+        await Assert.That(h.Log.Fired).IsEqualTo("r2,r1,r2");
+        await Assert.That(evaluator.Traversals).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Evaluate_SinglePatternWithTable_VisitsOnlyCandidateNodes()
+    {
+        var schema = Schema(Pattern("p", Rule("r1", "a", Fails("m"))));
+        using var h = new PatternHarness(schema, E("r", E("a"), E("b"), E("c")));
+        var budget = new EvaluationBudget(1_000);
+        var evaluator = NamedContexts.Evaluator(h, out var sets, budget);
+
+        _ = evaluator.Evaluate(sets, h.Document, new DispatchTable(sets));
+
+        // One unit per visited node plus one per fired rule: the bucket path visits only the element a (old path: 5 nodes, 6 units).
+        await Assert.That(h.Log.Fired).IsEqualTo("r1");
+        await Assert.That(budget.Used).IsEqualTo(2);
     }
 
     [Test]

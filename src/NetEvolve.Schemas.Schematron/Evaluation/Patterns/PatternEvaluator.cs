@@ -147,7 +147,7 @@ internal sealed class PatternEvaluator
         ArgumentNullException.ThrowIfNull(document.Tree);
 
         _cancellationToken.ThrowIfCancellationRequested();
-        if (sets.Count < 2)
+        if (sets.Count < 2 && table is null)
         {
             return Run(sets, document.Node, null);
         }
@@ -340,9 +340,9 @@ internal sealed class PatternEvaluator
     // The candidates of one pattern from the shared traversal, in document order.
     private bool Pass(CompiledRuleSet set, int position, DispatchIndex index)
     {
-        for (var entry = 0; entry < index.Count; entry++)
+        for (var slice = index.SliceStart(position); slice < index.SliceEnd(position); slice++)
         {
-            if (index.Includes(entry, position) && Visit(set, index.NodeAt(entry)))
+            if (Visit(set, index.NodeAt(index.EntryAt(slice)), index.RulesAt(slice)))
             {
                 return true;
             }
@@ -417,7 +417,8 @@ internal sealed class PatternEvaluator
     }
 
     // Returns true when the run must end.
-    private bool Visit(CompiledRuleSet set, XmlNode node)
+    // bucket lists the rules of the pattern that can match the node (kind and name already checked); null visits every rule.
+    private bool Visit(CompiledRuleSet set, XmlNode node, int[]? bucket = null)
     {
         if ((++_visited & CancellationMask) == 0)
         {
@@ -441,17 +442,19 @@ internal sealed class PatternEvaluator
         var named = node.Kind is XmlNodeKind.Element or XmlNodeKind.Attribute;
         var nameKnown = false;
         XPathQName name = default;
-        for (var i = 0; i < rules.Length; i++)
+        var count = bucket?.Length ?? rules.Length;
+        for (var n = 0; n < count; n++)
         {
+            var i = bucket is null ? n : bucket[n];
             var rule = rules[i];
-            if ((rule.Context.NodeKinds & kind) == QueryNodeKinds.None)
+            if (bucket is null && (rule.Context.NodeKinds & kind) == QueryNodeKinds.None)
             {
                 continue;
             }
 
             // A context whose last steps list their names cannot match a node of another name: skip the XPath match.
             var names = rule.Context.CandidateNames;
-            if (named && names.Length > 0)
+            if (bucket is null && named && names.Length > 0)
             {
                 if (!nameKnown)
                 {

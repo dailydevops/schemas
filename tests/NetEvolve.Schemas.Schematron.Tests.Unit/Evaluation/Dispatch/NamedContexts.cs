@@ -16,7 +16,11 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 internal sealed class NamedContexts(ScriptedMatcher inner) : IPatternMatcher
 {
     /// <summary>Wraps the contexts of the sets and returns an evaluator that matches them with this matcher.</summary>
-    internal static PatternEvaluator Evaluator(PatternHarness harness, out List<CompiledRuleSet> sets)
+    internal static PatternEvaluator Evaluator(
+        PatternHarness harness,
+        out List<CompiledRuleSet> sets,
+        EvaluationBudget? budget = null
+    )
     {
         var matcher = new NamedContexts(harness.Matcher);
         sets = [];
@@ -48,7 +52,7 @@ internal sealed class NamedContexts(ScriptedMatcher inner) : IPatternMatcher
             harness.Assertions,
             harness.Mapper,
             harness.Problems,
-            null,
+            budget,
             CancellationToken.None
         );
     }
