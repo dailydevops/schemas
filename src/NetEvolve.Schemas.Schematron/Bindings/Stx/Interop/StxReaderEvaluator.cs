@@ -1,8 +1,9 @@
-namespace NetEvolve.Schemas.Schematron.Bindings.Stx;
+namespace NetEvolve.Schemas.Schematron.Bindings.Stx.Interop;
 
 using System;
 using System.Collections.Generic;
 using System.Xml;
+using NetEvolve.Schemas.Schematron.Bindings.Stx;
 
 /// <summary>Drives rules from <see cref="XmlReader"/> events; memory is bounded by the nesting depth and the attributes of one element.</summary>
 internal static class StxReaderEvaluator

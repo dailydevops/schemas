@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Xml;
 using NetEvolve.Schemas.Schematron.Bindings.Stx;
+using NetEvolve.Schemas.Schematron.Bindings.Stx.Interop;
 using NetEvolve.Schemas.Schematron.Seams;
 
 public class StxReaderEvaluatorTests
