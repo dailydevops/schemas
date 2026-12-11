@@ -1,7 +1,10 @@
 namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
 
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
 
@@ -51,4 +54,31 @@ public class XPath40KeywordArgumentTests
     [Arguments("[1, 2](a := 1)")]
     public async Task Evaluate_KeywordArgument_DynamicMismatch_RaisesXPTY0004(string expression) =>
         await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("local:contains('a', substring := 'a')", "XPST0017")]
+    [Arguments("nosuch:contains('a', substring := 'a')", "XPST0081")]
+    [Arguments("let $f := function($a) { $a } return $f(?, b := 1)", "XPST0003")]
+    public async Task Evaluate_KeywordArgument_OtherNamespaceUnknownPrefixOrPlaceholder_RaisesTheError(
+        string expression,
+        string code
+    ) => await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo(code);
+
+    [Test]
+    public async Task Evaluate_KeywordArgument_SkippedMiddleParameter_RaisesXPTY0004() =>
+        await Assert
+            .That(FunctionItemFixture.Code("(function($a, $b, $c) { $a })(1, c := 3)", version: XPathVersion.V40))
+            .IsEqualTo("XPTY0004");
+
+    [Test]
+    [Arguments("contains('a', substring := 'a')")]
+    [Arguments("'a' => contains(substring := 'a')")]
+    [Arguments("let $f := function($a) { $a } return $f(a := 1)")]
+    public async Task Infer_KeywordArgument_IsPessimistic(string expression)
+    {
+        var statics = XPathStaticContext.Default.ToBuilder().WithVersion(XPathVersion.V40).WithStaticTyping().Build();
+        _ = XPathParser.TryParse(expression, XPathVersion.V40, 100, out var syntax, out _);
+        var type = new StaticTypeInferrer(StaticTypeEnvironment.Create(statics)).Infer(syntax!).ToString();
+        await Assert.That(type).IsEqualTo("item()*");
+    }
 }
