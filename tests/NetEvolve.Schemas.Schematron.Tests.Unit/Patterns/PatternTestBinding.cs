@@ -25,7 +25,7 @@ internal sealed class PatternTestBinding(bool allowsXsltInstructions = false) : 
     public bool AllowsXsltInstructions => allowsXsltInstructions;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

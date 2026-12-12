@@ -225,7 +225,7 @@ internal sealed class PatternBuilder(
             source = $"position() = ({source})";
         }
 
-        if (!binding.TryCompile(source.AsSpan(), QueryExpressionKind.Boolean, scope, out compiled, out problem))
+        if (!binding.TryCompile(source, QueryExpressionKind.Boolean, scope, out compiled, out problem))
         {
             return false;
         }
@@ -340,7 +340,7 @@ internal sealed class PatternBuilder(
         }
 
         var source = text.Substring(call.Location.Offset, StartEnd(call) - call.Location.Offset);
-        if (!binding.TryCompile(source.AsSpan(), QueryExpressionKind.Nodes, scope, out var keyStart, out problem))
+        if (!binding.TryCompile(source, QueryExpressionKind.Nodes, scope, out var keyStart, out problem))
         {
             return false;
         }

@@ -53,7 +53,7 @@ public class EvaluationBudgetTests
         run.WorkBudget = budget.Work;
         var scope = new QueryStaticScope([], [], "file:///x.xml", SchematronEdition.Iso2016, null);
         _ = new XPathQueryBinding("xpath2", allowsXsltInstructions: false).TryCompile(
-            "count(//*) = 2".AsSpan(),
+            "count(//*) = 2",
             QueryExpressionKind.Boolean,
             scope,
             out var expression,

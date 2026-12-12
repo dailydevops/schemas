@@ -82,7 +82,7 @@ internal static class AnnotationCompiler
             return true;
         }
 
-        var reference = text.AsSpan().Trim();
+        var reference = text.Trim();
         if (!IsVariableReference(reference))
         {
             compiled = CompiledAnnotation.CreateStatic(kind, text, location);
@@ -96,7 +96,7 @@ internal static class AnnotationCompiler
             return false;
         }
 
-        compiled = CompiledAnnotation.CreateDynamic(kind, reference.ToString(), expression.At(location), location);
+        compiled = CompiledAnnotation.CreateDynamic(kind, reference, expression.At(location), location);
         return true;
     }
 

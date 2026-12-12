@@ -163,7 +163,7 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
             outer.Edition,
             defaultCollation: outer.DefaultCollation
         );
-        if (binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out expression, out var found))
+        if (binding.TryCompile(text, QueryExpressionKind.Value, scope, out expression, out var found))
         {
             return true;
         }
@@ -305,7 +305,7 @@ internal sealed class XsltAccumulatorInstruction : IXsltInstruction
                 "The compiler of the context gave no query binding for an expression."
             );
         var matcher = new PatternMatcher(binding);
-        if (matcher.TryCompile(text.AsSpan(), PatternUse.KeyMatch, context.Scope, out var compiled, out var found))
+        if (matcher.TryCompile(text, PatternUse.KeyMatch, context.Scope, out var compiled, out var found))
         {
             match = compiled;
             return true;

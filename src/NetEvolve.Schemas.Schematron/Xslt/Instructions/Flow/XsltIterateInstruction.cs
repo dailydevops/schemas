@@ -187,7 +187,7 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
         );
         if (
             !binding.TryCompile(
-                (hasSelect ? select : "''").AsSpan(),
+                (hasSelect ? select : "''"),
                 QueryExpressionKind.Value,
                 valueScope,
                 out var value,
@@ -244,7 +244,7 @@ internal sealed class XsltIterateInstruction : IXsltInstruction
             outer.Edition,
             defaultCollation: outer.DefaultCollation
         );
-        if (binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out select, out var found))
+        if (binding.TryCompile(text, QueryExpressionKind.Value, scope, out select, out var found))
         {
             return true;
         }

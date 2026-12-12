@@ -76,7 +76,7 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     internal IReadOnlyList<string> Names => _orderedNames;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,
@@ -90,9 +90,9 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     /// <summary>Records an expression that is compiled by the build.</summary>
     /// <param name="text">The text of the expression.</param>
     /// <param name="scope">The scope that the expression compiles in.</param>
-    internal void Record(ReadOnlySpan<char> text, QueryStaticScope scope)
+    internal void Record(string text, QueryStaticScope scope)
     {
-        _texts.Add(text.ToString());
+        _texts.Add(text);
         Collect(text, scope);
     }
 

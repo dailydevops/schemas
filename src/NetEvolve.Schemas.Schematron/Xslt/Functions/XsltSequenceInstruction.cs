@@ -64,9 +64,7 @@ internal sealed class XsltSequenceInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (
-            !binding.TryCompile(select.AsSpan(), QueryExpressionKind.Value, context.Scope, out var value, out var found)
-        )
+        if (!binding.TryCompile(select, QueryExpressionKind.Value, context.Scope, out var value, out var found))
         {
             context.Problems.Add(in found);
             return false;

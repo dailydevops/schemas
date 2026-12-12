@@ -130,7 +130,7 @@ internal sealed class PlanRun
 
         Clear(patternStart);
         var scope = Snapshot(patternStart, null);
-        if (_binding.TryCompile(text.AsSpan(), kind, scope, out var compiled, out var problem))
+        if (_binding.TryCompile(text!, kind, scope, out var compiled, out var problem))
         {
             return compiled.At(phase.Location);
         }
@@ -368,7 +368,7 @@ internal sealed class PlanRun
     )
     {
         var scope = Snapshot(slot, declaredType, baseUri, namespaces, view);
-        if (_binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out var expression, out var problem))
+        if (_binding.TryCompile(text, QueryExpressionKind.Value, scope, out var expression, out var problem))
         {
             return expression.At(location);
         }
@@ -403,7 +403,7 @@ internal sealed class PlanRun
 
         if (
             written.Length > 0
-            && _binding.TryCompile("()".AsSpan(), QueryExpressionKind.Value, Snapshot(0, written), out var probe, out _)
+            && _binding.TryCompile("()", QueryExpressionKind.Value, Snapshot(0, written), out var probe, out _)
         )
         {
             typeSource = probe.At(let.Location);

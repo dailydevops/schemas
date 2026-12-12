@@ -54,15 +54,7 @@ internal static class XsltUseWhen
             defaultElementNamespace: scope.DefaultElementNamespace,
             defaultCollation: scope.DefaultCollation
         );
-        if (
-            !binding.TryCompile(
-                text.AsSpan(),
-                QueryExpressionKind.Boolean,
-                staticScope,
-                out var expression,
-                out var problem
-            )
-        )
+        if (!binding.TryCompile(text, QueryExpressionKind.Boolean, staticScope, out var expression, out var problem))
         {
             problems.Add(in problem);
             return false;

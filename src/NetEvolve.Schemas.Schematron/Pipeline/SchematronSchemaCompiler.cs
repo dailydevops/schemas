@@ -202,7 +202,7 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             // The pattern matcher is a seam with one implementation, so the contexts are recorded here.
             foreach (var rule in scope.Rules)
             {
-                binding.Record((rule.Rule.Context ?? string.Empty).AsSpan(), rule.Scope);
+                binding.Record((rule.Rule.Context ?? string.Empty), rule.Scope);
             }
 
             var compiledSet = RuleSetCompiler.TryCompile(

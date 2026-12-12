@@ -46,7 +46,7 @@ internal static class FlowCompile
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (binding.TryCompile(text.AsSpan(), kind, scope ?? context.Scope, out expression, out var found))
+        if (binding.TryCompile(text, kind, scope ?? context.Scope, out expression, out var found))
         {
             return true;
         }
