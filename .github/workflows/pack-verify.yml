@@ -47,5 +47,4 @@ jobs:
           echo "PACKAGES=$out" >> "$GITHUB_ENV"
       - name: Verify
         shell: pwsh
-        # Known gap until REL-03: package readmes do not exist yet.
-        run: ./scripts/verify-package.ps1 -PackageDirectory $env:PACKAGES -AllowMissingReadme
+        run: ./scripts/verify-package.ps1 -PackageDirectory $env:PACKAGES
