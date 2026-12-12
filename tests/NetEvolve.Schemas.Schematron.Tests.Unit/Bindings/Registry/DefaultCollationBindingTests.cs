@@ -42,7 +42,7 @@ public class DefaultCollationBindingTests
     private static bool Evaluate(XPathQueryBinding binding, string text, QueryStaticScope scope)
     {
         var compiled = binding.TryCompile(
-            text.AsSpan(),
+            text,
             QueryExpressionKind.Boolean,
             scope,
             out var expression,

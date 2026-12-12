@@ -79,9 +79,7 @@ internal sealed class XsltStaticValues
                 scope.DefaultElementNamespace,
                 scope.DefaultCollation
             );
-            if (
-                !binding.TryCompile(select.AsSpan(), QueryExpressionKind.Value, valueScope, out expression, out problem)
-            )
+            if (!binding.TryCompile(select, QueryExpressionKind.Value, valueScope, out expression, out problem))
             {
                 return false;
             }

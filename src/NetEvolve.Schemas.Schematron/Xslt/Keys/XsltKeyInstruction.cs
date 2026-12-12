@@ -172,7 +172,7 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
                 "The compiler of the context gave no query binding for an expression."
             );
         var matcher = new PatternMatcher(binding);
-        if (matcher.TryCompile(text.AsSpan(), PatternUse.KeyMatch, context.Scope, out var compiled, out var found))
+        if (matcher.TryCompile(text, PatternUse.KeyMatch, context.Scope, out var compiled, out var found))
         {
             match = compiled;
             return true;

@@ -50,7 +50,7 @@ internal sealed class GroupBinding : IQueryBinding
     public bool AllowsXsltInstructions => Name.StartsWith("xslt", StringComparison.Ordinal);
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

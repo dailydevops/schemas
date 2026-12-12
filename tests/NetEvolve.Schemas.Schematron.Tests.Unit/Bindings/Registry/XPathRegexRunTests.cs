@@ -46,7 +46,7 @@ public class XPathRegexRunTests
     )
     {
         _ = binding.TryCompile(
-            text.AsSpan(),
+            text,
             QueryExpressionKind.Value,
             new QueryStaticScope([], [], BaseUri, SchematronEdition.Iso2016, null),
             out var expression,

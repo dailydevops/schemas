@@ -17,7 +17,7 @@ internal static class StxContextCompiler
     /// <param name="problem">The problem when the pattern is not streamable.</param>
     /// <returns>Whether the pattern compiled.</returns>
     internal static bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         QueryStaticScope scope,
         out CompiledPattern compiled,
         out SchematronProblem problem
@@ -26,14 +26,7 @@ internal static class StxContextCompiler
         ArgumentNullException.ThrowIfNull(scope);
 
         compiled = null!;
-        if (
-            !StxPatternParser.TryParse(
-                pattern.ToString(),
-                new DocumentLocation(scope.BaseUri, 1, 1),
-                out var parsed,
-                out problem
-            )
-        )
+        if (!StxPatternParser.TryParse(pattern, new DocumentLocation(scope.BaseUri, 1, 1), out var parsed, out problem))
         {
             return false;
         }

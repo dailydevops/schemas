@@ -138,7 +138,7 @@ internal sealed class XsltCatchClause
 
     private bool TryBind(XsltFrame frame, int variable, string text)
     {
-        if (!_binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, _scope, out var value, out var found))
+        if (!_binding.TryCompile(text, QueryExpressionKind.Value, _scope, out var value, out var found))
         {
             _ = frame.Fail(in found);
             return false;

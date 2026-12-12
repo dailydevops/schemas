@@ -12,7 +12,7 @@ internal sealed class FakePatternMatcher : IPatternMatcher
     internal int MatchCalls { get; private set; }
 
     public bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         PatternUse use,
         QueryStaticScope scope,
         out CompiledPattern compiled,

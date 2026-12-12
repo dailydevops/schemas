@@ -126,7 +126,7 @@ internal static class XsltValueCompiler
                 );
             if (
                 !binding.TryCompile(
-                    (hasSelect ? select : "''").AsSpan(),
+                    (hasSelect ? select : "''"),
                     QueryExpressionKind.Value,
                     scope,
                     out var expression,

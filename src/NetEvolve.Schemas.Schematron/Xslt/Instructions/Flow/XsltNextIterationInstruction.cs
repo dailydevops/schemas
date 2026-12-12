@@ -169,7 +169,7 @@ internal sealed class XsltNextIterationInstruction : IXsltInstruction
             defaultCollation: scope.DefaultCollation
         );
         var text = hasSelect ? select : "''";
-        if (!binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, valueScope, out var value, out var found))
+        if (!binding.TryCompile(text, QueryExpressionKind.Value, valueScope, out var value, out var found))
         {
             context.Problems.Add(in found);
             return false;

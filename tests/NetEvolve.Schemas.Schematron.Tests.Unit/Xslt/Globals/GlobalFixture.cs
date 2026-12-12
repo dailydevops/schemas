@@ -249,7 +249,7 @@ internal sealed class GlobalFixture
         {
             if (
                 !_fixture.Binding.TryCompile(
-                    text.AsSpan(),
+                    text,
                     QueryExpressionKind.Value,
                     _functionScope,
                     out var expression,

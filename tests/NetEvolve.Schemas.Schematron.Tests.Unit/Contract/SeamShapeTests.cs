@@ -119,14 +119,8 @@ public class SeamShapeTests
         var binding = new FakeQueryBinding();
         var scope = new QueryStaticScope([], [], null, SchematronEdition.Iso2016);
 
-        var ok = binding.TryCompile("a".AsSpan(), QueryExpressionKind.Boolean, scope, out var expression, out _);
-        var bad = binding.TryCompile(
-            ReadOnlySpan<char>.Empty,
-            QueryExpressionKind.Boolean,
-            scope,
-            out _,
-            out var problem
-        );
+        var ok = binding.TryCompile("a", QueryExpressionKind.Boolean, scope, out var expression, out _);
+        var bad = binding.TryCompile(string.Empty, QueryExpressionKind.Boolean, scope, out _, out var problem);
         var run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
         var status = run.TryEvaluateBoolean(new FakeQueryExpression("bad"), new QueryFocus(default, 1, -1), out _);
 
@@ -144,7 +138,7 @@ public class SeamShapeTests
     {
         var binding = new FakeQueryBinding();
         var scope = new QueryStaticScope([], ["v"], "base.sch", SchematronEdition.Iso2025);
-        _ = binding.TryCompile("1".AsSpan(), QueryExpressionKind.Value, scope, out var expression, out _);
+        _ = binding.TryCompile("1", QueryExpressionKind.Value, scope, out var expression, out _);
         var run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
         var sink = new FakeSequenceSink();
         var focus = new QueryFocus(default, 1, -1);
@@ -189,7 +183,7 @@ public class SeamShapeTests
         var binding = new FakeQueryBinding();
         var run = binding.BeginRun(new QueryResources(DenyAllResourceResolver.Instance), default);
 
-        var compiled = matcher.TryCompile("invoice".AsSpan(), PatternUse.RuleContext, scope, out var pattern, out _);
+        var compiled = matcher.TryCompile("invoice", PatternUse.RuleContext, scope, out var pattern, out _);
         var status = matcher.Matches(pattern, run, default(XPathNode), out var matched);
 
         await Assert.That(compiled).IsTrue();

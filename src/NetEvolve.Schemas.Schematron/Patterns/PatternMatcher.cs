@@ -112,7 +112,7 @@ internal sealed class PatternMatcher : IPatternMatcher
 
     /// <inheritdoc />
     public bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         PatternUse use,
         QueryStaticScope scope,
         out CompiledPattern compiled,
@@ -126,7 +126,7 @@ internal sealed class PatternMatcher : IPatternMatcher
             return StxContextCompiler.TryCompile(pattern, scope, out compiled, out problem);
         }
 
-        var text = pattern.ToString();
+        var text = pattern;
         var locator = new PatternLocator(text, scope.BaseUri);
         if (!XPathParser.TryParse(pattern, out var tree, out var syntaxError))
         {

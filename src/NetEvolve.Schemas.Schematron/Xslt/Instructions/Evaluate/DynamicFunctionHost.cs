@@ -38,7 +38,7 @@ internal sealed class DynamicFunctionHost
         ArgumentNullException.ThrowIfNull(text);
 
         return Settings!.Cache.GetOrAdd("dyn\u0001" + text, _ =>
-            Binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, Scope, out var expression, out var found)
+            Binding.TryCompile(text, QueryExpressionKind.Value, Scope, out var expression, out var found)
                 ? new DynamicCompilation(expression, default)
                 : new DynamicCompilation(null, found)
         );
