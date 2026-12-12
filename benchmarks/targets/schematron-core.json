@@ -1,7 +1,7 @@
 [
   { "name": "SchemaCompilationBenchmarks.CompileSmall", "meanNs": 21141, "allocatedBytes": 33174 },
-  { "name": "SchemaCompilationBenchmarks.CompileMedium", "meanNs": 75594, "allocatedBytes": 110028 },
-  { "name": "SchemaCompilationBenchmarks.CompileLarge", "meanNs": 655048, "allocatedBytes": 861510 },
+  { "name": "SchemaCompilationBenchmarks.CompileMedium", "meanNs": 75594, "allocatedBytes": 107886 },
+  { "name": "SchemaCompilationBenchmarks.CompileLarge", "meanNs": 655048, "allocatedBytes": 840074 },
   { "name": "SchemaCompilationBenchmarks.CompileMediumLets", "meanNs": 118866, "allocatedBytes": 163710 },
   { "name": "SmallRuleSetValidationBenchmarks.ValidateStream", "meanNs": 133811, "allocatedBytes": 41942, "baselineRatio": 2.03 },
   { "name": "SmallRuleSetValidationBenchmarks.ValidateMemory", "meanNs": 134523, "allocatedBytes": 41835, "baselineRatio": 2.0 },
