@@ -23,7 +23,7 @@ internal sealed class StxQueryBinding : IQueryBinding
 
     /// <inheritdoc />
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

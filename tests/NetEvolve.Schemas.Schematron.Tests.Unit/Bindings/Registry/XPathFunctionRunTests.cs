@@ -43,13 +43,7 @@ public class XPathFunctionRunTests
             null
         );
 
-        return binding.TryCompile(
-            text.AsSpan(),
-            QueryExpressionKind.Boolean,
-            scope,
-            out var expression,
-            out var problem
-        )
+        return binding.TryCompile(text, QueryExpressionKind.Boolean, scope, out var expression, out var problem)
             ? expression
             : throw new InvalidOperationException(problem.Message);
     }
@@ -219,7 +213,7 @@ public class XPathFunctionRunTests
         var derived = WithG(shared);
 
         var sharedCompiles = shared.TryCompile(
-            "f:g(1)".AsSpan(),
+            "f:g(1)",
             QueryExpressionKind.Boolean,
             new QueryStaticScope([], [], BaseUri, SchematronEdition.Iso2016, null),
             out _,

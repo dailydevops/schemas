@@ -26,7 +26,7 @@ internal sealed class ScriptedMatcher(List<string> log) : IPatternMatcher
     internal List<(string Text, PatternUse Use, QueryStaticScope Scope)> Compiled { get; } = [];
 
     public bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         PatternUse use,
         QueryStaticScope scope,
         out CompiledPattern compiled,

@@ -35,7 +35,7 @@ internal sealed class AssertionTestBinding : IQueryBinding
     public bool AllowsXsltInstructions => false;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

@@ -184,7 +184,7 @@ internal sealed class XsltEvaluateExecutable : XsltExecutable, IXsltSlotReader, 
             _scope.Edition,
             defaultCollation: _scope.DefaultCollation
         );
-        return _binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out var expression, out var found)
+        return _binding.TryCompile(text, QueryExpressionKind.Value, scope, out var expression, out var found)
             ? new DynamicCompilation(expression, default)
             : new DynamicCompilation(null, found);
     }

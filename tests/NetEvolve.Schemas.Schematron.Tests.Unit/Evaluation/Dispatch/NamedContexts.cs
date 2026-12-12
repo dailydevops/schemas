@@ -58,7 +58,7 @@ internal sealed class NamedContexts(ScriptedMatcher inner) : IPatternMatcher
     }
 
     public bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         PatternUse use,
         QueryStaticScope scope,
         out CompiledPattern compiled,

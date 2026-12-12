@@ -71,7 +71,7 @@ public class QueryBindingRegistryTests
         QueryBindingRegistry.Default.TryResolve(Schema(name), out var binding, out _);
 
         var ok = binding.TryCompile(
-            text.AsSpan(),
+            text,
             QueryExpressionKind.Value,
             new QueryStaticScope([], [], "file:///schema.sch", SchematronEdition.Iso2016, null),
             out _,

@@ -18,7 +18,7 @@ internal sealed class FakeQueryBinding : IQueryBinding
     public bool AllowsXsltInstructions => false;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,
@@ -28,7 +28,7 @@ internal sealed class FakeQueryBinding : IQueryBinding
         CompileCalls++;
         expression = new FakeQueryExpression(text.ToString());
         problem = default;
-        if (text.IsEmpty)
+        if (text.Length == 0)
         {
             problem = new SchematronProblem(
                 SchematronDiagnosticCodes.ExpressionInvalid,

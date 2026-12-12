@@ -60,7 +60,7 @@ internal sealed class XPath10QueryBinding : IFunctionHostBinding
         XPathQueryBinding.CreateStaticContext(scope, xpath10Compatibility: true);
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

@@ -22,7 +22,7 @@ internal sealed class RegexBinding : IQueryBinding
     public bool AllowsXsltInstructions => true;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

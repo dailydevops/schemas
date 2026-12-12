@@ -14,7 +14,7 @@ internal interface IQueryBinding
 
     /// <summary>Compiles an expression. Cold path; never throws for input problems.</summary>
     bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

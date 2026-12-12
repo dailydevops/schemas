@@ -42,7 +42,7 @@ public class XPathKeyRunTests
 
     private static QueryExpression Compile(XPathQueryBinding binding, string text) =>
         binding.TryCompile(
-            text.AsSpan(),
+            text,
             QueryExpressionKind.Boolean,
             new QueryStaticScope([], [], BaseUri, SchematronEdition.Iso2016, null),
             out var expression,

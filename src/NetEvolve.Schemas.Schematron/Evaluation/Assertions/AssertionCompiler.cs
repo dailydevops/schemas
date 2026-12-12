@@ -169,7 +169,7 @@ internal static class AssertionCompiler
         out QueryExpression? expression
     )
     {
-        if (binding.TryCompile(text.AsSpan(), kind, scope, out var compiled, out var problem))
+        if (binding.TryCompile(text, kind, scope, out var compiled, out var problem))
         {
             expression = compiled.At(location);
             return true;

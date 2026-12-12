@@ -85,7 +85,7 @@ internal static class RuleSetCompiler
             // Evaluated once per pattern with the instance document node, in the scope of the pattern, so its variables are bound (#388).
             if (
                 binding.TryCompile(
-                    pattern.Pattern.Documents.AsSpan(),
+                    pattern.Pattern.Documents!,
                     QueryExpressionKind.Value,
                     pattern.Scope,
                     out var compiledDocuments,
@@ -133,7 +133,7 @@ internal static class RuleSetCompiler
     {
         var text = scope.Rule.Context ?? string.Empty;
         var ok = matcher.TryCompile(
-            text.AsSpan(),
+            text,
             PatternUse.RuleContext,
             pattern.Scope.WithNamespaces(scope.Rule.ScopeNamespaces),
             out var context,
@@ -151,7 +151,7 @@ internal static class RuleSetCompiler
             // Evaluated with each context node as the item, in the scope of the pattern: the lets of the rule are bound per visited node.
             if (
                 binding.TryCompile(
-                    scope.Rule.VisitEach.AsSpan(),
+                    scope.Rule.VisitEach!,
                     QueryExpressionKind.Nodes,
                     pattern.Scope.WithNamespaces(scope.Rule.ScopeNamespaces),
                     out var compiledVisit,

@@ -139,15 +139,7 @@ internal sealed class XsltNumberInstruction : IXsltInstruction
                 "The compiler of the context gave no query binding for an expression."
             );
         var matcher = new PatternMatcher(binding);
-        if (
-            !matcher.TryCompile(
-                text.AsSpan(),
-                PatternUse.RuleContext,
-                context.Scope,
-                out var pattern,
-                out var patternProblem
-            )
-        )
+        if (!matcher.TryCompile(text, PatternUse.RuleContext, context.Scope, out var pattern, out var patternProblem))
         {
             context.Problems.Add(in patternProblem);
             return false;

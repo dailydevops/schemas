@@ -18,7 +18,7 @@ internal sealed class CountingBinding : IQueryBinding
     public bool AllowsXsltInstructions => _inner.AllowsXsltInstructions;
 
     public bool TryCompile(
-        ReadOnlySpan<char> text,
+        string text,
         QueryExpressionKind kind,
         QueryStaticScope scope,
         out QueryExpression expression,

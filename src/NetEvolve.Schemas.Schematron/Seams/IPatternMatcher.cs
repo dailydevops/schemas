@@ -8,7 +8,7 @@ internal interface IPatternMatcher
 {
     /// <summary>Compiles a pattern; an unsupported form is <see cref="SchematronDiagnosticCodes.PatternUnsupported"/> with a location.</summary>
     bool TryCompile(
-        ReadOnlySpan<char> pattern,
+        string pattern,
         PatternUse use,
         QueryStaticScope scope,
         out CompiledPattern compiled,

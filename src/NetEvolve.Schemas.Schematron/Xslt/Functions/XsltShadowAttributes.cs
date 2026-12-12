@@ -280,7 +280,7 @@ internal static class XsltShadowAttributes
 
                     if (
                         !binding.TryCompile(
-                            text.AsSpan(i + 1, end - i - 1),
+                            text.Substring(i + 1, end - i - 1),
                             QueryExpressionKind.Value,
                             staticScope,
                             out var expression,

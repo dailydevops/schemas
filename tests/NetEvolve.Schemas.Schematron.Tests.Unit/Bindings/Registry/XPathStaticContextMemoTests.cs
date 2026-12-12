@@ -135,8 +135,7 @@ public class XPathStaticContextMemoTests
     [Arguments("$x + 1")]
     public async Task TryCompile_WithVariablesInScope_Succeeds(string expression)
     {
-        var ok = Xslt2()
-            .TryCompile(expression.AsSpan(), QueryExpressionKind.Value, Scope(["x"]), out _, out var problem);
+        var ok = Xslt2().TryCompile(expression, QueryExpressionKind.Value, Scope(["x"]), out _, out var problem);
 
         _ = await Assert.That(ok).IsTrue().Because(problem.Message);
     }

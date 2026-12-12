@@ -74,20 +74,14 @@ public class XPathQueryBindingTests
         QueryExpressionKind kind = QueryExpressionKind.Boolean
     )
     {
-        var ok = binding.TryCompile(
-            text.AsSpan(),
-            kind,
-            Scope(names, declaredType),
-            out var expression,
-            out var problem
-        );
+        var ok = binding.TryCompile(text, kind, Scope(names, declaredType), out var expression, out var problem);
 
         return ok ? expression : throw new InvalidOperationException(problem.Message);
     }
 
     private static SchematronProblem CompileProblem(string text, string[]? names = null)
     {
-        var ok = Xpath2().TryCompile(text.AsSpan(), QueryExpressionKind.Boolean, Scope(names), out _, out var problem);
+        var ok = Xpath2().TryCompile(text, QueryExpressionKind.Boolean, Scope(names), out _, out var problem);
 
         return ok ? throw new InvalidOperationException($"The expression compiles: {text}") : problem;
     }
@@ -103,7 +97,7 @@ public class XPathQueryBindingTests
         new(namespaces, [], BaseUri, SchematronEdition.Iso2016);
 
     private static bool TryCompileIn(IQueryBinding binding, string text, QueryStaticScope scope) =>
-        binding.TryCompile(text.AsSpan(), QueryExpressionKind.Value, scope, out _, out _);
+        binding.TryCompile(text, QueryExpressionKind.Value, scope, out _, out _);
 
     [Test]
     public async Task Compile_UndeclaredXsPrefix_ResolvesToTheXmlSchemaNamespace()
@@ -286,7 +280,7 @@ public class XPathQueryBindingTests
     [Test]
     public async Task Compile_NullScope_Throws() =>
         await Assert
-            .That(() => Xpath2().TryCompile("1".AsSpan(), QueryExpressionKind.Boolean, null!, out _, out _))
+            .That(() => Xpath2().TryCompile("1", QueryExpressionKind.Boolean, null!, out _, out _))
             .Throws<ArgumentNullException>();
 
     [Test]
@@ -430,8 +424,7 @@ public class XPathQueryBindingTests
     [Arguments("xs:integer or true()")]
     public async Task Compile_UnbindableDeclaredType_IsAStaticProblem(string type)
     {
-        var ok = Xpath2()
-            .TryCompile("1".AsSpan(), QueryExpressionKind.Value, Scope(null, type), out _, out var problem);
+        var ok = Xpath2().TryCompile("1", QueryExpressionKind.Value, Scope(null, type), out _, out var problem);
 
         await Assert.That(ok).IsFalse();
         await Assert.That(problem.Code).IsEqualTo(SchematronDiagnosticCodes.ExpressionInvalid);
