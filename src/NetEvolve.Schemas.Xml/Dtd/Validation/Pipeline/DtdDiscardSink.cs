@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 
 /// <summary>The inner sink of a run that only validates: it owns the name table and drops every event.</summary>
-internal sealed class DtdDiscardSink : IXmlSink
+internal readonly struct DtdDiscardSink : IXmlSink
 {
     /// <summary>Initializes a new instance of the <see cref="DtdDiscardSink"/> class.</summary>
     /// <param name="limits">The limits that bound the name table.</param>
