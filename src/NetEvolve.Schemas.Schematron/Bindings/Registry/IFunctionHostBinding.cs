@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Bindings.Registry;
 
 using System.Collections.Generic;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -15,4 +16,9 @@ internal interface IFunctionHostBinding : IQueryBinding
     /// <param name="functions">The host functions of the schema.</param>
     /// <returns>The derived binding with the same name and flags.</returns>
     IQueryBinding WithFunctions(IReadOnlyList<XPathHostFunction> functions);
+
+    /// <summary>Creates a binding whose static contexts carry the schema types of the imported schemas (<c>xsl:import-schema</c>, #23).</summary>
+    /// <param name="provider">The provider of the imported simple types.</param>
+    /// <returns>The derived binding with the same name, flags, and functions.</returns>
+    IQueryBinding WithSchemaProvider(IXPathSchemaProvider provider);
 }

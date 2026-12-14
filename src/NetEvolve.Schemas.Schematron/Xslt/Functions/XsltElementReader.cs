@@ -209,6 +209,9 @@ internal static class XsltElementReader
             }
         }
 
-        return builder.Build();
+        // The types of xsl:import-schema (#23) are in scope of every sequence type of the module.
+        return ImportSchema.XsltSchemaImports.ProviderOf(element) is { } provider
+            ? builder.WithSchemaProvider(provider).Build()
+            : builder.Build();
     }
 }

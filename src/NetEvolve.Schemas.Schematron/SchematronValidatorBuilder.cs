@@ -13,6 +13,7 @@ using NetEvolve.Schemas.Schematron;
 using NetEvolve.Schemas.Schematron.Evaluation.Assertions;
 using NetEvolve.Schemas.Schematron.Pipeline;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>Fluent builder for a Schematron validator: phase, parameters, limits, and resolver. Builders are not thread-safe.</summary>
@@ -38,6 +39,7 @@ public sealed class SchematronValidatorBuilder
     private readonly List<HostFunctionRegistration> _hostFunctions = [];
     private readonly SchematronExtensionRegistry _extensions = new();
     private IXsltPackageResolver? _packageResolver;
+    private ISchematronSchemaImporter? _schemaImporter;
     private SeverityFilter? _severityFilter;
     private readonly SchematronCompileOptions _compileOptions;
     private ISchematronPipeline _pipeline = SchematronPipeline.Instance;
@@ -203,6 +205,23 @@ public sealed class SchematronValidatorBuilder
         return this;
     }
 
+    /// <summary>
+    /// Registers the importer of <c>xsl:import-schema</c> (DEF-11, #23), for example <c>XsdSchemaImporter</c> of the Xsd package. The schema
+    /// document of a <c>schema-location</c> is fetched through the resolver of <c>WithResolver</c>, which stays deny by default; the
+    /// importer makes its simple types usable in <see langword="as"/>, <c>cast as</c>, <c>castable as</c>, and <c>instance of</c>. Without a
+    /// registration <c>xsl:import-schema</c> is an unsupported construct (<c>NES3204</c>).
+    /// </summary>
+    /// <param name="importer">The importer.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="importer"/> is <see langword="null"/>.</exception>
+    public SchematronValidatorBuilder WithSchemaImporter(ISchematronSchemaImporter importer)
+    {
+        ArgumentNullException.ThrowIfNull(importer);
+
+        _schemaImporter = importer;
+        return this;
+    }
+
     internal SchematronValidatorBuilder UsePipeline(ISchematronPipeline pipeline)
     {
         ArgumentNullException.ThrowIfNull(pipeline);
@@ -249,6 +268,7 @@ public sealed class SchematronValidatorBuilder
             _xsltAssertions,
             _compileOptions,
             _packageResolver,
+            _schemaImporter,
             cancellationToken
         );
 
