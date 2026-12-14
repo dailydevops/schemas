@@ -106,4 +106,48 @@ public partial class XsltUsePackageTests
 
         await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
     }
+
+    [Test]
+    public async Task AccumulatorWithAnInvalidVisibility_IsAnError()
+    {
+        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator("hidden")));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task AccumulatorOfAPackageWithoutAName_IsAnError()
+    {
+        var body = "<xsl:accumulator initial-value=\"0\" visibility=\"public\"/>";
+        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", body));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task AccumulatorOfAPackage_DeclaredTwice_IsAnError()
+    {
+        var body = VisibleAccumulator("public") + VisibleAccumulator("public");
+        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", body));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task AccumulatorOfTheUsingModule_DeclaredBeforeThePackageIsUsed_ClashesToo()
+    {
+        var failure = Fail(Reads, AccumulatorOf("2") + Use(Lib), (Lib, "1.0", VisibleAccumulator("public")));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task PrivateAccumulator_OfTheSameNameAsOneOfTheUsingModule_DoesNotClash() =>
+        await AssertPasses(
+            Build(
+                "accumulator-after('c') = 2",
+                Use(Lib) + AccumulatorOf("2"),
+                (Lib, "1.0", VisibleAccumulator("private"))
+            )
+        );
 }
