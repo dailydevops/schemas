@@ -19,7 +19,7 @@ internal sealed class SimpleMapExpression : Expression
     }
 
     /// <summary>Gets a value indicating whether the right side is evaluated once, with the whole value of the left side as the context value.</summary>
-    public bool FixedFocus { get; }
+    internal bool FixedFocus { get; }
 
     /// <summary>Gets the left.</summary>
     public Expression Left { get; }
