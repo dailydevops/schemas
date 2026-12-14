@@ -18,8 +18,6 @@ internal sealed class ContextItemNode : ExecutableNode, IOrderedNodeSequence
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        return context.ContextItem is { } item
-            ? XdmSequence.Create(item)
-            : throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
+        return context.ContextValue ?? throw XPathErrors.Exception(XPathErrorCodes.XPDY0002);
     }
 }

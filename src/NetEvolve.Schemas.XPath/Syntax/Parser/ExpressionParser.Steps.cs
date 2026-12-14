@@ -403,7 +403,6 @@ internal ref partial struct ExpressionParser
     }
 
     // XPath 4.0 focus function: function { E } is function($Z as item()*) as item()* { $Z -> (E) }, with $Z a name nobody can write.
-    // ponytail: the parameter is item() and the body $Z ! (E), exact for one item; the context value is a single item in this engine, so a longer argument raises XPTY0004.
     private InlineFunctionExpression ParseFocusFunction(int start)
     {
         var bodyStart = _current.Span.Offset;
@@ -414,11 +413,11 @@ internal ref partial struct ExpressionParser
         var name = new QualifiedName(span, null, "focus argument");
         Expression mapped = body is null
             ? new ParenthesizedExpression(Span(bodyStart), null)
-            : new SimpleMapExpression(span, new VariableReference(span, name), body);
+            : new SimpleMapExpression(span, new VariableReference(span, name), body, fixedFocus: true);
         var parameter = new FunctionParameter(
             span,
             name,
-            new SequenceType(span, new AnyItemType(span), Occurrence.ExactlyOne)
+            new SequenceType(span, new AnyItemType(span), Occurrence.ZeroOrMore)
         );
         return new InlineFunctionExpression(span, [parameter], null, mapped);
     }

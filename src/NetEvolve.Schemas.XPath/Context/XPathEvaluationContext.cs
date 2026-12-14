@@ -148,7 +148,16 @@ public sealed class XPathEvaluationContext : IDisposable
     /// <summary>Gets or sets the number of evaluation levels that the calls of function items in progress have taken: one per call plus the depth of its body. The call depth and the depth of the bodies multiply, so this sum is bounded as well.</summary>
     internal long FrameDepth { get; set; }
 
-    internal XdmItem? ContextItem => Focus.Item;
+    /// <summary>Gets the context item; <see langword="null"/> when the focus is absent.</summary>
+    /// <exception cref="XPathException">The context value is a sequence that is not a single item (XPTY0004).</exception>
+    internal XdmItem? ContextItem =>
+        Focus.Value is null ? Focus.Item : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+
+    /// <summary>Gets a value indicating whether a context value, an item or a sequence, is present.</summary>
+    internal bool HasContextValue => Focus.Item is not null || Focus.Value is not null;
+
+    /// <summary>Gets the context value as a sequence; <see langword="null"/> when the focus is absent.</summary>
+    internal XdmSequence? ContextValue => Focus.Value ?? (Focus.Item is { } item ? XdmSequence.Create(item) : null);
 
     internal int Position => Focus.Position;
 
@@ -191,6 +200,16 @@ public sealed class XPathEvaluationContext : IDisposable
     {
         var previous = Focus;
         Focus = new XPathFocus(item, position, size);
+        return previous;
+    }
+
+    /// <summary>Makes a fixed focus current, with a whole sequence as the context value (XPath 4.0).</summary>
+    /// <param name="value">The context value.</param>
+    /// <returns>The previous focus, to hand to <see cref="RestoreFocus"/>.</returns>
+    internal XPathFocus EnterFixedFocus(XdmSequence value)
+    {
+        var previous = Focus;
+        Focus = XPathFocus.Fixed(value);
         return previous;
     }
 
