@@ -79,10 +79,8 @@ internal sealed class XsltAccumulatorTableBuilder
 
         foreach (var (name, component) in _aliases)
         {
-            if (!byName.ContainsKey(name))
-            {
-                byName.Add(name, component);
-            }
+            // An alias lives under the owner of its package, so it meets no other name: the indexer keeps the table free of a double lookup.
+            byName[name] = component;
         }
 
         return new XsltAccumulatorTable(byName);
