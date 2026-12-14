@@ -33,7 +33,9 @@ internal static class Flow30Lowerings
         registry.Register<LetExpression>(static (node, context) => LowerLet(node, context));
         registry.Register<SimpleMapExpression>(
             static (node, context) =>
-                new SimpleMapNode(context.Lower(node.Left), context.Lower(node.Right), node.Location)
+                node.FixedFocus
+                    ? new FixedFocusNode(context.Lower(node.Left), context.Lower(node.Right))
+                    : new SimpleMapNode(context.Lower(node.Left), context.Lower(node.Right), node.Location)
         );
         registry.Register<OtherwiseExpression>(
             static (node, context) => new OtherwiseNode(context.Lower(node.Left), context.Lower(node.Right))

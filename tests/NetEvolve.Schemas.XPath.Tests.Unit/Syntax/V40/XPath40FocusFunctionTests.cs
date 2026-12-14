@@ -44,8 +44,22 @@ public class XPath40FocusFunctionTests
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
-    public async Task Evaluate_FocusFunction_WithAnArgumentOfSeveralItems_RaisesXPTY0004() =>
-        await Assert
-            .That(FunctionItemFixture.Code("(fn { . })((1, 2))", version: XPathVersion.V40))
-            .IsEqualTo("XPTY0004");
+    [Arguments("(fn { . })((1, 2))", "integer:1, integer:2")]
+    [Arguments("(fn { count(.) })((1, 2, 3))", "integer:3")]
+    [Arguments("(fn { count(.) })(())", "integer:0")]
+    [Arguments("(fn { sum(.) })((1, 2, 3))", "integer:6")]
+    [Arguments("(fn { position() = 1 and last() = 1 })((5, 6))", "boolean:True")]
+    [Arguments("(fn { position() = 1 and last() = 1 })(())", "boolean:True")]
+    [Arguments("(fn { for $i in . return $i * 2 })((1, 2))", "integer:2, integer:4")]
+    public async Task Evaluate_FocusFunction_WithASequenceArgument_BindsTheWholeSequenceAsTheContextValue(
+        string expression,
+        string expected
+    ) => await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(fn { . + 1 })((1, 2))")]
+    [Arguments("(fn { string-length() })((1, 2))")]
+    public async Task Evaluate_FocusFunction_WithASequenceArgument_ForASingleItemOperation_RaisesXPTY0004(
+        string expression
+    ) => await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
 }

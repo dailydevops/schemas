@@ -393,10 +393,12 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     {
         var left = Infer(node.Left);
         var outer = _context;
-        _context = Focus(left);
+        _context = node.FixedFocus ? left : Focus(left);
         var right = Infer(node.Right);
         _context = outer;
-        return NonEmpty(node, right.Quantify(StaticOccurrences.Product(left.Quantifier, right.Quantifier)));
+        return node.FixedFocus
+            ? right
+            : NonEmpty(node, right.Quantify(StaticOccurrences.Product(left.Quantifier, right.Quantifier)));
     }
 
     /// <inheritdoc />

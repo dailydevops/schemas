@@ -9,12 +9,17 @@ internal sealed class SimpleMapExpression : Expression
     /// <param name="location">The source location.</param>
     /// <param name="left">Gets the left.</param>
     /// <param name="right">Gets the right.</param>
-    public SimpleMapExpression(SourceSpan location, Expression left, Expression right)
+    /// <param name="fixedFocus">Whether the right side is evaluated once, with the whole value of the left side as the context value (XPath 4.0, the focus function body).</param>
+    public SimpleMapExpression(SourceSpan location, Expression left, Expression right, bool fixedFocus = false)
         : base(location)
     {
         Left = left;
         Right = right;
+        FixedFocus = fixedFocus;
     }
+
+    /// <summary>Gets a value indicating whether the right side is evaluated once, with the whole value of the left side as the context value.</summary>
+    public bool FixedFocus { get; }
 
     /// <summary>Gets the left.</summary>
     public Expression Left { get; }
