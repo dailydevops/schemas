@@ -12,6 +12,7 @@ using NetEvolve.Schemas.Schematron.Phases;
 using NetEvolve.Schemas.Schematron.Scopes;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Evaluate;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
@@ -95,6 +96,16 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             conditions = XsltDeclarations.TryFilter(effective, modules, resolved, settings, problems, out modules);
         }
 
+        // The schemas of xsl:import-schema (#23) are imported before any expression compiles, so their types are in every static context.
+        if (linked && conditions && settings.SchemaImporter is not null)
+        {
+            conditions = XsltSchemaImports.TryImport(modules, settings, problems, out var imported);
+            if (imported is not null && resolved is IFunctionHostBinding schemaBinding)
+            {
+                resolved = schemaBinding.WithSchemaProvider(imported);
+            }
+        }
+
         // The registry of this build adds xsl:evaluate (#22), as the disabled error or the run-time compile, and the host extensions (#1712).
         var dynamicSettings = settings.CompileOptions.AllowDynamicEvaluation
             ? new DynamicEvaluationSettings(settings.CompileOptions)
@@ -106,6 +117,11 @@ internal sealed class SchematronSchemaCompiler : ISchemaCompiler
             settings.CompileOptions,
             dynamicSettings
         );
+        if (settings.SchemaImporter is not null)
+        {
+            extensions = new XsltImportSchemaRegistry(extensions);
+        }
+
         var binding = new CompilingBinding(
             linked ? XsltDeclarations.WithSignatures(resolved, effective, modules) : resolved
         );

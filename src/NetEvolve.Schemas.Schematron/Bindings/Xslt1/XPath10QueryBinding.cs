@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 
@@ -48,6 +49,10 @@ internal sealed class XPath10QueryBinding : IFunctionHostBinding
     /// <inheritdoc />
     public IQueryBinding WithFunctions(IReadOnlyList<XPathHostFunction> functions) =>
         new XPath10QueryBinding((XPathQueryBinding)_inner.WithFunctions(functions));
+
+    /// <inheritdoc />
+    public IQueryBinding WithSchemaProvider(IXPathSchemaProvider provider) =>
+        new XPath10QueryBinding((XPathQueryBinding)_inner.WithSchemaProvider(provider));
 
     /// <summary>
     /// Creates the static context of the expressions in <paramref name="scope"/>: XPath 1.0 compatibility mode on, the prefixed

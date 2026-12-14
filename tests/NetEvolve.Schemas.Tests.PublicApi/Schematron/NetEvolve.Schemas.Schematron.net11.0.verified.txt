@@ -65,6 +65,7 @@ namespace NetEvolve.Schemas
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPackageResolver(NetEvolve.Schemas.Schematron.IXsltPackageResolver resolver) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithParameter(string name, string value) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithPhase(string phase) { }
+        public NetEvolve.Schemas.SchematronValidatorBuilder WithSchemaImporter(NetEvolve.Schemas.XPath.Abstractions.ISchematronSchemaImporter importer) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithSeverityFilter(System.Collections.Generic.IReadOnlyList<string> severities, System.StringComparison comparison = 5) { }
         public NetEvolve.Schemas.SchematronValidatorBuilder WithXsltAssertions(bool enabled) { }
     }

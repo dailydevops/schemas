@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.AttributeSets;
 using NetEvolve.Schemas.Schematron.Xslt.ContextItem;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Globals;
+using NetEvolve.Schemas.Schematron.Xslt.ImportSchema;
 using NetEvolve.Schemas.Schematron.Xslt.Keys;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Formatting;
 using NetEvolve.Schemas.Schematron.Xslt.NamespaceAliases;
@@ -315,6 +316,9 @@ internal static class XsltModuleCompiler
                     format.Name
                 );
                 decimals.Add(format, declaration.Precedence);
+                return true;
+            case XsltImportSchemaDeclaration:
+                // The schema is imported by the build before any expression compiles (#23).
                 return true;
             case XsltAttributeSetDeclaration:
                 // The sets of a name merge when an instruction uses them, from the table of the module set (#34).

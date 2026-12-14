@@ -1,5 +1,9 @@
 ﻿namespace NetEvolve.Schemas.XPath.Abstractions
 {
+    public interface ISchematronSchemaImporter
+    {
+        NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider Import(NetEvolve.Schemas.XPath.Abstractions.SchematronSchemaImportRequest request);
+    }
     public interface IXPathAttributeDeclaration
     {
         NetEvolve.Schemas.XPath.Api.XPathQName Name { get; }
@@ -47,6 +51,13 @@
         bool IsNilled(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node);
         bool TryGetTypeAnnotation(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmTypeId type);
         bool TryGetTypedValue(in NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode node, out NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence typedValue);
+    }
+    public sealed class SchematronSchemaImportRequest
+    {
+        public SchematronSchemaImportRequest(string? namespaceName, string systemId, System.ReadOnlyMemory<byte> content) { }
+        public System.ReadOnlyMemory<byte> Content { get; }
+        public string? NamespaceName { get; }
+        public string SystemId { get; }
     }
     public sealed class XPathDecimalFormat
     {

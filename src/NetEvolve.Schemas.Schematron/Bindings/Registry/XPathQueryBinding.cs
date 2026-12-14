@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -38,6 +39,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
 
     private readonly bool _xpath10Compatibility;
     private readonly XPathVersion? _version;
+    private readonly IXPathSchemaProvider? _schemaProvider;
     private readonly StaticContextExtension? _extension;
     private readonly IReadOnlyList<XPathHostFunction>? _functions;
     private readonly ConditionalWeakTable<QueryStaticScope, XPathStaticContext> _byScope = new();
@@ -50,13 +52,15 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
     /// <param name="extension">Adds the host functions to every static context, or <see langword="null"/> for none.</param>
     /// <param name="functions">The host functions of one schema (the stylesheet functions), or <see langword="null"/> for none.</param>
     /// <param name="version">The language version of every expression, or <see langword="null"/> for the XPath 2.0 contract.</param>
+    /// <param name="schemaProvider">The simple types that <c>xsl:import-schema</c> imported, or <see langword="null"/> for the built-in types only.</param>
     internal XPathQueryBinding(
         string name,
         bool allowsXsltInstructions,
         bool xpath10Compatibility = false,
         StaticContextExtension? extension = null,
         IReadOnlyList<XPathHostFunction>? functions = null,
-        XPathVersion? version = null
+        XPathVersion? version = null,
+        IXPathSchemaProvider? schemaProvider = null
     )
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -67,6 +71,7 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         _extension = extension;
         _functions = functions;
         _version = version;
+        _schemaProvider = schemaProvider;
     }
 
     /// <summary>
@@ -95,7 +100,31 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         // The functions add to those of this binding: a caller registration (#1371) and the stylesheet functions both reach the context.
         var all = new List<XPathHostFunction>(_functions ?? []);
         all.AddRange(functions);
-        return new XPathQueryBinding(Name, AllowsXsltInstructions, _xpath10Compatibility, _extension, all, _version);
+        return new XPathQueryBinding(
+            Name,
+            AllowsXsltInstructions,
+            _xpath10Compatibility,
+            _extension,
+            all,
+            _version,
+            _schemaProvider
+        );
+    }
+
+    /// <inheritdoc />
+    public IQueryBinding WithSchemaProvider(IXPathSchemaProvider provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+
+        return new XPathQueryBinding(
+            Name,
+            AllowsXsltInstructions,
+            _xpath10Compatibility,
+            _extension,
+            _functions,
+            _version,
+            provider
+        );
     }
 
     /// <summary>
@@ -225,6 +254,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
         if (_extension is not null)
         {
             statics = _extension(this, statics, out activeHost);
+        }
+
+        if (_schemaProvider is not null)
+        {
+            statics = statics.ToBuilder().WithSchemaProvider(_schemaProvider).Build();
         }
 
         // After the extension, so a collation that it registered counts; the first URI of the list that the context knows is the default.

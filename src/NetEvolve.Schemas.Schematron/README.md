@@ -291,13 +291,17 @@ A schema with an XSLT `queryBinding` can use a package ([#25](https://github.com
 - A package that accepts an abstract component and does not override it must re-export it with `xsl:expose visibility="abstract"` (otherwise `XTSE3040` at the package); the `xsl:use-package` of the using module then overrides it, and the calls of both packages reach the override.
 - Not supported yet, each reported as `NES3204` at the element: an override of anything but a function or named template, and package declarations other than functions and named templates ([#2344](https://github.com/dailydevops/schemas/issues/2344)). A package that uses itself, directly or through others, is `NES3100`. Version patterns that do not follow the XSLT 3.0 package-version syntax are `NES3006`.
 
+### Importing schema types
+
+`xsl:import-schema` with a `schema-location` makes the named simple types of an XSD usable in `cast as`, `castable as`, `instance of`, and the `as` of a stylesheet function, parameter, or variable ([#23](https://github.com/dailydevops/schemas/issues/23), first slice). The host registers an `ISchematronSchemaImporter` with `SchematronValidatorBuilder.WithSchemaImporter`; the Xsd package ships `XsdSchemaImporter`, and the interface lives in the XPath package so that the two siblings stay independent. The `schema-location` is fetched through the resolver of `WithResolver`, which is deny by default, and the importer turns the bytes into an `IXPathSchemaProvider`. Without a registered importer the element stays the unsupported construct error. Not part of this slice: an inline `xs:schema` child, an import with a `namespace` only, `schema-element()` and `schema-attribute()` tests, validation attributes of constructed nodes, an `xs:include` or `xs:import` inside the imported document, and the conversion of an untyped value to a user-defined type by the function conversion rules (cast the argument explicitly).
+
 ### The unsupported XSLT construct error
 
 Every other element of the XSLT namespace is not registered. Compiling one raises `NES3204`, `The XSLT element 'xsl:name' is not supported.`, with the location of the element. The elements that are left out on purpose are deferred, each with its DEF ID:
 
 | Element | Deferral |
 | --- | --- |
-| `xsl:import-schema` | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
+| `xsl:import-schema` without a registered importer, and its inline-schema and namespace-only forms | DEF-11 ([#23](https://github.com/dailydevops/schemas/issues/23)) |
 | `xsl:package` as a stylesheet root, `xsl:override` beyond public functions and named templates, `xsl:original`, abstract components, and package components other than functions and named templates | DEF-13 ([#25](https://github.com/dailydevops/schemas/issues/25), follow-up [#2344](https://github.com/dailydevops/schemas/issues/2344)); `xsl:use-package`, `xsl:accept`, and `xsl:expose` are supported, see below |
 | `xsl:result-document` | DEF-20 ([#32](https://github.com/dailydevops/schemas/issues/32)) |
 | `xsl:context-item` | DEF-29 ([#1546](https://github.com/dailydevops/schemas/issues/1546)) |

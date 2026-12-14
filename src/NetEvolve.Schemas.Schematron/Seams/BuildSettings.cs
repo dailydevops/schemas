@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Seams;
 using System.Collections.Generic;
 using System.Threading;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>The builder configuration a pipeline compiles against: phase, parameters, limits, and resolver.</summary>
@@ -20,6 +21,7 @@ internal sealed class BuildSettings
         bool xsltAssertions = false,
         SchematronCompileOptions? compileOptions = null,
         IXsltPackageResolver? packageResolver = null,
+        ISchematronSchemaImporter? schemaImporter = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -40,6 +42,7 @@ internal sealed class BuildSettings
         CompileOptions = compileOptions ?? SchematronCompileOptions.Default;
         CancellationToken = cancellationToken;
         PackageResolver = packageResolver;
+        SchemaImporter = schemaImporter;
     }
 
     internal string Phase { get; }
@@ -73,4 +76,7 @@ internal sealed class BuildSettings
 
     /// <summary>Gets the locator of the XSLT packages, or <see langword="null"/> when the host registered none (DEF-13).</summary>
     internal IXsltPackageResolver? PackageResolver { get; }
+
+    /// <summary>Gets the importer of <c>xsl:import-schema</c>, or <see langword="null"/> when the host registered none (DEF-11, #23).</summary>
+    internal ISchematronSchemaImporter? SchemaImporter { get; }
 }

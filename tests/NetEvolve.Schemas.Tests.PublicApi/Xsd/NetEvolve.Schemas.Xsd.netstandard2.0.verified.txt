@@ -1,4 +1,4 @@
-namespace Microsoft.Extensions.DependencyInjection
+﻿namespace Microsoft.Extensions.DependencyInjection
 {
     public static class XsdValidatorServiceCollectionExtensions
     {
@@ -479,6 +479,11 @@ namespace NetEvolve.Schemas.Xsd
         Assertion = 12,
         TypeAlternative = 13,
         TypeTable = 14,
+    }
+    public sealed class XsdSchemaImporter : NetEvolve.Schemas.XPath.Abstractions.ISchematronSchemaImporter
+    {
+        public XsdSchemaImporter() { }
+        public NetEvolve.Schemas.XPath.Abstractions.IXPathSchemaProvider Import(NetEvolve.Schemas.XPath.Abstractions.SchematronSchemaImportRequest request) { }
     }
     public enum XsdSimpleTypeVariety
     {
