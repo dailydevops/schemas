@@ -53,6 +53,7 @@ internal sealed class XsltPackageComponent
             XsltComponentKind.Template => 't',
             XsltComponentKind.Mode => 'm',
             XsltComponentKind.AttributeSet => 'a',
+            XsltComponentKind.Accumulator => 'c',
             _ => 'v',
         };
         return $"{letter}|{name.NamespaceName}|{name.LocalName}|{(kind == XsltComponentKind.Function ? arity : 0)}";
