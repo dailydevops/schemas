@@ -881,6 +881,12 @@ internal sealed partial class XsltModuleLinker
             return true;
         }
 
+        // An accumulator is a component (#2617): a public or final one keeps its name in a using module; the declaration is placed below.
+        if (XsltElementReader.IsXslt(item.Node, "accumulator") && !ReadAccumulator(item, systemId, package))
+        {
+            return false;
+        }
+
         // A named mode is a component; the declaration is placed below like every other mode.
         if (XsltElementReader.IsXslt(item.Node, "mode") && !ReadMode(item, systemId, package))
         {
@@ -896,8 +902,8 @@ internal sealed partial class XsltModuleLinker
             || XsltElementReader.IsXslt(item.Node, "decimal-format")
             || XsltElementReader.IsXslt(item.Node, "strip-space")
             || XsltElementReader.IsXslt(item.Node, "preserve-space")
-            || XsltElementReader.IsXslt(item.Node, "accumulator")
             || XsltElementReader.IsXslt(item.Node, "mode")
+            || XsltElementReader.IsXslt(item.Node, "accumulator")
             || IsMatchTemplate(item)
         )
         {
@@ -1395,11 +1401,11 @@ internal sealed partial class XsltModuleLinker
             kind = component.Trim();
         }
 
-        if (kind is not ("*" or "function" or "template" or "variable" or "attribute-set" or "mode"))
+        if (kind is not ("*" or "function" or "template" or "variable" or "attribute-set" or "mode" or "accumulator"))
         {
             Report(
                 SchematronDiagnosticCodes.AttributeInvalid,
-                $"The component '{kind}' of the {Describe(element)} element is not template, function, variable, attribute-set, mode, or *.",
+                $"The component '{kind}' of the {Describe(element)} element is not template, function, variable, attribute-set, mode, accumulator, or *.",
                 element,
                 systemId
             );
@@ -1427,7 +1433,45 @@ internal sealed partial class XsltModuleLinker
         || (kind == "template" && component.Kind == XsltComponentKind.Template)
         || (kind == "variable" && component.Kind == XsltComponentKind.Variable)
         || (kind == "mode" && component.Kind == XsltComponentKind.Mode)
-        || (kind == "attribute-set" && component.Kind == XsltComponentKind.AttributeSet);
+        || (kind == "attribute-set" && component.Kind == XsltComponentKind.AttributeSet)
+        || (kind == "accumulator" && component.Kind == XsltComponentKind.Accumulator);
+
+    // An accumulator of a package is a component whose visibility decides whether a using module reads it by its own name (#2617).
+    // An abstract accumulator is not supported; xsl:override of an accumulator is a follow-up.
+    private bool ReadAccumulator(XPathNode item, string systemId, Package package)
+    {
+        if (!TryReadVisibility(item, systemId, out var visibility))
+        {
+            return false;
+        }
+
+        if (visibility == XsltVisibility.Abstract)
+        {
+            return ReportUnsupported(item, systemId, "The visibility 'abstract' of xsl:accumulator is not supported.");
+        }
+
+        if (
+            TryReadComponent(item, XsltComponentKind.Accumulator, out var component)
+            && !package.Components.ContainsKey(
+                XsltPackageComponent.KeyOf(XsltComponentKind.Accumulator, component.Name, 0)
+            )
+        )
+        {
+            package.Components.Add(
+                XsltPackageComponent.KeyOf(XsltComponentKind.Accumulator, component.Name, 0),
+                new XsltPackageComponent(
+                    XsltComponentKind.Accumulator,
+                    component.Name,
+                    0,
+                    systemId,
+                    visibility,
+                    visibility == XsltVisibility.Final ? XsltVisibility.Final : XsltVisibility.Public
+                )
+            );
+        }
+
+        return true;
+    }
 
     // A named mode of a package is a component whose visibility decides whether a using module merges its matching templates into its own mode of that name (#2344).
     // The unnamed mode and an abstract mode are not supported.
@@ -1521,6 +1565,7 @@ internal sealed partial class XsltModuleLinker
             XsltComponentKind.Template => "template",
             XsltComponentKind.Mode => "mode",
             XsltComponentKind.AttributeSet => "attribute-set",
+            XsltComponentKind.Accumulator => "accumulator",
             _ => "variable",
         };
 

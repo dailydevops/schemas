@@ -15,6 +15,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Registry;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
 /// <summary>
@@ -279,17 +280,23 @@ internal static class XsltModuleCompiler
 
                 break;
             case XsltAccumulatorDeclaration accumulator:
-                // An accumulator of a used package is private to it: its name lives under the package, as a key name does.
+                var exposed = false;
+                // An accumulator of a used package lives under the package, as a key name does; the package reads it by that name.
+                // One that the principal module accepted (public or final) also keeps its own name there (#2617).
                 if (declaration.Owner.Length != 0)
                 {
-                    accumulator.Component.Name = XsltKeyTable.OwnerName(
-                        XsltPackageViews.PackageOf(declaration.Owner),
-                        accumulator.Component.Name
-                    );
+                    var plain = accumulator.Component.Name;
+                    var owned = XsltKeyTable.OwnerName(XsltPackageViews.PackageOf(declaration.Owner), plain);
+                    exposed = packages is not null && IsAccepted(packages, declaration.Owner, plain);
+                    accumulator.Component.Name = exposed ? plain : owned;
+                    if (exposed)
+                    {
+                        accumulators.AddAlias(owned, accumulator.Component);
+                    }
                 }
 
                 key = $"a|{accumulator.Component.Name.NamespaceName}|{accumulator.Component.Name.LocalName}";
-                if (accumulators.TryAdd(accumulator.Component, declaration.Precedence, out problem))
+                if (accumulators.TryAdd(accumulator.Component, declaration.Precedence, out problem, exposed))
                 {
                     Track(winners, key, declaration);
                     return true;
@@ -384,6 +391,23 @@ internal static class XsltModuleCompiler
                 problem.Constraint
             )
         );
+        return false;
+    }
+
+    private static bool IsAccepted(XsltPackageViews packages, string owner, XPathQName name)
+    {
+        foreach (var component in packages.ViewOf(XsltPackageViews.Principal))
+        {
+            if (
+                component.Kind == XsltComponentKind.Accumulator
+                && component.Name == name
+                && string.Equals(component.Owner, owner, StringComparison.Ordinal)
+            )
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
