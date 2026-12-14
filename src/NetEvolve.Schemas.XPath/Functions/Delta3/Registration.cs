@@ -43,6 +43,8 @@ internal static class Registration
         builder.Add(new EnvironmentFunction(all: false));
         builder.Add(new EnvironmentFunction(all: true));
         builder.Add(new TransformFunction());
+        builder.Add(new LoadXQueryModuleFunction(withOptions: false));
+        builder.Add(new LoadXQueryModuleFunction(withOptions: true));
         builder.Add(new FootFunction());
         builder.Add(new TrunkFunction());
         builder.Add(new ItemsAtFunction());
@@ -71,5 +73,6 @@ internal static class Registration
         builder.Declare("environment-variable", "xs:string?");
         builder.Declare("available-environment-variables", "xs:string*");
         builder.Declare("transform", "map(xs:string, item()*)");
+        builder.Declare("load-xquery-module", "map(*)");
     }
 }
