@@ -1,6 +1,8 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Duration;
 
 using System;
+using System.Numerics;
+using System.Reflection;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 using NetEvolve.Schemas.Xml.Datatypes.DateTime;
@@ -114,5 +116,60 @@ public class BigTemporalDatatypesTests
             .Validate("100000000000000000-13-01T00:00:00Z".AsSpan());
 
         await Assert.That(result.IsValid).IsFalse();
+    }
+
+    private static ILexicalMapping<T> MappingOf<T>(AtomicDescriptor<T> type) =>
+        (ILexicalMapping<T>)
+            typeof(AtomicDescriptor<T>)
+                .GetField("_mapping", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .GetValue(type)!;
+
+    [Test]
+    public async Task Duration_IdentityAndOrderedFlag_FollowTheValues()
+    {
+        var type = BigTemporalDatatypes.Duration(XsdVersion.V11);
+        var a = type.Parse("P100000000000000000M".AsSpan()).Value;
+        var b = type.Parse("P100000000000000000M".AsSpan()).Value;
+        var c = type.Parse("P1M".AsSpan()).Value;
+
+        await Assert.That(type.IsOrdered).IsTrue();
+        await Assert.That(type.IsIdentical(in a, in b)).IsTrue();
+        await Assert.That(type.IsIdentical(in a, in c)).IsFalse();
+    }
+
+    [Test]
+    public async Task DateTime_IdentityAndOrderedFlag_FollowTheValues()
+    {
+        var type = BigTemporalDatatypes.DateTime(XsdDateTimeKind.DateTime, XsdVersion.V11);
+        var a = type.Parse("100000000000000000-01-01T00:00:00Z".AsSpan()).Value;
+        var b = type.Parse("100000000000000000-01-01T00:00:00Z".AsSpan()).Value;
+        var c = type.Parse("2000-01-01T00:00:00Z".AsSpan()).Value;
+
+        await Assert.That(type.IsOrdered).IsTrue();
+        await Assert.That(type.IsIdentical(in a, in b)).IsTrue();
+        await Assert.That(type.IsIdentical(in a, in c)).IsFalse();
+    }
+
+    [Test]
+    public async Task Duration_Map_ReadsTheValueWithoutTheFusedPath()
+    {
+        var mapping = MappingOf(BigTemporalDatatypes.Duration(XsdVersion.V11));
+
+        var value = mapping.Map("P100000000000000000M".AsSpan(), WhitespaceMode.Collapse, XsdVersion.V11);
+
+        await Assert.That(value.Months).IsEqualTo(BigInteger.Pow(10, 17));
+        await Assert.That(mapping.Whitespace).IsEqualTo(WhitespaceMode.Collapse);
+    }
+
+    [Test]
+    public async Task DateTime_Map_ReadsTheValueWithoutTheFusedPath()
+    {
+        var type = BigTemporalDatatypes.DateTime(XsdDateTimeKind.Date, XsdVersion.V11);
+        var mapping = MappingOf(type);
+
+        var value = mapping.Map("100000000000000000-01-01".AsSpan(), WhitespaceMode.Collapse, XsdVersion.V11);
+
+        await Assert.That(value.Year).IsEqualTo(BigInteger.Pow(10, 17));
+        await Assert.That(mapping.Whitespace).IsEqualTo(WhitespaceMode.Collapse);
     }
 }
