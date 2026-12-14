@@ -84,7 +84,7 @@ internal static class XsltSchemaImports
                 continue;
             }
 
-            _ = XsltElementReader.TryGetAttribute(element, "namespace", out var namespaceName);
+            var namespaceName = XsltElementReader.TryGetAttribute(element, "namespace", out var value) ? value : null;
             try
             {
                 providers.Add(importer.Import(new SchematronSchemaImportRequest(namespaceName, systemId, content)));
