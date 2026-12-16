@@ -1,9 +1,10 @@
-﻿namespace NetEvolve.Schemas.Schematron.Loading;
+namespace NetEvolve.Schemas.Schematron.Loading;
 
 using System;
 using System.Threading;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
@@ -125,10 +126,7 @@ internal sealed class IncludeFetcher
 
         using var reader = XmlPipelineReader.Create(content, options);
         // The system identifier is the document URI of the module, so the base URI of its nodes is its own, not that of the includer.
-        using var builder = new XmlTreeBuilder(
-            null,
-            Uri.TryCreate(systemId, UriKind.Absolute, out var documentUri) ? documentUri : null
-        );
+        using var builder = new XmlTreeBuilder(null, UriReference.AbsoluteOrNull(systemId));
         var sink = builder;
         if (reader.Pump(ref sink) == XmlReadStatus.Completed)
         {

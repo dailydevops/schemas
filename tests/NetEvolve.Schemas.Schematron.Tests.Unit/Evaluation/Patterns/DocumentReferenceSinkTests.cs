@@ -51,6 +51,7 @@ public class DocumentReferenceSinkTests
     [Arguments("sub.xml", "file:///dir/main.xml", "file:///dir/sub.xml")]
     [Arguments("../sub.xml", "file:///dir/main.xml", "file:///sub.xml")]
     [Arguments("https://example.test/a.xml", "file:///dir/main.xml", "https://example.test/a.xml")]
+    [Arguments("a\\b.xml", "file:///dir/main.xml", "file:///dir/a%5Cb.xml")]
     [Arguments("sub.xml", null, "sub.xml")]
     [Arguments("sub.xml", "not absolute", "sub.xml")]
     public async Task Resolve_AgainstTheBase_GivesTheAbsoluteUri(
