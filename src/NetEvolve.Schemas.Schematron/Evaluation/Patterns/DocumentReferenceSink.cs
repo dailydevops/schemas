@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Evaluation.Patterns;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.Resources.Default;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -24,11 +25,9 @@ internal sealed class DocumentReferenceSink : ISequenceSink
     {
         ArgumentNullException.ThrowIfNull(reference);
 
-        return
-            baseUri is not null
-            && Uri.TryCreate(baseUri, UriKind.Absolute, out var parent)
-            && Uri.TryCreate(parent, reference, out var resolved)
-            ? resolved.AbsoluteUri
+        // RFC 3986 through UriReference, not System.Uri, so the result is the same on every target framework.
+        return baseUri is not null && UriReference.Resolve(reference, baseUri).Uri is { } resolved
+            ? resolved
             : reference;
     }
 
