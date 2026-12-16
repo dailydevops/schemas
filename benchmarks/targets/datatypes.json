@@ -257,17 +257,20 @@
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Short)",
     "meanNs": 61.0,
-    "allocatedBytes": 128
+    "allocatedBytes": 128,
+    "baselineRatio": 0.88
   },
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Typical)",
     "meanNs": 85.0,
-    "allocatedBytes": 200
+    "allocatedBytes": 200,
+    "baselineRatio": 1.09
   },
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Long)",
     "meanNs": 3933.0,
-    "allocatedBytes": 3600
+    "allocatedBytes": 3600,
+    "baselineRatio": 47.36
   },
   {
     "name": "DurationParseBenchmarks.ParseDuration(Size=Short)",
