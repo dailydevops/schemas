@@ -333,7 +333,7 @@ internal static class ArrayBodies
     {
         var items = new List<XdmItem>();
         Flatten(invocation.Arguments[0], items, invocation.Context.Limits, 1);
-        return Return(ref invocation, XdmSequence.Create(items.ToArray()));
+        return Return(ref invocation, XdmSequence.FromOwnedArray(items.ToArray()));
     }
 
     // A stable merge sort of the positions: equal keys keep their order, which array:sort and fn:sort require and Array.Sort does not give.
