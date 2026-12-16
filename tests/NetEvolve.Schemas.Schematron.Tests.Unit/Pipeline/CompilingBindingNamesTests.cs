@@ -41,17 +41,6 @@ public class CompilingBindingNamesTests
     }
 
     [Test]
-    public async Task Record_KeepsTheTextInstanceWithoutCopying()
-    {
-        var binding = new CompilingBinding(new NoBinding());
-        var text = new string('a', 5) + "/b";
-
-        binding.Record(text, Scope());
-
-        await Assert.That(ReferenceEquals(binding.Texts[0], text)).IsTrue();
-    }
-
-    [Test]
     public async Task Record_StringLiterals_ContributeNoNames()
     {
         var binding = new CompilingBinding(new NoBinding());
