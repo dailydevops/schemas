@@ -35,7 +35,7 @@ dotnet add package NetEvolve.Schemas
 <PackageReference Include="NetEvolve.Schemas" Version="x.y.z" />
 ```
 
-No package has been released yet; the lines apply from the first release, and `x.y.z` stands for the released version.
+The first release is `0.660.0`; `x.y.z` stands for the released version.
 
 ## Quick Start
 
