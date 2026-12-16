@@ -33,11 +33,11 @@ All packages target `netstandard2.0`, `net10.0`, and `net11.0`. Beyond the layer
 | [`NetEvolve.Schemas`](src/NetEvolve.Schemas/README.md) | Validator contract, result model, limits, and resolvers | none | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
 | [`NetEvolve.Schemas.DependencyInjection`](src/NetEvolve.Schemas.DependencyInjection/README.md) | Generic dependency injection registration core | `NetEvolve.Schemas`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
 | [`NetEvolve.Schemas.Xml`](src/NetEvolve.Schemas.Xml/README.md) | XML reader, document model, and DTD validation, with the DTD registration extensions | `NetEvolve.Schemas`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| `NetEvolve.Schemas.XPath` | XPath evaluation (XPath 2.0; XPath 3.0 and 3.1 partial) | `NetEvolve.Schemas.Xml` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
+| [`NetEvolve.Schemas.XPath`](src/NetEvolve.Schemas.XPath/README.md) | XPath evaluation (XPath 2.0; XPath 3.0 and 3.1 partial) | `NetEvolve.Schemas.Xml` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
 | [`NetEvolve.Schemas.Schematron`](src/NetEvolve.Schemas.Schematron/README.md) | Schematron validation with SVRL output, with the Schematron registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| `NetEvolve.Schemas.Xsd` | XSD validation, with the XSD registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released, partial |
+| [`NetEvolve.Schemas.Xsd`](src/NetEvolve.Schemas.Xsd/README.md) | XSD validation, with the XSD registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
 
-The target frameworks are set once in `src/Directory.Build.props`. Only `NetEvolve.Schemas` is packable today; the other projects become packable when their package lands (`Directory.Build.props`). The XPath and XSD packages have no package readme yet.
+The target frameworks are set once in the root `Directory.Build.props`. Only `NetEvolve.Schemas` is packable today; the other projects become packable when their package lands (`Directory.Build.props`).
 
 ### Tests and tooling
 
@@ -52,7 +52,7 @@ The target frameworks are set once in `src/Directory.Build.props`. Only `NetEvol
 - Schematron validation - ISO/IEC 19757-3:2025 with phases, parameters, includes, and SVRL output.
 - XML reading - an XML 1.0 (Fifth Edition) reader with namespaces, optional DTD processing, and DTD validation.
 - XPath evaluation - XPath 2.0; XPath 3.0 and 3.1 are partial.
-- XSD validation - XSD 1.0 schema compilation and instance validation; XSD 1.1 is partial.
+- XSD validation - XSD 1.0 and XSD 1.1 (the default) schema compilation and instance validation.
 - Secure defaults - bounded input, depth, and entity expansion, no document type declaration, and no external access unless a resolver is set.
 - Dependency injection - plain and keyed registration of validators as lazily built singletons.
 
@@ -201,7 +201,7 @@ Not yet reported:
 - **QT3 XPath 3.0 and 3.1.** The tiers run in `Qt3Xp3ConformanceTests` against the baselines `tests/conformance/baselines/qt3-xp30` and `qt3-xp31`. Their figures are in the [XPath package readme](src/NetEvolve.Schemas.XPath/README.md#xpath-30-and-31) and not in the table above, and the QT3 runner compiles each tier under its own XPath version. A case that fails is a known failure until it is fixed ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)).
 - **Further Schematron rule sets.** Manifests for more rule sets are pinned in `tests/conformance/suites/`; no rate is published for them.
 
-The table is updated by hand and can lag behind CI between releases.
+The table is generated and must never be edited by hand; see [Generated README figures](tests/conformance/suites/README.md#generated-readme-figures).
 
 ## Security Defaults
 
@@ -209,16 +209,16 @@ The table is updated by hand and can lag behind CI between releases.
 - **No document type declaration by default**: the XML reader rejects a document type declaration (`XML2001`) unless DTD processing is switched on, and it never opens an external resource on its own. The Schematron validator rejects a document type declaration in a schema or a document.
 - **External resources are deny by default**: unless a resolver is configured, every request for an external resource is refused (`NES0100`). `SandboxedFileSystemResourceResolver` serves `file` URIs below one root directory and refuses everything else.
 
-See the [core](src/NetEvolve.Schemas/README.md#limits) and [XML](src/NetEvolve.Schemas.Xml/README.md#security-defaults) package readmes for the details.
+See the [core](src/NetEvolve.Schemas/README.md#configuration) and [XML](src/NetEvolve.Schemas.Xml/README.md#security-defaults) package readmes for the details.
 
 ## Known Limitations
 
 - **No release yet.** Names and APIs are provisional until the first release.
-- **XPath 3.0 and 3.1 evaluation is partial.** Syntax with version gating ([#328](https://github.com/dailydevops/schemas/issues/328)), function items and dynamic calls ([#353](https://github.com/dailydevops/schemas/issues/353)), `let`, simple map, and string concatenation ([#355](https://github.com/dailydevops/schemas/issues/355)), and maps, arrays, lookup, and arrow ([#356](https://github.com/dailydevops/schemas/issues/356)) are open. XPath 2.0 is the supported level.
-- **XSD 1.1 is partial.** The XSD 1.1 features are not wired into compilation and validation ([#360](https://github.com/dailydevops/schemas/issues/360)), except the assertions on complex types, which run in the default builder ([#318](https://github.com/dailydevops/schemas/issues/318)). The conformance table above gives the XSTS 1.1 figures.
+- **XPath 3.0 and 3.1 evaluation is partial.** The issues for the syntax of 3.0 and 3.1 ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)) are closed, but the public entry point still compiles XPath 2.0 only: `Compile` rejects `V30` and `V31` with `XP0001`. XPath 2.0 is the supported level.
+- **Some XSD 1.1 cases still fail.** Every 1.1 construct is wired, but the XSTS 1.1 cases that still fail are baselined; the conformance table above gives the XSTS 1.1 figures.
 - **XSD 1.0 instance validation is incomplete.** The XSTS 1.0 instance cases that fail are baselined; the conformance table above gives the figures.
 - **XML 1.1 is only partly supported.** The reader accepts XML 1.0 only unless `XmlReaderOptions.WithXml11Processing(true)` is set, which accepts the version 1.1 declaration and reads NEL and LINE SEPARATOR as line ends, rejects the restricted characters when written literally and accepts references to them, but still reads the other content by the XML 1.0 rules. The writer writes XML 1.1 documents when the declaration says `1.1`. It cannot switch namespace processing off.
-- **Schematron supports a subset of XSLT.** `xsl:evaluate` and other elements are rejected with `NES3204`, and stylesheet functions and keys are not callable from a rule yet. The pattern attribute `documents` is accepted and ignored. See the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#limitations) for the full list with issue links.
+- **Schematron supports a subset of XSLT.** `xsl:evaluate` and other elements are rejected with `NES3204`. The pattern attribute `documents` is evaluated once per run; the default resolver denies the documents it names (`SCH-DOC-DENIED`). See the [Schematron package readme](src/NetEvolve.Schemas.Schematron/README.md#limitations) for the full list with issue links.
 - **Compilers older than C# 14** call the static extension classes directly instead of `SchemaValidator.For<Format>()`.
 
 ## Contributing

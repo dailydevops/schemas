@@ -216,8 +216,7 @@ The `configure` callbacks are the only configuration surface. They run once, on 
 - **Keyed registration needs a keyed container.** The container must implement `IKeyedServiceProvider` (`Microsoft.Extensions.DependencyInjection` 8.0 or later). There is no fallback for other containers.
 - **Wildcard key in the wrappers.** The XSD, Schematron, and DTD registrations pass `KeyedService.AnyKey` through to this behavior, and it is documented and tested for each of them (`AddKeyedXsdValidator`, `AddKeyedSchematronValidator`, `AddKeyedDtdValidator`).
 - **Singleton only.** There is no option for a scoped or transient validator.
-- **XSD 1.1 is incomplete.** The version is selectable, but a 1.1 construct that is not wired in yet fails the build; see the readme of `NetEvolve.Schemas.Xsd`.
-- **No XML 1.1.** DTD validation does not support XML 1.1 documents.
+- **No XML 1.1.** The DTD validator reads with the default reader options and has no switch for XML 1.1 processing, so a document that declares version 1.1 is not accepted.
 - **No conformance suite.** This package contains registration code only, so it has no conformance statement; the conformance of each format belongs to the package of that format. The registration behavior is tested by unit tests (`tests/NetEvolve.Schemas.DependencyInjection.Tests.Unit`) that cover lifetimes, keyed resolution, `TryAdd` semantics, lazy builds and failures, the configure callbacks, and the argument checks, and by a public API snapshot test (`tests/NetEvolve.Schemas.Tests.PublicApi`). Every code block of this readme is a compiled sample of `DependencyInjectionReadmeTests`.
 
 ## Requirements
