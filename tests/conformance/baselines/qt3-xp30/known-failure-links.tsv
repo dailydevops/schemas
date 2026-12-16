@@ -1,5 +1,3 @@
-fn-analyze-string/analyzeString-020	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
-fn-analyze-string/analyzeString-021	#2480	The nr attribute of the analyze-string result is not annotated with xs:positiveInteger.
 fn-parse-xml-fragment/parse-xml-fragment-001	#946	The runner serves no test resource through the resolver.
 fn-parse-xml/parse-xml-001	#946	The runner serves no test resource through the resolver.
 prod-CastExpr.derived/cbcl-cast-date-001	#2297	Casting accepts dates and dateTimes beyond the year range.
