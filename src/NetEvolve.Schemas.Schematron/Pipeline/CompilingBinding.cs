@@ -11,8 +11,7 @@ using NetEvolve.Schemas.XPath.Syntax.Parser;
 
 /// <summary>
 /// The binding of a compiled schema as the build sees it: it forwards to the binding of the registry and records what the build
-/// compiles (SCH-71, #340), so a test can show that every expression is compiled once at build and never in a validation, and the
-/// build can read the element names of the expressions to intern them in the name table of the validation contexts.
+/// compiles (SCH-71, #340), so the build can read the element names of the expressions to intern them in the name table of the validation contexts.
 /// </summary>
 /// <remarks>
 /// Not thread-safe: it is used by one build on one thread. After the build, a run only calls <see cref="BeginRun"/>, which keeps no state
@@ -24,7 +23,6 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     private const int MaxNames = 4096;
 
     private readonly IQueryBinding _inner;
-    private readonly List<string> _texts;
     private readonly HashSet<string> _names;
     private readonly List<string> _orderedNames;
 
@@ -33,7 +31,6 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
         ArgumentNullException.ThrowIfNull(inner);
 
         _inner = inner;
-        _texts = [];
         _names = new HashSet<string>(StringComparer.Ordinal);
         _orderedNames = [];
     }
@@ -41,7 +38,6 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     private CompilingBinding(IQueryBinding inner, CompilingBinding parent)
     {
         _inner = inner;
-        _texts = parent._texts;
         _names = parent._names;
         _orderedNames = parent._orderedNames;
     }
@@ -69,9 +65,6 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     /// <summary>Gets a value indicating whether the binding is <c>stx</c>: the instance is streamed, not read into a tree.</summary>
     internal bool IsStreaming => _inner is StxQueryBinding;
 
-    /// <summary>Gets the text of every expression that was compiled, in the order of compilation.</summary>
-    internal IReadOnlyList<string> Texts => _texts;
-
     /// <summary>Gets the names (local names and namespace URIs) that the expressions mention, in the order of first use.</summary>
     internal IReadOnlyList<string> Names => _orderedNames;
 
@@ -90,11 +83,7 @@ internal sealed class CompilingBinding : IQueryBinding, ICollationBinding
     /// <summary>Records an expression that is compiled by the build.</summary>
     /// <param name="text">The text of the expression.</param>
     /// <param name="scope">The scope that the expression compiles in.</param>
-    internal void Record(string text, QueryStaticScope scope)
-    {
-        _texts.Add(text);
-        Collect(text, scope);
-    }
+    internal void Record(string text, QueryStaticScope scope) => Collect(text, scope);
 
     public XPathCollation? DefaultCollationOf(QueryStaticScope scope) => QueryCollations.DefaultOf(_inner, scope);
 
