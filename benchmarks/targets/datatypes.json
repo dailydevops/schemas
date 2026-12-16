@@ -19,21 +19,21 @@
   },
   {
     "name": "DateTimeParseBenchmarks.ParseDateTime(Size=Short)",
-    "meanNs": 63.8,
+    "meanNs": 11.1,
     "allocatedBytes": 0,
-    "baselineRatio": 3.04
+    "baselineRatio": 0.54
   },
   {
     "name": "DateTimeParseBenchmarks.ParseDateTime(Size=Typical)",
-    "meanNs": 57.0,
+    "meanNs": 11.9,
     "allocatedBytes": 0,
-    "baselineRatio": 3.09
+    "baselineRatio": 0.56
   },
   {
     "name": "DateTimeParseBenchmarks.ParseDateTime(Size=Long)",
-    "meanNs": 89.0,
+    "meanNs": 87.3,
     "allocatedBytes": 0,
-    "baselineRatio": 1.13
+    "baselineRatio": 1.05
   },
   {
     "name": "DecimalArithmeticBenchmarks.Add(Size=Short)",
@@ -124,9 +124,9 @@
   },
   {
     "name": "DecimalParseBenchmarks.ParseDecimal(Size=Long)",
-    "meanNs": 119.5,
+    "meanNs": 114.0,
     "allocatedBytes": 40,
-    "baselineRatio": 1.07
+    "baselineRatio": 0.97
   },
   {
     "name": "EnumerationFacetBenchmarks.Hit(Size=Short)",
@@ -232,15 +232,15 @@
   },
   {
     "name": "DoubleParseBenchmarks.ParseDouble(Size=Long)",
-    "meanNs": 130.6,
+    "meanNs": 124.0,
     "allocatedBytes": 0,
-    "baselineRatio": 1.71
+    "baselineRatio": 1.6
   },
   {
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Short)",
-    "meanNs": 138.1,
+    "meanNs": 136.1,
     "allocatedBytes": 0,
-    "baselineRatio": 1.75
+    "baselineRatio": 1.45
   },
   {
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Typical)",
@@ -252,7 +252,7 @@
     "name": "FloatDigitTierBenchmarks.ParseDouble(Size=Long)",
     "meanNs": 8047.0,
     "allocatedBytes": 0,
-    "baselineRatio": 1.26
+    "baselineRatio": 1.25
   },
   {
     "name": "DoubleFormatBenchmarks.ToCanonicalString(Size=Short)",
@@ -285,25 +285,25 @@
     "name": "DurationParseBenchmarks.ParseDuration(Size=Long)",
     "meanNs": 68.6,
     "allocatedBytes": 0,
-    "baselineRatio": 1.59
+    "baselineRatio": 1.5
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Short)",
     "meanNs": 11.5,
     "allocatedBytes": 0,
-    "baselineRatio": 2.26
+    "baselineRatio": 2.17
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Typical)",
     "meanNs": 18.4,
     "allocatedBytes": 0,
-    "baselineRatio": 2.22
+    "baselineRatio": 2.15
   },
   {
     "name": "IntegerParseBenchmarks.ParseInteger(Size=Long)",
     "meanNs": 31.1,
     "allocatedBytes": 0,
-    "baselineRatio": 2.61
+    "baselineRatio": 2.48
   },
   {
     "name": "DescriptorParseBenchmarks.ParseDecimal(Size=Short)",
@@ -459,13 +459,13 @@
     "name": "FloatScaleBenchmarks.ParseSingle(Size=Short)",
     "meanNs": 19.8,
     "allocatedBytes": 0,
-    "baselineRatio": 0.6
+    "baselineRatio": 0.54
   },
   {
     "name": "FloatScaleBenchmarks.ParseSingle(Size=Typical)",
     "meanNs": 27.3,
     "allocatedBytes": 0,
-    "baselineRatio": 0.66
+    "baselineRatio": 0.63
   },
   {
     "name": "FloatScaleBenchmarks.ParseSingle(Size=Long)",
@@ -477,19 +477,19 @@
     "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Short)",
     "meanNs": 44.0,
     "allocatedBytes": 0,
-    "baselineRatio": 1.34
+    "baselineRatio": 1.2
   },
   {
     "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Typical)",
-    "meanNs": 46.2,
+    "meanNs": 45.2,
     "allocatedBytes": 0,
-    "baselineRatio": 1.1
+    "baselineRatio": 0.91
   },
   {
     "name": "FloatScaleBenchmarks.ParseDouble17Digits(Size=Long)",
-    "meanNs": 49.3,
+    "meanNs": 48.7,
     "allocatedBytes": 0,
-    "baselineRatio": 0.96
+    "baselineRatio": 0.79
   },
   {
     "name": "DecimalFormatBenchmarks.ToStringDecimal(Size=Short)",
