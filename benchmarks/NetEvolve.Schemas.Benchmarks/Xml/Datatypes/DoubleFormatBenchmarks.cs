@@ -1,5 +1,6 @@
 namespace NetEvolve.Schemas.Benchmarks.Xml.Datatypes;
 
+using System.Xml;
 using BenchmarkDotNet.Attributes;
 using NetEvolve.Schemas.Xml.Datatypes.Floating;
 
@@ -23,6 +24,11 @@ public class DoubleFormatBenchmarks
             DatatypeBenchmarkInput.Typical => 1234d,
             _ => 3.14159d,
         };
+
+    /// <summary>Baseline: the <c>System.Xml</c> conversion of the same value (shortest round-trip form, not the XSD canonical form).</summary>
+    /// <returns>The lexical form.</returns>
+    [Benchmark(Baseline = true)]
+    public string ToCanonicalStringSystemXml() => XmlConvert.ToString(_value);
 
     /// <summary>Formats the value to the canonical string.</summary>
     /// <returns>The canonical string.</returns>
