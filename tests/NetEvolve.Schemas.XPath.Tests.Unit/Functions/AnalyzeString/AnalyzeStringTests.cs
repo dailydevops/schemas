@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -192,6 +193,65 @@ public class AnalyzeStringTests
         await Assert.That(annotations.TryGetTypedValue(nr, out var typed)).IsTrue();
         await Assert.That(typed.GetSaturatedInteger()).IsEqualTo(1L);
         await Assert.That(annotations.GetTypeAnnotation(new XPathNode(root.Node))).IsNotEqualTo(XdmTypeId.Untyped);
+    }
+
+    [Test]
+    public async Task AnnotationSource_AnnotatesOnlyRegisteredTrees(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var source = AnalyzeStringAnnotationSource.Instance;
+        var registered = Tree("7", registered: true);
+        var other = Tree("7", registered: false);
+        var invalid = Tree("x", registered: true);
+
+        // registered tree: root element, nr attribute, text
+        var element = new XPathNode(registered);
+        var nr = new XPathNode(registered.FirstAttribute);
+        var text = new XPathNode(registered.FirstChild);
+        await Assert.That(source.GetTypeAnnotation(element)).IsEqualTo(XdmTypes.Get("anyType"));
+        await Assert
+            .That(XdmTypes.IsDerivedFrom(source.GetTypeAnnotation(nr), XdmTypes.Get("positiveInteger")))
+            .IsTrue();
+        await Assert.That(source.GetTypeAnnotation(text)).IsEqualTo(XdmTypeId.UntypedAtomic);
+        await Assert.That(source.TryGetTypedValue(nr, out var typed)).IsTrue();
+        await Assert.That(typed.GetSaturatedInteger()).IsEqualTo(7L);
+        await Assert.That(source.TryGetTypedValues(nr, out var values)).IsTrue();
+        await Assert.That(values.Count).IsEqualTo(1);
+        await Assert.That(source.TryGetTypedValue(element, out _)).IsFalse();
+        await Assert.That(source.TryGetTypedValues(element, out var none)).IsFalse();
+        await Assert.That(none.Count).IsEqualTo(0);
+
+        // a non-numeric nr has no typed value
+        await Assert.That(source.TryGetTypedValue(new XPathNode(invalid.FirstAttribute), out _)).IsFalse();
+
+        // an unregistered tree keeps the untyped defaults
+        var otherElement = new XPathNode(other);
+        var otherNr = new XPathNode(other.FirstAttribute);
+        await Assert.That(source.GetTypeAnnotation(otherElement)).IsEqualTo(XdmTypeId.Untyped);
+        await Assert.That(source.GetTypeAnnotation(otherNr)).IsEqualTo(XdmTypeId.UntypedAtomic);
+        await Assert.That(source.TryGetTypedValue(otherNr, out _)).IsFalse();
+
+        await Assert.That(source.HasTypedValue(element)).IsTrue();
+        await Assert.That(source.IsNilled(element)).IsFalse();
+    }
+
+    private static XmlNode Tree(string nr, bool registered)
+    {
+        using var builder = new XmlTreeBuilder(trackPositions: false);
+        var name = new XmlName(default, builder.Names.Intern("e".AsSpan()), default);
+        builder.StartElement(name, default);
+        builder.Attribute(new XmlName(default, builder.Names.Intern("nr".AsSpan()), default), nr.AsSpan());
+        builder.EndAttributes();
+        builder.Text("t".AsSpan(), XmlTextKind.Text);
+        builder.EndElement(name);
+        var document = builder.Complete().Document;
+        if (registered)
+        {
+            AnalyzeStringAnnotationSource.Register(document.Tree!);
+        }
+
+        return document;
     }
 
     [Test]
