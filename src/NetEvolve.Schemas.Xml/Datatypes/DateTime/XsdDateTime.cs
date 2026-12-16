@@ -96,6 +96,21 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
     /// <returns>The value, or the error with the offset.</returns>
     public static ParseResult<XsdDateTime> Parse(ReadOnlySpan<char> lexical, XsdDateTimeKind kind, XsdVersion version)
     {
+        if (kind == XsdDateTimeKind.DateTime && TryParseFixedDateTime(lexical, out var fixedValue))
+        {
+            return new(fixedValue);
+        }
+
+        return ParseGeneral(lexical, kind, version);
+    }
+
+    // The general scanner; also the reference of the fixed-width fast path.
+    internal static ParseResult<XsdDateTime> ParseGeneral(
+        ReadOnlySpan<char> lexical,
+        XsdDateTimeKind kind,
+        XsdVersion version
+    )
+    {
         var pos = 0;
         var leading = ScanLeading(
             lexical,
@@ -155,6 +170,122 @@ public readonly struct XsdDateTime : IEquatable<XsdDateTime>
         }
 
         return new(new XsdDateTime(kind, year, month, day, hour, minute, second, hasOffset, offset));
+    }
+
+    // Fast path for the fixed-width dateTime YYYY-MM-DDThh:mm:ss with no offset, Z, or +hh:mm. It accepts only forms whose value
+    // does not depend on the version or on a cap, and whose result is certain; everything else (a fraction, hour 24, year 0000,
+    // an invalid field, a longer year) is left to the general scanner, which also reports every error.
+    private static bool TryParseFixedDateTime(ReadOnlySpan<char> text, out XsdDateTime value)
+    {
+        value = default;
+        if (text.Length < 19)
+        {
+            return false;
+        }
+
+        var offsetStart = text.Length;
+        if (text.Length != 19)
+        {
+            if (text.Length is not (20 or 25))
+            {
+                return false;
+            }
+
+            offsetStart = 19;
+        }
+
+        // One bounds check for the whole fixed part.
+        var t = text.Slice(0, 19);
+        if (t[4] != '-' || t[7] != '-' || t[10] != 'T' || t[13] != ':' || t[16] != ':')
+        {
+            return false;
+        }
+
+        var y0 = (uint)(t[0] - '0');
+        var y1 = (uint)(t[1] - '0');
+        var y2 = (uint)(t[2] - '0');
+        var y3 = (uint)(t[3] - '0');
+        var mo = ((uint)(t[5] - '0') * 10) + (uint)(t[6] - '0');
+        var d = ((uint)(t[8] - '0') * 10) + (uint)(t[9] - '0');
+        var h = ((uint)(t[11] - '0') * 10) + (uint)(t[12] - '0');
+        var mi = ((uint)(t[14] - '0') * 10) + (uint)(t[15] - '0');
+        var s = ((uint)(t[17] - '0') * 10) + (uint)(t[18] - '0');
+
+        // A non-digit wraps to a large unsigned value, so the range checks reject it too.
+        if (
+            (y0 | y1 | y2 | y3) > 9
+            || (uint)(t[5] - '0') > 9
+            || (uint)(t[6] - '0') > 9
+            || (uint)(t[8] - '0') > 9
+            || (uint)(t[9] - '0') > 9
+            || (uint)(t[11] - '0') > 9
+            || (uint)(t[12] - '0') > 9
+            || (uint)(t[14] - '0') > 9
+            || (uint)(t[15] - '0') > 9
+            || (uint)(t[17] - '0') > 9
+            || (uint)(t[18] - '0') > 9
+        )
+        {
+            return false;
+        }
+
+        var year = (long)((y0 * 1000) + (y1 * 100) + (y2 * 10) + y3);
+        if (year == 0 || mo is < 1 or > 12 || d < 1 || h > 23 || mi > 59 || s > 59 || d > DaysInMonth(year, (int)mo))
+        {
+            return false;
+        }
+
+        var hasOffset = false;
+        var offset = 0;
+        if (offsetStart != text.Length)
+        {
+            hasOffset = true;
+            if (text.Length == 20)
+            {
+                if (text[19] != 'Z')
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                var sign = text[19];
+                if (
+                    (sign != '+' && sign != '-')
+                    || text[22] != ':'
+                    || (uint)(text[20] - '0') > 9
+                    || (uint)(text[21] - '0') > 9
+                    || (uint)(text[23] - '0') > 9
+                    || (uint)(text[24] - '0') > 9
+                )
+                {
+                    return false;
+                }
+
+                var oh = ((text[20] - '0') * 10) + (text[21] - '0');
+                var om = ((text[23] - '0') * 10) + (text[24] - '0');
+                var total = (oh * 60) + om;
+                if (om > 59 || total > MaxOffsetMinutes)
+                {
+                    return false;
+                }
+
+                offset = sign == '-' ? -total : total;
+            }
+        }
+
+        value = new XsdDateTime(
+            XsdDateTimeKind.DateTime,
+            year,
+            (int)mo,
+            (int)d,
+            (int)h,
+            (int)mi,
+            XsdDecimal.FromInline(false, s, 0),
+            hasOffset,
+            offset
+        );
+        return true;
     }
 
     /// <summary>Gets the canonical lexical form: the year with at least four digits, the shortest fraction, and <c>Z</c> for a zero offset.</summary>
