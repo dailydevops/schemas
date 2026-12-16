@@ -484,6 +484,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values
         public bool IsEmpty { get; }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmItem this[int index] { get; }
         public static NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence Empty { get; }
+        public void CopyTo(System.Span<NetEvolve.Schemas.XPath.Xdm.Values.XdmItem> destination) { }
         public bool Equals(NetEvolve.Schemas.XPath.Xdm.Values.XdmSequence other) { }
         public override bool Equals(object? obj) { }
         public NetEvolve.Schemas.XPath.Xdm.Values.XdmSequenceEnumerator GetEnumerator() { }

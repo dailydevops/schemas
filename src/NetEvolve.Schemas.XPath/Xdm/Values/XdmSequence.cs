@@ -123,6 +123,32 @@ public readonly struct XdmSequence : IEquatable<XdmSequence>
         }
     }
 
+    /// <summary>Copies the items in order into the destination; a lazy sequence is read once and its items are kept.</summary>
+    /// <param name="destination">The destination, which must hold at least <see cref="Count"/> items; items behind the copied ones stay unchanged.</param>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is shorter than <see cref="Count"/> (an <see cref="ArgumentOutOfRangeException"/>).</exception>
+    public void CopyTo(Span<XdmItem> destination)
+    {
+        var count = Count;
+        ArgumentOutOfRangeException.ThrowIfLessThan(destination.Length, count);
+
+        switch (_many)
+        {
+            case null:
+                if (count == 1)
+                {
+                    destination[0] = _single;
+                }
+
+                break;
+            case XdmItem[] array:
+                array.CopyTo(destination);
+                break;
+            default:
+                ((XdmLazyItems)_many).Items.CopyTo(destination);
+                break;
+        }
+    }
+
     /// <summary>Gets the backing array of a sequence of two or more items.</summary>
     /// <param name="items">The array, which the caller must not change; <see langword="null"/> otherwise.</param>
     /// <returns><see langword="true"/> for an array sequence (a lazy one is read).</returns>
@@ -198,15 +224,8 @@ public readonly struct XdmSequence : IEquatable<XdmSequence>
         }
 
         var items = new XdmItem[leftCount + rightCount];
-        for (var i = 0; i < leftCount; i++)
-        {
-            items[i] = left[i];
-        }
-
-        for (var i = 0; i < rightCount; i++)
-        {
-            items[leftCount + i] = right[i];
-        }
+        left.CopyTo(items);
+        right.CopyTo(items.AsSpan(leftCount));
 
         return new(items);
     }
