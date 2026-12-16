@@ -7,7 +7,7 @@
 Format-agnostic, span-based .NET libraries for reading, validating, and querying XML-based schema formats such as XSD and Schematron. The solution provides an XML reader and document model, an XPath evaluator, a Schematron validator, and an XSD validator behind one validator contract, for developers who need schema validation in managed code.
 
 > [!NOTE]
-> The solution is in development and no package has been released yet. The conformance rates below describe the state of the `main` branch.
+> The solution is in development. The first release is `0.660.0`, and only `NetEvolve.Schemas` is published on [NuGet](https://www.nuget.org/packages/NetEvolve.Schemas); the other packages are not released yet. The conformance rates below describe the state of the `main` branch.
 
 ## Overview
 
@@ -30,14 +30,14 @@ All packages target `netstandard2.0`, `net10.0`, and `net11.0`. Beyond the layer
 
 | Package | Purpose | Depends on | Target frameworks | Status |
 | --- | --- | --- | --- | --- |
-| [`NetEvolve.Schemas`](src/NetEvolve.Schemas/README.md) | Validator contract, result model, limits, and resolvers | none | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| [`NetEvolve.Schemas.DependencyInjection`](src/NetEvolve.Schemas.DependencyInjection/README.md) | Generic dependency injection registration core | `NetEvolve.Schemas`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| [`NetEvolve.Schemas.Xml`](src/NetEvolve.Schemas.Xml/README.md) | XML reader, document model, and DTD validation, with the DTD registration extensions | `NetEvolve.Schemas`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| [`NetEvolve.Schemas.XPath`](src/NetEvolve.Schemas.XPath/README.md) | XPath evaluation (XPath 2.0; XPath 3.0 and 3.1 partial) | `NetEvolve.Schemas.Xml` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| [`NetEvolve.Schemas.Schematron`](src/NetEvolve.Schemas.Schematron/README.md) | Schematron validation with SVRL output, with the Schematron registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
-| [`NetEvolve.Schemas.Xsd`](src/NetEvolve.Schemas.Xsd/README.md) | XSD validation, with the XSD registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet released |
+| [`NetEvolve.Schemas`](src/NetEvolve.Schemas/README.md) | Validator contract, result model, limits, and resolvers | none | `netstandard2.0`, `net10.0`, `net11.0` | Released on NuGet |
+| [`NetEvolve.Schemas.DependencyInjection`](src/NetEvolve.Schemas.DependencyInjection/README.md) | Generic dependency injection registration core | `NetEvolve.Schemas`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet packable |
+| [`NetEvolve.Schemas.Xml`](src/NetEvolve.Schemas.Xml/README.md) | XML reader, document model, and DTD validation, with the DTD registration extensions | `NetEvolve.Schemas`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet packable |
+| [`NetEvolve.Schemas.XPath`](src/NetEvolve.Schemas.XPath/README.md) | XPath evaluation (XPath 2.0; XPath 3.0 and 3.1 partial) | `NetEvolve.Schemas.Xml` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet packable |
+| [`NetEvolve.Schemas.Schematron`](src/NetEvolve.Schemas.Schematron/README.md) | Schematron validation with SVRL output, with the Schematron registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet packable |
+| [`NetEvolve.Schemas.Xsd`](src/NetEvolve.Schemas.Xsd/README.md) | XSD validation, with the XSD registration extensions | `NetEvolve.Schemas.XPath`, `NetEvolve.Schemas.DependencyInjection`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `netstandard2.0`, `net10.0`, `net11.0` | Not yet packable |
 
-The target frameworks are set once in the root `Directory.Build.props`. Only `NetEvolve.Schemas` is packable today; the other projects become packable when their package lands (`Directory.Build.props`).
+The target frameworks are set once in the root `Directory.Build.props`. Only `NetEvolve.Schemas` is packable today, which is why it is the only package on NuGet; the other projects become packable when their package lands (`Directory.Build.props`).
 
 ### Tests and tooling
 
@@ -67,7 +67,13 @@ The target frameworks are set once in the root `Directory.Build.props`. Only `Ne
 
 ### Installation
 
-No package has been released yet, so the packages are built from source:
+The core package `NetEvolve.Schemas` is available on NuGet:
+
+```bash
+dotnet add package NetEvolve.Schemas
+```
+
+The other packages are not released yet, so they are built from source:
 
 1. Clone the repository:
 
@@ -213,7 +219,7 @@ See the [core](src/NetEvolve.Schemas/README.md#configuration) and [XML](src/NetE
 
 ## Known Limitations
 
-- **No release yet.** Names and APIs are provisional until the first release.
+- **Only the core package is released.** `NetEvolve.Schemas` is on NuGet; the other packages are not packable yet. Names and APIs are provisional.
 - **XPath 3.0 and 3.1 evaluation is partial.** The issues for the syntax of 3.0 and 3.1 ([#328](https://github.com/dailydevops/schemas/issues/328), [#353](https://github.com/dailydevops/schemas/issues/353), [#355](https://github.com/dailydevops/schemas/issues/355), [#356](https://github.com/dailydevops/schemas/issues/356)) are closed, but the public entry point still compiles XPath 2.0 only: `Compile` rejects `V30` and `V31` with `XP0001`. XPath 2.0 is the supported level.
 - **Some XSD 1.1 cases still fail.** Every 1.1 construct is wired, but the XSTS 1.1 cases that still fail are baselined; the conformance table above gives the XSTS 1.1 figures.
 - **XSD 1.0 instance validation is incomplete.** The XSTS 1.0 instance cases that fail are baselined; the conformance table above gives the figures.
@@ -247,7 +253,7 @@ This project adheres to the Contributor Covenant [Code of Conduct](CODE_OF_CONDU
 
 ## Versioning
 
-This project uses [GitVersion](https://gitversion.net/) for automated semantic versioning based on Git history and [Conventional Commits](https://www.conventionalcommits.org/). Version numbers are automatically calculated during the build process.
+This project uses [GitVersion](https://gitversion.net/) for automated semantic versioning based on Git history and [Conventional Commits](https://www.conventionalcommits.org/). Version numbers are automatically calculated during the build process, so the package version follows the computed version of the repository. The first release is `0.660.0`; see the [GitHub releases](https://github.com/dailydevops/schemas/releases) and the [`NetEvolve.Schemas` package page on nuget.org](https://www.nuget.org/packages/NetEvolve.Schemas) for the current versions.
 
 ## Support
 
