@@ -65,4 +65,39 @@ public class XdmLazyItemsTests
         await Assert.That(lazy.Items.Length).IsEqualTo(3);
         await Assert.That(lazy.UnreadSource).IsNull();
     }
+
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(17)]
+    [Arguments(5000)]
+    public async Task Items_DrainsEverySourceSizeInOrder(int count, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var items = new XdmLazyItems(Source(count)).Items;
+
+        await Assert.That(items.Length).IsEqualTo(count);
+        for (var i = 0; i < count; i++)
+        {
+            await Assert.That(items[i].Equals(XdmItem.FromInteger(i))).IsTrue();
+        }
+    }
+
+    [Test]
+    public async Task Items_SourceThrowsWhileDraining_PropagatesAndStaysUnread(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        static IEnumerable<XdmItem> Failing()
+        {
+            yield return XdmItem.FromInteger(1);
+            throw new InvalidOperationException();
+        }
+
+        var lazy = new XdmLazyItems(Failing());
+
+        Assert.Throws<InvalidOperationException>(() => _ = lazy.Items);
+        await Assert.That(lazy.UnreadSource).IsNotNull();
+    }
 }

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Xdm.Values;
 
 using System.Collections.Generic;
 using System.Threading;
+using NetEvolve.Schemas.XPath.Evaluation.Paths;
 
 /// <summary>Holds the source of a lazy sequence: it is enumerated once, on the first read, and the result is kept.</summary>
 /// <remarks>
@@ -25,7 +26,22 @@ internal sealed class XdmLazyItems
 
     private XdmItem[] Drain()
     {
-        var drained = new List<XdmItem>(_source!).ToArray();
+        var list = default(XdmItemList);
+        XdmItem[] drained;
+        try
+        {
+            foreach (var item in _source!)
+            {
+                list.Add(item);
+            }
+
+            drained = list.Items.ToArray();
+        }
+        finally
+        {
+            list.Dispose();
+        }
+
         return Interlocked.CompareExchange(ref _items, drained, null) ?? drained;
     }
 }
