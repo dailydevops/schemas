@@ -9,6 +9,8 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Tests.Unit.Api;
+using NetEvolve.Schemas.XPath.Types;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -168,6 +170,28 @@ public class AnalyzeStringTests
         await Assert.That(tree.Names.GetString(match.Name.NamespaceUri)).IsEqualTo(ApiFixture.FunctionNamespace);
         await Assert.That(tree.Names.GetString(group.Name.NamespaceUri)).IsEqualTo(ApiFixture.FunctionNamespace);
         await Assert.That(group.FirstAttribute.Name.NamespaceUri.IsEmpty).IsTrue();
+    }
+
+    [Test]
+    public async Task TheNrAttribute_IsAnnotatedAsPositiveInteger_AndTheElementsAreNotUntyped(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        _ = TryResolve(2, XPathVersion.V31, out var function);
+        using var context = new XPathEvaluationContext();
+        _ = function!.Call(context, [Str("banana"), Str("(b)(anana)")])[0].TryGetNode(out var root);
+        var group = root.Node.FirstChild.FirstChild;
+        var nr = new XPathNode(group.FirstAttribute);
+        var annotations = context.Annotations;
+
+        await Assert
+            .That(XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(nr), XdmTypes.Get("positiveInteger")))
+            .IsTrue();
+        await Assert.That(annotations.TryGetTypedValue(nr, out var typed)).IsTrue();
+        await Assert.That(typed.GetSaturatedInteger()).IsEqualTo(1L);
+        await Assert.That(annotations.GetTypeAnnotation(new XPathNode(root.Node))).IsNotEqualTo(XdmTypeId.Untyped);
     }
 
     [Test]

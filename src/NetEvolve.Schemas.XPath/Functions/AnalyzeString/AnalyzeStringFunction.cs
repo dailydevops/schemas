@@ -19,7 +19,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// sequence, give an element without children; a pattern that matches the zero-length string is FORX0003, also for the empty input.
 /// </summary>
 /// <remarks>
-/// Limitations: the result elements are untyped (DEF-40, #52); the namespace nodes of the result are the default namespace only; the
+/// Limitations: the result is annotated only through the untyped source of the context (a host typed document takes precedence, #52); the namespace nodes of the result are the default namespace only; the
 /// node count of the result is bounded by the input length, not by a limit of the context. The tree is built by the
 /// <see cref="XmlTreeBuilder"/> from the segments of the <see cref="MatchSegmentEnumerator"/>.
 /// </remarks>
@@ -90,7 +90,16 @@ internal sealed class AnalyzeStringFunction : RegexFunction
         }
 
         builder.EndElement(root);
-        invocation.Result = XdmSequence.Create(XdmItem.FromNode(new XPathNode(builder.Complete().Document)));
+        var document = builder.Complete().Document;
+        AnalyzeStringAnnotationSource.Register(document.Tree!);
+
+        // Leaves the fast paths of the untyped source for this context; a host typed document keeps its precedence.
+        if (ReferenceEquals(invocation.Context.Annotations, UntypedAnnotationSource.Instance))
+        {
+            invocation.Context.Annotations = AnalyzeStringAnnotationSource.Instance;
+        }
+
+        invocation.Result = XdmSequence.Create(XdmItem.FromNode(new XPathNode(document)));
         return XPathEvaluationStatus.Ok;
     }
 
