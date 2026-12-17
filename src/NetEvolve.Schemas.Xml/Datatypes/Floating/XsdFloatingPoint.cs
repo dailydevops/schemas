@@ -232,7 +232,43 @@ public static class XsdFloatingPoint
         }
 
         var digits = BinaryFloat.ShortestDigits(Math.Abs(value), single, out var exponent);
-        var fraction = digits.Length > 1 ? digits.Substring(1) : "0";
-        return sign + digits[0] + "." + fraction + "E" + exponent.ToString(CultureInfo.InvariantCulture);
+
+        // At most 17 digits, sign, point, 'E' and a signed three-digit exponent.
+        Span<char> text = stackalloc char[32];
+        var length = 0;
+        if (negative)
+        {
+            text[length++] = '-';
+        }
+
+        text[length++] = digits[0];
+        text[length++] = '.';
+        if (digits.Length > 1)
+        {
+            digits.AsSpan(1).CopyTo(text.Slice(length));
+            length += digits.Length - 1;
+        }
+        else
+        {
+            text[length++] = '0';
+        }
+
+        text[length++] = 'E';
+        if (exponent < 0)
+        {
+            text[length++] = '-';
+            exponent = -exponent;
+        }
+
+        var exponentDigits =
+            exponent >= 100 ? 3
+            : exponent >= 10 ? 2
+            : 1;
+        for (var i = exponentDigits - 1; i >= 0; i--, exponent /= 10)
+        {
+            text[length + i] = (char)('0' + (exponent % 10));
+        }
+
+        return text.Slice(0, length + exponentDigits).ToString();
     }
 }

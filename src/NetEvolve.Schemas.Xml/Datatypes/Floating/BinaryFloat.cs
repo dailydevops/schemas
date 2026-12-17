@@ -182,6 +182,73 @@ internal static class BinaryFloat
             return text.TrimEnd('0');
         }
 
+#if NET
+        // The runtime formatter yields the shortest round-trip digits, the nearest one of the shortest candidates, exactly as the
+        // exact arithmetic below; a differential test pins both over random bit patterns.
+        return ShortestDigitsFast(value, single, out exponent);
+#else
+        return ShortestDigitsExact(value, single, out exponent);
+#endif
+    }
+
+#if NET
+    private static string ShortestDigitsFast(double value, bool single, out int exponent)
+    {
+        Span<char> text = stackalloc char[32];
+        var formatted = single
+            ? ((float)value).TryFormat(text, out var written, "R", CultureInfo.InvariantCulture)
+            : value.TryFormat(text, out written, "R", CultureInfo.InvariantCulture);
+        if (!formatted)
+        {
+            return ShortestDigitsExact(value, single, out exponent);
+        }
+
+        Span<char> digits = stackalloc char[24];
+        var count = 0;
+        var integerDigits = 0;
+        var leadingZeros = 0;
+        var seenPoint = false;
+        var exp10 = 0;
+        for (var i = 0; i < written; i++)
+        {
+            var c = text[i];
+            if (c == '.')
+            {
+                seenPoint = true;
+            }
+            else if (c is 'E' or 'e')
+            {
+                exp10 = int.Parse(
+                    text.Slice(i + 1, written - i - 1),
+                    NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture
+                );
+                break;
+            }
+            else if (count == 0 && c == '0')
+            {
+                leadingZeros += seenPoint ? 1 : 0;
+            }
+            else
+            {
+                digits[count++] = c;
+                integerDigits += seenPoint ? 0 : 1;
+            }
+        }
+
+        exponent = (integerDigits > 0 ? integerDigits - 1 : -(leadingZeros + 1)) + exp10;
+        var end = count;
+        while (end > 1 && digits[end - 1] == '0')
+        {
+            end--;
+        }
+
+        return digits.Slice(0, end).ToString();
+    }
+#endif
+
+    internal static string ShortestDigitsExact(double value, bool single, out int exponent)
+    {
         var x = Locate(value, out var numerator, out var denominator);
 
         var maxDigits = single ? 9 : 17;
