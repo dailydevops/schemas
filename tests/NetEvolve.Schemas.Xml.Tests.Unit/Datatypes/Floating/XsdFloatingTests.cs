@@ -325,6 +325,79 @@ public class XsdFloatingTests
     }
 
     [Test]
+    [Arguments(3.14159, "3.14159E0")]
+    [Arguments(0.1, "1.0E-1")]
+    [Arguments(1e-5, "1.0E-5")]
+    [Arguments(1e22, "1.0E22")]
+    [Arguments(1e23, "1.0E23")]
+    [Arguments(123456.789, "1.23456789E5")]
+    [Arguments(0.000123, "1.23E-4")]
+    [Arguments(5e-324, "5.0E-324")]
+    [Arguments(double.MaxValue, "1.7976931348623157E308")]
+    [Arguments(2.2250738585072014E-308, "2.2250738585072014E-308")]
+    [Arguments(4.35, "4.35E0")]
+    [Arguments(1.5, "1.5E0")]
+    [Arguments(1234.5678, "1.2345678E3")]
+    public async Task ToCanonicalString_Double_PinsManyDigitMantissas(double value, string expected)
+    {
+        await Assert.That(XsdFloatingPoint.ToCanonicalString(value)).IsEqualTo(expected);
+        await Assert.That(XsdFloatingPoint.ToCanonicalString(-value)).IsEqualTo($"-{expected}");
+    }
+
+    [Test]
+    public void ShortestDigits_MatchesTheExactArithmetic_OverRandomBitPatterns()
+    {
+        var random = new Random(20261218);
+        var buffer = new byte[8];
+        for (var i = 0; i < 300_000; i++)
+        {
+            random.NextBytes(buffer);
+            var single = (i & 1) == 1;
+            var value = single
+                ? Math.Abs((double)BitConverter.ToSingle(buffer, 0))
+                : Math.Abs(BitConverter.ToDouble(buffer, 0));
+            if (double.IsNaN(value) || double.IsInfinity(value) || value == 0)
+            {
+                continue;
+            }
+
+            var expected = BinaryFloat.ShortestDigitsExact(value, single, out var expectedExponent);
+            var actual = BinaryFloat.ShortestDigits(value, single, out var actualExponent);
+            if (expected != actual || expectedExponent != actualExponent)
+            {
+                throw new InvalidOperationException(
+                    $"{value:R} single={single}: {actual}e{actualExponent} != {expected}e{expectedExponent}"
+                );
+            }
+        }
+    }
+
+    [Test]
+    public void ToCanonicalString_RandomBitPatterns_RoundTrip()
+    {
+        var random = new Random(20261217);
+        var buffer = new byte[8];
+        for (var i = 0; i < 200_000; i++)
+        {
+            random.NextBytes(buffer);
+            var value = BitConverter.ToDouble(buffer, 0);
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                continue;
+            }
+
+            var text = XsdFloatingPoint.ToCanonicalString(value);
+            var parsed = double.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+            if (BitConverter.DoubleToInt64Bits(parsed) != BitConverter.DoubleToInt64Bits(value))
+            {
+                throw new InvalidOperationException(
+                    $"{text} does not round-trip {BitConverter.DoubleToInt64Bits(value):X}"
+                );
+            }
+        }
+    }
+
+    [Test]
     public async Task ToCanonicalString_SpecialValues_UseTheXsdSpellings()
     {
         await Assert.That(XsdFloatingPoint.ToCanonicalString(double.NaN)).IsEqualTo("NaN");
