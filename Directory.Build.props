@@ -17,16 +17,11 @@
     <TargetFrameworks Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)benchmarks'))">net10.0;net11.0</TargetFrameworks>
     <TargetFrameworks Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)tests'))">net9.0;net10.0;net11.0</TargetFrameworks>
   </PropertyGroup>
-  <!-- Every library under src is packable; tests and benchmarks never are. -->
-  <PropertyGroup Condition="!$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
-    <IsPackable>false</IsPackable>
-    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
-  </PropertyGroup>
   <PropertyGroup>
     <!-- Workaround, until https://github.com/GitTools/GitVersion/pull/4206 is released -->
     <GitVersionTargetFramework>net10.0</GitVersionTargetFramework>
   </PropertyGroup>
-  <!-- NetEvolve.Defaults re-enables IsPackable after props evaluation; force it off again for tests and benchmarks before any pack step. -->
+  <!-- Every library under src is packable; tests, benchmarks and test helpers never are. NetEvolve.Defaults sets IsPackable after props evaluation, so only a target can force it off before any pack step. -->
   <Target Name="DisablePack" BeforeTargets="_IntermediatePack;GenerateNuspec" Condition="!$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
     <PropertyGroup>
       <IsPackable>false</IsPackable>
