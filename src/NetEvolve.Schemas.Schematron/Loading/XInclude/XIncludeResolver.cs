@@ -56,6 +56,8 @@ using NetEvolve.Schemas.Xml.Model;
 /// </remarks>
 internal sealed class XIncludeResolver
 {
+    private const string XIncludeNamespace = "http://www.w3.org/2001/XInclude";
+
     private readonly IncludeFetcher _fetcher;
     private long _loadedBytes;
 
@@ -87,6 +89,14 @@ internal sealed class XIncludeResolver
         cancellationToken.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(document.Tree);
         ArgumentNullException.ThrowIfNull(problems);
+
+        // Without a system identifier the pump below would copy the tree into an identical one; no name of the XInclude
+        // namespace means that nothing is merged, so the document is the result.
+        if (systemId is null && !document.Tree.Names.TryGet(XIncludeNamespace.AsSpan(), out _))
+        {
+            result = document;
+            return true;
+        }
 
         Uri? documentUri = null;
         if (systemId is not null)
