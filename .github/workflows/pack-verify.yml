@@ -24,14 +24,6 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/packages"
-          # IsPackable stays false in the repository: this targets file overrides it for this run only.
-          targets="$RUNNER_TEMP/force-pack.targets"
-          cat > "$targets" <<'EOF'
-          <Project>
-            <PropertyGroup><IsPackable>true</IsPackable></PropertyGroup>
-            <Target Name="DisablePack" />
-          </Project>
-          EOF
           for project in src/*/*.csproj; do
             dotnet build "$project" --configuration Release -p:GeneratePackageOnBuild=false
             for tfm in net10.0 net11.0; do
@@ -41,7 +33,6 @@ jobs:
             done
             dotnet pack "$project" --configuration Release --no-build --output "$out" \
               -p:EnablePackageValidation=true \
-              -p:DirectoryBuildTargetsPath="$targets" \
               -p:SolutionDir="$PWD/"
           done
           echo "PACKAGES=$out" >> "$GITHUB_ENV"
