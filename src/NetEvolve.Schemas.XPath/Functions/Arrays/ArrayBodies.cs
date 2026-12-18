@@ -94,21 +94,28 @@ internal static class ArrayBodies
         }
 
         var removed = new bool[array.Size];
+        var count = array.Size;
         for (var i = 0; i < positions.Count; i++)
         {
-            removed[Index(XdmSequence.Create(positions[i]), array.Size)] = true;
-        }
-
-        var kept = new List<XdmSequence>(array.Size);
-        for (var i = 0; i < array.Size; i++)
-        {
-            if (!removed[i])
+            var at = Index(XdmSequence.Create(positions[i]), array.Size);
+            if (!removed[at])
             {
-                kept.Add(array[i]);
+                removed[at] = true;
+                count--;
             }
         }
 
-        return ReturnArray(ref invocation, XdmArray.Create([.. kept]));
+        var kept = new XdmSequence[count];
+        var next = 0;
+        for (var i = 0; i < removed.Length; i++)
+        {
+            if (!removed[i])
+            {
+                kept[next++] = array[i];
+            }
+        }
+
+        return ReturnArray(ref invocation, XdmArray.Create(kept));
     }
 
     /// <summary><c>array:insert-before</c>: a copy with a member inserted before a position.</summary>
@@ -222,8 +229,9 @@ internal static class ArrayBodies
         var array = ArrayAt(invocation.Arguments, 0);
         var test = FunctionAt(invocation.Arguments, 1);
         var call = new XdmSequence[1];
-        var kept = new List<XdmSequence>(array.Size);
-        for (var i = 0; i < array.Size; i++)
+        var kept = new XdmSequence[array.Size];
+        var count = 0;
+        for (var i = 0; i < kept.Length; i++)
         {
             call[0] = array[i];
             var verdict = Call(test, invocation.Context, call);
@@ -234,11 +242,12 @@ internal static class ArrayBodies
 
             if (keep)
             {
-                kept.Add(array[i]);
+                kept[count++] = array[i];
             }
         }
 
-        return ReturnArray(ref invocation, XdmArray.Create([.. kept]));
+        // The result shares the storage of the staging array, like array:tail shares the storage of its source.
+        return ReturnArray(ref invocation, XdmArray.Create(kept).Slice(0, count));
     }
 
     /// <summary><c>array:fold-left</c>: the members folded from the first to the last with <c>f(accumulator, member)</c>.</summary>
