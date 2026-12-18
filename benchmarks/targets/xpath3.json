@@ -2,7 +2,7 @@
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayAppend",
     "meanNs": 30667.8,
-    "allocatedBytes": 153608
+    "allocatedBytes": 114788
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayConstruct",
@@ -12,17 +12,17 @@
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayPositionalAccess",
     "meanNs": 228383.4,
-    "allocatedBytes": 274896
+    "allocatedBytes": 194023
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayWildcardLookup",
     "meanNs": 40512.1,
-    "allocatedBytes": 137504
+    "allocatedBytes": 97073
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ForEachLargeSequence",
     "meanNs": 5343763.5,
-    "allocatedBytes": 3267208
+    "allocatedBytes": 2728807
   },
   {
     "name": "XPath3FunctionItemBenchmarks.InlineFunctionCall",

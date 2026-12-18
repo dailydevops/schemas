@@ -27,6 +27,6 @@
   {
     "name": "XPathFormattingBenchmarks.XmlToJsonNumbers",
     "meanNs": 24000.0,
-    "allocatedBytes": 19816
+    "allocatedBytes": 11643
   }
 ]
