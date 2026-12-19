@@ -56,7 +56,7 @@ internal class AxisPathStep : PathStep
 
     /// <summary>Gets a value indicating whether no predicate can select by position, see <see cref="NonPositionalPredicates"/>; set by the lowering.</summary>
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
-    public bool NonPositional { get; init; }
+    public bool NonPositional { get; set; }
 
     /// <summary>Gets a value indicating whether a truth test may run the step node by node: no type name, no cutoff, and no predicate that can select by position.</summary>
     public bool IsFilterable => _typed is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
