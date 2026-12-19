@@ -131,9 +131,9 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// Gets a value indicating whether the parser is held on its reference path, one tokenizer step per token (#2457).
     /// </summary>
     /// <remarks>
-    /// The seam of the differential tests: a faster path next to the token path must give, with the switch off, the events,
-    /// positions, and diagnostics that the same input gives with the switch on. Today the token path is the only path, so
-    /// the switch changes nothing.
+    /// The seam of the differential tests: with the switch off the fast loop (<c>XmlParser.Fast.cs</c>) takes the common
+    /// constructs of content, and it must give the events, positions, and diagnostics that the same input gives with the switch
+    /// on.
     /// </remarks>
     internal bool ReferencePath { get; }
 
@@ -203,6 +203,20 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
             // external entity that is still being read.
             var inFrame = _frameCount > 0;
             var span = inFrame ? FrameSpan() : (fromCarry ? _carry!.WrittenSpan : chunk).Slice(pos);
+
+            // The fast loop takes what it can of the content first; the token step below then reads one token of what it left.
+            if (!inFrame && _phase == Phase.Content && !ReferencePath)
+            {
+                var taken = RunFast(ref sink, span, out var failed);
+                if (failed)
+                {
+                    return XmlReadStatus.Error;
+                }
+
+                pos += taken;
+                span = span.Slice(taken);
+            }
+
             if (!Tokenize(span, inFrame ? FrameIsFinal() : _isFinal, out var status, out var token, out var consumed))
             {
                 return XmlReadStatus.Error;

@@ -8,8 +8,8 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <summary>
 /// Differential harness of the reader (#2457): every input is read twice with the same chunking, once held on the reference
 /// path (<c>WithReferencePath(true)</c>) and once on the path the reader takes by default, and the two transcripts
-/// (<see cref="ReaderTranscript"/>) must be equal. Until a second path exists both runs take the token path, so the tests
-/// pin the seam and the matrix; a fast path is then checked by them without a stored expectation.
+/// (<see cref="ReaderTranscript"/>) must be equal. The default path runs the fast loop of the parser next to the token path,
+/// so the fast loop is checked against the token path without a stored expectation.
 /// </summary>
 /// <remarks>
 /// The matrix: the three reader benchmark documents (rebuilt here by the rules of the benchmark project, which the tests do
@@ -380,7 +380,7 @@ public class ReaderDifferentialTests
     }
 
     // The invoice of the reader benchmarks (ReaderBenchmarkInput.BuildInvoice): 200 lines for Invoice, 20,000 for Large.
-    private static string BuildInvoice(int lines, string lineEnd)
+    internal static string BuildInvoice(int lines, string lineEnd)
     {
         var sb = new StringBuilder(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<invoice xmlns=\"http://example.org/billing\">\n"
