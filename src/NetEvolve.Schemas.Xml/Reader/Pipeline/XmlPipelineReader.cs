@@ -72,7 +72,8 @@ public sealed class XmlPipelineReader : IXmlReader, IXmlPositionSource, IDisposa
             options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
-            stripByteOrderMark: byteEncoding is null
+            stripByteOrderMark: byteEncoding is null,
+            referencePath: options.ReferencePath
         );
         // Decoding stopped past the document limit: the parser reports that limit at the character that crosses it, as for chars.
         _parser.Feed(characters, pending.Code is null || ReferenceEquals(pending.Code, XmlErrorCodes.XML1101));

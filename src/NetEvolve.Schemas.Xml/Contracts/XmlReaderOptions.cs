@@ -16,6 +16,7 @@ public sealed class XmlReaderOptions
     private bool _xml11Processing;
     private bool _xmlId;
     private bool _recordDeclarationFacts;
+    private bool _referencePath;
     private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
     private Func<string, Encoding?>? _encodingResolver;
 
@@ -113,6 +114,21 @@ public sealed class XmlReaderOptions
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
         copy._recordDeclarationFacts = value;
+
+        return copy;
+    }
+
+    /// <summary>Gets a value indicating whether the parser is held on its reference path (#2457).</summary>
+    /// <remarks>Internal; the differential tests read every input once with the option on and once with it off and compare the two runs. Off by default.</remarks>
+    internal bool ReferencePath => _referencePath;
+
+    /// <summary>Returns a copy with another <see cref="ReferencePath"/>.</summary>
+    /// <param name="value"><see langword="true"/> to hold the parser on its reference path.</param>
+    /// <returns>The new options.</returns>
+    internal XmlReaderOptions WithReferencePath(bool value)
+    {
+        var copy = (XmlReaderOptions)MemberwiseClone();
+        copy._referencePath = value;
 
         return copy;
     }

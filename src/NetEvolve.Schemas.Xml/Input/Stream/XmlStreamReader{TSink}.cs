@@ -130,7 +130,8 @@ public sealed class XmlStreamReader<TSink> : IDisposable, IAsyncDisposable
             options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
-            stripByteOrderMark: false
+            stripByteOrderMark: false,
+            referencePath: options.ReferencePath
         );
     }
 

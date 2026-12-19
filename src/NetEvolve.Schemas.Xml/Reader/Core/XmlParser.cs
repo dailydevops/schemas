@@ -81,6 +81,7 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
     /// <param name="xmlId">Whether an <c>xml:id</c> attribute has the ID type.</param>
     /// <param name="nameEdition">The XML 1.0 edition whose name rules apply.</param>
     /// <param name="stripByteOrderMark">Whether a U+FEFF at the start of the characters is dropped; <see langword="false"/> for characters decoded from bytes, whose decoder consumed the byte order mark.</param>
+    /// <param name="referencePath">Whether the parser is held on its reference path, see <see cref="ReferencePath"/>.</param>
     internal XmlParser(
         XmlReaderLimits limits,
         IXmlDoctypeHandler? doctypeHandler = null,
@@ -88,9 +89,11 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
         bool allowXml11Declaration = false,
         bool xmlId = false,
         NameEdition nameEdition = NameEdition.Xml10FifthEdition,
-        bool stripByteOrderMark = true
+        bool stripByteOrderMark = true,
+        bool referencePath = false
     )
     {
+        ReferencePath = referencePath;
         _limits = limits;
         _xmlId = xmlId;
         _nameEdition = nameEdition;
@@ -123,6 +126,16 @@ internal sealed partial class XmlParser : IXmlReader, IDisposable
 
     /// <inheritdoc />
     public XmlDiagnostic? Diagnostic => _diagnostic;
+
+    /// <summary>
+    /// Gets a value indicating whether the parser is held on its reference path, one tokenizer step per token (#2457).
+    /// </summary>
+    /// <remarks>
+    /// The seam of the differential tests: a faster path next to the token path must give, with the switch off, the events,
+    /// positions, and diagnostics that the same input gives with the switch on. Today the token path is the only path, so
+    /// the switch changes nothing.
+    /// </remarks>
+    internal bool ReferencePath { get; }
 
     /// <summary>Supplies the next chunk of decoded characters; call <see cref="Pump{TSink}"/> afterwards.</summary>
     /// <param name="chunk">The characters; used in place until the next <see cref="Pump{TSink}"/> returns.</param>
