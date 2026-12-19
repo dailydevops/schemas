@@ -11,49 +11,26 @@ using NetEvolve.Schemas.XPath.Api;
 /// </summary>
 internal sealed class XsltAccumulatorTableBuilder
 {
-    private readonly Dictionary<
-        XPathQName,
-        (XsltAccumulatorComponent Component, int Precedence, bool Exposed)
-    > _entries = [];
-
-    private readonly List<(XPathQName Name, XsltAccumulatorComponent Component)> _aliases = [];
-
-    /// <summary>Adds a second name under which an accumulator is read: the name a used package gives it besides its exposed name.</summary>
-    /// <param name="name">The alias.</param>
-    /// <param name="component">The accumulator.</param>
-    internal void AddAlias(XPathQName name, XsltAccumulatorComponent component)
-    {
-        ArgumentNullException.ThrowIfNull(component);
-
-        _aliases.Add((name, component));
-    }
+    private readonly Dictionary<XPathQName, (XsltAccumulatorComponent Component, int Precedence)> _entries = [];
 
     /// <summary>Adds a declaration.</summary>
     /// <param name="component">The accumulator.</param>
     /// <param name="precedence">The import precedence of its module; a higher number wins.</param>
     /// <param name="problem">The problem when the result is <see langword="false"/>.</param>
-    /// <param name="exposed"><see langword="true"/> for an accumulator of a used package that keeps its own name: it meets no other declaration of that name, at any precedence.</param>
     /// <returns><see langword="false"/> when another declaration of the same name and precedence is already added.</returns>
-    internal bool TryAdd(
-        XsltAccumulatorComponent component,
-        int precedence,
-        out SchematronProblem problem,
-        bool exposed = false
-    )
+    internal bool TryAdd(XsltAccumulatorComponent component, int precedence, out SchematronProblem problem)
     {
         ArgumentNullException.ThrowIfNull(component);
 
         problem = default;
-        var exists = _entries.TryGetValue(component.Name, out var existing);
-        var clash = exists && !ReferenceEquals(existing.Component, component) && (exposed || existing.Exposed);
-        if (!clash && (!exists || precedence > existing.Precedence))
+        if (!_entries.TryGetValue(component.Name, out var existing) || precedence > existing.Precedence)
         {
-            _entries[component.Name] = (component, precedence, exposed);
+            _entries[component.Name] = (component, precedence);
             return true;
         }
 
         // A module that is placed twice at one rank adds the same component twice.
-        if ((precedence == existing.Precedence || clash) && !ReferenceEquals(existing.Component, component))
+        if (precedence == existing.Precedence && !ReferenceEquals(existing.Component, component))
         {
             problem = new SchematronProblem(
                 SchematronDiagnosticCodes.LetDuplicate,
@@ -75,12 +52,6 @@ internal sealed class XsltAccumulatorTableBuilder
         foreach (var pair in _entries)
         {
             byName.Add(pair.Key, pair.Value.Component);
-        }
-
-        foreach (var (name, component) in _aliases)
-        {
-            // An alias lives under the owner of its package, so it meets no other name: the indexer keeps the table free of a double lookup.
-            byName[name] = component;
         }
 
         return new XsltAccumulatorTable(byName);
