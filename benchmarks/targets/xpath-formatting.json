@@ -1,32 +1,32 @@
 [
   {
     "name": "XPathFormattingBenchmarks.FormatDateTime",
-    "meanNs": 1500.0,
+    "meanNs": 1241.8,
     "allocatedBytes": 1632
   },
   {
     "name": "XPathFormattingBenchmarks.FormatInteger",
-    "meanNs": 300.0,
+    "meanNs": 214.2,
     "allocatedBytes": 352
   },
   {
     "name": "XPathFormattingBenchmarks.FormatIntegerWords",
-    "meanNs": 500.0,
+    "meanNs": 386.4,
     "allocatedBytes": 1136
   },
   {
     "name": "XPathFormattingBenchmarks.FormatNumber",
-    "meanNs": 520.0,
+    "meanNs": 445.8,
     "allocatedBytes": 560
   },
   {
     "name": "XPathFormattingBenchmarks.ParseJsonNumbers",
-    "meanNs": 700.0,
+    "meanNs": 553.3,
     "allocatedBytes": 968
   },
   {
     "name": "XPathFormattingBenchmarks.XmlToJsonNumbers",
-    "meanNs": 24000.0,
-    "allocatedBytes": 11643
+    "meanNs": 7829.6,
+    "allocatedBytes": 10615
   }
 ]
