@@ -54,6 +54,30 @@ internal class AxisPathStep : PathStep
         _predicates = predicates;
     }
 
+    /// <summary>Gets a value indicating whether no predicate can select by position, see <see cref="NonPositionalPredicates"/>; set by the lowering.</summary>
+    /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
+    public bool NonPositional { get; set; }
+
+    /// <summary>Gets a value indicating whether a truth test may run the step node by node: no type name, no cutoff, and no predicate that can select by position.</summary>
+    public bool IsFilterable => _typed is null && Cutoff is null && (_predicates.Length == 0 || NonPositional);
+
+    /// <summary>Determines whether a node passes every predicate of a filterable step.</summary>
+    /// <param name="context">The evaluation context; the caller enters the focus of the node and restores the previous one.</param>
+    /// <exception cref="XPathException">A predicate raises an error.</exception>
+    public bool Admits(XPathEvaluationContext context)
+    {
+        for (var p = 0; p < _predicates.Length; p++)
+        {
+            context.Charge(1);
+            if (!_predicates[p].EvaluateBoolean(context))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Gets the predicates that are evaluated per item, after the cutoff.</summary>
     public IReadOnlyList<ExecutableNode> Predicates => _predicates;
 

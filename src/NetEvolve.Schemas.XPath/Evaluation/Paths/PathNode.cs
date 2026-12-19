@@ -38,7 +38,8 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private readonly AxisPathStep[]? _direct;
     private int _limit;
 
-    // The steps of a path whose truth is all that is asked: plain axis steps, in any order. Null when a step has a predicate, a cutoff, or a type name.
+    // The steps of a path whose truth is all that is asked, in any order: axis steps without a type name or cutoff whose predicates cannot select by position.
+    // Null when a step is of another kind.
     private readonly AxisPathStep[]? _existence;
 
     /// <summary>Initializes a new instance of the <see cref="PathNode"/> class.</summary>
@@ -167,41 +168,32 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        // Whether a node exists does not depend on order or duplicates, so a path that needs a sort for its nodes still stops at the first one.
+        // A predicate that cannot select by position decides for each node alone, so the walk evaluates it per node and stops at the first node
+        // that passes every predicate; the focus of a predicate is its node, at position one of one, which such a predicate never reads.
+        if (_existence is not null)
+        {
+            var found = default(XdmItemList);
+            var outer = context.Focus;
+            try
+            {
+                Walk(context, ref found, 1, _existence);
+                return found.Count > 0;
+            }
+            finally
+            {
+                context.RestoreFocus(outer);
+                found.Dispose();
+            }
+        }
+
         if (!_stopsAtFirst)
         {
-            // Whether a node exists does not depend on order or duplicates, so a path that needs a sort for its nodes still stops at the first one.
-            if (_existence is not null)
-            {
-                var found = default(XdmItemList);
-                try
-                {
-                    Walk(context, ref found, 1, _existence);
-                    return found.Count > 0;
-                }
-                finally
-                {
-                    found.Dispose();
-                }
-            }
-
             return base.EvaluateBoolean(context);
         }
 
         var limit = context.Limits.MaxSequenceSize;
         var current = new XdmItemList(limit, _location);
-        if (_direct is not null)
-        {
-            try
-            {
-                Walk(context, ref current, 1, _direct);
-                return current.Count > 0;
-            }
-            finally
-            {
-                current.Dispose();
-            }
-        }
-
         var next = new XdmItemList(limit, _location);
         try
         {
@@ -276,8 +268,12 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         for (var i = 0; i < steps.Length; i++)
         {
             if (
-                steps[i] is not AxisPathStep { IsPlain: true } step
-                || (requirements is not null && requirements[i] != XPathOrderRequirement.None)
+                steps[i] is not AxisPathStep step
+                || (
+                    requirements is null
+                        ? !step.IsFilterable
+                        : !step.IsPlain || requirements[i] != XPathOrderRequirement.None
+                )
             )
             {
                 return null;
@@ -334,10 +330,21 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     )
     {
         var last = index == steps.Length - 1;
-        var iterator = new XPathAxisIterator(node, steps[index].Axis, state.Matchers[index]);
+        var step = steps[index];
+        var filtered = step.Predicates.Count > 0;
+        var iterator = new XPathAxisIterator(node, step.Axis, state.Matchers[index]);
         while (iterator.MoveNext())
         {
             context.Charge(1);
+            if (filtered)
+            {
+                _ = context.EnterFocus(XdmItem.FromNode(iterator.Current), 1, 1);
+                if (!step.Admits(context))
+                {
+                    continue;
+                }
+            }
+
             if (!last)
             {
                 // The list pipeline holds the nodes of a step in one list, which the sequence size limit bounds.
