@@ -57,7 +57,8 @@ internal abstract class XmlSequenceFeeder : IDisposable
             options.Xml11Processing,
             options.XmlId,
             options.NameEdition,
-            stripByteOrderMark: false
+            stripByteOrderMark: false,
+            referencePath: options.ReferencePath
         );
     }
 
