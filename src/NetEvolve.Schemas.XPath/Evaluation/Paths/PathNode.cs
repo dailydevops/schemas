@@ -38,6 +38,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     private readonly AxisPathStep[]? _direct;
     private int _limit;
 
+    // The steps of a path whose truth is all that is asked: plain axis steps, in any order. Null when a step has a predicate, a cutoff, or a type name.
+    private readonly AxisPathStep[]? _existence;
+
     /// <summary>Initializes a new instance of the <see cref="PathNode"/> class.</summary>
     /// <param name="root">How the path starts; <see cref="PathRoot.RootDescendants"/> is handled by the lowering, which adds its step.</param>
     /// <param name="steps">The steps, at least one unless the path starts at the root.</param>
@@ -61,6 +64,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var last = steps.Length - 1;
         _stopsAtFirst = last >= 0 && steps[last].CanLimit && _requirements[last] == XPathOrderRequirement.None;
         _direct = CreateDirect(steps, _requirements);
+        _existence = CreateDirect(steps, null);
     }
 
     /// <summary>Gets the number of result nodes that is enough, zero when the path delivers every node.</summary>
@@ -131,7 +135,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         {
             try
             {
-                Walk(context, ref current, _limit);
+                Walk(context, ref current, _limit, _direct);
                 return current.ToSequence();
             }
             finally
@@ -165,6 +169,21 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         if (!_stopsAtFirst)
         {
+            // Whether a node exists does not depend on order or duplicates, so a path that needs a sort for its nodes still stops at the first one.
+            if (_existence is not null)
+            {
+                var found = default(XdmItemList);
+                try
+                {
+                    Walk(context, ref found, 1, _existence);
+                    return found.Count > 0;
+                }
+                finally
+                {
+                    found.Dispose();
+                }
+            }
+
             return base.EvaluateBoolean(context);
         }
 
@@ -174,7 +193,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         {
             try
             {
-                Walk(context, ref current, 1);
+                Walk(context, ref current, 1, _direct);
                 return current.Count > 0;
             }
             finally
@@ -203,7 +222,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
         if (_direct is not null)
         {
-            Walk(context, ref results, _limit);
+            Walk(context, ref results, _limit, _direct);
             return;
         }
 
@@ -246,7 +265,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         }
     }
 
-    private static AxisPathStep[]? CreateDirect(PathStep[] steps, XPathOrderRequirement[] requirements)
+    private static AxisPathStep[]? CreateDirect(PathStep[] steps, XPathOrderRequirement[]? requirements)
     {
         if (steps.Length is 0 or > MaxDirectSteps)
         {
@@ -256,7 +275,10 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var direct = new AxisPathStep[steps.Length];
         for (var i = 0; i < steps.Length; i++)
         {
-            if (steps[i] is not AxisPathStep { IsPlain: true } step || requirements[i] != XPathOrderRequirement.None)
+            if (
+                steps[i] is not AxisPathStep { IsPlain: true } step
+                || (requirements is not null && requirements[i] != XPathOrderRequirement.None)
+            )
             {
                 return null;
             }
@@ -270,9 +292,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     // Visits the nodes of the steps depth first and adds only those of the last step to the results. Every step keeps the order of its
     // axis and needs no sort or duplicate removal, so the nodes of step i + 1 for the nodes of step i, one after the other, are exactly
     // the nodes the list pipeline delivers. The limit counts the nodes this call adds.
-    private void Walk(XPathEvaluationContext context, ref XdmItemList results, int limit)
+    private void Walk(XPathEvaluationContext context, ref XdmItemList results, int limit, AxisPathStep[]? plain)
     {
-        var steps = _direct!;
+        var steps = plain!;
         XPathNode start;
         if (_root == PathRoot.Relative)
         {
@@ -299,7 +321,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             context.Limits.MaxSequenceSize,
             limit > 0 ? results.Count + limit : 0
         );
-        _ = Walk(context, 0, start, ref state, ref results);
+        _ = Walk(context, 0, start, ref state, ref results, steps);
     }
 
     private bool Walk(
@@ -307,10 +329,10 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         int index,
         in XPathNode node,
         ref WalkState state,
-        ref XdmItemList results
+        ref XdmItemList results,
+        AxisPathStep[] steps
     )
     {
-        var steps = _direct!;
         var last = index == steps.Length - 1;
         var iterator = new XPathAxisIterator(node, steps[index].Axis, state.Matchers[index]);
         while (iterator.MoveNext())
@@ -324,7 +346,7 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
                     throw XPathLimitErrors.SequenceSize(state.SizeLimit, _location);
                 }
 
-                if (!Walk(context, index + 1, iterator.Current, ref state, ref results))
+                if (!Walk(context, index + 1, iterator.Current, ref state, ref results, steps))
                 {
                     return false;
                 }
