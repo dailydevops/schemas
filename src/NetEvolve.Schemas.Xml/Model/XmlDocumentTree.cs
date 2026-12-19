@@ -349,6 +349,31 @@ public sealed class XmlDocumentTree : XmlTree
         return NoNode;
     }
 
+    /// <summary>Gets a value indicating whether a document type or an entity reference row exists, which the sibling links skip.</summary>
+    internal bool HasMarkup => _hasMarkup;
+
+    /// <summary>Finds the first child element at or after a child row that has a local name, reading the columns directly.</summary>
+    /// <param name="row">A child row of an element or document; for a tree without markup rows only.</param>
+    /// <param name="local">The local name symbol.</param>
+    /// <returns>The row of the element, or <see cref="XmlTree.NoNode"/> when no later sibling has the name.</returns>
+    internal int FindChildElement(int row, XmlSymbol local)
+    {
+        var parent = _parents[row];
+        while (true)
+        {
+            if ((_kinds[row] & KindMask) == (byte)XmlNodeKind.Element && _names[row].Local == local)
+            {
+                return row;
+            }
+
+            row = _ends[row];
+            if ((uint)row >= (uint)_kinds.Length || _parents[row] != parent)
+            {
+                return NoNode;
+            }
+        }
+    }
+
     /// <summary>Gets the first row after the subtree of a node.</summary>
     /// <param name="index">The node index.</param>
     /// <returns>The row after the last descendant, attribute, and namespace row of the node.</returns>

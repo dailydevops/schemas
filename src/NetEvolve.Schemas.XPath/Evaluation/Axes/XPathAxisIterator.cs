@@ -134,9 +134,22 @@ internal struct XPathAxisIterator
                         : XmlTree.NoNode
                 )
                 : tree.GetNextSibling(row);
-            while (row != XmlTree.NoNode && !_matcher.Matches(tree, row))
+            if (row != XmlTree.NoNode && !tree.HasMarkup && _matcher.TryGetLocal(attributes: false, out var local))
             {
-                row = tree.GetNextSibling(row);
+                // A name test scans the sibling run on the columns of the tree, the cheapest way over a long run of other children.
+                row = tree.FindChildElement(row, local);
+                while (row != XmlTree.NoNode && !_matcher.MatchesNamespace(tree, row))
+                {
+                    row = tree.GetNextSibling(row);
+                    row = row == XmlTree.NoNode ? row : tree.FindChildElement(row, local);
+                }
+            }
+            else
+            {
+                while (row != XmlTree.NoNode && !_matcher.Matches(tree, row))
+                {
+                    row = tree.GetNextSibling(row);
+                }
             }
         }
         else if (first && _axis == Axis.Descendant && TryStartIndexed(tree, context, contextKind))
