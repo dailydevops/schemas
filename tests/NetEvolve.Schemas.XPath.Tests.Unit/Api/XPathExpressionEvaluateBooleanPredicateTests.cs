@@ -1,7 +1,9 @@
 ﻿namespace NetEvolve.Schemas.XPath.Tests.Unit.Api;
 
 using System;
+using System.Text;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Allocations;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -284,5 +286,27 @@ public class XPathExpressionEvaluateBooleanPredicateTests
         await Assert.That(expression.EvaluateBoolean(first)).IsTrue();
         await Assert.That(expression.EvaluateBoolean(second)).IsFalse();
         await Assert.That(expression.EvaluateBoolean(first)).IsTrue();
+    }
+
+    [Test]
+    public async Task EvaluateBoolean_PredicatePathOverManyNodes_StopsAtTheFirstMatchAndAllocatesNothingPerNode()
+    {
+        var xml = new StringBuilder("<r>");
+        for (var i = 0; i < 500; i++)
+        {
+            _ = xml.Append("<a><b>S</b></a>");
+        }
+
+        _ = xml.Append("</r>");
+        var expression = Compile("//a[b = 'S']");
+        using var context = CreateContext(xml.ToString());
+
+        var evaluate = AllocationAssert.Measure(() =>
+            _ = XPathAtomization.EffectiveBooleanValue(expression.Evaluate(context))
+        );
+
+        await Assert.That(evaluate).IsGreaterThan(10_000);
+        AllocationAssert.AtMost(1_024, () => _ = expression.EvaluateBoolean(context));
+        await Assert.That(expression.EvaluateBoolean(context)).IsTrue();
     }
 }
