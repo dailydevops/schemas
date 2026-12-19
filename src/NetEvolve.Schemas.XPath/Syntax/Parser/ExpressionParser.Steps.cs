@@ -179,7 +179,7 @@ internal ref partial struct ExpressionParser
                 return new NameTest(
                     token.Span,
                     NameTestKind.AnyLocalName,
-                    _text.Slice(token.Span.Offset, token.Span.Length - 2).ToString(),
+                    NameCache.Intern(_text.Slice(token.Span.Offset, token.Span.Length - 2)),
                     null
                 );
             case XPathTokenKind.LocalWildcard:
@@ -188,7 +188,7 @@ internal ref partial struct ExpressionParser
                     token.Span,
                     NameTestKind.AnyNamespace,
                     null,
-                    _text.Slice(token.Span.Offset + 2, token.Span.Length - 2).ToString()
+                    NameCache.Intern(_text.Slice(token.Span.Offset + 2, token.Span.Length - 2))
                 );
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 if (PeekKind() == XPathTokenKind.LeftParen && IsKindTestName(token))
@@ -600,19 +600,19 @@ internal ref partial struct ExpressionParser
                 token.Span,
                 NameTestKind.QualifiedName,
                 null,
-                text.Slice(close + 1).ToString(),
+                NameCache.Intern(text.Slice(close + 1)),
                 NormalizeBracedUri(text.Slice(2, close - 2))
             );
         }
 
         var colon = text.IndexOf(':');
         return colon < 0
-            ? new NameTest(token.Span, NameTestKind.QualifiedName, null, text.ToString(), null)
+            ? new NameTest(token.Span, NameTestKind.QualifiedName, null, NameCache.Intern(text), null)
             : new NameTest(
                 token.Span,
                 NameTestKind.QualifiedName,
-                text.Slice(0, colon).ToString(),
-                text.Slice(colon + 1).ToString(),
+                NameCache.Intern(text.Slice(0, colon)),
+                NameCache.Intern(text.Slice(colon + 1)),
                 null
             );
     }
@@ -682,15 +682,19 @@ internal ref partial struct ExpressionParser
             return new QualifiedName(
                 token.Span,
                 null,
-                text.Slice(close + 1).ToString(),
+                NameCache.Intern(text.Slice(close + 1)),
                 NormalizeBracedUri(text.Slice(2, close - 2))
             );
         }
 
         var colon = text.IndexOf(':');
         return colon < 0
-            ? new QualifiedName(token.Span, null, text.ToString())
-            : new QualifiedName(token.Span, text.Slice(0, colon).ToString(), text.Slice(colon + 1).ToString());
+            ? new QualifiedName(token.Span, null, NameCache.Intern(text))
+            : new QualifiedName(
+                token.Span,
+                NameCache.Intern(text.Slice(0, colon)),
+                NameCache.Intern(text.Slice(colon + 1))
+            );
     }
 
     // The value of a string literal: the quotes are dropped and a doubled quote stands for one.
