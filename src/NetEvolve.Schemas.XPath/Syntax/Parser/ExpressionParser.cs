@@ -95,8 +95,18 @@ internal ref partial struct ExpressionParser
     /// <exception cref="XPathException">The input is not a valid expression (XPST0003).</exception>
     public Expression ParseExpression()
     {
-        var expression = ParseExpr();
-        return _current.Kind == XPathTokenKind.EndOfInput ? expression : throw Unexpected();
+        // One parse owns the scratch list of the thread from here to the end, whether it succeeds or throws.
+        var scratch = _scratch = ParserScratch.Rent();
+        try
+        {
+            var expression = ParseExpr();
+            return _current.Kind == XPathTokenKind.EndOfInput ? expression : throw Unexpected();
+        }
+        finally
+        {
+            _scratch = null;
+            ParserScratch.Return(scratch);
+        }
     }
 
     // [2] Expr
