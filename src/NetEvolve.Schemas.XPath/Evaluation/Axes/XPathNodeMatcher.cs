@@ -101,6 +101,13 @@ internal readonly struct XPathNodeMatcher
         };
     }
 
+    /// <summary>Determines whether the namespace of an element row passes the test; the local name is not looked at.</summary>
+    /// <param name="tree">The tree the matcher is bound to.</param>
+    /// <param name="row">The row of an element.</param>
+    /// <returns><see langword="true"/> when the namespace matches.</returns>
+    public bool MatchesNamespace(XmlDocumentTree tree, int row) =>
+        _anyNamespace || tree.GetName(row).NamespaceUri == _namespace;
+
     private bool MatchesName(in XPathNode node) => MatchesName(node.Name());
 
     private bool MatchesName(in XmlName name) =>
