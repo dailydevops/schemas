@@ -1,52 +1,52 @@
 [
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayAppend",
-    "meanNs": 30667.8,
-    "allocatedBytes": 114788
+    "meanNs": 20574.2,
+    "allocatedBytes": 104665
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayConstruct",
-    "meanNs": 166.3,
+    "meanNs": 125.9,
     "allocatedBytes": 408
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayPositionalAccess",
-    "meanNs": 228383.4,
-    "allocatedBytes": 194023
+    "meanNs": 151434.0,
+    "allocatedBytes": 176913
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ArrayWildcardLookup",
-    "meanNs": 40512.1,
-    "allocatedBytes": 97073
+    "meanNs": 28045.0,
+    "allocatedBytes": 88512
   },
   {
     "name": "XPath3FunctionItemBenchmarks.ForEachLargeSequence",
-    "meanNs": 5343763.5,
+    "meanNs": 2687374.1,
     "allocatedBytes": 2728807
   },
   {
     "name": "XPath3FunctionItemBenchmarks.InlineFunctionCall",
-    "meanNs": 311.0,
+    "meanNs": 276.2,
     "allocatedBytes": 400
   },
   {
     "name": "XPath3FunctionItemBenchmarks.MapConstruct",
-    "meanNs": 1132.3,
+    "meanNs": 994.2,
     "allocatedBytes": 4040
   },
   {
     "name": "XPath3FunctionItemBenchmarks.MapGet",
-    "meanNs": 1205048.8,
+    "meanNs": 909678.3,
     "allocatedBytes": 1663352
   },
   {
     "name": "XPath3FunctionItemBenchmarks.MapLookup",
-    "meanNs": 1154437.4,
+    "meanNs": 876861.7,
     "allocatedBytes": 1751312
   },
   {
     "name": "XPath3FunctionItemBenchmarks.MapPutLarge",
-    "meanNs": 733312.9,
+    "meanNs": 621097.5,
     "allocatedBytes": 1554200
   },
   {
@@ -56,12 +56,12 @@
   },
   {
     "name": "XPath3FunctionItemBenchmarks.NamedFunctionReferenceCall",
-    "meanNs": 206.4,
+    "meanNs": 175.9,
     "allocatedBytes": 168
   },
   {
     "name": "XPath3FunctionItemBenchmarks.PartialApplicationCall",
-    "meanNs": 556.9,
+    "meanNs": 452.4,
     "allocatedBytes": 584
   }
 ]

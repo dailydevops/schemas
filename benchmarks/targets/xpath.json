@@ -1,127 +1,127 @@
 [
   {
     "name": "XPathAxisWalkBenchmarks.WalkDescendants",
-    "meanNs": 16092.4,
+    "meanNs": 10681.3,
     "allocatedBytes": 0,
     "baselineRatio": 0.67
   },
   {
     "name": "XPathBooleanBenchmarks.EvaluateBooleans",
-    "meanNs": 130000.0,
-    "allocatedBytes": 8660,
-    "baselineRatio": 11.12
+    "meanNs": 13304.3,
+    "allocatedBytes": 2431,
+    "baselineRatio": 1.87
   },
   {
     "name": "XPathBooleanBenchmarks.EvaluateThenReduce",
-    "meanNs": 140000.0,
-    "allocatedBytes": 13993,
-    "baselineRatio": 12.12
+    "meanNs": 72207.1,
+    "allocatedBytes": 11674,
+    "baselineRatio": 10.0
   },
   {
     "name": "XPathNotBooleanBenchmarks.EvaluateNotAndBoolean",
-    "meanNs": 4000.0,
+    "meanNs": 894.9,
     "allocatedBytes": 0
   },
   {
     "name": "XPathComparisonBenchmarks.EvaluateComparisons",
     "meanNs": 42327,
-    "allocatedBytes": 5834,
+    "allocatedBytes": 5680,
     "baselineRatio": 1.84
   },
   {
     "name": "XPathComparisonExtendedBenchmarks.EvaluateExtended",
-    "meanNs": 608565.0,
-    "allocatedBytes": 26101
+    "meanNs": 169719.4,
+    "allocatedBytes": 23799
   },
   {
     "name": "XPathCallArgumentBenchmarks.FourArguments",
-    "meanNs": 400.0,
+    "meanNs": 271.7,
     "allocatedBytes": 32
   },
   {
     "name": "XPathCallArgumentBenchmarks.OneArgument",
-    "meanNs": 100.0,
+    "meanNs": 69.9,
     "allocatedBytes": 0
   },
   {
     "name": "XPathCallArgumentBenchmarks.ThreeArguments",
-    "meanNs": 300.0,
+    "meanNs": 222.6,
     "allocatedBytes": 32
   },
   {
     "name": "XPathCallArgumentBenchmarks.TwoArguments",
-    "meanNs": 300.0,
+    "meanNs": 157.2,
     "allocatedBytes": 32
   },
   {
     "name": "XPathCastFoldBenchmarks.EvaluateFolded",
-    "meanNs": 15.3,
+    "meanNs": 13.7,
     "allocatedBytes": 0
   },
   {
     "name": "XPathCastFoldBenchmarks.EvaluateUnfolded",
-    "meanNs": 1746.8,
+    "meanNs": 698.9,
     "allocatedBytes": 88
   },
   {
     "name": "XPathCompileBenchmarks.CompileCompatible",
     "meanNs": 10665,
-    "allocatedBytes": 16967,
-    "baselineRatio": 3.06
+    "allocatedBytes": 11947,
+    "baselineRatio": 3.04
   },
   {
     "name": "XPathCompileExtendedBenchmarks.CompileExtended",
-    "meanNs": 22969.0,
-    "allocatedBytes": 15673
+    "meanNs": 10863.1,
+    "allocatedBytes": 11233
   },
   {
     "name": "XPathLexBenchmarks.LexExpressions",
-    "meanNs": 6166.0,
+    "meanNs": 3257.9,
     "allocatedBytes": 0
   },
   {
     "name": "XPathParseBenchmarks.ParseExpressions",
-    "meanNs": 26859.0,
-    "allocatedBytes": 17732
+    "meanNs": 10794.2,
+    "allocatedBytes": 10840
   },
   {
     "name": "XPathPredicateBenchmarks.EvaluatePredicates",
     "meanNs": 52800,
-    "allocatedBytes": 3362,
+    "allocatedBytes": 3273,
     "baselineRatio": 1.34
   },
   {
     "name": "XPathPositionalRangeBenchmarks.EvaluatePositionalRanges",
-    "meanNs": 5500.0,
+    "meanNs": 5267.0,
     "allocatedBytes": 768,
     "baselineRatio": 0.4
   },
   {
     "name": "XPathSequenceStreamBenchmarks.EvaluateSequenceStreams",
-    "meanNs": 1500.0,
+    "meanNs": 834.6,
     "allocatedBytes": 456
   },
   {
     "name": "XPathStringFunctionBenchmarks.LowerCase",
-    "meanNs": 12000.0,
+    "meanNs": 6040.7,
     "allocatedBytes": 800,
-    "baselineRatio": 3.84
+    "baselineRatio": 2.27
   },
   {
     "name": "XPathStringFunctionBenchmarks.Translate",
-    "meanNs": 15000.0,
+    "meanNs": 6928.0,
     "allocatedBytes": 800,
-    "baselineRatio": 4.19
+    "baselineRatio": 2.6
   },
   {
     "name": "XPathStringFunctionBenchmarks.UpperCase",
-    "meanNs": 14000.0,
+    "meanNs": 5986.5,
     "allocatedBytes": 720,
-    "baselineRatio": 3.79
+    "baselineRatio": 2.24
   },
   {
     "name": "XPathRegexBenchmarks.LiteralPatterns",
-    "meanNs": 8000.0,
+    "meanNs": 4650.7,
     "allocatedBytes": 472
   }
 ]
