@@ -32,9 +32,10 @@ public class ReaderFastLoopTests
         using var parser = new XmlParser(limits);
         var sink = new ScopeSink(new SpanInterningNameTable(limits.MaxDistinctNames));
         parser.Feed(xml.AsMemory(), true);
+        var before = XmlParser.FastConstructsOnThread;
         var status = parser.Pump(ref sink);
+        var fast = XmlParser.FastConstructsOnThread - before;
         var tokens = CoarseTokens(xml, limits);
-        var fast = parser.FastConstructs;
         await TestContext.Current!.OutputWriter.WriteLineAsync(
             $"{lines} lines: the fast loop took {fast} of {sink.InScope} constructs in its scope, {fast} of {tokens} coarse tokens.".AsMemory(),
             cancellationToken

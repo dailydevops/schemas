@@ -25,8 +25,15 @@ internal sealed partial class XmlParser
     private const byte NameStartChar = 2;
     private const byte NameChar = 4;
 
-    /// <summary>Gets the number of constructs that the fast loop took, the coverage counter of the tests.</summary>
-    internal long FastConstructs { get; private set; }
+    // Per thread rather than per parser, so that the counter adds nothing to the size of the parser.
+    [ThreadStatic]
+    private static long t_fastConstructs;
+
+    /// <summary>
+    /// Gets the number of constructs that the fast loop took on the current thread, the coverage counter of the tests: they
+    /// read it before and after a synchronous read.
+    /// </summary>
+    internal static long FastConstructsOnThread => t_fastConstructs;
 
     /// <summary>
     /// Gets the classes of U+0000 to U+007F for the fast loop: <see cref="TextChar"/> for a character that continues a text
@@ -293,7 +300,11 @@ internal sealed partial class XmlParser
             }
         }
 
-        FastConstructs += taken;
+        if (taken > 0)
+        {
+            t_fastConstructs += taken;
+        }
+
         return i;
     }
 
