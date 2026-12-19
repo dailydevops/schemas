@@ -859,6 +859,11 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Decimals
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Duration
 {
+    public static class BigTemporalDatatypes
+    {
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.AtomicDescriptor<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime> DateTime(NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdDateTimeKind kind, NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
+        public static NetEvolve.Schemas.Xml.Datatypes.Core.AtomicDescriptor<NetEvolve.Schemas.Xml.Datatypes.Duration.XsdBigDuration> Duration(NetEvolve.Schemas.Xml.Datatypes.Contracts.XsdVersion version) { }
+    }
     public enum DurationKind
     {
         Duration = 0,
@@ -1030,6 +1035,13 @@ namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Core
 }
 namespace NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered
 {
+    public sealed class BigExplicitTimezoneFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.IValueFacet<NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime>
+    {
+        public BigExplicitTimezoneFacet(NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.ExplicitTimezoneMode mode) { }
+        public NetEvolve.Schemas.Xml.Datatypes.Contracts.FacetKind Kind { get; }
+        public NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered.ExplicitTimezoneMode Mode { get; }
+        public bool IsSatisfiedBy(in NetEvolve.Schemas.Xml.Datatypes.DateTime.XsdBigDateTime value) { }
+    }
     public sealed class BinaryLengthFacet : NetEvolve.Schemas.Xml.Datatypes.Contracts.IFacet, NetEvolve.Schemas.Xml.Datatypes.Contracts.ILexicalFacet
     {
         public NetEvolve.Schemas.Xml.Datatypes.Binary.BinaryKind Encoding { get; }
