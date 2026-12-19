@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using static NetEvolve.Schemas.Schematron.Tests.Unit.Pipeline.PipelineFixture;
 
-/// <summary>An <c>xsl:accumulator</c> of a used package is a component (#2617): a public or final one is visible by its name, a private one is package-local (#2344).</summary>
+/// <summary>An <c>xsl:accumulator</c> of a used package is private to it (XSLT 3.0, 18.2.8): no using module reads or overrides it (#2344, #2617).</summary>
 public partial class XsltUsePackageTests
 {
     private static string AccumulatorOf(string step) =>
@@ -31,22 +31,24 @@ public partial class XsltUsePackageTests
             )
         );
 
-    private static string VisibleAccumulator(string visibility, string name = "c") =>
-        AccumulatorOf("5")
-            .Replace("name=\"c\"", $"name=\"{name}\" visibility=\"{visibility}\"", StringComparison.Ordinal);
+    private static string VisibleAccumulator(string visibility) =>
+        AccumulatorOf("5").Replace("name=\"c\"", $"name=\"c\" visibility=\"{visibility}\"", StringComparison.Ordinal);
 
     private const string Reads = "accumulator-after('c') = 5";
 
-    private const string ExposeC = "<xsl:expose component=\"accumulator\" names=\"c\" visibility=\"public\"/>";
-
     [Test]
+    [Arguments("private")]
     [Arguments("public")]
     [Arguments("final")]
-    public async Task ExportedAccumulator_IsReadableByTheUsingModule(string visibility) =>
-        await AssertPasses(Build(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator(visibility))));
+    public async Task AccumulatorOfAPackage_IsHiddenFromTheUsingModule_WhateverItsVisibility(string visibility)
+    {
+        var result = Validate(Build(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator(visibility))), "<a/>");
+
+        await Assert.That(result.Issues.Single().Constraint).IsEqualTo("XTDE3340");
+    }
 
     [Test]
-    public async Task ExportedAccumulator_IsStillReadableByThePackage() =>
+    public async Task AccumulatorOfAPackage_WithAVisibility_StaysReadableInsideThePackage() =>
         await AssertPasses(
             Build(
                 "f:pub(/) = 5",
@@ -56,98 +58,53 @@ public partial class XsltUsePackageTests
         );
 
     [Test]
-    public async Task PrivateAccumulator_StaysHiddenFromTheUsingModule()
+    [Arguments("accept")]
+    [Arguments("expose")]
+    public async Task ComponentAccumulator_OnAcceptOrExpose_IsRejected(string element)
     {
-        var result = Validate(Build(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator("private"))), "<a/>");
+        var selection = $"<xsl:{element} component=\"accumulator\" names=\"c\" visibility=\"public\"/>";
+        var (use, body) = element == "accept" ? (Use(Lib, "*", selection), "") : (Use(Lib), selection);
+        var failure = Fail(Reads, use, (Lib, "1.0", VisibleAccumulator("public") + body));
 
-        await Assert.That(result.Issues.Single().Constraint).IsEqualTo("XTDE3340");
+        await Assert.That(failure.Issues.Any(i => i.Code == SchematronDiagnosticCodes.AttributeInvalid)).IsTrue();
     }
 
     [Test]
-    public async Task AcceptHidden_HidesAnAccumulator()
+    public async Task ComponentWildcard_OnAccept_DoesNotExposeAnAccumulator()
     {
-        var accept = "<xsl:accept component=\"accumulator\" names=\"c\" visibility=\"hidden\"/>";
+        var accept = "<xsl:accept component=\"*\" names=\"*\" visibility=\"public\"/>";
         var result = Validate(Build(Reads, Use(Lib, "*", accept), (Lib, "1.0", VisibleAccumulator("public"))), "<a/>");
 
         await Assert.That(result.Issues.Single().Constraint).IsEqualTo("XTDE3340");
     }
 
     [Test]
-    public async Task ExposeOfAnAccumulator_ReExportsItFromTheUsingPackage() =>
-        await AssertPasses(
-            Build(
-                Reads,
-                Use("urn:pkg:outer"),
-                ("urn:pkg:inner", "1", VisibleAccumulator("public")),
-                ("urn:pkg:outer", "1", Use("urn:pkg:inner") + ExposeC)
-            )
+    public async Task AccumulatorInAnOverride_IsUnsupported()
+    {
+        var overrideOfC = "<xsl:override>" + AccumulatorOf("7") + "</xsl:override>";
+
+        await AssertFailsWith(
+            Fail(Reads, Use(Lib, "*", overrideOfC), (Lib, "1.0", VisibleAccumulator("public"))),
+            SchematronDiagnosticCodes.XsltUnsupported
         );
-
-    [Test]
-    public async Task ExposeOfAPrivateAccumulator_RaisesItToPublic() =>
-        await AssertPasses(Build(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator("private") + ExposeC)));
-
-    [Test]
-    public async Task PublicAccumulator_ClashingWithAnAccumulatorOfTheUsingModule_IsAnError()
-    {
-        var failure = Fail(Reads, Use(Lib) + AccumulatorOf("2"), (Lib, "1.0", VisibleAccumulator("public")));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
     }
 
     [Test]
-    public async Task AbstractAccumulator_IsNotSupported()
-    {
-        var failure = Fail(
-            Reads,
-            Use(Lib),
-            (Lib, "1.0", "<xsl:accumulator name=\"c\" initial-value=\"0\" visibility=\"abstract\"/>")
-        );
-
-        await Assert.That(failure.Issues.Single().Code).IsEqualTo(SchematronDiagnosticCodes.XsltUnsupported);
-    }
-
-    [Test]
-    public async Task AccumulatorWithAnInvalidVisibility_IsAnError()
-    {
-        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", VisibleAccumulator("hidden")));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
-    }
-
-    [Test]
-    public async Task AccumulatorOfAPackageWithoutAName_IsAnError()
-    {
-        var body = "<xsl:accumulator initial-value=\"0\" visibility=\"public\"/>";
-        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", body));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
-    }
-
-    [Test]
-    public async Task AccumulatorOfAPackage_DeclaredTwice_IsAnError()
-    {
-        var body = VisibleAccumulator("public") + VisibleAccumulator("public");
-        var failure = Fail(Reads, Use(Lib), (Lib, "1.0", body));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
-    }
-
-    [Test]
-    public async Task AccumulatorOfTheUsingModule_DeclaredBeforeThePackageIsUsed_ClashesToo()
-    {
-        var failure = Fail(Reads, AccumulatorOf("2") + Use(Lib), (Lib, "1.0", VisibleAccumulator("public")));
-
-        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
-    }
-
-    [Test]
-    public async Task PrivateAccumulator_OfTheSameNameAsOneOfTheUsingModule_DoesNotClash() =>
+    public async Task PublicAccumulator_OfTheSameNameAsOneOfTheUsingModule_DoesNotClash() =>
         await AssertPasses(
             Build(
                 "accumulator-after('c') = 2",
                 Use(Lib) + AccumulatorOf("2"),
-                (Lib, "1.0", VisibleAccumulator("private"))
+                (Lib, "1.0", VisibleAccumulator("public"))
             )
         );
+
+    [Test]
+    public async Task UseAccumulators_OfAModeOfTheUsingModule_DoesNotReachAPackageAccumulator()
+    {
+        var mode = "<xsl:mode use-accumulators=\"c\"/>";
+        var failure = Fail(Reads, Use(Lib) + mode, (Lib, "1.0", VisibleAccumulator("public")));
+
+        await Assert.That(failure.Issues.Count).IsGreaterThan(0);
+    }
 }

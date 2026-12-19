@@ -17,7 +17,4 @@ internal enum XsltComponentKind
 
     /// <summary>An <c>xsl:attribute-set</c>: a component that a using module reaches through <c>use-attribute-sets</c>; an override replaces all its declarations.</summary>
     AttributeSet,
-
-    /// <summary>An <c>xsl:accumulator</c>: a public or final one keeps its name in a using module, so <c>accumulator-before</c> and <c>accumulator-after</c> reach it.</summary>
-    Accumulator,
 }
