@@ -15,7 +15,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// <remarks>
 /// <para>
 /// Limitations: only the lexical form, the equality, and the order on the timeline are defined so far (#409); the addition of
-/// an <see cref="Duration.XsdBigDuration"/> (internal; #2400), the validation, and the XPath functions do not use this type. A fraction is still capped by the digit cap of
+/// an <see cref="Duration.XsdBigDuration"/> (internal; #2400), and the XPath functions do not use this type; the facets validate it through <see cref="Duration.BigTemporalDatatypes"/> (#2434). A fraction is still capped by the digit cap of
 /// <see cref="XsdDecimal"/> (DT0010), and it wins over a year beyond 17 digits.
 /// </para>
 /// <para>

@@ -16,7 +16,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 /// </summary>
 /// <remarks>
 /// Limitations: the lexical form, the equality, the partial order, and the addition to <see cref="XsdBigDateTime"/> are defined
-/// (#409, #2400; the order and the addition are internal so far); the validation and the XPath functions do not use this type. The day, hour, minute, and second components
+/// (#409, #2400; the order and the addition are internal so far); the facets validate it through <see cref="BigTemporalDatatypes"/> (#2434), and the XPath functions do not use it. The day, hour, minute, and second components
 /// keep their cap of 17 digits, and the second fraction keeps the digit cap of <see cref="XsdDecimal"/>. A form within the cap
 /// is parsed by <see cref="XsdDuration"/> without any further allocation.
 /// </remarks>
