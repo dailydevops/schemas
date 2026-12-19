@@ -1,0 +1,214 @@
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Numeric;
+
+using System.Globalization;
+using System.Numerics;
+using NetEvolve.Schemas.Xml.Datatypes.Contracts;
+using NetEvolve.Schemas.Xml.Datatypes.Core;
+using NetEvolve.Schemas.Xml.Datatypes.Facets.Ordered;
+using NetEvolve.Schemas.Xml.Datatypes.Numeric;
+
+/// <summary>Characterization of <see cref="XsdInteger"/> against <see cref="BigInteger"/> across the long boundary.</summary>
+public class XsdIntegerRepresentationTests
+{
+    private static readonly BigInteger[] Values =
+    [
+        BigInteger.Zero,
+        BigInteger.One,
+        BigInteger.MinusOne,
+        7,
+        -7,
+        int.MinValue,
+        int.MaxValue,
+        (BigInteger)int.MaxValue + 1,
+        (BigInteger)int.MinValue - 1,
+        uint.MaxValue,
+        (BigInteger)uint.MaxValue + 1,
+        long.MinValue,
+        long.MaxValue,
+        (BigInteger)long.MaxValue + 1,
+        (BigInteger)long.MinValue - 1,
+        (BigInteger)long.MaxValue - 1,
+        (BigInteger)long.MinValue + 1,
+        ulong.MaxValue,
+        (BigInteger)ulong.MaxValue + 1,
+        BigInteger.Pow(10, 18),
+        BigInteger.Pow(10, 18) - 1,
+        BigInteger.Pow(10, 19),
+        -BigInteger.Pow(10, 19),
+        BigInteger.Pow(10, 40),
+        -BigInteger.Pow(10, 40) - 3,
+    ];
+
+    private static string Text(BigInteger v) => v.ToString(CultureInfo.InvariantCulture);
+
+    private static IDatatypeDescriptor<XsdInteger> Integer(string name) =>
+        (IDatatypeDescriptor<XsdInteger>)BuiltInDatatypes.For(XsdVersion.V11).Get(name);
+
+    [Test]
+    public async Task Value_ToString_RoundTripsEveryBoundaryValue()
+    {
+        foreach (var v in Values)
+        {
+            var x = new XsdInteger(v);
+            await Assert.That(x.Value).IsEqualTo(v);
+            await Assert.That(x.ToString()).IsEqualTo(Text(v));
+            await Assert.That(XsdNumeric.ToCanonicalString(x)).IsEqualTo(Text(v));
+        }
+    }
+
+    [Test]
+    public async Task Parse_EveryBoundaryValue_EqualsConstructedValueWithEqualHash()
+    {
+        var integer = Integer("integer");
+        foreach (var v in Values)
+        {
+            foreach (
+                var lexical in new[]
+                {
+                    Text(v),
+                    (v.Sign < 0 ? "-" : "+") + "000" + BigInteger.Abs(v).ToString(CultureInfo.InvariantCulture),
+                }
+            )
+            {
+                var parsed = integer.Parse(lexical);
+                await Assert.That(parsed.Success).IsTrue();
+                var built = new XsdInteger(v);
+                await Assert.That(parsed.Value).IsEqualTo(built);
+                await Assert.That(parsed.Value == built).IsTrue();
+                await Assert.That(parsed.Value.GetHashCode()).IsEqualTo(built.GetHashCode());
+                await Assert.That(parsed.Value.Value).IsEqualTo(v);
+                await Assert.That(parsed.Value.Equals((object)built)).IsTrue();
+            }
+        }
+    }
+
+    [Test]
+    public async Task EqualsCompareToAndOperators_AllPairs_MatchBigInteger()
+    {
+        foreach (var a in Values)
+        {
+            foreach (var b in Values)
+            {
+                var x = new XsdInteger(a);
+                var y = new XsdInteger(b);
+                var expected = a.CompareTo(b);
+                await Assert.That(Math.Sign(x.CompareTo(y))).IsEqualTo(expected);
+                await Assert.That(x.Equals(y)).IsEqualTo(expected == 0);
+                await Assert.That(x == y).IsEqualTo(expected == 0);
+                await Assert.That(x != y).IsEqualTo(expected != 0);
+                await Assert.That(x < y).IsEqualTo(expected < 0);
+                await Assert.That(x <= y).IsEqualTo(expected <= 0);
+                await Assert.That(x > y).IsEqualTo(expected > 0);
+                await Assert.That(x >= y).IsEqualTo(expected >= 0);
+                if (expected == 0)
+                {
+                    await Assert.That(x.GetHashCode()).IsEqualTo(y.GetHashCode());
+                }
+            }
+        }
+    }
+
+    [Test]
+    public async Task Default_EqualsZero()
+    {
+        var zero = new XsdInteger(BigInteger.Zero);
+        await Assert.That(default(XsdInteger)).IsEqualTo(zero);
+        await Assert.That(default(XsdInteger).GetHashCode()).IsEqualTo(zero.GetHashCode());
+        await Assert.That(default(XsdInteger).ToString()).IsEqualTo("0");
+        await Assert.That(default(XsdInteger).Value).IsEqualTo(BigInteger.Zero);
+        await Assert.That(Integer("integer").Parse("-0").Value).IsEqualTo(zero);
+    }
+
+    [Test]
+    public async Task Equals_Object_RejectsOtherTypes()
+    {
+        await Assert.That(new XsdInteger(5).Equals((object)5)).IsFalse();
+        await Assert.That(new XsdInteger(5).Equals(null)).IsFalse();
+    }
+
+    [Test]
+    public async Task XsdValue_RoundTrip_EveryBoundaryValue()
+    {
+        foreach (var v in Values)
+        {
+            var x = new XsdInteger(v);
+            var value = XsdValue.From(x);
+            await Assert.That(value.Kind).IsEqualTo(XsdValueKind.Integer);
+            await Assert.That(value.TryGetInteger(out var back)).IsTrue();
+            await Assert.That(back).IsEqualTo(x);
+            await Assert.That(back.Value).IsEqualTo(v);
+        }
+
+        await Assert.That(XsdValue.From(1.5).TryGetInteger(out var none)).IsFalse();
+        await Assert.That(none).IsEqualTo(default(XsdInteger));
+    }
+
+    [Test]
+    [Arguments("long", "-9223372036854775808", "9223372036854775807")]
+    [Arguments("int", "-2147483648", "2147483647")]
+    [Arguments("short", "-32768", "32767")]
+    [Arguments("byte", "-128", "127")]
+    [Arguments("unsignedLong", "0", "18446744073709551615")]
+    [Arguments("unsignedInt", "0", "4294967295")]
+    [Arguments("unsignedShort", "0", "65535")]
+    [Arguments("unsignedByte", "0", "255")]
+    [Arguments("nonNegativeInteger", "0", "")]
+    [Arguments("positiveInteger", "1", "")]
+    [Arguments("nonPositiveInteger", "", "0")]
+    [Arguments("negativeInteger", "", "-1")]
+    [Arguments("integer", "", "")]
+    public async Task DerivedType_AcceptsExactlyItsRange_AtAndBeyondEdges(string name, string min, string max)
+    {
+        var descriptor = Integer(name);
+        BigInteger? lower = string.IsNullOrEmpty(min) ? null : BigInteger.Parse(min, CultureInfo.InvariantCulture);
+        BigInteger? upper = string.IsNullOrEmpty(max) ? null : BigInteger.Parse(max, CultureInfo.InvariantCulture);
+        var edges = new[] { lower, upper }.Where(e => e is not null).Select(e => e!.Value).ToArray();
+        foreach (var v in Values.Concat(edges).Concat(edges.Select(e => e - 1)).Concat(edges.Select(e => e + 1)))
+        {
+            var expected = (lower is null || v >= lower) && (upper is null || v <= upper);
+            var result = descriptor.Parse(Text(v));
+            await Assert.That(result.Success).IsEqualTo(expected);
+            if (expected)
+            {
+                await Assert.That(result.Value.Value).IsEqualTo(v);
+            }
+        }
+    }
+
+    [Test]
+    [Arguments(1, "9", true)]
+    [Arguments(1, "10", false)]
+    [Arguments(19, "-9223372036854775808", true)]
+    [Arguments(18, "-9223372036854775808", false)]
+    [Arguments(19, "9223372036854775807", true)]
+    [Arguments(20, "18446744073709551615", true)]
+    [Arguments(19, "18446744073709551615", false)]
+    [Arguments(1, "0", true)]
+    [Arguments(40, "10000000000000000000000000000000000000000", false)]
+    [Arguments(41, "10000000000000000000000000000000000000000", true)]
+    public async Task TotalDigitsFacet_CountsDigitsAcrossTheLongBoundary(int limit, string lexical, bool expected)
+    {
+        var value = Integer("integer").Parse(lexical).Value;
+        await Assert.That(new TotalDigitsFacet(limit).IsSatisfiedBy(value)).IsEqualTo(expected);
+    }
+
+    [Test]
+    public async Task IntegerBound_Satisfaction_MatchesBigIntegerForSmallAndBigBounds()
+    {
+        foreach (var bound in Values)
+        {
+            foreach (var kind in new[] { FacetKind.MinInclusive, FacetKind.MaxInclusive })
+            {
+                var facet = ConstructBound(kind, bound);
+                await Assert.That(facet.Value).IsEqualTo(new XsdInteger(bound));
+                foreach (var v in Values)
+                {
+                    var expected = kind == FacetKind.MinInclusive ? v >= bound : v <= bound;
+                    await Assert.That(facet.IsSatisfiedBy(new XsdInteger(v))).IsEqualTo(expected);
+                }
+            }
+        }
+    }
+
+    private static IntegerBound ConstructBound(FacetKind kind, BigInteger bound) => new(kind, bound);
+}

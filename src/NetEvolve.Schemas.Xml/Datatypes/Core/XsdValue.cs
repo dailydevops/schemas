@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xml.Datatypes.Core;
+﻿namespace NetEvolve.Schemas.Xml.Datatypes.Core;
 
 using System;
 using System.Numerics;
@@ -67,9 +67,7 @@ public readonly struct XsdValue : IEquatable<XsdValue>
     /// <param name="value">The value.</param>
     /// <returns>The tagged value, inline when it fits 64 bits.</returns>
     public static XsdValue From(XsdInteger value) =>
-        value.Value >= long.MinValue && value.Value <= long.MaxValue
-            ? new(XsdValueKind.Integer, (long)value.Value)
-            : new(XsdValueKind.Integer, payload: value);
+        value.TryGetInt64(out var small) ? new(XsdValueKind.Integer, small) : new(XsdValueKind.Integer, payload: value);
 
     /// <summary>Creates a decimal value.</summary>
     /// <param name="value">The value.</param>
@@ -152,7 +150,7 @@ public readonly struct XsdValue : IEquatable<XsdValue>
         value =
             _kind != XsdValueKind.Integer ? default
             : _payload is XsdInteger big ? big
-            : new XsdInteger(new BigInteger(_bits));
+            : new XsdInteger(_bits);
         return _kind == XsdValueKind.Integer;
     }
 
