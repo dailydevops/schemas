@@ -169,6 +169,49 @@ internal partial struct XmlTokenizer
     /// <summary>Gets a value indicating whether the XML declaration of the document declared version 1.1; chosen once, when the declaration token is produced. A document without a declaration is XML 1.0.</summary>
     internal readonly bool IsXml11 => _xml11;
 
+    /// <summary>
+    /// Gets a value indicating whether the fast loop of the parser (#2457) may read content from this state without the
+    /// tokenizer: coarse tokens, content mode, no resume hint, past the start and the byte order mark, XML 1.0, not replacement
+    /// text, no pending carriage return, no error.
+    /// </summary>
+    internal readonly bool AcceptsFastRun =>
+        _coarse
+        && _mode == Mode.Content
+        && _hint == 0
+        && _hintData == 0
+        && !_atStart
+        && !_bomPending
+        && !_xml11
+        && !_replacementText
+        && !_afterCr
+        && _diagnostic is null;
+
+    /// <summary>Gets the zero-based line of the next unconsumed character.</summary>
+    internal readonly int Line => _line;
+
+    /// <summary>Gets the zero-based column of the next unconsumed character.</summary>
+    internal readonly int Column => _column;
+
+    /// <summary>Gets the character offset of the next unconsumed character.</summary>
+    internal readonly long Offset => _offset;
+
+    /// <summary>
+    /// Leaves the state that <see cref="Next"/> leaves after the coarse token of a construct that the fast loop of the parser
+    /// consumed: the position after it and the position where it began. The other fields such a token touches are either
+    /// unchanged by it or set again at the start of the next call.
+    /// </summary>
+    /// <param name="line">The zero-based line after the construct.</param>
+    /// <param name="column">The zero-based column after the construct.</param>
+    /// <param name="offset">The character offset after the construct.</param>
+    /// <param name="tokenPosition">The position where the construct began.</param>
+    internal void SkipToken(int line, int column, long offset, XmlPosition tokenPosition)
+    {
+        _line = line;
+        _column = column;
+        _offset = offset;
+        _tokenPosition = tokenPosition;
+    }
+
     // Between the opening bracket of a start tag and its closing one.
     private readonly bool InTag =>
         _mode is Mode.TagBody or Mode.AfterAttributeName or Mode.BeforeAttributeValue or Mode.AttributeValue;

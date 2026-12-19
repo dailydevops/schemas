@@ -18,6 +18,32 @@ public class ReaderDifferentialXmlConfTests
     public async Task XmlConfFiles_ReadTheSameOnBothPaths(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var (cases, compared) = await CasesAsync(cancellationToken);
+
+        await Assert.That(compared).IsGreaterThan(3000);
+        await Assert.That(ReaderDifferentialTests.Divergent(cases)).IsEmpty();
+    }
+
+    /// <summary>Reports how many xmlconf files the differential test compares, so that a suite that failed to load cannot pass unnoticed.</summary>
+    [Test]
+    public async Task XmlConfFiles_ComparedByTheDifferentialTest_AreMoreThan3000(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var (cases, compared) = await CasesAsync(cancellationToken);
+        await TestContext.Current!.OutputWriter.WriteLineAsync(
+            $"The xmlconf differential test compares {compared} files in {cases.Count} cases.".AsMemory(),
+            cancellationToken
+        );
+
+        await Assert.That(compared).IsGreaterThan(3000);
+    }
+
+    // The cases of every xmlconf file, with the number of files that have at least one case.
+    private static async Task<(List<ReaderDifferentialTests.Case> Cases, int Compared)> CasesAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         _ = await XmlConfSuite.LoadSelectionAsync(cancellationToken);
         var root = XmlConfSuite.SuiteRoot;
         var access = DtdValidationOptions
@@ -28,8 +54,10 @@ public class ReaderDifferentialXmlConfTests
         var strict = new UTF8Encoding(false, true);
         var files = Directory.GetFiles(root, "*.xml", SearchOption.AllDirectories);
         var cases = new List<ReaderDifferentialTests.Case>();
+        var compared = 0;
         foreach (var path in files)
         {
+            var before = cases.Count;
             var label = Path.GetRelativePath(root, path);
             var bytes = await File.ReadAllBytesAsync(path, cancellationToken);
             var full = ReaderDifferentialTests
@@ -75,9 +103,10 @@ public class ReaderDifferentialXmlConfTests
             {
                 // Not UTF-8: the file is read as bytes only.
             }
+
+            compared += cases.Count > before ? 1 : 0;
         }
 
-        await Assert.That(files.Length).IsGreaterThan(3000);
-        await Assert.That(ReaderDifferentialTests.Divergent(cases)).IsEmpty();
+        return (cases, compared);
     }
 }

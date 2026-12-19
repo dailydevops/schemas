@@ -22,9 +22,23 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// </remarks>
 internal static class ReaderTranscript
 {
+    /// <summary>The seed of the random chunk sizes: both runs of a case see the same chunk edges.</summary>
+    private const int ChunkSeed = 2457;
+
+    /// <summary>Describes a chunk size of <see cref="Chars"/> and <see cref="Bytes"/> for a test label.</summary>
+    /// <param name="chunkSize">The chunk size.</param>
+    /// <returns>The description.</returns>
+    internal static string Chunking(int chunkSize) =>
+        chunkSize switch
+        {
+            0 => "whole",
+            < 0 => $"seeded random chunks up to {-chunkSize}",
+            _ => $"chunks of {chunkSize}",
+        };
+
     /// <summary>Reads characters; <paramref name="chunkSize"/> zero feeds the whole input at once.</summary>
     /// <param name="xml">The document.</param>
-    /// <param name="chunkSize">The number of characters per feed, zero for one feed.</param>
+    /// <param name="chunkSize">The number of characters per feed, zero for one feed, a negative value for feeds of a seeded random length from one to its magnitude.</param>
     /// <param name="options">The options, with the path under test chosen by <c>WithReferencePath</c>.</param>
     /// <returns>The transcript.</returns>
     internal static StringBuilder Chars(string xml, int chunkSize, XmlReaderOptions options)
@@ -47,13 +61,20 @@ internal static class ReaderTranscript
         try
         {
             var sink = new StructSink(recorder);
-            var step = chunkSize > 0 ? chunkSize : Math.Max(xml.Length, 1);
+#pragma warning disable CA5394 // Chunk edges for a test, not security.
+            var random = chunkSize < 0 ? new Random(ChunkSeed) : null;
             var status = XmlReadStatus.NeedMoreData;
-            for (var i = 0; status == XmlReadStatus.NeedMoreData && (i < xml.Length || i == 0); i += step)
+            for (var i = 0; status == XmlReadStatus.NeedMoreData && (i < xml.Length || i == 0); )
             {
+                var step =
+                    random is not null ? random.Next(1, 1 - chunkSize)
+                    : chunkSize > 0 ? chunkSize
+                    : Math.Max(xml.Length, 1);
+#pragma warning restore CA5394
                 var length = Math.Min(step, xml.Length - i);
                 parser.Feed(xml.AsMemory(i, length), i + length >= xml.Length);
                 status = parser.Pump(ref sink);
+                i += step;
             }
 
             recorder.End(status, parser.Diagnostic);
@@ -70,7 +91,7 @@ internal static class ReaderTranscript
 
     /// <summary>Reads bytes; <paramref name="chunkSize"/> zero reads the whole input, any other value is the buffer size of the stream reader.</summary>
     /// <param name="bytes">The document.</param>
-    /// <param name="chunkSize">The buffer size of the stream reader, zero for the in-memory reader.</param>
+    /// <param name="chunkSize">The buffer size of the stream reader, zero for the in-memory reader; a negative value is the buffer size of a stream reader whose stream returns reads of a seeded random length from one byte to its magnitude, so the chunk edges move.</param>
     /// <param name="options">The options, with the path under test chosen by <c>WithReferencePath</c>.</param>
     /// <returns>The transcript.</returns>
     internal static StringBuilder Bytes(byte[] bytes, int chunkSize, XmlReaderOptions options)
@@ -87,8 +108,9 @@ internal static class ReaderTranscript
             }
             else
             {
-                using var stream = new MemoryStream(bytes, writable: false);
-                using var reader = new XmlStreamReader<Recorder>(stream, recorder, options, chunkSize);
+                using var stream =
+                    chunkSize < 0 ? new RandomReadStream(bytes, ChunkSeed) : new MemoryStream(bytes, writable: false);
+                using var reader = new XmlStreamReader<Recorder>(stream, recorder, options, Math.Abs(chunkSize));
                 recorder.Position = () => reader.Position;
                 recorder.TokenStart = () => reader.TokenStart;
                 recorder.End(reader.Read(), reader.Diagnostic);
@@ -234,6 +256,20 @@ internal static class ReaderTranscript
 
         // What the sink sees when it asks the reader during the callback.
         private void Where() => At(TokenStart!()).At(Position!());
+    }
+
+    // A stream whose reads return a seeded random number of bytes, so the stream reader meets the chunk edges at other places.
+    private sealed class RandomReadStream(byte[] bytes, int seed) : MemoryStream(bytes, writable: false)
+    {
+#pragma warning disable CA5394 // Chunk edges for a test, not security.
+        private readonly Random _random = new(seed);
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            base.Read(buffer, offset, count > 0 ? _random.Next(1, count + 1) : 0);
+
+        public override int Read(Span<byte> buffer) =>
+            base.Read(buffer.Slice(0, buffer.IsEmpty ? 0 : _random.Next(1, buffer.Length + 1)));
+#pragma warning restore CA5394
     }
 
     // The parser is generic over the sink: a struct sink takes the other instantiation of the pump.

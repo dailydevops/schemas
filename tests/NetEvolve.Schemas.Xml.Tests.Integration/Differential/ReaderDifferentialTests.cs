@@ -8,16 +8,17 @@ using NetEvolve.Schemas.Xml.Contracts;
 /// <summary>
 /// Differential harness of the reader (#2457): every input is read twice with the same chunking, once held on the reference
 /// path (<c>WithReferencePath(true)</c>) and once on the path the reader takes by default, and the two transcripts
-/// (<see cref="ReaderTranscript"/>) must be equal. Until a second path exists both runs take the token path, so the tests
-/// pin the seam and the matrix; a fast path is then checked by them without a stored expectation.
+/// (<see cref="ReaderTranscript"/>) must be equal. The default path runs the fast loop of the parser next to the token path,
+/// so the fast loop is checked against the token path without a stored expectation.
 /// </summary>
 /// <remarks>
 /// The matrix: the three reader benchmark documents (rebuilt here by the rules of the benchmark project, which the tests do
 /// not reference) with LF, CRLF, and CR line ends, every truncation and single character or byte replacement of the small
 /// document and of a one-line invoice, sampled ones of the invoice, and tiny limits of every kind (the xmlconf files are in
 /// <see cref="ReaderDifferentialXmlConfTests"/>); each as
-/// characters, UTF-8, and UTF-16, fed in chunks of 1, 2, 3, 7, and 64 and whole. Not in parallel with other tests: the
-/// hostile corpus next to it measures processor time of the process.
+/// characters, UTF-8, and UTF-16, fed in chunks of 1, 2, 3, 7, and 64 and whole; the benchmark documents and the extra
+/// constructs also in chunks of 1000 and of seeded random lengths. Not in parallel with other tests: the hostile corpus next
+/// to it measures processor time of the process.
 /// </remarks>
 [NotInParallel]
 public class ReaderDifferentialTests
@@ -26,6 +27,9 @@ public class ReaderDifferentialTests
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<note id=\"n1\"><to>Example</to><body>Hello &amp; welcome</body></note>\n";
 
     internal static readonly int[] ChunkSizes = [1, 2, 3, 7, 64, 0];
+
+    // Fixed and moving chunk edges (a negative size is a seeded random length up to its magnitude, see ReaderTranscript).
+    private static readonly int[] MixedChunkSizes = [1, 2, 3, 7, 64, 1000, -7, -64, -1000, 0];
 
     private static readonly string[] LineEnds = ["\n", "\r\n", "\r"];
 
@@ -114,30 +118,36 @@ public class ReaderDifferentialTests
             foreach (var options in new[] { Plain, WithDoctype })
             {
                 cases.AddRange(
-                    Inputs($"small {name}", Small.Replace("\n", lineEnd, StringComparison.Ordinal), options)
+                    Inputs(
+                        $"small {name}",
+                        Small.Replace("\n", lineEnd, StringComparison.Ordinal),
+                        options,
+                        MixedChunkSizes
+                    )
                 );
-                cases.AddRange(Inputs($"invoice {name}", BuildInvoice(200, lineEnd), options));
+                cases.AddRange(Inputs($"invoice {name}", BuildInvoice(200, lineEnd), options, MixedChunkSizes));
             }
         }
 
-        cases.AddRange(Inputs("indented", Indented, Plain));
+        cases.AddRange(Inputs("indented", Indented, Plain, MixedChunkSizes));
         foreach (var document in Extras)
         {
-            cases.AddRange(Inputs("extra " + document, document, Plain));
-            cases.AddRange(Inputs("extra with doctype " + document, document, WithDoctype));
+            cases.AddRange(Inputs("extra " + document, document, Plain, MixedChunkSizes));
+            cases.AddRange(Inputs("extra with doctype " + document, document, WithDoctype, MixedChunkSizes));
         }
 
         await Assert.That(Divergent(cases)).IsEmpty();
     }
 
-    // 2.5 MB per run: only whole and in chunks of 64, and one run at a time because a transcript is about 30 MB.
+    // 2.5 MB per run: only whole, in chunks of 64, and in seeded random chunks up to 1000, and one run at a time because a
+    // transcript is about 30 MB.
     [Test]
     public async Task LargeDocument_WithEveryLineEnd_ReadsTheSameOnBothPaths()
     {
         var cases = new List<Case>();
         foreach (var lineEnd in LineEnds)
         {
-            cases.AddRange(Inputs("large", BuildInvoice(20_000, lineEnd), Plain, [64, 0]));
+            cases.AddRange(Inputs("large", BuildInvoice(20_000, lineEnd), Plain, [64, -1000, 0]));
         }
 
         await Assert.That(Divergent(cases, 1)).IsEmpty();
@@ -259,7 +269,7 @@ public class ReaderDifferentialTests
         int[] chunkSizes
     ) =>
         chunkSizes.Select(size => new Case(
-            $"{label}, chars, chunks of {size}",
+            $"{label}, chars, {ReaderTranscript.Chunking(size)}",
             o => ReaderTranscript.Chars(xml(), size, o),
             options
         ));
@@ -278,7 +288,7 @@ public class ReaderDifferentialTests
         int[] chunkSizes
     ) =>
         chunkSizes.Select(size => new Case(
-            $"{label}, bytes, chunks of {size}",
+            $"{label}, bytes, {ReaderTranscript.Chunking(size)}",
             o => ReaderTranscript.Bytes(bytes(), size, o),
             options
         ));
@@ -370,7 +380,7 @@ public class ReaderDifferentialTests
     }
 
     // The invoice of the reader benchmarks (ReaderBenchmarkInput.BuildInvoice): 200 lines for Invoice, 20,000 for Large.
-    private static string BuildInvoice(int lines, string lineEnd)
+    internal static string BuildInvoice(int lines, string lineEnd)
     {
         var sb = new StringBuilder(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<invoice xmlns=\"http://example.org/billing\">\n"

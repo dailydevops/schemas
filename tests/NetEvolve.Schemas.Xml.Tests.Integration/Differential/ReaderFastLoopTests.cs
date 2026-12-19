@@ -1,0 +1,121 @@
+namespace NetEvolve.Schemas.Xml.Tests.Integration.Differential;
+
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Reader.Core;
+using NetEvolve.Schemas.Xml.Text.CharClasses;
+using NetEvolve.Schemas.Xml.Text.NameTable;
+
+/// <summary>
+/// Checks of the fast loop of the parser (#2457) that the differential harness cannot make: that it is used at all, and that
+/// its character classes agree with <see cref="XmlCharClass"/>.
+/// </summary>
+public class ReaderFastLoopTests
+{
+    /// <summary>
+    /// On the benchmark documents, read whole, the fast loop takes at least 95 percent of the constructs in its scope: text
+    /// runs, line breaks, start tags without attributes, and end tags (every end tag of these documents is <c>&lt;/name&gt;</c>).
+    /// Without this check the fast loop could silently stop being used while the differential tests stay green.
+    /// </summary>
+    /// <param name="lines">The invoice lines: 200 for Invoice, 20,000 for Large.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [Test]
+    [Arguments(200)]
+    [Arguments(20_000)]
+    public async Task BenchmarkDocument_ReadWhole_HasAtLeast95PercentOfItsScopeOnTheFastLoop(
+        int lines,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var xml = ReaderDifferentialTests.BuildInvoice(lines, "\n");
+        var limits = XmlReaderLimits.Default;
+        using var parser = new XmlParser(limits);
+        var sink = new ScopeSink(new SpanInterningNameTable(limits.MaxDistinctNames));
+        parser.Feed(xml.AsMemory(), true);
+        var before = XmlParser.FastConstructsOnThread;
+        var status = parser.Pump(ref sink);
+        var fast = XmlParser.FastConstructsOnThread - before;
+        var tokens = CoarseTokens(xml, limits);
+        await TestContext.Current!.OutputWriter.WriteLineAsync(
+            $"{lines} lines: the fast loop took {fast} of {sink.InScope} constructs in its scope, {fast} of {tokens} coarse tokens.".AsMemory(),
+            cancellationToken
+        );
+
+        await Assert.That(status).IsEqualTo(XmlReadStatus.Completed);
+        await Assert.That(fast).IsLessThanOrEqualTo(sink.InScope);
+        await Assert.That(fast * 100).IsGreaterThanOrEqualTo(sink.InScope * 95);
+    }
+
+    /// <summary>Every entry of the class table of the fast loop follows from <see cref="XmlCharClass"/>.</summary>
+    [Test]
+    public async Task FastClasses_OfEveryAsciiCharacter_FollowTheCharacterClasses()
+    {
+        await Assert.That(XmlParser.FastClasses.Length).IsEqualTo(0x80);
+        await Assert.That(Mismatches()).IsEmpty();
+
+        static List<int> Mismatches()
+        {
+            var mismatches = new List<int>();
+            for (var c = '\0'; c < 0x80; c++)
+            {
+                var text = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\n' or '\r' or ']');
+                var expected =
+                    (text ? 1 : 0) | (XmlCharClass.IsNameStartChar(c) ? 2 : 0) | (XmlCharClass.IsNameChar(c) ? 4 : 0);
+                if (XmlParser.FastClasses[c] != expected)
+                {
+                    mismatches.Add(c);
+                }
+            }
+
+            return mismatches;
+        }
+    }
+
+    // The number of tokens of the token path for the whole document.
+    private static int CoarseTokens(string xml, XmlReaderLimits limits)
+    {
+        var tokenizer = new XmlTokenizer(limits, false, false, coarseTokens: true);
+        var input = xml.AsSpan();
+        var count = 0;
+        while (tokenizer.Next(input, true, out _, out var consumed) == XmlTokenStatus.Token)
+        {
+            input = input.Slice(consumed);
+            count++;
+        }
+
+        return count;
+    }
+
+    // Counts the events of the constructs in the scope of the fast loop; the events do not depend on the path.
+    private sealed class ScopeSink(XmlNameTable names) : IXmlSink
+    {
+        private bool _plainStartTag;
+
+        internal long InScope { get; private set; }
+
+        public XmlNameTable Names { get; } = names;
+
+        public void StartDocument(in XmlDeclaration declaration) { }
+
+        public void EndDocument() { }
+
+        public void StartElement(XmlName name, XmlPosition position) => _plainStartTag = true;
+
+        public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) => _plainStartTag = false;
+
+        public void Attribute(XmlName name, ReadOnlySpan<char> value) => _plainStartTag = false;
+
+        public void EndAttributes() => InScope += _plainStartTag ? 1 : 0;
+
+        public void EndElement(XmlName name) => InScope++;
+
+        public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
+            InScope += kind is XmlTextKind.Text or XmlTextKind.LineBreak ? 1 : 0;
+
+        public void Comment(ReadOnlySpan<char> text) { }
+
+        public void ProcessingInstruction(XmlSymbol target, ReadOnlySpan<char> data) { }
+
+        public void Doctype(in XmlDoctypeInfo doctype) { }
+    }
+}
