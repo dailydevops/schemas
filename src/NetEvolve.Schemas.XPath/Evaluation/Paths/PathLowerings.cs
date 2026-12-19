@@ -32,7 +32,12 @@ internal static class PathLowerings
 
         registry.Register<PathExpression>(static (node, context) => LowerPath(node, context));
         registry.Register<AxisStep>(
-            static (node, context) => new PathNode(PathRoot.Relative, [LowerAxisStep(node, context)], node.Location)
+            static (node, context) =>
+                new PathNode(
+                    PathRoot.Relative,
+                    new AxisPathStep[] { LowerAxisStep(node.Axis, node.Test, node.Predicates, context) },
+                    node.Location
+                )
         );
         registry.Register<FilterExpression>(
             static (node, context) =>
@@ -51,41 +56,55 @@ internal static class PathLowerings
         // written once into an array of the upper bound and shrunk only when look-ahead merged steps.
         var offset = node.Root == PathRoot.RootDescendants ? 1 : 0;
         var count = node.Steps.Count + offset;
-        var steps = new PathStep[count];
+
+        // An array of axis steps (array covariance) while every step is one, so the node uses it as its direct walk and copies nothing.
+        PathStep[] steps = new AxisPathStep[count];
         var written = 0;
         for (var i = 0; i < count; i++)
         {
             if (IsDescendantAttribute(node, offset, i, context, out var attributeTest))
             {
-                steps[written++] = new DescendantAttributeStep(attributeTest);
+                Store(ref steps, written++, new DescendantAttributeStep(attributeTest));
                 i++;
             }
             else if (IsDescendantUnion(node, offset, i, context, out var union))
             {
-                steps[written++] = new ExpressionPathStep(context.Lower(union), isContextItem: false);
+                Store(ref steps, written++, new ExpressionPathStep(context.Lower(union), isContextItem: false));
                 i++;
             }
             else if (IsDescendantShortcut(node, offset, i, context))
             {
                 var child = (AxisStep)StepAt(node, offset, i + 1);
-                steps[written++] = LowerAxisStep(
-                    new AxisStep(child.Location, Axis.Descendant, child.Test, child.Predicates),
-                    context
-                );
+                steps[written++] = LowerAxisStep(Axis.Descendant, child.Test, child.Predicates, context);
                 i++;
             }
             else
             {
-                steps[written++] = LowerStep(StepAt(node, offset, i), context);
+                Store(ref steps, written++, LowerStep(StepAt(node, offset, i), context));
             }
         }
 
         if (written < count)
         {
-            Array.Resize(ref steps, written);
+            var shrunk = steps is AxisPathStep[] ? new AxisPathStep[written] : new PathStep[written];
+            Array.Copy(steps, shrunk, written);
+            steps = shrunk;
         }
 
         return new PathNode(node.Root, steps, node.Location);
+    }
+
+    // Stores a step; the first step that is not an axis step turns the array of axis steps into an array of steps.
+    private static void Store(ref PathStep[] steps, int index, PathStep step)
+    {
+        if (step is not AxisPathStep && steps is AxisPathStep[])
+        {
+            var widened = new PathStep[steps.Length];
+            Array.Copy(steps, widened, index);
+            steps = widened;
+        }
+
+        steps[index] = step;
     }
 
     // The step at a virtual index: the synthetic descendant-or-self::node() step of a RootDescendants path, then the syntax steps.
@@ -205,28 +224,33 @@ internal static class PathLowerings
     private static PathStep LowerStep(Expression step, LoweringContext context) =>
         step switch
         {
-            AxisStep axisStep => LowerAxisStep(axisStep, context),
+            AxisStep axisStep => LowerAxisStep(axisStep.Axis, axisStep.Test, axisStep.Predicates, context),
             _ => new ExpressionPathStep(context.Lower(step), step is ContextItemExpression),
         };
 
-    private static AxisPathStep LowerAxisStep(AxisStep step, LoweringContext context)
+    private static AxisPathStep LowerAxisStep(
+        Axis axis,
+        NodeTest nodeTest,
+        IReadOnlyList<Expression> predicates,
+        LoweringContext context
+    )
     {
-        var location = step.Test.Location;
+        var location = nodeTest.Location;
 
         ItemTypeMatcher? typed = null;
-        if (!XPathNodeTest.TryFromSyntax(step.Test, step.Axis, context.StaticContext, out var test))
+        if (!XPathNodeTest.TryFromSyntax(nodeTest, axis, context.StaticContext, out var test))
         {
             // A kind test that carries a type name, or names a schema declaration: the item type matcher knows both.
             test = XPathNodeTest.AnyNode;
-            typed = ItemTypeMatcher.Bind(new KindItemType(location, (KindTest)step.Test), context.StaticContext);
+            typed = ItemTypeMatcher.Bind(new KindItemType(location, (KindTest)nodeTest), context.StaticContext);
         }
 
-        return new AxisPathStep(step.Axis, test, typed, LowerPredicates(step.Predicates, context))
+        return new AxisPathStep(axis, test, typed, LowerPredicates(predicates, context))
         {
             NonPositional =
-                step.Predicates.Count > 0
+                predicates.Count > 0
                 && NonPositionalPredicates.All(
-                    step.Predicates,
+                    predicates,
                     context.StaticContext.DefaultFunctionNamespace,
                     XPathStaticContext.Default.DefaultFunctionNamespace,
                     context.MaxRecursionDepth

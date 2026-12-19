@@ -28,6 +28,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
 
     private const XPathOrderProperties Kept = XPathOrderProperties.Single | XPathOrderProperties.NonNested;
 
+    // The requirements of paths of up to eight steps that need no ordering; never written after creation.
+    private static readonly XPathOrderRequirement[][] NoRequirements = CreateNoRequirements();
+
     private readonly PathRoot _root;
     private readonly PathStep[] _steps;
     private readonly XPathOrderRequirement[] _requirements;
@@ -65,7 +68,9 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
         var last = steps.Length - 1;
         _stopsAtFirst = last >= 0 && steps[last].CanLimit && _requirements[last] == XPathOrderRequirement.None;
         _direct = CreateDirect(steps, _requirements);
-        _existence = CreateDirect(steps, null);
+
+        // Plain steps that need no ordering are filterable too, so one array serves both walks.
+        _existence = _direct ?? CreateDirect(steps, null);
     }
 
     /// <summary>Gets the number of result nodes that is enough, zero when the path delivers every node.</summary>
@@ -264,7 +269,6 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             return null;
         }
 
-        var direct = new AxisPathStep[steps.Length];
         for (var i = 0; i < steps.Length; i++)
         {
             if (
@@ -278,8 +282,18 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
             {
                 return null;
             }
+        }
 
-            direct[i] = step;
+        // The lowering allocates the steps of a path of axis steps as an array of axis steps (array covariance), which is then its own direct walk.
+        if (steps is AxisPathStep[] typed)
+        {
+            return typed;
+        }
+
+        var direct = new AxisPathStep[steps.Length];
+        for (var i = 0; i < steps.Length; i++)
+        {
+            direct[i] = (AxisPathStep)steps[i];
         }
 
         return direct;
@@ -383,22 +397,44 @@ internal sealed class PathNode : ExecutableNode, IOrderedNodeSequence, IItemList
     }
 
     // The properties start from one node: the context item, or the root.
+    private static XPathOrderRequirement[][] CreateNoRequirements()
+    {
+        var arrays = new XPathOrderRequirement[9][];
+        for (var i = 0; i < arrays.Length; i++)
+        {
+            arrays[i] = new XPathOrderRequirement[i];
+        }
+
+        return arrays;
+    }
+
     private static XPathOrderRequirement[] Analyze(PathStep[] steps)
     {
-        var requirements = new XPathOrderRequirement[steps.Length];
+        // The array of the path is allocated at the first step that needs something; a path that needs nothing, the common case, shares
+        // one immutable array per length.
+        XPathOrderRequirement[]? requirements = null;
         var properties = XPathOrderAnalysis.SingleNode;
         for (var i = 0; i < steps.Length; i++)
         {
             var composed = steps[i].Compose(properties);
             var requirement = XPathOrderAnalysis.GetRequirement(composed);
-            requirements[i] = requirement;
+            if (requirement != XPathOrderRequirement.None)
+            {
+                (requirements ??= new XPathOrderRequirement[steps.Length])[i] = requirement;
+            }
+
             properties =
                 requirement == XPathOrderRequirement.None
                     ? composed
                     : (composed & Kept) | XPathOrderProperties.Ordered | XPathOrderProperties.DuplicateFree;
         }
 
-        return requirements;
+        return requirements
+            ?? (
+                steps.Length < NoRequirements.Length
+                    ? NoRequirements[steps.Length]
+                    : new XPathOrderRequirement[steps.Length]
+            );
     }
 
     // fn:root(.) treat as document-node() (XPath 2.0, 3.2, leading slash).

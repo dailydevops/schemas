@@ -56,6 +56,12 @@ internal static class XPathEngine
         | XPathHostRequirements.DecimalFormats
         | XPathHostRequirements.Keys;
 
+    // The nodes of position(), last(), true(), and false() have no state, so every expression shares one of each.
+    private static readonly FocusPositionNode PositionNode = new();
+    private static readonly FocusSizeNode SizeNode = new();
+    private static readonly ConstantNode TrueNode = new(XdmSequence.Create(XdmItem.FromBoolean(true)));
+    private static readonly ConstantNode FalseNode = new(XdmSequence.Create(XdmItem.FromBoolean(false)));
+
     private static readonly ArithmeticOperatorTable Arithmetic = CreateArithmetic();
     internal static readonly ComparisonOperatorTable Comparison = CreateComparison(binaryOrdering: true);
 
@@ -217,13 +223,13 @@ internal static class XPathEngine
         switch (function)
         {
             case PositionFunction when arity == 0:
-                return new FocusPositionNode();
+                return PositionNode;
             case LastFunction when arity == 0:
-                return new FocusSizeNode();
+                return SizeNode;
             case TrueFunction when arity == 0:
-                return new ConstantNode(XdmSequence.Create(XdmItem.FromBoolean(true)));
+                return TrueNode;
             case FalseFunction when arity == 0:
-                return new ConstantNode(XdmSequence.Create(XdmItem.FromBoolean(false)));
+                return FalseNode;
         }
 
         // A constructor function resolves the prefix of a lexical QName against the static context, as cast as does (#644).
