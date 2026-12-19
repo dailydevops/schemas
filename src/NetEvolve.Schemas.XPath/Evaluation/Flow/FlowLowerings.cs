@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Evaluation.Flow;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.Xml.Datatypes.Decimals.Arithmetic;
@@ -38,10 +39,14 @@ internal static class FlowLowerings
     {
         ArgumentNullException.ThrowIfNull(registry);
 
-        registry.Register<IntegerLiteral>(static (node, _) => Constant(ParseInteger(node)));
+        registry.Register<IntegerLiteral>(
+            static (node, _) => SmallInteger(node.Lexeme) ?? Constant(ParseInteger(node))
+        );
         registry.Register<DecimalLiteral>(static (node, _) => Constant(ParseDecimal(node)));
         registry.Register<DoubleLiteral>(static (node, _) => Constant(ParseDouble(node)));
-        registry.Register<StringLiteral>(static (node, _) => Constant(XdmItem.FromString(node.Value)));
+        registry.Register<StringLiteral>(
+            static (node, _) => node.Value.Length == 0 ? EmptyString : Constant(XdmItem.FromString(node.Value))
+        );
         registry.Register<ParenthesizedExpression>(
             static (node, context) =>
                 node.Inner is null ? new ConstantNode(XdmSequence.Empty) : context.Lower(node.Inner)
@@ -72,6 +77,35 @@ internal static class FlowLowerings
     }
 
     private static ConstantNode Constant(in XdmItem item) => new(XdmSequence.Create(item));
+
+    // The constants of the small integers (the numbers of a position or a comparison) and of the empty string are shared: a constant has no
+    // state, and an entry is created on first use, by whichever thread comes first.
+    private static readonly ConstantNode?[] SmallIntegers = new ConstantNode?[100];
+    private static readonly ConstantNode EmptyString = Constant(XdmItem.FromString(string.Empty));
+
+    // The constant of an integer literal of one or two digits, null for any other lexeme.
+    private static ConstantNode? SmallInteger(string lexeme)
+    {
+        if (lexeme.Length is 0 or > 2)
+        {
+            return null;
+        }
+
+        var value = 0;
+        foreach (var digit in lexeme)
+        {
+            if (digit is < '0' or > '9')
+            {
+                return null;
+            }
+
+            value = (value * 10) + (digit - '0');
+        }
+
+        return Volatile.Read(ref SmallIntegers[value])
+            ?? Interlocked.CompareExchange(ref SmallIntegers[value], Constant(XdmItem.FromInteger(value)), null)
+            ?? SmallIntegers[value];
+    }
 
     private static XdmItem ParseInteger(IntegerLiteral node)
     {
