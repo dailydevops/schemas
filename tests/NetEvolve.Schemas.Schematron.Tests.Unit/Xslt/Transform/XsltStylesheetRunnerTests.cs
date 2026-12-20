@@ -1081,10 +1081,10 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
-    public async Task SerializationParams_UsedCharacterMapsAreFollowedOnceAndTheOwnCharactersWin()
+    public async Task SerializationParams_UsedCharacterMapsAreFollowedAndTheOwnCharactersWin()
     {
         var text = SerializedBody(
-            "<xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\" use-character-maps=\"n m\"><xsl:output-character character=\"-\" string=\"(h)\"/></xsl:character-map><xsl:character-map name=\"n\" use-character-maps=\"m\"><xsl:output-character character=\"*\" string=\"(s)\"/><xsl:output-character character=\"-\" string=\"(old)\"/></xsl:character-map><xsl:template name=\"main\"><out>a-b*c</out></xsl:template>",
+            "<xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\" use-character-maps=\"n\"><xsl:output-character character=\"-\" string=\"(h)\"/></xsl:character-map><xsl:character-map name=\"n\"><xsl:output-character character=\"*\" string=\"(s)\"/><xsl:output-character character=\"-\" string=\"(old)\"/></xsl:character-map><xsl:template name=\"main\"><out>a-b*c</out></xsl:template>",
             "omit-xml-declaration",
             XdmSequence.Create(XdmItem.FromBoolean(true))
         );
@@ -1151,11 +1151,11 @@ public class XsltStylesheetRunnerTests
     }
 
     [Test]
-    public async Task DeliveryFormat_Serialized_LaterXslOutputOverridesAndNamedOutputIsIgnored() =>
+    public async Task DeliveryFormat_Serialized_XslOutputDeclarationsAreMergedAndNamedOutputIsLeftToResultDocument() =>
         await Assert
             .That(
                 Serialized(
-                    "<xsl:output method=\"text\"/><xsl:output name=\"other\" method=\"xml\"/><xsl:output method=\"xml\" omit-xml-declaration=\"yes\"/>"
+                    "<xsl:output method=\"xml\"/><xsl:output name=\"other\" method=\"text\"/><xsl:output omit-xml-declaration=\"yes\"/>"
                 )
             )
             .IsEqualTo("<r>x</r>");

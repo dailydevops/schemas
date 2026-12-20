@@ -25,6 +25,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 using NetEvolve.Schemas.Schematron.Xslt.Modules;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Schematron.Xslt.Templates;
 using NetEvolve.Schemas.Schematron.Xslt.UsedPackages;
 using NetEvolve.Schemas.Schematron.Xslt.Whitespace;
@@ -65,10 +66,13 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </para>
 /// <para>
 /// The delivery format <c>serialized</c> writes the result document with the unnamed <c>xsl:output</c> declarations of the principal
-/// stylesheet module (a later declaration overrides the attributes of an earlier one; the default is the xml method with an XML declaration).
-/// Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive), <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> take
-/// effect, as for <c>fn:serialize</c>; the named declarations, the declarations of imported or included modules, and the character maps are not
-/// applied; the entries of the <c>serialization-params</c> map override the declarations. Limitations:
+/// stylesheet module and of the modules it includes or imports, merged by import precedence (a conflict at one precedence is XTSE1560; the default
+/// is the xml method with an XML declaration). A secondary result uses the named declaration that the <c>format</c> of its <c>xsl:result-document</c>
+/// selects (XTDE1460 when there is none), overridden by the attributes of the instruction. The character maps of <c>use-character-maps</c> are
+/// expanded (XTSE1580, XTSE1590, XTSE1600) and applied as for <c>fn:serialize</c>. Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive),
+/// <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, <c>cdata-section-elements</c>, and <c>suppress-indentation</c> take
+/// effect; the declarations of used packages are not applied; the SVRL output is not affected;
+/// the entries of the <c>serialization-params</c> map override the declarations. Limitations:
 /// <c>initial-match-selection</c> (the items the template rules of the initial mode are applied to, instead of the source node),
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and
 /// <c>post-process</c> is applied by <c>fn:transform</c> itself; an
@@ -81,8 +85,6 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
     private const string XsltNamespace = "http://www.w3.org/1999/XSL/Transform";
     private const string OutputKey = "output";
     private const long EvaluationBudgetUnits = 1_000_000_000;
-
-    private static readonly string[] OutputFlags = ["indent", "omit-xml-declaration"];
 
     private readonly ValidationLimits _limits;
     private readonly IXsltPackageResolver? _packages;
@@ -120,7 +122,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         var secondary = new ResultDocuments();
         var output = Run(request, compiled, resolver, context, problems, secondary)
             ?? throw problems.Fail("The transformation failed");
-        var merged = compiled.OutputParameters;
+        var merged = compiled.Definitions.Unnamed;
         if (request.SerializationParams is { } overrides)
         {
             foreach (var entry in overrides.Entries())
@@ -139,27 +141,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                     XdmItem.FromString(request.BaseOutputUri ?? OutputKey),
                     Deliver(request, output, parameters, context)
                 );
-        foreach (var (href, document, serialization) in secondary.Items)
+        foreach (var (href, document, serialization, format, characterMaps) in secondary.Items)
         {
             var documentParameters = parameters;
-            if (serialization is not null && request.Delivery == DeliveryFormat.Serialized)
+            if (request.Delivery == DeliveryFormat.Serialized)
             {
-                // The attributes of xsl:result-document override the xsl:output declarations; serialization-params override both.
-                var own = compiled.OutputParameters;
-                foreach (var entry in serialization.Entries())
-                {
-                    own = own.Put(entry.Key, entry.Value);
-                }
-
-                if (request.SerializationParams is { } extra)
-                {
-                    foreach (var entry in extra.Entries())
-                    {
-                        own = own.Put(entry.Key, entry.Value);
-                    }
-                }
-
-                documentParameters = SerializationParameters.Read(own.ToSequence());
+                documentParameters = SerializationParameters.Read(
+                    DocumentParameters(compiled, request, serialization, format, characterMaps).ToSequence()
+                );
             }
 
             var key = ResolveOutputUri(href, request.BaseOutputUri);
@@ -240,6 +229,58 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
                 XdmItem.FromString(SerializeFunction.SerializeItems(in output, parameters, context.Limits))
             )
             : output;
+
+    // XSLT 3.0, 19.1 and 26: the selected output definition, overridden by the serialization attributes of the instruction, the
+    // character maps of the instruction supplementing and winning over those of the definition, and all of that overridden by the
+    // serialization-params option.
+    private static XdmMap DocumentParameters(
+        Compiled compiled,
+        Request request,
+        XdmMap? serialization,
+        string? format,
+        string[]? characterMaps
+    )
+    {
+        if (!compiled.Definitions.TryGet(format, out var own))
+        {
+            throw TransformErrors.Failed(
+                "XTDE1460",
+                $"The format '{format}' of xsl:result-document is not the name of an xsl:output declaration (XTDE1460)."
+            );
+        }
+
+        if (serialization is not null)
+        {
+            foreach (var entry in serialization.Entries())
+            {
+                own = own.Put(entry.Key, MergeParameter(own, entry.Key, entry.Value));
+            }
+        }
+
+        if (characterMaps is { Length: > 0 })
+        {
+            if (!compiled.Definitions.TryExpand(characterMaps, out var characters, out var missing))
+            {
+                throw TransformErrors.Failed(
+                    "XTSE1590",
+                    $"The xsl:result-document element uses the undeclared character map '{missing}' (XTSE1590)."
+                );
+            }
+
+            var key = XdmItem.FromString("use-character-maps");
+            own = own.Put(key, MergeParameter(own, key, characters.ToSequence()));
+        }
+
+        if (request.SerializationParams is { } extra)
+        {
+            foreach (var entry in extra.Entries())
+            {
+                own = own.Put(entry.Key, MergeParameter(own, entry.Key, entry.Value));
+            }
+        }
+
+        return own;
+    }
 
     // The key of a secondary result document: href against base-output-uri; a relative href without a base is FOXT0002.
     private static string ResolveOutputUri(string href, string? baseOutputUri) =>
@@ -332,7 +373,12 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         // The initial mode defaults to the default mode of the principal module (XSLT 3.0, 6.6.1); every top-level element shares it.
         var defaultMode = principal.Count > 0 ? XsltModes.DefaultOf(principal[0]) : XsltModes.Default;
-        return new Compiled(withContents, planned, compiling, ReadOutputParameters(principal), defaultMode);
+        if (!XsltOutputDefinitions.TryRead(modules.Declarations, problems, out var definitions))
+        {
+            return null;
+        }
+
+        return new Compiled(withContents, planned, compiling, definitions, defaultMode);
     }
 
     // The lists of element names and the character maps of the serialization-params are added to those of the xsl:output declarations
@@ -377,179 +423,6 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
         return characters.ToSequence();
     }
-
-    private sealed class SingleNamespace(string uri) : INamespaceContext
-    {
-        public bool TryResolvePrefix(ReadOnlySpan<char> name, out string? resolved)
-        {
-            resolved = name.SequenceEqual("p".AsSpan()) ? uri : null;
-            return resolved is not null;
-        }
-    }
-
-    // The xs:QName items of a whitespace-separated list of QNames on an xsl:output declaration; an unprefixed name is in no namespace.
-    private static void AddNames(List<XdmItem> names, XPathNode element, string list)
-    {
-        foreach (var token in list.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (!XsltElementReader.TryParseQName(token, out var prefix, out var local))
-            {
-                continue;
-            }
-
-            var uri = string.Empty;
-            if (prefix is not null && !XsltElementReader.TryResolvePrefix(element, prefix, out uri))
-            {
-                continue;
-            }
-
-            var parsed = XsdQName.Parse((uri.Length == 0 ? local : "p:" + local).AsSpan(), new SingleNamespace(uri));
-            names.Add(XdmItem.FromQName(new XdmQName(parsed.Value, prefix)));
-        }
-    }
-
-    // The expanded name Q{uri}local of a QName attribute value, or null when the prefix is unbound.
-    private static string? ExpandedName(XPathNode element, string token)
-    {
-        if (!XsltElementReader.TryParseQName(token.Trim(), out var prefix, out var local))
-        {
-            return null;
-        }
-
-        var uri = string.Empty;
-        return prefix is not null && !XsltElementReader.TryResolvePrefix(element, prefix, out uri)
-            ? null
-            : "Q{" + uri + "}" + local;
-    }
-
-    // The map of a character map and the maps it uses (XSLT 3.0, 20.1); the characters of the map itself win, a cycle is not followed.
-    private static void CollectCharacters(
-        string name,
-        Dictionary<string, XPathNode> declared,
-        HashSet<string> visited,
-        XdmMap[] characters
-    )
-    {
-        if (!visited.Add(name) || !declared.TryGetValue(name, out var element))
-        {
-            return;
-        }
-
-        if (XsltElementReader.TryGetAttribute(element, "use-character-maps", out var used))
-        {
-            foreach (var token in used.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
-            {
-                if (ExpandedName(element, token) is { } expanded)
-                {
-                    CollectCharacters(expanded, declared, visited, characters);
-                }
-            }
-        }
-
-        for (var child = element.Node.FirstChild; !child.IsEmpty; child = child.NextSibling)
-        {
-            if (
-                XsltElementReader.IsXslt(child, "output-character")
-                && XsltElementReader.TryGetAttribute(new XPathNode(child), "character", out var character)
-                && XsltElementReader.TryGetAttribute(new XPathNode(child), "string", out var replacement)
-            )
-            {
-                characters[0] = Put(characters[0], character, XdmItem.FromString(replacement));
-            }
-        }
-    }
-
-    // The serialization parameters of the unnamed xsl:output declarations of the principal module, as the map that fn:serialize reads.
-    private static XdmMap ReadOutputParameters(List<XPathNode> principal)
-    {
-        var map = Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false));
-        var cdata = new List<XdmItem>();
-        var suppressed = new List<XdmItem>();
-        var characterMaps = new Dictionary<string, XPathNode>(StringComparer.Ordinal);
-        foreach (var element in principal)
-        {
-            if (
-                XsltElementReader.IsXslt(element.Node, "character-map")
-                && XsltElementReader.TryGetAttribute(element, "name", out var mapName)
-                && ExpandedName(element, mapName) is { } key
-            )
-            {
-                characterMaps[key] = element;
-            }
-        }
-
-        var characters = new[] { XdmMap.Empty };
-        var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var element in principal)
-        {
-            if (
-                !XsltElementReader.IsXslt(element.Node, "output")
-                || XsltElementReader.TryGetAttribute(element, "name", out _)
-            )
-            {
-                continue;
-            }
-
-            if (XsltElementReader.TryGetAttribute(element, "method", out var method))
-            {
-                map = Put(map, "method", XdmItem.FromString(method.Trim()));
-            }
-
-            if (XsltElementReader.TryGetAttribute(element, "item-separator", out var separator))
-            {
-                map = Put(map, "item-separator", XdmItem.FromString(separator));
-            }
-
-            foreach (var flag in OutputFlags)
-            {
-                if (XsltElementReader.TryGetAttribute(element, flag, out var value))
-                {
-                    map = Put(map, flag, XdmItem.FromBoolean(value.Trim() is "yes" or "true" or "1"));
-                }
-            }
-
-            if (XsltElementReader.TryGetAttribute(element, "cdata-section-elements", out var cdataList))
-            {
-                AddNames(cdata, element, cdataList);
-            }
-
-            if (XsltElementReader.TryGetAttribute(element, "suppress-indentation", out var suppressList))
-            {
-                AddNames(suppressed, element, suppressList);
-            }
-
-            if (XsltElementReader.TryGetAttribute(element, "use-character-maps", out var mapList))
-            {
-                foreach (var token in mapList.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
-                {
-                    if (ExpandedName(element, token) is { } expanded)
-                    {
-                        CollectCharacters(expanded, characterMaps, used, characters);
-                    }
-                }
-            }
-        }
-
-        if (cdata.Count > 0)
-        {
-            map = map.Put(XdmItem.FromString("cdata-section-elements"), XdmSequence.Create(cdata.ToArray()));
-        }
-
-        if (suppressed.Count > 0)
-        {
-            map = map.Put(XdmItem.FromString("suppress-indentation"), XdmSequence.Create(suppressed.ToArray()));
-        }
-
-        if (characters[0].Entries().Length > 0)
-        {
-            map = map.Put(XdmItem.FromString("use-character-maps"), characters[0].ToSequence());
-        }
-
-        return map;
-    }
-
-    private static XdmMap Put(XdmMap map, string key, XdmItem value) =>
-        map.Put(XdmItem.FromString(key), XdmSequence.Create(value));
 
     private static bool TryLoadPrincipal(
         Request request,
@@ -937,7 +810,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             XsltModuleTables tables,
             ScopePlan plan,
             IQueryBinding binding,
-            XdmMap outputParameters,
+            XsltOutputDefinitions definitions,
             string defaultMode
         )
         {
@@ -945,10 +818,10 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             Tables = tables;
             Plan = plan;
             Binding = binding;
-            OutputParameters = outputParameters;
+            Definitions = definitions;
         }
 
-        internal XdmMap OutputParameters { get; }
+        internal XsltOutputDefinitions Definitions { get; }
 
         internal string DefaultMode { get; }
 
@@ -1352,10 +1225,21 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
 
     private sealed class ResultDocuments : IXsltResultDocuments
     {
-        internal List<(string Href, XdmItem Document, XdmMap? Serialization)> Items { get; } = [];
+        internal List<(
+            string Href,
+            XdmItem Document,
+            XdmMap? Serialization,
+            string? Format,
+            string[]? CharacterMaps
+        )> Items { get; } = [];
 
-        public void Add(string href, XdmItem document, XdmMap? serialization = null) =>
-            Items.Add((href, document, serialization));
+        public void Add(
+            string href,
+            XdmItem document,
+            XdmMap? serialization = null,
+            string? format = null,
+            string[]? characterMaps = null
+        ) => Items.Add((href, document, serialization, format, characterMaps));
     }
 
     private enum DeliveryFormat

@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Xml.Text.NameTable;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -23,6 +24,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
     private static readonly string[] YesNo = ["yes", "no", "true", "false", "1", "0"];
 
     private readonly (string Name, string? Constant, AttributeValueTemplate? Template)[] _serialization;
+    private readonly Selection _selection;
     private readonly string? _href;
     private readonly AttributeValueTemplate? _template;
     private readonly XsltBodyExecutable _body;
@@ -38,6 +40,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         AttributeValueTemplate? template,
         XsltBodyExecutable body,
         List<(string Name, string? Constant, AttributeValueTemplate? Template)> serialization,
+        Selection selection,
         DocumentLocation location,
         int slotEnd
     )
@@ -48,6 +51,7 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         _template = template;
         _body = body;
         _serialization = [.. serialization];
+        _selection = selection;
         _location = location;
         SlotEnd = slotEnd;
         var slots = new SlotSet().Add(body).Add(template is null ? default : template.ReferencedSlots);
@@ -55,6 +59,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         {
             slots = slots.Add(attribute is null ? default : attribute.ReferencedSlots);
         }
+
+        slots = slots.Add(selection.FormatTemplate is null ? default : selection.FormatTemplate.ReferencedSlots);
 
         _slots = slots.ToArray();
     }
@@ -116,7 +122,46 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             parameters = map;
         }
 
-        frame.ResultDocuments?.Add(href ?? string.Empty, items.Result[0], parameters);
+        string? format = null;
+        if (_selection.Format is not null || _selection.FormatTemplate is not null)
+        {
+            if (
+                FlowTemplate.TryResolve(
+                    frame,
+                    in _location,
+                    "format",
+                    _selection.Format,
+                    _selection.FormatTemplate,
+                    null,
+                    out var text
+                ) == QueryStatus.Problem
+            )
+            {
+                return QueryStatus.Problem;
+            }
+
+            // A value that is no EQName stays as it is; the runner reports it as XTDE1460.
+            format = XsltOutputDefinitions.ExpandName(_selection.Element, text!) ?? text;
+        }
+
+        frame.ResultDocuments?.Add(href ?? string.Empty, items.Result[0], parameters, format, _selection.CharacterMaps);
         return QueryStatus.Ok;
+    }
+
+    /// <summary>The attributes of the instruction that select the output definition and its character maps.</summary>
+    internal sealed class Selection(
+        NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode element,
+        string? format,
+        AttributeValueTemplate? formatTemplate,
+        string[]? characterMaps
+    )
+    {
+        internal NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode Element { get; } = element;
+
+        internal string? Format { get; } = format;
+
+        internal AttributeValueTemplate? FormatTemplate { get; } = formatTemplate;
+
+        internal string[]? CharacterMaps { get; } = characterMaps;
     }
 }

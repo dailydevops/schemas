@@ -13,5 +13,13 @@ internal interface IXsltResultDocuments
     /// <param name="href">The effective value of <c>href</c>, or an empty string when the attribute is absent.</param>
     /// <param name="document">The document node.</param>
     /// <param name="serialization">The serialization parameters of the instruction (<c>method</c>, <c>indent</c>, ...) as the map that fn:serialize reads, or <see langword="null"/> for none.</param>
-    void Add(string href, XdmItem document, XdmMap? serialization = null);
+    /// <param name="format">The expanded name <c>Q{uri}local</c> of the output definition that the <c>format</c> attribute selects, the text of an invalid effective value, or <see langword="null"/> for the unnamed definition.</param>
+    /// <param name="characterMaps">The expanded names of the character maps of the <c>use-character-maps</c> attribute, or <see langword="null"/> for none.</param>
+    void Add(
+        string href,
+        XdmItem document,
+        XdmMap? serialization = null,
+        string? format = null,
+        string[]? characterMaps = null
+    );
 }
