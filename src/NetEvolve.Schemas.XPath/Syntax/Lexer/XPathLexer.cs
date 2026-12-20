@@ -349,7 +349,9 @@ internal ref struct XPathLexer
                     ? Emit(XPathTokenKind.Concat, start, 2, false)
                     : Emit(XPathTokenKind.Pipe, start, 1, false);
             case '-':
-                return Emit(XPathTokenKind.Minus, start, 1, false);
+                return _v40 && !_inType && Peek(start + 1) == '>'
+                    ? Emit(XPathTokenKind.Pipeline, start, 2, false)
+                    : Emit(XPathTokenKind.Minus, start, 1, false);
             case '$':
                 return Emit(XPathTokenKind.Dollar, start, 1, false);
             case '?':
