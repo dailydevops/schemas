@@ -63,7 +63,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         Whitespace = whitespace ?? baseType.Whitespace;
         Facets = Combine(baseType.Facets, facets, out _hasValueFacets);
         _lexicalFacets = Select<ILexicalFacet>(Facets);
-        _valueFacets = FoldBounds(Select<IValueFacet<TValue>>(Facets));
+        _valueFacets = FusePair(FoldBounds(Select<IValueFacet<TValue>>(Facets)));
     }
 
     /// <summary>Initializes a restriction of an atomic type whose value type differs from the value type of this descriptor, for example integer on <see cref="System.Numerics.BigInteger"/> derived from decimal.</summary>
@@ -93,7 +93,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         Whitespace = whitespace ?? mapping.Whitespace;
         Facets = Combine(baseType.Facets, facets, out _hasValueFacets);
         _lexicalFacets = Select<ILexicalFacet>(Facets);
-        _valueFacets = FoldBounds(Select<IValueFacet<TValue>>(Facets));
+        _valueFacets = FusePair(FoldBounds(Select<IValueFacet<TValue>>(Facets)));
     }
 
     /// <inheritdoc />
@@ -182,6 +182,12 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
 
         return kept.Count == facets.Length ? facets : [.. kept];
     }
+
+    // Evaluation only: a minimum and a maximum that can be checked in one call replace the pair, so the hot loop runs one facet.
+    private static IValueFacet<TValue>[] FusePair(IValueFacet<TValue>[] facets) =>
+        facets.Length == 2 && facets[0] is IPairableBound<TValue> first && first.TryPair(facets[1]) is { } fused
+            ? [fused]
+            : facets;
 
     private static bool IsRedundant(IValueFacet<TValue>[] facets, int index)
     {
@@ -314,7 +320,9 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
             {
                 if (!valueFacet.IsSatisfiedBy(in value))
                 {
-                    failedFacet = valueFacet.Kind;
+                    failedFacet = valueFacet is IFusedFacet<TValue> fusedFacet
+                        ? fusedFacet.FailedKind(in value)
+                        : valueFacet.Kind;
                     return DatatypeError.FacetViolation;
                 }
             }

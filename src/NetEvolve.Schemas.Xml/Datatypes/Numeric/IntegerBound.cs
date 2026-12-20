@@ -5,7 +5,7 @@ using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.Xml.Datatypes.Core;
 
 /// <summary>An inclusive bound of the value space of an integer type: the <c>minInclusive</c> or <c>maxInclusive</c> facet.</summary>
-public sealed class IntegerBound : IFoldableBound<XsdInteger>
+public sealed class IntegerBound : IFoldableBound<XsdInteger>, IPairableBound<XsdInteger>
 {
     private readonly BigInteger _bound;
     private readonly long _small;
@@ -38,6 +38,26 @@ public sealed class IntegerBound : IFoldableBound<XsdInteger>
         }
 
         return min ? value.Value >= _bound : value.Value <= _bound;
+    }
+
+    IFusedFacet<XsdInteger>? IPairableBound<XsdInteger>.TryPair(IValueFacet<XsdInteger> other) =>
+        other is IntegerBound second && second.Kind != Kind ? new IntegerRange(this, second) : null;
+
+    // Both bounds of a type, checked in one call; a pair inside long is two long comparisons.
+    private sealed class IntegerRange(IntegerBound first, IntegerBound second) : IFusedFacet<XsdInteger>
+    {
+        private readonly long _min = first.Kind == FacetKind.MinInclusive ? first._small : second._small;
+        private readonly long _max = first.Kind == FacetKind.MaxInclusive ? first._small : second._small;
+        private readonly bool _fitsLong = first._fitsLong && second._fitsLong;
+
+        public FacetKind Kind => first.Kind;
+
+        public bool IsSatisfiedBy(in XsdInteger value) =>
+            _fitsLong && value.TryGetInt64(out var small)
+                ? small >= _min && small <= _max
+                : first.IsSatisfiedBy(in value) && second.IsSatisfiedBy(in value);
+
+        public FacetKind FailedKind(in XsdInteger value) => first.IsSatisfiedBy(in value) ? second.Kind : first.Kind;
     }
 
     bool IFoldableBound<XsdInteger>.IsImpliedBy(IValueFacet<XsdInteger> other) =>
