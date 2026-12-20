@@ -252,5 +252,71 @@ public class XsdIntegerRepresentationTests
         await Assert.That(new TotalDigitsFacet(limit).IsSatisfiedBy(value)).IsEqualTo(expected);
     }
 
+    [Test]
+    public async Task TryPair_ReturnsNull_ForSameKindOrForeignFacet()
+    {
+        IPairableBound<XsdInteger> min = new IntegerBound(FacetKind.MinInclusive, 0);
+
+        await Assert.That(min.TryPair(new IntegerBound(FacetKind.MinInclusive, 1))).IsNull();
+        await Assert.That(min.TryPair(new TotalDigitsFacet(3))).IsNull();
+    }
+
+    [Test]
+    [Arguments(0L, 10L, "5", true, FacetKind.MinInclusive)]
+    [Arguments(0L, 10L, "-1", false, FacetKind.MinInclusive)]
+    [Arguments(0L, 10L, "11", false, FacetKind.MaxInclusive)]
+    [Arguments(0L, 10L, "99999999999999999999", false, FacetKind.MaxInclusive)]
+    [Arguments(0L, 10L, "-99999999999999999999", false, FacetKind.MinInclusive)]
+    public async Task IntegerRange_WithinLong_ChecksBothBounds(
+        long min,
+        long max,
+        string lexical,
+        bool valid,
+        FacetKind failed
+    )
+    {
+        var value = new XsdInteger(BigInteger.Parse(lexical, CultureInfo.InvariantCulture));
+        var fused =
+            (IFusedFacet<XsdInteger>)
+                ((IPairableBound<XsdInteger>)new IntegerBound(FacetKind.MinInclusive, min)).TryPair(
+                    new IntegerBound(FacetKind.MaxInclusive, max)
+                )!;
+
+        await Assert.That(fused.IsSatisfiedBy(value)).IsEqualTo(valid);
+        if (!valid)
+        {
+            await Assert.That(fused.FailedKind(value)).IsEqualTo(failed);
+        }
+    }
+
+    [Test]
+    [Arguments("0", "18446744073709551615", "5", true)]
+    [Arguments("0", "18446744073709551615", "18446744073709551616", false)]
+    [Arguments("0", "18446744073709551615", "-1", false)]
+    [Arguments("-18446744073709551616", "0", "-5", true)]
+    [Arguments("-18446744073709551616", "0", "1", false)]
+    [Arguments("-18446744073709551616", "18446744073709551616", "9223372036854775807", true)]
+    [Arguments("18446744073709551616", "36893488147419103232", "5", false)]
+    [Arguments("-36893488147419103232", "-18446744073709551616", "5", false)]
+    public async Task IntegerRange_BeyondLong_FallsBackToBigIntegerComparison(
+        string min,
+        string max,
+        string lexical,
+        bool valid
+    )
+    {
+        var value = new XsdInteger(BigInteger.Parse(lexical, CultureInfo.InvariantCulture));
+        var fused =
+            (IFusedFacet<XsdInteger>)
+                (
+                    (IPairableBound<XsdInteger>)
+                        new IntegerBound(FacetKind.MinInclusive, BigInteger.Parse(min, CultureInfo.InvariantCulture))
+                ).TryPair(
+                    new IntegerBound(FacetKind.MaxInclusive, BigInteger.Parse(max, CultureInfo.InvariantCulture))
+                )!;
+
+        await Assert.That(fused.IsSatisfiedBy(value)).IsEqualTo(valid);
+    }
+
     private static IntegerBound ConstructBound(FacetKind kind, BigInteger bound) => new(kind, bound);
 }
