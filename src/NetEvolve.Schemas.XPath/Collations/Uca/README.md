@@ -2,7 +2,8 @@
 
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
 followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
-loader, and the comparison at primary, secondary, tertiary, and quaternary strength, with `caseLevel` and `caseFirst`.
+loader, the canonical decomposition table, and the comparison at primary, secondary, tertiary, quaternary, and identical strength, with
+`caseLevel` and `caseFirst`.
 
 ## The embedded table
 
@@ -32,6 +33,18 @@ all three target frameworks). A reader inflates the sections it needs and skips 
 Both budgets are asserted by `DucetTableTests`; a table that outgrows them is a design decision, not a silent change. The data changes
 about once a year and grows slowly; a CLDR tailoring (a language) adds a section of its own, never entries to these.
 
+### The canonical decomposition table
+
+`Nfd.bin` (embedded as `NetEvolve.Schemas.XPath.Collations.Uca.Nfd.bin`, about 6.5 KB) holds the full canonical decompositions
+(2,081 code points, singletons included, no compatibility mappings) and the nonzero combining classes (1,002) of UnicodeData.txt 18.0.0.
+The header is `NFD1`, format version (1), the Unicode version (3 bytes), and the two counts; the two sections are length-prefixed and
+deflated like those of `Ducet.bin` (code point deltas as varints, per decomposition a length byte and the code points, per class one
+byte). The Hangul syllables are decomposed by the algorithm of the standard and not stored. `CanonicalDecomposition.Decompose` is
+the NFD used by `strength=identical`; `string.Normalize` is not used. The table loads lazily on the first identical comparison of a
+string with a code point from U+00C0 on. Regenerate with
+`dotnet run scripts/generate-nfd.cs -- <UnicodeData.txt> src/NetEvolve.Schemas.XPath/Collations/Uca/Nfd.bin`
+(input pinned by `tests/conformance/suites/ucd.json`).
+
 ### Lazy load, no startup cost
 
 Nothing reads the resource at startup or when a codepoint or HTML collation is used. `DucetTable.Shared` is a `Lazy<DucetTable>`; the
@@ -52,12 +65,12 @@ factory resolves a URI only when this slice honors all parameters exactly; every
 
 | Parameter | Honored |
 | --- | --- |
-| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary while `alternate=non-ignorable`); without it, tertiary (the default of the specification) |
+| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary while `alternate=non-ignorable`), `identical` or `5` (a tie-break on the NFD code points); without it, tertiary (the default of the specification) |
 | `caseLevel=yes` | A case-only level after the secondary level (after the primary level at primary strength); at tertiary strength the tertiary level then drops the case |
 | `caseFirst=upper` | Uppercase before lowercase: at the case level with `caseLevel=yes`, otherwise at the tertiary level; no effect below tertiary strength without a case level. `lower` and `off` coincide for this table |
 | `caseFirst=off`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
-| `strength=identical`/`5` (needs NFD, slice 2), `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
+| `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
 
 ## How the levels compare
 
@@ -65,6 +78,14 @@ A string is read once per level (UTS #10, 8.1): the nonzero primary weights of i
 tertiary ones. Two strings compare by the first level on which the sequences differ, a shorter sequence that is a prefix of the other
 first. A code point without an entry has the implicit primary weights, the secondary weight 0x20, and the tertiary weight 0x02.
 `GetHashCode` hashes the levels up to the strength, so equal strings hash equal.
+
+## Identical strength
+
+After all other levels are equal, the NFD forms of the two strings (`CanonicalDecomposition`) compare by code point order, not UTF-16
+order, so `é` and `e` + U+0301 are equal and a completely ignorable code point (U+200B) still tells strings apart. `GetHashCode` adds
+the NFD code points. The levels themselves still read the string as it is (`normalization=no`): a string whose combining marks are not
+in canonical order, or Hangul jamo against a precomposed syllable, differs on the levels before the tie-break until
+`normalization=yes` lands.
 
 ## Case classes
 
@@ -76,8 +97,8 @@ moves the case above the variant, so the variant keeps its order inside each cas
 ## Remaining slices
 
 1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
-2. Contractions and discontiguous contractions (the section is already in the table), `normalization=yes` with an embedded
-   canonical decomposition table instead of `string.Normalize`, and `strength=identical` (a tie-break on the NFD form).
+2. Partly done: `strength=identical` and the embedded canonical decomposition table. Open: contractions and discontiguous
+   contractions (the section is already in the table) and `normalization=yes` (NFD of the input before the levels).
 3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.
 4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
 5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then

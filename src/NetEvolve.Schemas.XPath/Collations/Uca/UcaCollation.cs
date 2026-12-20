@@ -7,12 +7,12 @@ using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
 /// A collation of the Unicode Collation Algorithm family (<c>http://www.w3.org/2013/collation/UCA</c>, Functions and Operators 3.1, 5.3.3) at
-/// primary, secondary, tertiary, or quaternary strength, optionally with a case level and <c>caseFirst</c>, over the DUCET: the strings are compared by their sequences of primary weights, then, when those
+/// primary, secondary, tertiary, quaternary, or identical strength, optionally with a case level and <c>caseFirst</c>, over the DUCET: the strings are compared by their sequences of primary weights, then, when those
 /// are equal and the strength allows, by their secondary and by their tertiary weights, so case counts from tertiary and accents from
 /// secondary strength. Code points without an entry get their implicit weights, so the order is total.
 /// </summary>
 /// <remarks>
-/// Limitations of this slice: the identical level is not compared (the URI factory refuses it; it needs the canonical decomposition), the quaternary level has no weights (the variable
+/// Limitations of this slice: the quaternary level has no weights (the variable
 /// elements are non-ignorable), no normalization is applied (a precomposed letter has its own entry; a decomposed sequence of a base
 /// letter and a combining mark of a contraction is not combined), the Han ideographs share the weights of the unassigned range, and the
 /// substring operations need collation units and raise FOCH0004. Nothing here allocates.
@@ -42,7 +42,7 @@ internal sealed class UcaCollation : XPathCollation
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentOutOfRangeException.ThrowIfLessThan((int)strength, (int)UcaStrength.Primary);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)strength, (int)UcaStrength.Quaternary);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)strength, (int)UcaStrength.Identical);
         ArgumentOutOfRangeException.ThrowIfLessThan((int)caseFirst, (int)UcaCaseFirst.Off);
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)caseFirst, (int)UcaCaseFirst.Lower);
 
@@ -94,7 +94,27 @@ internal sealed class UcaCollation : XPathCollation
             }
         }
 
-        return 0;
+        return _strength == UcaStrength.Identical ? CompareCodePoints(first, second) : 0;
+    }
+
+    // The identical level (UTS #10, 8.1): the code points of the canonical decomposition, in code point order (not UTF-16 order).
+    private static int CompareCodePoints(string first, string second)
+    {
+        var left = CanonicalDecomposition.Decompose(first);
+        var right = CanonicalDecomposition.Decompose(second);
+        var i = 0;
+        var j = 0;
+        while (i < left.Length && j < right.Length)
+        {
+            var a = CanonicalDecomposition.ReadCodePoint(left, ref i);
+            var b = CanonicalDecomposition.ReadCodePoint(right, ref j);
+            if (a != b)
+            {
+                return a < b ? -1 : 1;
+            }
+        }
+
+        return i < left.Length ? 1 : (j < right.Length ? -1 : 0);
     }
 
     private int CompareLevel(string first, string second, UcaLevel level)
@@ -134,6 +154,16 @@ internal sealed class UcaCollation : XPathCollation
 
             // A separator, so that a weight of one level cannot continue into the next.
             hash = unchecked(hash * 31);
+        }
+
+        if (_strength == UcaStrength.Identical)
+        {
+            var decomposed = CanonicalDecomposition.Decompose(value);
+            var index = 0;
+            while (index < decomposed.Length)
+            {
+                hash = unchecked((hash * 31) + CanonicalDecomposition.ReadCodePoint(decomposed, ref index));
+            }
         }
 
         return hash;

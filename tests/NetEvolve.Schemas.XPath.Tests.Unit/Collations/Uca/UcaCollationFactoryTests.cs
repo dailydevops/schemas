@@ -48,6 +48,9 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?strength=4")]
     [Arguments(Base + "?strength=quaternary")]
     [Arguments(Base + "?strength=quaternary;alternate=non-ignorable;caseLevel=no")]
+    [Arguments(Base + "?strength=identical")]
+    [Arguments(Base + "?strength=5")]
+    [Arguments(Base + "?strength=identical;caseLevel=yes;caseFirst=upper")]
     public async Task TryCreate_SupportedParameters_ResolveToACollationNamedByTheUri(string uri)
     {
         var found = UcaCollationFactory.TryCreate(uri, out var collation);
@@ -60,10 +63,9 @@ public class UcaCollationFactoryTests
 
     [Test]
     [Arguments(Base + "?strength=secondary;backwards=yes")]
-    [Arguments(Base + "?strength=identical")]
-    [Arguments(Base + "?strength=5")]
     [Arguments(Base + "?strength=quaternary;alternate=shifted")]
-    [Arguments(Base + "?strength=identical;caseLevel=yes")]
+    [Arguments(Base + "?strength=identical;alternate=shifted")]
+    [Arguments(Base + "?strength=identical;normalization=yes")]
     [Arguments(Base + "?strength=PRIMARY")]
     [Arguments(Base + "?strength=")]
     [Arguments(Base + "?strength")]
@@ -167,7 +169,13 @@ public class UcaCollationFactoryTests
     public async Task Default_UnsupportedUcaUri_IsStillFOCH0002()
     {
         await Assert
-            .That(CollationRegistry.Default.TryResolve(Base + "?strength=identical", null, out var collation))
+            .That(
+                CollationRegistry.Default.TryResolve(
+                    Base + "?strength=primary;alternate=shifted",
+                    null,
+                    out var collation
+                )
+            )
             .IsFalse();
         await Assert.That(collation).IsNull();
     }
