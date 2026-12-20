@@ -50,6 +50,11 @@ public class UcaFunctionTests
         "integer:2"
     )]
     [Arguments("'a' = 'A'", "boolean:False")]
+    [Arguments(
+        "compare('é', 'e' || codepoints-to-string(769), 'http://www.w3.org/2013/collation/UCA?strength=identical')",
+        "integer:0"
+    )]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical')", "integer:-1")]
     public async Task Expression_UsesTheUnicodeCollation(
         string expression,
         string expected,
@@ -62,7 +67,10 @@ public class UcaFunctionTests
     }
 
     [Test]
-    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical')", "FOCH0002")]
+    [Arguments(
+        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical;alternate=shifted')",
+        "FOCH0002"
+    )]
     [Arguments(
         "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary;alternate=shifted')",
         "FOCH0002"

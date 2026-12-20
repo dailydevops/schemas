@@ -17,4 +17,7 @@ internal enum UcaStrength
     /// behaves as <see cref="Tertiary"/>.
     /// </summary>
     Quaternary = 4,
+
+    /// <summary>All levels, then the code points of the canonical decomposition (NFD) of the strings (UTS #10, 8.1).</summary>
+    Identical = 5,
 }

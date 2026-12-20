@@ -12,7 +12,7 @@ using System.Collections.Concurrent;
 /// There is no silent fallback to other behavior: <c>fallback=yes</c>, the default of the specification, only lets a parameter whose name is
 /// unknown be ignored, never a known parameter with an unsupported value. The strengths primary, secondary, tertiary (the default of
 /// the specification), and quaternary (the same as tertiary while the variable elements are non-ignorable) are supported, with
-/// <c>caseLevel</c> and <c>caseFirst</c>; <c>identical</c> needs the canonical decomposition and is refused. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
+/// <c>caseLevel</c> and <c>caseFirst</c>; <c>identical</c> compares the canonical decomposition as a last level. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
 /// URI in a hot expression is parsed once and a flood of distinct URIs cannot grow the cache.
 /// </remarks>
 internal static class UcaCollationFactory
@@ -149,6 +149,10 @@ internal static class UcaCollationFactory
             else if (Is(value, "quaternary") || Is(value, "4"))
             {
                 strength = UcaStrength.Quaternary;
+            }
+            else if (Is(value, "identical") || Is(value, "5"))
+            {
+                strength = UcaStrength.Identical;
             }
             else
             {
