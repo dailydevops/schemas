@@ -13,7 +13,8 @@ public class ReaderFastLoopTests
 {
     /// <summary>
     /// On the benchmark documents, read whole, the fast loop takes at least 95 percent of the constructs in its scope: text
-    /// runs, line breaks, start tags without attributes, and end tags (every end tag of these documents is <c>&lt;/name&gt;</c>).
+    /// runs, line breaks, predefined and character references, start tags (with plain attributes or without), and end tags (every end tag of these documents is
+    /// <c>&lt;/name&gt;</c>). The counter counts coarse tokens: a start tag with attributes is its name, each attribute, and its end.
     /// Without this check the fast loop could silently stop being used while the differential tests stay green.
     /// </summary>
     /// <param name="lines">The invoice lines: 200 for Invoice, 20,000 for Large.</param>
@@ -37,7 +38,7 @@ public class ReaderFastLoopTests
         var fast = XmlParser.FastConstructsOnThread - before;
         var tokens = CoarseTokens(xml, limits);
         await TestContext.Current!.OutputWriter.WriteLineAsync(
-            $"{lines} lines: the fast loop took {fast} of {sink.InScope} constructs in its scope, {fast} of {tokens} coarse tokens.".AsMemory(),
+            $"{lines} lines: the fast loop took {fast} of {sink.InScope} coarse tokens in its scope ({fast * 100.0 / sink.InScope:F1} percent), {fast} of {tokens} coarse tokens in all ({fast * 100.0 / tokens:F1} percent).".AsMemory(),
             cancellationToken
         );
 
@@ -59,8 +60,12 @@ public class ReaderFastLoopTests
             for (var c = '\0'; c < 0x80; c++)
             {
                 var text = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\n' or '\r' or ']');
+                var value = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\t' or '\n' or '\r');
                 var expected =
-                    (text ? 1 : 0) | (XmlCharClass.IsNameStartChar(c) ? 2 : 0) | (XmlCharClass.IsNameChar(c) ? 4 : 0);
+                    (text ? 1 : 0)
+                    | (XmlCharClass.IsNameStartChar(c) ? 2 : 0)
+                    | (XmlCharClass.IsNameChar(c) ? 4 : 0)
+                    | (value ? 8 : 0);
                 if (XmlParser.FastClasses[c] != expected)
                 {
                     mismatches.Add(c);
@@ -86,10 +91,13 @@ public class ReaderFastLoopTests
         return count;
     }
 
-    // Counts the events of the constructs in the scope of the fast loop; the events do not depend on the path.
+    // Counts the coarse tokens of the constructs in the scope of the fast loop, from the events (they do not depend on the
+    // path): a start tag whose attribute values are plain ASCII is its name, each attribute, and its end. That the tags have
+    // the lexical shape of the loop (no white space around the equals sign) is not visible in the events; the documents have it.
     private sealed class ScopeSink(XmlNameTable names) : IXmlSink
     {
         private bool _plainStartTag;
+        private int _attributes;
 
         internal long InScope { get; private set; }
 
@@ -99,18 +107,30 @@ public class ReaderFastLoopTests
 
         public void EndDocument() { }
 
-        public void StartElement(XmlName name, XmlPosition position) => _plainStartTag = true;
+        public void StartElement(XmlName name, XmlPosition position)
+        {
+            _plainStartTag = true;
+            _attributes = 0;
+        }
 
-        public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) => _plainStartTag = false;
+        public void NamespaceDeclaration(XmlSymbol prefix, XmlSymbol uri) => _attributes++;
 
-        public void Attribute(XmlName name, ReadOnlySpan<char> value) => _plainStartTag = false;
+        public void Attribute(XmlName name, ReadOnlySpan<char> value)
+        {
+            _attributes++;
+            _plainStartTag &= value.IndexOfAnyExceptInRange('\u0020', '\u007E') < 0;
+        }
 
-        public void EndAttributes() => InScope += _plainStartTag ? 1 : 0;
+        public void EndAttributes() =>
+            InScope +=
+                !_plainStartTag ? 0
+                : _attributes == 0 ? 1
+                : _attributes + 2;
 
         public void EndElement(XmlName name) => InScope++;
 
         public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
-            InScope += kind is XmlTextKind.Text or XmlTextKind.LineBreak ? 1 : 0;
+            InScope += kind is XmlTextKind.Text or XmlTextKind.LineBreak or XmlTextKind.Reference ? 1 : 0;
 
         public void Comment(ReadOnlySpan<char> text) { }
 

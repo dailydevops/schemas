@@ -183,6 +183,7 @@ public class ReaderDifferentialTests
         var cases = new List<Case>();
         cases.AddRange(Mutations("small", Small, 1));
         cases.AddRange(Mutations("line", BuildInvoice(1, "\n"), 1));
+        cases.AddRange(Mutations("attributes", AttributeLine, 1));
         cases.AddRange(Mutations("invoice", BuildInvoice(200, "\n"), 1999, [1, 64, 0]));
 
         await Assert.That(Divergent(cases)).IsEmpty();
@@ -204,6 +205,11 @@ public class ReaderDifferentialTests
             for (var value = 1; value <= line.Length + 1; value += value < 64 ? 1 : 5)
             {
                 cases.AddRange(Inputs($"line {kind} {value}", line, Limited(kind, value)));
+            }
+
+            for (var value = 1; value <= AttributeLine.Length + 1; value++)
+            {
+                cases.AddRange(Inputs($"attributes {kind} {value}", AttributeLine, Limited(kind, value)));
             }
         }
 
@@ -404,6 +410,10 @@ public class ReaderDifferentialTests
         return sb.Append("</invoice>\n").Replace("\n", lineEnd).ToString();
     }
 
+    // Tags with attributes of every quote style and a reference, a prefix, and a white space of each kind between them.
+    private const string AttributeLine =
+        "<r a=\"1\" b='2'><e c=\"x'y\" d='x\"y' f=\"&amp;&#65;\"\n  g=\"a>b\"/><p:e xmlns:p=\"u\" p:h=\"\">t&lt;&#x42;</p:e></r>";
+
     private const string Indented =
         "<root>\n  <a>\n    <b>text</b>\r\n    <c/>\r    <d>more text\n  on two lines</d>\n\t<e> </e>\n  </a>\n</root>\n";
 
@@ -433,5 +443,52 @@ public class ReaderDifferentialTests
         "<a><b>x</b>",
         "x<a/>",
         string.Empty,
+        // Start tags with attributes (#2457, slice 2): every quote style, the other quote and a bracket inside a value, an empty
+        // value, many attributes, a duplicate, white space of every kind around and between attributes, and tags that are not
+        // well formed.
+        "<a x=\"1\" y='2' z=\"a'b\" w='a\"b' v=\"a>b\" u='>' t=\"\" s=''>text</a>",
+        "<r>"
+            + string.Join(string.Empty, Enumerable.Range(0, 40).Select(i => $"<e a{i}=\"{i}\" b{i}='v{i}'/>"))
+            + "</r>",
+        "<a>"
+            + string.Concat(Enumerable.Range(0, 40).Select(i => $" n{i}=\"{i}\"").Prepend("<b").Append("/>"))
+            + "</a>",
+        "<a x=\"1\" x=\"2\"/>",
+        "<a x=\"1\" y=\"2\" x='3'>t</a>",
+        "<a\n  x=\"1\"\n\ty=\"2\"\n/>\n<b\tx=\"1\" ></b >",
+        "<a\r\nx=\"1\"\ry=\"2\">t</a>",
+        "<a x=\"1\"y=\"2\"/>",
+        "<a x = \"1\" y= \"2\"/>",
+        "<a x=\"1\" / >",
+        "<a x=\"1\"/ >",
+        "<a x=1>t</a>",
+        "<a x=\"1>t</a>",
+        "<a x='1\">t</a>",
+        "<a x=\"a<b\"/>",
+        "<a x=\"a\u0001b\"/>",
+        "<a x=\"a\tb\nc\r\nd\re\"/>",
+        "<a x=\"\u00E9 \U0001F600\" \u00E9=\"1\"/>",
+        "<a x",
+        "<a x=",
+        "<a x=\"1",
+        "<a x=\"1\"",
+        "<a x=\"1\" ",
+        "<p:a xmlns:p=\"urn:p\" p:x=\"1\" xmlns=\"urn:d\" y=\"2\"><p:b p:q=\"v\"/><c xml:lang=\"en\" xml:space=\"preserve\"/></p:a>",
+        "<q:a q:x=\"1\"/>",
+        "<a xmlns:p=\"urn:p\" xmlns:p=\"urn:q\" p:x=\"1\"/>",
+        "<a xmlns:xml=\"urn:x\" xmlns:xmlns=\"urn:y\" xmlns=\"\"/>",
+        "<!DOCTYPE a [<!ATTLIST a d CDATA \"v\" id ID #IMPLIED n NMTOKENS #IMPLIED>]>\n<a id=\"i1\" n=\"  x   y \"><a id=\"i1\"/></a>",
+        // References in attribute values and in text.
+        "<a x=\"a&amp;b&lt;c&gt;d&quot;e&apos;f\" y='&#65;&#x42;&#x1F600;&#128512;'>&amp;&#65;&#x42;&#128512;&apos;</a>",
+        "<a x=\"&unknown;\"/>",
+        "<a x=\"&#0;\"/>",
+        "<a x=\"&#xD800;\"/>",
+        "<a x=\"&#x110000;\"/>",
+        "<a x=\"&#65\"/>",
+        "<a x=\"&amp\"/>",
+        "<a x=\"&\"/>",
+        "<a>&#;&#x;&#xZ;&#1;&#xFFFE;&lt</a>",
+        "<a>&amp;&amp;<b>&lt;</b>&gt;]]&gt;</a>",
+        "<a x=\"&#9;&#10;&#13;\"/>",
     ];
 }
