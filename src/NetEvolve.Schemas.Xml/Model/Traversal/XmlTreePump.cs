@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Reader.Core;
+using NetEvolve.Schemas.Xml.Writer;
 
 /// <summary>Pumps a document or an element subtree of the model into a sink.</summary>
 /// <remarks>
@@ -39,7 +40,19 @@ public static class XmlTreePump
     /// </param>
     /// <param name="sink">The sink.</param>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="default"/> or <paramref name="sink"/> is <see langword="null"/>.</exception>
-    public static void Pump(XmlNode node, IXmlSink sink) => Pump(node, ref sink);
+    public static void Pump(XmlNode node, IXmlSink sink)
+    {
+        // The writer is sealed and implements only the sink contract: a struct sink forwarding to it gives the same events
+        // without the interface dispatch per event.
+        if (sink is XmlWriter writer)
+        {
+            var forward = new XmlWriterPumpSink(writer);
+            Pump(node, ref forward);
+            return;
+        }
+
+        Pump(node, ref sink);
+    }
 
     /// <summary>Pumps a node and its descendants into a class sink or a mutable struct sink.</summary>
     /// <typeparam name="TSink">The sink type.</typeparam>
