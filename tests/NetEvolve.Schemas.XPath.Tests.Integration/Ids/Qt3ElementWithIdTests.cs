@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
 
 /// <summary>
 /// The five QT3 cases of <c>fn:element-with-id</c> (#2592) under XPath 3.0 and 3.1, where the function exists. The XPath 2.0 tier selects them
-/// too, but runs every case under XPath 2.0, which has no such function, so their entries stay in the baseline <c>qt3/fn-element-with-id.txt</c>
+/// too, but runs every case under XPath 2.0, where the function is not registered, so their entries stay in the baseline <c>qt3/fn-element-with-id.txt</c>
 /// and this test is the proof that they pass where they apply.
 /// </summary>
 [Explicit]
