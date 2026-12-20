@@ -171,7 +171,7 @@ internal partial struct XmlTokenizer
 
     /// <summary>
     /// Gets a value indicating whether the fast loop of the parser (#2457) may read content from this state without the
-    /// tokenizer: coarse tokens, content mode, no resume hint, past the start and the byte order mark, XML 1.0, not replacement
+    /// tokenizer: coarse tokens, content mode, no resume hint, past the start and the byte order mark, not replacement
     /// text, no pending carriage return, no error.
     /// </summary>
     internal readonly bool AcceptsFastRun =>
@@ -181,7 +181,6 @@ internal partial struct XmlTokenizer
         && _hintData == 0
         && !_atStart
         && !_bomPending
-        && !_xml11
         && !_replacementText
         && !_afterCr
         && _diagnostic is null;

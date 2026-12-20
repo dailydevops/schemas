@@ -65,6 +65,9 @@ public class ReaderDifferentialTests
 
     internal static readonly XmlReaderOptions Plain = XmlReaderOptions.Default;
 
+    // XML 1.1 documents (#2734): the declaration version 1.1 is accepted.
+    internal static readonly XmlReaderOptions Plain11 = XmlReaderOptions.Default.WithXml11Processing(true);
+
     internal static readonly XmlReaderOptions WithDoctype = XmlReaderOptions
         .Default.WithDtdProcessing(true)
         .WithXml11Processing(true);
@@ -225,6 +228,142 @@ public class ReaderDifferentialTests
         await Assert.That(Divergent(cases)).IsEmpty();
     }
 
+    // XML 1.1 (#2734): the benchmark documents declared version 1.1 with every line end, the variants of the 1.1 benchmarks
+    // (NEL and LINE SEPARATOR, references to restricted characters), raw restricted characters, namespace undeclaring, and the
+    // constructs of the extras, each read as characters and bytes in every chunking.
+    [Test]
+    public async Task Xml11Documents_ReadTheSameOnBothPaths()
+    {
+        var cases = new List<Case>();
+        foreach (var lineEnd in LineEnds)
+        {
+            cases.AddRange(
+                Inputs(
+                    "small 1.1",
+                    Xml11(Small.Replace("\n", lineEnd, StringComparison.Ordinal)),
+                    Plain11,
+                    MixedChunkSizes
+                )
+            );
+            cases.AddRange(Inputs("invoice 1.1", Xml11(BuildInvoice(200, lineEnd)), Plain11, MixedChunkSizes));
+        }
+
+        var invoice = BuildInvoice(200, "\n");
+        cases.AddRange(
+            Inputs(
+                "invoice 1.1 line ends",
+                Xml11(
+                    invoice.Replace("</description>", "\u0085x\u2028y\r\u0085z</description>", StringComparison.Ordinal)
+                ),
+                Plain11,
+                MixedChunkSizes
+            )
+        );
+        cases.AddRange(
+            Inputs(
+                "invoice 1.1 references",
+                Xml11(
+                    invoice.Replace(
+                        "</description>",
+                        "&#x1;&#x7F;&#x9F;&#x85;&#xD;</description>",
+                        StringComparison.Ordinal
+                    )
+                ),
+                Plain11,
+                MixedChunkSizes
+            )
+        );
+        foreach (var document in Extras11)
+        {
+            cases.AddRange(Inputs("extra 1.1 " + document, document, Plain11, MixedChunkSizes));
+            cases.AddRange(Inputs("extra 1.1 with doctype " + document, document, WithDoctype, MixedChunkSizes));
+        }
+
+        await Assert.That(Divergent(cases)).IsEmpty();
+    }
+
+    [Test]
+    public async Task Xml11Documents_WithTruncationsAndReplacements_ReadTheSameOnBothPaths()
+    {
+        var cases = new List<Case>();
+        var line = Xml11(BuildInvoice(1, "\n"));
+        for (var length = 0; length < line.Length; length++)
+        {
+            cases.AddRange(Inputs($"1.1 line cut at {length}", line.Substring(0, length), Plain11));
+        }
+
+        cases.AddRange(Mutations("1.1 small", Xml11(Small), 1, null, Plain11));
+        cases.AddRange(Mutations("1.1 line", line, 1, null, Plain11));
+        cases.AddRange(Mutations("1.1 attributes", Xml11(AttributeLine), 1, null, Plain11));
+        cases.AddRange(Mutations("1.1 invoice", Xml11(BuildInvoice(200, "\n")), 1999, [1, 64, 0], Plain11));
+
+        await Assert.That(Divergent(cases)).IsEmpty();
+    }
+
+    [Test]
+    public async Task Xml11Documents_WithTinyLimits_ReadTheSameOnBothPaths()
+    {
+        var cases = new List<Case>();
+        var line = Xml11(BuildInvoice(1, "\n"));
+        foreach (var kind in LimitKinds)
+        {
+            for (var value = 1; value <= line.Length + 1; value += value < 64 ? 1 : 5)
+            {
+                cases.AddRange(
+                    Inputs($"1.1 line {kind} {value}", line, Limited(kind, value).WithXml11Processing(true))
+                );
+            }
+
+            for (var value = 1; value <= AttributeLine.Length + 40; value++)
+            {
+                cases.AddRange(
+                    Inputs(
+                        $"1.1 attributes {kind} {value}",
+                        Xml11(AttributeLine),
+                        Limited(kind, value).WithXml11Processing(true)
+                    )
+                );
+            }
+        }
+
+        await Assert.That(Divergent(cases)).IsEmpty();
+    }
+
+    internal static string Xml11(string xml) =>
+        xml.StartsWith("<?xml", StringComparison.Ordinal)
+            ? xml.Replace("version=\"1.0\"", "version=\"1.1\"", StringComparison.Ordinal)
+            : "<?xml version=\"1.1\"?>" + xml;
+
+    private static readonly string[] Extras11 =
+    [
+        "<?xml version=\"1.1\"?>\n<a>one\u0085two\u2028three\r\u0085four\r\nfive\rsix\n</a>",
+        "<?xml version=\"1.1\"?><a>x\u007Fy</a>",
+        "<?xml version=\"1.1\"?><a>x\u0080y\u0085z\u009Fw</a>",
+        "<?xml version=\"1.1\"?><a>x\u0001y</a>",
+        "<?xml version=\"1.1\"?><a x=\"a\u007Fb\"/>",
+        "<?xml version=\"1.1\"?><a x=\"a\u0085b\u2028c\"/>",
+        "<?xml version=\"1.1\"?><a\u0085x=\"1\"\u2028y=\"2\"\u0085/>",
+        "<?xml version=\"1.1\"?><a x=\"1\"\u0085>t</a\u2028>",
+        "<?xml version=\"1.1\"?><a>&#x1;&#x8;&#xB;&#xC;&#xE;&#x1F;&#x7F;&#x84;&#x85;&#x86;&#x9F;&#xD;&#x2028;</a>",
+        "<?xml version=\"1.1\"?><a x=\"&#x1;&#x7F;&#x85;&#xD;&#x2028;&#9;&#10;\"/>",
+        "<?xml version=\"1.1\"?><a>&#0;&#xFFFE;&#xD800;&#x110000;</a>",
+        "<?xml version=\"1.1\"?><a xmlns:p=\"urn:p\"><p:b xmlns:p=\"\"><c/></p:b><p:d/></a>",
+        "<?xml version=\"1.1\"?><a xmlns=\"urn:d\"><b xmlns=\"\"><c/></b></a>",
+        "<?xml version=\"1.1\"?><a xmlns:p=\"\" p:x=\"1\"/>",
+        "<?xml version=\"1.1\"?><a xmlns:p=\"urn:p\" xmlns:p=\"\"/>",
+        "<?xml version=\"1.1\"?><p:a xmlns:p=\"urn:p\" p:x=\"1\"><p:b/><c xml:lang=\"en\"/></p:a>",
+        "<?xml version=\"1.1\"?><a>x]]>y</a><b/>",
+        "<?xml version=\"1.1\"?><!-- c --><a><![CDATA[x\u0085y\u007F]]><?pi d?></a>",
+        "<?xml version=\"1.1\"?><a>\U0001F600<\u00E9l\u00E8ve/>\u540D</a>",
+        "<?xml version=\"1.1\"?><a>text</a>trailing",
+        "<?xml version=\"1.1\"?><a x=\"1\" x=\"2\"/>",
+        "<?xml version=\"1.1\"?><a><b>x</c></a>",
+        "<?xml version=\"1.1\"?><!DOCTYPE a [<!ENTITY e \"<b>in\u0085</b>&#x1;\"><!ATTLIST a d CDATA \"v\">]><a>&e;<c>after</c></a>",
+        "<?xml version=\"1.0\"?><a>x\u0085y\u007Fz</a>",
+        "<a>no declaration \u0085</a>",
+        "<?xml version=\"1.1\"?><a>",
+    ];
+
     // The first labels whose two runs differ, with the first difference of each.
     internal static List<string> Divergent(List<Case> cases, int parallelism = -1)
     {
@@ -300,9 +439,16 @@ public class ReaderDifferentialTests
         ));
 
     // One replacement at every `stride`-th offset: a character of the characters, a byte of the UTF-8 and of the UTF-16 form.
-    private static IEnumerable<Case> Mutations(string label, string xml, int stride, int[]? chunkSizes = null)
+    private static IEnumerable<Case> Mutations(
+        string label,
+        string xml,
+        int stride,
+        int[]? chunkSizes = null,
+        XmlReaderOptions? options = null
+    )
     {
         chunkSizes ??= ChunkSizes;
+        options ??= Plain;
         var utf8 = Encoding.UTF8.GetBytes(xml);
         var utf16 = Utf16(xml);
         foreach (var replacement in Replacements)
@@ -315,13 +461,18 @@ public class ReaderDifferentialTests
                     var at = i;
                     var mutated = () =>
                         string.Concat(xml.AsSpan(0, at), ((char)replacement).ToString(), xml.AsSpan(at + 1));
-                    foreach (var item in CharInputs(name, mutated, Plain, chunkSizes))
+                    foreach (var item in CharInputs(name, mutated, options, chunkSizes))
                     {
                         yield return item;
                     }
 
                     foreach (
-                        var item in ByteInputs(name + " UTF-8", () => Replace(utf8, at, replacement), Plain, chunkSizes)
+                        var item in ByteInputs(
+                            name + " UTF-8",
+                            () => Replace(utf8, at, replacement),
+                            options,
+                            chunkSizes
+                        )
                     )
                     {
                         yield return item;
@@ -335,7 +486,7 @@ public class ReaderDifferentialTests
                         var item in ByteInputs(
                             name + " UTF-16",
                             () => Replace(utf16, at, replacement),
-                            Plain,
+                            options,
                             chunkSizes
                         )
                     )

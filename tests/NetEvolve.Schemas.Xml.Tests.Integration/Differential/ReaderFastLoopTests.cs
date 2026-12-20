@@ -28,17 +28,49 @@ public class ReaderFastLoopTests
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
+        await AssertCoverage(ReaderDifferentialTests.BuildInvoice(lines, "\n"), false, lines, cancellationToken);
+    }
+
+    /// <summary>
+    /// The same threshold for the benchmark documents declared XML 1.1 (#2734): plain, and with references to restricted
+    /// characters, which the 1.1 rules allow and the fast loop resolves like the token path.
+    /// </summary>
+    /// <param name="lines">The invoice lines: 200 for Invoice, 20,000 for Large.</param>
+    /// <param name="references">Whether the descriptions end with references to restricted characters.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    [Test]
+    [Arguments(200, false)]
+    [Arguments(20_000, false)]
+    [Arguments(200, true)]
+    public async Task Xml11BenchmarkDocument_ReadWhole_HasAtLeast95PercentOfItsScopeOnTheFastLoop(
+        int lines,
+        bool references,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var xml = ReaderDifferentialTests.BuildInvoice(lines, "\n");
+        if (references)
+        {
+            xml = xml.Replace("</description>", "&#x1;&#x7F;&#x9F;</description>", StringComparison.Ordinal);
+        }
+
+        await AssertCoverage(ReaderDifferentialTests.Xml11(xml), true, lines, cancellationToken);
+    }
+
+    private static async Task AssertCoverage(string xml, bool xml11, int lines, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var limits = XmlReaderLimits.Default;
-        using var parser = new XmlParser(limits);
+        using var parser = new XmlParser(limits, allowXml11Declaration: xml11);
         var sink = new ScopeSink(new SpanInterningNameTable(limits.MaxDistinctNames));
         parser.Feed(xml.AsMemory(), true);
         var before = XmlParser.FastConstructsOnThread;
         var status = parser.Pump(ref sink);
         var fast = XmlParser.FastConstructsOnThread - before;
-        var tokens = CoarseTokens(xml, limits);
+        var tokens = CoarseTokens(xml, limits, xml11);
         await TestContext.Current!.OutputWriter.WriteLineAsync(
-            $"{lines} lines: the fast loop took {fast} of {sink.InScope} coarse tokens in its scope ({fast * 100.0 / sink.InScope:F1} percent), {fast} of {tokens} coarse tokens in all ({fast * 100.0 / tokens:F1} percent).".AsMemory(),
+            $"{lines} lines, XML 1.1 {xml11}: the fast loop took {fast} of {sink.InScope} coarse tokens in its scope ({fast * 100.0 / sink.InScope:F1} percent), {fast} of {tokens} coarse tokens in all ({fast * 100.0 / tokens:F1} percent).".AsMemory(),
             cancellationToken
         );
 
@@ -59,8 +91,8 @@ public class ReaderFastLoopTests
             var mismatches = new List<int>();
             for (var c = '\0'; c < 0x80; c++)
             {
-                var text = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\n' or '\r' or ']');
-                var value = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\t' or '\n' or '\r');
+                var text = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\n' or '\r' or ']' or '\u007F');
+                var value = XmlCharClass.IsChar(c) && c is not ('<' or '&' or '\t' or '\n' or '\r' or '\u007F');
                 var expected =
                     (text ? 1 : 0)
                     | (XmlCharClass.IsNameStartChar(c) ? 2 : 0)
@@ -77,9 +109,9 @@ public class ReaderFastLoopTests
     }
 
     // The number of tokens of the token path for the whole document.
-    private static int CoarseTokens(string xml, XmlReaderLimits limits)
+    private static int CoarseTokens(string xml, XmlReaderLimits limits, bool xml11)
     {
-        var tokenizer = new XmlTokenizer(limits, false, false, coarseTokens: true);
+        var tokenizer = new XmlTokenizer(limits, false, false, xml11, coarseTokens: true);
         var input = xml.AsSpan();
         var count = 0;
         while (tokenizer.Next(input, true, out _, out var consumed) == XmlTokenStatus.Token)
