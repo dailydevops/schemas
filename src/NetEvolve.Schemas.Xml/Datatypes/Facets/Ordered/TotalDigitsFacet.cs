@@ -38,7 +38,24 @@ public sealed class TotalDigitsFacet
     public bool IsSatisfiedBy(in XsdDecimal value) => value.TotalDigits <= Value;
 
     /// <inheritdoc />
-    public bool IsSatisfiedBy(in XsdInteger value) => new XsdDecimal(value.Value, 0).TotalDigits <= Value;
+    public bool IsSatisfiedBy(in XsdInteger value)
+    {
+        if (!value.TryGetInt64(out var small))
+        {
+            return new XsdDecimal(value.Value, 0).TotalDigits <= Value;
+        }
+
+        // Unsigned magnitude: long.MinValue has no positive long.
+        var magnitude = small < 0 ? (ulong)(-(small + 1)) + 1 : (ulong)small;
+        var digits = 1;
+        while (magnitude >= 10)
+        {
+            magnitude /= 10;
+            digits++;
+        }
+
+        return digits <= Value;
+    }
 
     /// <summary>Determines whether a precisionDecimal value satisfies the facet: the digits of its coefficient count, zero and the special values always pass.</summary>
     /// <param name="value">The value.</param>
