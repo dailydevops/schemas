@@ -20,6 +20,7 @@ public class CanonicalDecompositionTableTests
     [Test]
     public async Task Resource_HoldsTheUnicode18SectionsWithinTheBudget(CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var stream = typeof(DucetTable).Assembly.GetManifestResourceStream(CanonicalDecomposition.ResourceName)!;
         await Assert.That(stream).IsNotNull();
         await Assert.That(stream.Length).IsLessThanOrEqualTo(FileBudget);
