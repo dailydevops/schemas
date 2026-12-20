@@ -6,7 +6,7 @@
 
 Compiles XML Schema (XSD) documents into an immutable, thread-safe validator and validates XML instances against it, from characters, bytes, sequences, streams, or an already loaded document tree. XSD 1.0 and XSD 1.1 are supported, each with a measured conformance rate; XSD 1.1 is the default version.
 
-This readme describes the state of the main branch at the time of writing; the sections [Conformance](#conformance) and [Known limitations](#known-limitations) say what is missing. No package has been released yet; the install lines apply from the first release.
+This readme describes the state of the main branch at the time of writing; the sections [Conformance](#conformance) and [Known limitations](#known-limitations) say what is missing. The package is published on [nuget.org](https://www.nuget.org/packages/NetEvolve.Schemas.Xsd); the install lines below use it.
 
 ## Features
 
@@ -35,8 +35,10 @@ dotnet add package NetEvolve.Schemas.Xsd
 ### PackageReference
 
 ```xml
-<PackageReference Include="NetEvolve.Schemas.Xsd" Version="x.x.x" />
+<PackageReference Include="NetEvolve.Schemas.Xsd" Version="x.y.z" />
 ```
+
+`x.y.z` stands for a released version; see the package page for the available versions.
 
 ## Quick Start
 
