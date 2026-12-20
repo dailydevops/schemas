@@ -17,6 +17,28 @@ public class XPath40PipelineTests
     public async Task Parse_Pipeline_IsALeftAssociativeFixedFocusMap(string text, string expected) =>
         await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
 
+    // The XPath 4.0 draft: CastExpr ::= PipelineExpr ("cast" "as" CastTarget)?, PipelineExpr ::= ArrowExpr ("->" ArrowExpr)*,
+    // ArrowExpr ::= UnaryExpr (("=>" | "=!>") ArrowTarget)*, so the pipeline sits between the type operators and the arrow.
+    [Test]
+    [Arguments(
+        "$x -> f() cast as xs:string",
+        "CastExpression(SimpleMapExpression(VariableReference(x) FunctionCall(f)) SingleType<AllowsEmpty=False>(xs:string))"
+    )]
+    [Arguments(
+        "$x -> f() instance of xs:string",
+        "InstanceOfExpression(SimpleMapExpression(VariableReference(x) FunctionCall(f)) SequenceType<Occurrence=ExactlyOne>(AtomicType(xs:string)))"
+    )]
+    [Arguments(
+        "-$x -> f()",
+        "SimpleMapExpression(UnaryExpression<Operator=Minus>(VariableReference(x)) FunctionCall(f))"
+    )]
+    [Arguments(
+        "$x ! f() -> g()",
+        "SimpleMapExpression(SimpleMapExpression(VariableReference(x) FunctionCall(f)) FunctionCall(g))"
+    )]
+    public async Task Parse_Pipeline_SitsBetweenTheTypeOperatorsAndTheArrow(string text, string expected) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
     [Test]
     [Arguments("$x -> f()")]
     [Arguments("$x -> f() -> g()")]
@@ -48,6 +70,19 @@ public class XPath40PipelineTests
     [Arguments("let $x := (4, 5) return $x -> count(.)", "integer:2")]
     public async Task Evaluate_Pipeline_BindsTheWholeValueAsTheContextValue(string expression, string expected) =>
         await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("'a b c' -> tokenize(.) -> count(.) -> concat('count=', .)", "string:count=3")]
+    [Arguments("(1 to 4) ! (. * 2) -> sum(.)", "integer:20")]
+    [Arguments("(1 to 3) ! (. * 2) -> count(.)", "integer:3")]
+    [Arguments("(1, 2) -> count(.) cast as xs:string", "string:2")]
+    [Arguments("(1, 2) -> count(.) instance of xs:integer", "boolean:True")]
+    [Arguments("-5 -> abs(.)", "integer:5")]
+    [Arguments("(3, 1, 2) -> sort(.) => string-join(',')", "string:1,2,3")]
+    public async Task Evaluate_Pipeline_FollowsTheSpecificationExamplesAndPrecedence(
+        string expression,
+        string expected
+    ) => await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
 
     [Test]
     [Arguments("(1, 2) -> (. + 1)")]
