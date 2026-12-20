@@ -43,8 +43,12 @@ URI, so nothing is read from a file system or a network.
   name is FOUT1190. `UTF-16` without a byte order mark is big endian. No encoding is inferred from a media type. FOUT1200 is raised for a
   character that is no XML character only; bytes that the encoding does not allow are FOUT1190.
 - IDs are the attributes that the attribute declarations of the document type declaration type as ID, IDREF, or IDREFS. ID typing through
-  `xml:id` is DEF-67 (#79); no element is an ID or IDREF through a schema type. A value is matched as written, so a DTD ID with a colon
-  matches although the data model wants an `xs:NCName`. FODC0001 is never raised, because every tree is rooted in a document node.
-  `fn:element-with-id` (XPath 3.x) also reads the type annotation of the evaluation context: a child element annotated `xs:ID` makes its
-  parent the element with that ID. A list or union type of `xs:ID` is annotated `xs:anySimpleType` and is no ID (#91).
+  `xml:id` is DEF-67 (#79). A value is matched as written, so a DTD ID with a colon matches although the data model wants an `xs:NCName`.
+  FODC0001 is never raised, because every tree is rooted in a document node.
+  `fn:id` and `fn:element-with-id` (XPath 3.x) also read the annotations of the evaluation context (`XPathEvaluationContext.TypedDocument`, for
+  example the annotated tree of a schema validation, #2592), by the `is-id` accessor: a node is an ID when its typed value is exactly one
+  atomic value of `xs:ID` or a type derived from it. So an attribute of such a type makes its element an ID, an element of such a type is an
+  ID itself for `fn:id` and makes its parent the element with that ID for `fn:element-with-id`, a list type of `xs:ID` counts for one item,
+  and a union type when its accepting member does. A source that gives no typed value is asked for the type annotation. `fn:idref` does not
+  read annotations yet; IDREF typing from a schema is a later slice.
 - The XSLT `document()` function is SCH-63; the HTTP resolver is DEF-53 (#65); `fn:json-doc` is DEF-44 (#56).

@@ -7,11 +7,11 @@ fn-doc/fn-doc-26	#946	fn:doc reads with the default reader options, which refuse
 fn-doc/fn-doc-27	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-28	#946	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
 fn-doc/fn-doc-29	#946	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
-fn-element-with-id/fn-element-with-id-1	#91	fn:element-with-id is not implemented (XPST0017).
-fn-element-with-id/fn-element-with-id-2	#91	fn:element-with-id is not implemented (XPST0017).
-fn-element-with-id/fn-element-with-id-3	#91	fn:element-with-id is not implemented (XPST0017).
-fn-element-with-id/fn-element-with-id-4	#91	fn:element-with-id is not implemented (XPST0017).
-fn-element-with-id/fn-element-with-id-5	#91	fn:element-with-id is not implemented (XPST0017).
+fn-element-with-id/fn-element-with-id-1	#91	The XPath 2.0 tier runs the case under XPath 2.0, which has no fn:element-with-id (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
+fn-element-with-id/fn-element-with-id-2	#91	The XPath 2.0 tier runs the case under XPath 2.0, which has no fn:element-with-id (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
+fn-element-with-id/fn-element-with-id-3	#91	The XPath 2.0 tier runs the case under XPath 2.0, which has no fn:element-with-id (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
+fn-element-with-id/fn-element-with-id-4	#91	The XPath 2.0 tier runs the case under XPath 2.0, which has no fn:element-with-id (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
+fn-element-with-id/fn-element-with-id-5	#91	The XPath 2.0 tier runs the case under XPath 2.0, which has no fn:element-with-id (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
 fn-lower-case/fn-lower-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
 fn-upper-case/fn-upper-case-19	#1145	fn:lower-case and fn:upper-case differ from the expected code points for the Greek and Coptic block.
 prod-CastableExpr/cbcl-castable-date-001	#889	Dates and dateTimes beyond the supported year range are accepted.
