@@ -13,7 +13,7 @@ public class ReaderFastLoopTests
 {
     /// <summary>
     /// On the benchmark documents, read whole, the fast loop takes at least 95 percent of the constructs in its scope: text
-    /// runs, line breaks, start tags (with plain attributes or without), and end tags (every end tag of these documents is
+    /// runs, line breaks, predefined and character references, start tags (with plain attributes or without), and end tags (every end tag of these documents is
     /// <c>&lt;/name&gt;</c>). The counter counts coarse tokens: a start tag with attributes is its name, each attribute, and its end.
     /// Without this check the fast loop could silently stop being used while the differential tests stay green.
     /// </summary>
@@ -118,7 +118,7 @@ public class ReaderFastLoopTests
         public void Attribute(XmlName name, ReadOnlySpan<char> value)
         {
             _attributes++;
-            _plainStartTag &= value.IndexOfAnyExceptInRange('\u0020', '\u007E') < 0 && value.IndexOfAny('<', '&') < 0;
+            _plainStartTag &= value.IndexOfAnyExceptInRange('\u0020', '\u007E') < 0;
         }
 
         public void EndAttributes() =>
@@ -130,7 +130,7 @@ public class ReaderFastLoopTests
         public void EndElement(XmlName name) => InScope++;
 
         public void Text(ReadOnlySpan<char> text, XmlTextKind kind) =>
-            InScope += kind is XmlTextKind.Text or XmlTextKind.LineBreak ? 1 : 0;
+            InScope += kind is XmlTextKind.Text or XmlTextKind.LineBreak or XmlTextKind.Reference ? 1 : 0;
 
         public void Comment(ReadOnlySpan<char> text) { }
 

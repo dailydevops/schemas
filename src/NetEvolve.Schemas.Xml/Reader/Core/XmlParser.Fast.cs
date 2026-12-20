@@ -3,9 +3,10 @@ namespace NetEvolve.Schemas.Xml.Reader.Core;
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Position;
+using NetEvolve.Schemas.Xml.Reader.References;
 
 /// <summary>
-/// The fused fast loop of the parser (#2457, slice 1): it reads the most common constructs of content straight from the span
+/// The fused fast loop of the parser (#2457, slices 1 and 2): it reads the most common constructs of content straight from the span
 /// and calls the handlers that <see cref="Handle{TSink}"/> calls for their coarse tokens, without a tokenizer step per token.
 /// </summary>
 /// <remarks>
@@ -15,9 +16,12 @@ using NetEvolve.Schemas.Xml.Input.Position;
 /// it leaves unconsumed for the token path, which stays the reference: it raises no lexical or limit error itself, keeps no
 /// resume state, and never asks for more data. Errors that the handlers raise (depth, node count, end tag mismatch, name
 /// table) come from the same code with the same position as on the token path. Taken: a run of ASCII text that ends at
-/// <c>&lt;</c>, <c>&amp;</c>, LF, or CR; a LF; <c>&lt;name&gt;</c> and <c>&lt;/name&gt;</c> with an ASCII name. Left to the
-/// token path: attributes, references, CR, <c>]</c>, characters that are not ASCII, comments, processing instructions,
-/// CDATA, the prolog and the epilog, entity frames, XML 1.1, and every construct that touches the end of the span.
+/// <c>&lt;</c>, <c>&amp;</c>, LF, or CR; a LF; a predefined entity reference or a character reference that resolves to one
+/// code point; <c>&lt;name&gt;</c> and <c>&lt;/name&gt;</c> with an ASCII name; and a start tag with attributes or <c>/&gt;</c>,
+/// when it is lexically plain (see <see cref="ScanTagTail"/>). Left to the token path: white space around an equals sign or
+/// before an end tag, CR, tab or LF inside a value, <c>]</c>, characters that are not ASCII, other references, comments,
+/// processing instructions, CDATA, the prolog and the epilog, entity frames, XML 1.1, and every construct that touches the
+/// end of the span.
 /// </remarks>
 internal sealed partial class XmlParser
 {
@@ -286,6 +290,19 @@ internal sealed partial class XmlParser
                     break;
                 }
             }
+            else if (c == '&')
+            {
+                // The Reference token: a predefined entity or a character reference that the token path resolves to one code
+                // point, complete inside the horizon; every other reference goes to the token path.
+                if (!TryReference(span, i, horizon, out var referenceEnd, out var codePoint))
+                {
+                    break;
+                }
+
+                i = referenceEnd;
+                Consume(position, line, i - lineStart, offset + i);
+                handled = EmitText(ref sink, Resolved(codePoint), XmlTextKind.Reference, false, position);
+            }
             else if (c == '\n')
             {
                 // The LineBreak token of a LF; CR, alone or before a LF, goes to the token path.
@@ -341,6 +358,43 @@ internal sealed partial class XmlParser
         }
 
         return i;
+    }
+
+    // Whether the reference at `i` (an ampersand) is, up to its semicolon, complete inside `horizon`, short, ASCII, and one that
+    // the token path resolves to a code point: a predefined entity or a character reference to a legal character.
+    private bool TryReference(ReadOnlySpan<char> span, int i, int horizon, out int end, out int codePoint)
+    {
+        end = 0;
+        codePoint = 0;
+        var classes = FastClasses;
+        var j = i + 1;
+        var last = Math.Min(horizon, i + 12);
+        while (j < last && span[j] < 0x80 && (span[j] == '#' || (classes[span[j]] & NameChar) != 0))
+        {
+            j++;
+        }
+
+        if (j >= horizon || span[j] != ';' || j - i - 1 > _limits.MaxNameLength)
+        {
+            return false;
+        }
+
+        end = j + 1;
+        return XmlReferenceResolver.TryParseReference(span.Slice(i, end - i), out _, out codePoint) is null;
+    }
+
+    // The characters of a resolved reference, in the inline buffer of the parser.
+    private ReadOnlySpan<char> Resolved(int codePoint)
+    {
+        if (codePoint <= 0xFFFF)
+        {
+            _inline[0] = (char)codePoint;
+            return new ReadOnlySpan<char>(_inline, 0, 1);
+        }
+
+        _inline[0] = (char)(0xD800 + ((codePoint - 0x10000) >> 10));
+        _inline[1] = (char)(0xDC00 + ((codePoint - 0x10000) & 0x3FF));
+        return new ReadOnlySpan<char>(_inline, 0, 2);
     }
 
     // Whether the start tag that began at `start` and whose name ends at `i` is, from there to its closing bracket, a run of
@@ -401,12 +455,29 @@ internal sealed partial class XmlParser
 
             var quote = span[i + 1];
             var valueStart = i += 2;
-            while (i < horizon && span[i] < 0x80 && (classes[span[i]] & ValueChar) != 0 && span[i] != quote)
+            var adjust = 0; // resolved length minus raw length of the references in the value
+            while (true)
             {
-                i++;
+                while (i < horizon && span[i] < 0x80 && (classes[span[i]] & ValueChar) != 0 && span[i] != quote)
+                {
+                    i++;
+                }
+
+                if (i >= horizon || span[i] != '&')
+                {
+                    break;
+                }
+
+                if (!TryReference(span, i, horizon, out var referenceEnd, out var codePoint))
+                {
+                    return false;
+                }
+
+                adjust += (codePoint > 0xFFFF ? 2 : 1) - (referenceEnd - i);
+                i = referenceEnd;
             }
 
-            if (i >= horizon || span[i] != quote || i - valueStart > maxValue)
+            if (i >= horizon || span[i] != quote || i - valueStart + adjust > maxValue)
             {
                 return false;
             }
@@ -478,11 +549,44 @@ internal sealed partial class XmlParser
             }
 
             var valueLength = i - valueStart;
+            var name = span.Slice(nameStart, nameLength);
             i++;
-            Consume(attributePosition, line, i - lineStart, offset + i);
             tokens++;
+            if (span.Slice(valueStart, valueLength).IndexOf('&') >= 0)
+            {
+                // A value with references is the name, then a token per run of text and per reference, then the end of the
+                // value: the name is consumed alone, and no piece can fail (ScanTagTail checked the length of the value).
+                Consume(attributePosition, line, nameStart + nameLength - lineStart, offset + nameStart + nameLength);
+                if (!AttributeName(name, attributePosition))
+                {
+                    return false;
+                }
+
+                tokens++;
+                for (var j = valueStart; j < valueStart + valueLength; tokens++)
+                {
+                    var piece = span.Slice(j, valueStart + valueLength - j);
+                    var length = piece[0] == '&' ? 0 : piece.IndexOf('&');
+                    if (length == 0)
+                    {
+                        _ = TryReference(span, j, valueStart + valueLength, out var referenceEnd, out var codePoint);
+                        _ = AppendValue(Resolved(codePoint), attributePosition);
+                        j = referenceEnd;
+                    }
+                    else
+                    {
+                        length = length < 0 ? piece.Length : length;
+                        _ = AppendValue(piece.Slice(0, length), attributePosition);
+                        j += length;
+                    }
+                }
+
+                continue;
+            }
+
+            Consume(attributePosition, line, i - lineStart, offset + i);
             if (
-                !AttributeName(span.Slice(nameStart, nameLength), attributePosition)
+                !AttributeName(name, attributePosition)
                 || (valueLength != 0 && !AppendValue(span.Slice(valueStart, valueLength), attributePosition))
             )
             {
