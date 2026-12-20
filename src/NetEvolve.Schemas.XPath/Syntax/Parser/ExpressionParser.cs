@@ -263,7 +263,7 @@ internal ref partial struct ExpressionParser
     private Expression ParseTypeOperators()
     {
         var start = _current.Span.Offset;
-        var expression = ParseArrow();
+        var expression = ParsePipeline();
         if (_current.Kind == XPathTokenKind.Cast)
         {
             _ = Advance();
@@ -290,6 +290,21 @@ internal ref partial struct ExpressionParser
             _ = Advance();
             Expect(XPathTokenKind.Of);
             expression = new InstanceOfExpression(Span(start), expression, ParseSequenceType());
+        }
+
+        return expression;
+    }
+
+    // XPath 4.0 [PipelineExpr]: an arrow expression followed by any number of "-> ArrowExpr"; it binds tighter than the type
+    // operators and looser than the arrow. The right operand is evaluated once with the whole left value as the context value.
+    private Expression ParsePipeline()
+    {
+        var start = _current.Span.Offset;
+        var expression = ParseArrow();
+        while (_v40 && _current.Kind == XPathTokenKind.Pipeline)
+        {
+            _ = Advance();
+            expression = new SimpleMapExpression(Span(start), expression, ParseArrow(), fixedFocus: true);
         }
 
         return expression;

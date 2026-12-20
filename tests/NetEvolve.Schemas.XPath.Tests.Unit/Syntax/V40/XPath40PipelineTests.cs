@@ -1,0 +1,63 @@
+namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V40;
+
+using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Tests.Unit.Evaluation.FunctionItems;
+using static NetEvolve.Schemas.XPath.Tests.Unit.Syntax.V30.XPath30Dump;
+
+/// <summary>The pipeline of XPath 4.0: <c>E1 -&gt; E2</c> evaluates <c>E2</c> once with the whole value of <c>E1</c> as the context value.</summary>
+public class XPath40PipelineTests
+{
+    [Test]
+    [Arguments("$x -> f()", "SimpleMapExpression(VariableReference(x) FunctionCall(f))")]
+    [Arguments(
+        "$x -> f() -> g()",
+        "SimpleMapExpression(SimpleMapExpression(VariableReference(x) FunctionCall(f)) FunctionCall(g))"
+    )]
+    public async Task Parse_Pipeline_IsALeftAssociativeFixedFocusMap(string text, string expected) =>
+        await Assert.That(Tree(text, XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("$x -> f()")]
+    [Arguments("$x -> f() -> g()")]
+    public async Task Parse_Pipeline_InVersion31_FailsWithXPST0003(string text)
+    {
+        var diagnostic = Diagnose(text, XPathVersion.V31);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    [Test]
+    public async Task Parse_PipelineWithoutARightOperand_FailsWithXPST0003()
+    {
+        var diagnostic = Diagnose("$x -> ", XPathVersion.V40);
+
+        await Assert.That(diagnostic.QName).IsEqualTo(XPathErrorCodes.XPST0003);
+    }
+
+    [Test]
+    [Arguments("(1, 2, 3) -> count(.)", "integer:3")]
+    [Arguments("(1, 2, 3) -> sum(.)", "integer:6")]
+    [Arguments("() -> count(.)", "integer:0")]
+    [Arguments("(1, 2, 3) -> (.)", "integer:1, integer:2, integer:3")]
+    [Arguments("'abc' -> string-length(.)", "integer:3")]
+    [Arguments("(1, 2, 3) -> count(.) -> (. + 1)", "integer:4")]
+    [Arguments("(1, 2, 3) -> (position() = 1 and last() = 1)", "boolean:True")]
+    [Arguments("1 + 2 -> (. * 2)", "integer:5")]
+    [Arguments("(1, 2, 3) -> (. => count())", "integer:3")]
+    [Arguments("let $x := (4, 5) return $x -> count(.)", "integer:2")]
+    public async Task Evaluate_Pipeline_BindsTheWholeValueAsTheContextValue(string expression, string expected) =>
+        await Assert.That(FunctionItemFixture.Run(expression, version: XPathVersion.V40)).IsEqualTo(expected);
+
+    [Test]
+    [Arguments("(1, 2) -> (. + 1)")]
+    [Arguments("(1, 2) -> string-length()")]
+    public async Task Evaluate_Pipeline_WithASequence_ForASingleItemOperation_RaisesXPTY0004(string expression) =>
+        await Assert.That(FunctionItemFixture.Code(expression, version: XPathVersion.V40)).IsEqualTo("XPTY0004");
+
+    [Test]
+    public async Task Evaluate_Pipeline_RestoresTheOuterFocus() =>
+        await Assert
+            .That(FunctionItemFixture.Run("(10, 20) ! (((1, 2) -> count(.)) + .)", version: XPathVersion.V40))
+            .IsEqualTo("integer:12, integer:22");
+}

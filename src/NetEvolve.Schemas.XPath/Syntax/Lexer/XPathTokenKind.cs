@@ -244,6 +244,9 @@ internal enum XPathTokenKind
     /// <summary><c>=!&gt;</c>, the mapping arrow operator (XPath 4.0).</summary>
     MappingArrow,
 
+    /// <summary><c>-&gt;</c>, the pipeline operator (XPath 4.0).</summary>
+    Pipeline,
+
     /// <summary><c>??</c>, the condition separator of the ternary conditional (XPath 4.0).</summary>
     TernaryThen,
 
