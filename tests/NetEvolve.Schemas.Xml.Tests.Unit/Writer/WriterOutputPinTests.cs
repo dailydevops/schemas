@@ -1,0 +1,327 @@
+namespace NetEvolve.Schemas.Xml.Tests.Unit.Writer;
+
+using System;
+using System.Buffers;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Model.Traversal;
+using NetEvolve.Schemas.Xml.Writer;
+using static NetEvolve.Schemas.Xml.Tests.Unit.Writer.WriterHarness;
+
+/// <summary>
+/// Pins the exact output of the writer for a broad set of documents, so that changes to the event path (the tree pump
+/// and the per-event work of the writer) cannot alter a single byte. The writer has no indentation option.
+/// </summary>
+public class WriterOutputPinTests
+{
+    private static string PumpChars(string xml, XmlWriterOptions? options = null)
+    {
+        var tree = XmlDocumentLoader.Load(xml.AsSpan());
+        var buffer = new ArrayBufferWriter<char>();
+        using var writer = new XmlWriter(buffer, tree.Names, options);
+        XmlTreePump.Pump(tree.Document, writer);
+
+        return buffer.WrittenSpan.ToString();
+    }
+
+    private static byte[] PumpBytes(string xml, XmlWriterOptions? options = null)
+    {
+        var tree = XmlDocumentLoader.Load(xml.AsSpan());
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var writer = new XmlWriter(buffer, tree.Names, options))
+        {
+            XmlTreePump.Pump(tree.Document, writer);
+        }
+
+        return buffer.WrittenSpan.ToArray();
+    }
+
+    [Test]
+    [Arguments("<a/>", "<a/>")]
+    [Arguments("<a></a>", "<a/>")]
+    [Arguments("<a><b/><c></c></a>", "<a><b/><c/></a>")]
+    [Arguments("<a x=\"1\" y='2'/>", "<a x=\"1\" y=\"2\"/>")]
+    [Arguments("<a x=\"&lt;&amp;&gt;&quot;&#9;&#10;&#13;'\"/>", "<a x=\"&lt;&amp;&gt;&quot;&#9;&#10;&#13;'\"/>")]
+    [Arguments("<a>x &amp; y &lt; z &gt; w &#13; v</a>", "<a>x &amp; y &lt; z &gt; w &#13; v</a>")]
+    [Arguments("<a><![CDATA[<x>&]]></a>", "<a>&lt;x&gt;&amp;</a>")]
+    [Arguments("<a><!-- c --><?pi data?><?empty?></a>", "<a><!-- c --><?pi data?><?empty?></a>")]
+    [Arguments("<!--before--><a/><?after x?>", "<!--before--><a/><?after x?>")]
+    [Arguments("<?xml version=\"1.0\" encoding=\"UTF-8\"?><a>é€\U0001F600</a>", "<a>é€\U0001F600</a>")]
+    [Arguments("<a>one<b>two</b>three<c/>four</a>", "<a>one<b>two</b>three<c/>four</a>")]
+    [Arguments(
+        "<a xmlns=\"urn:d\" xmlns:p=\"urn:p\"><p:b p:at=\"1\" at=\"2\"><c/></p:b></a>",
+        "<a xmlns=\"urn:d\" xmlns:p=\"urn:p\"><p:b p:at=\"1\" at=\"2\"><c/></p:b></a>"
+    )]
+    [Arguments(
+        "<a xmlns=\"urn:d\"><b xmlns=\"\"><c xmlns=\"urn:e\"/></b></a>",
+        "<a xmlns=\"urn:d\"><b xmlns=\"\"><c xmlns=\"urn:e\"/></b></a>"
+    )]
+    [Arguments(
+        "<p:a xmlns:p=\"urn:p\"><p:b xmlns:p=\"urn:q\"/><p:c/></p:a>",
+        "<p:a xmlns:p=\"urn:p\"><p:b xmlns:p=\"urn:q\"/><p:c/></p:a>"
+    )]
+    [Arguments("<a xmlns:x=\"urn:x\" xml:lang=\"en\" x:k=\"v\"/>", "<a xmlns:x=\"urn:x\" xml:lang=\"en\" x:k=\"v\"/>")]
+    public async Task Pump_WritesTheModelExactly(string xml, string expected) =>
+        await Assert.That(PumpChars(xml)).IsEqualTo(expected);
+
+    [Test]
+    public async Task Pump_Bytes_AreUtf8_WithoutBom_AndEqualTheCharacterOutput()
+    {
+        const string xml = "<a xmlns=\"urn:d\" k=\"é\"><b>€\U0001F600&amp;</b><!--ü--></a>";
+        var bytes = PumpBytes(xml);
+
+        await Assert.That(Encoding.UTF8.GetString(bytes)).IsEqualTo(PumpChars(xml));
+        await Assert.That(bytes.AsSpan(0, 3).SequenceEqual("<a "u8)).IsTrue();
+        await Assert
+            .That(Encoding.UTF8.GetString(bytes))
+            .IsEqualTo("<a xmlns=\"urn:d\" k=\"é\"><b>€\U0001F600&amp;</b><!--ü--></a>");
+    }
+
+    [Test]
+    public async Task Pump_Utf16_WritesBomAndLittleEndianBytes()
+    {
+        const string xml = "<a k=\"é\">€\U0001F600</a>";
+        var bytes = PumpBytes(xml, new XmlWriterOptions(encoding: XmlWriterEncoding.Utf16));
+
+        await Assert.That(bytes[0]).IsEqualTo((byte)0xFF);
+        await Assert.That(bytes[1]).IsEqualTo((byte)0xFE);
+        await Assert.That(Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2)).IsEqualTo(PumpChars(xml));
+        await Assert.That(bytes.Length).IsEqualTo(2 + (PumpChars(xml).Length * 2));
+    }
+
+    [Test]
+    public async Task Pump_OmitXmlDeclarationAndCanonical_KeepTheirShapes()
+    {
+        const string xml = "<a b=\"2\" a=\"1\"><c/></a>";
+
+        await Assert
+            .That(PumpChars(xml, new XmlWriterOptions(omitXmlDeclaration: true)))
+            .IsEqualTo("<a b=\"2\" a=\"1\"><c/></a>");
+        await Assert
+            .That(PumpChars(xml, new XmlWriterOptions(canonical: true)))
+            .IsEqualTo("<a a=\"1\" b=\"2\"><c></c></a>");
+    }
+
+    [Test]
+    public async Task Pump_ThroughStream_EqualsTheBufferOutput(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        const string xml = "<a xmlns=\"urn:d\"><b id=\"1\">t</b><b id=\"2\"/></a>";
+        var tree = XmlDocumentLoader.Load(xml.AsSpan());
+        using var stream = new MemoryStream();
+        using (var writer = new XmlWriter(stream, tree.Names))
+        {
+            XmlTreePump.Pump(tree.Document, writer);
+            await writer.FlushAsync(cancellationToken);
+        }
+
+        await Assert.That(Encoding.UTF8.GetString(stream.ToArray())).IsEqualTo(PumpChars(xml));
+    }
+
+    [Test]
+    public async Task Pump_PastTheScratchBuffer_AndAcrossASurrogatePair_StaysIntact()
+    {
+        // Text long enough to cross the 1024-character scratch buffer of the byte adapter several times, with
+        // surrogate pairs at every offset modulo 3 so one pair straddles a flush boundary.
+        var sb = new StringBuilder("<a>");
+        for (var i = 0; i < 700; i++)
+        {
+            _ = sb.Append(i % 3 == 0 ? "\U0001F600" : "xy").Append(i % 5 == 0 ? "&amp;" : "<b/>");
+        }
+
+        var xml = sb.Append("</a>").ToString();
+        var chars = PumpChars(xml);
+        var bytes = PumpBytes(xml);
+
+        await Assert.That(chars.Length).IsGreaterThan(4096);
+        await Assert.That(Encoding.UTF8.GetString(bytes)).IsEqualTo(chars);
+        await Assert.That(Encoding.UTF8.GetBytes(chars).AsSpan().SequenceEqual(bytes)).IsTrue();
+    }
+
+    [Test]
+    public async Task Events_Declaration_IsWrittenPerOutputKind()
+    {
+        static void Script(XmlWriter w, bool standalone)
+        {
+            w.StartDocument(new XmlDeclaration("1.0", "", standalone ? true : null));
+            w.Start("a");
+            w.End("a");
+            w.EndDocument();
+        }
+
+        await Assert.That(Chars((w, _) => Script(w, false))).IsEqualTo("<?xml version=\"1.0\"?><a/>");
+        await Assert.That(Chars((w, _) => Script(w, true))).IsEqualTo("<?xml version=\"1.0\" standalone=\"yes\"?><a/>");
+        await Assert
+            .That(Encoding.UTF8.GetString(Bytes((w, _) => Script(w, true))))
+            .IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><a/>");
+
+        var utf16 = Bytes((w, _) => Script(w, false), encoding: XmlWriterEncoding.Utf16);
+        await Assert.That(utf16[0]).IsEqualTo((byte)0xFF);
+        await Assert
+            .That(Encoding.Unicode.GetString(utf16, 2, utf16.Length - 2))
+            .IsEqualTo("<?xml version=\"1.0\" encoding=\"UTF-16\"?><a/>");
+    }
+
+    [Test]
+    public async Task Events_CData_CommentsAndInstructions_AreWrittenExactly()
+    {
+        var output = Chars(
+            (w, t) =>
+            {
+                w.StartDocument(default);
+                w.Comment(" top ");
+                w.ProcessingInstruction(t.Intern("target"), "d a t a");
+                w.Start("r");
+                w.Text("a]]>b", XmlTextKind.CData);
+                w.Text("plain<", XmlTextKind.CData);
+                w.Text("cr\rlf", XmlTextKind.CData);
+                w.Text("", XmlTextKind.Text);
+                w.Text("x&y", XmlTextKind.Text);
+                w.Comment("");
+                w.ProcessingInstruction(t.Intern("bare"), "");
+                w.End("r");
+                w.Comment("tail");
+                w.EndDocument();
+            }
+        );
+
+        await Assert
+            .That(output)
+            .IsEqualTo(
+                "<!-- top --><?target d a t a?><r><![CDATA[a]]]]><![CDATA[>b]]><![CDATA[plain<]]>cr&#13;lfx&amp;y<!----><?bare?></r><!--tail-->"
+            );
+    }
+
+    [Test]
+    public async Task Events_NamespaceFixup_AddsDeclarationsAndFreshPrefixes()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.Start("a", "", "urn:d");
+                w.Start("b", "p", "urn:p", attrs: [new Att("k", "v", "q", "urn:q"), new Att("m", "n", "", "")]);
+                w.Start("c", "p", "urn:other", attrs: [new Att("z", "1", "p", "urn:p")]);
+                w.End("c", "p", "urn:other");
+                w.End("b", "p", "urn:p");
+                w.Start("d", "", "", decls: [("", "urn:d")]);
+                w.End("d");
+                w.Start("e", "", "urn:e", attrs: [new Att("l", "2", "xml", "http://www.w3.org/XML/1998/namespace")]);
+                w.End("e", "", "urn:e");
+                w.End("a", "", "urn:d");
+                w.EndDocument();
+            }
+        );
+
+        await Assert
+            .That(output)
+            .IsEqualTo(
+                "<a xmlns=\"urn:d\"><p:b xmlns:p=\"urn:p\" xmlns:q=\"urn:q\" q:k=\"v\" m=\"n\">"
+                    + "<ns1:c xmlns:ns1=\"urn:other\" p:z=\"1\"/></p:b>"
+                    + "<d xmlns=\"\"/><e xmlns=\"urn:e\" xml:l=\"2\"/></a>"
+            );
+    }
+
+    [Test]
+    public async Task Events_Xml11_WritesReferencesForRestrictedCharacters()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.StartDocument(new XmlDeclaration("1.1", "", null));
+                w.Start("a", attrs: [new Att("k", "\u0001\u0085\u2028x")]);
+                w.Text("\u0002\r\u007F\u2028", XmlTextKind.Text);
+                w.End("a");
+                w.EndDocument();
+            }
+        );
+
+        await Assert
+            .That(output)
+            .IsEqualTo("<?xml version=\"1.1\"?><a k=\"&#x1;&#x85;&#x2028;x\">&#x2;&#xD;&#x7F;&#x2028;</a>");
+    }
+
+    [Test]
+    public async Task Events_Doctype_IsWritten()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.StartDocument(default);
+                w.Doctype(
+                    new XmlDoctypeInfo("a".AsSpan(), "-//P".AsSpan(), "s.dtd".AsSpan(), "<!ENTITY e \"v\">".AsSpan())
+                );
+                w.Start("a");
+                w.End("a");
+                w.EndDocument();
+            }
+        );
+
+        await Assert.That(output).IsEqualTo("<!DOCTYPE a PUBLIC \"-//P\" \"s.dtd\" [<!ENTITY e \"v\">]><a/>");
+    }
+
+    [Test]
+    public async Task Events_Canonical_SortsAttributes_AndExpandsEmptyElements()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.Start(
+                    "a",
+                    "",
+                    "urn:d",
+                    decls: [("z", "urn:z")],
+                    attrs: [new Att("b", "\t\"<>\r"), new Att("a", "&")]
+                );
+                w.Start("c", "", "urn:d");
+                w.End("c", "", "urn:d");
+                w.Text("t\r>", XmlTextKind.CData);
+                w.End("a", "", "urn:d");
+                w.EndDocument();
+            },
+            canonical: true
+        );
+
+        await Assert
+            .That(output)
+            .IsEqualTo(
+                "<a a=\"&amp;\" b=\"&#9;&quot;&lt;&gt;&#13;\" xmlns=\"urn:d\" xmlns:z=\"urn:z\"><c></c>t&#13;&gt;</a>"
+            );
+    }
+
+    [Test]
+    public async Task Events_RepeatedNames_AcrossManyElements_WriteTheSameWay()
+    {
+        var output = Chars(
+            (w, _) =>
+            {
+                w.Start("r", "", "urn:d", attrs: [new Att("id", "0")]);
+                for (var i = 0; i < 40; i++)
+                {
+                    w.Start(
+                        "i",
+                        "",
+                        "urn:d",
+                        attrs: [new Att("id", i.ToString(System.Globalization.CultureInfo.InvariantCulture))]
+                    );
+                    w.Text("v", XmlTextKind.Text);
+                    w.End("i", "", "urn:d");
+                }
+
+                w.End("r", "", "urn:d");
+                w.EndDocument();
+            }
+        );
+
+        var expected = new StringBuilder("<r xmlns=\"urn:d\" id=\"0\">");
+        for (var i = 0; i < 40; i++)
+        {
+            _ = expected.Append("<i id=\"").Append(i).Append("\">v</i>");
+        }
+
+        await Assert.That(output).IsEqualTo(expected.Append("</r>").ToString());
+    }
+}
