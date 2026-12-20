@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -39,19 +40,22 @@ internal readonly struct XPathParameterType
         Occurrence = occurrence;
         AtomicTypeId = AtomicTypeOf(itemType);
         Matcher = null;
+        UserCast = null;
     }
 
     private XPathParameterType(
         XPathItemType itemType,
         Occurrence occurrence,
         XdmTypeId atomicType,
-        SequenceTypeMatcher? matcher
+        SequenceTypeMatcher? matcher,
+        UserAtomicCast? userCast = null
     )
     {
         ItemType = itemType;
         Occurrence = occurrence;
         AtomicTypeId = atomicType;
         Matcher = matcher;
+        UserCast = userCast;
     }
 
     /// <summary>Gets the item type; <see cref="XPathItemType.Other"/> for a type that the enumeration does not name.</summary>
@@ -65,6 +69,9 @@ internal readonly struct XPathParameterType
 
     /// <summary>Gets the matcher that decides a kind test or <c>empty-sequence()</c>; <see langword="null"/> for every other type.</summary>
     public SequenceTypeMatcher? Matcher { get; }
+
+    /// <summary>Gets the cast to the user-defined atomic type of a schema provider that the parameter names; <see langword="null"/> for every other type.</summary>
+    internal UserAtomicCast? UserCast { get; }
 
     /// <summary>Binds a sequence type as the type of a parameter.</summary>
     /// <param name="syntax">The syntax of the sequence type; no item type stands for <c>empty-sequence()</c>.</param>
@@ -99,11 +106,25 @@ internal readonly struct XPathParameterType
                 }
 
                 var atomic = bound.Type;
+                // An untyped argument is cast to a user-defined type with the validation of the provider (XPath 2.0, 3.1.5.1).
+                UserAtomicCast? userCast = null;
+                if (
+                    atomic.Value >= XdmUserTypes.FirstHandle
+                    && CastingCatalog.Default.Table is { } table
+                    && table.IsTarget(XdmUserTypes.BuiltInAncestor(atomic))
+                    && ItemTypeMatcher.TryResolveUser(((AtomicType)item).Name, context, out _, out var view)
+                    && view is not null
+                )
+                {
+                    userCast = new UserAtomicCast(atomic, view, table);
+                }
+
                 return new(
                     Named.TryGetValue(atomic, out var named) ? named : XPathItemType.Other,
                     occurrence,
                     atomic,
-                    null
+                    null,
+                    userCast
                 );
             default:
                 // A kind test, or empty-sequence() with no item type: the matcher binds both and checks the occurrence itself.
