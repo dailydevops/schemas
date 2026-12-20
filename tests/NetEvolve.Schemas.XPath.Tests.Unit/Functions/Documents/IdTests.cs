@@ -39,6 +39,20 @@ public class IdTests
     }
 
     [Test]
+    public async Task Idref_AnElementOfTypeIdref_IsFoundByItsValue_WhenTheContextHasAnnotations()
+    {
+        using var context = new XPathEvaluationContext { Annotations = new IdAnnotations(("k", "IDREF")) };
+        context.SetContextItem(XdmItem.FromNode(DocumentsHarness.LoadWithDtd("<r><p n=\"1\"><k> a </k></p></r>")));
+
+        await Assert.That(DocumentsHarness.Run("idref('a')/local-name()", context)).IsEqualTo("k");
+        await Assert.That(DocumentsHarness.Run("count(idref('b'))", context)).IsEqualTo("0");
+    }
+
+    [Test]
+    public async Task Idref_AnElementOfTypeIdref_IsNoIdref_WithoutAnnotations() =>
+        await Assert.That(Run("count(idref('a'))", "<r><p n=\"1\"><k>a</k></p></r>")).IsEqualTo("0");
+
+    [Test]
     public async Task Id_AnElementOfTypeId_IsNoId_WithoutAnnotations() =>
         await Assert.That(Run("count(id('a'))", "<r><p n=\"1\"><k>a</k></p></r>")).IsEqualTo("0");
 
