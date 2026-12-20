@@ -10,9 +10,9 @@ using System.Collections.Concurrent;
 /// <remarks>
 /// A URI resolves only when this slice honors every parameter exactly; otherwise the lookup finds nothing and the registry raises FOCH0002.
 /// There is no silent fallback to other behavior: <c>fallback=yes</c>, the default of the specification, only lets a parameter whose name is
-/// unknown be ignored, never a known parameter with an unsupported value. The strengths primary, secondary, and tertiary (the default of
-/// the specification) are supported; <c>caseFirst=upper</c> and <c>lower</c> change the tertiary level, so they are refused at tertiary
-/// strength and have no effect below it. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
+/// unknown be ignored, never a known parameter with an unsupported value. The strengths primary, secondary, tertiary (the default of
+/// the specification), and quaternary (the same as tertiary while the variable elements are non-ignorable) are supported, with
+/// <c>caseLevel</c> and <c>caseFirst</c>; <c>identical</c> needs the canonical decomposition and is refused. The collations are cached by URI, up to <see cref="CacheLimit"/>, so a
 /// URI in a hot expression is parsed once and a flood of distinct URIs cannot grow the cache.
 /// </remarks>
 internal static class UcaCollationFactory
@@ -38,13 +38,13 @@ internal static class UcaCollationFactory
             return true;
         }
 
-        if (!TryParse(uri, out var strength))
+        if (!TryParse(uri, out var strength, out var caseLevel, out var caseFirst))
         {
             collation = null;
             return false;
         }
 
-        collation = new UcaCollation(uri, DucetTable.Shared, strength);
+        collation = new UcaCollation(uri, DucetTable.Shared, strength, caseLevel, caseFirst);
         if (Cache.Count < CacheLimit)
         {
             collation = Cache.GetOrAdd(uri, collation);
@@ -56,9 +56,11 @@ internal static class UcaCollationFactory
     /// <summary>Empties the cache, so a test that depends on its content does not depend on the tests that ran before.</summary>
     internal static void ClearCache() => Cache.Clear();
 
-    private static bool TryParse(string uri, out UcaStrength strength)
+    private static bool TryParse(string uri, out UcaStrength strength, out bool caseLevel, out UcaCaseFirst caseFirst)
     {
         strength = UcaStrength.Tertiary;
+        caseLevel = false;
+        caseFirst = UcaCaseFirst.Off;
         if (!uri.StartsWith(BaseUri, StringComparison.Ordinal))
         {
             return false;
@@ -77,7 +79,6 @@ internal static class UcaCollationFactory
 
         var rest = uri.AsSpan(BaseUri.Length + 1);
         var seen = ParameterSet.None;
-        var caseFirstChanges = false;
         var fallbackNo = false;
         var unknown = false;
         while (!rest.IsEmpty)
@@ -98,13 +99,24 @@ internal static class UcaCollationFactory
 
             var name = segment.Slice(0, equals);
             var value = segment.Slice(equals + 1);
-            if (!TryParameter(name, value, ref seen, ref strength, ref caseFirstChanges, ref fallbackNo, ref unknown))
+            if (
+                !TryParameter(
+                    name,
+                    value,
+                    ref seen,
+                    ref strength,
+                    ref caseLevel,
+                    ref caseFirst,
+                    ref fallbackNo,
+                    ref unknown
+                )
+            )
             {
                 return false;
             }
         }
 
-        return !(fallbackNo && unknown) && !(caseFirstChanges && strength == UcaStrength.Tertiary);
+        return !(fallbackNo && unknown);
     }
 
     // Returns false for a value this slice does not honor, a repeated parameter, or a malformed one.
@@ -113,7 +125,8 @@ internal static class UcaCollationFactory
         ReadOnlySpan<char> value,
         ref ParameterSet seen,
         ref UcaStrength strength,
-        ref bool caseFirstChanges,
+        ref bool caseLevel,
+        ref UcaCaseFirst caseFirst,
         ref bool fallbackNo,
         ref bool unknown
     )
@@ -133,6 +146,10 @@ internal static class UcaCollationFactory
             {
                 strength = UcaStrength.Tertiary;
             }
+            else if (Is(value, "quaternary") || Is(value, "4"))
+            {
+                strength = UcaStrength.Quaternary;
+            }
             else
             {
                 known = false;
@@ -149,8 +166,21 @@ internal static class UcaCollationFactory
 
         if (Is(name, "caseFirst"))
         {
-            caseFirstChanges = Is(value, "upper") || Is(value, "lower");
-            return Mark(ref seen, ParameterSet.CaseFirst) && (caseFirstChanges || Is(value, "off"));
+            var known = true;
+            if (Is(value, "upper"))
+            {
+                caseFirst = UcaCaseFirst.Upper;
+            }
+            else if (Is(value, "lower"))
+            {
+                caseFirst = UcaCaseFirst.Lower;
+            }
+            else
+            {
+                known = Is(value, "off");
+            }
+
+            return Mark(ref seen, ParameterSet.CaseFirst) && known;
         }
 
         if (Is(name, "alternate"))
@@ -165,7 +195,8 @@ internal static class UcaCollationFactory
 
         if (Is(name, "caseLevel"))
         {
-            return Mark(ref seen, ParameterSet.CaseLevel) && Is(value, "no");
+            caseLevel = Is(value, "yes");
+            return Mark(ref seen, ParameterSet.CaseLevel) && (caseLevel || Is(value, "no"));
         }
 
         if (Is(name, "numeric"))

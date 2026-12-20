@@ -2,7 +2,7 @@
 
 The collation URIs of the Unicode Collation Algorithm (Functions and Operators 3.1, 5.3.3): `http://www.w3.org/2013/collation/UCA`
 followed by `?` and the parameters `name=value`, separated by semicolons. This folder holds the embedded table, its
-loader, and the comparison at primary, secondary, and tertiary strength (slices 1 and 2).
+loader, and the comparison at primary, secondary, tertiary, and quaternary strength, with `caseLevel` and `caseFirst`.
 
 ## The embedded table
 
@@ -52,11 +52,12 @@ factory resolves a URI only when this slice honors all parameters exactly; every
 
 | Parameter | Honored |
 | --- | --- |
-| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`; without it, tertiary (the default of the specification) |
+| `strength` | `primary` or `1`, `secondary` or `2`, `tertiary` or `3`, `quaternary` or `4` (the same as tertiary while `alternate=non-ignorable`); without it, tertiary (the default of the specification) |
+| `caseLevel=yes` | A case-only level after the secondary level (after the primary level at primary strength); at tertiary strength the tertiary level then drops the case |
+| `caseFirst=upper` | Uppercase before lowercase: at the case level with `caseLevel=yes`, otherwise at the tertiary level; no effect below tertiary strength without a case level. `lower` and `off` coincide for this table |
 | `caseFirst=off`, `caseLevel=no`, `maxVariable`, `numeric=no`, `backwards=no`, `alternate=non-ignorable`, `normalization=no` | accepted; no effect |
-| `caseFirst=upper` or `lower` | accepted below tertiary strength (no effect there), refused at tertiary (it reorders the tertiary level) |
 | `fallback` | `yes` or `no`; `yes` lets only a parameter of unknown name be ignored, `no` refuses it |
-| `strength=quaternary`/`4`/`identical`/`5`, `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
+| `strength=identical`/`5` (needs NFD, slice 2), `lang`, `reorder`, `version`, other values of the parameters above | refused (need later slices or CLDR tailoring) |
 
 ## How the levels compare
 
@@ -65,11 +66,18 @@ tertiary ones. Two strings compare by the first level on which the sequences dif
 first. A code point without an entry has the implicit primary weights, the secondary weight 0x20, and the tertiary weight 0x02.
 `GetHashCode` hashes the levels up to the strength, so equal strings hash equal.
 
+## Case classes
+
+The case of an element is read from its tertiary weight: `0x02`-`0x06` are the lowercase variants (common, wide, compatibility, font,
+circled) and `0x08`-`0x0C` the same variants in uppercase; every other tertiary weight (kana, small forms) is uncased and sorts with
+lowercase. Only elements with a primary weight have a case weight, so a combining mark has none. `caseFirst=upper` at the tertiary level
+moves the case above the variant, so the variant keeps its order inside each case.
+
 ## Remaining slices
 
-1. Done: secondary and tertiary strength. Open: `identical`, quaternary, and `caseFirst`/`caseLevel` (the data is already in the table).
-2. Contractions and discontiguous contractions (the section is already in the table), and `normalization=yes` with an embedded
-   canonical decomposition table instead of `string.Normalize`.
+1. Done: secondary, tertiary, and quaternary strength, `caseFirst`, `caseLevel`.
+2. Contractions and discontiguous contractions (the section is already in the table), `normalization=yes` with an embedded
+   canonical decomposition table instead of `string.Normalize`, and `strength=identical` (a tie-break on the NFD form).
 3. Han implicit weights (core Han and the extension blocks), the other `@implicitweights` bases of newer versions.
 4. `alternate=shifted` and `blanked`, `maxVariable`, `numeric`, `backwards`.
 5. Substring matching (`contains`, `starts-with`, `ends-with`, `substring-before`, `substring-after`) on collation units; until then

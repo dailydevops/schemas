@@ -1,18 +1,19 @@
 namespace NetEvolve.Schemas.XPath.Collations.Uca;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 
 /// <summary>
 /// A collation of the Unicode Collation Algorithm family (<c>http://www.w3.org/2013/collation/UCA</c>, Functions and Operators 3.1, 5.3.3) at
-/// primary, secondary, or tertiary strength over the DUCET: the strings are compared by their sequences of primary weights, then, when those
+/// primary, secondary, tertiary, or quaternary strength, optionally with a case level and <c>caseFirst</c>, over the DUCET: the strings are compared by their sequences of primary weights, then, when those
 /// are equal and the strength allows, by their secondary and by their tertiary weights, so case counts from tertiary and accents from
 /// secondary strength. Code points without an entry get their implicit weights, so the order is total.
 /// </summary>
 /// <remarks>
-/// Limitations of this slice: the quaternary and identical levels are not compared (the URI factory refuses them), the variable
-/// elements are non-ignorable, no normalization is applied (a precomposed letter has its own entry; a decomposed sequence of a base
+/// Limitations of this slice: the identical level is not compared (the URI factory refuses it; it needs the canonical decomposition), the quaternary level has no weights (the variable
+/// elements are non-ignorable), no normalization is applied (a precomposed letter has its own entry; a decomposed sequence of a base
 /// letter and a combining mark of a contraction is not combined), the Han ideographs share the weights of the unassigned range, and the
 /// substring operations need collation units and raise FOCH0004. Nothing here allocates.
 /// </remarks>
@@ -20,22 +21,61 @@ internal sealed class UcaCollation : XPathCollation
 {
     private readonly DucetTable _table;
     private readonly UcaStrength _strength;
+    private readonly UcaLevel[] _levels;
 
     /// <summary>Initializes a new instance of the <see cref="UcaCollation"/> class.</summary>
     /// <param name="uri">The absolute URI that names the collation, with its parameters.</param>
     /// <param name="table">The table.</param>
     /// <param name="strength">The highest level that is compared; primary when omitted.</param>
+    /// <param name="caseLevel">Whether a case-only level is compared after the secondary level (primary strength: after the primary level).</param>
+    /// <param name="caseFirst">Which case sorts first: at the case level with <paramref name="caseLevel"/>, otherwise at the tertiary level.</param>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> or <paramref name="table"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="strength"/> is not a defined strength.</exception>
-    public UcaCollation(string uri, DucetTable table, UcaStrength strength = UcaStrength.Primary)
+    public UcaCollation(
+        string uri,
+        DucetTable table,
+        UcaStrength strength = UcaStrength.Primary,
+        bool caseLevel = false,
+        UcaCaseFirst caseFirst = UcaCaseFirst.Off
+    )
         : base(uri)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentOutOfRangeException.ThrowIfLessThan((int)strength, (int)UcaStrength.Primary);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)strength, (int)UcaStrength.Tertiary);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)strength, (int)UcaStrength.Quaternary);
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)caseFirst, (int)UcaCaseFirst.Off);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)caseFirst, (int)UcaCaseFirst.Lower);
 
         _table = table;
         _strength = strength;
+        _levels = Levels(strength, caseLevel, caseFirst);
+    }
+
+    // The levels in the order they are compared. The quaternary level has no weights with alternate=non-ignorable, so it adds none.
+    private static UcaLevel[] Levels(UcaStrength strength, bool caseLevel, UcaCaseFirst caseFirst)
+    {
+        var upperFirst = caseFirst == UcaCaseFirst.Upper;
+        var levels = new List<UcaLevel> { UcaLevel.Primary };
+        if (strength >= UcaStrength.Secondary)
+        {
+            levels.Add(UcaLevel.Secondary);
+        }
+
+        if (caseLevel)
+        {
+            levels.Add(upperFirst ? UcaLevel.CaseUpperFirst : UcaLevel.Case);
+        }
+
+        if (strength >= UcaStrength.Tertiary)
+        {
+            levels.Add(
+                caseLevel ? UcaLevel.TertiaryWithoutCase
+                : upperFirst ? UcaLevel.TertiaryUpperFirst
+                : UcaLevel.Tertiary
+            );
+        }
+
+        return [.. levels];
     }
 
     /// <inheritdoc />
@@ -45,7 +85,7 @@ internal sealed class UcaCollation : XPathCollation
         ArgumentNullException.ThrowIfNull(first);
         ArgumentNullException.ThrowIfNull(second);
 
-        for (var level = UcaStrength.Primary; level <= _strength; level++)
+        foreach (var level in _levels)
         {
             var result = CompareLevel(first, second, level);
             if (result != 0)
@@ -57,7 +97,7 @@ internal sealed class UcaCollation : XPathCollation
         return 0;
     }
 
-    private int CompareLevel(string first, string second, UcaStrength level)
+    private int CompareLevel(string first, string second, UcaLevel level)
     {
         var left = new UcaLevelReader(first.AsSpan(), _table, level);
         var right = new UcaLevelReader(second.AsSpan(), _table, level);
@@ -84,7 +124,7 @@ internal sealed class UcaCollation : XPathCollation
         ArgumentNullException.ThrowIfNull(value);
 
         var hash = 17;
-        for (var level = UcaStrength.Primary; level <= _strength; level++)
+        foreach (var level in _levels)
         {
             var reader = new UcaLevelReader(value.AsSpan(), _table, level);
             while (reader.TryNext(out var weight))

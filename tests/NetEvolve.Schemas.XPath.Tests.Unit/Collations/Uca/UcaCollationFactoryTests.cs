@@ -40,6 +40,14 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?strength=primary;unknownparameter=x")]
     [Arguments(Base + "?strength=primary;fallback=yes;unknownparameter=x")]
     [Arguments(Base + "?strength=primary;;")]
+    [Arguments(Base + "?strength=tertiary;caseFirst=upper")]
+    [Arguments(Base + "?caseFirst=lower")]
+    [Arguments(Base + "?strength=tertiary;caseLevel=yes")]
+    [Arguments(Base + "?strength=primary;caseLevel=yes")]
+    [Arguments(Base + "?strength=primary;caseLevel=yes;caseFirst=upper")]
+    [Arguments(Base + "?strength=4")]
+    [Arguments(Base + "?strength=quaternary")]
+    [Arguments(Base + "?strength=quaternary;alternate=non-ignorable;caseLevel=no")]
     public async Task TryCreate_SupportedParameters_ResolveToACollationNamedByTheUri(string uri)
     {
         var found = UcaCollationFactory.TryCreate(uri, out var collation);
@@ -51,14 +59,11 @@ public class UcaCollationFactoryTests
     }
 
     [Test]
-    [Arguments(Base + "?strength=tertiary;caseFirst=upper")]
-    [Arguments(Base + "?caseFirst=lower")]
-    [Arguments(Base + "?strength=tertiary;caseLevel=yes")]
     [Arguments(Base + "?strength=secondary;backwards=yes")]
-    [Arguments(Base + "?strength=4")]
-    [Arguments(Base + "?strength=quaternary")]
     [Arguments(Base + "?strength=identical")]
     [Arguments(Base + "?strength=5")]
+    [Arguments(Base + "?strength=quaternary;alternate=shifted")]
+    [Arguments(Base + "?strength=identical;caseLevel=yes")]
     [Arguments(Base + "?strength=PRIMARY")]
     [Arguments(Base + "?strength=")]
     [Arguments(Base + "?strength")]
@@ -70,7 +75,6 @@ public class UcaCollationFactoryTests
     [Arguments(Base + "?strength=primary;alternate=blanked")]
     [Arguments(Base + "?strength=primary;normalization=yes")]
     [Arguments(Base + "?strength=primary;caseFirst=sideways")]
-    [Arguments(Base + "?strength=primary;caseLevel=yes")]
     [Arguments(Base + "?strength=primary;numeric=yes")]
     [Arguments(Base + "?strength=primary;backwards=yes")]
     [Arguments(Base + "?strength=primary;reorder=grek")]
