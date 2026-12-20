@@ -35,6 +35,18 @@ public class UcaIdenticalTests
     [Arguments("\uFB01", "\uFB01")]
     // The same combining class is not reordered.
     [Arguments("a\u0323\u0316", "a\u0323\u0316")]
+    // Lone surrogates stay as they are; a pair after a decomposable code point is read as one code point.
+    [Arguments("é\uD800", "e\u0301\uD800")]
+    [Arguments("é\uDC00x", "e\u0301\uDC00x")]
+    [Arguments("\uD800é", "\uD800e\u0301")]
+    [Arguments("é\U0001F600", "e\u0301\U0001F600")]
+    // Three marks of three classes, in every order, and a mark run that ends before a starter.
+    [Arguments("a\u0315\u0301\u0323b", "a\u0323\u0301\u0315b")]
+    [Arguments("a\u0301\u0323\u0315", "a\u0323\u0301\u0315")]
+    [Arguments("\u0301\u0323", "\u0323\u0301")]
+    // Hangul: an LV syllable, an LVT syllable, and the last syllable of the block.
+    [Arguments("\uD7A3", "\u1112\u1175\u11C2")]
+    [Arguments("\uAC00\u0301", "\u1100\u1161\u0301")]
     public async Task Decompose_ReturnsTheCanonicalDecomposition(string value, string expected) =>
         await Assert.That(CanonicalDecomposition.Decompose(value)).IsEqualTo(expected);
 
