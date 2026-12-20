@@ -33,16 +33,6 @@ internal abstract class IdentifierFunction : NodeFunction
             ]
         ) { }
 
-    /// <summary>Gets the index of the tree of the node of a call.</summary>
-    /// <param name="invocation">The call.</param>
-    /// <returns>The index.</returns>
-    /// <exception cref="XPathException">The call has no second argument and the context item is absent (XPDY0002) or not a node (XPTY0004).</exception>
-    protected static IdIndex IndexOf(ref XPathFunctionCall invocation)
-    {
-        _ = TryGetNode(ref invocation, 1, out var node);
-        return IdIndex.For(node.Tree!);
-    }
-
     /// <summary>Creates the list that collects the nodes of a result, bounded by the sequence limit of the context.</summary>
     /// <param name="context">The evaluation context.</param>
     /// <returns>The list; the caller disposes it.</returns>

@@ -10,10 +10,11 @@ using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// The ID values of one tree for <c>fn:element-with-id</c> and <c>fn:id</c>, found in one pass in document order: for every value the
+/// The ID and IDREF values of one tree for <c>fn:element-with-id</c>, <c>fn:id</c>, and <c>fn:idref</c>, found in one pass in document order: for every value the
 /// first element that has it, by an attribute of type ID (the element that owns the attribute), or by a child element of type ID (the parent
 /// of that child for <c>fn:element-with-id</c>, the child itself for <c>fn:id</c>), as the document type declaration and the annotation
-/// source of the evaluation context say.
+/// source of the evaluation context say. The IDREF values are the tokens of the attributes of a DTD type IDREF or IDREFS and of the nodes of
+/// type <c>xs:IDREF</c> or a type derived from it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -34,6 +35,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class ElementIdIndex
 {
     private static readonly XdmTypeId IdType = XdmTypes.Get("ID");
+    private static readonly XdmTypeId IdRefType = XdmTypes.Get("IDREF");
 
     private static readonly ConditionalWeakTable<
         IXdmTypeAnnotationSource,
@@ -42,6 +44,7 @@ internal sealed class ElementIdIndex
 
     private readonly Dictionary<string, XmlNode> _elements = new(StringComparer.Ordinal);
     private readonly Dictionary<string, XmlNode> _typed = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<XmlNode>> _references = new(StringComparer.Ordinal);
 
     private ElementIdIndex() { }
 
@@ -82,6 +85,17 @@ internal sealed class ElementIdIndex
         return _elements.TryGetValue(id, out element);
     }
 
+    /// <summary>Gets the attributes and elements in document order whose IDREF value names an ID: an attribute of a DTD type IDREF or IDREFS, or a node of type IDREF.</summary>
+    /// <param name="id">The ID value.</param>
+    /// <param name="nodes">The nodes when the result is <see langword="true"/>.</param>
+    /// <returns><see langword="true"/> when a node names the ID.</returns>
+    internal bool TryGetReferences(string id, out List<XmlNode>? nodes)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+
+        return _references.TryGetValue(id, out nodes);
+    }
+
     private static ElementIdIndex Build(XmlTree tree, IXdmTypeAnnotationSource annotations)
     {
         var index = new ElementIdIndex();
@@ -93,6 +107,7 @@ internal sealed class ElementIdIndex
             {
                 index.AddAttributes(node, annotations);
                 index.AddTypedElement(node, annotations);
+                index.AddReferences(node, annotations);
             }
 
             node = IdIndex.Next(node, root);
@@ -128,6 +143,80 @@ internal sealed class ElementIdIndex
         if (parent.Kind == XmlNodeKind.Element)
         {
             Add(_elements, value, parent);
+        }
+    }
+
+    // The is-idrefs accessor: the attributes of the element and the element itself, in this order.
+    private void AddReferences(XmlNode element, IXdmTypeAnnotationSource annotations)
+    {
+        for (var attribute = element.FirstAttribute; !attribute.IsEmpty; attribute = attribute.NextAttribute)
+        {
+            if (attribute.AttributeType is DtdAttributeType.IdRef or DtdAttributeType.IdRefs)
+            {
+                AddReference(attribute, attribute.StringValue);
+            }
+            else
+            {
+                AddTypedReferences(attribute, annotations);
+            }
+        }
+
+        AddTypedReferences(element, annotations);
+    }
+
+    // The is-idrefs accessor: one or more typed values, each of xs:IDREF or a type derived from it (a list type per item, a union type by its
+    // accepting member); a source without a typed value for the node says it by its annotation, which then names one value.
+    private void AddTypedReferences(XmlNode node, IXdmTypeAnnotationSource annotations)
+    {
+        if (annotations is UntypedAnnotationSource)
+        {
+            return;
+        }
+
+        var item = new XPathNode(node);
+        if (annotations.TryGetTypedValues(in item, out var values))
+        {
+            if (values.Count == 0)
+            {
+                return;
+            }
+
+            for (var i = 0; i < values.Count; i++)
+            {
+                if (!XdmTypes.IsDerivedFrom(values[i].TypeId, IdRefType))
+                {
+                    return;
+                }
+            }
+
+            for (var i = 0; i < values.Count; i++)
+            {
+                _ = values[i].TryGetString(out var text);
+                AddReference(node, text ?? string.Empty);
+            }
+        }
+        else if (XdmTypes.IsDerivedFrom(annotations.GetTypeAnnotation(in item), IdRefType))
+        {
+            AddReference(node, node.StringValue);
+        }
+    }
+
+    // Every token of the value names an ID; a node that repeats a token is listed once.
+    private void AddReference(XmlNode node, string value)
+    {
+        var position = 0;
+        while (IdIndex.TryReadToken(value, ref position, out var token))
+        {
+            if (!_references.TryGetValue(token, out var list))
+            {
+                list = [];
+                _references.Add(token, list);
+            }
+
+            if (list.Count == 0 || list[list.Count - 1] != node)
+            {
+                list.Add(node);
+            }
         }
     }
 

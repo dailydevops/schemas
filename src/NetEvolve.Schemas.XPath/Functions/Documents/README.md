@@ -16,7 +16,7 @@ URI, so nothing is read from a file system or a network.
 | `fn:unparsed-text-available`  | 1..2  | 3.0, 3.1; 2.0 with the XSLT 2.0 host  | `xs:boolean`               | never raises an error                                                                    |
 | `fn:unparsed-text-lines`      | 1..2  | 3.0, 3.1                              | `xs:string*`               | a line ends at LF, CR, or CR LF only                                                     |
 | `fn:id`                       | 1..2  | 2.0, 3.0, 3.1                         | `element()*`               | attributes of DTD type ID; document order, no duplicates, the first element of a duplicate |
-| `fn:idref`                    | 1..2  | 2.0, 3.0, 3.1                         | `node()*`                  | attributes of DTD type IDREF and IDREFS                                                  |
+| `fn:idref`                    | 1..2  | 2.0, 3.0, 3.1                         | `node()*`                  | attributes of DTD type IDREF and IDREFS; with annotations also nodes of type `xs:IDREF`  |
 
 - A reference is resolved against the static base URI by RFC 3986, 5.2 (`UriReference` of the core), and the resolver gets a
   `ResourceRequest` of kind `XPathDocument` or `XPathText` with the reference as written, the base URI, and the absolute URI. A reference
@@ -49,6 +49,8 @@ URI, so nothing is read from a file system or a network.
   example the annotated tree of a schema validation, #2592), by the `is-id` accessor: a node is an ID when its typed value is exactly one
   atomic value of `xs:ID` or a type derived from it. So an attribute of such a type makes its element an ID, an element of such a type is an
   ID itself for `fn:id` and makes its parent the element with that ID for `fn:element-with-id`, a list type of `xs:ID` counts for one item,
-  and a union type when its accepting member does. A source that gives no typed value is asked for the type annotation. `fn:idref` does not
-  read annotations yet; IDREF typing from a schema is a later slice.
+  and a union type when its accepting member does. A source that gives no typed value is asked for the type annotation.
+  `fn:idref` reads the same annotations by the `is-idrefs` accessor: an attribute or element is an IDREF when its typed value is one or more
+  atomic values, each of `xs:IDREF` or a type derived from it (a list type counts per item, a union type by its accepting member; an empty
+  or nilled value does not). Without annotations only the DTD attributes of type IDREF and IDREFS are found.
 - The XSLT `document()` function is SCH-63; the HTTP resolver is DEF-53 (#65); `fn:json-doc` is DEF-44 (#56).
