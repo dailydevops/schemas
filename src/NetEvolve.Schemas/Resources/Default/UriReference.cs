@@ -103,6 +103,155 @@ internal static class UriReference
         }
     }
 
+    /// <summary>Writes <paramref name="target"/> relative to <paramref name="baseUri"/> (RFC 3986 section 5, inverse), keeping every character as written.</summary>
+    /// <remarks>Both are absolute references as <see cref="Resolve"/> composes them. A target with another scheme or authority, or a path that is not rooted, stays absolute; no percent escape is decoded, so the result resolves back to the target on every target framework.</remarks>
+    /// <param name="target">The absolute reference to express.</param>
+    /// <param name="baseUri">The absolute base URI.</param>
+    /// <returns>The relative reference, or <paramref name="target"/> when none exists.</returns>
+    internal static string MakeRelative(string target, string baseUri)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(baseUri);
+
+        if (!TrySplit(target, out var t) || !TrySplit(baseUri, out var b))
+        {
+            return target;
+        }
+
+        if (
+            !t.Scheme.Equals(b.Scheme, StringComparison.OrdinalIgnoreCase)
+            || t.HasAuthority != b.HasAuthority
+            || !t.Authority.Equals(b.Authority, StringComparison.OrdinalIgnoreCase)
+            || t.Path.AsSpan().IndexOf('/') != 0
+            || b.Path.AsSpan().IndexOf('/') != 0
+        )
+        {
+            return target;
+        }
+
+        // The directories of the base that the target shares, each compared as written including its slash.
+        var baseDirectory = b.Path.AsSpan(0, b.Path.AsSpan().LastIndexOf('/') + 1);
+        var common = 1;
+        while (true)
+        {
+            var next = baseDirectory.Slice(common).IndexOf('/');
+            if (next < 0)
+            {
+                break;
+            }
+
+            var end = common + next + 1;
+            if (
+                t.Path.Length < end
+                || !t.Path.AsSpan(common, end - common).SequenceEqual(baseDirectory.Slice(common, end - common))
+            )
+            {
+                break;
+            }
+
+            common = end;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        var up = 0;
+        foreach (var c in baseDirectory.Slice(common))
+        {
+            if (c == '/')
+            {
+                up++;
+                _ = builder.Append("../");
+            }
+        }
+
+        var rest = t.Path.Substring(common);
+        var firstSegment = rest.AsSpan();
+        var slash = firstSegment.IndexOf('/');
+        firstSegment = slash < 0 ? firstSegment : firstSegment.Slice(0, slash);
+        // A first segment with a colon would read as a scheme; an empty rest at the base directory means that directory.
+        if (up == 0 && (rest.Length == 0 || firstSegment.IndexOf(':') >= 0))
+        {
+            _ = builder.Append("./");
+        }
+
+        _ = builder.Append(rest);
+        if (t.Query is not null)
+        {
+            _ = builder.Append('?').Append(t.Query);
+        }
+
+        if (t.Fragment is not null)
+        {
+            _ = builder.Append('#').Append(t.Fragment);
+        }
+
+        return builder.ToString();
+    }
+
+    private readonly struct Split
+    {
+        internal Split(string scheme, bool hasAuthority, string authority, string path, string? query, string? fragment)
+        {
+            Scheme = scheme;
+            HasAuthority = hasAuthority;
+            Authority = authority;
+            Path = path;
+            Query = query;
+            Fragment = fragment;
+        }
+
+        internal string Scheme { get; }
+
+        internal bool HasAuthority { get; }
+
+        internal string Authority { get; }
+
+        internal string Path { get; }
+
+        internal string? Query { get; }
+
+        internal string? Fragment { get; }
+    }
+
+    // RFC 3986 appendix B on an absolute reference, without validation.
+    private static bool TrySplit(string value, out Split split)
+    {
+        split = default;
+        var colon = value.AsSpan().IndexOf(':');
+        if (colon <= 0 || !IsScheme(value.AsSpan(0, colon)))
+        {
+            return false;
+        }
+
+        var rest = value.Substring(colon + 1);
+        string? fragment = null;
+        var hash = rest.AsSpan().IndexOf('#');
+        if (hash >= 0)
+        {
+            fragment = rest.Substring(hash + 1);
+            rest = rest.Substring(0, hash);
+        }
+
+        string? query = null;
+        var question = rest.AsSpan().IndexOf('?');
+        if (question >= 0)
+        {
+            query = rest.Substring(question + 1);
+            rest = rest.Substring(0, question);
+        }
+
+        var hasAuthority = rest.StartsWith("//", StringComparison.Ordinal);
+        var authority = string.Empty;
+        if (hasAuthority)
+        {
+            var slash = rest.AsSpan(2).IndexOf('/') is var found and >= 0 ? found + 2 : -1;
+            authority = slash < 0 ? rest.Substring(2) : rest.Substring(2, slash - 2);
+            rest = slash < 0 ? string.Empty : rest.Substring(slash);
+        }
+
+        split = new Split(value.Substring(0, colon), hasAuthority, authority, rest, query, fragment);
+        return true;
+    }
+
     private static UriResolution Fail(DiagnosticCode code) => new(null, code);
 
     /// <summary>RFC 3986 section 5.2.2, strict: turns the relative reference <paramref name="r"/> into the target.</summary>

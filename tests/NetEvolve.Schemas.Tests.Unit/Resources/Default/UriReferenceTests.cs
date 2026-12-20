@@ -203,4 +203,52 @@ internal sealed class UriReferenceTests
     [Arguments("urn:x")]
     public async Task BaseOf_AbsoluteUri_IsParsed(string systemId) =>
         await Assert.That(UriReference.BaseOf(systemId)?.OriginalString).IsEqualTo(systemId);
+
+    [Test]
+    [Arguments("file:///a/sub/p.xml", "file:///a/root.xml", "sub/p.xml")]
+    [Arguments("file:///a/p.xml", "file:///a/sub/lib.xml", "../p.xml")]
+    [Arguments("file:///a/root.xml", "file:///a/root.xml", "root.xml")]
+    [Arguments("file:///a/", "file:///a/root.xml", "./")]
+    [Arguments("file:///a/sub/", "file:///a/root.xml", "sub/")]
+    [Arguments("file:///x/y.xml", "file:///a/b/c.xml", "../../x/y.xml")]
+    [Arguments("file:///a/b2/y.xml", "file:///a/b/c.xml", "../b2/y.xml")]
+    [Arguments("file:///a/b/y.xml?q=1&r=%262#f", "file:///a/b/c.xml", "y.xml?q=1&r=%262#f")]
+    [Arguments("file:///a/b/c:d.xml", "file:///a/b/c.xml", "./c:d.xml")]
+    [Arguments("file:///a/a%2Fb.xml", "file:///a/root.xml", "a%2Fb.xml")]
+    [Arguments("file:///a/%C3%A4/%25.xml", "file:///a/root.xml", "%C3%A4/%25.xml")]
+    [Arguments("http://h/a/x./y../z", "http://h/a/b", "x./y../z")]
+    [Arguments("HTTP://H/a/p", "http://h/a/b", "p")]
+    [Arguments("http://other/a/p", "http://h/a/b", "http://other/a/p")]
+    [Arguments("https://h/a/p", "http://h/a/b", "https://h/a/p")]
+    [Arguments("urn:x:y", "urn:x:z", "urn:x:y")]
+    [Arguments("data:text/plain,abc", "file:///a/root.xml", "data:text/plain,abc")]
+    public async Task MakeRelative_KeepsEveryCharacterAsWritten(string target, string baseUri, string expected)
+    {
+        var relative = UriReference.MakeRelative(target, baseUri);
+
+        await Assert.That(relative).IsEqualTo(expected);
+        if (!UriReference.IsAbsolute(relative))
+        {
+            await Assert
+                .That(UriReference.Resolve(relative, baseUri).Uri)
+                .IsEqualTo(target.Replace("HTTP://H/", "http://h/", StringComparison.Ordinal));
+        }
+    }
+
+    [Test]
+    [Arguments("a/b", "file:///a/root.xml")]
+    [Arguments("file:///a/b", "a/root.xml")]
+    [Arguments("file:///a/b", "")]
+    [Arguments("http://h", "http://h/a/b")]
+    [Arguments("http://h/a", "http://h")]
+    [Arguments("mailto:a@b", "mailto:c@d")]
+    public async Task MakeRelative_WithoutRootedPathsOrSchemes_KeepsTheTarget(string target, string baseUri) =>
+        await Assert.That(UriReference.MakeRelative(target, baseUri)).IsEqualTo(target);
+
+    [Test]
+    public async Task MakeRelative_NullArgument_Throws()
+    {
+        await Assert.That(() => UriReference.MakeRelative(null!, "file:///a/b")).Throws<ArgumentNullException>();
+        await Assert.That(() => UriReference.MakeRelative("file:///a/b", null!)).Throws<ArgumentNullException>();
+    }
 }

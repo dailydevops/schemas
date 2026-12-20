@@ -51,7 +51,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     private XmlNode _source;
     private string? _base;
     private string? _sourceBase;
-    private Uri? _includingBase;
+    private string? _includingBase;
     private string _includingLang = string.Empty;
     private int _documentBase;
     private int _skip;
@@ -888,7 +888,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         content = content.WithLang(sourceLang);
         _stack.Add(systemId is null ? content : content.WithBase(systemId));
         _includingLang = includingLang;
-        _includingBase = UriReference.BaseOf(parentBase);
+        _includingBase = UriReference.AbsoluteOrNull(parentBase);
         _base = systemId;
         _documentBase = _stack.Count;
         if (!_positionFixed)
@@ -1002,16 +1002,8 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     }
 
     // XInclude 4.5.5: the xml:base of included content is relative to the including document where possible.
-    private string RelativeToIncluding(string absolute)
-    {
-        if (_includingBase is null || UriReference.BaseOf(absolute) is not { } target)
-        {
-            return absolute;
-        }
-
-        var relative = _includingBase.MakeRelativeUri(target);
-        return relative.IsAbsoluteUri ? absolute : Uri.UnescapeDataString(relative.OriginalString);
-    }
+    private string RelativeToIncluding(string absolute) =>
+        _includingBase is null ? absolute : UriReference.MakeRelative(absolute, _includingBase);
 
     /// <summary>Gets the base URI in effect at a frame: the nearest <c>xml:base</c> or included document at or below it.</summary>
     private string? EffectiveBase(int index)
