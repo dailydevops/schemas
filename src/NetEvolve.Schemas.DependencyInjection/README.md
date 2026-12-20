@@ -149,6 +149,8 @@ var result = validator.Validate(invoice.AsSpan(), null, cancellationToken);
 
 Here `result.IsValid` is `false` with one issue: the invoice has no number. The second pattern is not active in the phase `basic`, so the large total is not reported.
 
+The `configure` callback also registers the importer for `xsl:import-schema`: call `builder.WithSchemaImporter(new XsdSchemaImporter())` (the importer ships in `NetEvolve.Schemas.Xsd`, the interface in `NetEvolve.Schemas.XPath`) together with `WithResolver`, because the schema document is fetched through the resolver and the default denies it. This package has no Schematron-specific wiring for the importer; the full sample is in the [Schematron README](https://github.com/dailydevops/schemas/blob/main/src/NetEvolve.Schemas.Schematron/README.md) (section "Importing schema types").
+
 ### DTD
 
 `AddDtdValidator` takes no schema, because a DTD is part of the document. The validator is created through `SchemaValidator.ForDtd()` on the first resolve. The sample shows the deny-by-default resolver: the plain registration refuses the external subset, and the keyed registration allows it through a resolver that is confined to one directory.
