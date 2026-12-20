@@ -13,6 +13,8 @@ public sealed partial class XmlWriter
     private const byte NCNameFlag = 1;
     private const byte CharsFlag = 2;
     private const byte StrictFlag = 4;
+    private const byte XmlNamespaceFlag = 8;
+    private const byte OtherNamespaceFlag = 16;
 
     private string Str(XmlSymbol symbol) =>
         _names.TryGetString(symbol, out var text) && text is not null ? text : throw Error(XmlErrorCodes.XML3004);
@@ -69,6 +71,13 @@ public sealed partial class XmlWriter
             return false;
         }
 
+        Remember(index, flag);
+
+        return true;
+    }
+
+    private void Remember(int index, byte flag)
+    {
         if (index < MaxCachedSymbols)
         {
             if (index >= _symbolFlags.Length)
@@ -78,8 +87,30 @@ public sealed partial class XmlWriter
 
             _symbolFlags[index] |= flag;
         }
+    }
 
-        return true;
+    // The xml namespace is compared once per symbol instead of once per name.
+    private bool IsXmlNamespaceUri(XmlSymbol uri)
+    {
+        var index = uri.Value;
+        if ((uint)index < (uint)_symbolFlags.Length)
+        {
+            var flags = _symbolFlags[index];
+            if ((flags & XmlNamespaceFlag) != 0)
+            {
+                return true;
+            }
+
+            if ((flags & OtherNamespaceFlag) != 0)
+            {
+                return false;
+            }
+        }
+
+        var isXml = string.Equals(Str(uri), XmlNamespace, StringComparison.Ordinal);
+        Remember(index, isXml ? XmlNamespaceFlag : OtherNamespaceFlag);
+
+        return isXml;
     }
 
     private void GrowFlags(int required)

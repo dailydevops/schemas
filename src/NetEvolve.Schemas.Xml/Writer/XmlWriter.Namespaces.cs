@@ -79,7 +79,7 @@ public sealed partial class XmlWriter
             return name;
         }
 
-        if (string.Equals(Str(uri), XmlNamespace, StringComparison.Ordinal))
+        if (IsXmlNamespaceUri(uri))
         {
             return new XmlName(InternChecked("xml"), name.Local, uri);
         }

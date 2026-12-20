@@ -72,6 +72,14 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
     /// <param name="text">The characters.</param>
     internal void Write(ReadOnlySpan<char> text)
     {
+        // Almost every piece of markup fits the free part of the scratch buffer.
+        if (text.Length <= _scratch.Length - _count)
+        {
+            text.CopyTo(new Span<char>(_scratch, _count, text.Length));
+            _count += text.Length;
+            return;
+        }
+
         while (!text.IsEmpty)
         {
             var free = _scratch.Length - _count;
