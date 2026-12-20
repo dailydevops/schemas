@@ -234,4 +234,21 @@ internal sealed class UriReferenceTests
                 .IsEqualTo(target.Replace("HTTP://H/", "http://h/", StringComparison.Ordinal));
         }
     }
+
+    [Test]
+    [Arguments("a/b", "file:///a/root.xml")]
+    [Arguments("file:///a/b", "a/root.xml")]
+    [Arguments("file:///a/b", "")]
+    [Arguments("http://h", "http://h/a/b")]
+    [Arguments("http://h/a", "http://h")]
+    [Arguments("mailto:a@b", "mailto:c@d")]
+    public async Task MakeRelative_WithoutRootedPathsOrSchemes_KeepsTheTarget(string target, string baseUri) =>
+        await Assert.That(UriReference.MakeRelative(target, baseUri)).IsEqualTo(target);
+
+    [Test]
+    public async Task MakeRelative_NullArgument_Throws()
+    {
+        await Assert.That(() => UriReference.MakeRelative(null!, "file:///a/b")).Throws<ArgumentNullException>();
+        await Assert.That(() => UriReference.MakeRelative("file:///a/b", null!)).Throws<ArgumentNullException>();
+    }
 }

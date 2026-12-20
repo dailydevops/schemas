@@ -186,4 +186,25 @@ public class CollationRegistryTests
         await Assert.That(resolved).IsTrue();
         await Assert.That(absolute).IsEqualTo(expected);
     }
+
+    [Test]
+    public async Task CollationUri_WithoutAnAbsoluteBase_IsNotResolved()
+    {
+        await Assert.That(CollationUri.TryResolve("c", null, out var none)).IsFalse();
+        await Assert.That(none).IsEmpty();
+        await Assert.That(CollationUri.TryResolve("c", new Uri("a/b", UriKind.Relative), out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task CollationUri_InvalidEscape_IsNotResolved() =>
+        await Assert.That(CollationUri.TryResolve("%zz", new Uri("http://h/a/b"), out _)).IsFalse();
+
+    [Test]
+    public async Task CollationUri_BaseWithoutSchemeAsWritten_UsesTheAbsoluteForm()
+    {
+        var implicitFile = new Uri(System.IO.Path.GetFullPath("base.xml"));
+
+        await Assert.That(CollationUri.TryResolve("c", implicitFile, out var absolute)).IsTrue();
+        await Assert.That(absolute).StartsWith("file:///");
+    }
 }
