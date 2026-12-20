@@ -168,4 +168,22 @@ public class CollationRegistryTests
     [Arguments("/rooted")]
     public async Task Collation_WithARelativeUri_IsRejected(string name) =>
         _ = await Assert.That(() => new HostCollations.CaseBlind(name)).Throws<ArgumentOutOfRangeException>();
+
+    [Test]
+    [Arguments("c", "http://h/a/b", "http://h/a/c")]
+    [Arguments("../c", "http://h/a/b/d", "http://h/a/c")]
+    [Arguments("c\\d", "http://h/a/b", "http://h/a/c%5Cd")]
+    [Arguments("x./y../z", "http://h/a/b", "http://h/a/x./y../z")]
+    [Arguments("c d?e#f", "http://h/a/b", "http://h/a/c%20d?e#f")]
+    public async Task CollationUri_RelativeReference_IsResolvedByRfc3986(
+        string reference,
+        string baseText,
+        string expected
+    )
+    {
+        var resolved = CollationUri.TryResolve(reference, new Uri(baseText), out var absolute);
+
+        await Assert.That(resolved).IsTrue();
+        await Assert.That(absolute).IsEqualTo(expected);
+    }
 }

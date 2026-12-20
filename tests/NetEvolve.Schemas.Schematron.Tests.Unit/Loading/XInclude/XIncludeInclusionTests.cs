@@ -309,6 +309,31 @@ public class XIncludeInclusionTests
     }
 
     [Test]
+    [Arguments("sub/a%2Fb.xml", "sub/a%2Fb.xml")]
+    [Arguments("sub/a%25b.xml", "sub/a%25b.xml")]
+    [Arguments("sub/a%20b.xml", "sub/a%20b.xml")]
+    [Arguments("sub/%C3%A4.xml", "sub/%C3%A4.xml")]
+    [Arguments("sub/a?q=1%262.xml", "sub/a?q=1%262.xml")]
+    public async Task Base_OfTheIncludedElement_KeepsPercentEncodingAsWritten(string href, string expected)
+    {
+        var files = new FakeResources().Add("file:///a/" + href, "<p/>");
+
+        var outcome = Run(Doc(Inc(href)), files);
+
+        await Assert.That(Dump(FirstChildElement(outcome.Document))).IsEqualTo($"<p base=\"{expected}\"></p>");
+    }
+
+    [Test]
+    public async Task Base_OfTheIncludedElement_IsRelativeToTheIncludingBaseWithOtherAuthority()
+    {
+        var files = new FakeResources().Add("http://h/a/x./y../z.xml", "<p/>");
+
+        var outcome = Run(Doc(Inc("x./y../z.xml")), files, systemId: "http://h/a/root.xml");
+
+        await Assert.That(Dump(FirstChildElement(outcome.Document))).IsEqualTo("<p base=\"x./y../z.xml\"></p>");
+    }
+
+    [Test]
     public async Task Base_AnAbsoluteXmlBaseOfTheIncludedElement_IsKept()
     {
         var files = new FakeResources().Add("file:///a/p.xml", "<p xml:base=\"http://other.example/y/\"/>");
