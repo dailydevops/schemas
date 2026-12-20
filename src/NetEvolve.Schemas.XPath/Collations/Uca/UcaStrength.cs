@@ -11,4 +11,10 @@ internal enum UcaStrength
 
     /// <summary>Base letters, accents, and case; the default of the specification.</summary>
     Tertiary = 3,
+
+    /// <summary>
+    /// The fourth level. With <c>alternate=non-ignorable</c>, the only variable weighting supported, it has nothing to compare, so it
+    /// behaves as <see cref="Tertiary"/>.
+    /// </summary>
+    Quaternary = 4,
 }

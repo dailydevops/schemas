@@ -30,6 +30,15 @@ public class UcaFunctionTests
     [Arguments("deep-equal(('a', 'É'), ('A', 'f'), " + Uca + ")", "boolean:False")]
     [Arguments("max(('a', 'B', 'c'), " + Uca + ")", "string:c")]
     [Arguments("min(('b', 'A', 'c'), " + Uca + ")", "string:A")]
+    [Arguments(
+        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary;caseFirst=upper')",
+        "integer:1"
+    )]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary')", "integer:-1")]
+    [Arguments(
+        "compare('Epee', 'épee', 'http://www.w3.org/2013/collation/UCA?strength=primary;caseLevel=yes')",
+        "integer:1"
+    )]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=secondary')", "integer:0")]
     [Arguments("compare('e', 'é', 'http://www.w3.org/2013/collation/UCA?strength=secondary')", "integer:-1")]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary')", "integer:-1")]
@@ -53,9 +62,9 @@ public class UcaFunctionTests
     }
 
     [Test]
-    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary')", "FOCH0002")]
+    [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=identical')", "FOCH0002")]
     [Arguments(
-        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=tertiary;caseFirst=upper')",
+        "compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?strength=quaternary;alternate=shifted')",
         "FOCH0002"
     )]
     [Arguments("compare('a', 'A', 'http://www.w3.org/2013/collation/UCA?lang=de;strength=primary')", "FOCH0002")]
