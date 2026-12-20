@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 
 using System;
 using System.Buffers;
+using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Arithmetic;
 using NetEvolve.Schemas.XPath.Evaluation.Atomization;
@@ -167,6 +168,13 @@ internal static class FunctionConversion
             }
 
             _ = item.TryGetUntypedAtomic(out var lexical);
+            if (target.UserCast is { } user)
+            {
+                // XTTE0790 at the call site: a lexical form outside the user-defined type is the error of the cast.
+                var status = user.TryCast(item, null, out var typed);
+                return status == CastStatus.Ok ? typed : throw XPathErrors.Exception(status.ToErrorCode());
+            }
+
             return itemType == XPathItemType.Numeric
                 ? UntypedAtomicCast.Cast(lexical!, XPathItemType.Double)
                 : UntypedAtomicCast.Cast(lexical!, target.AtomicTypeId);
