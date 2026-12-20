@@ -22,6 +22,15 @@ public class QuantifiedTests
         await Assert.That(Run(expression)).IsEqualTo(expected);
 
     [Test]
+    [Arguments("(if ($empty) then false() else true()) or (every $x in $empty satisfies $x = 1)", "boolean:True")]
+    [Arguments("(if ($untyped) then false() else true()) or (every $x in $untyped satisfies $x = 1)", "boolean:False")]
+    [Arguments("(if ($one) then false() else true()) or (every $x in $one satisfies $x = 1)", "boolean:True")]
+    public async Task EveryOverAVariable_InsideAnOrChain_IsVacuouslyTrueWhenEmpty_AndFalseWhenAPresentValueFails(
+        string expression,
+        string expected
+    ) => await Assert.That(Run(expression)).IsEqualTo(expected);
+
+    [Test]
     [Arguments("some $x in (1, 2, 3) satisfies $x = 2", "boolean:True")]
     [Arguments("some $x in (1, 2, 3) satisfies $x = 5", "boolean:False")]
     [Arguments("every $x in (1, 2, 3) satisfies $x > 0", "boolean:True")]
