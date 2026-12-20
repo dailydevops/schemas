@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Numeric;
+﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Numeric;
 
 using System.Globalization;
 using System.Numerics;
@@ -208,6 +208,48 @@ public class XsdIntegerRepresentationTests
                 }
             }
         }
+    }
+
+    [Test]
+    [Arguments("int", "-2147483649", FacetKind.MinInclusive)]
+    [Arguments("int", "2147483648", FacetKind.MaxInclusive)]
+    [Arguments("int", "-99999999999999999999", FacetKind.MinInclusive)]
+    [Arguments("int", "99999999999999999999", FacetKind.MaxInclusive)]
+    [Arguments("long", "-9223372036854775809", FacetKind.MinInclusive)]
+    [Arguments("long", "9223372036854775808", FacetKind.MaxInclusive)]
+    [Arguments("byte", "-129", FacetKind.MinInclusive)]
+    [Arguments("byte", "128", FacetKind.MaxInclusive)]
+    [Arguments("unsignedLong", "-1", FacetKind.MinInclusive)]
+    [Arguments("unsignedLong", "18446744073709551616", FacetKind.MaxInclusive)]
+    [Arguments("unsignedByte", "-1", FacetKind.MinInclusive)]
+    [Arguments("unsignedByte", "256", FacetKind.MaxInclusive)]
+    [Arguments("positiveInteger", "0", FacetKind.MinInclusive)]
+    [Arguments("negativeInteger", "0", FacetKind.MaxInclusive)]
+    [Arguments("nonNegativeInteger", "-1", FacetKind.MinInclusive)]
+    [Arguments("nonPositiveInteger", "1", FacetKind.MaxInclusive)]
+    public async Task DerivedType_ReportsTheViolatedBoundKind(string name, string lexical, FacetKind expected)
+    {
+        var result = Integer(name).Validate(lexical.AsSpan());
+        await Assert.That(result.IsValid).IsFalse();
+        await Assert.That(result.FailedFacet).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("100", 3, true)]
+    [Arguments("100", 2, false)]
+    [Arguments("-1000000000000000000", 19, true)]
+    [Arguments("-1000000000000000000", 18, false)]
+    [Arguments("-0", 1, true)]
+    [Arguments("+00012", 2, true)]
+    [Arguments("+00012", 1, false)]
+    public async Task TotalDigitsFacet_CountsTrailingZerosAndIgnoresSignAndLeadingZeros(
+        string lexical,
+        int limit,
+        bool expected
+    )
+    {
+        var value = Integer("integer").Parse(lexical).Value;
+        await Assert.That(new TotalDigitsFacet(limit).IsSatisfiedBy(value)).IsEqualTo(expected);
     }
 
     private static IntegerBound ConstructBound(FacetKind kind, BigInteger bound) => new(kind, bound);
