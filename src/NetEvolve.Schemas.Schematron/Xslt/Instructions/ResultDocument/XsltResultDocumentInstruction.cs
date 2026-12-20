@@ -7,6 +7,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -14,9 +15,10 @@ using NetEvolve.Schemas.XPath.Api;
 /// runner delivers under the resolved <c>href</c>. The shared catalog does not know the element, because a validation run has no output.
 /// </summary>
 /// <remarks>
-/// Limitation: <c>type</c> and <c>validation</c> are the unsupported construct error (#23); <c>format</c> and the other serialization
-/// attributes are not applied. <c>method</c>, <c>indent</c>, <c>omit-xml-declaration</c>, and <c>item-separator</c> override the unnamed
-/// <c>xsl:output</c> declarations for the delivery format <c>serialized</c>.
+/// Limitation: <c>type</c> and <c>validation</c> are the unsupported construct error (#23); the serialization attributes other than the
+/// ones below are not applied. <c>format</c> selects the named <c>xsl:output</c> declaration (the unnamed one without it), and
+/// <c>method</c>, <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, and <c>use-character-maps</c> override or supplement
+/// it, all for the delivery format <c>serialized</c>.
 /// </remarks>
 internal sealed class XsltResultDocumentInstruction : IXsltInstruction
 {
@@ -46,6 +48,19 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
             }
         }
 
+        ok &= FlowCompile.TryReadTemplate(context, element, "format", out var format, out var formatTemplate);
+        string[]? characterMaps = null;
+        if (XsltElementReader.TryGetAttribute(element, "use-character-maps", out var maps))
+        {
+            ok &= XsltSerializationReader.CheckQNames(context, "xsl:result-document", "use-character-maps");
+            var tokens = maps.Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+            characterMaps = new string[tokens.Length];
+            for (var i = 0; i < tokens.Length; i++)
+            {
+                characterMaps[i] = XsltOutputDefinitions.ExpandName(element, tokens[i]) ?? tokens[i];
+            }
+        }
+
         ok &= FlowCompile.TryCompileBody(context, element.Node.FirstChild, out var body, out var slotEnd);
         if (!ok)
         {
@@ -57,6 +72,7 @@ internal sealed class XsltResultDocumentInstruction : IXsltInstruction
             template,
             body,
             serialization,
+            new XsltResultDocumentExecutable.Selection(element, format, formatTemplate, characterMaps),
             XsltElementResolver.LocationOf(element, null),
             slotEnd
         );
