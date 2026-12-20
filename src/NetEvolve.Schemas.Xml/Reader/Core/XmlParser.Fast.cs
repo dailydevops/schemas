@@ -24,6 +24,7 @@ internal sealed partial class XmlParser
     private const byte TextChar = 1;
     private const byte NameStartChar = 2;
     private const byte NameChar = 4;
+    private const byte ValueChar = 8;
 
     // Per thread rather than per parser, so that the counter adds nothing to the size of the parser.
     [ThreadStatic]
@@ -40,6 +41,8 @@ internal sealed partial class XmlParser
     /// run, <see cref="NameStartChar"/> and <see cref="NameChar"/> as in productions 4 and 4a (equal in every name edition for
     /// ASCII). A text character is a <c>Char</c> other than <c>&lt;</c> and <c>&amp;</c> (they end the run), LF and CR (line
     /// breaks are tokens of their own), and <c>]</c> (it may start <c>]]&gt;</c>, which the token path reports).
+    /// <see cref="ValueChar"/> is a <c>Char</c> that may stand in an attribute value that the coarse attribute token takes: not
+    /// <c>&lt;</c>, <c>&amp;</c>, tab, LF, or CR (the quote that ends the value is compared by the loop).
     /// </summary>
     internal static ReadOnlySpan<byte> FastClasses =>
         [
@@ -75,102 +78,102 @@ internal sealed partial class XmlParser
             0,
             0,
             0,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
             0,
-            1,
-            1,
-            1,
-            1,
-            1,
-            1,
-            5,
-            5,
-            1,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            5,
-            7,
-            1,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            13,
+            13,
+            9,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            13,
+            15,
+            9,
             0,
-            1,
-            1,
-            1,
-            1,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            1,
-            1,
-            0,
-            1,
-            7,
-            1,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            7,
-            1,
-            1,
-            1,
-            1,
-            1,
+            9,
+            9,
+            9,
+            9,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            9,
+            9,
+            8,
+            9,
+            15,
+            9,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            9,
+            9,
+            9,
+            9,
+            9,
         ];
 
     // Takes constructs from the start of `span` while it can (see the remarks of this file) and returns the number of
@@ -239,17 +242,49 @@ internal sealed partial class XmlParser
                     n++;
                 }
 
-                if (n >= horizon || span[n] != '>' || n - nameStart > maxName || (!isEnd && n + 1 - start > maxTag))
+                if (n >= horizon || n - nameStart > maxName)
                 {
                     break;
                 }
 
-                i = n + 1;
-                Consume(position, line, i - lineStart, offset + i);
-                var name = span.Slice(nameStart, n - nameStart);
-                handled = isEnd
-                    ? EndTagName(name, position) && EndTagEnd(ref sink)
-                    : StartTag(name, position) && FinishStartTag(ref sink, false);
+                if (span[n] == '>')
+                {
+                    if (!isEnd && n + 1 - start > maxTag)
+                    {
+                        break;
+                    }
+
+                    i = n + 1;
+                    Consume(position, line, i - lineStart, offset + i);
+                    var name = span.Slice(nameStart, n - nameStart);
+                    handled = isEnd
+                        ? EndTagName(name, position) && EndTagEnd(ref sink)
+                        : StartTag(name, position) && FinishStartTag(ref sink, false);
+                }
+                else if (!isEnd && ScanTagTail(span, horizon, n, start, out var tagEnd, out var isEmpty))
+                {
+                    // A start tag with attributes, or `<name/>`: the tokens StartTagName, Attribute, and StartTagEnd or
+                    // EmptyTagEnd, taken once the whole tag is known to be well formed and within the limits.
+                    i = tagEnd;
+                    handled = EmitTag(
+                        ref sink,
+                        span,
+                        start,
+                        n,
+                        tagEnd,
+                        isEmpty,
+                        position,
+                        ref line,
+                        ref lineStart,
+                        offset,
+                        out var tokens
+                    );
+                    taken += tokens - 1;
+                }
+                else
+                {
+                    break;
+                }
             }
             else if (c == '\n')
             {
@@ -306,6 +341,158 @@ internal sealed partial class XmlParser
         }
 
         return i;
+    }
+
+    // Whether the start tag that began at `start` and whose name ends at `i` is, from there to its closing bracket, a run of
+    // attributes `name="value"` or `name='value'` (no white space around the equals sign, a value of ASCII characters without
+    // references, tab, or CR) separated by white space of space, tab, and LF, ending with `>` or `/>`, complete inside the
+    // horizon, with every name, value, and the whole tag within its limit. Nothing else is taken, so the handlers never see a
+    // tag that the token path would report an error for or split differently.
+    private bool ScanTagTail(ReadOnlySpan<char> span, int horizon, int i, int start, out int end, out bool isEmpty)
+    {
+        end = 0;
+        isEmpty = false;
+        var classes = FastClasses;
+        var maxName = _limits.MaxNameLength;
+        var maxValue = _limits.MaxAttributeValueLength;
+        while (true)
+        {
+            var spaced = false;
+            while (i < horizon && span[i] is ' ' or '\t' or '\n')
+            {
+                i++;
+                spaced = true;
+            }
+
+            if (i >= horizon)
+            {
+                return false;
+            }
+
+            var c = span[i];
+            if (c == '>')
+            {
+                end = i + 1;
+                return end - start <= _limits.MaxStartTagCharacters;
+            }
+
+            if (c == '/')
+            {
+                isEmpty = true;
+                end = i + 2;
+                return i + 1 < horizon && span[i + 1] == '>' && end - start <= _limits.MaxStartTagCharacters;
+            }
+
+            if (!spaced || c >= 0x80 || (classes[c] & NameStartChar) == 0)
+            {
+                return false;
+            }
+
+            var nameStart = i++;
+            while (i < horizon && span[i] < 0x80 && (classes[span[i]] & NameChar) != 0)
+            {
+                i++;
+            }
+
+            if (i + 2 >= horizon || i - nameStart > maxName || span[i] != '=' || span[i + 1] is not ('"' or '\''))
+            {
+                return false;
+            }
+
+            var quote = span[i + 1];
+            var valueStart = i += 2;
+            while (i < horizon && span[i] < 0x80 && (classes[span[i]] & ValueChar) != 0 && span[i] != quote)
+            {
+                i++;
+            }
+
+            if (i >= horizon || span[i] != quote || i - valueStart > maxValue)
+            {
+                return false;
+            }
+
+            i++;
+        }
+    }
+
+    // Hands the handlers of a start tag that ScanTagTail accepted the same calls, in the same order and with the same
+    // positions, as its coarse tokens give: the name, then each attribute with its value, then the end of the tag. The
+    // tokenizer state is moved past each token before its handler runs, so a handler error leaves what the token path leaves.
+    private bool EmitTag<TSink>(
+        ref TSink sink,
+        ReadOnlySpan<char> span,
+        int start,
+        int nameEnd,
+        int end,
+        bool isEmpty,
+        XmlPosition position,
+        ref int line,
+        ref int lineStart,
+        long offset,
+        out int tokens
+    )
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
+        tokens = 1;
+        Consume(position, line, nameEnd - lineStart, offset + nameEnd);
+        if (!StartTag(span.Slice(start + 1, nameEnd - start - 1), position))
+        {
+            return false;
+        }
+
+        var classes = FastClasses;
+        var i = nameEnd;
+        while (true)
+        {
+            while (span[i] is ' ' or '\t' or '\n')
+            {
+                if (span[i++] == '\n')
+                {
+                    line++;
+                    lineStart = i;
+                }
+            }
+
+            if (span[i] is '>' or '/')
+            {
+                break;
+            }
+
+            var attributePosition = new XmlPosition(line + 1, i - lineStart + 1, offset + i);
+            var nameStart = i;
+            while ((classes[span[i]] & NameChar) != 0)
+            {
+                i++;
+            }
+
+            var nameLength = i - nameStart;
+            var quote = span[i + 1];
+            var valueStart = i += 2;
+            while (span[i] != quote)
+            {
+                i++;
+            }
+
+            var valueLength = i - valueStart;
+            i++;
+            Consume(attributePosition, line, i - lineStart, offset + i);
+            tokens++;
+            if (
+                !AttributeName(span.Slice(nameStart, nameLength), attributePosition)
+                || (valueLength != 0 && !AppendValue(span.Slice(valueStart, valueLength), attributePosition))
+            )
+            {
+                return false;
+            }
+        }
+
+        tokens++;
+        Consume(new XmlPosition(line + 1, i - lineStart + 1, offset + i), line, end - lineStart, offset + end);
+        return FinishStartTag(ref sink, isEmpty);
     }
 
     // Leaves the state of the token path after the coarse token of a construct that began at `position`: the tokenizer
