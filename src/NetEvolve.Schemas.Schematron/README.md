@@ -37,7 +37,7 @@ dotnet add package NetEvolve.Schemas.Schematron
 <PackageReference Include="NetEvolve.Schemas.Schematron" Version="x.y.z" />
 ```
 
-No package has been released yet; the lines apply from the first release, and `x.y.z` stands for the released version.
+`x.y.z` stands for a released version; the available versions are listed on the [package page on nuget.org](https://www.nuget.org/packages/NetEvolve.Schemas.Schematron).
 
 ## Quick Start
 
