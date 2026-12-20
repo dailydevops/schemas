@@ -29,6 +29,20 @@ public class IdTests
     }
 
     [Test]
+    public async Task Id_AnElementOfTypeId_IsTheIdItself_WhenTheContextHasAnnotations()
+    {
+        using var context = new XPathEvaluationContext { Annotations = new IdAnnotations(("k", "ID")) };
+        context.SetContextItem(XdmItem.FromNode(DocumentsHarness.LoadWithDtd("<r><p n=\"1\"><k>a</k></p></r>")));
+
+        await Assert.That(DocumentsHarness.Run("id('a')/local-name()", context)).IsEqualTo("k");
+        await Assert.That(DocumentsHarness.Run("count(id('a'))", context)).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task Id_AnElementOfTypeId_IsNoId_WithoutAnnotations() =>
+        await Assert.That(Run("count(id('a'))", "<r><p n=\"1\"><k>a</k></p></r>")).IsEqualTo("0");
+
+    [Test]
     public async Task Id_AnAttributeOfAnotherTypeIsNoId_AndTheValueIsMatchedCaseSensitively()
     {
         await Assert.That(Run("count(id('a'))")).IsEqualTo("1");
