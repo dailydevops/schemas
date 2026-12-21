@@ -1,27 +1,27 @@
 [
   {
     "name": "AssertionDocument10000Benchmarks.ValidateSpan",
-    "meanNs": 5962474,
+    "meanNs": 2600357,
     "allocatedBytes": 17752
   },
   {
     "name": "AssertionDocument10000Benchmarks.ValidateStream",
-    "meanNs": 4774376,
+    "meanNs": 2574115,
     "allocatedBytes": 17856
   },
   {
     "name": "AssertionDocument1000Benchmarks.ValidateSpan",
-    "meanNs": 423204,
+    "meanNs": 284845,
     "allocatedBytes": 17752
   },
   {
     "name": "AssertionDocument1000Benchmarks.ValidateStream",
-    "meanNs": 476017,
+    "meanNs": 283685,
     "allocatedBytes": 17856
   },
   {
     "name": "AssertionFacetBenchmarks.ValidateStream",
-    "meanNs": 900000,
+    "meanNs": 568993,
     "allocatedBytes": 119176
   },
   {
@@ -36,32 +36,32 @@
   },
   {
     "name": "CiiModeBenchmarks.ValidateStreamV10",
-    "meanNs": 360970,
+    "meanNs": 214033,
     "allocatedBytes": 30520
   },
   {
     "name": "CiiModeBenchmarks.ValidateStreamV11",
-    "meanNs": 357409,
+    "meanNs": 220766,
     "allocatedBytes": 30520
   },
   {
     "name": "OpenContentInterleaveBenchmarks.ValidateStream",
-    "meanNs": 900000,
-    "allocatedBytes": 7536
+    "meanNs": 463687,
+    "allocatedBytes": 7079
   },
   {
     "name": "TypeAlternativesBenchmarks.ValidateStream",
-    "meanNs": 2200000,
+    "meanNs": 1403665,
     "allocatedBytes": 2036296
   },
   {
     "name": "UblModeBenchmarks.ValidateStreamV10",
-    "meanNs": 320097,
+    "meanNs": 219251,
     "allocatedBytes": 43936
   },
   {
     "name": "UblModeBenchmarks.ValidateStreamV11",
-    "meanNs": 321393,
+    "meanNs": 215560,
     "allocatedBytes": 43936
   }
 ]

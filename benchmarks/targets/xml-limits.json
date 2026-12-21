@@ -1,22 +1,22 @@
 [
   {
     "name": "AttributeCountLimitBenchmarks.ValidateHalfAttributes",
-    "meanNs": 693338.6,
+    "meanNs": 552169.6,
     "allocatedBytes": 473288
   },
   {
     "name": "AttributeCountLimitBenchmarks.ValidateDefaultAttributes",
-    "meanNs": 2510092.2,
+    "meanNs": 1864877.5,
     "allocatedBytes": 932336
   },
   {
     "name": "AttributeCountLimitBenchmarks.ValidateDoubleAttributes",
-    "meanNs": 2115975.6,
+    "meanNs": 1659001.7,
     "allocatedBytes": 996791
   },
   {
     "name": "EntityExpansionLimitBenchmarks.ValidateHalfExpansion",
-    "meanNs": 6016198.3,
+    "meanNs": 4225277.6,
     "allocatedBytes": 27584
   },
   {
@@ -26,37 +26,37 @@
   },
   {
     "name": "EntityExpansionLimitBenchmarks.ValidateDoubleExpansion",
-    "meanNs": 11155072.6,
+    "meanNs": 8374514.0,
     "allocatedBytes": 90328
   },
   {
     "name": "EntityDepthLimitBenchmarks.ValidateHalfEntityDepth",
-    "meanNs": 15781.9,
+    "meanNs": 8525.3,
     "allocatedBytes": 28696
   },
   {
     "name": "EntityDepthLimitBenchmarks.ValidateDefaultEntityDepth",
-    "meanNs": 20268.6,
+    "meanNs": 11979.2,
     "allocatedBytes": 35128
   },
   {
     "name": "EntityDepthLimitBenchmarks.ValidateDoubleEntityDepth",
-    "meanNs": 25297.8,
+    "meanNs": 15696.3,
     "allocatedBytes": 44272
   },
   {
     "name": "IssueCountLimitBenchmarks.ValidateHalfIssues",
-    "meanNs": 144797.8,
+    "meanNs": 96072.0,
     "allocatedBytes": 207064
   },
   {
     "name": "IssueCountLimitBenchmarks.ValidateDefaultIssues",
-    "meanNs": 277213.3,
+    "meanNs": 189401.8,
     "allocatedBytes": 391272
   },
   {
     "name": "IssueCountLimitBenchmarks.ValidateDoubleIssues",
-    "meanNs": 531070.2,
-    "allocatedBytes": 735272
+    "meanNs": 322258.0,
+    "allocatedBytes": 471959
   }
 ]
