@@ -42,7 +42,6 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
 
     private AnnotationTable _table;
     private XmlTree _tree;
-    private readonly Dictionary<int, int> _ordinals = [];
     private readonly List<int> _elements = [];
     private readonly XsdSchemaSet? _schema;
     private IReadOnlyList<IXsdSchemaInformation>? _information;
@@ -80,7 +79,6 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
 
         _table = table;
         _tree = tree;
-        _ordinals.Clear();
         _elements.Clear();
         NumberElements();
     }
@@ -178,7 +176,7 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
         switch (node.Kind)
         {
             case XmlNodeKind.Element:
-                if (!_table.TryGetElement(_ordinals[node.Index], out record))
+                if (!_table.TryGetElement(OrdinalOf(node), out record))
                 {
                     return false;
                 }
@@ -256,16 +254,22 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
     /// <returns>The atomic sequence: atomic items pass through, and a node yields its typed value or, when it has none here, <c>xs:untypedAtomic</c>.</returns>
     public XdmSequence Data(in XdmSequence sequence) => XPathAtomization.Atomize(sequence, this);
 
+    // The elements are listed in document order, which is ascending by node index, so the ordinal of an element is found by a binary
+    // search instead of a dictionary that would cost an entry per element.
+    private int OrdinalOf(XmlNode element)
+    {
+        var position = _elements.BinarySearch(element.Index);
+        return position >= 0 ? position + 1 : throw new KeyNotFoundException();
+    }
+
     // The ordinal counts the element start events in document order, starting at 1, as the validator counts them.
     private void NumberElements()
     {
         var node = _tree.Document;
-        var ordinal = 0;
         while (true)
         {
             if (node.Kind == XmlNodeKind.Element)
             {
-                _ordinals.Add(node.Index, ++ordinal);
                 _elements.Add(node.Index);
             }
 
@@ -302,7 +306,7 @@ internal sealed class AnnotationSource : IXdmTypeAnnotationSource
             }
         }
 
-        return !IsAssessmentControl(attribute) && _table.TryGetAttribute(_ordinals[owner.Index], index, out record);
+        return !IsAssessmentControl(attribute) && _table.TryGetAttribute(OrdinalOf(owner), index, out record);
     }
 
     // The attributes of the schema instance namespace that control assessment itself reach no listener (XSD-55, #308). This repeats the
