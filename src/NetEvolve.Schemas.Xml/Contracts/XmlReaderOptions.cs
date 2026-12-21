@@ -15,12 +15,18 @@ public sealed class XmlReaderOptions
     private string? _baseUri;
     private bool _xml11Processing;
     private bool _xmlId;
-    private bool _recordDeclarationFacts;
-    private bool _referencePath;
+
+    // The two internal switches share one byte: a fifth bool field pushes the options object over its next 8-byte step.
+    private byte _internalSwitches;
     private NameEdition _nameEdition = NameEdition.Xml10FifthEdition;
     private Func<string, Encoding?>? _encodingResolver;
 
+    private const byte RecordDeclarationFactsBit = 1;
+    private const byte ReferencePathBit = 2;
+
     private XmlReaderOptions() { }
+
+    private static byte SetBit(byte bits, byte bit, bool value) => (byte)(value ? bits | bit : bits & ~bit);
 
     /// <summary>Gets the default options: <see cref="XmlReaderLimits.Default"/> and a library-owned name table per document.</summary>
     public static XmlReaderOptions Default { get; } = new();
@@ -105,7 +111,7 @@ public sealed class XmlReaderOptions
 
     /// <summary>Gets a value indicating whether the declaration parser records the location of each declaration and the parse-time facts of design #122, D4.</summary>
     /// <remarks>Internal; the validating pipeline asks for them (#608). Off by default, so a plain read does not pay for them. Takes effect only with <see cref="DtdProcessing"/>.</remarks>
-    internal bool RecordDeclarationFacts => _recordDeclarationFacts;
+    internal bool RecordDeclarationFacts => (_internalSwitches & RecordDeclarationFactsBit) != 0;
 
     /// <summary>Returns a copy with another <see cref="RecordDeclarationFacts"/>.</summary>
     /// <param name="value"><see langword="true"/> to record locations and parse-time facts.</param>
@@ -113,14 +119,14 @@ public sealed class XmlReaderOptions
     internal XmlReaderOptions WithRecordDeclarationFacts(bool value)
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
-        copy._recordDeclarationFacts = value;
+        copy._internalSwitches = SetBit(copy._internalSwitches, RecordDeclarationFactsBit, value);
 
         return copy;
     }
 
     /// <summary>Gets a value indicating whether the parser is held on its reference path (#2457).</summary>
     /// <remarks>Internal; the differential tests read every input once with the option on and once with it off and compare the two runs. Off by default.</remarks>
-    internal bool ReferencePath => _referencePath;
+    internal bool ReferencePath => (_internalSwitches & ReferencePathBit) != 0;
 
     /// <summary>Returns a copy with another <see cref="ReferencePath"/>.</summary>
     /// <param name="value"><see langword="true"/> to hold the parser on its reference path.</param>
@@ -128,7 +134,7 @@ public sealed class XmlReaderOptions
     internal XmlReaderOptions WithReferencePath(bool value)
     {
         var copy = (XmlReaderOptions)MemberwiseClone();
-        copy._referencePath = value;
+        copy._internalSwitches = SetBit(copy._internalSwitches, ReferencePathBit, value);
 
         return copy;
     }
