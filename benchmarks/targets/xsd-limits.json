@@ -7,7 +7,7 @@
   {
     "name": "DepthLimitBenchmarks.ValidateDefaultDepthOnOneMegabyteStack",
     "meanNs": 201521.6,
-    "allocatedBytes": 149782
+    "allocatedBytes": 150117
   },
   {
     "name": "DepthLimitBenchmarks.ValidateDoubleDepth",
