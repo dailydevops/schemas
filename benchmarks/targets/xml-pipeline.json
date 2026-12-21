@@ -1,68 +1,68 @@
 [
   {
     "name": "DocumentLoadBenchmarks.LoadDocument",
-    "meanNs": 268870.0,
+    "meanNs": 167212.5,
     "allocatedBytes": 97304,
-    "baselineRatio": 2.24
+    "baselineRatio": 1.4
   },
   {
     "name": "StreamLoadBenchmarks.LoadStream",
-    "meanNs": 277254.0,
-    "allocatedBytes": 100702,
-    "baselineRatio": 1.48
+    "meanNs": 161537.9,
+    "allocatedBytes": 97964,
+    "baselineRatio": 0.87
   },
   {
     "name": "StreamLoadBenchmarks.LoadSpan",
-    "meanNs": 265476.0,
-    "allocatedBytes": 100290,
-    "baselineRatio": 1.42
+    "meanNs": 161729.8,
+    "allocatedBytes": 97563,
+    "baselineRatio": 0.87
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocument",
     "meanNs": 100968.0,
     "allocatedBytes": 1219,
-    "baselineRatio": 1.71
+    "baselineRatio": 1.66
   },
   {
     "name": "DocumentWriteBenchmarks.WriteDocumentToStream",
-    "meanNs": 99209.0,
-    "allocatedBytes": 1372,
-    "baselineRatio": 1.68
+    "meanNs": 98345.8,
+    "allocatedBytes": 1371,
+    "baselineRatio": 1.61
   },
   {
     "name": "SyncStreamLoadBenchmarks.LoadStreamBlocking",
-    "meanNs": 524626.0,
+    "meanNs": 189856.5,
     "allocatedBytes": 99992,
-    "baselineRatio": 4.3
+    "baselineRatio": 1.59
   },
   {
     "name": "SyncStreamLoadBenchmarks.LoadSyncStream",
-    "meanNs": 278136.0,
+    "meanNs": 159622.3,
     "allocatedBytes": 97744,
-    "baselineRatio": 2.3
+    "baselineRatio": 1.33
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11",
-    "meanNs": 326234.0,
+    "meanNs": 156866.3,
     "allocatedBytes": 97368,
-    "baselineRatio": 2.6
+    "baselineRatio": 1.32
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11LineEnds",
-    "meanNs": 368102.0,
+    "meanNs": 237787.3,
     "allocatedBytes": 98968,
-    "baselineRatio": 3.0
+    "baselineRatio": 2.03
   },
   {
     "name": "Xml11LoadBenchmarks.LoadDocument11RestrictedReferences",
-    "meanNs": 356400.0,
+    "meanNs": 181310.2,
     "allocatedBytes": 98568,
-    "baselineRatio": 2.9
+    "baselineRatio": 1.52
   },
   {
     "name": "Xml11LoadBenchmarks.LoadStream11",
-    "meanNs": 324586.0,
+    "meanNs": 164495.6,
     "allocatedBytes": 97768,
-    "baselineRatio": 2.6
+    "baselineRatio": 1.37
   }
 ]
