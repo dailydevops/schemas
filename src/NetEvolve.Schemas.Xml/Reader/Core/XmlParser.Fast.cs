@@ -20,8 +20,11 @@ using NetEvolve.Schemas.Xml.Reader.References;
 /// code point; <c>&lt;name&gt;</c> and <c>&lt;/name&gt;</c> with an ASCII name; and a start tag with attributes or <c>/&gt;</c>,
 /// when it is lexically plain (see <see cref="ScanTagTail"/>). Left to the token path: white space around an equals sign or
 /// before an end tag, CR, tab or LF inside a value, <c>]</c>, characters that are not ASCII, other references, comments,
-/// processing instructions, CDATA, the prolog and the epilog, entity frames, XML 1.1, and every construct that touches the
-/// end of the span.
+/// processing instructions, CDATA, the prolog and the epilog, entity frames, and every construct that touches the end of the
+/// span. XML 1.1 documents take the same constructs (#2734): the ASCII subset has the same names and line breaks in both
+/// versions, a character reference is resolved with the rules of the document version, and DEL (U+007F), a restricted
+/// character of version 1.1, is left to the token path in both, as are NEL, LINE SEPARATOR, and every other character that is
+/// not ASCII.
 /// </remarks>
 internal sealed partial class XmlParser
 {
@@ -177,7 +180,7 @@ internal sealed partial class XmlParser
             9,
             9,
             9,
-            9,
+            0,
         ];
 
     // Takes constructs from the start of `span` while it can (see the remarks of this file) and returns the number of
@@ -380,7 +383,13 @@ internal sealed partial class XmlParser
         }
 
         end = j + 1;
-        return XmlReferenceResolver.TryParseReference(span.Slice(i, end - i), out _, out codePoint) is null;
+        return XmlReferenceResolver.TryParseReference(
+            span.Slice(i, end - i),
+            out _,
+            out codePoint,
+            xml11: _tokenizer.IsXml11
+        )
+            is null;
     }
 
     // The characters of a resolved reference, in the inline buffer of the parser.
