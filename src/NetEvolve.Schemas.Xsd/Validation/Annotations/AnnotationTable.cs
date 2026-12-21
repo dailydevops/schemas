@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xsd.Validation.Annotations;
 
 using System;
+using System.Buffers;
 using NetEvolve.Schemas.Xsd.Contracts;
 
 /// <summary>
@@ -22,6 +23,7 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
     private AnnotationRecord[] _attributes = [];
     private int _attributeCount;
     private int _limit;
+    private bool _pooled;
     private IXsdComponent?[]? _elementDeclarations;
     private IXsdComponent?[]? _attributeDeclarations;
     private PsviDetail[]? _elementDetails;
@@ -43,6 +45,37 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
         }
     }
 
+    /// <summary>
+    /// Creates a table whose record arrays come from the shared array pool, for a consumer that owns the table for a short time and calls
+    /// <see cref="Return"/> when it is done, so that the arrays serve the next run instead of becoming garbage.
+    /// </summary>
+    /// <returns>The table.</returns>
+    internal static AnnotationTable Pooled() => new() { _pooled = true };
+
+    /// <summary>Gives the pooled record arrays back and leaves the table empty; the table can be fed again afterwards.</summary>
+    internal void Return()
+    {
+        if (!_pooled)
+        {
+            return;
+        }
+
+        if (_elements.Length > 0)
+        {
+            ArrayPool<AnnotationRecord>.Shared.Return(_elements, clearArray: true);
+            _elements = [];
+        }
+
+        if (_attributes.Length > 0)
+        {
+            ArrayPool<AnnotationRecord>.Shared.Return(_attributes, clearArray: true);
+            _attributes = [];
+        }
+
+        _attributeCount = 0;
+        _limit = 0;
+    }
+
     /// <summary>Gets a value indicating whether the table keeps the declarations of the annotated nodes.</summary>
     public bool HasDeclarations => _elementDeclarations is not null;
 
@@ -60,7 +93,11 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
 
         if (record.Ordinal >= _elements.Length)
         {
-            Array.Resize(ref _elements, Math.Max(MinimumCapacity, Math.Max(_elements.Length * 2, record.Ordinal + 1)));
+            Grow(
+                ref _elements,
+                Math.Max(MinimumCapacity, Math.Max(_elements.Length * 2, record.Ordinal + 1)),
+                _limit + 1
+            );
         }
 
         if (_elementDeclarations is not null && record.Ordinal >= _elementDeclarations.Length)
@@ -84,7 +121,7 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
 
         if (_attributeCount == _attributes.Length)
         {
-            Array.Resize(ref _attributes, Math.Max(MinimumCapacity, _attributeCount * 2));
+            Grow(ref _attributes, Math.Max(MinimumCapacity, _attributeCount * 2), _attributeCount);
         }
 
         if (_attributeDeclarations is not null && _attributeCount >= _attributeDeclarations.Length)
@@ -93,6 +130,25 @@ internal sealed class AnnotationTable : IAnnotationSink, IPsviSink
         }
 
         _attributes[_attributeCount++] = record;
+    }
+
+    // A pooled array may be longer than asked for, which only means more room; a rented array is cleared when it is returned.
+    private void Grow(ref AnnotationRecord[] array, int size, int used)
+    {
+        if (!_pooled)
+        {
+            Array.Resize(ref array, size);
+            return;
+        }
+
+        var bigger = ArrayPool<AnnotationRecord>.Shared.Rent(size);
+        Array.Copy(array, bigger, Math.Min(used, array.Length));
+        if (array.Length > 0)
+        {
+            ArrayPool<AnnotationRecord>.Shared.Return(array, clearArray: true);
+        }
+
+        array = bigger;
     }
 
     /// <summary>Forgets every record and keeps the arrays, so a consumer that runs many small documents allocates them once.</summary>

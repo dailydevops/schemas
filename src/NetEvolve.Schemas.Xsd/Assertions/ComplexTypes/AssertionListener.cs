@@ -509,6 +509,12 @@ internal sealed class AssertionListener : ValidationListener
             _open[i].Clear();
         }
 
+        // The record arrays of the tables go back to the pool at the end of the run, so the next run starts from them.
+        foreach (var slot in _open)
+        {
+            slot?.Annotator?.Table.Return();
+        }
+
         _count = 0;
         _buffered = 0;
         while (_spare.Count > 0)
@@ -590,7 +596,7 @@ internal sealed class AssertionListener : ValidationListener
             _listener.Reset();
         }
 
-        internal AnnotationTable Table { get; } = new();
+        internal AnnotationTable Table { get; } = AnnotationTable.Pooled();
 
         internal void Attribute(in AttributeInfo info) => _listener.Attribute(info);
 
