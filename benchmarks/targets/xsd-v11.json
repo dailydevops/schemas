@@ -2,22 +2,22 @@
   {
     "name": "AssertionDocument10000Benchmarks.ValidateSpan",
     "meanNs": 2600357,
-    "allocatedBytes": 17752
+    "allocatedBytes": 20241
   },
   {
     "name": "AssertionDocument10000Benchmarks.ValidateStream",
     "meanNs": 2574115,
-    "allocatedBytes": 17856
+    "allocatedBytes": 20345
   },
   {
     "name": "AssertionDocument1000Benchmarks.ValidateSpan",
     "meanNs": 284845,
-    "allocatedBytes": 17752
+    "allocatedBytes": 20241
   },
   {
     "name": "AssertionDocument1000Benchmarks.ValidateStream",
     "meanNs": 283685,
-    "allocatedBytes": 17856
+    "allocatedBytes": 20345
   },
   {
     "name": "AssertionFacetBenchmarks.ValidateStream",
@@ -27,12 +27,12 @@
   {
     "name": "AssertionSubtree1000Benchmarks.ValidateStream",
     "meanNs": 528832,
-    "allocatedBytes": 190408
+    "allocatedBytes": 281619
   },
   {
     "name": "AssertionSubtree100Benchmarks.ValidateStream",
     "meanNs": 56103,
-    "allocatedBytes": 27512
+    "allocatedBytes": 39119
   },
   {
     "name": "CiiModeBenchmarks.ValidateStreamV10",
