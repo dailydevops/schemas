@@ -43,6 +43,7 @@ public class ReaderDifferentialTests
         "depth",
         "attributes",
         "nodes",
+        "token",
     ];
 
     // Markup, white space, a line end of each kind, a character that is not allowed, and bytes that are not UTF-8.
@@ -133,6 +134,7 @@ public class ReaderDifferentialTests
         }
 
         cases.AddRange(Inputs("indented", Indented, Plain, MixedChunkSizes));
+        cases.AddRange(Inputs("comments", CommentLine, Plain, MixedChunkSizes));
         foreach (var document in Extras)
         {
             cases.AddRange(Inputs("extra " + document, document, Plain, MixedChunkSizes));
@@ -187,6 +189,7 @@ public class ReaderDifferentialTests
         cases.AddRange(Mutations("small", Small, 1));
         cases.AddRange(Mutations("line", BuildInvoice(1, "\n"), 1));
         cases.AddRange(Mutations("attributes", AttributeLine, 1));
+        cases.AddRange(Mutations("comments", CommentLine, 1));
         cases.AddRange(Mutations("invoice", BuildInvoice(200, "\n"), 1999, [1, 64, 0]));
 
         await Assert.That(Divergent(cases)).IsEmpty();
@@ -213,6 +216,11 @@ public class ReaderDifferentialTests
             for (var value = 1; value <= AttributeLine.Length + 1; value++)
             {
                 cases.AddRange(Inputs($"attributes {kind} {value}", AttributeLine, Limited(kind, value)));
+            }
+
+            for (var value = 1; value <= CommentLine.Length + 1; value++)
+            {
+                cases.AddRange(Inputs($"comments {kind} {value}", CommentLine, Limited(kind, value)));
             }
         }
 
@@ -518,6 +526,7 @@ public class ReaderDifferentialTests
                 "text" => limits.WithMaxTextNodeLength(value),
                 "depth" => limits.WithMaxElementDepth(value),
                 "attributes" => limits.WithMaxAttributesPerElement(value),
+                "token" => limits.WithMaxTokenLength(value),
                 _ => limits.WithMaxNodeCount(value),
             }
         );
@@ -564,6 +573,10 @@ public class ReaderDifferentialTests
     // Tags with attributes of every quote style and a reference, a prefix, and a white space of each kind between them.
     private const string AttributeLine =
         "<r a=\"1\" b='2'><e c=\"x'y\" d='x\"y' f=\"&amp;&#65;\"\n  g=\"a>b\"/><p:e xmlns:p=\"u\" p:h=\"\">t&lt;&#x42;</p:e></r>";
+
+    // Comments (#2457, slice 3): plain, empty, with single dashes, over several lines, between text and tags.
+    private const string CommentLine =
+        "<r>t<!-- a -->u<!----><!-- x-y -z- --><!--\n two\n  lines\n--><a><!-- in a --></a>\n<!--\ttab--></r>";
 
     private const string Indented =
         "<root>\n  <a>\n    <b>text</b>\r\n    <c/>\r    <d>more text\n  on two lines</d>\n\t<e> </e>\n  </a>\n</root>\n";
@@ -641,5 +654,24 @@ public class ReaderDifferentialTests
         "<a>&#;&#x;&#xZ;&#1;&#xFFFE;&lt</a>",
         "<a>&amp;&amp;<b>&lt;</b>&gt;]]&gt;</a>",
         "<a x=\"&#9;&#10;&#13;\"/>",
+        // Comments (#2457, slice 3): empty, one dash, dashes that end it wrongly, a CR, a tab, a control character, non-ASCII,
+        // a surrogate pair, a lone surrogate, a comment cut short, in the prolog and the epilog, and before the root.
+        "<a><!----></a>",
+        "<a><!-- a - b -- c --></a>",
+        "<a><!-- a --->x</a>",
+        "<a><!-- a ---></a>",
+        "<a><!-- a -",
+        "<a><!-- a --",
+        "<a><!-- a ",
+        "<a><!--",
+        "<a><!-",
+        "<a><!-->x</a>",
+        "<a><!--->x</a>",
+        "<a><!-- one\r\ntwo\rthree\nfour --></a>",
+        "<a>x<!--\ttab\u0001ctl--></a>",
+        "<a><!-- caf\u00E9 \U0001F600 \uD83D --></a>",
+        "<!-- before --><a><!-- in --></a><!-- after -->\n<!-- end -->",
+        "<a>x<!-- c1 -->y<!-- c2 -->z<b/><!-- c3 --></a>",
+        "<a><!-- ]]> &amp; <b> --></a>",
     ];
 }
