@@ -9,6 +9,7 @@ using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Documents;
 using NetEvolve.Schemas.XPath.Limits;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Assertions.Static;
 using NetEvolve.Schemas.XPath.Tests.Integration.Qt3.Runner;
@@ -45,6 +46,17 @@ internal sealed class Qt3Engine : IQt3Engine
         .GetRequiredService<IXPathTransformProvider>();
 
     private static readonly XPathQName Result = new(string.Empty, "result");
+
+    // The cases whose source only fn:doc reads, with its internal DTD processed; the library itself keeps refusing a DOCTYPE (#2737).
+    private static readonly HashSet<string> DtdCases = new(StringComparer.Ordinal)
+    {
+        "fn-doc/fn-doc-25",
+        "fn-doc/fn-doc-26",
+        "fn-doc/fn-doc-27",
+        "fn-doc/fn-doc-28",
+        "fn-doc/fn-doc-29",
+    };
+
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static readonly Dictionary<(XPathVersion, bool), Qt3Engine> s_shared = [];
 
@@ -188,6 +200,12 @@ internal sealed class Qt3Engine : IQt3Engine
                 context.DefaultCollection = collection.ContextUri;
             }
         }
+        if (DtdCases.Contains(testCase.Id))
+        {
+            PoolWithDtd(environment, context);
+            // Not bound as the context item, so a file that fn:doc has to reject does not fail the case before it runs.
+            environment = environment with { Sources = [] };
+        }
         var variables = Bind(environment, provider, context);
         if (testCase.ResultVariable is { } items)
         {
@@ -259,6 +277,25 @@ internal sealed class Qt3Engine : IQt3Engine
             _ = builder.WithVariable(VariableName(parameter.Name, environment));
         }
         return (hasResult ? builder.WithVariable(Result) : builder).Build();
+    }
+
+    // The pool of the context keeps the first tree of a URI, so fn:doc gets the one read here with the DTD processed.
+    private static void PoolWithDtd(Qt3Environment environment, XPathEvaluationContext context)
+    {
+        var options = XmlReaderOptions.Default.WithDtdProcessing(true);
+        foreach (var source in environment.Sources)
+        {
+            _ = ResourceUris.Resolve(source.DocumentUri, environment.StaticBaseUri, out var absolute);
+            _ = DocumentPool
+                .For(context)
+                .GetDocument(
+                    context.ResourceResolver!,
+                    source.DocumentUri,
+                    environment.StaticBaseUri,
+                    absolute!,
+                    options
+                );
+        }
     }
 
     // The sources bind the context item and the variables; the parameters are then evaluated with that context item, before any variable is set.
