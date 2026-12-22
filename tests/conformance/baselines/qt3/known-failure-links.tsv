@@ -2,11 +2,6 @@ fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-002	#2736	Dates and date
 fn-adjust-date-to-timezone/cbcl-adjust-date-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-002	#2736	Dates and dateTimes beyond the supported year range are accepted.
 fn-adjust-dateTime-to-timezone/cbcl-adjust-dateTime-to-timezone-003	#2736	Dates and dateTimes beyond the supported year range are accepted.
-fn-doc/fn-doc-25	#2737	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
-fn-doc/fn-doc-26	#2737	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
-fn-doc/fn-doc-27	#2737	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
-fn-doc/fn-doc-28	#2737	The source file does not load as the context item and fn:doc refuses its DOCTYPE; the resolver serves the file.
-fn-doc/fn-doc-29	#2737	fn:doc reads with the default reader options, which refuse a DOCTYPE; the resolver serves the file.
 fn-element-with-id/fn-element-with-id-1	#2592	fn:element-with-id is registered for XPath 3.0 and 3.1 only, and the XPath 2.0 tier runs the case under 2.0 (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
 fn-element-with-id/fn-element-with-id-2	#2592	fn:element-with-id is registered for XPath 3.0 and 3.1 only, and the XPath 2.0 tier runs the case under 2.0 (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
 fn-element-with-id/fn-element-with-id-3	#2592	fn:element-with-id is registered for XPath 3.0 and 3.1 only, and the XPath 2.0 tier runs the case under 2.0 (XPST0017); it passes under 3.0 and 3.1 (Qt3ElementWithIdTests).
