@@ -140,8 +140,12 @@ internal sealed class XsltOutputDefinitions
             return own;
         }
 
-        _ = TryReadOwner([], NullProblems.Instance, out var empty);
-        return empty;
+        // No declaration: the defaults.
+        return new XsltOutputDefinitions(
+            Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false)),
+            new Dictionary<string, XdmMap>(StringComparer.Ordinal),
+            new Dictionary<string, XPathNode>(StringComparer.Ordinal)
+        );
     }
 
     private static bool TryReadOwner(
@@ -583,13 +587,6 @@ internal sealed class XsltOutputDefinitions
 
     private static void Report(IProblemSink problems, XPathNode element, string message, string constraint) =>
         XsltProblems.Report(problems, SchematronDiagnosticCodes.AttributeInvalid, message, element, constraint);
-
-    private sealed class NullProblems : IProblemSink
-    {
-        internal static readonly NullProblems Instance = new();
-
-        public void Add(in SchematronProblem problem) { }
-    }
 
     private sealed class SingleNamespace(string uri) : INamespaceContext
     {
