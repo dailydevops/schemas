@@ -230,9 +230,6 @@ public sealed partial class XmlWriter
                 }
 
                 _entries[i].NameLen = _chars.Length - _entries[i].NameStart;
-                _entries[i].ValStart = _chars.Length;
-                _chars.Append(Str(name.NamespaceUri).AsSpan());
-                _entries[i].ValLen = _chars.Length - _entries[i].ValStart;
             }
             else
             {

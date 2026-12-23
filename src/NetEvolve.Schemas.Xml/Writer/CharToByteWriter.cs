@@ -97,6 +97,28 @@ internal sealed class CharToByteWriter : IBufferWriter<char>
         }
     }
 
+    /// <summary>Reserves room for a piece of markup, so that its parts are copied without a check for each.</summary>
+    /// <param name="length">The number of characters the caller fills completely.</param>
+    /// <param name="span">The reserved characters.</param>
+    /// <returns><see langword="false"/> when the piece is longer than the scratch buffer, which also holds after disposal.</returns>
+    internal bool TryReserve(int length, out Span<char> span)
+    {
+        if (length > _scratch.Length - _count)
+        {
+            if (length > _scratch.Length)
+            {
+                span = default;
+                return false;
+            }
+
+            Flush();
+        }
+
+        span = new Span<char>(_scratch, _count, length);
+        _count += length;
+        return true;
+    }
+
     /// <summary>Appends one character.</summary>
     /// <param name="c">The character.</param>
     internal void Write(char c)

@@ -325,9 +325,10 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             RenderExclusive();
         }
 
-        BuildQualifiedNames();
+        // Only the canonical sort compares qualified names as text; the tag is written from the symbols.
         if (_canonical)
         {
+            BuildQualifiedNames();
             SortEntries();
         }
 
@@ -363,9 +364,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         CloseTag();
-        Put("</");
-        PutName(top);
-        Put('>');
+        PutMarkup("</", Str(top.Prefix), Str(top.Local), ">");
     }
 
     /// <inheritdoc />
@@ -541,8 +540,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
     private void WriteStartTag()
     {
-        Put('<');
-        PutName(_pending);
+        PutMarkup("<", Str(_pending.Prefix), Str(_pending.Local), default);
         var span = _chars.WrittenSpan;
         for (var pass = 0; pass < (_canonical ? 1 : 2); pass++)
         {
@@ -554,10 +552,20 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
                     continue;
                 }
 
-                Put(' ');
-                Put(span.Slice(e.NameStart, e.NameLen));
-                Put("=\"");
-                PutEscaped(span.Slice(e.ValStart, e.ValLen), attribute: true);
+                var prefix = Str(e.Name.Prefix);
+                if (!e.IsDecl)
+                {
+                    PutMarkup(" ", prefix, Str(e.Name.Local), "=\"");
+                    PutEscaped(span.Slice(e.ValStart, e.ValLen), attribute: true);
+                }
+                else
+                {
+                    // A declaration is the attribute xmlns or xmlns:prefix.
+                    var isDefault = prefix.Length == 0;
+                    PutMarkup(" ", isDefault ? "" : "xmlns", isDefault ? "xmlns" : prefix, "=\"");
+                    PutEscaped(Str(e.Name.NamespaceUri).AsSpan(), attribute: true);
+                }
+
                 Put('"');
             }
         }

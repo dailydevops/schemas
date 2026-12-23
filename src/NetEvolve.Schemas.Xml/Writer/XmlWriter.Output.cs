@@ -189,16 +189,36 @@ public sealed partial class XmlWriter
         _output.Advance(1);
     }
 
-    private void PutName(XmlName name)
+    // Writes head, the qualified name and tail. The byte path copies them as one unit.
+    private void PutMarkup(ReadOnlySpan<char> head, string prefix, string local, ReadOnlySpan<char> tail)
     {
-        var prefix = Str(name.Prefix);
-        if (prefix.Length > 0)
+        var colon = prefix.Length > 0 ? 1 : 0;
+        var length = head.Length + prefix.Length + colon + local.Length + tail.Length;
+        if (_adapter is not null && _adapter.TryReserve(length, out var span))
+        {
+            head.CopyTo(span);
+            span = span.Slice(head.Length);
+            if (colon != 0)
+            {
+                prefix.AsSpan().CopyTo(span);
+                span[prefix.Length] = ':';
+                span = span.Slice(prefix.Length + 1);
+            }
+
+            local.AsSpan().CopyTo(span);
+            tail.CopyTo(span.Slice(local.Length));
+            return;
+        }
+
+        Put(head);
+        if (colon != 0)
         {
             Put(prefix.AsSpan());
             Put(':');
         }
 
-        Put(Str(name.Local).AsSpan());
+        Put(local.AsSpan());
+        Put(tail);
     }
 
     private void PutQuoted(ReadOnlySpan<char> literal)

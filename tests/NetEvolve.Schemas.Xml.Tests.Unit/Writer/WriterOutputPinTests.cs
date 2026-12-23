@@ -143,6 +143,39 @@ public class WriterOutputPinTests
     }
 
     [Test]
+    [Arguments(1)]
+    [Arguments(500)]
+    [Arguments(1019)]
+    [Arguments(1022)]
+    public async Task Pump_Bytes_MarkupOfAnyLength_EqualsTheCharacterOutput(int nameLength)
+    {
+        // Tags and attributes below and past the length of the scratch buffer (1024), after a text of varying length so that
+        // tags and attributes start at many positions of that buffer.
+        var name = new string('n', nameLength);
+        var sb = new StringBuilder("<r xmlns=\"urn:d\" xmlns:p=\"urn:p\">");
+        for (var i = 0; i < 40; i++)
+        {
+            _ = sb.Append('t', i * 7 % 53)
+                .Append("<p:")
+                .Append(name)
+                .Append(" xmlns:q=\"urn:q\" p:")
+                .Append(name)
+                .Append("=\"v\" q:a=\"&amp;é\"><")
+                .Append(name)
+                .Append(">x</")
+                .Append(name)
+                .Append("></p:")
+                .Append(name)
+                .Append('>');
+        }
+
+        var xml = sb.Append("</r>").ToString();
+
+        await Assert.That(PumpChars(xml)).IsEqualTo(xml);
+        await Assert.That(Encoding.UTF8.GetString(PumpBytes(xml))).IsEqualTo(xml);
+    }
+
+    [Test]
     public async Task Events_Declaration_IsWrittenPerOutputKind()
     {
         static void Script(XmlWriter w, bool standalone)
