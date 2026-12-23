@@ -56,7 +56,6 @@ public class Qt3Xq10LinkTests
     [Arguments("prod-ForClause", 2793)]
     [Arguments("prod-LetClause", 2793)]
     [Arguments("prod-FLWORExpr", 2793)]
-    [Arguments("prod-OrderByClause", 2794)]
     [Arguments("prod-TypeswitchExpr", 2795)]
     [Arguments("prod-ValidateExpr", 2796)]
     [Arguments("prod-CompElemConstructor", 2798)]

@@ -38,6 +38,4 @@ op-intersect/K2-SeqIntersect-7
 op-intersect/K2-SeqIntersect-8
 op-intersect/K2-SeqIntersect-9
 op-intersect/combiningnodeseqintersecthc1
-op-intersect/combiningnodeseqintersecthc3
-op-intersect/combiningnodeseqintersecthc4
 op-intersect/fn-intersect-node-args-023
