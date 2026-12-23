@@ -441,7 +441,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         if (request.StylesheetNode is { } node)
         {
             root = node;
-            systemId = node.BaseUri()?.OriginalString;
+            systemId = node.Node.BaseUriString;
         }
         else
         {
@@ -589,7 +589,14 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
             limits
         );
         _ = text.Append("><xsl:template match=\"/\">").Append(literal).Append("</xsl:template></xsl:stylesheet>");
-        wrapped = XmlDocumentLoader.Load(text.ToString().AsSpan(), null, element.Node.BaseUri).Document.FirstChild;
+        var baseUri = element.Node.BaseUriString;
+        wrapped = XmlDocumentLoader
+            .LoadWithSystemId(
+                text.ToString().AsSpan(),
+                XmlDocumentLoader.WithSystemId(XmlReaderOptions.Default, baseUri),
+                baseUri
+            )
+            .Document.FirstChild;
         return true;
     }
 
@@ -1069,7 +1076,7 @@ internal sealed class XsltStylesheetRunner : IXPathTransformProvider
         }
 
         private static Uri ReadBaseUri(string text) =>
-            Uri.TryCreate(text, UriKind.Absolute, out var uri)
+            UriReference.TryCreateAbsolute(text) is { } uri
                 ? uri
                 : throw TransformErrors.InvalidOptions("The option 'stylesheet-base-uri' must be an absolute URI.");
 

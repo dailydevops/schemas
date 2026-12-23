@@ -20,10 +20,10 @@ internal sealed class TreeContentSink : TemporaryTreeSink, IDisposable
     private XdmItem _document;
     private bool _lastAtomic;
 
-    internal TreeContentSink(XmlNameTable names, Uri? documentUri = null)
+    internal TreeContentSink(XmlNameTable names, string? documentUri = null)
         : base(names)
     {
-        _builder = new XmlTreeBuilder(names, documentUri, false);
+        _builder = new XmlTreeBuilder(names, null, false) { DocumentUriString = documentUri };
         _builder.StartDocument(default);
     }
 

@@ -56,9 +56,11 @@ internal static class CollationUri
             return false;
         }
 
-        // RFC 3986, not Uri.TryCreate, whose result depends on the runtime; an implicit file path has no scheme as written.
+        // RFC 3986, not Uri.TryCreate, whose result depends on the runtime; an implicit file path does not start with its scheme as written (a drive letter is not one).
         var written = staticBaseUri.OriginalString;
-        var baseText = UriReference.IsAbsolute(written) ? written : staticBaseUri.AbsoluteUri;
+        var baseText = written.StartsWith(staticBaseUri.Scheme + ":", StringComparison.OrdinalIgnoreCase)
+            ? written
+            : staticBaseUri.AbsoluteUri;
         if (UriReference.Resolve(reference, baseText).Uri is not { } resolved)
         {
             return false;

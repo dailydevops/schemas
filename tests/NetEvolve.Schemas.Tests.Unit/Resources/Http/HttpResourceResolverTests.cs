@@ -232,6 +232,27 @@ internal sealed class HttpResourceResolverTests
     }
 
     [Test]
+    [Arguments("//")]
+    [Arguments("//[bad")]
+    [Arguments("//a:99999/x")]
+    public async Task Resolve_RedirectThatGivesNoUri_IsDeniedWithoutException(
+        string location,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var handler = new FakeHttpHandler((_, _) => Task.FromResult(Redirect(HttpStatusCode.Found, location)));
+        using var resolver = Create(Allowing, handler);
+        var request = Request("https://schemas.example.org/a.xsd");
+
+        using var result = resolver.Resolve(in request, cancellationToken);
+
+        await Assert.That(result.Status).IsEqualTo(ResourceStatus.Denied);
+        await Assert.That(result.Message).Contains("Location");
+        await Assert.That(handler.Requests.Count).IsEqualTo(1);
+    }
+
+    [Test]
     [Arguments("https://evil.example.net/a.xsd")]
     [Arguments("http://schemas.example.org/a.xsd")]
     [Arguments("https://10.0.0.1/a.xsd")]

@@ -52,7 +52,7 @@ public sealed class XmlTreeBuilder
 {
     private readonly bool _ownsNames;
     private readonly bool _trackPositions;
-    private readonly string? _documentUri;
+    private string? _documentUri;
     private readonly PooledBuffer<byte> _kinds = new();
     private readonly PooledBuffer<int> _parents = new();
     private readonly PooledBuffer<XmlName> _names = new();
@@ -105,6 +105,13 @@ public sealed class XmlTreeBuilder
     // The document URI as the system identifier string: System.Uri limits its length and normalizes it differently per runtime.
     internal XmlTreeBuilder(XmlNameTable? names, string? documentUri)
         : this(names) => _documentUri = documentUri;
+
+    // For a caller that also sets trackPositions, which the constructor above cannot take.
+    internal string? DocumentUriString
+    {
+        get => _documentUri;
+        set => _documentUri = value;
+    }
 
     /// <inheritdoc />
     public XmlNameTable Names => _nameTable;

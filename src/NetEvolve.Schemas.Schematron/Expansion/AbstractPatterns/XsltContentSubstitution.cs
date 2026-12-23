@@ -18,7 +18,7 @@ internal static class XsltContentSubstitution
     internal static SchematronXsltContent Apply(SubstitutionTable table, SchematronXsltContent content)
     {
         var element = content.Element.Node;
-        using var builder = new XmlTreeBuilder(null, element.DocumentUri);
+        using var builder = new XmlTreeBuilder(null, element.DocumentUriString);
         var sink = new SubstitutingSink(table, builder);
         XmlTreePump.Pump(element, sink);
         return sink.Changed

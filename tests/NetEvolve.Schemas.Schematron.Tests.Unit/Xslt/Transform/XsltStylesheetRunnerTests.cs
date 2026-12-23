@@ -571,6 +571,22 @@ public class XsltStylesheetRunnerTests
         await Assert.That(Output(result)).IsEqualTo("http://example.test/base/a.xsl");
     }
 
+    // Without a scheme, System.Uri reads these as file URIs on some platforms only.
+    [Test]
+    [Arguments("/base/a.xsl")]
+    [Arguments("\\\\server\\share\\a.xsl")]
+    public async Task StylesheetBaseUri_WithoutAScheme_IsRejectedOnEveryPlatform(string value)
+    {
+        using var context = new XPathEvaluationContext();
+        var options = Options(
+            ("stylesheet-text", Text(Stylesheet("<xsl:template match=\"/\">text</xsl:template>"))),
+            ("stylesheet-base-uri", Text(value)),
+            ("source-node", Node("<a/>"))
+        );
+
+        await Assert.That(Code(() => new XsltStylesheetRunner().Transform(options, context))).IsEqualTo("FOXT0002");
+    }
+
     [Test]
     public async Task StaticParams_GiveTheStaticParametersTheirValue() =>
         await Assert

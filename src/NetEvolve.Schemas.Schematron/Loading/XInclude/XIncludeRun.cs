@@ -71,7 +71,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
         XIncludeResolver owner,
         IProblemSink problems,
         string? systemId,
-        Uri? documentUri,
+        string? documentUri,
         CancellationToken cancellationToken
     )
     {
@@ -802,7 +802,7 @@ internal sealed class XIncludeRun : IXmlAttributeInfoSink, IDisposable
     // The xpointer addresses the acquired infoset: the resource after its own includes are processed (XInclude 1.0, 4.2).
     private bool Acquire(XmlNode document, string systemId, out XmlNode acquired)
     {
-        var documentUri = UriReference.BaseOf(systemId);
+        var documentUri = UriReference.AbsoluteOrNull(systemId);
         using var run = new XIncludeRun(_owner, _problems, systemId, documentUri, _cancellationToken);
         return run.Run(document, out acquired, _path);
     }
