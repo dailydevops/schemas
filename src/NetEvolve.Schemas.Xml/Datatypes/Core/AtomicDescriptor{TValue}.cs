@@ -19,6 +19,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
     private readonly ILexicalMapping<TValue> _mapping;
     private readonly IFusedLexicalMapping<TValue>? _fused;
     private readonly bool _hasValueFacets;
+    private readonly bool _scanRawFirst;
     private readonly ILexicalFacet[] _lexicalFacets;
     private readonly IValueFacet<TValue>[] _valueFacets;
 
@@ -34,6 +35,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         LexicalMode = lexicalMode;
         _mapping = mapping;
         _fused = mapping as IFusedLexicalMapping<TValue>;
+        _scanRawFirst = mapping is IWhitespaceFreeMapping;
         Whitespace = mapping.Whitespace;
         Facets = [];
         _lexicalFacets = [];
@@ -60,6 +62,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         LexicalMode = baseType.LexicalMode;
         _mapping = baseType._mapping;
         _fused = baseType._fused;
+        _scanRawFirst = baseType._scanRawFirst;
         Whitespace = whitespace ?? baseType.Whitespace;
         Facets = Combine(baseType.Facets, facets, out _hasValueFacets);
         _lexicalFacets = Select<ILexicalFacet>(Facets);
@@ -90,6 +93,7 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         LexicalMode = baseType.LexicalMode;
         _mapping = mapping;
         _fused = mapping as IFusedLexicalMapping<TValue>;
+        _scanRawFirst = mapping is IWhitespaceFreeMapping;
         Whitespace = whitespace ?? mapping.Whitespace;
         Facets = Combine(baseType.Facets, facets, out _hasValueFacets);
         _lexicalFacets = Select<ILexicalFacet>(Facets);
@@ -243,11 +247,25 @@ public sealed class AtomicDescriptor<TValue> : IDatatypeDescriptor<TValue>, IFix
         out TValue value,
         out FacetKind failedFacet,
         out int offset
-    ) =>
+    )
+    {
+        if (_scanRawFirst)
+        {
+            // The mapping accepts no white space, so a raw form it accepts is already normalized and the normalization
+            // pass is skipped. A rejection before any facet ran starts over on the unchanged path, which keeps error
+            // kinds and offsets; a facet violation is final, because the accepted form was normalized.
+            var error = EvaluateNormalized(lexical, lexical, wantValue, out value, out failedFacet, out offset);
+            if (error == DatatypeError.None || failedFacet != FacetKind.None)
+            {
+                return error;
+            }
+        }
+
         // A lexical form that is already normalized, the common case, needs neither a copy nor a scratch buffer.
-        WhitespaceNormalizer.IsNormalized(lexical, Whitespace)
+        return WhitespaceNormalizer.IsNormalized(lexical, Whitespace)
             ? EvaluateNormalized(lexical, lexical, wantValue, out value, out failedFacet, out offset)
             : EvaluateChanged(lexical, wantValue, out value, out failedFacet, out offset);
+    }
 
     private DatatypeError EvaluateChanged(
         ReadOnlySpan<char> lexical,

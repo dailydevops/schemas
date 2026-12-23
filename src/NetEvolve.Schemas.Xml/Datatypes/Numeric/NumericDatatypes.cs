@@ -102,7 +102,10 @@ internal static class NumericDatatypes
         public bool IsIdentical(in XsdDecimal a, in XsdDecimal b, XsdVersion version) => a.Equals(b);
     }
 
-    private sealed class IntegerMapping : ILexicalMapping<XsdInteger>, IFusedLexicalMapping<XsdInteger>
+    private sealed class IntegerMapping
+        : ILexicalMapping<XsdInteger>,
+            IFusedLexicalMapping<XsdInteger>,
+            IWhitespaceFreeMapping
     {
         public WhitespaceMode Whitespace => WhitespaceMode.Collapse;
 
