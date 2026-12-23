@@ -267,9 +267,9 @@ internal static class Qt3Xq10Links
             );
             if (File.Exists(path))
             {
-                foreach (var link in ParseLinkLines(File.ReadAllText(path)))
+                foreach (var (caseId, issue, reason) in ParseLinkLines(File.ReadAllText(path)))
                 {
-                    links.TryAdd(link.CaseId, (link.Issue, link.Reason));
+                    _ = links.TryAdd(caseId, (issue, reason));
                 }
             }
         }
