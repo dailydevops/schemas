@@ -20,8 +20,7 @@ internal sealed class XmlTreeRows : IDisposable
     internal byte[] Kinds = ArrayPool<byte>.Shared.Rent(InitialCapacity);
     internal int[] Parents = ArrayPool<int>.Shared.Rent(InitialCapacity);
     internal XmlName[] Names = ArrayPool<XmlName>.Shared.Rent(InitialCapacity);
-    internal int[] TextStarts = ArrayPool<int>.Shared.Rent(InitialCapacity);
-    internal int[] OtherStarts = ArrayPool<int>.Shared.Rent(InitialCapacity);
+    internal int[] Starts = ArrayPool<int>.Shared.Rent(InitialCapacity);
 
     internal int Count
     {
@@ -32,7 +31,9 @@ internal sealed class XmlTreeRows : IDisposable
         }
     }
 
-    internal void Add(XmlNodeKind kind, int parent, XmlName name, int textStart, int otherStart)
+    // A row has one value at most, so one start column serves both: the text start of a text row, the other start of an attribute,
+    // comment, processing instruction or document type row, and nothing for the rest.
+    internal void Add(XmlNodeKind kind, int parent, XmlName name, int start)
     {
         var index = Count;
         if (index == _capacity)
@@ -43,8 +44,7 @@ internal sealed class XmlTreeRows : IDisposable
         Kinds[index] = (byte)kind;
         Parents[index] = parent;
         Names[index] = name;
-        TextStarts[index] = textStart;
-        OtherStarts[index] = otherStart;
+        Starts[index] = start;
         _count = index + 1;
     }
 
@@ -61,9 +61,8 @@ internal sealed class XmlTreeRows : IDisposable
         ArrayPool<byte>.Shared.Return(Kinds);
         ArrayPool<int>.Shared.Return(Parents);
         ArrayPool<XmlName>.Shared.Return(Names);
-        ArrayPool<int>.Shared.Return(TextStarts);
-        ArrayPool<int>.Shared.Return(OtherStarts);
-        (Kinds, Parents, Names, TextStarts, OtherStarts) = ([], [], [], [], []);
+        ArrayPool<int>.Shared.Return(Starts);
+        (Kinds, Parents, Names, Starts) = ([], [], [], []);
     }
 
     private void Grow()
@@ -72,8 +71,7 @@ internal sealed class XmlTreeRows : IDisposable
         Grow(ref Kinds, capacity);
         Grow(ref Parents, capacity);
         Grow(ref Names, capacity);
-        Grow(ref TextStarts, capacity);
-        Grow(ref OtherStarts, capacity);
+        Grow(ref Starts, capacity);
         _capacity = capacity;
     }
 

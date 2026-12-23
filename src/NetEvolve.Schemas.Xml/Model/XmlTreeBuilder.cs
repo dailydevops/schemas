@@ -467,7 +467,13 @@ public sealed class XmlTreeBuilder
 
         var kinds = _rows.Kinds.AsSpan(0, count).ToArray();
         var parents = _rows.Parents.AsSpan(0, count).ToArray();
-        var (ends, firstChildren, firstAttributes) = Link(kinds, parents);
+        var (ends, firstChildren, firstAttributes, textStarts, otherStarts) = Link(
+            kinds,
+            parents,
+            _rows.Starts.AsSpan(0, count),
+            _text.Length,
+            _other.Length
+        );
 
         var tree = new XmlDocumentTree(
             _nameTable,
@@ -477,8 +483,8 @@ public sealed class XmlTreeBuilder
             firstChildren,
             firstAttributes,
             _rows.Names.AsSpan(0, count).ToArray(),
-            WithSentinel(_rows.TextStarts.AsSpan(0, count), _text.Length),
-            WithSentinel(_rows.OtherStarts.AsSpan(0, count), _other.Length),
+            textStarts,
+            otherStarts,
             _text.WrittenSpan.ToArray(),
             _other.WrittenSpan.ToArray(),
             _trackPositions ? _positions.WrittenSpan.ToArray() : null,
@@ -522,29 +528,60 @@ public sealed class XmlTreeBuilder
         _scope.Dispose();
     }
 
-    // Derives the subtree ends and the first child and attribute rows; rows follow document order, so every descendant
-    // has a larger index than its ancestors.
-    private static (int[] Ends, int[] FirstChildren, int[] FirstAttributes) Link(byte[] kinds, int[] parents)
+    // Derives the subtree ends, the first child and attribute rows, and the text and other starts of every row; rows follow
+    // document order, so every descendant has a larger index than its ancestors. A row that holds no value of a column starts
+    // where the next row that holds one starts, because nothing is appended between two such rows; the last one ends at the total.
+    private static (int[] Ends, int[] FirstChildren, int[] FirstAttributes, int[] TextStarts, int[] OtherStarts) Link(
+        byte[] kinds,
+        int[] parents,
+        ReadOnlySpan<int> starts,
+        int textLength,
+        int otherLength
+    )
     {
         var count = kinds.Length;
         var ends = new int[count];
         var firstChildren = new int[count];
         var firstAttributes = new int[count];
-        for (var i = 0; i < count; i++)
-        {
-            ends[i] = i + 1;
-            firstChildren[i] = XmlTree.NoNode;
-            firstAttributes[i] = XmlTree.NoNode;
-        }
+        var textStarts = new int[count + 1];
+        var otherStarts = new int[count + 1];
+        firstChildren.AsSpan().Fill(XmlTree.NoNode);
+        firstAttributes.AsSpan().Fill(XmlTree.NoNode);
+        textStarts[count] = textLength;
+        otherStarts[count] = otherLength;
 
-        // Rows follow document order, so every descendant has a larger index than its ancestors.
+        // A row that has descendants was raised by the first of them already; the others end right after themselves.
+        var nextText = textLength;
+        var nextOther = otherLength;
         for (var i = count - 1; i >= 0; i--)
         {
-            var parent = parents[i];
-            if (parent >= 0 && ends[i] > ends[parent])
+            var end = ends[i];
+            if (end == 0)
             {
-                ends[parent] = ends[i];
+                end = ends[i] = i + 1;
             }
+
+            var parent = parents[i];
+            if (parent >= 0 && end > ends[parent])
+            {
+                ends[parent] = end;
+            }
+
+            switch ((XmlNodeKind)(kinds[i] & XmlDocumentTree.KindMask))
+            {
+                case XmlNodeKind.Text:
+                    nextText = starts[i];
+                    break;
+                case XmlNodeKind.Attribute
+                or XmlNodeKind.Comment
+                or XmlNodeKind.ProcessingInstruction
+                or XmlNodeKind.DocumentType:
+                    nextOther = starts[i];
+                    break;
+            }
+
+            textStarts[i] = nextText;
+            otherStarts[i] = nextOther;
         }
 
         for (var i = 0; i < count; i++)
@@ -576,7 +613,7 @@ public sealed class XmlTreeBuilder
             }
         }
 
-        return (ends, firstChildren, firstAttributes);
+        return (ends, firstChildren, firstAttributes, textStarts, otherStarts);
     }
 
     // One byte per row, written for the attribute rows that carry facts; null when no row does.
@@ -600,14 +637,6 @@ public sealed class XmlTreeBuilder
 
     private static SpanInterningNameTable CreateOwnedTable() =>
         new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
-
-    private static int[] WithSentinel(ReadOnlySpan<int> span, int total)
-    {
-        var result = new int[span.Length + 1];
-        span.CopyTo(result);
-        result[span.Length] = total;
-        return result;
-    }
 
     private XmlNodeKind KindOf(int row) => (XmlNodeKind)(_rows.Kinds[row] & XmlDocumentTree.KindMask);
 
@@ -641,7 +670,7 @@ public sealed class XmlTreeBuilder
             TrackEntityBase(index, source());
         }
 
-        _rows.Add(kind, parent, name, _text.Length, _other.Length);
+        _rows.Add(kind, parent, name, kind == XmlNodeKind.Text ? _text.Length : _other.Length);
         // Only an element has a position, so the positions are kept for the element rows alone.
         if (_trackPositions && kind == XmlNodeKind.Element)
         {
