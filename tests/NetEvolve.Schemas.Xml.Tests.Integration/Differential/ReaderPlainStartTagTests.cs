@@ -3,6 +3,8 @@
 using System.Globalization;
 using System.Text;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Reader.Core;
 
 /// <summary>
 /// Characterization of start tags (#991): what a reader of this library reports for start tags of every shape that a
@@ -276,5 +278,36 @@ public class ReaderPlainStartTagTests
 
         await Assert.That(second).IsEqualTo(first);
         await Assert.That(first).IsEqualTo(reference);
+    }
+
+    // The direct path must be taken under the options that the loader uses (no document type declaration, no xml:id): on the
+    // benchmark document every start tag but the root, which declares a namespace, goes through it. With a document type
+    // declaration handler or xml:id on, the staged path takes every tag.
+    [Test]
+    [Arguments(false, false, true)]
+    [Arguments(true, false, false)]
+    [Arguments(false, true, false)]
+    public async Task BenchmarkDocument_Loaded_TakesItsPlainStartTagsOnTheDirectPath(
+        bool dtd,
+        bool xmlId,
+        bool expectDirect
+    )
+    {
+        var xml = ReaderDifferentialTests.BuildInvoice(200, "\n");
+        var options = XmlReaderOptions.Default.WithDtdProcessing(dtd).WithXmlId(xmlId);
+        var before = XmlParser.PlainTagsOnThread;
+        var tree = XmlDocumentLoader.Load(Encoding.UTF8.GetBytes(xml).AsSpan(), options);
+        var direct = XmlParser.PlainTagsOnThread - before;
+
+        await Assert.That(tree.Document.StringValue).IsNotEmpty();
+        if (expectDirect)
+        {
+            // 200 lines of line, description, quantity, price and the five tags of the header, less the root.
+            await Assert.That(direct).IsGreaterThanOrEqualTo(200 * 4 + 4);
+        }
+        else
+        {
+            await Assert.That(direct).IsEqualTo(0);
+        }
     }
 }
