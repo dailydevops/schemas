@@ -1,6 +1,11 @@
 namespace NetEvolve.Schemas.XQuery.Tests.Unit.Flow.Typeswitch;
 
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+using NetEvolve.Schemas.XQuery.Compilation;
 using NetEvolve.Schemas.XQuery.Tests.Unit.Compilation;
+using NetEvolve.Schemas.XQuery.Tests.Unit.Construction.Core;
 using static NetEvolve.Schemas.XQuery.Tests.Unit.Compilation.QueryFixture;
 
 public class TypeswitchTests
@@ -15,7 +20,6 @@ public class TypeswitchTests
     [Arguments("typeswitch (1.5e0) case xs:integer return 1 case xs:string return 2 default return 3", "3")]
     [Arguments("typeswitch (()) case xs:integer return 1 case empty-sequence() return 2 default return 3", "2")]
     [Arguments("typeswitch ((1, 2)) case xs:integer return 1 case xs:integer+ return 2 default return 3", "2")]
-    [Arguments("typeswitch (1) default return \"only\"", "only")]
     public async Task Typeswitch_FirstMatchingCaseWins_ElseDefault(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
@@ -38,24 +42,47 @@ public class TypeswitchTests
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
 
     [Test]
-    [Arguments("typeswitch (<a/>) case element() return \"e\" case text() return \"t\" default return \"d\"", "e")]
-    [Arguments(
-        "typeswitch (element a {}) case text() return \"t\" case element(a) return \"a\" default return \"d\"",
-        "a"
-    )]
-    [Arguments(
-        "typeswitch (element a {}) case element(b) return \"b\" case node() return \"n\" default return \"d\"",
-        "n"
-    )]
-    [Arguments(
-        "typeswitch (text {\"x\"}) case element() return \"e\" case text() return \"t\" default return \"d\"",
-        "t"
-    )]
-    [Arguments("typeswitch (attribute a {\"v\"}) case attribute(a) return \"at\" default return \"d\"", "at")]
-    [Arguments("typeswitch (comment {\"c\"}) case comment() return \"c\" default return \"d\"", "c")]
     [Arguments("typeswitch (1) case node() return \"n\" case item() return \"i\" default return \"d\"", "i")]
-    public async Task Typeswitch_CaseOnANodeKindTest_MatchesTheNode(string query, string expected) =>
+    public async Task Typeswitch_CaseOnANodeKindTest_RejectsAnAtomicValue(string query, string expected) =>
         await Assert.That(Run(query)).IsEqualTo((expected, string.Empty));
+
+    // The context item is a node of <r xmlns:p="urn:p"><p:c p:a="1">t</p:c></r>; the constructors are not part of this work package.
+    [Test]
+    [Arguments(
+        0,
+        "typeswitch (.) case element() return \"e\" case document-node() return \"doc\" default return \"d\"",
+        "doc"
+    )]
+    [Arguments(1, "typeswitch (.) case text() return \"t\" case element() return \"e\" default return \"d\"", "e")]
+    [Arguments(1, "typeswitch (.) case element(c) return \"c\" case element(r) return \"r\" default return \"d\"", "r")]
+    [Arguments(2, "typeswitch (.) case element(r) return \"r\" case node() return \"n\" default return \"d\"", "n")]
+    [Arguments(3, "typeswitch (.) case element() return \"e\" case text() return \"t\" default return \"d\"", "t")]
+    [Arguments(
+        4,
+        "typeswitch (.) case element() return \"e\" case attribute() return \"at\" default return \"d\"",
+        "at"
+    )]
+    [Arguments(4, "typeswitch (.) case attribute(b) return \"b\" default return \"d\"", "d")]
+    [Arguments(2, "typeswitch (.) case $n as element() return name($n) default return \"d\"", "p:c")]
+    public async Task Typeswitch_CaseOnANodeKindTest_MatchesTheNode(int node, string query, string expected)
+    {
+        var document = ConstructionTestSupport.SourceTree();
+        var item = node switch
+        {
+            0 => document,
+            1 => document.Child(0),
+            2 => document.Child(0).Child(0),
+            3 => document.Child(0).Child(0).Child(0),
+            _ => document.Child(0).Child(0).FirstAttribute,
+        };
+        var compiled = XQueryCompiler.TryCompile(query);
+        using var context = new XPathEvaluationContext();
+        context.SetContextItem(XdmItem.FromNode(new XPathNode(item)));
+
+        var result = Render(compiled.Program!.Evaluate(context));
+
+        await Assert.That(result).IsEqualTo(expected);
+    }
 
     [Test]
     public async Task Typeswitch_TheOperandIsEvaluatedOnce()
@@ -102,7 +129,7 @@ public class TypeswitchTests
     {
         await Assert
             .That(Run("let $v := 7 return (typeswitch (1) case $v as xs:integer return $v + 1 default return 0, $v)"))
-            .IsEqualTo(("8 7", string.Empty));
+            .IsEqualTo(("2 7", string.Empty));
         await Assert
             .That(Run("let $d := 7 return (typeswitch (\"a\") case xs:integer return 0 default $d return $d, $d)"))
             .IsEqualTo(("a 7", string.Empty));

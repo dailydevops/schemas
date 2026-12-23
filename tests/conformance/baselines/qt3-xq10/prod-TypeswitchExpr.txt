@@ -1,12 +1,3 @@
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-1
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-2
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-3
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-4
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-5
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-6
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-7
-prod-TypeswitchExpr/K-sequenceExprTypeswitch-8
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-1
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-10
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-11
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-12
@@ -15,14 +6,9 @@ prod-TypeswitchExpr/K2-sequenceExprTypeswitch-14
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-15
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-16
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-4
-prod-TypeswitchExpr/K2-sequenceExprTypeswitch-5
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-6
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-7
 prod-TypeswitchExpr/K2-sequenceExprTypeswitch-9
-prod-TypeswitchExpr/cbcl-typeswitch-001
-prod-TypeswitchExpr/cbcl-typeswitch-002
-prod-TypeswitchExpr/cbcl-typeswitch-003
-prod-TypeswitchExpr/cbcl-typeswitch-004
 prod-TypeswitchExpr/typeswitchhc1
 prod-TypeswitchExpr/typeswitchhc10
 prod-TypeswitchExpr/typeswitchhc11
