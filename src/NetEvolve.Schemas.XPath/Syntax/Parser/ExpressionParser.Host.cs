@@ -29,6 +29,16 @@ internal ref partial struct ExpressionParser
     /// <exception cref="XPathException">The input is not valid (XPST0003).</exception>
     public Expression ParseNestedExpr() => ParseExpr();
 
+    /// <summary>Parses a variable name, the name after <c>$</c>, and consumes it.</summary>
+    /// <returns>The name node.</returns>
+    /// <exception cref="XPathException">The current token is not a name (XPST0003).</exception>
+    public QualifiedName ParseVariableNameHost() => ParseVariableName();
+
+    /// <summary>Parses a sequence type, such as the type of a variable declaration, and consumes it.</summary>
+    /// <returns>The sequence type node.</returns>
+    /// <exception cref="XPathException">The input is not a sequence type (XPST0003).</exception>
+    public SequenceType ParseSequenceTypeHost() => ParseSequenceType();
+
     /// <summary>Consumes a name token with the given text, such as a keyword the XPath lexer reads as a name.</summary>
     /// <param name="name">The text.</param>
     /// <exception cref="XPathException">The current token is something else (XPST0003).</exception>

@@ -46,7 +46,8 @@ public class ReviewFollowUpTests
 
     [Test]
     public async Task FlworClauseParsers_HaveTheirOwnRegistry() =>
-        await Assert.That(XQueryExtensions.FlworClauseParsers.Items.Count).IsEqualTo(0);
+        // The for, let, and where clause parsers of the FLWOR feature (#2793); later clauses add theirs.
+        await Assert.That(XQueryExtensions.FlworClauseParsers.Items.Count).IsGreaterThanOrEqualTo(3);
 
     [Test]
     [Arguments("\"a\r\nb\"", "a\nb")]
