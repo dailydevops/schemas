@@ -87,7 +87,7 @@ internal static class DtdValidatingPipeline
     /// <param name="options">The options, <see langword="null"/> for <see cref="DtdValidationOptions.Default"/>.</param>
     /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
     /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
-    /// <param name="steps">The steps in registration order, <see langword="null"/> for <see cref="CreateSteps"/>.</param>
+    /// <param name="steps">The steps in registration order, <see langword="null"/> for the steps of <see cref="CreateSteps"/>.</param>
     /// <returns>The outcome.</returns>
     internal static DtdPipelineResult Validate<TSink>(
         ReadOnlySpan<char> input,
@@ -103,7 +103,7 @@ internal static class DtdValidatingPipeline
         var effective = ReaderOptions(options, readerOptions, documentUri);
         using var reader = XmlPipelineReader.Create(input, effective);
 
-        return Run(reader, ref inner, options, steps ?? CreateSteps(effective.Limits), documentUri);
+        return Run(reader, ref inner, options, steps ?? DefaultSteps(effective.Limits), documentUri);
     }
 
     /// <summary>Validates a document of bytes and forwards every event unchanged to a sink.</summary>
@@ -113,7 +113,7 @@ internal static class DtdValidatingPipeline
     /// <param name="options">The options, <see langword="null"/> for <see cref="DtdValidationOptions.Default"/>.</param>
     /// <param name="readerOptions">The options of the reader, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
     /// <param name="documentUri">The absolute URI of the document, or <see langword="null"/> when unknown.</param>
-    /// <param name="steps">The steps in registration order, <see langword="null"/> for <see cref="CreateSteps"/>.</param>
+    /// <param name="steps">The steps in registration order, <see langword="null"/> for the steps of <see cref="CreateSteps"/>.</param>
     /// <returns>The outcome.</returns>
     internal static DtdPipelineResult Validate<TSink>(
         ReadOnlySpan<byte> input,
@@ -129,7 +129,7 @@ internal static class DtdValidatingPipeline
         var effective = ReaderOptions(options, readerOptions, documentUri);
         using var reader = XmlPipelineReader.Create(input, effective);
 
-        return Run(reader, ref inner, options, steps ?? CreateSteps(effective.Limits), documentUri);
+        return Run(reader, ref inner, options, steps ?? DefaultSteps(effective.Limits), documentUri);
     }
 
     /// <summary>Creates the steps in the registration order of design #122, D2: element content, attributes, identity, notations, document.</summary>
@@ -148,6 +148,10 @@ internal static class DtdValidatingPipeline
             new DtdDocumentStep(),
         ];
     }
+
+    // The steps of CreateSteps, composed so that an event costs one interface call.
+    private static IReadOnlyList<IDtdValidationStep> DefaultSteps(XmlReaderLimits limits) =>
+        [new DtdStandardSteps(limits)];
 
     /// <summary>Derives the options of the reader: DTD processing on, the options of external access, the base URI of the document, and the recording of declaration locations and parse-time facts.</summary>
     /// <param name="options">The options of validation.</param>
@@ -234,7 +238,7 @@ internal static class DtdValidatingPipeline
         var sink = new DtdValidatingSink<DtdDiscardSink>(
             position,
             new DtdDiscardSink(effective.Limits),
-            CreateSteps(effective.Limits),
+            DefaultSteps(effective.Limits),
             options,
             issues,
             documentUri
@@ -277,7 +281,7 @@ internal static class DtdValidatingPipeline
     {
         var inner = new DtdDiscardSink(effective.Limits);
 
-        return Run(reader, reader, ref inner, options, CreateSteps(effective.Limits), documentUri);
+        return Run(reader, reader, ref inner, options, DefaultSteps(effective.Limits), documentUri);
     }
 
     private static DtdPipelineResult Run<TReader, TSink>(
