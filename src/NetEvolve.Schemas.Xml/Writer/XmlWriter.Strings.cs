@@ -42,7 +42,7 @@ public sealed partial class XmlWriter
             throw Error(XmlErrorCodes.XML0005);
         }
 
-        EndElement(_open[_depth - 1]);
+        EndElement(_open[_depth - 1].Name);
     }
 
     /// <summary>Declares a namespace on the current start tag; the strings are interned into <see cref="Names"/>.</summary>
