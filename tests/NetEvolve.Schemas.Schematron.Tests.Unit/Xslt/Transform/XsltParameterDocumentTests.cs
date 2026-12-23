@@ -1,10 +1,13 @@
 namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Transform;
 
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources;
+using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Xslt.Serialization;
 using NetEvolve.Schemas.Schematron.Xslt.Transform;
 using NetEvolve.Schemas.Testing.Fakes;
 using NetEvolve.Schemas.Xml.Model.Loading;
@@ -180,6 +183,146 @@ public class XsltParameterDocumentTests
                 )
             )
             .Contains("SEPM0017");
+
+    [Test]
+    public async Task ParameterDocument_AppliesTheValueParameters()
+    {
+        var main = Sheet("<xsl:output parameter-document=\"params.xml\"/>");
+        var document = Parameters(
+            "<output:method value=\" xml \"/><output:indent value=\"no\"/><output:omit-xml-declaration value=\"false\"/>"
+                + "<output:version value=\"1.0\"/><output:standalone value=\"yes\"/>"
+                + "<output:doctype-system value=\"out.dtd\"/><output:doctype-public value=\"-//T//EN\"/>"
+                + "<output:item-separator value=\"|\"/><output:encoding value=\"UTF-8\"/>"
+        );
+
+        var result = Run(main, ("http://test.invalid/sub/params.xml", document));
+
+        await Assert.That(result).StartsWith("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>");
+        await Assert.That(result).Contains("<!DOCTYPE out PUBLIC \"-//T//EN\" \"out.dtd\">");
+    }
+
+    [Test]
+    [Arguments("1")]
+    [Arguments("true")]
+    public async Task ParameterDocument_AcceptsTheBooleanForms(string yes) =>
+        await Assert
+            .That(
+                Run(
+                    Sheet("<xsl:output parameter-document=\"params.xml\"/>"),
+                    (
+                        "http://test.invalid/sub/params.xml",
+                        Parameters($"<output:omit-xml-declaration value=\"{yes}\"/><output:indent value=\"0\"/>")
+                    )
+                )
+            )
+            .IsEqualTo("<out>a-b</out>");
+
+    [Test]
+    public async Task ParameterDocument_ElementListsResolvePrefixesAndAreMergedWithTheAttributes()
+    {
+        var main = Sheet(
+            "<xsl:output xmlns:p=\"urn:p\" parameter-document=\"params.xml\" cdata-section-elements=\"d\" omit-xml-declaration=\"yes\"/>",
+            content: "<out xmlns:p=\"urn:p\"><c>1</c><d>2</d><p:e>3</p:e></out>"
+        );
+        var document = Parameters(
+            "<output:cdata-section-elements xmlns:p=\"urn:p\" value=\"c p:e Q{urn:p}f\"/>"
+                + "<output:suppress-indentation value=\"c\"/><output:indent value=\"yes\"/>"
+        );
+
+        await Assert
+            .That(Run(main, ("http://test.invalid/sub/params.xml", document)))
+            .Contains("<c><![CDATA[1]]></c>")
+            .And.Contains("<d><![CDATA[2]]></d>")
+            .And.Contains("<![CDATA[3]]>");
+    }
+
+    [Test]
+    public async Task ParameterDocument_CharacterMapsAreSupplementedByTheDeclaration()
+    {
+        const string map =
+            "<xsl:character-map name=\"m\"><xsl:output-character character=\"-\" string=\"[x]\"/></xsl:character-map>";
+        var main = Sheet(
+            map
+                + "<xsl:output parameter-document=\"params.xml\" use-character-maps=\"m\" omit-xml-declaration=\"yes\"/>",
+            content: "<out>a-b*c</out>"
+        );
+        var document = Parameters(
+            "<output:use-character-maps><output:character-map character=\"-\" map-string=\"(h)\"/>"
+                + "<output:character-map character=\"*\" map-string=\"(s)\"/><other/><output:character-map character=\"?\"/>"
+                + "</output:use-character-maps>"
+        );
+
+        await Assert
+            .That(Run(main, ("http://test.invalid/sub/params.xml", document)))
+            .IsEqualTo("<out>a[x]b(s)c</out>");
+    }
+
+    [Test]
+    public async Task ParameterDocument_SeveralDeclarationsOverlayInOrder()
+    {
+        var main = Sheet("<xsl:output parameter-document=\"a.xml\"/><xsl:output parameter-document=\"b.xml\"/>");
+
+        await Assert
+            .That(
+                Run(
+                    main,
+                    ("http://test.invalid/sub/a.xml", Parameters("<output:omit-xml-declaration value=\"yes\"/>")),
+                    ("http://test.invalid/sub/b.xml", Parameters("<output:indent value=\"no\"/><unknown/>"))
+                )
+            )
+            .IsEqualTo("<out>a-b</out>");
+    }
+
+    [Test]
+    public async Task ParameterDocument_IgnoresTextAndForeignElementsBeforeTheRoot()
+    {
+        var document = "<!-- c -->" + Parameters("text<output:indent value=\"yes\"/><output:unsupported value=\"x\"/>");
+
+        await Assert
+            .That(
+                Run(
+                    Sheet("<xsl:output parameter-document=\"params.xml\" omit-xml-declaration=\"yes\"/>"),
+                    ("http://test.invalid/sub/params.xml", document)
+                )
+            )
+            .IsEqualTo("<out>a-b</out>");
+    }
+
+    [Test]
+    public async Task TryRead_WithoutALoader_ReportsSepm0017()
+    {
+        var problems = new List<SchematronProblem>();
+        var sink = new Sink(problems);
+        var declaration = new XsltModuleDeclaration(
+            new XPathNode(
+                XmlDocumentLoader.Load($"<xsl:output {Xsl} parameter-document=\"p.xml\"/>".AsSpan()).Document.FirstChild
+            ),
+            null,
+            1
+        );
+
+        var ok = XsltOutputDefinitions.TryRead([declaration], sink, null, CancellationToken.None, out _);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(problems.Count).IsEqualTo(1);
+        await Assert.That(problems[0].Constraint).IsEqualTo("SEPM0017");
+    }
+
+    [Test]
+    public async Task TryRead_ACancelledToken_Throws()
+    {
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+
+        _ = await Assert
+            .That(() => XsltOutputDefinitions.TryRead([], new Sink([]), null, source.Token, out _))
+            .Throws<OperationCanceledException>();
+    }
+
+    private sealed class Sink(List<SchematronProblem> items) : IProblemSink
+    {
+        public void Add(in SchematronProblem problem) => items.Add(problem);
+    }
 
     private sealed class Adapter(IResourceResolver inner) : IXPathResourceResolver
     {
