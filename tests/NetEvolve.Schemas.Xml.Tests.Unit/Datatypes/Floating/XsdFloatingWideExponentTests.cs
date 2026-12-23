@@ -1,4 +1,4 @@
-namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Floating;
+﻿namespace NetEvolve.Schemas.Xml.Tests.Unit.Datatypes.Floating;
 
 using System;
 using System.Globalization;
@@ -120,6 +120,67 @@ public class XsdFloatingWideExponentTests
             }
         }
     }
+
+#if NET10_0_OR_GREATER
+    [Test]
+    public async Task PowerOfFiveTable_EqualsTheExactTruncatedSignificands()
+    {
+        var words = PowerOfFiveTable.Words.ToArray();
+        await Assert
+            .That(words.Length)
+            .IsEqualTo((PowerOfFiveTable.MaxExponent - PowerOfFiveTable.MinExponent + 1) * 2);
+
+        for (var q = PowerOfFiveTable.MinExponent; q <= PowerOfFiveTable.MaxExponent; q++)
+        {
+            BigInteger expected;
+            if (q >= 0)
+            {
+                var power = BigInteger.Pow(5, q);
+                var bits = (int)power.GetBitLength();
+                expected = bits >= 128 ? power >> (bits - 128) : power << (128 - bits);
+            }
+            else
+            {
+                var divisor = BigInteger.Pow(5, -q);
+                expected = (BigInteger.One << (127 + (int)divisor.GetBitLength())) / divisor;
+            }
+
+            var index = (q - PowerOfFiveTable.MinExponent) * 2;
+            var actual = (new BigInteger(words[index]) << 64) | words[index + 1];
+
+            await Assert.That(actual).IsEqualTo(expected);
+        }
+    }
+
+    [Test]
+    public async Task TryRound_OfTheWholeExponentRange_EqualsTheRuntimeParserOrGivesUp()
+    {
+        var accepted = 0;
+        for (var exponent = PowerOfFiveTable.MinExponent - 2; exponent <= PowerOfFiveTable.MaxExponent + 2; exponent++)
+        {
+            foreach (
+                var mantissa in new[] { 1UL, 3UL, 9007199254740993UL, 9999999999999999999UL, 1234567890123456789UL }
+            )
+            {
+                var lexical =
+                    mantissa.ToString(CultureInfo.InvariantCulture)
+                    + "E"
+                    + exponent.ToString(CultureInfo.InvariantCulture);
+                var expected = double.Parse(lexical, NumberStyles.Float, CultureInfo.InvariantCulture);
+                if (WideRangeBinaryFloat.TryRound(mantissa, exponent, out var actual))
+                {
+                    accepted++;
+                    await Assert
+                        .That(BitConverter.DoubleToInt64Bits(actual))
+                        .IsEqualTo(BitConverter.DoubleToInt64Bits(expected));
+                }
+            }
+        }
+
+        // Nearly every normal-range form is taken; only exact ties, subnormals and overflows fall back.
+        await Assert.That(accepted).IsGreaterThan(3000);
+    }
+#endif
 
     // mantissa * 2^exponent2 as exact decimal digits and a decimal exponent.
     private static (string Digits, int Exponent) Decimal(BigInteger mantissa, int exponent2)
