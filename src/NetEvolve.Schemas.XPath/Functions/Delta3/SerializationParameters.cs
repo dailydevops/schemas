@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Delta3;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using NetEvolve.Schemas.Xml.Datatypes.Decimals;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Functions.QNames;
 using NetEvolve.Schemas.XPath.Xdm.Maps;
@@ -38,6 +39,18 @@ internal sealed class SerializationParameters
 
     /// <summary>Gets the system identifier of the document type declaration; <see langword="null"/> when absent.</summary>
     public string? DoctypeSystem { get; private set; }
+
+    /// <summary>Gets a value indicating whether the requested HTML version is 5 or later; the default is yes (<c>html-version</c>).</summary>
+    public bool Html5 { get; private set; } = true;
+
+    /// <summary>Gets a value indicating whether the html and xhtml methods add a content-type <c>meta</c> element; the default is yes.</summary>
+    public bool IncludeContentType { get; private set; } = true;
+
+    /// <summary>Gets the media type written in the content-type <c>meta</c> element; <see langword="null"/> for the default of the method.</summary>
+    public string? MediaType { get; private set; }
+
+    /// <summary>Gets a value indicating whether the html and xhtml methods escape the URI attributes; the default is yes.</summary>
+    public bool EscapeUriAttributes { get; private set; } = true;
 
     /// <summary>Gets a value indicating whether whitespace may be added for readability.</summary>
     public bool Indent { get; private set; }
@@ -174,6 +187,10 @@ internal sealed class SerializationParameters
                     or "encoding"
                     or "normalization-form"
                     or "byte-order-mark"
+                    or "html-version"
+                    or "include-content-type"
+                    or "media-type"
+                    or "escape-uri-attributes"
         )
         {
             return;
@@ -231,6 +248,18 @@ internal sealed class SerializationParameters
             case "byte-order-mark":
                 // The result is a string, so the byte order mark has no effect; the value is still checked.
                 _ = Boolean(in value);
+                break;
+            case "html-version":
+                Html5 = HtmlVersion(in value);
+                break;
+            case "include-content-type":
+                IncludeContentType = Boolean(in value);
+                break;
+            case "media-type":
+                MediaType = String(in value);
+                break;
+            case "escape-uri-attributes":
+                EscapeUriAttributes = Boolean(in value);
                 break;
             case "use-character-maps":
                 ReadCharacterMap(in value);
@@ -290,6 +319,29 @@ internal sealed class SerializationParameters
         }
 
         return names;
+    }
+
+    // The html-version of a map: an xs:decimal (an xs:integer is one too); the versions from 5 on are HTML 5.
+    private static bool HtmlVersion(in XdmSequence value)
+    {
+        var item = ExactlyOne(in value);
+        if (item.TryGetInteger(out var integer))
+        {
+            return integer >= 5;
+        }
+
+        return item.TryGetDecimal(out var version)
+            ? version.CompareTo(new XsdDecimal(5, 0)) >= 0
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // The html-version of a parameter element: the lexical form of an xs:decimal, else SEPM0016.
+    private static bool ParseHtmlVersion(string raw)
+    {
+        var parsed = XsdDecimal.Parse(raw.AsSpan().Trim());
+        return parsed.Success
+            ? parsed.Value.CompareTo(new XsdDecimal(5, 0)) >= 0
+            : throw SerializeErrors.InvalidParameter();
     }
 
     private static XdmItem ExactlyOne(in XdmSequence value) =>
@@ -424,6 +476,18 @@ internal sealed class SerializationParameters
                 break;
             case "doctype-system":
                 DoctypeSystem = raw;
+                break;
+            case "html-version":
+                Html5 = ParseHtmlVersion(raw);
+                break;
+            case "include-content-type":
+                IncludeContentType = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+                break;
+            case "media-type":
+                MediaType = raw;
+                break;
+            case "escape-uri-attributes":
+                EscapeUriAttributes = ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
                 break;
             case "cdata-section-elements":
                 CdataSectionElements = ReadNames(in child, raw);
