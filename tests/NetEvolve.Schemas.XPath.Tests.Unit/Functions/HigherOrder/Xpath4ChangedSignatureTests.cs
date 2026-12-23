@@ -31,7 +31,7 @@ public class Xpath4ChangedSignatureTests
         "XPTY0004"
     )]
     [Arguments("fold-left(1 to 4, 7, function($acc) { $acc })", "integer:7", "XPTY0004")]
-    [Arguments("fold-right(1 to 4, 7, function($acc) { $acc })", "integer:7", "XPTY0004")]
+    [Arguments("fold-right(1 to 4, 7, function($item) { $item })", "integer:1", "XPTY0004")]
     [Arguments("sort((3, 1, 2), (), ()) ! string()", "string:1, string:2, string:3", "XPTY0004")]
     [Arguments("sort((2, 1), (), function() { 1 }) ! string()", "string:2, string:1", "XPTY0004")]
     [Arguments("apply(concat#2, ['a', 'b', 'c'])", "string:ab", "FOAP0001")]
@@ -104,25 +104,25 @@ public class Xpath4ChangedSignatureTests
     // map and array: a callback may take the position as an extra argument; XPath 3.1 rejects it.
     [Test]
     [Arguments(
-        "map:for-each(map { 'a': 1, 'b': 2 }, function($k, $v, $p) { $p }) => sort() ! string()",
+        "sort(map:for-each(map { 'a': 1, 'b': 2 }, function($k, $v, $p) { $p })) ! string()",
         "string:1, string:2",
         "XPTY0004"
     )]
-    [Arguments("count(map:filter(map { 'a': 1, 'b': 2 }, function($k, $v, $p) { $p = 1 }))", "integer:1", "XPTY0004")]
+    [Arguments("count(map:filter(map { 'a': 1, 'b': 2 }, function($k, $v, $p) { $p = 1 }))", "integer:1", "XPST0017")]
     [Arguments("array:for-each(['a', 'b'], function($m, $p) { $p })?* ! string()", "string:1, string:2", "XPTY0004")]
     [Arguments(
         "array:filter(['a', 'b', 'c'], function($m, $p) { $p ne 2 })?* ! string()",
         "string:a, string:c",
         "XPTY0004"
     )]
-    [Arguments("array:filter(['a', 'b'], function($m) { () })", "kind:Function", "XPTY0004")]
+    [Arguments("count(array:filter(['a', 'b'], function($m) { () })?*)", "integer:0", "XPTY0004")]
     [Arguments(
         "array:for-each-pair(['a', 'b'], ['x', 'y'], function($m, $n, $p) { $m || $n || $p })?* ! string()",
         "string:ax1, string:by2",
         "XPTY0004"
     )]
     [Arguments("array:fold-left([1, 2, 3], 0, function($acc) { $acc })", "integer:0", "XPTY0004")]
-    [Arguments("array:fold-right([1, 2, 3], 0, function($acc) { $acc })", "integer:0", "XPTY0004")]
+    [Arguments("array:fold-right([1, 2, 3], 0, function($member) { $member })", "integer:1", "XPTY0004")]
     [Arguments("array:sort([2, 1], (), ())?* ! string()", "string:1, string:2", "XPTY0004")]
     [Arguments("array:sort([2, 1], (), function() { 1 })?* ! string()", "string:2, string:1", "XPTY0004")]
     public async Task MapAndArrayCallbacks_AcceptTheDraftSignatureInXPath40_AndNotInXPath31(

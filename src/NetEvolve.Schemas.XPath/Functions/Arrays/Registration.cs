@@ -45,6 +45,15 @@ internal static class Registration
         builder.Add(new ArrayFunction("tail", 1, [One], ArrayBodies.Tail));
         builder.Add(new ArrayFunction("reverse", 1, [One], ArrayBodies.Reverse));
         builder.Add(new ArrayFunction("join", 1, [Items], ArrayBodies.Join));
+        // The changed signatures of Functions and Operators 4.0 (#50, #2776): a V40 overload that comes before the unchanged V31 one, because the
+        // first match wins and XPath 4.0 sees the functions of XPath 3.1 as well. The callback may declare fewer parameters than the draft passes.
+        builder.Add(new ArrayFunction("get", 3, [One, Position, Items], Xpath4ArrayBodies.GetOrDefault, V40));
+        builder.Add(new ArrayFunction("for-each", 2, [One, One], Xpath4ArrayBodies.ForEach, V40));
+        builder.Add(new ArrayFunction("filter", 2, [One, One], Xpath4ArrayBodies.Filter, V40));
+        builder.Add(new ArrayFunction("fold-left", 3, [One, Items, One], Xpath4ArrayBodies.FoldLeft, V40));
+        builder.Add(new ArrayFunction("fold-right", 3, [One, Items, One], Xpath4ArrayBodies.FoldRight, V40));
+        builder.Add(new ArrayFunction("for-each-pair", 3, [One, One, One], Xpath4ArrayBodies.ForEachPair, V40));
+        builder.Add(new ArrayFunction("sort", 1, [One, Collation, OptionalItem], Xpath4ArrayBodies.Sort, V40));
         builder.Add(new ArrayFunction("for-each", 2, [One, One], ArrayBodies.ForEach));
         builder.Add(new ArrayFunction("filter", 2, [One, One], ArrayBodies.Filter));
         builder.Add(new ArrayFunction("fold-left", 3, [One, Items, One], ArrayBodies.FoldLeft));

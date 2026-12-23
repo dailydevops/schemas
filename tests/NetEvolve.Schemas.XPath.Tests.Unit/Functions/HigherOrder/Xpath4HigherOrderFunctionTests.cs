@@ -67,7 +67,7 @@ public class Xpath4HigherOrderFunctionTests
     [Arguments("highest((1, 2))")]
     [Arguments("lowest((1, 2))")]
     [Arguments("sort-by((2, 1), map {})")]
-    [Arguments("sort-with((2, 1), compare#2)")]
+    [Arguments("sort-with((2, 1), op('-'))")]
     [Arguments("partial-apply(concat#2, map {})")]
     [Arguments("op('+')")]
     [Arguments("transitive-closure((), function($n) { () })")]
@@ -247,7 +247,10 @@ public class Xpath4HigherOrderFunctionTests
     )]
     [Arguments("count(scan((), 'x', op('||')))", "integer:1")]
     [Arguments("scan((), 'x', op('||'))?*", "string:x")]
-    [Arguments("scan(1 to 2, (), function($a, $i) { $a, $i }) ! array:size(.)", "integer:0, integer:1, integer:2")]
+    [Arguments(
+        "scan(1 to 2, (), function($a, $i) { $a, $i }) ! count(array:get(., 1))",
+        "integer:0, integer:1, integer:2"
+    )]
     [Arguments(
         "scan(('usr', 'local'), '', function($path, $step) { $path || '/' || $step })?1 ! string()",
         "string:, string:/usr, string:/usr/local"
@@ -361,10 +364,13 @@ public class Xpath4HigherOrderFunctionTests
     }
 
     [Test]
-    [Arguments("string-join(sort-with((1, 4, 6, 5, 3), compare#2) ! string(), ',')", "string:1,3,4,5,6")]
+    [Arguments(
+        "string-join(sort-with((1, 4, 6, 5, 3), function($a, $b) { $a - $b }) ! string(), ',')",
+        "string:1,3,4,5,6"
+    )]
     [Arguments("string-join(sort-with((1, 4, 6, 5, 3), op('-')) ! string(), ',')", "string:1,3,4,5,6")]
     [Arguments(
-        "string-join(sort-with((1, 4, 6, 5, 3), function($a, $b) { compare($b, $a) }) ! string(), ',')",
+        "string-join(sort-with((1, 4, 6, 5, 3), function($a, $b) { $b - $a }) ! string(), ',')",
         "string:6,5,4,3,1"
     )]
     [Arguments(
@@ -375,7 +381,7 @@ public class Xpath4HigherOrderFunctionTests
         "string-join(sort-with((1, -2, 5, 10, -12, 8), function($a, $b) { abs($a) - abs($b) }) ! string(), ',')",
         "string:1,-2,5,8,10,-12"
     )]
-    [Arguments("sort-with((), compare#2)", "()")]
+    [Arguments("sort-with((), op('-'))", "()")]
     public async Task SortWith_OrdersByTheComparators(
         string expression,
         string expected,
@@ -484,18 +490,18 @@ public class Xpath4HigherOrderFunctionTests
     }
 
     [Test]
-    [Arguments("let $d := <a><b/><c/></a> return op('is')($d/b, $d/b)", "boolean:True")]
-    [Arguments("let $d := <a><b/><c/></a> return op('is-not')($d/b, $d/c)", "boolean:True")]
-    [Arguments("let $d := <a><b/><c/></a> return op('<<')($d/b, $d/c)", "boolean:True")]
-    [Arguments("let $d := <a><b/><c/></a> return op('>>')($d/b, $d/c)", "boolean:False")]
-    [Arguments("let $d := <a><b/><c/></a> return op('precedes')($d/b, $d/c)", "boolean:True")]
-    [Arguments("let $d := <a><b/><c/></a> return op('follows')($d/b, $d/c)", "boolean:False")]
-    [Arguments("let $d := <a><b/><c/></a> return op('precedes-or-is')($d/b, $d/b)", "boolean:True")]
-    [Arguments("let $d := <a><b/><c/></a> return op('follows-or-is')($d/b, $d/c)", "boolean:False")]
-    [Arguments("let $d := <a><b/><c/></a> return count(op('|')($d/b, $d/c))", "integer:2")]
-    [Arguments("let $d := <a><b/><c/></a> return count(op('union')($d/b, $d/c))", "integer:2")]
-    [Arguments("let $d := <a><b/><c/></a> return count(op('except')($d/*, $d/c))", "integer:1")]
-    [Arguments("let $d := <a><b/><c/></a> return count(op('intersect')($d/*, $d/c))", "integer:1")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('is')($d/b, $d/b)", "boolean:True")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('is-not')($d/b, $d/c)", "boolean:True")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('<<')($d/b, $d/c)", "boolean:True")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('>>')($d/b, $d/c)", "boolean:False")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('precedes')($d/b, $d/c)", "boolean:True")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('follows')($d/b, $d/c)", "boolean:False")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('precedes-or-is')($d/b, $d/b)", "boolean:True")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return op('follows-or-is')($d/b, $d/c)", "boolean:False")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return count(op('|')($d/b, $d/c))", "integer:2")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return count(op('union')($d/b, $d/c))", "integer:2")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return count(op('except')($d/*, $d/c))", "integer:1")]
+    [Arguments("let $d := parse-xml('<a><b/><c/></a>')/a return count(op('intersect')($d/*, $d/c))", "integer:1")]
     public async Task Op_ReturnsTheFunctionOfTheNodeOperators(
         string expression,
         string expected,
@@ -537,21 +543,25 @@ public class Xpath4HigherOrderFunctionTests
 
     [Test]
     [Arguments(
-        "let $d := <r id='0'><p id='1'><q id='2'><s id='3'/></q><t id='4'/></p></r> return string-join(transitive-closure($d/p, function($n) { $n/* })/@id ! string(), ',')",
-        "string:2,3,4"
+        "let $d := parse-xml('<r><p><q><s/></q><t/></p></r>')/r return string-join(transitive-closure($d/p, function($n) { $n/* }) ! name(), ',')",
+        "string:q,s,t"
     )]
     [Arguments(
-        "let $d := <r id='0'><p id='1'><q id='2'/></p></r> return string-join(transitive-closure($d, function($n) { $n/* })/@id ! string(), ',')",
-        "string:0,1,2"
+        "let $d := parse-xml('<r><p><q/></p></r>')/r return string-join(transitive-closure($d, function($n) { $n/* }) ! name(), ',')",
+        "string:p,q"
     )]
-    [Arguments("count(transitive-closure((), function($n) { <x/> }))", "integer:0")]
+    [Arguments("count(transitive-closure((), function($n) { () }))", "integer:0")]
     [Arguments(
-        "let $d := <r><a/><b/></r> return count(transitive-closure($d/a, function($n) { $n/../* }))",
+        "let $d := parse-xml('<r><a/><b/></r>')/r return count(transitive-closure($d/a, function($n) { $n/parent::*/* }))",
         "integer:2"
     )]
     [Arguments(
-        "let $d := <r id='0'><p id='1'/></r> return string-join(transitive-closure($d/p, function($n) { $n/.., $n/.. }) ! name(), ',')",
+        "let $d := parse-xml('<r><p/></r>')/r return string-join(transitive-closure($d/p, function($n) { $n/parent::*, $n/parent::* }) ! name(), ',')",
         "string:r"
+    )]
+    [Arguments(
+        "let $d := parse-xml('<r><p/></r>')/r return count(transitive-closure($d/p, function($n) { $n/parent::*/p, $n/parent::* }))",
+        "integer:2"
     )]
     public async Task TransitiveClosure_ReturnsTheNodesReachableInDocumentOrder(
         string expression,
@@ -565,7 +575,7 @@ public class Xpath4HigherOrderFunctionTests
     }
 
     [Test]
-    [Arguments("let $d := <a><b/></a> return transitive-closure($d, function($n) { 1 })")]
+    [Arguments("let $d := parse-xml('<a><b/></a>')/a return transitive-closure($d, function($n) { 1 })")]
     [Arguments("transitive-closure(1, function($n) { () })")]
     public async Task TransitiveClosure_WhenAStepOrTheStartIsNoNode_RaisesXpty0004(
         string expression,
@@ -581,6 +591,42 @@ public class Xpath4HigherOrderFunctionTests
     [Arguments("count(function-annotations(concat#2))", "integer:0")]
     [Arguments("count(function-annotations(function($a) { $a }))", "integer:0")]
     public async Task FunctionAnnotations_OfAFunctionWithoutAnnotations_IsEmpty(
+        string expression,
+        string expected,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await Assert.That(Run(expression)).IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments("highest(('a', 'bb', 'cc'), key := string-length#1)", "string:bb, string:cc")]
+    [Arguments("lowest(input := ('a', 'bb'), key := string-length#1)", "string:a")]
+    [Arguments("every((1, 2), predicate := function($i) { $i > 0 })", "boolean:True")]
+    [Arguments("some(input := (1, 2), predicate := function($i) { $i > 1 })", "boolean:True")]
+    [Arguments("for-each(input := 1 to 2, action := function($i, $p) { $i + $p })", "integer:2, integer:4")]
+    [Arguments("filter(input := 1 to 4, predicate := function($i, $p) { $p > 2 })", "integer:3, integer:4")]
+    [Arguments("fold-left(input := 1 to 3, init := 0, action := op('+'))", "integer:6")]
+    [Arguments(
+        "while-do(input := 1, predicate := function($x) { $x < 5 }, action := function($x) { $x + 1 })",
+        "integer:5"
+    )]
+    [Arguments(
+        "do-until(input := 1, action := function($x) { $x + 1 }, predicate := function($x) { $x >= 5 })",
+        "integer:5"
+    )]
+    [Arguments("count(partition(input := 1 to 4, split-when := function($p, $i) { $i = 3 }))", "integer:2")]
+    [Arguments("sort-by(input := (2, 1), keys := map { 'order': 'ascending' }) ! string()", "string:1, string:2")]
+    [Arguments(
+        "sort-with(input := (1, 2), comparators := function($a, $b) { $b - $a }) ! string()",
+        "string:2, string:1"
+    )]
+    [Arguments("partial-apply(function := concat#2, arguments := map { 1: 'a' })('b')", "string:ab")]
+    [Arguments("op(operator := '+')(1, 2)", "integer:3")]
+    [Arguments("map:get(map := map { 'a': 1 }, key := 'b', default := 5)", "integer:5")]
+    public async Task KeywordArguments_UseTheParameterNamesOfTheDraft(
         string expression,
         string expected,
         CancellationToken cancellationToken

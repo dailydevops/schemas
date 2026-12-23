@@ -22,6 +22,11 @@ internal static class Registration
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        // The changed signatures of Functions and Operators 4.0 (#50, #2776): a V40 overload that comes before the unchanged V31 one, because the
+        // first match wins and XPath 4.0 sees the functions of XPath 3.1 as well.
+        builder.Add(new MapForEachWithPositionFunction());
+        builder.Add(new MapGetWithDefaultFunction());
+
         builder.Add(new MapMergeFunction());
         builder.Add(new MapSizeFunction());
         builder.Add(new MapKeysFunction());
