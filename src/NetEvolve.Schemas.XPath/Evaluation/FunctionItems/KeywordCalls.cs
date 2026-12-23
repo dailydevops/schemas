@@ -16,6 +16,8 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 internal static class KeywordCalls
 {
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
+    private const string MapNamespace = FunctionNamespace + "/map";
+    private const string ArrayNamespace = FunctionNamespace + "/array";
 
     private static readonly string[] SubstringNames = ["value", "substring", "collation"];
 
@@ -48,6 +50,24 @@ internal static class KeywordCalls
         ["starts-with-subsequence"] = SubsequenceNames,
         ["ends-with-subsequence"] = SubsequenceNames,
         ["contains-subsequence"] = SubsequenceNames,
+
+        // The functions of the map and array namespaces are keyed by the expanded name, because slice, build, and the like repeat.
+        [MapKey("items")] = ["map"],
+        [MapKey("entries")] = ["map"],
+        [MapKey("empty")] = ["map"],
+        [MapKey("filter")] = ["map", "predicate"],
+        [MapKey("build")] = ["input", "key", "value", "options"],
+        [ArrayKey("empty")] = ["array"],
+        [ArrayKey("index-of")] = ["array", "target", "collation"],
+        [ArrayKey("index-where")] = ["array", "predicate"],
+        [ArrayKey("slice")] = ["array", "start", "end", "step"],
+        [ArrayKey("foot")] = ["array"],
+        [ArrayKey("trunk")] = ["array"],
+        [ArrayKey("build")] = ["input", "action"],
+        [ArrayKey("split")] = ["array"],
+        [ArrayKey("sort-by")] = ["array", "keys"],
+        [ArrayKey("sort-with")] = ["array", "comparators"],
+        [ArrayKey("items")] = ["array"],
     };
 
     // The default of a parameter that a call skips, where the draft gives one that the function reads like the argument itself: fn:slice
@@ -58,6 +78,9 @@ internal static class KeywordCalls
         ["starts-with-subsequence"] = [null, null, "()"],
         ["ends-with-subsequence"] = [null, null, "()"],
         ["contains-subsequence"] = [null, null, "()"],
+        [MapKey("build")] = [null, "()", "()", "()"],
+        [ArrayKey("index-of")] = [null, null, "()"],
+        [ArrayKey("slice")] = [null, "0", "0", "0"],
     };
 
     public static FunctionCall ToPositional(
@@ -73,7 +96,8 @@ internal static class KeywordCalls
             throw XPathErrors.Exception(XPathErrorCodes.XPST0081, node.Name.Location.Offset, node.Name.Location.Length);
         }
 
-        if (namespaceName != FunctionNamespace || !Names.TryGetValue(node.Name.LocalName, out var names))
+        var key = KeyOf(namespaceName, node.Name.LocalName);
+        if (!Names.TryGetValue(key, out var names))
         {
             throw XPathErrors.UnknownFunction(node.Name, node.Arguments.Count, node.Location);
         }
@@ -107,7 +131,7 @@ internal static class KeywordCalls
             // A skipped parameter takes its default value; a function that lists none for it is an unknown function.
             positional.Add(
                 slots.TryGetValue(i, out var value) ? value
-                : DefaultOf(node, i) is { } fallback ? fallback
+                : DefaultOf(node, key, i) is { } fallback ? fallback
                 : throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
             );
         }
@@ -119,8 +143,16 @@ internal static class KeywordCalls
             : new FunctionCall(node.Location, node.Name, positional);
     }
 
-    private static Expression? DefaultOf(FunctionCall node, int index) =>
-        Defaults.TryGetValue(node.Name.LocalName, out var defaults) && index < defaults.Length
+    private static string MapKey(string localName) => KeyOf(MapNamespace, localName);
+
+    private static string ArrayKey(string localName) => KeyOf(ArrayNamespace, localName);
+
+    // A function of the fn namespace is keyed by its local name, a function of another namespace by its expanded name.
+    private static string KeyOf(string? namespaceName, string localName) =>
+        namespaceName == FunctionNamespace ? localName : $"Q{{{namespaceName}}}{localName}";
+
+    private static Expression? DefaultOf(FunctionCall node, string key, int index) =>
+        Defaults.TryGetValue(key, out var defaults) && index < defaults.Length
             ? defaults[index] switch
             {
                 "0" => new IntegerLiteral(node.Location, "0"),

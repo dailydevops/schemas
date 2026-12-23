@@ -1,7 +1,9 @@
 namespace NetEvolve.Schemas.XPath.Functions.Sequences;
 
 using System;
+using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -37,10 +39,47 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
             return XPathEvaluationStatus.Ok;
         }
 
-        var start = IntegerAt(invocation.Arguments, 1);
-        var end = IntegerAt(invocation.Arguments, 2);
-        var step = IntegerAt(invocation.Arguments, 3);
+        var result = default(XdmItemList);
+        try
+        {
+            foreach (
+                var position in Positions(
+                    count,
+                    IntegerAt(invocation.Arguments, 1),
+                    IntegerAt(invocation.Arguments, 2),
+                    IntegerAt(invocation.Arguments, 3),
+                    invocation.Context
+                )
+            )
+            {
+                result.Add(input[position]);
+            }
 
+            invocation.Result = result.ToSequence();
+        }
+        finally
+        {
+            result.Dispose();
+        }
+
+        return XPathEvaluationStatus.Ok;
+    }
+
+    /// <summary>Gives the zero-based positions that a slice selects, in the order of the result; <c>array:slice</c> selects its members the same way.</summary>
+    /// <param name="count">The number of items.</param>
+    /// <param name="start">The first position, or zero for the default.</param>
+    /// <param name="end">The last position, or zero for the default.</param>
+    /// <param name="step">The step, or zero for the step that the order of the bounds infers.</param>
+    /// <param name="context">The evaluation context, which is charged one unit for each position.</param>
+    /// <returns>The positions.</returns>
+    internal static IEnumerable<int> Positions(
+        int count,
+        long start,
+        long end,
+        long step,
+        XPathEvaluationContext context
+    )
+    {
         var first = ResolveStart(start, step, count);
         var last = ResolveEnd(end, step, count);
         var stride =
@@ -57,39 +96,27 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
             stride = -stride;
         }
 
-        var result = default(XdmItemList);
-        try
+        // The first position at or after 1 whose distance from the first one is a multiple of the step; the wrap-around of the
+        // unchecked product is harmless, because the position itself lies between 1 and the step.
+        var position = first;
+        if (first < 1)
         {
-            // The first position at or after 1 whose distance from the first one is a multiple of the step; the wrap-around of the
-            // unchecked product is harmless, because the position itself lies between 1 and the step.
-            var position = first;
-            if (first < 1)
-            {
-                var distance = 1 - first;
-                var steps = (distance / stride) + (distance % stride == 0 ? 0 : 1);
-                position = unchecked(first + (steps * stride));
-            }
-
-            while (position <= last && position <= count)
-            {
-                invocation.Context.Charge(1);
-                result.Add(input[(int)(reversed ? count - position : position - 1)]);
-                if (position > count - stride)
-                {
-                    break;
-                }
-
-                position += stride;
-            }
-
-            invocation.Result = result.ToSequence();
-        }
-        finally
-        {
-            result.Dispose();
+            var distance = 1 - first;
+            var steps = (distance / stride) + (distance % stride == 0 ? 0 : 1);
+            position = unchecked(first + (steps * stride));
         }
 
-        return XPathEvaluationStatus.Ok;
+        while (position <= last && position <= count)
+        {
+            context.Charge(1);
+            yield return (int)(reversed ? count - position : position - 1);
+            if (position > count - stride)
+            {
+                break;
+            }
+
+            position += stride;
+        }
     }
 
     private static long ResolveStart(long start, long step, long count) =>
@@ -102,7 +129,7 @@ internal sealed class SliceFunction : Xpath4SequenceFunction
         : end < 0 ? count + end + 1
         : end;
 
-    private static long IntegerAt(ReadOnlySpan<XdmSequence> arguments, int index)
+    internal static long IntegerAt(ReadOnlySpan<XdmSequence> arguments, int index)
     {
         if (
             index >= arguments.Length

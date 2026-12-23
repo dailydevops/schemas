@@ -1,19 +1,24 @@
 namespace NetEvolve.Schemas.XPath.Functions.Arrays;
 
 using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
 /// <summary>
 /// The registration file of the array group: its module initializer stages <see cref="Register"/> into the default catalog (#123, AP8,
-/// option B). The group holds the 18 functions of the <c>array</c> namespace, available from XPath 3.1 on.
+/// option B). The group holds the 18 functions of the <c>array</c> namespace that exist from XPath 3.1 on and the 11 that Functions and Operators 4.0 adds.
 /// </summary>
 internal static class Registration
 {
+    private const XPathVersionMask V40 = XPathVersionMask.V40;
+
     private static readonly XPathParameterType One = new(XPathItemType.Item, Occurrence.ExactlyOne);
     private static readonly XPathParameterType Items = new(XPathItemType.Item, Occurrence.ZeroOrMore);
     private static readonly XPathParameterType Position = new(XPathItemType.Integer, Occurrence.ExactlyOne);
     private static readonly XPathParameterType Positions = new(XPathItemType.Integer, Occurrence.ZeroOrMore);
+    private static readonly XPathParameterType OptionalInteger = new(XPathItemType.Integer, Occurrence.ZeroOrOne);
+    private static readonly XPathParameterType OptionalItem = new(XPathItemType.Item, Occurrence.ZeroOrOne);
     private static readonly XPathParameterType Collation = new(XPathItemType.String, Occurrence.ZeroOrOne);
 
     // Decision (#123, AP8, option B): a library registers its function groups through a module initializer, so CA2255 is suppressed in this file, once, and not in any other.
@@ -48,6 +53,28 @@ internal static class Registration
         builder.Add(new ArrayFunction("sort", 1, [One, Collation, One], ArrayBodies.Sort));
         builder.Add(new ArrayFunction("flatten", 1, [Items], ArrayBodies.Flatten));
 
+        // The functions that Functions and Operators 4.0 adds; each one is visible in XPath 4.0 only (#50, #2775). array:members and
+        // array:of-members are not among them: they are defined on JNodes, which the engine does not have.
+        builder.Add(new ArrayFunction("empty", 1, [One], Xpath4ArrayBodies.Empty, V40));
+        builder.Add(new ArrayFunction("index-of", 2, [One, Items, Collation], Xpath4ArrayBodies.IndexOf, V40));
+        builder.Add(new ArrayFunction("index-where", 2, [One, One], Xpath4ArrayBodies.IndexWhere, V40));
+        builder.Add(
+            new ArrayFunction(
+                "slice",
+                1,
+                [One, OptionalInteger, OptionalInteger, OptionalInteger],
+                Xpath4ArrayBodies.Slice,
+                V40
+            )
+        );
+        builder.Add(new ArrayFunction("foot", 1, [One], Xpath4ArrayBodies.Foot, V40));
+        builder.Add(new ArrayFunction("trunk", 1, [One], Xpath4ArrayBodies.Trunk, V40));
+        builder.Add(new ArrayFunction("build", 1, [Items, OptionalItem], Xpath4ArrayBodies.Build, V40));
+        builder.Add(new ArrayFunction("split", 1, [One], Xpath4ArrayBodies.Split, V40));
+        builder.Add(new ArrayFunction("sort-by", 2, [One, Items], Xpath4ArrayBodies.SortBy, V40));
+        builder.Add(new ArrayFunction("sort-with", 2, [One, Items], Xpath4ArrayBodies.SortWith, V40));
+        builder.Add(new ArrayFunction("items", 1, [One], Xpath4ArrayBodies.Items, V40));
+
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("append", "array(*)");
         builder.Declare("filter", "array(*)");
@@ -67,5 +94,16 @@ internal static class Registration
         builder.Declare("sort", "array(*)");
         builder.Declare("subarray", "array(*)");
         builder.Declare("tail", "array(*)");
+        builder.Declare("empty", "xs:boolean");
+        builder.Declare("index-of", "xs:integer*");
+        builder.Declare("index-where", "xs:integer*");
+        builder.Declare("slice", "array(*)");
+        builder.Declare("foot", "item()*");
+        builder.Declare("trunk", "array(*)");
+        builder.Declare("build", "array(*)");
+        builder.Declare("split", "array(*)*");
+        builder.Declare("sort-by", "array(*)");
+        builder.Declare("sort-with", "array(*)");
+        builder.Declare("items", "item()*");
     }
 }
