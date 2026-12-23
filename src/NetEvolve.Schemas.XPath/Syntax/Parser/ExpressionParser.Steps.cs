@@ -286,7 +286,7 @@ internal ref partial struct ExpressionParser
         // An integer literal that does not fit the supported arity range (int.MaxValue) is FOAR0002, not a syntax error.
         if (
             !int.TryParse(
-                TextOf(arity).ToString(),
+                NumericLiteralText.Integer(TextOf(arity)),
                 System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture,
                 out var value
@@ -322,7 +322,7 @@ internal ref partial struct ExpressionParser
                     operand,
                     LookupKeyKind.Integer,
                     null,
-                    new IntegerLiteral(token.Span, TextOf(token).ToString())
+                    new IntegerLiteral(token.Span, NumericLiteralText.Integer(TextOf(token)))
                 );
             case XPathTokenKind.Wildcard:
                 _ = Advance();
@@ -521,13 +521,13 @@ internal ref partial struct ExpressionParser
         {
             case XPathTokenKind.IntegerLiteral:
                 _ = Advance();
-                return new IntegerLiteral(token.Span, TextOf(token).ToString());
+                return new IntegerLiteral(token.Span, NumericLiteralText.Integer(TextOf(token)));
             case XPathTokenKind.DecimalLiteral:
                 _ = Advance();
-                return new DecimalLiteral(token.Span, TextOf(token).ToString());
+                return new DecimalLiteral(token.Span, NumericLiteralText.Plain(TextOf(token)));
             case XPathTokenKind.DoubleLiteral:
                 _ = Advance();
-                return new DoubleLiteral(token.Span, TextOf(token).ToString());
+                return new DoubleLiteral(token.Span, NumericLiteralText.Plain(TextOf(token)));
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
                 return new StringLiteral(token.Span, UnquoteString(token));
