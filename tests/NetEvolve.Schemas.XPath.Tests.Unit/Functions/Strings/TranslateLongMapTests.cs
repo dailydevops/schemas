@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Complexity;
 using static NetEvolve.Schemas.XPath.Tests.Unit.Functions.Strings.StringsHarness;
 
 /// <summary>
@@ -19,15 +20,15 @@ public class TranslateLongMapTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var source = new string('a', 30_000);
-        var map = new string('b', 30_000) + "\U0001F600";
+        var source = new string('a', 300_000);
+        var map = new string('b', 300_000) + "\U0001F600";
 
         var watch = Stopwatch.StartNew();
         var result = Text("translate", Str(source), Str(map), Str(string.Empty));
         watch.Stop();
 
         await Assert.That(result).IsEqualTo(source);
-        await Assert.That(watch.Elapsed.TotalSeconds).IsLessThan(1d);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]

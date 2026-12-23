@@ -8,6 +8,7 @@ using System.Linq;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Testing.Allocations;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Model;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.ContentModels.ContentModelHarness;
@@ -15,8 +16,7 @@ using static NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.ContentModels.Conte
 /// <summary>Compilation of a content model once: determinism report, bounded size, and the limit of positions.</summary>
 public class ContentModelCompilationTests
 {
-    // Fixed bounds for the large models; the measured values are far below them, the margin absorbs a slow CI machine.
-    private static readonly TimeSpan CompileTimeBound = TimeSpan.FromSeconds(10);
+    // Fixed bound for the large models; the measured values are far below it, the margin absorbs a slow CI machine.
     private const long CompileAllocationBound = 128L * 1024 * 1024;
 
     private static DtdValidationOptions WithMode(DtdNonDeterminism mode) =>
@@ -219,7 +219,7 @@ public class ContentModelCompilationTests
         watch.Stop();
         var run = Run("<r><a3/><a999/></r>", null, elements.ToArray());
         var reject = Run("<r><a999/>~<a3/></r>", null, elements.ToArray());
-        await Assert.That(watch.Elapsed).IsLessThan(CompileTimeBound);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
         await Assert.That(run.Issues).IsEmpty();
         await Assert.That(reject.Issues.Count).IsEqualTo(1);
         await Assert.That(reject.Issues[0].Location).IsEqualTo(reject.Expected);
@@ -239,7 +239,7 @@ public class ContentModelCompilationTests
         var empty = Run("<r/>", null, elements.ToArray());
         var one = Run("<r><a1/></r>", null, elements.ToArray());
         var reject = Run("<r><a1/>~<a1/></r>", null, elements.ToArray());
-        await Assert.That(watch.Elapsed).IsLessThan(CompileTimeBound);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
         await Assert.That(empty.Issues).IsEmpty();
         await Assert.That(one.Issues).IsEmpty();
         await Assert.That(reject.Issues.Count).IsEqualTo(1);
@@ -274,7 +274,7 @@ public class ContentModelCompilationTests
         var watch = Stopwatch.StartNew();
         issues = Begin(null, elements);
         watch.Stop();
-        await Assert.That(watch.Elapsed).IsLessThan(CompileTimeBound);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
         await Assert.That(issues!.IsStopped).IsTrue();
         var result = issues.ToResult();
         await Assert.That(result.Issues.Count).IsEqualTo(1);

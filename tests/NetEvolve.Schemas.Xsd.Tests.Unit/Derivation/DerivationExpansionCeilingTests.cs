@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 
 /// <summary>The derivation checks stop at the position ceiling when group references expand exponentially (#1900).</summary>
@@ -52,7 +53,7 @@ public sealed class DerivationExpansionCeilingTests
         watch.Stop();
 
         await Assert.That(thrown!.Issues.Any(i => i.Code == XsdRuleCodes.ContentModelPositionCeilingExceeded)).IsTrue();
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(20));
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using NetEvolve.Schemas.Formats;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.ContentModels.Automaton;
 using NetEvolve.Schemas.Xsd.ContentModels.Determinism;
@@ -356,7 +357,7 @@ public class DeterminismCheckTests
         await Assert.That(outcome.Issues).IsEmpty();
 
         // A generous bound: a linear analysis takes seconds, a quadratic one minutes.
-        await Assert.That(watch.Elapsed.TotalSeconds).IsLessThan(30);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]

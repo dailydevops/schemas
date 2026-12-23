@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xsd.Tests.Unit.Versioning.Rules10;
 
 using System;
 using NetEvolve.Schemas;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Datatypes.Contracts;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.Xsd.Elements;
@@ -98,7 +99,7 @@ public class AllGroupLimits10Tests
 
         await Assert.That(found).IsEqualTo(1);
         await Assert.That(fixture.Issues[0].Code).IsEqualTo(fixture.CodeOf("cos-nonambig"));
-        await Assert.That(watch.Elapsed).IsLessThan(TimeSpan.FromSeconds(5));
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     // XSD 1.1 (3.8.6.2): an all group is the content of a complex type or of a group definition (#1906).

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Xml.Tests.Unit.Regex.Matching;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Testing.Complexity;
 using NetEvolve.Schemas.Xml.Regex.Contracts;
 using NetEvolve.Schemas.Xml.Regex.Matching;
 using NetEvolve.Schemas.Xml.Regex.Parsing;
@@ -31,7 +32,7 @@ public class RegexProgramCompileBudgetTests
 
         await Assert.That(error).IsEqualTo(RegexError.LimitExceeded);
         await Assert.That(program).IsNull();
-        await Assert.That(watch.Elapsed.TotalSeconds).IsLessThan(10d);
+        await Assert.That(watch.Elapsed).IsLessThan(ComplexityBound.Limit);
     }
 
     [Test]
