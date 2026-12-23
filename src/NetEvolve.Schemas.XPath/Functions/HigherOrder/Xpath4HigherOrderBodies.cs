@@ -304,7 +304,7 @@ internal static class Xpath4HigherOrderBodies
     public static XPathEvaluationStatus TakeWhile(ref XPathFunctionCall invocation)
     {
         var input = invocation.Arguments[0];
-        var end = FirstFailure(input, invocation);
+        var end = FirstFailure(input, invocation.Arguments[1], invocation.Context);
         invocation.Result = Range(input, 0, end);
         return XPathEvaluationStatus.Ok;
     }
@@ -313,7 +313,7 @@ internal static class Xpath4HigherOrderBodies
     public static XPathEvaluationStatus DropWhile(ref XPathFunctionCall invocation)
     {
         var input = invocation.Arguments[0];
-        var start = FirstFailure(input, invocation);
+        var start = FirstFailure(input, invocation.Arguments[1], invocation.Context);
         invocation.Result = Range(input, start, input.Count);
         return XPathEvaluationStatus.Ok;
     }
@@ -642,12 +642,12 @@ internal static class Xpath4HigherOrderBodies
     }
 
     // The index of the first item for which the predicate of the call is not true, or the count when there is none.
-    private static int FirstFailure(in XdmSequence input, in XPathFunctionCall invocation)
+    private static int FirstFailure(in XdmSequence input, in XdmSequence predicate, XPathEvaluationContext context)
     {
-        var test = Callbacks.Require(invocation.Arguments[1], 2);
+        var test = Callbacks.Require(predicate, 2);
         var call = new XdmSequence[2];
         var index = 0;
-        while (index < input.Count && Test(test, invocation.Context, call, input[index], index))
+        while (index < input.Count && Test(test, context, call, input[index], index))
         {
             index++;
         }
