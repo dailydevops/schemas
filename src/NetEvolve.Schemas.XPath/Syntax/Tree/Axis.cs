@@ -41,4 +41,19 @@ internal enum Axis
 
     /// <summary>ancestor-or-self</summary>
     AncestorOrSelf = 12,
+
+    /// <summary>following-or-self (XPath 4.0)</summary>
+    FollowingOrSelf = 13,
+
+    /// <summary>following-sibling-or-self (XPath 4.0)</summary>
+    FollowingSiblingOrSelf = 14,
+
+    /// <summary>preceding-or-self (XPath 4.0)</summary>
+    PrecedingOrSelf = 15,
+
+    /// <summary>preceding-sibling-or-self (XPath 4.0)</summary>
+    PrecedingSiblingOrSelf = 16,
+
+    /// <summary>item (XPath 4.0); defined for JNodes only, so on an XNode it is a type error</summary>
+    Item = 17,
 }

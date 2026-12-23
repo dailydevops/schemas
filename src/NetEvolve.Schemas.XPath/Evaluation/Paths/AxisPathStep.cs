@@ -45,7 +45,7 @@ internal class AxisPathStep : PathStep
     public AxisPathStep(Axis axis, XPathNodeTest test, ItemTypeMatcher? typed, ExecutableNode[] predicates)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)axis, (int)Axis.Child, nameof(axis));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)axis, (int)Axis.AncestorOrSelf, nameof(axis));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)axis, (int)Axis.Item, nameof(axis));
         ArgumentNullException.ThrowIfNull(predicates);
 
         _axis = axis;
