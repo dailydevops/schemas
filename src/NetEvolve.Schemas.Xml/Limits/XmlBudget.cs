@@ -36,6 +36,9 @@ internal struct XmlBudget
         return true;
     }
 
+    /// <summary>Determines whether <paramref name="amount"/> (not negative) could be charged now; changes nothing.</summary>
+    internal readonly bool Fits(long amount) => amount <= Limit - _used;
+
     /// <summary>Gives back <paramref name="amount"/> previously charged, for budgets that track a level such as a depth.</summary>
     internal void Release(long amount) => _used -= amount;
 

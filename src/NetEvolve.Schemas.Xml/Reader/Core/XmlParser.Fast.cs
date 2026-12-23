@@ -1,8 +1,10 @@
 namespace NetEvolve.Schemas.Xml.Reader.Core;
 
 using System;
+using System.Runtime.InteropServices;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Input.Position;
+using NetEvolve.Schemas.Xml.Namespaces;
 using NetEvolve.Schemas.Xml.Reader.References;
 
 /// <summary>
@@ -33,15 +35,38 @@ internal sealed partial class XmlParser
     private const byte NameChar = 4;
     private const byte ValueChar = 8;
 
+    // The most attributes of one plain start tag that the direct path takes; a tag with more goes the staged way.
+    private const int PlainSlots = 8;
+
+    // One attribute of a plain start tag, as slices of the span: no copy, no staging in the tag buffer.
+    [StructLayout(LayoutKind.Auto)]
+    private struct PlainAttribute
+    {
+        internal int NameStart;
+        internal int NameLength;
+        internal int ValueStart;
+        internal int ValueLength;
+        internal XmlName Name;
+    }
+
     // Per thread rather than per parser, so that the counter adds nothing to the size of the parser.
     [ThreadStatic]
     private static long t_fastConstructs;
+
+    [ThreadStatic]
+    private static long t_plainTags;
 
     /// <summary>
     /// Gets the number of constructs that the fast loop took on the current thread, the coverage counter of the tests: they
     /// read it before and after a synchronous read.
     /// </summary>
     internal static long FastConstructsOnThread => t_fastConstructs;
+
+    /// <summary>
+    /// Gets the number of start tags that the direct path of the fast loop delivered on the current thread, the coverage counter
+    /// for the tests of that path.
+    /// </summary>
+    internal static long PlainTagsOnThread => t_plainTags;
 
     /// <summary>
     /// Gets the classes of U+0000 to U+007F for the fast loop: <see cref="TextChar"/> for a character that continues a text
@@ -216,8 +241,14 @@ internal sealed partial class XmlParser
         var classes = FastClasses;
         var maxName = _limits.MaxNameLength;
         var maxTag = _limits.MaxStartTagCharacters;
+
+        // A start tag goes straight from the span to the namespace scope and the sink when nothing in it needs the staged tag:
+        // without definitions of the document type declaration and without xml:id (see TryPlainTag).
+        var direct = _attributeDeclarations is null && !_xmlId;
+        Span<PlainAttribute> slots = stackalloc PlainAttribute[PlainSlots];
         var lineStart = -_tokenizer.Column; // the span index of column zero of the current line
         var taken = 0;
+        var plainTags = 0;
         var i = 0;
         while (i < horizon && _phase == Phase.Content)
         {
@@ -261,12 +292,74 @@ internal sealed partial class XmlParser
                         break;
                     }
 
-                    i = n + 1;
-                    Consume(position, line, i - lineStart, offset + i);
-                    var name = span.Slice(nameStart, n - nameStart);
-                    handled = isEnd
-                        ? EndTagName(name, position) && EndTagEnd(ref sink)
-                        : StartTag(name, position) && FinishStartTag(ref sink, false);
+                    if (
+                        !isEnd
+                        && direct
+                        && TryPlainTag(
+                            ref sink,
+                            span,
+                            nameStart,
+                            n,
+                            slots.Slice(0, 0),
+                            false,
+                            position,
+                            -1,
+                            n + 1,
+                            line,
+                            lineStart,
+                            offset
+                        )
+                    )
+                    {
+                        i = n + 1;
+                        handled = true;
+                        plainTags++;
+                    }
+                    else
+                    {
+                        i = n + 1;
+                        Consume(position, line, i - lineStart, offset + i);
+                        var name = span.Slice(nameStart, n - nameStart);
+                        handled = isEnd
+                            ? EndTagName(name, position) && EndTagEnd(ref sink)
+                            : StartTag(name, position) && FinishStartTag(ref sink, false);
+                    }
+                }
+                else if (
+                    !isEnd
+                    && direct
+                    && ScanPlainTag(
+                        span,
+                        horizon,
+                        n,
+                        start,
+                        slots,
+                        out var plain,
+                        out var plainEnd,
+                        out var endToken,
+                        out var plainEmpty
+                    )
+                    && TryPlainTag(
+                        ref sink,
+                        span,
+                        nameStart,
+                        n,
+                        slots.Slice(0, plain),
+                        plainEmpty,
+                        position,
+                        endToken,
+                        plainEnd,
+                        line,
+                        lineStart,
+                        offset
+                    )
+                )
+                {
+                    // The tokens of the staged path: the name, each attribute, and the end of the tag.
+                    i = plainEnd;
+                    handled = true;
+                    taken += plain + 1;
+                    plainTags++;
                 }
                 else if (!isEnd && ScanTagTail(span, horizon, n, start, out var tagEnd, out var isEmpty))
                 {
@@ -358,6 +451,7 @@ internal sealed partial class XmlParser
         if (taken > 0)
         {
             t_fastConstructs += taken;
+            t_plainTags += plainTags;
         }
 
         return i;
@@ -606,6 +700,219 @@ internal sealed partial class XmlParser
         tokens++;
         Consume(new XmlPosition(line + 1, i - lineStart + 1, offset + i), line, end - lineStart, offset + end);
         return FinishStartTag(ref sink, isEmpty);
+    }
+
+    // Whether the start tag that began at `start` and whose name ends at `i` is, from there to its closing bracket, what
+    // ScanTagTail accepts and also plain in the sense of the direct path: at most PlainSlots attributes, none of them a
+    // namespace declaration, no reference in a value, and no line feed inside the tag (so every position is on the line
+    // of the tag start). The attributes are recorded in `slots`; `endToken` is the index of the `>` or `/` that ends the tag.
+    // A tag that is not plain is left to ScanTagTail and the staged path, which stay the reference.
+    private bool ScanPlainTag(
+        ReadOnlySpan<char> span,
+        int horizon,
+        int i,
+        int start,
+        Span<PlainAttribute> slots,
+        out int count,
+        out int end,
+        out int endToken,
+        out bool isEmpty
+    )
+    {
+        count = 0;
+        end = 0;
+        endToken = 0;
+        isEmpty = false;
+        var classes = FastClasses;
+        var maxName = _limits.MaxNameLength;
+        var maxValue = _limits.MaxAttributeValueLength;
+        while (true)
+        {
+            var spaced = false;
+            while (i < horizon && span[i] is ' ' or '\t')
+            {
+                i++;
+                spaced = true;
+            }
+
+            if (i >= horizon)
+            {
+                return false;
+            }
+
+            var c = span[i];
+            if (c == '>')
+            {
+                endToken = i;
+                end = i + 1;
+                return end - start <= _limits.MaxStartTagCharacters;
+            }
+
+            if (c == '/')
+            {
+                isEmpty = true;
+                endToken = i;
+                end = i + 2;
+                return i + 1 < horizon && span[i + 1] == '>' && end - start <= _limits.MaxStartTagCharacters;
+            }
+
+            if (!spaced || c >= 0x80 || (classes[c] & NameStartChar) == 0 || count == slots.Length)
+            {
+                return false;
+            }
+
+            var nameStart = i++;
+            while (i < horizon && span[i] < 0x80 && (classes[span[i]] & NameChar) != 0)
+            {
+                i++;
+            }
+
+            if (i + 2 >= horizon || i - nameStart > maxName || span[i] != '=' || span[i + 1] is not ('"' or '\''))
+            {
+                return false;
+            }
+
+            if (span[nameStart] == 'x' && XmlNamespaceScope.IsDeclaration(span.Slice(nameStart, i - nameStart)))
+            {
+                return false;
+            }
+
+            var quote = span[i + 1];
+            var valueStart = i += 2;
+            while (i < horizon && span[i] < 0x80 && (classes[span[i]] & ValueChar) != 0 && span[i] != quote)
+            {
+                i++;
+            }
+
+            // An ampersand, a tab, a line feed, or a character that is not ASCII ends the run before the quote: not plain.
+            if (i >= horizon || span[i] != quote || i - valueStart > maxValue)
+            {
+                return false;
+            }
+
+            ref var slot = ref slots[count++];
+            slot.NameStart = nameStart;
+            slot.NameLength = valueStart - 2 - nameStart;
+            slot.ValueStart = valueStart;
+            slot.ValueLength = i - valueStart;
+            i++;
+        }
+    }
+
+    // Delivers a plain start tag to the namespace scope and the sink straight from the span, or returns false having changed
+    // nothing that the staged path would not change the same way, and the caller takes the staged path, which then reports
+    // whatever is wrong. In order: (1) the checks that cannot fail the staged way later, without changing anything: the depth
+    // and node budgets, the attribute limit, a repeated raw attribute name; (2) the names, through the scope (a miss pops the
+    // scope again; the names that were interned stay, as the staged path would intern them in the same order); (3) the
+    // charges, the end of the text node, and the tokenizer state of the staged path after the last token of the tag; (4) the
+    // events, with the positions of the staged path. No `xmlns` attribute, definitions of the document type declaration, or
+    // xml:id reach this method (the caller and ScanPlainTag leave them out), so there is no attribute information to deliver.
+    private bool TryPlainTag<TSink>(
+        ref TSink sink,
+        ReadOnlySpan<char> span,
+        int nameStart,
+        int nameEnd,
+        scoped Span<PlainAttribute> attributes,
+        bool isEmpty,
+        XmlPosition position,
+        int endToken,
+        int end,
+        int line,
+        int lineStart,
+        long offset
+    )
+        where TSink : IXmlSink
+#if NET9_0_OR_GREATER
+            ,
+            allows ref struct
+#endif
+    {
+        var count = attributes.Length;
+        if (!_elementDepth.Fits(1) || !_nodes.Fits(1L + count) || count > _limits.MaxAttributesPerElement)
+        {
+            return false;
+        }
+
+        for (var i = 1; i < count; i++)
+        {
+            var current = span.Slice(attributes[i].NameStart, attributes[i].NameLength);
+            for (var j = 0; j < i; j++)
+            {
+                if (
+                    attributes[j].NameLength == current.Length
+                    && span.Slice(attributes[j].NameStart, current.Length).SequenceEqual(current)
+                )
+                {
+                    return false;
+                }
+            }
+        }
+
+        var scope = _scope!;
+        scope.PushElement();
+        if (scope.ResolveElement(span.Slice(nameStart, nameEnd - nameStart), out var name, isName: true) is not null)
+        {
+            scope.PopElement();
+            return false;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            ref var attribute = ref attributes[i];
+            if (
+                scope.ResolveAttribute(
+                    span.Slice(attribute.NameStart, attribute.NameLength),
+                    out attribute.Name,
+                    isName: true
+                )
+                is not null
+            )
+            {
+                scope.PopElement();
+                return false;
+            }
+        }
+
+        _ = _elementDepth.TryCharge(1);
+        _ = _nodes.TryCharge(1L + count);
+        EndText();
+        _startPosition = position;
+        Consume(
+            endToken < 0 ? position : new XmlPosition(line + 1, endToken - lineStart + 1, offset + endToken),
+            line,
+            end - lineStart,
+            offset + end
+        );
+
+        EventPosition = position;
+        sink.StartElement(name, position);
+        ReportSkipped(ref sink);
+        for (var i = 0; i < count; i++)
+        {
+            ref var attribute = ref attributes[i];
+            EventPosition = new XmlPosition(
+                line + 1,
+                attribute.NameStart - lineStart + 1,
+                offset + attribute.NameStart
+            );
+            sink.Attribute(attribute.Name, span.Slice(attribute.ValueStart, attribute.ValueLength));
+        }
+
+        sink.EndAttributes();
+        if (_depth == _stack.Length)
+        {
+            Array.Resize(ref _stack, _depth * 2);
+        }
+
+        _stack[_depth++] = name;
+        if (isEmpty)
+        {
+            EventPosition = position;
+            sink.EndElement(name);
+            CloseElement();
+        }
+
+        return true;
     }
 
     // Leaves the state of the token path after the coarse token of a construct that began at `position`: the tokenizer
