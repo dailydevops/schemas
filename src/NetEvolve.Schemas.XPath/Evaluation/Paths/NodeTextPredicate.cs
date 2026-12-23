@@ -138,7 +138,10 @@ internal sealed class NodeTextPredicate
         if (
             operand is PathNode { Root: PathRoot.Relative, Limit: 0 } path
             && TryGetOperandSteps(path, out var steps)
-            && steps[^1].Test.Kind is XPathNodeTestKind.Element or XPathNodeTestKind.Attribute or XPathNodeTestKind.Text
+            && steps[steps.Length - 1].Test.Kind
+                is XPathNodeTestKind.Element
+                    or XPathNodeTestKind.Attribute
+                    or XPathNodeTestKind.Text
         )
         {
             return new NodeTextPredicate(
