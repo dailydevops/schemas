@@ -10,14 +10,16 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <summary>
 /// Keyword arguments of a static call (XPath 4.0): the call is rewritten to the positional call of the same function. Only the built-in
 /// functions in <see cref="Names"/> are known by parameter name (verified against the Functions and Operators 4.0 draft); every other
-/// function, host functions included, raises XPST0017. ponytail: the names stay internal; the rest of the catalog and default values for a
-/// skipped parameter come in a later slice.
+/// function, host functions included, raises XPST0017. ponytail: the names stay internal; the rest of the catalog comes in a later slice, and
+/// a skipped parameter takes the default in <c>Defaults</c> where the table has one.
 /// </summary>
 internal static class KeywordCalls
 {
     private const string FunctionNamespace = "http://www.w3.org/2005/xpath-functions";
 
     private static readonly string[] SubstringNames = ["value", "substring", "collation"];
+
+    private static readonly string[] SubsequenceNames = ["input", "subsequence", "compare"];
 
     private static readonly Dictionary<string, string[]> Names = new(StringComparer.Ordinal)
     {
@@ -37,6 +39,25 @@ internal static class KeywordCalls
         ["collation"] = ["options"],
         ["collation-available"] = ["collation"],
         ["hash"] = ["value", "algorithm", "options"],
+        ["identity"] = ["input"],
+        ["void"] = ["input"],
+        ["insert-separator"] = ["input", "separator"],
+        ["slice"] = ["input", "start", "end", "step"],
+        ["atomic-equal"] = ["value1", "value2"],
+        ["duplicate-values"] = ["values", "collation"],
+        ["starts-with-subsequence"] = SubsequenceNames,
+        ["ends-with-subsequence"] = SubsequenceNames,
+        ["contains-subsequence"] = SubsequenceNames,
+    };
+
+    // The default of a parameter that a call skips, where the draft gives one that the function reads like the argument itself: fn:slice
+    // takes 0 for every bound and step, and the subsequence functions take the empty sequence for the callback (fn:deep-equal#2).
+    private static readonly Dictionary<string, string?[]> Defaults = new(StringComparer.Ordinal)
+    {
+        ["slice"] = [null, "0", "0", "0"],
+        ["starts-with-subsequence"] = [null, null, "()"],
+        ["ends-with-subsequence"] = [null, null, "()"],
+        ["contains-subsequence"] = [null, null, "()"],
     };
 
     public static FunctionCall ToPositional(
@@ -83,11 +104,11 @@ internal static class KeywordCalls
 
         for (var i = positional.Count; i < arity; i++)
         {
-            // A skipped parameter would need its default value.
+            // A skipped parameter takes its default value; a function that lists none for it is an unknown function.
             positional.Add(
-                slots.TryGetValue(i, out var value)
-                    ? value
-                    : throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
+                slots.TryGetValue(i, out var value) ? value
+                : DefaultOf(node, i) is { } fallback ? fallback
+                : throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
             );
         }
 
@@ -97,4 +118,14 @@ internal static class KeywordCalls
             ? throw XPathErrors.UnknownFunction(node.Name, arity, node.Location)
             : new FunctionCall(node.Location, node.Name, positional);
     }
+
+    private static Expression? DefaultOf(FunctionCall node, int index) =>
+        Defaults.TryGetValue(node.Name.LocalName, out var defaults) && index < defaults.Length
+            ? defaults[index] switch
+            {
+                "0" => new IntegerLiteral(node.Location, "0"),
+                "()" => new ParenthesizedExpression(node.Location, null),
+                _ => null,
+            }
+            : null;
 }
