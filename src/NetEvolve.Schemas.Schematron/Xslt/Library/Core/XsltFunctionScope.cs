@@ -8,6 +8,7 @@ using NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Regex;
 using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Functions.Binding;
@@ -87,7 +88,7 @@ internal sealed class XsltFunctionScope
         StaticContext = statics
             .ToBuilder()
             .WithLibrary(new XPathFunctionLibrary("xslt-core", CoreFunctions))
-            .WithLibrary(new XPathFunctionLibrary("xslt-documents", XsltDocumentFunctions.Create(statics.BaseUri)))
+            .WithLibrary(new XPathFunctionLibrary("xslt-documents", XsltDocumentFunctions.Create(statics.StaticBase)))
             .Build();
     }
 

@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 
 /// <summary>
@@ -11,7 +12,7 @@ internal sealed class Xslt20UnparsedTextAvailableFunction : UnparsedTextAvailabl
 {
     /// <summary>Initializes a new instance of the <see cref="Xslt20UnparsedTextAvailableFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public Xslt20UnparsedTextAvailableFunction(Uri? staticBaseUri = null)
+    public Xslt20UnparsedTextAvailableFunction(StaticBase staticBaseUri = default)
         : base(staticBaseUri) { }
 
     /// <inheritdoc />

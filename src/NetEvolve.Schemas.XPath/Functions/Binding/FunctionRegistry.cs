@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Binding;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Casting.Core;
 using NetEvolve.Schemas.XPath.Collations;
@@ -148,30 +149,30 @@ internal sealed class FunctionRegistry
     private static XPathFunction BindCore(XPathFunction candidate, XPathStaticContext context) =>
         candidate is ICollationAware
         && (
-            context.BaseUri is not null
+            context.StaticBase.Text is not null
             || !ReferenceEquals(context.Collations, CollationRegistry.Default)
             || !ReferenceEquals(context.DefaultCollation, CodepointCollation.Instance)
         )
             ? candidate.WithCollations(
-                new CollationScope(context.Collations, context.BaseUri, context.DefaultCollation)
+                new CollationScope(context.Collations, context.StaticBase, context.DefaultCollation)
             )
-        : context.BaseUri is null ? candidate
+        : context.StaticBase.Text is null ? candidate
         : candidate switch
         {
-            StaticBaseUriFunction => new StaticBaseUriFunction(context.BaseUri),
-            ResolveUriFunction => new ResolveUriFunction(context.BaseUri),
-            ParseXmlFunction => new ParseXmlFunction(context.BaseUri),
-            ParseXmlFragmentFunction => new ParseXmlFragmentFunction(context.BaseUri),
-            TransformFunction => new TransformFunction(context.BaseUri),
-            DocFunction => new DocFunction(context.BaseUri),
-            DocAvailableFunction => new DocAvailableFunction(context.BaseUri),
-            CollectionFunction => new CollectionFunction(context.BaseUri),
-            UriCollectionFunction => new UriCollectionFunction(context.BaseUri),
-            Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.BaseUri),
-            Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.BaseUri),
-            UnparsedTextFunction => new UnparsedTextFunction(context.BaseUri),
-            UnparsedTextAvailableFunction => new UnparsedTextAvailableFunction(context.BaseUri),
-            UnparsedTextLinesFunction => new UnparsedTextLinesFunction(context.BaseUri),
+            StaticBaseUriFunction => new StaticBaseUriFunction(context.StaticBase),
+            ResolveUriFunction => new ResolveUriFunction(context.StaticBase),
+            ParseXmlFunction => new ParseXmlFunction(context.StaticBase),
+            ParseXmlFragmentFunction => new ParseXmlFragmentFunction(context.StaticBase),
+            TransformFunction => new TransformFunction(context.StaticBase),
+            DocFunction => new DocFunction(context.StaticBase),
+            DocAvailableFunction => new DocAvailableFunction(context.StaticBase),
+            CollectionFunction => new CollectionFunction(context.StaticBase),
+            UriCollectionFunction => new UriCollectionFunction(context.StaticBase),
+            Xslt20UnparsedTextFunction => new Xslt20UnparsedTextFunction(context.StaticBase),
+            Xslt20UnparsedTextAvailableFunction => new Xslt20UnparsedTextAvailableFunction(context.StaticBase),
+            UnparsedTextFunction => new UnparsedTextFunction(context.StaticBase),
+            UnparsedTextAvailableFunction => new UnparsedTextAvailableFunction(context.StaticBase),
+            UnparsedTextLinesFunction => new UnparsedTextLinesFunction(context.StaticBase),
             _ => candidate,
         };
 

@@ -4,6 +4,7 @@ using System;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -24,7 +25,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// </remarks>
 internal abstract class XmlTextFunction : Delta3Function
 {
-    private readonly Uri? _baseUri;
+    private readonly string? _baseUri;
     private readonly XmlReaderOptions _options;
 
     /// <summary>Initializes a new instance of the <see cref="XmlTextFunction"/> class.</summary>
@@ -33,15 +34,15 @@ internal abstract class XmlTextFunction : Delta3Function
     /// <param name="options">The reader options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="localName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="localName"/> is empty.</exception>
-    protected XmlTextFunction(string localName, Uri? staticBaseUri, XmlReaderOptions? options)
+    protected XmlTextFunction(string localName, StaticBase staticBaseUri, XmlReaderOptions? options)
         : base(localName, 1, 1, [OptionalString])
     {
-        _baseUri = staticBaseUri is { IsAbsoluteUri: true } ? staticBaseUri : null;
+        _baseUri = staticBaseUri.Text;
         _options = options ?? XmlReaderOptions.Default.WithDtdProcessing(true);
     }
 
     /// <summary>Gets the static base URI that the function holds, <see langword="null"/> for none.</summary>
-    protected Uri? BaseUri => _baseUri;
+    protected string? BaseUri => _baseUri;
 
     /// <summary>Gets the reader options.</summary>
     protected XmlReaderOptions Options => _options;

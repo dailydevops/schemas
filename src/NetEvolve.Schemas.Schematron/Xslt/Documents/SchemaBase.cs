@@ -22,11 +22,6 @@ internal static class SchemaBase
         .WithVersion(XPathVersion.V20)
         .Build();
 
-    /// <summary>Gets the string form of a base URI.</summary>
-    /// <param name="baseUri">The base URI, <see langword="null"/> for none.</param>
-    /// <returns>The text of an absolute URI, otherwise <see langword="null"/>.</returns>
-    internal static string? Text(Uri? baseUri) => baseUri is { IsAbsoluteUri: true } ? baseUri.OriginalString : null;
-
     /// <summary>Resolves a reference.</summary>
     /// <param name="reference">The reference as written.</param>
     /// <param name="baseUri">The base URI, <see langword="null"/> for none.</param>

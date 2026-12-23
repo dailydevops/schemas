@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Strings;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -26,7 +27,7 @@ internal sealed class CompareFunction : TextFunction, ICollationAware
     /// <param name="registry">The collations a collation argument can name.</param>
     /// <param name="staticBaseUri">The static base URI against which a relative collation URI is resolved, <see langword="null"/> for none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="registry"/> is <see langword="null"/>.</exception>
-    public CompareFunction(CollationRegistry registry, Uri? staticBaseUri)
+    public CompareFunction(CollationRegistry registry, StaticBase staticBaseUri)
         : base("compare", 2, 3, [OptionalString, OptionalString, OneString])
     {
         ArgumentNullException.ThrowIfNull(registry);

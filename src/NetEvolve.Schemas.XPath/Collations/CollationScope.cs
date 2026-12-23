@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -13,7 +14,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 internal sealed class CollationScope
 {
     private readonly CollationRegistry _registry;
-    private readonly Uri? _staticBaseUri;
+    private readonly StaticBase _staticBaseUri;
     private readonly XPathCollation _default;
 
     /// <summary>Initializes a new instance of the <see cref="CollationScope"/> class.</summary>
@@ -21,7 +22,7 @@ internal sealed class CollationScope
     /// <param name="staticBaseUri">The static base URI against which a relative collation URI is resolved, <see langword="null"/> for none.</param>
     /// <param name="defaultCollation">The default collation, <see langword="null"/> for the codepoint collation.</param>
     /// <exception cref="ArgumentNullException"><paramref name="registry"/> is <see langword="null"/>.</exception>
-    public CollationScope(CollationRegistry registry, Uri? staticBaseUri, XPathCollation? defaultCollation = null)
+    public CollationScope(CollationRegistry registry, StaticBase staticBaseUri, XPathCollation? defaultCollation = null)
     {
         ArgumentNullException.ThrowIfNull(registry);
 

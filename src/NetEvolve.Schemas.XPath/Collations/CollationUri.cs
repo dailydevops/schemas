@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
 using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>
 /// Tells an absolute collation URI from a relative one and resolves a relative one against the static base URI. Absoluteness is the
@@ -46,21 +47,17 @@ internal static class CollationUri
     /// <param name="absolute">The absolute URI.</param>
     /// <returns><see langword="false"/> when there is no absolute base URI or the reference cannot be resolved.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="reference"/> is <see langword="null"/>.</exception>
-    public static bool TryResolve(string reference, Uri? staticBaseUri, out string absolute)
+    public static bool TryResolve(string reference, StaticBase staticBaseUri, out string absolute)
     {
         ArgumentNullException.ThrowIfNull(reference);
 
         absolute = string.Empty;
-        if (staticBaseUri is null || !staticBaseUri.IsAbsoluteUri)
+        if (staticBaseUri.CollationText is not { } baseText)
         {
             return false;
         }
 
-        // RFC 3986, not Uri.TryCreate, whose result depends on the runtime; an implicit file path does not start with its scheme as written (a drive letter is not one).
-        var written = staticBaseUri.OriginalString;
-        var baseText = written.StartsWith(staticBaseUri.Scheme + ":", StringComparison.OrdinalIgnoreCase)
-            ? written
-            : staticBaseUri.AbsoluteUri;
+        // RFC 3986, not Uri.TryCreate, whose result depends on the runtime.
         if (UriReference.Resolve(reference, baseText).Uri is not { } resolved)
         {
             return false;

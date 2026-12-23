@@ -3,8 +3,10 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Loading;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Loading.XInclude;
 using NetEvolve.Schemas.Schematron.Model;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.Loading.Inclusion;
 using NetEvolve.Schemas.Schematron.Xslt.Embedding;
@@ -37,6 +39,19 @@ public class LongSystemIdentifierTests
         var document = XmlDocumentLoader.Load(xml.AsSpan()).Document;
         var ok = resolver.TryResolve(document, LongId, new FakeProblemSink(), CancellationToken.None, out var result);
         return ok ? result : throw new InvalidOperationException("The resolution must succeed.");
+    }
+
+    [Test]
+    public async Task QueryBinding_StaticContext_KeepsTheSchemaBaseUri()
+    {
+        var scope = new QueryStaticScope([], [], LongId, SchematronEdition.Iso2016);
+        var statics = XPathQueryBinding.CreateStaticContext(scope, xpath10Compatibility: false);
+        using var context = new XPathEvaluationContext();
+
+        var result = XPathExpression.Compile("string(static-base-uri())", statics).Evaluate(context);
+
+        _ = result[0].TryGetString(out var text);
+        await Assert.That(text).IsEqualTo(LongId);
     }
 
     [Test]

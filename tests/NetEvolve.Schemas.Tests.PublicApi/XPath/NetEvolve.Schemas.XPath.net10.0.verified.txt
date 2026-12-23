@@ -310,6 +310,8 @@ namespace NetEvolve.Schemas.XPath.Context
         {
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext Build() { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithBaseUri(System.Uri? uri) { }
+            [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
+            public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithBaseUri(string? uri) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithCollation(NetEvolve.Schemas.XPath.Api.XPathCollation collation) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithDefaultCollation(string uri) { }
             public NetEvolve.Schemas.XPath.Context.XPathStaticContext.Builder WithDefaultElementNamespace(string? namespaceName) { }

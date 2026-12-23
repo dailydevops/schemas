@@ -154,9 +154,11 @@ internal sealed class XPathQueryBinding : IFunctionHostBinding, ICollationBindin
             }
         }
 
-        if (UriReference.BaseOf(scope.BaseUri) is { } baseUri)
+        if (UriReference.AbsoluteOrNull(scope.BaseUri) is { } baseUri)
         {
+#pragma warning disable CA2234 // As text on purpose: System.Uri limits the length on some runtimes (#1985).
             _ = builder.WithBaseUri(baseUri);
+#pragma warning restore CA2234
         }
 
         if (scope.DefaultElementNamespace is not null)

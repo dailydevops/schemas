@@ -2,6 +2,8 @@ namespace NetEvolve.Schemas.XPath.Context;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
@@ -34,6 +36,7 @@ public sealed class XPathStaticContext
         Version = builder.Version;
         XPath10Compatibility = builder.Compatibility;
         BaseUri = builder.BaseUri;
+        StaticBase = builder.StaticBase;
         DefaultElementNamespace = builder.DefaultElementNamespace;
         MaxRecursionDepth = builder.MaxRecursionDepth ?? DefaultMaxRecursionDepth;
         HasRecursionDepth = builder.MaxRecursionDepth is not null;
@@ -49,7 +52,7 @@ public sealed class XPathStaticContext
         // Resolved here, so the order of WithDefaultCollation, WithCollation, and WithBaseUri does not matter; an unknown URI is FOCH0002.
         DefaultCollation = _defaultCollationSource is null
             ? CodepointCollation.Instance
-            : _collations.Resolve(_defaultCollationSource, BaseUri);
+            : _collations.Resolve(_defaultCollationSource, StaticBase);
     }
 
     /// <summary>Gets the default static context: XPath 2.0, no compatibility mode, no host function.</summary>
@@ -77,7 +80,13 @@ public sealed class XPathStaticContext
     public bool XPath10Compatibility { get; }
 
     /// <summary>Gets the base URI, <see langword="null"/> when there is none.</summary>
+    /// <remarks>
+    /// A base given as text that <see cref="Uri"/> cannot hold on this runtime (on some, one beyond its length limit) gives
+    /// <see langword="null"/> here; the expressions still resolve against it.
+    /// </remarks>
     public Uri? BaseUri { get; }
+
+    internal StaticBase StaticBase { get; }
 
     /// <summary>Gets the default element namespace, <see langword="null"/> for none.</summary>
     public string? DefaultElementNamespace { get; }
@@ -108,7 +117,7 @@ public sealed class XPathStaticContext
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
 #pragma warning disable CA1054 // The collation URI is a string of the specification, which may be relative.
     public bool TryGetCollation(string uri, out XPathCollation? collation) =>
-        _collations.TryResolve(uri, BaseUri, out collation);
+        _collations.TryResolve(uri, StaticBase, out collation);
 #pragma warning restore CA1054
 
     /// <summary>Creates a builder that starts from this context.</summary>
@@ -200,6 +209,7 @@ public sealed class XPathStaticContext
             Version = source.Version;
             Compatibility = source.XPath10Compatibility;
             BaseUri = source.BaseUri;
+            StaticBase = source.StaticBase;
             DefaultElementNamespace = source.DefaultElementNamespace;
             MaxRecursionDepth = source.HasRecursionDepth ? source.MaxRecursionDepth : null;
             Namespaces = new Dictionary<string, string>(source._namespaces, StringComparer.Ordinal);
@@ -217,6 +227,8 @@ public sealed class XPathStaticContext
         internal bool Compatibility { get; private set; }
 
         internal Uri? BaseUri { get; private set; }
+
+        internal StaticBase StaticBase { get; private set; }
 
         internal string? DefaultElementNamespace { get; private set; }
 
@@ -262,6 +274,19 @@ public sealed class XPathStaticContext
         public Builder WithBaseUri(Uri? uri)
         {
             BaseUri = uri;
+            StaticBase = uri;
+            return this;
+        }
+
+        /// <summary>Sets the base URI from its text, which <see cref="Uri"/> and its length limit do not restrict.</summary>
+        /// <param name="uri">The base URI, <see langword="null"/> for none; one without a scheme counts as none for the expressions.</param>
+        /// <returns>This builder.</returns>
+        /// <remarks>A literal <see langword="null"/> argument binds to <see cref="WithBaseUri(Uri?)"/>.</remarks>
+        [OverloadResolutionPriority(-1)]
+        public Builder WithBaseUri(string? uri)
+        {
+            BaseUri = XmlDocumentTree.ViewOf(uri);
+            StaticBase = StaticBase.Of(uri);
             return this;
         }
 
