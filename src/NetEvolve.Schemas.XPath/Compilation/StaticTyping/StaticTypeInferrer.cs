@@ -120,6 +120,17 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     }
 
     /// <inheritdoc />
+    public override StaticType? VisitStringTemplateExpression(StringTemplateExpression node)
+    {
+        foreach (var part in node.Parts)
+        {
+            _ = Infer(part);
+        }
+
+        return One(XdmTypeId.XsString);
+    }
+
+    /// <inheritdoc />
     public override StaticType? VisitInstanceOfExpression(InstanceOfExpression node)
     {
         _ = Infer(node.Operand);

@@ -41,6 +41,7 @@ internal static class Flow30Lowerings
             static (node, context) => new OtherwiseNode(context.Lower(node.Left), context.Lower(node.Right))
         );
         registry.Register<StringConcatExpression>(static (node, context) => LowerConcat(node, context));
+        registry.Register<StringTemplateExpression>(static (node, context) => LowerTemplate(node, context));
     }
 
     private static LetNode LowerLet(LetExpression node, LoweringContext context)
@@ -55,6 +56,26 @@ internal static class Flow30Lowerings
                 ? context.Lower(node.Return)
                 : context.Lower(new LetExpression(node.Location, Tail(node.Bindings), node.Return));
         return new LetNode(name, source, body, type, binding.Location);
+    }
+
+    private static StringTemplateNode LowerTemplate(StringTemplateExpression node, LoweringContext context)
+    {
+        var fixedText = new string?[node.Parts.Count];
+        var variable = new ExecutableNode?[node.Parts.Count];
+        for (var i = 0; i < variable.Length; i++)
+        {
+            // A string literal expands to its own text, so it needs no atomization and no node.
+            if (node.Parts[i] is StringLiteral literal)
+            {
+                fixedText[i] = literal.Value;
+            }
+            else
+            {
+                variable[i] = context.Lower(node.Parts[i]);
+            }
+        }
+
+        return new StringTemplateNode(fixedText, variable, node.Location);
     }
 
     private static StringConcatNode LowerConcat(StringConcatExpression node, LoweringContext context)

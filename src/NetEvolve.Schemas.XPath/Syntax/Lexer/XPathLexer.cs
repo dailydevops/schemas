@@ -47,7 +47,13 @@ internal ref struct XPathLexer
     /// <param name="text">The expression; it must outlive the lexer.</param>
     /// <param name="version">The language version; the terminals of XPath 3.0 are recognized from <see cref="XPathVersion.V30"/> on.</param>
     /// <param name="startOffset">The offset in <paramref name="text"/> where lexing starts, for a host that switches the lexer mode.</param>
-    public XPathLexer(ReadOnlySpan<char> text, XPathVersion version = XPathVersion.V20, int startOffset = 0)
+    /// <param name="afterOperand">Whether the text before <paramref name="startOffset"/> ended an operand, so that a reserved word is an operator.</param>
+    public XPathLexer(
+        ReadOnlySpan<char> text,
+        XPathVersion version = XPathVersion.V20,
+        int startOffset = 0,
+        bool afterOperand = false
+    )
     {
         _text = text;
         _v30 = version >= XPathVersion.V30;
@@ -56,7 +62,7 @@ internal ref struct XPathLexer
         _position = startOffset;
         _depth = 0;
         _typeDepth = 0;
-        _afterOperand = false;
+        _afterOperand = afterOperand;
         _expectOfOrAs = false;
         _inType = false;
         _failed = false;
@@ -428,6 +434,9 @@ internal ref struct XPathLexer
                 return Emit(XPathTokenKind.Bang, start, 1, false);
             case '#' when _v30:
                 return Emit(XPathTokenKind.Hash, start, 1, false);
+            case '`' when _v40:
+                // The parser reads the template: its fixed parts are not tokens of the expression language.
+                return Emit(XPathTokenKind.Backtick, start, 1, false);
             case '{' when _v30:
                 // A sequence type never contains a brace, so this ends the return type of an inline function.
                 _inType = false;

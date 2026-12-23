@@ -136,6 +136,9 @@ internal enum XPathTokenKind
     /// <summary>Keyword <c>otherwise</c> (XPath 4.0).</summary>
     Otherwise,
 
+    /// <summary>The opening back-tick of a string template (XPath 4.0); the parser reads the template up to the closing back-tick.</summary>
+    Backtick,
+
     /// <summary>Keyword <c>div</c>.</summary>
     Div,
 
