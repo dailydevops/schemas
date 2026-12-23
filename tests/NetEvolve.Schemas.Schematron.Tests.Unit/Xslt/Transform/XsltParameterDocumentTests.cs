@@ -326,6 +326,47 @@ public class XsltParameterDocumentTests
         public void Add(in SchematronProblem problem) => items.Add(problem);
     }
 
+    [Test]
+    public async Task ParameterDocument_SkipsWhatIsNoParameterItReads()
+    {
+        var main = Sheet("<xsl:output parameter-document=\"params.xml\"/>", content: "<out><c>a-b</c></out>");
+        var document =
+            "<!-- leading -->"
+            + Parameters(
+                "<?pi x?><other/><x:y xmlns:x=\"urn:x\"/><output:unknown value=\"x\"/>"
+                    + "<output:method value=\"xml\"/><output:indent value=\" no \"/>"
+                    + "<output:omit-xml-declaration value=\"1\"/><output:item-separator value=\" \"/>"
+                    + "<output:standalone value=\"omit\"/><output:doctype-public value=\"-//p\"/>"
+                    + "<output:doctype-system value=\"s.dtd\"/><output:suppress-indentation value=\"c\"/>"
+                    + "<output:cdata-section-elements value=\"\"/>"
+                    + "<output:use-character-maps><!-- c --><other/><output:other/>"
+                    + "<output:character-map map-string=\"x\"/><output:character-map character=\"b\"/>"
+                    + "</output:use-character-maps>"
+            );
+
+        await Assert
+            .That(Run(main, ("http://test.invalid/sub/params.xml", document)))
+            .IsEqualTo("<!DOCTYPE out PUBLIC \"-//p\" \"s.dtd\"><out><c>a-b</c></out>");
+    }
+
+    [Test]
+    public async Task ParameterDocument_IsMergedWithTheListsAndMapsOfTheDeclaration()
+    {
+        var main = Sheet(
+            "<xsl:character-map name=\"m\"><xsl:output-character character=\"a\" string=\"(a)\"/></xsl:character-map>"
+                + "<xsl:output parameter-document=\"params.xml\" use-character-maps=\"m\" cdata-section-elements=\"d\"/>",
+            content: "<out><c>a-b</c><d>a-b</d></out>"
+        );
+        var document = Parameters(
+            "<output:omit-xml-declaration value=\"yes\"/><output:cdata-section-elements value=\"c\"/>"
+                + "<output:use-character-maps><output:character-map character=\"-\" map-string=\"(h)\"/></output:use-character-maps>"
+        );
+
+        await Assert
+            .That(Run(main, ("http://test.invalid/sub/params.xml", document)))
+            .IsEqualTo("<out><c><![CDATA[(a)(h)b]]></c><d><![CDATA[(a)(h)b]]></d></out>");
+    }
+
     private sealed class Adapter(IResourceResolver inner) : IXPathResourceResolver
     {
         public ResourceResult Resolve(in ResourceRequest request, CancellationToken cancellationToken) =>
