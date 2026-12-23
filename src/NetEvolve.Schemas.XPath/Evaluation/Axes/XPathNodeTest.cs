@@ -229,7 +229,8 @@ internal readonly struct XPathNodeTest
             NameTestKind.AnyNamespace => (name.LocalName, null),
             NameTestKind.AnyLocalName => (
                 null,
-                Resolve(name.Prefix, context, useDefaultElementNamespace: false, name.Location)
+                CheckBraced(name.NamespaceUri, name.Location)
+                    ?? Resolve(name.Prefix, context, useDefaultElementNamespace: false, name.Location)
             ),
             _ => (
                 name.LocalName,

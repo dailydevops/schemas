@@ -10,7 +10,7 @@ internal sealed class NameTest : NodeTest
     /// <param name="kind">Gets the kind.</param>
     /// <param name="prefix">Gets the prefix; set for a QName that has one and for <c>prefix:*</c>, <see langword="null"/> otherwise.</param>
     /// <param name="localName">Gets the local name; set for a QName and for <c>*:local</c>, <see langword="null"/> otherwise.</param>
-    /// <param name="namespaceUri">Gets the namespace URI of a <c>Q{uri}local</c> name, otherwise <see langword="null"/>.</param>
+    /// <param name="namespaceUri">Gets the namespace URI of a <c>Q{uri}local</c> name or a <c>Q{uri}*</c> wildcard, otherwise <see langword="null"/>.</param>
     public NameTest(
         SourceSpan location,
         NameTestKind kind,
@@ -35,7 +35,7 @@ internal sealed class NameTest : NodeTest
     /// <summary>Gets the local name; set for a QName and for <c>*:local</c>, <see langword="null"/> otherwise.</summary>
     public string? LocalName { get; }
 
-    /// <summary>Gets the namespace URI of a <c>Q{uri}local</c> name, otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the namespace URI of a <c>Q{uri}local</c> name or a <c>Q{uri}*</c> wildcard, otherwise <see langword="null"/>.</summary>
     public string? NamespaceUri { get; }
 
     /// <inheritdoc />

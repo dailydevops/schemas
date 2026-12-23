@@ -80,6 +80,7 @@ internal ref partial struct ExpressionParser
                 or XPathTokenKind.Wildcard
                 or XPathTokenKind.PrefixWildcard
                 or XPathTokenKind.LocalWildcard
+                or XPathTokenKind.BracedWildcard
                 or XPathTokenKind.Dollar
                 or XPathTokenKind.LeftParen
                 or XPathTokenKind.Dot
@@ -128,7 +129,10 @@ internal ref partial struct ExpressionParser
 
                 var test = ParseNodeTest();
                 return CreateAxisStep(start, DefaultAxis(test), test);
-            case XPathTokenKind.Wildcard or XPathTokenKind.PrefixWildcard or XPathTokenKind.LocalWildcard:
+            case XPathTokenKind.Wildcard
+            or XPathTokenKind.PrefixWildcard
+            or XPathTokenKind.LocalWildcard
+            or XPathTokenKind.BracedWildcard:
                 return CreateAxisStep(start, Axis.Child, ParseNodeTest());
             default:
                 return ParseFilter(start, ParsePrimaryCore());
@@ -194,6 +198,16 @@ internal ref partial struct ExpressionParser
                     NameTestKind.AnyNamespace,
                     null,
                     NameCache.Intern(_text.Slice(token.Span.Offset + 2, token.Span.Length - 2))
+                );
+            case XPathTokenKind.BracedWildcard:
+                _ = Advance();
+                var braced = TextOf(token);
+                return new NameTest(
+                    token.Span,
+                    NameTestKind.AnyLocalName,
+                    null,
+                    null,
+                    NormalizeBracedUri(braced.Slice(2, braced.Length - 4))
                 );
             case XPathTokenKind.Name or XPathTokenKind.QName or XPathTokenKind.BracedName:
                 if (PeekKind() == XPathTokenKind.LeftParen && IsKindTestName(token))

@@ -238,6 +238,9 @@ internal enum XPathTokenKind
     /// <summary>An EQName in the form <c>Q{uri}local</c>; the token covers the whole name (XPath 3.0 and later).</summary>
     BracedName,
 
+    /// <summary>A wildcard in the form <c>Q{uri}*</c>; the token covers the braces and the star (XPath 3.0 and later).</summary>
+    BracedWildcard,
+
     /// <summary><c>=&gt;</c>, the arrow operator (XPath 3.1).</summary>
     Arrow,
 
