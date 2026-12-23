@@ -59,6 +59,10 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitInstanceOfExpression(InstanceOfExpression node) { }
 
+    /// <summary>Visits a <see cref="CoerceExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitCoerceExpression(CoerceExpression node) { }
+
     /// <summary>Visits a <see cref="TreatExpression"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitTreatExpression(TreatExpression node) { }

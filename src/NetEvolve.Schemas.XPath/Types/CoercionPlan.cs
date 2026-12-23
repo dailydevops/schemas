@@ -1,0 +1,275 @@
+namespace NetEvolve.Schemas.XPath.Types;
+
+using System;
+using NetEvolve.Schemas.XPath.Context;
+using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Functions.Binding;
+using NetEvolve.Schemas.XPath.Limits;
+using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Xdm.Arrays;
+using NetEvolve.Schemas.XPath.Xdm.Maps;
+using NetEvolve.Schemas.XPath.Xdm.Nodes;
+using NetEvolve.Schemas.XPath.Xdm.Values;
+
+/// <summary>
+/// The coercion rules of XPath 4.0 for one required sequence type, bound against a static context: a value that is an instance is
+/// returned unchanged, an array, a map, or a simple record is converted member by member and entry by entry (recursively), and any other
+/// item type is converted by the function conversion rules (<see cref="FunctionConversion"/>).
+/// </summary>
+/// <remarks>
+/// Limitations: a labeled record type and a choice item type are not part of the syntax this package binds yet, so the rules for them
+/// are absent; the conversion of an atomic item is the one of <see cref="FunctionConversion"/>.
+/// </remarks>
+internal sealed class CoercionPlan
+{
+    private enum Shape
+    {
+        Plain,
+        Array,
+        Map,
+        Record,
+    }
+
+    private readonly Shape _shape;
+    private readonly SequenceTypeMatcher _matcher;
+    private readonly XPathParameterType _conversion;
+    private readonly Occurrence _occurrence;
+    private readonly CoercionPlan? _member;
+    private readonly XPathParameterType _key;
+    private readonly RecordField[]? _fields;
+
+    private CoercionPlan(
+        Shape shape,
+        SequenceTypeMatcher matcher,
+        XPathParameterType conversion,
+        Occurrence occurrence,
+        CoercionPlan? member = null,
+        XPathParameterType key = default,
+        RecordField[]? fields = null
+    )
+    {
+        _shape = shape;
+        _matcher = matcher;
+        _conversion = conversion;
+        _occurrence = occurrence;
+        _member = member;
+        _key = key;
+        _fields = fields;
+    }
+
+    /// <summary>Binds a sequence type.</summary>
+    /// <param name="syntax">The syntax of the required type.</param>
+    /// <param name="context">The static context that resolves prefixes and the default namespace.</param>
+    /// <returns>The plan.</returns>
+    /// <exception cref="XPathException">A prefix is not bound (XPST0081), a type name is not a built-in type (XPST0051), or a schema declaration is named (XPST0008).</exception>
+    public static CoercionPlan Create(SequenceType syntax, XPathStaticContext context)
+    {
+        ArgumentNullException.ThrowIfNull(syntax);
+        ArgumentNullException.ThrowIfNull(context);
+
+        var matcher = SequenceTypeMatcher.Create(syntax, context);
+        var conversion = XPathParameterType.FromSequenceType(syntax, context);
+        var item = syntax.ItemType;
+        while (item is ParenthesizedItemType parenthesized)
+        {
+            item = parenthesized.Inner;
+        }
+
+        switch (item)
+        {
+            case TypedArrayTest array:
+                return new(
+                    Shape.Array,
+                    matcher,
+                    conversion,
+                    syntax.Occurrence,
+                    member: Create(array.MemberType, context)
+                );
+            case TypedMapTest map:
+                return new(
+                    Shape.Map,
+                    matcher,
+                    conversion,
+                    syntax.Occurrence,
+                    member: Create(map.ValueType, context),
+                    key: XPathParameterType.FromSequenceType(
+                        new SequenceType(map.KeyType.Location, map.KeyType, Occurrence.ExactlyOne),
+                        context
+                    )
+                );
+            case TypedRecordTest record:
+                var fields = new RecordField[record.Fields.Count];
+                for (var i = 0; i < fields.Length; i++)
+                {
+                    var field = record.Fields[i];
+                    fields[i] = new(field.Name, field.Type is null ? null : Create(field.Type, context));
+                }
+
+                return new(Shape.Record, matcher, conversion, syntax.Occurrence, fields: fields);
+            default:
+                return new(Shape.Plain, matcher, conversion, syntax.Occurrence);
+        }
+    }
+
+    /// <summary>Converts a value to the required type.</summary>
+    /// <param name="value">The supplied value.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <param name="limits">The limits that bound the nesting of arrays to atomize.</param>
+    /// <returns>The value itself when it is an instance of the required type, else the converted value.</returns>
+    /// <exception cref="XPathException">The value cannot be converted (XPTY0004, or the casting error of an untyped value).</exception>
+    public XdmSequence Coerce(in XdmSequence value, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    {
+        // Coercion is idempotent: an instance of the required type is returned unchanged.
+        if (_matcher.Matches(value, annotations))
+        {
+            return value;
+        }
+
+        if (_shape == Shape.Plain)
+        {
+            return FunctionConversion.Convert(value, _conversion, annotations, limits);
+        }
+
+        var count = value.Count;
+        if (
+            _occurrence switch
+            {
+                Occurrence.ExactlyOne => count != 1,
+                Occurrence.ZeroOrOne => count > 1,
+                Occurrence.OneOrMore => count < 1,
+                _ => false,
+            }
+        )
+        {
+            throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+        }
+
+        var items = new XdmItem[count];
+        for (var i = 0; i < count; i++)
+        {
+            items[i] = CoerceItem(value[i], annotations, limits);
+        }
+
+        return XdmSequence.FromOwnedArray(items);
+    }
+
+    private XdmItem CoerceItem(in XdmItem item, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    {
+        if (_shape == Shape.Array && XdmArray.TryGet(in item, out var array))
+        {
+            var members = new XdmSequence[array!.Size];
+            for (var i = 0; i < members.Length; i++)
+            {
+                members[i] = _member!.Coerce(array[i], annotations, limits);
+            }
+
+            return XdmArray.Create(members).ToItem();
+        }
+
+        if (item.TryGetFunction(out var function) && function is XdmMap map)
+        {
+            if (_shape == Shape.Map)
+            {
+                return CoerceMap(map, annotations, limits).ToSequence()[0];
+            }
+
+            if (_shape == Shape.Record)
+            {
+                return CoerceRecord(map, annotations, limits).ToSequence()[0];
+            }
+        }
+
+        throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+    }
+
+    // Each key is converted to the key type, each value to the value type, the order is kept; two keys that become equal are an error.
+    private XdmMap CoerceMap(XdmMap map, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    {
+        var result = XdmMap.Empty;
+        foreach (var entry in map.Entries())
+        {
+            var converted = FunctionConversion.Convert(XdmSequence.Create(entry.Key), _key, annotations, limits);
+            var key = converted[0];
+            if (result.TryGetEntry(in key, out _))
+            {
+                throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            }
+
+            result = result.Put(in key, _member!.Coerce(entry.Value, annotations, limits));
+        }
+
+        return result;
+    }
+
+    // An entry that names no field is an error; the entries keep their order, followed by an empty value for each missing field.
+    private XdmMap CoerceRecord(XdmMap map, IXdmTypeAnnotationSource annotations, XPathLimits? limits)
+    {
+        var fields = _fields!;
+        var result = XdmMap.Empty;
+        var matched = 0;
+        foreach (var entry in map.Entries())
+        {
+            var field = FieldOf(entry.Key) ?? throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+            matched++;
+            var key = field.Key;
+            result = result.Put(
+                in key,
+                field.Value is null ? entry.Value : field.Value.Coerce(entry.Value, annotations, limits)
+            );
+        }
+
+        if (matched < fields.Length)
+        {
+            foreach (var field in fields)
+            {
+                var key = field.Key;
+                if (result.TryGetEntry(in key, out _))
+                {
+                    continue;
+                }
+
+                result = result.Put(
+                    in key,
+                    field.Value is null ? XdmSequence.Empty : field.Value.Coerce(XdmSequence.Empty, annotations, limits)
+                );
+            }
+        }
+
+        return result;
+    }
+
+    // Only a key that is an xs:string names a field.
+    private RecordField? FieldOf(in XdmItem key)
+    {
+        if (!XdmTypes.IsDerivedFrom(key.TypeId, XdmTypeId.XsString) || !key.TryGetString(out var text))
+        {
+            return null;
+        }
+
+        foreach (var field in _fields!)
+        {
+            if (string.Equals(field.Name, text, StringComparison.Ordinal))
+            {
+                return field;
+            }
+        }
+
+        return null;
+    }
+
+    private sealed class RecordField
+    {
+        public RecordField(string name, CoercionPlan? value)
+        {
+            Name = name;
+            Value = value;
+            Key = XdmItem.FromString(name);
+        }
+
+        public string Name { get; }
+
+        public CoercionPlan? Value { get; }
+
+        public XdmItem Key { get; }
+    }
+}

@@ -178,6 +178,9 @@ internal enum XPathTokenKind
     /// <summary>Keyword <c>treat</c>.</summary>
     Treat,
 
+    /// <summary>Keyword <c>coerce</c> (XPath 4.0).</summary>
+    Coerce,
+
     /// <summary>Keyword <c>castable</c>.</summary>
     Castable,
 

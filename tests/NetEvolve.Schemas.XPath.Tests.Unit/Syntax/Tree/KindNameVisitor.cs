@@ -33,6 +33,8 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitInstanceOfExpression(InstanceOfExpression node) => nameof(InstanceOfExpression);
 
+    public override string? VisitCoerceExpression(CoerceExpression node) => nameof(CoerceExpression);
+
     public override string? VisitTreatExpression(TreatExpression node) => nameof(TreatExpression);
 
     public override string? VisitCastableExpression(CastableExpression node) => nameof(CastableExpression);

@@ -144,6 +144,7 @@ internal sealed class TreeFactory
             InstanceOf(),
             Make(s => new TreatExpression(s, Var("x"), SeqType(null))),
             Treat(),
+            Make(s => new CoerceExpression(s, Var("x"), SeqType(Item(), Occurrence.OneOrMore))),
             Castable(),
             Cast(),
             Unary(UnaryOperator.Minus),

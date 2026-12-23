@@ -74,6 +74,11 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitInstanceOfExpression(InstanceOfExpression node) => default;
 
+    /// <summary>Visits a <see cref="CoerceExpression"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitCoerceExpression(CoerceExpression node) => default;
+
     /// <summary>Visits a <see cref="TreatExpression"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>

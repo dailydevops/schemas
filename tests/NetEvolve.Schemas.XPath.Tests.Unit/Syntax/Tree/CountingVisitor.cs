@@ -46,6 +46,8 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitInstanceOfExpression(InstanceOfExpression node) => Count(node);
 
+    public override void VisitCoerceExpression(CoerceExpression node) => Count(node);
+
     public override void VisitTreatExpression(TreatExpression node) => Count(node);
 
     public override void VisitCastableExpression(CastableExpression node) => Count(node);
