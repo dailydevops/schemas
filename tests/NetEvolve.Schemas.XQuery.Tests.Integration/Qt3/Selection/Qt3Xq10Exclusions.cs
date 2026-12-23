@@ -1,0 +1,64 @@
+namespace NetEvolve.Schemas.XQuery.Tests.Integration.Qt3.Selection;
+
+/// <summary>
+/// The exclusion list of the XQuery 1.0 selection. The first group is decision D5 of #2292; the second group repeats the host limits of the XPath
+/// runner (outside D5). Update, Scripting and Full Text match no case of the pinned suite today, because the catalog has no such feature value and
+/// its test sets are not XQuery 1.0 sets; the entries keep the decision visible and catch a re-pin that adds them.
+/// </summary>
+internal static class Qt3Xq10Exclusions
+{
+    private const string D5 = "D5";
+    private const string XPathRunner = "rule of the XPath runner";
+
+    public static IReadOnlyList<Qt3Xq10Rule> Entries { get; } =
+    [
+        new("feature", "XQUpdate", "the XQuery Update Facility is not implemented", D5),
+        new("feature", "Scripting", "the XQuery Scripting Extension is not implemented", D5),
+        new("feature", "FullText", "XQuery Full Text is not implemented", D5),
+        new("feature", "schemaImport", "schema-aware processing; validate and import schema are rejected", D5),
+        new("feature", "schemaValidation", "schema-aware processing; validate and import schema are rejected", D5),
+        new("feature", "typedData", "schema-aware processing; typed data needs schema types", D5),
+        new("feature", "schema-location-hint", "schema-aware processing; import schema is rejected", D5),
+        new("feature", "staticTyping", "static typing is not implemented", D5),
+        new("feature", "serialization", "serialization of the result is out of scope", D5),
+        new("assertion", "serialization-matches", "serialization assertions: the result is not serialized", D5),
+        new("assertion", "assert-serialization-error", "serialization assertions: the result is not serialized", D5),
+        new("query", "fn:collection", "fn:collection and fn:uri-collection are out of scope", D5),
+        new("feature", "non_empty_sequence_collection", "fn:collection and fn:uri-collection are out of scope", D5),
+        new("feature", "collection-stability", "fn:collection and fn:uri-collection are out of scope", D5),
+        new("feature", "directory-as-collection-uri", "fn:collection and fn:uri-collection are out of scope", D5),
+        new(
+            "module",
+            "module files",
+            "the case needs module files from the file system; module resolution is deny-by-default",
+            D5
+        ),
+        new("feature", "namespace-axis", "the namespace axis is not implemented", XPathRunner),
+        new(
+            "feature",
+            "non_unicode_codepoint_collation",
+            "a host collation of the test catalog other than the codepoint collation",
+            XPathRunner
+        ),
+        new("xml-version", "1.1", "an XML 1.1 case; the documents of the runner are XML 1.0", XPathRunner),
+        new("xsd-version", "1.1", "an XSD 1.1 case; the library targets XSD 1.0", XPathRunner),
+        new(
+            "unicode-normalization-form",
+            "FULLY-NORMALIZED",
+            "an implementation without the fully-normalized form of fn:normalize-unicode",
+            XPathRunner
+        ),
+    ];
+
+    public static Qt3Xq10Rule Find(string kind, string match) =>
+        Entries.First(e =>
+            string.Equals(e.Kind, kind, StringComparison.Ordinal)
+            && string.Equals(e.Match, match, StringComparison.OrdinalIgnoreCase)
+        );
+
+    public static Qt3Xq10Rule? TryFind(string kind, string match) =>
+        Entries.FirstOrDefault(e =>
+            string.Equals(e.Kind, kind, StringComparison.Ordinal)
+            && string.Equals(e.Match, match, StringComparison.OrdinalIgnoreCase)
+        );
+}

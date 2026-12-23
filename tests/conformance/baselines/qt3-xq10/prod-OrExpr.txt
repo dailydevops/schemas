@@ -1,0 +1,5 @@
+prod-OrExpr/cbcl-logical-and-002
+prod-OrExpr/cbcl-logical-and-003
+prod-OrExpr/cbcl-logical-or-001
+prod-OrExpr/cbcl-logical-or-002
+prod-OrExpr/cbcl-logical-or-003
