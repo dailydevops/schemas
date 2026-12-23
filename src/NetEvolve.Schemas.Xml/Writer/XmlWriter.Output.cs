@@ -82,7 +82,7 @@ public sealed partial class XmlWriter
         {
             if (index >= _symbolFlags.Length)
             {
-                GrowFlags(index + 1);
+                Grow(ref _symbolFlags, _symbolFlags.Length, index + 1);
             }
 
             _symbolFlags[index] |= flag;
@@ -111,19 +111,6 @@ public sealed partial class XmlWriter
         Remember(index, isXml ? XmlNamespaceFlag : OtherNamespaceFlag);
 
         return isXml;
-    }
-
-    private void GrowFlags(int required)
-    {
-        var old = _symbolFlags;
-        var grown = ArrayPool<byte>.Shared.Rent(Math.Max(old.Length * 2, required));
-        Array.Clear(grown, 0, grown.Length);
-        old.AsSpan().CopyTo(grown);
-        _symbolFlags = grown;
-        if (old.Length > 0)
-        {
-            ArrayPool<byte>.Shared.Return(old);
-        }
     }
 
     private void ValidateName(XmlName name, bool attribute = false)

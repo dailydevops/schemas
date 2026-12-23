@@ -231,7 +231,11 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
             throw Error(XmlErrorCodes.XML0012);
         }
 
-        ValidateName(name);
+        if (!TryGetTag(name, out _))
+        {
+            ValidateName(name);
+        }
+
         CloseTag();
         _rootSeen = true;
         _pending = name;
@@ -364,7 +368,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
         }
 
         CloseTag();
-        PutMarkup("</", Str(top.Prefix), Str(top.Local), ">");
+        PutEndTag(top);
     }
 
     /// <inheritdoc />
@@ -500,11 +504,10 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
         _adapter?.Dispose();
         _stream?.Dispose();
-        if (_symbolFlags.Length > 0)
-        {
-            ArrayPool<byte>.Shared.Return(_symbolFlags);
-            _symbolFlags = [];
-        }
+        Return(ref _symbolFlags);
+        Return(ref _tags);
+        Return(ref _markup);
+        _markupLength = 0;
     }
 
     private void Flush() => _adapter?.Flush();
@@ -540,7 +543,7 @@ public sealed partial class XmlWriter : IXmlSink, IDisposable
 
     private void WriteStartTag()
     {
-        PutMarkup("<", Str(_pending.Prefix), Str(_pending.Local), default);
+        PutOpenTag(_pending);
         var span = _chars.WrittenSpan;
         for (var pass = 0; pass < (_canonical ? 1 : 2); pass++)
         {
