@@ -40,6 +40,9 @@ internal static class Flow30Lowerings
         registry.Register<OtherwiseExpression>(
             static (node, context) => new OtherwiseNode(context.Lower(node.Left), context.Lower(node.Right))
         );
+        registry.Register<ButWithExpression>(
+            static (node, context) => new ButWithNode(context.Lower(node.Left), context.Lower(node.Right))
+        );
         registry.Register<StringConcatExpression>(static (node, context) => LowerConcat(node, context));
         registry.Register<StringTemplateExpression>(static (node, context) => LowerTemplate(node, context));
     }
