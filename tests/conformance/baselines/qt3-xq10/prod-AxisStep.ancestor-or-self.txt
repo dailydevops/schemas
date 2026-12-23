@@ -1,0 +1,10 @@
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-1
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-2
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-3
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-4
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-5
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-6
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-7
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-8
+prod-AxisStep.ancestor-or-self/K2-ancestor-or-selfAxis-9
+prod-AxisStep.ancestor-or-self/ancestorself-21

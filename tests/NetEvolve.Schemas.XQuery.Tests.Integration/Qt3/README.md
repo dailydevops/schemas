@@ -1,0 +1,37 @@
+# QT3 runner for XQuery 1.0
+
+Runs the XQuery 1.0 selection of the pinned QT3 suite (`tests/conformance/suites/qt3.json`) through the XQuery engine and compares it with
+the known-failure baselines in `tests/conformance/baselines/qt3-xq10/`.
+
+## Reuse
+
+The runner, the assertion checkers, and the environment reader of the XPath conformance work (`tests/NetEvolve.Schemas.XPath.Tests.Integration/Qt3`)
+are linked by name in the project file; no test class is linked, so nothing runs twice. The XQuery runner adds only the selection, the engine,
+the links, and the conformance tests.
+
+## Selection
+
+- A case is an XQuery 1.0 case when it carries a `spec` dependency and every `spec` dependency (test set and test case, combined with AND)
+  accepts `XQ10` or `XQ10+`. A case without a `spec` dependency, or for another language or version, is not applicable and is not counted.
+- `Selection/Qt3Xq10Exclusions.cs` lists the exclusions with a reason each: decision D5 of #2292 (Update, Scripting, Full Text, schema-aware
+  features, static typing, serialization, `fn:collection`, module cases that need files from the file system) and the host limits that the XPath
+  runner already excludes (namespace axis, a host collation, XML 1.1, XSD 1.1, a normalization form). An excluded case is reported as skipped,
+  with its reason.
+- Update, Scripting and Full Text match no case of the pinned suite today; the entries record the decision.
+
+## Baselines and links
+
+- `tests/conformance/baselines/qt3-xq10/<test set>.txt` lists the included cases that fail, one file per test set that has an included case.
+- `known-failure-links.tsv` links every entry to the open issue that fixes it (the language slice of #46, or a bug issue); a test fails when an
+  entry has no link or the issue is not in `known-open-issues.lst`. The test needs no network.
+- A slice that makes cases pass removes their ids from the baseline files and their lines from the links file; an unexpected pass fails the run.
+- Regenerate with the explicit test `Qt3Xq10BaselineRegenerationTests.Baseline_Regenerate`. It rewrites the files with the baseline writer and
+  fails when a case has no issue to link.
+
+## Rate
+
+The conformance tests (category `Conformance`, explicit) add one row to the job summary, `NetEvolve.Schemas.XQuery XQuery 1.0`: the passing and
+the applicable cases, the pending (baselined) cases, and the skipped (excluded) cases.
+
+Note: some cases expect a static error such as `XPST0003` and pass today only because the syntax is not implemented yet. They stay passes; a
+slice that implements the syntax makes them pass for the right reason or reports them.

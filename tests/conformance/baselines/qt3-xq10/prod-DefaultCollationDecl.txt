@@ -1,0 +1,7 @@
+prod-DefaultCollationDecl/K-CollationProlog-1
+prod-DefaultCollationDecl/K-CollationProlog-2
+prod-DefaultCollationDecl/K-CollationProlog-3
+prod-DefaultCollationDecl/K-CollationProlog-4
+prod-DefaultCollationDecl/K-CollationProlog-5
+prod-DefaultCollationDecl/defaultcolldecl-1
+prod-DefaultCollationDecl/defaultcolldecl-2

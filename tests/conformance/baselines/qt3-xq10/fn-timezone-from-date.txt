@@ -1,0 +1,6 @@
+fn-timezone-from-date/cbcl-timezone-from-date-002
+fn-timezone-from-date/cbcl-timezone-from-date-003
+fn-timezone-from-date/cbcl-timezone-from-date-004
+fn-timezone-from-date/cbcl-timezone-from-date-005
+fn-timezone-from-date/cbcl-timezone-from-date-006
+fn-timezone-from-date/cbcl-timezone-from-date-007

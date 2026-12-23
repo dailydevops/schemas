@@ -1,0 +1,5 @@
+fn-boolean/cbcl-boolean-001
+fn-boolean/cbcl-boolean-002
+fn-boolean/cbcl-boolean-003
+fn-boolean/cbcl-boolean-005
+fn-boolean/cbcl-boolean-006

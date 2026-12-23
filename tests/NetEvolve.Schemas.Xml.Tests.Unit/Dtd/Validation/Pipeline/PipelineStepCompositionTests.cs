@@ -1,7 +1,11 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Pipeline;
 
 using System;
+using System.IO;
 using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 using static NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Validation.Pipeline.PipelineHarness;
@@ -64,6 +68,56 @@ public class PipelineStepCompositionTests
 
         await Assert.That(actual.Issues.Issues.Count).IsGreaterThan(0);
         await Assert.That(Describe(actual)).IsEqualTo(Describe(expected));
+    }
+
+    // The steps see the facts of every attribute of a start tag: more attributes and longer values than a first buffer
+    // holds, namespace declarations, defaults, and values that the declared type collapsed.
+    [Test]
+    public async Task Validate_WithSteps_SeesTheAttributeFactsOfEveryStartTag()
+    {
+        var value = new string('v', 600);
+        var xml =
+            "<!DOCTYPE r [<!ELEMENT r (a*)><!ELEMENT a EMPTY><!ATTLIST r xmlns CDATA #IMPLIED>"
+            + "<!ATTLIST a t NMTOKENS #IMPLIED d CDATA 'def' l CDATA #IMPLIED a1 CDATA #IMPLIED a2 CDATA #IMPLIED>]>\n"
+            + $"<r xmlns='u'><a t='  x   y ' l='{value}' a1='1' a2='2' b1='3' b2='4' b3='5' b4='6' b5='7'/><a d='e'/></r>";
+        var step = new CapturingStep();
+
+        _ = Run(xml, step);
+
+        await Assert
+            .That(string.Join("\n", step.Elements))
+            .IsEqualTo(
+                "r@2:1 xmlns=u:Cdata\n"
+                    + $"a@2:14 t=x y:NmTokens~ l={value}:Cdata a1=1:Cdata a2=2:Cdata b1=3:- b2=4:- b3=5:- b4=6:- b5=7:- d=def:Cdata!\n"
+                    + "/a@2:14\n"
+                    + $"a@2:{value.Length + 85} d=e:Cdata\n"
+                    + $"/a@2:{value.Length + 85}\n"
+                    + $"/r@2:{value.Length + 95}"
+            );
+    }
+
+    // The values of a stream arrive in chunks; the messages still name the attribute and its value.
+    [Test]
+    public async Task ValidateAsync_WithValuesBeyondOneChunk_ReportsTheNamesAndValues(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var value = new string('v', 100_000);
+        var xml =
+            "<!DOCTYPE r [<!ELEMENT r EMPTY><!ATTLIST r a (x) #IMPLIED b CDATA #IMPLIED>]>"
+            + $"<r a='{value}' b='{value}' c='1'/>";
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+
+        var actual = await DtdValidatingPipeline.ValidateAsync(
+            stream,
+            documentUri: DocumentUri,
+            cancellationToken: cancellationToken
+        );
+
+        await Assert.That(Describe(actual)).IsEqualTo(Describe(Separate(xml)));
+        await Assert.That(actual.Issues.Issues.Count).IsEqualTo(2);
     }
 
     private static string Describe(DtdPipelineResult result) =>

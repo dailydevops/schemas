@@ -1,0 +1,3 @@
+app-Demos/RexParser
+app-Demos/currencysvg
+app-Demos/sudoku
