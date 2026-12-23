@@ -227,6 +227,148 @@ public class SerializeEncodingTests
         await Assert.That(Serialize(Root("<a/>"), parameters)).IsEqualTo("<a/>");
     }
 
+    [Test]
+    public async Task Encoding_UnrepresentableCharacterInCdata_ClosesTheSection(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            "<output:serialization-parameters xmlns:output=\"http://www.w3.org/2010/xslt-xquery-serialization\">"
+                + "<output:encoding value=\"US-ASCII\"/><output:cdata-section-elements value=\"a\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Serialize(Root("<a>x\u00e9y</a>"), parameters)).Contains("<![CDATA[x]]>&#xE9;<![CDATA[y]]>");
+    }
+
+    [Test]
+    public async Task Encoding_CharacterInProcessingInstruction_IsAnError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("encoding", XdmItem.FromString("US-ASCII")));
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", Root("<a><?p \u20ac?></a>"), parameters))
+            .IsEqualTo("SERE0008");
+    }
+
+    [Test]
+    public async Task Encoding_CharacterInElementName_IsAnError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("encoding", XdmItem.FromString("US-ASCII")));
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<\u00e9/>"), parameters)).IsEqualTo("SERE0008");
+    }
+
+    [Test]
+    public async Task Encoding_CommentAndProcessingInstruction_WithRepresentableText_AreKept(
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("encoding", XdmItem.FromString("US-ASCII")));
+
+        await Assert
+            .That(Serialize(Root("<a><!--c--><?p d?>\u00e9<![CDATA[x]]></a>"), parameters))
+            .IsEqualTo("<a><!--c--><?p d?>&#xE9;x</a>");
+    }
+
+    [Test]
+    [Arguments("html")]
+    [Arguments("xhtml")]
+    public async Task Encoding_Markup_Methods_WriteReferences(string method, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("method", XdmItem.FromString(method)), ("encoding", XdmItem.FromString("US-ASCII")));
+
+        await Assert.That(Serialize(Root("<p>\u00e9</p>"), parameters)).Contains("&#xE9;");
+    }
+
+    [Test]
+    [Arguments("json")]
+    [Arguments("adaptive")]
+    public async Task NormalizationForm_AppliesToJsonAndAdaptive(string method, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("method", XdmItem.FromString(method)), ("normalization-form", XdmItem.FromString("NFC")));
+
+        await Assert.That(Serialize(Delta3Harness.Str("e\u0301"), parameters)).Contains("\u00e9");
+    }
+
+    [Test]
+    public async Task NormalizationForm_UnpairedSurrogate_IsKept(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("method", XdmItem.FromString("text")), ("normalization-form", XdmItem.FromString("NFC")));
+
+        await Assert.That(Serialize(Delta3Harness.Str("a\uD800"), parameters)).IsEqualTo("a\uD800");
+    }
+
+    [Test]
+    public async Task Encoding_TextMethod_SurrogatePair_IsAnError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("method", XdmItem.FromString("text")), ("encoding", XdmItem.FromString("US-ASCII")));
+
+        await Assert
+            .That(Delta3Harness.ErrorOf("serialize", Delta3Harness.Str("\U0001F600"), parameters))
+            .IsEqualTo("SERE0008");
+    }
+
+    [Test]
+    [Arguments("encoding")]
+    [Arguments("normalization-form")]
+    [Arguments("byte-order-mark")]
+    public async Task Parameter_ElementWithoutValue_IsAnError(string name, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            "<output:serialization-parameters xmlns:output=\"http://www.w3.org/2010/xslt-xquery-serialization\">"
+                + $"<output:{name}/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Parameters_FromAnElement_NormalizationAndInvalidBom(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var normalized = Root(
+            "<output:serialization-parameters xmlns:output=\"http://www.w3.org/2010/xslt-xquery-serialization\">"
+                + "<output:normalization-form value=\"NFD\"/></output:serialization-parameters>"
+        );
+        var invalid = Root(
+            "<output:serialization-parameters xmlns:output=\"http://www.w3.org/2010/xslt-xquery-serialization\">"
+                + "<output:byte-order-mark value=\"maybe\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Serialize(Root("<a>\u00e9</a>"), normalized)).IsEqualTo("<a>e\u0301</a>");
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), invalid)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Parameters_EmptySequence_StandsForTheDefault(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var map = XdmMap
+            .Empty.Put(XdmItem.FromString("encoding"), XdmSequence.Empty)
+            .Put(XdmItem.FromString("normalization-form"), XdmSequence.Empty)
+            .Put(XdmItem.FromString("byte-order-mark"), XdmSequence.Empty);
+
+        await Assert.That(Serialize(Root("<a>\u00e9</a>"), map.ToSequence())).IsEqualTo("<a>\u00e9</a>");
+    }
+
     private static string Serialize(XdmSequence items, XdmSequence parameters)
     {
         _ = Delta3Harness.Call("serialize", items, parameters)[0].TryGetString(out var text);
