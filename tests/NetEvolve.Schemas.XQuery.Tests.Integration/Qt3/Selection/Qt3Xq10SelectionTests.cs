@@ -64,9 +64,7 @@ public class Qt3Xq10SelectionTests
     [Test]
     public async Task Select_SpecDependencyNotSatisfied_Negates()
     {
-        var selection = Select(
-            TestCase("absent", Dependency("spec", "XQ10", "false") + Dependency("spec", "XQ10+"))
-        );
+        var selection = Select(TestCase("absent", Dependency("spec", "XQ10", "false") + Dependency("spec", "XQ10+")));
 
         await Assert.That(selection.Cases.Selected).IsEmpty();
         await Assert.That(selection.NotApplicable).IsEqualTo(1);
@@ -103,10 +101,7 @@ public class Qt3Xq10SelectionTests
     public async Task Select_SetLevelFeature_ExcludesEveryCaseOfTheSet()
     {
         var selection = Select(
-            Dependency("spec", "XQ10+")
-                + Dependency("feature", "schemaImport")
-                + TestCase("a")
-                + TestCase("b")
+            Dependency("spec", "XQ10+") + Dependency("feature", "schemaImport") + TestCase("a") + TestCase("b")
         );
 
         await Assert.That(selection.Cases.Excluded.Select(e => e.CaseId)).IsEquivalentTo(["set/a", "set/b"]);
@@ -229,5 +224,7 @@ public class Qt3Xq10SelectionTests
     [Arguments("fn:collection")]
     [Arguments("module files")]
     public async Task Exclusions_EveryAreaOfDecisionD5_HasAnEntry(string area) =>
-        await Assert.That(Qt3Xq10Exclusions.Entries.Any(e => e.Reason.Contains(area, StringComparison.Ordinal))).IsTrue();
+        await Assert
+            .That(Qt3Xq10Exclusions.Entries.Any(e => e.Reason.Contains(area, StringComparison.Ordinal)))
+            .IsTrue();
 }

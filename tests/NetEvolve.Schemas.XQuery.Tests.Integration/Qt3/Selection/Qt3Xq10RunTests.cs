@@ -93,7 +93,10 @@ public class Qt3Xq10RunTests
     {
         using var temp = new TempDirectory();
         var selection = Qt3Xq10Selector.Select(
-            WriteSuite(temp, ("all-schema", Dependency("spec", "XQ10+") + Dependency("feature", "schemaImport") + TestCase("a")))
+            WriteSuite(
+                temp,
+                ("all-schema", Dependency("spec", "XQ10+") + Dependency("feature", "schemaImport") + TestCase("a"))
+            )
         );
 
         var result = Qt3Xq10Run.Execute(selection, Engine(), new Dictionary<string, KnownFailureBaseline>());

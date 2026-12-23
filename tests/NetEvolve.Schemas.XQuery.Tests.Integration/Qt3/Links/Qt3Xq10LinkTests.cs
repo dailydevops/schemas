@@ -10,9 +10,7 @@ public class Qt3Xq10LinkTests
     {
         cancellationToken.ThrowIfCancellationRequested();
         var ids = Qt3Xq10Suite.LoadBaselines().Values.SelectMany(baseline => baseline.Ids).ToList();
-        var links = Qt3Xq10Links.ParseLinks(
-            await File.ReadAllTextAsync(Qt3Xq10Links.LinksPath, cancellationToken)
-        );
+        var links = Qt3Xq10Links.ParseLinks(await File.ReadAllTextAsync(Qt3Xq10Links.LinksPath, cancellationToken));
         var open = Qt3Xq10Links.ParseIssues(
             await File.ReadAllTextAsync(Qt3Xq10Links.OpenIssuesPath, cancellationToken)
         );

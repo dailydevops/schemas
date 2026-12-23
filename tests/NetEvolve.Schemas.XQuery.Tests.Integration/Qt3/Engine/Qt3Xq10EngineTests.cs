@@ -54,9 +54,7 @@ public class Qt3Xq10EngineTests
 
     [Test]
     public async Task Evaluate_StaticError_IsTheErrorCodeOfTheSpecification() =>
-        await Assert
-            .That(Run("xquery version \"3.0\"; 1", "<error code=\"XQST0031\"/>"))
-            .IsEqualTo(CaseOutcome.Pass);
+        await Assert.That(Run("xquery version \"3.0\"; 1", "<error code=\"XQST0031\"/>")).IsEqualTo(CaseOutcome.Pass);
 
     [Test]
     public async Task Evaluate_UnsupportedSyntax_IsNeverAWildcardErrorPass() =>
