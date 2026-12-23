@@ -27,7 +27,9 @@ using NetEvolve.Schemas.Xml.Dtd.Model;
 /// <para>
 /// The sink is a class because the reader offers <see cref="IXmlAttributeInfoSink.AttributeInfo"/> only to a sink of a
 /// reference type; the inner sink may be a struct, which this sink keeps in a field and hands back through <see cref="Inner"/>.
-/// The attribute facts are copied, so the memory the steps see stays valid until the call that delivers it returns.
+/// The attribute facts are kept, not copied, until <see cref="EndAttributes"/> delivers them: the sink is internal and only
+/// fed by the readers of the package, whose names and values stay unchanged from <see cref="AttributeInfo"/> to the end of the
+/// start tag (the reader keeps them in its tag buffer).
 /// </para>
 /// <para>
 /// Limitations: the reader reports only the skipped references to undeclared entities (<see cref="IXmlSkippedEntitySink"/>), so
@@ -62,8 +64,6 @@ internal sealed class DtdValidatingSink<TInner>
     private int _depth;
     private XmlName _element;
     private XmlPosition _elementPosition;
-    private char[] _arena = new char[256];
-    private int _arenaLength;
     private int _infoCount;
     private ValidationAttributeInfo[] _infos = new ValidationAttributeInfo[8];
 
@@ -133,7 +133,6 @@ internal sealed class DtdValidatingSink<TInner>
         _depth++;
         _element = name;
         _elementPosition = position;
-        _arenaLength = 0;
         _infoCount = 0;
     }
 
@@ -153,24 +152,7 @@ internal sealed class DtdValidatingSink<TInner>
             Array.Resize(ref _infos, _infoCount * 2);
         }
 
-        var name = attribute.Name.Span;
-        var value = attribute.Value.Span;
-        Reserve(name.Length + value.Length);
-        var nameStart = _arenaLength;
-        name.CopyTo(_arena.AsSpan(nameStart));
-        var valueStart = nameStart + name.Length;
-        value.CopyTo(_arena.AsSpan(valueStart));
-        _arenaLength = valueStart + value.Length;
-
-        // A later growth of the arena leaves this slice on the old array, whose content no one changes before the next tag.
-        _infos[_infoCount++] = new ValidationAttributeInfo(
-            _arena.AsMemory(nameStart, name.Length),
-            _arena.AsMemory(valueStart, value.Length),
-            attribute.DeclaredType,
-            attribute.IsSpecified,
-            attribute.Position,
-            attribute.IsChangedByNormalization
-        );
+        _infos[_infoCount++] = attribute;
     }
 
     /// <inheritdoc />
@@ -349,14 +331,6 @@ internal sealed class DtdValidatingSink<TInner>
         var written = name.Prefix.IsEmpty ? local : $"{names.GetString(name.Prefix)}:{local}";
 
         return new Entry(written, _standard is null ? default : _standard.Find(written.AsSpan()));
-    }
-
-    private void Reserve(int length)
-    {
-        if (_arena.Length - _arenaLength < length)
-        {
-            Array.Resize(ref _arena, Math.Max(_arena.Length * 2, _arenaLength + length));
-        }
     }
 
     [StructLayout(LayoutKind.Auto)]
