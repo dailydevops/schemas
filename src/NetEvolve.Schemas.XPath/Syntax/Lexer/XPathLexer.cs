@@ -23,9 +23,8 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// <c>instance of</c>, <c>treat as</c>, <c>cast as</c>, and <c>castable as</c> the characters <c>*</c>, <c>+</c>, and
 /// <c>?</c> are occurrence indicators until a keyword or a comma outside the type ends the sequence type, as the
 /// occurrence-indicators constraint requires. The terminals of XPath 3.0 (<see langword="let"/>, <c>:=</c>, <c>!</c>, <c>||</c>,
-/// <c>#</c>, braces, <c>function</c>, and <c>Q{uri}local</c>) are recognized only when the version is XPath 3.0 or
-/// later, so XPath 2.0 input is tokenized as before. Not supported: the <c>Q{uri}*</c>
-/// wildcard. The terminals of XPath 3.1 (<c>=&gt;</c>, <c>:</c>, <c>map</c> and <c>array</c> before a brace, and the
+/// <c>#</c>, braces, <c>function</c>, <c>Q{uri}local</c>, and <c>Q{uri}*</c>) are recognized only when the version is XPath 3.0 or
+/// later, so XPath 2.0 input is tokenized as before. The terminals of XPath 3.1 (<c>=&gt;</c>, <c>:</c>, <c>map</c> and <c>array</c> before a brace, and the
 /// key specifier after a lookup <c>?</c>) are recognized only when the version is XPath 3.1.
 /// </para>
 /// </remarks>
@@ -285,7 +284,7 @@ internal ref struct XPathLexer
         return Emit(kind, start, length, false);
     }
 
-    // Q{uri}local: the braces hold no braces, and an NCName follows.
+    // Q{uri}local or Q{uri}*: the braces hold no braces, and an NCName or a star follows without whitespace.
     private XPathToken BracedName(int start)
     {
         var close = _text.Slice(start + 2).IndexOfAny('{', '}');
@@ -301,6 +300,11 @@ internal ref struct XPathLexer
         }
 
         var localStart = closeAt + 1;
+        if (Peek(localStart) == '*')
+        {
+            return Emit(XPathTokenKind.BracedWildcard, start, localStart + 1 - start, true);
+        }
+
         var local = NcNameLength(localStart);
         return local > 0
             ? Emit(XPathTokenKind.BracedName, start, localStart + local - start, true)
