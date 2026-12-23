@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Keys;
 
 using System;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -133,7 +132,7 @@ internal sealed class XsltKeyInstruction : IXsltInstruction
             return true;
         }
 
-        if (!XPathQueryBinding.IsXslt3OrLater(context.Binding?.Name))
+        if (!QueryBindingNames.IsXslt3OrLater(context.Binding?.Name))
         {
             XsltProblems.Report(
                 context.Problems,

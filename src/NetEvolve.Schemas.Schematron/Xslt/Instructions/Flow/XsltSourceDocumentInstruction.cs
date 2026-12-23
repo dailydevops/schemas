@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Flow;
 
 using System;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
 using NetEvolve.Schemas.Schematron.Xslt.Instructions.Construction;
@@ -41,7 +40,7 @@ internal sealed class XsltSourceDocumentInstruction : IXsltInstruction
             ?? throw new InvalidOperationException(
                 "The compiler of the context gave no query binding for an expression."
             );
-        if (!XPathQueryBinding.IsXslt3OrLater(binding.Name))
+        if (!QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             return Unsupported(
                 context,

@@ -2,7 +2,6 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Grouping;
 
 using System;
 using System.Collections.Generic;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Patterns;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -121,7 +120,7 @@ internal sealed class XsltForEachGroupInstruction : IXsltInstruction
             return true;
         }
 
-        if (!XPathQueryBinding.IsXslt3OrLater(binding.Name))
+        if (!QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             XsltProblems.Report(
                 context.Problems,

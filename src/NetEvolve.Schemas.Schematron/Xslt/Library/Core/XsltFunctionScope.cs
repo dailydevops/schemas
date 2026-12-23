@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Library.Core;
 
 using System;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Documents;
 using NetEvolve.Schemas.Schematron.Xslt.Functions;
@@ -72,7 +71,7 @@ internal sealed class XsltFunctionScope
             .. XsltMergeFunctions.Create(binding),
             new RegexGroupFunction(),
         ];
-        if (XPathQueryBinding.IsXslt3OrLater(binding.Name))
+        if (QueryBindingNames.IsXslt3OrLater(binding.Name))
         {
             // The XSLT 3.0 host flag: format-number follows the 3.1 picture rules and reads the exponent separator of a decimal format.
             ActiveHost |= XPathHostRequirements.Xslt30Host;

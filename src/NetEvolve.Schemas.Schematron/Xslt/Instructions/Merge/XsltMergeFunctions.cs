@@ -1,7 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Instructions.Merge;
 
 using System;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.XPath.Api;
 
@@ -19,7 +18,7 @@ internal static class XsltMergeFunctions
     {
         ArgumentNullException.ThrowIfNull(binding);
 
-        return XPathQueryBinding.IsXslt3OrLater(binding.Name)
+        return QueryBindingNames.IsXslt3OrLater(binding.Name)
             ? [new CurrentMergeGroupFunction(), new CurrentMergeKeyFunction()]
             : [];
     }

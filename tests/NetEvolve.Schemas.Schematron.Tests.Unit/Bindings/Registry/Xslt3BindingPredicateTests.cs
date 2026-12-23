@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using NetEvolve.Schemas.Schematron.Bindings.Registry;
+using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Tests.Unit.SuitePins;
 
 public class Xslt3BindingPredicateTests
@@ -19,7 +19,7 @@ public class Xslt3BindingPredicateTests
     [Arguments("XSLT3", false)]
     [Arguments(null, false)]
     public async Task IsXslt3OrLater_ByName_IsTrueOnlyForXslt3(string? name, bool expected) =>
-        await Assert.That(XPathQueryBinding.IsXslt3OrLater(name)).IsEqualTo(expected);
+        await Assert.That(QueryBindingNames.IsXslt3OrLater(name)).IsEqualTo(expected);
 
     [Test]
     [Arguments("xslt3", true)]
@@ -27,7 +27,7 @@ public class Xslt3BindingPredicateTests
     [Arguments("xslt2", false)]
     [Arguments(null, false)]
     public async Task IsXslt3OrLater_IgnoringCase_MatchesTheSpellingOfASchema(string? name, bool expected) =>
-        await Assert.That(XPathQueryBinding.IsXslt3OrLater(name, ignoreCase: true)).IsEqualTo(expected);
+        await Assert.That(QueryBindingNames.IsXslt3OrLater(name, ignoreCase: true)).IsEqualTo(expected);
 
     [Test]
     public async Task Source_HasNoXslt3LiteralOutsideThePredicateAndTheRegistrations(
@@ -37,7 +37,7 @@ public class Xslt3BindingPredicateTests
         cancellationToken.ThrowIfCancellationRequested();
 
         var root = Path.Combine(SuitePinFiles.RepositoryRoot, "src", "NetEvolve.Schemas.Schematron");
-        string[] allowed = ["XPathQueryBinding.cs", "QueryBindingRegistry.cs", "PipelineBindings.cs"];
+        string[] allowed = ["QueryBindingNames.cs", "QueryBindingRegistry.cs", "PipelineBindings.cs"];
         var offenders = new System.Collections.Generic.List<string>();
         foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
         {
