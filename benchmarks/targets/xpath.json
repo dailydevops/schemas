@@ -86,9 +86,9 @@
   },
   {
     "name": "XPathLogicalPredicateBenchmarks.EvaluateLogicalPredicates",
-    "meanNs": 241300,
+    "meanNs": 125000,
     "allocatedBytes": 10344,
-    "baselineRatio": 1.45
+    "baselineRatio": 0.77
   },
   {
     "name": "XPathExistencePredicateBenchmarks.EvaluateExistencePredicates",

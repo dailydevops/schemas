@@ -66,13 +66,17 @@ internal class AxisPathStep : PathStep
         ItemTypeMatcher? typed,
         ExecutableNode[] predicates
     ) =>
-        typed is null && predicates.Length == 1 && NodeTextPredicate.TryCreate(predicates[0]) is { } compiled
-            ? new CompiledAxisPathStep(axis, test, predicates, compiled)
+        typed is null && predicates.Length == 1
+            ? NodeTextPredicate.TryCreate(predicates[0]) is { } compiled
+                ? new CompiledAxisPathStep(axis, test, predicates, compiled)
+                : LogicalNodePredicate.TryCreate(predicates[0]) is { } logical
+                    ? new LogicalAxisPathStep(axis, test, predicates, logical)
+                    : new AxisPathStep(axis, test, typed, predicates)
             : new AxisPathStep(axis, test, typed, predicates);
 
     /// <summary>Gets the compiled form of the only predicate of the step, <see langword="null"/> for a step without one.</summary>
-    /// <remarks>Only <see cref="CompiledAxisPathStep"/> has one, so a step without it pays nothing.</remarks>
-    public virtual NodeTextPredicate? Compiled => null;
+    /// <remarks>Only <see cref="CompiledAxisPathStep"/> and <see cref="LogicalAxisPathStep"/> have one, so a step without it pays nothing.</remarks>
+    public virtual CompiledNodePredicate? Compiled => null;
 
     /// <summary>Gets a value indicating whether no predicate can select by position, see <see cref="NonPositionalPredicates"/>; set by the lowering.</summary>
     /// <remarks>Such a predicate decides for each node alone, so a truth test may evaluate it node by node and stop at the first node that passes.</remarks>
