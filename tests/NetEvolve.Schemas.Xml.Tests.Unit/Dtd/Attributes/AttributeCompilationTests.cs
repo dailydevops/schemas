@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Tests.Unit.Dtd.Attributes;
 
 using System;
+using System.Linq;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Dtd.Attributes;
 using NetEvolve.Schemas.Xml.Dtd.Declarations;
@@ -56,6 +57,30 @@ public class AttributeCompilationTests
         await Assert.That(attributes[index].Name).IsEqualTo("p:b");
         await Assert.That(missing).IsFalse();
         await Assert.That(none).IsEqualTo(-1);
+    }
+
+    // Short and long attribute lists are searched in different ways.
+    [Test]
+    [Arguments(0)]
+    [Arguments(1)]
+    [Arguments(4)]
+    [Arguments(5)]
+    [Arguments(20)]
+    public async Task ElementAttributes_FindsEveryDefinitionOfAListOfAnyLength(int count)
+    {
+        var attributes = new DtdElementAttributes([.. Enumerable.Range(0, count).Select(i => Definition($"a{i}"))]);
+
+        for (var i = 0; i < count; i++)
+        {
+            await Assert.That(attributes.TryFind($"a{i}".AsSpan(), out var index)).IsTrue();
+            await Assert.That(index).IsEqualTo(i);
+        }
+
+        foreach (var name in new[] { "a", "A0", "a0 ", $"a{count}" })
+        {
+            await Assert.That(attributes.TryFind(name.AsSpan(), out var none)).IsFalse();
+            await Assert.That(none).IsEqualTo(-1);
+        }
     }
 
     [Test]

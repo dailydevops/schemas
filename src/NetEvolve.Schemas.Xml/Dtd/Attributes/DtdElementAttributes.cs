@@ -14,6 +14,9 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <remarks>The first definition of an attribute binds; the declaration model already drops the later ones.</remarks>
 internal sealed class DtdElementAttributes
 {
+    // Up to this many definitions, comparing the names one by one is cheaper than hashing the name.
+    private const int LinearLookupLimit = 4;
+
     private readonly DtdAttributeDefinition[] _definitions;
     private readonly string?[] _defaultTexts;
     private readonly SpanInterningNameTable _names;
@@ -73,6 +76,20 @@ internal sealed class DtdElementAttributes
     /// <returns><see langword="true"/> when the attribute is declared.</returns>
     internal bool TryFind(ReadOnlySpan<char> name, out int index)
     {
+        if (_definitions.Length <= LinearLookupLimit)
+        {
+            for (index = 0; index < _definitions.Length; index++)
+            {
+                if (name.SequenceEqual(_definitions[index].Name.AsSpan()))
+                {
+                    return true;
+                }
+            }
+
+            index = -1;
+            return false;
+        }
+
         if (_names.TryGet(name, out var symbol))
         {
             index = _indexBySymbol[symbol.Value];
