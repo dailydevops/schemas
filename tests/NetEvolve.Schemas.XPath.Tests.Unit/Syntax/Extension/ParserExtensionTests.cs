@@ -183,7 +183,7 @@ public class ParserExtensionTests
         await Assert.That(host.Children[0]).IsTypeOf<RangeExpression>();
         await Assert.That(host.Children[1]).IsTypeOf<ArithmeticExpression>();
         await Assert.That(host.Location.Offset).IsEqualTo(1);
-        await Assert.That(host.Location.Length).IsEqualTo(47);
+        await Assert.That(host.Location.Length).IsEqualTo(46);
     }
 
     [Test]

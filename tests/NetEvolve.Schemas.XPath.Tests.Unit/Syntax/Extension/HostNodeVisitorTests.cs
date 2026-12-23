@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.XPath.Tests.Unit.Syntax.Extension;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Compilation.StaticTyping;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Subsets;
 using NetEvolve.Schemas.XPath.Syntax.Parser;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -56,10 +57,8 @@ public class HostNodeVisitorTests
     }
 
     [Test]
-    public async Task ResultVisitor_ForeignNode_CanBeOverridden()
-    {
+    public async Task ResultVisitor_ForeignNode_CanBeOverridden() =>
         await Assert.That(Host().Accept(new Overriding())).IsEqualTo("host:2");
-    }
 
     [Test]
     public async Task StaticTypeInferrer_ForeignNode_ReportsAnyItems()

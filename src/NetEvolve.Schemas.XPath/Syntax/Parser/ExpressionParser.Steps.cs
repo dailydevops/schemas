@@ -94,6 +94,11 @@ internal ref partial struct ExpressionParser
     private Expression ParseStep()
     {
         var start = _current.Span.Offset;
+        if (_extension is not null && _extension.TryParsePrimary(ref this, out var hosted))
+        {
+            return ParseFilter(start, hosted!);
+        }
+
         switch (_current.Kind)
         {
             case XPathTokenKind.DotDot:
@@ -126,7 +131,7 @@ internal ref partial struct ExpressionParser
             case XPathTokenKind.Wildcard or XPathTokenKind.PrefixWildcard or XPathTokenKind.LocalWildcard:
                 return CreateAxisStep(start, Axis.Child, ParseNodeTest());
             default:
-                return ParseFilter(start, ParsePrimary());
+                return ParseFilter(start, ParsePrimaryCore());
         }
     }
 
@@ -492,7 +497,10 @@ internal ref partial struct ExpressionParser
     }
 
     // [40] PrimaryExpr
-    private Expression ParsePrimary()
+    private Expression ParsePrimary() =>
+        _extension is not null && _extension.TryParsePrimary(ref this, out var hosted) ? hosted! : ParsePrimaryCore();
+
+    private Expression ParsePrimaryCore()
     {
         var token = _current;
         switch (token.Kind)

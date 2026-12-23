@@ -47,13 +47,14 @@ internal ref struct XPathLexer
     /// <summary>Initializes a new instance of the <see cref="XPathLexer"/> struct.</summary>
     /// <param name="text">The expression; it must outlive the lexer.</param>
     /// <param name="version">The language version; the terminals of XPath 3.0 are recognized from <see cref="XPathVersion.V30"/> on.</param>
-    public XPathLexer(ReadOnlySpan<char> text, XPathVersion version = XPathVersion.V20)
+    /// <param name="startOffset">The offset in <paramref name="text"/> where lexing starts, for a host that switches the lexer mode.</param>
+    public XPathLexer(ReadOnlySpan<char> text, XPathVersion version = XPathVersion.V20, int startOffset = 0)
     {
         _text = text;
         _v30 = version >= XPathVersion.V30;
         _v31 = version >= XPathVersion.V31;
         _v40 = version >= XPathVersion.V40;
-        _position = 0;
+        _position = startOffset;
         _depth = 0;
         _typeDepth = 0;
         _afterOperand = false;

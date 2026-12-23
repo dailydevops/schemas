@@ -5,7 +5,9 @@ using System.Collections.Generic;
 /// <summary>Base of every XPath 2.0 and 3.0 syntax tree node: immutable, with the source location it was built from.</summary>
 internal abstract class SyntaxNode
 {
-    private protected SyntaxNode(SourceSpan location) => Location = location;
+    /// <summary>Initializes a new instance of the <see cref="SyntaxNode"/> class; a friend assembly may derive from it.</summary>
+    /// <param name="location">The source location.</param>
+    protected SyntaxNode(SourceSpan location) => Location = location;
 
     /// <summary>Gets the offset and length of the node in the expression text.</summary>
     public SourceSpan Location { get; }

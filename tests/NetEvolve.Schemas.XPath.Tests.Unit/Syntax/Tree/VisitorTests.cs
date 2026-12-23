@@ -93,7 +93,11 @@ public class VisitorTests
             )
         )
         {
-            if (method.Name.StartsWith("Visit", StringComparison.Ordinal))
+            // VisitExtension is the fallback for a node kind the visitor does not know, not a node kind.
+            if (
+                method.Name.StartsWith("Visit", StringComparison.Ordinal)
+                && method.Name != nameof(SyntaxVisitor.VisitExtension)
+            )
             {
                 visitMethods++;
             }

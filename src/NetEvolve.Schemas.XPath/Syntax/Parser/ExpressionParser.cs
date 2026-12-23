@@ -36,6 +36,8 @@ internal ref partial struct ExpressionParser
     private readonly bool _v30;
     private readonly bool _v31;
     private readonly bool _v40;
+    private readonly XPathVersion _version;
+    private readonly IExpressionParserExtension? _extension;
     private XPathLexer _lexer;
     private XPathToken _current;
     private XPathToken _peeked;
@@ -73,19 +75,25 @@ internal ref partial struct ExpressionParser
     /// The language version; the productions of XPath 3.0 apply from <see cref="XPathVersion.V30"/> on.
     /// </param>
     /// <param name="maxNestingDepth">The deepest nesting accepted.</param>
+    /// <param name="extension">The host language handlers; <see langword="null"/> for plain XPath.</param>
+    /// <param name="startOffset">The offset in <paramref name="text"/> where parsing starts.</param>
     public ExpressionParser(
         ReadOnlySpan<char> text,
         XPathVersion version = XPathVersion.V20,
-        int maxNestingDepth = XPathParser.MaxNestingDepth
+        int maxNestingDepth = XPathParser.MaxNestingDepth,
+        IExpressionParserExtension? extension = null,
+        int startOffset = 0
     )
     {
         _text = text;
+        _version = version;
+        _extension = extension;
         _v30 = version >= XPathVersion.V30;
         _v31 = version >= XPathVersion.V31;
         _v40 = version >= XPathVersion.V40;
-        _lexer = new XPathLexer(text, version);
+        _lexer = new XPathLexer(text, version, startOffset);
         _current = _lexer.Next();
-        _lastEnd = 0;
+        _lastEnd = startOffset;
         _depth = 0;
         _maxNestingDepth = maxNestingDepth;
     }
@@ -134,14 +142,17 @@ internal ref partial struct ExpressionParser
     {
         Enter();
         var begin = _current.Span.Offset;
-        var expression = _current.Kind switch
-        {
-            XPathTokenKind.For => ParseFor(),
-            XPathTokenKind.Let => ParseLet(),
-            XPathTokenKind.Some or XPathTokenKind.Every => ParseQuantified(),
-            XPathTokenKind.If => ParseIf(),
-            _ => ParseBinary(OrLevel),
-        };
+        var expression =
+            _extension is not null && _extension.TryParseExprSingle(ref this, out var hosted)
+                ? hosted!
+                : _current.Kind switch
+                {
+                    XPathTokenKind.For => ParseFor(),
+                    XPathTokenKind.Let => ParseLet(),
+                    XPathTokenKind.Some or XPathTokenKind.Every => ParseQuantified(),
+                    XPathTokenKind.If => ParseIf(),
+                    _ => ParseBinary(OrLevel),
+                };
 
         // XPath 4.0: C ?? T !! E is if (C) then T else E; the branches are ExprSingle, so the chain nests to the right.
         if (_v40 && _current.Kind == XPathTokenKind.TernaryThen && expression is not IfExpression)
@@ -467,7 +478,7 @@ internal ref partial struct ExpressionParser
         };
 
     // Consumes the current token and reads the next one.
-    private XPathToken Advance()
+    internal XPathToken Advance()
     {
         var token = _current;
         _lastEnd = token.Span.End;
@@ -496,7 +507,7 @@ internal ref partial struct ExpressionParser
         return true;
     }
 
-    private void Expect(XPathTokenKind kind)
+    internal void Expect(XPathTokenKind kind)
     {
         if (!Accept(kind))
         {
@@ -520,7 +531,7 @@ internal ref partial struct ExpressionParser
 
     private readonly SourceSpan Span(int start) => new(start, _lastEnd - start);
 
-    private readonly ReadOnlySpan<char> TextOf(XPathToken token) => _text.Slice(token.Span.Offset, token.Span.Length);
+    internal readonly ReadOnlySpan<char> TextOf(XPathToken token) => _text.Slice(token.Span.Offset, token.Span.Length);
 
     // Each nesting construct passes through here; the bound turns hostile input into a diagnostic. A configured bound that is deeper than
     // the stack allows (#1855) ends in the same diagnostic instead of a stack overflow.
