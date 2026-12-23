@@ -97,8 +97,11 @@ public class XPathErrorCodesTests
         "FOAY0002",
     ];
 
+    // XML Path Language (XPath) 4.0 (editor's draft), appendix "Error Conditions": the conditions that record types add.
+    private static readonly string[] XPath40Codes = ["XPST0021"];
+
     public static IEnumerable<string> AllCodes() =>
-        [.. XPath20Codes, .. FunctionsCodes, .. XPath30Codes, .. XPath31Codes];
+        [.. XPath20Codes, .. FunctionsCodes, .. XPath30Codes, .. XPath31Codes, .. XPath40Codes];
 
     private static HashSet<string> TableCodes(string prefix)
     {
@@ -123,6 +126,7 @@ public class XPathErrorCodesTests
         [
             .. XPath20Codes,
             .. XPath30Codes.Where(static c => c.StartsWith("XP", StringComparison.Ordinal)),
+            .. XPath40Codes,
         ];
 
         await Assert.That(table.SetEquals(xpCodes)).IsTrue();
@@ -147,7 +151,13 @@ public class XPathErrorCodesTests
     public async Task Table_HasNoDuplicatesAndNoOtherPrefixes() =>
         await Assert
             .That(XPathErrorCodes.All.Count)
-            .IsEqualTo(XPath20Codes.Length + FunctionsCodes.Length + XPath30Codes.Length + XPath31Codes.Length);
+            .IsEqualTo(
+                XPath20Codes.Length
+                    + FunctionsCodes.Length
+                    + XPath30Codes.Length
+                    + XPath31Codes.Length
+                    + XPath40Codes.Length
+            );
 
     [Test]
     [MethodDataSource(nameof(AllCodes))]

@@ -259,6 +259,18 @@ internal abstract class SyntaxVisitor
     /// <param name="node">The node.</param>
     public virtual void VisitTypedMapTest(TypedMapTest node) { }
 
+    /// <summary>Visits a <see cref="AnyRecordTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitAnyRecordTest(AnyRecordTest node) { }
+
+    /// <summary>Visits a <see cref="TypedRecordTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitTypedRecordTest(TypedRecordTest node) { }
+
+    /// <summary>Visits a <see cref="RecordFieldDeclaration"/>.</summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitRecordFieldDeclaration(RecordFieldDeclaration node) { }
+
     /// <summary>Visits a <see cref="AnyArrayTest"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitAnyArrayTest(AnyArrayTest node) { }

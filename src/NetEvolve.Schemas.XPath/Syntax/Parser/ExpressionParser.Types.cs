@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Syntax.Parser;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Lexer;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 
@@ -69,6 +70,14 @@ internal ref partial struct ExpressionParser
                     return test;
                 }
 
+                if (_v40 && IsName(token, "record"))
+                {
+                    Enter();
+                    var test = ParseRecordTest();
+                    _depth--;
+                    return test;
+                }
+
                 if (IsKindTestName(token))
                 {
                     var test = ParseKindTest();
@@ -118,6 +127,66 @@ internal ref partial struct ExpressionParser
         var value = ParseSequenceType();
         Expect(XPathTokenKind.RightParen);
         return new TypedMapTest(Span(start), key, value);
+    }
+
+    // XPath 4.0 [AnyRecordType] and [TypedRecordType]: record(*), or record(field, ...) with zero or more fields.
+    private ItemType ParseRecordTest()
+    {
+        var start = Advance().Span.Offset;
+        Expect(XPathTokenKind.LeftParen);
+        if (Accept(XPathTokenKind.Wildcard))
+        {
+            Expect(XPathTokenKind.RightParen);
+            return new AnyRecordTest(Span(start));
+        }
+
+        List<RecordFieldDeclaration> fields = [];
+        if (_current.Kind != XPathTokenKind.RightParen)
+        {
+            HashSet<string> names = new(StringComparer.Ordinal);
+            do
+            {
+                var field = ParseRecordField();
+                if (!names.Add(field.Name))
+                {
+                    throw XPathErrors.Exception(XPathErrorCodes.XPST0021, field.Location.Offset, field.Location.Length);
+                }
+
+                fields.Add(field);
+            } while (Accept(XPathTokenKind.Comma));
+        }
+
+        Expect(XPathTokenKind.RightParen);
+        return new TypedRecordTest(Span(start), fields);
+    }
+
+    // XPath 4.0 [FieldDecl]: an NCName or a string literal, then "as" and a sequence type; without the type it is item()*.
+    private RecordFieldDeclaration ParseRecordField()
+    {
+        var token = _current;
+        string name;
+        switch (token.Kind)
+        {
+            case XPathTokenKind.Name:
+                name = TextOf(token).ToString();
+                break;
+            case XPathTokenKind.StringLiteral:
+                name = UnquoteString(token);
+                break;
+            default:
+                throw Unexpected();
+        }
+
+        _ = Advance();
+        SequenceType? type = null;
+        // Inside a sequence type the lexer reads "as" after a name as a plain name.
+        if (_current.Kind == XPathTokenKind.As || IsName(_current, "as"))
+        {
+            _ = Advance();
+            type = ParseSequenceType();
+        }
+
+        return new RecordFieldDeclaration(Span(token.Span.Offset), name, type);
     }
 
     // XPath 3.1 [AnyArrayTest] and [TypedArrayTest]: array(*), or array(sequence type).

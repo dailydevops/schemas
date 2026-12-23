@@ -204,6 +204,24 @@ internal sealed class TreeFactory
                 )
             )),
             Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new AnyArrayTest(p))))),
-            Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new TypedArrayTest(p, SeqType(Item()))))))
+            Make(s => new InstanceOfExpression(
+                s,
+                Var("x"),
+                SeqType(Make(p => new TypedArrayTest(p, SeqType(Item()))))
+            )),
+            Make(s => new InstanceOfExpression(s, Var("x"), SeqType(Make(p => new AnyRecordTest(p))))),
+            Make(s => new InstanceOfExpression(
+                s,
+                Var("x"),
+                SeqType(
+                    Make(p => new TypedRecordTest(
+                        p,
+                        [
+                            Make(f => new RecordFieldDeclaration(f, "a", SeqType(Item()))),
+                            Make(f => new RecordFieldDeclaration(f, "b", null)),
+                        ]
+                    ))
+                )
+            ))
         );
 }

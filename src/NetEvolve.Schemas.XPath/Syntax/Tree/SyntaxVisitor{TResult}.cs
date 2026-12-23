@@ -324,6 +324,21 @@ internal abstract class SyntaxVisitor<TResult>
     /// <returns>The result.</returns>
     public virtual TResult? VisitTypedMapTest(TypedMapTest node) => default;
 
+    /// <summary>Visits a <see cref="AnyRecordTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitAnyRecordTest(AnyRecordTest node) => default;
+
+    /// <summary>Visits a <see cref="TypedRecordTest"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitTypedRecordTest(TypedRecordTest node) => default;
+
+    /// <summary>Visits a <see cref="RecordFieldDeclaration"/>.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitRecordFieldDeclaration(RecordFieldDeclaration node) => default;
+
     /// <summary>Visits a <see cref="AnyArrayTest"/>.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>

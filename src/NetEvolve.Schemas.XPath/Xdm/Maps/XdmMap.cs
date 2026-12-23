@@ -106,6 +106,37 @@ internal sealed class XdmMap : XdmFunction
         return true;
     }
 
+    /// <summary>Determines whether the map is an instance of a simple record type (XPath 4.0, Record Types).</summary>
+    /// <param name="fields">The bound fields.</param>
+    /// <param name="annotations">The slot that supplies the type annotation of a node.</param>
+    /// <returns><see langword="true"/> when the map has exactly the declared fields, each under a key that is an <c>xs:string</c>, and each value matches its type.</returns>
+    public bool MatchesRecord(RecordFieldMatcher[] fields, IXdmTypeAnnotationSource annotations)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+
+        // Every declared field needs an entry and no other entry may exist, so the counts decide the second condition.
+        if (_entries.Count != fields.Length)
+        {
+            return false;
+        }
+
+        foreach (var field in fields)
+        {
+            // The lookup treats xs:anyURI and xs:untypedAtomic as equal to the string, but only a key that is an xs:string matches.
+            var key = field.Key;
+            if (
+                !_entries.TryGetEntry(in key, out var entry)
+                || !XdmTypes.IsDerivedFrom(entry.Key.TypeId, XdmTypeId.XsString)
+                || (field.Value is not null && !field.Value.Matches(entry.Value, annotations))
+            )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <inheritdoc />
     public override XdmSequence Invoke(XPathEvaluationContext context, ReadOnlySpan<XdmSequence> arguments)
     {

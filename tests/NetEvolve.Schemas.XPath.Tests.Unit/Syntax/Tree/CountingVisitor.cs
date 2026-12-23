@@ -146,6 +146,12 @@ internal sealed class CountingVisitor : SyntaxVisitor
 
     public override void VisitTypedMapTest(TypedMapTest node) => Count(node);
 
+    public override void VisitAnyRecordTest(AnyRecordTest node) => Count(node);
+
+    public override void VisitTypedRecordTest(TypedRecordTest node) => Count(node);
+
+    public override void VisitRecordFieldDeclaration(RecordFieldDeclaration node) => Count(node);
+
     public override void VisitAnyArrayTest(AnyArrayTest node) => Count(node);
 
     public override void VisitTypedArrayTest(TypedArrayTest node) => Count(node);
