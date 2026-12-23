@@ -280,7 +280,12 @@ internal ref struct XPathLexer
 
         _inType = false;
         _expectOfOrAs =
-            kind is XPathTokenKind.Instance or XPathTokenKind.Treat or XPathTokenKind.Cast or XPathTokenKind.Castable;
+            kind
+                is XPathTokenKind.Instance
+                    or XPathTokenKind.Treat
+                    or XPathTokenKind.Coerce
+                    or XPathTokenKind.Cast
+                    or XPathTokenKind.Castable;
         return Emit(kind, start, length, false);
     }
 
@@ -479,6 +484,7 @@ internal ref struct XPathLexer
             "else" => XPathTokenKind.Else,
             "instance" => XPathTokenKind.Instance,
             "treat" => XPathTokenKind.Treat,
+            "coerce" when _v40 => XPathTokenKind.Coerce,
             "castable" => XPathTokenKind.Castable,
             "cast" => XPathTokenKind.Cast,
             "eq" => XPathTokenKind.Eq,

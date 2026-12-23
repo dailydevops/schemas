@@ -134,6 +134,13 @@ internal sealed partial class StaticTypeInferrer : SyntaxVisitor<StaticType>
     }
 
     /// <inheritdoc />
+    public override StaticType? VisitCoerceExpression(CoerceExpression node)
+    {
+        _ = Infer(node.Operand);
+        return _environment.Convert(node.Type);
+    }
+
+    /// <inheritdoc />
     public override StaticType? VisitTreatExpression(TreatExpression node)
     {
         _ = Infer(node.Operand);

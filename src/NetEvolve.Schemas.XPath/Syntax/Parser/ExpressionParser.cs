@@ -279,7 +279,7 @@ internal ref partial struct ExpressionParser
         }
     }
 
-    // [16] to [19]: instance of, treat as, castable as, cast as; each at most once, in this order.
+    // [16] to [19]: instance of, treat as, (XPath 4.0) coerce as, castable as, cast as; each at most once, in this order.
     private Expression ParseTypeOperators()
     {
         var start = _current.Span.Offset;
@@ -296,6 +296,14 @@ internal ref partial struct ExpressionParser
             _ = Advance();
             Expect(XPathTokenKind.As);
             expression = new CastableExpression(Span(start), expression, ParseSingleType());
+        }
+
+        // XPath 4.0 [CoerceExpr]: the coercion rules applied explicitly; the keyword is a token under V40 only.
+        if (_current.Kind == XPathTokenKind.Coerce)
+        {
+            _ = Advance();
+            Expect(XPathTokenKind.As);
+            expression = new CoerceExpression(Span(start), expression, ParseSequenceType());
         }
 
         if (_current.Kind == XPathTokenKind.Treat)

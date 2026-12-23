@@ -4,7 +4,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 
-/// <summary>The registration file of this folder: the lowerings of <c>instance of</c> and <c>treat as</c>.</summary>
+/// <summary>The registration file of this folder: the lowerings of <c>instance of</c>, <c>treat as</c>, and (XPath 4.0) <c>coerce as</c>.</summary>
 /// <remarks>
 /// The sequence type is bound while lowering, so an unknown type name or an unbound prefix is a static error of the whole expression.
 /// </remarks>
@@ -23,6 +23,10 @@ internal static class SequenceTypeLowerings
                     context.Lower(node.Operand),
                     SequenceTypeMatcher.Create(node.Type, context.StaticContext)
                 )
+        );
+        registry.Register<CoerceExpression>(
+            static (node, context) =>
+                new CoerceNode(context.Lower(node.Operand), CoercionPlan.Create(node.Type, context.StaticContext))
         );
         registry.Register<TreatExpression>(
             static (node, context) =>
