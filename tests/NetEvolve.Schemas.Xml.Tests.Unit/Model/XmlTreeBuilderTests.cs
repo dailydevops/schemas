@@ -772,6 +772,36 @@ public class XmlTreeBuilderTests
     }
 
     [Test]
+    public async Task Complete_ManyRowsFromAReusedBuilder_KeepsEveryRowOfBothTrees()
+    {
+        const int Count = 3000;
+        using var b = new XmlTreeBuilder();
+        for (var run = 0; run < 2; run++)
+        {
+            b.StartElement(Name(b, "root"), default);
+            for (var i = 0; i < Count; i++)
+            {
+                b.StartElement(Name(b, "item"), default);
+                b.Attribute(Name(b, "id"), $"a{i}");
+                b.Text($"t{i}", XmlTextKind.Text);
+                b.EndElement(Name(b, "item"));
+            }
+
+            b.EndElement(Name(b, "root"));
+            var items = Children(b.Complete().Document);
+
+            await Assert.That(items.Count).IsEqualTo(Count);
+            await Assert
+                .That(
+                    items
+                        .Select((item, i) => item.FirstAttribute.StringValue == $"a{i}" && item.StringValue == $"t{i}")
+                        .All(x => x)
+                )
+                .IsTrue();
+        }
+    }
+
+    [Test]
     public async Task Navigation_WalkingTheWholeTree_AllocatesNothing()
     {
         var tree = BuildSample();

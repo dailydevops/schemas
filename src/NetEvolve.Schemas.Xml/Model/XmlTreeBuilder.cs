@@ -53,11 +53,7 @@ public sealed class XmlTreeBuilder
     private readonly bool _ownsNames;
     private readonly bool _trackPositions;
     private string? _documentUri;
-    private readonly PooledBuffer<byte> _kinds = new();
-    private readonly PooledBuffer<int> _parents = new();
-    private readonly PooledBuffer<XmlName> _names = new();
-    private readonly PooledBuffer<int> _textStarts = new();
-    private readonly PooledBuffer<int> _otherStarts = new();
+    private readonly XmlTreeRows _rows = new();
     private readonly PooledBuffer<XmlPosition> _positions = new();
     private readonly PooledBuffer<int> _positionRows = new();
     private readonly PooledBuffer<char> _text = new();
@@ -189,7 +185,7 @@ public sealed class XmlTreeBuilder
     /// <inheritdoc />
     public void StartDocument(in XmlDeclaration declaration)
     {
-        if (_kinds.Length != 0)
+        if (_rows.Count != 0)
         {
             throw new InvalidOperationException("The document node must be the first node of a tree.");
         }
@@ -251,7 +247,7 @@ public sealed class XmlTreeBuilder
         if (!_inTag)
         {
             // A rootless tree may consist of one namespace node.
-            if (_depth == 0 && _kinds.Length == 0)
+            if (_depth == 0 && _rows.Count == 0)
             {
                 _ = AddRow(XmlNodeKind.Namespace, XmlTree.NoNode, new XmlName(default, prefix, uri), default);
                 return;
@@ -268,7 +264,7 @@ public sealed class XmlTreeBuilder
     public void Attribute(XmlName name, ReadOnlySpan<char> value)
     {
         FlushTag();
-        if (_depth == 0 && _kinds.Length == 0)
+        if (_depth == 0 && _rows.Count == 0)
         {
             // A rootless tree may consist of one attribute node.
             _lastAttribute = AddRow(XmlNodeKind.Attribute, XmlTree.NoNode, name, default);
@@ -458,7 +454,7 @@ public sealed class XmlTreeBuilder
     public XmlDocumentTree Complete()
     {
         FlushTag();
-        var count = _kinds.Length;
+        var count = _rows.Count;
         if (count == 0)
         {
             throw new InvalidOperationException("The tree has no nodes.");
@@ -469,8 +465,8 @@ public sealed class XmlTreeBuilder
             throw new InvalidOperationException("The tree has an open element.");
         }
 
-        var kinds = _kinds.WrittenSpan.ToArray();
-        var parents = _parents.WrittenSpan.ToArray();
+        var kinds = _rows.Kinds.AsSpan(0, count).ToArray();
+        var parents = _rows.Parents.AsSpan(0, count).ToArray();
         var (ends, firstChildren, firstAttributes) = Link(kinds, parents);
 
         var tree = new XmlDocumentTree(
@@ -480,9 +476,9 @@ public sealed class XmlTreeBuilder
             ends,
             firstChildren,
             firstAttributes,
-            _names.WrittenSpan.ToArray(),
-            WithSentinel(_textStarts, _text.Length),
-            WithSentinel(_otherStarts, _other.Length),
+            _rows.Names.AsSpan(0, count).ToArray(),
+            WithSentinel(_rows.TextStarts.AsSpan(0, count), _text.Length),
+            WithSentinel(_rows.OtherStarts.AsSpan(0, count), _other.Length),
             _text.WrittenSpan.ToArray(),
             _other.WrittenSpan.ToArray(),
             _trackPositions ? _positions.WrittenSpan.ToArray() : null,
@@ -515,11 +511,7 @@ public sealed class XmlTreeBuilder
     /// <inheritdoc />
     public void Dispose()
     {
-        _kinds.Dispose();
-        _parents.Dispose();
-        _names.Dispose();
-        _textStarts.Dispose();
-        _otherStarts.Dispose();
+        _rows.Dispose();
         _positions.Dispose();
         _positionRows.Dispose();
         _text.Dispose();
@@ -609,16 +601,15 @@ public sealed class XmlTreeBuilder
     private static SpanInterningNameTable CreateOwnedTable() =>
         new SpanInterningNameTable(XmlReaderLimits.Default.MaxDistinctNames);
 
-    private static int[] WithSentinel(PooledBuffer<int> starts, int total)
+    private static int[] WithSentinel(ReadOnlySpan<int> span, int total)
     {
-        var span = starts.WrittenSpan;
         var result = new int[span.Length + 1];
         span.CopyTo(result);
         result[span.Length] = total;
         return result;
     }
 
-    private XmlNodeKind KindOf(int row) => (XmlNodeKind)(_kinds.WrittenSpan[row] & XmlDocumentTree.KindMask);
+    private XmlNodeKind KindOf(int row) => (XmlNodeKind)(_rows.Kinds[row] & XmlDocumentTree.KindMask);
 
     private int Parent() => _depth == 0 ? XmlTree.NoNode : _open[_depth - 1];
 
@@ -639,7 +630,7 @@ public sealed class XmlTreeBuilder
             _openText = XmlTree.NoNode;
         }
 
-        var index = _kinds.Length;
+        var index = _rows.Count;
         if (index > 0 && KindOf(0) is XmlNodeKind.Attribute or XmlNodeKind.Namespace)
         {
             throw new InvalidOperationException("A tree with an attribute or namespace root holds no other node.");
@@ -650,11 +641,7 @@ public sealed class XmlTreeBuilder
             TrackEntityBase(index, source());
         }
 
-        _kinds.Append((byte)kind);
-        _parents.Append(parent);
-        _names.Append(name);
-        _textStarts.Append(_text.Length);
-        _otherStarts.Append(_other.Length);
+        _rows.Add(kind, parent, name, _text.Length, _other.Length);
         // Only an element has a position, so the positions are kept for the element rows alone.
         if (_trackPositions && kind == XmlNodeKind.Element)
         {
@@ -694,10 +681,10 @@ public sealed class XmlTreeBuilder
 
         _inTag = false;
         var element = _open[_depth - 1];
-        var parent = _parents.WrittenSpan[element];
+        var parent = _rows.Parents[element];
         while (parent >= 0 && KindOf(parent) == XmlNodeKind.EntityReference)
         {
-            parent = _parents.WrittenSpan[parent];
+            parent = _rows.Parents[parent];
         }
 
         var declared = _declared.WrittenSpan;
@@ -711,8 +698,8 @@ public sealed class XmlTreeBuilder
         var owner = parent;
         if (inside && _inheritNamespaces)
         {
-            var kinds = _kinds.WrittenSpan;
-            var parents = _parents.WrittenSpan;
+            var kinds = _rows.Kinds.AsSpan(0, _rows.Count);
+            var parents = _rows.Parents.AsSpan(0, _rows.Count);
             while ((kinds[owner] & XmlDocumentTree.OwnerFlag) == 0)
             {
                 owner = parents[owner];
@@ -725,14 +712,14 @@ public sealed class XmlTreeBuilder
             }
         }
 
-        _kinds.RefAt(element) |= XmlDocumentTree.OwnerFlag;
+        _rows.Kinds[element] |= XmlDocumentTree.OwnerFlag;
 
         _scope.Clear();
         if (inside && _inheritNamespaces)
         {
-            var kinds = _kinds.WrittenSpan;
-            var parents = _parents.WrittenSpan;
-            var names = _names.WrittenSpan;
+            var kinds = _rows.Kinds.AsSpan(0, _rows.Count);
+            var parents = _rows.Parents.AsSpan(0, _rows.Count);
+            var names = _rows.Names.AsSpan(0, _rows.Count);
             for (
                 var row = owner + 1;
                 row < kinds.Length && (XmlNodeKind)kinds[row] == XmlNodeKind.Namespace && parents[row] == owner;
@@ -778,9 +765,9 @@ public sealed class XmlTreeBuilder
             return false;
         }
 
-        var kinds = _kinds.WrittenSpan;
-        var parents = _parents.WrittenSpan;
-        var names = _names.WrittenSpan;
+        var kinds = _rows.Kinds.AsSpan(0, _rows.Count);
+        var parents = _rows.Parents.AsSpan(0, _rows.Count);
+        var names = _rows.Names.AsSpan(0, _rows.Count);
         for (var i = 0; i < declared.Length; i++)
         {
             var found = false;
@@ -820,11 +807,7 @@ public sealed class XmlTreeBuilder
 
     private void Reset()
     {
-        _kinds.Clear();
-        _parents.Clear();
-        _names.Clear();
-        _textStarts.Clear();
-        _otherStarts.Clear();
+        _rows.Clear();
         _positions.Clear();
         _positionRows.Clear();
         _text.Clear();
