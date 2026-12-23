@@ -876,6 +876,11 @@ internal sealed class XsltDeclarations
             return null;
         }
 
+        if (!XsltUnreadAttributes.Check(element, _binding, systemId, problems))
+        {
+            return null;
+        }
+
         XsltExecutable? Child(XPathNode child, QueryStaticScope inner)
         {
             if (
