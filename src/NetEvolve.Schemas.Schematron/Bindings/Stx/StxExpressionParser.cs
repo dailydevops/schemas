@@ -62,13 +62,20 @@ internal sealed class StxExpressionParser
     };
 
     private readonly string _text;
+    private readonly IReadOnlyDictionary<string, string> _namespaces;
     private readonly bool _positionFree;
     private readonly bool _allowContextItem;
     private int _pos;
 
-    private StxExpressionParser(string text, bool positionFree, bool allowContextItem)
+    private StxExpressionParser(
+        string text,
+        IReadOnlyDictionary<string, string> namespaces,
+        bool positionFree,
+        bool allowContextItem
+    )
     {
         _text = text;
+        _namespaces = namespaces;
         _positionFree = positionFree;
         _allowContextItem = allowContextItem;
     }
@@ -76,19 +83,22 @@ internal sealed class StxExpressionParser
     /// <summary>Parses an expression.</summary>
     /// <param name="text">The expression text.</param>
     /// <param name="location">The location of the first character of <paramref name="text"/>.</param>
+    /// <param name="namespaces">The namespace declarations of the schema by prefix; the prefix <c>xml</c> needs none.</param>
     /// <param name="expression">The expression, or an empty one on failure.</param>
     /// <param name="problem">The first problem on failure.</param>
     /// <returns><see langword="true"/> when the text is a supported expression.</returns>
     internal static bool TryParse(
         string text,
         DocumentLocation location,
+        IReadOnlyDictionary<string, string> namespaces,
         out StxExpression expression,
         out SchematronProblem problem
-    ) => TryParse(text, location, positionFree: false, allowContextItem: true, out expression, out problem);
+    ) => TryParse(text, location, namespaces, positionFree: false, allowContextItem: true, out expression, out problem);
 
     /// <summary>Parses an expression, optionally restricted to what a pattern predicate may use.</summary>
     /// <param name="text">The expression text.</param>
     /// <param name="location">The location of the first character of <paramref name="text"/>.</param>
+    /// <param name="namespaces">The namespace declarations of the schema by prefix; the prefix <c>xml</c> needs none.</param>
     /// <param name="positionFree">Whether <c>position()</c> is rejected.</param>
     /// <param name="allowContextItem">Whether <c>.</c> (and the functions defaulting to it) are allowed.</param>
     /// <param name="expression">The expression, or an empty one on failure.</param>
@@ -97,6 +107,7 @@ internal sealed class StxExpressionParser
     internal static bool TryParse(
         string text,
         DocumentLocation location,
+        IReadOnlyDictionary<string, string> namespaces,
         bool positionFree,
         bool allowContextItem,
         out StxExpression expression,
@@ -104,8 +115,9 @@ internal sealed class StxExpressionParser
     )
     {
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(namespaces);
 
-        var parser = new StxExpressionParser(text, positionFree, allowContextItem);
+        var parser = new StxExpressionParser(text, namespaces, positionFree, allowContextItem);
         try
         {
             var evaluate = parser.ParseOr();
@@ -369,14 +381,39 @@ internal sealed class StxExpressionParser
             throw new SyntaxError(_pos, "The attribute step needs a name; the wildcard '@*' is not supported.");
         }
 
+        var start = _pos;
         var name = ReadName();
+        var key = name;
         if (Peek(':') && _pos + 1 < _text.Length && IsNameStart(_text[_pos + 1]))
         {
             _pos++;
-            name += ":" + ReadName();
+            var local = ReadName();
+            if (!TryResolvePrefix(name, out var uri))
+            {
+                throw new SyntaxError(start, $"The namespace prefix '{name}' is not declared by an ns element.");
+            }
+
+            key = StxAttributeKey.Of(uri, local);
         }
 
-        return c => c.Attributes.TryGetValue(name, out var value) ? value : null;
+        // An unprefixed attribute name has no namespace; the default namespace does not apply to it.
+        return c => c.Attributes.TryGetValue(key, out var value) ? value : null;
+    }
+
+    private bool TryResolvePrefix(string prefix, out string uri)
+    {
+        if (_namespaces.TryGetValue(prefix, out uri!))
+        {
+            return true;
+        }
+
+        if (string.Equals(prefix, "xml", StringComparison.Ordinal))
+        {
+            uri = StxAttributeKey.XmlNamespace;
+            return true;
+        }
+
+        return false;
     }
 
     private Eval ParseNameOrCall()

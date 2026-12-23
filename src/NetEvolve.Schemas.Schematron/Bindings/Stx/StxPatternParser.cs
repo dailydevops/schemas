@@ -22,13 +22,15 @@ internal sealed class StxPatternParser
 
     private readonly string _text;
     private readonly DocumentLocation _start;
+    private readonly IReadOnlyDictionary<string, string> _namespaces;
     private int _pos;
     private SchematronProblem _problem;
 
-    private StxPatternParser(string text, DocumentLocation start)
+    private StxPatternParser(string text, DocumentLocation start, IReadOnlyDictionary<string, string> namespaces)
     {
         _text = text;
         _start = start;
+        _namespaces = namespaces;
     }
 
     /// <summary>Parses a pattern.</summary>
@@ -42,11 +44,27 @@ internal sealed class StxPatternParser
         DocumentLocation location,
         out StxPattern pattern,
         out SchematronProblem problem
+    ) => TryParse(text, location, new Dictionary<string, string>(), out pattern, out problem);
+
+    /// <summary>Parses a pattern whose predicates resolve prefixes against namespace declarations.</summary>
+    /// <param name="text">The expression text.</param>
+    /// <param name="location">The location of the first character of <paramref name="text"/>.</param>
+    /// <param name="namespaces">The namespace declarations of the schema by prefix.</param>
+    /// <param name="pattern">The pattern, or an empty one on failure.</param>
+    /// <param name="problem">The first problem on failure.</param>
+    /// <returns><see langword="true"/> when the text is a supported pattern.</returns>
+    internal static bool TryParse(
+        string text,
+        DocumentLocation location,
+        IReadOnlyDictionary<string, string> namespaces,
+        out StxPattern pattern,
+        out SchematronProblem problem
     )
     {
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(namespaces);
 
-        var parser = new StxPatternParser(text, location);
+        var parser = new StxPatternParser(text, location, namespaces);
         var result = parser.ParsePattern();
         pattern = result ?? new StxPattern([]);
         problem = parser._problem;
@@ -212,6 +230,7 @@ internal sealed class StxPatternParser
             !StxExpressionParser.TryParse(
                 inner,
                 location,
+                _namespaces,
                 positionFree: true,
                 allowContextItem: attribute,
                 out var expression,
