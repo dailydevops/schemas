@@ -21,7 +21,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// Static errors: XTSE1560 (two declarations of one definition and one precedence give different values), XTSE1580 (two character
 /// maps of one name and one precedence), XTSE1590 (a reference to an undeclared character map), XTSE1600 (a character map that
 /// references itself). Only the parameters <c>method</c>, <c>item-separator</c>, <c>indent</c>, <c>omit-xml-declaration</c>,
-/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, and <c>use-character-maps</c> reach the serializer.
+/// <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>use-character-maps</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, and <c>doctype-system</c> reach the serializer.
 /// </remarks>
 internal sealed class XsltOutputDefinitions
 {
@@ -402,6 +402,10 @@ internal sealed class XsltOutputDefinitions
             else if (attribute == "item-separator")
             {
                 map = Put(map, "item-separator", XdmItem.FromString(value));
+            }
+            else if (attribute is "version" or "doctype-public" or "doctype-system" or "standalone")
+            {
+                map = Put(map, attribute, XdmItem.FromString(value.Trim()));
             }
             else if (Array.IndexOf(Flags, attribute) >= 0)
             {

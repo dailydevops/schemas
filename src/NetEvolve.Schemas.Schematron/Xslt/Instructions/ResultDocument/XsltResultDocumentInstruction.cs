@@ -17,7 +17,7 @@ using NetEvolve.Schemas.XPath.Api;
 /// <remarks>
 /// Limitation: <c>type</c> and <c>validation</c> are the unsupported construct error (#23); the serialization attributes other than the
 /// ones below are not applied. <c>format</c> selects the named <c>xsl:output</c> declaration (the unnamed one without it), and
-/// <c>method</c>, <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, and <c>use-character-maps</c> override or supplement
+/// <c>method</c>, <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, <c>version</c>, <c>standalone</c>, <c>doctype-public</c>, <c>doctype-system</c>, and <c>use-character-maps</c> override or supplement
 /// it, all for the delivery format <c>serialized</c>.
 /// </remarks>
 internal sealed class XsltResultDocumentInstruction : IXsltInstruction

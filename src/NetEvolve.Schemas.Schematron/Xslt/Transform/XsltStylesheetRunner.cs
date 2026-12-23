@@ -70,8 +70,8 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 /// is the xml method with an XML declaration). A secondary result uses the named declaration that the <c>format</c> of its <c>xsl:result-document</c>
 /// selects (XTDE1460 when there is none), overridden by the attributes of the instruction. The character maps of <c>use-character-maps</c> are
 /// expanded (XTSE1580, XTSE1590, XTSE1600) and applied as for <c>fn:serialize</c>. Of the attributes, <c>method</c> (xml, text, xhtml, html, json, adaptive),
-/// <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, <c>cdata-section-elements</c>, and <c>suppress-indentation</c> take
-/// effect; the declarations of used packages are not applied; the SVRL output is not affected;
+/// <c>indent</c>, <c>omit-xml-declaration</c>, <c>item-separator</c>, <c>cdata-section-elements</c>, <c>suppress-indentation</c>, <c>version</c>, <c>standalone</c>,
+/// <c>doctype-public</c>, and <c>doctype-system</c> take effect; the declarations of used packages are not applied; the SVRL output is not affected;
 /// the entries of the <c>serialization-params</c> map override the declarations. Limitations:
 /// <c>initial-match-selection</c> (the items the template rules of the initial mode are applied to, instead of the source node),
 /// <c>static-params</c>, <c>stylesheet-base-uri</c> (for <c>stylesheet-text</c>), and <c>cache</c> (validated; no stylesheet is kept) are read, and

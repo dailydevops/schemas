@@ -33,7 +33,16 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
 
     /// <summary>Gets the serialization attributes of the instruction that apply to a serialized delivery.</summary>
     internal static string[] SerializationAttributes { get; } =
-    ["method", "indent", "omit-xml-declaration", "item-separator"];
+    [
+        "method",
+        "indent",
+        "omit-xml-declaration",
+        "item-separator",
+        "version",
+        "standalone",
+        "doctype-public",
+        "doctype-system",
+    ];
 
     internal XsltResultDocumentExecutable(
         string? href,

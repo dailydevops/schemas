@@ -26,6 +26,18 @@ internal sealed class SerializationParameters
     /// <summary>Gets a value indicating whether the XML declaration is left out; the default is yes, as for the function.</summary>
     public bool OmitDeclaration { get; private set; } = true;
 
+    /// <summary>Gets the version in the XML declaration; <see langword="null"/> for the default <c>1.0</c>.</summary>
+    public string? Version { get; private set; }
+
+    /// <summary>Gets the <c>standalone</c> pseudo-attribute of the XML declaration; <see langword="null"/> when it is left out.</summary>
+    public bool? Standalone { get; private set; }
+
+    /// <summary>Gets the public identifier of the document type declaration; <see langword="null"/> when absent.</summary>
+    public string? DoctypePublic { get; private set; }
+
+    /// <summary>Gets the system identifier of the document type declaration; <see langword="null"/> when absent.</summary>
+    public string? DoctypeSystem { get; private set; }
+
     /// <summary>Gets a value indicating whether whitespace may be added for readability.</summary>
     public bool Indent { get; private set; }
 
@@ -145,6 +157,10 @@ internal sealed class SerializationParameters
                     or "use-character-maps"
                     or "cdata-section-elements"
                     or "suppress-indentation"
+                    or "version"
+                    or "standalone"
+                    or "doctype-public"
+                    or "doctype-system"
         )
         {
             return;
@@ -178,6 +194,20 @@ internal sealed class SerializationParameters
                 ItemSeparator = ExactlyOne(in value).TryGetString(out var separator)
                     ? separator
                     : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+                break;
+            case "version":
+                Version = String(in value);
+                break;
+            case "doctype-public":
+                DoctypePublic = String(in value);
+                break;
+            case "doctype-system":
+                DoctypeSystem = String(in value);
+                break;
+            case "standalone":
+                Standalone = ExactlyOne(in value).TryGetString(out var standalone)
+                    ? ParseStandalone(standalone!)
+                    : Boolean(in value);
                 break;
             case "use-character-maps":
                 ReadCharacterMap(in value);
@@ -242,6 +272,15 @@ internal sealed class SerializationParameters
     private static XdmItem ExactlyOne(in XdmSequence value) =>
         value.Count == 1 ? value[0] : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
 
+    private static string String(in XdmSequence value) =>
+        ExactlyOne(in value).TryGetString(out var result)
+            ? result!
+            : throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
+
+    // yes, no, or omit (the lexical forms of the boolean values are those of the other flags); omit leaves the pseudo-attribute out.
+    private static bool? ParseStandalone(string raw) =>
+        raw == "omit" ? null : ParseBoolean(raw) ?? throw SerializeErrors.InvalidParameter();
+
     private static bool Boolean(in XdmSequence value) =>
         ExactlyOne(in value).TryGetBoolean(out var result)
             ? result
@@ -299,6 +338,10 @@ internal sealed class SerializationParameters
                     or "json-node-output-method"
                     or "cdata-section-elements"
                     or "suppress-indentation"
+                    or "version"
+                    or "standalone"
+                    or "doctype-public"
+                    or "doctype-system"
             )
             {
                 throw SerializeErrors.InvalidParameter();
@@ -327,6 +370,18 @@ internal sealed class SerializationParameters
                 break;
             case "item-separator":
                 ItemSeparator = raw;
+                break;
+            case "version":
+                Version = raw;
+                break;
+            case "standalone":
+                Standalone = ParseStandalone(raw);
+                break;
+            case "doctype-public":
+                DoctypePublic = raw;
+                break;
+            case "doctype-system":
+                DoctypeSystem = raw;
                 break;
             case "cdata-section-elements":
                 CdataSectionElements = ReadNames(in child, raw);
