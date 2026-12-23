@@ -98,13 +98,32 @@ internal sealed class DtdContentModelStep : IDtdValidationStep
     /// <inheritdoc />
     public void StartElement(in ValidationElement element)
     {
+        var declaration = Find(element.Name.Span, out var symbol);
+        StartElement(in element, symbol, declaration);
+    }
+
+    /// <summary>Looks up an element type; valid after <see cref="BeginDocument"/> as long as the run is not stopped.</summary>
+    /// <param name="name">The element name as written.</param>
+    /// <param name="symbol">The symbol of the name in the content models, -1 when no model knows it.</param>
+    /// <returns>The declaration, or <see langword="null"/> when the element type is not declared.</returns>
+    internal DtdContentElement? Find(ReadOnlySpan<char> name, out int symbol)
+    {
+        symbol = _names.TryGet(name, out var found) ? found.Value : -1;
+
+        return symbol >= 0 && symbol < _elements.Length ? _elements[symbol] : null;
+    }
+
+    /// <summary>The start tag of an element whose type <see cref="Find"/> looked up before.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="symbol">The symbol that <see cref="Find"/> returned.</param>
+    /// <param name="declaration">The declaration that <see cref="Find"/> returned.</param>
+    internal void StartElement(in ValidationElement element, int symbol, DtdContentElement? declaration)
+    {
         if (_context is null || _context.IsStopped)
         {
             return;
         }
 
-        var symbol = _names.TryGet(element.Name.Span, out var found) ? found.Value : -1;
-        var declaration = symbol >= 0 ? _elements[symbol] : null;
         if (_depth > 0)
         {
             MatchChild(ref _frames[_depth - 1], symbol, in element);

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Xml.Dtd.Validation.Pipeline;
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using NetEvolve.Schemas;
 using NetEvolve.Schemas.Formats;
 using NetEvolve.Schemas.Xml.Contracts;
@@ -52,12 +53,14 @@ internal sealed class DtdValidatingSink<TInner>
     private readonly ValidationIssueCollector _issues;
     private readonly string? _documentUri;
     private readonly IXmlAttributeInfoSink? _innerInfo;
-    private readonly Dictionary<XmlName, string> _names = [];
+    private readonly DtdStandardSteps? _standard;
+    private readonly Dictionary<XmlName, Entry> _prefixed = [];
+    private Entry[] _unprefixed = [];
     private readonly Box _box;
     private DtdValidationContext? _context;
     private bool _isStandalone;
     private int _depth;
-    private string _elementName = string.Empty;
+    private XmlName _element;
     private XmlPosition _elementPosition;
     private char[] _arena = new char[256];
     private int _arenaLength;
@@ -89,6 +92,7 @@ internal sealed class DtdValidatingSink<TInner>
         _position = position;
         _box = new Box(inner);
         _steps = steps;
+        _standard = steps.Count == 1 ? steps[0] as DtdStandardSteps : null;
         _options = options;
         _issues = issues;
         _documentUri = documentUri;
@@ -127,7 +131,7 @@ internal sealed class DtdValidatingSink<TInner>
         }
 
         _depth++;
-        _elementName = NameOf(name);
+        _element = name;
         _elementPosition = position;
         _arenaLength = 0;
         _infoCount = 0;
@@ -197,7 +201,15 @@ internal sealed class DtdValidatingSink<TInner>
             return;
         }
 
-        var element = new ValidationElement(_elementName.AsMemory(), _elementPosition, _infos.AsMemory(0, _infoCount));
+        var entry = EntryOf(_element);
+        var element = new ValidationElement(entry.Name.AsMemory(), _elementPosition, _infos.AsMemory(0, _infoCount));
+        if (_standard is not null)
+        {
+            _standard.StartElement(in element, entry.Type);
+
+            return;
+        }
+
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].StartElement(in element);
@@ -214,7 +226,7 @@ internal sealed class DtdValidatingSink<TInner>
             return;
         }
 
-        var element = new ValidationElement(NameOf(name).AsMemory(), _position.Current);
+        var element = new ValidationElement(EntryOf(name).Name.AsMemory(), _position.Current);
         for (var i = 0; i < _steps.Count; i++)
         {
             _steps[i].EndElement(in element);
@@ -300,25 +312,43 @@ internal sealed class DtdValidatingSink<TInner>
         }
     }
 
-    // The name as written, with the prefix; the steps compare it with the names of the declarations.
-    // An unprefixed name is the interned local name itself, so only a prefixed one needs the cache.
-    private string NameOf(XmlName name)
+    // What the sink knows about an element name, filled at its first use: an unprefixed name is found by the symbol of its
+    // local name, a prefixed one by the whole name. Only called while the run is not stopped, so after BeginDocument.
+    private Entry EntryOf(XmlName name)
     {
-        if (name.Prefix.IsEmpty)
+        if (!name.Prefix.IsEmpty)
         {
-            return _box.Value.Names.GetString(name.Local);
+            if (!_prefixed.TryGetValue(name, out var prefixed))
+            {
+                prefixed = NewEntry(name);
+                _prefixed.Add(name, prefixed);
+            }
+
+            return prefixed;
         }
 
-        if (_names.TryGetValue(name, out var cached))
+        var index = name.Local.Value;
+        if (index >= _unprefixed.Length)
         {
-            return cached;
+            Array.Resize(ref _unprefixed, Math.Max(index + 1, _unprefixed.Length * 2));
         }
 
+        if (_unprefixed[index].Name is null)
+        {
+            _unprefixed[index] = NewEntry(name);
+        }
+
+        return _unprefixed[index];
+    }
+
+    // The name as written, with the prefix; the steps compare it with the names of the declarations.
+    private Entry NewEntry(XmlName name)
+    {
         var names = _box.Value.Names;
-        var written = $"{names.GetString(name.Prefix)}:{names.GetString(name.Local)}";
-        _names.Add(name, written);
+        var local = names.GetString(name.Local);
+        var written = name.Prefix.IsEmpty ? local : $"{names.GetString(name.Prefix)}:{local}";
 
-        return written;
+        return new Entry(written, _standard is null ? default : _standard.Find(written.AsSpan()));
     }
 
     private void Reserve(int length)
@@ -327,6 +357,20 @@ internal sealed class DtdValidatingSink<TInner>
         {
             Array.Resize(ref _arena, Math.Max(_arena.Length * 2, _arenaLength + length));
         }
+    }
+
+    [StructLayout(LayoutKind.Auto)]
+    private readonly struct Entry
+    {
+        internal Entry(string name, DtdElementType type)
+        {
+            Name = name;
+            Type = type;
+        }
+
+        internal string Name { get; }
+
+        internal DtdElementType Type { get; }
     }
 
     // Holds the inner sink so that a struct is changed in place; a readonly field would hand out copies.

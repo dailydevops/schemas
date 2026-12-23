@@ -112,14 +112,24 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
     }
 
     /// <inheritdoc />
-    public void StartElement(in ValidationElement element)
+    public void StartElement(in ValidationElement element) => StartElement(in element, Find(element.Name.Span));
+
+    /// <summary>Looks up the attribute rules of an element type; valid after <see cref="BeginDocument"/>.</summary>
+    /// <param name="name">The element name as written.</param>
+    /// <returns>The rules, or <see langword="null"/> when no attributes are declared for the element type.</returns>
+    internal ElementRules? Find(ReadOnlySpan<char> name) =>
+        _elementNames.TryGet(name, out var symbol) ? _rules[symbol.Value] : null;
+
+    /// <summary>The start tag of an element whose rules <see cref="Find"/> looked up before.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="rules">The rules that <see cref="Find"/> returned.</param>
+    internal void StartElement(in ValidationElement element, ElementRules? rules)
     {
         if (_context is not { IsStopped: false } context)
         {
             return;
         }
 
-        var rules = _elementNames.TryGet(element.Name.Span, out var symbol) ? _rules[symbol.Value] : null;
         var attributes = element.Attributes.Span;
         if (rules is not null)
         {
@@ -400,9 +410,9 @@ internal sealed class DtdAttributeStep : IDtdValidationStep
             $"attribute '{attribute.Name.ToString()}' has the value '{token.ToString()}', which is not a name token"
         );
 
-    // What one element type needs at a start tag: the definitions by attribute name, the expanded fixed defaults by
-    // definition index, and the indexes of the required attributes.
-    private sealed class ElementRules
+    /// <summary>What one element type needs at a start tag: the definitions by attribute name, the expanded fixed defaults
+    /// by definition index, and the indexes of the required attributes.</summary>
+    internal sealed class ElementRules
     {
         internal ElementRules(
             DtdElementAttributes attributes,

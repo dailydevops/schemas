@@ -31,6 +31,18 @@ public class PipelineStepCompositionTests
         "NES1511,NES1525,NES1601,NES1513,NES1515,NES1501"
     )]
     [Arguments("<r a='1'>t<!--c--><?p?></r>", "NES1610,NES1504")]
+    // Element types that return after the first start tag, and written names that differ only in the prefix.
+    [Arguments(
+        "<!DOCTYPE r [<!ELEMENT r ANY><!ELEMENT a (p:a)><!ELEMENT p:a EMPTY><!ATTLIST p:a k CDATA #REQUIRED>]>"
+            + "<r xmlns:p='u' xmlns:q='v'><a><p:a k='1'/></a><a><q:a/></a><a xmlns='u'><p:a/></a><q:a k='2'/><p:a k='3'>t</p:a></r>",
+        "NES1505,NES1505,NES1504,NES1504,NES1505,NES1520,NES1504,NES1505,NES1504"
+    )]
+    // More distinct element names than a first lookup buffer holds, declared and undeclared, each used twice.
+    [Arguments(
+        "<!DOCTYPE r [<!ELEMENT r ANY><!ELEMENT e19 EMPTY>]><r><e0/><e1/><e2/><e3/><e4/><e5/><e6/><e7/><e8/><e9/>"
+            + "<e10/><e11/><e12/><e13/><e14/><e15/><e16/><e17/><e18/><e19/><e19>t</e19><e0 x='1'/></r>",
+        "NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1504,NES1505"
+    )]
     public async Task Validate_Default_ReportsTheIssuesOfTheSeparateSteps(string xml, string codes)
     {
         var expected = Separate(xml);
