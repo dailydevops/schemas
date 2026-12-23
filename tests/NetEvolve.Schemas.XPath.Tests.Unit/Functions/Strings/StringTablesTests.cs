@@ -43,6 +43,21 @@ public class StringTablesTests
     }
 
     [Test]
+    public async Task GraphemeBreakTables_AreReproducibleFromThePinnedFiles(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ucd = await StringsUcd.GetAsync(cancellationToken);
+        var generated = StringTablesGenerator.GenerateGraphemeBreak(
+            ucd.Version,
+            await ucd.ReadLinesAsync("auxiliary/GraphemeBreakProperty.txt", cancellationToken),
+            await ucd.ReadLinesAsync("emoji/emoji-data.txt", cancellationToken),
+            await ucd.ReadLinesAsync("DerivedCoreProperties.txt", cancellationToken)
+        );
+
+        await AssertCommitted(StringTablesGenerator.GraphemeBreakPath(), generated, cancellationToken);
+    }
+
+    [Test]
     public async Task PinnedVersion_IsTheVersionOfTheTablesOfTheXmlPackage(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
