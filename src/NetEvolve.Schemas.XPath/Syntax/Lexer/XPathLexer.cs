@@ -461,6 +461,7 @@ internal ref struct XPathLexer
         word switch
         {
             "as" when _v30 => XPathTokenKind.As,
+            "at" when _v40 => XPathTokenKind.AtKeyword,
             "and" => XPathTokenKind.And,
             "or" => XPathTokenKind.Or,
             "otherwise" when _v40 => XPathTokenKind.Otherwise,

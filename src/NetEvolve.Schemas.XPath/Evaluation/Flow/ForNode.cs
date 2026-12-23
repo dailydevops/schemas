@@ -6,6 +6,7 @@ using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -30,6 +31,25 @@ internal sealed class ForNode : BindingNode
     /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
     public ForNode(XPathQName name, ExecutableNode source, ExecutableNode body, SourceSpan location)
         : base(name, source, body) => _location = location;
+
+    /// <summary>Initializes a new instance of the <see cref="ForNode"/> class with the XPath 4.0 position variable and item type.</summary>
+    /// <param name="name">The expanded name of the range variable.</param>
+    /// <param name="source">The expression whose items the variable takes.</param>
+    /// <param name="body">The return expression.</param>
+    /// <param name="location">The location of the expression, reported when the result exceeds the sequence size limit.</param>
+    /// <param name="position">The expanded name of the position variable, or <see langword="null"/>.</param>
+    /// <param name="itemType">The type each item must match, or <see langword="null"/>.</param>
+    /// <param name="bindingLocation">The location of the binding, reported with XPTY0004.</param>
+    public ForNode(
+        XPathQName name,
+        ExecutableNode source,
+        ExecutableNode body,
+        SourceSpan location,
+        XPathQName? position,
+        SequenceTypeMatcher? itemType,
+        SourceSpan bindingLocation
+    )
+        : base(name, source, body, position, itemType, bindingLocation) => _location = location;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">The result has more items than the sequence size limit, or an expression raises an error.</exception>

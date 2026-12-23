@@ -171,7 +171,7 @@ internal ref partial struct ExpressionParser
     private ForExpression ParseFor()
     {
         var start = Advance().Span.Offset;
-        var bindings = ParseBindings(XPathTokenKind.In);
+        var bindings = ParseBindings(XPathTokenKind.In, true);
         Expect(XPathTokenKind.Return);
         var result = ParseExprSingle();
         return new ForExpression(Span(start), bindings, result);
@@ -202,8 +202,9 @@ internal ref partial struct ExpressionParser
         );
     }
 
-    // [5] SimpleForClause and the binding list of [6]
-    private List<VariableBinding> ParseBindings(XPathTokenKind separator)
+    // [5] SimpleForClause and the binding list of [6]. XPath 4.0 adds "as SequenceType" to every binding (VarNameAndType) and
+    // "at $position" to the binding of a for expression (PositionalVar).
+    private List<VariableBinding> ParseBindings(XPathTokenKind separator, bool allowPosition = false)
     {
         List<VariableBinding> bindings = [];
         do
@@ -211,9 +212,17 @@ internal ref partial struct ExpressionParser
             var start = _current.Span.Offset;
             Expect(XPathTokenKind.Dollar);
             var name = ParseVariableName();
+            var type = _v40 && Accept(XPathTokenKind.As) ? ParseSequenceType() : null;
+            QualifiedName? position = null;
+            if (allowPosition && _v40 && Accept(XPathTokenKind.AtKeyword))
+            {
+                Expect(XPathTokenKind.Dollar);
+                position = ParseVariableName();
+            }
+
             Expect(separator);
             var source = ParseExprSingle();
-            bindings.Add(new VariableBinding(Span(start), name, source));
+            bindings.Add(new VariableBinding(Span(start), name, source, type, position));
         } while (Accept(XPathTokenKind.Comma));
 
         return bindings;

@@ -5,6 +5,7 @@ using NetEvolve.Schemas.XPath.Compilation;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
+using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
@@ -27,6 +28,32 @@ internal sealed class QuantifiedNode : BindingNode
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="quantifier"/> is not a defined quantifier.</exception>
     public QuantifiedNode(Quantifier quantifier, XPathQName name, ExecutableNode source, ExecutableNode body)
         : base(name, source, body)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan((int)quantifier, (int)Quantifier.Some, nameof(quantifier));
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((int)quantifier, (int)Quantifier.Every, nameof(quantifier));
+
+        _quantifier = quantifier;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="QuantifiedNode"/> class with the XPath 4.0 item type.</summary>
+    /// <param name="quantifier">The quantifier.</param>
+    /// <param name="name">The expanded name of the range variable.</param>
+    /// <param name="source">The expression whose items the variable takes.</param>
+    /// <param name="body">The <c>satisfies</c> expression.</param>
+    /// <param name="itemType">The type each item must match, or <see langword="null"/>.</param>
+    /// <param name="bindingLocation">The location of the binding, reported with XPTY0004.</param>
+    /// <exception cref="System.ArgumentNullException">An expression is <see langword="null"/>.</exception>
+    /// <exception cref="System.ArgumentException">The local name of <paramref name="name"/> is empty.</exception>
+    /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="quantifier"/> is not a defined quantifier.</exception>
+    public QuantifiedNode(
+        Quantifier quantifier,
+        XPathQName name,
+        ExecutableNode source,
+        ExecutableNode body,
+        SequenceTypeMatcher? itemType,
+        SourceSpan bindingLocation
+    )
+        : base(name, source, body, null, itemType, bindingLocation)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan((int)quantifier, (int)Quantifier.Some, nameof(quantifier));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((int)quantifier, (int)Quantifier.Every, nameof(quantifier));

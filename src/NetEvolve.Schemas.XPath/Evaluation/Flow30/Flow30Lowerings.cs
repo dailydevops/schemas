@@ -47,13 +47,14 @@ internal static class Flow30Lowerings
     {
         var binding = node.Bindings[0];
         var source = context.Lower(binding.Source);
+        var type = FlowLowerings.LowerBindingType(binding, context);
         using var scope = context.DeclareVariable(binding.Name);
         var name = context.ResolveVariable(binding.Name);
         var body =
             node.Bindings.Count == 1
                 ? context.Lower(node.Return)
                 : context.Lower(new LetExpression(node.Location, Tail(node.Bindings), node.Return));
-        return new LetNode(name, source, body);
+        return new LetNode(name, source, body, type, binding.Location);
     }
 
     private static StringConcatNode LowerConcat(StringConcatExpression node, LoweringContext context)
