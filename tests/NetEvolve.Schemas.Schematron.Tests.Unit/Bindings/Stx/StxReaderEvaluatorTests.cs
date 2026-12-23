@@ -52,6 +52,57 @@ public class StxReaderEvaluatorTests
         $"/*[local-name()='{local}' and namespace-uri()='{ns}'][{position}]";
 
     [Test]
+    public async Task Evaluate_WithAnAttributePredicate_SelectsOnlyTheMatchingElements()
+    {
+        var hits = Run(
+            "<r><a k='1'><b/></a><a k='2'><b/></a><a><b/></a></r>",
+            Rule("a[@k='2']"),
+            Rule("a[@k]/b"),
+            Rule("a[not(@k)]/b")
+        );
+
+        await Assert.That(hits).IsEquivalentTo(["1:Element:b:-", "0:Element:a:-", "1:Element:b:-", "2:Element:b:-"]);
+    }
+
+    [Test]
+    public async Task Evaluate_WithAnAttributePredicateOnAnAttribute_ReadsTheAttributeValue()
+    {
+        var hits = Run("<r><a k='1' j='x'/><a k='2' j='y'/></r>", Rule("a/@*[.='y']"), Rule("@k[.>1]"));
+
+        await Assert.That(hits).IsEquivalentTo(["0:Attribute:j:-", "1:Attribute:k:-"]);
+    }
+
+    [Test]
+    public async Task Evaluate_WithAnAncestorPredicate_KeepsTheAttributesOfEachOpenElement()
+    {
+        var hits = Run(
+            "<r t='1'><m t='2'><b/></m><m><b/></m><b/></r>",
+            Rule("r[@t='1']//m[@t='2']/b"),
+            Rule("r[@t='9']//b")
+        );
+
+        await Assert.That(hits).IsEquivalentTo(["0:Element:b:-"]);
+    }
+
+    [Test]
+    public async Task Evaluate_WithAPredicateAndTest_EvaluatesBoth()
+    {
+        var hits = Run("<r><a k='1' v='5'/><a v='6'/></r>", Rule("a[@k]", "@v = 5"));
+
+        await Assert.That(hits).IsEquivalentTo(["0:Element:a:True"]);
+    }
+
+    [Test]
+    public async Task Evaluate_WithAPredicateOnADeepDocument_StaysBoundedByTheNestingDepth()
+    {
+        var xml = string.Concat(Enumerable.Repeat("<a k='1'>", 200)) + string.Concat(Enumerable.Repeat("</a>", 200));
+
+        var hits = Run(xml, Rule("a[@k='1']/a[@k='1']"));
+
+        await Assert.That(hits.Count).IsEqualTo(199);
+    }
+
+    [Test]
     public async Task Evaluate_WithANamespaceBinding_MatchesByNamespaceNotByPrefix()
     {
         _ = StxPatternParser.TryParse("p:a", Location, out var p, out _);

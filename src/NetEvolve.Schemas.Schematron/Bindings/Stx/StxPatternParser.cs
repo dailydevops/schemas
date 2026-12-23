@@ -6,8 +6,8 @@ using NetEvolve.Schemas.Schematron.Seams;
 
 /// <summary>
 /// Parses the patterns of STX 1.0 (Appendix C): <c>Pattern ::= PathPattern | Pattern '|' PathPattern</c>, steps with the <c>@</c> axis, the
-/// separators <c>/</c> and <c>//</c>, name tests, wildcards, and kind tests. Predicates are rejected for now; they come with the evaluator.
-/// A failure reports the first problem, positioned inside the expression text.
+/// separators <c>/</c> and <c>//</c>, name tests, wildcards, and kind tests. Predicates are position-free: attributes only, no <c>position()</c>, one per step.
+/// A step takes one position-free predicate parsed with <see cref="StxExpressionParser"/>. A failure reports the first problem, positioned inside the expression text.
 /// </summary>
 internal sealed class StxPatternParser
 {
@@ -151,11 +151,95 @@ internal sealed class StxPatternParser
         }
 
         SkipWhite();
-        return Peek('[')
-            ? Fail<StxPatternStep>(
-                "Predicates in STX patterns are not supported yet; use a pattern without a predicate."
+        if (!Peek('['))
+        {
+            return new StxPatternStep(afterDescendant, attribute, test);
+        }
+
+        var predicate = ParsePredicate(attribute);
+        return predicate is null ? null : new StxPatternStep(afterDescendant, attribute, test, predicate);
+    }
+
+    // One position-free predicate per step. The text up to the matching ']' (outside string literals) goes to the expression parser, so its problems carry positions inside the pattern.
+    private StxExpression? ParsePredicate(bool attribute)
+    {
+        var start = ++_pos;
+        var depth = 0;
+        var quote = '\0';
+        for (; _pos < _text.Length; _pos++)
+        {
+            var c = _text[_pos];
+            if (quote != '\0')
+            {
+                quote = c == quote ? '\0' : quote;
+            }
+            else if (c is '\'' or '"')
+            {
+                quote = c;
+            }
+            else if (c == '[')
+            {
+                depth++;
+            }
+            else if (c == ']' && depth-- == 0)
+            {
+                break;
+            }
+        }
+
+        if (_pos >= _text.Length)
+        {
+            return Fail<StxExpression>("Unterminated predicate; expected ']'.", start);
+        }
+
+        var inner = _text.Substring(start, _pos - start);
+        _pos++;
+        if (inner.Trim().Length == 0)
+        {
+            return Fail<StxExpression>("The predicate is empty; expected an expression.", start);
+        }
+
+        if (IsNumber(inner.Trim()))
+        {
+            return Fail<StxExpression>(
+                "A numeric predicate is positional; STX patterns support position-free predicates only.",
+                start
+            );
+        }
+
+        var location = StxProblems.At(_text, _start, start, string.Empty).Location;
+        if (
+            !StxExpressionParser.TryParse(
+                inner,
+                location,
+                positionFree: true,
+                allowContextItem: attribute,
+                out var expression,
+                out var problem
             )
-            : new StxPatternStep(afterDescendant, attribute, test);
+        )
+        {
+            _problem = problem;
+            return null;
+        }
+
+        SkipWhite();
+        return Peek('[')
+            ? Fail<StxExpression>("A step takes only one predicate; combine the conditions with 'and'.")
+            : expression;
+    }
+
+    private static bool IsNumber(string text)
+    {
+        foreach (var c in text)
+        {
+            if (!(char.IsDigit(c) || c == '.'))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private StxNodeTest? ParseNodeTest(bool attribute)

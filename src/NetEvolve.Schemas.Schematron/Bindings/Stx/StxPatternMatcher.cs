@@ -6,6 +6,8 @@ using System.Collections.Generic;
 /// <summary>Matches a pattern against a streamed node and its open ancestors.</summary>
 internal static class StxPatternMatcher
 {
+    private static readonly Dictionary<string, string> NoAttributes = [];
+
     /// <summary>Tests whether a node matches a pattern.</summary>
     /// <param name="pattern">The pattern.</param>
     /// <param name="chain">The open elements from the root down, then the node itself last. Empty stands for the document node.</param>
@@ -77,7 +79,18 @@ internal static class StxPatternMatcher
             return false;
         }
 
-        return test.Kind switch
+        return MatchKind(pattern, step, test, node) && MatchPredicate(step, node);
+    }
+
+    // A predicate is position-free: it sees the attributes of the node and, for an attribute node, its value. Memory stays with the open elements.
+    private static bool MatchPredicate(StxPatternStep step, StxNodeEvent node) =>
+        step.Predicate is not { } predicate
+        || predicate.EvaluateBoolean(
+            new StxEvaluationContext(0, node.Value ?? string.Empty, node.Attributes ?? NoAttributes)
+        );
+
+    private static bool MatchKind(StxPattern pattern, StxPatternStep step, StxNodeTest test, StxNodeEvent node) =>
+        test.Kind switch
         {
             StxNodeTestKind.Name => IsNamed(step, node)
                 && SamePrefix(pattern, test, node)
@@ -94,7 +107,6 @@ internal static class StxPatternMatcher
                 && (test.LocalName is null || string.Equals(test.LocalName, node.LocalName, StringComparison.Ordinal)),
             _ => false,
         };
-    }
 
     private static bool SamePrefix(StxPattern pattern, StxNodeTest test, StxNodeEvent node) =>
         test.Prefix is { } prefix && pattern.Namespaces is { } map && map.TryGetValue(prefix, out var uri)

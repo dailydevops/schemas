@@ -64,10 +64,17 @@ internal static class StxReaderEvaluator
                         );
                     }
 
-                    chain.Add(
-                        new StxNodeEvent(StxNodeKind.Element, Prefix(reader), reader.LocalName, reader.NamespaceURI)
-                    );
+                    // The element keeps its attributes while it is open, so a predicate of an ancestor step can read them: bounded by the depth and the attribute limit.
                     var attributes = new Dictionary<string, string>(StringComparer.Ordinal);
+                    chain.Add(
+                        new StxNodeEvent(
+                            StxNodeKind.Element,
+                            Prefix(reader),
+                            reader.LocalName,
+                            reader.NamespaceURI,
+                            attributes
+                        )
+                    );
                     var attributeNodes =
                         new List<(StxNodeEvent Node, string Name, string Value, int Line, int Column, string Path)>();
                     var elementName = reader.Name;
@@ -102,7 +109,8 @@ internal static class StxReaderEvaluator
                                         StxNodeKind.Attribute,
                                         Prefix(reader),
                                         reader.LocalName,
-                                        reader.NamespaceURI
+                                        reader.NamespaceURI,
+                                        value: reader.Value
                                     ),
                                     reader.Name,
                                     reader.Value,
