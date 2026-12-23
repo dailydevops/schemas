@@ -142,13 +142,17 @@ public static class XsdFloatingPoint
     )
     {
         magnitude = 0;
-        return scan.Significant <= FloatDigitScanner.InlineDigits
-            && BinaryFloat.TryRound(
-                FloatDigitScanner.Inline(mantissa, scan),
-                exponent - scan.Scale,
-                single,
-                out magnitude
-            );
+        if (scan.Significant > FloatDigitScanner.InlineDigits)
+        {
+            return false;
+        }
+
+        var inline = FloatDigitScanner.Inline(mantissa, scan);
+        var scaleExponent = exponent - scan.Scale;
+
+        // A double outside the 64-bit window is rounded with a 192-bit product before the runtime parser is asked.
+        return BinaryFloat.TryRound(inline, scaleExponent, single, out magnitude)
+            || (!single && WideRangeBinaryFloat.TryRound(inline, scaleExponent, out magnitude));
     }
 #endif
 
