@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.Xml.Namespaces;
 
 using System;
+using System.Buffers;
 using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Text.CharClasses;
 
@@ -27,6 +28,7 @@ internal sealed class XmlNamespaceScope
     private const string XmlnsPrefix = "xmlns";
     private const string XmlNamespace = "http://www.w3.org/XML/1998/namespace";
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+    private const int RecentSize = 64;
 
     private readonly XmlNameTable _names;
     private readonly XmlSymbol _xmlPrefix;
@@ -37,6 +39,7 @@ internal sealed class XmlNamespaceScope
     private int _depth;
     private XmlName[] _attributes = new XmlName[8];
     private int _attributeCount;
+    private NameCacheEntry[]? _recent;
 
     /// <summary>Initializes a new instance of the <see cref="XmlNamespaceScope"/> class with the implicit <c>xml</c> binding.</summary>
     /// <param name="names">The table that interns every prefix, local name, and namespace URI.</param>
@@ -268,7 +271,7 @@ internal sealed class XmlNamespaceScope
             }
 
             // A declared prefix is always interned, so a miss means undeclared.
-            if (!_names.TryGet(prefix, out prefixSymbol) || !TryLookup(prefixSymbol, out uri))
+            if (!TryGetSymbol(prefix, out prefixSymbol) || !TryLookup(prefixSymbol, out uri))
             {
                 return XmlErrorCodes.XML3001;
             }
@@ -303,13 +306,74 @@ internal sealed class XmlNamespaceScope
         return prefix.IsEmpty;
     }
 
-    private XmlErrorCode? Intern(ReadOnlySpan<char> text, out XmlSymbol symbol) =>
-        _names.TryIntern(text, out symbol) switch
+    private XmlErrorCode? Intern(ReadOnlySpan<char> text, out XmlSymbol symbol)
+    {
+        ref var entry = ref Slot(text);
+        if (entry.Text is { } cached && cached.AsSpan().SequenceEqual(text))
         {
-            XmlNameTableStatus.Ok => null,
-            XmlNameTableStatus.Frozen => XmlErrorCodes.XML1116,
-            _ => XmlErrorCodes.XML1111,
-        };
+            symbol = entry.Symbol;
+            return null;
+        }
+
+        var status = _names.TryIntern(text, out symbol);
+        if (status == XmlNameTableStatus.Ok)
+        {
+            Remember(ref entry, text, symbol);
+            return null;
+        }
+
+        return status == XmlNameTableStatus.Frozen ? XmlErrorCodes.XML1116 : XmlErrorCodes.XML1111;
+    }
+
+    private bool TryGetSymbol(ReadOnlySpan<char> text, out XmlSymbol symbol)
+    {
+        ref var entry = ref Slot(text);
+        if (entry.Text is { } cached && cached.AsSpan().SequenceEqual(text))
+        {
+            symbol = entry.Symbol;
+            return true;
+        }
+
+        if (!_names.TryGet(text, out symbol))
+        {
+            return false;
+        }
+
+        Remember(ref entry, text, symbol);
+        return true;
+    }
+
+    // Documents repeat a few names over and over. A direct-mapped cache of the names that were found last answers them with a
+    // short key and one comparison, without hashing the name and probing the table. A symbol of a table never changes, so a
+    // cached answer stays right; only a name that the table has is cached, so every error is still found by the table.
+    private ref NameCacheEntry Slot(ReadOnlySpan<char> text)
+    {
+        _recent ??= ArrayPool<NameCacheEntry>.Shared.Rent(RecentSize);
+        return ref _recent[
+            (text.Length == 0 ? 0 : (text.Length * 5) + text[0] + (text[^1] * 3) + (text[text.Length >> 1] * 7))
+                & (RecentSize - 1)
+        ];
+    }
+
+    /// <summary>Gives the cache of recent names back to the pool; the scope stays usable and rents a new one on demand.</summary>
+    internal void Release()
+    {
+        if (_recent is { } recent)
+        {
+            _recent = null;
+            ArrayPool<NameCacheEntry>.Shared.Return(recent, clearArray: true);
+        }
+    }
+
+    private void Remember(ref NameCacheEntry entry, ReadOnlySpan<char> text, XmlSymbol symbol)
+    {
+        if (!text.IsEmpty && _names.TryGetString(symbol, out var interned))
+        {
+            entry = new NameCacheEntry(interned, symbol);
+        }
+    }
+
+    private readonly record struct NameCacheEntry(string? Text, XmlSymbol Symbol);
 
     // NCName: a Name without a colon (Namespaces in XML 1.0, production 4).
     private bool IsNCName(ReadOnlySpan<char> text) =>
