@@ -348,4 +348,20 @@ internal abstract class SyntaxVisitor<TResult>
     /// <param name="node">The node.</param>
     /// <returns>The result.</returns>
     public virtual TResult? VisitTypedArrayTest(TypedArrayTest node) => default;
+
+    /// <summary>
+    /// Visits a node kind this visitor does not know, such as a node of a host language that derives from
+    /// <see cref="SyntaxNode"/>; the default visits the children in source order and returns the default value.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The result.</returns>
+    public virtual TResult? VisitExtension(SyntaxNode node)
+    {
+        foreach (var child in node.Children)
+        {
+            _ = child.Accept(this);
+        }
+
+        return default;
+    }
 }

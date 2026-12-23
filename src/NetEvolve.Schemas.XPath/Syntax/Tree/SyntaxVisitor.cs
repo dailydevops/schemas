@@ -278,4 +278,17 @@ internal abstract class SyntaxVisitor
     /// <summary>Visits a <see cref="TypedArrayTest"/>.</summary>
     /// <param name="node">The node.</param>
     public virtual void VisitTypedArrayTest(TypedArrayTest node) { }
+
+    /// <summary>
+    /// Visits a node kind this visitor does not know, such as a node of a host language that derives from
+    /// <see cref="SyntaxNode"/>; the default visits the children in source order.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    public virtual void VisitExtension(SyntaxNode node)
+    {
+        foreach (var child in node.Children)
+        {
+            child.Accept(this);
+        }
+    }
 }

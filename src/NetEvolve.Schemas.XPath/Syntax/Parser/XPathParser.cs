@@ -64,17 +64,82 @@ internal static class XPathParser
         int maxNestingDepth,
         out Expression? expression,
         out XPathDiagnostic diagnostic
+    ) => TryParse(text, version, maxNestingDepth, null, out expression, out diagnostic);
+
+    /// <summary>Parses an expression with the handlers of a host language without throwing.</summary>
+    /// <param name="text">The expression.</param>
+    /// <param name="version">The language version that decides which grammar applies.</param>
+    /// <param name="maxNestingDepth">The deepest nesting accepted, one or more.</param>
+    /// <param name="extension">The host handlers; <see langword="null"/> parses plain XPath.</param>
+    /// <param name="expression">The tree when the expression is valid, otherwise <see langword="null"/>.</param>
+    /// <param name="diagnostic">The XPST0003 diagnostic when the expression is not valid.</param>
+    /// <returns><see langword="true"/> when the expression is valid.</returns>
+    public static bool TryParse(
+        ReadOnlySpan<char> text,
+        XPathVersion version,
+        int maxNestingDepth,
+        IExpressionParserExtension? extension,
+        out Expression? expression,
+        out XPathDiagnostic diagnostic
     )
     {
         try
         {
-            expression = new ExpressionParser(text, version, maxNestingDepth).ParseExpression();
+            expression = new ExpressionParser(text, version, maxNestingDepth, extension).ParseExpression();
             diagnostic = default;
             return true;
         }
         catch (XPathException exception)
         {
             expression = null;
+            diagnostic = exception.Diagnostic;
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Host entry: starts the XPath lexer at an offset, parses one expression, and returns the offset where it stops, so
+    /// that a host can switch lexer modes around it.
+    /// </summary>
+    /// <param name="text">The whole text; the offsets of the tree and of a diagnostic refer to it.</param>
+    /// <param name="startOffset">The offset where the expression starts.</param>
+    /// <param name="version">The language version that decides which grammar applies.</param>
+    /// <param name="maxNestingDepth">The deepest nesting accepted, one or more.</param>
+    /// <param name="extension">The host handlers; <see langword="null"/> parses plain XPath.</param>
+    /// <param name="expression">The tree when the expression is valid, otherwise <see langword="null"/>.</param>
+    /// <param name="endOffset">
+    /// The offset of the first token that cannot continue the expression, such as the closing brace of an enclosed
+    /// expression, or the length of the text when the expression runs to the end.
+    /// </param>
+    /// <param name="diagnostic">The XPST0003 diagnostic when the expression is not valid.</param>
+    /// <returns><see langword="true"/> when an expression was parsed.</returns>
+    public static bool TryParseAt(
+        ReadOnlySpan<char> text,
+        int startOffset,
+        XPathVersion version,
+        int maxNestingDepth,
+        IExpressionParserExtension? extension,
+        out Expression? expression,
+        out int endOffset,
+        out XPathDiagnostic diagnostic
+    )
+    {
+        try
+        {
+            expression = new ExpressionParser(
+                text,
+                version,
+                maxNestingDepth,
+                extension,
+                startOffset
+            ).ParseExpressionUntilHost(out endOffset);
+            diagnostic = default;
+            return true;
+        }
+        catch (XPathException exception)
+        {
+            expression = null;
+            endOffset = startOffset;
             diagnostic = exception.Diagnostic;
             return false;
         }

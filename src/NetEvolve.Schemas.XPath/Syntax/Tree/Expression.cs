@@ -5,6 +5,6 @@ internal abstract class Expression : SyntaxNode
 {
     /// <summary>Initializes a new instance of the <see cref="Expression"/> class.</summary>
     /// <param name="location">The source location.</param>
-    private protected Expression(SourceSpan location)
+    protected Expression(SourceSpan location)
         : base(location) { }
 }
