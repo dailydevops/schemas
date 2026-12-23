@@ -7,7 +7,7 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
-/// <summary>An axis step whose only predicate compares the context item, or a plain step, with a string literal and is decided by a <see cref="NodeTextPredicate"/> (#999).</summary>
+/// <summary>An axis step whose only predicate compares the context item, or a plain step, with a string or numeric literal and is decided by a <see cref="NodeTextPredicate"/> (#999).</summary>
 internal sealed class CompiledAxisPathStep : AxisPathStep
 {
     private readonly NodeTextPredicate _compiled;
