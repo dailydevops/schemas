@@ -116,10 +116,10 @@ internal sealed class XsltOutputDefinitions
             }
         }
 
-        var ok = TryReadOwner(principal, problems, out var read);
+        var ok = TryReadOwner(principal, problems, loader, cancellationToken, out var read);
         foreach (var package in owned)
         {
-            ok &= TryReadOwner(package.Value, problems, out var packageRead);
+            ok &= TryReadOwner(package.Value, problems, loader, cancellationToken, out var packageRead);
             (read._packages ??= new Dictionary<string, XsltOutputDefinitions>(StringComparer.Ordinal))[package.Key] =
                 packageRead;
         }
@@ -157,9 +157,13 @@ internal sealed class XsltOutputDefinitions
     private static bool TryReadOwner(
         List<XsltModuleDeclaration> owned,
         IProblemSink problems,
+        IModuleLoader? loader,
+        CancellationToken cancellationToken,
         out XsltOutputDefinitions definitions
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // Lowest precedence first; the order of the walk is kept within one precedence (a stable sort).
         var items = new List<XsltModuleDeclaration>();
         foreach (var declaration in owned)

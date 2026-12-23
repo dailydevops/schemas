@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.Schematron.Tests.Unit.Xslt.Serialization;
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Schematron.Seams;
 using NetEvolve.Schemas.Schematron.Xslt.Serialization;
@@ -49,7 +50,13 @@ public class XsltOutputDefinitionsOwnerTests
     private static XsltOutputDefinitions Read(params XsltModuleDeclaration[] declarations)
     {
         var problems = new Problems();
-        var ok = XsltOutputDefinitions.TryRead(declarations, problems, out var definitions);
+        var ok = XsltOutputDefinitions.TryRead(
+            declarations,
+            problems,
+            null,
+            CancellationToken.None,
+            out var definitions
+        );
         return ok && problems.Count == 0
             ? definitions
             : throw new InvalidOperationException("The declarations are invalid.");
