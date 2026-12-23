@@ -5,8 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using NetEvolve.Schemas.Schematron.Model;
 using NetEvolve.Schemas.Schematron.Seams;
+using NetEvolve.Schemas.Schematron.Tests.Unit.Fakes;
 using NetEvolve.Schemas.Schematron.Tests.Unit.SuitePins;
+using NetEvolve.Schemas.Schematron.Xslt.Registry;
+using NetEvolve.Schemas.Schematron.Xslt.Templates;
 
 public class Xslt3BindingPredicateTests
 {
@@ -28,6 +32,18 @@ public class Xslt3BindingPredicateTests
     [Arguments(null, false)]
     public async Task IsXslt3OrLater_IgnoringCase_MatchesTheSpellingOfASchema(string? name, bool expected) =>
         await Assert.That(QueryBindingNames.IsXslt3OrLater(name, ignoreCase: true)).IsEqualTo(expected);
+
+    [Test]
+    public async Task ModeToken_WithoutABinding_ReadsLikeABindingBelowXslt3()
+    {
+        var scope = new QueryStaticScope([], [], null, SchematronEdition.Iso2016);
+        var context = new XsltCompileContext(default, scope, static _ => null, new FakeProblemSink());
+
+        var unnamed = XsltModes.TryReadToken(context, "#unnamed", XsltModes.All, out _, out var constraint, out _);
+
+        await Assert.That(unnamed).IsFalse();
+        await Assert.That(constraint).IsEqualTo("XTSE0020");
+    }
 
     [Test]
     public async Task Source_HasNoXslt3LiteralOutsideThePredicateAndTheRegistrations(
