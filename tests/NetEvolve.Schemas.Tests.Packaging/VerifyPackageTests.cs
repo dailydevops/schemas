@@ -35,6 +35,20 @@ public sealed class VerifyPackageTests
         await Assert.That(await ExitCode(Package(dependencies: ["NetEvolve.Schemas"]), cancellationToken)).IsEqualTo(0);
 
     [Test]
+    public async Task Verify_XQueryPackageWithXPathDependency_Passes(CancellationToken cancellationToken) =>
+        await Assert
+            .That(
+                await ExitCode(
+                    Package(
+                        id: "NetEvolve.Schemas.XQuery",
+                        dependencies: ["NetEvolve.Schemas", "NetEvolve.Schemas.Xml", "NetEvolve.Schemas.XPath"]
+                    ),
+                    cancellationToken
+                )
+            )
+            .IsEqualTo(0);
+
+    [Test]
     public async Task Verify_DisallowedDependency_Fails(CancellationToken cancellationToken) =>
         await Assert.That(await ExitCode(Package(dependencies: ["Newtonsoft.Json"]), cancellationToken)).IsEqualTo(1);
 
