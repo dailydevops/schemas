@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:characters</c> (Functions and Operators 4.0, 5.9): the string split into one string per character (code point, not code unit);
+/// <c>fn:characters</c> (Functions and Operators 4.0): the string split into one string per character (code point, not code unit);
 /// the empty sequence for the zero-length string and for the empty sequence.
 /// </summary>
 internal sealed class CharactersFunction : Xpath4TextFunction

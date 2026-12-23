@@ -8,6 +8,15 @@ Unicode 18.0.0, https://www.unicode.org/Public/UCA/18.0.0/allkeys.txt).
 Copyright © 2026 Unicode, Inc. Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other
 countries. The data is provided under the Unicode License v3, the full text of which is at https://www.unicode.org/license.txt.
 
+## HTML named character references
+
+`src/NetEvolve.Schemas.XPath/Functions/Strings/Html5CharacterReferences.generated.cs` holds the names and replacement text of the named character
+references of the HTML Living Standard, section 13.5 (https://html.spec.whatwg.org/multipage/named-characters.html), for `fn:char`. The data was
+taken from `html.entities.html5` of the Python standard library, which is generated from the same table.
+
+Copyright © WHATWG (Apple, Google, Mozilla, Microsoft). The HTML Standard is licensed under a Creative Commons Attribution 4.0 International
+License (https://creativecommons.org/licenses/by/4.0/); the data is used without change.
+
 ## fdlibm (sine, cosine, tangent)
 
 `src/NetEvolve.Schemas.XPath/Functions/Math/FdLibm.cs` is a managed port of the argument reduction (`__ieee754_rem_pio2`,

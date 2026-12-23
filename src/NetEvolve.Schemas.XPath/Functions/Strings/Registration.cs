@@ -59,6 +59,7 @@ internal static class Registration
         builder.Add(new PadStringFunction());
         builder.Add(new CollationFunction());
         builder.Add(new CollationAvailableFunction());
+        builder.Add(new HashFunction());
 
         // Result types of the Functions and Operators 3.1 signatures; a function that is not listed keeps the default item()*.
         builder.Declare("concat", "xs:string");
@@ -87,5 +88,6 @@ internal static class Registration
         builder.Declare("pad-string", "xs:string");
         builder.Declare("collation", "xs:string");
         builder.Declare("collation-available", "xs:boolean");
+        builder.Declare("hash", "xs:hexBinary?");
     }
 }

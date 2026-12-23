@@ -11,7 +11,7 @@ using NetEvolve.Schemas.XPath.Types;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:char</c> (Functions and Operators 4.0, 5.3): the string for a code point (an integer), an HTML5 character reference name (without the
+/// <c>fn:char</c> (Functions and Operators 4.0): the string for a code point (an integer), an HTML5 character reference name (without the
 /// ampersand and the semicolon, case-sensitive; a name of more than one code point gives all of them), or one of the escapes <c>\n</c>, <c>\r</c>,
 /// <c>\t</c>, <c>\b</c>, and <c>\f</c>. The result must consist of permitted characters of XML; anything else is FOCH0001. A value of any
 /// other type is XPTY0004.

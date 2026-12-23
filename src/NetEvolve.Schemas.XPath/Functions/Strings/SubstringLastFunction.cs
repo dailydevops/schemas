@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations;
 
 /// <summary>
-/// The base of <c>fn:substring-before-last</c> and <c>fn:substring-after-last</c> (Functions and Operators 4.0, 5.7): the part of the first
+/// The base of <c>fn:substring-before-last</c> and <c>fn:substring-after-last</c> (Functions and Operators 4.0): the part of the first
 /// string before or after the last occurrence of the second, under an optional collation (an empty collation argument is the default
 /// collation; FOCH0002 when it is not registered). Occurrences may overlap, and the last occurrence is the one that starts last. The
 /// codepoint collation searches the code units with an ordinal comparison, which gives the same answer for valid strings and allocates nothing.

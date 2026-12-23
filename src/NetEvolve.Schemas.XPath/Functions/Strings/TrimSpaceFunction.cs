@@ -8,7 +8,7 @@ using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 
 /// <summary>
-/// <c>fn:trim-space</c> (Functions and Operators 4.0, 5.4): the argument without leading or trailing white space, or without one of the two
+/// <c>fn:trim-space</c> (Functions and Operators 4.0): the argument without leading or trailing white space, or without one of the two
 /// when the <c>side</c> option says so (<c>start</c>, <c>end</c>, or <c>both</c>, the default). White space is the four characters of XML; inner
 /// white space is untouched. Without a value argument the string value of the context item is trimmed.
 /// </summary>
@@ -28,7 +28,7 @@ internal sealed class TrimSpaceFunction : Xpath4TextFunction
         var end = true;
         if (options[0] is { } side)
         {
-            switch (OptionString(side))
+            switch (OptionString(side, invocation.Context))
             {
                 case "start":
                     end = false;

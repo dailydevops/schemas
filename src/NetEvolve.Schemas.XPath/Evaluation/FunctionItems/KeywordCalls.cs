@@ -36,6 +36,7 @@ internal static class KeywordCalls
         ["graphemes"] = ["value"],
         ["collation"] = ["options"],
         ["collation-available"] = ["collation"],
+        ["hash"] = ["value", "algorithm", "options"],
     };
 
     public static FunctionCall ToPositional(

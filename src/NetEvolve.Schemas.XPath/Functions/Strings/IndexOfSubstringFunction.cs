@@ -6,7 +6,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:index-of-substring</c> (Functions and Operators 4.0, 5.6): the positions, in code points and counted from one, at which the second
+/// <c>fn:index-of-substring</c> (Functions and Operators 4.0): the positions, in code points and counted from one, at which the second
 /// string occurs in the first, in ascending order. Occurrences may overlap, strings are compared code point by code point, and a zero-length
 /// substring occurs at every position from one to the length plus one.
 /// </summary>
@@ -21,6 +21,7 @@ internal sealed class IndexOfSubstringFunction : Xpath4TextFunction
     {
         var text = Text(invocation.Arguments[0]);
         var value = Text(invocation.Arguments[1]);
+        invocation.Context.Charge(text.Length + 1);
         var positions = new List<XdmItem>();
         var codePoint = 1;
         for (var unit = 0; unit <= text.Length; codePoint++)
@@ -39,7 +40,6 @@ internal sealed class IndexOfSubstringFunction : Xpath4TextFunction
             _ = CodePoints.Next(text.AsSpan(), ref unit);
         }
 
-        invocation.Context.Charge(positions.Count);
         invocation.Result = XdmSequence.FromOwnedArray(positions.ToArray());
         return XPathEvaluationStatus.Ok;
     }

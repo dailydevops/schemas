@@ -31,11 +31,16 @@ The changed signatures of existing functions (for example `fn:string-length` ove
 | `fn:characters`, `fn:graphemes`                           | 1     | one string per code point, or per extended grapheme cluster (UAX #29, Unicode 18.0.0 tables)                   |
 | `fn:pad-string`                                           | 2..3  | options `padding` and `side`; counts and cuts in code points; a zero-length padding is FORG0001               |
 | `fn:collation`, `fn:collation-available`                  | 1     | builds a UCA collation URI from a map; asks the lookup that raises FOCH0002                                   |
+| `fn:hash`                                                 | 1..3  | `MD5` (default), `SHA-1`, `SHA-256`, `BLAKE3`, `CRC-32` as `xs:hexBinary`; FOHA0001 for any other algorithm  |
 
 Limits of these functions:
 
-- The options maps follow the option parameter conventions: an unknown option name, a value of the wrong type, and a value that is not one of
-  the permitted values of `side` are all XPTY0004 (the draft names no code for the last case).
+- The options maps follow the option parameter conventions: option values are atomized (an attribute node or a one-member array works), an unknown
+  string option name, a value of the wrong type, and a value that is not one of the permitted values of `side` are all XPTY0004 (the draft names
+  no code for the last case), and a key of type `xs:QName` in a namespace is an option of an implementation and is ignored. `fn:hash` defines no option.
+- `fn:hash` takes the algorithms of the draft: MD5, SHA-1, and SHA-256 from `System.Security.Cryptography` (the analyzer warnings for MD5 and SHA-1 are
+  suppressed at the one place with the reason: the draft requires them), CRC-32 (IEEE 802.3, four octets big-endian), and a managed BLAKE3 (`Blake3.cs`,
+  default mode, 32 octets), which `Blake3Tests` checks against the digests of the reference implementation for lengths from 0 to 102,400 octets.
 - `fn:char("\b")` and `fn:char("\f")` are FOCH0001. The draft lists both escapes and also requires every character of the result to be permitted, which U+0008
   and U+000C are not in XML 1.0; the permitted-character rule wins. Only the names of the HTML5 table are known, in `Html5CharacterReferences.generated.cs`
   (the 2,125 names that end in a semicolon, transcribed from `html.entities.html5` of the Python standard library because `entities.json` of the
@@ -44,7 +49,7 @@ Limits of these functions:
   `emoji-data.txt`, and `DerivedCoreProperties.txt`) and not `StringInfo`. `GraphemeBreakTests` runs every line of `GraphemeBreakTest.txt`. Rule GB9c is
   the form of Unicode 18.0.0: a linker, any number of extenders, and a consonant.
 - `fn:collation` writes only the entries that the map supplies and whose value is not empty, never a default, sorted by the ordinal order of the key so the
-  result does not depend on the order of the map; booleans are `yes` and `no`.
+  result does not depend on the order of the map; booleans are `yes` and `no`, and the string values are written as they are (no percent-encoding).
 - `fn:collation-available` is `false` for a URI the engine cannot build a collation for. The draft example `collation-available("http://www.w3.org/2013/collation/UCA?lang=de")`
   returns `true`; here it is `false`, because the UCA collations of this engine have no language tailoring (`lang`, `reorder`, and `version` are not
   recognized) and answering `true` would make `fn:contains(..., $collation)` raise FOCH0002.

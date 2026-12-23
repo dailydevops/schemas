@@ -3,7 +3,9 @@ namespace NetEvolve.Schemas.XPath.Functions.Strings;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
+using NetEvolve.Schemas.XPath.Evaluation.Atomization;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Functions.Nodes;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -47,7 +49,7 @@ internal abstract class Xpath4TextFunction : TextFunction
     /// <param name="index">The position of the options argument; a call with fewer arguments uses the defaults.</param>
     /// <param name="names">The names of the options that the function defines.</param>
     /// <returns>The value of each option in the order of <paramref name="names"/>; <see langword="null"/> for an option that is not supplied.</returns>
-    /// <exception cref="XPathException">The argument is not a map, a key is not a string or has no meaning here, or the key is a duplicate (XPTY0004).</exception>
+    /// <exception cref="XPathException">The argument is not a map, or a key is not a string or has no meaning here (XPTY0004).</exception>
     protected static XdmSequence?[] ReadOptions(ref XPathFunctionCall invocation, int index, string[] names)
     {
         var values = new XdmSequence?[names.Length];
@@ -63,6 +65,12 @@ internal abstract class Xpath4TextFunction : TextFunction
 
         foreach (var entry in map!.Entries())
         {
+            // A key of type xs:QName in a namespace is an option of the implementation: this one has none, and the conventions let it go.
+            if (entry.Key.TryGetQName(out var qualified) && !string.IsNullOrEmpty(qualified!.Name.NamespaceName))
+            {
+                continue;
+            }
+
             var key = OptionName(entry.Key);
             var position = Array.IndexOf(names, key);
             if (position < 0)
@@ -77,18 +85,20 @@ internal abstract class Xpath4TextFunction : TextFunction
         return values;
     }
 
-    /// <summary>Reads the string of an option that must be one atomic item convertible to <c>xs:string</c>.</summary>
+    /// <summary>Reads the string of an option: the value is atomized, and must then be one <c>xs:string</c>, <c>xs:untypedAtomic</c>, or <c>xs:anyURI</c>.</summary>
     /// <param name="value">The option value.</param>
+    /// <param name="context">The evaluation context, which supplies the typed values of nodes.</param>
     /// <returns>The string.</returns>
-    /// <exception cref="XPathException">The value is not exactly one <c>xs:string</c>, <c>xs:untypedAtomic</c>, or <c>xs:anyURI</c> (XPTY0004).</exception>
-    protected static string OptionString(XdmSequence value)
+    /// <exception cref="XPathException">The value is not exactly one such item (XPTY0004), or it has no typed value (a function item).</exception>
+    protected static string OptionString(XdmSequence value, XPathEvaluationContext context)
     {
-        if (value.Count != 1 || value[0].IsNode || value[0].TryGetFunction(out _))
+        var atomic = XPathAtomization.Atomize(value, context.Annotations, context.Limits);
+        if (atomic.Count != 1)
         {
             throw XPathErrors.Exception(XPathErrorCodes.XPTY0004);
         }
 
-        var item = value[0];
+        var item = atomic[0];
         if (item.TryGetString(out var text))
         {
             return text!;

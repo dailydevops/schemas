@@ -5,7 +5,7 @@ using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
-/// <c>fn:graphemes</c> (Functions and Operators 4.0, 5.10): the string split into extended grapheme clusters of Unicode Standard Annex 29,
+/// <c>fn:graphemes</c> (Functions and Operators 4.0): the string split into extended grapheme clusters of Unicode Standard Annex 29,
 /// one string each; the empty sequence for the zero-length string and for the empty sequence. The rules read the tables of the pinned
 /// Unicode version (<see cref="GraphemeBreak"/>), not the data of the running platform.
 /// </summary>

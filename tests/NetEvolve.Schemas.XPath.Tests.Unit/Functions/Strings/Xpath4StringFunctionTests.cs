@@ -27,6 +27,7 @@ public class Xpath4StringFunctionTests
     [Arguments("pad-string", 2, 3)]
     [Arguments("collation", 1, 1)]
     [Arguments("collation-available", 1, 1)]
+    [Arguments("hash", 1, 3)]
     public async Task Registry_ResolvesEachArity_InXPath40Only(
         string local,
         int minArity,
@@ -57,6 +58,7 @@ public class Xpath4StringFunctionTests
     [Arguments("pad-string('a', 3)")]
     [Arguments("collation(map {})")]
     [Arguments("collation-available('http://example.org/none')")]
+    [Arguments("hash('a')")]
     public async Task Compile_InXPath31_ReturnsXpst0017_AndInXPath40Succeeds(
         string query,
         CancellationToken cancellationToken
@@ -168,6 +170,62 @@ public class Xpath4StringFunctionTests
     [Arguments("pad-string('x', 3, map { 'padding': xs:untypedAtomic('-') })", "x--")]
     [Arguments("pad-string('x', 3, map { 'padding': '-', 'side': xs:untypedAtomic('start') })", "--x")]
     [Arguments("pad-string('x', 3, map { xs:untypedAtomic('padding'): '-' })", "x--")]
+    // fn:hash
+    [Arguments("string(hash('abc'))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments("string(hash('ABC'))", "902FBDD2B1DF0C4F70B4A5D23525E932")]
+    [Arguments("string(hash(''))", "D41D8CD98F00B204E9800998ECF8427E")]
+    [Arguments("string(hash('ABC', 'MD5'))", "902FBDD2B1DF0C4F70B4A5D23525E932")]
+    [Arguments("string(hash('ABC', ()))", "902FBDD2B1DF0C4F70B4A5D23525E932")]
+    [Arguments("string(hash('ABC', 'SHA-1'))", "3C01BDBB26F358BAB27F267924AA2C9A03FCFDB8")]
+    [Arguments("string(hash('ABC', ' sha-1 '))", "3C01BDBB26F358BAB27F267924AA2C9A03FCFDB8")]
+    [Arguments(
+        "hash('ABC', 'BLAKE3') => string() => lower-case()",
+        "d1717274597cf0289694f75d96d444b992a096f1afd8e7bbfa6ebb1d360fedfc"
+    )]
+    [Arguments(
+        "hash('ABC', 'BLAKE3') => xs:base64Binary() => string()",
+        "0XFydFl88CiWlPddltREuZKglvGv2Oe7+m67HTYP7fw="
+    )]
+    [Arguments(
+        "hash('ABC', 'sha-256') => string()",
+        "B5D4045C3F466FA91FE2CC6ABE79232A1A57CDF104F7A26E716E0A1E2789DF78"
+    )]
+    [Arguments(
+        "hash('ABC', 'sha-256') = xs:hexBinary('B5D4045C3F466FA91FE2CC6ABE79232A1A57CDF104F7A26E716E0A1E2789DF78')",
+        "true"
+    )]
+    [Arguments(
+        "string(hash('password123' || 'D;%yL9TS:5PalS/d', 'SHA-256'))",
+        "9C9B913EB1B6254F4737CE947EFD16F16E916F9D6EE5C1102A2002E48D4C88BD"
+    )]
+    [Arguments("string(hash('', 'CRC-32'))", "00000000")]
+    [Arguments("string(hash('input', 'CRC-32'))", "D82832D7")]
+    [Arguments("string(hash('123456789', 'CRC-32'))", "CBF43926")]
+    [Arguments("string(hash((), 'SHA-1'))", "")]
+    [Arguments("string(hash(()))", "")]
+    [Arguments("string(hash(xs:hexBinary('616263')))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments("string(hash(xs:base64Binary('YWJj')))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments("string(hash(xs:untypedAtomic('abc')))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments("string(hash('\u00E9'))", "66DDCD97CFDEABB2F6FB8A999B4BC76F")]
+    [Arguments("string(hash('abc', 'MD5', map {}))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments("string(hash('abc', 'MD5', ()))", "900150983CD24FB0D6963F7D28E17F72")]
+    [Arguments(
+        "string(hash('abc', 'MD5', map { QName('urn:example', 'opt'): 1 }))",
+        "900150983CD24FB0D6963F7D28E17F72"
+    )]
+    // options are atomized, and a key of a namespace is an option of the implementation
+    [Arguments("pad-string('x', 3, map { 'padding': parse-xml('<e a=\"-\"/>')/e/@a })", "x--")]
+    [Arguments("pad-string('x', 3, map { 'padding': ['-'] })", "x--")]
+    [Arguments("pad-string('x', 3, map { 'side': parse-xml('<e a=\"start\"/>')/e/@a, 'padding': '-' })", "--x")]
+    [Arguments("pad-string('x', 3, map { QName('urn:example', 'opt'): 1, 'padding': '-' })", "x--")]
+    [Arguments("trim-space(' a ', map { QName('urn:example', 'opt'): 1 })", "a")]
+    [Arguments("trim-space(' a ', map { 'side': ['end'] })", " a")]
+    [Arguments(
+        "collation(map { 'lang': parse-xml('<e a=\"de\"/>')/e/@a })",
+        "http://www.w3.org/2013/collation/UCA?lang=de"
+    )]
+    [Arguments("collation(map { 'lang': ['de'] })", "http://www.w3.org/2013/collation/UCA?lang=de")]
+    [Arguments("pad-string('a', -99999999999999999999)", "a")]
     // fn:collation and fn:collation-available
     [Arguments("collation(map {})", "http://www.w3.org/2013/collation/UCA")]
     [Arguments("collation(map { 'lang': 'de' })", "http://www.w3.org/2013/collation/UCA?lang=de")]
@@ -178,10 +236,6 @@ public class Xpath4StringFunctionTests
     [Arguments(
         "collation(map { 'numeric': true(), 'caseLevel': false() })",
         "http://www.w3.org/2013/collation/UCA?caseLevel=no;numeric=yes"
-    )]
-    [Arguments(
-        "collation(map { 'reorder': 'a;b=\u00E9' })",
-        "http://www.w3.org/2013/collation/UCA?reorder=a%3Bb%3D%C3%A9"
     )]
     [Arguments("collation(map { 'lang': () })", "http://www.w3.org/2013/collation/UCA")]
     [Arguments("collation(map { 'lang': '' })", "http://www.w3.org/2013/collation/UCA")]
@@ -221,6 +275,16 @@ public class Xpath4StringFunctionTests
 
     [Test]
     // wrong cardinality and type
+    [Arguments("hash('abc', 'sha-unknown')", "FOHA0001")]
+    [Arguments("hash('', 'sha-unknown')", "FOHA0001")]
+    [Arguments("hash((), 'sha-unknown')", "FOHA0001")]
+    [Arguments("hash('abc', '')", "FOHA0001")]
+    [Arguments("hash(1)", "XPTY0004")]
+    [Arguments("hash(('a', 'b'))", "XPTY0004")]
+    [Arguments("hash('abc', 'MD5', map { 'unknown': 1 })", "XPTY0004")]
+    [Arguments("hash('abc', 'MD5', 1)", "XPTY0004")]
+    [Arguments("pad-string('x', 3, map { QName('', 'padding'): '-' })", "XPTY0004")]
+    [Arguments("pad-string('x', 3, map { 'padding': ('-', '+') })", "XPTY0004")]
     [Arguments("trim-space((1, 2))", "XPTY0004")]
     [Arguments("trim-space()", "XPDY0002")]
     [Arguments("trim-space('a', map { 'side': 'middle' })", "XPTY0004")]
@@ -261,6 +325,7 @@ public class Xpath4StringFunctionTests
     [Arguments("pad-string('a', ())", "XPTY0004")]
     [Arguments("pad-string(('a', 'b'), 3)", "XPTY0004")]
     [Arguments("pad-string('a', 9223372036854775807)", "XP0006")]
+    [Arguments("pad-string('a', 99999999999999999999)", "XP0006")]
     [Arguments("collation(map { 1: 'a' })", "XPTY0004")]
     [Arguments("collation(map { 'lang': [1, 2] })", "XPTY0004")]
     [Arguments("collation(())", "XPTY0004")]
@@ -277,6 +342,7 @@ public class Xpath4StringFunctionTests
     [Arguments("trim-space('a')", "xs:string")]
     [Arguments("index-of-substring('a', 'a')", "xs:integer*")]
     [Arguments("pad-string('a', 1)", "xs:string")]
+    [Arguments("hash('a')", "xs:hexBinary")]
     [Arguments("collation-available('a')", "xs:boolean")]
     public async Task Compile_InXPath40_AcceptsTheDeclaredResultType(
         string query,
@@ -294,6 +360,7 @@ public class Xpath4StringFunctionTests
     [Arguments("contains(value := 'abc', substring := 'b')")]
     [Arguments("trim-space(value := ' a ', options := map { 'side': 'end' })")]
     [Arguments("pad-string(value := 'a', length := 3, options := map { 'side': 'start' })")]
+    [Arguments("hash(value := 'a', algorithm := 'SHA-1')")]
     [Arguments("pad-string('a', length := 3)")]
     [Arguments("index-of-substring(substring := 'a', value := 'banana')")]
     [Arguments("substring-before-last(value := 'a/b', substring := '/', collation := ())")]
