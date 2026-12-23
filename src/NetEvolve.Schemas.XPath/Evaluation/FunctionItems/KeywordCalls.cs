@@ -26,6 +26,16 @@ internal static class KeywordCalls
         ["ends-with"] = SubstringNames,
         ["substring-before"] = SubstringNames,
         ["substring-after"] = SubstringNames,
+        ["substring-before-last"] = SubstringNames,
+        ["substring-after-last"] = SubstringNames,
+        ["index-of-substring"] = ["value", "substring"],
+        ["trim-space"] = ["value", "options"],
+        ["pad-string"] = ["value", "length", "options"],
+        ["char"] = ["value"],
+        ["characters"] = ["value"],
+        ["graphemes"] = ["value"],
+        ["collation"] = ["options"],
+        ["collation-available"] = ["collation"],
     };
 
     public static FunctionCall ToPositional(
