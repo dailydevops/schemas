@@ -18,7 +18,8 @@ internal sealed class XsltCompileContext
         IXsltAttributeSets? attributeSets = null,
         IXsltNamespaceAliases? namespaceAliases = null,
         IXsltTemplateSignatures? templates = null,
-        XsltStaticValues? statics = null
+        XsltStaticValues? statics = null,
+        string owner = XsltPackageViews.Principal
     )
     {
         ArgumentNullException.ThrowIfNull(scope);
@@ -35,7 +36,14 @@ internal sealed class XsltCompileContext
         NamespaceAliases = namespaceAliases;
         Templates = templates;
         Statics = statics;
+        Owner = owner;
     }
+
+    /// <summary>
+    /// Gets the owner of the declaration that holds the element: the empty string for the principal module and the modules it includes or
+    /// imports, the system identifier of the package otherwise (#2767).
+    /// </summary>
+    internal string Owner { get; }
 
     /// <summary>Gets the static parameters and variables a <c>use-when</c> condition reads (#1524), or <see langword="null"/> for none.</summary>
     internal XsltStaticValues? Statics { get; }

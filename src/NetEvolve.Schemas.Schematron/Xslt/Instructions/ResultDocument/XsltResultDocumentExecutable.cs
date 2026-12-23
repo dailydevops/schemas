@@ -153,7 +153,14 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
             format = XsltOutputDefinitions.ExpandName(_selection.Element, text!) ?? text;
         }
 
-        frame.ResultDocuments?.Add(href ?? string.Empty, items.Result[0], parameters, format, _selection.CharacterMaps);
+        frame.ResultDocuments?.Add(
+            href ?? string.Empty,
+            items.Result[0],
+            parameters,
+            format,
+            _selection.CharacterMaps,
+            _selection.Owner
+        );
         return QueryStatus.Ok;
     }
 
@@ -162,7 +169,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode element,
         string? format,
         AttributeValueTemplate? formatTemplate,
-        string[]? characterMaps
+        string[]? characterMaps,
+        string owner = ""
     )
     {
         internal NetEvolve.Schemas.XPath.Xdm.Nodes.XPathNode Element { get; } = element;
@@ -172,5 +180,8 @@ internal sealed class XsltResultDocumentExecutable : XsltExecutable, IXsltSlotRe
         internal AttributeValueTemplate? FormatTemplate { get; } = formatTemplate;
 
         internal string[]? CharacterMaps { get; } = characterMaps;
+
+        /// <summary>Gets the owner of the declaration that holds the instruction; its output definitions apply (#2767).</summary>
+        internal string Owner { get; } = owner;
     }
 }

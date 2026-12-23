@@ -12,7 +12,7 @@ using NetEvolve.Schemas.XPath.Xdm.Values;
 
 /// <summary>
 /// The output definitions of a stylesheet (XSLT 3.0 section 26): the <c>xsl:output</c> declarations of the principal module and of the
-/// modules it includes or imports, grouped by name and merged by import precedence, each as the parameter map that
+/// modules it includes or imports (the declarations of each used package form definitions of their own, <see cref="ForOwner"/>), grouped by name and merged by import precedence, each as the parameter map that
 /// <c>fn:serialize</c> reads (<c>SerializationParameters</c>), and the character maps with the <c>xsl:output-character</c> mappings
 /// expanded. The unnamed definition is the one of the principal result; a named one is selected by the <c>format</c> attribute of
 /// <c>xsl:result-document</c>.
@@ -59,6 +59,8 @@ internal sealed class XsltOutputDefinitions
     private readonly Dictionary<string, XdmMap> _named;
     private readonly Dictionary<string, XPathNode> _characterMaps;
 
+    private Dictionary<string, XsltOutputDefinitions>? _packages;
+
     private XsltOutputDefinitions(
         XdmMap unnamed,
         Dictionary<string, XdmMap> named,
@@ -88,15 +90,74 @@ internal sealed class XsltOutputDefinitions
         ArgumentNullException.ThrowIfNull(problems);
 
         definitions = null!;
-        // Lowest precedence first; the order of the walk is kept within one precedence (a stable sort).
-        var items = new List<XsltModuleDeclaration>();
+        // The declarations of the principal module come first; a used package has the definitions of its own (XSLT 3.0, 3.5).
+        var principal = new List<XsltModuleDeclaration>();
+        var owned = new Dictionary<string, List<XsltModuleDeclaration>>(StringComparer.Ordinal);
         foreach (var declaration in declarations)
         {
-            if (declaration.Owner.Length != 0)
+            if (declaration.Owner.Length == 0)
             {
-                continue;
+                principal.Add(declaration);
             }
+            else if (!XsltPackageViews.IsOriginal(declaration.Owner))
+            {
+                if (!owned.TryGetValue(declaration.Owner, out var list))
+                {
+                    owned[declaration.Owner] = list = [];
+                }
 
+                list.Add(declaration);
+            }
+        }
+
+        var ok = TryReadOwner(principal, problems, out var read);
+        foreach (var package in owned)
+        {
+            ok &= TryReadOwner(package.Value, problems, out var packageRead);
+            (read._packages ??= new Dictionary<string, XsltOutputDefinitions>(StringComparer.Ordinal))[package.Key] =
+                packageRead;
+        }
+
+        definitions = read;
+        return ok;
+    }
+
+    /// <summary>Gets the output definitions that apply to the declarations of an owner: those of the owner itself, never those of another package or of the principal module.</summary>
+    /// <param name="owner">The owner of the declaration that holds the instruction: the empty string for the principal module, the system identifier of a used package otherwise.</param>
+    /// <returns>The definitions of the owner; the defaults for a package without declarations.</returns>
+    internal XsltOutputDefinitions ForOwner(string owner)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+
+        owner = XsltPackageViews.PackageOf(owner);
+        if (owner.Length == 0)
+        {
+            return this;
+        }
+
+        if (_packages is not null && _packages.TryGetValue(owner, out var own))
+        {
+            return own;
+        }
+
+        // No declaration: the defaults.
+        return new XsltOutputDefinitions(
+            Put(XdmMap.Empty, "omit-xml-declaration", XdmItem.FromBoolean(false)),
+            new Dictionary<string, XdmMap>(StringComparer.Ordinal),
+            new Dictionary<string, XPathNode>(StringComparer.Ordinal)
+        );
+    }
+
+    private static bool TryReadOwner(
+        List<XsltModuleDeclaration> owned,
+        IProblemSink problems,
+        out XsltOutputDefinitions definitions
+    )
+    {
+        // Lowest precedence first; the order of the walk is kept within one precedence (a stable sort).
+        var items = new List<XsltModuleDeclaration>();
+        foreach (var declaration in owned)
+        {
             // A stable insertion sort by precedence.
             var at = items.Count;
             while (at > 0 && items[at - 1].Precedence > declaration.Precedence)
