@@ -136,6 +136,12 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitTypedMapTest(TypedMapTest node) => nameof(TypedMapTest);
 
+    public override string? VisitAnyRecordTest(AnyRecordTest node) => nameof(AnyRecordTest);
+
+    public override string? VisitTypedRecordTest(TypedRecordTest node) => nameof(TypedRecordTest);
+
+    public override string? VisitRecordFieldDeclaration(RecordFieldDeclaration node) => nameof(RecordFieldDeclaration);
+
     public override string? VisitAnyArrayTest(AnyArrayTest node) => nameof(AnyArrayTest);
 
     public override string? VisitTypedArrayTest(TypedArrayTest node) => nameof(TypedArrayTest);

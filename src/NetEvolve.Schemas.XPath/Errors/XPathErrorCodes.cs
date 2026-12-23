@@ -68,6 +68,10 @@ internal static class XPathErrorCodes
         "XPDY0050",
         "The operand of treat does not match the required sequence type."
     );
+    internal static readonly XPathErrorCode XPST0021 = Define(
+        "XPST0021",
+        "Two fields of a record type have the same name."
+    );
     internal static readonly XPathErrorCode XPST0051 = Define(
         "XPST0051",
         "The name is not an atomic type in the in-scope schema types."
