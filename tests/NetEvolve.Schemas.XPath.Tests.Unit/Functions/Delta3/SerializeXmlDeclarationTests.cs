@@ -204,6 +204,137 @@ public class SerializeXmlDeclarationTests
         await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("XPTY0004");
     }
 
+    [Test]
+    [Arguments("yes", " standalone=\"yes\"")]
+    [Arguments("no", " standalone=\"no\"")]
+    public async Task Standalone_String_IsRead(string value, string expected, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(
+            ("omit-xml-declaration", XdmItem.FromBoolean(false)),
+            ("standalone", XdmItem.FromString(value))
+        );
+
+        await Assert
+            .That(Serialize(Root("<a/>"), parameters))
+            .IsEqualTo($"<?xml version=\"1.0\" encoding=\"UTF-8\"{expected}?><a/>");
+    }
+
+    [Test]
+    public async Task Standalone_InvalidString_IsInvalid(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("standalone", XdmItem.FromString("maybe")));
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task Standalone_Integer_IsATypeError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("standalone", XdmItem.FromInteger(1)));
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task Version_Integer_IsATypeError(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("version", XdmItem.FromInteger(1)));
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("XPTY0004");
+    }
+
+    [Test]
+    public async Task EmptyValues_StandForTheDefaults(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = XdmMap
+            .Empty.Put(XdmItem.FromString("version"), XdmSequence.Empty)
+            .Put(XdmItem.FromString("standalone"), XdmSequence.Empty)
+            .Put(XdmItem.FromString("doctype-system"), XdmSequence.Empty)
+            .Put(XdmItem.FromString("doctype-public"), XdmSequence.Empty)
+            .ToSequence();
+
+        await Assert.That(Serialize(Root("<a/>"), parameters)).IsEqualTo("<a/>");
+    }
+
+    [Test]
+    public async Task Xhtml_WritesVersionAndStandalone(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(
+            ("method", XdmItem.FromString("xhtml")),
+            ("omit-xml-declaration", XdmItem.FromBoolean(false)),
+            ("version", XdmItem.FromString("1.1")),
+            ("standalone", XdmItem.FromBoolean(false))
+        );
+
+        await Assert
+            .That(Serialize(Root("<a/>"), parameters))
+            .StartsWith("<?xml version=\"1.1\" encoding=\"UTF-8\" standalone=\"no\"?>");
+    }
+
+    [Test]
+    public async Task Doctype_OfADocumentWithTextOrTwoElements_IsNotWritten(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("doctype-system", XdmItem.FromString("a.dtd")));
+        var withComment = Delta3Harness.Call("parse-xml", Delta3Harness.Str("<!--c--><a/>"));
+
+        await Assert.That(Serialize(withComment, parameters)).IsEqualTo("<!DOCTYPE a SYSTEM \"a.dtd\"><!--c--><a/>");
+
+        var text = XdmSequence.Create([XdmItem.FromString("t")]);
+
+        await Assert.That(Serialize(text, parameters)).IsEqualTo("t");
+    }
+
+    [Test]
+    public async Task Doctype_OfACommentNode_IsNotWritten(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Map(("doctype-system", XdmItem.FromString("a.dtd")));
+        var document = Delta3Harness.Call("parse-xml", Delta3Harness.Str("<a><!--c--></a>"));
+        _ = document[0].TryGetNode(out var root);
+        var comment = Delta3Harness.Nodes(Delta3Harness.Child(Delta3Harness.Child(root, 0), 0));
+
+        await Assert.That(Serialize(comment, parameters)).IsEqualTo("<!--c-->");
+    }
+
+    [Test]
+    public async Task ParameterElement_WithoutAValue_IsInvalid(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:version/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Delta3Harness.ErrorOf("serialize", Root("<a/>"), parameters)).IsEqualTo("SEPM0016");
+    }
+
+    [Test]
+    public async Task ParameterElement_StandaloneOmit_AndDoctypePublic(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var parameters = Root(
+            $"<output:serialization-parameters xmlns:output=\"{OutputNamespace}\"><output:standalone value=\"omit\"/><output:doctype-public value=\"p\"/><output:doctype-system value=\"s\"/></output:serialization-parameters>"
+        );
+
+        await Assert.That(Serialize(Root("<a/>"), parameters)).IsEqualTo("<!DOCTYPE a PUBLIC \"p\" \"s\"><a/>");
+    }
+
     private static string Serialize(XdmSequence items, XdmSequence parameters)
     {
         _ = Delta3Harness.Call("serialize", items, parameters)[0].TryGetString(out var text);

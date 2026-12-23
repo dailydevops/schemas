@@ -178,7 +178,20 @@ internal sealed class SerializeFunction : Delta3Function
             return string.Empty;
         }
 
-        var end = 1;
+        // The root element follows any comments and processing instructions of the document node.
+        var start = 0;
+        while (start < body.Length - 1 && !(body[start] == '<' && body[start + 1] is not ('!' or '?')))
+        {
+            while (start < body.Length && body[start] != '>')
+            {
+                start++;
+            }
+
+            start++;
+        }
+
+        start++;
+        var end = start;
         while (end < body.Length && body[end] is not (' ' or '/' or '>' or '\t' or '\r' or '\n'))
         {
             end++;
@@ -187,7 +200,11 @@ internal sealed class SerializeFunction : Delta3Function
         var identifiers = parameters.DoctypePublic is { } publicId
             ? " PUBLIC " + Quote(publicId) + " " + Quote(system)
             : " SYSTEM " + Quote(system);
-        return new StringBuilder("<!DOCTYPE ").Append(body, 1, end - 1).Append(identifiers).Append('>').ToString();
+        return new StringBuilder("<!DOCTYPE ")
+            .Append(body, start, end - start)
+            .Append(identifiers)
+            .Append('>')
+            .ToString();
     }
 
     private static string Quote(string value) =>
