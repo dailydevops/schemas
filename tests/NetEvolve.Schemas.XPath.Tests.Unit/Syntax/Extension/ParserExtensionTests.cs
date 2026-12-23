@@ -89,6 +89,38 @@ public class ParserExtensionTests
         }
     }
 
+    // Host keyword "pair": reads "pair ( Expr )" with the nested Expr, and fails through the host members.
+    private sealed class PairHost : IExpressionParserExtension
+    {
+        public bool TryParseExprSingle(ref ExpressionParser parser, out Expression? expression)
+        {
+            expression = null;
+            return false;
+        }
+
+        public bool TryParsePrimary(ref ExpressionParser parser, out Expression? expression)
+        {
+            expression = null;
+            if (parser.Current.Kind != XPathTokenKind.Name || !parser.TextOf(parser.Current).SequenceEqual("pair"))
+            {
+                return false;
+            }
+
+            var start = parser.Current.Span.Offset;
+            _ = parser.Advance();
+            parser.Expect(XPathTokenKind.LeftParen);
+            var inner = parser.ParseNestedExpr();
+            if (parser.Current.Kind != XPathTokenKind.RightParen)
+            {
+                throw parser.Failure();
+            }
+
+            _ = parser.Advance();
+            expression = new HostNode(parser.SpanFrom(start), inner);
+            return true;
+        }
+    }
+
     private sealed class Declining : IExpressionParserExtension
     {
         public bool TryParseExprSingle(ref ExpressionParser parser, out Expression? expression)
@@ -323,5 +355,42 @@ public class ParserExtensionTests
         await Assert.That(ok).IsTrue();
         await Assert.That(expression).IsTypeOf<HostNode>();
         await Assert.That(end).IsEqualTo(9);
+    }
+
+    [Test]
+    public async Task Parse_NestedExpr_KeepsTheCommaSeparatedList()
+    {
+        var ok = XPathParser.TryParse("pair(1, 2)", XPathVersion.V20, 100, new PairHost(), out var expression, out _);
+
+        var host = (HostNode)expression!;
+        await Assert.That(ok).IsTrue();
+        await Assert.That(host.Children[0]).IsTypeOf<SequenceExpression>();
+    }
+
+    [Test]
+    public async Task Parse_HostFailure_IsXPST0003AtTheCurrentToken()
+    {
+        var ok = XPathParser.TryParse("pair(1 2)", XPathVersion.V20, 100, new PairHost(), out _, out var diagnostic);
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(diagnostic.Code).IsEqualTo("XPST0003");
+        await Assert.That(diagnostic.Offset).IsEqualTo(7);
+    }
+
+    [Test]
+    public async Task Parse_ExpectNameMismatch_IsXPST0003()
+    {
+        var ok = XPathParser.TryParse(
+            "for $x in 1 sort by 1 return 1",
+            XPathVersion.V20,
+            100,
+            new FlworHost(),
+            out _,
+            out var diagnostic
+        );
+
+        await Assert.That(ok).IsFalse();
+        await Assert.That(diagnostic.Code).IsEqualTo("XPST0003");
+        await Assert.That(diagnostic.Offset).IsEqualTo(12);
     }
 }
