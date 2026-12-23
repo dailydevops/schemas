@@ -30,11 +30,31 @@ public class ReferenceDirectionTests
     [Arguments(SourceAssemblies.DependencyInjection, SourceAssemblies.Schematron)]
     [Arguments(SourceAssemblies.DependencyInjection, SourceAssemblies.Xsd)]
     [Arguments(SourceAssemblies.XPath, SourceAssemblies.DependencyInjection)]
+    [Arguments(SourceAssemblies.XPath, SourceAssemblies.XQuery)]
+    [Arguments(SourceAssemblies.Xml, SourceAssemblies.XQuery)]
+    [Arguments(SourceAssemblies.Schemas, SourceAssemblies.XQuery)]
+    [Arguments(SourceAssemblies.DependencyInjection, SourceAssemblies.XQuery)]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.Schematron)]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.Xsd)]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.DependencyInjection)]
+    [Arguments(SourceAssemblies.Xsd, SourceAssemblies.XQuery)]
     public async Task FixtureReferencingHigherOrSiblingLayer_IsReported(string name, string other)
     {
         var violations = ArchitectureRules.FindDisallowedReferences(name, [new AssemblyName(other)]);
 
         await Assert.That(violations).Count().IsEqualTo(1);
+    }
+
+    [Test]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.Schemas)]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.Xml)]
+    [Arguments(SourceAssemblies.XQuery, SourceAssemblies.XPath)]
+    [Arguments(SourceAssemblies.Schematron, SourceAssemblies.XQuery)]
+    public async Task FixtureReferencingAllowedLayer_IsNotReported(string name, string other)
+    {
+        var violations = ArchitectureRules.FindDisallowedReferences(name, [new AssemblyName(other)]);
+
+        await Assert.That(violations).IsEmpty();
     }
 
     [Test]
