@@ -187,7 +187,7 @@ internal sealed class SerializeFunction : Delta3Function
         var identifiers = parameters.DoctypePublic is { } publicId
             ? " PUBLIC " + Quote(publicId) + " " + Quote(system)
             : " SYSTEM " + Quote(system);
-        return string.Concat("<!DOCTYPE ".AsSpan(), body.AsSpan(1, end - 1), identifiers.AsSpan(), ">".AsSpan());
+        return new StringBuilder("<!DOCTYPE ").Append(body, 1, end - 1).Append(identifiers).Append('>').ToString();
     }
 
     private static string Quote(string value) =>
