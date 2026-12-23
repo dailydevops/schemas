@@ -25,7 +25,9 @@ using NetEvolve.Schemas.XPath.Syntax.Tree;
 /// occurrence-indicators constraint requires. The terminals of XPath 3.0 (<see langword="let"/>, <c>:=</c>, <c>!</c>, <c>||</c>,
 /// <c>#</c>, braces, <c>function</c>, <c>Q{uri}local</c>, and <c>Q{uri}*</c>) are recognized only when the version is XPath 3.0 or
 /// later, so XPath 2.0 input is tokenized as before. The terminals of XPath 3.1 (<c>=&gt;</c>, <c>:</c>, <c>map</c> and <c>array</c> before a brace, and the
-/// key specifier after a lookup <c>?</c>) are recognized only when the version is XPath 3.1.
+/// key specifier after a lookup <c>?</c>) are recognized only when the version is XPath 3.1. The numeric literals of
+/// XPath 4.0 (<c>0xFF</c>, <c>0b101</c>, and underscores between digits) are recognized only when the version is
+/// XPath 4.0.
 /// </para>
 /// </remarks>
 internal ref struct XPathLexer
@@ -172,6 +174,11 @@ internal ref struct XPathLexer
 
     private XPathToken Number(int start)
     {
+        if (_v40 && _text[start] == '0' && Peek(start + 1) is 'x' or 'b')
+        {
+            return RadixInteger(start);
+        }
+
         var i = start;
         var kind = XPathTokenKind.IntegerLiteral;
         i = SkipDigits(i);
@@ -201,6 +208,37 @@ internal ref struct XPathLexer
         return NcNameLength(i) > 0
             ? Fail(XPathLexicalError.InvalidNumber, start, i)
             : Emit(kind, start, i - start, true);
+    }
+
+    // XPath 4.0 HexIntegerLiteral ("0x" and HexDigits) and BinaryIntegerLiteral ("0b" and BinaryDigits): the digits
+    // may hold underscores between digits, and the prefix is lowercase only.
+    private XPathToken RadixInteger(int start)
+    {
+        var hex = _text[start + 1] == 'x';
+        var i = start + 2;
+        var digits = 0;
+        while (true)
+        {
+            var c = Peek(i);
+            if (hex ? IsHexDigit(c) : c is '0' or '1')
+            {
+                digits++;
+                i++;
+            }
+            else if (c == '_' && digits > 0 && IsRadixDigit(Peek(SkipUnderscores(i)), hex))
+            {
+                i = SkipUnderscores(i);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        // A.2.2: no digits ("0x"), a trailing underscore, or a following name or digit ("0b2") is not a literal.
+        return digits == 0 || NcNameLength(i) > 0 || IsDigit(Peek(i))
+            ? Fail(XPathLexicalError.InvalidNumber, start, Math.Max(i, start + 2))
+            : Emit(XPathTokenKind.IntegerLiteral, start, i - start, true);
     }
 
     private XPathToken StringLiteral(int start, char quote)
@@ -540,15 +578,46 @@ internal ref struct XPathLexer
 
     private static bool IsDigit(char c) => (uint)(c - '0') <= 9;
 
+    // Digits of XPath 4.0: a digit, then digits and underscores that end in a digit. An underscore that no digit
+    // follows is left in place, so the name check of the caller reports it.
     private readonly int SkipDigits(int index)
     {
-        while (IsDigit(Peek(index)))
+        while (true)
+        {
+            if (IsDigit(Peek(index)))
+            {
+                index++;
+                continue;
+            }
+
+            if (!_v40 || Peek(index) != '_' || !IsDigit(Peek(index - 1)))
+            {
+                return index;
+            }
+
+            var next = SkipUnderscores(index);
+            if (!IsDigit(Peek(next)))
+            {
+                return index;
+            }
+
+            index = next;
+        }
+    }
+
+    private readonly int SkipUnderscores(int index)
+    {
+        while (Peek(index) == '_')
         {
             index++;
         }
 
         return index;
     }
+
+    private static bool IsHexDigit(char c) => IsDigit(c) || (uint)((c | 0x20) - 'a') <= 5;
+
+    private static bool IsRadixDigit(char c, bool hex) => hex ? IsHexDigit(c) : c is '0' or '1';
 
     // NCName is a Name without colons: the first colon, itself a name character, ends it.
     private readonly int NcNameLength(int index)
