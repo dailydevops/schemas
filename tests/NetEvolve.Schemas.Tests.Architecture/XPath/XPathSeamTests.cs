@@ -53,6 +53,8 @@ public class XPathSeamTests
     [
         SourceAssemblies.Schematron,
         SourceAssemblies.Xsd,
+        // The XQuery package builds its front end on the internal syntax tree (design #2292).
+        SourceAssemblies.XQuery,
         $"{SourceAssemblies.XPath}.Tests.Architecture",
         $"{SourceAssemblies.XPath}.Tests.Unit",
         $"{SourceAssemblies.XPath}.Tests.Integration",

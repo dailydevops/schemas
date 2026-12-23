@@ -43,8 +43,9 @@ public sealed class XQueryPackageReadmeTests
     public async Task XQueryReadme_HasTheStatusTable(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var readme = File.ReadAllText(
-            Path.Combine(FindRoot(), "src", "NetEvolve.Schemas.XQuery", "README.md")
+        var readme = await File.ReadAllTextAsync(
+            Path.Combine(FindRoot(), "src", "NetEvolve.Schemas.XQuery", "README.md"),
+            cancellationToken
         );
         var heading = readme.IndexOf("## Status", StringComparison.Ordinal);
 
