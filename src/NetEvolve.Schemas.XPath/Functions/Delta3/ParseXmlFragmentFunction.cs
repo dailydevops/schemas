@@ -5,6 +5,7 @@ using NetEvolve.Schemas.Xml.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
 using NetEvolve.Schemas.Xml.Model.Traversal;
+using NetEvolve.Schemas.XPath.Abstractions;
 
 /// <summary>
 /// <c>fn:parse-xml-fragment</c> (Functions and Operators 3.1, 14.9.2): the string parsed as the content of an element, so it may hold
@@ -20,7 +21,7 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
     /// <summary>Initializes a new instance of the <see cref="ParseXmlFragmentFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
-    public ParseXmlFragmentFunction(Uri? staticBaseUri = null, XmlReaderOptions? options = null)
+    public ParseXmlFragmentFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
         : base("parse-xml-fragment", staticBaseUri, options) { }
 
     /// <inheritdoc />
@@ -29,7 +30,7 @@ internal sealed class ParseXmlFragmentFunction : XmlTextFunction
         var wrapped = $"<w>{WithoutDeclaration(text)}</w>";
         var parsed = XmlDocumentLoader.LoadFromMemoryWithBaseUri(wrapped.AsMemory(), options, BaseUri);
 
-        using var builder = new XmlTreeBuilder(trackPositions: false) { BaseUri = BaseUri };
+        using var builder = new XmlTreeBuilder(trackPositions: false) { BaseUriString = BaseUri };
         builder.StartDocument(default);
         for (var child = parsed.Document.FirstChild.FirstChild; !child.IsEmpty; child = child.NextSibling)
         {

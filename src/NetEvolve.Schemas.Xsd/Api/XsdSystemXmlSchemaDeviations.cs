@@ -50,6 +50,7 @@ public enum XsdSystemXmlSchemaDeviations
     /// <see cref="Uri"/> reads as a URI reference for <c>anyURI</c>, a <c>base64Binary</c> value with non-zero padding bits, and
     /// an exclusive bound at the edge of the range of the base type (Datatypes 1.0, 4.3.5.5 and 4.3.7 to 4.3.10; a schema error by default).
     /// </summary>
+    /// <remarks>For <c>xs:anyURI</c>, <see cref="System.Uri"/> of the running runtime decides which facet value counts as a URI reference, so the result can differ between runtimes.</remarks>
     AcceptFacetValueOutsideBaseValueSpace = 8,
 
     /// <summary>

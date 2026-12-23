@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -25,7 +26,7 @@ internal class UnparsedTextFunction : TextResourceFunction
 {
     /// <summary>Initializes a new instance of the <see cref="UnparsedTextFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public UnparsedTextFunction(Uri? staticBaseUri = null)
+    public UnparsedTextFunction(StaticBase staticBaseUri = default)
         : base("unparsed-text", staticBaseUri) { }
 
     /// <inheritdoc />

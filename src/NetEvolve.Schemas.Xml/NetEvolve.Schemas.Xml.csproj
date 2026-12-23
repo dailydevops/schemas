@@ -13,6 +13,10 @@
     <InternalsVisibleTo Include="NetEvolve.Schemas.Xml.Tests.Integration" />
     <InternalsVisibleTo Include="NetEvolve.Schemas.Benchmarks" />
   </ItemGroup>
+  <!-- netstandard has no OverloadResolutionPriorityAttribute; the friend assemblies see this one. -->
+  <ItemGroup>
+    <Compile Include="../Shared/OverloadResolutionPriority/OverloadResolutionPriorityAttribute.cs" Link="Polyfills/OverloadResolutionPriorityAttribute.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../NetEvolve.Schemas/NetEvolve.Schemas.csproj" />
     <ProjectReference Include="../NetEvolve.Schemas.DependencyInjection/NetEvolve.Schemas.DependencyInjection.csproj" />

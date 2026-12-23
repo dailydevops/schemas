@@ -22,7 +22,7 @@ internal sealed class JsonDocFunction : DocumentFunction
     /// <summary>Initializes a new instance of the <see cref="JsonDocFunction"/> class.</summary>
     /// <param name="withOptions"><see langword="true"/> for the two-argument form.</param>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public JsonDocFunction(bool withOptions, Uri? staticBaseUri = null)
+    public JsonDocFunction(bool withOptions, StaticBase staticBaseUri = default)
         : base(
             "json-doc",
             withOptions ? 2 : 1,

@@ -9,8 +9,10 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.Xml.Dtd.Contracts;
 using NetEvolve.Schemas.Xml.Model;
 using NetEvolve.Schemas.Xml.Model.Loading;
+using NetEvolve.Schemas.Xml.Tests.Unit.Dtd.External.Loader;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Sequence;
 using NetEvolve.Schemas.Xml.Tests.Unit.Input.Stream;
 using NetEvolve.Schemas.Xml.Text.NameTable;
@@ -413,6 +415,56 @@ public class XmlDocumentLoaderTests
 
         await Assert.That(options.BaseUri).IsEqualTo("http://example.test/dir/doc.xml");
     }
+
+#pragma warning disable CA1849, CA2234, VSTHRD103 // The text overloads are under test, the synchronous ones included.
+    [Test]
+    public async Task Load_BaseUriAsTextBeyondTheUriLimit_IsKeptByEveryInput(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var longId = "http://example.test/" + new string('a', 70_000);
+        using var stream = new System.IO.MemoryStream("<a/>"u8.ToArray());
+        using var asyncStream = new System.IO.MemoryStream("<a/>"u8.ToArray());
+
+        XmlDocumentTree[] trees =
+        [
+            XmlDocumentLoader.Load("<a/>".AsSpan(), null, longId),
+            XmlDocumentLoader.Load("<a/>"u8, null, longId),
+            XmlDocumentLoader.LoadFromMemory("<a/>".AsMemory(), null, longId),
+            XmlDocumentLoader.LoadFromMemory("<a/>"u8.ToArray().AsMemory(), null, longId),
+            XmlDocumentLoader.Load(new ReadOnlySequence<char>("<a/>".AsMemory()), null, longId),
+            XmlDocumentLoader.Load(new ReadOnlySequence<byte>("<a/>"u8.ToArray()), null, longId),
+            XmlDocumentLoader.Load(stream, null, longId),
+            await XmlDocumentLoader.LoadAsync(asyncStream, null, longId, cancellationToken),
+        ];
+
+        foreach (var tree in trees)
+        {
+            await Assert.That(tree.GetDocumentUriString(0)).IsEqualTo(longId);
+        }
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Load_BaseUri_ReachesTheDtdReaderAsTheTreeReportsIt(bool asText)
+    {
+        const string written = "HTTP://Example.test/a b/doc.xml";
+        var resolver = new RecordingResolver();
+        var options = XmlReaderOptions
+            .Default.WithDtdProcessing(true)
+            .WithExternalAccess(DtdValidationOptions.Default.WithResolver(resolver).WithAllowExternalSubset(true));
+        const string xml = "<!DOCTYPE a SYSTEM 'a.dtd'><a/>";
+
+        _ = Assert.Throws<XmlParseException>(() =>
+            _ = asText
+                ? XmlDocumentLoader.Load(xml.AsSpan(), options, written)
+                : XmlDocumentLoader.Load(xml.AsSpan(), options, new Uri(written))
+        );
+
+        await Assert.That(resolver.Requests[0].BaseUri).IsEqualTo(written);
+    }
+#pragma warning restore CA1849, CA2234, VSTHRD103
 
     [Test]
     public async Task WithBaseUri_NoOrRelativeUri_KeepsTheOptionsBaseUri(CancellationToken cancellationToken)

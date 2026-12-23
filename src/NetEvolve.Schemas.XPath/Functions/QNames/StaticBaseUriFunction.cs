@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.QNames;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Xdm.Values;
 
@@ -24,9 +25,8 @@ internal sealed class StaticBaseUriFunction : QNameFunction
 
     /// <summary>Initializes a new instance of the <see cref="StaticBaseUriFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none; a relative URI counts as none.</param>
-    public StaticBaseUriFunction(Uri? staticBaseUri)
-        : base("static-base-uri", 0, 0, []) =>
-        _baseUri = staticBaseUri is { IsAbsoluteUri: true } ? staticBaseUri.OriginalString : null;
+    public StaticBaseUriFunction(StaticBase staticBaseUri)
+        : base("static-base-uri", 0, 0, []) => _baseUri = staticBaseUri.Text;
 
     /// <inheritdoc />
     public override XPathEvaluationStatus Invoke(ref XPathFunctionCall invocation)

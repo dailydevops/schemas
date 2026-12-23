@@ -29,9 +29,9 @@ internal sealed class TransformFunction : Delta3Function
 
     /// <summary>Initializes a new instance of the <see cref="TransformFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI that a relative <c>stylesheet-location</c> is resolved against, or <see langword="null"/>.</param>
-    public TransformFunction(Uri? staticBaseUri)
+    public TransformFunction(StaticBase staticBaseUri)
         : base("transform", 1, 1, [new XPathParameterType(XPathItemType.Item, Occurrence.ExactlyOne)]) =>
-        _staticBaseUri = ResourceUris.BaseOf(staticBaseUri);
+        _staticBaseUri = staticBaseUri.Text;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">

@@ -3,6 +3,7 @@ namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 using System;
 using System.Collections.Generic;
 using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
@@ -39,7 +40,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
     private readonly XPathFunction _doc = SchemaBase.Catalog("doc", 1);
     private readonly string? _schemaBase;
 
-    internal XsltDocumentFunction(Uri? schemaBaseUri)
+    internal XsltDocumentFunction(StaticBase schemaBaseUri)
         : base(
             new XPathQName(XPathStaticContext.Default.DefaultFunctionNamespace, "document"),
             1,
@@ -48,7 +49,7 @@ internal sealed class XsltDocumentFunction : XPathFunction
                 new XPathParameterType(XPathItemType.Item, Occurrence.ZeroOrMore),
                 new XPathParameterType(XPathItemType.Node, Occurrence.ExactlyOne),
             ]
-        ) => _schemaBase = SchemaBase.Text(schemaBaseUri);
+        ) => _schemaBase = schemaBaseUri.Text;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">A reference cannot be turned into a document (XTRE1160).</exception>

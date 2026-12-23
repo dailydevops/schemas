@@ -46,12 +46,12 @@ internal abstract class DocumentFunction : NodeFunction
         int minArity,
         int maxArity,
         IReadOnlyList<XPathParameterType> parameters,
-        Uri? staticBaseUri,
+        StaticBase staticBaseUri,
         XmlReaderOptions? options
     )
         : base(localName, minArity, maxArity, parameters)
     {
-        _staticBaseUri = ResourceUris.BaseOf(staticBaseUri);
+        _staticBaseUri = staticBaseUri.Text;
         _options = options ?? XmlReaderOptions.Default;
     }
 

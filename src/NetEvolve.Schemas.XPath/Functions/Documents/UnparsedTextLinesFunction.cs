@@ -1,6 +1,7 @@
 namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
@@ -21,7 +22,7 @@ internal sealed class UnparsedTextLinesFunction : TextResourceFunction
 {
     /// <summary>Initializes a new instance of the <see cref="UnparsedTextLinesFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public UnparsedTextLinesFunction(Uri? staticBaseUri = null)
+    public UnparsedTextLinesFunction(StaticBase staticBaseUri = default)
         : base("unparsed-text-lines", staticBaseUri) { }
 
     /// <inheritdoc />

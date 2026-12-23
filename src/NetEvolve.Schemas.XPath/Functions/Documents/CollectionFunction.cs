@@ -2,7 +2,9 @@ namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
+using NetEvolve.Schemas.XPath.Context;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Evaluation.Paths;
 using NetEvolve.Schemas.XPath.Syntax.Tree;
@@ -25,7 +27,7 @@ internal sealed class CollectionFunction : DocumentFunction
 {
     /// <summary>Initializes a new instance of the <see cref="CollectionFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    public CollectionFunction(Uri? staticBaseUri = null)
+    public CollectionFunction(StaticBase staticBaseUri = default)
         : base("collection", 0, 1, [OptionalString], staticBaseUri, null) { }
 
     /// <inheritdoc />

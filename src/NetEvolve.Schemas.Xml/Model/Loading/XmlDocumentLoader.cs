@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using NetEvolve.Schemas.Resources.Default;
@@ -28,7 +29,8 @@ using NetEvolve.Schemas.Xml.Text.NameTable;
 /// <para>
 /// The <c>baseUri</c> becomes the document URI of the tree, so the document node reports it as its base URI, and an
 /// <c>xml:base</c> attribute resolves against it. An absolute URI also resolves the relative system identifier of the
-/// document type declaration; a relative URI is reported as given and resolves nothing.
+/// document type declaration; a relative URI is reported as given and resolves nothing. The overloads that take the URI as
+/// text accept one of any length; a literal <see langword="null"/> argument binds to the <see cref="Uri"/> overload.
 /// </para>
 /// <para>
 /// Limitations: span inputs load synchronously and a stream loads either way; the stream is read from its current
@@ -53,6 +55,16 @@ public static class XmlDocumentLoader
         Uri? baseUri = null
     ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
+    /// <summary>Loads a document from characters; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree Load(ReadOnlySpan<char> input, XmlReaderOptions? options, string? baseUri) =>
+        LoadWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
+
     /// <summary>Loads a document from bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
@@ -64,6 +76,16 @@ public static class XmlDocumentLoader
         XmlReaderOptions? options = null,
         Uri? baseUri = null
     ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
+
+    /// <summary>Loads a document from bytes; the encoding follows XML 1.0 Appendix F and the declaration; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree Load(ReadOnlySpan<byte> input, XmlReaderOptions? options, string? baseUri) =>
+        LoadWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
 
     /// <summary>Loads a document from characters in memory.</summary>
     /// <param name="input">The document.</param>
@@ -77,6 +99,19 @@ public static class XmlDocumentLoader
         Uri? baseUri = null
     ) => LoadFromMemoryWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
+    /// <summary>Loads a document from characters in memory; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree LoadFromMemory(
+        ReadOnlyMemory<char> input,
+        XmlReaderOptions? options,
+        string? baseUri
+    ) => LoadFromMemoryWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
+
     /// <summary>Loads a document from bytes in memory; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
@@ -88,6 +123,19 @@ public static class XmlDocumentLoader
         XmlReaderOptions? options = null,
         Uri? baseUri = null
     ) => LoadFromMemoryWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
+
+    /// <summary>Loads a document from bytes in memory; the encoding follows XML 1.0 Appendix F and the declaration; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree LoadFromMemory(
+        ReadOnlyMemory<byte> input,
+        XmlReaderOptions? options,
+        string? baseUri
+    ) => LoadFromMemoryWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
 
     /// <summary>Loads a document from a sequence of characters.</summary>
     /// <param name="input">The document.</param>
@@ -101,6 +149,16 @@ public static class XmlDocumentLoader
         Uri? baseUri = null
     ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
 
+    /// <summary>Loads a document from a sequence of characters; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree Load(ReadOnlySequence<char> input, XmlReaderOptions? options, string? baseUri) =>
+        LoadWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
+
     /// <summary>Loads a document from a sequence of bytes; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="input">The document.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
@@ -112,6 +170,16 @@ public static class XmlDocumentLoader
         XmlReaderOptions? options = null,
         Uri? baseUri = null
     ) => LoadWithSystemId(input, WithBaseUri(options, baseUri), baseUri?.OriginalString);
+
+    /// <summary>Loads a document from a sequence of bytes; the encoding follows XML 1.0 Appendix F and the declaration; the base URI is given as text.</summary>
+    /// <param name="input">The document.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree Load(ReadOnlySequence<byte> input, XmlReaderOptions? options, string? baseUri) =>
+        LoadWithSystemId(input, WithSystemId(options ?? XmlReaderOptions.Default, baseUri), baseUri);
 
     /// <summary>Loads a document from a stream asynchronously; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
@@ -141,6 +209,30 @@ public static class XmlDocumentLoader
         );
     }
 
+    /// <summary>Loads a document from a stream asynchronously; the encoding follows XML 1.0 Appendix F and the declaration; the base URI is given as text.</summary>
+    /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <param name="cancellationToken">The token that cancels the load.</param>
+    /// <returns>The tree.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    /// <exception cref="OperationCanceledException">The token was canceled.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static ValueTask<XmlDocumentTree> LoadAsync(
+        System.IO.Stream stream,
+        XmlReaderOptions? options,
+        string? baseUri,
+        CancellationToken cancellationToken = default
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(stream);
+
+        options ??= XmlReaderOptions.Default;
+        return LoadCoreAsync(stream, WithSystemId(options, baseUri), baseUri, sync: false, cancellationToken);
+    }
+
     /// <summary>Loads a document from a stream synchronously; the encoding follows XML 1.0 Appendix F and the declaration.</summary>
     /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
     /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
@@ -157,6 +249,33 @@ public static class XmlDocumentLoader
             stream,
             WithBaseUri(options, baseUri),
             baseUri?.OriginalString,
+            sync: true,
+            CancellationToken.None
+        );
+        Debug.Assert(pending.IsCompleted, "A synchronous load never suspends.");
+#pragma warning disable VSTHRD002 // The task is complete: the synchronous load never suspends.
+        return pending.GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
+    }
+
+    /// <summary>Loads a document from a stream synchronously; the encoding follows XML 1.0 Appendix F and the declaration; the base URI is given as text.</summary>
+    /// <param name="stream">The stream, read from its current position to its end; it must be readable and is left open.</param>
+    /// <param name="options">The options, <see langword="null"/> for <see cref="XmlReaderOptions.Default"/>.</param>
+    /// <param name="baseUri">The base URI of the document, <see langword="null"/> when unknown; <see cref="Uri"/> and its length limit do not restrict it.</param>
+    /// <returns>The tree.</returns>
+    /// <remarks>Only <see cref="System.IO.Stream.Read(byte[], int, int)"/> of the stream is called.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="XmlParseException">The document is not well formed, uses an unsupported encoding, or exceeds a limit.</exception>
+    [OverloadResolutionPriority(-1)]
+    public static XmlDocumentTree Load(System.IO.Stream stream, XmlReaderOptions? options, string? baseUri)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+
+        options ??= XmlReaderOptions.Default;
+        var pending = LoadCoreAsync(
+            stream,
+            WithSystemId(options, baseUri),
+            baseUri,
             sync: true,
             CancellationToken.None
         );
@@ -254,22 +373,35 @@ public static class XmlDocumentLoader
     internal static XmlDocumentTree LoadFromMemoryWithBaseUri(
         ReadOnlyMemory<char> input,
         XmlReaderOptions options,
-        Uri? baseUri
+        string? baseUri
     )
     {
-        options = WithBaseUri(options, baseUri);
+        options = WithSystemId(options ?? XmlReaderOptions.Default, baseUri);
         using var reader = XmlPipelineReader.CreateFromMemory(input, options);
-        return Build(reader, options, null, baseUri?.OriginalString);
+        return Build(reader, options, null, baseUri);
     }
 
     // An absolute base URI is the base of the relative system identifier of the document type declaration.
     internal static XmlReaderOptions WithSystemId(XmlReaderOptions options, string? systemId) =>
         UriReference.IsAbsolute(systemId) ? options.WithBaseUri(systemId) : options;
 
+    // The DTD reader gets the form that the tree reports, so entity URIs and node base URIs agree. An implicit file path, and a
+    // text that RFC 3986 cannot take as a base, are only usable in their AbsoluteUri form.
     internal static XmlReaderOptions WithBaseUri(XmlReaderOptions? options, Uri? baseUri)
     {
         options ??= XmlReaderOptions.Default;
-        return baseUri is { IsAbsoluteUri: true } ? options.WithBaseUri(baseUri.AbsoluteUri) : options;
+        if (baseUri is null || !baseUri.IsAbsoluteUri)
+        {
+            return options;
+        }
+
+        var written = baseUri.OriginalString;
+        return options.WithBaseUri(
+            written.StartsWith(baseUri.Scheme + ":", StringComparison.OrdinalIgnoreCase)
+            && UriReference.Resolve(string.Empty, written).Uri is not null
+                ? written
+                : baseUri.AbsoluteUri
+        );
     }
 
     private static async ValueTask<XmlDocumentTree> LoadCoreAsync(

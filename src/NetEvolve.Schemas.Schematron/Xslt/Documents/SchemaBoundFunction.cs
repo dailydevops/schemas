@@ -1,6 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 
-using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -15,14 +15,14 @@ internal sealed class SchemaBoundFunction : XPathFunction
     private readonly XPathFunction _inner;
     private readonly string? _schemaBase;
 
-    internal SchemaBoundFunction(string localName, int minArity, int maxArity, Uri? schemaBaseUri)
+    internal SchemaBoundFunction(string localName, int minArity, int maxArity, StaticBase schemaBaseUri)
         : this(SchemaBase.Catalog(localName, minArity), minArity, maxArity, schemaBaseUri) { }
 
-    private SchemaBoundFunction(XPathFunction inner, int minArity, int maxArity, Uri? schemaBaseUri)
+    private SchemaBoundFunction(XPathFunction inner, int minArity, int maxArity, StaticBase schemaBaseUri)
         : base(inner.Name, minArity, maxArity, Types(inner, maxArity))
     {
         _inner = inner;
-        _schemaBase = SchemaBase.Text(schemaBaseUri);
+        _schemaBase = schemaBaseUri.Text;
     }
 
     /// <inheritdoc />

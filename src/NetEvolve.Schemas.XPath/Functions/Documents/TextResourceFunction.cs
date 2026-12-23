@@ -23,7 +23,7 @@ internal abstract class TextResourceFunction : DocumentFunction
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none; a relative URI counts as none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="localName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="localName"/> is empty.</exception>
-    protected TextResourceFunction(string localName, Uri? staticBaseUri)
+    protected TextResourceFunction(string localName, StaticBase staticBaseUri)
         : base(
             localName,
             1,

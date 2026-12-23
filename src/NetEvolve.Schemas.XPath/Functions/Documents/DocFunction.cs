@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.Documents;
 
 using System;
 using NetEvolve.Schemas.Xml.Contracts;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Nodes;
@@ -30,7 +31,7 @@ internal sealed class DocFunction : DocumentFunction
     /// <summary>Initializes a new instance of the <see cref="DocFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
     /// <param name="options">The reader options, <see langword="null"/> for the secure defaults.</param>
-    public DocFunction(Uri? staticBaseUri = null, XmlReaderOptions? options = null)
+    public DocFunction(StaticBase staticBaseUri = default, XmlReaderOptions? options = null)
         : base("doc", 1, 1, [OptionalString], staticBaseUri, options) { }
 
     /// <inheritdoc />

@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Functions.QNames;
 
 using System;
 using NetEvolve.Schemas.Resources.Default;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Errors;
 using NetEvolve.Schemas.XPath.Xdm.Values;
@@ -36,9 +37,8 @@ internal sealed class ResolveUriFunction : QNameFunction
 
     /// <summary>Initializes a new instance of the <see cref="ResolveUriFunction"/> class.</summary>
     /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none; a relative URI counts as none.</param>
-    public ResolveUriFunction(Uri? staticBaseUri)
-        : base("resolve-uri", 1, 2, [OptionalString, OneString]) =>
-        _staticBaseUri = staticBaseUri is { IsAbsoluteUri: true } ? staticBaseUri.OriginalString : null;
+    public ResolveUriFunction(StaticBase staticBaseUri)
+        : base("resolve-uri", 1, 2, [OptionalString, OneString]) => _staticBaseUri = staticBaseUri.Text;
 
     /// <inheritdoc />
     /// <exception cref="XPathException">A reference or a base is no URI (FORG0002), or the static base URI is missing (FONS0005).</exception>

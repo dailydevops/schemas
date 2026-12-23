@@ -43,12 +43,6 @@ internal static class ResourceUris
         return ResourceUriStatus.Resolved;
     }
 
-    /// <summary>Converts a static base URI to the form the functions hold: the original string of an absolute URI, otherwise none.</summary>
-    /// <param name="staticBaseUri">The static base URI, <see langword="null"/> for none.</param>
-    /// <returns>The base URI text, <see langword="null"/> for none; a relative URI counts as none.</returns>
-    internal static string? BaseOf(Uri? staticBaseUri) =>
-        staticBaseUri is { IsAbsoluteUri: true } ? staticBaseUri.OriginalString : null;
-
     // Only the ASCII characters, DEL included: the others are escaped by the resolution.
     private static bool HasForbiddenCharacter(string text)
     {

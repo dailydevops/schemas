@@ -2,6 +2,7 @@ namespace NetEvolve.Schemas.XPath.Collations;
 
 using System;
 using System.Collections.Generic;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Api;
 using NetEvolve.Schemas.XPath.Collations.Uca;
 using NetEvolve.Schemas.XPath.Errors;
@@ -52,7 +53,7 @@ internal sealed class CollationRegistry
     /// <param name="collation">The collation, <see langword="null"/> when none is registered.</param>
     /// <returns><see langword="true"/> when a collation is registered for the URI; a relative URI with no absolute static base URI finds none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
-    public bool TryResolve(string uri, Uri? staticBaseUri, out XPathCollation? collation)
+    public bool TryResolve(string uri, StaticBase staticBaseUri, out XPathCollation? collation)
     {
         ArgumentNullException.ThrowIfNull(uri);
 
@@ -84,7 +85,7 @@ internal sealed class CollationRegistry
     /// <returns>The collation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
     /// <exception cref="XPathException">No collation is registered for the URI (FOCH0002).</exception>
-    public XPathCollation Resolve(string uri, Uri? staticBaseUri) =>
+    public XPathCollation Resolve(string uri, StaticBase staticBaseUri) =>
         TryResolve(uri, staticBaseUri, out var collation)
             ? collation!
             : throw XPathErrors.Exception(XPathErrorCodes.FOCH0002);

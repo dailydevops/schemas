@@ -1,6 +1,6 @@
 namespace NetEvolve.Schemas.Schematron.Xslt.Documents;
 
-using System;
+using NetEvolve.Schemas.XPath.Abstractions;
 using NetEvolve.Schemas.XPath.Functions.Binding;
 
 /// <summary>
@@ -14,7 +14,7 @@ internal static class XsltDocumentFunctions
     /// <summary>Creates the functions.</summary>
     /// <param name="schemaBaseUri">The schema base URI, <see langword="null"/> for none; a relative reference then cannot be resolved.</param>
     /// <returns>The functions.</returns>
-    internal static XPathFunction[] Create(Uri? schemaBaseUri) =>
+    internal static XPathFunction[] Create(StaticBase schemaBaseUri) =>
         [
             new XsltDocumentFunction(schemaBaseUri),
             new SchemaBoundFunction("doc", 1, 1, schemaBaseUri),
