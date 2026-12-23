@@ -101,6 +101,9 @@ internal sealed class KindNameVisitor : SyntaxVisitor<string>
 
     public override string? VisitOtherwiseExpression(OtherwiseExpression node) => nameof(OtherwiseExpression);
 
+    public override string? VisitStringTemplateExpression(StringTemplateExpression node) =>
+        nameof(StringTemplateExpression);
+
     public override string? VisitArgumentPlaceholder(ArgumentPlaceholder node) => nameof(ArgumentPlaceholder);
 
     public override string? VisitNamespaceNodeTest(NamespaceNodeTest node) => nameof(NamespaceNodeTest);

@@ -558,6 +558,8 @@ internal ref partial struct ExpressionParser
 
     private readonly XPathException Unexpected() => Fail(_current);
 
-    private static XPathException Fail(XPathToken token) =>
-        XPathErrors.Exception(XPathErrorCodes.XPST0003, token.Span.Offset, token.Span.Length);
+    private static XPathException Fail(XPathToken token) => Fail(token.Span);
+
+    private static XPathException Fail(SourceSpan span) =>
+        XPathErrors.Exception(XPathErrorCodes.XPST0003, span.Offset, span.Length);
 }

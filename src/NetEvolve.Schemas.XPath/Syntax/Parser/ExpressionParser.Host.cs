@@ -51,9 +51,10 @@ internal ref partial struct ExpressionParser
     /// have; the next token is read from there with a fresh lexer state.
     /// </summary>
     /// <param name="offset">The offset where the host stopped.</param>
-    public void ResumeAt(int offset)
+    /// <param name="afterOperand">Whether the text before the offset ended an operand, so that a reserved word is an operator.</param>
+    public void ResumeAt(int offset, bool afterOperand = false)
     {
-        _lexer = new XPathLexer(_text, _version, offset);
+        _lexer = new XPathLexer(_text, _version, offset, afterOperand);
         _hasPeeked = false;
         _lastEnd = offset;
         _current = _lexer.Next();

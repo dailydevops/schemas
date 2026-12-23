@@ -73,6 +73,7 @@ internal ref partial struct ExpressionParser
                 or XPathTokenKind.DecimalLiteral
                 or XPathTokenKind.DoubleLiteral
                 or XPathTokenKind.StringLiteral
+                or XPathTokenKind.Backtick
                 or XPathTokenKind.Name
                 or XPathTokenKind.QName
                 or XPathTokenKind.BracedName
@@ -517,6 +518,8 @@ internal ref partial struct ExpressionParser
             case XPathTokenKind.StringLiteral:
                 _ = Advance();
                 return new StringLiteral(token.Span, UnquoteString(token));
+            case XPathTokenKind.Backtick:
+                return ParseStringTemplate();
             case XPathTokenKind.Dollar:
                 _ = Advance();
                 var variable = ParseVariableName();
@@ -546,6 +549,80 @@ internal ref partial struct ExpressionParser
                 return new ParenthesizedExpression(Span(token.Span.Offset), inner);
             default:
                 throw Unexpected();
+        }
+    }
+
+    // StringTemplate (XPath 4.0): fixed parts and "{ Expr? }" variable parts between back-ticks. The parser reads the fixed
+    // parts itself, because their characters are not tokens of the expression language; a variable part restarts the lexer
+    // after its opening brace and stops at the first closing brace that the expression does not consume, so a brace inside
+    // a string literal, a comment, or a nested template never ends it.
+    private StringTemplateExpression ParseStringTemplate()
+    {
+        var open = _current.Span;
+        List<Expression> parts = [];
+        var fixedText = new System.Text.StringBuilder();
+        var fixedStart = open.Offset + 1;
+        var position = fixedStart;
+
+        while (true)
+        {
+            if (position >= _text.Length)
+            {
+                throw Fail(open);
+            }
+
+            var c = _text[position];
+            var next = position + 1 < _text.Length ? _text[position + 1] : '\0';
+            if (c == '`' && next != '`')
+            {
+                break;
+            }
+
+            if (c is '`' or '{' or '}' && next == c)
+            {
+                _ = fixedText.Append(c);
+                position += 2;
+            }
+            else if (c == '}')
+            {
+                // A single closing brace has no meaning in a fixed part; it must be written as two.
+                throw Fail(new SourceSpan(position, 1));
+            }
+            else if (c == '{')
+            {
+                AddFixedPart(parts, fixedText, fixedStart, position);
+                ResumeAt(position + 1);
+                if (_current.Kind != XPathTokenKind.RightBrace)
+                {
+                    parts.Add(ParseExpr());
+                }
+
+                if (_current.Kind != XPathTokenKind.RightBrace)
+                {
+                    throw Unexpected();
+                }
+
+                position = _current.Span.Offset + 1;
+                fixedStart = position;
+            }
+            else
+            {
+                _ = fixedText.Append(c);
+                position++;
+            }
+        }
+
+        AddFixedPart(parts, fixedText, fixedStart, position);
+        ResumeAt(position + 1, afterOperand: true);
+        return new StringTemplateExpression(Span(open.Offset), parts);
+    }
+
+    private static void AddFixedPart(List<Expression> parts, System.Text.StringBuilder text, int start, int end)
+    {
+        if (text.Length > 0)
+        {
+            parts.Add(new StringLiteral(new SourceSpan(start, end - start), text.ToString()));
+            _ = text.Clear();
         }
     }
 
