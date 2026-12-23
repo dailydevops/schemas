@@ -284,4 +284,21 @@ public class PipelineStepEventTests
 
         await Assert.That(stopping.Events).IsEquivalentTo(["Begin", "StartElement:r", "StartElement:a"]);
     }
+
+    [Test]
+    public async Task Step_StartElement_KeepsEveryAttributeWhenTheTagOutgrowsTheBuffers()
+    {
+        var step = new CapturingStep();
+        var values = Enumerable.Range(0, 20).Select(i => new string((char)('a' + i), 40)).ToArray();
+        var attributes = string.Concat(values.Select((value, i) => $" k{i}=\"{value}\""));
+
+        _ = Run(Doc(Subset, $"<r><p:a xmlns:p=\"urn:p\"{attributes}/></r>"), step);
+
+        var tag = step.Elements.Single(e => e.StartsWith("p:a@", StringComparison.Ordinal));
+        await Assert.That(tag).Contains("xmlns:p=urn:p:-");
+        for (var i = 0; i < values.Length; i++)
+        {
+            await Assert.That(tag).Contains($" k{i}={values[i]}:-");
+        }
+    }
 }
